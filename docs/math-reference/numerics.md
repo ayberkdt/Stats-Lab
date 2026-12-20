@@ -57,6 +57,8 @@ For a provider with products `a = J v` and `b = J' w` at one point, `e = |<w, a>
 - Meaning: if `J` is the true Jacobian the two inner products are equal, so a gap larger than rounding exposes a wrong transpose for the pairs tested; one pair can pass by accident. The test checks the pair, not the pair against the model: a JVP and a VJP that both come from the same wrong Jacobian pass. For `A = [[1, 2, 0], [0, -1, 3]]`, `v = (1, 2, 3)`, `w = (2, -1)` both inner products equal 3 (before normalisation); with `A` misread as a `3 x 2` matrix in the transpose they are 3 and -15.
 - Code: `numerics.autodiff.capabilities.dot_test`, `numerics.autodiff.capabilities.symmetry_test`, `numerics.autodiff.capabilities.ProductProvider`.
 - Source: the scale is that of `numerics.linalg.adjoint_test` (EQ-LINALG-OP-001); the capability rules are derived here (ADR-0432).
+- Builds on:
+  - [EQ-LINALG-OP-001](numerics.linalg.md#eq-linalg-op-001--euclidean-transpose-and-the-adjoint-dot-product-identity) Euclidean transpose and the adjoint (dot-product) identity (register Source)
 - Registry: [EQ-DERIVCAP-001](../equation-registry.md#eq-derivcap-001--adjoint-test-of-a-jvpvjp-pair-and-symmetry-test-of-an-hvp)
 
 ## `uncertis.numerics.autodiff.forward`
@@ -77,6 +79,16 @@ gives `f(x) + grad f(x) . eps` from one evaluation (vector-tangent mode).
   `numerics.gradient`, `numerics.jacobian`, `numerics.GradientEvaluator`.
 - Source: [REF-GRIEWANK-WALTHER-2008, Chapter 3].
   - [REF-GRIEWANK-WALTHER-2008](../references.md#ref-griewank-walther-2008): Andreas Griewank and Andrea Walther. *Evaluating Derivatives: Principles and Techniques of Algorithmic Differentiation*. 2nd edition. Society for Industrial and Applied Mathematics (SIAM), Philadelphia, 2008. DOI: [10.1137/1.9780898717761](https://doi.org/10.1137/1.9780898717761).
+- Used by:
+  - [EQ-AD-FOR-001](numerics.md#eq-ad-for-001--forward-over-reverse-hessian-and-hessian-vector-product) Forward-over-reverse Hessian and Hessian-vector product (code `stats.inference.mcmc.core.laplace_approximation` via `numerics.autodiff.forward.value_and_gradient`)
+  - [EQ-AD-PROD-001](numerics.md#eq-ad-prod-001--jacobian-vector-product-by-one-forward-tangent) Jacobian-vector product by one forward tangent (register Source)
+  - [EQ-AD-PROD-002](numerics.md#eq-ad-prod-002--convention-and-strict-refusal-at-a-kink) Convention and strict refusal at a kink (register formula)
+  - [EQ-DA-RADIAL-001](numerics.md#eq-da-radial-001--function-of-a-series-from-the-series-of-its-derivative) Function of a series from the series of its derivative (register Source)
+  - [EQ-IMPL-LIN-002](numerics.md#eq-impl-lin-002--adjoint-gradient-of-a-goal-through-a-linear-solve) Adjoint gradient of a goal through a linear solve (code `numerics.implicit.tangent_adjoint._goal_gradients` via `numerics.autodiff.forward.gradient`)
+  - [EQ-IMPL-RES-001](numerics.md#eq-impl-res-001--tangent-of-a-residual-implicit-solve) Tangent of a residual implicit solve (code `numerics.implicit.tangent_adjoint._residual_state` via `numerics.autodiff.forward.jacobian`)
+  - [EQ-LAPLACE-001](stats.inference.md#eq-laplace-001--laplace-approximation) Laplace approximation (code `stats.inference.mcmc.core.laplace_approximation` via `numerics.autodiff.forward.value_and_gradient`)
+  - [EQ-OPT-ADAM-001](stats.inference.md#eq-opt-adam-001--adam-update-with-polyak-ruppert-tail-averaging) Adam update with Polyak-Ruppert tail averaging (code `stats.inference.approximate.gaussian_vi.advi` via `stats.inference.approximate.gaussian_vi.advi.<locals>.grad_log_p`)
+  - [EQ-REL-FORM-AD-001](engineering.reliability.md#eq-rel-form-ad-001--limit-state-gradient-through-the-nataf-map) Limit-state gradient through the Nataf map (register formula)
 - Registry: [EQ-AD-DUAL-001](../equation-registry.md#eq-ad-dual-001--forward-mode-dual-number-chain-rule)
 
 ### EQ-AD-HESSIAN-001 — Forward-over-forward Hessian
@@ -95,6 +107,9 @@ result is symmetrized, `(H + H')/2`.
 - Source: [REF-GRIEWANK-WALTHER-2008, Chapters 3 and 13].
   - [REF-GRIEWANK-WALTHER-2008](../references.md#ref-griewank-walther-2008): Andreas Griewank and Andrea Walther. *Evaluating Derivatives: Principles and Techniques of Algorithmic Differentiation*. 2nd edition. Society for Industrial and Applied Mathematics (SIAM), Philadelphia, 2008. DOI: [10.1137/1.9780898717761](https://doi.org/10.1137/1.9780898717761).
 - Also names: [`stats.inference`](stats.inference.md)
+- Used by:
+  - [EQ-AD-FOR-001](numerics.md#eq-ad-for-001--forward-over-reverse-hessian-and-hessian-vector-product) Forward-over-reverse Hessian and Hessian-vector product (code `stats.inference.mcmc.core.laplace_approximation` via `stats.inference.mcmc.core.laplace_approximation.<locals>.curvature`)
+  - [EQ-LAPLACE-001](stats.inference.md#eq-laplace-001--laplace-approximation) Laplace approximation (code `stats.inference.mcmc.core.laplace_approximation` via `stats.inference.mcmc.core.laplace_approximation.<locals>.curvature`)
 - Registry: [EQ-AD-HESSIAN-001](../equation-registry.md#eq-ad-hessian-001--forward-over-forward-hessian)
 
 ## `uncertis.numerics.autodiff.networks`
@@ -114,6 +129,13 @@ result is symmetrized, `(H + H')/2`.
 - Code: `numerics.MLP`.
 - Source: [REF-GOODFELLOW-BENGIO-COURVILLE-2016, Sections 6.1 and 6.3].
   - [REF-GOODFELLOW-BENGIO-COURVILLE-2016](../references.md#ref-goodfellow-bengio-courville-2016): Ian Goodfellow, Yoshua Bengio, and Aaron Courville. *Deep Learning*. MIT Press, 2016. ISBN 978-0-262-03561-3. [https://www.deeplearningbook.org](https://www.deeplearningbook.org).
+- Used by:
+  - [EQ-GEN-EBM-001](stats.generative.md#eq-gen-ebm-001--energy-model-with-a-quadratic-plus-network-energy) Energy model with a quadratic-plus-network energy (register Domain)
+  - [EQ-GEN-FLOW-005](stats.generative.md#eq-gen-flow-005--affine-coupling-layer-with-bounded-log-scale) Affine coupling layer with bounded log-scale (register Domain)
+  - [EQ-GEN-FM-005](stats.generative.md#eq-gen-fm-005--backpropagation-through-a-tanh-network) Backpropagation through a tanh network (register Domain)
+  - [EQ-PROC-DIFF-004](stats.processes.md#eq-proc-diff-004--denoising-score-matching-with-weighting-and-noise-parameterization) Denoising score matching with weighting and noise parameterization (register Domain)
+  - [EQ-PROC-NSDE-002](stats.processes.md#eq-proc-nsde-002--neural-drift-and-diffusion-parameterization) Neural drift and diffusion parameterization (register Domain)
+  - [EQ-SUR-DE-001](uq.surrogates.md#eq-sur-de-001--gaussian-negative-log-likelihood-of-a-mean-variance-network) Gaussian negative log-likelihood of a mean-variance network (register formula)
 - Registry: [EQ-NN-MLP-001](../equation-registry.md#eq-nn-mlp-001--multilayer-perceptron)
 
 ### EQ-NN-GLOROT-001 — Normalized (Glorot) uniform initialization
@@ -126,6 +148,8 @@ result is symmetrized, `(H + H')/2`.
 - Code: `numerics.MLP.initial_parameters`.
 - Source: [REF-GLOROT-BENGIO-2010, Equation 16].
   - [REF-GLOROT-BENGIO-2010](../references.md#ref-glorot-bengio-2010): Xavier Glorot and Yoshua Bengio. "Understanding the Difficulty of Training Deep Feedforward Neural Networks." In *Proceedings of the Thirteenth International Conference on Artificial Intelligence and Statistics (AISTATS)*, Proceedings of Machine Learning Research 9, 249-256, 2010. [https://proceedings.mlr.press/v9/glorot10a.html](https://proceedings.mlr.press/v9/glorot10a.html).
+- Used by:
+  - [EQ-PROC-NSDE-002](stats.processes.md#eq-proc-nsde-002--neural-drift-and-diffusion-parameterization) Neural drift and diffusion parameterization (code `stats.processes.neural_sde.NeuralSDE.initial_parameters` via `numerics.autodiff.networks.MLP.initial_parameters`)
 - Registry: [EQ-NN-GLOROT-001](../equation-registry.md#eq-nn-glorot-001--normalized-glorot-uniform-initialization)
 
 ## `uncertis.numerics.autodiff.products`
@@ -150,6 +174,11 @@ satisfy the dot identity `w' (J v) = v' (J' w)` and, for a scalar `f`,
 - Source: classical, not read: the directional derivative as the chain rule
   along the line `x + t v`, evaluated by the dual-number rule of
   EQ-AD-DUAL-001. The dot identity is the definition of the transpose.
+- Builds on:
+  - [EQ-AD-DUAL-001](numerics.md#eq-ad-dual-001--forward-mode-dual-number-chain-rule) Forward-mode dual-number chain rule (register Source)
+  - [EQ-AD-FOR-001](numerics.md#eq-ad-for-001--forward-over-reverse-hessian-and-hessian-vector-product) Forward-over-reverse Hessian and Hessian-vector product (register formula)
+  - [EQ-AD-PROD-002](numerics.md#eq-ad-prod-002--convention-and-strict-refusal-at-a-kink) Convention and strict refusal at a kink (register Domain)
+  - [EQ-AD-REVERSE-001](numerics.md#eq-ad-reverse-001--reverse-mode-adjoint-sweep) Reverse-mode (adjoint) sweep (register formula)
 - Registry: [EQ-AD-PROD-001](../equation-registry.md#eq-ad-prod-001--jacobian-vector-product-by-one-forward-tangent)
 
 ### EQ-AD-PROD-002 — Convention and strict refusal at a kink
@@ -168,6 +197,11 @@ element `0` (EQ-AD-DUAL-001, EQ-AD-REVERSE-001); the strict policy raises
   `numerics.ReverseVariable`.
 - Source: the subdifferential of the absolute value and of the Euclidean
   norm is classical, not read; the policy is derived here.
+- Builds on:
+  - [EQ-AD-DUAL-001](numerics.md#eq-ad-dual-001--forward-mode-dual-number-chain-rule) Forward-mode dual-number chain rule (register formula)
+  - [EQ-AD-REVERSE-001](numerics.md#eq-ad-reverse-001--reverse-mode-adjoint-sweep) Reverse-mode (adjoint) sweep (register formula)
+- Used by:
+  - [EQ-AD-PROD-001](numerics.md#eq-ad-prod-001--jacobian-vector-product-by-one-forward-tangent) Jacobian-vector product by one forward tangent (register Domain)
 - Registry: [EQ-AD-PROD-002](../equation-registry.md#eq-ad-prod-002--convention-and-strict-refusal-at-a-kink)
 
 ## `uncertis.numerics.autodiff.reverse`
@@ -198,6 +232,23 @@ with local partials `c_ij = d phi_i / d v_j`, seed `vbar_y = 1` (or
   - [REF-GRIEWANK-WALTHER-2008](../references.md#ref-griewank-walther-2008): Andreas Griewank and Andrea Walther. *Evaluating Derivatives: Principles and Techniques of Algorithmic Differentiation*. 2nd edition. Society for Industrial and Applied Mathematics (SIAM), Philadelphia, 2008. DOI: [10.1137/1.9780898717761](https://doi.org/10.1137/1.9780898717761).
   - [REF-BAYDIN-ETAL-2018](../references.md#ref-baydin-etal-2018): Atılım Güneş Baydin, Barak A. Pearlmutter, Alexey Andreyevich Radul, and Jeffrey Mark Siskind. "Automatic Differentiation in Machine Learning: a Survey." *Journal of Machine Learning Research* 18(153), 1-43, 2018.
 - Also names: [`stats.inference`](stats.inference.md)
+- Builds on:
+  - [EQ-CAL-CORR-002](inverse.md#eq-cal-corr-002--correlated-gaussian-calibration-log-likelihood) Correlated Gaussian calibration log-likelihood (code `inverse.nonlinear.calibration.CalibrationProblem._traced_standard_log_posterior` via `inverse.nonlinear.calibration.CalibrationProblem.standard_log_posterior`)
+  - [EQ-CAL-POST-001](inverse.md#eq-cal-post-001--calibration-posterior-with-log-noise-parameters) Calibration posterior with log-noise parameters (code `inverse.nonlinear.calibration.CalibrationProblem._traced_log_posterior` via `inverse.nonlinear.calibration.CalibrationProblem.log_posterior`)
+  - [EQ-CAL-STD-001](inverse.md#eq-cal-std-001--posterior-in-the-priors-standard-normal-space) Posterior in the prior's standard-normal space (code `inverse.nonlinear.calibration.CalibrationProblem._traced_standard_log_posterior` via `inverse.nonlinear.calibration.CalibrationProblem.standard_log_posterior`)
+  - [EQ-MOD-NATAF-001](uq.modeling.md#eq-mod-nataf-001--nataf-isoprobabilistic-transformation) Nataf isoprobabilistic transformation (code `inverse.nonlinear.calibration.CalibrationProblem._traced_standard_log_posterior` via `inverse.nonlinear.calibration.CalibrationProblem.standard_log_posterior`)
+- Used by:
+  - [EQ-AD-FOR-001](numerics.md#eq-ad-for-001--forward-over-reverse-hessian-and-hessian-vector-product) Forward-over-reverse Hessian and Hessian-vector product (register formula; code `stats.inference.mcmc.core.laplace_approximation` via `stats.inference.mcmc.core.laplace_approximation.<locals>.negative_tape`)
+  - [EQ-AD-PROD-001](numerics.md#eq-ad-prod-001--jacobian-vector-product-by-one-forward-tangent) Jacobian-vector product by one forward tangent (register formula)
+  - [EQ-AD-PROD-002](numerics.md#eq-ad-prod-002--convention-and-strict-refusal-at-a-kink) Convention and strict refusal at a kink (register formula)
+  - [EQ-DA-4DVAR-002](inverse.assimilation.md#eq-da-4dvar-002--strong-constraint-4d-var-gradient-adjoint) Strong-constraint 4D-Var gradient (adjoint) (register Meaning; code `inverse.assimilation.fourdvar.FourDimensionalVariationalCost._jacobian_gradient` via `numerics.autodiff.reverse.vector_jacobian_product`)
+  - [EQ-GEN-FM-005](stats.generative.md#eq-gen-fm-005--backpropagation-through-a-tanh-network) Backpropagation through a tanh network (register Meaning)
+  - [EQ-LAPLACE-001](stats.inference.md#eq-laplace-001--laplace-approximation) Laplace approximation (code `stats.inference.mcmc.core.laplace_approximation` via `stats.inference.mcmc.core.laplace_approximation.<locals>.negative_tape`; uncertain)
+  - [EQ-MEAS-SRC-027](uq.md#eq-meas-src-027--maximum-a-posteriori-point-by-newton-and-by-gradient-iterations) Maximum a posteriori point by Newton and by gradient iterations (register Source)
+  - [EQ-NUM-ODE-007](numerics.md#eq-num-ode-007--reverse-sweep-through-the-fixed-step-rk4-flow) Reverse sweep through the fixed-step RK4 flow (code `numerics.ode.adjoint.rk4_adjoint_gradient` via `numerics.ode.adjoint._cost_gradient`)
+  - [EQ-NUM-ODE-008](numerics.md#eq-num-ode-008--storage-and-work-of-uniform-checkpointing-for-the-rk4-reverse-sweep) Storage and work of uniform checkpointing for the RK4 reverse sweep (code `numerics.ode.adjoint.rk4_adjoint_gradient` via `numerics.ode.adjoint._cost_gradient`)
+  - [EQ-NUM-ODE-009](numerics.md#eq-num-ode-009--reverse-gradient-of-a-cost-at-the-terminal-event-of-a-fixed-step-rk4-flow) Reverse gradient of a cost at the terminal event of a fixed-step RK4 flow (code `numerics.ode.event_adjoint._cost_data` via `numerics.autodiff.reverse.reverse_value_and_gradient`; code `numerics.ode.event_adjoint._event_data` via `numerics.autodiff.reverse.reverse_value_and_gradient`)
+  - [EQ-NUM-ODE-010](numerics.md#eq-num-ode-010--a-state-reset-at-the-located-event-of-a-fixed-step-rk4-flow-forward-and-reverse-derivative) A state reset at the located event of a fixed-step RK4 flow: forward and reverse derivative (code `numerics.ode.event_reset._reset_pullback` via `numerics.autodiff.reverse.vector_jacobian_product`)
 - Registry: [EQ-AD-REVERSE-001](../equation-registry.md#eq-ad-reverse-001--reverse-mode-adjoint-sweep)
 
 ### EQ-AD-FOR-001 — Forward-over-reverse Hessian and Hessian-vector product
@@ -221,6 +272,15 @@ symmetrized, `(H + H')/2`.
   - [REF-GRIEWANK-WALTHER-2008](../references.md#ref-griewank-walther-2008): Andreas Griewank and Andrea Walther. *Evaluating Derivatives: Principles and Techniques of Algorithmic Differentiation*. 2nd edition. Society for Industrial and Applied Mathematics (SIAM), Philadelphia, 2008. DOI: [10.1137/1.9780898717761](https://doi.org/10.1137/1.9780898717761).
   - [REF-PEARLMUTTER-1994](../references.md#ref-pearlmutter-1994): Barak A. Pearlmutter. "Fast Exact Multiplication by the Hessian." *Neural Computation* 6(1), 147-160, 1994. DOI: [10.1162/neco.1994.6.1.147](https://doi.org/10.1162/neco.1994.6.1.147).
 - Also names: [`stats.inference`](stats.inference.md)
+- Builds on:
+  - [EQ-AD-DUAL-001](numerics.md#eq-ad-dual-001--forward-mode-dual-number-chain-rule) Forward-mode dual-number chain rule (code `stats.inference.mcmc.core.laplace_approximation` via `numerics.autodiff.forward.value_and_gradient`)
+  - [EQ-AD-HESSIAN-001](numerics.md#eq-ad-hessian-001--forward-over-forward-hessian) Forward-over-forward Hessian (code `stats.inference.mcmc.core.laplace_approximation` via `stats.inference.mcmc.core.laplace_approximation.<locals>.curvature`)
+  - [EQ-AD-REVERSE-001](numerics.md#eq-ad-reverse-001--reverse-mode-adjoint-sweep) Reverse-mode (adjoint) sweep (register formula; code `stats.inference.mcmc.core.laplace_approximation` via `stats.inference.mcmc.core.laplace_approximation.<locals>.negative_tape`)
+  - [EQ-OPT-BFGS-001](numerics.optimize.md#eq-opt-bfgs-001--bfgs-inverse-hessian-update) BFGS inverse-Hessian update (code `stats.inference.mcmc.core.laplace_approximation` via `numerics.optimize.unconstrained.bfgs.minimize_bfgs`)
+  - [EQ-OPT-FD-002](numerics.optimize.md#eq-opt-fd-002--central-difference-hessian) Central difference Hessian (code `stats.inference.mcmc.core.laplace_approximation` via `stats.inference.mcmc.core.laplace_approximation.<locals>.curvature`)
+- Used by:
+  - [EQ-AD-PROD-001](numerics.md#eq-ad-prod-001--jacobian-vector-product-by-one-forward-tangent) Jacobian-vector product by one forward tangent (register formula)
+  - [EQ-GEN-EBM-002](stats.generative.md#eq-gen-ebm-002--implicit-score-matching-objective) Implicit score-matching objective (register Code; code `stats.generative.energy.EnergyModel.energy_laplacian` via `numerics.autodiff.reverse.reverse_value_gradient_and_hessian`; code `stats.generative.energy.score_matching_objective` via `numerics.autodiff.reverse.reverse_value_gradient_and_hessian`)
 - Registry: [EQ-AD-FOR-001](../equation-registry.md#eq-ad-for-001--forward-over-reverse-hessian-and-hessian-vector-product)
 
 ## `uncertis.numerics.autodiff.sparse.coloring`
@@ -234,6 +294,8 @@ Columns `j` and `k` are structurally orthogonal when no row holds both. A partit
 - Code: `numerics.autodiff.sparse.column_coloring`, `numerics.autodiff.sparse.row_coloring`, `numerics.autodiff.sparse.greedy_coloring`, `numerics.autodiff.sparse.is_column_partition`, `numerics.autodiff.sparse.is_proper_coloring`.
 - Source: [REF-GEBREMEDHIN-MANNE-POTHEN-2005] (read in part: the definition of a structurally orthogonal partition and its equivalence with a distance-1 coloring of the column intersection graph). The greedy bound is elementary. Results are checked by validators written without this code.
   - [REF-GEBREMEDHIN-MANNE-POTHEN-2005](../references.md#ref-gebremedhin-manne-pothen-2005): Assefaw Hadish Gebremedhin, Fredrik Manne, and Alex Pothen. "What Color Is Your Jacobian? Graph Coloring for Computing Derivatives." *SIAM Review* 47(4), 629-705, 2005. DOI: [10.1137/S0036144504444711](https://doi.org/10.1137/S0036144504444711). Cited for the definitions of a structurally orthogonal partition, of the column intersection graph, and of star and acyclic colorings, and for direct determination of the entries from a compressed matrix. Metadata checked against Crossref (2026-12-08). Read in part only (the definitions and the statements named above); the greedy rules, the proofs written in [EQ-AD-COMPRESS-003] and [EQ-AD-COMPRESS-004] and all acceptance checks are this library's own.
+- Builds on:
+  - [EQ-AD-SPARSITY-001](numerics.md#eq-ad-sparsity-001--structural-sparsity-pattern-and-its-graphs) Structural sparsity pattern and its graphs (register formula)
 - Registry: [EQ-AD-COLOR-001](../equation-registry.md#eq-ad-color-001--structurally-orthogonal-column-partition-as-a-proper-coloring)
 
 ### EQ-AD-COLOR-002 — Star coloring
@@ -245,6 +307,8 @@ A star coloring is a proper coloring in which every path on four vertices uses a
 - Code: `numerics.autodiff.sparse.star_coloring`, `numerics.autodiff.sparse.is_star_coloring`.
 - Source: [REF-GEBREMEDHIN-MANNE-POTHEN-2005] (read in part: the definition). The greedy rule is derived here (ADR-0560) and checked by a validator that enumerates the paths, written without this code.
   - [REF-GEBREMEDHIN-MANNE-POTHEN-2005](../references.md#ref-gebremedhin-manne-pothen-2005): Assefaw Hadish Gebremedhin, Fredrik Manne, and Alex Pothen. "What Color Is Your Jacobian? Graph Coloring for Computing Derivatives." *SIAM Review* 47(4), 629-705, 2005. DOI: [10.1137/S0036144504444711](https://doi.org/10.1137/S0036144504444711). Cited for the definitions of a structurally orthogonal partition, of the column intersection graph, and of star and acyclic colorings, and for direct determination of the entries from a compressed matrix. Metadata checked against Crossref (2026-12-08). Read in part only (the definitions and the statements named above); the greedy rules, the proofs written in [EQ-AD-COMPRESS-003] and [EQ-AD-COMPRESS-004] and all acceptance checks are this library's own.
+- Builds on:
+  - [EQ-AD-COMPRESS-003](numerics.md#eq-ad-compress-003--direct-hessian-recovery-from-a-star-coloring) Direct Hessian recovery from a star coloring (register Meaning)
 - Registry: [EQ-AD-COLOR-002](../equation-registry.md#eq-ad-color-002--star-coloring)
 
 ### EQ-AD-COLOR-003 — Acyclic coloring
@@ -269,6 +333,9 @@ For a column partition with `p` groups let `S` be the `n x p` matrix with `S_jc 
 - Code: `numerics.autodiff.sparse.seed_matrix`, `numerics.autodiff.sparse.plan_jacobian`, `numerics.autodiff.sparse.recover_jacobian`, `numerics.autodiff.sparse.sparse_jacobian`.
 - Source: [REF-GEBREMEDHIN-MANNE-POTHEN-2005] (read in part: direct determination from a structurally orthogonal partition). The statement follows in one line from the definition and is checked with exactly computed products.
   - [REF-GEBREMEDHIN-MANNE-POTHEN-2005](../references.md#ref-gebremedhin-manne-pothen-2005): Assefaw Hadish Gebremedhin, Fredrik Manne, and Alex Pothen. "What Color Is Your Jacobian? Graph Coloring for Computing Derivatives." *SIAM Review* 47(4), 629-705, 2005. DOI: [10.1137/S0036144504444711](https://doi.org/10.1137/S0036144504444711). Cited for the definitions of a structurally orthogonal partition, of the column intersection graph, and of star and acyclic colorings, and for direct determination of the entries from a compressed matrix. Metadata checked against Crossref (2026-12-08). Read in part only (the definitions and the statements named above); the greedy rules, the proofs written in [EQ-AD-COMPRESS-003] and [EQ-AD-COMPRESS-004] and all acceptance checks are this library's own.
+- Used by:
+  - [EQ-AD-COMPRESS-002](numerics.md#eq-ad-compress-002--row-and-column-split) Row and column split (register Domain, Source)
+  - [EQ-OPT-SPD-001](numerics.optimize.md#eq-opt-spd-001--reuse-of-a-detected-sparsity-pattern-across-points) Reuse of a detected sparsity pattern across points (register Source, formula)
 - Registry: [EQ-AD-COMPRESS-001](../equation-registry.md#eq-ad-compress-001--compressed-jacobian-and-direct-recovery)
 
 ### EQ-AD-COMPRESS-002 — Row and column split
@@ -279,6 +346,8 @@ Choose a set `R` of rows. The entries of the rows in `R` are recovered from `C =
 - Meaning: an arrowhead pattern (one full row, one full column, the diagonal) needs `n` sweeps in either pure mode and 3 with the full row taken out: 1 reverse sweep and 2 tangents.
 - Code: `numerics.autodiff.sparse.plan_jacobian`, `numerics.autodiff.sparse.CompressionPlan`, `numerics.autodiff.sparse.sparse_jacobian`.
 - Source: derived here (ADR-0560) as a restriction of [EQ-AD-COMPRESS-001] to two disjoint parts of the pattern. Bidirectional compression in general is treated in the literature (Coleman and Verma 1998), not read.
+- Builds on:
+  - [EQ-AD-COMPRESS-001](numerics.md#eq-ad-compress-001--compressed-jacobian-and-direct-recovery) Compressed Jacobian and direct recovery (register Domain, Source)
 - Registry: [EQ-AD-COMPRESS-002](../equation-registry.md#eq-ad-compress-002--row-and-column-split)
 
 ### EQ-AD-COMPRESS-003 — Direct Hessian recovery from a star coloring
@@ -290,6 +359,10 @@ Let `H` be symmetric, `c` a star coloring of its adjacency graph and `B = H S` w
 - Code: `numerics.autodiff.sparse.recover_hessian_direct`, `numerics.autodiff.sparse.sparse_hessian`.
 - Source: the proof above is written here (ADR-0560); the result is that of the star-coloring literature [REF-GEBREMEDHIN-MANNE-POTHEN-2005] (read in part). Checked with exactly computed products.
   - [REF-GEBREMEDHIN-MANNE-POTHEN-2005](../references.md#ref-gebremedhin-manne-pothen-2005): Assefaw Hadish Gebremedhin, Fredrik Manne, and Alex Pothen. "What Color Is Your Jacobian? Graph Coloring for Computing Derivatives." *SIAM Review* 47(4), 629-705, 2005. DOI: [10.1137/S0036144504444711](https://doi.org/10.1137/S0036144504444711). Cited for the definitions of a structurally orthogonal partition, of the column intersection graph, and of star and acyclic colorings, and for direct determination of the entries from a compressed matrix. Metadata checked against Crossref (2026-12-08). Read in part only (the definitions and the statements named above); the greedy rules, the proofs written in [EQ-AD-COMPRESS-003] and [EQ-AD-COMPRESS-004] and all acceptance checks are this library's own.
+- Used by:
+  - [EQ-AD-COLOR-002](numerics.md#eq-ad-color-002--star-coloring) Star coloring (register Meaning)
+  - [EQ-AD-COMPRESS-004](numerics.md#eq-ad-compress-004--hessian-recovery-by-substitution-from-an-acyclic-coloring) Hessian recovery by substitution from an acyclic coloring (register Domain, Meaning; code `numerics.autodiff.sparse.compression.sparse_hessian` via `numerics.autodiff.sparse.compression.recover_hessian_direct`)
+  - [EQ-OPT-SPD-001](numerics.optimize.md#eq-opt-spd-001--reuse-of-a-detected-sparsity-pattern-across-points) Reuse of a detected sparsity pattern across points (register formula)
 - Registry: [EQ-AD-COMPRESS-003](../equation-registry.md#eq-ad-compress-003--direct-hessian-recovery-from-a-star-coloring)
 
 ### EQ-AD-COMPRESS-004 — Hessian recovery by substitution from an acyclic coloring
@@ -300,6 +373,8 @@ With an acyclic coloring `c` and `B = H S`, for a vertex `i` and a color `b != c
 - Meaning: fewer colors than a star coloring in general (2 against 3 on a chain). Each subtraction adds rounding error of the size of the larger term, and the error is carried along the tree: on a chain whose couplings fall from `1e8` to `1e-8` the entries of size `1e-8` are returned with a relative error of order one, while the absolute error stays near the rounding of the largest entry. Direct recovery [EQ-AD-COMPRESS-003] does not have this loss.
 - Code: `numerics.autodiff.sparse.recover_hessian_substitution`, `numerics.autodiff.sparse.sparse_hessian`.
 - Source: derived here (ADR-0560) from the forest property; substitution methods are classical (Powell and Toint 1979; Gebremedhin, Tarafdar, Pothen and Walther 2009), the first not read, the second read in part. The error statement is a measurement of this implementation, recorded in a test.
+- Builds on:
+  - [EQ-AD-COMPRESS-003](numerics.md#eq-ad-compress-003--direct-hessian-recovery-from-a-star-coloring) Direct Hessian recovery from a star coloring (register Domain, Meaning; code `numerics.autodiff.sparse.compression.sparse_hessian` via `numerics.autodiff.sparse.compression.recover_hessian_direct`)
 - Registry: [EQ-AD-COMPRESS-004](../equation-registry.md#eq-ad-compress-004--hessian-recovery-by-substitution-from-an-acyclic-coloring)
 
 ## `uncertis.numerics.autodiff.sparse.detection`
@@ -313,6 +388,9 @@ Each intermediate value `v` carries the set `D(v)` of inputs it was computed fro
 - Code: `numerics.autodiff.sparse.jacobian_sparsity`, `numerics.autodiff.sparse.DependencyTracer`.
 - Source: derived here from the chain rule (ADR-0560); checked against hand-derived patterns. Propagation of index sets is classical [REF-GRIEWANK-WALTHER-2008] (not consulted for this entry).
   - [REF-GRIEWANK-WALTHER-2008](../references.md#ref-griewank-walther-2008): Andreas Griewank and Andrea Walther. *Evaluating Derivatives: Principles and Techniques of Algorithmic Differentiation*. 2nd edition. Society for Industrial and Applied Mathematics (SIAM), Philadelphia, 2008. DOI: [10.1137/1.9780898717761](https://doi.org/10.1137/1.9780898717761).
+- Used by:
+  - [EQ-AD-SPARSITY-003](numerics.md#eq-ad-sparsity-003--second-order-coupling-for-the-hessian-pattern) Second-order coupling for the Hessian pattern (register Domain)
+  - [EQ-OPT-SPD-001](numerics.optimize.md#eq-opt-spd-001--reuse-of-a-detected-sparsity-pattern-across-points) Reuse of a detected sparsity pattern across points (register formula)
 - Registry: [EQ-AD-SPARSITY-002](../equation-registry.md#eq-ad-sparsity-002--dependency-propagation-for-the-jacobian-pattern)
 
 ### EQ-AD-SPARSITY-003 — Second-order coupling for the Hessian pattern
@@ -323,6 +401,10 @@ Next to `D(v)` one shared set `C` of unordered pairs of inputs is kept. A sum, a
 - Meaning: by `d^2 (a b) = a d^2 b + b d^2 a + da db' + db da'` and `d^2 phi(a) = phi' d^2 a + phi'' da da'`, the pairs of the result are those already recorded for the arguments plus the stated products; induction over the operations gives the claim. `x_0 / x_1` yields `{(0, 1), (1, 1)}` and not `(0, 0)`.
 - Code: `numerics.autodiff.sparse.hessian_sparsity`.
 - Source: derived here (ADR-0560); checked against hand-derived Hessian patterns and dense second derivatives. Related detection schemes exist in the literature; none was followed.
+- Builds on:
+  - [EQ-AD-SPARSITY-002](numerics.md#eq-ad-sparsity-002--dependency-propagation-for-the-jacobian-pattern) Dependency propagation for the Jacobian pattern (register Domain)
+- Used by:
+  - [EQ-OPT-SPD-001](numerics.optimize.md#eq-opt-spd-001--reuse-of-a-detected-sparsity-pattern-across-points) Reuse of a detected sparsity pattern across points (register formula)
 - Registry: [EQ-AD-SPARSITY-003](../equation-registry.md#eq-ad-sparsity-003--second-order-coupling-for-the-hessian-pattern)
 
 ## `uncertis.numerics.autodiff.sparse.pattern`
@@ -336,6 +418,9 @@ A pattern of an `m x n` matrix is a set `S` of positions `(i, j)` such that ever
 - Code: `numerics.autodiff.sparse.SparsityPattern`.
 - Source: definitions of [REF-GEBREMEDHIN-MANNE-POTHEN-2005] (read in part); the graphs are checked against a pairwise construction written without this code.
   - [REF-GEBREMEDHIN-MANNE-POTHEN-2005](../references.md#ref-gebremedhin-manne-pothen-2005): Assefaw Hadish Gebremedhin, Fredrik Manne, and Alex Pothen. "What Color Is Your Jacobian? Graph Coloring for Computing Derivatives." *SIAM Review* 47(4), 629-705, 2005. DOI: [10.1137/S0036144504444711](https://doi.org/10.1137/S0036144504444711). Cited for the definitions of a structurally orthogonal partition, of the column intersection graph, and of star and acyclic colorings, and for direct determination of the entries from a compressed matrix. Metadata checked against Crossref (2026-12-08). Read in part only (the definitions and the statements named above); the greedy rules, the proofs written in [EQ-AD-COMPRESS-003] and [EQ-AD-COMPRESS-004] and all acceptance checks are this library's own.
+- Used by:
+  - [EQ-AD-COLOR-001](numerics.md#eq-ad-color-001--structurally-orthogonal-column-partition-as-a-proper-coloring) Structurally orthogonal column partition as a proper coloring (register formula)
+  - [EQ-OPT-SPD-001](numerics.optimize.md#eq-opt-spd-001--reuse-of-a-detected-sparsity-pattern-across-points) Reuse of a detected sparsity pattern across points (register Source)
 - Registry: [EQ-AD-SPARSITY-001](../equation-registry.md#eq-ad-sparsity-001--structural-sparsity-pattern-and-its-graphs)
 
 ## `uncertis.numerics.benchmark.profiles`
@@ -353,6 +438,8 @@ A pattern of an `m x n` matrix is a set `S` of positions `(i, j)` such that ever
 - Code: `numerics.performance_ratios`, `numerics.performance_profile`.
 - Source: [REF-DOLAN-MORE-2002, Section 2].
   - [REF-DOLAN-MORE-2002](../references.md#ref-dolan-more-2002): Elizabeth D. Dolan and Jorge J. Moré. "Benchmarking Optimization Software with Performance Profiles." *Mathematical Programming* 91(2), 201-213, 2002. DOI: [10.1007/s101070100263](https://doi.org/10.1007/s101070100263). Preprint: arXiv:cs/0102001. Section 2 defines the performance ratio, the performance profile, the meaning of `rho_s(1)` (wins), and Theorem 2.1.
+- Used by:
+  - [EQ-NUM-PROFILE-002](numerics.md#eq-num-profile-002--performance-profile) Performance profile (register Domain)
 - Registry: [EQ-NUM-PROFILE-001](../equation-registry.md#eq-num-profile-001--performance-ratio)
 
 ### EQ-NUM-PROFILE-002 — Performance profile
@@ -371,6 +458,10 @@ of wins (ties count for every tied solver) and
 - Source: [REF-DOLAN-MORE-2002, Section 2].
   - [REF-DOLAN-MORE-2002](../references.md#ref-dolan-more-2002): Elizabeth D. Dolan and Jorge J. Moré. "Benchmarking Optimization Software with Performance Profiles." *Mathematical Programming* 91(2), 201-213, 2002. DOI: [10.1007/s101070100263](https://doi.org/10.1007/s101070100263). Preprint: arXiv:cs/0102001. Section 2 defines the performance ratio, the performance profile, the meaning of `rho_s(1)` (wins), and Theorem 2.1.
 - Also names: [`visualization`](visualization.md)
+- Builds on:
+  - [EQ-NUM-PROFILE-001](numerics.md#eq-num-profile-001--performance-ratio) Performance ratio (register Domain)
+- Used by:
+  - [EQ-NUM-PROFILE-003](numerics.md#eq-num-profile-003--normalized-log2-area-of-a-performance-profile) Normalized log2 area of a performance profile (register Domain; code `numerics.benchmark.profiles.PerformanceProfile.area` via `numerics.benchmark.profiles._step_value`)
 - Registry: [EQ-NUM-PROFILE-002](../equation-registry.md#eq-num-profile-002--performance-profile)
 
 ### EQ-NUM-PROFILE-003 — Normalized log2 area of a performance profile
@@ -389,6 +480,8 @@ of wins (ties count for every tied solver) and
 - Code: `numerics.PerformanceProfile.area`.
 - Source: [REF-DOLAN-MORE-2002, Section 2].
   - [REF-DOLAN-MORE-2002](../references.md#ref-dolan-more-2002): Elizabeth D. Dolan and Jorge J. Moré. "Benchmarking Optimization Software with Performance Profiles." *Mathematical Programming* 91(2), 201-213, 2002. DOI: [10.1007/s101070100263](https://doi.org/10.1007/s101070100263). Preprint: arXiv:cs/0102001. Section 2 defines the performance ratio, the performance profile, the meaning of `rho_s(1)` (wins), and Theorem 2.1.
+- Builds on:
+  - [EQ-NUM-PROFILE-002](numerics.md#eq-num-profile-002--performance-profile) Performance profile (register Domain; code `numerics.benchmark.profiles.PerformanceProfile.area` via `numerics.benchmark.profiles._step_value`)
 - Registry: [EQ-NUM-PROFILE-003](../equation-registry.md#eq-num-profile-003--normalized-log2-area-of-a-performance-profile)
 
 ### EQ-NUM-PROFILE-004 — Data profile and convergence test
@@ -444,6 +537,8 @@ convergence test `f(x_0) - f(x) >= (1 - tau)(f(x_0) - f_L)` on problem `p`
   `numerics.reference_normal_cdf`.
 - Source: [REF-NIST-DLMF, Equations 7.2.2, 7.6.2, and 7.9.1].
   - [REF-NIST-DLMF](../references.md#ref-nist-dlmf): NIST Digital Library of Mathematical Functions, Chapter 7, "Error Functions, Dawson's and Fresnel Integrals." National Institute of Standards and Technology. [https://dlmf.nist.gov/7](https://dlmf.nist.gov/7).
+- Builds on:
+  - [EQ-NUM-REFERENCE-003](numerics.md#eq-num-reference-003--modified-lentz-evaluation-and-complements) Modified Lentz evaluation and complements (code `numerics.benchmark.reference._erfc_value` via `numerics.benchmark.reference._complement`)
 - Registry: [EQ-NUM-REFERENCE-002](../equation-registry.md#eq-num-reference-002--error-function-series-and-laplace-continued-fraction)
 
 ### EQ-NUM-REFERENCE-003 — Modified Lentz evaluation and complements
@@ -465,6 +560,9 @@ extra digits carried in `v`.
   - [REF-LENTZ-1976](../references.md#ref-lentz-1976): William J. Lentz. "Generating Bessel Functions in Mie Scattering Calculations Using Continued Fractions." *Applied Optics* 15(3), 668-671, 1976. DOI: [10.1364/AO.15.000668](https://doi.org/10.1364/AO.15.000668).
   - [REF-THOMPSON-BARNETT-1986](../references.md#ref-thompson-barnett-1986): I. J. Thompson and A. R. Barnett. "Coulomb and Bessel Functions of Complex Arguments and Order." *Journal of Computational Physics* 64(2), 490-509, 1986. DOI: [10.1016/0021-9991(86)90046-X](https://doi.org/10.1016/0021-9991(86)90046-X). Source of the modified Lentz method (tiny-number replacement of vanishing denominators).
   - [REF-HIGHAM-2002](../references.md#ref-higham-2002): Nicholas J. Higham. *Accuracy and Stability of Numerical Algorithms*. 2nd edition. Society for Industrial and Applied Mathematics (SIAM), 2002.
+- Used by:
+  - [EQ-NUM-REFERENCE-002](numerics.md#eq-num-reference-002--error-function-series-and-laplace-continued-fraction) Error function series and Laplace continued fraction (code `numerics.benchmark.reference._erfc_value` via `numerics.benchmark.reference._complement`)
+  - [EQ-NUM-REFERENCE-006](numerics.md#eq-num-reference-006--incomplete-gamma-series-and-continued-fraction) Incomplete gamma series and continued fraction (register Meaning)
 - Registry: [EQ-NUM-REFERENCE-003](../equation-registry.md#eq-num-reference-003--modified-lentz-evaluation-and-complements)
 
 ### EQ-NUM-REFERENCE-004 — Normal quantile by Newton steps on log Phi
@@ -497,7 +595,7 @@ with Bernoulli numbers from `sum_(k=0..n-1) C(n, k) B_k = 0` (`n >= 2`).
 - Code: `numerics.reference_log_gamma`.
 - Source: [REF-NIST-DLMF-GAMMA, Equations 5.5.1 and 5.11.1, Section 5.11(ii)]
   and [REF-NIST-DLMF-BERNOULLI, Equation 24.5.3].
-  - [REF-NIST-DLMF-GAMMA](../references.md#ref-nist-dlmf-gamma): NIST Digital Library of Mathematical Functions, Chapters 5 and 8, "Gamma Function" and "Incomplete Gamma and Related Functions." National Institute of Standards and Technology. [https://dlmf.nist.gov/8](https://dlmf.nist.gov/8).
+  - [REF-NIST-DLMF-GAMMA](../references.md#ref-nist-dlmf-gamma): NIST Digital Library of Mathematical Functions, Chapters 5 and 8, "Gamma Function" and "Incomplete Gamma and Related Functions." National Institute of Standards and Technology. [Chapter 5](https://dlmf.nist.gov/5) and [Chapter 8](https://dlmf.nist.gov/8).
   - [REF-NIST-DLMF-BERNOULLI](../references.md#ref-nist-dlmf-bernoulli): NIST Digital Library of Mathematical Functions, Chapter 24, "Bernoulli and Euler Polynomials"; Section 24.5, "Recurrence Relations." National Institute of Standards and Technology. [https://dlmf.nist.gov/24.5](https://dlmf.nist.gov/24.5).
 - Registry: [EQ-NUM-REFERENCE-005](../equation-registry.md#eq-num-reference-005--shifted-stirling-series-for-log-gamma)
 
@@ -516,7 +614,9 @@ for `x >= a + 1`.
 - Code: `numerics.reference_regularized_gamma_p`,
   `numerics.reference_regularized_gamma_q`.
 - Source: [REF-NIST-DLMF-GAMMA, Equations 8.7.1 and 8.9.2].
-  - [REF-NIST-DLMF-GAMMA](../references.md#ref-nist-dlmf-gamma): NIST Digital Library of Mathematical Functions, Chapters 5 and 8, "Gamma Function" and "Incomplete Gamma and Related Functions." National Institute of Standards and Technology. [https://dlmf.nist.gov/8](https://dlmf.nist.gov/8).
+  - [REF-NIST-DLMF-GAMMA](../references.md#ref-nist-dlmf-gamma): NIST Digital Library of Mathematical Functions, Chapters 5 and 8, "Gamma Function" and "Incomplete Gamma and Related Functions." National Institute of Standards and Technology. [Chapter 5](https://dlmf.nist.gov/5) and [Chapter 8](https://dlmf.nist.gov/8).
+- Builds on:
+  - [EQ-NUM-REFERENCE-003](numerics.md#eq-num-reference-003--modified-lentz-evaluation-and-complements) Modified Lentz evaluation and complements (register Meaning)
 - Registry: [EQ-NUM-REFERENCE-006](../equation-registry.md#eq-num-reference-006--incomplete-gamma-series-and-continued-fraction)
 
 ### EQ-NUM-REFERENCE-007 — Incomplete beta continued fraction and integer case
@@ -565,6 +665,14 @@ Let `y_(k+1) = Phi(t_k, y_k, h_k; theta)` be one step of an explicit one-step me
   - [REF-HAIRER-NORSETT-WANNER-1993](../references.md#ref-hairer-norsett-wanner-1993): Ernst Hairer, Syvert P. Nørsett, and Gerhard Wanner. *Solving Ordinary Differential Equations I: Nonstiff Problems*. Second revised edition. Springer Series in Computational Mathematics 8. Springer, Berlin, Heidelberg, 1993. ISBN 978-3-540-56670-0. DOI: [10.1007/978-3-540-78862-1](https://doi.org/10.1007/978-3-540-78862-1).
   - [REF-BERZ-1999](../references.md#ref-berz-1999): Martin Berz. *Modern Map Methods in Particle Beam Physics*. Advances in Imaging and Electron Physics, volume 108. Academic Press, 1999. DOI: [10.1016/S1076-5670(08)X7018-1](https://doi.org/10.1016/S1076-5670(08)X7018-1). Cited as the standard account of the differential algebra of truncated power series, for attribution of the subject. DOI, title, year and series checked against Crossref (2026-12-08); the Crossref record names neither an author nor a volume, which are given here as the book is generally cited. The book itself was not consulted: [EQ-DA-BASIS-001] to [EQ-DA-MAP-001] are derived in the equation registry and their acceptance checks are this library's own.
   - [REF-PARK-SCHEERES-2006](../references.md#ref-park-scheeres-2006): Ryan S. Park and Daniel J. Scheeres. "Nonlinear Mapping of Gaussian Statistics: Theory and Applications to Spacecraft Trajectory Design." *Journal of Guidance, Control, and Dynamics* 29(6), 1367-1375, 2006. DOI: [10.2514/1.20177](https://doi.org/10.2514/1.20177). Cited for attribution of state transition tensors and of the propagation of Gaussian statistics through a Taylor expansion of a flow. Metadata checked against Crossref (2026-12-08). The article itself was not consulted: [EQ-DA-FLOW-001], [EQ-DA-STT-001], [EQ-DA-MOMENT-001] and [EQ-DA-MOMENT-002] are derived in the equation registry and their acceptance checks are this library's own.
+- Builds on:
+  - [EQ-DA-COMPOSE-001](numerics.md#eq-da-compose-001--composition-of-truncated-maps) Composition of truncated maps (register Source)
+  - [EQ-DA-FLOW-002](numerics.md#eq-da-flow-002--change-of-the-coefficients-under-step-halving) Change of the coefficients under step halving (register Meaning)
+  - [EQ-DA-FUNCTION-001](numerics.md#eq-da-function-001--elementary-function-of-a-series-by-a-finite-sum-in-its-nilpotent-part) Elementary function of a series by a finite sum in its nilpotent part (register Domain)
+  - [EQ-DA-MAP-001](numerics.md#eq-da-map-001--taylor-map-of-a-program) Taylor map of a program (register Source)
+  - [EQ-DA-PRODUCT-001](numerics.md#eq-da-product-001--truncated-product-in-the-quotient-ring) Truncated product in the quotient ring (register Domain)
+- Used by:
+  - [EQ-DA-STT-001](numerics.md#eq-da-stt-001--state-transition-matrix-and-tensors-from-the-coefficients) State transition matrix and tensors from the coefficients (register Source, formula)
 - Registry: [EQ-DA-FLOW-001](../equation-registry.md#eq-da-flow-001--taylor-expansion-of-a-discrete-flow-by-series-arithmetic)
 
 ### EQ-DA-FLOW-002 — Change of the coefficients under step halving
@@ -576,6 +684,8 @@ For a method of order `q` on a mesh with steps `h` and on the mesh with every st
 - Code: `numerics.differential_algebra.flow_step_halving`, `numerics.differential_algebra.FlowRefinement`.
 - Source: Richardson extrapolation of the global error, a classical device treated in [REF-HAIRER-NORSETT-WANNER-1993] (not consulted for this record). That the derivatives of the discrete flow have an expansion of the same form is assumed, not proved here; the observed order of the coefficients is measured in a test.
   - [REF-HAIRER-NORSETT-WANNER-1993](../references.md#ref-hairer-norsett-wanner-1993): Ernst Hairer, Syvert P. Nørsett, and Gerhard Wanner. *Solving Ordinary Differential Equations I: Nonstiff Problems*. Second revised edition. Springer Series in Computational Mathematics 8. Springer, Berlin, Heidelberg, 1993. ISBN 978-3-540-56670-0. DOI: [10.1007/978-3-540-78862-1](https://doi.org/10.1007/978-3-540-78862-1).
+- Used by:
+  - [EQ-DA-FLOW-001](numerics.md#eq-da-flow-001--taylor-expansion-of-a-discrete-flow-by-series-arithmetic) Taylor expansion of a discrete flow by series arithmetic (register Meaning)
 - Registry: [EQ-DA-FLOW-002](../equation-registry.md#eq-da-flow-002--change-of-the-coefficients-under-step-halving)
 
 ### EQ-DA-STT-001 — State transition matrix and tensors from the coefficients
@@ -587,6 +697,10 @@ With `c_(i, alpha)` the coefficient of `dy^alpha` in component `i` of [EQ-DA-FLO
 - Code: `numerics.differential_algebra.FlowExpansion.state_transition_matrix`, `numerics.differential_algebra.FlowExpansion.parameter_sensitivity`, `numerics.differential_algebra.FlowExpansion.state_transition_tensor`, `numerics.differential_algebra.FlowExpansion.propagate`.
 - Source: [EQ-DA-SERIES-001] and [EQ-DA-DERIVATIVE-001] applied to [EQ-DA-FLOW-001]. State transition tensors are the subject of [REF-PARK-SCHEERES-2006], not read.
   - [REF-PARK-SCHEERES-2006](../references.md#ref-park-scheeres-2006): Ryan S. Park and Daniel J. Scheeres. "Nonlinear Mapping of Gaussian Statistics: Theory and Applications to Spacecraft Trajectory Design." *Journal of Guidance, Control, and Dynamics* 29(6), 1367-1375, 2006. DOI: [10.2514/1.20177](https://doi.org/10.2514/1.20177). Cited for attribution of state transition tensors and of the propagation of Gaussian statistics through a Taylor expansion of a flow. Metadata checked against Crossref (2026-12-08). The article itself was not consulted: [EQ-DA-FLOW-001], [EQ-DA-STT-001], [EQ-DA-MOMENT-001] and [EQ-DA-MOMENT-002] are derived in the equation registry and their acceptance checks are this library's own.
+- Builds on:
+  - [EQ-DA-DERIVATIVE-001](numerics.md#eq-da-derivative-001--derivative-antiderivative-and-derivative-tensors-of-a-series) Derivative, antiderivative and derivative tensors of a series (register Source)
+  - [EQ-DA-FLOW-001](numerics.md#eq-da-flow-001--taylor-expansion-of-a-discrete-flow-by-series-arithmetic) Taylor expansion of a discrete flow by series arithmetic (register Source, formula)
+  - [EQ-DA-SERIES-001](numerics.md#eq-da-series-001--taylor-coefficients-and-raw-partial-derivatives) Taylor coefficients and raw partial derivatives (register Source)
 - Registry: [EQ-DA-STT-001](../equation-registry.md#eq-da-stt-001--state-transition-matrix-and-tensors-from-the-coefficients)
 
 ## `uncertis.numerics.differential_algebra.maps`
@@ -600,6 +714,11 @@ Let `P` be the Taylor polynomial of `F` at `x0` and `Q` that of `G` at `y0`, bot
 - Code: `numerics.differential_algebra.TaylorMap.compose`, `numerics.differential_algebra.TruncatedSeries.substitute`.
 - Source: derived here (ADR-0560) from [EQ-DA-PRODUCT-001]; checked against exact rational polynomial composition written without this code. Classical; [REF-BERZ-1999] was not consulted.
   - [REF-BERZ-1999](../references.md#ref-berz-1999): Martin Berz. *Modern Map Methods in Particle Beam Physics*. Advances in Imaging and Electron Physics, volume 108. Academic Press, 1999. DOI: [10.1016/S1076-5670(08)X7018-1](https://doi.org/10.1016/S1076-5670(08)X7018-1). Cited as the standard account of the differential algebra of truncated power series, for attribution of the subject. DOI, title, year and series checked against Crossref (2026-12-08); the Crossref record names neither an author nor a volume, which are given here as the book is generally cited. The book itself was not consulted: [EQ-DA-BASIS-001] to [EQ-DA-MAP-001] are derived in the equation registry and their acceptance checks are this library's own.
+- Builds on:
+  - [EQ-DA-PRODUCT-001](numerics.md#eq-da-product-001--truncated-product-in-the-quotient-ring) Truncated product in the quotient ring (register Source)
+- Used by:
+  - [EQ-DA-FLOW-001](numerics.md#eq-da-flow-001--taylor-expansion-of-a-discrete-flow-by-series-arithmetic) Taylor expansion of a discrete flow by series arithmetic (register Source)
+  - [EQ-DA-MAP-001](numerics.md#eq-da-map-001--taylor-map-of-a-program) Taylor map of a program (register Source)
 - Registry: [EQ-DA-COMPOSE-001](../equation-registry.md#eq-da-compose-001--composition-of-truncated-maps)
 
 ### EQ-DA-MAP-001 — Taylor map of a program
@@ -612,6 +731,15 @@ Let `P` be the Taylor polynomial of `F` at `x0` and `Q` that of `G` at `y0`, bot
 - Source: follows from each operation commuting with truncation and from [EQ-DA-COMPOSE-001]; derived here (ADR-0560). Classical; [REF-BERZ-1999] and [REF-GRIEWANK-WALTHER-2008] were not consulted.
   - [REF-BERZ-1999](../references.md#ref-berz-1999): Martin Berz. *Modern Map Methods in Particle Beam Physics*. Advances in Imaging and Electron Physics, volume 108. Academic Press, 1999. DOI: [10.1016/S1076-5670(08)X7018-1](https://doi.org/10.1016/S1076-5670(08)X7018-1). Cited as the standard account of the differential algebra of truncated power series, for attribution of the subject. DOI, title, year and series checked against Crossref (2026-12-08); the Crossref record names neither an author nor a volume, which are given here as the book is generally cited. The book itself was not consulted: [EQ-DA-BASIS-001] to [EQ-DA-MAP-001] are derived in the equation registry and their acceptance checks are this library's own.
   - [REF-GRIEWANK-WALTHER-2008](../references.md#ref-griewank-walther-2008): Andreas Griewank and Andrea Walther. *Evaluating Derivatives: Principles and Techniques of Algorithmic Differentiation*. 2nd edition. Society for Industrial and Applied Mathematics (SIAM), Philadelphia, 2008. DOI: [10.1137/1.9780898717761](https://doi.org/10.1137/1.9780898717761).
+- Builds on:
+  - [EQ-DA-COMPOSE-001](numerics.md#eq-da-compose-001--composition-of-truncated-maps) Composition of truncated maps (register Source)
+  - [EQ-DA-FUNCTION-001](numerics.md#eq-da-function-001--elementary-function-of-a-series-by-a-finite-sum-in-its-nilpotent-part) Elementary function of a series by a finite sum in its nilpotent part (register formula)
+  - [EQ-DA-PRODUCT-001](numerics.md#eq-da-product-001--truncated-product-in-the-quotient-ring) Truncated product in the quotient ring (register Meaning, formula)
+  - [EQ-DA-QUOTIENT-001](numerics.md#eq-da-quotient-001--quotient-of-two-series-by-forward-substitution-in-the-degree) Quotient of two series by forward substitution in the degree (register formula)
+  - [EQ-DA-RADIAL-001](numerics.md#eq-da-radial-001--function-of-a-series-from-the-series-of-its-derivative) Function of a series from the series of its derivative (register formula)
+  - [EQ-DA-SERIES-001](numerics.md#eq-da-series-001--taylor-coefficients-and-raw-partial-derivatives) Taylor coefficients and raw partial derivatives (register formula)
+- Used by:
+  - [EQ-DA-FLOW-001](numerics.md#eq-da-flow-001--taylor-expansion-of-a-discrete-flow-by-series-arithmetic) Taylor expansion of a discrete flow by series arithmetic (register Source)
 - Registry: [EQ-DA-MAP-001](../equation-registry.md#eq-da-map-001--taylor-map-of-a-program)
 
 ## `uncertis.numerics.differential_algebra.moments`
@@ -626,6 +754,8 @@ For `dx ~ N(0, P)` and a smooth `h` of polynomial growth, `E[dx_i h(dx)] = sum_j
 - Source: the identity is named after [REF-STEIN-1981] (not consulted for this record); it is one integration by parts against the Gaussian density and is derived here (ADR-0561). The pairing formula is [REF-ISSERLIS-1918], not read. Checked against the closed forms for one variable and against the pairing sum computed independently in rational arithmetic.
   - [REF-STEIN-1981](../references.md#ref-stein-1981): Charles M. Stein. "Estimation of the Mean of a Multivariate Normal Distribution." *The Annals of Statistics* 9(6), 1135-1151, 1981. Cited for Stein's unbiased risk estimate, `||r||^2 + 2 sigma^2 df - m sigma^2` for a linear smoother, and for attribution of the identity `E[x h(x)] = sigma^2 E[h'(x)]` behind [EQ-DA-MOMENT-001], which is derived in the equation registry. Metadata checked against Crossref (2026-11-26). DOI: [10.1214/aos/1176345632](https://doi.org/10.1214/aos/1176345632).
   - [REF-ISSERLIS-1918](../references.md#ref-isserlis-1918): L. Isserlis. "On a Formula for the Product-Moment Coefficient of any Order of a Normal Frequency Distribution in any Number of Variables." *Biometrika* 12(1-2), 134-139, 1918. DOI: [10.1093/biomet/12.1-2.134](https://doi.org/10.1093/biomet/12.1-2.134). Cited for attribution of the pairing formula for the moments of a centred Gaussian vector. Metadata checked against Crossref (2026-12-08). The article itself was not consulted: [EQ-DA-MOMENT-001] is derived in the equation registry, and the pairing sum is computed independently in a test.
+- Used by:
+  - [EQ-DA-MOMENT-002](numerics.md#eq-da-moment-002--mean-and-covariance-of-a-polynomial-map-of-a-gaussian) Mean and covariance of a polynomial map of a Gaussian (register Domain, formula)
 - Registry: [EQ-DA-MOMENT-001](../equation-registry.md#eq-da-moment-001--moments-of-gaussian-monomials-by-steins-identity)
 
 ### EQ-DA-MOMENT-002 — Mean and covariance of a polynomial map of a Gaussian
@@ -637,6 +767,8 @@ For a map with components `g_i(dx) = sum_(|alpha| <= p) c_(i, alpha) dx^alpha` a
 - Code: `numerics.differential_algebra.gaussian_moments_of_map`, `numerics.differential_algebra.PolynomialMoments`.
 - Source: linearity of the expectation, derived here (ADR-0561). Nonlinear propagation of Gaussian statistics through a Taylor expansion of the flow is the subject of [REF-PARK-SCHEERES-2006], not read. Checked against closed forms for quadratic and exponential maps and against the linear propagation.
   - [REF-PARK-SCHEERES-2006](../references.md#ref-park-scheeres-2006): Ryan S. Park and Daniel J. Scheeres. "Nonlinear Mapping of Gaussian Statistics: Theory and Applications to Spacecraft Trajectory Design." *Journal of Guidance, Control, and Dynamics* 29(6), 1367-1375, 2006. DOI: [10.2514/1.20177](https://doi.org/10.2514/1.20177). Cited for attribution of state transition tensors and of the propagation of Gaussian statistics through a Taylor expansion of a flow. Metadata checked against Crossref (2026-12-08). The article itself was not consulted: [EQ-DA-FLOW-001], [EQ-DA-STT-001], [EQ-DA-MOMENT-001] and [EQ-DA-MOMENT-002] are derived in the equation registry and their acceptance checks are this library's own.
+- Builds on:
+  - [EQ-DA-MOMENT-001](numerics.md#eq-da-moment-001--moments-of-gaussian-monomials-by-steins-identity) Moments of Gaussian monomials by Stein's identity (register Domain, formula)
 - Registry: [EQ-DA-MOMENT-002](../equation-registry.md#eq-da-moment-002--mean-and-covariance-of-a-polynomial-map-of-a-gaussian)
 
 ## `uncertis.numerics.differential_algebra.monomials`
@@ -650,6 +782,9 @@ The monomials `dx^alpha = prod_i dx_i^alpha_i` of a series in `d` variables trun
 - Code: `numerics.differential_algebra.MonomialBasis`, `numerics.differential_algebra.monomial_basis`, `numerics.differential_algebra.coefficient_count`.
 - Source: classical (stars and bars for the count); derived here (ADR-0560) and checked against an independent enumeration and against `uq.surrogates.multi_indices`. The differential-algebra literature [REF-BERZ-1999] was not consulted for this entry.
   - [REF-BERZ-1999](../references.md#ref-berz-1999): Martin Berz. *Modern Map Methods in Particle Beam Physics*. Advances in Imaging and Electron Physics, volume 108. Academic Press, 1999. DOI: [10.1016/S1076-5670(08)X7018-1](https://doi.org/10.1016/S1076-5670(08)X7018-1). Cited as the standard account of the differential algebra of truncated power series, for attribution of the subject. DOI, title, year and series checked against Crossref (2026-12-08); the Crossref record names neither an author nor a volume, which are given here as the book is generally cited. The book itself was not consulted: [EQ-DA-BASIS-001] to [EQ-DA-MAP-001] are derived in the equation registry and their acceptance checks are this library's own.
+- Used by:
+  - [EQ-DA-PRODUCT-001](numerics.md#eq-da-product-001--truncated-product-in-the-quotient-ring) Truncated product in the quotient ring (register Domain)
+  - [EQ-DA-QUOTIENT-001](numerics.md#eq-da-quotient-001--quotient-of-two-series-by-forward-substitution-in-the-degree) Quotient of two series by forward substitution in the degree (register formula)
 - Registry: [EQ-DA-BASIS-001](../equation-registry.md#eq-da-basis-001--graded-monomial-basis-of-a-truncated-power-series)
 
 ## `uncertis.numerics.differential_algebra.series`
@@ -663,6 +798,13 @@ The monomials `dx^alpha = prod_i dx_i^alpha_i` of a series in `d` variables trun
 - Code: `numerics.differential_algebra.TruncatedSeries.__mul__`, `numerics.differential_algebra.MonomialBasis.product_row`, `numerics.differential_algebra.product_term_count`.
 - Source: classical (Cauchy product; quotient of a polynomial ring by a monomial ideal); derived here (ADR-0560) and checked against exact rational polynomial arithmetic written without this code. [REF-BERZ-1999] was not consulted.
   - [REF-BERZ-1999](../references.md#ref-berz-1999): Martin Berz. *Modern Map Methods in Particle Beam Physics*. Advances in Imaging and Electron Physics, volume 108. Academic Press, 1999. DOI: [10.1016/S1076-5670(08)X7018-1](https://doi.org/10.1016/S1076-5670(08)X7018-1). Cited as the standard account of the differential algebra of truncated power series, for attribution of the subject. DOI, title, year and series checked against Crossref (2026-12-08); the Crossref record names neither an author nor a volume, which are given here as the book is generally cited. The book itself was not consulted: [EQ-DA-BASIS-001] to [EQ-DA-MAP-001] are derived in the equation registry and their acceptance checks are this library's own.
+- Builds on:
+  - [EQ-DA-BASIS-001](numerics.md#eq-da-basis-001--graded-monomial-basis-of-a-truncated-power-series) Graded monomial basis of a truncated power series (register Domain)
+- Used by:
+  - [EQ-DA-COMPOSE-001](numerics.md#eq-da-compose-001--composition-of-truncated-maps) Composition of truncated maps (register Source)
+  - [EQ-DA-FLOW-001](numerics.md#eq-da-flow-001--taylor-expansion-of-a-discrete-flow-by-series-arithmetic) Taylor expansion of a discrete flow by series arithmetic (register Domain)
+  - [EQ-DA-MAP-001](numerics.md#eq-da-map-001--taylor-map-of-a-program) Taylor map of a program (register Meaning, formula)
+  - [EQ-DA-QUOTIENT-001](numerics.md#eq-da-quotient-001--quotient-of-two-series-by-forward-substitution-in-the-degree) Quotient of two series by forward substitution in the degree (register Source)
 - Registry: [EQ-DA-PRODUCT-001](../equation-registry.md#eq-da-product-001--truncated-product-in-the-quotient-ring)
 
 ### EQ-DA-SERIES-001 — Taylor coefficients and raw partial derivatives
@@ -675,6 +817,9 @@ The monomials `dx^alpha = prod_i dx_i^alpha_i` of a series in `d` variables trun
 - Source: classical (multivariate Taylor formula); the convention is fixed here (ADR-0560). [REF-BERZ-1999] and [REF-GRIEWANK-WALTHER-2008] were not consulted for this entry.
   - [REF-BERZ-1999](../references.md#ref-berz-1999): Martin Berz. *Modern Map Methods in Particle Beam Physics*. Advances in Imaging and Electron Physics, volume 108. Academic Press, 1999. DOI: [10.1016/S1076-5670(08)X7018-1](https://doi.org/10.1016/S1076-5670(08)X7018-1). Cited as the standard account of the differential algebra of truncated power series, for attribution of the subject. DOI, title, year and series checked against Crossref (2026-12-08); the Crossref record names neither an author nor a volume, which are given here as the book is generally cited. The book itself was not consulted: [EQ-DA-BASIS-001] to [EQ-DA-MAP-001] are derived in the equation registry and their acceptance checks are this library's own.
   - [REF-GRIEWANK-WALTHER-2008](../references.md#ref-griewank-walther-2008): Andreas Griewank and Andrea Walther. *Evaluating Derivatives: Principles and Techniques of Algorithmic Differentiation*. 2nd edition. Society for Industrial and Applied Mathematics (SIAM), Philadelphia, 2008. DOI: [10.1137/1.9780898717761](https://doi.org/10.1137/1.9780898717761).
+- Used by:
+  - [EQ-DA-MAP-001](numerics.md#eq-da-map-001--taylor-map-of-a-program) Taylor map of a program (register formula)
+  - [EQ-DA-STT-001](numerics.md#eq-da-stt-001--state-transition-matrix-and-tensors-from-the-coefficients) State transition matrix and tensors from the coefficients (register Source)
 - Registry: [EQ-DA-SERIES-001](../equation-registry.md#eq-da-series-001--taylor-coefficients-and-raw-partial-derivatives)
 
 ### EQ-DA-QUOTIENT-001 — Quotient of two series by forward substitution in the degree
@@ -687,6 +832,12 @@ For `q = a / b` with `b_0 != 0`: `q_gamma = (a_gamma - sum_(beta != 0, beta <= g
 - Source: derived here from `q b = a` and [EQ-DA-PRODUCT-001] (ADR-0560); checked against an exact rational inverse written without this code. Classical; [REF-GRIEWANK-WALTHER-2008] and [REF-NEIDINGER-2013] were not consulted.
   - [REF-GRIEWANK-WALTHER-2008](../references.md#ref-griewank-walther-2008): Andreas Griewank and Andrea Walther. *Evaluating Derivatives: Principles and Techniques of Algorithmic Differentiation*. 2nd edition. Society for Industrial and Applied Mathematics (SIAM), Philadelphia, 2008. DOI: [10.1137/1.9780898717761](https://doi.org/10.1137/1.9780898717761).
   - [REF-NEIDINGER-2013](../references.md#ref-neidinger-2013): Richard D. Neidinger. "Efficient recurrence relations for univariate and multivariate Taylor series coefficients." *Conference Publications* (AIMS Press), 2013. DOI: [10.3934/proc.2013.2013.587](https://doi.org/10.3934/proc.2013.2013.587). Cited for attribution of recurrences for functions of multivariate Taylor series. DOI, title, year and container checked against Crossref (2026-12-08); the Crossref record names no author, which is given here as the article is generally cited. The article itself was not consulted: [EQ-DA-QUOTIENT-001] and [EQ-DA-RADIAL-001] are derived in the equation registry and their acceptance checks are this library's own.
+- Builds on:
+  - [EQ-DA-BASIS-001](numerics.md#eq-da-basis-001--graded-monomial-basis-of-a-truncated-power-series) Graded monomial basis of a truncated power series (register formula)
+  - [EQ-DA-PRODUCT-001](numerics.md#eq-da-product-001--truncated-product-in-the-quotient-ring) Truncated product in the quotient ring (register Source)
+- Used by:
+  - [EQ-DA-FUNCTION-001](numerics.md#eq-da-function-001--elementary-function-of-a-series-by-a-finite-sum-in-its-nilpotent-part) Elementary function of a series by a finite sum in its nilpotent part (register Domain)
+  - [EQ-DA-MAP-001](numerics.md#eq-da-map-001--taylor-map-of-a-program) Taylor map of a program (register formula)
 - Registry: [EQ-DA-QUOTIENT-001](../equation-registry.md#eq-da-quotient-001--quotient-of-two-series-by-forward-substitution-in-the-degree)
 
 ### EQ-DA-FUNCTION-001 — Elementary function of a series by a finite sum in its nilpotent part
@@ -698,6 +849,12 @@ Write `f = f_0 + n` with `n` without constant term. Then `n^k = 0` in the quotie
 - Code: `numerics.differential_algebra.TruncatedSeries` under `numerics.admath` (`exp`, `expm1`, `log`, `log1p`, `log2`, `log10`, `sqrt`, `sin`, `cos`, `tan`, `sinh`, `cosh`, `tanh`) and `**`.
 - Source: derived here (ADR-0560) from the Taylor formula of `g` and the nilpotency of `n`; checked against mixed partial derivatives computed at 40 digits. Classical; [REF-BERZ-1999] was not consulted.
   - [REF-BERZ-1999](../references.md#ref-berz-1999): Martin Berz. *Modern Map Methods in Particle Beam Physics*. Advances in Imaging and Electron Physics, volume 108. Academic Press, 1999. DOI: [10.1016/S1076-5670(08)X7018-1](https://doi.org/10.1016/S1076-5670(08)X7018-1). Cited as the standard account of the differential algebra of truncated power series, for attribution of the subject. DOI, title, year and series checked against Crossref (2026-12-08); the Crossref record names neither an author nor a volume, which are given here as the book is generally cited. The book itself was not consulted: [EQ-DA-BASIS-001] to [EQ-DA-MAP-001] are derived in the equation registry and their acceptance checks are this library's own.
+- Builds on:
+  - [EQ-DA-QUOTIENT-001](numerics.md#eq-da-quotient-001--quotient-of-two-series-by-forward-substitution-in-the-degree) Quotient of two series by forward substitution in the degree (register Domain)
+- Used by:
+  - [EQ-DA-FLOW-001](numerics.md#eq-da-flow-001--taylor-expansion-of-a-discrete-flow-by-series-arithmetic) Taylor expansion of a discrete flow by series arithmetic (register Domain)
+  - [EQ-DA-MAP-001](numerics.md#eq-da-map-001--taylor-map-of-a-program) Taylor map of a program (register formula)
+  - [EQ-DA-RADIAL-001](numerics.md#eq-da-radial-001--function-of-a-series-from-the-series-of-its-derivative) Function of a series from the series of its derivative (register Domain)
 - Registry: [EQ-DA-FUNCTION-001](../equation-registry.md#eq-da-function-001--elementary-function-of-a-series-by-a-finite-sum-in-its-nilpotent-part)
 
 ### EQ-DA-RADIAL-001 — Function of a series from the series of its derivative
@@ -711,6 +868,11 @@ The Euler operator `E = sum_i dx_i d/dx_i` multiplies a term of degree `m` by `m
   - [REF-NEIDINGER-2013](../references.md#ref-neidinger-2013): Richard D. Neidinger. "Efficient recurrence relations for univariate and multivariate Taylor series coefficients." *Conference Publications* (AIMS Press), 2013. DOI: [10.3934/proc.2013.2013.587](https://doi.org/10.3934/proc.2013.2013.587). Cited for attribution of recurrences for functions of multivariate Taylor series. DOI, title, year and container checked against Crossref (2026-12-08); the Crossref record names no author, which is given here as the article is generally cited. The article itself was not consulted: [EQ-DA-QUOTIENT-001] and [EQ-DA-RADIAL-001] are derived in the equation registry and their acceptance checks are this library's own.
   - [REF-GRIEWANK-WALTHER-2008](../references.md#ref-griewank-walther-2008): Andreas Griewank and Andrea Walther. *Evaluating Derivatives: Principles and Techniques of Algorithmic Differentiation*. 2nd edition. Society for Industrial and Applied Mathematics (SIAM), Philadelphia, 2008. DOI: [10.1137/1.9780898717761](https://doi.org/10.1137/1.9780898717761).
   - [REF-NIST-DLMF](../references.md#ref-nist-dlmf): NIST Digital Library of Mathematical Functions, Chapter 7, "Error Functions, Dawson's and Fresnel Integrals." National Institute of Standards and Technology. [https://dlmf.nist.gov/7](https://dlmf.nist.gov/7).
+- Builds on:
+  - [EQ-AD-DUAL-001](numerics.md#eq-ad-dual-001--forward-mode-dual-number-chain-rule) Forward-mode dual-number chain rule (register Source)
+  - [EQ-DA-FUNCTION-001](numerics.md#eq-da-function-001--elementary-function-of-a-series-by-a-finite-sum-in-its-nilpotent-part) Elementary function of a series by a finite sum in its nilpotent part (register Domain)
+- Used by:
+  - [EQ-DA-MAP-001](numerics.md#eq-da-map-001--taylor-map-of-a-program) Taylor map of a program (register formula)
 - Registry: [EQ-DA-RADIAL-001](../equation-registry.md#eq-da-radial-001--function-of-a-series-from-the-series-of-its-derivative)
 
 ### EQ-DA-DERIVATIVE-001 — Derivative, antiderivative and derivative tensors of a series
@@ -722,6 +884,8 @@ The Euler operator `E = sum_i dx_i d/dx_i` multiplies a term of degree `m` by `m
 - Code: `numerics.differential_algebra.TruncatedSeries.differentiate`, `numerics.differential_algebra.TruncatedSeries.integrate`, `numerics.differential_algebra.TruncatedSeries.gradient`, `numerics.differential_algebra.TruncatedSeries.hessian`, `numerics.differential_algebra.TruncatedSeries.derivative_tensor`, `numerics.differential_algebra.TaylorMap.jacobian`.
 - Source: termwise differentiation of a polynomial, classical; derived here (ADR-0560) and checked against exact rational polynomial arithmetic. [REF-BERZ-1999] was not consulted.
   - [REF-BERZ-1999](../references.md#ref-berz-1999): Martin Berz. *Modern Map Methods in Particle Beam Physics*. Advances in Imaging and Electron Physics, volume 108. Academic Press, 1999. DOI: [10.1016/S1076-5670(08)X7018-1](https://doi.org/10.1016/S1076-5670(08)X7018-1). Cited as the standard account of the differential algebra of truncated power series, for attribution of the subject. DOI, title, year and series checked against Crossref (2026-12-08); the Crossref record names neither an author nor a volume, which are given here as the book is generally cited. The book itself was not consulted: [EQ-DA-BASIS-001] to [EQ-DA-MAP-001] are derived in the equation registry and their acceptance checks are this library's own.
+- Used by:
+  - [EQ-DA-STT-001](numerics.md#eq-da-stt-001--state-transition-matrix-and-tensors-from-the-coefficients) State transition matrix and tensors from the coefficients (register Source)
 - Registry: [EQ-DA-DERIVATIVE-001](../equation-registry.md#eq-da-derivative-001--derivative-antiderivative-and-derivative-tensors-of-a-series)
 
 ## `uncertis.numerics.implicit.kkt`
@@ -748,6 +912,11 @@ The Euler operator `E = sum_i dx_i d/dx_i` multiplies a term of degree `m` by `m
   references.
   - [REF-NOCEDAL-WRIGHT-2006](../references.md#ref-nocedal-wright-2006): Jorge Nocedal and Stephen J. Wright. *Numerical Optimization*. 2nd edition. Springer, 2006.
   - [REF-GRIEWANK-WALTHER-2008](../references.md#ref-griewank-walther-2008): Andreas Griewank and Andrea Walther. *Evaluating Derivatives: Principles and Techniques of Algorithmic Differentiation*. 2nd edition. Society for Industrial and Applied Mathematics (SIAM), Philadelphia, 2008. DOI: [10.1137/1.9780898717761](https://doi.org/10.1137/1.9780898717761).
+- Used by:
+  - [EQ-IMPL-KKT-002](numerics.md#eq-impl-kkt-002--adjoint-gradient-of-an-outer-goal-through-a-kkt-point) Adjoint gradient of an outer goal through a KKT point (register Domain, Source)
+  - [EQ-IMPL-KKT-008](numerics.md#eq-impl-kkt-008--tikhonov-regularized-tangent-and-adjoint-of-a-kkt-point) Tikhonov-regularized tangent and adjoint of a KKT point (register Meaning)
+  - [EQ-IMPL-NLP-001](numerics.md#eq-impl-nlp-001--parameter-derivative-of-the-lagrangian-gradient-of-a-nonlinear-program) Parameter derivative of the Lagrangian gradient of a nonlinear program (register Meaning)
+  - [EQ-IMPL-NLP-003](numerics.md#eq-impl-nlp-003--batched-directions-and-the-two-assemblies-of-dxdtheta) Batched directions and the two assemblies of dx/dtheta (register Source)
 - Registry: [EQ-IMPL-KKT-001](../equation-registry.md#eq-impl-kkt-001--tangent-of-a-kkt-point-with-respect-to-parameters)
 
 ### EQ-IMPL-KKT-002 — Adjoint gradient of an outer goal through a KKT point
@@ -765,6 +934,10 @@ The Euler operator `E = sum_i dx_i d/dx_i` multiplies a term of degree `m` by `m
   `numerics.implicit.kkt.SolutionAdjoint`,
   `numerics.implicit.kkt.BilevelObjective`.
 - Source: derived here (transpose of [EQ-IMPL-KKT-001], ADR-0422).
+- Builds on:
+  - [EQ-IMPL-KKT-001](numerics.md#eq-impl-kkt-001--tangent-of-a-kkt-point-with-respect-to-parameters) Tangent of a KKT point with respect to parameters (register Domain, Source)
+- Used by:
+  - [EQ-IMPL-NLP-003](numerics.md#eq-impl-nlp-003--batched-directions-and-the-two-assemblies-of-dxdtheta) Batched directions and the two assemblies of dx/dtheta (register Source)
 - Registry: [EQ-IMPL-KKT-002](../equation-registry.md#eq-impl-kkt-002--adjoint-gradient-of-an-outer-goal-through-a-kkt-point)
 
 ### EQ-IMPL-KKT-003 — Scaled residuals and the condition estimate of a solution derivative
@@ -785,6 +958,8 @@ from alternating solves with `K` and `K'` on sign vectors of 1-norm one.
   alternating-solve idea is classical and was not read in this work
   ([REF-GOLUB-VANLOAN-2013]); no published method is claimed under its name.
   - [REF-GOLUB-VANLOAN-2013](../references.md#ref-golub-vanloan-2013): Gene H. Golub and Charles F. Van Loan. *Matrix Computations*. 4th edition. Johns Hopkins University Press, 2013.
+- Builds on:
+  - [EQ-IMPL-CERT-001](numerics.md#eq-impl-cert-001--residuals-that-certify-an-implicit-derivative) Residuals that certify an implicit derivative (register Source)
 - Registry: [EQ-IMPL-KKT-003](../equation-registry.md#eq-impl-kkt-003--scaled-residuals-and-the-condition-estimate-of-a-solution-derivative)
 
 ### EQ-IMPL-KKT-004 — Dot-product identity between tangent and adjoint
@@ -799,6 +974,8 @@ from alternating solves with `K` and `K'` on sign vectors of 1-norm one.
 - Code: `numerics.implicit.kkt.ImplicitSolutionMap`,
   `numerics.implicit.kkt.DotTestResult`.
 - Source: derived here (definition of the adjoint, ADR-0422).
+- Used by:
+  - [EQ-IMPL-KKT-008](numerics.md#eq-impl-kkt-008--tikhonov-regularized-tangent-and-adjoint-of-a-kkt-point) Tikhonov-regularized tangent and adjoint of a KKT point (register Meaning)
 - Registry: [EQ-IMPL-KKT-004](../equation-registry.md#eq-impl-kkt-004--dot-product-identity-between-tangent-and-adjoint)
 
 ### EQ-IMPL-KKT-005 — Active-set classification by scaled margins
@@ -852,6 +1029,8 @@ derivative, with one-sided quotients `(x(theta + h d) - x(theta)) / h` and
   `numerics.implicit.kkt.ImplicitSolutionMap`.
 - Source: derived here (the Newton step of `R = 0`; the same device as
   [EQ-IMPL-CERT-001] for the residual routes).
+- Builds on:
+  - [EQ-IMPL-CERT-001](numerics.md#eq-impl-cert-001--residuals-that-certify-an-implicit-derivative) Residuals that certify an implicit derivative (register Source)
 - Registry: [EQ-IMPL-KKT-007](../equation-registry.md#eq-impl-kkt-007--newton-correction-test-of-a-kkt-record)
 
 ### EQ-IMPL-KKT-008 — Tikhonov-regularized tangent and adjoint of a KKT point
@@ -881,6 +1060,9 @@ most `alpha |K^-1|_2^3 |R_theta d|_2`, and it is linear in `alpha` as
 - Source: derived here (ADR-0449): `(K'K + alpha I) K^-1 - K' = alpha K^-1`
   gives the error identity above. The ridge form of Tikhonov regularization is
   classical and was not read in this work.
+- Builds on:
+  - [EQ-IMPL-KKT-001](numerics.md#eq-impl-kkt-001--tangent-of-a-kkt-point-with-respect-to-parameters) Tangent of a KKT point with respect to parameters (register Meaning)
+  - [EQ-IMPL-KKT-004](numerics.md#eq-impl-kkt-004--dot-product-identity-between-tangent-and-adjoint) Dot-product identity between tangent and adjoint (register Meaning)
 - Registry: [EQ-IMPL-KKT-008](../equation-registry.md#eq-impl-kkt-008--tikhonov-regularized-tangent-and-adjoint-of-a-kkt-point)
 
 ### EQ-IMPL-KKT-009 — Operator route: Krylov solves, singularity witness and condition lower bound
@@ -911,6 +1093,8 @@ vectors `v` (largest) and `u` (smallest eigenvalue of `K^2`);
 - Source: derived here (ADR-0449, the two inequalities above are the
   definitions of the extreme singular values); the Lanczos method is classical
   and was not read in this work.
+- Builds on:
+  - [EQ-LINALG-KRY-002](numerics.linalg.md#eq-linalg-kry-002--symmetric-lanczos-tridiagonalization-and-ritz-pairs) Symmetric Lanczos tridiagonalization and Ritz pairs (code `numerics.implicit.kkt._extreme_singular_probe` via `numerics.linalg.krylov.lanczos_eigenpairs`)
 - Registry: [EQ-IMPL-KKT-009](../equation-registry.md#eq-impl-kkt-009--operator-route-krylov-solves-singularity-witness-and-condition-lower-bound)
 
 ## `uncertis.numerics.implicit.nlp_adapter`
@@ -932,6 +1116,8 @@ and `l_j <= x_j` stacked after the user inequality rows as the rows
   `numerics.implicit.nlp_adapter.check_parameter_derivatives`.
 - Source: derived here (product rule on `grad f + Jc' lambda + Jg' nu`,
   ADR-0429).
+- Builds on:
+  - [EQ-IMPL-KKT-001](numerics.md#eq-impl-kkt-001--tangent-of-a-kkt-point-with-respect-to-parameters) Tangent of a KKT point with respect to parameters (register Meaning)
 - Registry: [EQ-IMPL-NLP-001](../equation-registry.md#eq-impl-nlp-001--parameter-derivative-of-the-lagrangian-gradient-of-a-nonlinear-program)
 
 ### EQ-IMPL-NLP-002 — Gates and margin classification of a solver result
@@ -970,6 +1156,9 @@ fresh evaluations with the scaled components of the optimization package.
   `numerics.implicit.nlp_adapter.PrimalJacobian`.
 - Source: derived here (definition of tangent and adjoint, [EQ-IMPL-KKT-001],
   [EQ-IMPL-KKT-002], ADR-0429).
+- Builds on:
+  - [EQ-IMPL-KKT-001](numerics.md#eq-impl-kkt-001--tangent-of-a-kkt-point-with-respect-to-parameters) Tangent of a KKT point with respect to parameters (register Source)
+  - [EQ-IMPL-KKT-002](numerics.md#eq-impl-kkt-002--adjoint-gradient-of-an-outer-goal-through-a-kkt-point) Adjoint gradient of an outer goal through a KKT point (register Source)
 - Registry: [EQ-IMPL-NLP-003](../equation-registry.md#eq-impl-nlp-003--batched-directions-and-the-two-assemblies-of-dxdtheta)
 
 ## `uncertis.numerics.implicit.scaling`
@@ -1018,6 +1207,8 @@ is `omega S r` with `r` the original residual.
 - Source: derived here (stationarity of the scaled Lagrangian); checked on
   the equality-constrained quadratic program of the fixture MI-18 with
   row scales `10^6` and `10^-6`, against exact `Fraction` arithmetic.
+- Used by:
+  - [EQ-OPT-NLP-001](numerics.optimize.md#eq-opt-nlp-001--nonlinear-program-one-lagrangian-sign-convention-kkt-residuals-and-their-scales) Nonlinear program, one Lagrangian sign convention, KKT residuals and their scales (register formula)
 - Registry: [EQ-NUM-SCALE-002](../equation-registry.md#eq-num-scale-002--constraint-scaling-and-the-multiplier-map)
 
 ## `uncertis.numerics.implicit.tangent_adjoint`
@@ -1039,6 +1230,8 @@ is `omega S r` with `r` the original residual.
   central differences, with [REF-GRIEWANK-WALTHER-2008] as the general
   reference.
   - [REF-GRIEWANK-WALTHER-2008](../references.md#ref-griewank-walther-2008): Andreas Griewank and Andrea Walther. *Evaluating Derivatives: Principles and Techniques of Algorithmic Differentiation*. 2nd edition. Society for Industrial and Applied Mathematics (SIAM), Philadelphia, 2008. DOI: [10.1137/1.9780898717761](https://doi.org/10.1137/1.9780898717761).
+- Used by:
+  - [EQ-IMPL-LIN-002](numerics.md#eq-impl-lin-002--adjoint-gradient-of-a-goal-through-a-linear-solve) Adjoint gradient of a goal through a linear solve (register Domain, Source)
 - Registry: [EQ-IMPL-LIN-001](../equation-registry.md#eq-impl-lin-001--tangent-of-a-linear-implicit-solve)
 
 ### EQ-IMPL-LIN-002 — Adjoint gradient of a goal through a linear solve
@@ -1059,6 +1252,9 @@ is `omega S r` with `r` the original residual.
   against the tangent route, exact fractions and central differences, with
   [REF-GRIEWANK-WALTHER-2008] as the general reference.
   - [REF-GRIEWANK-WALTHER-2008](../references.md#ref-griewank-walther-2008): Andreas Griewank and Andrea Walther. *Evaluating Derivatives: Principles and Techniques of Algorithmic Differentiation*. 2nd edition. Society for Industrial and Applied Mathematics (SIAM), Philadelphia, 2008. DOI: [10.1137/1.9780898717761](https://doi.org/10.1137/1.9780898717761).
+- Builds on:
+  - [EQ-AD-DUAL-001](numerics.md#eq-ad-dual-001--forward-mode-dual-number-chain-rule) Forward-mode dual-number chain rule (code `numerics.implicit.tangent_adjoint._goal_gradients` via `numerics.autodiff.forward.gradient`)
+  - [EQ-IMPL-LIN-001](numerics.md#eq-impl-lin-001--tangent-of-a-linear-implicit-solve) Tangent of a linear implicit solve (register Domain, Source)
 - Registry: [EQ-IMPL-LIN-002](../equation-registry.md#eq-impl-lin-002--adjoint-gradient-of-a-goal-through-a-linear-solve)
 
 ### EQ-IMPL-RES-001 — Tangent of a residual implicit solve
@@ -1074,6 +1270,10 @@ is `omega S r` with `r` the original residual.
   this work, so it is checked against exact values and central differences,
   with [REF-GRIEWANK-WALTHER-2008] as the general reference.
   - [REF-GRIEWANK-WALTHER-2008](../references.md#ref-griewank-walther-2008): Andreas Griewank and Andrea Walther. *Evaluating Derivatives: Principles and Techniques of Algorithmic Differentiation*. 2nd edition. Society for Industrial and Applied Mathematics (SIAM), Philadelphia, 2008. DOI: [10.1137/1.9780898717761](https://doi.org/10.1137/1.9780898717761).
+- Builds on:
+  - [EQ-AD-DUAL-001](numerics.md#eq-ad-dual-001--forward-mode-dual-number-chain-rule) Forward-mode dual-number chain rule (code `numerics.implicit.tangent_adjoint._residual_state` via `numerics.autodiff.forward.jacobian`)
+- Used by:
+  - [EQ-IMPL-RES-002](numerics.md#eq-impl-res-002--adjoint-gradient-of-a-goal-through-a-residual-solve) Adjoint gradient of a goal through a residual solve (register Domain, Source)
 - Registry: [EQ-IMPL-RES-001](../equation-registry.md#eq-impl-res-001--tangent-of-a-residual-implicit-solve)
 
 ### EQ-IMPL-RES-002 — Adjoint gradient of a goal through a residual solve
@@ -1089,6 +1289,8 @@ is `omega S r` with `r` the original residual.
   and central differences, with [REF-GRIEWANK-WALTHER-2008] as the general
   reference.
   - [REF-GRIEWANK-WALTHER-2008](../references.md#ref-griewank-walther-2008): Andreas Griewank and Andrea Walther. *Evaluating Derivatives: Principles and Techniques of Algorithmic Differentiation*. 2nd edition. Society for Industrial and Applied Mathematics (SIAM), Philadelphia, 2008. DOI: [10.1137/1.9780898717761](https://doi.org/10.1137/1.9780898717761).
+- Builds on:
+  - [EQ-IMPL-RES-001](numerics.md#eq-impl-res-001--tangent-of-a-residual-implicit-solve) Tangent of a residual implicit solve (register Domain, Source)
 - Registry: [EQ-IMPL-RES-002](../equation-registry.md#eq-impl-res-002--adjoint-gradient-of-a-goal-through-a-residual-solve)
 
 ### EQ-IMPL-CERT-001 — Residuals that certify an implicit derivative
@@ -1113,6 +1315,11 @@ inputs and scaled the same way.
   classical and was not read in this work; the use as a refusal rule and the
   Newton-correction test for a residual solve are conventions of this module,
   ADR-0344).
+- Builds on:
+  - [EQ-LINALG-004](numerics.linalg.md#eq-linalg-004--gaussian-elimination-with-partial-pivoting) Gaussian elimination with partial pivoting (register Meaning)
+- Used by:
+  - [EQ-IMPL-KKT-003](numerics.md#eq-impl-kkt-003--scaled-residuals-and-the-condition-estimate-of-a-solution-derivative) Scaled residuals and the condition estimate of a solution derivative (register Source)
+  - [EQ-IMPL-KKT-007](numerics.md#eq-impl-kkt-007--newton-correction-test-of-a-kkt-record) Newton-correction test of a KKT record (register Source)
 - Registry: [EQ-IMPL-CERT-001](../equation-registry.md#eq-impl-cert-001--residuals-that-certify-an-implicit-derivative)
 
 ## `uncertis.numerics.ode.adjoint`
@@ -1153,6 +1360,14 @@ points `y_4 = x + h f_3`, `y_3 = x + (h/2) f_2`, `y_2 = x + (h/2) f_1`,
   the stages of [EQ-NUM-ODE-001] ([REF-GRIEWANK-WALTHER-2008, Chapter 3],
   classical, not read in this work).
   - [REF-GRIEWANK-WALTHER-2008](../references.md#ref-griewank-walther-2008): Andreas Griewank and Andrea Walther. *Evaluating Derivatives: Principles and Techniques of Algorithmic Differentiation*. 2nd edition. Society for Industrial and Applied Mathematics (SIAM), Philadelphia, 2008. DOI: [10.1137/1.9780898717761](https://doi.org/10.1137/1.9780898717761).
+- Builds on:
+  - [EQ-AD-REVERSE-001](numerics.md#eq-ad-reverse-001--reverse-mode-adjoint-sweep) Reverse-mode (adjoint) sweep (code `numerics.ode.adjoint.rk4_adjoint_gradient` via `numerics.ode.adjoint._cost_gradient`)
+  - [EQ-NUM-ODE-001](numerics.md#eq-num-ode-001--explicit-one-step-methods) Explicit one-step methods (register Source, formula; code `numerics.ode.adjoint.rk4_adjoint_gradient` via `numerics.ode.adjoint._forward_step`)
+  - [EQ-NUM-ODE-004](numerics.md#eq-num-ode-004--exact-tangent-of-one-fixed-step-rk4-step) Exact tangent of one fixed-step RK4 step (register Meaning)
+- Used by:
+  - [EQ-NUM-ODE-008](numerics.md#eq-num-ode-008--storage-and-work-of-uniform-checkpointing-for-the-rk4-reverse-sweep) Storage and work of uniform checkpointing for the RK4 reverse sweep (code `numerics.ode.adjoint.rk4_adjoint_gradient`)
+  - [EQ-NUM-ODE-009](numerics.md#eq-num-ode-009--reverse-gradient-of-a-cost-at-the-terminal-event-of-a-fixed-step-rk4-flow) Reverse gradient of a cost at the terminal event of a fixed-step RK4 flow (register Meaning, Source, formula)
+  - [EQ-NUM-ODE-010](numerics.md#eq-num-ode-010--a-state-reset-at-the-located-event-of-a-fixed-step-rk4-flow-forward-and-reverse-derivative) A state reset at the located event of a fixed-step RK4 flow: forward and reverse derivative (register Source, formula)
 - Registry: [EQ-NUM-ODE-007](../equation-registry.md#eq-num-ode-007--reverse-sweep-through-the-fixed-step-rk4-flow)
 
 ### EQ-NUM-ODE-008 — Storage and work of uniform checkpointing for the RK4 reverse sweep
@@ -1180,6 +1395,10 @@ points of the backward steps), and `4 N` vector-Jacobian products.
   `recomputed_steps`, `peak_states_stored`, `rhs_evaluations`,
   `vjp_evaluations` of `numerics.AdjointGradient`).
 - Source: derived here (ADR-0353); counting only.
+- Builds on:
+  - [EQ-AD-REVERSE-001](numerics.md#eq-ad-reverse-001--reverse-mode-adjoint-sweep) Reverse-mode (adjoint) sweep (code `numerics.ode.adjoint.rk4_adjoint_gradient` via `numerics.ode.adjoint._cost_gradient`)
+  - [EQ-NUM-ODE-001](numerics.md#eq-num-ode-001--explicit-one-step-methods) Explicit one-step methods (code `numerics.ode.adjoint.rk4_adjoint_gradient` via `numerics.ode.adjoint._forward_step`)
+  - [EQ-NUM-ODE-007](numerics.md#eq-num-ode-007--reverse-sweep-through-the-fixed-step-rk4-flow) Reverse sweep through the fixed-step RK4 flow (code `numerics.ode.adjoint.rk4_adjoint_gradient`)
 - Registry: [EQ-NUM-ODE-008](../equation-registry.md#eq-num-ode-008--storage-and-work-of-uniform-checkpointing-for-the-rk4-reverse-sweep)
 
 ## `uncertis.numerics.ode.event_adjoint`
@@ -1236,6 +1455,15 @@ terms are the reverse sweep of [EQ-NUM-ODE-007] with the terminal cotangent
   interpolant is [EQ-NUM-ODE-002], the event rule is [EQ-NUM-ODE-005] and the
   stage recursion is [EQ-NUM-ODE-007]; the implicit function theorem and the
   chain rule are classical and were not read in this work.
+- Builds on:
+  - [EQ-AD-REVERSE-001](numerics.md#eq-ad-reverse-001--reverse-mode-adjoint-sweep) Reverse-mode (adjoint) sweep (code `numerics.ode.event_adjoint._cost_data` via `numerics.autodiff.reverse.reverse_value_and_gradient`; code `numerics.ode.event_adjoint._event_data` via `numerics.autodiff.reverse.reverse_value_and_gradient`)
+  - [EQ-NUM-ODE-001](numerics.md#eq-num-ode-001--explicit-one-step-methods) Explicit one-step methods (register Source, formula)
+  - [EQ-NUM-ODE-002](numerics.md#eq-num-ode-002--event-location-inside-the-last-step) Event location inside the last step (register Source, formula)
+  - [EQ-NUM-ODE-005](numerics.md#eq-num-ode-005--event-time-and-event-state-sensitivity-of-a-fixed-step-rk4-flow) Event-time and event-state sensitivity of a fixed-step RK4 flow (register Meaning, Source; code `numerics.ode.event_adjoint._event_data` via `numerics.ode.event_sensitivity._Model.event_data`)
+  - [EQ-NUM-ODE-006](numerics.md#eq-num-ode-006--refusal-rules-for-a-non-transversal-or-unresolved-event) Refusal rules for a non-transversal or unresolved event (register Domain)
+  - [EQ-NUM-ODE-007](numerics.md#eq-num-ode-007--reverse-sweep-through-the-fixed-step-rk4-flow) Reverse sweep through the fixed-step RK4 flow (register Meaning, Source, formula)
+- Used by:
+  - [EQ-NUM-ODE-010](numerics.md#eq-num-ode-010--a-state-reset-at-the-located-event-of-a-fixed-step-rk4-flow-forward-and-reverse-derivative) A state reset at the located event of a fixed-step RK4 flow: forward and reverse derivative (register Source, formula)
 - Registry: [EQ-NUM-ODE-009](../equation-registry.md#eq-num-ode-009--reverse-gradient-of-a-cost-at-the-terminal-event-of-a-fixed-step-rk4-flow)
 
 ## `uncertis.numerics.ode.event_reset`
@@ -1315,6 +1543,14 @@ impact as a second event. A reset landing in `g^+ in (-b, 0)` with
   reverse sweep [EQ-NUM-ODE-007]; the chain rule, the implicit function theorem
   and the saltation matrix of a hybrid system are classical and were not read in
   this work.
+- Builds on:
+  - [EQ-AD-REVERSE-001](numerics.md#eq-ad-reverse-001--reverse-mode-adjoint-sweep) Reverse-mode (adjoint) sweep (code `numerics.ode.event_reset._reset_pullback` via `numerics.autodiff.reverse.vector_jacobian_product`)
+  - [EQ-NUM-ODE-001](numerics.md#eq-num-ode-001--explicit-one-step-methods) Explicit one-step methods (register Source, formula)
+  - [EQ-NUM-ODE-004](numerics.md#eq-num-ode-004--exact-tangent-of-one-fixed-step-rk4-step) Exact tangent of one fixed-step RK4 step (register Source, formula)
+  - [EQ-NUM-ODE-005](numerics.md#eq-num-ode-005--event-time-and-event-state-sensitivity-of-a-fixed-step-rk4-flow) Event-time and event-state sensitivity of a fixed-step RK4 flow (register Source, formula)
+  - [EQ-NUM-ODE-006](numerics.md#eq-num-ode-006--refusal-rules-for-a-non-transversal-or-unresolved-event) Refusal rules for a non-transversal or unresolved event (register Domain, formula; code `numerics.ode.event_reset._screen_post_run` via `numerics.ode.event_sensitivity._screen_step`)
+  - [EQ-NUM-ODE-007](numerics.md#eq-num-ode-007--reverse-sweep-through-the-fixed-step-rk4-flow) Reverse sweep through the fixed-step RK4 flow (register Source, formula)
+  - [EQ-NUM-ODE-009](numerics.md#eq-num-ode-009--reverse-gradient-of-a-cost-at-the-terminal-event-of-a-fixed-step-rk4-flow) Reverse gradient of a cost at the terminal event of a fixed-step RK4 flow (register Source, formula)
 - Registry: [EQ-NUM-ODE-010](../equation-registry.md#eq-num-ode-010--a-state-reset-at-the-located-event-of-a-fixed-step-rk4-flow-forward-and-reverse-derivative)
 
 ## `uncertis.numerics.ode.event_sensitivity`
@@ -1347,6 +1583,11 @@ grid times `t_n = t_0 + n h` and stage times `t_n`, `t_n + h/2`, `t_n + h/2`,
   ([REF-GRIEWANK-WALTHER-2008, Chapter 3], classical, not read in this work).
   - [REF-HAIRER-NORSETT-WANNER-1993](../references.md#ref-hairer-norsett-wanner-1993): Ernst Hairer, Syvert P. Nørsett, and Gerhard Wanner. *Solving Ordinary Differential Equations I: Nonstiff Problems*. Second revised edition. Springer Series in Computational Mathematics 8. Springer, Berlin, Heidelberg, 1993. ISBN 978-3-540-56670-0. DOI: [10.1007/978-3-540-78862-1](https://doi.org/10.1007/978-3-540-78862-1).
   - [REF-GRIEWANK-WALTHER-2008](../references.md#ref-griewank-walther-2008): Andreas Griewank and Andrea Walther. *Evaluating Derivatives: Principles and Techniques of Algorithmic Differentiation*. 2nd edition. Society for Industrial and Applied Mathematics (SIAM), Philadelphia, 2008. DOI: [10.1137/1.9780898717761](https://doi.org/10.1137/1.9780898717761).
+- Builds on:
+  - [EQ-NUM-ODE-001](numerics.md#eq-num-ode-001--explicit-one-step-methods) Explicit one-step methods (register Source, formula)
+- Used by:
+  - [EQ-NUM-ODE-007](numerics.md#eq-num-ode-007--reverse-sweep-through-the-fixed-step-rk4-flow) Reverse sweep through the fixed-step RK4 flow (register Meaning)
+  - [EQ-NUM-ODE-010](numerics.md#eq-num-ode-010--a-state-reset-at-the-located-event-of-a-fixed-step-rk4-flow-forward-and-reverse-derivative) A state reset at the located event of a fixed-step RK4 flow: forward and reverse derivative (register Source, formula)
 - Registry: [EQ-NUM-ODE-004](../equation-registry.md#eq-num-ode-004--exact-tangent-of-one-fixed-step-rk4-step)
 
 ### EQ-NUM-ODE-005 — Event-time and event-state sensitivity of a fixed-step RK4 flow
@@ -1377,6 +1618,12 @@ continuous event equation under the discrete flow approximation).
 - Source: derived here (ADR-0345); the Hermite interpolant and the Illinois
   root are [EQ-NUM-ODE-002]; the implicit function theorem is classical and
   was not read in this work.
+- Builds on:
+  - [EQ-NUM-ODE-002](numerics.md#eq-num-ode-002--event-location-inside-the-last-step) Event location inside the last step (register Source, formula; code `numerics.ode.event_sensitivity._locate` via `numerics.ode.fixed_step._hermite`)
+  - [EQ-NUM-ODE-006](numerics.md#eq-num-ode-006--refusal-rules-for-a-non-transversal-or-unresolved-event) Refusal rules for a non-transversal or unresolved event (register Domain)
+- Used by:
+  - [EQ-NUM-ODE-009](numerics.md#eq-num-ode-009--reverse-gradient-of-a-cost-at-the-terminal-event-of-a-fixed-step-rk4-flow) Reverse gradient of a cost at the terminal event of a fixed-step RK4 flow (register Meaning, Source; code `numerics.ode.event_adjoint._event_data` via `numerics.ode.event_sensitivity._Model.event_data`)
+  - [EQ-NUM-ODE-010](numerics.md#eq-num-ode-010--a-state-reset-at-the-located-event-of-a-fixed-step-rk4-flow-forward-and-reverse-derivative) A state reset at the located event of a fixed-step RK4 flow: forward and reverse derivative (register Source, formula)
 - Registry: [EQ-NUM-ODE-005](../equation-registry.md#eq-num-ode-005--event-time-and-event-state-sensitivity-of-a-fixed-step-rk4-flow)
 
 ### EQ-NUM-ODE-006 — Refusal rules for a non-transversal or unresolved event
@@ -1406,6 +1653,12 @@ cannot resolve) if `m < -b`, and as a touch if `-b <= m <= max(b, B)`.
   `numerics.UnresolvedEventError`.
 - Source: derived here (ADR-0345); the cubic Hermite basis is that of
   [EQ-NUM-ODE-002].
+- Builds on:
+  - [EQ-NUM-ODE-002](numerics.md#eq-num-ode-002--event-location-inside-the-last-step) Event location inside the last step (register Source; code `numerics.ode.event_sensitivity._locate` via `numerics.ode.fixed_step._hermite`)
+- Used by:
+  - [EQ-NUM-ODE-005](numerics.md#eq-num-ode-005--event-time-and-event-state-sensitivity-of-a-fixed-step-rk4-flow) Event-time and event-state sensitivity of a fixed-step RK4 flow (register Domain)
+  - [EQ-NUM-ODE-009](numerics.md#eq-num-ode-009--reverse-gradient-of-a-cost-at-the-terminal-event-of-a-fixed-step-rk4-flow) Reverse gradient of a cost at the terminal event of a fixed-step RK4 flow (register Domain)
+  - [EQ-NUM-ODE-010](numerics.md#eq-num-ode-010--a-state-reset-at-the-located-event-of-a-fixed-step-rk4-flow-forward-and-reverse-derivative) A state reset at the located event of a fixed-step RK4 flow: forward and reverse derivative (register Domain, formula; code `numerics.ode.event_reset._screen_post_run` via `numerics.ode.event_sensitivity._screen_step`)
 - Registry: [EQ-NUM-ODE-006](../equation-registry.md#eq-num-ode-006--refusal-rules-for-a-non-transversal-or-unresolved-event)
 
 ## `uncertis.numerics.ode.fixed_step`
@@ -1430,6 +1683,19 @@ Runge-Kutta `k_2 = f(t_n + h/2, y_n + h k_1 / 2)`,
   [REF-HAIRER-WANNER-1996, Section IV.2] for the stability region.
   - [REF-HAIRER-NORSETT-WANNER-1993](../references.md#ref-hairer-norsett-wanner-1993): Ernst Hairer, Syvert P. Nørsett, and Gerhard Wanner. *Solving Ordinary Differential Equations I: Nonstiff Problems*. Second revised edition. Springer Series in Computational Mathematics 8. Springer, Berlin, Heidelberg, 1993. ISBN 978-3-540-56670-0. DOI: [10.1007/978-3-540-78862-1](https://doi.org/10.1007/978-3-540-78862-1).
   - [REF-HAIRER-WANNER-1996](../references.md#ref-hairer-wanner-1996): Ernst Hairer and Gerhard Wanner. *Solving Ordinary Differential Equations II: Stiff and Differential-Algebraic Problems*. Second revised edition. Springer Series in Computational Mathematics 14. Springer, Berlin, Heidelberg, 1996. ISBN 978-3-540-60452-5. Section IV.2 gives the stability analysis of explicit Runge-Kutta methods, including the stability region `|1 + h lambda| <= 1` of explicit Euler.
+- Used by:
+  - [EQ-AERO-SRM-003](engineering.aerospace.md#eq-aero-srm-003--transient-chamber-gas-mass-balance-pressure-form) Transient chamber gas mass balance (pressure form) (register Meaning)
+  - [EQ-GEN-FM-002](stats.generative.md#eq-gen-fm-002--conditional-flow-matching-loss-and-the-sampling-ode) Conditional flow-matching loss and the sampling ODE (register Source; code `stats.generative.flow_matching.integrate_flow` via `numerics.ode.fixed_step.integrate_fixed_step`)
+  - [EQ-GEN-FM-004](stats.generative.md#eq-gen-fm-004--log-density-by-the-instantaneous-change-of-variables) Log-density by the instantaneous change of variables (register Meaning; code `stats.generative.flow_matching.flow_log_density` via `numerics.ode.fixed_step.integrate_fixed_step`)
+  - [EQ-INV-PLX-005](inverse.md#eq-inv-plx-005--forward-sensitivity-equations) Forward sensitivity equations (register Meaning)
+  - [EQ-NUM-ODE-002](numerics.md#eq-num-ode-002--event-location-inside-the-last-step) Event location inside the last step (register Meaning)
+  - [EQ-NUM-ODE-003](numerics.md#eq-num-ode-003--fixed-step-trajectory-over-a-fixed-horizon) Fixed-step trajectory over a fixed horizon (register Domain, formula; code `numerics.ode.fixed_step.integrate_fixed_step` via `numerics.ode.fixed_step._advance`)
+  - [EQ-NUM-ODE-004](numerics.md#eq-num-ode-004--exact-tangent-of-one-fixed-step-rk4-step) Exact tangent of one fixed-step RK4 step (register Source, formula)
+  - [EQ-NUM-ODE-007](numerics.md#eq-num-ode-007--reverse-sweep-through-the-fixed-step-rk4-flow) Reverse sweep through the fixed-step RK4 flow (register Source, formula; code `numerics.ode.adjoint.rk4_adjoint_gradient` via `numerics.ode.adjoint._forward_step`)
+  - [EQ-NUM-ODE-008](numerics.md#eq-num-ode-008--storage-and-work-of-uniform-checkpointing-for-the-rk4-reverse-sweep) Storage and work of uniform checkpointing for the RK4 reverse sweep (code `numerics.ode.adjoint.rk4_adjoint_gradient` via `numerics.ode.adjoint._forward_step`)
+  - [EQ-NUM-ODE-009](numerics.md#eq-num-ode-009--reverse-gradient-of-a-cost-at-the-terminal-event-of-a-fixed-step-rk4-flow) Reverse gradient of a cost at the terminal event of a fixed-step RK4 flow (register Source, formula)
+  - [EQ-NUM-ODE-010](numerics.md#eq-num-ode-010--a-state-reset-at-the-located-event-of-a-fixed-step-rk4-flow-forward-and-reverse-derivative) A state reset at the located event of a fixed-step RK4 flow: forward and reverse derivative (register Source, formula)
+  - [EQ-SUR-PIML-004](uq.surrogates.md#eq-sur-piml-004--hybrid-ode-with-an-rk4-shooting-loss) Hybrid ODE with an RK4 shooting loss (code `uq.surrogates.physics_informed.fit_hybrid_ode` via `uq.surrogates.physics_informed.fit_hybrid_ode.<locals>.loss`; uncertain)
 - Registry: [EQ-NUM-ODE-001](../equation-registry.md#eq-num-ode-001--explicit-one-step-methods)
 
 ### EQ-NUM-ODE-002 — Event location inside the last step
@@ -1454,6 +1720,13 @@ method; `t* = t_n + theta* h`, `y* = u(theta*)`.
   event location); [REF-DOWELL-JARRATT-1971] (Illinois method).
   - [REF-HAIRER-NORSETT-WANNER-1993](../references.md#ref-hairer-norsett-wanner-1993): Ernst Hairer, Syvert P. Nørsett, and Gerhard Wanner. *Solving Ordinary Differential Equations I: Nonstiff Problems*. Second revised edition. Springer Series in Computational Mathematics 8. Springer, Berlin, Heidelberg, 1993. ISBN 978-3-540-56670-0. DOI: [10.1007/978-3-540-78862-1](https://doi.org/10.1007/978-3-540-78862-1).
   - [REF-DOWELL-JARRATT-1971](../references.md#ref-dowell-jarratt-1971): M. Dowell and P. Jarratt. "A Modified Regula Falsi Method for Computing the Root of an Equation." *BIT Numerical Mathematics* 11, 168-174, 1971. The Illinois method: regula falsi that halves the retained end-point value when the same end is kept twice, restoring superlinear convergence. DOI: [10.1007/BF01934364](https://doi.org/10.1007/BF01934364).
+- Builds on:
+  - [EQ-NUM-ODE-001](numerics.md#eq-num-ode-001--explicit-one-step-methods) Explicit one-step methods (register Meaning)
+- Used by:
+  - [EQ-AERO-SRM-003](engineering.aerospace.md#eq-aero-srm-003--transient-chamber-gas-mass-balance-pressure-form) Transient chamber gas mass balance (pressure form) (register Meaning)
+  - [EQ-NUM-ODE-005](numerics.md#eq-num-ode-005--event-time-and-event-state-sensitivity-of-a-fixed-step-rk4-flow) Event-time and event-state sensitivity of a fixed-step RK4 flow (register Source, formula; code `numerics.ode.event_sensitivity._locate` via `numerics.ode.fixed_step._hermite`)
+  - [EQ-NUM-ODE-006](numerics.md#eq-num-ode-006--refusal-rules-for-a-non-transversal-or-unresolved-event) Refusal rules for a non-transversal or unresolved event (register Source; code `numerics.ode.event_sensitivity._locate` via `numerics.ode.fixed_step._hermite`)
+  - [EQ-NUM-ODE-009](numerics.md#eq-num-ode-009--reverse-gradient-of-a-cost-at-the-terminal-event-of-a-fixed-step-rk4-flow) Reverse gradient of a cost at the terminal event of a fixed-step RK4 flow (register Source, formula)
 - Registry: [EQ-NUM-ODE-002](../equation-registry.md#eq-num-ode-002--event-location-inside-the-last-step)
 
 ### EQ-NUM-ODE-003 — Fixed-step trajectory over a fixed horizon
@@ -1474,6 +1747,12 @@ is `(t_n, y_n)` for `n = 0..N`.
   [REF-GRIEWANK-WALTHER-2008, Chapter 3] for differentiating through it.
   - [REF-HAIRER-NORSETT-WANNER-1993](../references.md#ref-hairer-norsett-wanner-1993): Ernst Hairer, Syvert P. Nørsett, and Gerhard Wanner. *Solving Ordinary Differential Equations I: Nonstiff Problems*. Second revised edition. Springer Series in Computational Mathematics 8. Springer, Berlin, Heidelberg, 1993. ISBN 978-3-540-56670-0. DOI: [10.1007/978-3-540-78862-1](https://doi.org/10.1007/978-3-540-78862-1).
   - [REF-GRIEWANK-WALTHER-2008](../references.md#ref-griewank-walther-2008): Andreas Griewank and Andrea Walther. *Evaluating Derivatives: Principles and Techniques of Algorithmic Differentiation*. 2nd edition. Society for Industrial and Applied Mathematics (SIAM), Philadelphia, 2008. DOI: [10.1137/1.9780898717761](https://doi.org/10.1137/1.9780898717761).
+- Builds on:
+  - [EQ-NUM-ODE-001](numerics.md#eq-num-ode-001--explicit-one-step-methods) Explicit one-step methods (register Domain, formula; code `numerics.ode.fixed_step.integrate_fixed_step` via `numerics.ode.fixed_step._advance`)
+- Used by:
+  - [EQ-FILT-LORENZ-001](inverse.filtering.md#eq-filt-lorenz-001--lorenz-63-system) Lorenz-63 system (register Domain)
+  - [EQ-FILT-LORENZ-002](inverse.filtering.md#eq-filt-lorenz-002--lorenz-96-system) Lorenz-96 system (register Domain; code `inverse.filtering.benchmark_models.lorenz96` via `inverse.filtering.benchmark_models._assemble`)
+  - [EQ-INV-PLX-005](inverse.md#eq-inv-plx-005--forward-sensitivity-equations) Forward sensitivity equations (register Meaning)
 - Registry: [EQ-NUM-ODE-003](../equation-registry.md#eq-num-ode-003--fixed-step-trajectory-over-a-fixed-horizon)
 
 ## `uncertis.numerics.quadrature.composite`
@@ -1490,6 +1769,8 @@ where `h=(b-a)/n`.
 - Code: `numerics.composite_trapezoid`.
 - Source: [REF-DAVIS-RABINOWITZ-1984, Chapter 2].
   - [REF-DAVIS-RABINOWITZ-1984](../references.md#ref-davis-rabinowitz-1984): Philip J. Davis and Philip Rabinowitz. *Methods of Numerical Integration*. 2nd edition. Academic Press, 1984. ISBN 978-0-12-206360-2.
+- Used by:
+  - [EQ-NUM-SIMP-001](numerics.md#eq-num-simp-001--composite-simpson-rule) Composite Simpson rule (register Domain)
 - Registry: [EQ-NUM-TRAP-001](../equation-registry.md#eq-num-trap-001--composite-trapezoid-rule)
 
 ### EQ-NUM-SIMP-001 — Composite Simpson rule
@@ -1503,6 +1784,8 @@ where `h=(b-a)/n`.
 - Code: `numerics.composite_simpson`.
 - Source: [REF-DAVIS-RABINOWITZ-1984, Chapter 2].
   - [REF-DAVIS-RABINOWITZ-1984](../references.md#ref-davis-rabinowitz-1984): Philip J. Davis and Philip Rabinowitz. *Methods of Numerical Integration*. 2nd edition. Academic Press, 1984. ISBN 978-0-12-206360-2.
+- Builds on:
+  - [EQ-NUM-TRAP-001](numerics.md#eq-num-trap-001--composite-trapezoid-rule) Composite trapezoid rule (register Domain)
 - Registry: [EQ-NUM-SIMP-001](../equation-registry.md#eq-num-simp-001--composite-simpson-rule)
 
 ## `uncertis.numerics.quadrature.double_exponential`
@@ -1527,6 +1810,8 @@ abs_tol)`.
 - Source: [REF-TAKAHASI-MORI-1974].
   - [REF-TAKAHASI-MORI-1974](../references.md#ref-takahasi-mori-1974): Hidetosi Takahasi and Masatake Mori. "Double Exponential Formulas for Numerical Integration." *Publications of the Research Institute for Mathematical Sciences* 9(3), 721-741, 1974 (volume dated 1973/74). DOI: [10.2977/prims/1195192451](https://doi.org/10.2977/prims/1195192451).
 - Also names: [`stats.information`](stats.information.md), [`uq.validation`](uq.validation.md)
+- Used by:
+  - [EQ-VAL-SCORE-CRPS-009](uq.validation.md#eq-val-score-crps-009--crps-as-an-integral-of-quantile-scores) CRPS as an integral of quantile scores (code `uq.validation.scoring.crps_quadrature` via `numerics.quadrature.double_exponential.tanh_sinh`)
 - Registry: [EQ-VAL-QUAD-DE-001](../equation-registry.md#eq-val-quad-de-001--tanh-sinh-quadrature-on-0-1)
 
 ## `uncertis.numerics.quadrature.gauss_kronrod`
@@ -1549,6 +1834,9 @@ nodes `x_i`. With `I_abs = h sum w_i |f_i|` and
   - [REF-PIESSENS-QUADPACK-1983](../references.md#ref-piessens-quadpack-1983): Robert Piessens, Elise de Doncker-Kapenga, Christoph W. Überhuber, and David K. Kahaner. *QUADPACK: A Subroutine Package for Automatic Integration*. Springer Series in Computational Mathematics 1. Springer, 1983. DOI: [10.1007/978-3-642-61786-7](https://doi.org/10.1007/978-3-642-61786-7). The double-precision routine `dqk15.f` (Netlib, `netlib.org/quadpack`) holds the 33-digit G7-K15 constants used here.
   - [REF-KRONROD-1965](../references.md#ref-kronrod-1965): Aleksandr S. Kronrod. *Nodes and Weights of Quadrature Formulas: Sixteen-Place Tables*. Consultants Bureau, New York, 1965 (translated from the Russian edition, Nauka, Moscow, 1964).
   - [REF-LAURIE-1997](../references.md#ref-laurie-1997): Dirk P. Laurie. "Calculation of Gauss-Kronrod Quadrature Rules." *Mathematics of Computation* 66(219), 1133-1145, 1997. DOI: [10.1090/S0025-5718-97-00861-2](https://doi.org/10.1090/S0025-5718-97-00861-2).
+- Used by:
+  - [EQ-NUM-DE-001](numerics.md#eq-num-de-001--double-exponential-rules-on-general-ranges) Double-exponential rules on general ranges (code `numerics.quadrature.integration.integrate` via `numerics.quadrature.integration.integrate.<locals>.run_gauss_kronrod`)
+  - [EQ-NUM-QAG-001](numerics.md#eq-num-qag-001--globally-adaptive-bisection-and-the-qagi-substitution) Globally adaptive bisection and the QAGI substitution (register formula)
 - Registry: [EQ-NUM-GK15-001](../equation-registry.md#eq-num-gk15-001--gauss-kronrod-g7-k15-panel-and-quadpack-local-error)
 
 ### EQ-NUM-QAG-001 — Globally adaptive bisection and the QAGI substitution
@@ -1565,6 +1853,10 @@ the panel count reaches `limit`. Infinite ranges use
 - Code: `numerics.gauss_kronrod`, `numerics.integrate`.
 - Source: [REF-PIESSENS-QUADPACK-1983].
   - [REF-PIESSENS-QUADPACK-1983](../references.md#ref-piessens-quadpack-1983): Robert Piessens, Elise de Doncker-Kapenga, Christoph W. Überhuber, and David K. Kahaner. *QUADPACK: A Subroutine Package for Automatic Integration*. Springer Series in Computational Mathematics 1. Springer, 1983. DOI: [10.1007/978-3-642-61786-7](https://doi.org/10.1007/978-3-642-61786-7). The double-precision routine `dqk15.f` (Netlib, `netlib.org/quadpack`) holds the 33-digit G7-K15 constants used here.
+- Builds on:
+  - [EQ-NUM-GK15-001](numerics.md#eq-num-gk15-001--gauss-kronrod-g7-k15-panel-and-quadpack-local-error) Gauss-Kronrod G7-K15 panel and QUADPACK local error (register formula)
+- Used by:
+  - [EQ-NUM-DE-001](numerics.md#eq-num-de-001--double-exponential-rules-on-general-ranges) Double-exponential rules on general ranges (code `numerics.quadrature.integration.integrate` via `numerics.quadrature.integration.integrate.<locals>.miss`)
 - Registry: [EQ-NUM-QAG-001](../equation-registry.md#eq-num-qag-001--globally-adaptive-bisection-and-the-qagi-substitution)
 
 ## `uncertis.numerics.quadrature.transforms`
@@ -1595,6 +1887,9 @@ with decay rate `r` of `|f phi'|` there.
 - Source: [REF-TAKAHASI-MORI-1974], [REF-MORI-SUGIHARA-2001].
   - [REF-TAKAHASI-MORI-1974](../references.md#ref-takahasi-mori-1974): Hidetosi Takahasi and Masatake Mori. "Double Exponential Formulas for Numerical Integration." *Publications of the Research Institute for Mathematical Sciences* 9(3), 721-741, 1974 (volume dated 1973/74). DOI: [10.2977/prims/1195192451](https://doi.org/10.2977/prims/1195192451).
   - [REF-MORI-SUGIHARA-2001](../references.md#ref-mori-sugihara-2001): Masatake Mori and Masaaki Sugihara. "The Double-Exponential Transformation in Numerical Analysis." *Journal of Computational and Applied Mathematics* 127, 287-296, 2001. DOI: [10.1016/S0377-0427(00)00501-X](https://doi.org/10.1016/S0377-0427(00)00501-X).
+- Builds on:
+  - [EQ-NUM-GK15-001](numerics.md#eq-num-gk15-001--gauss-kronrod-g7-k15-panel-and-quadpack-local-error) Gauss-Kronrod G7-K15 panel and QUADPACK local error (code `numerics.quadrature.integration.integrate` via `numerics.quadrature.integration.integrate.<locals>.run_gauss_kronrod`)
+  - [EQ-NUM-QAG-001](numerics.md#eq-num-qag-001--globally-adaptive-bisection-and-the-qagi-substitution) Globally adaptive bisection and the QAGI substitution (code `numerics.quadrature.integration.integrate` via `numerics.quadrature.integration.integrate.<locals>.miss`)
 - Registry: [EQ-NUM-DE-001](../equation-registry.md#eq-num-de-001--double-exponential-rules-on-general-ranges)
 
 ## `uncertis.numerics.special._double_double`
@@ -1624,6 +1919,11 @@ errors of a few `2^-104`; `exp(x_h + x_l) = exp(x_h) (1 + x_l)`.
   - [REF-DEKKER-1971](../references.md#ref-dekker-1971): T. J. Dekker. "A Floating-Point Technique for Extending the Available Precision." *Numerische Mathematik* 18(3), 224-242, 1971. The exact product of two floats by splitting (with Veltkamp's splitting), the exact sum, and double-length addition, multiplication, and division. DOI: [10.1007/BF01397083](https://doi.org/10.1007/BF01397083).
   - [REF-HIGHAM-2002](../references.md#ref-higham-2002): Nicholas J. Higham. *Accuracy and Stability of Numerical Algorithms*. 2nd edition. Society for Industrial and Applied Mathematics (SIAM), 2002.
 - Also names: [`stats.distributions`](stats.distributions.md)
+- Used by:
+  - [EQ-DIST-NORM-007](stats.distributions.md#eq-dist-norm-007--normal-cdf-survival-and-log-tails-from-a-double-double-z) Normal CDF, survival, and log tails from a double-double z (register formula; code `stats.distributions._continuous.standardized_double_double` via `numerics.special._double_double.two_product`)
+  - [EQ-NUM-BETA-003](stats.distributions.md#eq-num-beta-003--double-double-prefactor-of-the-incomplete-beta-ratio) Double-double prefactor of the incomplete beta ratio (code `stats.distributions._special.beta_prefactor` via `numerics.special._double_double.dd_exp`)
+  - [EQ-NUM-DD-002](numerics.md#eq-num-dd-002--table-driven-double-double-logarithm-and-stirling-remainder) Table-driven double-double logarithm and Stirling remainder (code `numerics.special._double_double.dd_log1pmx` via `numerics.special._double_double.dd_add`; code `numerics.special._double_double.dd_stirling_error` via `numerics.special._double_double.dd_add`)
+  - [EQ-NUM-GAMMA-003](stats.distributions.md#eq-num-gamma-003--double-double-prefactor-of-the-incomplete-gamma-ratios) Double-double prefactor of the incomplete gamma ratios (register formula; code `stats.distributions._special.gamma_prefactor` via `numerics.special._double_double.dd_exp`)
 - Registry: [EQ-NUM-DD-001](../equation-registry.md#eq-num-dd-001--error-free-transformations-and-double-double-arithmetic)
 
 ### EQ-NUM-DD-002 — Table-driven double-double logarithm and Stirling remainder
@@ -1654,9 +1954,15 @@ sigma(z) - log prod_(k<n) (a + k)`.
   [REF-NIST-DLMF-GAMMA, Sections 5.5 and 5.11], [REF-DEKKER-1971],
   [REF-DIDONATO-MORRIS-1992].
   - [REF-NIST-DLMF-ELEMENTARY](../references.md#ref-nist-dlmf-elementary): NIST Digital Library of Mathematical Functions, Chapter 4, "Elementary Functions"; Section 4.24, "Inverse Trigonometric Functions: Further Properties." National Institute of Standards and Technology. [https://dlmf.nist.gov/4.24](https://dlmf.nist.gov/4.24).
-  - [REF-NIST-DLMF-GAMMA](../references.md#ref-nist-dlmf-gamma): NIST Digital Library of Mathematical Functions, Chapters 5 and 8, "Gamma Function" and "Incomplete Gamma and Related Functions." National Institute of Standards and Technology. [https://dlmf.nist.gov/8](https://dlmf.nist.gov/8).
+  - [REF-NIST-DLMF-GAMMA](../references.md#ref-nist-dlmf-gamma): NIST Digital Library of Mathematical Functions, Chapters 5 and 8, "Gamma Function" and "Incomplete Gamma and Related Functions." National Institute of Standards and Technology. [Chapter 5](https://dlmf.nist.gov/5) and [Chapter 8](https://dlmf.nist.gov/8).
   - [REF-DEKKER-1971](../references.md#ref-dekker-1971): T. J. Dekker. "A Floating-Point Technique for Extending the Available Precision." *Numerische Mathematik* 18(3), 224-242, 1971. The exact product of two floats by splitting (with Veltkamp's splitting), the exact sum, and double-length addition, multiplication, and division. DOI: [10.1007/BF01397083](https://doi.org/10.1007/BF01397083).
-  - [REF-DIDONATO-MORRIS-1992](../references.md#ref-didonato-morris-1992): Armido R. DiDonato and Alfred H. Morris, Jr. "Algorithm 708: Significant Digit Computation of the Incomplete Beta Function Ratios." *ACM Transactions on Mathematical Software* 18(3), 360-373, 1992. The functions `rlog1` (`x - log(1 + x)`), `bcorr`, and `algdiv` motivate the Stirling-difference prefactors used here.
+  - [REF-DIDONATO-MORRIS-1992](../references.md#ref-didonato-morris-1992): Armido R. DiDonato and Alfred H. Morris, Jr. "Algorithm 708: Significant Digit Computation of the Incomplete Beta Function Ratios." *ACM Transactions on Mathematical Software* 18(3), 360-373, 1992. The functions `rlog1` (`x - log(1 + x)`), `bcorr`, and `algdiv` motivate the Stirling-difference prefactors used here. DOI: [10.1145/131766.131776](https://doi.org/10.1145/131766.131776).
+- Builds on:
+  - [EQ-NUM-DD-001](numerics.md#eq-num-dd-001--error-free-transformations-and-double-double-arithmetic) Error-free transformations and double-double arithmetic (code `numerics.special._double_double.dd_log1pmx` via `numerics.special._double_double.dd_add`; code `numerics.special._double_double.dd_stirling_error` via `numerics.special._double_double.dd_add`)
+  - [EQ-NUM-STIRLING-001](stats.distributions.md#eq-num-stirling-001--stirling-difference-prefactors-for-large-parameters) Stirling-difference prefactors for large parameters (code `numerics.special._double_double.dd_stirling_error` via `numerics.special._double_double.stirling_error_float`)
+- Used by:
+  - [EQ-NUM-BETA-003](stats.distributions.md#eq-num-beta-003--double-double-prefactor-of-the-incomplete-beta-ratio) Double-double prefactor of the incomplete beta ratio (register formula)
+  - [EQ-NUM-GAMMA-003](stats.distributions.md#eq-num-gamma-003--double-double-prefactor-of-the-incomplete-gamma-ratios) Double-double prefactor of the incomplete gamma ratios (register formula)
 - Registry: [EQ-NUM-DD-002](../equation-registry.md#eq-num-dd-002--table-driven-double-double-logarithm-and-stirling-remainder)
 
 ### EQ-NUM-DD-003 — Complementary error function at a double-double argument
@@ -1675,6 +1981,9 @@ sigma(z) - log prod_(k<n) (a + k)`.
 - Source: [REF-NIST-DLMF, Sections 7.2 and 7.10] and [REF-DEKKER-1971].
   - [REF-NIST-DLMF](../references.md#ref-nist-dlmf): NIST Digital Library of Mathematical Functions, Chapter 7, "Error Functions, Dawson's and Fresnel Integrals." National Institute of Standards and Technology. [https://dlmf.nist.gov/7](https://dlmf.nist.gov/7).
   - [REF-DEKKER-1971](../references.md#ref-dekker-1971): T. J. Dekker. "A Floating-Point Technique for Extending the Available Precision." *Numerische Mathematik* 18(3), 224-242, 1971. The exact product of two floats by splitting (with Veltkamp's splitting), the exact sum, and double-length addition, multiplication, and division. DOI: [10.1007/BF01397083](https://doi.org/10.1007/BF01397083).
+- Used by:
+  - [EQ-DIST-NORM-007](stats.distributions.md#eq-dist-norm-007--normal-cdf-survival-and-log-tails-from-a-double-double-z) Normal CDF, survival, and log tails from a double-double z (register formula)
+  - [EQ-NUM-GAMMA-004](stats.distributions.md#eq-num-gamma-004--temmes-uniform-expansion-with-thirteen-coefficients) Temme's uniform expansion with thirteen coefficients (register formula; code `stats.distributions._special._gamma_temme` via `numerics.special._double_double.erfc_double_double`)
 - Registry: [EQ-NUM-DD-003](../equation-registry.md#eq-num-dd-003--complementary-error-function-at-a-double-double-argument)
 
 ## `uncertis.numerics.special.polygamma`
@@ -1690,5 +1999,11 @@ and `psi'(x) = 1/x + 1/(2x^2) + sum_(k=1..6) B_(2k)/x^(2k+1)`.
   equations; `log x - psi(x)` is returned without cancellation.
 - Code: `numerics.digamma`, `numerics.trigamma`, `numerics.log_minus_digamma`.
 - Source: [REF-NIST-DLMF-GAMMA, Sections 5.5, 5.11, and 5.15].
-  - [REF-NIST-DLMF-GAMMA](../references.md#ref-nist-dlmf-gamma): NIST Digital Library of Mathematical Functions, Chapters 5 and 8, "Gamma Function" and "Incomplete Gamma and Related Functions." National Institute of Standards and Technology. [https://dlmf.nist.gov/8](https://dlmf.nist.gov/8).
+  - [REF-NIST-DLMF-GAMMA](../references.md#ref-nist-dlmf-gamma): NIST Digital Library of Mathematical Functions, Chapters 5 and 8, "Gamma Function" and "Incomplete Gamma and Related Functions." National Institute of Standards and Technology. [Chapter 5](https://dlmf.nist.gov/5) and [Chapter 8](https://dlmf.nist.gov/8).
+- Used by:
+  - [EQ-DIST-DIR-004](stats.multivariate.md#eq-dist-dir-004--dirichlet-differential-entropy) Dirichlet differential entropy (register Domain)
+  - [EQ-DIST-DIR-007](stats.multivariate.md#eq-dist-dir-007--stirling-form-of-the-dirichlet-normalizer-and-entropy) Stirling form of the Dirichlet normalizer and entropy (register Domain)
+  - [EQ-INF-MLE-GAM-001](stats.inference.md#eq-inf-mle-gam-001--gamma-maximum-likelihood-equations) Gamma maximum-likelihood equations (code `stats.inference.estimation.continuous_mle.fit_gamma_mle` via `numerics.special.polygamma.log_minus_digamma`)
+  - [EQ-INFO-DH-003](stats.information.md#eq-info-dh-003--gamma-and-beta-differential-entropy) Gamma and beta differential entropy (code `stats.distributions._special.beta_entropy_nats` via `numerics.special.polygamma.log_minus_digamma`; code `stats.information.differential.gamma_entropy` via `numerics.special.polygamma.log_minus_digamma`)
+  - [EQ-MEAS-FUS-032](measurement.md#eq-meas-fus-032--degrees-of-freedom-m-step-by-root-finding) Degrees-of-freedom M-step by root finding (register Source)
 - Registry: [EQ-NUM-DIGAMMA-001](../equation-registry.md#eq-num-digamma-001--digamma-and-trigamma-functions)

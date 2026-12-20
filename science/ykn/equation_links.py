@@ -85,7 +85,32 @@ def resolve_equation(equation: str) -> dict:
         "subject": equation,
         "equation": location,
         "links": _artifact("relationships")["equation_links"].get(equation, []),
+        **_equation_neighbours(equation),
     }
+
+
+def _equation_neighbours(equation: str) -> dict[str, list[dict]]:
+    """Return the edges of the equation graph that end or start at ``equation``."""
+    node = f"equation:{equation}"
+    graph = _artifact("equation_graph")
+    reasons = _artifact("equation_graph.evidence")["edges"]
+    found: dict[str, list[dict]] = {"rests_on": [], "supports": []}
+    for edge in graph["edges"]:
+        if node not in (edge["from"], edge["to"]):
+            continue
+        key, other = (
+            ("rests_on", edge["from"])
+            if edge["to"] == node
+            else ("supports", edge["to"])
+        )
+        found[key].append(
+            {
+                **edge,
+                "node": other,
+                "reasons": reasons[f"{edge['from']} -> {edge['to']}"],
+            }
+        )
+    return found
 
 
 def resolve_attributions(symbol: str) -> dict:

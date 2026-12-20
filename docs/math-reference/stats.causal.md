@@ -107,6 +107,8 @@ groups whose cell at exposure `e` was estimated.
 - Code: `stats.causal.DiscreteCausalModel.joint`.
 - Source: [REF-PEARL-2009, Section 1.2].
   - [REF-PEARL-2009](../references.md#ref-pearl-2009): Judea Pearl. *Causality: Models, Reasoning, and Inference*. 2nd edition. Cambridge University Press, 2009.
+- Used by:
+  - [EQ-CAUSAL-TRUNC-001](stats.causal.md#eq-causal-trunc-001--truncated-factorization-under-intervention) Truncated factorization under intervention (register Domain)
 - Registry: [EQ-CAUSAL-FACT-001](../equation-registry.md#eq-causal-fact-001--markov-factorization-of-a-causal-bayesian-network)
 
 ### EQ-CAUSAL-TRUNC-001 — Truncated factorization under intervention
@@ -123,6 +125,8 @@ groups whose cell at exposure `e` was estimated.
 - Source: [REF-PEARL-2009, Section 3.2], [REF-HERNAN-ROBINS-2020, Chapter 6].
   - [REF-PEARL-2009](../references.md#ref-pearl-2009): Judea Pearl. *Causality: Models, Reasoning, and Inference*. 2nd edition. Cambridge University Press, 2009.
   - [REF-HERNAN-ROBINS-2020](../references.md#ref-hernan-robins-2020): Miguel A. Hernán and James M. Robins. *Causal Inference: What If*. Chapman and Hall/CRC, 2020.
+- Builds on:
+  - [EQ-CAUSAL-FACT-001](stats.causal.md#eq-causal-fact-001--markov-factorization-of-a-causal-bayesian-network) Markov factorization of a causal Bayesian network (register Domain)
 - Registry: [EQ-CAUSAL-TRUNC-001](../equation-registry.md#eq-causal-trunc-001--truncated-factorization-under-intervention)
 
 ### EQ-CAUSAL-ADJ-001 — Backdoor adjustment formula
@@ -139,6 +143,10 @@ groups whose cell at exposure `e` was estimated.
   [REF-HERNAN-ROBINS-2020, Chapter 2].
   - [REF-PEARL-2009](../references.md#ref-pearl-2009): Judea Pearl. *Causality: Models, Reasoning, and Inference*. 2nd edition. Cambridge University Press, 2009.
   - [REF-HERNAN-ROBINS-2020](../references.md#ref-hernan-robins-2020): Miguel A. Hernán and James M. Robins. *Causal Inference: What If*. Chapman and Hall/CRC, 2020.
+- Builds on:
+  - [EQ-CAUSAL-BD-001](stats.causal.md#eq-causal-bd-001--backdoor-criterion) Backdoor criterion (register Domain)
+- Used by:
+  - [EQ-CAUSAL-BD-001](stats.causal.md#eq-causal-bd-001--backdoor-criterion) Backdoor criterion (register Meaning)
 - Registry: [EQ-CAUSAL-ADJ-001](../equation-registry.md#eq-causal-adj-001--backdoor-adjustment-formula)
 
 ### EQ-CAUSAL-FD-001 — Frontdoor adjustment formula
@@ -152,6 +160,10 @@ groups whose cell at exposure `e` was estimated.
 - Code: `stats.causal.frontdoor_adjustment`.
 - Source: [REF-PEARL-2009, Theorem 3.3.4].
   - [REF-PEARL-2009](../references.md#ref-pearl-2009): Judea Pearl. *Causality: Models, Reasoning, and Inference*. 2nd edition. Cambridge University Press, 2009.
+- Builds on:
+  - [EQ-CAUSAL-FDC-001](stats.causal.md#eq-causal-fdc-001--frontdoor-criterion) Frontdoor criterion (register Domain)
+- Used by:
+  - [EQ-CAUSAL-FDC-001](stats.causal.md#eq-causal-fdc-001--frontdoor-criterion) Frontdoor criterion (register Meaning)
 - Registry: [EQ-CAUSAL-FD-001](../equation-registry.md#eq-causal-fd-001--frontdoor-adjustment-formula)
 
 ## `uncertis.stats.causal.double_ml`
@@ -172,6 +184,8 @@ the root of the pooled score `sum (Y~ - theta D~) D~ = 0`.
 - Code: `stats.causal.dml_partially_linear`.
 - Source: [REF-CHERNOZHUKOV-ET-AL-2018].
   - [REF-CHERNOZHUKOV-ET-AL-2018](../references.md#ref-chernozhukov-et-al-2018): Victor Chernozhukov, Denis Chetverikov, Mert Demirer, Esther Duflo, Christian Hansen, Whitney Newey, and James Robins. "Double/Debiased Machine Learning for Treatment and Structural Parameters." *The Econometrics Journal* 21(1), C1-C68, 2018. Neyman-orthogonal scores combined with cross-fitting give root-n consistent, asymptotically normal estimates of a low-dimensional parameter when the nuisance functions are estimated by machine-learning methods that converge slowly. DOI: [10.1111/ectj.12097](https://doi.org/10.1111/ectj.12097).
+- Used by:
+  - [EQ-CAUSAL-DML-002](stats.causal.md#eq-causal-dml-002--asymptotic-variance-of-the-partialling-out-estimator) Asymptotic variance of the partialling-out estimator (register Domain)
 - Registry: [EQ-CAUSAL-DML-001](../equation-registry.md#eq-causal-dml-001--partialling-out-estimator-of-the-partially-linear-model)
 
 ### EQ-CAUSAL-DML-002 — Asymptotic variance of the partialling-out estimator
@@ -187,6 +201,8 @@ the root of the pooled score `sum (Y~ - theta D~) D~ = 0`.
   `stats.causal.DoubleMLResult.confidence_interval`.
 - Source: [REF-CHERNOZHUKOV-ET-AL-2018].
   - [REF-CHERNOZHUKOV-ET-AL-2018](../references.md#ref-chernozhukov-et-al-2018): Victor Chernozhukov, Denis Chetverikov, Mert Demirer, Esther Duflo, Christian Hansen, Whitney Newey, and James Robins. "Double/Debiased Machine Learning for Treatment and Structural Parameters." *The Econometrics Journal* 21(1), C1-C68, 2018. Neyman-orthogonal scores combined with cross-fitting give root-n consistent, asymptotically normal estimates of a low-dimensional parameter when the nuisance functions are estimated by machine-learning methods that converge slowly. DOI: [10.1111/ectj.12097](https://doi.org/10.1111/ectj.12097).
+- Builds on:
+  - [EQ-CAUSAL-DML-001](stats.causal.md#eq-causal-dml-001--partialling-out-estimator-of-the-partially-linear-model) Partialling-out estimator of the partially linear model (register Domain)
 - Registry: [EQ-CAUSAL-DML-002](../equation-registry.md#eq-causal-dml-002--asymptotic-variance-of-the-partialling-out-estimator)
 
 ### EQ-CAUSAL-DML-003 — Cross-fitted augmented IPW average treatment effect
@@ -203,7 +219,9 @@ the folds not containing unit `i`; `tau = mean(psi)`,
 - Source: [REF-CHERNOZHUKOV-ET-AL-2018],
   [REF-ROBINS-ROTNITZKY-ZHAO-1994].
   - [REF-CHERNOZHUKOV-ET-AL-2018](../references.md#ref-chernozhukov-et-al-2018): Victor Chernozhukov, Denis Chetverikov, Mert Demirer, Esther Duflo, Christian Hansen, Whitney Newey, and James Robins. "Double/Debiased Machine Learning for Treatment and Structural Parameters." *The Econometrics Journal* 21(1), C1-C68, 2018. Neyman-orthogonal scores combined with cross-fitting give root-n consistent, asymptotically normal estimates of a low-dimensional parameter when the nuisance functions are estimated by machine-learning methods that converge slowly. DOI: [10.1111/ectj.12097](https://doi.org/10.1111/ectj.12097).
-  - [REF-ROBINS-ROTNITZKY-ZHAO-1994](../references.md#ref-robins-rotnitzky-zhao-1994): James M. Robins, Andrea Rotnitzky, and Lue Ping Zhao. "Estimation of Regression Coefficients When Some Regressors Are Not Always Observed." *Journal of the American Statistical Association* 89(427), 846-866, 1994.
+  - [REF-ROBINS-ROTNITZKY-ZHAO-1994](../references.md#ref-robins-rotnitzky-zhao-1994): James M. Robins, Andrea Rotnitzky, and Lue Ping Zhao. "Estimation of Regression Coefficients When Some Regressors Are Not Always Observed." *Journal of the American Statistical Association* 89(427), 846-866, 1994. DOI: [10.1080/01621459.1994.10476818](https://doi.org/10.1080/01621459.1994.10476818).
+- Builds on:
+  - [EQ-CAUSAL-AIPW-001](stats.causal.md#eq-causal-aipw-001--augmented-ipw-doubly-robust-estimator) Augmented IPW (doubly robust) estimator (register Meaning)
 - Registry: [EQ-CAUSAL-DML-003](../equation-registry.md#eq-causal-dml-003--cross-fitted-augmented-ipw-average-treatment-effect)
 
 ### EQ-CAUSAL-KNN-001 — k-nearest-neighbour regression
@@ -233,7 +251,14 @@ likelihood ([EQ-GLM-IRLS-001]).
 - Code: `stats.causal.fit_propensity_scores`, and internally `stats.causal.estimate_ipw`,
   `stats.causal.estimate_aipw`.
 - Source: [REF-ROSENBAUM-RUBIN-1983].
-  - [REF-ROSENBAUM-RUBIN-1983](../references.md#ref-rosenbaum-rubin-1983): Paul R. Rosenbaum and Donald B. Rubin. "The Central Role of the Propensity Score in Observational Studies for Causal Effects." *Biometrika* 70(1), 41-55, 1983.
+  - [REF-ROSENBAUM-RUBIN-1983](../references.md#ref-rosenbaum-rubin-1983): Paul R. Rosenbaum and Donald B. Rubin. "The Central Role of the Propensity Score in Observational Studies for Causal Effects." *Biometrika* 70(1), 41-55, 1983. DOI: [10.1093/biomet/70.1.41](https://doi.org/10.1093/biomet/70.1.41).
+- Builds on:
+  - [EQ-GLM-IRLS-001](stats.inference.md#eq-glm-irls-001--iteratively-reweighted-least-squares-fisher-scoring) Iteratively reweighted least squares (Fisher scoring) (register formula)
+- Used by:
+  - [EQ-CAUSAL-AIPW-001](stats.causal.md#eq-causal-aipw-001--augmented-ipw-doubly-robust-estimator) Augmented IPW (doubly robust) estimator (register Domain; code `stats.causal.effects.estimate_aipw` via `stats.causal.effects._propensity`)
+  - [EQ-CAUSAL-IPW-001](stats.causal.md#eq-causal-ipw-001--inverse-probability-weighted-ate) Inverse-probability-weighted ATE (code `stats.causal.effects.estimate_ipw` via `stats.causal.effects._propensity`)
+  - [EQ-CAUSAL-REG-001](stats.causal.md#eq-causal-reg-001--regression-adjustment-standardization) Regression adjustment (standardization) (code `stats.causal.effects.estimate_aipw` via `stats.causal.effects._propensity`)
+  - [EQ-CAUSAL-SW-001](stats.causal.md#eq-causal-sw-001--stabilized-weights) Stabilized weights (code `stats.causal.effects.estimate_ipw` via `stats.causal.effects._propensity`)
 - Registry: [EQ-CAUSAL-PS-001](../equation-registry.md#eq-causal-ps-001--logistic-propensity-score)
 
 ### EQ-CAUSAL-REG-001 — Regression adjustment (standardization)
@@ -251,6 +276,10 @@ fit of `Y` on `(1, X)` within arm `t`.
   [REF-IMBENS-RUBIN-2015, Chapter 12].
   - [REF-HERNAN-ROBINS-2020](../references.md#ref-hernan-robins-2020): Miguel A. Hernán and James M. Robins. *Causal Inference: What If*. Chapman and Hall/CRC, 2020.
   - [REF-IMBENS-RUBIN-2015](../references.md#ref-imbens-rubin-2015): Guido W. Imbens and Donald B. Rubin. *Causal Inference for Statistics, Social, and Biomedical Sciences: An Introduction*. Cambridge University Press, 2015.
+- Builds on:
+  - [EQ-CAUSAL-PS-001](stats.causal.md#eq-causal-ps-001--logistic-propensity-score) Logistic propensity score (code `stats.causal.effects.estimate_aipw` via `stats.causal.effects._propensity`)
+- Used by:
+  - [EQ-CAUSAL-AIPW-001](stats.causal.md#eq-causal-aipw-001--augmented-ipw-doubly-robust-estimator) Augmented IPW (doubly robust) estimator (register Domain)
 - Registry: [EQ-CAUSAL-REG-001](../equation-registry.md#eq-causal-reg-001--regression-adjustment-standardization)
 
 ### EQ-CAUSAL-IPW-001 — Inverse-probability-weighted ATE
@@ -270,6 +299,10 @@ with `a <= e_i <= 1 - a`.
   [REF-IMBENS-RUBIN-2015, Chapter 16].
   - [REF-HERNAN-ROBINS-2020](../references.md#ref-hernan-robins-2020): Miguel A. Hernán and James M. Robins. *Causal Inference: What If*. Chapman and Hall/CRC, 2020.
   - [REF-IMBENS-RUBIN-2015](../references.md#ref-imbens-rubin-2015): Guido W. Imbens and Donald B. Rubin. *Causal Inference for Statistics, Social, and Biomedical Sciences: An Introduction*. Cambridge University Press, 2015.
+- Builds on:
+  - [EQ-CAUSAL-PS-001](stats.causal.md#eq-causal-ps-001--logistic-propensity-score) Logistic propensity score (code `stats.causal.effects.estimate_ipw` via `stats.causal.effects._propensity`)
+- Used by:
+  - [EQ-CAUSAL-SW-001](stats.causal.md#eq-causal-sw-001--stabilized-weights) Stabilized weights (register Domain, formula)
 - Registry: [EQ-CAUSAL-IPW-001](../equation-registry.md#eq-causal-ipw-001--inverse-probability-weighted-ate)
 
 ### EQ-CAUSAL-SW-001 — Stabilized weights
@@ -283,6 +316,9 @@ with `a <= e_i <= 1 - a`.
 - Code: `stats.causal.estimate_ipw` with `stabilized=True`.
 - Source: [REF-HERNAN-ROBINS-2020, Chapter 12].
   - [REF-HERNAN-ROBINS-2020](../references.md#ref-hernan-robins-2020): Miguel A. Hernán and James M. Robins. *Causal Inference: What If*. Chapman and Hall/CRC, 2020.
+- Builds on:
+  - [EQ-CAUSAL-IPW-001](stats.causal.md#eq-causal-ipw-001--inverse-probability-weighted-ate) Inverse-probability-weighted ATE (register Domain, formula)
+  - [EQ-CAUSAL-PS-001](stats.causal.md#eq-causal-ps-001--logistic-propensity-score) Logistic propensity score (code `stats.causal.effects.estimate_ipw` via `stats.causal.effects._propensity`)
 - Registry: [EQ-CAUSAL-SW-001](../equation-registry.md#eq-causal-sw-001--stabilized-weights)
 
 ### EQ-CAUSAL-AIPW-001 — Augmented IPW (doubly robust) estimator
@@ -297,8 +333,13 @@ with `a <= e_i <= 1 - a`.
 - Code: `stats.causal.estimate_aipw`.
 - Source: [REF-ROBINS-ROTNITZKY-ZHAO-1994],
   [REF-HERNAN-ROBINS-2020, Chapter 13].
-  - [REF-ROBINS-ROTNITZKY-ZHAO-1994](../references.md#ref-robins-rotnitzky-zhao-1994): James M. Robins, Andrea Rotnitzky, and Lue Ping Zhao. "Estimation of Regression Coefficients When Some Regressors Are Not Always Observed." *Journal of the American Statistical Association* 89(427), 846-866, 1994.
+  - [REF-ROBINS-ROTNITZKY-ZHAO-1994](../references.md#ref-robins-rotnitzky-zhao-1994): James M. Robins, Andrea Rotnitzky, and Lue Ping Zhao. "Estimation of Regression Coefficients When Some Regressors Are Not Always Observed." *Journal of the American Statistical Association* 89(427), 846-866, 1994. DOI: [10.1080/01621459.1994.10476818](https://doi.org/10.1080/01621459.1994.10476818).
   - [REF-HERNAN-ROBINS-2020](../references.md#ref-hernan-robins-2020): Miguel A. Hernán and James M. Robins. *Causal Inference: What If*. Chapman and Hall/CRC, 2020.
+- Builds on:
+  - [EQ-CAUSAL-PS-001](stats.causal.md#eq-causal-ps-001--logistic-propensity-score) Logistic propensity score (register Domain; code `stats.causal.effects.estimate_aipw` via `stats.causal.effects._propensity`)
+  - [EQ-CAUSAL-REG-001](stats.causal.md#eq-causal-reg-001--regression-adjustment-standardization) Regression adjustment (standardization) (register Domain)
+- Used by:
+  - [EQ-CAUSAL-DML-003](stats.causal.md#eq-causal-dml-003--cross-fitted-augmented-ipw-average-treatment-effect) Cross-fitted augmented IPW average treatment effect (register Meaning)
 - Registry: [EQ-CAUSAL-AIPW-001](../equation-registry.md#eq-causal-aipw-001--augmented-ipw-doubly-robust-estimator)
 
 ### EQ-CAUSAL-SMD-001 — Standardized mean difference
@@ -331,7 +372,9 @@ and delete `Z`.
 - Code: `stats.causal.CausalGraph.is_d_separated`.
 - Source: [REF-PEARL-2009, Section 1.2.3], [REF-LAURITZEN-ETAL-1990].
   - [REF-PEARL-2009](../references.md#ref-pearl-2009): Judea Pearl. *Causality: Models, Reasoning, and Inference*. 2nd edition. Cambridge University Press, 2009.
-  - [REF-LAURITZEN-ETAL-1990](../references.md#ref-lauritzen-etal-1990): S. L. Lauritzen, A. P. Dawid, B. N. Larsen, and H.-G. Leimer. "Independence Properties of Directed Markov Fields." *Networks* 20(5), 491-505, 1990.
+  - [REF-LAURITZEN-ETAL-1990](../references.md#ref-lauritzen-etal-1990): S. L. Lauritzen, A. P. Dawid, B. N. Larsen, and H.-G. Leimer. "Independence Properties of Directed Markov Fields." *Networks* 20(5), 491-505, 1990. DOI: [10.1002/net.3230200503](https://doi.org/10.1002/net.3230200503).
+- Used by:
+  - [EQ-CAUSAL-BD-001](stats.causal.md#eq-causal-bd-001--backdoor-criterion) Backdoor criterion (register Domain)
 - Registry: [EQ-CAUSAL-DSEP-001](../equation-registry.md#eq-causal-dsep-001--d-separation-via-the-moralized-ancestral-graph)
 
 ### EQ-CAUSAL-BD-001 — Backdoor criterion
@@ -348,7 +391,12 @@ edges leaving `X` removed). Every minimal such `Z` lies in
 - Source: [REF-PEARL-2009, Definition 3.3.1 and Theorem 3.3.2],
   [REF-LAURITZEN-ETAL-1990].
   - [REF-PEARL-2009](../references.md#ref-pearl-2009): Judea Pearl. *Causality: Models, Reasoning, and Inference*. 2nd edition. Cambridge University Press, 2009.
-  - [REF-LAURITZEN-ETAL-1990](../references.md#ref-lauritzen-etal-1990): S. L. Lauritzen, A. P. Dawid, B. N. Larsen, and H.-G. Leimer. "Independence Properties of Directed Markov Fields." *Networks* 20(5), 491-505, 1990.
+  - [REF-LAURITZEN-ETAL-1990](../references.md#ref-lauritzen-etal-1990): S. L. Lauritzen, A. P. Dawid, B. N. Larsen, and H.-G. Leimer. "Independence Properties of Directed Markov Fields." *Networks* 20(5), 491-505, 1990. DOI: [10.1002/net.3230200503](https://doi.org/10.1002/net.3230200503).
+- Builds on:
+  - [EQ-CAUSAL-ADJ-001](stats.causal.md#eq-causal-adj-001--backdoor-adjustment-formula) Backdoor adjustment formula (register Meaning)
+  - [EQ-CAUSAL-DSEP-001](stats.causal.md#eq-causal-dsep-001--d-separation-via-the-moralized-ancestral-graph) d-separation via the moralized ancestral graph (register Domain)
+- Used by:
+  - [EQ-CAUSAL-ADJ-001](stats.causal.md#eq-causal-adj-001--backdoor-adjustment-formula) Backdoor adjustment formula (register Domain)
 - Registry: [EQ-CAUSAL-BD-001](../equation-registry.md#eq-causal-bd-001--backdoor-criterion)
 
 ### EQ-CAUSAL-FDC-001 — Frontdoor criterion
@@ -364,6 +412,10 @@ directed path `X -> ... -> Y` meets `M`; (ii) `X _||_ M` in
 - Code: `stats.causal.satisfies_frontdoor`.
 - Source: [REF-PEARL-2009, Definition 3.3.3 and Theorem 3.3.4].
   - [REF-PEARL-2009](../references.md#ref-pearl-2009): Judea Pearl. *Causality: Models, Reasoning, and Inference*. 2nd edition. Cambridge University Press, 2009.
+- Builds on:
+  - [EQ-CAUSAL-FD-001](stats.causal.md#eq-causal-fd-001--frontdoor-adjustment-formula) Frontdoor adjustment formula (register Meaning)
+- Used by:
+  - [EQ-CAUSAL-FD-001](stats.causal.md#eq-causal-fd-001--frontdoor-adjustment-formula) Frontdoor adjustment formula (register Domain)
 - Registry: [EQ-CAUSAL-FDC-001](../equation-registry.md#eq-causal-fdc-001--frontdoor-criterion)
 
 ## `uncertis.stats.causal.instrumental`
@@ -389,6 +441,8 @@ ratio `(E[Y|Z=1] - E[Y|Z=0]) / (E[D|Z=1] - E[D|Z=0])`.
   it was checked against a direct matrix computation, not against a
   source text.
   - [REF-HERNAN-ROBINS-2020](../references.md#ref-hernan-robins-2020): Miguel A. Hernán and James M. Robins. *Causal Inference: What If*. Chapman and Hall/CRC, 2020.
+- Used by:
+  - [EQ-CAUSAL-IV-002](stats.causal.md#eq-causal-iv-002--heteroskedasticity-robust-covariance-of-2sls) Heteroskedasticity-robust covariance of 2SLS (register Domain)
 - Registry: [EQ-CAUSAL-IV-001](../equation-registry.md#eq-causal-iv-001--two-stage-least-squares)
 
 ### EQ-CAUSAL-IV-002 — Heteroskedasticity-robust covariance of 2SLS
@@ -404,7 +458,9 @@ ratio `(E[Y|Z=1] - E[Y|Z=0]) / (E[D|Z=1] - E[D|Z=0])`.
   `stats.causal.InstrumentalVariablesResult.confidence_interval`.
 - Source: [REF-WHITE-1980] (heteroskedasticity-consistent covariance),
   applied to the second-stage regressors.
-  - [REF-WHITE-1980](../references.md#ref-white-1980): Halbert White. "A Heteroskedasticity-Consistent Covariance Matrix Estimator and a Direct Test for Heteroskedasticity." *Econometrica* 48(4), 817-838, 1980.
+  - [REF-WHITE-1980](../references.md#ref-white-1980): Halbert White. "A Heteroskedasticity-Consistent Covariance Matrix Estimator and a Direct Test for Heteroskedasticity." *Econometrica* 48(4), 817-838, 1980. DOI: [10.2307/1912934](https://doi.org/10.2307/1912934).
+- Builds on:
+  - [EQ-CAUSAL-IV-001](stats.causal.md#eq-causal-iv-001--two-stage-least-squares) Two-stage least squares (register Domain)
 - Registry: [EQ-CAUSAL-IV-002](../equation-registry.md#eq-causal-iv-002--heteroskedasticity-robust-covariance-of-2sls)
 
 ### EQ-CAUSAL-IV-003 — First-stage F statistic of the excluded instruments
@@ -461,6 +517,10 @@ with `se` and `df` from the short regression.
 - Source: [REF-CINELLI-HAZLETT-2020]; re-derived from the least-squares
   algebra and confirmed to `1e-12` by omitting a simulated confounder.
   - [REF-CINELLI-HAZLETT-2020](../references.md#ref-cinelli-hazlett-2020): Carlos Cinelli and Chad Hazlett. "Making Sense of Sensitivity: Extending Omitted Variable Bias." *Journal of the Royal Statistical Society: Series B (Statistical Methodology)* 82(1), 39-67, 2020. Omitted-variable bias of a regression coefficient in terms of partial R-squared values, and the robustness value. DOI: [10.1111/rssb.12348](https://doi.org/10.1111/rssb.12348).
+- Used by:
+  - [EQ-CAUSAL-OVB-003](stats.causal.md#eq-causal-ovb-003--robustness-value) Robustness value (register Source)
+  - [EQ-CAUSAL-OVB-004](stats.causal.md#eq-causal-ovb-004--standard-error-and-t-statistic-adjusted-for-a-confounder) Standard error and t statistic adjusted for a confounder (register formula; code `stats.causal.omitted_variable_bias.adjust_for_confounder` via `stats.causal.omitted_variable_bias.omitted_variable_bias`)
+  - [EQ-CAUSAL-OVB-005](stats.causal.md#eq-causal-ovb-005--robustness-value-for-statistical-significance) Robustness value for statistical significance (register Meaning, Source)
 - Registry: [EQ-CAUSAL-OVB-002](../equation-registry.md#eq-causal-ovb-002--omitted-variable-bias-in-partial-r-squared-form)
 
 ### EQ-CAUSAL-OVB-003 — Robustness value
@@ -477,6 +537,10 @@ the positive root of `R^2 + f_q^2 R - f_q^2 = 0`, i.e. of
 - Source: [REF-CINELLI-HAZLETT-2020]; follows from [EQ-CAUSAL-OVB-002] with
   equal strengths.
   - [REF-CINELLI-HAZLETT-2020](../references.md#ref-cinelli-hazlett-2020): Carlos Cinelli and Chad Hazlett. "Making Sense of Sensitivity: Extending Omitted Variable Bias." *Journal of the Royal Statistical Society: Series B (Statistical Methodology)* 82(1), 39-67, 2020. Omitted-variable bias of a regression coefficient in terms of partial R-squared values, and the robustness value. DOI: [10.1111/rssb.12348](https://doi.org/10.1111/rssb.12348).
+- Builds on:
+  - [EQ-CAUSAL-OVB-002](stats.causal.md#eq-causal-ovb-002--omitted-variable-bias-in-partial-r-squared-form) Omitted-variable bias in partial R-squared form (register Source)
+- Used by:
+  - [EQ-CAUSAL-OVB-005](stats.causal.md#eq-causal-ovb-005--robustness-value-for-statistical-significance) Robustness value for statistical significance (register formula)
 - Registry: [EQ-CAUSAL-OVB-003](../equation-registry.md#eq-causal-ovb-003--robustness-value)
 
 ### EQ-CAUSAL-OVB-004 — Standard error and t statistic adjusted for a confounder
@@ -493,6 +557,10 @@ sqrt(df / (df - 1))`, `tau = tau_res -+ |bias|` ([EQ-CAUSAL-OVB-002]),
   `RSS_long = RSS_short (1 - R^2_{Y~Z|D,X})` and
   `SS(D | X, Z) = SS(D | X)(1 - R^2_{D~Z|X})`.
   - [REF-CINELLI-HAZLETT-2020](../references.md#ref-cinelli-hazlett-2020): Carlos Cinelli and Chad Hazlett. "Making Sense of Sensitivity: Extending Omitted Variable Bias." *Journal of the Royal Statistical Society: Series B (Statistical Methodology)* 82(1), 39-67, 2020. Omitted-variable bias of a regression coefficient in terms of partial R-squared values, and the robustness value. DOI: [10.1111/rssb.12348](https://doi.org/10.1111/rssb.12348).
+- Builds on:
+  - [EQ-CAUSAL-OVB-002](stats.causal.md#eq-causal-ovb-002--omitted-variable-bias-in-partial-r-squared-form) Omitted-variable bias in partial R-squared form (register formula; code `stats.causal.omitted_variable_bias.adjust_for_confounder` via `stats.causal.omitted_variable_bias.omitted_variable_bias`)
+- Used by:
+  - [EQ-CAUSAL-OVB-005](stats.causal.md#eq-causal-ovb-005--robustness-value-for-statistical-significance) Robustness value for statistical significance (register Meaning, Source)
 - Registry: [EQ-CAUSAL-OVB-004](../equation-registry.md#eq-causal-ovb-004--standard-error-and-t-statistic-adjusted-for-a-confounder)
 
 ### EQ-CAUSAL-OVB-005 — Robustness value for statistical significance
@@ -522,6 +590,10 @@ With `f_q = q |t_D| / sqrt(df)` and `f* = t*_{alpha, df-1} / sqrt(df - 1)`
   [EQ-CAUSAL-OVB-002] and [EQ-CAUSAL-OVB-004] and checked by a grid search
   over both strengths.
   - [REF-CINELLI-HAZLETT-2020](../references.md#ref-cinelli-hazlett-2020): Carlos Cinelli and Chad Hazlett. "Making Sense of Sensitivity: Extending Omitted Variable Bias." *Journal of the Royal Statistical Society: Series B (Statistical Methodology)* 82(1), 39-67, 2020. Omitted-variable bias of a regression coefficient in terms of partial R-squared values, and the robustness value. DOI: [10.1111/rssb.12348](https://doi.org/10.1111/rssb.12348).
+- Builds on:
+  - [EQ-CAUSAL-OVB-002](stats.causal.md#eq-causal-ovb-002--omitted-variable-bias-in-partial-r-squared-form) Omitted-variable bias in partial R-squared form (register Meaning, Source)
+  - [EQ-CAUSAL-OVB-003](stats.causal.md#eq-causal-ovb-003--robustness-value) Robustness value (register formula)
+  - [EQ-CAUSAL-OVB-004](stats.causal.md#eq-causal-ovb-004--standard-error-and-t-statistic-adjusted-for-a-confounder) Standard error and t statistic adjusted for a confounder (register Meaning, Source)
 - Registry: [EQ-CAUSAL-OVB-005](../equation-registry.md#eq-causal-ovb-005--robustness-value-for-statistical-significance)
 
 ## `uncertis.stats.causal.sensitivity`
@@ -537,7 +609,10 @@ interval contains one.
   have with both treatment and outcome to explain the estimate away.
 - Code: `stats.causal.e_value`.
 - Source: [REF-VANDERWEELE-DING-2017].
-  - [REF-VANDERWEELE-DING-2017](../references.md#ref-vanderweele-ding-2017): Tyler J. VanderWeele and Peng Ding. "Sensitivity Analysis in Observational Research: Introducing the E-Value." *Annals of Internal Medicine* 167(4), 268-274, 2017.
+  - [REF-VANDERWEELE-DING-2017](../references.md#ref-vanderweele-ding-2017): Tyler J. VanderWeele and Peng Ding. "Sensitivity Analysis in Observational Research: Introducing the E-Value." *Annals of Internal Medicine* 167(4), 268-274, 2017. DOI: [10.7326/m16-2607](https://doi.org/10.7326/m16-2607).
+- Used by:
+  - [EQ-CAUSAL-BIAS-001](stats.causal.md#eq-causal-bias-001--bounding-factor-for-unmeasured-confounding) Bounding factor for unmeasured confounding (register formula)
+  - [EQ-CAUSAL-RRAPPROX-001](stats.causal.md#eq-causal-rrapprox-001--approximate-conversions-to-the-risk-ratio-scale) Approximate conversions to the risk-ratio scale (register Meaning)
 - Registry: [EQ-CAUSAL-EVALUE-001](../equation-registry.md#eq-causal-evalue-001--e-value)
 
 ### EQ-CAUSAL-BIAS-001 — Bounding factor for unmeasured confounding
@@ -550,7 +625,9 @@ interval contains one.
   can inflate a risk ratio.
 - Code: `stats.causal.confounding_bias_factor`.
 - Source: [REF-VANDERWEELE-DING-2017].
-  - [REF-VANDERWEELE-DING-2017](../references.md#ref-vanderweele-ding-2017): Tyler J. VanderWeele and Peng Ding. "Sensitivity Analysis in Observational Research: Introducing the E-Value." *Annals of Internal Medicine* 167(4), 268-274, 2017.
+  - [REF-VANDERWEELE-DING-2017](../references.md#ref-vanderweele-ding-2017): Tyler J. VanderWeele and Peng Ding. "Sensitivity Analysis in Observational Research: Introducing the E-Value." *Annals of Internal Medicine* 167(4), 268-274, 2017. DOI: [10.7326/m16-2607](https://doi.org/10.7326/m16-2607).
+- Builds on:
+  - [EQ-CAUSAL-EVALUE-001](stats.causal.md#eq-causal-evalue-001--e-value) E-value (register formula)
 - Registry: [EQ-CAUSAL-BIAS-001](../equation-registry.md#eq-causal-bias-001--bounding-factor-for-unmeasured-confounding)
 
 ### EQ-CAUSAL-RRAPPROX-001 — Approximate conversions to the risk-ratio scale
@@ -565,7 +642,9 @@ interval contains one.
 - Code: `stats.causal.risk_ratio_from_odds_ratio`,
   `stats.causal.risk_ratio_from_standardized_difference`.
 - Source: [REF-VANDERWEELE-DING-2017].
-  - [REF-VANDERWEELE-DING-2017](../references.md#ref-vanderweele-ding-2017): Tyler J. VanderWeele and Peng Ding. "Sensitivity Analysis in Observational Research: Introducing the E-Value." *Annals of Internal Medicine* 167(4), 268-274, 2017.
+  - [REF-VANDERWEELE-DING-2017](../references.md#ref-vanderweele-ding-2017): Tyler J. VanderWeele and Peng Ding. "Sensitivity Analysis in Observational Research: Introducing the E-Value." *Annals of Internal Medicine* 167(4), 268-274, 2017. DOI: [10.7326/m16-2607](https://doi.org/10.7326/m16-2607).
+- Builds on:
+  - [EQ-CAUSAL-EVALUE-001](stats.causal.md#eq-causal-evalue-001--e-value) E-value (register Meaning)
 - Registry: [EQ-CAUSAL-RRAPPROX-001](../equation-registry.md#eq-causal-rrapprox-001--approximate-conversions-to-the-risk-ratio-scale)
 
 ## `uncertis.stats.causal.synthetic_control`

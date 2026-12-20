@@ -36,6 +36,8 @@ classical parameters `sigma = 10`, `rho = 28`, `beta = 8/3`. Fixed points
 - Code: `inverse.filtering.lorenz63_rhs`, `inverse.filtering.lorenz63`.
 - Source: [REF-LORENZ-1963, Equations 25-27 and Section 7].
   - [REF-LORENZ-1963](../references.md#ref-lorenz-1963): Edward N. Lorenz. "Deterministic Nonperiodic Flow." *Journal of the Atmospheric Sciences* 20(2), 130-141, 1963. The three-variable convection model with `sigma = 10`, `b = 8/3`, `r = 28` and the time step `0.01`. DOI: [10.1175/1520-0469(1963)020<0130:DNF>2.0.CO;2](https://doi.org/10.1175/1520-0469(1963)020%3C0130:DNF%3E2.0.CO;2).
+- Builds on:
+  - [EQ-NUM-ODE-003](numerics.md#eq-num-ode-003--fixed-step-trajectory-over-a-fixed-horizon) Fixed-step trajectory over a fixed horizon (register Domain)
 - Registry: [EQ-FILT-LORENZ-001](../equation-registry.md#eq-filt-lorenz-001--lorenz-63-system)
 
 ### EQ-FILT-LORENZ-002 — Lorenz-96 system
@@ -54,6 +56,8 @@ step of `0.05` time units (six hours).
   [REF-LORENZ-EMANUEL-1998, Equation 1] (`J = 40`, `F = 8`).
   - [REF-LORENZ-2006](../references.md#ref-lorenz-2006): Edward N. Lorenz. "Predictability -- A Problem Partly Solved." In Tim Palmer and Renate Hagedorn (eds.), *Predictability of Weather and Climate*, Chapter 3, 40-58. Cambridge University Press, Cambridge, 2006. First presented at the ECMWF Seminar on Predictability, 4-8 September 1995 (proceedings vol. 1, 1-18); the cyclic model with forcing `F` integrated by fourth-order Runge-Kutta with the step `0.05` (six hours). DOI: [10.1017/CBO9780511617652.004](https://doi.org/10.1017/CBO9780511617652.004).
   - [REF-LORENZ-EMANUEL-1998](../references.md#ref-lorenz-emanuel-1998): Edward N. Lorenz and Kerry A. Emanuel. "Optimal Sites for Supplementary Weather Observations: Simulation with a Small Model." *Journal of the Atmospheric Sciences* 55(3), 399-414, 1998. The setting `J = 40`, `F = 8`, Runge-Kutta step `0.05`. DOI: [10.1175/1520-0469(1998)055<0399:OSFSWO>2.0.CO;2](https://doi.org/10.1175/1520-0469(1998)055%3C0399:OSFSWO%3E2.0.CO;2).
+- Builds on:
+  - [EQ-NUM-ODE-003](numerics.md#eq-num-ode-003--fixed-step-trajectory-over-a-fixed-horizon) Fixed-step trajectory over a fixed horizon (register Domain; code `inverse.filtering.benchmark_models.lorenz96` via `inverse.filtering.benchmark_models._assemble`)
 - Registry: [EQ-FILT-LORENZ-002](../equation-registry.md#eq-filt-lorenz-002--lorenz-96-system)
 
 ## `uncertis.inverse.filtering.consistency`
@@ -115,7 +119,7 @@ approximately `chi2(L)`.
 - Code: `inverse.filtering.innovation_whiteness_test`.
 - Source: [REF-BAR-SHALOM-LI-KIRUBARAJAN-2001], [REF-LJUNG-BOX-1978].
   - [REF-BAR-SHALOM-LI-KIRUBARAJAN-2001](../references.md#ref-bar-shalom-li-kirubarajan-2001): Yaakov Bar-Shalom, X. Rong Li, and Thiagalingam Kirubarajan. *Estimation with Applications to Tracking and Navigation*. Wiley, 2001.
-  - [REF-LJUNG-BOX-1978](../references.md#ref-ljung-box-1978): G. M. Ljung and G. E. P. Box. "On a Measure of Lack of Fit in Time Series Models." *Biometrika* 65(2), 297-303, 1978.
+  - [REF-LJUNG-BOX-1978](../references.md#ref-ljung-box-1978): G. M. Ljung and G. E. P. Box. "On a Measure of Lack of Fit in Time Series Models." *Biometrika* 65(2), 297-303, 1978. DOI: [10.1093/biomet/65.2.297](https://doi.org/10.1093/biomet/65.2.297).
 - Registry: [EQ-FILT-WHITE-001](../equation-registry.md#eq-filt-white-001--innovation-autocorrelation-and-portmanteau-statistic)
 
 ### EQ-FILT-REALISM-001 — Covariance scale factor and its confidence interval
@@ -137,8 +141,10 @@ then `N n s / c ~ chi2(N n)` and
   `test="cramer-von-mises"`),
   [REF-HORWOOD-ETAL-2014] (not opened), [REF-BAR-SHALOM-LI-KIRUBARAJAN-2001].
   - [REF-NASA-CARA-HANDBOOK](../references.md#ref-nasa-cara-handbook): *NASA Spacecraft Conjunction Assessment and Collision Avoidance Best Practices Handbook*, Office of the Chief Engineer, NASA/SP-20230002470 Rev 1, February 2023 ([ntrs.nasa.gov](https://ntrs.nasa.gov/citations/20230002470)), and its Appendix N, "Pc Calculation Approaches", update of 20 March 2024 ([ntrs.nasa.gov](https://ntrs.nasa.gov/citations/20240003468)). Opened and read: Appendix I of the handbook (position errors normalised by the covariance, the squared Mahalanobis distance compared with a chi-square law of three degrees of freedom, the first-moment test whose expected value is 3 and from which a single scale factor is read, empirical-distribution-function tests with the Cramer-von Mises statistic recommended over Anderson-Darling because of outliers in practice, resampling to a standard sample size, and p-value thresholds of 5, 2 and 1 percent), Section M.4 (probability dilution, with the term and the maximum probability attributed to Alfano 2005b), and Appendix N (Eq. N-1, the disc integral of Foster and Estes, and Eq. N-2, the error-function form attributed to Alfano 2005a). No threshold or factor of the handbook is encoded in this library; the realism procedure is compared in ADR-0140.
-  - [REF-HORWOOD-ETAL-2014](../references.md#ref-horwood-etal-2014): J. T. Horwood, J. M. Aristoff, N. Singh, A. B. Poore, and M. D. Hejduk. "Beyond covariance realism: a new metric for uncertainty realism." *Proceedings of SPIE* 9092 (Signal and Data Processing of Small Targets), 2014. Bibliographic details confirmed from a citing software documentation page; the paper was not opened (a search found only a related 2016 working-group report by the same group, which could not be retrieved). Cited for the idea of judging a covariance by the distribution of squared Mahalanobis distances against a chi-square law; the procedure of [REF-NASA-CARA-HANDBOOK] (Appendix I) was read instead.
+  - [REF-HORWOOD-ETAL-2014](../references.md#ref-horwood-etal-2014): J. T. Horwood, J. M. Aristoff, N. Singh, A. B. Poore, and M. D. Hejduk. "Beyond covariance realism: a new metric for uncertainty realism." *Proceedings of SPIE* 9092 (Signal and Data Processing of Small Targets), 2014. Bibliographic details confirmed from a citing software documentation page; the paper was not opened (a search found only a related 2016 working-group report by the same group, which could not be retrieved). Cited for the idea of judging a covariance by the distribution of squared Mahalanobis distances against a chi-square law; the procedure of [REF-NASA-CARA-HANDBOOK] (Appendix I) was read instead. DOI: [10.1117/12.2054268](https://doi.org/10.1117/12.2054268).
   - [REF-BAR-SHALOM-LI-KIRUBARAJAN-2001](../references.md#ref-bar-shalom-li-kirubarajan-2001): Yaakov Bar-Shalom, X. Rong Li, and Thiagalingam Kirubarajan. *Estimation with Applications to Tracking and Navigation*. Wiley, 2001.
+- Builds on:
+  - [EQ-INF-GOF-CVM-004](stats.inference.md#eq-inf-gof-cvm-004--finite-n-cramer-von-mises-approximation) Finite-n Cramer-von Mises approximation (register Domain; code `inverse.filtering.consistency.covariance_realism` via `stats.inference.testing.edf.cramer_von_mises_test`)
 - Registry: [EQ-FILT-REALISM-001](../equation-registry.md#eq-filt-realism-001--covariance-scale-factor-and-its-confidence-interval)
 
 ## `uncertis.inverse.filtering.extended`
@@ -159,6 +165,13 @@ then `N n s / c ~ chi2(N n)` and
 - Source: [REF-SARKKA-2013, Chapter 5] and [REF-SIMON-2006, Chapter 13].
   - [REF-SARKKA-2013](../references.md#ref-sarkka-2013): Simo Särkkä. *Bayesian Filtering and Smoothing*. Institute of Mathematical Statistics Textbooks. Cambridge University Press, 2013.
   - [REF-SIMON-2006](../references.md#ref-simon-2006): Dan Simon. *Optimal State Estimation: Kalman, H-infinity, and Nonlinear Approaches*. Wiley, 2006.
+- Builds on:
+  - [EQ-FILT-KF-002](inverse.filtering.md#eq-filt-kf-002--kalman-measurement-update) Kalman measurement update (register formula)
+  - [EQ-FILT-KF-003](inverse.filtering.md#eq-filt-kf-003--joseph-form-covariance-update) Joseph-form covariance update (register formula)
+  - [EQ-FILT-SSM-002](inverse.filtering.md#eq-filt-ssm-002--nonlinear-additive-noise-state-space-model) Nonlinear additive-noise state-space model (register Domain)
+  - [EQ-OPT-FD-001](numerics.optimize.md#eq-opt-fd-001--central-difference-derivative) Central difference derivative (register Domain)
+- Used by:
+  - [EQ-FILT-EKF-002](inverse.filtering.md#eq-filt-ekf-002--score-of-the-extended-kalman-filter-objective) Score of the extended Kalman filter objective (register Meaning, formula)
 - Registry: [EQ-FILT-EKF-001](../equation-registry.md#eq-filt-ekf-001--extended-kalman-filter-linearization)
 
 ### EQ-FILT-UKF-001 — Scaled unscented transform
@@ -177,6 +190,8 @@ then `N n s / c ~ chi2(N n)` and
 - Source: [REF-JULIER-UHLMANN-2004] and [REF-SARKKA-2013, Chapter 5].
   - [REF-JULIER-UHLMANN-2004](../references.md#ref-julier-uhlmann-2004): Simon J. Julier and Jeffrey K. Uhlmann. "Unscented Filtering and Nonlinear Estimation." *Proceedings of the IEEE* 92(3), 401-422, 2004. DOI: [10.1109/JPROC.2003.823141](https://doi.org/10.1109/JPROC.2003.823141).
   - [REF-SARKKA-2013](../references.md#ref-sarkka-2013): Simo Särkkä. *Bayesian Filtering and Smoothing*. Institute of Mathematical Statistics Textbooks. Cambridge University Press, 2013.
+- Used by:
+  - [EQ-FILT-UKF-002](inverse.filtering.md#eq-filt-ukf-002--unscented-kalman-filter-step) Unscented Kalman filter step (register formula; code `inverse.filtering.extended.unscented_update` via `inverse.filtering.extended.unscented_transform`)
 - Registry: [EQ-FILT-UKF-001](../equation-registry.md#eq-filt-ukf-001--scaled-unscented-transform)
 
 ### EQ-FILT-UKF-002 — Unscented Kalman filter step
@@ -192,6 +207,8 @@ Prediction: [EQ-FILT-UKF-001] on `f` plus `Q`. Update: [EQ-FILT-UKF-001] on
 - Source: [REF-JULIER-UHLMANN-2004] and [REF-SARKKA-2013, Chapter 5].
   - [REF-JULIER-UHLMANN-2004](../references.md#ref-julier-uhlmann-2004): Simon J. Julier and Jeffrey K. Uhlmann. "Unscented Filtering and Nonlinear Estimation." *Proceedings of the IEEE* 92(3), 401-422, 2004. DOI: [10.1109/JPROC.2003.823141](https://doi.org/10.1109/JPROC.2003.823141).
   - [REF-SARKKA-2013](../references.md#ref-sarkka-2013): Simo Särkkä. *Bayesian Filtering and Smoothing*. Institute of Mathematical Statistics Textbooks. Cambridge University Press, 2013.
+- Builds on:
+  - [EQ-FILT-UKF-001](inverse.filtering.md#eq-filt-ukf-001--scaled-unscented-transform) Scaled unscented transform (register formula; code `inverse.filtering.extended.unscented_update` via `inverse.filtering.extended.unscented_transform`)
 - Registry: [EQ-FILT-UKF-002](../equation-registry.md#eq-filt-ukf-002--unscented-kalman-filter-step)
 
 ## `uncertis.inverse.filtering.extended_score`
@@ -223,6 +240,10 @@ the same rules for the gain and the Joseph form.
   ([REF-GRIEWANK-WALTHER-2008, Chapter 3], classical, not read for this entry).
   Experimental, no novelty is claimed.
   - [REF-GRIEWANK-WALTHER-2008](../references.md#ref-griewank-walther-2008): Andreas Griewank and Andrea Walther. *Evaluating Derivatives: Principles and Techniques of Algorithmic Differentiation*. 2nd edition. Society for Industrial and Applied Mathematics (SIAM), Philadelphia, 2008. DOI: [10.1137/1.9780898717761](https://doi.org/10.1137/1.9780898717761).
+- Builds on:
+  - [EQ-FILT-EKF-001](inverse.filtering.md#eq-filt-ekf-001--extended-kalman-filter-linearization) Extended Kalman filter linearization (register Meaning, formula)
+  - [EQ-FILT-KF-006](inverse.filtering.md#eq-filt-kf-006--dual-number-derivatives-of-the-objects-of-a-state-space-model) Dual-number derivatives of the objects of a state-space model (register Meaning)
+  - [EQ-MEAS-DES-092](inverse.filtering.md#eq-meas-des-092--score-and-log-likelihood-of-one-record-with-parameters-in-every-object) Score and log-likelihood of one record with parameters in every object (register Meaning)
 - Registry: [EQ-FILT-EKF-002](../equation-registry.md#eq-filt-ekf-002--score-of-the-extended-kalman-filter-objective)
 
 ## `uncertis.inverse.filtering.gaussian_mixture`
@@ -246,8 +267,8 @@ minimised over symmetric positive weights with `h^2 sum_i w_i i^2 = 1 - s^2`.
   [REF-DEMARS-BISHOP-JAH-2013], paper not read; second moment 0.9548 as
   printed) and Table I of [REF-HUBER-ETAL-2008] (second moment 0.9273).
   - [REF-ZANETTI-ETAL-PREPRINT](../references.md#ref-zanetti-etal-preprint): Renato Zanetti, Kyle J. DeMars, Derek Tuggle, Kristen Michaelson, and Maaninee Gupta. "Uncertainty Quantification Using Directional Splitting and Gaussian Mixture Models with Applications to Orbital Dynamics." AAS preprint, undated (hosted at sites.utexas.edu/near, file PreprintPaperUpload_872_0725025709.pdf). Opened and read. Cited for its description of splitting by L2 minimisation [REF-DEMARS-BISHOP-JAH-2013], Kullback-Leibler minimisation and moment matching; for its Table 2 (the three-component library of DeMars et al.) and Table 3 (a three-component library found by minimising the Kullback-Leibler divergence under the mean and variance constraints: weights 0.1616701997, 0.6766596007, 0.1616701997, offsets plus or minus 1.0908000117, standard deviation 0.78439476713), which satisfy this library's spacing relation to nine digits and are used in the tests; and for the reference details of [REF-SORENSON-ALSPACH-1971], [REF-HUBER-ETAL-2008] and [REF-VITTALDEV-RUSSELL-2016].
-  - [REF-DEMARS-BISHOP-JAH-2013](../references.md#ref-demars-bishop-jah-2013): Kyle J. DeMars, Robert H. Bishop, and Moriba K. Jah. "Entropy-Based Approach for Uncertainty Propagation of Nonlinear Dynamical Systems." *Journal of Guidance, Control, and Dynamics* 36(4), 1047-1057, 2013. Bibliographic details confirmed from the Marquette and Missouri S&T repository records and from the reference list of [REF-ZANETTI-ETAL-PREPRINT]; the full text was not read. The preprint, which was read, describes it as splitting a component along its direction of maximum uncertainty when a differential-entropy criterion is exceeded, with the splitting weights found by minimising an L2 distance, and prints its three-component library in its Table 2 (weights 0.2252, 0.5496, 0.2252, offsets plus or minus 1.0575, standard deviation 0.6716), whose second moment as printed is 0.9548, not one. The splitting weights of `inverse.filtering.univariate_splitting` are computed by L2 minimisation with the variance condition imposed, not taken from the paper.
-  - [REF-HUBER-ETAL-2008](../references.md#ref-huber-etal-2008): Marco F. Huber, Tim Bailey, Hugh Durrant-Whyte, and Uwe D. Hanebeck. "On Entropy Approximation for Gaussian Mixture Random Vectors." *IEEE International Conference on Multisensor Fusion and Integration for Intelligent Systems*, 181-188, 2008. Opened and read from the author's page (details agree with the reference list of [REF-ZANETTI-ETAL-PREPRINT]): the entropy approximation by component-wise Taylor expansion with component splitting, and Table I, a four-component splitting library of equal-variance components (weights 0.1274, 0.3726, 0.3726, 0.1274, offsets plus or minus 0.4497 and plus or minus 1.4131, standard deviation 0.5175) which the paper takes from Hanebeck, Briechle and Rauh (2003) without stating its objective; its second moment as printed is 0.9273. Cited for the idea of replacing a Gaussian by an equal-variance mixture; this library computes its own library by L2 minimisation with the variance condition imposed.
+  - [REF-DEMARS-BISHOP-JAH-2013](../references.md#ref-demars-bishop-jah-2013): Kyle J. DeMars, Robert H. Bishop, and Moriba K. Jah. "Entropy-Based Approach for Uncertainty Propagation of Nonlinear Dynamical Systems." *Journal of Guidance, Control, and Dynamics* 36(4), 1047-1057, 2013. Bibliographic details confirmed from the Marquette and Missouri S&T repository records and from the reference list of [REF-ZANETTI-ETAL-PREPRINT]; the full text was not read. The preprint, which was read, describes it as splitting a component along its direction of maximum uncertainty when a differential-entropy criterion is exceeded, with the splitting weights found by minimising an L2 distance, and prints its three-component library in its Table 2 (weights 0.2252, 0.5496, 0.2252, offsets plus or minus 1.0575, standard deviation 0.6716), whose second moment as printed is 0.9548, not one. The splitting weights of `inverse.filtering.univariate_splitting` are computed by L2 minimisation with the variance condition imposed, not taken from the paper. DOI: [10.2514/1.58987](https://doi.org/10.2514/1.58987).
+  - [REF-HUBER-ETAL-2008](../references.md#ref-huber-etal-2008): Marco F. Huber, Tim Bailey, Hugh Durrant-Whyte, and Uwe D. Hanebeck. "On Entropy Approximation for Gaussian Mixture Random Vectors." *IEEE International Conference on Multisensor Fusion and Integration for Intelligent Systems*, 181-188, 2008. Opened and read from the author's page (details agree with the reference list of [REF-ZANETTI-ETAL-PREPRINT]): the entropy approximation by component-wise Taylor expansion with component splitting, and Table I, a four-component splitting library of equal-variance components (weights 0.1274, 0.3726, 0.3726, 0.1274, offsets plus or minus 0.4497 and plus or minus 1.4131, standard deviation 0.5175) which the paper takes from Hanebeck, Briechle and Rauh (2003) without stating its objective; its second moment as printed is 0.9273. Cited for the idea of replacing a Gaussian by an equal-variance mixture; this library computes its own library by L2 minimisation with the variance condition imposed. DOI: [10.1109/mfi.2008.4648062](https://doi.org/10.1109/mfi.2008.4648062).
 - Registry: [EQ-FILT-GMSPLIT-001](../equation-registry.md#eq-filt-gmsplit-001--univariate-gaussian-splitting-by-l2-minimisation)
 
 ### EQ-FILT-GMSPLIT-002 — Multivariate split along a direction
@@ -261,8 +282,8 @@ minimised over symmetric positive weights with `h^2 sum_i w_i i^2 = 1 - s^2`.
   are untouched, and `sum_i w_i h_i^2 = 1 - s^2` restores the covariance.
 - Code: `inverse.filtering.split_gaussian`.
 - Source: [REF-DEMARS-BISHOP-JAH-2013], [REF-VITTALDEV-RUSSELL-2016].
-  - [REF-DEMARS-BISHOP-JAH-2013](../references.md#ref-demars-bishop-jah-2013): Kyle J. DeMars, Robert H. Bishop, and Moriba K. Jah. "Entropy-Based Approach for Uncertainty Propagation of Nonlinear Dynamical Systems." *Journal of Guidance, Control, and Dynamics* 36(4), 1047-1057, 2013. Bibliographic details confirmed from the Marquette and Missouri S&T repository records and from the reference list of [REF-ZANETTI-ETAL-PREPRINT]; the full text was not read. The preprint, which was read, describes it as splitting a component along its direction of maximum uncertainty when a differential-entropy criterion is exceeded, with the splitting weights found by minimising an L2 distance, and prints its three-component library in its Table 2 (weights 0.2252, 0.5496, 0.2252, offsets plus or minus 1.0575, standard deviation 0.6716), whose second moment as printed is 0.9548, not one. The splitting weights of `inverse.filtering.univariate_splitting` are computed by L2 minimisation with the variance condition imposed, not taken from the paper.
-  - [REF-VITTALDEV-RUSSELL-2016](../references.md#ref-vittaldev-russell-2016): Vivek Vittaldev and Ryan P. Russell. "Space Object Collision Probability Using Multidirectional Gaussian Mixture Models." *Journal of Guidance, Control, and Dynamics* 39(9), 2163-2169, 2016. A search confirmed the related dissertation chapter by the same authors but not the journal volume and pages; unconfirmed bibliographically and not read. The reference list of [REF-ZANETTI-ETAL-PREPRINT] gives a different paper by the same authors, "Multidirectional Gaussian mixture models for nonlinear uncertainty propagation", Computer Modeling in Engineering & Sciences 111(1), 83-117, 2016, which it describes as combining a power law with the L2 norm for splitting. Cited for splitting a Gaussian along several directions.
+  - [REF-DEMARS-BISHOP-JAH-2013](../references.md#ref-demars-bishop-jah-2013): Kyle J. DeMars, Robert H. Bishop, and Moriba K. Jah. "Entropy-Based Approach for Uncertainty Propagation of Nonlinear Dynamical Systems." *Journal of Guidance, Control, and Dynamics* 36(4), 1047-1057, 2013. Bibliographic details confirmed from the Marquette and Missouri S&T repository records and from the reference list of [REF-ZANETTI-ETAL-PREPRINT]; the full text was not read. The preprint, which was read, describes it as splitting a component along its direction of maximum uncertainty when a differential-entropy criterion is exceeded, with the splitting weights found by minimising an L2 distance, and prints its three-component library in its Table 2 (weights 0.2252, 0.5496, 0.2252, offsets plus or minus 1.0575, standard deviation 0.6716), whose second moment as printed is 0.9548, not one. The splitting weights of `inverse.filtering.univariate_splitting` are computed by L2 minimisation with the variance condition imposed, not taken from the paper. DOI: [10.2514/1.58987](https://doi.org/10.2514/1.58987).
+  - [REF-VITTALDEV-RUSSELL-2016](../references.md#ref-vittaldev-russell-2016): Vivek Vittaldev and Ryan P. Russell. "Space Object Collision Probability Using Multidirectional Gaussian Mixture Models." *Journal of Guidance, Control, and Dynamics* 39(9), 2163-2169, 2016. A search confirmed the related dissertation chapter by the same authors but not the journal volume and pages; unconfirmed bibliographically and not read. The reference list of [REF-ZANETTI-ETAL-PREPRINT] gives a different paper by the same authors, "Multidirectional Gaussian mixture models for nonlinear uncertainty propagation", Computer Modeling in Engineering & Sciences 111(1), 83-117, 2016, which it describes as combining a power law with the L2 norm for splitting. Cited for splitting a Gaussian along several directions. DOI: [10.2514/1.g001610](https://doi.org/10.2514/1.g001610).
 - Registry: [EQ-FILT-GMSPLIT-002](../equation-registry.md#eq-filt-gmsplit-002--multivariate-split-along-a-direction)
 
 ### EQ-FILT-GMPROP-001 — Mixture moments and component-wise unscented propagation
@@ -281,6 +302,8 @@ transform of `N(m_i, C_i)`.
 - Source: [REF-SORENSON-ALSPACH-1971], [REF-JULIER-UHLMANN-2004].
   - [REF-SORENSON-ALSPACH-1971](../references.md#ref-sorenson-alspach-1971): H. W. Sorenson and D. L. Alspach. "Recursive Bayesian estimation using Gaussian sums." *Automatica* 7(4), 465-479, 1971. Bibliographic details confirmed from the reference list of [REF-ZANETTI-ETAL-PREPRINT]; the paper was not opened. Cited for the Gaussian-sum representation of a non-Gaussian density. The moment formulas of a mixture used here are elementary (law of total expectation and variance).
   - [REF-JULIER-UHLMANN-2004](../references.md#ref-julier-uhlmann-2004): Simon J. Julier and Jeffrey K. Uhlmann. "Unscented Filtering and Nonlinear Estimation." *Proceedings of the IEEE* 92(3), 401-422, 2004. DOI: [10.1109/JPROC.2003.823141](https://doi.org/10.1109/JPROC.2003.823141).
+- Builds on:
+  - [EQ-FILT-GMPROP-002](inverse.filtering.md#eq-filt-gmprop-002--relative-curvature-index-of-a-map-over-a-gaussian) Relative curvature index of a map over a Gaussian (code `inverse.filtering.gaussian_mixture.propagate_gaussian_mixture_procedure` via `inverse.filtering.gaussian_mixture._curvature_index`)
 - Registry: [EQ-FILT-GMPROP-001](../equation-registry.md#eq-filt-gmprop-001--mixture-moments-and-component-wise-unscented-propagation)
 
 ### EQ-FILT-GMPROP-002 — Relative curvature index of a map over a Gaussian
@@ -297,7 +320,9 @@ transform of `N(m_i, C_i)`.
   `inverse.filtering.gaussian_mixture._curvature_index`.
 - Source: [REF-JULIER-UHLMANN-2004], [REF-DEMARS-BISHOP-JAH-2013].
   - [REF-JULIER-UHLMANN-2004](../references.md#ref-julier-uhlmann-2004): Simon J. Julier and Jeffrey K. Uhlmann. "Unscented Filtering and Nonlinear Estimation." *Proceedings of the IEEE* 92(3), 401-422, 2004. DOI: [10.1109/JPROC.2003.823141](https://doi.org/10.1109/JPROC.2003.823141).
-  - [REF-DEMARS-BISHOP-JAH-2013](../references.md#ref-demars-bishop-jah-2013): Kyle J. DeMars, Robert H. Bishop, and Moriba K. Jah. "Entropy-Based Approach for Uncertainty Propagation of Nonlinear Dynamical Systems." *Journal of Guidance, Control, and Dynamics* 36(4), 1047-1057, 2013. Bibliographic details confirmed from the Marquette and Missouri S&T repository records and from the reference list of [REF-ZANETTI-ETAL-PREPRINT]; the full text was not read. The preprint, which was read, describes it as splitting a component along its direction of maximum uncertainty when a differential-entropy criterion is exceeded, with the splitting weights found by minimising an L2 distance, and prints its three-component library in its Table 2 (weights 0.2252, 0.5496, 0.2252, offsets plus or minus 1.0575, standard deviation 0.6716), whose second moment as printed is 0.9548, not one. The splitting weights of `inverse.filtering.univariate_splitting` are computed by L2 minimisation with the variance condition imposed, not taken from the paper.
+  - [REF-DEMARS-BISHOP-JAH-2013](../references.md#ref-demars-bishop-jah-2013): Kyle J. DeMars, Robert H. Bishop, and Moriba K. Jah. "Entropy-Based Approach for Uncertainty Propagation of Nonlinear Dynamical Systems." *Journal of Guidance, Control, and Dynamics* 36(4), 1047-1057, 2013. Bibliographic details confirmed from the Marquette and Missouri S&T repository records and from the reference list of [REF-ZANETTI-ETAL-PREPRINT]; the full text was not read. The preprint, which was read, describes it as splitting a component along its direction of maximum uncertainty when a differential-entropy criterion is exceeded, with the splitting weights found by minimising an L2 distance, and prints its three-component library in its Table 2 (weights 0.2252, 0.5496, 0.2252, offsets plus or minus 1.0575, standard deviation 0.6716), whose second moment as printed is 0.9548, not one. The splitting weights of `inverse.filtering.univariate_splitting` are computed by L2 minimisation with the variance condition imposed, not taken from the paper. DOI: [10.2514/1.58987](https://doi.org/10.2514/1.58987).
+- Used by:
+  - [EQ-FILT-GMPROP-001](inverse.filtering.md#eq-filt-gmprop-001--mixture-moments-and-component-wise-unscented-propagation) Mixture moments and component-wise unscented propagation (code `inverse.filtering.gaussian_mixture.propagate_gaussian_mixture_procedure` via `inverse.filtering.gaussian_mixture._curvature_index`)
 - Registry: [EQ-FILT-GMPROP-002](../equation-registry.md#eq-filt-gmprop-002--relative-curvature-index-of-a-map-over-a-gaussian)
 
 ## `uncertis.inverse.filtering.kalman`
@@ -318,6 +343,12 @@ update (Bayes): `p(x_k|y_1:k) ∝ p(y_k|x_k) p(x_k|y_1:k-1)`.
 - Source: [REF-SARKKA-2013, Chapter 4].
   - [REF-SARKKA-2013](../references.md#ref-sarkka-2013): Simo Särkkä. *Bayesian Filtering and Smoothing*. Institute of Mathematical Statistics Textbooks. Cambridge University Press, 2013.
 - Also names: [`inverse.assimilation`](inverse.assimilation.md)
+- Builds on:
+  - [EQ-FILT-KF-002](inverse.filtering.md#eq-filt-kf-002--kalman-measurement-update) Kalman measurement update (code `inverse.filtering.kalman.kalman_filter` via `inverse.filtering.kalman.kalman_update`)
+  - [EQ-FILT-KF-003](inverse.filtering.md#eq-filt-kf-003--joseph-form-covariance-update) Joseph-form covariance update (code `inverse.filtering.kalman.kalman_filter` via `inverse.filtering.kalman.kalman_update`)
+  - [EQ-FILT-KF-004](inverse.filtering.md#eq-filt-kf-004--innovation-form-log-marginal-likelihood) Innovation-form log marginal likelihood (code `inverse.filtering.kalman.kalman_filter` via `inverse.filtering.kalman.kalman_update`)
+  - [EQ-FILT-PF-002](inverse.filtering.md#eq-filt-pf-002--effective-sample-size) Effective sample size (code `inverse.filtering.particle.bootstrap_particle_filter` via `inverse.filtering.particle.effective_sample_size`)
+  - [EQ-FILT-PF-003](inverse.filtering.md#eq-filt-pf-003--systematic-resampling) Systematic resampling (code `inverse.filtering.particle.bootstrap_particle_filter` via `inverse.filtering.particle.systematic_resample`)
 - Registry: [EQ-FILT-BAYES-001](../equation-registry.md#eq-filt-bayes-001--sequential-bayesian-filtering-recursion)
 
 ### EQ-FILT-KF-001 — Kalman prediction (covariance propagation)
@@ -331,6 +362,15 @@ update (Bayes): `p(x_k|y_1:k) ∝ p(y_k|x_k) p(x_k|y_1:k-1)`.
 - Source: [REF-KALMAN-1960] and [REF-SARKKA-2013, Chapter 4].
   - [REF-KALMAN-1960](../references.md#ref-kalman-1960): R. E. Kalman. "A New Approach to Linear Filtering and Prediction Problems." *Transactions of the ASME, Journal of Basic Engineering* 82(1), 35-45, 1960. DOI: [10.1115/1.3662552](https://doi.org/10.1115/1.3662552).
   - [REF-SARKKA-2013](../references.md#ref-sarkka-2013): Simo Särkkä. *Bayesian Filtering and Smoothing*. Institute of Mathematical Statistics Textbooks. Cambridge University Press, 2013.
+- Builds on:
+  - [EQ-FILT-KF-002](inverse.filtering.md#eq-filt-kf-002--kalman-measurement-update) Kalman measurement update (code `inverse.filtering.kalman.kalman_filter` via `inverse.filtering.kalman.kalman_update`)
+  - [EQ-FILT-KF-003](inverse.filtering.md#eq-filt-kf-003--joseph-form-covariance-update) Joseph-form covariance update (code `inverse.filtering.kalman.kalman_filter` via `inverse.filtering.kalman.kalman_update`)
+  - [EQ-FILT-KF-004](inverse.filtering.md#eq-filt-kf-004--innovation-form-log-marginal-likelihood) Innovation-form log marginal likelihood (code `inverse.filtering.kalman.kalman_filter` via `inverse.filtering.kalman.kalman_update`)
+  - [EQ-FILT-SSM-001](inverse.filtering.md#eq-filt-ssm-001--linear-gaussian-state-space-model) Linear-Gaussian state-space model (register Domain)
+- Used by:
+  - [EQ-MEAS-DES-060](inverse.filtering.md#eq-meas-des-060--derivative-of-the-kalman-covariance-recursion-with-respect-to-a-parameter) Derivative of the Kalman covariance recursion with respect to a parameter (register Meaning)
+  - [EQ-MEAS-DES-090](inverse.filtering.md#eq-meas-des-090--derivative-of-the-kalman-recursion-with-a-parameter-in-the-observation-matrix-and-the-prior) Derivative of the Kalman recursion with a parameter in the observation matrix and the prior (register Source)
+  - [EQ-MEAS-FUS-009](measurement.md#eq-meas-fus-009--nis-and-nees-chi-square-bounds-of-a-kalman-filter) NIS and NEES chi-square bounds of a Kalman filter (register Source)
 - Registry: [EQ-FILT-KF-001](../equation-registry.md#eq-filt-kf-001--kalman-prediction-covariance-propagation)
 
 ### EQ-FILT-KF-002 — Kalman measurement update
@@ -347,6 +387,15 @@ update (Bayes): `p(x_k|y_1:k) ∝ p(y_k|x_k) p(x_k|y_1:k-1)`.
 - Source: [REF-KALMAN-1960] and [REF-SARKKA-2013, Chapter 4].
   - [REF-KALMAN-1960](../references.md#ref-kalman-1960): R. E. Kalman. "A New Approach to Linear Filtering and Prediction Problems." *Transactions of the ASME, Journal of Basic Engineering* 82(1), 35-45, 1960. DOI: [10.1115/1.3662552](https://doi.org/10.1115/1.3662552).
   - [REF-SARKKA-2013](../references.md#ref-sarkka-2013): Simo Särkkä. *Bayesian Filtering and Smoothing*. Institute of Mathematical Statistics Textbooks. Cambridge University Press, 2013.
+- Builds on:
+  - [EQ-FILT-KF-004](inverse.filtering.md#eq-filt-kf-004--innovation-form-log-marginal-likelihood) Innovation-form log marginal likelihood (code `inverse.filtering.kalman.linear_gaussian_update` via `inverse.filtering.kalman.gaussian_log_density`)
+  - [EQ-FILT-SSM-001](inverse.filtering.md#eq-filt-ssm-001--linear-gaussian-state-space-model) Linear-Gaussian state-space model (register Domain)
+- Used by:
+  - [EQ-FILT-BAYES-001](inverse.filtering.md#eq-filt-bayes-001--sequential-bayesian-filtering-recursion) Sequential Bayesian filtering recursion (code `inverse.filtering.kalman.kalman_filter` via `inverse.filtering.kalman.kalman_update`)
+  - [EQ-FILT-EKF-001](inverse.filtering.md#eq-filt-ekf-001--extended-kalman-filter-linearization) Extended Kalman filter linearization (register formula)
+  - [EQ-FILT-KF-001](inverse.filtering.md#eq-filt-kf-001--kalman-prediction-covariance-propagation) Kalman prediction (covariance propagation) (code `inverse.filtering.kalman.kalman_filter` via `inverse.filtering.kalman.kalman_update`)
+  - [EQ-MEAS-FUS-009](measurement.md#eq-meas-fus-009--nis-and-nees-chi-square-bounds-of-a-kalman-filter) NIS and NEES chi-square bounds of a Kalman filter (register Source)
+  - [EQ-TS-LIK-001](stats.timeseries.md#eq-ts-lik-001--exact-likelihood-by-prediction-error-decomposition) Exact likelihood by prediction-error decomposition (code `stats.timeseries.arma.ARMAStateSpace.kalman` via `inverse.filtering.kalman.linear_gaussian_update`)
 - Registry: [EQ-FILT-KF-002](../equation-registry.md#eq-filt-kf-002--kalman-measurement-update)
 
 ### EQ-FILT-KF-003 — Joseph-form covariance update
@@ -361,6 +410,15 @@ update (Bayes): `p(x_k|y_1:k) ∝ p(y_k|x_k) p(x_k|y_1:k-1)`.
   [REF-BAR-SHALOM-LI-KIRUBARAJAN-2001, Chapter 5].
   - [REF-SIMON-2006](../references.md#ref-simon-2006): Dan Simon. *Optimal State Estimation: Kalman, H-infinity, and Nonlinear Approaches*. Wiley, 2006.
   - [REF-BAR-SHALOM-LI-KIRUBARAJAN-2001](../references.md#ref-bar-shalom-li-kirubarajan-2001): Yaakov Bar-Shalom, X. Rong Li, and Thiagalingam Kirubarajan. *Estimation with Applications to Tracking and Navigation*. Wiley, 2001.
+- Builds on:
+  - [EQ-FILT-KF-004](inverse.filtering.md#eq-filt-kf-004--innovation-form-log-marginal-likelihood) Innovation-form log marginal likelihood (code `inverse.filtering.kalman.linear_gaussian_update` via `inverse.filtering.kalman.gaussian_log_density`)
+- Used by:
+  - [EQ-FILT-BAYES-001](inverse.filtering.md#eq-filt-bayes-001--sequential-bayesian-filtering-recursion) Sequential Bayesian filtering recursion (code `inverse.filtering.kalman.kalman_filter` via `inverse.filtering.kalman.kalman_update`)
+  - [EQ-FILT-EKF-001](inverse.filtering.md#eq-filt-ekf-001--extended-kalman-filter-linearization) Extended Kalman filter linearization (register formula)
+  - [EQ-FILT-KF-001](inverse.filtering.md#eq-filt-kf-001--kalman-prediction-covariance-propagation) Kalman prediction (covariance propagation) (code `inverse.filtering.kalman.kalman_filter` via `inverse.filtering.kalman.kalman_update`)
+  - [EQ-MEAS-DES-060](inverse.filtering.md#eq-meas-des-060--derivative-of-the-kalman-covariance-recursion-with-respect-to-a-parameter) Derivative of the Kalman covariance recursion with respect to a parameter (register Meaning)
+  - [EQ-MEAS-DES-090](inverse.filtering.md#eq-meas-des-090--derivative-of-the-kalman-recursion-with-a-parameter-in-the-observation-matrix-and-the-prior) Derivative of the Kalman recursion with a parameter in the observation matrix and the prior (register Source)
+  - [EQ-MEAS-FUS-009](measurement.md#eq-meas-fus-009--nis-and-nees-chi-square-bounds-of-a-kalman-filter) NIS and NEES chi-square bounds of a Kalman filter (register Source)
 - Registry: [EQ-FILT-KF-003](../equation-registry.md#eq-filt-kf-003--joseph-form-covariance-update)
 
 ### EQ-FILT-KF-004 — Innovation-form log marginal likelihood
@@ -375,6 +433,17 @@ update (Bayes): `p(x_k|y_1:k) ∝ p(y_k|x_k) p(x_k|y_1:k-1)`.
   `inverse.filtering.gaussian_log_density`.
 - Source: [REF-SARKKA-2013, Chapter 12].
   - [REF-SARKKA-2013](../references.md#ref-sarkka-2013): Simo Särkkä. *Bayesian Filtering and Smoothing*. Institute of Mathematical Statistics Textbooks. Cambridge University Press, 2013.
+- Builds on:
+  - [EQ-FILT-SSM-001](inverse.filtering.md#eq-filt-ssm-001--linear-gaussian-state-space-model) Linear-Gaussian state-space model (register Domain)
+- Used by:
+  - [EQ-FILT-BAYES-001](inverse.filtering.md#eq-filt-bayes-001--sequential-bayesian-filtering-recursion) Sequential Bayesian filtering recursion (code `inverse.filtering.kalman.kalman_filter` via `inverse.filtering.kalman.kalman_update`)
+  - [EQ-FILT-KF-001](inverse.filtering.md#eq-filt-kf-001--kalman-prediction-covariance-propagation) Kalman prediction (covariance propagation) (code `inverse.filtering.kalman.kalman_filter` via `inverse.filtering.kalman.kalman_update`)
+  - [EQ-FILT-KF-002](inverse.filtering.md#eq-filt-kf-002--kalman-measurement-update) Kalman measurement update (code `inverse.filtering.kalman.linear_gaussian_update` via `inverse.filtering.kalman.gaussian_log_density`)
+  - [EQ-FILT-KF-003](inverse.filtering.md#eq-filt-kf-003--joseph-form-covariance-update) Joseph-form covariance update (code `inverse.filtering.kalman.linear_gaussian_update` via `inverse.filtering.kalman.gaussian_log_density`)
+  - [EQ-FILT-MLE-001](inverse.filtering.md#eq-filt-mle-001--filter-maximum-likelihood-and-observed-information) Filter maximum likelihood and observed information (code `inverse.filtering.parameter_estimation.fit_state_space_mle` via `inverse.filtering.kalman.KalmanFilterResult.log_likelihood`)
+  - [EQ-MEAS-DES-063](inverse.filtering.md#eq-meas-des-063--score-and-log-likelihood-of-one-record-and-the-score-covariance) Score and log-likelihood of one record, and the score covariance (register Meaning)
+  - [EQ-MEAS-DES-092](inverse.filtering.md#eq-meas-des-092--score-and-log-likelihood-of-one-record-with-parameters-in-every-object) Score and log-likelihood of one record with parameters in every object (register Meaning)
+  - [EQ-TS-LIK-001](stats.timeseries.md#eq-ts-lik-001--exact-likelihood-by-prediction-error-decomposition) Exact likelihood by prediction-error decomposition (code `stats.timeseries.arma.ARMAStateSpace.kalman` via `inverse.filtering.kalman.linear_gaussian_update`)
 - Registry: [EQ-FILT-KF-004](../equation-registry.md#eq-filt-kf-004--innovation-form-log-marginal-likelihood)
 
 ### EQ-FILT-KF-005 — Discrete Riccati steady state
@@ -392,6 +461,8 @@ update (Bayes): `p(x_k|y_1:k) ∝ p(y_k|x_k) p(x_k|y_1:k-1)`.
   [REF-BAR-SHALOM-LI-KIRUBARAJAN-2001, Chapter 5].
   - [REF-SIMON-2006](../references.md#ref-simon-2006): Dan Simon. *Optimal State Estimation: Kalman, H-infinity, and Nonlinear Approaches*. Wiley, 2006.
   - [REF-BAR-SHALOM-LI-KIRUBARAJAN-2001](../references.md#ref-bar-shalom-li-kirubarajan-2001): Yaakov Bar-Shalom, X. Rong Li, and Thiagalingam Kirubarajan. *Estimation with Applications to Tracking and Navigation*. Wiley, 2001.
+- Used by:
+  - [EQ-MEAS-FUS-004](measurement.md#eq-meas-fus-004--steady-state-of-a-random-walk-in-white-noise) Steady state of a random walk in white noise (register Source)
 - Registry: [EQ-FILT-KF-005](../equation-registry.md#eq-filt-kf-005--discrete-riccati-steady-state)
 
 ### EQ-FILT-RTS-001 — Rauch-Tung-Striebel smoother
@@ -428,6 +499,9 @@ update (Bayes): `p(x_k|y_1:k) ∝ p(y_k|x_k) p(x_k|y_1:k-1)`.
   [REF-SARKKA-2013, Chapter 12].
   - [REF-DURBIN-KOOPMAN-2012](../references.md#ref-durbin-koopman-2012): James Durbin and Siem Jan Koopman. *Time Series Analysis by State Space Methods*. 2nd edition. Oxford University Press, 2012.
   - [REF-SARKKA-2013](../references.md#ref-sarkka-2013): Simo Särkkä. *Bayesian Filtering and Smoothing*. Institute of Mathematical Statistics Textbooks. Cambridge University Press, 2013.
+- Builds on:
+  - [EQ-FILT-KF-004](inverse.filtering.md#eq-filt-kf-004--innovation-form-log-marginal-likelihood) Innovation-form log marginal likelihood (code `inverse.filtering.parameter_estimation.fit_state_space_mle` via `inverse.filtering.kalman.KalmanFilterResult.log_likelihood`)
+  - [EQ-OPT-FD-002](numerics.optimize.md#eq-opt-fd-002--central-difference-hessian) Central difference Hessian (code `inverse.filtering.parameter_estimation.fit_state_space_mle` via `numerics.optimize.finite_differences.central_hessian`)
 - Registry: [EQ-FILT-MLE-001](../equation-registry.md#eq-filt-mle-001--filter-maximum-likelihood-and-observed-information)
 
 ### EQ-FILT-EM-001 — EM M-step for a linear-Gaussian model
@@ -450,6 +524,8 @@ observed steps `Sigma_o = T_o^-1 sum (P^s_k + m^s_k m^s_k')`,
 - Source: [REF-SHUMWAY-STOFFER-1982] and [REF-SARKKA-2013, Chapter 12].
   - [REF-SHUMWAY-STOFFER-1982](../references.md#ref-shumway-stoffer-1982): R. H. Shumway and D. S. Stoffer. "An Approach to Time Series Smoothing and Forecasting Using the EM Algorithm." *Journal of Time Series Analysis* 3(4), 253-264, 1982. EM estimation of the matrices of a linear-Gaussian state-space model with the Kalman smoother and lag-one covariances in the E-step and closed-form updates in the M-step. DOI: [10.1111/j.1467-9892.1982.tb00349.x](https://doi.org/10.1111/j.1467-9892.1982.tb00349.x).
   - [REF-SARKKA-2013](../references.md#ref-sarkka-2013): Simo Särkkä. *Bayesian Filtering and Smoothing*. Institute of Mathematical Statistics Textbooks. Cambridge University Press, 2013.
+- Builds on:
+  - [EQ-FILT-SSM-001](inverse.filtering.md#eq-filt-ssm-001--linear-gaussian-state-space-model) Linear-Gaussian state-space model (register Domain)
 - Registry: [EQ-FILT-EM-001](../equation-registry.md#eq-filt-em-001--em-m-step-for-a-linear-gaussian-model)
 
 ### EQ-FILT-PMMH-001 — Particle marginal Metropolis-Hastings acceptance
@@ -484,8 +560,12 @@ previous weights.
 - Code: `inverse.filtering.bootstrap_particle_filter`,
   `inverse.filtering.ParticleFilterResult.log_likelihood`.
 - Source: [REF-GORDON-SALMOND-SMITH-1993] and [REF-DOUCET-JOHANSEN-2011].
-  - [REF-GORDON-SALMOND-SMITH-1993](../references.md#ref-gordon-salmond-smith-1993): N. J. Gordon, D. J. Salmond, and A. F. M. Smith. "Novel Approach to Nonlinear/Non-Gaussian Bayesian State Estimation." *IEE Proceedings F (Radar and Signal Processing)* 140(2), 107-113, 1993.
+  - [REF-GORDON-SALMOND-SMITH-1993](../references.md#ref-gordon-salmond-smith-1993): N. J. Gordon, D. J. Salmond, and A. F. M. Smith. "Novel Approach to Nonlinear/Non-Gaussian Bayesian State Estimation." *IEE Proceedings F (Radar and Signal Processing)* 140(2), 107-113, 1993. DOI: [10.1049/ip-f-2.1993.0015](https://doi.org/10.1049/ip-f-2.1993.0015).
   - [REF-DOUCET-JOHANSEN-2011](../references.md#ref-doucet-johansen-2011): Arnaud Doucet and Adam M. Johansen. "A Tutorial on Particle Filtering and Smoothing: Fifteen Years Later." In D. Crisan and B. Rozovskii (eds.), *The Oxford Handbook of Nonlinear Filtering*. Oxford University Press, 2011.
+- Builds on:
+  - [EQ-FILT-PF-002](inverse.filtering.md#eq-filt-pf-002--effective-sample-size) Effective sample size (code `inverse.filtering.particle.bootstrap_particle_filter` via `inverse.filtering.particle.effective_sample_size`)
+  - [EQ-FILT-PF-003](inverse.filtering.md#eq-filt-pf-003--systematic-resampling) Systematic resampling (code `inverse.filtering.particle.bootstrap_particle_filter` via `inverse.filtering.particle.systematic_resample`)
+  - [EQ-FILT-SSM-002](inverse.filtering.md#eq-filt-ssm-002--nonlinear-additive-noise-state-space-model) Nonlinear additive-noise state-space model (register Domain)
 - Registry: [EQ-FILT-PF-001](../equation-registry.md#eq-filt-pf-001--bootstrap-particle-filter)
 
 ### EQ-FILT-PF-002 — Effective sample size
@@ -498,6 +578,10 @@ previous weights.
 - Code: `inverse.filtering.effective_sample_size`.
 - Source: [REF-DOUCET-JOHANSEN-2011].
   - [REF-DOUCET-JOHANSEN-2011](../references.md#ref-doucet-johansen-2011): Arnaud Doucet and Adam M. Johansen. "A Tutorial on Particle Filtering and Smoothing: Fifteen Years Later." In D. Crisan and B. Rozovskii (eds.), *The Oxford Handbook of Nonlinear Filtering*. Oxford University Press, 2011.
+- Used by:
+  - [EQ-FILT-BAYES-001](inverse.filtering.md#eq-filt-bayes-001--sequential-bayesian-filtering-recursion) Sequential Bayesian filtering recursion (code `inverse.filtering.particle.bootstrap_particle_filter` via `inverse.filtering.particle.effective_sample_size`)
+  - [EQ-FILT-PF-001](inverse.filtering.md#eq-filt-pf-001--bootstrap-particle-filter) Bootstrap particle filter (code `inverse.filtering.particle.bootstrap_particle_filter` via `inverse.filtering.particle.effective_sample_size`)
+  - [EQ-SMC-TEMPER-002](stats.inference.md#eq-smc-temper-002--adaptive-temperature-by-effective-sample-size-bisection) Adaptive temperature by effective-sample-size bisection (register Source)
 - Registry: [EQ-FILT-PF-002](../equation-registry.md#eq-filt-pf-002--effective-sample-size)
 
 ### EQ-FILT-PF-003 — Systematic resampling
@@ -510,8 +594,11 @@ With one `U ~ Uniform[0,1)`, ancestor `j` is the smallest `i` with
   expected count `N W^i`, with less resampling noise than multinomial draws.
 - Code: `inverse.filtering.systematic_resample`.
 - Source: [REF-KITAGAWA-1996] and [REF-DOUCET-JOHANSEN-2011].
-  - [REF-KITAGAWA-1996](../references.md#ref-kitagawa-1996): Genshiro Kitagawa. "Monte Carlo Filter and Smoother for Non-Gaussian Nonlinear State Space Models." *Journal of Computational and Graphical Statistics* 5(1), 1-25, 1996.
+  - [REF-KITAGAWA-1996](../references.md#ref-kitagawa-1996): Genshiro Kitagawa. "Monte Carlo Filter and Smoother for Non-Gaussian Nonlinear State Space Models." *Journal of Computational and Graphical Statistics* 5(1), 1-25, 1996. DOI: [10.1080/10618600.1996.10474692](https://doi.org/10.1080/10618600.1996.10474692).
   - [REF-DOUCET-JOHANSEN-2011](../references.md#ref-doucet-johansen-2011): Arnaud Doucet and Adam M. Johansen. "A Tutorial on Particle Filtering and Smoothing: Fifteen Years Later." In D. Crisan and B. Rozovskii (eds.), *The Oxford Handbook of Nonlinear Filtering*. Oxford University Press, 2011.
+- Used by:
+  - [EQ-FILT-BAYES-001](inverse.filtering.md#eq-filt-bayes-001--sequential-bayesian-filtering-recursion) Sequential Bayesian filtering recursion (code `inverse.filtering.particle.bootstrap_particle_filter` via `inverse.filtering.particle.systematic_resample`)
+  - [EQ-FILT-PF-001](inverse.filtering.md#eq-filt-pf-001--bootstrap-particle-filter) Bootstrap particle filter (code `inverse.filtering.particle.bootstrap_particle_filter` via `inverse.filtering.particle.systematic_resample`)
 - Registry: [EQ-FILT-PF-003](../equation-registry.md#eq-filt-pf-003--systematic-resampling)
 
 ## `uncertis.inverse.filtering.particle_proposals`
@@ -533,6 +620,8 @@ First stage `lambda^i ∝ W_(k-1)^i g(y_k | mu_k^i)` with
 - Source: [REF-PITT-SHEPHARD-1999] and [REF-DOUCET-JOHANSEN-2011, Section 4.2].
   - [REF-PITT-SHEPHARD-1999](../references.md#ref-pitt-shephard-1999): Michael K. Pitt and Neil Shephard. "Filtering via Simulation: Auxiliary Particle Filters." *Journal of the American Statistical Association* 94(446), 590-599, 1999. The auxiliary particle filter: previous particles are resampled with first-stage weights that look ahead to the next observation, and second-stage weights correct for the look-ahead. DOI: [10.1080/01621459.1999.10474153](https://doi.org/10.1080/01621459.1999.10474153).
   - [REF-DOUCET-JOHANSEN-2011](../references.md#ref-doucet-johansen-2011): Arnaud Doucet and Adam M. Johansen. "A Tutorial on Particle Filtering and Smoothing: Fifteen Years Later." In D. Crisan and B. Rozovskii (eds.), *The Oxford Handbook of Nonlinear Filtering*. Oxford University Press, 2011.
+- Builds on:
+  - [EQ-FILT-SSM-002](inverse.filtering.md#eq-filt-ssm-002--nonlinear-additive-noise-state-space-model) Nonlinear additive-noise state-space model (register Domain)
 - Registry: [EQ-FILT-APF-001](../equation-registry.md#eq-filt-apf-001--auxiliary-particle-filter-weights-and-likelihood)
 
 ### EQ-FILT-OPT-001 — Locally optimal proposal for a linear observation
@@ -590,6 +679,12 @@ independent.
 - Source: [REF-KALMAN-1960] and [REF-SARKKA-2013, Chapter 4].
   - [REF-KALMAN-1960](../references.md#ref-kalman-1960): R. E. Kalman. "A New Approach to Linear Filtering and Prediction Problems." *Transactions of the ASME, Journal of Basic Engineering* 82(1), 35-45, 1960. DOI: [10.1115/1.3662552](https://doi.org/10.1115/1.3662552).
   - [REF-SARKKA-2013](../references.md#ref-sarkka-2013): Simo Särkkä. *Bayesian Filtering and Smoothing*. Institute of Mathematical Statistics Textbooks. Cambridge University Press, 2013.
+- Used by:
+  - [EQ-FILT-EM-001](inverse.filtering.md#eq-filt-em-001--em-m-step-for-a-linear-gaussian-model) EM M-step for a linear-Gaussian model (register Domain)
+  - [EQ-FILT-KF-001](inverse.filtering.md#eq-filt-kf-001--kalman-prediction-covariance-propagation) Kalman prediction (covariance propagation) (register Domain)
+  - [EQ-FILT-KF-002](inverse.filtering.md#eq-filt-kf-002--kalman-measurement-update) Kalman measurement update (register Domain)
+  - [EQ-FILT-KF-004](inverse.filtering.md#eq-filt-kf-004--innovation-form-log-marginal-likelihood) Innovation-form log marginal likelihood (register Domain)
+  - [EQ-FILT-SSM-002](inverse.filtering.md#eq-filt-ssm-002--nonlinear-additive-noise-state-space-model) Nonlinear additive-noise state-space model (register formula; code `inverse.filtering.state_space.simulate` via `inverse.filtering.state_space._gaussian_draw`)
 - Registry: [EQ-FILT-SSM-001](../equation-registry.md#eq-filt-ssm-001--linear-gaussian-state-space-model)
 
 ### EQ-FILT-SSM-002 — Nonlinear additive-noise state-space model
@@ -606,6 +701,12 @@ and `x_0` as in [EQ-FILT-SSM-001].
 - Source: [REF-SARKKA-2013, Chapters 4-5].
   - [REF-SARKKA-2013](../references.md#ref-sarkka-2013): Simo Särkkä. *Bayesian Filtering and Smoothing*. Institute of Mathematical Statistics Textbooks. Cambridge University Press, 2013.
 - Also names: [`inverse.assimilation`](inverse.assimilation.md)
+- Builds on:
+  - [EQ-FILT-SSM-001](inverse.filtering.md#eq-filt-ssm-001--linear-gaussian-state-space-model) Linear-Gaussian state-space model (register formula; code `inverse.filtering.state_space.simulate` via `inverse.filtering.state_space._gaussian_draw`)
+- Used by:
+  - [EQ-FILT-APF-001](inverse.filtering.md#eq-filt-apf-001--auxiliary-particle-filter-weights-and-likelihood) Auxiliary particle filter weights and likelihood (register Domain)
+  - [EQ-FILT-EKF-001](inverse.filtering.md#eq-filt-ekf-001--extended-kalman-filter-linearization) Extended Kalman filter linearization (register Domain)
+  - [EQ-FILT-PF-001](inverse.filtering.md#eq-filt-pf-001--bootstrap-particle-filter) Bootstrap particle filter (register Domain)
 - Registry: [EQ-FILT-SSM-002](../equation-registry.md#eq-filt-ssm-002--nonlinear-additive-noise-state-space-model)
 
 ## `uncertis.inverse.filtering.state_space_dual_derivatives`
@@ -619,6 +720,10 @@ and `x_0` as in [EQ-FILT-SSM-001].
 - Code: `inverse.filtering.dual_matrix_derivatives`, `inverse.filtering.dual_vector_derivatives`.
 - Source: classical forward-mode differentiation by dual numbers ([REF-GRIEWANK-WALTHER-2008, Chapter 3], classical, not read for this entry). Experimental, no novelty is claimed.
   - [REF-GRIEWANK-WALTHER-2008](../references.md#ref-griewank-walther-2008): Andreas Griewank and Andrea Walther. *Evaluating Derivatives: Principles and Techniques of Algorithmic Differentiation*. 2nd edition. Society for Industrial and Applied Mathematics (SIAM), Philadelphia, 2008. DOI: [10.1137/1.9780898717761](https://doi.org/10.1137/1.9780898717761).
+- Builds on:
+  - [EQ-MEAS-DES-090](inverse.filtering.md#eq-meas-des-090--derivative-of-the-kalman-recursion-with-a-parameter-in-the-observation-matrix-and-the-prior) Derivative of the Kalman recursion with a parameter in the observation matrix and the prior (register Meaning)
+- Used by:
+  - [EQ-FILT-EKF-002](inverse.filtering.md#eq-filt-ekf-002--score-of-the-extended-kalman-filter-objective) Score of the extended Kalman filter objective (register Meaning)
 - Registry: [EQ-FILT-KF-006](../equation-registry.md#eq-filt-kf-006--dual-number-derivatives-of-the-objects-of-a-state-space-model)
 
 ## `uncertis.inverse.filtering.state_space_information`
@@ -632,6 +737,16 @@ and `x_0` as in [EQ-FILT-SSM-001].
 - Code: `inverse.filtering.state_space_information.StateSpaceParameterModel`.
 - Source: derived here by the product rule and checked through the information of EQ-MEAS-DES-061 against the dense stacked route. [REF-SARKKA-2013] for the Kalman recursion. Experimental, no novelty is claimed.
   - [REF-SARKKA-2013](../references.md#ref-sarkka-2013): Simo Särkkä. *Bayesian Filtering and Smoothing*. Institute of Mathematical Statistics Textbooks. Cambridge University Press, 2013.
+- Builds on:
+  - [EQ-FILT-KF-001](inverse.filtering.md#eq-filt-kf-001--kalman-prediction-covariance-propagation) Kalman prediction (covariance propagation) (register Meaning)
+  - [EQ-FILT-KF-003](inverse.filtering.md#eq-filt-kf-003--joseph-form-covariance-update) Joseph-form covariance update (register Meaning)
+  - [EQ-MEAS-DES-061](inverse.filtering.md#eq-meas-des-061--exact-fisher-information-of-parameters-of-a-linear-gaussian-state-space-model) Exact Fisher information of parameters of a linear Gaussian state-space model (register Meaning, Source)
+  - [EQ-MEAS-DES-063](inverse.filtering.md#eq-meas-des-063--score-and-log-likelihood-of-one-record-and-the-score-covariance) Score and log-likelihood of one record, and the score covariance (register Meaning)
+- Used by:
+  - [EQ-MEAS-DES-061](inverse.filtering.md#eq-meas-des-061--exact-fisher-information-of-parameters-of-a-linear-gaussian-state-space-model) Exact Fisher information of parameters of a linear Gaussian state-space model (register Domain)
+  - [EQ-MEAS-DES-062](inverse.filtering.md#eq-meas-des-062--second-moment-of-the-derivative-of-the-predicted-mean) Second moment of the derivative of the predicted mean (register Domain)
+  - [EQ-MEAS-DES-063](inverse.filtering.md#eq-meas-des-063--score-and-log-likelihood-of-one-record-and-the-score-covariance) Score and log-likelihood of one record, and the score covariance (register Domain)
+  - [EQ-MEAS-DES-090](inverse.filtering.md#eq-meas-des-090--derivative-of-the-kalman-recursion-with-a-parameter-in-the-observation-matrix-and-the-prior) Derivative of the Kalman recursion with a parameter in the observation matrix and the prior (register Domain, Meaning)
 - Registry: [EQ-MEAS-DES-060](../equation-registry.md#eq-meas-des-060--derivative-of-the-kalman-covariance-recursion-with-respect-to-a-parameter)
 
 ### EQ-MEAS-DES-061 — Exact Fisher information of parameters of a linear Gaussian state-space model
@@ -644,6 +759,15 @@ and `x_0` as in [EQ-FILT-SSM-001].
 - Source: derived here (the innovation form of a Gaussian likelihood); [REF-SARKKA-2013] for the filter and [REF-PUKELSHEIM-2006] for the information matrix, neither re-read for this entry. Experimental, no novelty is claimed.
   - [REF-SARKKA-2013](../references.md#ref-sarkka-2013): Simo Särkkä. *Bayesian Filtering and Smoothing*. Institute of Mathematical Statistics Textbooks. Cambridge University Press, 2013.
   - [REF-PUKELSHEIM-2006](../references.md#ref-pukelsheim-2006): F. Pukelsheim. *Optimal Design of Experiments*. SIAM, Classics in Applied Mathematics 50, 2006. DOI: [10.1137/1.9780898719109](https://doi.org/10.1137/1.9780898719109). Cited for the general equivalence theorem and the c-optimality criterion; the book was not read and the results used are checked numerically here. Metadata checked against Crossref.
+- Builds on:
+  - [EQ-MEAS-DES-002](measurement.design.md#eq-meas-des-002--fisher-information-with-parameter-dependent-covariance) Fisher information with parameter-dependent covariance (register Meaning)
+  - [EQ-MEAS-DES-060](inverse.filtering.md#eq-meas-des-060--derivative-of-the-kalman-covariance-recursion-with-respect-to-a-parameter) Derivative of the Kalman covariance recursion with respect to a parameter (register Domain)
+- Used by:
+  - [EQ-MEAS-DES-060](inverse.filtering.md#eq-meas-des-060--derivative-of-the-kalman-covariance-recursion-with-respect-to-a-parameter) Derivative of the Kalman covariance recursion with respect to a parameter (register Meaning, Source)
+  - [EQ-MEAS-DES-062](inverse.filtering.md#eq-meas-des-062--second-moment-of-the-derivative-of-the-predicted-mean) Second moment of the derivative of the predicted mean (register Meaning, Source)
+  - [EQ-MEAS-DES-063](inverse.filtering.md#eq-meas-des-063--score-and-log-likelihood-of-one-record-and-the-score-covariance) Score and log-likelihood of one record, and the score covariance (register Meaning)
+  - [EQ-MEAS-DES-064](inverse.filtering.md#eq-meas-des-064--d-and-a-criteria-of-the-information-over-sampling-schedules-and-sensors) D and A criteria of the information over sampling schedules and sensors (register Domain)
+  - [EQ-MEAS-DES-091](inverse.filtering.md#eq-meas-des-091--exact-fisher-information-of-parameters-in-every-object-of-a-linear-gaussian-state-space-model) Exact Fisher information of parameters in every object of a linear Gaussian state-space model (register Meaning)
 - Registry: [EQ-MEAS-DES-061](../equation-registry.md#eq-meas-des-061--exact-fisher-information-of-parameters-of-a-linear-gaussian-state-space-model)
 
 ### EQ-MEAS-DES-062 — Second moment of the derivative of the predicted mean
@@ -654,6 +778,9 @@ and `x_0` as in [EQ-FILT-SSM-001].
 - Meaning: `x` is the true state, `m` the filter mean and `d_i m` its derivative along the record; all are linear in the noises, so the raw second moment `M = E[u u']` is propagated exactly (the mean is part of it, so a nonzero `m_0` needs no separate recursion). The `(i, j)` block of `A M A' + ...` at a step with a reading is `E[g_i g_j']`, and `tr(S^-1 H E[g_i g_j'] H')` is the mean term of EQ-MEAS-DES-061. The dimension is `n (2 + p)`.
 - Code: `inverse.filtering.state_space_information.StateSpaceParameterModel`.
 - Source: derived here; checked through the equality of EQ-MEAS-DES-061 with the dense stacked information, whose construction (matrix powers and the product rule) shares no step with this recursion. Experimental, no novelty is claimed.
+- Builds on:
+  - [EQ-MEAS-DES-060](inverse.filtering.md#eq-meas-des-060--derivative-of-the-kalman-covariance-recursion-with-respect-to-a-parameter) Derivative of the Kalman covariance recursion with respect to a parameter (register Domain)
+  - [EQ-MEAS-DES-061](inverse.filtering.md#eq-meas-des-061--exact-fisher-information-of-parameters-of-a-linear-gaussian-state-space-model) Exact Fisher information of parameters of a linear Gaussian state-space model (register Meaning, Source)
 - Registry: [EQ-MEAS-DES-062](../equation-registry.md#eq-meas-des-062--second-moment-of-the-derivative-of-the-predicted-mean)
 
 ### EQ-MEAS-DES-063 — Score and log-likelihood of one record, and the score covariance
@@ -664,6 +791,13 @@ and `x_0` as in [EQ-FILT-SSM-001].
 - Meaning: the gradient of `ell = sum_t log N(nu_t; 0, S_t)` (EQ-FILT-KF-004) along the record, by the same recursion with the data. At the true parameter it has mean zero and covariance `I(theta)` of EQ-MEAS-DES-061. It equals central differences of the log-likelihood with step 1e-5 to 1.5e-9 absolute for four parameters. Over 2500 seeded records of the scalar model with readings at steps 1, 2, 4, 5 the mean of each score component is within 1.6 standard errors of zero and the six entries of the sample covariance differ from `I` by between -1.6 and 0.5 standard errors (standard errors from the sample of products).
 - Code: `inverse.filtering.state_space_information.StateSpaceParameterModel`.
 - Source: derived here; Monte Carlo is an independent check within four standard errors, never an expected value. Experimental, no novelty is claimed.
+- Builds on:
+  - [EQ-FILT-KF-004](inverse.filtering.md#eq-filt-kf-004--innovation-form-log-marginal-likelihood) Innovation-form log marginal likelihood (register Meaning)
+  - [EQ-MEAS-DES-060](inverse.filtering.md#eq-meas-des-060--derivative-of-the-kalman-covariance-recursion-with-respect-to-a-parameter) Derivative of the Kalman covariance recursion with respect to a parameter (register Domain)
+  - [EQ-MEAS-DES-061](inverse.filtering.md#eq-meas-des-061--exact-fisher-information-of-parameters-of-a-linear-gaussian-state-space-model) Exact Fisher information of parameters of a linear Gaussian state-space model (register Meaning)
+- Used by:
+  - [EQ-MEAS-DES-060](inverse.filtering.md#eq-meas-des-060--derivative-of-the-kalman-covariance-recursion-with-respect-to-a-parameter) Derivative of the Kalman covariance recursion with respect to a parameter (register Meaning)
+  - [EQ-MEAS-DES-092](inverse.filtering.md#eq-meas-des-092--score-and-log-likelihood-of-one-record-with-parameters-in-every-object) Score and log-likelihood of one record with parameters in every object (register Meaning)
 - Registry: [EQ-MEAS-DES-063](../equation-registry.md#eq-meas-des-063--score-and-log-likelihood-of-one-record-and-the-score-covariance)
 
 ### EQ-MEAS-DES-064 — D and A criteria of the information over sampling schedules and sensors
@@ -676,6 +810,9 @@ and `x_0` as in [EQ-FILT-SSM-001].
 - Source: derived here; the criteria are those of `measurement.design.rank_designs` (EQ-MEAS-SRC-021), [REF-PUKELSHEIM-2006] and [REF-ATKINSON-DONEV-TOBIAS-2007] not re-read for this entry. Experimental, no novelty is claimed.
   - [REF-PUKELSHEIM-2006](../references.md#ref-pukelsheim-2006): F. Pukelsheim. *Optimal Design of Experiments*. SIAM, Classics in Applied Mathematics 50, 2006. DOI: [10.1137/1.9780898719109](https://doi.org/10.1137/1.9780898719109). Cited for the general equivalence theorem and the c-optimality criterion; the book was not read and the results used are checked numerically here. Metadata checked against Crossref.
   - [REF-ATKINSON-DONEV-TOBIAS-2007](../references.md#ref-atkinson-donev-tobias-2007): A. C. Atkinson, A. N. Donev, and R. D. Tobias. *Optimum Experimental Designs, with SAS*. Oxford University Press, 2007.
+- Builds on:
+  - [EQ-MEAS-DES-061](inverse.filtering.md#eq-meas-des-061--exact-fisher-information-of-parameters-of-a-linear-gaussian-state-space-model) Exact Fisher information of parameters of a linear Gaussian state-space model (register Domain)
+  - [EQ-MEAS-SRC-021](measurement.design.md#eq-meas-src-021--d-and-a-criteria-of-candidate-designs-with-a-parameter-dependent-covariance) D and A criteria of candidate designs with a parameter-dependent covariance (register Source)
 - Registry: [EQ-MEAS-DES-064](../equation-registry.md#eq-meas-des-064--d-and-a-criteria-of-the-information-over-sampling-schedules-and-sensors)
 
 ## `uncertis.inverse.filtering.state_space_observation_information`
@@ -689,6 +826,17 @@ and `x_0` as in [EQ-FILT-SSM-001].
 - Code: `inverse.filtering.state_space_observation_information.StateSpaceObservationModel`, `inverse.filtering.state_space_observation_information.ModelDerivatives`.
 - Source: derived here by the product rule from EQ-FILT-KF-001 to EQ-FILT-KF-003 and checked through EQ-MEAS-DES-091 against the dense stacked route, which uses no Kalman step. [REF-SARKKA-2013] for the filter, not re-read for this entry. Experimental, no novelty is claimed.
   - [REF-SARKKA-2013](../references.md#ref-sarkka-2013): Simo Särkkä. *Bayesian Filtering and Smoothing*. Institute of Mathematical Statistics Textbooks. Cambridge University Press, 2013.
+- Builds on:
+  - [EQ-FILT-KF-001](inverse.filtering.md#eq-filt-kf-001--kalman-prediction-covariance-propagation) Kalman prediction (covariance propagation) (register Source)
+  - [EQ-FILT-KF-003](inverse.filtering.md#eq-filt-kf-003--joseph-form-covariance-update) Joseph-form covariance update (register Source)
+  - [EQ-MEAS-DES-060](inverse.filtering.md#eq-meas-des-060--derivative-of-the-kalman-covariance-recursion-with-respect-to-a-parameter) Derivative of the Kalman covariance recursion with respect to a parameter (register Domain, Meaning)
+  - [EQ-MEAS-DES-091](inverse.filtering.md#eq-meas-des-091--exact-fisher-information-of-parameters-in-every-object-of-a-linear-gaussian-state-space-model) Exact Fisher information of parameters in every object of a linear Gaussian state-space model (register Meaning, Source)
+  - [EQ-MEAS-DES-092](inverse.filtering.md#eq-meas-des-092--score-and-log-likelihood-of-one-record-with-parameters-in-every-object) Score and log-likelihood of one record with parameters in every object (register Meaning)
+- Used by:
+  - [EQ-FILT-KF-006](inverse.filtering.md#eq-filt-kf-006--dual-number-derivatives-of-the-objects-of-a-state-space-model) Dual-number derivatives of the objects of a state-space model (register Meaning)
+  - [EQ-MEAS-DES-091](inverse.filtering.md#eq-meas-des-091--exact-fisher-information-of-parameters-in-every-object-of-a-linear-gaussian-state-space-model) Exact Fisher information of parameters in every object of a linear Gaussian state-space model (register Domain)
+  - [EQ-MEAS-DES-092](inverse.filtering.md#eq-meas-des-092--score-and-log-likelihood-of-one-record-with-parameters-in-every-object) Score and log-likelihood of one record with parameters in every object (register Domain, Meaning)
+  - [EQ-MEAS-DES-141](inverse.filtering.md#eq-meas-des-141--step-dependent-matrices-and-known-controls-in-the-score-and-the-information-of-a-linear-gaussian-state-space-model) Step-dependent matrices and known controls in the score and the information of a linear Gaussian state-space model (register Domain, Meaning, Source, formula)
 - Registry: [EQ-MEAS-DES-090](../equation-registry.md#eq-meas-des-090--derivative-of-the-kalman-recursion-with-a-parameter-in-the-observation-matrix-and-the-prior)
 
 ### EQ-MEAS-DES-091 — Exact Fisher information of parameters in every object of a linear Gaussian state-space model
@@ -701,6 +849,15 @@ and `x_0` as in [EQ-FILT-SSM-001].
 - Source: derived here (the innovation form of a Gaussian likelihood and the exact propagation of the second moment through the data-generating system); [REF-SARKKA-2013] for the filter and [REF-PUKELSHEIM-2006] for the information matrix, neither re-read for this entry. Experimental, no novelty is claimed.
   - [REF-SARKKA-2013](../references.md#ref-sarkka-2013): Simo Särkkä. *Bayesian Filtering and Smoothing*. Institute of Mathematical Statistics Textbooks. Cambridge University Press, 2013.
   - [REF-PUKELSHEIM-2006](../references.md#ref-pukelsheim-2006): F. Pukelsheim. *Optimal Design of Experiments*. SIAM, Classics in Applied Mathematics 50, 2006. DOI: [10.1137/1.9780898719109](https://doi.org/10.1137/1.9780898719109). Cited for the general equivalence theorem and the c-optimality criterion; the book was not read and the results used are checked numerically here. Metadata checked against Crossref.
+- Builds on:
+  - [EQ-MEAS-DES-002](measurement.design.md#eq-meas-des-002--fisher-information-with-parameter-dependent-covariance) Fisher information with parameter-dependent covariance (register Meaning)
+  - [EQ-MEAS-DES-061](inverse.filtering.md#eq-meas-des-061--exact-fisher-information-of-parameters-of-a-linear-gaussian-state-space-model) Exact Fisher information of parameters of a linear Gaussian state-space model (register Meaning)
+  - [EQ-MEAS-DES-090](inverse.filtering.md#eq-meas-des-090--derivative-of-the-kalman-recursion-with-a-parameter-in-the-observation-matrix-and-the-prior) Derivative of the Kalman recursion with a parameter in the observation matrix and the prior (register Domain)
+  - [EQ-MEAS-DES-092](inverse.filtering.md#eq-meas-des-092--score-and-log-likelihood-of-one-record-with-parameters-in-every-object) Score and log-likelihood of one record with parameters in every object (register Meaning)
+- Used by:
+  - [EQ-MEAS-DES-090](inverse.filtering.md#eq-meas-des-090--derivative-of-the-kalman-recursion-with-a-parameter-in-the-observation-matrix-and-the-prior) Derivative of the Kalman recursion with a parameter in the observation matrix and the prior (register Meaning, Source)
+  - [EQ-MEAS-DES-092](inverse.filtering.md#eq-meas-des-092--score-and-log-likelihood-of-one-record-with-parameters-in-every-object) Score and log-likelihood of one record with parameters in every object (register Meaning)
+  - [EQ-MEAS-DES-141](inverse.filtering.md#eq-meas-des-141--step-dependent-matrices-and-known-controls-in-the-score-and-the-information-of-a-linear-gaussian-state-space-model) Step-dependent matrices and known controls in the score and the information of a linear Gaussian state-space model (register Source, formula)
 - Registry: [EQ-MEAS-DES-091](../equation-registry.md#eq-meas-des-091--exact-fisher-information-of-parameters-in-every-object-of-a-linear-gaussian-state-space-model)
 
 ### EQ-MEAS-DES-092 — Score and log-likelihood of one record with parameters in every object
@@ -712,6 +869,16 @@ and `x_0` as in [EQ-FILT-SSM-001].
 - Code: `inverse.filtering.state_space_observation_information.StateSpaceObservationModel`.
 - Source: derived here; the likelihood is that of the Kalman filter, [REF-SARKKA-2013], not re-read for this entry. Experimental, no novelty is claimed.
   - [REF-SARKKA-2013](../references.md#ref-sarkka-2013): Simo Särkkä. *Bayesian Filtering and Smoothing*. Institute of Mathematical Statistics Textbooks. Cambridge University Press, 2013.
+- Builds on:
+  - [EQ-FILT-KF-004](inverse.filtering.md#eq-filt-kf-004--innovation-form-log-marginal-likelihood) Innovation-form log marginal likelihood (register Meaning)
+  - [EQ-MEAS-DES-063](inverse.filtering.md#eq-meas-des-063--score-and-log-likelihood-of-one-record-and-the-score-covariance) Score and log-likelihood of one record, and the score covariance (register Meaning)
+  - [EQ-MEAS-DES-090](inverse.filtering.md#eq-meas-des-090--derivative-of-the-kalman-recursion-with-a-parameter-in-the-observation-matrix-and-the-prior) Derivative of the Kalman recursion with a parameter in the observation matrix and the prior (register Domain, Meaning)
+  - [EQ-MEAS-DES-091](inverse.filtering.md#eq-meas-des-091--exact-fisher-information-of-parameters-in-every-object-of-a-linear-gaussian-state-space-model) Exact Fisher information of parameters in every object of a linear Gaussian state-space model (register Meaning)
+- Used by:
+  - [EQ-FILT-EKF-002](inverse.filtering.md#eq-filt-ekf-002--score-of-the-extended-kalman-filter-objective) Score of the extended Kalman filter objective (register Meaning)
+  - [EQ-MEAS-DES-090](inverse.filtering.md#eq-meas-des-090--derivative-of-the-kalman-recursion-with-a-parameter-in-the-observation-matrix-and-the-prior) Derivative of the Kalman recursion with a parameter in the observation matrix and the prior (register Meaning)
+  - [EQ-MEAS-DES-091](inverse.filtering.md#eq-meas-des-091--exact-fisher-information-of-parameters-in-every-object-of-a-linear-gaussian-state-space-model) Exact Fisher information of parameters in every object of a linear Gaussian state-space model (register Meaning)
+  - [EQ-MEAS-DES-141](inverse.filtering.md#eq-meas-des-141--step-dependent-matrices-and-known-controls-in-the-score-and-the-information-of-a-linear-gaussian-state-space-model) Step-dependent matrices and known controls in the score and the information of a linear Gaussian state-space model (register Meaning)
 - Registry: [EQ-MEAS-DES-092](../equation-registry.md#eq-meas-des-092--score-and-log-likelihood-of-one-record-with-parameters-in-every-object)
 
 ### EQ-MEAS-DES-141 — Step-dependent matrices and known controls in the score and the information of a linear Gaussian state-space model
@@ -723,6 +890,10 @@ and `x_0` as in [EQ-FILT-SSM-001].
 - Code: `inverse.filtering.state_space_observation_information.StateSpaceObservationModel`, `inverse.filtering.state_space_observation_information.PerStep`.
 - Source: derived here by the product rule applied to the recursions of EQ-MEAS-DES-090 and EQ-MEAS-DES-091, and checked against the dense route above, which uses no Kalman step. [REF-SARKKA-2013] for the filter, not re-read for this entry. The constant coordinate that carries the deterministic shifts is the usual device for the second moment of an affine map. Experimental, no novelty is claimed.
   - [REF-SARKKA-2013](../references.md#ref-sarkka-2013): Simo Särkkä. *Bayesian Filtering and Smoothing*. Institute of Mathematical Statistics Textbooks. Cambridge University Press, 2013.
+- Builds on:
+  - [EQ-MEAS-DES-090](inverse.filtering.md#eq-meas-des-090--derivative-of-the-kalman-recursion-with-a-parameter-in-the-observation-matrix-and-the-prior) Derivative of the Kalman recursion with a parameter in the observation matrix and the prior (register Domain, Meaning, Source, formula)
+  - [EQ-MEAS-DES-091](inverse.filtering.md#eq-meas-des-091--exact-fisher-information-of-parameters-in-every-object-of-a-linear-gaussian-state-space-model) Exact Fisher information of parameters in every object of a linear Gaussian state-space model (register Source, formula)
+  - [EQ-MEAS-DES-092](inverse.filtering.md#eq-meas-des-092--score-and-log-likelihood-of-one-record-with-parameters-in-every-object) Score and log-likelihood of one record with parameters in every object (register Meaning)
 - Registry: [EQ-MEAS-DES-141](../equation-registry.md#eq-meas-des-141--step-dependent-matrices-and-known-controls-in-the-score-and-the-information-of-a-linear-gaussian-state-space-model)
 
 ## Records placed on other pages

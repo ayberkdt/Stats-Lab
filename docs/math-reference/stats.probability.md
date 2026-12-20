@@ -192,8 +192,10 @@ sqrt(n))` (regularized lower incomplete gamma, rate-free). Normal:
 - Source: [REF-CASELLA-BERGER-2002], [REF-NIST-DLMF-GAMMA],
   [REF-LOADER-2000].
   - [REF-CASELLA-BERGER-2002](../references.md#ref-casella-berger-2002): George Casella and Roger L. Berger. *Statistical Inference*. 2nd edition. Duxbury, 2002.
-  - [REF-NIST-DLMF-GAMMA](../references.md#ref-nist-dlmf-gamma): NIST Digital Library of Mathematical Functions, Chapters 5 and 8, "Gamma Function" and "Incomplete Gamma and Related Functions." National Institute of Standards and Technology. [https://dlmf.nist.gov/8](https://dlmf.nist.gov/8).
+  - [REF-NIST-DLMF-GAMMA](../references.md#ref-nist-dlmf-gamma): NIST Digital Library of Mathematical Functions, Chapters 5 and 8, "Gamma Function" and "Incomplete Gamma and Related Functions." National Institute of Standards and Technology. [Chapter 5](https://dlmf.nist.gov/5) and [Chapter 8](https://dlmf.nist.gov/8).
   - [REF-LOADER-2000](../references.md#ref-loader-2000): Catherine Loader. "Fast and Accurate Computation of Binomial Probabilities." Technical report, Lucent Technologies (Bell Laboratories), Murray Hill, NJ, 2000; revised version dated 5 February 2002. Saddle-point form of the binomial mass function with the Stirling error `delta(n)` (Equation 4) and the deviance `D_0` (Equation 6); the basis of R's `dbinom`. [https://www.r-project.org/doc/reports/CLoader-dbinom-2002.pdf](https://www.r-project.org/doc/reports/CLoader-dbinom-2002.pdf).
+- Used by:
+  - [EQ-LIM-004](stats.probability.md#eq-lim-004--one-term-edgeworth-expansion) One-term Edgeworth expansion (code `stats.probability.limit_theorems.kolmogorov_distance_to_normal` via `stats.probability.limit_theorems._binomial_pmf`)
 - Registry: [EQ-LIM-002](../equation-registry.md#eq-lim-002--exact-laws-of-the-standardized-mean)
 
 ### EQ-LIM-003 — Kolmogorov distance to the normal law
@@ -214,6 +216,8 @@ Phi(z_k)|)`.
 - Source: [REF-CASELLA-BERGER-2002], [REF-BRENT-1973].
   - [REF-CASELLA-BERGER-2002](../references.md#ref-casella-berger-2002): George Casella and Roger L. Berger. *Statistical Inference*. 2nd edition. Duxbury, 2002.
   - [REF-BRENT-1973](../references.md#ref-brent-1973): Richard P. Brent. *Algorithms for Minimization without Derivatives*. Prentice-Hall, 1973.
+- Used by:
+  - [EQ-LIM-004](stats.probability.md#eq-lim-004--one-term-edgeworth-expansion) One-term Edgeworth expansion (code `stats.probability.limit_theorems.kolmogorov_distance_to_normal` via `stats.probability.limit_theorems._continuous_distance`)
 - Registry: [EQ-LIM-003](../equation-registry.md#eq-lim-003--kolmogorov-distance-to-the-normal-law)
 
 ### EQ-LIM-004 — One-term Edgeworth expansion
@@ -231,6 +235,9 @@ Phi(z_k)|)`.
   `stats.probability.kolmogorov_distance_to_normal`.
 - Source: [REF-HALL-1992].
   - [REF-HALL-1992](../references.md#ref-hall-1992): Peter Hall. *The Bootstrap and Edgeworth Expansion*. Springer Series in Statistics. Springer-Verlag, New York, 1992. ISBN 0-387-97720-1.
+- Builds on:
+  - [EQ-LIM-002](stats.probability.md#eq-lim-002--exact-laws-of-the-standardized-mean) Exact laws of the standardized mean (code `stats.probability.limit_theorems.kolmogorov_distance_to_normal` via `stats.probability.limit_theorems._binomial_pmf`)
+  - [EQ-LIM-003](stats.probability.md#eq-lim-003--kolmogorov-distance-to-the-normal-law) Kolmogorov distance to the normal law (code `stats.probability.limit_theorems.kolmogorov_distance_to_normal` via `stats.probability.limit_theorems._continuous_distance`)
 - Registry: [EQ-LIM-004](../equation-registry.md#eq-lim-004--one-term-edgeworth-expansion)
 
 ### EQ-LIM-005 — Chebyshev bound for the sample mean
@@ -583,6 +590,8 @@ unbiased estimator of zero.
 - Code: `stats.probability.FiniteJointDistribution.covariance`.
 - Source: [REF-ROSS-2019, Chapter 6].
   - [REF-ROSS-2019](../references.md#ref-ross-2019): Sheldon M. Ross. *A First Course in Probability*. 10th edition. Pearson, 2019.
+- Used by:
+  - [EQ-RV-009](stats.probability.md#eq-rv-009--correlation-of-two-finite-random-variables) Correlation of two finite random variables (register Domain)
 - Registry: [EQ-RV-008](../equation-registry.md#eq-rv-008--covariance-of-two-finite-random-variables)
 
 ### EQ-RV-009 — Correlation of two finite random variables
@@ -594,6 +603,8 @@ unbiased estimator of zero.
 - Code: `stats.probability.FiniteJointDistribution.correlation`.
 - Source: [REF-ROSS-2019, Chapter 6].
   - [REF-ROSS-2019](../references.md#ref-ross-2019): Sheldon M. Ross. *A First Course in Probability*. 10th edition. Pearson, 2019.
+- Builds on:
+  - [EQ-RV-008](stats.probability.md#eq-rv-008--covariance-of-two-finite-random-variables) Covariance of two finite random variables (register Domain)
 - Registry: [EQ-RV-009](../equation-registry.md#eq-rv-009--correlation-of-two-finite-random-variables)
 
 ### EQ-RV-010 — Joint PMF

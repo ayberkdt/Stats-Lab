@@ -37,7 +37,9 @@ eigenvalues of `Sigma = V diag(s1^2, s2^2) V'`; evaluated with `u = R sin(theta)
   opened). The rotated quadrature itself is derived here.
   - [REF-NASA-CARA-HANDBOOK](../references.md#ref-nasa-cara-handbook): *NASA Spacecraft Conjunction Assessment and Collision Avoidance Best Practices Handbook*, Office of the Chief Engineer, NASA/SP-20230002470 Rev 1, February 2023 ([ntrs.nasa.gov](https://ntrs.nasa.gov/citations/20230002470)), and its Appendix N, "Pc Calculation Approaches", update of 20 March 2024 ([ntrs.nasa.gov](https://ntrs.nasa.gov/citations/20240003468)). Opened and read: Appendix I of the handbook (position errors normalised by the covariance, the squared Mahalanobis distance compared with a chi-square law of three degrees of freedom, the first-moment test whose expected value is 3 and from which a single scale factor is read, empirical-distribution-function tests with the Cramer-von Mises statistic recommended over Anderson-Darling because of outliers in practice, resampling to a standard sample size, and p-value thresholds of 5, 2 and 1 percent), Section M.4 (probability dilution, with the term and the maximum probability attributed to Alfano 2005b), and Appendix N (Eq. N-1, the disc integral of Foster and Estes, and Eq. N-2, the error-function form attributed to Alfano 2005a). No threshold or factor of the handbook is encoded in this library; the realism procedure is compared in ADR-0140.
   - [REF-FOSTER-ESTES-1992](../references.md#ref-foster-estes-1992): J. L. Foster and H. S. Estes. "A Parametric Analysis of Orbital Debris Collision Probability and Maneuver Rate for Space Vehicles." NASA/JSC-25898, August 1992. The report itself was not opened (no open copy found). Its bibliographic details, and its role as the origin of the conjunction-plane method, were confirmed from Appendix N of [REF-NASA-CARA-HANDBOOK], which gives the two-dimensional integral of a Gaussian density over the hard-body disc (its Eq. N-1) and attributes its quadrature evaluation to this report; that integral is what `stats.multivariate.gaussian_disc_probability` evaluates.
-  - [REF-ALFANO-2005](../references.md#ref-alfano-2005): Salvatore Alfano. "A Numerical Implementation of Spherical Object Collision Probability." *Journal of the Astronautical Sciences* 53(1), 103-109, 2005. The paper was not opened. Appendix N of [REF-NASA-CARA-HANDBOOK] cites it for the one-dimensional integral over error functions (its Eq. N-2), which the tests use as an independent oracle for `stats.multivariate.gaussian_disc_probability`. An earlier version of this entry cited it for the maximum collision probability over a covariance scale factor; that is the subject of Alfano's second 2005 paper, [REF-ALFANO-2005B], and the attribution was corrected.
+  - [REF-ALFANO-2005](../references.md#ref-alfano-2005): Salvatore Alfano. "A Numerical Implementation of Spherical Object Collision Probability." *Journal of the Astronautical Sciences* 53(1), 103-109, 2005. The paper was not opened. Appendix N of [REF-NASA-CARA-HANDBOOK] cites it for the one-dimensional integral over error functions (its Eq. N-2), which the tests use as an independent oracle for `stats.multivariate.gaussian_disc_probability`. An earlier version of this entry cited it for the maximum collision probability over a covariance scale factor; that is the subject of Alfano's second 2005 paper, [REF-ALFANO-2005B], and the attribution was corrected. DOI: [10.1007/bf03546397](https://doi.org/10.1007/bf03546397).
+- Used by:
+  - [EQ-AERO-PC-002](engineering.aerospace.md#eq-aero-pc-002--collision-probability-as-a-disc-integral) Collision probability as a disc integral (register Meaning)
 - Registry: [EQ-MVN-DISC-001](../equation-registry.md#eq-mvn-disc-001--gaussian-probability-of-a-disc-by-rotated-one-dimensional-quadrature)
 
 ### EQ-MVN-RICE-001 — Isotropic ball probability as a noncentral chi-square law
@@ -58,6 +60,8 @@ eigenvalues of `Sigma = V diag(s1^2, s2^2) V'`; evaluated with `u = R sin(theta)
   form could not be attributed to [REF-CHAN-2008], which was not opened).
   - [REF-JOHNSON-KOTZ-BALAKRISHNAN-1995](../references.md#ref-johnson-kotz-balakrishnan-1995): Norman L. Johnson, Samuel Kotz, and N. Balakrishnan. *Continuous Univariate Distributions, Volume 2*. 2nd edition. Wiley, 1995.
   - [REF-CHAN-2008](../references.md#ref-chan-2008): F. Kenneth Chan. *Spacecraft Collision Probability*. The Aerospace Press, El Segundo, CA, 2008. The book was not opened; the publisher and year are those of the reference list of [REF-NASA-CARA-HANDBOOK], whose Appendix N says that Chan uses equivalent-area transforms to reduce the disc integral to a one-dimensional integral with a series solution. The small-disc approximation and the Rice-law form for an isotropic covariance used in this library are derived here and could not be attributed to the book.
+- Used by:
+  - [EQ-MEAS-CONF-070](engineering.risk.md#eq-meas-conf-070--global-consumers-and-producers-risks-of-an-ellipsoidal-acceptance-region) Global consumer's and producer's risks of an ellipsoidal acceptance region (register Source)
 - Registry: [EQ-MVN-RICE-001](../equation-registry.md#eq-mvn-rice-001--isotropic-ball-probability-as-a-noncentral-chi-square-law)
 
 ### EQ-MVN-BALL-001 — Ruben series for a positive-definite quadratic form
@@ -78,8 +82,12 @@ eigenvalues of `Sigma = V diag(s1^2, s2^2) V'`; evaluated with `u = R sin(theta)
 - Code: `stats.multivariate.gaussian_ball_probability`.
 - Source: [REF-RUBEN-1962], [REF-SHEIL-OMUIRCHEARTAIGH-1977], [REF-IMHOF-1961].
   - [REF-RUBEN-1962](../references.md#ref-ruben-1962): Harold Ruben. "Probability Content of Regions Under Spherical Normal Distributions, IV: The Distribution of Homogeneous and Non-Homogeneous Quadratic Functions of Normal Variables." *Annals of Mathematical Statistics* 33(2), 542-570, 1962. DOI: [10.1214/aoms/1177704580](https://doi.org/10.1214/aoms/1177704580). Bibliographic details confirmed from the Project Euclid record; the full text was not read. The mixture of central chi-square laws, its recursion and the truncation bound used by `stats.multivariate.gaussian_ball_probability` were re-derived from the Laplace transform, not copied.
-  - [REF-SHEIL-OMUIRCHEARTAIGH-1977](../references.md#ref-sheil-omuircheartaigh-1977): J. Sheil and I. O'Muircheartaigh. "Algorithm AS 106: The Distribution of Non-Negative Quadratic Forms in Normal Variables." *Journal of the Royal Statistical Society, Series C (Applied Statistics)* 26(1), 92-98, 1977. Cited as the numerical implementation of Ruben's series; cited from memory and not opened in this work (bibliographic details unconfirmed); no formula of it is used beyond the idea of the chi-square mixture.
+  - [REF-SHEIL-OMUIRCHEARTAIGH-1977](../references.md#ref-sheil-omuircheartaigh-1977): J. Sheil and I. O'Muircheartaigh. "Algorithm AS 106: The Distribution of Non-Negative Quadratic Forms in Normal Variables." *Journal of the Royal Statistical Society, Series C (Applied Statistics)* 26(1), 92-98, 1977. Cited as the numerical implementation of Ruben's series; cited from memory and not opened in this work (bibliographic details unconfirmed); no formula of it is used beyond the idea of the chi-square mixture. DOI: [10.2307/2346884](https://doi.org/10.2307/2346884).
   - [REF-IMHOF-1961](../references.md#ref-imhof-1961): J. P. Imhof. "Computing the Distribution of Quadratic Forms in Normal Variables." *Biometrika* 48(3-4), 419-426, 1961. DOI: [10.1093/biomet/48.3-4.419](https://doi.org/10.1093/biomet/48.3-4.419).
+- Used by:
+  - [EQ-MEAS-CONF-060](engineering.risk.md#eq-meas-conf-060--probability-of-a-normal-vector-in-an-ellipsoid-of-k-components) Probability of a normal vector in an ellipsoid of k components (register Source, formula)
+  - [EQ-MEAS-CONF-070](engineering.risk.md#eq-meas-conf-070--global-consumers-and-producers-risks-of-an-ellipsoidal-acceptance-region) Global consumer's and producer's risks of an ellipsoidal acceptance region (register Source)
+  - [EQ-MEAS-CONF-110](engineering.risk.md#eq-meas-conf-110--lot-consumers-and-producers-risks-for-ellipsoidal-tolerance-and-acceptance-regions-of-independent-items) Lot consumer's and producer's risks for ellipsoidal tolerance and acceptance regions of independent items (register Meaning)
 - Registry: [EQ-MVN-BALL-001](../equation-registry.md#eq-mvn-ball-001--ruben-series-for-a-positive-definite-quadratic-form)
 
 ### EQ-MVN-SMALLDISC-001 — Small-disc approximation and its first correction
@@ -96,6 +104,8 @@ for the Gaussian `f(0) = exp(-m'S^-1 m/2) / (2 pi sqrt(det S))` and
 - Source: elementary (mean-value expansion of a smooth function over a
   disc); not attributed to [REF-CHAN-2008] (not opened).
   - [REF-CHAN-2008](../references.md#ref-chan-2008): F. Kenneth Chan. *Spacecraft Collision Probability*. The Aerospace Press, El Segundo, CA, 2008. The book was not opened; the publisher and year are those of the reference list of [REF-NASA-CARA-HANDBOOK], whose Appendix N says that Chan uses equivalent-area transforms to reduce the disc integral to a one-dimensional integral with a series solution. The small-disc approximation and the Rice-law form for an isotropic covariance used in this library are derived here and could not be attributed to the book.
+- Used by:
+  - [EQ-AERO-PC-004](engineering.aerospace.md#eq-aero-pc-004--small-object-approximation) Small-object approximation (register Source)
 - Registry: [EQ-MVN-SMALLDISC-001](../equation-registry.md#eq-mvn-smalldisc-001--small-disc-approximation-and-its-first-correction)
 
 ### EQ-MVN-DILUTION-001 — Maximum disc probability over a covariance scale
@@ -115,7 +125,7 @@ for `Sigma = s^2 I` and `R << ||mu||` the maximum is `R^2 / (e ||mu||^2)` at
 - Source: [REF-ALFANO-2005B] (not opened; the maximum over the covariance
   scale and the term probability dilution are attributed to it in Section
   M.4 of [REF-NASA-CARA-HANDBOOK], which was read); derived and tested here.
-  - [REF-ALFANO-2005B](../references.md#ref-alfano-2005b): Salvatore Alfano. "Relating Position Uncertainty to Maximum Conjunction Probability." *Journal of the Astronautical Sciences* 53(2), 193-205, 2005. The paper was not opened; its bibliographic details are those of the reference list of [REF-NASA-CARA-HANDBOOK], whose Section M.4 attributes to it the first treatment of probability dilution and the maximum probability obtained by manipulating the covariance. Cited for the maximum disc probability over a covariance scale (`stats.multivariate.maximum_disc_probability`), which is derived and tested here independently.
+  - [REF-ALFANO-2005B](../references.md#ref-alfano-2005b): Salvatore Alfano. "Relating Position Uncertainty to Maximum Conjunction Probability." *Journal of the Astronautical Sciences* 53(2), 193-205, 2005. The paper was not opened; its bibliographic details are those of the reference list of [REF-NASA-CARA-HANDBOOK], whose Section M.4 attributes to it the first treatment of probability dilution and the maximum probability obtained by manipulating the covariance. Cited for the maximum disc probability over a covariance scale (`stats.multivariate.maximum_disc_probability`), which is derived and tested here independently. DOI: [10.1007/bf03546350](https://doi.org/10.1007/bf03546350).
   - [REF-NASA-CARA-HANDBOOK](../references.md#ref-nasa-cara-handbook): *NASA Spacecraft Conjunction Assessment and Collision Avoidance Best Practices Handbook*, Office of the Chief Engineer, NASA/SP-20230002470 Rev 1, February 2023 ([ntrs.nasa.gov](https://ntrs.nasa.gov/citations/20230002470)), and its Appendix N, "Pc Calculation Approaches", update of 20 March 2024 ([ntrs.nasa.gov](https://ntrs.nasa.gov/citations/20240003468)). Opened and read: Appendix I of the handbook (position errors normalised by the covariance, the squared Mahalanobis distance compared with a chi-square law of three degrees of freedom, the first-moment test whose expected value is 3 and from which a single scale factor is read, empirical-distribution-function tests with the Cramer-von Mises statistic recommended over Anderson-Darling because of outliers in practice, resampling to a standard sample size, and p-value thresholds of 5, 2 and 1 percent), Section M.4 (probability dilution, with the term and the maximum probability attributed to Alfano 2005b), and Appendix N (Eq. N-1, the disc integral of Foster and Estes, and Eq. N-2, the error-function form attributed to Alfano 2005a). No threshold or factor of the handbook is encoded in this library; the realism procedure is compared in ADR-0140.
 - Registry: [EQ-MVN-DILUTION-001](../equation-registry.md#eq-mvn-dilution-001--maximum-disc-probability-over-a-covariance-scale)
 
@@ -144,6 +154,9 @@ whitened in blocks of at most `B`, so the largest array holds `B d` numbers.
   - [REF-MARDIA-KENT-BIBBY-1979](../references.md#ref-mardia-kent-bibby-1979): Kanti V. Mardia, John T. Kent, and John M. Bibby. *Multivariate Analysis*. Academic Press, 1979. ISBN 978-0-12-471252-2.
   - [REF-GOLUB-VANLOAN-2013](../references.md#ref-golub-vanloan-2013): Gene H. Golub and Charles F. Van Loan. *Matrix Computations*. 4th edition. Johns Hopkins University Press, 2013.
 - Also names: [`numerics.linalg`](numerics.linalg.md)
+- Builds on:
+  - [EQ-DIST-MVN-001](stats.multivariate.md#eq-dist-mvn-001--multivariate-normal-density) Multivariate normal density (register Domain, Meaning)
+  - [EQ-DIST-MVN-002](stats.multivariate.md#eq-dist-mvn-002--squared-mahalanobis-distance) Squared Mahalanobis distance (register Meaning)
 - Registry: [EQ-DIST-MVN-008](../equation-registry.md#eq-dist-mvn-008--batch-gaussian-log-density-with-one-factor)
 
 ## `uncertis.stats.multivariate.conjugate`
@@ -168,6 +181,12 @@ adding `log(n! / prod_i x_i!)` gives the Dirichlet-multinomial mass
   and 5.3.2].
   - [REF-GELMAN-ETAL-2013](../references.md#ref-gelman-etal-2013): Andrew Gelman, John B. Carlin, Hal S. Stern, David B. Dunson, Aki Vehtari, and Donald B. Rubin. *Bayesian Data Analysis*. 3rd edition. CRC Press, 2013. ISBN 978-1-4398-4095-5.
   - [REF-MURPHY-2012](../references.md#ref-murphy-2012): Kevin P. Murphy. *Machine Learning: A Probabilistic Perspective*. MIT Press, 2012.
+- Builds on:
+  - [EQ-DIST-DIR-001](stats.multivariate.md#eq-dist-dir-001--dirichlet-density-on-the-simplex) Dirichlet density on the simplex (register Domain)
+  - [EQ-DIST-DIRMULT-001](stats.multivariate.md#eq-dist-dirmult-001--dirichlet-multinomial-mass-function) Dirichlet-multinomial mass function (register formula)
+  - [EQ-NUM-STIRLING-001](stats.distributions.md#eq-num-stirling-001--stirling-difference-prefactors-for-large-parameters) Stirling-difference prefactors for large parameters (register Domain; code `stats.multivariate.conjugate.dirichlet_posterior` via `stats.distributions._special.log_gamma_ratio`)
+- Used by:
+  - [EQ-CONJ-DIR-002](stats.multivariate.md#eq-conj-dir-002--dirichlet-categorical-posterior-predictive) Dirichlet-categorical posterior predictive (register Domain)
 - Registry: [EQ-CONJ-DIR-001](../equation-registry.md#eq-conj-dir-001--dirichlet-categorical-posterior-and-evidence)
 
 ### EQ-CONJ-DIR-002 — Dirichlet-categorical posterior predictive
@@ -183,6 +202,9 @@ trials satisfy `y | x ~ DirichletMultinomial(m, alpha + x)`.
 - Source: [REF-MURPHY-2012, Section 3.4], [REF-MOSIMANN-1962].
   - [REF-MURPHY-2012](../references.md#ref-murphy-2012): Kevin P. Murphy. *Machine Learning: A Probabilistic Perspective*. MIT Press, 2012.
   - [REF-MOSIMANN-1962](../references.md#ref-mosimann-1962): James E. Mosimann. "On the Compound Multinomial Distribution, the Multivariate beta-Distribution, and Correlations Among Proportions." *Biometrika* 49(1/2), 65-82, 1962. DOI: [10.1093/biomet/49.1-2.65](https://doi.org/10.1093/biomet/49.1-2.65).
+- Builds on:
+  - [EQ-CONJ-DIR-001](stats.multivariate.md#eq-conj-dir-001--dirichlet-categorical-posterior-and-evidence) Dirichlet-categorical posterior and evidence (register Domain)
+  - [EQ-DIST-DIRMULT-002](stats.multivariate.md#eq-dist-dirmult-002--dirichlet-multinomial-moments-and-overdispersion) Dirichlet-multinomial moments and overdispersion (register Meaning)
 - Registry: [EQ-CONJ-DIR-002](../equation-registry.md#eq-conj-dir-002--dirichlet-categorical-posterior-predictive)
 
 ### EQ-CONJ-NIW-001 — Normal-inverse-Wishart density
@@ -203,6 +225,14 @@ trials satisfy `y | x ~ DirichletMultinomial(m, alpha + x)`.
   [REF-GELMAN-ETAL-2013, Section 3.6].
   - [REF-MURPHY-2007](../references.md#ref-murphy-2007): Kevin P. Murphy. "Conjugate Bayesian Analysis of the Gaussian Distribution." Technical report, Department of Computer Science, University of British Columbia, 2007. [https://www.cs.ubc.ca/~murphyk/Papers/bayesGauss.pdf](https://www.cs.ubc.ca/~murphyk/Papers/bayesGauss.pdf).
   - [REF-GELMAN-ETAL-2013](../references.md#ref-gelman-etal-2013): Andrew Gelman, John B. Carlin, Hal S. Stern, David B. Dunson, Aki Vehtari, and Donald B. Rubin. *Bayesian Data Analysis*. 3rd edition. CRC Press, 2013. ISBN 978-1-4398-4095-5.
+- Builds on:
+  - [EQ-DIST-IWISH-001](stats.multivariate.md#eq-dist-iwish-001--inverse-wishart-density) Inverse-Wishart density (register formula; code `stats.multivariate.conjugate.NormalInverseWishart.log_pdf` via `stats.multivariate.wishart.InverseWishart.log_pdf`)
+  - [EQ-DIST-IWISH-003](stats.multivariate.md#eq-dist-iwish-003--inverse-wishart-sampling-by-an-inverted-bartlett-factor) Inverse-Wishart sampling by an inverted Bartlett factor (code `stats.multivariate.conjugate.NormalInverseWishart.sample` via `stats.multivariate.wishart.InverseWishart.sample`)
+  - [EQ-DIST-MVN-001](stats.multivariate.md#eq-dist-mvn-001--multivariate-normal-density) Multivariate normal density (register formula; code `stats.multivariate.conjugate.NormalInverseWishart.log_pdf` via `stats.multivariate.normal.MultivariateNormal.log_pdf`)
+  - [EQ-DIST-MVN-005](stats.multivariate.md#eq-dist-mvn-005--cholesky-gaussian-sampling) Cholesky Gaussian sampling (code `stats.multivariate.conjugate.NormalInverseWishart.sample` via `stats.multivariate.normal.MultivariateNormal.sample`)
+- Used by:
+  - [EQ-CONJ-NIW-002](stats.multivariate.md#eq-conj-niw-002--normal-inverse-wishart-posterior-update) Normal-inverse-Wishart posterior update (register Domain)
+  - [EQ-CONJ-NIW-003](stats.multivariate.md#eq-conj-niw-003--normal-inverse-wishart-marginal-and-predictive-laws) Normal-inverse-Wishart marginal and predictive laws (register Domain)
 - Registry: [EQ-CONJ-NIW-001](../equation-registry.md#eq-conj-niw-001--normal-inverse-wishart-density)
 
 ### EQ-CONJ-NIW-002 — Normal-inverse-Wishart posterior update
@@ -227,6 +257,11 @@ With `n` observations, `xbar` their mean and
   - [REF-GELMAN-ETAL-2013](../references.md#ref-gelman-etal-2013): Andrew Gelman, John B. Carlin, Hal S. Stern, David B. Dunson, Aki Vehtari, and Donald B. Rubin. *Bayesian Data Analysis*. 3rd edition. CRC Press, 2013. ISBN 978-1-4398-4095-5.
   - [REF-MURPHY-2007](../references.md#ref-murphy-2007): Kevin P. Murphy. "Conjugate Bayesian Analysis of the Gaussian Distribution." Technical report, Department of Computer Science, University of British Columbia, 2007. [https://www.cs.ubc.ca/~murphyk/Papers/bayesGauss.pdf](https://www.cs.ubc.ca/~murphyk/Papers/bayesGauss.pdf).
   - [REF-MURPHY-2012](../references.md#ref-murphy-2012): Kevin P. Murphy. *Machine Learning: A Probabilistic Perspective*. MIT Press, 2012.
+- Builds on:
+  - [EQ-CONJ-NIW-001](stats.multivariate.md#eq-conj-niw-001--normal-inverse-wishart-density) Normal-inverse-Wishart density (register Domain)
+  - [EQ-NUM-MVLGAMMA-001](stats.multivariate.md#eq-num-mvlgamma-001--multivariate-log-gamma-function) Multivariate log-gamma function (code `stats.multivariate.conjugate.normal_inverse_wishart_posterior` via `stats.multivariate.wishart.multivariate_log_gamma`)
+- Used by:
+  - [EQ-CONJ-NIW-004](stats.multivariate.md#eq-conj-niw-004--normal-inverse-wishart-marginal-likelihood) Normal-inverse-Wishart marginal likelihood (register Domain)
 - Registry: [EQ-CONJ-NIW-002](../equation-registry.md#eq-conj-niw-002--normal-inverse-wishart-posterior-update)
 
 ### EQ-CONJ-NIW-003 — Normal-inverse-Wishart marginal and predictive laws
@@ -249,6 +284,11 @@ one new observation `x ~ t_(nu-p+1)(m, Psi (kappa + 1) / (kappa (nu - p + 1)))`
   - [REF-GELMAN-ETAL-2013](../references.md#ref-gelman-etal-2013): Andrew Gelman, John B. Carlin, Hal S. Stern, David B. Dunson, Aki Vehtari, and Donald B. Rubin. *Bayesian Data Analysis*. 3rd edition. CRC Press, 2013. ISBN 978-1-4398-4095-5.
   - [REF-MURPHY-2007](../references.md#ref-murphy-2007): Kevin P. Murphy. "Conjugate Bayesian Analysis of the Gaussian Distribution." Technical report, Department of Computer Science, University of British Columbia, 2007. [https://www.cs.ubc.ca/~murphyk/Papers/bayesGauss.pdf](https://www.cs.ubc.ca/~murphyk/Papers/bayesGauss.pdf).
   - [REF-MURPHY-2012](../references.md#ref-murphy-2012): Kevin P. Murphy. *Machine Learning: A Probabilistic Perspective*. MIT Press, 2012.
+- Builds on:
+  - [EQ-CONJ-NIW-001](stats.multivariate.md#eq-conj-niw-001--normal-inverse-wishart-density) Normal-inverse-Wishart density (register Domain)
+  - [EQ-DIST-MVT-001](stats.multivariate.md#eq-dist-mvt-001--multivariate-student-t-density) Multivariate Student-t density (register formula)
+- Used by:
+  - [EQ-CONJ-NIW-004](stats.multivariate.md#eq-conj-niw-004--normal-inverse-wishart-marginal-likelihood) Normal-inverse-Wishart marginal likelihood (register Meaning)
 - Registry: [EQ-CONJ-NIW-003](../equation-registry.md#eq-conj-niw-003--normal-inverse-wishart-marginal-and-predictive-laws)
 
 ### EQ-CONJ-NIW-004 — Normal-inverse-Wishart marginal likelihood
@@ -267,6 +307,10 @@ one new observation `x ~ t_(nu-p+1)(m, Psi (kappa + 1) / (kappa (nu - p + 1)))`
   [REF-MURPHY-2012, Section 4.6.3].
   - [REF-MURPHY-2007](../references.md#ref-murphy-2007): Kevin P. Murphy. "Conjugate Bayesian Analysis of the Gaussian Distribution." Technical report, Department of Computer Science, University of British Columbia, 2007. [https://www.cs.ubc.ca/~murphyk/Papers/bayesGauss.pdf](https://www.cs.ubc.ca/~murphyk/Papers/bayesGauss.pdf).
   - [REF-MURPHY-2012](../references.md#ref-murphy-2012): Kevin P. Murphy. *Machine Learning: A Probabilistic Perspective*. MIT Press, 2012.
+- Builds on:
+  - [EQ-CONJ-NIW-002](stats.multivariate.md#eq-conj-niw-002--normal-inverse-wishart-posterior-update) Normal-inverse-Wishart posterior update (register Domain)
+  - [EQ-CONJ-NIW-003](stats.multivariate.md#eq-conj-niw-003--normal-inverse-wishart-marginal-and-predictive-laws) Normal-inverse-Wishart marginal and predictive laws (register Meaning)
+  - [EQ-NUM-MVLGAMMA-001](stats.multivariate.md#eq-num-mvlgamma-001--multivariate-log-gamma-function) Multivariate log-gamma function (register formula; code `stats.multivariate.conjugate.normal_inverse_wishart_posterior` via `stats.multivariate.wishart.multivariate_log_gamma`)
 - Registry: [EQ-CONJ-NIW-004](../equation-registry.md#eq-conj-niw-004--normal-inverse-wishart-marginal-likelihood)
 
 ## `uncertis.stats.multivariate.dirichlet`
@@ -291,6 +335,14 @@ one new observation `x ~ t_(nu-p+1)(m, Psi (kappa + 1) / (kappa (nu - p + 1)))`
   [REF-KOTZ-BALAKRISHNAN-JOHNSON-2000, Chapter 49].
   - [REF-BISHOP-2006](../references.md#ref-bishop-2006): Christopher M. Bishop. *Pattern Recognition and Machine Learning*. Springer, 2006. ISBN 978-0-387-31073-2.
   - [REF-KOTZ-BALAKRISHNAN-JOHNSON-2000](../references.md#ref-kotz-balakrishnan-johnson-2000): Samuel Kotz, N. Balakrishnan, and Norman L. Johnson. *Continuous Multivariate Distributions, Volume 1: Models and Applications*. 2nd edition. Wiley, New York, 2000. ISBN 978-0-471-18387-7.
+- Used by:
+  - [EQ-CONJ-DIR-001](stats.multivariate.md#eq-conj-dir-001--dirichlet-categorical-posterior-and-evidence) Dirichlet-categorical posterior and evidence (register Domain)
+  - [EQ-DIST-DIR-002](stats.multivariate.md#eq-dist-dir-002--dirichlet-mean-and-covariance) Dirichlet mean and covariance (register Domain)
+  - [EQ-DIST-DIR-004](stats.multivariate.md#eq-dist-dir-004--dirichlet-differential-entropy) Dirichlet differential entropy (register Domain)
+  - [EQ-DIST-DIR-005](stats.multivariate.md#eq-dist-dir-005--beta-marginals-and-aggregation-of-a-dirichlet) Beta marginals and aggregation of a Dirichlet (register Domain)
+  - [EQ-DIST-DIR-006](stats.multivariate.md#eq-dist-dir-006--dirichlet-variates-from-normalized-gamma-variates) Dirichlet variates from normalized gamma variates (register Domain)
+  - [EQ-DIST-DIR-007](stats.multivariate.md#eq-dist-dir-007--stirling-form-of-the-dirichlet-normalizer-and-entropy) Stirling form of the Dirichlet normalizer and entropy (register Domain)
+  - [EQ-PPL-TRANSFORM-003](stats.inference.md#eq-ppl-transform-003--stick-breaking-bijection-onto-the-simplex) Stick-breaking bijection onto the simplex (register Meaning)
 - Registry: [EQ-DIST-DIR-001](../equation-registry.md#eq-dist-dir-001--dirichlet-density-on-the-simplex)
 
 ### EQ-DIST-DIR-002 — Dirichlet mean and covariance
@@ -305,6 +357,8 @@ one new observation `x ~ t_(nu-p+1)(m, Psi (kappa + 1) / (kappa (nu - p + 1)))`
 - Code: `stats.multivariate.Dirichlet.mean`, `stats.multivariate.Dirichlet.covariance`.
 - Source: [REF-BISHOP-2006, Appendix B].
   - [REF-BISHOP-2006](../references.md#ref-bishop-2006): Christopher M. Bishop. *Pattern Recognition and Machine Learning*. Springer, 2006. ISBN 978-0-387-31073-2.
+- Builds on:
+  - [EQ-DIST-DIR-001](stats.multivariate.md#eq-dist-dir-001--dirichlet-density-on-the-simplex) Dirichlet density on the simplex (register Domain)
 - Registry: [EQ-DIST-DIR-002](../equation-registry.md#eq-dist-dir-002--dirichlet-mean-and-covariance)
 
 ### EQ-DIST-DIR-003 — Dirichlet mode
@@ -331,6 +385,9 @@ one new observation `x ~ t_(nu-p+1)(m, Psi (kappa + 1) / (kappa (nu - p + 1)))`
 - Code: `stats.multivariate.Dirichlet.entropy`.
 - Source: [REF-BISHOP-2006, Appendix B].
   - [REF-BISHOP-2006](../references.md#ref-bishop-2006): Christopher M. Bishop. *Pattern Recognition and Machine Learning*. Springer, 2006. ISBN 978-0-387-31073-2.
+- Builds on:
+  - [EQ-DIST-DIR-001](stats.multivariate.md#eq-dist-dir-001--dirichlet-density-on-the-simplex) Dirichlet density on the simplex (register Domain)
+  - [EQ-NUM-DIGAMMA-001](numerics.md#eq-num-digamma-001--digamma-and-trigamma-functions) Digamma and trigamma functions (register Domain)
 - Registry: [EQ-DIST-DIR-004](../equation-registry.md#eq-dist-dir-004--dirichlet-differential-entropy)
 
 ### EQ-DIST-DIR-005 — Beta marginals and aggregation of a Dirichlet
@@ -349,6 +406,8 @@ Dirichlet(sum_(i in G_1) alpha_i, ..., sum_(i in G_m) alpha_i)`.
   [REF-BISHOP-2006, Appendix B].
   - [REF-KOTZ-BALAKRISHNAN-JOHNSON-2000](../references.md#ref-kotz-balakrishnan-johnson-2000): Samuel Kotz, N. Balakrishnan, and Norman L. Johnson. *Continuous Multivariate Distributions, Volume 1: Models and Applications*. 2nd edition. Wiley, New York, 2000. ISBN 978-0-471-18387-7.
   - [REF-BISHOP-2006](../references.md#ref-bishop-2006): Christopher M. Bishop. *Pattern Recognition and Machine Learning*. Springer, 2006. ISBN 978-0-387-31073-2.
+- Builds on:
+  - [EQ-DIST-DIR-001](stats.multivariate.md#eq-dist-dir-001--dirichlet-density-on-the-simplex) Dirichlet density on the simplex (register Domain)
 - Registry: [EQ-DIST-DIR-005](../equation-registry.md#eq-dist-dir-005--beta-marginals-and-aggregation-of-a-dirichlet)
 
 ### EQ-DIST-DIR-006 — Dirichlet variates from normalized gamma variates
@@ -364,7 +423,11 @@ and `X_i = exp(log G_i - max_j log G_j) / sum_k exp(log G_k - max_j log G_j)`.
   `stats.multivariate._support.log_gamma_variate`.
 - Source: [REF-DEVROYE-1986, Chapter XI], [REF-MARSAGLIA-TSANG-2000].
   - [REF-DEVROYE-1986](../references.md#ref-devroye-1986): Luc Devroye. *Non-Uniform Random Variate Generation*. Springer, 1986. DOI: [10.1007/978-1-4613-8643-8](https://doi.org/10.1007/978-1-4613-8643-8).
-  - [REF-MARSAGLIA-TSANG-2000](../references.md#ref-marsaglia-tsang-2000): George Marsaglia and Wai Wan Tsang. "A Simple Method for Generating Gamma Variables." *ACM Transactions on Mathematical Software* 26(3), 363-372, 2000.
+  - [REF-MARSAGLIA-TSANG-2000](../references.md#ref-marsaglia-tsang-2000): George Marsaglia and Wai Wan Tsang. "A Simple Method for Generating Gamma Variables." *ACM Transactions on Mathematical Software* 26(3), 363-372, 2000. DOI: [10.1145/358407.358414](https://doi.org/10.1145/358407.358414).
+- Builds on:
+  - [EQ-DIST-DIR-001](stats.multivariate.md#eq-dist-dir-001--dirichlet-density-on-the-simplex) Dirichlet density on the simplex (register Domain)
+- Used by:
+  - [EQ-DIST-DIRMULT-003](stats.multivariate.md#eq-dist-dirmult-003--dirichlet-multinomial-sampling-by-composition) Dirichlet-multinomial sampling by composition (register formula; code `stats.multivariate.multinomial.DirichletMultinomial.sample` via `stats.multivariate._support.log_gamma_variate`)
 - Registry: [EQ-DIST-DIR-006](../equation-registry.md#eq-dist-dir-006--dirichlet-variates-from-normalized-gamma-variates)
 
 ### EQ-DIST-DIR-007 — Stirling form of the Dirichlet normalizer and entropy
@@ -387,8 +450,12 @@ and `X_i = exp(log G_i - max_j log G_j) / sum_k exp(log G_k - max_j log G_j)`.
   `stats.multivariate.Dirichlet.entropy`.
 - Source: [REF-NIST-DLMF-GAMMA, Sections 5.2 and 5.11],
   [REF-BISHOP-2006, Appendix B].
-  - [REF-NIST-DLMF-GAMMA](../references.md#ref-nist-dlmf-gamma): NIST Digital Library of Mathematical Functions, Chapters 5 and 8, "Gamma Function" and "Incomplete Gamma and Related Functions." National Institute of Standards and Technology. [https://dlmf.nist.gov/8](https://dlmf.nist.gov/8).
+  - [REF-NIST-DLMF-GAMMA](../references.md#ref-nist-dlmf-gamma): NIST Digital Library of Mathematical Functions, Chapters 5 and 8, "Gamma Function" and "Incomplete Gamma and Related Functions." National Institute of Standards and Technology. [Chapter 5](https://dlmf.nist.gov/5) and [Chapter 8](https://dlmf.nist.gov/8).
   - [REF-BISHOP-2006](../references.md#ref-bishop-2006): Christopher M. Bishop. *Pattern Recognition and Machine Learning*. Springer, 2006. ISBN 978-0-387-31073-2.
+- Builds on:
+  - [EQ-DIST-DIR-001](stats.multivariate.md#eq-dist-dir-001--dirichlet-density-on-the-simplex) Dirichlet density on the simplex (register Domain)
+  - [EQ-NUM-DIGAMMA-001](numerics.md#eq-num-digamma-001--digamma-and-trigamma-functions) Digamma and trigamma functions (register Domain)
+  - [EQ-NUM-STIRLING-001](stats.distributions.md#eq-num-stirling-001--stirling-difference-prefactors-for-large-parameters) Stirling-difference prefactors for large parameters (register Domain)
 - Registry: [EQ-DIST-DIR-007](../equation-registry.md#eq-dist-dir-007--stirling-form-of-the-dirichlet-normalizer-and-entropy)
 
 ## `uncertis.stats.multivariate.lkj`
@@ -415,6 +482,10 @@ matrices (Lebesgue measure on the strictly lower entries), with
   distribution").
   - [REF-LEWANDOWSKI-KUROWICKA-JOE-2009](../references.md#ref-lewandowski-kurowicka-joe-2009): Daniel Lewandowski, Dorota Kurowicka, and Harry Joe. "Generating Random Correlation Matrices Based on Vines and Extended Onion Method." *Journal of Multivariate Analysis* 100(9), 1989-2001, 2009. The density proportional to `det(R)^(eta - 1)` on correlation matrices and its generation from independent Beta-distributed partial correlations. DOI: [10.1016/j.jmva.2009.04.008](https://doi.org/10.1016/j.jmva.2009.04.008).
   - [REF-STAN-FUNCTIONS-REFERENCE-2-36](../references.md#ref-stan-functions-reference-2-36): Stan Development Team. *Stan Functions Reference*, Version 2.36, chapter "Correlation Matrix Distributions," sections "LKJ correlation distribution" (`LkjCorr(Sigma | eta)` proportional to `det(Sigma)^(eta - 1)`) and "Cholesky LKJ correlation distribution" (`LkjCholesky(L | eta)` proportional to `prod_(k=2..K) L_kk^(K - k + 2 eta - 2)`). [https://mc-stan.org/docs/2_36/functions-reference/correlation_matrix_distributions.html](https://mc-stan.org/docs/2_36/functions-reference/correlation_matrix_distributions.html).
+- Builds on:
+  - [EQ-DIST-LKJ-003](stats.multivariate.md#eq-dist-lkj-003--lkj-sampling-by-independent-beta-partial-correlations) LKJ sampling by independent Beta partial correlations (register Meaning)
+- Used by:
+  - [EQ-DIST-LKJ-002](stats.multivariate.md#eq-dist-lkj-002--lkj-density-of-the-cholesky-factor) LKJ density of the Cholesky factor (register Domain, Source)
 - Registry: [EQ-DIST-LKJ-001](../equation-registry.md#eq-dist-lkj-001--lkj-density-on-correlation-matrices-and-its-normalizing-constant)
 
 ### EQ-DIST-LKJ-002 — LKJ density of the Cholesky factor
@@ -434,6 +505,11 @@ strictly lower entries of `L` (one-based `k`); the factor
   correlation distribution"), with the constant of [EQ-DIST-LKJ-001].
   - [REF-STAN-FUNCTIONS-REFERENCE-2-36](../references.md#ref-stan-functions-reference-2-36): Stan Development Team. *Stan Functions Reference*, Version 2.36, chapter "Correlation Matrix Distributions," sections "LKJ correlation distribution" (`LkjCorr(Sigma | eta)` proportional to `det(Sigma)^(eta - 1)`) and "Cholesky LKJ correlation distribution" (`LkjCholesky(L | eta)` proportional to `prod_(k=2..K) L_kk^(K - k + 2 eta - 2)`). [https://mc-stan.org/docs/2_36/functions-reference/correlation_matrix_distributions.html](https://mc-stan.org/docs/2_36/functions-reference/correlation_matrix_distributions.html).
 - Also names: [`stats.inference`](stats.inference.md)
+- Builds on:
+  - [EQ-DIST-LKJ-001](stats.multivariate.md#eq-dist-lkj-001--lkj-density-on-correlation-matrices-and-its-normalizing-constant) LKJ density on correlation matrices and its normalizing constant (register Domain, Source)
+- Used by:
+  - [EQ-DIST-LKJ-003](stats.multivariate.md#eq-dist-lkj-003--lkj-sampling-by-independent-beta-partial-correlations) LKJ sampling by independent Beta partial correlations (register Meaning)
+  - [EQ-PPL-TRANSFORM-005](stats.inference.md#eq-ppl-transform-005--tanh-canonical-partial-correlation-bijection-onto-correlation-factors) Tanh canonical-partial-correlation bijection onto correlation factors (register Source)
 - Registry: [EQ-DIST-LKJ-002](../equation-registry.md#eq-dist-lkj-002--lkj-density-of-the-cholesky-factor)
 
 ### EQ-DIST-LKJ-003 — LKJ sampling by independent Beta partial correlations
@@ -453,6 +529,11 @@ entry.
   `stats.multivariate.lkj.cpc_shape`.
 - Source: [REF-LEWANDOWSKI-KUROWICKA-JOE-2009] (vine method).
   - [REF-LEWANDOWSKI-KUROWICKA-JOE-2009](../references.md#ref-lewandowski-kurowicka-joe-2009): Daniel Lewandowski, Dorota Kurowicka, and Harry Joe. "Generating Random Correlation Matrices Based on Vines and Extended Onion Method." *Journal of Multivariate Analysis* 100(9), 1989-2001, 2009. The density proportional to `det(R)^(eta - 1)` on correlation matrices and its generation from independent Beta-distributed partial correlations. DOI: [10.1016/j.jmva.2009.04.008](https://doi.org/10.1016/j.jmva.2009.04.008).
+- Builds on:
+  - [EQ-DIST-LKJ-002](stats.multivariate.md#eq-dist-lkj-002--lkj-density-of-the-cholesky-factor) LKJ density of the Cholesky factor (register Meaning)
+  - [EQ-PPL-TRANSFORM-005](stats.inference.md#eq-ppl-transform-005--tanh-canonical-partial-correlation-bijection-onto-correlation-factors) Tanh canonical-partial-correlation bijection onto correlation factors (register Meaning, formula)
+- Used by:
+  - [EQ-DIST-LKJ-001](stats.multivariate.md#eq-dist-lkj-001--lkj-density-on-correlation-matrices-and-its-normalizing-constant) LKJ density on correlation matrices and its normalizing constant (register Meaning)
 - Registry: [EQ-DIST-LKJ-003](../equation-registry.md#eq-dist-lkj-003--lkj-sampling-by-independent-beta-partial-correlations)
 
 ## `uncertis.stats.multivariate.multinomial`
@@ -471,6 +552,11 @@ entry.
   `stats.multivariate.multinomial.log_multinomial_coefficient`.
 - Source: [REF-JOHNSON-KOTZ-BALAKRISHNAN-1997, Chapter 35].
   - [REF-JOHNSON-KOTZ-BALAKRISHNAN-1997](../references.md#ref-johnson-kotz-balakrishnan-1997): Norman L. Johnson, Samuel Kotz, and N. Balakrishnan. *Discrete Multivariate Distributions*. Wiley, New York, 1997. ISBN 978-0-471-12844-1.
+- Used by:
+  - [EQ-DIST-MULT-002](stats.multivariate.md#eq-dist-mult-002--multinomial-mean-and-covariance) Multinomial mean and covariance (register Domain)
+  - [EQ-DIST-MULT-003](stats.multivariate.md#eq-dist-mult-003--binomial-marginals-of-a-multinomial) Binomial marginals of a multinomial (register Domain)
+  - [EQ-DIST-MULT-004](stats.multivariate.md#eq-dist-mult-004--sequential-conditional-binomial-sampling) Sequential conditional binomial sampling (register Domain)
+  - [EQ-PPL-ENUM-003](stats.inference.md#eq-ppl-enum-003--joint-support-of-a-vector-valued-discrete-site) Joint support of a vector-valued discrete site (register formula)
 - Registry: [EQ-DIST-MULT-001](../equation-registry.md#eq-dist-mult-001--multinomial-mass-function)
 
 ### EQ-DIST-MULT-002 — Multinomial mean and covariance
@@ -483,6 +569,8 @@ entry.
 - Code: `stats.multivariate.Multinomial.mean`, `stats.multivariate.Multinomial.covariance`.
 - Source: [REF-JOHNSON-KOTZ-BALAKRISHNAN-1997, Chapter 35].
   - [REF-JOHNSON-KOTZ-BALAKRISHNAN-1997](../references.md#ref-johnson-kotz-balakrishnan-1997): Norman L. Johnson, Samuel Kotz, and N. Balakrishnan. *Discrete Multivariate Distributions*. Wiley, New York, 1997. ISBN 978-0-471-12844-1.
+- Builds on:
+  - [EQ-DIST-MULT-001](stats.multivariate.md#eq-dist-mult-001--multinomial-mass-function) Multinomial mass function (register Domain)
 - Registry: [EQ-DIST-MULT-002](../equation-registry.md#eq-dist-mult-002--multinomial-mean-and-covariance)
 
 ### EQ-DIST-MULT-003 — Binomial marginals of a multinomial
@@ -494,6 +582,8 @@ entry.
 - Code: `stats.multivariate.Multinomial.marginal`.
 - Source: [REF-JOHNSON-KOTZ-BALAKRISHNAN-1997, Chapter 35].
   - [REF-JOHNSON-KOTZ-BALAKRISHNAN-1997](../references.md#ref-johnson-kotz-balakrishnan-1997): Norman L. Johnson, Samuel Kotz, and N. Balakrishnan. *Discrete Multivariate Distributions*. Wiley, New York, 1997. ISBN 978-0-471-12844-1.
+- Builds on:
+  - [EQ-DIST-MULT-001](stats.multivariate.md#eq-dist-mult-001--multinomial-mass-function) Multinomial mass function (register Domain)
 - Registry: [EQ-DIST-MULT-003](../equation-registry.md#eq-dist-mult-003--binomial-marginals-of-a-multinomial)
 
 ### EQ-DIST-MULT-004 — Sequential conditional binomial sampling
@@ -509,6 +599,10 @@ entry.
   `stats.multivariate.DirichletMultinomial.sample`.
 - Source: [REF-DEVROYE-1986, Chapter XI].
   - [REF-DEVROYE-1986](../references.md#ref-devroye-1986): Luc Devroye. *Non-Uniform Random Variate Generation*. Springer, 1986. DOI: [10.1007/978-1-4613-8643-8](https://doi.org/10.1007/978-1-4613-8643-8).
+- Builds on:
+  - [EQ-DIST-MULT-001](stats.multivariate.md#eq-dist-mult-001--multinomial-mass-function) Multinomial mass function (register Domain)
+- Used by:
+  - [EQ-DIST-DIRMULT-003](stats.multivariate.md#eq-dist-dirmult-003--dirichlet-multinomial-sampling-by-composition) Dirichlet-multinomial sampling by composition (register formula; code `stats.multivariate.multinomial.DirichletMultinomial.sample` via `stats.multivariate.multinomial._multinomial_draw`)
 - Registry: [EQ-DIST-MULT-004](../equation-registry.md#eq-dist-mult-004--sequential-conditional-binomial-sampling)
 
 ### EQ-DIST-DIRMULT-001 — Dirichlet-multinomial mass function
@@ -527,6 +621,12 @@ entry.
 - Source: [REF-MOSIMANN-1962], [REF-JOHNSON-KOTZ-BALAKRISHNAN-1997, Chapter 35].
   - [REF-MOSIMANN-1962](../references.md#ref-mosimann-1962): James E. Mosimann. "On the Compound Multinomial Distribution, the Multivariate beta-Distribution, and Correlations Among Proportions." *Biometrika* 49(1/2), 65-82, 1962. DOI: [10.1093/biomet/49.1-2.65](https://doi.org/10.1093/biomet/49.1-2.65).
   - [REF-JOHNSON-KOTZ-BALAKRISHNAN-1997](../references.md#ref-johnson-kotz-balakrishnan-1997): Norman L. Johnson, Samuel Kotz, and N. Balakrishnan. *Discrete Multivariate Distributions*. Wiley, New York, 1997. ISBN 978-0-471-12844-1.
+- Builds on:
+  - [EQ-NUM-STIRLING-001](stats.distributions.md#eq-num-stirling-001--stirling-difference-prefactors-for-large-parameters) Stirling-difference prefactors for large parameters (register Domain; code `stats.multivariate.multinomial.DirichletMultinomial.log_pmf` via `stats.distributions._special.log_gamma_ratio`)
+- Used by:
+  - [EQ-CONJ-DIR-001](stats.multivariate.md#eq-conj-dir-001--dirichlet-categorical-posterior-and-evidence) Dirichlet-categorical posterior and evidence (register formula)
+  - [EQ-DIST-DIRMULT-002](stats.multivariate.md#eq-dist-dirmult-002--dirichlet-multinomial-moments-and-overdispersion) Dirichlet-multinomial moments and overdispersion (register Domain)
+  - [EQ-DIST-DIRMULT-003](stats.multivariate.md#eq-dist-dirmult-003--dirichlet-multinomial-sampling-by-composition) Dirichlet-multinomial sampling by composition (register Domain)
 - Registry: [EQ-DIST-DIRMULT-001](../equation-registry.md#eq-dist-dirmult-001--dirichlet-multinomial-mass-function)
 
 ### EQ-DIST-DIRMULT-002 — Dirichlet-multinomial moments and overdispersion
@@ -543,6 +643,10 @@ entry.
   `stats.multivariate.DirichletMultinomial.overdispersion`.
 - Source: [REF-MOSIMANN-1962].
   - [REF-MOSIMANN-1962](../references.md#ref-mosimann-1962): James E. Mosimann. "On the Compound Multinomial Distribution, the Multivariate beta-Distribution, and Correlations Among Proportions." *Biometrika* 49(1/2), 65-82, 1962. DOI: [10.1093/biomet/49.1-2.65](https://doi.org/10.1093/biomet/49.1-2.65).
+- Builds on:
+  - [EQ-DIST-DIRMULT-001](stats.multivariate.md#eq-dist-dirmult-001--dirichlet-multinomial-mass-function) Dirichlet-multinomial mass function (register Domain)
+- Used by:
+  - [EQ-CONJ-DIR-002](stats.multivariate.md#eq-conj-dir-002--dirichlet-categorical-posterior-predictive) Dirichlet-categorical posterior predictive (register Meaning)
 - Registry: [EQ-DIST-DIRMULT-002](../equation-registry.md#eq-dist-dirmult-002--dirichlet-multinomial-moments-and-overdispersion)
 
 ### EQ-DIST-DIRMULT-003 — Dirichlet-multinomial sampling by composition
@@ -557,6 +661,10 @@ entry.
 - Source: [REF-MOSIMANN-1962], [REF-DEVROYE-1986, Chapter XI].
   - [REF-MOSIMANN-1962](../references.md#ref-mosimann-1962): James E. Mosimann. "On the Compound Multinomial Distribution, the Multivariate beta-Distribution, and Correlations Among Proportions." *Biometrika* 49(1/2), 65-82, 1962. DOI: [10.1093/biomet/49.1-2.65](https://doi.org/10.1093/biomet/49.1-2.65).
   - [REF-DEVROYE-1986](../references.md#ref-devroye-1986): Luc Devroye. *Non-Uniform Random Variate Generation*. Springer, 1986. DOI: [10.1007/978-1-4613-8643-8](https://doi.org/10.1007/978-1-4613-8643-8).
+- Builds on:
+  - [EQ-DIST-DIR-006](stats.multivariate.md#eq-dist-dir-006--dirichlet-variates-from-normalized-gamma-variates) Dirichlet variates from normalized gamma variates (register formula; code `stats.multivariate.multinomial.DirichletMultinomial.sample` via `stats.multivariate._support.log_gamma_variate`)
+  - [EQ-DIST-DIRMULT-001](stats.multivariate.md#eq-dist-dirmult-001--dirichlet-multinomial-mass-function) Dirichlet-multinomial mass function (register Domain)
+  - [EQ-DIST-MULT-004](stats.multivariate.md#eq-dist-mult-004--sequential-conditional-binomial-sampling) Sequential conditional binomial sampling (register formula; code `stats.multivariate.multinomial.DirichletMultinomial.sample` via `stats.multivariate.multinomial._multinomial_draw`)
 - Registry: [EQ-DIST-DIRMULT-003](../equation-registry.md#eq-dist-dirmult-003--dirichlet-multinomial-sampling-by-composition)
 
 ## `uncertis.stats.multivariate.normal`
@@ -572,6 +680,15 @@ exp(-(x-mu)'Sigma^-1(x-mu)/2)`.
 - Code: `stats.multivariate.MultivariateNormal.pdf` and `log_pdf`.
 - Source: [REF-MARDIA-KENT-BIBBY-1979, Chapter 1].
   - [REF-MARDIA-KENT-BIBBY-1979](../references.md#ref-mardia-kent-bibby-1979): Kanti V. Mardia, John T. Kent, and John M. Bibby. *Multivariate Analysis*. Academic Press, 1979. ISBN 978-0-12-471252-2.
+- Builds on:
+  - [EQ-DIST-MVN-002](stats.multivariate.md#eq-dist-mvn-002--squared-mahalanobis-distance) Squared Mahalanobis distance (code `stats.multivariate.normal.MultivariateNormal.log_pdf` via `stats.multivariate.normal.MultivariateNormal._variable_mahalanobis_squared`)
+- Used by:
+  - [EQ-CONJ-NIW-001](stats.multivariate.md#eq-conj-niw-001--normal-inverse-wishart-density) Normal-inverse-Wishart density (register formula; code `stats.multivariate.conjugate.NormalInverseWishart.log_pdf` via `stats.multivariate.normal.MultivariateNormal.log_pdf`)
+  - [EQ-DIST-MVN-002](stats.multivariate.md#eq-dist-mvn-002--squared-mahalanobis-distance) Squared Mahalanobis distance (register Domain)
+  - [EQ-DIST-MVN-005](stats.multivariate.md#eq-dist-mvn-005--cholesky-gaussian-sampling) Cholesky Gaussian sampling (register Domain)
+  - [EQ-DIST-MVN-006](stats.multivariate.md#eq-dist-mvn-006--gaussian-subset-marginal) Gaussian subset marginal (register Domain)
+  - [EQ-DIST-MVN-008](stats.multivariate.md#eq-dist-mvn-008--batch-gaussian-log-density-with-one-factor) Batch Gaussian log density with one factor (register Domain, Meaning)
+  - [EQ-DIST-MVT-001](stats.multivariate.md#eq-dist-mvt-001--multivariate-student-t-density) Multivariate Student-t density (register Domain)
 - Registry: [EQ-DIST-MVN-001](../equation-registry.md#eq-dist-mvn-001--multivariate-normal-density)
 
 ### EQ-DIST-MVN-002 — Squared Mahalanobis distance
@@ -584,6 +701,12 @@ exp(-(x-mu)'Sigma^-1(x-mu)/2)`.
 - Code: `stats.multivariate.MultivariateNormal.mahalanobis_squared` and `log_pdf`.
 - Source: [REF-MARDIA-KENT-BIBBY-1979, Chapter 1].
   - [REF-MARDIA-KENT-BIBBY-1979](../references.md#ref-mardia-kent-bibby-1979): Kanti V. Mardia, John T. Kent, and John M. Bibby. *Multivariate Analysis*. Academic Press, 1979. ISBN 978-0-12-471252-2.
+- Builds on:
+  - [EQ-DIST-MVN-001](stats.multivariate.md#eq-dist-mvn-001--multivariate-normal-density) Multivariate normal density (register Domain)
+- Used by:
+  - [EQ-DIST-MVN-001](stats.multivariate.md#eq-dist-mvn-001--multivariate-normal-density) Multivariate normal density (code `stats.multivariate.normal.MultivariateNormal.log_pdf` via `stats.multivariate.normal.MultivariateNormal._variable_mahalanobis_squared`)
+  - [EQ-DIST-MVN-008](stats.multivariate.md#eq-dist-mvn-008--batch-gaussian-log-density-with-one-factor) Batch Gaussian log density with one factor (register Meaning)
+  - [EQ-DIST-MVT-001](stats.multivariate.md#eq-dist-mvt-001--multivariate-student-t-density) Multivariate Student-t density (register formula)
 - Registry: [EQ-DIST-MVN-002](../equation-registry.md#eq-dist-mvn-002--squared-mahalanobis-distance)
 
 ### EQ-DIST-MVN-003 — Univariate Gaussian marginal
@@ -618,6 +741,10 @@ exp(-(x-mu)'Sigma^-1(x-mu)/2)`.
 - Code: `stats.multivariate.MultivariateNormal.sample`.
 - Source: [REF-DEVROYE-1986, Chapter XI].
   - [REF-DEVROYE-1986](../references.md#ref-devroye-1986): Luc Devroye. *Non-Uniform Random Variate Generation*. Springer, 1986. DOI: [10.1007/978-1-4613-8643-8](https://doi.org/10.1007/978-1-4613-8643-8).
+- Builds on:
+  - [EQ-DIST-MVN-001](stats.multivariate.md#eq-dist-mvn-001--multivariate-normal-density) Multivariate normal density (register Domain)
+- Used by:
+  - [EQ-CONJ-NIW-001](stats.multivariate.md#eq-conj-niw-001--normal-inverse-wishart-density) Normal-inverse-Wishart density (code `stats.multivariate.conjugate.NormalInverseWishart.sample` via `stats.multivariate.normal.MultivariateNormal.sample`)
 - Registry: [EQ-DIST-MVN-005](../equation-registry.md#eq-dist-mvn-005--cholesky-gaussian-sampling)
 
 ### EQ-DIST-MVN-006 — Gaussian subset marginal
@@ -633,6 +760,8 @@ exp(-(x-mu)'Sigma^-1(x-mu)/2)`.
   [REF-MARDIA-KENT-BIBBY-1979, Chapter 3].
   - [REF-BISHOP-2006](../references.md#ref-bishop-2006): Christopher M. Bishop. *Pattern Recognition and Machine Learning*. Springer, 2006. ISBN 978-0-387-31073-2.
   - [REF-MARDIA-KENT-BIBBY-1979](../references.md#ref-mardia-kent-bibby-1979): Kanti V. Mardia, John T. Kent, and John M. Bibby. *Multivariate Analysis*. Academic Press, 1979. ISBN 978-0-12-471252-2.
+- Builds on:
+  - [EQ-DIST-MVN-001](stats.multivariate.md#eq-dist-mvn-001--multivariate-normal-density) Multivariate normal density (register Domain)
 - Registry: [EQ-DIST-MVN-006](../equation-registry.md#eq-dist-mvn-006--gaussian-subset-marginal)
 
 ### EQ-DIST-MVN-007 — Gaussian conditioning by the Schur complement
@@ -675,6 +804,15 @@ Sigma_aa - Sigma_ab Sigma_bb^-1 Sigma_ba)`; evaluated as
   [REF-GELMAN-ETAL-2013, Appendix A].
   - [REF-KOTZ-NADARAJAH-2004](../references.md#ref-kotz-nadarajah-2004): Samuel Kotz and Saralees Nadarajah. *Multivariate t Distributions and Their Applications*. Cambridge University Press, Cambridge, 2004. ISBN 978-0-521-82654-9.
   - [REF-GELMAN-ETAL-2013](../references.md#ref-gelman-etal-2013): Andrew Gelman, John B. Carlin, Hal S. Stern, David B. Dunson, Aki Vehtari, and Donald B. Rubin. *Bayesian Data Analysis*. 3rd edition. CRC Press, 2013. ISBN 978-1-4398-4095-5.
+- Builds on:
+  - [EQ-DIST-MVN-001](stats.multivariate.md#eq-dist-mvn-001--multivariate-normal-density) Multivariate normal density (register Domain)
+  - [EQ-DIST-MVN-002](stats.multivariate.md#eq-dist-mvn-002--squared-mahalanobis-distance) Squared Mahalanobis distance (register formula)
+  - [EQ-NUM-STIRLING-001](stats.distributions.md#eq-num-stirling-001--stirling-difference-prefactors-for-large-parameters) Stirling-difference prefactors for large parameters (register Domain)
+- Used by:
+  - [EQ-CONJ-NIW-003](stats.multivariate.md#eq-conj-niw-003--normal-inverse-wishart-marginal-and-predictive-laws) Normal-inverse-Wishart marginal and predictive laws (register formula)
+  - [EQ-DIST-MVT-002](stats.multivariate.md#eq-dist-mvt-002--multivariate-student-t-moments) Multivariate Student-t moments (register Domain)
+  - [EQ-DIST-MVT-003](stats.multivariate.md#eq-dist-mvt-003--marginals-of-a-multivariate-student-t) Marginals of a multivariate Student t (register Domain)
+  - [EQ-DIST-MVT-004](stats.multivariate.md#eq-dist-mvt-004--multivariate-student-t-sampling) Multivariate Student-t sampling (register Domain)
 - Registry: [EQ-DIST-MVT-001](../equation-registry.md#eq-dist-mvt-001--multivariate-student-t-density)
 
 ### EQ-DIST-MVT-002 — Multivariate Student-t moments
@@ -689,6 +827,8 @@ Sigma_aa - Sigma_ab Sigma_bb^-1 Sigma_ba)`; evaluated as
   `stats.multivariate.MultivariateStudentT.covariance`.
 - Source: [REF-KOTZ-NADARAJAH-2004, Chapter 1].
   - [REF-KOTZ-NADARAJAH-2004](../references.md#ref-kotz-nadarajah-2004): Samuel Kotz and Saralees Nadarajah. *Multivariate t Distributions and Their Applications*. Cambridge University Press, Cambridge, 2004. ISBN 978-0-521-82654-9.
+- Builds on:
+  - [EQ-DIST-MVT-001](stats.multivariate.md#eq-dist-mvt-001--multivariate-student-t-density) Multivariate Student-t density (register Domain)
 - Registry: [EQ-DIST-MVT-002](../equation-registry.md#eq-dist-mvt-002--multivariate-student-t-moments)
 
 ### EQ-DIST-MVT-003 — Marginals of a multivariate Student t
@@ -703,6 +843,8 @@ Sigma_aa - Sigma_ab Sigma_bb^-1 Sigma_ba)`; evaluated as
   `stats.multivariate.MultivariateStudentT.marginal`.
 - Source: [REF-KOTZ-NADARAJAH-2004, Chapter 1].
   - [REF-KOTZ-NADARAJAH-2004](../references.md#ref-kotz-nadarajah-2004): Samuel Kotz and Saralees Nadarajah. *Multivariate t Distributions and Their Applications*. Cambridge University Press, Cambridge, 2004. ISBN 978-0-521-82654-9.
+- Builds on:
+  - [EQ-DIST-MVT-001](stats.multivariate.md#eq-dist-mvt-001--multivariate-student-t-density) Multivariate Student-t density (register Domain)
 - Registry: [EQ-DIST-MVT-003](../equation-registry.md#eq-dist-mvt-003--marginals-of-a-multivariate-student-t)
 
 ### EQ-DIST-MVT-004 — Multivariate Student-t sampling
@@ -716,6 +858,8 @@ Sigma_aa - Sigma_ab Sigma_bb^-1 Sigma_ba)`; evaluated as
 - Source: [REF-KOTZ-NADARAJAH-2004, Chapter 1], [REF-DEVROYE-1986, Chapter XI].
   - [REF-KOTZ-NADARAJAH-2004](../references.md#ref-kotz-nadarajah-2004): Samuel Kotz and Saralees Nadarajah. *Multivariate t Distributions and Their Applications*. Cambridge University Press, Cambridge, 2004. ISBN 978-0-521-82654-9.
   - [REF-DEVROYE-1986](../references.md#ref-devroye-1986): Luc Devroye. *Non-Uniform Random Variate Generation*. Springer, 1986. DOI: [10.1007/978-1-4613-8643-8](https://doi.org/10.1007/978-1-4613-8643-8).
+- Builds on:
+  - [EQ-DIST-MVT-001](stats.multivariate.md#eq-dist-mvt-001--multivariate-student-t-density) Multivariate Student-t density (register Domain)
 - Registry: [EQ-DIST-MVT-004](../equation-registry.md#eq-dist-mvt-004--multivariate-student-t-sampling)
 
 ## `uncertis.stats.multivariate.transforms`
@@ -735,6 +879,8 @@ Sigma_aa - Sigma_ab Sigma_bb^-1 Sigma_ba)`; evaluated as
   [REF-MAGNUS-NEUDECKER-2019, Chapter 9].
   - [REF-CASELLA-BERGER-2002](../references.md#ref-casella-berger-2002): George Casella and Roger L. Berger. *Statistical Inference*. 2nd edition. Duxbury, 2002.
   - [REF-MAGNUS-NEUDECKER-2019](../references.md#ref-magnus-neudecker-2019): Jan R. Magnus and Heinz Neudecker. *Matrix Differential Calculus with Applications in Statistics and Econometrics*. 3rd edition. Wiley, 2019.
+- Builds on:
+  - [EQ-OPT-FD-001](numerics.optimize.md#eq-opt-fd-001--central-difference-derivative) Central difference derivative (register Meaning)
 - Registry: [EQ-MVN-JAC-001](../equation-registry.md#eq-mvn-jac-001--change-of-variables-for-densities)
 
 ### EQ-MVN-DELTA-001 — First-order (delta-method) moment propagation
@@ -752,6 +898,10 @@ Sigma_aa - Sigma_ab Sigma_bb^-1 Sigma_ba)`; evaluated as
   [REF-MAGNUS-NEUDECKER-2019, Chapter 5].
   - [REF-CASELLA-BERGER-2002](../references.md#ref-casella-berger-2002): George Casella and Roger L. Berger. *Statistical Inference*. 2nd edition. Duxbury, 2002.
   - [REF-MAGNUS-NEUDECKER-2019](../references.md#ref-magnus-neudecker-2019): Jan R. Magnus and Heinz Neudecker. *Matrix Differential Calculus with Applications in Statistics and Econometrics*. 3rd edition. Wiley, 2019.
+- Builds on:
+  - [EQ-LINALG-007](numerics.linalg.md#eq-linalg-007--linear-covariance-propagation) Linear covariance propagation (register Meaning; code `stats.multivariate.transforms.delta_method` via `numerics.linalg.dense.sandwich`)
+- Used by:
+  - [EQ-SENS-TAYLOR-001](uq.sensitivity.md#eq-sens-taylor-001--quadratic-sum-first-order-taylor-importance-factors) Quadratic-sum (first-order Taylor) importance factors (register Domain)
 - Registry: [EQ-MVN-DELTA-001](../equation-registry.md#eq-mvn-delta-001--first-order-delta-method-moment-propagation)
 
 ## `uncertis.stats.multivariate.wishart`
@@ -768,6 +918,11 @@ Sigma_aa - Sigma_ab Sigma_bb^-1 Sigma_ba)`; evaluated as
   [REF-ANDERSON-2003, Section 7.2].
   - [REF-NIST-DLMF-MATRIX-ARGUMENT](../references.md#ref-nist-dlmf-matrix-argument): NIST Digital Library of Mathematical Functions, Chapter 35, "Functions of Matrix Argument," Section 35.3, "Multivariate Gamma and Beta Functions." National Institute of Standards and Technology. [https://dlmf.nist.gov/35.3](https://dlmf.nist.gov/35.3).
   - [REF-ANDERSON-2003](../references.md#ref-anderson-2003): T. W. Anderson. *An Introduction to Multivariate Statistical Analysis*. 3rd edition. Wiley, Hoboken, New Jersey, 2003. ISBN 978-0-471-36091-9.
+- Used by:
+  - [EQ-CONJ-NIW-002](stats.multivariate.md#eq-conj-niw-002--normal-inverse-wishart-posterior-update) Normal-inverse-Wishart posterior update (code `stats.multivariate.conjugate.normal_inverse_wishart_posterior` via `stats.multivariate.wishart.multivariate_log_gamma`)
+  - [EQ-CONJ-NIW-004](stats.multivariate.md#eq-conj-niw-004--normal-inverse-wishart-marginal-likelihood) Normal-inverse-Wishart marginal likelihood (register formula; code `stats.multivariate.conjugate.normal_inverse_wishart_posterior` via `stats.multivariate.wishart.multivariate_log_gamma`)
+  - [EQ-DIST-IWISH-001](stats.multivariate.md#eq-dist-iwish-001--inverse-wishart-density) Inverse-Wishart density (code `stats.multivariate.wishart.InverseWishart.log_pdf` via `stats.multivariate.wishart.multivariate_log_gamma`)
+  - [EQ-DIST-WISH-001](stats.multivariate.md#eq-dist-wish-001--wishart-density) Wishart density (register formula; code `stats.multivariate.wishart.Wishart.log_pdf` via `stats.multivariate.wishart.multivariate_log_gamma`)
 - Registry: [EQ-NUM-MVLGAMMA-001](../equation-registry.md#eq-num-mvlgamma-001--multivariate-log-gamma-function)
 
 ### EQ-DIST-WISH-001 — Wishart density
@@ -787,6 +942,12 @@ Sigma_aa - Sigma_ab Sigma_bb^-1 Sigma_ba)`; evaluated as
   - [REF-ANDERSON-2003](../references.md#ref-anderson-2003): T. W. Anderson. *An Introduction to Multivariate Statistical Analysis*. 3rd edition. Wiley, Hoboken, New Jersey, 2003. ISBN 978-0-471-36091-9.
   - [REF-MARDIA-KENT-BIBBY-1979](../references.md#ref-mardia-kent-bibby-1979): Kanti V. Mardia, John T. Kent, and John M. Bibby. *Multivariate Analysis*. Academic Press, 1979. ISBN 978-0-12-471252-2.
   - [REF-GELMAN-ETAL-2013](../references.md#ref-gelman-etal-2013): Andrew Gelman, John B. Carlin, Hal S. Stern, David B. Dunson, Aki Vehtari, and Donald B. Rubin. *Bayesian Data Analysis*. 3rd edition. CRC Press, 2013. ISBN 978-1-4398-4095-5.
+- Builds on:
+  - [EQ-NUM-MVLGAMMA-001](stats.multivariate.md#eq-num-mvlgamma-001--multivariate-log-gamma-function) Multivariate log-gamma function (register formula; code `stats.multivariate.wishart.Wishart.log_pdf` via `stats.multivariate.wishart.multivariate_log_gamma`)
+- Used by:
+  - [EQ-DIST-WISH-002](stats.multivariate.md#eq-dist-wish-002--wishart-mean-and-mode) Wishart mean and mode (register Domain)
+  - [EQ-DIST-WISH-003](stats.multivariate.md#eq-dist-wish-003--bartlett-decomposition) Bartlett decomposition (register Domain)
+  - [EQ-PPL-TRANSFORM-006](stats.inference.md#eq-ppl-transform-006--cholesky-bijection-with-a-log-diagonal-onto-covariance-matrices) Cholesky bijection with a log diagonal onto covariance matrices (register Meaning)
 - Registry: [EQ-DIST-WISH-001](../equation-registry.md#eq-dist-wish-001--wishart-density)
 
 ### EQ-DIST-WISH-002 — Wishart mean and mode
@@ -802,6 +963,8 @@ Sigma_aa - Sigma_ab Sigma_bb^-1 Sigma_ba)`; evaluated as
 - Source: [REF-GELMAN-ETAL-2013, Appendix A], [REF-ANDERSON-2003, Section 7.2].
   - [REF-GELMAN-ETAL-2013](../references.md#ref-gelman-etal-2013): Andrew Gelman, John B. Carlin, Hal S. Stern, David B. Dunson, Aki Vehtari, and Donald B. Rubin. *Bayesian Data Analysis*. 3rd edition. CRC Press, 2013. ISBN 978-1-4398-4095-5.
   - [REF-ANDERSON-2003](../references.md#ref-anderson-2003): T. W. Anderson. *An Introduction to Multivariate Statistical Analysis*. 3rd edition. Wiley, Hoboken, New Jersey, 2003. ISBN 978-0-471-36091-9.
+- Builds on:
+  - [EQ-DIST-WISH-001](stats.multivariate.md#eq-dist-wish-001--wishart-density) Wishart density (register Domain)
 - Registry: [EQ-DIST-WISH-002](../equation-registry.md#eq-dist-wish-002--wishart-mean-and-mode)
 
 ### EQ-DIST-WISH-003 — Bartlett decomposition
@@ -818,6 +981,10 @@ with `L L' = S`, `W = (L A)(L A)' ~ Wishart_p(S, nu)`.
 - Source: [REF-SMITH-HOCKING-1972], [REF-ANDERSON-2003, Section 7.2].
   - [REF-SMITH-HOCKING-1972](../references.md#ref-smith-hocking-1972): W. B. Smith and R. R. Hocking. "Algorithm AS 53: Wishart Variate Generator." *Journal of the Royal Statistical Society: Series C (Applied Statistics)* 21(3), 341-345, 1972. doi:10.2307/2346290.
   - [REF-ANDERSON-2003](../references.md#ref-anderson-2003): T. W. Anderson. *An Introduction to Multivariate Statistical Analysis*. 3rd edition. Wiley, Hoboken, New Jersey, 2003. ISBN 978-0-471-36091-9.
+- Builds on:
+  - [EQ-DIST-WISH-001](stats.multivariate.md#eq-dist-wish-001--wishart-density) Wishart density (register Domain)
+- Used by:
+  - [EQ-DIST-IWISH-003](stats.multivariate.md#eq-dist-iwish-003--inverse-wishart-sampling-by-an-inverted-bartlett-factor) Inverse-Wishart sampling by an inverted Bartlett factor (register formula; code `stats.multivariate.wishart.InverseWishart.sample` via `stats.multivariate.wishart._bartlett_factor`)
 - Registry: [EQ-DIST-WISH-003](../equation-registry.md#eq-dist-wish-003--bartlett-decomposition)
 
 ### EQ-DIST-IWISH-001 — Inverse-Wishart density
@@ -835,6 +1002,13 @@ with `L L' = S`, `W = (L A)(L A)' ~ Wishart_p(S, nu)`.
 - Source: [REF-ANDERSON-2003, Section 7.7], [REF-GELMAN-ETAL-2013, Appendix A].
   - [REF-ANDERSON-2003](../references.md#ref-anderson-2003): T. W. Anderson. *An Introduction to Multivariate Statistical Analysis*. 3rd edition. Wiley, Hoboken, New Jersey, 2003. ISBN 978-0-471-36091-9.
   - [REF-GELMAN-ETAL-2013](../references.md#ref-gelman-etal-2013): Andrew Gelman, John B. Carlin, Hal S. Stern, David B. Dunson, Aki Vehtari, and Donald B. Rubin. *Bayesian Data Analysis*. 3rd edition. CRC Press, 2013. ISBN 978-1-4398-4095-5.
+- Builds on:
+  - [EQ-NUM-MVLGAMMA-001](stats.multivariate.md#eq-num-mvlgamma-001--multivariate-log-gamma-function) Multivariate log-gamma function (code `stats.multivariate.wishart.InverseWishart.log_pdf` via `stats.multivariate.wishart.multivariate_log_gamma`)
+- Used by:
+  - [EQ-CONJ-NIW-001](stats.multivariate.md#eq-conj-niw-001--normal-inverse-wishart-density) Normal-inverse-Wishart density (register formula; code `stats.multivariate.conjugate.NormalInverseWishart.log_pdf` via `stats.multivariate.wishart.InverseWishart.log_pdf`)
+  - [EQ-DIST-IWISH-002](stats.multivariate.md#eq-dist-iwish-002--inverse-wishart-mean-and-mode) Inverse-Wishart mean and mode (register Domain)
+  - [EQ-DIST-IWISH-003](stats.multivariate.md#eq-dist-iwish-003--inverse-wishart-sampling-by-an-inverted-bartlett-factor) Inverse-Wishart sampling by an inverted Bartlett factor (register Domain)
+  - [EQ-PPL-TRANSFORM-006](stats.inference.md#eq-ppl-transform-006--cholesky-bijection-with-a-log-diagonal-onto-covariance-matrices) Cholesky bijection with a log diagonal onto covariance matrices (register Meaning)
 - Registry: [EQ-DIST-IWISH-001](../equation-registry.md#eq-dist-iwish-001--inverse-wishart-density)
 
 ### EQ-DIST-IWISH-002 — Inverse-Wishart mean and mode
@@ -850,6 +1024,8 @@ with `L L' = S`, `W = (L A)(L A)' ~ Wishart_p(S, nu)`.
 - Source: [REF-GELMAN-ETAL-2013, Appendix A], [REF-ANDERSON-2003, Section 7.7].
   - [REF-GELMAN-ETAL-2013](../references.md#ref-gelman-etal-2013): Andrew Gelman, John B. Carlin, Hal S. Stern, David B. Dunson, Aki Vehtari, and Donald B. Rubin. *Bayesian Data Analysis*. 3rd edition. CRC Press, 2013. ISBN 978-1-4398-4095-5.
   - [REF-ANDERSON-2003](../references.md#ref-anderson-2003): T. W. Anderson. *An Introduction to Multivariate Statistical Analysis*. 3rd edition. Wiley, Hoboken, New Jersey, 2003. ISBN 978-0-471-36091-9.
+- Builds on:
+  - [EQ-DIST-IWISH-001](stats.multivariate.md#eq-dist-iwish-001--inverse-wishart-density) Inverse-Wishart density (register Domain)
 - Registry: [EQ-DIST-IWISH-002](../equation-registry.md#eq-dist-iwish-002--inverse-wishart-mean-and-mode)
 
 ### EQ-DIST-IWISH-003 — Inverse-Wishart sampling by an inverted Bartlett factor
@@ -866,6 +1042,12 @@ Wishart_p(Psi^-1, nu)`.
 - Source: [REF-SMITH-HOCKING-1972], [REF-ANDERSON-2003, Section 7.7].
   - [REF-SMITH-HOCKING-1972](../references.md#ref-smith-hocking-1972): W. B. Smith and R. R. Hocking. "Algorithm AS 53: Wishart Variate Generator." *Journal of the Royal Statistical Society: Series C (Applied Statistics)* 21(3), 341-345, 1972. doi:10.2307/2346290.
   - [REF-ANDERSON-2003](../references.md#ref-anderson-2003): T. W. Anderson. *An Introduction to Multivariate Statistical Analysis*. 3rd edition. Wiley, Hoboken, New Jersey, 2003. ISBN 978-0-471-36091-9.
+- Builds on:
+  - [EQ-DIST-IWISH-001](stats.multivariate.md#eq-dist-iwish-001--inverse-wishart-density) Inverse-Wishart density (register Domain)
+  - [EQ-DIST-WISH-003](stats.multivariate.md#eq-dist-wish-003--bartlett-decomposition) Bartlett decomposition (register formula; code `stats.multivariate.wishart.InverseWishart.sample` via `stats.multivariate.wishart._bartlett_factor`)
+  - [EQ-MISS-005](stats.inference.md#eq-miss-005--inverse-wishart-draws-by-the-bartlett-decomposition) Inverse-Wishart draws by the Bartlett decomposition (register Meaning)
+- Used by:
+  - [EQ-CONJ-NIW-001](stats.multivariate.md#eq-conj-niw-001--normal-inverse-wishart-density) Normal-inverse-Wishart density (code `stats.multivariate.conjugate.NormalInverseWishart.sample` via `stats.multivariate.wishart.InverseWishart.sample`)
 - Registry: [EQ-DIST-IWISH-003](../equation-registry.md#eq-dist-iwish-003--inverse-wishart-sampling-by-an-inverted-bartlett-factor)
 
 ## Records placed on other pages

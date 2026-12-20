@@ -30,6 +30,9 @@ two dimensions). Importance sampling:
 - Source: [REF-PIESSENS-QUADPACK-1983], [REF-OWEN-2013, Chapter 9].
   - [REF-PIESSENS-QUADPACK-1983](../references.md#ref-piessens-quadpack-1983): Robert Piessens, Elise de Doncker-Kapenga, Christoph W. Überhuber, and David K. Kahaner. *QUADPACK: A Subroutine Package for Automatic Integration*. Springer Series in Computational Mathematics 1. Springer, 1983. DOI: [10.1007/978-3-642-61786-7](https://doi.org/10.1007/978-3-642-61786-7). The double-precision routine `dqk15.f` (Netlib, `netlib.org/quadpack`) holds the 33-digit G7-K15 constants used here.
   - [REF-OWEN-2013](../references.md#ref-owen-2013): Art B. Owen. *Monte Carlo Theory, Methods and Examples*. 2013. [https://artowen.su.domains/mc/](https://artowen.su.domains/mc/).
+- Builds on:
+  - [EQ-MC-ESS-001](uq.monte_carlo.md#eq-mc-ess-001--weight-only-effective-sample-size-diagnostic) Weight-only effective sample size diagnostic (register formula)
+  - [EQ-MC-IS-001](uq.monte_carlo.md#eq-mc-is-001--ordinary-importance-sampling-identity) Ordinary importance-sampling identity (register Domain)
 - Registry: [EQ-GEN-DIAG-001](../equation-registry.md#eq-gen-diag-001--normalizing-constant-by-quadrature-or-importance-sampling)
 
 ### EQ-GEN-DIAG-002 — Mean log-likelihood and its standard error
@@ -80,6 +83,8 @@ standard deviation of the terms.
 - Code: `stats.generative.EnergyModel`, `stats.generative.EnergyFit`.
 - Source: [REF-HYVARINEN-2005, Section 2].
   - [REF-HYVARINEN-2005](../references.md#ref-hyvarinen-2005): Aapo Hyvärinen. "Estimation of Non-Normalized Statistical Models by Score Matching." *Journal of Machine Learning Research* 6, 695-709, 2005. [https://jmlr.org/papers/v6/hyvarinen05a.html](https://jmlr.org/papers/v6/hyvarinen05a.html).
+- Builds on:
+  - [EQ-NN-MLP-001](numerics.md#eq-nn-mlp-001--multilayer-perceptron) Multilayer perceptron (register Domain)
 - Registry: [EQ-GEN-EBM-001](../equation-registry.md#eq-gen-ebm-001--energy-model-with-a-quadratic-plus-network-energy)
 
 ### EQ-GEN-EBM-002 — Implicit score-matching objective
@@ -99,6 +104,11 @@ estimated by
   `stats.generative.EnergyModel.energy_laplacian`, `stats.generative.EnergyModel.score`.
 - Source: [REF-HYVARINEN-2005, Equations 1-4 and Theorem 1].
   - [REF-HYVARINEN-2005](../references.md#ref-hyvarinen-2005): Aapo Hyvärinen. "Estimation of Non-Normalized Statistical Models by Score Matching." *Journal of Machine Learning Research* 6, 695-709, 2005. [https://jmlr.org/papers/v6/hyvarinen05a.html](https://jmlr.org/papers/v6/hyvarinen05a.html).
+- Builds on:
+  - [EQ-AD-FOR-001](numerics.md#eq-ad-for-001--forward-over-reverse-hessian-and-hessian-vector-product) Forward-over-reverse Hessian and Hessian-vector product (register Code; code `stats.generative.energy.EnergyModel.energy_laplacian` via `numerics.autodiff.reverse.reverse_value_gradient_and_hessian`; code `stats.generative.energy.score_matching_objective` via `numerics.autodiff.reverse.reverse_value_gradient_and_hessian`)
+  - [EQ-GEN-EBM-005](stats.generative.md#eq-gen-ebm-005--forward-propagation-of-value-gradient-and-laplacian) Forward propagation of value, gradient, and Laplacian (register Code; code `stats.generative.energy._implicit_term` via `stats.generative.energy.EnergyModel.jet`)
+- Used by:
+  - [EQ-GEN-EBM-005](stats.generative.md#eq-gen-ebm-005--forward-propagation-of-value-gradient-and-laplacian) Forward propagation of value, gradient, and Laplacian (register Meaning)
 - Registry: [EQ-GEN-EBM-002](../equation-registry.md#eq-gen-ebm-002--implicit-score-matching-objective)
 
 ### EQ-GEN-EBM-003 — Score-matching estimate of a Gaussian precision
@@ -153,6 +163,10 @@ with `tanh' = 1 - t^2`, `tanh'' = -2 t (1 - t^2)`, `exp'' = exp`,
 - Code: `stats.generative.EnergyModel.jet` (private module `stats.generative._jet`).
 - Source: [REF-GRIEWANK-WALTHER-2008, Chapter 13].
   - [REF-GRIEWANK-WALTHER-2008](../references.md#ref-griewank-walther-2008): Andreas Griewank and Andrea Walther. *Evaluating Derivatives: Principles and Techniques of Algorithmic Differentiation*. 2nd edition. Society for Industrial and Applied Mathematics (SIAM), Philadelphia, 2008. DOI: [10.1137/1.9780898717761](https://doi.org/10.1137/1.9780898717761).
+- Builds on:
+  - [EQ-GEN-EBM-002](stats.generative.md#eq-gen-ebm-002--implicit-score-matching-objective) Implicit score-matching objective (register Meaning)
+- Used by:
+  - [EQ-GEN-EBM-002](stats.generative.md#eq-gen-ebm-002--implicit-score-matching-objective) Implicit score-matching objective (register Code; code `stats.generative.energy._implicit_term` via `stats.generative.energy.EnergyModel.jet`)
 - Registry: [EQ-GEN-EBM-005](../equation-registry.md#eq-gen-ebm-005--forward-propagation-of-value-gradient-and-laplacian)
 
 ## `uncertis.stats.generative.flow_matching`
@@ -172,6 +186,11 @@ with `tanh' = 1 - t^2`, `tanh'' = -2 t (1 - t^2)`, `exp'' = exp`,
 - Source: derivation in `stats.generative.flow_matching` from the path of
   [REF-LIPMAN-ETAL-2023].
   - [REF-LIPMAN-ETAL-2023](../references.md#ref-lipman-etal-2023): Yaron Lipman, Ricky T. Q. Chen, Heli Ben-Hamu, Maximilian Nickel, and Matt Le. "Flow Matching for Generative Modeling." In *International Conference on Learning Representations* (ICLR 2023), 2023. Regression of a velocity field on conditional probability paths, including the straight-line (optimal-transport) Gaussian path. Preprint arXiv:2210.02747. [https://arxiv.org/abs/2210.02747](https://arxiv.org/abs/2210.02747).
+- Builds on:
+  - [EQ-OPT-ADAM-002](numerics.optimize.md#eq-opt-adam-002--adam-descent-step) Adam descent step (code `stats.generative.flow_matching.train_velocity_network` via `numerics.optimize.stochastic.adam.adam_minimize`)
+- Used by:
+  - [EQ-GEN-FM-002](stats.generative.md#eq-gen-fm-002--conditional-flow-matching-loss-and-the-sampling-ode) Conditional flow-matching loss and the sampling ODE (register formula)
+  - [EQ-GEN-FM-003](stats.generative.md#eq-gen-fm-003--marginal-velocity-field-for-gaussian-data) Marginal velocity field for Gaussian data (register Source)
 - Registry: [EQ-GEN-FM-001](../equation-registry.md#eq-gen-fm-001--straight-line-conditional-path-and-its-target-velocity)
 
 ### EQ-GEN-FM-002 — Conditional flow-matching loss and the sampling ODE
@@ -196,6 +215,13 @@ functions: `v*(t, x) = E[u | x_t = x]`. Sampling: `x(0) ~ N(0, I)`,
 - Source: [REF-LIPMAN-ETAL-2023]; Adam by EQ-OPT-ADAM-002, the ODE by
   EQ-NUM-ODE-001.
   - [REF-LIPMAN-ETAL-2023](../references.md#ref-lipman-etal-2023): Yaron Lipman, Ricky T. Q. Chen, Heli Ben-Hamu, Maximilian Nickel, and Matt Le. "Flow Matching for Generative Modeling." In *International Conference on Learning Representations* (ICLR 2023), 2023. Regression of a velocity field on conditional probability paths, including the straight-line (optimal-transport) Gaussian path. Preprint arXiv:2210.02747. [https://arxiv.org/abs/2210.02747](https://arxiv.org/abs/2210.02747).
+- Builds on:
+  - [EQ-GEN-FM-001](stats.generative.md#eq-gen-fm-001--straight-line-conditional-path-and-its-target-velocity) Straight-line conditional path and its target velocity (register formula)
+  - [EQ-NUM-ODE-001](numerics.md#eq-num-ode-001--explicit-one-step-methods) Explicit one-step methods (register Source; code `stats.generative.flow_matching.integrate_flow` via `numerics.ode.fixed_step.integrate_fixed_step`)
+  - [EQ-OPT-ADAM-002](numerics.optimize.md#eq-opt-adam-002--adam-descent-step) Adam descent step (register Source; code `stats.generative.flow_matching.train_velocity_network` via `numerics.optimize.stochastic.adam.adam_minimize`)
+- Used by:
+  - [EQ-GEN-FM-003](stats.generative.md#eq-gen-fm-003--marginal-velocity-field-for-gaussian-data) Marginal velocity field for Gaussian data (register Source)
+  - [EQ-GEN-FMPE-001](stats.generative.md#eq-gen-fmpe-001--flow-matching-posterior-estimation) Flow-matching posterior estimation (register Meaning)
 - Registry: [EQ-GEN-FM-002](../equation-registry.md#eq-gen-fm-002--conditional-flow-matching-loss-and-the-sampling-ode)
 
 ### EQ-GEN-FM-003 — Marginal velocity field for Gaussian data
@@ -216,6 +242,9 @@ For `x_1 ~ N(m, sd^2)` in one coordinate, `a(t) = 1 - (1 - s) t`,
 - Code: `stats.generative.GaussianMarginalVelocity`.
 - Source: derivation in `stats.generative.flow_matching` from EQ-GEN-FM-001 and
   EQ-GEN-FM-002; verified numerically in `tests/test_flow_matching_sbi.py`.
+- Builds on:
+  - [EQ-GEN-FM-001](stats.generative.md#eq-gen-fm-001--straight-line-conditional-path-and-its-target-velocity) Straight-line conditional path and its target velocity (register Source)
+  - [EQ-GEN-FM-002](stats.generative.md#eq-gen-fm-002--conditional-flow-matching-loss-and-the-sampling-ode) Conditional flow-matching loss and the sampling ODE (register Source)
 - Registry: [EQ-GEN-FM-003](../equation-registry.md#eq-gen-fm-003--marginal-velocity-field-for-gaussian-data)
 
 ### EQ-GEN-FM-004 — Log-density by the instantaneous change of variables
@@ -239,6 +268,8 @@ Along `dx/dt = v(t, x)`: `d log p_t(x(t)) / dt = -div v(t, x(t))`, hence
 - Source: derivation above; [REF-LIPMAN-ETAL-2023] for continuous
   normalizing flows as the model class.
   - [REF-LIPMAN-ETAL-2023](../references.md#ref-lipman-etal-2023): Yaron Lipman, Ricky T. Q. Chen, Heli Ben-Hamu, Maximilian Nickel, and Matt Le. "Flow Matching for Generative Modeling." In *International Conference on Learning Representations* (ICLR 2023), 2023. Regression of a velocity field on conditional probability paths, including the straight-line (optimal-transport) Gaussian path. Preprint arXiv:2210.02747. [https://arxiv.org/abs/2210.02747](https://arxiv.org/abs/2210.02747).
+- Builds on:
+  - [EQ-NUM-ODE-001](numerics.md#eq-num-ode-001--explicit-one-step-methods) Explicit one-step methods (register Meaning; code `stats.generative.flow_matching.flow_log_density` via `numerics.ode.fixed_step.integrate_fixed_step`)
 - Registry: [EQ-GEN-FM-004](../equation-registry.md#eq-gen-fm-004--log-density-by-the-instantaneous-change-of-variables)
 
 ### EQ-GEN-FM-005 — Backpropagation through a tanh network
@@ -257,6 +288,9 @@ Layers `z_l = W_l a_{l-1} + b_l`, `a_l = tanh(z_l)` for hidden layers and
   `stats.generative.ratio_loss_and_gradient`.
 - Source: [REF-GOODFELLOW-BENGIO-COURVILLE-2016, Section 6.5].
   - [REF-GOODFELLOW-BENGIO-COURVILLE-2016](../references.md#ref-goodfellow-bengio-courville-2016): Ian Goodfellow, Yoshua Bengio, and Aaron Courville. *Deep Learning*. MIT Press, 2016. ISBN 978-0-262-03561-3. [https://www.deeplearningbook.org](https://www.deeplearningbook.org).
+- Builds on:
+  - [EQ-AD-REVERSE-001](numerics.md#eq-ad-reverse-001--reverse-mode-adjoint-sweep) Reverse-mode (adjoint) sweep (register Meaning)
+  - [EQ-NN-MLP-001](numerics.md#eq-nn-mlp-001--multilayer-perceptron) Multilayer perceptron (register Domain)
 - Registry: [EQ-GEN-FM-005](../equation-registry.md#eq-gen-fm-005--backpropagation-through-a-tanh-network)
 
 ## `uncertis.stats.generative.flows`
@@ -277,6 +311,8 @@ layer has `|det| = 1`.
   `sample_with_log_density`, `stats.generative.Permutation`.
 - Source: [REF-PAPAMAKARIOS-ETAL-2021, Equations 2-6 and 25-28].
   - [REF-PAPAMAKARIOS-ETAL-2021](../references.md#ref-papamakarios-etal-2021): George Papamakarios, Eric Nalisnick, Danilo Jimenez Rezende, Shakir Mohamed, and Balaji Lakshminarayanan. "Normalizing Flows for Probabilistic Modeling and Inference." *Journal of Machine Learning Research* 22(57), 1-64, 2021. [https://jmlr.org/papers/v22/19-1028.html](https://jmlr.org/papers/v22/19-1028.html).
+- Used by:
+  - [EQ-GEN-FLOW-007](stats.generative.md#eq-gen-flow-007--maximum-likelihood-objective-of-a-flow) Maximum-likelihood objective of a flow (register Domain)
 - Registry: [EQ-GEN-FLOW-001](../equation-registry.md#eq-gen-flow-001--change-of-variables-for-a-composed-flow)
 
 ### EQ-GEN-FLOW-002 — Planar flow with the invertibility reparameterization
@@ -294,6 +330,9 @@ the map is the translation `z + u tanh(b)`.
 - Code: `stats.generative.PlanarFlow.forward`.
 - Source: [REF-REZENDE-MOHAMED-2015, Equations 10-12 and Appendix A.1].
   - [REF-REZENDE-MOHAMED-2015](../references.md#ref-rezende-mohamed-2015): Danilo Jimenez Rezende and Shakir Mohamed. "Variational Inference with Normalizing Flows." In *Proceedings of the 32nd International Conference on Machine Learning*, Proceedings of Machine Learning Research 37, 1530-1538, 2015. [https://proceedings.mlr.press/v37/rezende15.html](https://proceedings.mlr.press/v37/rezende15.html). Equation and appendix numbers follow arXiv:1505.05770.
+- Used by:
+  - [EQ-GEN-FLOW-003](stats.generative.md#eq-gen-flow-003--planar-inverse-by-a-scalar-root-and-one-newton-step) Planar inverse by a scalar root and one Newton step (register Domain)
+  - [EQ-GEN-FLOW-008](stats.generative.md#eq-gen-flow-008--cancellation-free-planar-and-radial-log-determinants) Cancellation-free planar and radial log-determinants (register Domain, Meaning)
 - Registry: [EQ-GEN-FLOW-002](../equation-registry.md#eq-gen-flow-002--planar-flow-with-the-invertibility-reparameterization)
 
 ### EQ-GEN-FLOW-003 — Planar inverse by a scalar root and one Newton step
@@ -313,6 +352,8 @@ implicit-function derivative.
   [REF-GRIEWANK-WALTHER-2008, Chapter 15].
   - [REF-REZENDE-MOHAMED-2015](../references.md#ref-rezende-mohamed-2015): Danilo Jimenez Rezende and Shakir Mohamed. "Variational Inference with Normalizing Flows." In *Proceedings of the 32nd International Conference on Machine Learning*, Proceedings of Machine Learning Research 37, 1530-1538, 2015. [https://proceedings.mlr.press/v37/rezende15.html](https://proceedings.mlr.press/v37/rezende15.html). Equation and appendix numbers follow arXiv:1505.05770.
   - [REF-GRIEWANK-WALTHER-2008](../references.md#ref-griewank-walther-2008): Andreas Griewank and Andrea Walther. *Evaluating Derivatives: Principles and Techniques of Algorithmic Differentiation*. 2nd edition. Society for Industrial and Applied Mathematics (SIAM), Philadelphia, 2008. DOI: [10.1137/1.9780898717761](https://doi.org/10.1137/1.9780898717761).
+- Builds on:
+  - [EQ-GEN-FLOW-002](stats.generative.md#eq-gen-flow-002--planar-flow-with-the-invertibility-reparameterization) Planar flow with the invertibility reparameterization (register Domain)
 - Registry: [EQ-GEN-FLOW-003](../equation-registry.md#eq-gen-flow-003--planar-inverse-by-a-scalar-root-and-one-newton-step)
 
 ### EQ-GEN-FLOW-004 — Radial flow and its closed-form inverse
@@ -336,6 +377,8 @@ Inverse: `rho = |x - z0| = r (1 + beta / (alpha + r))`, i.e.
 - Source: [REF-REZENDE-MOHAMED-2015, Equation 14 and Appendix A.2
   (Equations 24-26)].
   - [REF-REZENDE-MOHAMED-2015](../references.md#ref-rezende-mohamed-2015): Danilo Jimenez Rezende and Shakir Mohamed. "Variational Inference with Normalizing Flows." In *Proceedings of the 32nd International Conference on Machine Learning*, Proceedings of Machine Learning Research 37, 1530-1538, 2015. [https://proceedings.mlr.press/v37/rezende15.html](https://proceedings.mlr.press/v37/rezende15.html). Equation and appendix numbers follow arXiv:1505.05770.
+- Used by:
+  - [EQ-GEN-FLOW-008](stats.generative.md#eq-gen-flow-008--cancellation-free-planar-and-radial-log-determinants) Cancellation-free planar and radial log-determinants (register Domain, Meaning)
 - Registry: [EQ-GEN-FLOW-004](../equation-registry.md#eq-gen-flow-004--radial-flow-and-its-closed-form-inverse)
 
 ### EQ-GEN-FLOW-005 — Affine coupling layer with bounded log-scale
@@ -355,6 +398,8 @@ Inverse: `rho = |x - z0| = r (1 + beta / (alpha + r))`, i.e.
 - Source: [REF-DINH-SOHL-DICKSTEIN-BENGIO-2017, Equations 4-8 and
   Section 3.5]; the tanh bound is a design choice of this library.
   - [REF-DINH-SOHL-DICKSTEIN-BENGIO-2017](../references.md#ref-dinh-sohl-dickstein-bengio-2017): Laurent Dinh, Jascha Sohl-Dickstein, and Samy Bengio. "Density Estimation Using Real NVP." In *5th International Conference on Learning Representations (ICLR)*, 2017. [https://arxiv.org/abs/1605.08803](https://arxiv.org/abs/1605.08803).
+- Builds on:
+  - [EQ-NN-MLP-001](numerics.md#eq-nn-mlp-001--multilayer-perceptron) Multilayer perceptron (register Domain)
 - Registry: [EQ-GEN-FLOW-005](../equation-registry.md#eq-gen-flow-005--affine-coupling-layer-with-bounded-log-scale)
 
 ### EQ-GEN-FLOW-006 — Activation normalization (element-wise affine)
@@ -385,6 +430,9 @@ to a constant.
 - Code: `stats.generative.fit_flow`.
 - Source: [REF-PAPAMAKARIOS-ETAL-2021, Equations 13-15].
   - [REF-PAPAMAKARIOS-ETAL-2021](../references.md#ref-papamakarios-etal-2021): George Papamakarios, Eric Nalisnick, Danilo Jimenez Rezende, Shakir Mohamed, and Balaji Lakshminarayanan. "Normalizing Flows for Probabilistic Modeling and Inference." *Journal of Machine Learning Research* 22(57), 1-64, 2021. [https://jmlr.org/papers/v22/19-1028.html](https://jmlr.org/papers/v22/19-1028.html).
+- Builds on:
+  - [EQ-GEN-FLOW-001](stats.generative.md#eq-gen-flow-001--change-of-variables-for-a-composed-flow) Change of variables for a composed flow (register Domain)
+  - [EQ-OPT-ADAM-002](numerics.optimize.md#eq-opt-adam-002--adam-descent-step) Adam descent step (register Meaning)
 - Registry: [EQ-GEN-FLOW-007](../equation-registry.md#eq-gen-flow-007--maximum-likelihood-objective-of-a-flow)
 
 ### EQ-GEN-FLOW-008 — Cancellation-free planar and radial log-determinants
@@ -414,6 +462,9 @@ inverse `z = z0 + (x - z0) (alpha + r) / (r + m)`, `B = m - rho`.
   [REF-HIGHAM-2002, Chapter 1] (cancellation in floating-point subtraction).
   - [REF-REZENDE-MOHAMED-2015](../references.md#ref-rezende-mohamed-2015): Danilo Jimenez Rezende and Shakir Mohamed. "Variational Inference with Normalizing Flows." In *Proceedings of the 32nd International Conference on Machine Learning*, Proceedings of Machine Learning Research 37, 1530-1538, 2015. [https://proceedings.mlr.press/v37/rezende15.html](https://proceedings.mlr.press/v37/rezende15.html). Equation and appendix numbers follow arXiv:1505.05770.
   - [REF-HIGHAM-2002](../references.md#ref-higham-2002): Nicholas J. Higham. *Accuracy and Stability of Numerical Algorithms*. 2nd edition. Society for Industrial and Applied Mathematics (SIAM), 2002.
+- Builds on:
+  - [EQ-GEN-FLOW-002](stats.generative.md#eq-gen-flow-002--planar-flow-with-the-invertibility-reparameterization) Planar flow with the invertibility reparameterization (register Domain, Meaning)
+  - [EQ-GEN-FLOW-004](stats.generative.md#eq-gen-flow-004--radial-flow-and-its-closed-form-inverse) Radial flow and its closed-form inverse (register Domain, Meaning)
 - Registry: [EQ-GEN-FLOW-008](../equation-registry.md#eq-gen-flow-008--cancellation-free-planar-and-radial-log-determinants)
 
 ## `uncertis.stats.generative.langevin`
@@ -474,6 +525,8 @@ draw for `x_obs`: `theta(0) ~ N(0, I)`,
   [REF-LIPMAN-ETAL-2023].
   - [REF-WILDBERGER-ETAL-2023](../references.md#ref-wildberger-etal-2023): Wildberger et al. (with Dax, Buchholz, Green, Macke, and Schölkopf; the order of the authors differs between versions). "Flow Matching for Scalable Simulation-Based Inference." In *Advances in Neural Information Processing Systems 36* (NeurIPS 2023), 2023. Flow matching with the observation as a conditioning input, trained on simulated parameter/data pairs, as an amortized posterior estimator. Preprint arXiv:2305.17161. [https://arxiv.org/abs/2305.17161](https://arxiv.org/abs/2305.17161).
   - [REF-LIPMAN-ETAL-2023](../references.md#ref-lipman-etal-2023): Yaron Lipman, Ricky T. Q. Chen, Heli Ben-Hamu, Maximilian Nickel, and Matt Le. "Flow Matching for Generative Modeling." In *International Conference on Learning Representations* (ICLR 2023), 2023. Regression of a velocity field on conditional probability paths, including the straight-line (optimal-transport) Gaussian path. Preprint arXiv:2210.02747. [https://arxiv.org/abs/2210.02747](https://arxiv.org/abs/2210.02747).
+- Builds on:
+  - [EQ-GEN-FM-002](stats.generative.md#eq-gen-fm-002--conditional-flow-matching-loss-and-the-sampling-ode) Conditional flow-matching loss and the sampling ODE (register Meaning)
 - Registry: [EQ-GEN-FMPE-001](../equation-registry.md#eq-gen-fmpe-001--flow-matching-posterior-estimation)
 
 ## `uncertis.stats.generative.ratio_estimation`
@@ -498,6 +551,10 @@ With the logit `f` as network output, a joint pair contributes
   `stats.generative.ratio_loss_and_gradient`.
 - Source: [REF-HERMANS-BEGY-LOUPPE-2020].
   - [REF-HERMANS-BEGY-LOUPPE-2020](../references.md#ref-hermans-begy-louppe-2020): Joeri Hermans, Volodimir Begy, and Gilles Louppe. "Likelihood-free MCMC with Amortized Approximate Ratio Estimators." In *Proceedings of the 37th International Conference on Machine Learning* (ICML 2020), Proceedings of Machine Learning Research 119, 2020. A classifier between joint and marginal parameter/data pairs whose logit estimates the likelihood-to-evidence ratio used inside MCMC. Preprint arXiv:1903.04057. [https://arxiv.org/abs/1903.04057](https://arxiv.org/abs/1903.04057).
+- Builds on:
+  - [EQ-OPT-ADAM-002](numerics.optimize.md#eq-opt-adam-002--adam-descent-step) Adam descent step (code `stats.generative.ratio_estimation.fit_ratio_estimator` via `numerics.optimize.stochastic.adam.adam_minimize`)
+- Used by:
+  - [EQ-INV-SBI-012](inverse.md#eq-inv-sbi-012--flow-matching-posterior-in-the-bimodal-comparison-sample-only) Flow-matching posterior in the bimodal comparison (sample-only) (code `inverse.sampling.sbi._train` via `stats.generative.ratio_estimation.fit_ratio_estimator`)
 - Registry: [EQ-GEN-NRE-001](../equation-registry.md#eq-gen-nre-001--classifier-logit-as-the-likelihood-to-evidence-ratio)
 
 ### EQ-GEN-NRE-002 — Posterior from an estimated ratio
@@ -517,4 +574,6 @@ on a grid and normalized by the trapezoidal rule. Diagnostic:
   `stats.generative.RatioEstimator.sample_posterior`, `stats.generative.GridPosterior`.
 - Source: [REF-HERMANS-BEGY-LOUPPE-2020].
   - [REF-HERMANS-BEGY-LOUPPE-2020](../references.md#ref-hermans-begy-louppe-2020): Joeri Hermans, Volodimir Begy, and Gilles Louppe. "Likelihood-free MCMC with Amortized Approximate Ratio Estimators." In *Proceedings of the 37th International Conference on Machine Learning* (ICML 2020), Proceedings of Machine Learning Research 119, 2020. A classifier between joint and marginal parameter/data pairs whose logit estimates the likelihood-to-evidence ratio used inside MCMC. Preprint arXiv:1903.04057. [https://arxiv.org/abs/1903.04057](https://arxiv.org/abs/1903.04057).
+- Builds on:
+  - [EQ-MCMC-MH-001](stats.inference.md#eq-mcmc-mh-001--random-walk-metropolis-acceptance) Random-walk Metropolis acceptance (register formula; code `stats.generative.ratio_estimation.RatioEstimator.sample_posterior` via `stats.inference.mcmc.core.random_walk_metropolis`)
 - Registry: [EQ-GEN-NRE-002](../equation-registry.md#eq-gen-nre-002--posterior-from-an-estimated-ratio)

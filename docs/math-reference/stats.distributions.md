@@ -70,6 +70,13 @@ order the variables carry.
   are the derivatives of the elementary functions it composes; a constant
   shift leaves them unchanged).
   - [REF-GRIEWANK-WALTHER-2008](../references.md#ref-griewank-walther-2008): Andreas Griewank and Andrea Walther. *Evaluating Derivatives: Principles and Techniques of Algorithmic Differentiation*. 2nd edition. Society for Industrial and Applied Mathematics (SIAM), Philadelphia, 2008. DOI: [10.1137/1.9780898717761](https://doi.org/10.1137/1.9780898717761).
+- Used by:
+  - [EQ-CAL-AD-001](inverse.md#eq-cal-ad-001--first-derivative-of-the-priors-standard-normal-map) First derivative of the prior's standard-normal map (register formula)
+  - [EQ-DIST-BETA-001](stats.distributions.md#eq-dist-beta-001--beta-density) Beta density (code `stats.distributions.bounded.beta.Beta.log_pdf` via `stats.distributions.bounded.beta.Beta._variable_log_pdf`)
+  - [EQ-DIST-F-001](stats.distributions.md#eq-dist-f-001--f-density) F density (code `stats.distributions.positive.fisher_f.FisherF.log_pdf` via `stats.distributions.positive.fisher_f.FisherF._variable_log_pdf`)
+  - [EQ-DIST-GAM-001](stats.distributions.md#eq-dist-gam-001--gamma-density-shape-rate) Gamma density (shape-rate) (code `stats.distributions.positive.gamma.Gamma.log_pdf` via `stats.distributions._autodiff.with_value`)
+  - [EQ-DIST-NBIN-001](stats.distributions.md#eq-dist-nbin-001--negative-binomial-pmf-and-log-pmf) Negative binomial PMF and log-PMF (code `stats.distributions.discrete.negative_binomial.NegativeBinomial.log_pmf` via `stats.distributions._autodiff.transfer_derivatives`)
+  - [EQ-DIST-STT-001](stats.distributions.md#eq-dist-stt-001--location-scale-student-t-density) Location-scale Student-t density (code `stats.distributions.location_scale.student_t.StudentT.log_pdf` via `stats.distributions._autodiff.with_value`)
 - Registry: [EQ-DIST-AD-001](../equation-registry.md#eq-dist-ad-001--accurate-value-with-closed-form-derivatives)
 
 ## `uncertis.stats.distributions._base`
@@ -89,6 +96,8 @@ used for `E[(X - mu)^k]` and `H = -E[log f(X)]` by tanh-sinh quadrature;
 - Source: [REF-TAKAHASI-MORI-1974], [REF-CASELLA-BERGER-2002, Chapter 2].
   - [REF-TAKAHASI-MORI-1974](../references.md#ref-takahasi-mori-1974): Hidetosi Takahasi and Masatake Mori. "Double Exponential Formulas for Numerical Integration." *Publications of the Research Institute for Mathematical Sciences* 9(3), 721-741, 1974 (volume dated 1973/74). DOI: [10.2977/prims/1195192451](https://doi.org/10.2977/prims/1195192451).
   - [REF-CASELLA-BERGER-2002](../references.md#ref-casella-berger-2002): George Casella and Roger L. Berger. *Statistical Inference*. 2nd edition. Duxbury, 2002.
+- Used by:
+  - [EQ-DIST-MIXTURE-002](stats.distributions.md#eq-dist-mixture-002--higher-central-moments-and-entropy-of-a-mixture) Higher central moments and entropy of a mixture (register Domain)
 - Registry: [EQ-DIST-BASE-001](../equation-registry.md#eq-dist-base-001--moments-and-entropy-in-probability-space)
 
 ### EQ-DIST-BASE-002 — Log tail probabilities
@@ -105,6 +114,8 @@ for `log S(x)`.
   `stats.distributions.DiscreteDistribution`.
 - Source: [REF-CASELLA-BERGER-2002, Chapter 1].
   - [REF-CASELLA-BERGER-2002](../references.md#ref-casella-berger-2002): George Casella and Roger L. Berger. *Statistical Inference*. 2nd edition. Duxbury, 2002.
+- Builds on:
+  - [EQ-DIST-BASE-006](stats.distributions.md#eq-dist-base-006--log-tails-below-the-switch-probability) Log tails below the switch probability (register Domain)
 - Registry: [EQ-DIST-BASE-002](../equation-registry.md#eq-dist-base-002--log-tail-probabilities)
 
 ### EQ-DIST-BASE-003 — Discrete inverse survival function
@@ -169,6 +180,12 @@ through the normal law.
   `stats.distributions._log_tails.log_one_minus_exp_neg`.
 - Source: classical, not read in a source for this record; compared with
   50-digit references in `tests/test_distribution_tail_parity.py`.
+- Builds on:
+  - [EQ-DIST-GEV-001](stats.distributions.md#eq-dist-gev-001--generalized-extreme-value-distribution) Generalized extreme value distribution (code `stats.distributions.extreme.gev.GeneralizedExtremeValue._log_cdf_deep` via `stats.distributions.extreme.gev.GeneralizedExtremeValue._reduced`; code `stats.distributions.extreme.gev.GeneralizedExtremeValue._log_sf_deep` via `stats.distributions.extreme.gev.GeneralizedExtremeValue._reduced`)
+- Used by:
+  - [EQ-DIST-BASE-002](stats.distributions.md#eq-dist-base-002--log-tail-probabilities) Log tail probabilities (register Domain)
+  - [EQ-DIST-BASE-007](stats.distributions.md#eq-dist-base-007--log-tails-of-count-laws-through-incomplete-functions) Log tails of count laws through incomplete functions (register Domain)
+  - [EQ-NUM-LOGTAIL-001](stats.distributions.md#eq-num-logtail-001--logarithms-of-incomplete-gamma-tails) Logarithms of incomplete-gamma tails (register Meaning)
 - Registry: [EQ-DIST-BASE-006](../equation-registry.md#eq-dist-base-006--log-tails-below-the-switch-probability)
 
 ## `uncertis.stats.distributions._continuous`
@@ -195,6 +212,14 @@ Brent's zeroin method.
   `StudentT`, `ChiSquare`, `FisherF`, and `TruncatedNormal`.
 - Source: [REF-BRENT-1973, Chapter 4].
   - [REF-BRENT-1973](../references.md#ref-brent-1973): Richard P. Brent. *Algorithms for Minimization without Derivatives*. Prentice-Hall, 1973.
+- Used by:
+  - [EQ-DIST-BETA-002](stats.distributions.md#eq-dist-beta-002--beta-cdf-and-survival-function) Beta CDF and survival function (register Code)
+  - [EQ-DIST-F-002](stats.distributions.md#eq-dist-f-002--f-cdf-and-survival-function) F CDF and survival function (register Meaning)
+  - [EQ-DIST-GAM-003](stats.distributions.md#eq-dist-gam-003--gamma-quantile) Gamma quantile (register formula; code `stats.distributions.positive.gamma.Gamma._invert` via `stats.distributions._continuous.solve_tail_quantile`; code `stats.distributions.positive.gamma.Gamma.quantile` via `stats.distributions.positive.gamma.Gamma._invert`)
+  - [EQ-DIST-ISF-001](stats.distributions.md#eq-dist-isf-001--inverse-survival-function) Inverse survival function (code `stats.distributions._continuous.solve_tail_quantile` via `stats.distributions._continuous.invert_increasing`)
+  - [EQ-DIST-STT-002](stats.distributions.md#eq-dist-stt-002--student-t-tails-through-the-incomplete-beta-function) Student-t tails through the incomplete beta function (register Code)
+  - [EQ-DIST-TN-002](stats.distributions.md#eq-dist-tn-002--truncated-normal-cdf-and-survival-function) Truncated normal CDF and survival function (register Meaning)
+  - [EQ-MEAS-QC-014](measurement.md#eq-meas-qc-014--tipping-point-delta-of-a-declared-conclusion) Tipping-point delta of a declared conclusion (code `measurement.inference.missing_sensitivity.MeanConclusion.critical_value` via `stats.distributions.location_scale.student_t.StudentT.quantile`)
 - Registry: [EQ-DIST-INV-001](../equation-registry.md#eq-dist-inv-001--tail-aware-quantile-inversion)
 
 ### EQ-DIST-GAM-005 — Marsaglia-Tsang gamma variates
@@ -210,7 +235,11 @@ For `a >= 1`: `d = a - 1/3`, `c = 1/sqrt(9d)`, `v = (1 + c Z)^3`; accept
 - Code: `stats.distributions._continuous.log_standard_gamma_variate`,
   `stats.distributions.Gamma.sample`.
 - Source: [REF-MARSAGLIA-TSANG-2000].
-  - [REF-MARSAGLIA-TSANG-2000](../references.md#ref-marsaglia-tsang-2000): George Marsaglia and Wai Wan Tsang. "A Simple Method for Generating Gamma Variables." *ACM Transactions on Mathematical Software* 26(3), 363-372, 2000.
+  - [REF-MARSAGLIA-TSANG-2000](../references.md#ref-marsaglia-tsang-2000): George Marsaglia and Wai Wan Tsang. "A Simple Method for Generating Gamma Variables." *ACM Transactions on Mathematical Software* 26(3), 363-372, 2000. DOI: [10.1145/358407.358414](https://doi.org/10.1145/358407.358414).
+- Used by:
+  - [EQ-DIST-BETA-004](stats.distributions.md#eq-dist-beta-004--beta-variates-from-gamma-ratios) Beta variates from gamma ratios (code `stats.distributions.bounded.beta.Beta.sample` via `stats.distributions._continuous.log_standard_gamma_variate`)
+  - [EQ-DIST-F-004](stats.distributions.md#eq-dist-f-004--f-variates) F variates (code `stats.distributions.positive.fisher_f.FisherF.sample` via `stats.distributions._continuous.log_standard_gamma_variate`)
+  - [EQ-DIST-STT-004](stats.distributions.md#eq-dist-stt-004--student-t-variates) Student-t variates (code `stats.distributions.location_scale.student_t.StudentT.sample` via `stats.distributions._continuous.log_standard_gamma_variate`)
 - Registry: [EQ-DIST-GAM-005](../equation-registry.md#eq-dist-gam-005--marsaglia-tsang-gamma-variates)
 
 ### EQ-DIST-TN-004 — Log standard-normal tail beyond erfc underflow
@@ -225,6 +254,12 @@ For `a >= 1`: `d = a - 1/3`, `c = 1/sqrt(9d)`, `v = (1 + c Z)^3`; accept
   `stats.distributions._continuous.log_standard_normal_cdf`.
 - Source: [REF-NIST-DLMF, Sections 7.2 and 7.9].
   - [REF-NIST-DLMF](../references.md#ref-nist-dlmf): NIST Digital Library of Mathematical Functions, Chapter 7, "Error Functions, Dawson's and Fresnel Integrals." National Institute of Standards and Technology. [https://dlmf.nist.gov/7](https://dlmf.nist.gov/7).
+- Used by:
+  - [EQ-DES-BO-004](measurement.design.md#eq-des-bo-004--constrained-expected-improvement) Constrained expected improvement (code `measurement.design.bayesian.optimization._log_feasibility` via `stats.distributions.location_scale.normal.Normal.log_cdf`)
+  - [EQ-DIST-TN-002](stats.distributions.md#eq-dist-tn-002--truncated-normal-cdf-and-survival-function) Truncated normal CDF and survival function (code `stats.distributions._continuous.log_normal_interval_mass` via `stats.distributions._continuous.log_standard_normal_sf`; code `stats.distributions.bounded.truncated_normal._log_mass_from` via `stats.distributions._continuous.log_normal_interval_mass`)
+  - [EQ-MEAS-CONF-002](engineering.risk.md#eq-meas-conf-002--global-consumers-and-producers-risks) Global consumer's and producer's risks (code `engineering.risk.conformity.scalar._global_risk_parts.<locals>.log_above` via `stats.distributions._continuous.log_standard_normal_cdf`; code `engineering.risk.conformity.scalar._global_risk_parts.<locals>.log_accept` via `stats.distributions._continuous.log_normal_interval_mass`; code `engineering.risk.conformity.scalar._global_risk_parts.<locals>.log_below` via `stats.distributions._continuous.log_standard_normal_cdf`)
+  - [EQ-MEAS-DES-137](measurement.design.md#eq-meas-des-137--log-mass-of-a-gaussian-bin-and-the-derivatives-of-its-logarithm-accurate-in-the-far-tails) Log mass of a Gaussian bin and the derivatives of its logarithm, accurate in the far tails (register Source)
+  - [EQ-REL-ICE-001](engineering.reliability.md#eq-rel-ice-001--smoothed-failure-indicator-and-intermediate-targets) Smoothed failure indicator and intermediate targets (code `engineering.reliability.improved_cross_entropy._log_smooth_indicator` via `stats.distributions.location_scale.normal.Normal.log_cdf`)
 - Registry: [EQ-DIST-TN-004](../equation-registry.md#eq-dist-tn-004--log-standard-normal-tail-beyond-erfc-underflow)
 
 ### EQ-DIST-TN-005 — Short-interval normal mass from the interval width
@@ -242,6 +277,10 @@ of `exp(-a s - s^2/2)`).
 - Source: [REF-NIST-DLMF, Section 7.2] and [REF-JKB-1994, Chapter 13].
   - [REF-NIST-DLMF](../references.md#ref-nist-dlmf): NIST Digital Library of Mathematical Functions, Chapter 7, "Error Functions, Dawson's and Fresnel Integrals." National Institute of Standards and Technology. [https://dlmf.nist.gov/7](https://dlmf.nist.gov/7).
   - [REF-JKB-1994](../references.md#ref-jkb-1994): Norman L. Johnson, Samuel Kotz, and N. Balakrishnan. *Continuous Univariate Distributions*, Volume 1. 2nd edition. Wiley, 1994.
+- Used by:
+  - [EQ-DIST-TN-002](stats.distributions.md#eq-dist-tn-002--truncated-normal-cdf-and-survival-function) Truncated normal CDF and survival function (code `stats.distributions.bounded.truncated_normal.TruncatedNormal._log_cdf` via `stats.distributions.bounded.truncated_normal._log_mass_from`; code `stats.distributions.bounded.truncated_normal.TruncatedNormal._log_sf` via `stats.distributions.bounded.truncated_normal._log_mass_from`; code `stats.distributions.bounded.truncated_normal._log_mass_from` via `stats.distributions._continuous.log_normal_short_mass`)
+  - [EQ-DIST-TN-006](stats.distributions.md#eq-dist-tn-006--short-interval-truncated-normal-moments) Short-interval truncated normal moments (register Domain)
+  - [EQ-MEAS-DES-137](measurement.design.md#eq-meas-des-137--log-mass-of-a-gaussian-bin-and-the-derivatives-of-its-logarithm-accurate-in-the-far-tails) Log mass of a Gaussian bin and the derivatives of its logarithm, accurate in the far tails (register Source)
 - Registry: [EQ-DIST-TN-005](../equation-registry.md#eq-dist-tn-005--short-interval-normal-mass-from-the-interval-width)
 
 ### EQ-DIST-BASE-005 — Density from its logarithm with saturation
@@ -273,6 +312,13 @@ subnormal).
 - Code: `stats.distributions._interval_mass.log_dithered_interval_mass`, `stats.distributions._interval_mass.dithered_far_regime`, `stats.distributions._interval_mass.dithered_nearer_corner`, `measurement.design.information.quantized_tails.quantizer_log_bin_mass`, `measurement.design.information.quantized.quantized_score`, `measurement.design.information.quantized.bin_probabilities`, `measurement.design.information.quantized.quantized_point_information`.
 - Source: derived here from EQ-MEAS-DES-131 and EQ-MEAS-DES-137; the density of the sum of two uniform variables and the Gaussian density are classical and were not read. The thresholds 4, 10, 35 and `1e-2` are not theorems; the measured error of the closed form is about `50 eps / I0`, not `eps / I0`. The information of one reading keeps the closed form for a far bin whose possible error `1e3 eps a^2 phi(a) (a^2 + 5)^2 / a` is at most `1e-24 / sigma^2`; the factors are bounds derived here (mass at most `phi(a) / a`, slopes at most `a + 2/a` and `a^2 + 5` times `1 / sigma`, because the tilted weight of the box is stochastically below a Gamma(2) variable of rate `a`) and an envelope of measured closed-form errors. Not covered: a wide box nearer than ten standard deviations keeps the closed form, and the bin law keeps its cut at `9 sigma + w + q` and drops bins whose mass is not above `1e-300`. Experimental, no novelty is claimed.
 - Also names: [`measurement.design`](measurement.design.md)
+- Builds on:
+  - [EQ-MEAS-DES-131](measurement.design.md#eq-meas-des-131--information-with-a-non-subtractive-uniform-dither-in-closed-form) Information with a non-subtractive uniform dither in closed form (register Domain, Meaning, Source)
+  - [EQ-MEAS-DES-137](measurement.design.md#eq-meas-des-137--log-mass-of-a-gaussian-bin-and-the-derivatives-of-its-logarithm-accurate-in-the-far-tails) Log mass of a Gaussian bin and the derivatives of its logarithm, accurate in the far tails (register Meaning, Source)
+- Used by:
+  - [EQ-MEAS-DES-130](measurement.design.md#eq-meas-des-130--information-of-a-gaussian-reading-through-a-uniform-quantizer) Information of a Gaussian reading through a uniform quantizer (code `measurement.design.information.quantized.quantized_point_information` via `measurement.design.information.quantized._bin_law`)
+  - [EQ-MEAS-DES-134](measurement.design.md#eq-meas-des-134--score-of-quantized-readings-and-exhaustive-designs-of-points-and-of-the-dither-width) Score of quantized readings and exhaustive designs of points and of the dither width (code `measurement.design.information.quantized.quantized_score` via `measurement.design.information.quantized._bin_arrays`)
+  - [EQ-MEAS-DES-139](measurement.md#eq-meas-des-139--far-tail-and-narrow-bin-repairs-of-the-quantizer-likelihood-information-and-score) Far-tail and narrow-bin repairs of the quantizer likelihood, information and score (register Domain)
 - Registry: [EQ-MEAS-DES-142](../equation-registry.md#eq-meas-des-142--log-mass-score-and-bin-law-of-the-non-subtractive-dithered-quantizer-by-tilted-box-integrals)
 
 ## `uncertis.stats.distributions._log_tails`
@@ -300,7 +346,12 @@ Lentz continued fraction of `Q`.
   fraction are those of [REF-NIST-DLMF-GAMMA, Sections 8.2 and 8.9] as used in
   [EQ-NUM-GAMMA-001]); compared with 50-digit references in
   `tests/test_distribution_tail_parity.py`.
-  - [REF-NIST-DLMF-GAMMA](../references.md#ref-nist-dlmf-gamma): NIST Digital Library of Mathematical Functions, Chapters 5 and 8, "Gamma Function" and "Incomplete Gamma and Related Functions." National Institute of Standards and Technology. [https://dlmf.nist.gov/8](https://dlmf.nist.gov/8).
+  - [REF-NIST-DLMF-GAMMA](../references.md#ref-nist-dlmf-gamma): NIST Digital Library of Mathematical Functions, Chapters 5 and 8, "Gamma Function" and "Incomplete Gamma and Related Functions." National Institute of Standards and Technology. [Chapter 5](https://dlmf.nist.gov/5) and [Chapter 8](https://dlmf.nist.gov/8).
+- Builds on:
+  - [EQ-DIST-BASE-006](stats.distributions.md#eq-dist-base-006--log-tails-below-the-switch-probability) Log tails below the switch probability (register Meaning)
+  - [EQ-NUM-GAMMA-001](stats.distributions.md#eq-num-gamma-001--regularized-incomplete-gamma-functions) Regularized incomplete gamma functions (register Meaning, Source)
+- Used by:
+  - [EQ-DIST-BASE-007](stats.distributions.md#eq-dist-base-007--log-tails-of-count-laws-through-incomplete-functions) Log tails of count laws through incomplete functions (register Meaning)
 - Registry: [EQ-NUM-LOGTAIL-001](../equation-registry.md#eq-num-logtail-001--logarithms-of-incomplete-gamma-tails)
 
 ### EQ-NUM-LOGTAIL-002 — Logarithm of the incomplete-beta tail
@@ -329,6 +380,10 @@ continued fraction of [EQ-NUM-BETA-001].
   in [EQ-NUM-BETA-001]); compared with 50-digit references in
   `tests/test_distribution_tail_parity.py`.
   - [REF-NIST-DLMF-BETA](../references.md#ref-nist-dlmf-beta): NIST Digital Library of Mathematical Functions, Section 8.17, "Incomplete Beta Functions." National Institute of Standards and Technology. [https://dlmf.nist.gov/8.17](https://dlmf.nist.gov/8.17).
+- Builds on:
+  - [EQ-NUM-BETA-001](stats.distributions.md#eq-num-beta-001--regularized-incomplete-beta-function) Regularized incomplete beta function (register Source, formula; code `stats.distributions._log_tails.log_beta_tail` via `stats.distributions._special.beta_continued_fraction`)
+- Used by:
+  - [EQ-DIST-BASE-007](stats.distributions.md#eq-dist-base-007--log-tails-of-count-laws-through-incomplete-functions) Log tails of count laws through incomplete functions (register Meaning)
 - Registry: [EQ-NUM-LOGTAIL-002](../equation-registry.md#eq-num-logtail-002--logarithm-of-the-incomplete-beta-tail)
 
 ### EQ-DIST-BASE-007 — Log tails of count laws through incomplete functions
@@ -359,6 +414,10 @@ counts failures `k` before the `r`-th success, mass `C(k+r-1, k) p^r (1-p)^k`).
   and 50-digit references in `tests/test_distribution_tail_parity.py` and
   `tests/test_log_tail_repair.py`.
   - [REF-ROSS-2019](../references.md#ref-ross-2019): Sheldon M. Ross. *A First Course in Probability*. 10th edition. Pearson, 2019.
+- Builds on:
+  - [EQ-DIST-BASE-006](stats.distributions.md#eq-dist-base-006--log-tails-below-the-switch-probability) Log tails below the switch probability (register Domain)
+  - [EQ-NUM-LOGTAIL-001](stats.distributions.md#eq-num-logtail-001--logarithms-of-incomplete-gamma-tails) Logarithms of incomplete-gamma tails (register Meaning)
+  - [EQ-NUM-LOGTAIL-002](stats.distributions.md#eq-num-logtail-002--logarithm-of-the-incomplete-beta-tail) Logarithm of the incomplete-beta tail (register Meaning)
 - Registry: [EQ-DIST-BASE-007](../equation-registry.md#eq-dist-base-007--log-tails-of-count-laws-through-incomplete-functions)
 
 ## `uncertis.stats.distributions._special`
@@ -375,7 +434,17 @@ counts failures `k` before the `r`-th success, mass `C(k+r-1, k) p^r (1-p)^k`).
 - Code: `stats.distributions._special.regularized_gamma_p` and
   `stats.distributions._special.regularized_gamma_q`.
 - Source: [REF-NIST-DLMF-GAMMA, Sections 8.2 and 8.9].
-  - [REF-NIST-DLMF-GAMMA](../references.md#ref-nist-dlmf-gamma): NIST Digital Library of Mathematical Functions, Chapters 5 and 8, "Gamma Function" and "Incomplete Gamma and Related Functions." National Institute of Standards and Technology. [https://dlmf.nist.gov/8](https://dlmf.nist.gov/8).
+  - [REF-NIST-DLMF-GAMMA](../references.md#ref-nist-dlmf-gamma): NIST Digital Library of Mathematical Functions, Chapters 5 and 8, "Gamma Function" and "Incomplete Gamma and Related Functions." National Institute of Standards and Technology. [Chapter 5](https://dlmf.nist.gov/5) and [Chapter 8](https://dlmf.nist.gov/8).
+- Builds on:
+  - [EQ-NUM-STIRLING-001](stats.distributions.md#eq-num-stirling-001--stirling-difference-prefactors-for-large-parameters) Stirling-difference prefactors for large parameters (code `stats.distributions._special._gamma_series_p` via `stats.distributions._special.gamma_prefactor`)
+- Used by:
+  - [EQ-DIST-POIS-002](stats.distributions.md#eq-dist-pois-002--poisson-cdf-and-survival-function) Poisson CDF and survival function (code `stats.distributions.discrete.poisson.Poisson.cdf` via `stats.distributions._special.regularized_gamma_q`)
+  - [EQ-INF-DIST-CHI2-001](stats.inference.md#eq-inf-dist-chi2-001--chi-square-upper-tail) Chi-square upper tail (code `stats.inference.testing.sampling_distributions.chi_square_sf` via `stats.distributions._special.regularized_gamma_q`)
+  - [EQ-MEAS-PLAN-019](measurement.design.md#eq-meas-plan-019--assurance-under-a-width-criterion) Assurance under a width criterion (code `measurement.design.power.assurance.unknown_variance_width_assurance` via `stats.distributions._special.regularized_gamma_p`)
+  - [EQ-MEAS-SIG-134](measurement.md#eq-meas-sig-134--selection-frequencies-of-the-criteria-and-their-asymptotic-overfit-probabilities) Selection frequencies of the criteria and their asymptotic overfit probabilities (code `measurement.dynamics.output_error_order.asymptotic_overfit_probability` via `stats.inference.testing.sampling_distributions.chi_square_sf`)
+  - [EQ-NUM-GAMMA-003](stats.distributions.md#eq-num-gamma-003--double-double-prefactor-of-the-incomplete-gamma-ratios) Double-double prefactor of the incomplete gamma ratios (code `stats.distributions._special.regularized_gamma_p` via `stats.distributions._special._gamma_continued_fraction_q`; code `stats.distributions._special.regularized_gamma_q` via `stats.distributions._special._gamma_continued_fraction_q`)
+  - [EQ-NUM-LOGTAIL-001](stats.distributions.md#eq-num-logtail-001--logarithms-of-incomplete-gamma-tails) Logarithms of incomplete-gamma tails (register Meaning, Source)
+  - [EQ-SENS-HSIC-003](uq.sensitivity.md#eq-sens-hsic-003--gamma-approximation-to-the-null-law-of-n-hsic_b) Gamma approximation to the null law of n HSIC_b (code `uq.sensitivity.hsic._gamma_p_value` via `stats.distributions.positive.gamma.Gamma.sf`)
 - Registry: [EQ-NUM-GAMMA-001](../equation-registry.md#eq-num-gamma-001--regularized-incomplete-gamma-functions)
 
 ### EQ-NUM-BETA-001 — Regularized incomplete beta function
@@ -390,6 +459,16 @@ counts failures `k` before the `r`-th success, mass `C(k+r-1, k) p^r (1-p)^k`).
 - Code: `stats.distributions._special.regularized_beta`.
 - Source: [REF-NIST-DLMF-BETA, Equations 8.17.2, 8.17.4, and 8.17.22].
   - [REF-NIST-DLMF-BETA](../references.md#ref-nist-dlmf-beta): NIST Digital Library of Mathematical Functions, Section 8.17, "Incomplete Beta Functions." National Institute of Standards and Technology. [https://dlmf.nist.gov/8.17](https://dlmf.nist.gov/8.17).
+- Used by:
+  - [EQ-DIST-BIN-002](stats.distributions.md#eq-dist-bin-002--binomial-cdf) Binomial CDF (register Meaning; code `stats.distributions.discrete.binomial.Binomial.cdf` via `stats.distributions._special.regularized_beta_pair`; code `stats.distributions.discrete.binomial.Binomial.sf` via `stats.distributions._special.regularized_beta_pair`)
+  - [EQ-DIST-NBIN-002](stats.distributions.md#eq-dist-nbin-002--negative-binomial-cdf-and-survival-function) Negative binomial CDF and survival function (code `stats.distributions.discrete.negative_binomial.NegativeBinomial.cdf` via `stats.distributions._special.regularized_beta`)
+  - [EQ-DIST-STT-002](stats.distributions.md#eq-dist-stt-002--student-t-tails-through-the-incomplete-beta-function) Student-t tails through the incomplete beta function (code `stats.distributions.location_scale.student_t.StudentT._upper_standard_tail` via `stats.distributions._special.regularized_beta_pair`)
+  - [EQ-DIST-T-001](stats.inference.md#eq-dist-t-001--student-t-distribution-function) Student-t distribution function (code `stats.distributions.location_scale.student_t.StudentT._upper_standard_tail` via `stats.distributions._special.regularized_beta_pair`; code `stats.distributions.location_scale.student_t.StudentT.cdf` via `stats.distributions.location_scale.student_t.StudentT._upper_standard_tail`)
+  - [EQ-INF-CI-CP-001](stats.inference.md#eq-inf-ci-cp-001--clopper-pearson-binomial-interval) Clopper-Pearson binomial interval (code `stats.inference.testing.confidence.clopper_pearson_interval` via `stats.inference.testing.confidence._beta_quantile`)
+  - [EQ-INF-CI-CP-002](stats.inference.md#eq-inf-ci-cp-002--one-sided-clopper-pearson-bound) One-sided Clopper-Pearson bound (code `stats.inference.testing.confidence.clopper_pearson_bound` via `stats.inference.testing.confidence._beta_quantile`)
+  - [EQ-INF-DIST-F-001](stats.inference.md#eq-inf-dist-f-001--f-upper-tail) F upper tail (code `stats.inference.testing.sampling_distributions.f_sf` via `stats.distributions._special.regularized_beta_pair`)
+  - [EQ-LMM-006](stats.inference.md#eq-lmm-006--satterthwaite-denominator-degrees-of-freedom) Satterthwaite denominator degrees of freedom (code `stats.inference.regression.mixed_models._two_sided_p` via `stats.inference.testing.sampling_distributions.student_t_two_sided_p`)
+  - [EQ-NUM-LOGTAIL-002](stats.distributions.md#eq-num-logtail-002--logarithm-of-the-incomplete-beta-tail) Logarithm of the incomplete-beta tail (register Source, formula; code `stats.distributions._log_tails.log_beta_tail` via `stats.distributions._special.beta_continued_fraction`)
 - Registry: [EQ-NUM-BETA-001](../equation-registry.md#eq-num-beta-001--regularized-incomplete-beta-function)
 
 ### EQ-NUM-STIRLING-001 — Stirling-difference prefactors for large parameters
@@ -417,9 +496,30 @@ counts failures `k` before the `r`-th success, mass `C(k+r-1, k) p^r (1-p)^k`).
   `stats.distributions.Beta.log_pdf`, `stats.distributions.FisherF.log_pdf`,
   `stats.distributions.StudentT.log_pdf`, `stats.inference.noncentral_t_cdf`.
 - Source: [REF-NIST-DLMF-GAMMA, Section 5.11] and [REF-DIDONATO-MORRIS-1992].
-  - [REF-NIST-DLMF-GAMMA](../references.md#ref-nist-dlmf-gamma): NIST Digital Library of Mathematical Functions, Chapters 5 and 8, "Gamma Function" and "Incomplete Gamma and Related Functions." National Institute of Standards and Technology. [https://dlmf.nist.gov/8](https://dlmf.nist.gov/8).
-  - [REF-DIDONATO-MORRIS-1992](../references.md#ref-didonato-morris-1992): Armido R. DiDonato and Alfred H. Morris, Jr. "Algorithm 708: Significant Digit Computation of the Incomplete Beta Function Ratios." *ACM Transactions on Mathematical Software* 18(3), 360-373, 1992. The functions `rlog1` (`x - log(1 + x)`), `bcorr`, and `algdiv` motivate the Stirling-difference prefactors used here.
+  - [REF-NIST-DLMF-GAMMA](../references.md#ref-nist-dlmf-gamma): NIST Digital Library of Mathematical Functions, Chapters 5 and 8, "Gamma Function" and "Incomplete Gamma and Related Functions." National Institute of Standards and Technology. [Chapter 5](https://dlmf.nist.gov/5) and [Chapter 8](https://dlmf.nist.gov/8).
+  - [REF-DIDONATO-MORRIS-1992](../references.md#ref-didonato-morris-1992): Armido R. DiDonato and Alfred H. Morris, Jr. "Algorithm 708: Significant Digit Computation of the Incomplete Beta Function Ratios." *ACM Transactions on Mathematical Software* 18(3), 360-373, 1992. The functions `rlog1` (`x - log(1 + x)`), `bcorr`, and `algdiv` motivate the Stirling-difference prefactors used here. DOI: [10.1145/131766.131776](https://doi.org/10.1145/131766.131776).
 - Also names: [`stats.inference`](stats.inference.md)
+- Used by:
+  - [EQ-CONJ-DIR-001](stats.multivariate.md#eq-conj-dir-001--dirichlet-categorical-posterior-and-evidence) Dirichlet-categorical posterior and evidence (register Domain; code `stats.multivariate.conjugate.dirichlet_posterior` via `stats.distributions._special.log_gamma_ratio`)
+  - [EQ-DIST-BETA-001](stats.distributions.md#eq-dist-beta-001--beta-density) Beta density (code `stats.distributions.bounded.beta.Beta.log_pdf` via `stats.distributions._special.log_beta_kernel`)
+  - [EQ-DIST-BIN-002](stats.distributions.md#eq-dist-bin-002--binomial-cdf) Binomial CDF (code `stats.distributions.discrete.binomial.Binomial.cdf` via `stats.distributions._special.regularized_beta_pair`; code `stats.distributions.discrete.binomial.Binomial.sf` via `stats.distributions._special.regularized_beta_pair`)
+  - [EQ-DIST-DIR-007](stats.multivariate.md#eq-dist-dir-007--stirling-form-of-the-dirichlet-normalizer-and-entropy) Stirling form of the Dirichlet normalizer and entropy (register Domain)
+  - [EQ-DIST-DIRMULT-001](stats.multivariate.md#eq-dist-dirmult-001--dirichlet-multinomial-mass-function) Dirichlet-multinomial mass function (register Domain; code `stats.multivariate.multinomial.DirichletMultinomial.log_pmf` via `stats.distributions._special.log_gamma_ratio`)
+  - [EQ-DIST-F-001](stats.distributions.md#eq-dist-f-001--f-density) F density (code `stats.distributions.positive.fisher_f.FisherF.log_pdf` via `stats.distributions._special.log_beta_function`)
+  - [EQ-DIST-GAM-001](stats.distributions.md#eq-dist-gam-001--gamma-density-shape-rate) Gamma density (shape-rate) (code `stats.distributions.positive.gamma.Gamma.log_pdf` via `stats.distributions._special.log_gamma_kernel`)
+  - [EQ-DIST-MVT-001](stats.multivariate.md#eq-dist-mvt-001--multivariate-student-t-density) Multivariate Student-t density (register Domain)
+  - [EQ-DIST-NBIN-002](stats.distributions.md#eq-dist-nbin-002--negative-binomial-cdf-and-survival-function) Negative binomial CDF and survival function (code `stats.distributions.discrete.negative_binomial.NegativeBinomial.cdf` via `stats.distributions._special.regularized_beta`)
+  - [EQ-DIST-STT-001](stats.distributions.md#eq-dist-stt-001--location-scale-student-t-density) Location-scale Student-t density (code `stats.distributions.location_scale.student_t.StudentT.log_pdf` via `stats.distributions._special.log_gamma_ratio`)
+  - [EQ-DIV-ALPHA-001](stats.information.md#eq-div-alpha-001--alpha-divergence) Alpha-divergence (code `stats.information.divergences.alpha_divergence_gaussian` via `stats.information.differential.kl_multivariate_normal`)
+  - [EQ-INF-DIST-F-001](stats.inference.md#eq-inf-dist-f-001--f-upper-tail) F upper tail (code `stats.inference.testing.sampling_distributions.f_sf` via `stats.distributions._special.regularized_beta_pair`)
+  - [EQ-INFO-DH-003](stats.information.md#eq-info-dh-003--gamma-and-beta-differential-entropy) Gamma and beta differential entropy (code `stats.distributions._special.beta_entropy_nats` via `stats.distributions._special.stirling_error`; code `stats.information.differential.gamma_entropy` via `stats.distributions._special.stirling_error`)
+  - [EQ-INFO-KLG-001](stats.information.md#eq-info-klg-001--kl-divergence-between-univariate-normals) KL divergence between univariate normals (code `stats.information.differential.kl_normal` via `stats.distributions._special.log1pmx`)
+  - [EQ-LMM-006](stats.inference.md#eq-lmm-006--satterthwaite-denominator-degrees-of-freedom) Satterthwaite denominator degrees of freedom (code `stats.inference.regression.mixed_models._two_sided_p` via `stats.inference.testing.sampling_distributions.student_t_two_sided_p`)
+  - [EQ-MEAS-PLAN-019](measurement.design.md#eq-meas-plan-019--assurance-under-a-width-criterion) Assurance under a width criterion (code `measurement.design.power.assurance.unknown_variance_width_assurance` via `stats.distributions._special.regularized_gamma_p`)
+  - [EQ-NUM-BETA-003](stats.distributions.md#eq-num-beta-003--double-double-prefactor-of-the-incomplete-beta-ratio) Double-double prefactor of the incomplete beta ratio (code `stats.distributions._special._beta_density_exponent` via `stats.distributions._special.log1pmx`; code `stats.distributions._special._beta_density_integral` via `stats.distributions._special.stirling_error`; code `stats.distributions._special._beta_density_quadrature` via `stats.distributions._special._beta_density_exponent`; 1 more)
+  - [EQ-NUM-DD-002](numerics.md#eq-num-dd-002--table-driven-double-double-logarithm-and-stirling-remainder) Table-driven double-double logarithm and Stirling remainder (code `numerics.special._double_double.dd_stirling_error` via `numerics.special._double_double.stirling_error_float`)
+  - [EQ-NUM-GAMMA-001](stats.distributions.md#eq-num-gamma-001--regularized-incomplete-gamma-functions) Regularized incomplete gamma functions (code `stats.distributions._special._gamma_series_p` via `stats.distributions._special.gamma_prefactor`)
+  - [EQ-NUM-GAMMA-003](stats.distributions.md#eq-num-gamma-003--double-double-prefactor-of-the-incomplete-gamma-ratios) Double-double prefactor of the incomplete gamma ratios (code `stats.distributions._special.gamma_prefactor` via `stats.distributions._special.log_gamma_kernel`; code `stats.distributions._special.regularized_gamma_p` via `stats.distributions._special._gamma_series_p`)
 - Registry: [EQ-NUM-STIRLING-001](../equation-registry.md#eq-num-stirling-001--stirling-difference-prefactors-for-large-parameters)
 
 ### EQ-NUM-GAMMA-002 — Temme's uniform expansion of the incomplete gamma ratios
@@ -442,8 +542,12 @@ summed from 18-term Taylor series in `eta` with exact rational coefficients.
 - Source: [REF-TEMME-1979] and [REF-NIST-DLMF-GAMMA, Section 8.12].
 - Status: superseded by [EQ-NUM-GAMMA-004] (ADR-0089): thirteen coefficients,
   `a >= 20`, and a double-double argument.
-  - [REF-TEMME-1979](../references.md#ref-temme-1979): N. M. Temme. "The Asymptotic Expansion of the Incomplete Gamma Functions." *SIAM Journal on Mathematical Analysis* 10(4), 757-766, 1979.
-  - [REF-NIST-DLMF-GAMMA](../references.md#ref-nist-dlmf-gamma): NIST Digital Library of Mathematical Functions, Chapters 5 and 8, "Gamma Function" and "Incomplete Gamma and Related Functions." National Institute of Standards and Technology. [https://dlmf.nist.gov/8](https://dlmf.nist.gov/8).
+  - [REF-TEMME-1979](../references.md#ref-temme-1979): N. M. Temme. "The Asymptotic Expansion of the Incomplete Gamma Functions." *SIAM Journal on Mathematical Analysis* 10(4), 757-766, 1979. DOI: [10.1137/0510071](https://doi.org/10.1137/0510071).
+  - [REF-NIST-DLMF-GAMMA](../references.md#ref-nist-dlmf-gamma): NIST Digital Library of Mathematical Functions, Chapters 5 and 8, "Gamma Function" and "Incomplete Gamma and Related Functions." National Institute of Standards and Technology. [Chapter 5](https://dlmf.nist.gov/5) and [Chapter 8](https://dlmf.nist.gov/8).
+- Builds on:
+  - [EQ-NUM-GAMMA-004](stats.distributions.md#eq-num-gamma-004--temmes-uniform-expansion-with-thirteen-coefficients) Temme's uniform expansion with thirteen coefficients (register Status)
+- Used by:
+  - [EQ-NUM-GAMMA-004](stats.distributions.md#eq-num-gamma-004--temmes-uniform-expansion-with-thirteen-coefficients) Temme's uniform expansion with thirteen coefficients (register Domain)
 - Registry: [EQ-NUM-GAMMA-002](../equation-registry.md#eq-num-gamma-002--temmes-uniform-expansion-of-the-incomplete-gamma-ratios)
 
 ### EQ-NUM-BETA-002 — Large-shape gamma series for the incomplete beta
@@ -462,7 +566,7 @@ and the same sum with `Q(s+2n, N w)` gives `I_(1-t)(L, s)` (asymptotic).
 - Code: `stats.distributions._special.regularized_beta_pair`.
 - Source: [REF-DIDONATO-MORRIS-1992], [REF-NIST-DLMF-BETA, Section 8.17],
   [REF-NIST-DLMF, Sections 4.19 and 24.2].
-  - [REF-DIDONATO-MORRIS-1992](../references.md#ref-didonato-morris-1992): Armido R. DiDonato and Alfred H. Morris, Jr. "Algorithm 708: Significant Digit Computation of the Incomplete Beta Function Ratios." *ACM Transactions on Mathematical Software* 18(3), 360-373, 1992. The functions `rlog1` (`x - log(1 + x)`), `bcorr`, and `algdiv` motivate the Stirling-difference prefactors used here.
+  - [REF-DIDONATO-MORRIS-1992](../references.md#ref-didonato-morris-1992): Armido R. DiDonato and Alfred H. Morris, Jr. "Algorithm 708: Significant Digit Computation of the Incomplete Beta Function Ratios." *ACM Transactions on Mathematical Software* 18(3), 360-373, 1992. The functions `rlog1` (`x - log(1 + x)`), `bcorr`, and `algdiv` motivate the Stirling-difference prefactors used here. DOI: [10.1145/131766.131776](https://doi.org/10.1145/131766.131776).
   - [REF-NIST-DLMF-BETA](../references.md#ref-nist-dlmf-beta): NIST Digital Library of Mathematical Functions, Section 8.17, "Incomplete Beta Functions." National Institute of Standards and Technology. [https://dlmf.nist.gov/8.17](https://dlmf.nist.gov/8.17).
   - [REF-NIST-DLMF](../references.md#ref-nist-dlmf): NIST Digital Library of Mathematical Functions, Chapter 7, "Error Functions, Dawson's and Fresnel Integrals." National Institute of Standards and Technology. [https://dlmf.nist.gov/7](https://dlmf.nist.gov/7).
 - Registry: [EQ-NUM-BETA-002](../equation-registry.md#eq-num-beta-002--large-shape-gamma-series-for-the-incomplete-beta)
@@ -485,8 +589,20 @@ the exponential by [EQ-NUM-DD-001].
 - Source: [REF-DIDONATO-MORRIS-1986], [REF-NIST-DLMF-GAMMA, Section 5.11],
   and [REF-DEKKER-1971].
   - [REF-DIDONATO-MORRIS-1986](../references.md#ref-didonato-morris-1986): Armido R. DiDonato and Alfred H. Morris, Jr. "Computation of the Incomplete Gamma Function Ratios and their Inverse." *ACM Transactions on Mathematical Software* 12(4), 377-393, 1986. Temme's uniform asymptotic expansion for shapes of at least 20 near the transition point, and the regrouped prefactor `x^a e^-x / Gamma(a)`. DOI: [10.1145/22721.23109](https://doi.org/10.1145/22721.23109).
-  - [REF-NIST-DLMF-GAMMA](../references.md#ref-nist-dlmf-gamma): NIST Digital Library of Mathematical Functions, Chapters 5 and 8, "Gamma Function" and "Incomplete Gamma and Related Functions." National Institute of Standards and Technology. [https://dlmf.nist.gov/8](https://dlmf.nist.gov/8).
+  - [REF-NIST-DLMF-GAMMA](../references.md#ref-nist-dlmf-gamma): NIST Digital Library of Mathematical Functions, Chapters 5 and 8, "Gamma Function" and "Incomplete Gamma and Related Functions." National Institute of Standards and Technology. [Chapter 5](https://dlmf.nist.gov/5) and [Chapter 8](https://dlmf.nist.gov/8).
   - [REF-DEKKER-1971](../references.md#ref-dekker-1971): T. J. Dekker. "A Floating-Point Technique for Extending the Available Precision." *Numerische Mathematik* 18(3), 224-242, 1971. The exact product of two floats by splitting (with Veltkamp's splitting), the exact sum, and double-length addition, multiplication, and division. DOI: [10.1007/BF01397083](https://doi.org/10.1007/BF01397083).
+- Builds on:
+  - [EQ-NUM-DD-001](numerics.md#eq-num-dd-001--error-free-transformations-and-double-double-arithmetic) Error-free transformations and double-double arithmetic (register formula; code `stats.distributions._special.gamma_prefactor` via `numerics.special._double_double.dd_exp`)
+  - [EQ-NUM-DD-002](numerics.md#eq-num-dd-002--table-driven-double-double-logarithm-and-stirling-remainder) Table-driven double-double logarithm and Stirling remainder (register formula)
+  - [EQ-NUM-GAMMA-001](stats.distributions.md#eq-num-gamma-001--regularized-incomplete-gamma-functions) Regularized incomplete gamma functions (code `stats.distributions._special.regularized_gamma_p` via `stats.distributions._special._gamma_continued_fraction_q`; code `stats.distributions._special.regularized_gamma_q` via `stats.distributions._special._gamma_continued_fraction_q`)
+  - [EQ-NUM-GAMMA-004](stats.distributions.md#eq-num-gamma-004--temmes-uniform-expansion-with-thirteen-coefficients) Temme's uniform expansion with thirteen coefficients (code `stats.distributions._special.regularized_gamma_p` via `stats.distributions._special._gamma_temme`; code `stats.distributions._special.regularized_gamma_q` via `stats.distributions._special._gamma_temme`)
+  - [EQ-NUM-STIRLING-001](stats.distributions.md#eq-num-stirling-001--stirling-difference-prefactors-for-large-parameters) Stirling-difference prefactors for large parameters (code `stats.distributions._special.gamma_prefactor` via `stats.distributions._special.log_gamma_kernel`; code `stats.distributions._special.regularized_gamma_p` via `stats.distributions._special._gamma_series_p`)
+- Used by:
+  - [EQ-DIST-POIS-002](stats.distributions.md#eq-dist-pois-002--poisson-cdf-and-survival-function) Poisson CDF and survival function (code `stats.distributions.discrete.poisson.Poisson.cdf` via `stats.distributions._special.regularized_gamma_q`)
+  - [EQ-INF-DIST-CHI2-001](stats.inference.md#eq-inf-dist-chi2-001--chi-square-upper-tail) Chi-square upper tail (code `stats.inference.testing.sampling_distributions.chi_square_sf` via `stats.distributions._special.regularized_gamma_q`)
+  - [EQ-MEAS-PLAN-019](measurement.design.md#eq-meas-plan-019--assurance-under-a-width-criterion) Assurance under a width criterion (code `measurement.design.power.assurance.unknown_variance_width_assurance` via `stats.distributions._special.regularized_gamma_p`)
+  - [EQ-MEAS-SIG-134](measurement.md#eq-meas-sig-134--selection-frequencies-of-the-criteria-and-their-asymptotic-overfit-probabilities) Selection frequencies of the criteria and their asymptotic overfit probabilities (code `measurement.dynamics.output_error_order.asymptotic_overfit_probability` via `stats.inference.testing.sampling_distributions.chi_square_sf`)
+  - [EQ-SENS-HSIC-003](uq.sensitivity.md#eq-sens-hsic-003--gamma-approximation-to-the-null-law-of-n-hsic_b) Gamma approximation to the null law of n HSIC_b (code `uq.sensitivity.hsic._gamma_p_value` via `stats.distributions.positive.gamma.Gamma.sf`)
 - Registry: [EQ-NUM-GAMMA-003](../equation-registry.md#eq-num-gamma-003--double-double-prefactor-of-the-incomplete-gamma-ratios)
 
 ### EQ-NUM-BETA-003 — Double-double prefactor of the incomplete beta ratio
@@ -504,9 +620,18 @@ sigma(a)] + [log(b)/2 - sigma(b)] - [log(a+b)/2 - sigma(a+b)]
   `stats.distributions._special.regularized_beta_pair`.
 - Source: [REF-DIDONATO-MORRIS-1992], [REF-NIST-DLMF-BETA, Section 8.17],
   and [REF-DEKKER-1971].
-  - [REF-DIDONATO-MORRIS-1992](../references.md#ref-didonato-morris-1992): Armido R. DiDonato and Alfred H. Morris, Jr. "Algorithm 708: Significant Digit Computation of the Incomplete Beta Function Ratios." *ACM Transactions on Mathematical Software* 18(3), 360-373, 1992. The functions `rlog1` (`x - log(1 + x)`), `bcorr`, and `algdiv` motivate the Stirling-difference prefactors used here.
+  - [REF-DIDONATO-MORRIS-1992](../references.md#ref-didonato-morris-1992): Armido R. DiDonato and Alfred H. Morris, Jr. "Algorithm 708: Significant Digit Computation of the Incomplete Beta Function Ratios." *ACM Transactions on Mathematical Software* 18(3), 360-373, 1992. The functions `rlog1` (`x - log(1 + x)`), `bcorr`, and `algdiv` motivate the Stirling-difference prefactors used here. DOI: [10.1145/131766.131776](https://doi.org/10.1145/131766.131776).
   - [REF-NIST-DLMF-BETA](../references.md#ref-nist-dlmf-beta): NIST Digital Library of Mathematical Functions, Section 8.17, "Incomplete Beta Functions." National Institute of Standards and Technology. [https://dlmf.nist.gov/8.17](https://dlmf.nist.gov/8.17).
   - [REF-DEKKER-1971](../references.md#ref-dekker-1971): T. J. Dekker. "A Floating-Point Technique for Extending the Available Precision." *Numerische Mathematik* 18(3), 224-242, 1971. The exact product of two floats by splitting (with Veltkamp's splitting), the exact sum, and double-length addition, multiplication, and division. DOI: [10.1007/BF01397083](https://doi.org/10.1007/BF01397083).
+- Builds on:
+  - [EQ-NUM-DD-001](numerics.md#eq-num-dd-001--error-free-transformations-and-double-double-arithmetic) Error-free transformations and double-double arithmetic (code `stats.distributions._special.beta_prefactor` via `numerics.special._double_double.dd_exp`)
+  - [EQ-NUM-DD-002](numerics.md#eq-num-dd-002--table-driven-double-double-logarithm-and-stirling-remainder) Table-driven double-double logarithm and Stirling remainder (register formula)
+  - [EQ-NUM-STIRLING-001](stats.distributions.md#eq-num-stirling-001--stirling-difference-prefactors-for-large-parameters) Stirling-difference prefactors for large parameters (code `stats.distributions._special._beta_density_exponent` via `stats.distributions._special.log1pmx`; code `stats.distributions._special._beta_density_integral` via `stats.distributions._special.stirling_error`; code `stats.distributions._special._beta_density_quadrature` via `stats.distributions._special._beta_density_exponent`; 1 more)
+- Used by:
+  - [EQ-DIST-BIN-002](stats.distributions.md#eq-dist-bin-002--binomial-cdf) Binomial CDF (code `stats.distributions.discrete.binomial.Binomial.cdf` via `stats.distributions._special.regularized_beta_pair`; code `stats.distributions.discrete.binomial.Binomial.sf` via `stats.distributions._special.regularized_beta_pair`)
+  - [EQ-DIST-NBIN-002](stats.distributions.md#eq-dist-nbin-002--negative-binomial-cdf-and-survival-function) Negative binomial CDF and survival function (code `stats.distributions.discrete.negative_binomial.NegativeBinomial.cdf` via `stats.distributions._special.regularized_beta`)
+  - [EQ-INF-DIST-F-001](stats.inference.md#eq-inf-dist-f-001--f-upper-tail) F upper tail (code `stats.inference.testing.sampling_distributions.f_sf` via `stats.distributions._special.regularized_beta_pair`)
+  - [EQ-LMM-006](stats.inference.md#eq-lmm-006--satterthwaite-denominator-degrees-of-freedom) Satterthwaite denominator degrees of freedom (code `stats.inference.regression.mixed_models._two_sided_p` via `stats.inference.testing.sampling_distributions.student_t_two_sided_p`)
 - Registry: [EQ-NUM-BETA-003](../equation-registry.md#eq-num-beta-003--double-double-prefactor-of-the-incomplete-beta-ratio)
 
 ### EQ-NUM-GAMMA-004 — Temme's uniform expansion with thirteen coefficients
@@ -534,9 +659,20 @@ Taylor coefficients in `eta` derived in exact rational arithmetic;
   `stats.distributions._special.regularized_gamma_q`.
 - Source: [REF-TEMME-1979], [REF-NIST-DLMF-GAMMA, Sections 5.11 and 8.12],
   and [REF-DIDONATO-MORRIS-1986].
-  - [REF-TEMME-1979](../references.md#ref-temme-1979): N. M. Temme. "The Asymptotic Expansion of the Incomplete Gamma Functions." *SIAM Journal on Mathematical Analysis* 10(4), 757-766, 1979.
-  - [REF-NIST-DLMF-GAMMA](../references.md#ref-nist-dlmf-gamma): NIST Digital Library of Mathematical Functions, Chapters 5 and 8, "Gamma Function" and "Incomplete Gamma and Related Functions." National Institute of Standards and Technology. [https://dlmf.nist.gov/8](https://dlmf.nist.gov/8).
+  - [REF-TEMME-1979](../references.md#ref-temme-1979): N. M. Temme. "The Asymptotic Expansion of the Incomplete Gamma Functions." *SIAM Journal on Mathematical Analysis* 10(4), 757-766, 1979. DOI: [10.1137/0510071](https://doi.org/10.1137/0510071).
+  - [REF-NIST-DLMF-GAMMA](../references.md#ref-nist-dlmf-gamma): NIST Digital Library of Mathematical Functions, Chapters 5 and 8, "Gamma Function" and "Incomplete Gamma and Related Functions." National Institute of Standards and Technology. [Chapter 5](https://dlmf.nist.gov/5) and [Chapter 8](https://dlmf.nist.gov/8).
   - [REF-DIDONATO-MORRIS-1986](../references.md#ref-didonato-morris-1986): Armido R. DiDonato and Alfred H. Morris, Jr. "Computation of the Incomplete Gamma Function Ratios and their Inverse." *ACM Transactions on Mathematical Software* 12(4), 377-393, 1986. Temme's uniform asymptotic expansion for shapes of at least 20 near the transition point, and the regrouped prefactor `x^a e^-x / Gamma(a)`. DOI: [10.1145/22721.23109](https://doi.org/10.1145/22721.23109).
+- Builds on:
+  - [EQ-NUM-DD-003](numerics.md#eq-num-dd-003--complementary-error-function-at-a-double-double-argument) Complementary error function at a double-double argument (register formula; code `stats.distributions._special._gamma_temme` via `numerics.special._double_double.erfc_double_double`)
+  - [EQ-NUM-GAMMA-002](stats.distributions.md#eq-num-gamma-002--temmes-uniform-expansion-of-the-incomplete-gamma-ratios) Temme's uniform expansion of the incomplete gamma ratios (register Domain)
+- Used by:
+  - [EQ-DIST-POIS-002](stats.distributions.md#eq-dist-pois-002--poisson-cdf-and-survival-function) Poisson CDF and survival function (code `stats.distributions.discrete.poisson.Poisson.cdf` via `stats.distributions._special.regularized_gamma_q`)
+  - [EQ-INF-DIST-CHI2-001](stats.inference.md#eq-inf-dist-chi2-001--chi-square-upper-tail) Chi-square upper tail (code `stats.inference.testing.sampling_distributions.chi_square_sf` via `stats.distributions._special.regularized_gamma_q`)
+  - [EQ-MEAS-PLAN-019](measurement.design.md#eq-meas-plan-019--assurance-under-a-width-criterion) Assurance under a width criterion (code `measurement.design.power.assurance.unknown_variance_width_assurance` via `stats.distributions._special.regularized_gamma_p`)
+  - [EQ-MEAS-SIG-134](measurement.md#eq-meas-sig-134--selection-frequencies-of-the-criteria-and-their-asymptotic-overfit-probabilities) Selection frequencies of the criteria and their asymptotic overfit probabilities (code `measurement.dynamics.output_error_order.asymptotic_overfit_probability` via `stats.inference.testing.sampling_distributions.chi_square_sf`)
+  - [EQ-NUM-GAMMA-002](stats.distributions.md#eq-num-gamma-002--temmes-uniform-expansion-of-the-incomplete-gamma-ratios) Temme's uniform expansion of the incomplete gamma ratios (register Status)
+  - [EQ-NUM-GAMMA-003](stats.distributions.md#eq-num-gamma-003--double-double-prefactor-of-the-incomplete-gamma-ratios) Double-double prefactor of the incomplete gamma ratios (code `stats.distributions._special.regularized_gamma_p` via `stats.distributions._special._gamma_temme`; code `stats.distributions._special.regularized_gamma_q` via `stats.distributions._special._gamma_temme`)
+  - [EQ-SENS-HSIC-003](uq.sensitivity.md#eq-sens-hsic-003--gamma-approximation-to-the-null-law-of-n-hsic_b) Gamma approximation to the null law of n HSIC_b (code `uq.sensitivity.hsic._gamma_p_value` via `stats.distributions.positive.gamma.Gamma.sf`)
 - Registry: [EQ-NUM-GAMMA-004](../equation-registry.md#eq-num-gamma-004--temmes-uniform-expansion-with-thirteen-coefficients)
 
 ## `uncertis.stats.distributions.bounded.beta`
@@ -554,6 +690,9 @@ Taylor coefficients in `eta` derived in exact rational arithmetic;
 - Source: [REF-JKB-1995, Chapter 25] and [REF-NIST-DISTRIBUTIONS].
   - [REF-JKB-1995](../references.md#ref-jkb-1995): Norman L. Johnson, Samuel Kotz, and N. Balakrishnan. *Continuous Univariate Distributions*, Volume 2. 2nd edition. Wiley, 1995.
   - [REF-NIST-DISTRIBUTIONS](../references.md#ref-nist-distributions): NIST/SEMATECH. *e-Handbook of Statistical Methods*, Section 1.3.6, "Probability Distributions." National Institute of Standards and Technology. [https://www.itl.nist.gov/div898/handbook/eda/section3/eda36.htm](https://www.itl.nist.gov/div898/handbook/eda/section3/eda36.htm).
+- Builds on:
+  - [EQ-DIST-AD-001](stats.distributions.md#eq-dist-ad-001--accurate-value-with-closed-form-derivatives) Accurate value with closed-form derivatives (code `stats.distributions.bounded.beta.Beta.log_pdf` via `stats.distributions.bounded.beta.Beta._variable_log_pdf`)
+  - [EQ-NUM-STIRLING-001](stats.distributions.md#eq-num-stirling-001--stirling-difference-prefactors-for-large-parameters) Stirling-difference prefactors for large parameters (code `stats.distributions.bounded.beta.Beta.log_pdf` via `stats.distributions._special.log_beta_kernel`)
 - Registry: [EQ-DIST-BETA-001](../equation-registry.md#eq-dist-beta-001--beta-density)
 
 ### EQ-DIST-BETA-002 — Beta CDF and survival function
@@ -567,6 +706,8 @@ Taylor coefficients in `eta` derived in exact rational arithmetic;
   [EQ-DIST-INV-001] on `t = logit x`.
 - Source: [REF-NIST-DLMF-BETA, Section 8.17].
   - [REF-NIST-DLMF-BETA](../references.md#ref-nist-dlmf-beta): NIST Digital Library of Mathematical Functions, Section 8.17, "Incomplete Beta Functions." National Institute of Standards and Technology. [https://dlmf.nist.gov/8.17](https://dlmf.nist.gov/8.17).
+- Builds on:
+  - [EQ-DIST-INV-001](stats.distributions.md#eq-dist-inv-001--tail-aware-quantile-inversion) Tail-aware quantile inversion (register Code)
 - Registry: [EQ-DIST-BETA-002](../equation-registry.md#eq-dist-beta-002--beta-cdf-and-survival-function)
 
 ### EQ-DIST-BETA-003 — Beta moments
@@ -590,6 +731,8 @@ Taylor coefficients in `eta` derived in exact rational arithmetic;
 - Code: `stats.distributions.Beta.sample`.
 - Source: [REF-DEVROYE-1986, Chapter IX].
   - [REF-DEVROYE-1986](../references.md#ref-devroye-1986): Luc Devroye. *Non-Uniform Random Variate Generation*. Springer, 1986. DOI: [10.1007/978-1-4613-8643-8](https://doi.org/10.1007/978-1-4613-8643-8).
+- Builds on:
+  - [EQ-DIST-GAM-005](stats.distributions.md#eq-dist-gam-005--marsaglia-tsang-gamma-variates) Marsaglia-Tsang gamma variates (code `stats.distributions.bounded.beta.Beta.sample` via `stats.distributions._continuous.log_standard_gamma_variate`)
 - Registry: [EQ-DIST-BETA-004](../equation-registry.md#eq-dist-beta-004--beta-variates-from-gamma-ratios)
 
 ## `uncertis.stats.distributions.bounded.pert`
@@ -604,8 +747,10 @@ Taylor coefficients in `eta` derived in exact rational arithmetic;
 - Meaning: three-point (minimum, most likely, maximum) expert-judgement law.
 - Code: `stats.distributions.PERT`.
 - Source: [REF-MALCOLM-1959], [REF-VOSE-2008].
-  - [REF-MALCOLM-1959](../references.md#ref-malcolm-1959): D. G. Malcolm, J. H. Roseboom, C. E. Clark, and W. Fazar. "Application of a Technique for Research and Development Program Evaluation." *Operations Research* 7(5), 646-669, 1959.
+  - [REF-MALCOLM-1959](../references.md#ref-malcolm-1959): D. G. Malcolm, J. H. Roseboom, C. E. Clark, and W. Fazar. "Application of a Technique for Research and Development Program Evaluation." *Operations Research* 7(5), 646-669, 1959. DOI: [10.1287/opre.7.5.646](https://doi.org/10.1287/opre.7.5.646).
   - [REF-VOSE-2008](../references.md#ref-vose-2008): David Vose. *Risk Analysis: A Quantitative Guide*. 3rd edition, Wiley, Chichester, 2008.
+- Used by:
+  - [EQ-DIST-PERT-002](stats.distributions.md#eq-dist-pert-002--beta-pert-moments-and-entropy) Beta-PERT moments and entropy (register Domain)
 - Registry: [EQ-DIST-PERT-001](../equation-registry.md#eq-dist-pert-001--beta-pert-law)
 
 ### EQ-DIST-PERT-002 — Beta-PERT moments and entropy
@@ -621,6 +766,8 @@ Mean `(low + lam mode + high)/(lam + 2)`, variance
 - Source: [REF-VOSE-2008], [REF-JKB-1995, Chapter 25].
   - [REF-VOSE-2008](../references.md#ref-vose-2008): David Vose. *Risk Analysis: A Quantitative Guide*. 3rd edition, Wiley, Chichester, 2008.
   - [REF-JKB-1995](../references.md#ref-jkb-1995): Norman L. Johnson, Samuel Kotz, and N. Balakrishnan. *Continuous Univariate Distributions*, Volume 2. 2nd edition. Wiley, 1995.
+- Builds on:
+  - [EQ-DIST-PERT-001](stats.distributions.md#eq-dist-pert-001--beta-pert-law) Beta-PERT law (register Domain)
 - Registry: [EQ-DIST-PERT-002](../equation-registry.md#eq-dist-pert-002--beta-pert-moments-and-entropy)
 
 ## `uncertis.stats.distributions.bounded.triangular`
@@ -722,6 +869,12 @@ difference of upper tails (`a >= 0`), lower tails (`b <= 0`), or as
 - Source: [REF-JKB-1994, Chapter 13] and [REF-NIST-DLMF, Sections 7.2 and 7.9].
   - [REF-JKB-1994](../references.md#ref-jkb-1994): Norman L. Johnson, Samuel Kotz, and N. Balakrishnan. *Continuous Univariate Distributions*, Volume 1. 2nd edition. Wiley, 1994.
   - [REF-NIST-DLMF](../references.md#ref-nist-dlmf): NIST Digital Library of Mathematical Functions, Chapter 7, "Error Functions, Dawson's and Fresnel Integrals." National Institute of Standards and Technology. [https://dlmf.nist.gov/7](https://dlmf.nist.gov/7).
+- Builds on:
+  - [EQ-DIST-INV-001](stats.distributions.md#eq-dist-inv-001--tail-aware-quantile-inversion) Tail-aware quantile inversion (register Meaning)
+  - [EQ-DIST-TN-004](stats.distributions.md#eq-dist-tn-004--log-standard-normal-tail-beyond-erfc-underflow) Log standard-normal tail beyond erfc underflow (code `stats.distributions._continuous.log_normal_interval_mass` via `stats.distributions._continuous.log_standard_normal_sf`; code `stats.distributions.bounded.truncated_normal._log_mass_from` via `stats.distributions._continuous.log_normal_interval_mass`)
+  - [EQ-DIST-TN-005](stats.distributions.md#eq-dist-tn-005--short-interval-normal-mass-from-the-interval-width) Short-interval normal mass from the interval width (code `stats.distributions.bounded.truncated_normal.TruncatedNormal._log_cdf` via `stats.distributions.bounded.truncated_normal._log_mass_from`; code `stats.distributions.bounded.truncated_normal.TruncatedNormal._log_sf` via `stats.distributions.bounded.truncated_normal._log_mass_from`; code `stats.distributions.bounded.truncated_normal._log_mass_from` via `stats.distributions._continuous.log_normal_short_mass`)
+- Used by:
+  - [EQ-MEAS-CONF-002](engineering.risk.md#eq-meas-conf-002--global-consumers-and-producers-risks) Global consumer's and producer's risks (code `engineering.risk.conformity.scalar._global_risk_parts.<locals>.log_accept` via `stats.distributions._continuous.log_normal_interval_mass`)
 - Registry: [EQ-DIST-TN-002](../equation-registry.md#eq-dist-tn-002--truncated-normal-cdf-and-survival-function)
 
 ### EQ-DIST-TN-003 — Truncated normal moments
@@ -738,6 +891,8 @@ difference of upper tails (`a >= 0`), lower tails (`b <= 0`), or as
   `stats.distributions.TruncatedNormal.variance`.
 - Source: [REF-JKB-1994, Chapter 13].
   - [REF-JKB-1994](../references.md#ref-jkb-1994): Norman L. Johnson, Samuel Kotz, and N. Balakrishnan. *Continuous Univariate Distributions*, Volume 1. 2nd edition. Wiley, 1994.
+- Used by:
+  - [EQ-EM-CENS-002](stats.inference.md#eq-em-cens-002--em-steps-for-censored-normal-data) EM steps for censored normal data (register Meaning)
 - Registry: [EQ-DIST-TN-003](../equation-registry.md#eq-dist-tn-003--truncated-normal-moments)
 
 ### EQ-DIST-TN-006 — Short-interval truncated normal moments
@@ -757,6 +912,8 @@ On `[c - h, c + h]` (standardized), `w(u) = exp(-c u - u^2/2)`,
 - Source: [REF-JKB-1994, Chapter 13] and [REF-NIST-DLMF, Section 7.6].
   - [REF-JKB-1994](../references.md#ref-jkb-1994): Norman L. Johnson, Samuel Kotz, and N. Balakrishnan. *Continuous Univariate Distributions*, Volume 1. 2nd edition. Wiley, 1994.
   - [REF-NIST-DLMF](../references.md#ref-nist-dlmf): NIST Digital Library of Mathematical Functions, Chapter 7, "Error Functions, Dawson's and Fresnel Integrals." National Institute of Standards and Technology. [https://dlmf.nist.gov/7](https://dlmf.nist.gov/7).
+- Builds on:
+  - [EQ-DIST-TN-005](stats.distributions.md#eq-dist-tn-005--short-interval-normal-mass-from-the-interval-width) Short-interval normal mass from the interval width (register Domain)
 - Registry: [EQ-DIST-TN-006](../equation-registry.md#eq-dist-tn-006--short-interval-truncated-normal-moments)
 
 ## `uncertis.stats.distributions.bounded.uniform`
@@ -772,6 +929,8 @@ On `[c - h, c + h]` (standardized), `w(u) = exp(-c u - u^2/2)`,
   plot.
 - Source: [REF-CASELLA-BERGER-2002, Section 3.3].
   - [REF-CASELLA-BERGER-2002](../references.md#ref-casella-berger-2002): George Casella and Roger L. Berger. *Statistical Inference*. 2nd edition. Duxbury, 2002.
+- Used by:
+  - [EQ-DIST-UNIF-002](stats.distributions.md#eq-dist-unif-002--continuous-uniform-cdf-and-survival-function) Continuous uniform CDF and survival function (register Domain)
 - Registry: [EQ-DIST-UNIF-001](../equation-registry.md#eq-dist-unif-001--continuous-uniform-pdf-and-log-pdf)
 
 ### EQ-DIST-UNIF-002 — Continuous uniform CDF and survival function
@@ -784,6 +943,8 @@ clipping outside support.
 - Code: `stats.distributions.Uniform.cdf` and `Uniform.sf`; continuous-functions plot.
 - Source: [REF-CASELLA-BERGER-2002, Section 3.3].
   - [REF-CASELLA-BERGER-2002](../references.md#ref-casella-berger-2002): George Casella and Roger L. Berger. *Statistical Inference*. 2nd edition. Duxbury, 2002.
+- Builds on:
+  - [EQ-DIST-UNIF-001](stats.distributions.md#eq-dist-unif-001--continuous-uniform-pdf-and-log-pdf) Continuous uniform PDF and log-PDF (register Domain)
 - Registry: [EQ-DIST-UNIF-002](../equation-registry.md#eq-dist-unif-002--continuous-uniform-cdf-and-survival-function)
 
 ### EQ-DIST-UNIF-003 — Continuous uniform mean
@@ -860,8 +1021,11 @@ Step: `F_n(x) = #{x_i <= x}/n`, `Q(p) = x_(ceil(n p))`. Linear:
 - Meaning: data-defined input laws; the linear form is continuous.
 - Code: `stats.distributions.Empirical`.
 - Source: [REF-HYNDMAN-FAN-1996], [REF-VAN-DER-VAART-1998, Chapter 19].
-  - [REF-HYNDMAN-FAN-1996](../references.md#ref-hyndman-fan-1996): Rob J. Hyndman and Yanan Fan. "Sample Quantiles in Statistical Packages." *The American Statistician* 50(4), 361-365, 1996.
+  - [REF-HYNDMAN-FAN-1996](../references.md#ref-hyndman-fan-1996): Rob J. Hyndman and Yanan Fan. "Sample Quantiles in Statistical Packages." *The American Statistician* 50(4), 361-365, 1996. DOI: [10.1080/00031305.1996.10473566](https://doi.org/10.1080/00031305.1996.10473566).
   - [REF-VAN-DER-VAART-1998](../references.md#ref-van-der-vaart-1998): A. W. van der Vaart. *Asymptotic Statistics*. Cambridge University Press, Cambridge, 1998.
+- Used by:
+  - [EQ-DIST-EMPIRICAL-002](stats.distributions.md#eq-dist-empirical-002--moments-of-the-interpolated-empirical-law) Moments of the interpolated empirical law (register Domain)
+  - [EQ-DIST-EMPIRICAL-003](stats.distributions.md#eq-dist-empirical-003--entropy-of-the-interpolated-empirical-law) Entropy of the interpolated empirical law (register Domain)
 - Registry: [EQ-DIST-EMPIRICAL-001](../equation-registry.md#eq-dist-empirical-001--empirical-law-step-or-interpolated)
 
 ### EQ-DIST-EMPIRICAL-002 — Moments of the interpolated empirical law
@@ -874,7 +1038,9 @@ Linear: mean `(sum x_i - (x_(1) + x_(n))/2)/(n - 1)`, variance
 - Meaning: exact moments of a uniform mixture over the gaps.
 - Code: `stats.distributions.Empirical`.
 - Source: [REF-HYNDMAN-FAN-1996].
-  - [REF-HYNDMAN-FAN-1996](../references.md#ref-hyndman-fan-1996): Rob J. Hyndman and Yanan Fan. "Sample Quantiles in Statistical Packages." *The American Statistician* 50(4), 361-365, 1996.
+  - [REF-HYNDMAN-FAN-1996](../references.md#ref-hyndman-fan-1996): Rob J. Hyndman and Yanan Fan. "Sample Quantiles in Statistical Packages." *The American Statistician* 50(4), 361-365, 1996. DOI: [10.1080/00031305.1996.10473566](https://doi.org/10.1080/00031305.1996.10473566).
+- Builds on:
+  - [EQ-DIST-EMPIRICAL-001](stats.distributions.md#eq-dist-empirical-001--empirical-law-step-or-interpolated) Empirical law (step or interpolated) (register Domain)
 - Registry: [EQ-DIST-EMPIRICAL-002](../equation-registry.md#eq-dist-empirical-002--moments-of-the-interpolated-empirical-law)
 
 ### EQ-DIST-EMPIRICAL-003 — Entropy of the interpolated empirical law
@@ -891,7 +1057,9 @@ entropy (`nan`).
 - Code: `stats.distributions.Empirical.entropy`.
 - Source: [REF-COVER-THOMAS-2006, Chapter 8], [REF-HYNDMAN-FAN-1996].
   - [REF-COVER-THOMAS-2006](../references.md#ref-cover-thomas-2006): Thomas M. Cover and Joy A. Thomas. *Elements of Information Theory*. 2nd edition. Wiley, 2006. DOI: [10.1002/047174882X](https://doi.org/10.1002/047174882X).
-  - [REF-HYNDMAN-FAN-1996](../references.md#ref-hyndman-fan-1996): Rob J. Hyndman and Yanan Fan. "Sample Quantiles in Statistical Packages." *The American Statistician* 50(4), 361-365, 1996.
+  - [REF-HYNDMAN-FAN-1996](../references.md#ref-hyndman-fan-1996): Rob J. Hyndman and Yanan Fan. "Sample Quantiles in Statistical Packages." *The American Statistician* 50(4), 361-365, 1996. DOI: [10.1080/00031305.1996.10473566](https://doi.org/10.1080/00031305.1996.10473566).
+- Builds on:
+  - [EQ-DIST-EMPIRICAL-001](stats.distributions.md#eq-dist-empirical-001--empirical-law-step-or-interpolated) Empirical law (step or interpolated) (register Domain)
 - Registry: [EQ-DIST-EMPIRICAL-003](../equation-registry.md#eq-dist-empirical-003--entropy-of-the-interpolated-empirical-law)
 
 ## `uncertis.stats.distributions.derived.maximum_entropy`
@@ -968,6 +1136,8 @@ standardized moments `E[((X - c)/s)^k]`, obtained by binomial expansion.
 - Source: [REF-MCLACHLAN-PEEL-2000, Chapter 1], [REF-BRENT-1973, Chapter 4].
   - [REF-MCLACHLAN-PEEL-2000](../references.md#ref-mclachlan-peel-2000): Geoffrey McLachlan and David Peel. *Finite Mixture Models*. Wiley, 2000. ISBN 978-0-471-00626-8.
   - [REF-BRENT-1973](../references.md#ref-brent-1973): Richard P. Brent. *Algorithms for Minimization without Derivatives*. Prentice-Hall, 1973.
+- Used by:
+  - [EQ-DIST-MIXTURE-002](stats.distributions.md#eq-dist-mixture-002--higher-central-moments-and-entropy-of-a-mixture) Higher central moments and entropy of a mixture (register Domain)
 - Registry: [EQ-DIST-MIXTURE-001](../equation-registry.md#eq-dist-mixture-001--finite-mixture)
 
 ### EQ-DIST-MIXTURE-002 — Higher central moments and entropy of a mixture
@@ -992,6 +1162,9 @@ split at every finite support end and median of the components.
   - [REF-MCLACHLAN-PEEL-2000](../references.md#ref-mclachlan-peel-2000): Geoffrey McLachlan and David Peel. *Finite Mixture Models*. Wiley, 2000. ISBN 978-0-471-00626-8.
   - [REF-COVER-THOMAS-2006](../references.md#ref-cover-thomas-2006): Thomas M. Cover and Joy A. Thomas. *Elements of Information Theory*. 2nd edition. Wiley, 2006. DOI: [10.1002/047174882X](https://doi.org/10.1002/047174882X).
   - [REF-PIESSENS-QUADPACK-1983](../references.md#ref-piessens-quadpack-1983): Robert Piessens, Elise de Doncker-Kapenga, Christoph W. Überhuber, and David K. Kahaner. *QUADPACK: A Subroutine Package for Automatic Integration*. Springer Series in Computational Mathematics 1. Springer, 1983. DOI: [10.1007/978-3-642-61786-7](https://doi.org/10.1007/978-3-642-61786-7). The double-precision routine `dqk15.f` (Netlib, `netlib.org/quadpack`) holds the 33-digit G7-K15 constants used here.
+- Builds on:
+  - [EQ-DIST-BASE-001](stats.distributions.md#eq-dist-base-001--moments-and-entropy-in-probability-space) Moments and entropy in probability space (register Domain)
+  - [EQ-DIST-MIXTURE-001](stats.distributions.md#eq-dist-mixture-001--finite-mixture) Finite mixture (register Domain)
 - Registry: [EQ-DIST-MIXTURE-002](../equation-registry.md#eq-dist-mixture-002--higher-central-moments-and-entropy-of-a-mixture)
 
 ## `uncertis.stats.distributions.derived.truncated`
@@ -1032,6 +1205,8 @@ split at every finite support end and median of the components.
 - Code: `stats.distributions.Bernoulli.cdf`.
 - Source: [REF-ROSS-2019, Sections 4.1-4.2].
   - [REF-ROSS-2019](../references.md#ref-ross-2019): Sheldon M. Ross. *A First Course in Probability*. 10th edition. Pearson, 2019.
+- Used by:
+  - [EQ-DIST-BER-005](stats.distributions.md#eq-dist-ber-005--bernoulli-quantile) Bernoulli quantile (register Meaning)
 - Registry: [EQ-DIST-BER-002](../equation-registry.md#eq-dist-ber-002--bernoulli-cdf)
 
 ### EQ-DIST-BER-003 — Bernoulli mean
@@ -1065,6 +1240,8 @@ split at every finite support end and median of the components.
 - Code: `stats.distributions.Bernoulli.quantile`.
 - Source: [REF-CASELLA-BERGER-2002, Chapter 2].
   - [REF-CASELLA-BERGER-2002](../references.md#ref-casella-berger-2002): George Casella and Roger L. Berger. *Statistical Inference*. 2nd edition. Duxbury, 2002.
+- Builds on:
+  - [EQ-DIST-BER-002](stats.distributions.md#eq-dist-ber-002--bernoulli-cdf) Bernoulli CDF (register Meaning)
 - Registry: [EQ-DIST-BER-005](../equation-registry.md#eq-dist-ber-005--bernoulli-quantile)
 
 ## `uncertis.stats.distributions.discrete.binomial`
@@ -1082,6 +1259,8 @@ before exponentiation, with explicit `p=0` and `p=1` limits.
 - Code: `stats.distributions.Binomial.pmf` and `Binomial.log_pmf`.
 - Source: [REF-ROSS-2019, Section 4.3].
   - [REF-ROSS-2019](../references.md#ref-ross-2019): Sheldon M. Ross. *A First Course in Probability*. 10th edition. Pearson, 2019.
+- Used by:
+  - [EQ-DIST-BIN-002](stats.distributions.md#eq-dist-bin-002--binomial-cdf) Binomial CDF (register Domain)
 - Registry: [EQ-DIST-BIN-001](../equation-registry.md#eq-dist-bin-001--binomial-pmf-and-log-pmf)
 
 ### EQ-DIST-BIN-002 — Binomial CDF
@@ -1100,6 +1279,11 @@ with `k = floor(x)` and support clipping; `S(x) = I_p(k+1, n-k)`.
 - Source: [REF-ROSS-2019, Section 4.3], [REF-NIST-DLMF-BETA, Section 8.17].
   - [REF-ROSS-2019](../references.md#ref-ross-2019): Sheldon M. Ross. *A First Course in Probability*. 10th edition. Pearson, 2019.
   - [REF-NIST-DLMF-BETA](../references.md#ref-nist-dlmf-beta): NIST Digital Library of Mathematical Functions, Section 8.17, "Incomplete Beta Functions." National Institute of Standards and Technology. [https://dlmf.nist.gov/8.17](https://dlmf.nist.gov/8.17).
+- Builds on:
+  - [EQ-DIST-BIN-001](stats.distributions.md#eq-dist-bin-001--binomial-pmf-and-log-pmf) Binomial PMF and log-PMF (register Domain)
+  - [EQ-NUM-BETA-001](stats.distributions.md#eq-num-beta-001--regularized-incomplete-beta-function) Regularized incomplete beta function (register Meaning; code `stats.distributions.discrete.binomial.Binomial.cdf` via `stats.distributions._special.regularized_beta_pair`; code `stats.distributions.discrete.binomial.Binomial.sf` via `stats.distributions._special.regularized_beta_pair`)
+  - [EQ-NUM-BETA-003](stats.distributions.md#eq-num-beta-003--double-double-prefactor-of-the-incomplete-beta-ratio) Double-double prefactor of the incomplete beta ratio (code `stats.distributions.discrete.binomial.Binomial.cdf` via `stats.distributions._special.regularized_beta_pair`; code `stats.distributions.discrete.binomial.Binomial.sf` via `stats.distributions._special.regularized_beta_pair`)
+  - [EQ-NUM-STIRLING-001](stats.distributions.md#eq-num-stirling-001--stirling-difference-prefactors-for-large-parameters) Stirling-difference prefactors for large parameters (code `stats.distributions.discrete.binomial.Binomial.cdf` via `stats.distributions._special.regularized_beta_pair`; code `stats.distributions.discrete.binomial.Binomial.sf` via `stats.distributions._special.regularized_beta_pair`)
 - Registry: [EQ-DIST-BIN-002](../equation-registry.md#eq-dist-bin-002--binomial-cdf)
 
 ### EQ-DIST-BIN-003 — Binomial mean
@@ -1150,6 +1334,8 @@ with `k = floor(x)` and support clipping; `S(x) = I_p(k+1, n-k)`.
 - Source: [REF-ROSS-2019, Section 4.6].
   - [REF-ROSS-2019](../references.md#ref-ross-2019): Sheldon M. Ross. *A First Course in Probability*. 10th edition. Pearson, 2019.
 - Also names: [`visualization`](visualization.md)
+- Used by:
+  - [EQ-DIST-CAT-002](stats.distributions.md#eq-dist-cat-002--categorical-shannon-entropy) Categorical Shannon entropy (register Domain)
 - Registry: [EQ-DIST-CAT-001](../equation-registry.md#eq-dist-cat-001--categorical-probability-mass)
 
 ### EQ-DIST-CAT-002 — Categorical Shannon entropy
@@ -1161,6 +1347,8 @@ with `k = floor(x)` and support clipping; `S(x) = I_p(k+1, n-k)`.
 - Code: `stats.distributions.Categorical.entropy`.
 - Source: [REF-COVER-THOMAS-2006, Section 2.1].
   - [REF-COVER-THOMAS-2006](../references.md#ref-cover-thomas-2006): Thomas M. Cover and Joy A. Thomas. *Elements of Information Theory*. 2nd edition. Wiley, 2006. DOI: [10.1002/047174882X](https://doi.org/10.1002/047174882X).
+- Builds on:
+  - [EQ-DIST-CAT-001](stats.distributions.md#eq-dist-cat-001--categorical-probability-mass) Categorical probability mass (register Domain)
 - Registry: [EQ-DIST-CAT-002](../equation-registry.md#eq-dist-cat-002--categorical-shannon-entropy)
 
 ## `uncertis.stats.distributions.discrete.discrete_uniform`
@@ -1191,6 +1379,8 @@ with `k = floor(x)` and support clipping; `S(x) = I_p(k+1, n-k)`.
   PMF plot.
 - Source: [REF-ROSS-2019, Section 4.5].
   - [REF-ROSS-2019](../references.md#ref-ross-2019): Sheldon M. Ross. *A First Course in Probability*. 10th edition. Pearson, 2019.
+- Used by:
+  - [EQ-DIST-GEOM-002](stats.distributions.md#eq-dist-geom-002--geometric-cdf-and-survival-function) Geometric CDF and survival function (register Domain)
 - Registry: [EQ-DIST-GEOM-001](../equation-registry.md#eq-dist-geom-001--geometric-pmf-and-log-pmf)
 
 ### EQ-DIST-GEOM-002 — Geometric CDF and survival function
@@ -1203,6 +1393,10 @@ with `k = floor(x)` and support clipping; `S(x) = I_p(k+1, n-k)`.
 - Code: `stats.distributions.Geometric.cdf` and `Geometric.sf`.
 - Source: [REF-ROSS-2019, Section 4.5].
   - [REF-ROSS-2019](../references.md#ref-ross-2019): Sheldon M. Ross. *A First Course in Probability*. 10th edition. Pearson, 2019.
+- Builds on:
+  - [EQ-DIST-GEOM-001](stats.distributions.md#eq-dist-geom-001--geometric-pmf-and-log-pmf) Geometric PMF and log-PMF (register Domain)
+- Used by:
+  - [EQ-DIST-GEOM-005](stats.distributions.md#eq-dist-geom-005--geometric-quantile) Geometric quantile (register Meaning)
 - Registry: [EQ-DIST-GEOM-002](../equation-registry.md#eq-dist-geom-002--geometric-cdf-and-survival-function)
 
 ### EQ-DIST-GEOM-003 — Geometric mean
@@ -1236,6 +1430,8 @@ with `k = floor(x)` and support clipping; `S(x) = I_p(k+1, n-k)`.
 - Code: `stats.distributions.Geometric.quantile`.
 - Source: [REF-CASELLA-BERGER-2002, Chapter 2].
   - [REF-CASELLA-BERGER-2002](../references.md#ref-casella-berger-2002): George Casella and Roger L. Berger. *Statistical Inference*. 2nd edition. Duxbury, 2002.
+- Builds on:
+  - [EQ-DIST-GEOM-002](stats.distributions.md#eq-dist-geom-002--geometric-cdf-and-survival-function) Geometric CDF and survival function (register Meaning)
 - Registry: [EQ-DIST-GEOM-005](../equation-registry.md#eq-dist-geom-005--geometric-quantile)
 
 ## `uncertis.stats.distributions.discrete.hypergeometric`
@@ -1277,6 +1473,12 @@ Mean `n K / N`, variance `n K (N-K)(N-n) / (N^2 (N-1))`.
   waiting-count PMF plot.
 - Source: [REF-ROSS-2019, Section 4.5].
   - [REF-ROSS-2019](../references.md#ref-ross-2019): Sheldon M. Ross. *A First Course in Probability*. 10th edition. Pearson, 2019.
+- Builds on:
+  - [EQ-DIST-AD-001](stats.distributions.md#eq-dist-ad-001--accurate-value-with-closed-form-derivatives) Accurate value with closed-form derivatives (code `stats.distributions.discrete.negative_binomial.NegativeBinomial.log_pmf` via `stats.distributions._autodiff.transfer_derivatives`)
+- Used by:
+  - [EQ-DIST-NBIN-002](stats.distributions.md#eq-dist-nbin-002--negative-binomial-cdf-and-survival-function) Negative binomial CDF and survival function (register Domain)
+  - [EQ-DIST-NBIN-005](stats.distributions.md#eq-dist-nbin-005--negative-binomial-quantile) Negative binomial quantile (register Domain)
+  - [EQ-INF-COUNT-002](stats.inference.md#eq-inf-count-002--negative-binomial-profile-likelihood-and-its-poisson-boundary) Negative binomial profile likelihood and its Poisson boundary (register Source)
 - Registry: [EQ-DIST-NBIN-001](../equation-registry.md#eq-dist-nbin-001--negative-binomial-pmf-and-log-pmf)
 
 ### EQ-DIST-NBIN-002 — Negative binomial CDF and survival function
@@ -1290,6 +1492,11 @@ Mean `n K / N`, variance `n K (N-K)(N-n) / (N^2 (N-1))`.
 - Code: `stats.distributions.NegativeBinomial.cdf` and `NegativeBinomial.sf`.
 - Source: [REF-NIST-DLMF-BETA, Equations 8.17.4 and 8.17.5].
   - [REF-NIST-DLMF-BETA](../references.md#ref-nist-dlmf-beta): NIST Digital Library of Mathematical Functions, Section 8.17, "Incomplete Beta Functions." National Institute of Standards and Technology. [https://dlmf.nist.gov/8.17](https://dlmf.nist.gov/8.17).
+- Builds on:
+  - [EQ-DIST-NBIN-001](stats.distributions.md#eq-dist-nbin-001--negative-binomial-pmf-and-log-pmf) Negative binomial PMF and log-PMF (register Domain)
+  - [EQ-NUM-BETA-001](stats.distributions.md#eq-num-beta-001--regularized-incomplete-beta-function) Regularized incomplete beta function (code `stats.distributions.discrete.negative_binomial.NegativeBinomial.cdf` via `stats.distributions._special.regularized_beta`)
+  - [EQ-NUM-BETA-003](stats.distributions.md#eq-num-beta-003--double-double-prefactor-of-the-incomplete-beta-ratio) Double-double prefactor of the incomplete beta ratio (code `stats.distributions.discrete.negative_binomial.NegativeBinomial.cdf` via `stats.distributions._special.regularized_beta`)
+  - [EQ-NUM-STIRLING-001](stats.distributions.md#eq-num-stirling-001--stirling-difference-prefactors-for-large-parameters) Stirling-difference prefactors for large parameters (code `stats.distributions.discrete.negative_binomial.NegativeBinomial.cdf` via `stats.distributions._special.regularized_beta`)
 - Registry: [EQ-DIST-NBIN-002](../equation-registry.md#eq-dist-nbin-002--negative-binomial-cdf-and-survival-function)
 
 ### EQ-DIST-NBIN-003 — Negative binomial mean
@@ -1324,6 +1531,8 @@ Mean `n K / N`, variance `n K (N-K)(N-n) / (N^2 (N-1))`.
 - Code: `stats.distributions.NegativeBinomial.quantile`.
 - Source: [REF-CASELLA-BERGER-2002, Chapter 2].
   - [REF-CASELLA-BERGER-2002](../references.md#ref-casella-berger-2002): George Casella and Roger L. Berger. *Statistical Inference*. 2nd edition. Duxbury, 2002.
+- Builds on:
+  - [EQ-DIST-NBIN-001](stats.distributions.md#eq-dist-nbin-001--negative-binomial-pmf-and-log-pmf) Negative binomial PMF and log-PMF (register Domain)
 - Registry: [EQ-DIST-NBIN-005](../equation-registry.md#eq-dist-nbin-005--negative-binomial-quantile)
 
 ## `uncertis.stats.distributions.discrete.poisson`
@@ -1339,6 +1548,9 @@ Mean `n K / N`, variance `n K (N-K)(N-n) / (N^2 (N-1))`.
 - Code: `stats.distributions.Poisson.pmf` and `Poisson.log_pmf`.
 - Source: [REF-ROSS-2019, Section 4.8].
   - [REF-ROSS-2019](../references.md#ref-ross-2019): Sheldon M. Ross. *A First Course in Probability*. 10th edition. Pearson, 2019.
+- Used by:
+  - [EQ-DIST-POIS-002](stats.distributions.md#eq-dist-pois-002--poisson-cdf-and-survival-function) Poisson CDF and survival function (register Domain)
+  - [EQ-INF-COUNT-001](stats.inference.md#eq-inf-count-001--poisson-maximum-likelihood-from-counts) Poisson maximum likelihood from counts (register Source)
 - Registry: [EQ-DIST-POIS-001](../equation-registry.md#eq-dist-pois-001--poisson-pmf-and-log-pmf)
 
 ### EQ-DIST-POIS-002 — Poisson CDF and survival function
@@ -1351,7 +1563,12 @@ Mean `n K / N`, variance `n K (N-K)(N-n) / (N^2 (N-1))`.
   through the numerically appropriate regularized incomplete-gamma branch.
 - Code: `stats.distributions.Poisson.cdf` and `Poisson.sf`.
 - Source: [REF-NIST-DLMF-GAMMA, Equation 8.4.10].
-  - [REF-NIST-DLMF-GAMMA](../references.md#ref-nist-dlmf-gamma): NIST Digital Library of Mathematical Functions, Chapters 5 and 8, "Gamma Function" and "Incomplete Gamma and Related Functions." National Institute of Standards and Technology. [https://dlmf.nist.gov/8](https://dlmf.nist.gov/8).
+  - [REF-NIST-DLMF-GAMMA](../references.md#ref-nist-dlmf-gamma): NIST Digital Library of Mathematical Functions, Chapters 5 and 8, "Gamma Function" and "Incomplete Gamma and Related Functions." National Institute of Standards and Technology. [Chapter 5](https://dlmf.nist.gov/5) and [Chapter 8](https://dlmf.nist.gov/8).
+- Builds on:
+  - [EQ-DIST-POIS-001](stats.distributions.md#eq-dist-pois-001--poisson-pmf-and-log-pmf) Poisson PMF and log-PMF (register Domain)
+  - [EQ-NUM-GAMMA-001](stats.distributions.md#eq-num-gamma-001--regularized-incomplete-gamma-functions) Regularized incomplete gamma functions (code `stats.distributions.discrete.poisson.Poisson.cdf` via `stats.distributions._special.regularized_gamma_q`)
+  - [EQ-NUM-GAMMA-003](stats.distributions.md#eq-num-gamma-003--double-double-prefactor-of-the-incomplete-gamma-ratios) Double-double prefactor of the incomplete gamma ratios (code `stats.distributions.discrete.poisson.Poisson.cdf` via `stats.distributions._special.regularized_gamma_q`)
+  - [EQ-NUM-GAMMA-004](stats.distributions.md#eq-num-gamma-004--temmes-uniform-expansion-with-thirteen-coefficients) Temme's uniform expansion with thirteen coefficients (code `stats.distributions.discrete.poisson.Poisson.cdf` via `stats.distributions._special.regularized_gamma_q`)
 - Registry: [EQ-DIST-POIS-002](../equation-registry.md#eq-dist-pois-002--poisson-cdf-and-survival-function)
 
 ### EQ-DIST-POIS-003 — Poisson mean
@@ -1408,6 +1625,10 @@ Mean `n K / N`, variance `n K (N-K)(N-n) / (N^2 (N-1))`.
   `stats.distributions.GeneralizedExtremeValue.sf`.
 - Source: [REF-COLES-2001, Section 3.1].
   - [REF-COLES-2001](../references.md#ref-coles-2001): Stuart Coles. *An Introduction to Statistical Modeling of Extreme Values*. Springer, 2001.
+- Used by:
+  - [EQ-DIST-BASE-006](stats.distributions.md#eq-dist-base-006--log-tails-below-the-switch-probability) Log tails below the switch probability (code `stats.distributions.extreme.gev.GeneralizedExtremeValue._log_cdf_deep` via `stats.distributions.extreme.gev.GeneralizedExtremeValue._reduced`; code `stats.distributions.extreme.gev.GeneralizedExtremeValue._log_sf_deep` via `stats.distributions.extreme.gev.GeneralizedExtremeValue._reduced`)
+  - [EQ-EVA-BM-001](engineering.risk.md#eq-eva-bm-001--block-maxima-and-the-gev-likelihood) Block maxima and the GEV likelihood (register formula)
+  - [EQ-EVA-PROF-001](engineering.risk.md#eq-eva-prof-001--profile-likelihood-interval-for-a-return-level) Profile-likelihood interval for a return level (code `engineering.risk.hazard.extremes._profile_maximum.<locals>.objective` via `engineering.risk.hazard.extremes._gev_negative_log_likelihood`)
 - Registry: [EQ-DIST-GEV-001](../equation-registry.md#eq-dist-gev-001--generalized-extreme-value-distribution)
 
 ### EQ-DIST-GEV-002 — GEV quantile (return level)
@@ -1443,7 +1664,7 @@ working precision.
   `stats.distributions.GeneralizedExtremeValue.variance`.
 - Source: [REF-COLES-2001, Section 3.1] and [REF-NIST-DLMF-GAMMA, Section 5.7].
   - [REF-COLES-2001](../references.md#ref-coles-2001): Stuart Coles. *An Introduction to Statistical Modeling of Extreme Values*. Springer, 2001.
-  - [REF-NIST-DLMF-GAMMA](../references.md#ref-nist-dlmf-gamma): NIST Digital Library of Mathematical Functions, Chapters 5 and 8, "Gamma Function" and "Incomplete Gamma and Related Functions." National Institute of Standards and Technology. [https://dlmf.nist.gov/8](https://dlmf.nist.gov/8).
+  - [REF-NIST-DLMF-GAMMA](../references.md#ref-nist-dlmf-gamma): NIST Digital Library of Mathematical Functions, Chapters 5 and 8, "Gamma Function" and "Incomplete Gamma and Related Functions." National Institute of Standards and Technology. [Chapter 5](https://dlmf.nist.gov/5) and [Chapter 8](https://dlmf.nist.gov/8).
 - Registry: [EQ-DIST-GEV-003](../equation-registry.md#eq-dist-gev-003--gev-moments-with-a-stable-gumbel-limit)
 
 ## `uncertis.stats.distributions.extreme.gpd`
@@ -1466,8 +1687,8 @@ working precision), `z = (x - mu)/sigma >= 0`; `F(x) = -expm1(-y)`,
   `stats.distributions.GeneralizedPareto.hazard`.
 - Source: [REF-PICKANDS-1975], [REF-BALKEMA-DEHAAN-1974],
   [REF-COLES-2001, Section 4.2].
-  - [REF-PICKANDS-1975](../references.md#ref-pickands-1975): James Pickands III. "Statistical Inference Using Extreme Order Statistics." *The Annals of Statistics* 3(1), 119-131, 1975.
-  - [REF-BALKEMA-DEHAAN-1974](../references.md#ref-balkema-dehaan-1974): A. A. Balkema and L. de Haan. "Residual Life Time at Great Age." *The Annals of Probability* 2(5), 792-804, 1974.
+  - [REF-PICKANDS-1975](../references.md#ref-pickands-1975): James Pickands III. "Statistical Inference Using Extreme Order Statistics." *The Annals of Statistics* 3(1), 119-131, 1975. DOI: [10.1214/aos/1176343003](https://doi.org/10.1214/aos/1176343003).
+  - [REF-BALKEMA-DEHAAN-1974](../references.md#ref-balkema-dehaan-1974): A. A. Balkema and L. de Haan. "Residual Life Time at Great Age." *The Annals of Probability* 2(5), 792-804, 1974. DOI: [10.1214/aop/1176996548](https://doi.org/10.1214/aop/1176996548).
   - [REF-COLES-2001](../references.md#ref-coles-2001): Stuart Coles. *An Introduction to Statistical Modeling of Extreme Values*. Springer, 2001.
 - Registry: [EQ-DIST-GPD-001](../equation-registry.md#eq-dist-gpd-001--generalized-pareto-distribution)
 
@@ -1498,7 +1719,7 @@ working precision.
   `stats.distributions.GeneralizedPareto.variance`,
   `stats.distributions.GeneralizedPareto.entropy`.
 - Source: [REF-HOSKING-WALLIS-1987], [REF-COVER-THOMAS-2006, Chapter 8].
-  - [REF-HOSKING-WALLIS-1987](../references.md#ref-hosking-wallis-1987): J. R. M. Hosking and J. R. Wallis. "Parameter and Quantile Estimation for the Generalized Pareto Distribution." *Technometrics* 29(3), 339-349, 1987.
+  - [REF-HOSKING-WALLIS-1987](../references.md#ref-hosking-wallis-1987): J. R. M. Hosking and J. R. Wallis. "Parameter and Quantile Estimation for the Generalized Pareto Distribution." *Technometrics* 29(3), 339-349, 1987. DOI: [10.1080/00401706.1987.10488243](https://doi.org/10.1080/00401706.1987.10488243).
   - [REF-COVER-THOMAS-2006](../references.md#ref-cover-thomas-2006): Thomas M. Cover and Joy A. Thomas. *Elements of Information Theory*. 2nd edition. Wiley, 2006. DOI: [10.1002/047174882X](https://doi.org/10.1002/047174882X).
 - Registry: [EQ-DIST-GPD-003](../equation-registry.md#eq-dist-gpd-003--gpd-moments-and-entropy)
 
@@ -1638,6 +1859,9 @@ evaluated as `exp(t)/(1 + exp(t))` for `t < 0`.
 - Code: `stats.distributions.Normal.pdf`; normal PDF plot.
 - Source: [REF-CASELLA-BERGER-2002, Section 3.3].
   - [REF-CASELLA-BERGER-2002](../references.md#ref-casella-berger-2002): George Casella and Roger L. Berger. *Statistical Inference*. 2nd edition. Duxbury, 2002.
+- Used by:
+  - [EQ-DIST-NORM-002](stats.distributions.md#eq-dist-norm-002--normal-cdf-through-the-error-function) Normal CDF through the error function (register Domain)
+  - [EQ-DIST-NORM-007](stats.distributions.md#eq-dist-norm-007--normal-cdf-survival-and-log-tails-from-a-double-double-z) Normal CDF, survival, and log tails from a double-double z (register Domain)
 - Registry: [EQ-DIST-NORM-001](../equation-registry.md#eq-dist-norm-001--normal-pdf)
 
 ### EQ-DIST-NORM-002 — Normal CDF through the error function
@@ -1652,6 +1876,8 @@ tail (measured round-trip relative error below `1e-13` down to `F(x)=1e-300`).
 - Code: `stats.distributions.Normal.cdf`.
 - Source: [REF-NIST-DLMF, Equation 7.2.1].
   - [REF-NIST-DLMF](../references.md#ref-nist-dlmf): NIST Digital Library of Mathematical Functions, Chapter 7, "Error Functions, Dawson's and Fresnel Integrals." National Institute of Standards and Technology. [https://dlmf.nist.gov/7](https://dlmf.nist.gov/7).
+- Builds on:
+  - [EQ-DIST-NORM-001](stats.distributions.md#eq-dist-norm-001--normal-pdf) Normal PDF (register Domain)
 - Registry: [EQ-DIST-NORM-002](../equation-registry.md#eq-dist-norm-002--normal-cdf-through-the-error-function)
 
 ### EQ-DIST-NORM-003 — Normal mean
@@ -1716,6 +1942,11 @@ tail (measured round-trip relative error below `1e-13` down to `F(x)=1e-300`).
   - [REF-NIST-DLMF](../references.md#ref-nist-dlmf): NIST Digital Library of Mathematical Functions, Chapter 7, "Error Functions, Dawson's and Fresnel Integrals." National Institute of Standards and Technology. [https://dlmf.nist.gov/7](https://dlmf.nist.gov/7).
   - [REF-PYTHON-STATISTICS](../references.md#ref-python-statistics): Python Software Foundation. "Mathematical statistics functions," including `statistics.NormalDist` and `NormalDist.inv_cdf`. *Python 3 documentation*. [https://docs.python.org/3/library/statistics.html](https://docs.python.org/3/library/statistics.html).
 - Also names: [`uq.modeling`](uq.modeling.md)
+- Builds on:
+  - [EQ-DIST-INV-001](stats.distributions.md#eq-dist-inv-001--tail-aware-quantile-inversion) Tail-aware quantile inversion (code `stats.distributions._continuous.solve_tail_quantile` via `stats.distributions._continuous.invert_increasing`)
+- Used by:
+  - [EQ-DIST-GAM-003](stats.distributions.md#eq-dist-gam-003--gamma-quantile) Gamma quantile (code `stats.distributions.positive.gamma.Gamma._invert` via `stats.distributions._continuous.solve_tail_quantile`; code `stats.distributions.positive.gamma.Gamma.quantile` via `stats.distributions.positive.gamma.Gamma._invert`)
+  - [EQ-MEAS-QC-014](measurement.md#eq-meas-qc-014--tipping-point-delta-of-a-declared-conclusion) Tipping-point delta of a declared conclusion (code `measurement.inference.missing_sensitivity.MeanConclusion.critical_value` via `stats.distributions.location_scale.student_t.StudentT.quantile`)
 - Registry: [EQ-DIST-ISF-001](../equation-registry.md#eq-dist-isf-001--inverse-survival-function)
 
 ### EQ-DIST-NORM-007 — Normal CDF, survival, and log tails from a double-double z
@@ -1742,6 +1973,14 @@ ratio continued fraction `R` and `z^2` formed exactly.
   [REF-DEKKER-1971].
   - [REF-NIST-DLMF](../references.md#ref-nist-dlmf): NIST Digital Library of Mathematical Functions, Chapter 7, "Error Functions, Dawson's and Fresnel Integrals." National Institute of Standards and Technology. [https://dlmf.nist.gov/7](https://dlmf.nist.gov/7).
   - [REF-DEKKER-1971](../references.md#ref-dekker-1971): T. J. Dekker. "A Floating-Point Technique for Extending the Available Precision." *Numerische Mathematik* 18(3), 224-242, 1971. The exact product of two floats by splitting (with Veltkamp's splitting), the exact sum, and double-length addition, multiplication, and division. DOI: [10.1007/BF01397083](https://doi.org/10.1007/BF01397083).
+- Builds on:
+  - [EQ-DIST-NORM-001](stats.distributions.md#eq-dist-norm-001--normal-pdf) Normal PDF (register Domain)
+  - [EQ-NUM-DD-001](numerics.md#eq-num-dd-001--error-free-transformations-and-double-double-arithmetic) Error-free transformations and double-double arithmetic (register formula; code `stats.distributions._continuous.standardized_double_double` via `numerics.special._double_double.two_product`)
+  - [EQ-NUM-DD-003](numerics.md#eq-num-dd-003--complementary-error-function-at-a-double-double-argument) Complementary error function at a double-double argument (register formula)
+- Used by:
+  - [EQ-DES-BO-004](measurement.design.md#eq-des-bo-004--constrained-expected-improvement) Constrained expected improvement (code `measurement.design.bayesian.optimization._log_feasibility` via `stats.distributions.location_scale.normal.Normal.log_cdf`)
+  - [EQ-MEAS-CONF-002](engineering.risk.md#eq-meas-conf-002--global-consumers-and-producers-risks) Global consumer's and producer's risks (code `engineering.risk.conformity.scalar._global_risk_parts.<locals>.log_above` via `stats.distributions._continuous.log_standard_normal_cdf`; code `engineering.risk.conformity.scalar._global_risk_parts.<locals>.log_below` via `stats.distributions._continuous.log_standard_normal_cdf`)
+  - [EQ-REL-ICE-001](engineering.reliability.md#eq-rel-ice-001--smoothed-failure-indicator-and-intermediate-targets) Smoothed failure indicator and intermediate targets (code `engineering.reliability.improved_cross_entropy._log_smooth_indicator` via `stats.distributions.location_scale.normal.Normal.log_cdf`)
 - Registry: [EQ-DIST-NORM-007](../equation-registry.md#eq-dist-norm-007--normal-cdf-survival-and-log-tails-from-a-double-double-z)
 
 ## `uncertis.stats.distributions.location_scale.student_t`
@@ -1758,6 +1997,9 @@ ratio continued fraction `R` and `z^2` formed exactly.
 - Source: [REF-JKB-1995, Chapter 28] and [REF-NIST-DISTRIBUTIONS].
   - [REF-JKB-1995](../references.md#ref-jkb-1995): Norman L. Johnson, Samuel Kotz, and N. Balakrishnan. *Continuous Univariate Distributions*, Volume 2. 2nd edition. Wiley, 1995.
   - [REF-NIST-DISTRIBUTIONS](../references.md#ref-nist-distributions): NIST/SEMATECH. *e-Handbook of Statistical Methods*, Section 1.3.6, "Probability Distributions." National Institute of Standards and Technology. [https://www.itl.nist.gov/div898/handbook/eda/section3/eda36.htm](https://www.itl.nist.gov/div898/handbook/eda/section3/eda36.htm).
+- Builds on:
+  - [EQ-DIST-AD-001](stats.distributions.md#eq-dist-ad-001--accurate-value-with-closed-form-derivatives) Accurate value with closed-form derivatives (code `stats.distributions.location_scale.student_t.StudentT.log_pdf` via `stats.distributions._autodiff.with_value`)
+  - [EQ-NUM-STIRLING-001](stats.distributions.md#eq-num-stirling-001--stirling-difference-prefactors-for-large-parameters) Stirling-difference prefactors for large parameters (code `stats.distributions.location_scale.student_t.StudentT.log_pdf` via `stats.distributions._special.log_gamma_ratio`)
 - Registry: [EQ-DIST-STT-001](../equation-registry.md#eq-dist-stt-001--location-scale-student-t-density)
 
 ### EQ-DIST-STT-002 — Student-t tails through the incomplete beta function
@@ -1774,6 +2016,11 @@ ratio continued fraction `R` and `z^2` formed exactly.
 - Source: [REF-NIST-DLMF-BETA, Section 8.17] and [REF-JKB-1995, Chapter 28].
   - [REF-NIST-DLMF-BETA](../references.md#ref-nist-dlmf-beta): NIST Digital Library of Mathematical Functions, Section 8.17, "Incomplete Beta Functions." National Institute of Standards and Technology. [https://dlmf.nist.gov/8.17](https://dlmf.nist.gov/8.17).
   - [REF-JKB-1995](../references.md#ref-jkb-1995): Norman L. Johnson, Samuel Kotz, and N. Balakrishnan. *Continuous Univariate Distributions*, Volume 2. 2nd edition. Wiley, 1995.
+- Builds on:
+  - [EQ-DIST-INV-001](stats.distributions.md#eq-dist-inv-001--tail-aware-quantile-inversion) Tail-aware quantile inversion (register Code)
+  - [EQ-NUM-BETA-001](stats.distributions.md#eq-num-beta-001--regularized-incomplete-beta-function) Regularized incomplete beta function (code `stats.distributions.location_scale.student_t.StudentT._upper_standard_tail` via `stats.distributions._special.regularized_beta_pair`)
+- Used by:
+  - [EQ-DIST-T-001](stats.inference.md#eq-dist-t-001--student-t-distribution-function) Student-t distribution function (code `stats.distributions.location_scale.student_t.StudentT.cdf` via `stats.distributions.location_scale.student_t.StudentT._upper_standard_tail`)
 - Registry: [EQ-DIST-STT-002](../equation-registry.md#eq-dist-stt-002--student-t-tails-through-the-incomplete-beta-function)
 
 ### EQ-DIST-STT-003 — Student-t moments
@@ -1797,6 +2044,8 @@ ratio continued fraction `R` and `z^2` formed exactly.
 - Code: `stats.distributions.StudentT.sample`.
 - Source: [REF-DEVROYE-1986, Chapter IX].
   - [REF-DEVROYE-1986](../references.md#ref-devroye-1986): Luc Devroye. *Non-Uniform Random Variate Generation*. Springer, 1986. DOI: [10.1007/978-1-4613-8643-8](https://doi.org/10.1007/978-1-4613-8643-8).
+- Builds on:
+  - [EQ-DIST-GAM-005](stats.distributions.md#eq-dist-gam-005--marsaglia-tsang-gamma-variates) Marsaglia-Tsang gamma variates (code `stats.distributions.location_scale.student_t.StudentT.sample` via `stats.distributions._continuous.log_standard_gamma_variate`)
 - Registry: [EQ-DIST-STT-004](../equation-registry.md#eq-dist-stt-004--student-t-variates)
 
 ### EQ-DIST-STT-005 — Student-t shape and entropy
@@ -1852,6 +2101,8 @@ Skewness `0` (`nu > 3`), excess kurtosis `6/(nu - 4)` (`nu > 4`; `inf` for
   continuous-functions plot.
 - Source: [REF-ROSS-2019, Chapter 5].
   - [REF-ROSS-2019](../references.md#ref-ross-2019): Sheldon M. Ross. *A First Course in Probability*. 10th edition. Pearson, 2019.
+- Used by:
+  - [EQ-DIST-EXP-002](stats.distributions.md#eq-dist-exp-002--exponential-cdf-and-survival-function) Exponential CDF and survival function (register Domain)
 - Registry: [EQ-DIST-EXP-001](../equation-registry.md#eq-dist-exp-001--exponential-pdf-and-log-pdf)
 
 ### EQ-DIST-EXP-002 — Exponential CDF and survival function
@@ -1865,6 +2116,8 @@ Skewness `0` (`nu > 3`), excess kurtosis `6/(nu - 4)` (`nu > 4`; `inf` for
   continuous-functions plot.
 - Source: [REF-ROSS-2019, Chapter 5].
   - [REF-ROSS-2019](../references.md#ref-ross-2019): Sheldon M. Ross. *A First Course in Probability*. 10th edition. Pearson, 2019.
+- Builds on:
+  - [EQ-DIST-EXP-001](stats.distributions.md#eq-dist-exp-001--exponential-pdf-and-log-pdf) Exponential PDF and log-PDF (register Domain)
 - Registry: [EQ-DIST-EXP-002](../equation-registry.md#eq-dist-exp-002--exponential-cdf-and-survival-function)
 
 ### EQ-DIST-EXP-003 — Exponential mean
@@ -1926,6 +2179,9 @@ Skewness `0` (`nu > 3`), excess kurtosis `6/(nu - 4)` (`nu > 4`; `inf` for
 - Source: [REF-JKB-1995, Chapter 27] and [REF-NIST-DISTRIBUTIONS].
   - [REF-JKB-1995](../references.md#ref-jkb-1995): Norman L. Johnson, Samuel Kotz, and N. Balakrishnan. *Continuous Univariate Distributions*, Volume 2. 2nd edition. Wiley, 1995.
   - [REF-NIST-DISTRIBUTIONS](../references.md#ref-nist-distributions): NIST/SEMATECH. *e-Handbook of Statistical Methods*, Section 1.3.6, "Probability Distributions." National Institute of Standards and Technology. [https://www.itl.nist.gov/div898/handbook/eda/section3/eda36.htm](https://www.itl.nist.gov/div898/handbook/eda/section3/eda36.htm).
+- Builds on:
+  - [EQ-DIST-AD-001](stats.distributions.md#eq-dist-ad-001--accurate-value-with-closed-form-derivatives) Accurate value with closed-form derivatives (code `stats.distributions.positive.fisher_f.FisherF.log_pdf` via `stats.distributions.positive.fisher_f.FisherF._variable_log_pdf`)
+  - [EQ-NUM-STIRLING-001](stats.distributions.md#eq-num-stirling-001--stirling-difference-prefactors-for-large-parameters) Stirling-difference prefactors for large parameters (code `stats.distributions.positive.fisher_f.FisherF.log_pdf` via `stats.distributions._special.log_beta_function`)
 - Registry: [EQ-DIST-F-001](../equation-registry.md#eq-dist-f-001--f-density)
 
 ### EQ-DIST-F-002 — F CDF and survival function
@@ -1940,6 +2196,8 @@ Skewness `0` (`nu > 3`), excess kurtosis `6/(nu - 4)` (`nu > 4`; `inf` for
   `stats.distributions.FisherF.quantile`, `stats.distributions.FisherF.isf`.
 - Source: [REF-NIST-DLMF-BETA, Section 8.17].
   - [REF-NIST-DLMF-BETA](../references.md#ref-nist-dlmf-beta): NIST Digital Library of Mathematical Functions, Section 8.17, "Incomplete Beta Functions." National Institute of Standards and Technology. [https://dlmf.nist.gov/8.17](https://dlmf.nist.gov/8.17).
+- Builds on:
+  - [EQ-DIST-INV-001](stats.distributions.md#eq-dist-inv-001--tail-aware-quantile-inversion) Tail-aware quantile inversion (register Meaning)
 - Registry: [EQ-DIST-F-002](../equation-registry.md#eq-dist-f-002--f-cdf-and-survival-function)
 
 ### EQ-DIST-F-003 — F moments
@@ -1965,6 +2223,8 @@ Skewness `0` (`nu > 3`), excess kurtosis `6/(nu - 4)` (`nu > 4`; `inf` for
 - Code: `stats.distributions.FisherF.sample`.
 - Source: [REF-DEVROYE-1986, Chapter IX].
   - [REF-DEVROYE-1986](../references.md#ref-devroye-1986): Luc Devroye. *Non-Uniform Random Variate Generation*. Springer, 1986. DOI: [10.1007/978-1-4613-8643-8](https://doi.org/10.1007/978-1-4613-8643-8).
+- Builds on:
+  - [EQ-DIST-GAM-005](stats.distributions.md#eq-dist-gam-005--marsaglia-tsang-gamma-variates) Marsaglia-Tsang gamma variates (code `stats.distributions.positive.fisher_f.FisherF.sample` via `stats.distributions._continuous.log_standard_gamma_variate`)
 - Registry: [EQ-DIST-F-004](../equation-registry.md#eq-dist-f-004--f-variates)
 
 ## `uncertis.stats.distributions.positive.gamma`
@@ -1983,6 +2243,9 @@ Skewness `0` (`nu > 3`), excess kurtosis `6/(nu - 4)` (`nu > 4`; `inf` for
 - Source: [REF-JKB-1994, Chapter 17] and [REF-NIST-DISTRIBUTIONS].
   - [REF-JKB-1994](../references.md#ref-jkb-1994): Norman L. Johnson, Samuel Kotz, and N. Balakrishnan. *Continuous Univariate Distributions*, Volume 1. 2nd edition. Wiley, 1994.
   - [REF-NIST-DISTRIBUTIONS](../references.md#ref-nist-distributions): NIST/SEMATECH. *e-Handbook of Statistical Methods*, Section 1.3.6, "Probability Distributions." National Institute of Standards and Technology. [https://www.itl.nist.gov/div898/handbook/eda/section3/eda36.htm](https://www.itl.nist.gov/div898/handbook/eda/section3/eda36.htm).
+- Builds on:
+  - [EQ-DIST-AD-001](stats.distributions.md#eq-dist-ad-001--accurate-value-with-closed-form-derivatives) Accurate value with closed-form derivatives (code `stats.distributions.positive.gamma.Gamma.log_pdf` via `stats.distributions._autodiff.with_value`)
+  - [EQ-NUM-STIRLING-001](stats.distributions.md#eq-num-stirling-001--stirling-difference-prefactors-for-large-parameters) Stirling-difference prefactors for large parameters (code `stats.distributions.positive.gamma.Gamma.log_pdf` via `stats.distributions._special.log_gamma_kernel`)
 - Registry: [EQ-DIST-GAM-001](../equation-registry.md#eq-dist-gam-001--gamma-density-shape-rate)
 
 ### EQ-DIST-GAM-002 — Gamma CDF and survival function
@@ -1994,7 +2257,9 @@ Skewness `0` (`nu > 3`), excess kurtosis `6/(nu - 4)` (`nu > 4`; `inf` for
   through the branch that computes the smaller tail directly.
 - Code: `stats.distributions.Gamma.cdf`, `stats.distributions.Gamma.sf`.
 - Source: [REF-NIST-DLMF-GAMMA, Section 8.2].
-  - [REF-NIST-DLMF-GAMMA](../references.md#ref-nist-dlmf-gamma): NIST Digital Library of Mathematical Functions, Chapters 5 and 8, "Gamma Function" and "Incomplete Gamma and Related Functions." National Institute of Standards and Technology. [https://dlmf.nist.gov/8](https://dlmf.nist.gov/8).
+  - [REF-NIST-DLMF-GAMMA](../references.md#ref-nist-dlmf-gamma): NIST Digital Library of Mathematical Functions, Chapters 5 and 8, "Gamma Function" and "Incomplete Gamma and Related Functions." National Institute of Standards and Technology. [Chapter 5](https://dlmf.nist.gov/5) and [Chapter 8](https://dlmf.nist.gov/8).
+- Used by:
+  - [EQ-SENS-HSIC-003](uq.sensitivity.md#eq-sens-hsic-003--gamma-approximation-to-the-null-law-of-n-hsic_b) Gamma approximation to the null law of n HSIC_b (code `uq.sensitivity.hsic._gamma_p_value` via `stats.distributions.positive.gamma.Gamma.sf`)
 - Registry: [EQ-DIST-GAM-002](../equation-registry.md#eq-dist-gam-002--gamma-cdf-and-survival-function)
 
 ### EQ-DIST-GAM-003 — Gamma quantile
@@ -2007,8 +2272,11 @@ Skewness `0` (`nu > 3`), excess kurtosis `6/(nu - 4)` (`nu > 4`; `inf` for
 - Code: `stats.distributions.Gamma.quantile`, `stats.distributions.Gamma.isf`,
   `stats.distributions.ChiSquare.quantile`, `stats.distributions.ChiSquare.isf`.
 - Source: [REF-NIST-DLMF-GAMMA, Section 8.10] and [REF-BRENT-1973, Chapter 4].
-  - [REF-NIST-DLMF-GAMMA](../references.md#ref-nist-dlmf-gamma): NIST Digital Library of Mathematical Functions, Chapters 5 and 8, "Gamma Function" and "Incomplete Gamma and Related Functions." National Institute of Standards and Technology. [https://dlmf.nist.gov/8](https://dlmf.nist.gov/8).
+  - [REF-NIST-DLMF-GAMMA](../references.md#ref-nist-dlmf-gamma): NIST Digital Library of Mathematical Functions, Chapters 5 and 8, "Gamma Function" and "Incomplete Gamma and Related Functions." National Institute of Standards and Technology. [Chapter 5](https://dlmf.nist.gov/5) and [Chapter 8](https://dlmf.nist.gov/8).
   - [REF-BRENT-1973](../references.md#ref-brent-1973): Richard P. Brent. *Algorithms for Minimization without Derivatives*. Prentice-Hall, 1973.
+- Builds on:
+  - [EQ-DIST-INV-001](stats.distributions.md#eq-dist-inv-001--tail-aware-quantile-inversion) Tail-aware quantile inversion (register formula; code `stats.distributions.positive.gamma.Gamma._invert` via `stats.distributions._continuous.solve_tail_quantile`; code `stats.distributions.positive.gamma.Gamma.quantile` via `stats.distributions.positive.gamma.Gamma._invert`)
+  - [EQ-DIST-ISF-001](stats.distributions.md#eq-dist-isf-001--inverse-survival-function) Inverse survival function (code `stats.distributions.positive.gamma.Gamma._invert` via `stats.distributions._continuous.solve_tail_quantile`; code `stats.distributions.positive.gamma.Gamma.quantile` via `stats.distributions.positive.gamma.Gamma._invert`)
 - Registry: [EQ-DIST-GAM-003](../equation-registry.md#eq-dist-gam-003--gamma-quantile)
 
 ### EQ-DIST-GAM-004 — Gamma moments
@@ -2035,6 +2303,9 @@ Skewness `0` (`nu > 3`), excess kurtosis `6/(nu - 4)` (`nu > 4`; `inf` for
 - Code: `stats.distributions.LogNormal.pdf` and `LogNormal.log_pdf`.
 - Source: [REF-NIST-DISTRIBUTIONS, Lognormal Distribution].
   - [REF-NIST-DISTRIBUTIONS](../references.md#ref-nist-distributions): NIST/SEMATECH. *e-Handbook of Statistical Methods*, Section 1.3.6, "Probability Distributions." National Institute of Standards and Technology. [https://www.itl.nist.gov/div898/handbook/eda/section3/eda36.htm](https://www.itl.nist.gov/div898/handbook/eda/section3/eda36.htm).
+- Used by:
+  - [EQ-DIST-LN-002](stats.distributions.md#eq-dist-ln-002--lognormal-cdf-and-survival-function) Lognormal CDF and survival function (register Domain)
+  - [EQ-DIST-LN-004](stats.distributions.md#eq-dist-ln-004--lognormal-moments) Lognormal moments (register Domain)
 - Registry: [EQ-DIST-LN-001](../equation-registry.md#eq-dist-ln-001--lognormal-pdf-and-log-pdf)
 
 ### EQ-DIST-LN-002 — Lognormal CDF and survival function
@@ -2048,6 +2319,8 @@ Skewness `0` (`nu > 3`), excess kurtosis `6/(nu - 4)` (`nu > 4`; `inf` for
 - Source: [REF-NIST-DISTRIBUTIONS], [REF-NIST-DLMF, Section 7.2].
   - [REF-NIST-DISTRIBUTIONS](../references.md#ref-nist-distributions): NIST/SEMATECH. *e-Handbook of Statistical Methods*, Section 1.3.6, "Probability Distributions." National Institute of Standards and Technology. [https://www.itl.nist.gov/div898/handbook/eda/section3/eda36.htm](https://www.itl.nist.gov/div898/handbook/eda/section3/eda36.htm).
   - [REF-NIST-DLMF](../references.md#ref-nist-dlmf): NIST Digital Library of Mathematical Functions, Chapter 7, "Error Functions, Dawson's and Fresnel Integrals." National Institute of Standards and Technology. [https://dlmf.nist.gov/7](https://dlmf.nist.gov/7).
+- Builds on:
+  - [EQ-DIST-LN-001](stats.distributions.md#eq-dist-ln-001--lognormal-pdf-and-log-pdf) Lognormal PDF and log-PDF (register Domain)
 - Registry: [EQ-DIST-LN-002](../equation-registry.md#eq-dist-ln-002--lognormal-cdf-and-survival-function)
 
 ### EQ-DIST-LN-003 — Lognormal quantile and inverse sampling
@@ -2075,6 +2348,8 @@ Skewness `0` (`nu > 3`), excess kurtosis `6/(nu - 4)` (`nu > 4`; `inf` for
 - Code: `stats.distributions.LogNormal.mean` and `LogNormal.variance`.
 - Source: [REF-NIST-DISTRIBUTIONS, Lognormal Distribution].
   - [REF-NIST-DISTRIBUTIONS](../references.md#ref-nist-distributions): NIST/SEMATECH. *e-Handbook of Statistical Methods*, Section 1.3.6, "Probability Distributions." National Institute of Standards and Technology. [https://www.itl.nist.gov/div898/handbook/eda/section3/eda36.htm](https://www.itl.nist.gov/div898/handbook/eda/section3/eda36.htm).
+- Builds on:
+  - [EQ-DIST-LN-001](stats.distributions.md#eq-dist-ln-001--lognormal-pdf-and-log-pdf) Lognormal PDF and log-PDF (register Domain)
 - Registry: [EQ-DIST-LN-004](../equation-registry.md#eq-dist-ln-004--lognormal-moments)
 
 ## `uncertis.stats.distributions.positive.pareto`
@@ -2136,6 +2411,9 @@ Mean `alpha x_m/(alpha-1)` (`alpha > 1`), variance
 - Code: `stats.distributions.Weibull.pdf` and `Weibull.log_pdf`.
 - Source: [REF-NIST-DISTRIBUTIONS, Weibull Distribution].
   - [REF-NIST-DISTRIBUTIONS](../references.md#ref-nist-distributions): NIST/SEMATECH. *e-Handbook of Statistical Methods*, Section 1.3.6, "Probability Distributions." National Institute of Standards and Technology. [https://www.itl.nist.gov/div898/handbook/eda/section3/eda36.htm](https://www.itl.nist.gov/div898/handbook/eda/section3/eda36.htm).
+- Used by:
+  - [EQ-DIST-WEIB-002](stats.distributions.md#eq-dist-weib-002--weibull-cdf-and-survival-function) Weibull CDF and survival function (register Domain)
+  - [EQ-DIST-WEIB-006](stats.distributions.md#eq-dist-weib-006--weibull-hazard) Weibull hazard (register Domain)
 - Registry: [EQ-DIST-WEIB-001](../equation-registry.md#eq-dist-weib-001--weibull-pdf-and-log-pdf)
 
 ### EQ-DIST-WEIB-002 — Weibull CDF and survival function
@@ -2148,6 +2426,8 @@ Mean `alpha x_m/(alpha-1)` (`alpha > 1`), variance
 - Code: `stats.distributions.Weibull.cdf` and `Weibull.sf`.
 - Source: [REF-NIST-DISTRIBUTIONS, Weibull Distribution].
   - [REF-NIST-DISTRIBUTIONS](../references.md#ref-nist-distributions): NIST/SEMATECH. *e-Handbook of Statistical Methods*, Section 1.3.6, "Probability Distributions." National Institute of Standards and Technology. [https://www.itl.nist.gov/div898/handbook/eda/section3/eda36.htm](https://www.itl.nist.gov/div898/handbook/eda/section3/eda36.htm).
+- Builds on:
+  - [EQ-DIST-WEIB-001](stats.distributions.md#eq-dist-weib-001--weibull-pdf-and-log-pdf) Weibull PDF and log-PDF (register Domain)
 - Registry: [EQ-DIST-WEIB-002](../equation-registry.md#eq-dist-weib-002--weibull-cdf-and-survival-function)
 
 ### EQ-DIST-WEIB-003 — Weibull quantile and inverse sampling
@@ -2196,6 +2476,8 @@ Mean `alpha x_m/(alpha-1)` (`alpha > 1`), variance
 - Code: `stats.distributions.Weibull.hazard`.
 - Source: [REF-NIST-DISTRIBUTIONS, Weibull Distribution].
   - [REF-NIST-DISTRIBUTIONS](../references.md#ref-nist-distributions): NIST/SEMATECH. *e-Handbook of Statistical Methods*, Section 1.3.6, "Probability Distributions." National Institute of Standards and Technology. [https://www.itl.nist.gov/div898/handbook/eda/section3/eda36.htm](https://www.itl.nist.gov/div898/handbook/eda/section3/eda36.htm).
+- Builds on:
+  - [EQ-DIST-WEIB-001](stats.distributions.md#eq-dist-weib-001--weibull-pdf-and-log-pdf) Weibull PDF and log-PDF (register Domain)
 - Registry: [EQ-DIST-WEIB-006](../equation-registry.md#eq-dist-weib-006--weibull-hazard)
 
 ## Records placed on other pages

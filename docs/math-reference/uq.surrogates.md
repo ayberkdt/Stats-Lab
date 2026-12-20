@@ -35,7 +35,7 @@ For `f ~ GP(m, k)`, `y_i = f(x_i)`, and a probability measure `pi`:
 - Code: `uq.surrogates.bayesian_quadrature`,
   `uq.surrogates.BayesianQuadratureResult.standard_deviation`.
 - Source: [REF-OHAGAN-1991].
-  - [REF-OHAGAN-1991](../references.md#ref-ohagan-1991): Anthony O'Hagan. "Bayes-Hermite Quadrature." *Journal of Statistical Planning and Inference* 29, 245-260, 1991. Posterior mean and variance of an integral against a Gaussian measure under a Gaussian-process prior on the integrand.
+  - [REF-OHAGAN-1991](../references.md#ref-ohagan-1991): Anthony O'Hagan. "Bayes-Hermite Quadrature." *Journal of Statistical Planning and Inference* 29, 245-260, 1991. Posterior mean and variance of an integral against a Gaussian measure under a Gaussian-process prior on the integrand. DOI: [10.1016/0378-3758(91)90002-v](https://doi.org/10.1016/0378-3758(91)90002-v).
 - Registry: [EQ-SUR-BQ-001](../equation-registry.md#eq-sur-bq-001--bayesian-quadrature-posterior)
 
 ### EQ-SUR-BQ-002 — Squared-exponential kernel integrals, Gaussian measure
@@ -52,7 +52,7 @@ measure both are products over the coordinates, times `sigma_f^2`.
 - Source: [REF-OHAGAN-1991] for the rule; the closed forms are standard
   Gaussian integrals, verified against `numerics.integrate` in
   `tests/test_multifidelity_surrogates.py`.
-  - [REF-OHAGAN-1991](../references.md#ref-ohagan-1991): Anthony O'Hagan. "Bayes-Hermite Quadrature." *Journal of Statistical Planning and Inference* 29, 245-260, 1991. Posterior mean and variance of an integral against a Gaussian measure under a Gaussian-process prior on the integrand.
+  - [REF-OHAGAN-1991](../references.md#ref-ohagan-1991): Anthony O'Hagan. "Bayes-Hermite Quadrature." *Journal of Statistical Planning and Inference* 29, 245-260, 1991. Posterior mean and variance of an integral against a Gaussian measure under a Gaussian-process prior on the integrand. DOI: [10.1016/0378-3758(91)90002-v](https://doi.org/10.1016/0378-3758(91)90002-v).
 - Registry: [EQ-SUR-BQ-002](../equation-registry.md#eq-sur-bq-002--squared-exponential-kernel-integrals-gaussian-measure)
 
 ### EQ-SUR-BQ-003 — Squared-exponential kernel integrals, uniform measure
@@ -98,6 +98,11 @@ the weights `w` by Adam [EQ-OPT-ADAM-002] on mini-batches.
   weight penalty.
   - [REF-LAKSHMINARAYANAN-PRITZEL-BLUNDELL-2017](../references.md#ref-lakshminarayanan-pritzel-blundell-2017): Balaji Lakshminarayanan, Alexander Pritzel, and Charles Blundell. "Simple and Scalable Predictive Uncertainty Estimation using Deep Ensembles." In *Advances in Neural Information Processing Systems 30* (NIPS 2017), 6402-6413, 2017. Networks with a Gaussian mean-variance output trained on the negative log-likelihood (a proper scoring rule) from independent random initializations, combined as a uniformly weighted Gaussian mixture. Preprint: [arXiv:1612.01474](https://arxiv.org/abs/1612.01474).
   - [REF-GOODFELLOW-BENGIO-COURVILLE-2016](../references.md#ref-goodfellow-bengio-courville-2016): Ian Goodfellow, Yoshua Bengio, and Aaron Courville. *Deep Learning*. MIT Press, 2016. ISBN 978-0-262-03561-3. [https://www.deeplearningbook.org](https://www.deeplearningbook.org).
+- Builds on:
+  - [EQ-NN-MLP-001](numerics.md#eq-nn-mlp-001--multilayer-perceptron) Multilayer perceptron (register formula)
+  - [EQ-OPT-ADAM-002](numerics.optimize.md#eq-opt-adam-002--adam-descent-step) Adam descent step (register formula)
+- Used by:
+  - [EQ-SUR-DE-002](uq.surrogates.md#eq-sur-de-002--deep-ensemble-mixture-prediction-and-variance-split) Deep-ensemble mixture prediction and variance split (register Domain)
 - Registry: [EQ-SUR-DE-001](../equation-registry.md#eq-sur-de-001--gaussian-negative-log-likelihood-of-a-mean-variance-network)
 
 ### EQ-SUR-DE-002 — Deep-ensemble mixture prediction and variance split
@@ -119,6 +124,8 @@ the weights `w` by Adam [EQ-OPT-ADAM-002] on mini-batches.
   `uq.surrogates.DeepEnsemble.aleatoric_variance`.
 - Source: [REF-LAKSHMINARAYANAN-PRITZEL-BLUNDELL-2017, Section 2.4].
   - [REF-LAKSHMINARAYANAN-PRITZEL-BLUNDELL-2017](../references.md#ref-lakshminarayanan-pritzel-blundell-2017): Balaji Lakshminarayanan, Alexander Pritzel, and Charles Blundell. "Simple and Scalable Predictive Uncertainty Estimation using Deep Ensembles." In *Advances in Neural Information Processing Systems 30* (NIPS 2017), 6402-6413, 2017. Networks with a Gaussian mean-variance output trained on the negative log-likelihood (a proper scoring rule) from independent random initializations, combined as a uniformly weighted Gaussian mixture. Preprint: [arXiv:1612.01474](https://arxiv.org/abs/1612.01474).
+- Builds on:
+  - [EQ-SUR-DE-001](uq.surrogates.md#eq-sur-de-001--gaussian-negative-log-likelihood-of-a-mean-variance-network) Gaussian negative log-likelihood of a mean-variance network (register Domain)
 - Registry: [EQ-SUR-DE-002](../equation-registry.md#eq-sur-de-002--deep-ensemble-mixture-prediction-and-variance-split)
 
 ## `uncertis.uq.surrogates.gaussian_process`
@@ -132,6 +139,10 @@ the weights `w` by Adam [EQ-OPT-ADAM-002] on mini-batches.
 - Code: `uq.surrogates.kernel_value`.
 - Source: [REF-RASMUSSEN-WILLIAMS-2006, Section 4.2].
   - [REF-RASMUSSEN-WILLIAMS-2006](../references.md#ref-rasmussen-williams-2006): Carl Edward Rasmussen and Christopher K. I. Williams. *Gaussian Processes for Machine Learning*. MIT Press, 2006.
+- Used by:
+  - [EQ-SUR-GP-002](uq.surrogates.md#eq-sur-gp-002--matern-52-ard-kernel) Matern-5/2 ARD kernel (register Domain)
+  - [EQ-SUR-GP-008](uq.surrogates.md#eq-sur-gp-008--matern-32-ard-kernel) Matern-3/2 ARD kernel (register Domain)
+  - [EQ-VAL-KOHEM-002](uq.validation.md#eq-val-kohem-002--joint-likelihood-of-simulator-runs-and-field-data) Joint likelihood of simulator runs and field data (code `uq.validation.koh_emulator.KOHEmulatorCalibration._delta` via `uq.surrogates.gaussian_process.kernel_value`)
 - Registry: [EQ-SUR-GP-001](../equation-registry.md#eq-sur-gp-001--squared-exponential-ard-kernel)
 
 ### EQ-SUR-GP-002 — Matern-5/2 ARD kernel
@@ -144,6 +155,10 @@ the weights `w` by Adam [EQ-OPT-ADAM-002] on mini-batches.
 - Code: `uq.surrogates.kernel_value`.
 - Source: [REF-RASMUSSEN-WILLIAMS-2006, Section 4.2].
   - [REF-RASMUSSEN-WILLIAMS-2006](../references.md#ref-rasmussen-williams-2006): Carl Edward Rasmussen and Christopher K. I. Williams. *Gaussian Processes for Machine Learning*. MIT Press, 2006.
+- Builds on:
+  - [EQ-SUR-GP-001](uq.surrogates.md#eq-sur-gp-001--squared-exponential-ard-kernel) Squared-exponential ARD kernel (register Domain)
+- Used by:
+  - [EQ-VAL-KOHEM-002](uq.validation.md#eq-val-kohem-002--joint-likelihood-of-simulator-runs-and-field-data) Joint likelihood of simulator runs and field data (code `uq.validation.koh_emulator.KOHEmulatorCalibration._delta` via `uq.surrogates.gaussian_process.kernel_value`)
 - Registry: [EQ-SUR-GP-002](../equation-registry.md#eq-sur-gp-002--matern-52-ard-kernel)
 
 ### EQ-SUR-GP-003 — GP predictive mean and variance
@@ -159,6 +174,8 @@ before and de-standardized after.
   `uq.surrogates.GaussianProcessRegression.predict`.
 - Source: [REF-RASMUSSEN-WILLIAMS-2006, Algorithm 2.1].
   - [REF-RASMUSSEN-WILLIAMS-2006](../references.md#ref-rasmussen-williams-2006): Carl Edward Rasmussen and Christopher K. I. Williams. *Gaussian Processes for Machine Learning*. MIT Press, 2006.
+- Used by:
+  - [EQ-DES-BO-006](measurement.design.md#eq-des-bo-006--joint-gp-posterior-draw-on-a-finite-set) Joint GP posterior draw on a finite set (code `measurement.design.bayesian.optimization.gaussian_process_joint_posterior` via `uq.surrogates.gaussian_process.GaussianProcessRegression.predict`)
 - Registry: [EQ-SUR-GP-003](../equation-registry.md#eq-sur-gp-003--gp-predictive-mean-and-variance)
 
 ### EQ-SUR-GP-004 — GP log marginal likelihood and gradient
@@ -177,6 +194,11 @@ exponential) or `(5/3) sigma_f^2 (Delta_i/ell_i)^2 (1 + sqrt(5) r) exp(-sqrt(5) 
   `uq.surrogates.fit_gaussian_process`.
 - Source: [REF-RASMUSSEN-WILLIAMS-2006, Section 5.4].
   - [REF-RASMUSSEN-WILLIAMS-2006](../references.md#ref-rasmussen-williams-2006): Carl Edward Rasmussen and Christopher K. I. Williams. *Gaussian Processes for Machine Learning*. MIT Press, 2006.
+- Builds on:
+  - [EQ-SUR-GP-007](uq.surrogates.md#eq-sur-gp-007--precision-entries-from-the-inverse-cholesky-factor) Precision entries from the inverse Cholesky factor (code `uq.surrogates.gaussian_process.gaussian_process_log_marginal_likelihood` via `uq.surrogates.gaussian_process._inverse_factor_columns`)
+- Used by:
+  - [EQ-REL-AKSS-001](engineering.reliability.md#eq-rel-akss-001--ak-ss-active-learning-on-surrogate-subset-levels) AK-SS: active learning on surrogate subset levels (code `engineering.reliability.ak_subset.ak_ss` via `engineering.reliability.ak_subset.ak_ss.<locals>.fit`; uncertain)
+  - [EQ-SUR-GPX-003](uq.surrogates.md#eq-sur-gpx-003--composite-kernel-log-marginal-likelihood-and-gradient) Composite-kernel log marginal likelihood and gradient (register Meaning)
 - Registry: [EQ-SUR-GP-004](../equation-registry.md#eq-sur-gp-004--gp-log-marginal-likelihood-and-gradient)
 
 ### EQ-SUR-GP-005 — GP closed-form leave-one-out
@@ -241,6 +263,9 @@ number is `||K||_1 ||K^-1||_1`.
   [REF-RASMUSSEN-WILLIAMS-2006, Section 5.4].
   - [REF-GOLUB-VANLOAN-2013](../references.md#ref-golub-vanloan-2013): Gene H. Golub and Charles F. Van Loan. *Matrix Computations*. 4th edition. Johns Hopkins University Press, 2013.
   - [REF-RASMUSSEN-WILLIAMS-2006](../references.md#ref-rasmussen-williams-2006): Carl Edward Rasmussen and Christopher K. I. Williams. *Gaussian Processes for Machine Learning*. MIT Press, 2006.
+- Used by:
+  - [EQ-SUR-GP-004](uq.surrogates.md#eq-sur-gp-004--gp-log-marginal-likelihood-and-gradient) GP log marginal likelihood and gradient (code `uq.surrogates.gaussian_process.gaussian_process_log_marginal_likelihood` via `uq.surrogates.gaussian_process._inverse_factor_columns`)
+  - [EQ-SUR-UK-002](uq.surrogates.md#eq-sur-uk-002--concentrated-kriging-likelihood-and-gradient) Concentrated kriging likelihood and gradient (code `uq.surrogates.pc_kriging._objective` via `uq.surrogates.gaussian_process._inverse_factor_columns`)
 - Registry: [EQ-SUR-GP-007](../equation-registry.md#eq-sur-gp-007--precision-entries-from-the-inverse-cholesky-factor)
 
 ### EQ-SUR-GP-008 — Matern-3/2 ARD kernel
@@ -256,6 +281,10 @@ number is `||K||_1 ||K^-1||_1`.
   (`kernel="matern32"`), `uq.surrogates.fit_universal_kriging`.
 - Source: [REF-RASMUSSEN-WILLIAMS-2006, Section 4.2].
   - [REF-RASMUSSEN-WILLIAMS-2006](../references.md#ref-rasmussen-williams-2006): Carl Edward Rasmussen and Christopher K. I. Williams. *Gaussian Processes for Machine Learning*. MIT Press, 2006.
+- Builds on:
+  - [EQ-SUR-GP-001](uq.surrogates.md#eq-sur-gp-001--squared-exponential-ard-kernel) Squared-exponential ARD kernel (register Domain)
+- Used by:
+  - [EQ-VAL-KOHEM-002](uq.validation.md#eq-val-kohem-002--joint-likelihood-of-simulator-runs-and-field-data) Joint likelihood of simulator runs and field data (code `uq.validation.koh_emulator.KOHEmulatorCalibration._delta` via `uq.surrogates.gaussian_process.kernel_value`)
 - Registry: [EQ-SUR-GP-008](../equation-registry.md#eq-sur-gp-008--matern-32-ard-kernel)
 
 ## `uncertis.uq.surrogates.gp_advanced`
@@ -269,6 +298,8 @@ number is `||K||_1 ||K^-1||_1`.
 - Code: `uq.surrogates.gp_advanced.Kernel`.
 - Source: [REF-RASMUSSEN-WILLIAMS-2006, Section 4.2].
   - [REF-RASMUSSEN-WILLIAMS-2006](../references.md#ref-rasmussen-williams-2006): Carl Edward Rasmussen and Christopher K. I. Williams. *Gaussian Processes for Machine Learning*. MIT Press, 2006.
+- Used by:
+  - [EQ-SUR-GPX-003](uq.surrogates.md#eq-sur-gpx-003--composite-kernel-log-marginal-likelihood-and-gradient) Composite-kernel log marginal likelihood and gradient (register Meaning; code `uq.surrogates.gp_advanced.Kernel.matrix_gradients`)
 - Registry: [EQ-SUR-GPX-001](../equation-registry.md#eq-sur-gpx-001--kernel-algebra-and-exact-kernel-gradients)
 
 ### EQ-SUR-GPX-002 — Periodic, rational-quadratic, linear and white kernels
@@ -291,6 +322,9 @@ number is `||K||_1 ||K^-1||_1`.
 - Code: `uq.surrogates.gp_advanced.fit_kernel_gp`.
 - Source: [REF-RASMUSSEN-WILLIAMS-2006, Section 5.4].
   - [REF-RASMUSSEN-WILLIAMS-2006](../references.md#ref-rasmussen-williams-2006): Carl Edward Rasmussen and Christopher K. I. Williams. *Gaussian Processes for Machine Learning*. MIT Press, 2006.
+- Builds on:
+  - [EQ-SUR-GP-004](uq.surrogates.md#eq-sur-gp-004--gp-log-marginal-likelihood-and-gradient) GP log marginal likelihood and gradient (register Meaning)
+  - [EQ-SUR-GPX-001](uq.surrogates.md#eq-sur-gpx-001--kernel-algebra-and-exact-kernel-gradients) Kernel algebra and exact kernel gradients (register Meaning; code `uq.surrogates.gp_advanced.Kernel.matrix_gradients`)
 - Registry: [EQ-SUR-GPX-003](../equation-registry.md#eq-sur-gpx-003--composite-kernel-log-marginal-likelihood-and-gradient)
 
 ### EQ-SUR-GPX-004 — Derivative kernel blocks
@@ -303,6 +337,8 @@ For `k = s^2 phi(q)`, `q = sum_i (D_i/l_i)^2`, `D = x - y`: `cov(d_i f(x), f(y))
 - Source: [REF-RASMUSSEN-WILLIAMS-2006, Chapter 9], [REF-SOLAK-ETAL-2002].
   - [REF-RASMUSSEN-WILLIAMS-2006](../references.md#ref-rasmussen-williams-2006): Carl Edward Rasmussen and Christopher K. I. Williams. *Gaussian Processes for Machine Learning*. MIT Press, 2006.
   - [REF-SOLAK-ETAL-2002](../references.md#ref-solak-etal-2002): Ercan Solak, Roderick Murray-Smith, William E. Leithead, Douglas J. Leith, and Carl Edward Rasmussen. "Derivative Observations in Gaussian Process Models of Dynamic Systems." In *Advances in Neural Information Processing Systems 15* (NIPS 2002). Cited for joint GP observations of function values and derivatives through the derivative kernel blocks. Record read on the publisher's page on 2026-11-27; no DOI. Page numbers are omitted because the sources disagree. <https://papers.neurips.cc/paper_files/paper/2002/hash/5b8e4fd39d9786228649a8a8bec4e008-Abstract.html>.
+- Used by:
+  - [EQ-SUR-GPX-005](uq.surrogates.md#eq-sur-gpx-005--joint-posterior-of-values-and-gradients) Joint posterior of values and gradients (register formula)
 - Registry: [EQ-SUR-GPX-004](../equation-registry.md#eq-sur-gpx-004--derivative-kernel-blocks)
 
 ### EQ-SUR-GPX-005 — Joint posterior of values and gradients
@@ -315,6 +351,8 @@ For `k = s^2 phi(q)`, `q = sum_i (D_i/l_i)^2`, `D = x - y`: `cov(d_i f(x), f(y))
 - Source: [REF-RASMUSSEN-WILLIAMS-2006, Chapter 9], [REF-SOLAK-ETAL-2002].
   - [REF-RASMUSSEN-WILLIAMS-2006](../references.md#ref-rasmussen-williams-2006): Carl Edward Rasmussen and Christopher K. I. Williams. *Gaussian Processes for Machine Learning*. MIT Press, 2006.
   - [REF-SOLAK-ETAL-2002](../references.md#ref-solak-etal-2002): Ercan Solak, Roderick Murray-Smith, William E. Leithead, Douglas J. Leith, and Carl Edward Rasmussen. "Derivative Observations in Gaussian Process Models of Dynamic Systems." In *Advances in Neural Information Processing Systems 15* (NIPS 2002). Cited for joint GP observations of function values and derivatives through the derivative kernel blocks. Record read on the publisher's page on 2026-11-27; no DOI. Page numbers are omitted because the sources disagree. <https://papers.neurips.cc/paper_files/paper/2002/hash/5b8e4fd39d9786228649a8a8bec4e008-Abstract.html>.
+- Builds on:
+  - [EQ-SUR-GPX-004](uq.surrogates.md#eq-sur-gpx-004--derivative-kernel-blocks) Derivative kernel blocks (register formula)
 - Registry: [EQ-SUR-GPX-005](../equation-registry.md#eq-sur-gpx-005--joint-posterior-of-values-and-gradients)
 
 ### EQ-SUR-GPX-006 — Predictive derivative of a plain GP
@@ -338,6 +376,9 @@ For `k = s^2 phi(q)`, `q = sum_i (D_i/l_i)^2`, `D = x - y`: `cov(d_i f(x), f(y))
 - Source: [REF-QUINONERO-CANDELA-RASMUSSEN-2005], [REF-SNELSON-GHAHRAMANI-2006].
   - [REF-QUINONERO-CANDELA-RASMUSSEN-2005](../references.md#ref-quinonero-candela-rasmussen-2005): Joaquin Quiñonero-Candela and Carl Edward Rasmussen. "A Unifying View of Sparse Approximate Gaussian Process Regression." *Journal of Machine Learning Research* 6(65), 1939-1959, 2005. Cited for the DTC/FITC marginal likelihoods and predictive laws and for the `O(n m^2)` cost of sparse GP regression. Record read on the publisher's page on 2026-11-27; no DOI. <https://www.jmlr.org/papers/v6/quinonero-candela05a.html>.
   - [REF-SNELSON-GHAHRAMANI-2006](../references.md#ref-snelson-ghahramani-2006): Edward Snelson and Zoubin Ghahramani. "Sparse Gaussian Processes using Pseudo-inputs." In *Advances in Neural Information Processing Systems 18* (NIPS 2005), 1257-1264, 2005. Cited for the FITC approximation and gradient-based optimization of pseudo-inputs. Record read on the publisher's page on 2026-11-27; no DOI. <https://papers.nips.cc/paper/2857-sparse-gaussian-processes-using-pseudo-inputs>.
+- Used by:
+  - [EQ-SUR-GPX-008](uq.surrogates.md#eq-sur-gpx-008--collapsed-variational-free-energy-vfe) Collapsed variational free energy (VFE) (register Domain)
+  - [EQ-SUR-GPX-009](uq.surrogates.md#eq-sur-gpx-009--sparse-predictive-law) Sparse predictive law (register Domain)
 - Registry: [EQ-SUR-GPX-007](../equation-registry.md#eq-sur-gpx-007--sparse-gp-prior-with-inducing-variables)
 
 ### EQ-SUR-GPX-008 — Collapsed variational free energy (VFE)
@@ -349,6 +390,8 @@ For `k = s^2 phi(q)`, `q = sum_i (D_i/l_i)^2`, `D = x - y`: `cov(d_i f(x), f(y))
 - Code: `uq.surrogates.gp_advanced.fit_sparse_gp`.
 - Source: [REF-TITSIAS-2009].
   - [REF-TITSIAS-2009](../references.md#ref-titsias-2009): Michalis K. Titsias. "Variational Learning of Inducing Variables in Sparse Gaussian Processes." *Proceedings of the 12th International Conference on Artificial Intelligence and Statistics (AISTATS)*, PMLR 5, 567-574, 2009. Cited for the collapsed variational free-energy bound and the sparse predictive law. Record read on the publisher's page on 2026-11-27; no DOI. <https://proceedings.mlr.press/v5/titsias09a.html>.
+- Builds on:
+  - [EQ-SUR-GPX-007](uq.surrogates.md#eq-sur-gpx-007--sparse-gp-prior-with-inducing-variables) Sparse GP prior with inducing variables (register Domain)
 - Registry: [EQ-SUR-GPX-008](../equation-registry.md#eq-sur-gpx-008--collapsed-variational-free-energy-vfe)
 
 ### EQ-SUR-GPX-009 — Sparse predictive law
@@ -361,6 +404,8 @@ For `k = s^2 phi(q)`, `q = sum_i (D_i/l_i)^2`, `D = x - y`: `cov(d_i f(x), f(y))
 - Source: [REF-TITSIAS-2009], [REF-QUINONERO-CANDELA-RASMUSSEN-2005].
   - [REF-TITSIAS-2009](../references.md#ref-titsias-2009): Michalis K. Titsias. "Variational Learning of Inducing Variables in Sparse Gaussian Processes." *Proceedings of the 12th International Conference on Artificial Intelligence and Statistics (AISTATS)*, PMLR 5, 567-574, 2009. Cited for the collapsed variational free-energy bound and the sparse predictive law. Record read on the publisher's page on 2026-11-27; no DOI. <https://proceedings.mlr.press/v5/titsias09a.html>.
   - [REF-QUINONERO-CANDELA-RASMUSSEN-2005](../references.md#ref-quinonero-candela-rasmussen-2005): Joaquin Quiñonero-Candela and Carl Edward Rasmussen. "A Unifying View of Sparse Approximate Gaussian Process Regression." *Journal of Machine Learning Research* 6(65), 1939-1959, 2005. Cited for the DTC/FITC marginal likelihoods and predictive laws and for the `O(n m^2)` cost of sparse GP regression. Record read on the publisher's page on 2026-11-27; no DOI. <https://www.jmlr.org/papers/v6/quinonero-candela05a.html>.
+- Builds on:
+  - [EQ-SUR-GPX-007](uq.surrogates.md#eq-sur-gpx-007--sparse-gp-prior-with-inducing-variables) Sparse GP prior with inducing variables (register Domain)
 - Registry: [EQ-SUR-GPX-009](../equation-registry.md#eq-sur-gpx-009--sparse-predictive-law)
 
 ### EQ-SUR-GPX-010 — Sparse versus exact cost model
@@ -407,6 +452,8 @@ With `L = sum_m a_m d^m/dx^m`, `D_m = d^m k/d D^m = s^2 (-1/l)^m He_m(D/l) exp(-
 - Source: [REF-JIDLING-ETAL-2017], [REF-RAISSI-ETAL-2017].
   - [REF-JIDLING-ETAL-2017](../references.md#ref-jidling-etal-2017): Carl Jidling, Niklas Wahlström, Adrian Wills, and Thomas B. Schön. "Linearly Constrained Gaussian Processes." In *Advances in Neural Information Processing Systems 30* (NIPS 2017), 1215-1224, 2017. Cited for Gaussian-process priors under linear operator constraints and the induced cross-covariances. Proceedings page read on 2026-11-27; preprint record checked against DataCite. Metadata checked against Crossref (2026-11-26). DOI: [10.48550/arXiv.1703.00787](https://doi.org/10.48550/arXiv.1703.00787).
   - [REF-RAISSI-ETAL-2017](../references.md#ref-raissi-etal-2017): Maziar Raissi, Paris Perdikaris, and George Em Karniadakis. "Machine learning of linear differential equations using Gaussian processes." *Journal of Computational Physics* 348, 683-693, 2017. Cited for GP priors on `u` with observations of `L u` for a linear differential operator `L` and the closed-form operator-transformed kernels. Metadata checked against Crossref (2026-11-26). DOI: [10.1016/j.jcp.2017.07.050](https://doi.org/10.1016/j.jcp.2017.07.050).
+- Used by:
+  - [EQ-SUR-GPX-014](uq.surrogates.md#eq-sur-gpx-014--posterior-of-u-from-observations-of-l-u) Posterior of u from observations of L u (register formula)
 - Registry: [EQ-SUR-GPX-013](../equation-registry.md#eq-sur-gpx-013--operator-transformed-squared-exponential-covariances)
 
 ### EQ-SUR-GPX-014 — Posterior of u from observations of L u
@@ -419,6 +466,8 @@ With `L = sum_m a_m d^m/dx^m`, `D_m = d^m k/d D^m = s^2 (-1/l)^m He_m(D/l) exp(-
 - Source: [REF-JIDLING-ETAL-2017], [REF-RAISSI-ETAL-2017].
   - [REF-JIDLING-ETAL-2017](../references.md#ref-jidling-etal-2017): Carl Jidling, Niklas Wahlström, Adrian Wills, and Thomas B. Schön. "Linearly Constrained Gaussian Processes." In *Advances in Neural Information Processing Systems 30* (NIPS 2017), 1215-1224, 2017. Cited for Gaussian-process priors under linear operator constraints and the induced cross-covariances. Proceedings page read on 2026-11-27; preprint record checked against DataCite. Metadata checked against Crossref (2026-11-26). DOI: [10.48550/arXiv.1703.00787](https://doi.org/10.48550/arXiv.1703.00787).
   - [REF-RAISSI-ETAL-2017](../references.md#ref-raissi-etal-2017): Maziar Raissi, Paris Perdikaris, and George Em Karniadakis. "Machine learning of linear differential equations using Gaussian processes." *Journal of Computational Physics* 348, 683-693, 2017. Cited for GP priors on `u` with observations of `L u` for a linear differential operator `L` and the closed-form operator-transformed kernels. Metadata checked against Crossref (2026-11-26). DOI: [10.1016/j.jcp.2017.07.050](https://doi.org/10.1016/j.jcp.2017.07.050).
+- Builds on:
+  - [EQ-SUR-GPX-013](uq.surrogates.md#eq-sur-gpx-013--operator-transformed-squared-exponential-covariances) Operator-transformed squared-exponential covariances (register formula)
 - Registry: [EQ-SUR-GPX-014](../equation-registry.md#eq-sur-gpx-014--posterior-of-u-from-observations-of-l-u)
 
 ## `uncertis.uq.surrogates.gp_anomaly`
@@ -466,7 +515,7 @@ Gaussian: `-log p(y_t) = 1/2 log(2 pi s_t^2) + z_t^2 / 2`. Student-t with `nu` d
 - Code: `uq.surrogates.gp_anomaly.conformal_threshold`.
 - Source: [REF-VOVK-GAMMERMAN-SHAFER-2005], [REF-LEI-ETAL-2018].
   - [REF-VOVK-GAMMERMAN-SHAFER-2005](../references.md#ref-vovk-gammerman-shafer-2005): Vladimir Vovk, Alex Gammerman, and Glenn Shafer. *Algorithmic Learning in a Random World*. Springer, 2005.
-  - [REF-LEI-ETAL-2018](../references.md#ref-lei-etal-2018): Jing Lei, Max G'Sell, Alessandro Rinaldo, Ryan J. Tibshirani, and Larry Wasserman. "Distribution-Free Predictive Inference for Regression." *Journal of the American Statistical Association* 113(523), 1094-1111, 2018.
+  - [REF-LEI-ETAL-2018](../references.md#ref-lei-etal-2018): Jing Lei, Max G'Sell, Alessandro Rinaldo, Ryan J. Tibshirani, and Larry Wasserman. "Distribution-Free Predictive Inference for Regression." *Journal of the American Statistical Association* 113(523), 1094-1111, 2018. DOI: [10.1080/01621459.2017.1307116](https://doi.org/10.1080/01621459.2017.1307116).
 - Registry: [EQ-SUR-GPANOM-004](../equation-registry.md#eq-sur-gpanom-004--split-conformal-alarm-threshold)
 
 ### EQ-SUR-GPANOM-005 — Analytic Gaussian and Student-t alarm thresholds
@@ -490,7 +539,7 @@ Gaussian: `-log p(y_t) = 1/2 log(2 pi s_t^2) + z_t^2 / 2`. Student-t with `nu` d
 - Code: `uq.surrogates.gp_anomaly.fit_nominal_model`.
 - Source: [REF-LANGE-LITTLE-TAYLOR-1989], [REF-DEMPSTER-LAIRD-RUBIN-1977].
   - [REF-LANGE-LITTLE-TAYLOR-1989](../references.md#ref-lange-little-taylor-1989): Kenneth L. Lange, Roderick J. A. Little, and Jeremy M. G. Taylor. "Robust Statistical Modeling Using the t Distribution." *Journal of the American Statistical Association* 84(408), 881-896, 1989.
-  - [REF-DEMPSTER-LAIRD-RUBIN-1977](../references.md#ref-dempster-laird-rubin-1977): A. P. Dempster, N. M. Laird, and D. B. Rubin. "Maximum Likelihood from Incomplete Data via the EM Algorithm." *Journal of the Royal Statistical Society: Series B (Methodological)* 39(1), 1-38, 1977. JSTOR 2984875.
+  - [REF-DEMPSTER-LAIRD-RUBIN-1977](../references.md#ref-dempster-laird-rubin-1977): A. P. Dempster, N. M. Laird, and D. B. Rubin. "Maximum Likelihood from Incomplete Data via the EM Algorithm." *Journal of the Royal Statistical Society: Series B (Methodological)* 39(1), 1-38, 1977. JSTOR 2984875. DOI: [10.1111/j.2517-6161.1977.tb01600.x](https://doi.org/10.1111/j.2517-6161.1977.tb01600.x).
 - Registry: [EQ-SUR-GPANOM-006](../equation-registry.md#eq-sur-gpanom-006--student-t-observation-noise-by-em-outlier-robust-training)
 
 ### EQ-SUR-GPANOM-007 — Sliding-window Cholesky update in `O(w^2)`
@@ -529,7 +578,7 @@ Channel: `y_i = sum_j a_j sin(2 pi j t_i / P + phi_j) + x_i + e_i`, with `x` a M
 - Code: `uq.surrogates.gp_bayes.fit_bayesian_gp`.
 - Source: [REF-RASMUSSEN-WILLIAMS-2006], [REF-NEAL-2003].
   - [REF-RASMUSSEN-WILLIAMS-2006](../references.md#ref-rasmussen-williams-2006): Carl Edward Rasmussen and Christopher K. I. Williams. *Gaussian Processes for Machine Learning*. MIT Press, 2006.
-  - [REF-NEAL-2003](../references.md#ref-neal-2003): Radford M. Neal. "Slice Sampling." *The Annals of Statistics* 31(3), 705-767, 2003. Univariate slice sampling with the stepping-out (Figure 3) and shrinkage (Figure 5) procedures.
+  - [REF-NEAL-2003](../references.md#ref-neal-2003): Radford M. Neal. "Slice Sampling." *The Annals of Statistics* 31(3), 705-767, 2003. Univariate slice sampling with the stepping-out (Figure 3) and shrinkage (Figure 5) procedures. DOI: [10.1214/aos/1056562461](https://doi.org/10.1214/aos/1056562461).
 - Registry: [EQ-SUR-GPB-001](../equation-registry.md#eq-sur-gpb-001--hyperparameter-posterior-of-a-gaussian-process)
 
 ### EQ-SUR-GPB-002 — Posterior predictive mixture of a Bayesian GP
@@ -552,6 +601,10 @@ Channel: `y_i = sum_j a_j sin(2 pi j t_i / P + phi_j) + x_i + e_i`, with `x` a M
 - Code: `uq.surrogates.gp_bayes.validate_emulator_moments`.
 - Source: [REF-BASTOS-OHAGAN-2009].
   - [REF-BASTOS-OHAGAN-2009](../references.md#ref-bastos-ohagan-2009): Leonardo S. Bastos and Anthony O'Hagan. "Diagnostics for Gaussian Process Emulators." *Technometrics* 51(4), 425-438, 2009. Cited for the individual standardized errors, the Mahalanobis distance with its scaled-F reference law, and the pivoted-Cholesky errors used to validate a Gaussian-process emulator. Metadata checked against Crossref (2026-11-26). DOI: [10.1198/TECH.2009.08019](https://doi.org/10.1198/TECH.2009.08019).
+- Builds on:
+  - [EQ-SUR-GPB-004](uq.surrogates.md#eq-sur-gpb-004--pivoted-cholesky-errors) Pivoted-Cholesky errors (code `uq.surrogates.gp_bayes.validate_emulator_moments` via `uq.surrogates.gp_bayes._pivoted_errors`)
+- Used by:
+  - [EQ-SUR-NARGP-007](uq.surrogates.md#eq-sur-nargp-007--top-level-emulator-validation-from-propagated-moments) Top-level emulator validation from propagated moments (register formula)
 - Registry: [EQ-SUR-GPB-003](../equation-registry.md#eq-sur-gpb-003--mahalanobis-distance-of-validation-errors-and-its-reference-law)
 
 ### EQ-SUR-GPB-004 — Pivoted-Cholesky errors
@@ -563,6 +616,10 @@ Channel: `y_i = sum_j a_j sin(2 pi j t_i / P + phi_j) + x_i + e_i`, with `x` a M
 - Code: `uq.surrogates.gp_bayes.validate_emulator_moments`.
 - Source: [REF-BASTOS-OHAGAN-2009].
   - [REF-BASTOS-OHAGAN-2009](../references.md#ref-bastos-ohagan-2009): Leonardo S. Bastos and Anthony O'Hagan. "Diagnostics for Gaussian Process Emulators." *Technometrics* 51(4), 425-438, 2009. Cited for the individual standardized errors, the Mahalanobis distance with its scaled-F reference law, and the pivoted-Cholesky errors used to validate a Gaussian-process emulator. Metadata checked against Crossref (2026-11-26). DOI: [10.1198/TECH.2009.08019](https://doi.org/10.1198/TECH.2009.08019).
+- Used by:
+  - [EQ-SUR-GPB-003](uq.surrogates.md#eq-sur-gpb-003--mahalanobis-distance-of-validation-errors-and-its-reference-law) Mahalanobis distance of validation errors and its reference law (code `uq.surrogates.gp_bayes.validate_emulator_moments` via `uq.surrogates.gp_bayes._pivoted_errors`)
+  - [EQ-SUR-GPB-005](uq.surrogates.md#eq-sur-gpb-005--credible-interval-coverage-of-validation-outputs) Credible-interval coverage of validation outputs (code `uq.surrogates.gp_bayes.validate_emulator_moments` via `uq.surrogates.gp_bayes._pivoted_errors`)
+  - [EQ-SUR-NARGP-007](uq.surrogates.md#eq-sur-nargp-007--top-level-emulator-validation-from-propagated-moments) Top-level emulator validation from propagated moments (register formula)
 - Registry: [EQ-SUR-GPB-004](../equation-registry.md#eq-sur-gpb-004--pivoted-cholesky-errors)
 
 ### EQ-SUR-GPB-005 — Credible-interval coverage of validation outputs
@@ -574,6 +631,10 @@ Channel: `y_i = sum_j a_j sin(2 pi j t_i / P + phi_j) + x_i + e_i`, with `x` a M
 - Code: `uq.surrogates.gp_bayes.validate_emulator_moments`.
 - Source: [REF-BASTOS-OHAGAN-2009].
   - [REF-BASTOS-OHAGAN-2009](../references.md#ref-bastos-ohagan-2009): Leonardo S. Bastos and Anthony O'Hagan. "Diagnostics for Gaussian Process Emulators." *Technometrics* 51(4), 425-438, 2009. Cited for the individual standardized errors, the Mahalanobis distance with its scaled-F reference law, and the pivoted-Cholesky errors used to validate a Gaussian-process emulator. Metadata checked against Crossref (2026-11-26). DOI: [10.1198/TECH.2009.08019](https://doi.org/10.1198/TECH.2009.08019).
+- Builds on:
+  - [EQ-SUR-GPB-004](uq.surrogates.md#eq-sur-gpb-004--pivoted-cholesky-errors) Pivoted-Cholesky errors (code `uq.surrogates.gp_bayes.validate_emulator_moments` via `uq.surrogates.gp_bayes._pivoted_errors`)
+- Used by:
+  - [EQ-SUR-NARGP-007](uq.surrogates.md#eq-sur-nargp-007--top-level-emulator-validation-from-propagated-moments) Top-level emulator validation from propagated moments (register formula)
 - Registry: [EQ-SUR-GPB-005](../equation-registry.md#eq-sur-gpb-005--credible-interval-coverage-of-validation-outputs)
 
 ### EQ-SUR-GPB-006 — Sobol indices on GP posterior sample paths
@@ -587,7 +648,7 @@ Channel: `y_i = sum_j a_j sin(2 pi j t_i / P + phi_j) + x_i + e_i`, with `x` a M
   - [REF-OAKLEY-OHAGAN-2004](../references.md#ref-oakley-ohagan-2004): Jeremy E. Oakley and Anthony O'Hagan. "Probabilistic Sensitivity Analysis of Complex Models: A Bayesian Approach." *Journal of the Royal Statistical Society: Series B* 66(3), 751-769, 2004. Cited for variance-based sensitivity analysis of a Gaussian-process emulator with the emulator uncertainty propagated to the indices. Metadata checked against Crossref (2026-11-26). DOI: [10.1111/j.1467-9868.2004.05304.x](https://doi.org/10.1111/j.1467-9868.2004.05304.x).
   - [REF-MARREL-ETAL-2009](../references.md#ref-marrel-etal-2009): Amandine Marrel, Bertrand Iooss, Beatrice Laurent, and Olivier Roustant. "Calculations of Sobol Indices for the Gaussian Process Metamodel." *Reliability Engineering & System Safety* 94(3), 742-751, 2009. Cited for computing Sobol indices on Gaussian-process sample paths to obtain a distribution of each index. Metadata checked against Crossref (2026-11-26). DOI: [10.1016/j.ress.2008.07.008](https://doi.org/10.1016/j.ress.2008.07.008).
   - [REF-SALTELLI-2010](../references.md#ref-saltelli-2010): Andrea Saltelli, Paola Annoni, Ivano Azzini, Francesca Campolongo, Marco Ratto, and Stefano Tarantola. "Variance Based Sensitivity Analysis of Model Output: Design and Estimator for the Total Sensitivity Index." *Computer Physics Communications* 181(2), 259-270, 2010. DOI: [10.1016/j.cpc.2009.09.018](https://doi.org/10.1016/j.cpc.2009.09.018).
-  - [REF-JANSEN-1999](../references.md#ref-jansen-1999): Michiel J. W. Jansen. "Analysis of Variance Designs for Model Output." *Computer Physics Communications* 117(1-2), 35-43, 1999.
+  - [REF-JANSEN-1999](../references.md#ref-jansen-1999): Michiel J. W. Jansen. "Analysis of Variance Designs for Model Output." *Computer Physics Communications* 117(1-2), 35-43, 1999. DOI: [10.1016/s0010-4655(98)00154-4](https://doi.org/10.1016/s0010-4655(98)00154-4).
 - Registry: [EQ-SUR-GPB-006](../equation-registry.md#eq-sur-gpb-006--sobol-indices-on-gp-posterior-sample-paths)
 
 ### EQ-SUR-GPB-007 — Laplace approximation of the GP classification posterior
@@ -668,6 +729,9 @@ Channel: `y_i = sum_j a_j sin(2 pi j t_i / P + phi_j) + x_i + e_i`, with `x` a M
 - Code: `uq.surrogates.latent_force.lfm_mean`.
 - Source: [REF-ALVAREZ-LUENGO-LAWRENCE-2013].
   - [REF-ALVAREZ-LUENGO-LAWRENCE-2013](../references.md#ref-alvarez-luengo-lawrence-2013): Mauricio A. Alvarez, David Luengo, and Neil D. Lawrence. "Linear Latent Force Models Using Gaussian Processes." *IEEE Transactions on Pattern Analysis and Machine Intelligence* 35(11), 2693-2705, 2013. Cited for the latent force model (a linear ODE driven by a Gaussian-process force) and its induced covariance functions. Metadata checked against Crossref (2026-11-27). DOI: [10.1109/tpami.2013.86](https://doi.org/10.1109/tpami.2013.86).
+- Builds on:
+  - [EQ-SUR-LFM-002](uq.surrogates.md#eq-sur-lfm-002--output-force-covariance-erf-form) Output-force covariance (erf form) (register Meaning)
+  - [EQ-SUR-LFM-003](uq.surrogates.md#eq-sur-lfm-003--output-output-covariance-four-erf-pairs) Output-output covariance (four erf pairs) (register Meaning)
 - Registry: [EQ-SUR-LFM-001](../equation-registry.md#eq-sur-lfm-001--first-order-latent-force-model-and-its-mean)
 
 ### EQ-SUR-LFM-002 — Output-force covariance (erf form)
@@ -679,6 +743,12 @@ Channel: `y_i = sum_j a_j sin(2 pi j t_i / P + phi_j) + x_i + e_i`, with `x` a M
 - Code: `uq.surrogates.latent_force.lfm_force_covariance`.
 - Source: [REF-ALVAREZ-LUENGO-LAWRENCE-2013].
   - [REF-ALVAREZ-LUENGO-LAWRENCE-2013](../references.md#ref-alvarez-luengo-lawrence-2013): Mauricio A. Alvarez, David Luengo, and Neil D. Lawrence. "Linear Latent Force Models Using Gaussian Processes." *IEEE Transactions on Pattern Analysis and Machine Intelligence* 35(11), 2693-2705, 2013. Cited for the latent force model (a linear ODE driven by a Gaussian-process force) and its induced covariance functions. Metadata checked against Crossref (2026-11-27). DOI: [10.1109/tpami.2013.86](https://doi.org/10.1109/tpami.2013.86).
+- Builds on:
+  - [EQ-SUR-LFM-005](uq.surrogates.md#eq-sur-lfm-005--posterior-of-the-outputs-and-of-the-latent-force) Posterior of the outputs and of the latent force (register Meaning)
+- Used by:
+  - [EQ-SUR-LFM-001](uq.surrogates.md#eq-sur-lfm-001--first-order-latent-force-model-and-its-mean) First-order latent force model and its mean (register Meaning)
+  - [EQ-SUR-LFM-003](uq.surrogates.md#eq-sur-lfm-003--output-output-covariance-four-erf-pairs) Output-output covariance (four erf pairs) (register Domain, Meaning)
+  - [EQ-SUR-LFM-005](uq.surrogates.md#eq-sur-lfm-005--posterior-of-the-outputs-and-of-the-latent-force) Posterior of the outputs and of the latent force (register formula)
 - Registry: [EQ-SUR-LFM-002](../equation-registry.md#eq-sur-lfm-002--output-force-covariance-erf-form)
 
 ### EQ-SUR-LFM-003 — Output-output covariance (four erf pairs)
@@ -690,6 +760,12 @@ With `s = sqrt(2) l`, `P(E, a, b) = e^E (erf(a) + erf(b))`: `Cov(y_d(t), y_d'(t'
 - Code: `uq.surrogates.latent_force.lfm_output_covariance`.
 - Source: [REF-ALVAREZ-LUENGO-LAWRENCE-2013].
   - [REF-ALVAREZ-LUENGO-LAWRENCE-2013](../references.md#ref-alvarez-luengo-lawrence-2013): Mauricio A. Alvarez, David Luengo, and Neil D. Lawrence. "Linear Latent Force Models Using Gaussian Processes." *IEEE Transactions on Pattern Analysis and Machine Intelligence* 35(11), 2693-2705, 2013. Cited for the latent force model (a linear ODE driven by a Gaussian-process force) and its induced covariance functions. Metadata checked against Crossref (2026-11-27). DOI: [10.1109/tpami.2013.86](https://doi.org/10.1109/tpami.2013.86).
+- Builds on:
+  - [EQ-SUR-LFM-002](uq.surrogates.md#eq-sur-lfm-002--output-force-covariance-erf-form) Output-force covariance (erf form) (register Domain, Meaning)
+- Used by:
+  - [EQ-SUR-LFM-001](uq.surrogates.md#eq-sur-lfm-001--first-order-latent-force-model-and-its-mean) First-order latent force model and its mean (register Meaning)
+  - [EQ-SUR-LFM-004](uq.surrogates.md#eq-sur-lfm-004--latent-force-marginal-likelihood-and-exact-gradient) Latent force marginal likelihood and exact gradient (register Domain; code `uq.surrogates.latent_force._joint_covariance` via `uq.surrogates.latent_force._output_tilde`; code `uq.surrogates.latent_force._output_tilde_grad` via `uq.surrogates.latent_force._exp_erfc`)
+  - [EQ-SUR-LFM-005](uq.surrogates.md#eq-sur-lfm-005--posterior-of-the-outputs-and-of-the-latent-force) Posterior of the outputs and of the latent force (register formula)
 - Registry: [EQ-SUR-LFM-003](../equation-registry.md#eq-sur-lfm-003--output-output-covariance-four-erf-pairs)
 
 ### EQ-SUR-LFM-004 — Latent force marginal likelihood and exact gradient
@@ -702,6 +778,8 @@ With `s = sqrt(2) l`, `P(E, a, b) = e^E (erf(a) + erf(b))`: `Cov(y_d(t), y_d'(t'
 - Source: [REF-ALVAREZ-LUENGO-LAWRENCE-2013], [REF-RASMUSSEN-WILLIAMS-2006].
   - [REF-ALVAREZ-LUENGO-LAWRENCE-2013](../references.md#ref-alvarez-luengo-lawrence-2013): Mauricio A. Alvarez, David Luengo, and Neil D. Lawrence. "Linear Latent Force Models Using Gaussian Processes." *IEEE Transactions on Pattern Analysis and Machine Intelligence* 35(11), 2693-2705, 2013. Cited for the latent force model (a linear ODE driven by a Gaussian-process force) and its induced covariance functions. Metadata checked against Crossref (2026-11-27). DOI: [10.1109/tpami.2013.86](https://doi.org/10.1109/tpami.2013.86).
   - [REF-RASMUSSEN-WILLIAMS-2006](../references.md#ref-rasmussen-williams-2006): Carl Edward Rasmussen and Christopher K. I. Williams. *Gaussian Processes for Machine Learning*. MIT Press, 2006.
+- Builds on:
+  - [EQ-SUR-LFM-003](uq.surrogates.md#eq-sur-lfm-003--output-output-covariance-four-erf-pairs) Output-output covariance (four erf pairs) (register Domain; code `uq.surrogates.latent_force._joint_covariance` via `uq.surrogates.latent_force._output_tilde`; code `uq.surrogates.latent_force._output_tilde_grad` via `uq.surrogates.latent_force._exp_erfc`)
 - Registry: [EQ-SUR-LFM-004](../equation-registry.md#eq-sur-lfm-004--latent-force-marginal-likelihood-and-exact-gradient)
 
 ### EQ-SUR-LFM-005 — Posterior of the outputs and of the latent force
@@ -714,6 +792,11 @@ With `s = sqrt(2) l`, `P(E, a, b) = e^E (erf(a) + erf(b))`: `Cov(y_d(t), y_d'(t'
 - Source: [REF-RASMUSSEN-WILLIAMS-2006], [REF-ALVAREZ-LUENGO-LAWRENCE-2013].
   - [REF-RASMUSSEN-WILLIAMS-2006](../references.md#ref-rasmussen-williams-2006): Carl Edward Rasmussen and Christopher K. I. Williams. *Gaussian Processes for Machine Learning*. MIT Press, 2006.
   - [REF-ALVAREZ-LUENGO-LAWRENCE-2013](../references.md#ref-alvarez-luengo-lawrence-2013): Mauricio A. Alvarez, David Luengo, and Neil D. Lawrence. "Linear Latent Force Models Using Gaussian Processes." *IEEE Transactions on Pattern Analysis and Machine Intelligence* 35(11), 2693-2705, 2013. Cited for the latent force model (a linear ODE driven by a Gaussian-process force) and its induced covariance functions. Metadata checked against Crossref (2026-11-27). DOI: [10.1109/tpami.2013.86](https://doi.org/10.1109/tpami.2013.86).
+- Builds on:
+  - [EQ-SUR-LFM-002](uq.surrogates.md#eq-sur-lfm-002--output-force-covariance-erf-form) Output-force covariance (erf form) (register formula)
+  - [EQ-SUR-LFM-003](uq.surrogates.md#eq-sur-lfm-003--output-output-covariance-four-erf-pairs) Output-output covariance (four erf pairs) (register formula)
+- Used by:
+  - [EQ-SUR-LFM-002](uq.surrogates.md#eq-sur-lfm-002--output-force-covariance-erf-form) Output-force covariance (erf form) (register Meaning)
 - Registry: [EQ-SUR-LFM-005](../equation-registry.md#eq-sur-lfm-005--posterior-of-the-outputs-and-of-the-latent-force)
 
 ### EQ-SUR-LFM-006 — Matern force as a linear SDE
@@ -780,6 +863,8 @@ given `z_t - rho_(t-1) z_(t-1)(D_t)`:
   [REF-LE-GRATIET-GARNIER-2014] (recursive formulation).
   - [REF-KENNEDY-OHAGAN-2000](../references.md#ref-kennedy-ohagan-2000): Marc C. Kennedy and Anthony O'Hagan. "Predicting the Output from a Complex Computer Code When Fast Approximations Are Available." *Biometrika* 87(1), 1-13, 2000. The first-order autoregressive model `Z_t(x) = rho_(t-1) Z_(t-1)(x) + delta_t(x)` linking computer codes of increasing fidelity through independent Gaussian-process discrepancies. DOI: [10.1093/biomet/87.1.1](https://doi.org/10.1093/biomet/87.1.1).
   - [REF-LE-GRATIET-GARNIER-2014](../references.md#ref-le-gratiet-garnier-2014): Loic Le Gratiet and Josselin Garnier. "Recursive Co-Kriging Model for Design of Computer Experiments with Multiple Levels of Fidelity." *International Journal for Uncertainty Quantification*, 2014. On nested designs the autoregressive co-kriging model of `s` levels splits into `s` independent kriging problems whose predictors are combined recursively and reproduce the joint co-kriging predictor. Preprint: [arXiv:1210.0686](https://arxiv.org/abs/1210.0686).
+- Used by:
+  - [EQ-SUR-NARGP-001](uq.surrogates.md#eq-sur-nargp-001--nonlinear-autoregressive-fidelity-recursion) Nonlinear autoregressive fidelity recursion (register formula)
 - Registry: [EQ-SUR-MF-001](../equation-registry.md#eq-sur-mf-001--recursive-ar1-co-kriging-predictor)
 
 ### EQ-SUR-MF-002 — Generalized least-squares scale factor
@@ -798,6 +883,9 @@ maximize the concentrated likelihood [EQ-SUR-UK-001], [EQ-SUR-UK-002].
 - Source: [REF-LE-GRATIET-GARNIER-2014] and [REF-KENNEDY-OHAGAN-2000].
   - [REF-LE-GRATIET-GARNIER-2014](../references.md#ref-le-gratiet-garnier-2014): Loic Le Gratiet and Josselin Garnier. "Recursive Co-Kriging Model for Design of Computer Experiments with Multiple Levels of Fidelity." *International Journal for Uncertainty Quantification*, 2014. On nested designs the autoregressive co-kriging model of `s` levels splits into `s` independent kriging problems whose predictors are combined recursively and reproduce the joint co-kriging predictor. Preprint: [arXiv:1210.0686](https://arxiv.org/abs/1210.0686).
   - [REF-KENNEDY-OHAGAN-2000](../references.md#ref-kennedy-ohagan-2000): Marc C. Kennedy and Anthony O'Hagan. "Predicting the Output from a Complex Computer Code When Fast Approximations Are Available." *Biometrika* 87(1), 1-13, 2000. The first-order autoregressive model `Z_t(x) = rho_(t-1) Z_(t-1)(x) + delta_t(x)` linking computer codes of increasing fidelity through independent Gaussian-process discrepancies. DOI: [10.1093/biomet/87.1.1](https://doi.org/10.1093/biomet/87.1.1).
+- Builds on:
+  - [EQ-SUR-UK-001](uq.surrogates.md#eq-sur-uk-001--universal-kriging-trend-and-process-variance) Universal kriging trend and process variance (register formula)
+  - [EQ-SUR-UK-002](uq.surrogates.md#eq-sur-uk-002--concentrated-kriging-likelihood-and-gradient) Concentrated kriging likelihood and gradient (register formula)
 - Registry: [EQ-SUR-MF-002](../equation-registry.md#eq-sur-mf-002--generalized-least-squares-scale-factor)
 
 ## `uncertis.uq.surrogates.nonlinear_multifidelity`
@@ -815,6 +903,9 @@ maximize the concentrated likelihood [EQ-SUR-UK-001], [EQ-SUR-UK-002].
 - Code: `uq.surrogates.nonlinear_multifidelity.fit_nargp`.
 - Source: [REF-PERDIKARIS-ETAL-2017].
   - [REF-PERDIKARIS-ETAL-2017](../references.md#ref-perdikaris-etal-2017): Paris Perdikaris, Maziar Raissi, Andreas Damianou, Neil D. Lawrence, and George Em Karniadakis. "Nonlinear information fusion algorithms for data-efficient multi-fidelity modelling." *Proceedings of the Royal Society A* 473(2198), 20160751, 2017. Cited for the nonlinear autoregressive multi-fidelity GP (NARGP): a Gaussian process on the augmented input `(x, f_(t-1)(x))` with the structured kernel `k_rho k_f + k_delta`, fitted recursively and propagated through the levels by Monte Carlo. Metadata checked against Crossref (2026-11-27). DOI: [10.1098/rspa.2016.0751](https://doi.org/10.1098/rspa.2016.0751).
+- Builds on:
+  - [EQ-SUR-MF-001](uq.surrogates.md#eq-sur-mf-001--recursive-ar1-co-kriging-predictor) Recursive AR(1) co-kriging predictor (register formula)
+  - [EQ-SUR-NARGP-002](uq.surrogates.md#eq-sur-nargp-002--structured-nargp-kernel) Structured NARGP kernel (code `uq.surrogates.nonlinear_multifidelity.fit_nargp` via `uq.surrogates.nonlinear_multifidelity.nargp_kernel`)
 - Registry: [EQ-SUR-NARGP-001](../equation-registry.md#eq-sur-nargp-001--nonlinear-autoregressive-fidelity-recursion)
 
 ### EQ-SUR-NARGP-002 — Structured NARGP kernel
@@ -835,6 +926,9 @@ kernel in `x` with variance `s_delta^2`; `2 d + 3` log hyperparameters
 - Source: [REF-PERDIKARIS-ETAL-2017], [REF-RASMUSSEN-WILLIAMS-2006].
   - [REF-PERDIKARIS-ETAL-2017](../references.md#ref-perdikaris-etal-2017): Paris Perdikaris, Maziar Raissi, Andreas Damianou, Neil D. Lawrence, and George Em Karniadakis. "Nonlinear information fusion algorithms for data-efficient multi-fidelity modelling." *Proceedings of the Royal Society A* 473(2198), 20160751, 2017. Cited for the nonlinear autoregressive multi-fidelity GP (NARGP): a Gaussian process on the augmented input `(x, f_(t-1)(x))` with the structured kernel `k_rho k_f + k_delta`, fitted recursively and propagated through the levels by Monte Carlo. Metadata checked against Crossref (2026-11-27). DOI: [10.1098/rspa.2016.0751](https://doi.org/10.1098/rspa.2016.0751).
   - [REF-RASMUSSEN-WILLIAMS-2006](../references.md#ref-rasmussen-williams-2006): Carl Edward Rasmussen and Christopher K. I. Williams. *Gaussian Processes for Machine Learning*. MIT Press, 2006.
+- Used by:
+  - [EQ-SUR-NARGP-001](uq.surrogates.md#eq-sur-nargp-001--nonlinear-autoregressive-fidelity-recursion) Nonlinear autoregressive fidelity recursion (code `uq.surrogates.nonlinear_multifidelity.fit_nargp` via `uq.surrogates.nonlinear_multifidelity.nargp_kernel`)
+  - [EQ-SUR-NARGP-003](uq.surrogates.md#eq-sur-nargp-003--training-input-from-the-lower-posterior-mean) Training input from the lower posterior mean (code `uq.surrogates.nonlinear_multifidelity.fit_nargp` via `uq.surrogates.nonlinear_multifidelity.nargp_kernel`)
 - Registry: [EQ-SUR-NARGP-002](../equation-registry.md#eq-sur-nargp-002--structured-nargp-kernel)
 
 ### EQ-SUR-NARGP-003 — Training input from the lower posterior mean
@@ -852,6 +946,10 @@ chained plug-in mean of [EQ-SUR-NARGP-006] for `t > 2`).
 - Code: `uq.surrogates.nonlinear_multifidelity.fit_nargp`.
 - Source: [REF-PERDIKARIS-ETAL-2017].
   - [REF-PERDIKARIS-ETAL-2017](../references.md#ref-perdikaris-etal-2017): Paris Perdikaris, Maziar Raissi, Andreas Damianou, Neil D. Lawrence, and George Em Karniadakis. "Nonlinear information fusion algorithms for data-efficient multi-fidelity modelling." *Proceedings of the Royal Society A* 473(2198), 20160751, 2017. Cited for the nonlinear autoregressive multi-fidelity GP (NARGP): a Gaussian process on the augmented input `(x, f_(t-1)(x))` with the structured kernel `k_rho k_f + k_delta`, fitted recursively and propagated through the levels by Monte Carlo. Metadata checked against Crossref (2026-11-27). DOI: [10.1098/rspa.2016.0751](https://doi.org/10.1098/rspa.2016.0751).
+- Builds on:
+  - [EQ-SUR-NARGP-002](uq.surrogates.md#eq-sur-nargp-002--structured-nargp-kernel) Structured NARGP kernel (code `uq.surrogates.nonlinear_multifidelity.fit_nargp` via `uq.surrogates.nonlinear_multifidelity.nargp_kernel`)
+  - [EQ-SUR-NARGP-004](uq.surrogates.md#eq-sur-nargp-004--monte-carlo-propagation-of-the-lower-predictive-law) Monte Carlo propagation of the lower predictive law (register Meaning)
+  - [EQ-SUR-NARGP-006](uq.surrogates.md#eq-sur-nargp-006--plug-in-predictor) Plug-in predictor (register formula)
 - Registry: [EQ-SUR-NARGP-003](../equation-registry.md#eq-sur-nargp-003--training-input-from-the-lower-posterior-mean)
 
 ### EQ-SUR-NARGP-004 — Monte Carlo propagation of the lower predictive law
@@ -869,6 +967,9 @@ top-level moments `(m_T^i, v_T^i)`, `i = 1..N`:
 - Code: `uq.surrogates.nonlinear_multifidelity.NonlinearMultiFidelityGP.predict_mc`.
 - Source: [REF-PERDIKARIS-ETAL-2017].
   - [REF-PERDIKARIS-ETAL-2017](../references.md#ref-perdikaris-etal-2017): Paris Perdikaris, Maziar Raissi, Andreas Damianou, Neil D. Lawrence, and George Em Karniadakis. "Nonlinear information fusion algorithms for data-efficient multi-fidelity modelling." *Proceedings of the Royal Society A* 473(2198), 20160751, 2017. Cited for the nonlinear autoregressive multi-fidelity GP (NARGP): a Gaussian process on the augmented input `(x, f_(t-1)(x))` with the structured kernel `k_rho k_f + k_delta`, fitted recursively and propagated through the levels by Monte Carlo. Metadata checked against Crossref (2026-11-27). DOI: [10.1098/rspa.2016.0751](https://doi.org/10.1098/rspa.2016.0751).
+- Used by:
+  - [EQ-SUR-NARGP-003](uq.surrogates.md#eq-sur-nargp-003--training-input-from-the-lower-posterior-mean) Training input from the lower posterior mean (register Meaning)
+  - [EQ-SUR-NARGP-006](uq.surrogates.md#eq-sur-nargp-006--plug-in-predictor) Plug-in predictor (register Domain)
 - Registry: [EQ-SUR-NARGP-004](../equation-registry.md#eq-sur-nargp-004--monte-carlo-propagation-of-the-lower-predictive-law)
 
 ### EQ-SUR-NARGP-005 — Monte Carlo standard errors of the propagated moments
@@ -898,6 +999,10 @@ mean and variance are `(m_T, v_T)`.
 - Code: `uq.surrogates.nonlinear_multifidelity.NonlinearMultiFidelityGP.predict_plugin`.
 - Source: [REF-PERDIKARIS-ETAL-2017].
   - [REF-PERDIKARIS-ETAL-2017](../references.md#ref-perdikaris-etal-2017): Paris Perdikaris, Maziar Raissi, Andreas Damianou, Neil D. Lawrence, and George Em Karniadakis. "Nonlinear information fusion algorithms for data-efficient multi-fidelity modelling." *Proceedings of the Royal Society A* 473(2198), 20160751, 2017. Cited for the nonlinear autoregressive multi-fidelity GP (NARGP): a Gaussian process on the augmented input `(x, f_(t-1)(x))` with the structured kernel `k_rho k_f + k_delta`, fitted recursively and propagated through the levels by Monte Carlo. Metadata checked against Crossref (2026-11-27). DOI: [10.1098/rspa.2016.0751](https://doi.org/10.1098/rspa.2016.0751).
+- Builds on:
+  - [EQ-SUR-NARGP-004](uq.surrogates.md#eq-sur-nargp-004--monte-carlo-propagation-of-the-lower-predictive-law) Monte Carlo propagation of the lower predictive law (register Domain)
+- Used by:
+  - [EQ-SUR-NARGP-003](uq.surrogates.md#eq-sur-nargp-003--training-input-from-the-lower-posterior-mean) Training input from the lower posterior mean (register formula)
 - Registry: [EQ-SUR-NARGP-006](../equation-registry.md#eq-sur-nargp-006--plug-in-predictor)
 
 ### EQ-SUR-NARGP-007 — Top-level emulator validation from propagated moments
@@ -914,6 +1019,10 @@ diagnostics of [EQ-SUR-GPB-003], [EQ-SUR-GPB-004], [EQ-SUR-GPB-005].
 - Source: [REF-BASTOS-OHAGAN-2009], [REF-PERDIKARIS-ETAL-2017].
   - [REF-BASTOS-OHAGAN-2009](../references.md#ref-bastos-ohagan-2009): Leonardo S. Bastos and Anthony O'Hagan. "Diagnostics for Gaussian Process Emulators." *Technometrics* 51(4), 425-438, 2009. Cited for the individual standardized errors, the Mahalanobis distance with its scaled-F reference law, and the pivoted-Cholesky errors used to validate a Gaussian-process emulator. Metadata checked against Crossref (2026-11-26). DOI: [10.1198/TECH.2009.08019](https://doi.org/10.1198/TECH.2009.08019).
   - [REF-PERDIKARIS-ETAL-2017](../references.md#ref-perdikaris-etal-2017): Paris Perdikaris, Maziar Raissi, Andreas Damianou, Neil D. Lawrence, and George Em Karniadakis. "Nonlinear information fusion algorithms for data-efficient multi-fidelity modelling." *Proceedings of the Royal Society A* 473(2198), 20160751, 2017. Cited for the nonlinear autoregressive multi-fidelity GP (NARGP): a Gaussian process on the augmented input `(x, f_(t-1)(x))` with the structured kernel `k_rho k_f + k_delta`, fitted recursively and propagated through the levels by Monte Carlo. Metadata checked against Crossref (2026-11-27). DOI: [10.1098/rspa.2016.0751](https://doi.org/10.1098/rspa.2016.0751).
+- Builds on:
+  - [EQ-SUR-GPB-003](uq.surrogates.md#eq-sur-gpb-003--mahalanobis-distance-of-validation-errors-and-its-reference-law) Mahalanobis distance of validation errors and its reference law (register formula)
+  - [EQ-SUR-GPB-004](uq.surrogates.md#eq-sur-gpb-004--pivoted-cholesky-errors) Pivoted-Cholesky errors (register formula)
+  - [EQ-SUR-GPB-005](uq.surrogates.md#eq-sur-gpb-005--credible-interval-coverage-of-validation-outputs) Credible-interval coverage of validation outputs (register formula)
 - Registry: [EQ-SUR-NARGP-007](../equation-registry.md#eq-sur-nargp-007--top-level-emulator-validation-from-propagated-moments)
 
 ## `uncertis.uq.surrogates.pc_kriging`
@@ -937,6 +1046,10 @@ process of correlation `R(x, x'; ell)`; for `N` runs, regression matrix
 - Code: `uq.surrogates.UniversalKriging`, `uq.surrogates.fit_universal_kriging`.
 - Source: [REF-SCHOBI-SUDRET-WIART-2015].
   - [REF-SCHOBI-SUDRET-WIART-2015](../references.md#ref-schobi-sudret-wiart-2015): Roland Schöbi, Bruno Sudret, and Joe Wiart. "Polynomial-Chaos-Based Kriging." *International Journal for Uncertainty Quantification* 5(2), 171-193, 2015. Universal kriging whose trend is a sparse set of orthonormal polynomials selected by least-angle regression, in a sequential and an optimal variant, with the generalized least-squares trend, the profiled process variance, the concentrated likelihood, the bordered-matrix prediction variance, and the closed-form leave-one-out error. DOI: [10.1615/Int.J.UncertaintyQuantification.2015012467](https://doi.org/10.1615/Int.J.UncertaintyQuantification.2015012467). Preprint: [arXiv:1502.03939](https://arxiv.org/abs/1502.03939).
+- Used by:
+  - [EQ-SUR-MF-002](uq.surrogates.md#eq-sur-mf-002--generalized-least-squares-scale-factor) Generalized least-squares scale factor (register formula)
+  - [EQ-SUR-PCK-001](uq.surrogates.md#eq-sur-pck-001--sequential-and-optimal-pc-kriging) Sequential and optimal PC-Kriging (register Domain, formula; code `uq.surrogates.pc_kriging.pc_kriging_from_samples` via `uq.surrogates.pc_kriging._fit`)
+  - [EQ-SUR-UK-003](uq.surrogates.md#eq-sur-uk-003--universal-kriging-prediction) Universal kriging prediction (register Domain)
 - Registry: [EQ-SUR-UK-001](../equation-registry.md#eq-sur-uk-001--universal-kriging-trend-and-process-variance)
 
 ### EQ-SUR-UK-002 — Concentrated kriging likelihood and gradient
@@ -958,6 +1071,11 @@ The concentrated log-likelihood is
   in [REF-RASMUSSEN-WILLIAMS-2006, Section 5.4].
   - [REF-SCHOBI-SUDRET-WIART-2015](../references.md#ref-schobi-sudret-wiart-2015): Roland Schöbi, Bruno Sudret, and Joe Wiart. "Polynomial-Chaos-Based Kriging." *International Journal for Uncertainty Quantification* 5(2), 171-193, 2015. Universal kriging whose trend is a sparse set of orthonormal polynomials selected by least-angle regression, in a sequential and an optimal variant, with the generalized least-squares trend, the profiled process variance, the concentrated likelihood, the bordered-matrix prediction variance, and the closed-form leave-one-out error. DOI: [10.1615/Int.J.UncertaintyQuantification.2015012467](https://doi.org/10.1615/Int.J.UncertaintyQuantification.2015012467). Preprint: [arXiv:1502.03939](https://arxiv.org/abs/1502.03939).
   - [REF-RASMUSSEN-WILLIAMS-2006](../references.md#ref-rasmussen-williams-2006): Carl Edward Rasmussen and Christopher K. I. Williams. *Gaussian Processes for Machine Learning*. MIT Press, 2006.
+- Builds on:
+  - [EQ-SUR-GP-007](uq.surrogates.md#eq-sur-gp-007--precision-entries-from-the-inverse-cholesky-factor) Precision entries from the inverse Cholesky factor (code `uq.surrogates.pc_kriging._objective` via `uq.surrogates.gaussian_process._inverse_factor_columns`)
+- Used by:
+  - [EQ-SUR-MF-002](uq.surrogates.md#eq-sur-mf-002--generalized-least-squares-scale-factor) Generalized least-squares scale factor (register formula)
+  - [EQ-SUR-PCK-001](uq.surrogates.md#eq-sur-pck-001--sequential-and-optimal-pc-kriging) Sequential and optimal PC-Kriging (code `uq.surrogates.pc_kriging.pc_kriging_from_samples` via `uq.surrogates.pc_kriging._extents`)
 - Registry: [EQ-SUR-UK-002](../equation-registry.md#eq-sur-uk-002--concentrated-kriging-likelihood-and-gradient)
 
 ### EQ-SUR-UK-003 — Universal kriging prediction
@@ -975,6 +1093,8 @@ The concentrated log-likelihood is
   `uq.surrogates.PCKriging.predict_with_variance`.
 - Source: [REF-SCHOBI-SUDRET-WIART-2015].
   - [REF-SCHOBI-SUDRET-WIART-2015](../references.md#ref-schobi-sudret-wiart-2015): Roland Schöbi, Bruno Sudret, and Joe Wiart. "Polynomial-Chaos-Based Kriging." *International Journal for Uncertainty Quantification* 5(2), 171-193, 2015. Universal kriging whose trend is a sparse set of orthonormal polynomials selected by least-angle regression, in a sequential and an optimal variant, with the generalized least-squares trend, the profiled process variance, the concentrated likelihood, the bordered-matrix prediction variance, and the closed-form leave-one-out error. DOI: [10.1615/Int.J.UncertaintyQuantification.2015012467](https://doi.org/10.1615/Int.J.UncertaintyQuantification.2015012467). Preprint: [arXiv:1502.03939](https://arxiv.org/abs/1502.03939).
+- Builds on:
+  - [EQ-SUR-UK-001](uq.surrogates.md#eq-sur-uk-001--universal-kriging-trend-and-process-variance) Universal kriging trend and process variance (register Domain)
 - Registry: [EQ-SUR-UK-003](../equation-registry.md#eq-sur-uk-003--universal-kriging-prediction)
 
 ### EQ-SUR-UK-004 — Closed-form kriging leave-one-out
@@ -993,6 +1113,8 @@ top-left block of `B` is `P / sigma^2` and `P Y = alpha`, so
   `uq.surrogates.UniversalKriging.loo_error`, `uq.surrogates.PCKriging.loo_error`.
 - Source: [REF-SCHOBI-SUDRET-WIART-2015].
   - [REF-SCHOBI-SUDRET-WIART-2015](../references.md#ref-schobi-sudret-wiart-2015): Roland Schöbi, Bruno Sudret, and Joe Wiart. "Polynomial-Chaos-Based Kriging." *International Journal for Uncertainty Quantification* 5(2), 171-193, 2015. Universal kriging whose trend is a sparse set of orthonormal polynomials selected by least-angle regression, in a sequential and an optimal variant, with the generalized least-squares trend, the profiled process variance, the concentrated likelihood, the bordered-matrix prediction variance, and the closed-form leave-one-out error. DOI: [10.1615/Int.J.UncertaintyQuantification.2015012467](https://doi.org/10.1615/Int.J.UncertaintyQuantification.2015012467). Preprint: [arXiv:1502.03939](https://arxiv.org/abs/1502.03939).
+- Used by:
+  - [EQ-SUR-PCK-001](uq.surrogates.md#eq-sur-pck-001--sequential-and-optimal-pc-kriging) Sequential and optimal PC-Kriging (register formula)
 - Registry: [EQ-SUR-UK-004](../equation-registry.md#eq-sur-uk-004--closed-form-kriging-leave-one-out)
 
 ### EQ-SUR-PCK-001 — Sequential and optimal PC-Kriging
@@ -1013,6 +1135,11 @@ with the LAR order `alpha_1, alpha_2, ...` of that set,
   `uq.surrogates.PCKriging`, `uq.surrogates.ChaosTrend`.
 - Source: [REF-SCHOBI-SUDRET-WIART-2015].
   - [REF-SCHOBI-SUDRET-WIART-2015](../references.md#ref-schobi-sudret-wiart-2015): Roland Schöbi, Bruno Sudret, and Joe Wiart. "Polynomial-Chaos-Based Kriging." *International Journal for Uncertainty Quantification* 5(2), 171-193, 2015. Universal kriging whose trend is a sparse set of orthonormal polynomials selected by least-angle regression, in a sequential and an optimal variant, with the generalized least-squares trend, the profiled process variance, the concentrated likelihood, the bordered-matrix prediction variance, and the closed-form leave-one-out error. DOI: [10.1615/Int.J.UncertaintyQuantification.2015012467](https://doi.org/10.1615/Int.J.UncertaintyQuantification.2015012467). Preprint: [arXiv:1502.03939](https://arxiv.org/abs/1502.03939).
+- Builds on:
+  - [EQ-SUR-SPCE-004](uq.surrogates.md#eq-sur-spce-004--hybrid-lar-selection-over-degrees-and-q-norms) Hybrid LAR selection over degrees and q-norms (register formula; code `uq.surrogates.pc_kriging.pc_kriging_from_samples` via `uq.surrogates.sparse_chaos.sparse_polynomial_chaos_from_samples`)
+  - [EQ-SUR-UK-001](uq.surrogates.md#eq-sur-uk-001--universal-kriging-trend-and-process-variance) Universal kriging trend and process variance (register Domain, formula; code `uq.surrogates.pc_kriging.pc_kriging_from_samples` via `uq.surrogates.pc_kriging._fit`)
+  - [EQ-SUR-UK-002](uq.surrogates.md#eq-sur-uk-002--concentrated-kriging-likelihood-and-gradient) Concentrated kriging likelihood and gradient (code `uq.surrogates.pc_kriging.pc_kriging_from_samples` via `uq.surrogates.pc_kriging._extents`)
+  - [EQ-SUR-UK-004](uq.surrogates.md#eq-sur-uk-004--closed-form-kriging-leave-one-out) Closed-form kriging leave-one-out (register formula)
 - Registry: [EQ-SUR-PCK-001](../equation-registry.md#eq-sur-pck-001--sequential-and-optimal-pc-kriging)
 
 ## `uncertis.uq.surrogates.physics_informed`
@@ -1061,6 +1188,8 @@ with `u = u(t; w)`, collocation points `t_i` (uniform grid), conditions
   [REF-NOCEDAL-WRIGHT-2006].
   - [REF-RAISSI-PERDIKARIS-KARNIADAKIS-2019](../references.md#ref-raissi-perdikaris-karniadakis-2019): Maziar Raissi, Paris Perdikaris, and George E. Karniadakis. "Physics-informed neural networks: A deep learning framework for solving forward and inverse problems involving nonlinear partial differential equations." *Journal of Computational Physics* 378, 686-707, 2019. Cited for training a network on the residual of a differential equation at collocation points plus conditions and data, and for estimating unknown equation parameters jointly (inverse problem). Metadata checked against Crossref (2026-11-26). DOI: [10.1016/j.jcp.2018.10.045](https://doi.org/10.1016/j.jcp.2018.10.045).
   - [REF-NOCEDAL-WRIGHT-2006](../references.md#ref-nocedal-wright-2006): Jorge Nocedal and Stephen J. Wright. *Numerical Optimization*. 2nd edition. Springer, 2006.
+- Used by:
+  - [EQ-SUR-PIML-003](uq.surrogates.md#eq-sur-piml-003--inverse-pinn-joint-weights-and-physical-parameters) Inverse PINN (joint weights and physical parameters) (register formula; code `uq.surrogates.physics_informed.fit_pinn_1d` via `uq.surrogates.physics_informed.fit_pinn_1d.<locals>.loss`)
 - Registry: [EQ-SUR-PIML-002](../equation-registry.md#eq-sur-piml-002--physics-informed-loss-with-explicit-weights)
 
 ### EQ-SUR-PIML-003 — Inverse PINN (joint weights and physical parameters)
@@ -1078,6 +1207,8 @@ with `u = u(t; w)`, collocation points `t_i` (uniform grid), conditions
 - Code: `uq.surrogates.physics_informed.fit_pinn_1d`.
 - Source: [REF-RAISSI-PERDIKARIS-KARNIADAKIS-2019].
   - [REF-RAISSI-PERDIKARIS-KARNIADAKIS-2019](../references.md#ref-raissi-perdikaris-karniadakis-2019): Maziar Raissi, Paris Perdikaris, and George E. Karniadakis. "Physics-informed neural networks: A deep learning framework for solving forward and inverse problems involving nonlinear partial differential equations." *Journal of Computational Physics* 378, 686-707, 2019. Cited for training a network on the residual of a differential equation at collocation points plus conditions and data, and for estimating unknown equation parameters jointly (inverse problem). Metadata checked against Crossref (2026-11-26). DOI: [10.1016/j.jcp.2018.10.045](https://doi.org/10.1016/j.jcp.2018.10.045).
+- Builds on:
+  - [EQ-SUR-PIML-002](uq.surrogates.md#eq-sur-piml-002--physics-informed-loss-with-explicit-weights) Physics-informed loss with explicit weights (register formula; code `uq.surrogates.physics_informed.fit_pinn_1d` via `uq.surrogates.physics_informed.fit_pinn_1d.<locals>.loss`)
 - Registry: [EQ-SUR-PIML-003](../equation-registry.md#eq-sur-piml-003--inverse-pinn-joint-weights-and-physical-parameters)
 
 ### EQ-SUR-PIML-004 — Hybrid ODE with an RK4 shooting loss
@@ -1105,6 +1236,8 @@ over all compared state entries `K`.
   - [REF-RACKAUCKAS-ETAL-2020](../references.md#ref-rackauckas-etal-2020): Christopher Rackauckas, Yingbo Ma, Julius Martensen, Collin Warner, Kirill Zubov, Rohit Supekar, Dominic Skinner, Ali Ramadhan, and Alan Edelman. "Universal Differential Equations for Scientific Machine Learning." Preprint, 2020. Cited for augmenting known differential-equation physics with a neural network trained through the solver to learn a missing term. Preprint: [arXiv:2001.04385](https://arxiv.org/abs/2001.04385). Metadata checked against DataCite (2026-11-27). Metadata checked against Crossref (2026-11-26). DOI: [10.48550/arXiv.2001.04385](https://doi.org/10.48550/arXiv.2001.04385).
   - [REF-CHEN-RUBANOVA-BETTENCOURT-DUVENAUD-2018](../references.md#ref-chen-rubanova-bettencourt-duvenaud-2018): Ricky T. Q. Chen, Yulia Rubanova, Jesse Bettencourt, and David Duvenaud. "Neural Ordinary Differential Equations." In *Advances in Neural Information Processing Systems 31* (NeurIPS 2018), 2018. Cited for parametrizing an ODE right-hand side by a neural network and training it through an ODE solver. Preprint: [arXiv:1806.07366](https://arxiv.org/abs/1806.07366). Metadata checked against DataCite (2026-11-27). Metadata checked against Crossref (2026-11-26). DOI: [10.48550/arXiv.1806.07366](https://doi.org/10.48550/arXiv.1806.07366).
   - [REF-HAIRER-NORSETT-WANNER-1993](../references.md#ref-hairer-norsett-wanner-1993): Ernst Hairer, Syvert P. Nørsett, and Gerhard Wanner. *Solving Ordinary Differential Equations I: Nonstiff Problems*. Second revised edition. Springer Series in Computational Mathematics 8. Springer, Berlin, Heidelberg, 1993. ISBN 978-3-540-56670-0. DOI: [10.1007/978-3-540-78862-1](https://doi.org/10.1007/978-3-540-78862-1).
+- Builds on:
+  - [EQ-NUM-ODE-001](numerics.md#eq-num-ode-001--explicit-one-step-methods) Explicit one-step methods (code `uq.surrogates.physics_informed.fit_hybrid_ode` via `uq.surrogates.physics_informed.fit_hybrid_ode.<locals>.loss`; uncertain)
 - Registry: [EQ-SUR-PIML-004](../equation-registry.md#eq-sur-piml-004--hybrid-ode-with-an-rk4-shooting-loss)
 
 ### EQ-SUR-PIML-005 — Sequentially thresholded least-squares distillation
@@ -1152,7 +1285,9 @@ are the two degenerate cases.
   [REF-LEI-ETAL-2018].
   - [REF-KENNEDY-OHAGAN-2001](../references.md#ref-kennedy-ohagan-2001): Marc C. Kennedy and Anthony O'Hagan. "Bayesian Calibration of Computer Models." *Journal of the Royal Statistical Society: Series B* 63(3), 425-464, 2001. DOI: [10.1111/1467-9868.00294](https://doi.org/10.1111/1467-9868.00294).
   - [REF-LAKSHMINARAYANAN-PRITZEL-BLUNDELL-2017](../references.md#ref-lakshminarayanan-pritzel-blundell-2017): Balaji Lakshminarayanan, Alexander Pritzel, and Charles Blundell. "Simple and Scalable Predictive Uncertainty Estimation using Deep Ensembles." In *Advances in Neural Information Processing Systems 30* (NIPS 2017), 6402-6413, 2017. Networks with a Gaussian mean-variance output trained on the negative log-likelihood (a proper scoring rule) from independent random initializations, combined as a uniformly weighted Gaussian mixture. Preprint: [arXiv:1612.01474](https://arxiv.org/abs/1612.01474).
-  - [REF-LEI-ETAL-2018](../references.md#ref-lei-etal-2018): Jing Lei, Max G'Sell, Alessandro Rinaldo, Ryan J. Tibshirani, and Larry Wasserman. "Distribution-Free Predictive Inference for Regression." *Journal of the American Statistical Association* 113(523), 1094-1111, 2018.
+  - [REF-LEI-ETAL-2018](../references.md#ref-lei-etal-2018): Jing Lei, Max G'Sell, Alessandro Rinaldo, Ryan J. Tibshirani, and Larry Wasserman. "Distribution-Free Predictive Inference for Regression." *Journal of the American Statistical Association* 113(523), 1094-1111, 2018. DOI: [10.1080/01621459.2017.1307116](https://doi.org/10.1080/01621459.2017.1307116).
+- Builds on:
+  - [EQ-SUR-PIML-007](uq.surrogates.md#eq-sur-piml-007--split-conformal-quantile-local-copy) Split-conformal quantile (local copy) (register formula; code `uq.surrogates.physics_informed.fit_residual_hybrid` via `uq.surrogates.physics_informed.split_conformal_halfwidth`)
 - Registry: [EQ-SUR-PIML-006](../equation-registry.md#eq-sur-piml-006--residual-discrepancy-learning-with-conformal-intervals)
 
 ### EQ-SUR-PIML-007 — Split-conformal quantile (local copy)
@@ -1170,8 +1305,12 @@ the decimal text of `alpha`; `q = s_(k)` the `k`-th smallest score, `+inf` if
 - Source: [REF-VOVK-GAMMERMAN-SHAFER-2005], [REF-LEI-ETAL-2018],
   [REF-ANGELOPOULOS-BATES-2023].
   - [REF-VOVK-GAMMERMAN-SHAFER-2005](../references.md#ref-vovk-gammerman-shafer-2005): Vladimir Vovk, Alex Gammerman, and Glenn Shafer. *Algorithmic Learning in a Random World*. Springer, 2005.
-  - [REF-LEI-ETAL-2018](../references.md#ref-lei-etal-2018): Jing Lei, Max G'Sell, Alessandro Rinaldo, Ryan J. Tibshirani, and Larry Wasserman. "Distribution-Free Predictive Inference for Regression." *Journal of the American Statistical Association* 113(523), 1094-1111, 2018.
+  - [REF-LEI-ETAL-2018](../references.md#ref-lei-etal-2018): Jing Lei, Max G'Sell, Alessandro Rinaldo, Ryan J. Tibshirani, and Larry Wasserman. "Distribution-Free Predictive Inference for Regression." *Journal of the American Statistical Association* 113(523), 1094-1111, 2018. DOI: [10.1080/01621459.2017.1307116](https://doi.org/10.1080/01621459.2017.1307116).
   - [REF-ANGELOPOULOS-BATES-2023](../references.md#ref-angelopoulos-bates-2023): Anastasios N. Angelopoulos and Stephen Bates. "Conformal Prediction: A Gentle Introduction." *Foundations and Trends in Machine Learning* 16(4), 2023.
+- Builds on:
+  - [EQ-CONF-001](stats.conformal.md#eq-conf-001--finite-sample-conformal-quantile) Finite-sample conformal quantile (register Meaning)
+- Used by:
+  - [EQ-SUR-PIML-006](uq.surrogates.md#eq-sur-piml-006--residual-discrepancy-learning-with-conformal-intervals) Residual (discrepancy) learning with conformal intervals (register formula; code `uq.surrogates.physics_informed.fit_residual_hybrid` via `uq.surrogates.physics_informed.split_conformal_halfwidth`)
 - Registry: [EQ-SUR-PIML-007](../equation-registry.md#eq-sur-piml-007--split-conformal-quantile-local-copy)
 
 ### EQ-SUR-PIML-008 — DeepONet
@@ -1228,7 +1367,12 @@ inputs and the Legendre basis.
   `uq.surrogates.PolynomialChaosExpansion.basis_values`.
 - Source: [REF-XIU-KARNIADAKIS-2002] and [REF-SUDRET-2008].
   - [REF-XIU-KARNIADAKIS-2002](../references.md#ref-xiu-karniadakis-2002): Dongbin Xiu and George Em Karniadakis. "The Wiener-Askey Polynomial Chaos for Stochastic Differential Equations." *SIAM Journal on Scientific Computing* 24(2), 619-644, 2002.
-  - [REF-SUDRET-2008](../references.md#ref-sudret-2008): Bruno Sudret. "Global Sensitivity Analysis Using Polynomial Chaos Expansions." *Reliability Engineering & System Safety* 93(7), 964-979, 2008.
+  - [REF-SUDRET-2008](../references.md#ref-sudret-2008): Bruno Sudret. "Global Sensitivity Analysis Using Polynomial Chaos Expansions." *Reliability Engineering & System Safety* 93(7), 964-979, 2008. DOI: [10.1016/j.ress.2007.04.002](https://doi.org/10.1016/j.ress.2007.04.002).
+- Builds on:
+  - [EQ-LINALG-002](numerics.linalg.md#eq-linalg-002--forward-substitution) Forward substitution (code `uq.surrogates.polynomial_chaos._standardize` via `uq.modeling.inputs.JointInput.to_standard_normal`)
+  - [EQ-MOD-COP-ROSEN-001](uq.modeling.md#eq-mod-cop-rosen-001--rosenblatt-transformation) Rosenblatt transformation (code `uq.surrogates.polynomial_chaos._standardize` via `uq.modeling.inputs.JointInput.to_standard_normal`)
+  - [EQ-MOD-DISC-001](uq.modeling.md#eq-mod-disc-001--distributional-transform-of-a-discrete-input) Distributional transform of a discrete input (code `uq.surrogates.polynomial_chaos._standardize` via `uq.modeling.inputs.JointInput.to_standard_normal`)
+  - [EQ-MOD-NATAF-001](uq.modeling.md#eq-mod-nataf-001--nataf-isoprobabilistic-transformation) Nataf isoprobabilistic transformation (register formula; code `uq.surrogates.polynomial_chaos._standardize` via `uq.modeling.inputs.JointInput.to_standard_normal`)
 - Registry: [EQ-SUR-PCE-001](../equation-registry.md#eq-sur-pce-001--polynomial-chaos-expansion)
 
 ### EQ-SUR-PCE-002 — Orthonormal probabilists' Hermite recurrence
@@ -1266,7 +1410,9 @@ i.e. `psi_n = He_n / sqrt(n!)`.
   high-order interactions first (sparsity-of-effects).
 - Code: `uq.surrogates.multi_indices`.
 - Source: [REF-BLATMAN-SUDRET-2011].
-  - [REF-BLATMAN-SUDRET-2011](../references.md#ref-blatman-sudret-2011): Géraud Blatman and Bruno Sudret. "Adaptive Sparse Polynomial Chaos Expansion Based on Least Angle Regression." *Journal of Computational Physics* 230(6), 2345-2367, 2011.
+  - [REF-BLATMAN-SUDRET-2011](../references.md#ref-blatman-sudret-2011): Géraud Blatman and Bruno Sudret. "Adaptive Sparse Polynomial Chaos Expansion Based on Least Angle Regression." *Journal of Computational Physics* 230(6), 2345-2367, 2011. DOI: [10.1016/j.jcp.2010.12.021](https://doi.org/10.1016/j.jcp.2010.12.021).
+- Used by:
+  - [EQ-SUR-SPCE-004](uq.surrogates.md#eq-sur-spce-004--hybrid-lar-selection-over-degrees-and-q-norms) Hybrid LAR selection over degrees and q-norms (register formula; code `uq.surrogates.sparse_chaos.sparse_polynomial_chaos_from_samples` via `uq.surrogates.polynomial_chaos.multi_indices`)
 - Registry: [EQ-SUR-PCE-004](../equation-registry.md#eq-sur-pce-004--total-degree-and-hyperbolic-truncation)
 
 ### EQ-SUR-PCE-005 — Least-squares PCE coefficients
@@ -1283,8 +1429,11 @@ information matrix `Psi' Psi` is never formed for the solve).
 - Code: `uq.surrogates.polynomial_chaos_from_samples`,
   `uq.surrogates.fit_polynomial_chaos`, `uq.surrogates.normalized_information_matrix`.
 - Source: [REF-BLATMAN-SUDRET-2011] and [REF-SUDRET-2008].
-  - [REF-BLATMAN-SUDRET-2011](../references.md#ref-blatman-sudret-2011): Géraud Blatman and Bruno Sudret. "Adaptive Sparse Polynomial Chaos Expansion Based on Least Angle Regression." *Journal of Computational Physics* 230(6), 2345-2367, 2011.
-  - [REF-SUDRET-2008](../references.md#ref-sudret-2008): Bruno Sudret. "Global Sensitivity Analysis Using Polynomial Chaos Expansions." *Reliability Engineering & System Safety* 93(7), 964-979, 2008.
+  - [REF-BLATMAN-SUDRET-2011](../references.md#ref-blatman-sudret-2011): Géraud Blatman and Bruno Sudret. "Adaptive Sparse Polynomial Chaos Expansion Based on Least Angle Regression." *Journal of Computational Physics* 230(6), 2345-2367, 2011. DOI: [10.1016/j.jcp.2010.12.021](https://doi.org/10.1016/j.jcp.2010.12.021).
+  - [REF-SUDRET-2008](../references.md#ref-sudret-2008): Bruno Sudret. "Global Sensitivity Analysis Using Polynomial Chaos Expansions." *Reliability Engineering & System Safety* 93(7), 964-979, 2008. DOI: [10.1016/j.ress.2007.04.002](https://doi.org/10.1016/j.ress.2007.04.002).
+- Used by:
+  - [EQ-SUR-PCE-006](uq.surrogates.md#eq-sur-pce-006--closed-form-leave-one-out-error) Closed-form leave-one-out error (register Domain)
+  - [EQ-SUR-SPCE-004](uq.surrogates.md#eq-sur-spce-004--hybrid-lar-selection-over-degrees-and-q-norms) Hybrid LAR selection over degrees and q-norms (register formula; code `uq.surrogates.sparse_chaos.sparse_polynomial_chaos_from_samples` via `uq.surrogates.polynomial_chaos._least_squares_errors`)
 - Registry: [EQ-SUR-PCE-005](../equation-registry.md#eq-sur-pce-005--least-squares-pce-coefficients)
 
 ### EQ-SUR-PCE-006 — Closed-form leave-one-out error
@@ -1296,7 +1445,11 @@ information matrix `Psi' Psi` is never formed for the solve).
 - Meaning: generalization-error estimate from one fit, no extra model runs.
 - Code: `uq.surrogates.PolynomialChaosExpansion.loo_error`.
 - Source: [REF-BLATMAN-SUDRET-2011].
-  - [REF-BLATMAN-SUDRET-2011](../references.md#ref-blatman-sudret-2011): Géraud Blatman and Bruno Sudret. "Adaptive Sparse Polynomial Chaos Expansion Based on Least Angle Regression." *Journal of Computational Physics* 230(6), 2345-2367, 2011.
+  - [REF-BLATMAN-SUDRET-2011](../references.md#ref-blatman-sudret-2011): Géraud Blatman and Bruno Sudret. "Adaptive Sparse Polynomial Chaos Expansion Based on Least Angle Regression." *Journal of Computational Physics* 230(6), 2345-2367, 2011. DOI: [10.1016/j.jcp.2010.12.021](https://doi.org/10.1016/j.jcp.2010.12.021).
+- Builds on:
+  - [EQ-SUR-PCE-005](uq.surrogates.md#eq-sur-pce-005--least-squares-pce-coefficients) Least-squares PCE coefficients (register Domain)
+- Used by:
+  - [EQ-SUR-SPCE-003](uq.surrogates.md#eq-sur-spce-003--corrected-leave-one-out-error) Corrected leave-one-out error (register Domain)
 - Registry: [EQ-SUR-PCE-006](../equation-registry.md#eq-sur-pce-006--closed-form-leave-one-out-error)
 
 ### EQ-SUR-PCE-007 — PCE moments
@@ -1308,7 +1461,7 @@ information matrix `Psi' Psi` is never formed for the solve).
 - Code: `uq.surrogates.PolynomialChaosExpansion.mean`,
   `uq.surrogates.PolynomialChaosExpansion.variance`.
 - Source: [REF-SUDRET-2008].
-  - [REF-SUDRET-2008](../references.md#ref-sudret-2008): Bruno Sudret. "Global Sensitivity Analysis Using Polynomial Chaos Expansions." *Reliability Engineering & System Safety* 93(7), 964-979, 2008.
+  - [REF-SUDRET-2008](../references.md#ref-sudret-2008): Bruno Sudret. "Global Sensitivity Analysis Using Polynomial Chaos Expansions." *Reliability Engineering & System Safety* 93(7), 964-979, 2008. DOI: [10.1016/j.ress.2007.04.002](https://doi.org/10.1016/j.ress.2007.04.002).
 - Registry: [EQ-SUR-PCE-007](../equation-registry.md#eq-sur-pce-007--pce-moments)
 
 ### EQ-SUR-PCE-008 — Sobol indices from PCE coefficients
@@ -1322,7 +1475,7 @@ information matrix `Psi' Psi` is never formed for the solve).
   at no extra model cost.
 - Code: `uq.surrogates.PolynomialChaosExpansion.sobol_indices`.
 - Source: [REF-SUDRET-2008].
-  - [REF-SUDRET-2008](../references.md#ref-sudret-2008): Bruno Sudret. "Global Sensitivity Analysis Using Polynomial Chaos Expansions." *Reliability Engineering & System Safety* 93(7), 964-979, 2008.
+  - [REF-SUDRET-2008](../references.md#ref-sudret-2008): Bruno Sudret. "Global Sensitivity Analysis Using Polynomial Chaos Expansions." *Reliability Engineering & System Safety* 93(7), 964-979, 2008. DOI: [10.1016/j.ress.2007.04.002](https://doi.org/10.1016/j.ress.2007.04.002).
 - Registry: [EQ-SUR-PCE-008](../equation-registry.md#eq-sur-pce-008--sobol-indices-from-pce-coefficients)
 
 ### EQ-SUR-SPCE-003 — Corrected leave-one-out error
@@ -1338,8 +1491,14 @@ information matrix `Psi' Psi` is never formed for the solve).
   `uq.surrogates.polynomial_chaos_from_samples`,
   `uq.surrogates.SparseChaosSelection.loo_path`.
 - Source: [REF-BLATMAN-SUDRET-2011] and [REF-CHAPELLE-VAPNIK-BENGIO-2002].
-  - [REF-BLATMAN-SUDRET-2011](../references.md#ref-blatman-sudret-2011): Géraud Blatman and Bruno Sudret. "Adaptive Sparse Polynomial Chaos Expansion Based on Least Angle Regression." *Journal of Computational Physics* 230(6), 2345-2367, 2011.
+  - [REF-BLATMAN-SUDRET-2011](../references.md#ref-blatman-sudret-2011): Géraud Blatman and Bruno Sudret. "Adaptive Sparse Polynomial Chaos Expansion Based on Least Angle Regression." *Journal of Computational Physics* 230(6), 2345-2367, 2011. DOI: [10.1016/j.jcp.2010.12.021](https://doi.org/10.1016/j.jcp.2010.12.021).
   - [REF-CHAPELLE-VAPNIK-BENGIO-2002](../references.md#ref-chapelle-vapnik-bengio-2002): Olivier Chapelle, Vladimir Vapnik, and Yoshua Bengio. "Model Selection for Small Sample Regression." *Machine Learning* 48(1-3), 9-23, 2002. Small-sample correction of error estimates for linear regression, the basis of the corrected leave-one-out error of sparse polynomial chaos. DOI: [10.1023/A:1013943418833](https://doi.org/10.1023/A:1013943418833).
+- Builds on:
+  - [EQ-SUR-PCE-006](uq.surrogates.md#eq-sur-pce-006--closed-form-leave-one-out-error) Closed-form leave-one-out error (register Domain)
+- Used by:
+  - [EQ-SUR-SPCE-001](uq.surrogates.md#eq-sur-spce-001--least-angle-regression-step) Least-angle regression step (code `uq.surrogates.sparse_chaos._select_path` via `uq.surrogates.sparse_chaos._NestedLeastSquares.corrected_loo`)
+  - [EQ-SUR-SPCE-002](uq.surrogates.md#eq-sur-spce-002--orthogonal-matching-pursuit-selection) Orthogonal matching pursuit selection (register Meaning; code `uq.surrogates.sparse_chaos._select_path` via `uq.surrogates.sparse_chaos._NestedLeastSquares.corrected_loo`)
+  - [EQ-SUR-SPCE-004](uq.surrogates.md#eq-sur-spce-004--hybrid-lar-selection-over-degrees-and-q-norms) Hybrid LAR selection over degrees and q-norms (code `uq.surrogates.sparse_chaos._select_path` via `uq.surrogates.sparse_chaos._NestedLeastSquares.corrected_loo`; code `uq.surrogates.sparse_chaos.sparse_polynomial_chaos_from_samples` via `uq.surrogates.polynomial_chaos._least_squares_errors`)
 - Registry: [EQ-SUR-SPCE-003](../equation-registry.md#eq-sur-spce-003--corrected-leave-one-out-error)
 
 ## `uncertis.uq.surrogates.reduced_order`
@@ -1363,6 +1522,9 @@ information matrix `Psi' Psi` is never formed for the solve).
 - Source: [REF-SIROVICH-1987] and [REF-GOLUB-VANLOAN-2013, Section 8.6].
   - [REF-SIROVICH-1987](../references.md#ref-sirovich-1987): Lawrence Sirovich. "Turbulence and the Dynamics of Coherent Structures. Part I: Coherent Structures." *Quarterly of Applied Mathematics* 45(3), 561-571, 1987. Cited for the snapshot method of proper orthogonal decomposition. Metadata checked against Crossref (2026-11-26). DOI: [10.1090/qam/910462](https://doi.org/10.1090/qam/910462).
   - [REF-GOLUB-VANLOAN-2013](../references.md#ref-golub-vanloan-2013): Gene H. Golub and Charles F. Van Loan. *Matrix Computations*. 4th edition. Johns Hopkins University Press, 2013.
+- Used by:
+  - [EQ-SUR-ROM-002](uq.surrogates.md#eq-sur-rom-002--eckart-young-projection-error) Eckart-Young projection error (register Domain)
+  - [EQ-SUR-ROM-007](uq.surrogates.md#eq-sur-rom-007--exact-dynamic-mode-decomposition) Exact dynamic mode decomposition (register Domain; code `uq.surrogates.reduced_order.fit_dmd` via `uq.surrogates.reduced_order._select_rank`)
 - Registry: [EQ-SUR-ROM-001](../equation-registry.md#eq-sur-rom-001--pod-basis-and-energy-based-truncation-rule)
 
 ### EQ-SUR-ROM-002 — Eckart-Young projection error
@@ -1379,6 +1541,8 @@ closer to `X_c` in the Frobenius norm.
 - Source: [REF-ECKART-YOUNG-1936] and [REF-GOLUB-VANLOAN-2013, Section 8.6].
   - [REF-ECKART-YOUNG-1936](../references.md#ref-eckart-young-1936): Carl Eckart and Gale Young. "The Approximation of One Matrix by Another of Lower Rank." *Psychometrika* 1(3), 211-218, 1936. Cited for the best low-rank approximation and its error in terms of the discarded singular values. Metadata checked against Crossref (2026-11-26). DOI: [10.1007/BF02288367](https://doi.org/10.1007/BF02288367).
   - [REF-GOLUB-VANLOAN-2013](../references.md#ref-golub-vanloan-2013): Gene H. Golub and Charles F. Van Loan. *Matrix Computations*. 4th edition. Johns Hopkins University Press, 2013.
+- Builds on:
+  - [EQ-SUR-ROM-001](uq.surrogates.md#eq-sur-rom-001--pod-basis-and-energy-based-truncation-rule) POD basis and energy-based truncation rule (register Domain)
 - Registry: [EQ-SUR-ROM-002](../equation-registry.md#eq-sur-rom-002--eckart-young-projection-error)
 
 ### EQ-SUR-ROM-003 — Intrusive POD-Galerkin reduced model
@@ -1403,6 +1567,8 @@ features `q(a) = (a_i a_j)_(i <= j)`.
 - Source: [REF-PEHERSTORFER-WILLCOX-2016] and [REF-SIROVICH-1987].
   - [REF-PEHERSTORFER-WILLCOX-2016](../references.md#ref-peherstorfer-willcox-2016): Benjamin Peherstorfer and Karen Willcox. "Data-Driven Operator Inference for Nonintrusive Projection-Based Model Reduction." *Computer Methods in Applied Mechanics and Engineering* 306, 196-215, 2016. Cited for operator inference of reduced polynomial operators by least squares. Metadata checked against Crossref (2026-11-26). DOI: [10.1016/j.cma.2016.03.025](https://doi.org/10.1016/j.cma.2016.03.025).
   - [REF-SIROVICH-1987](../references.md#ref-sirovich-1987): Lawrence Sirovich. "Turbulence and the Dynamics of Coherent Structures. Part I: Coherent Structures." *Quarterly of Applied Mathematics* 45(3), 561-571, 1987. Cited for the snapshot method of proper orthogonal decomposition. Metadata checked against Crossref (2026-11-26). DOI: [10.1090/qam/910462](https://doi.org/10.1090/qam/910462).
+- Used by:
+  - [EQ-SUR-ROM-004](uq.surrogates.md#eq-sur-rom-004--operator-inference-by-regularized-least-squares) Operator inference by regularized least squares (register Meaning)
 - Registry: [EQ-SUR-ROM-003](../equation-registry.md#eq-sur-rom-003--intrusive-pod-galerkin-reduced-model)
 
 ### EQ-SUR-ROM-004 — Operator inference by regularized least squares
@@ -1427,6 +1593,8 @@ the minimizer solves the augmented least-squares problem with extra rows
   - [REF-PEHERSTORFER-WILLCOX-2016](../references.md#ref-peherstorfer-willcox-2016): Benjamin Peherstorfer and Karen Willcox. "Data-Driven Operator Inference for Nonintrusive Projection-Based Model Reduction." *Computer Methods in Applied Mechanics and Engineering* 306, 196-215, 2016. Cited for operator inference of reduced polynomial operators by least squares. Metadata checked against Crossref (2026-11-26). DOI: [10.1016/j.cma.2016.03.025](https://doi.org/10.1016/j.cma.2016.03.025).
   - [REF-TIKHONOV-1963](../references.md#ref-tikhonov-1963): Andrei N. Tikhonov. "On the Solution of Ill-Posed Problems and the Method of Regularization." *Doklady Akademii Nauk SSSR* 151(3), 501-504, 1963 (in Russian); English translation "Solution of Incorrectly Formulated Problems and the Regularization Method," *Soviet Mathematics Doklady* 4, 1035-1038, 1963. The penalized least-squares regularization named after him.
   - [REF-GOLUB-VANLOAN-2013](../references.md#ref-golub-vanloan-2013): Gene H. Golub and Charles F. Van Loan. *Matrix Computations*. 4th edition. Johns Hopkins University Press, 2013.
+- Builds on:
+  - [EQ-SUR-ROM-003](uq.surrogates.md#eq-sur-rom-003--intrusive-pod-galerkin-reduced-model) Intrusive POD-Galerkin reduced model (register Meaning)
 - Registry: [EQ-SUR-ROM-004](../equation-registry.md#eq-sur-rom-004--operator-inference-by-regularized-least-squares)
 
 ### EQ-SUR-ROM-005 — Regularization selection by held-out trajectory error
@@ -1485,6 +1653,8 @@ score `+inf`.
 - Source: [REF-SCHMID-2010] and [REF-TU-ETAL-2014].
   - [REF-SCHMID-2010](../references.md#ref-schmid-2010): Peter J. Schmid. "Dynamic Mode Decomposition of Numerical and Experimental Data." *Journal of Fluid Mechanics* 656, 5-28, 2010. Cited for dynamic mode decomposition. Metadata checked against Crossref (2026-11-26). DOI: [10.1017/S0022112010001217](https://doi.org/10.1017/S0022112010001217).
   - [REF-TU-ETAL-2014](../references.md#ref-tu-etal-2014): Jonathan H. Tu, Clarence W. Rowley, Dirk M. Luchtenburg, Steven L. Brunton, and J. Nathan Kutz. "On Dynamic Mode Decomposition: Theory and Applications." *Journal of Computational Dynamics* 1(2), 391-421, 2014. Cited for exact DMD modes and the reduced operator. Metadata checked against Crossref (2026-11-26). DOI: [10.3934/jcd.2014.1.391](https://doi.org/10.3934/jcd.2014.1.391).
+- Builds on:
+  - [EQ-SUR-ROM-001](uq.surrogates.md#eq-sur-rom-001--pod-basis-and-energy-based-truncation-rule) POD basis and energy-based truncation rule (register Domain; code `uq.surrogates.reduced_order.fit_dmd` via `uq.surrogates.reduced_order._select_rank`)
 - Registry: [EQ-SUR-ROM-007](../equation-registry.md#eq-sur-rom-007--exact-dynamic-mode-decomposition)
 
 ### EQ-SUR-ROM-008 — Extended DMD on a dictionary
@@ -1528,6 +1698,8 @@ local polynomial: `x'_k = c_1` of the degree-`p` least-squares fit
 - Source: [REF-SAVITZKY-GOLAY-1964] and [REF-BRUNTON-PROCTOR-KUTZ-2016].
   - [REF-SAVITZKY-GOLAY-1964](../references.md#ref-savitzky-golay-1964): Abraham Savitzky and Marcel J. E. Golay. "Smoothing and Differentiation of Data by Simplified Least Squares Procedures." *Analytical Chemistry* 36(8), 1627-1639, 1964. Cited for local polynomial smoothing and differentiation. Metadata checked against Crossref (2026-11-26). DOI: [10.1021/ac60214a047](https://doi.org/10.1021/ac60214a047).
   - [REF-BRUNTON-PROCTOR-KUTZ-2016](../references.md#ref-brunton-proctor-kutz-2016): Steven L. Brunton, Joshua L. Proctor, and J. Nathan Kutz. "Discovering Governing Equations from Data by Sparse Identification of Nonlinear Dynamical Systems." *Proceedings of the National Academy of Sciences* 113(15), 3932-3937, 2016. Cited for SINDy and sequentially thresholded least squares. Metadata checked against Crossref (2026-11-26). DOI: [10.1073/pnas.1517384113](https://doi.org/10.1073/pnas.1517384113).
+- Used by:
+  - [EQ-SUR-ROM-010](uq.surrogates.md#eq-sur-rom-010--sequentially-thresholded-least-squares-sindy) Sequentially thresholded least squares (SINDy) (register Domain)
 - Registry: [EQ-SUR-ROM-009](../equation-registry.md#eq-sur-rom-009--derivative-estimation-from-sampled-states)
 
 ### EQ-SUR-ROM-010 — Sequentially thresholded least squares (SINDy)
@@ -1551,6 +1723,10 @@ until `S` stops changing; `Theta[k, i] = theta_i(x_k)`.
   `uq.surrogates.reduced_order.SINDyResult`.
 - Source: [REF-BRUNTON-PROCTOR-KUTZ-2016].
   - [REF-BRUNTON-PROCTOR-KUTZ-2016](../references.md#ref-brunton-proctor-kutz-2016): Steven L. Brunton, Joshua L. Proctor, and J. Nathan Kutz. "Discovering Governing Equations from Data by Sparse Identification of Nonlinear Dynamical Systems." *Proceedings of the National Academy of Sciences* 113(15), 3932-3937, 2016. Cited for SINDy and sequentially thresholded least squares. Metadata checked against Crossref (2026-11-26). DOI: [10.1073/pnas.1517384113](https://doi.org/10.1073/pnas.1517384113).
+- Builds on:
+  - [EQ-SUR-ROM-009](uq.surrogates.md#eq-sur-rom-009--derivative-estimation-from-sampled-states) Derivative estimation from sampled states (register Domain)
+- Used by:
+  - [EQ-SUR-ROM-011](uq.surrogates.md#eq-sur-rom-011--ensemble-sindy-inclusion-probabilities-and-intervals) Ensemble SINDy inclusion probabilities and intervals (register Domain)
 - Registry: [EQ-SUR-ROM-010](../equation-registry.md#eq-sur-rom-010--sequentially-thresholded-least-squares-sindy)
 
 ### EQ-SUR-ROM-011 — Ensemble SINDy inclusion probabilities and intervals
@@ -1576,6 +1752,8 @@ selected coefficient: the median of the non-zero `xi^b_ji` where
   - [REF-FASEL-ETAL-2022](../references.md#ref-fasel-etal-2022): Urban Fasel, J. Nathan Kutz, Bingni W. Brunton, and Steven L. Brunton. "Ensemble-SINDy: Robust Sparse Model Discovery in the Low-Data, High-Noise Limit, with Active Learning and Control." *Proceedings of the Royal Society A* 478(2260), 20210904, 2022. Cited for bagging SINDy models and inclusion probabilities. Metadata checked against Crossref (2026-11-26). DOI: [10.1098/rspa.2021.0904](https://doi.org/10.1098/rspa.2021.0904).
   - [REF-BRUNTON-PROCTOR-KUTZ-2016](../references.md#ref-brunton-proctor-kutz-2016): Steven L. Brunton, Joshua L. Proctor, and J. Nathan Kutz. "Discovering Governing Equations from Data by Sparse Identification of Nonlinear Dynamical Systems." *Proceedings of the National Academy of Sciences* 113(15), 3932-3937, 2016. Cited for SINDy and sequentially thresholded least squares. Metadata checked against Crossref (2026-11-26). DOI: [10.1073/pnas.1517384113](https://doi.org/10.1073/pnas.1517384113).
   - [REF-EFRON-TIBSHIRANI-1993](../references.md#ref-efron-tibshirani-1993): Bradley Efron and Robert J. Tibshirani. *An Introduction to the Bootstrap*. Chapman & Hall, 1993.
+- Builds on:
+  - [EQ-SUR-ROM-010](uq.surrogates.md#eq-sur-rom-010--sequentially-thresholded-least-squares-sindy) Sequentially thresholded least squares (SINDy) (register Domain)
 - Registry: [EQ-SUR-ROM-011](../equation-registry.md#eq-sur-rom-011--ensemble-sindy-inclusion-probabilities-and-intervals)
 
 ### EQ-SUR-ROM-012 — Eigenpairs of a general real matrix
@@ -1621,6 +1799,11 @@ or `gamma = C / A_A` (least squares on `A`) when no column may enter.
   `uq.surrogates.sparse_polynomial_chaos_from_samples`.
 - Source: [REF-EFRON-HASTIE-JOHNSTONE-TIBSHIRANI-2004].
   - [REF-EFRON-HASTIE-JOHNSTONE-TIBSHIRANI-2004](../references.md#ref-efron-hastie-johnstone-tibshirani-2004): Bradley Efron, Trevor Hastie, Iain Johnstone, and Robert Tibshirani. "Least Angle Regression." *The Annals of Statistics* 32(2), 407-499, 2004. The least-angle regression path: equiangular steps between the knots where a new regressor becomes as correlated with the residual as the active ones. DOI: [10.1214/009053604000000067](https://doi.org/10.1214/009053604000000067).
+- Builds on:
+  - [EQ-SUR-SPCE-003](uq.surrogates.md#eq-sur-spce-003--corrected-leave-one-out-error) Corrected leave-one-out error (code `uq.surrogates.sparse_chaos._select_path` via `uq.surrogates.sparse_chaos._NestedLeastSquares.corrected_loo`)
+- Used by:
+  - [EQ-SUR-SPCE-002](uq.surrogates.md#eq-sur-spce-002--orthogonal-matching-pursuit-selection) Orthogonal matching pursuit selection (register Domain)
+  - [EQ-SUR-SPCE-004](uq.surrogates.md#eq-sur-spce-004--hybrid-lar-selection-over-degrees-and-q-norms) Hybrid LAR selection over degrees and q-norms (register formula; code `uq.surrogates.sparse_chaos.sparse_polynomial_chaos_from_samples` via `uq.surrogates.sparse_chaos._select_path`)
 - Registry: [EQ-SUR-SPCE-001](../equation-registry.md#eq-sur-spce-001--least-angle-regression-step)
 
 ### EQ-SUR-SPCE-002 — Orthogonal matching pursuit selection
@@ -1638,7 +1821,12 @@ and the `k` terms selected so far.
 - Code: `uq.surrogates.sparse_polynomial_chaos_from_samples` (`method="omp"`).
 - Source: [REF-BLATMAN-SUDRET-2011] for the LOO-based choice of the nested
   set; the selection rule is the standard orthogonal matching pursuit.
-  - [REF-BLATMAN-SUDRET-2011](../references.md#ref-blatman-sudret-2011): Géraud Blatman and Bruno Sudret. "Adaptive Sparse Polynomial Chaos Expansion Based on Least Angle Regression." *Journal of Computational Physics* 230(6), 2345-2367, 2011.
+  - [REF-BLATMAN-SUDRET-2011](../references.md#ref-blatman-sudret-2011): Géraud Blatman and Bruno Sudret. "Adaptive Sparse Polynomial Chaos Expansion Based on Least Angle Regression." *Journal of Computational Physics* 230(6), 2345-2367, 2011. DOI: [10.1016/j.jcp.2010.12.021](https://doi.org/10.1016/j.jcp.2010.12.021).
+- Builds on:
+  - [EQ-SUR-SPCE-001](uq.surrogates.md#eq-sur-spce-001--least-angle-regression-step) Least-angle regression step (register Domain)
+  - [EQ-SUR-SPCE-003](uq.surrogates.md#eq-sur-spce-003--corrected-leave-one-out-error) Corrected leave-one-out error (register Meaning; code `uq.surrogates.sparse_chaos._select_path` via `uq.surrogates.sparse_chaos._NestedLeastSquares.corrected_loo`)
+- Used by:
+  - [EQ-SUR-SPCE-004](uq.surrogates.md#eq-sur-spce-004--hybrid-lar-selection-over-degrees-and-q-norms) Hybrid LAR selection over degrees and q-norms (register formula; code `uq.surrogates.sparse_chaos.sparse_polynomial_chaos_from_samples` via `uq.surrogates.sparse_chaos._select_path`)
 - Registry: [EQ-SUR-SPCE-002](../equation-registry.md#eq-sur-spce-002--orthogonal-matching-pursuit-selection)
 
 ### EQ-SUR-SPCE-004 — Hybrid LAR selection over degrees and q-norms
@@ -1659,7 +1847,15 @@ truncation set `A_(p,q)` of [EQ-SUR-PCE-004], each refitted by
   `uq.surrogates.fit_sparse_polynomial_chaos`,
   `uq.surrogates.SparseChaosSelection`.
 - Source: [REF-BLATMAN-SUDRET-2011].
-  - [REF-BLATMAN-SUDRET-2011](../references.md#ref-blatman-sudret-2011): Géraud Blatman and Bruno Sudret. "Adaptive Sparse Polynomial Chaos Expansion Based on Least Angle Regression." *Journal of Computational Physics* 230(6), 2345-2367, 2011.
+  - [REF-BLATMAN-SUDRET-2011](../references.md#ref-blatman-sudret-2011): Géraud Blatman and Bruno Sudret. "Adaptive Sparse Polynomial Chaos Expansion Based on Least Angle Regression." *Journal of Computational Physics* 230(6), 2345-2367, 2011. DOI: [10.1016/j.jcp.2010.12.021](https://doi.org/10.1016/j.jcp.2010.12.021).
+- Builds on:
+  - [EQ-SUR-PCE-004](uq.surrogates.md#eq-sur-pce-004--total-degree-and-hyperbolic-truncation) Total-degree and hyperbolic truncation (register formula; code `uq.surrogates.sparse_chaos.sparse_polynomial_chaos_from_samples` via `uq.surrogates.polynomial_chaos.multi_indices`)
+  - [EQ-SUR-PCE-005](uq.surrogates.md#eq-sur-pce-005--least-squares-pce-coefficients) Least-squares PCE coefficients (register formula; code `uq.surrogates.sparse_chaos.sparse_polynomial_chaos_from_samples` via `uq.surrogates.polynomial_chaos._least_squares_errors`)
+  - [EQ-SUR-SPCE-001](uq.surrogates.md#eq-sur-spce-001--least-angle-regression-step) Least-angle regression step (register formula; code `uq.surrogates.sparse_chaos.sparse_polynomial_chaos_from_samples` via `uq.surrogates.sparse_chaos._select_path`)
+  - [EQ-SUR-SPCE-002](uq.surrogates.md#eq-sur-spce-002--orthogonal-matching-pursuit-selection) Orthogonal matching pursuit selection (register formula; code `uq.surrogates.sparse_chaos.sparse_polynomial_chaos_from_samples` via `uq.surrogates.sparse_chaos._select_path`)
+  - [EQ-SUR-SPCE-003](uq.surrogates.md#eq-sur-spce-003--corrected-leave-one-out-error) Corrected leave-one-out error (code `uq.surrogates.sparse_chaos._select_path` via `uq.surrogates.sparse_chaos._NestedLeastSquares.corrected_loo`; code `uq.surrogates.sparse_chaos.sparse_polynomial_chaos_from_samples` via `uq.surrogates.polynomial_chaos._least_squares_errors`)
+- Used by:
+  - [EQ-SUR-PCK-001](uq.surrogates.md#eq-sur-pck-001--sequential-and-optimal-pc-kriging) Sequential and optimal PC-Kriging (register formula; code `uq.surrogates.pc_kriging.pc_kriging_from_samples` via `uq.surrogates.sparse_chaos.sparse_polynomial_chaos_from_samples`)
 - Registry: [EQ-SUR-SPCE-004](../equation-registry.md#eq-sur-spce-004--hybrid-lar-selection-over-degrees-and-q-norms)
 
 ## `uncertis.uq.surrogates.state_space_gp`
@@ -1674,6 +1870,11 @@ For `dx = F x dt + dw` with stable `F`, stationary covariance `P` ([EQ-LINALG-LT
 - Source: the state-space form of temporal Gaussian process regression is the subject of [REF-HARTIKAINEN-SARKKA-2010], not read. The formula follows from `Cov(x(t + tau), x(t)) = exp(F tau) P` for `tau >= 0`, derived here (ADR-0562). Checked against the closed-form Matern covariance as given in [REF-RASMUSSEN-WILLIAMS-2006] and against its Bessel form in multiprecision.
   - [REF-HARTIKAINEN-SARKKA-2010](../references.md#ref-hartikainen-sarkka-2010): Jouni Hartikainen and Simo Särkkä. "Kalman Filtering and Smoothing Solutions to Temporal Gaussian Process Regression Models." *2010 IEEE International Workshop on Machine Learning for Signal Processing*, 379-384, 2010. DOI: [10.1109/MLSP.2010.5589113](https://doi.org/10.1109/MLSP.2010.5589113). Cited for attribution of Gaussian process regression on a line by a Kalman filter and smoother on a state-space form of the kernel, and of the state-space form of the Matern family. Metadata checked against Crossref (2026-12-08; the record spells the second author "Sarkka"). The article itself was not consulted: [EQ-SUR-SSGP-001] to [EQ-SUR-SSGP-006] are derived in the equation registry and checked against the dense formulas.
   - [REF-RASMUSSEN-WILLIAMS-2006](../references.md#ref-rasmussen-williams-2006): Carl Edward Rasmussen and Christopher K. I. Williams. *Gaussian Processes for Machine Learning*. MIT Press, 2006.
+- Builds on:
+  - [EQ-LINALG-LTI-003](numerics.linalg.md#eq-linalg-lti-003--continuous-lyapunov-equation-and-stationary-covariance) Continuous Lyapunov equation and stationary covariance (register formula)
+- Used by:
+  - [EQ-SUR-SSGP-004](uq.surrogates.md#eq-sur-ssgp-004--sums-and-products-of-kernels-in-state-space-form) Sums and products of kernels in state-space form (register Source)
+  - [EQ-SUR-SSGP-007](uq.surrogates.md#eq-sur-ssgp-007--covariance-matrix-of-a-state-space-kernel-as-a-semiseparable-matrix) Covariance matrix of a state-space kernel as a semiseparable matrix (register formula)
 - Registry: [EQ-SUR-SSGP-001](../equation-registry.md#eq-sur-ssgp-001--covariance-function-of-a-stationary-state-space-model)
 
 ### EQ-SUR-SSGP-002 — Matern kernel with half-integer smoothness as a state-space model
@@ -1686,6 +1887,10 @@ For `nu = p + 1/2`, variance `sigma^2`, length scale `ell` and `lambda = sqrt(2 
 - Source: the spectral density of the Matern process ([REF-RASMUSSEN-WILLIAMS-2006], not consulted for this record) is proportional to `(lambda^2 + omega^2)^-(p + 1)`, whose stable factor has the denominator `(lambda + i omega)^(p + 1)`; this gives the companion form, which is the one of [REF-HARTIKAINEN-SARKKA-2010], not read. The closed-form transition is derived here (ADR-0562) from the nilpotency of `N`. Checked against the Bessel form of the kernel in multiprecision and against [EQ-LINALG-LTI-001].
   - [REF-RASMUSSEN-WILLIAMS-2006](../references.md#ref-rasmussen-williams-2006): Carl Edward Rasmussen and Christopher K. I. Williams. *Gaussian Processes for Machine Learning*. MIT Press, 2006.
   - [REF-HARTIKAINEN-SARKKA-2010](../references.md#ref-hartikainen-sarkka-2010): Jouni Hartikainen and Simo Särkkä. "Kalman Filtering and Smoothing Solutions to Temporal Gaussian Process Regression Models." *2010 IEEE International Workshop on Machine Learning for Signal Processing*, 379-384, 2010. DOI: [10.1109/MLSP.2010.5589113](https://doi.org/10.1109/MLSP.2010.5589113). Cited for attribution of Gaussian process regression on a line by a Kalman filter and smoother on a state-space form of the kernel, and of the state-space form of the Matern family. Metadata checked against Crossref (2026-12-08; the record spells the second author "Sarkka"). The article itself was not consulted: [EQ-SUR-SSGP-001] to [EQ-SUR-SSGP-006] are derived in the equation registry and checked against the dense formulas.
+- Builds on:
+  - [EQ-LINALG-LTI-001](numerics.linalg.md#eq-linalg-lti-001--matrix-exponential-by-scaling-taylor-polynomial-and-squaring) Matrix exponential by scaling, Taylor polynomial and squaring (register Source)
+- Used by:
+  - [EQ-SUR-SSGP-003](uq.surrogates.md#eq-sur-ssgp-003--stationary-covariance-of-the-matern-state) Stationary covariance of the Matern state (register Domain, Source)
 - Registry: [EQ-SUR-SSGP-002](../equation-registry.md#eq-sur-ssgp-002--matern-kernel-with-half-integer-smoothness-as-a-state-space-model)
 
 ### EQ-SUR-SSGP-003 — Stationary covariance of the Matern state
@@ -1696,6 +1901,9 @@ For `nu = p + 1/2`, variance `sigma^2`, length scale `ell` and `lambda = sqrt(2 
 - Meaning: the covariance of the derivatives of a stationary process in closed form, with no Lyapunov solve.
 - Code: `uq.surrogates.matern_kernel`, `uq.surrogates.StateSpaceKernel.state_space`.
 - Source: derived here (ADR-0562): `Cov(f^(a), f^(b)) = (-1)^b k^(a + b)(0)` for a stationary process, and `(-1)^s k^(2s)(0)` is the spectral moment of order `2s`, a Beta integral of the spectral density of [EQ-SUR-SSGP-002]. Checked by the residual of [EQ-LINALG-LTI-003] and against the Lyapunov solution.
+- Builds on:
+  - [EQ-LINALG-LTI-003](numerics.linalg.md#eq-linalg-lti-003--continuous-lyapunov-equation-and-stationary-covariance) Continuous Lyapunov equation and stationary covariance (register Source)
+  - [EQ-SUR-SSGP-002](uq.surrogates.md#eq-sur-ssgp-002--matern-kernel-with-half-integer-smoothness-as-a-state-space-model) Matern kernel with half-integer smoothness as a state-space model (register Domain, Source)
 - Registry: [EQ-SUR-SSGP-003](../equation-registry.md#eq-sur-ssgp-003--stationary-covariance-of-the-matern-state)
 
 ### EQ-SUR-SSGP-004 — Sums and products of kernels in state-space form
@@ -1706,6 +1914,8 @@ Sum `k_1 + k_2`: `F = diag(F_1, F_2)`, `P = diag(P_1, P_2)`, `h = (h_1, h_2)`, a
 - Meaning: the sum is two independent processes added, the product is the product of two independent processes, whose covariance function is the product of the two. A product of two kernels with a variance parameter each identifies the product of the variances only.
 - Code: `uq.surrogates.sum_kernel`, `uq.surrogates.product_kernel`.
 - Source: derived here (ADR-0562) from [EQ-SUR-SSGP-001] with `exp(F_1 (x) I + I (x) F_2) = exp(F_1) (x) exp(F_2)`, which holds because the two terms commute. Checked against the dense covariance matrix.
+- Builds on:
+  - [EQ-SUR-SSGP-001](uq.surrogates.md#eq-sur-ssgp-001--covariance-function-of-a-stationary-state-space-model) Covariance function of a stationary state-space model (register Source)
 - Registry: [EQ-SUR-SSGP-004](../equation-registry.md#eq-sur-ssgp-004--sums-and-products-of-kernels-in-state-space-form)
 
 ### EQ-SUR-SSGP-005 — Likelihood of a state-space Gaussian process by the Kalman filter
@@ -1719,6 +1929,9 @@ With the times sorted, `m_0 = 0`, `C_0 = P` and, for a gap `d_k` with `A_k = exp
   - [REF-KALMAN-1960](../references.md#ref-kalman-1960): R. E. Kalman. "A New Approach to Linear Filtering and Prediction Problems." *Transactions of the ASME, Journal of Basic Engineering* 82(1), 35-45, 1960. DOI: [10.1115/1.3662552](https://doi.org/10.1115/1.3662552).
   - [REF-SARKKA-2013](../references.md#ref-sarkka-2013): Simo Särkkä. *Bayesian Filtering and Smoothing*. Institute of Mathematical Statistics Textbooks. Cambridge University Press, 2013.
   - [REF-HARTIKAINEN-SARKKA-2010](../references.md#ref-hartikainen-sarkka-2010): Jouni Hartikainen and Simo Särkkä. "Kalman Filtering and Smoothing Solutions to Temporal Gaussian Process Regression Models." *2010 IEEE International Workshop on Machine Learning for Signal Processing*, 379-384, 2010. DOI: [10.1109/MLSP.2010.5589113](https://doi.org/10.1109/MLSP.2010.5589113). Cited for attribution of Gaussian process regression on a line by a Kalman filter and smoother on a state-space form of the kernel, and of the state-space form of the Matern family. Metadata checked against Crossref (2026-12-08; the record spells the second author "Sarkka"). The article itself was not consulted: [EQ-SUR-SSGP-001] to [EQ-SUR-SSGP-006] are derived in the equation registry and checked against the dense formulas.
+- Used by:
+  - [EQ-SUR-SSGP-006](uq.surrogates.md#eq-sur-ssgp-006--posterior-of-the-latent-process-by-the-rauch-tung-striebel-smoother) Posterior of the latent process by the Rauch-Tung-Striebel smoother (register Domain; code `uq.surrogates.state_space_gp.state_space_gp_posterior` via `uq.surrogates.state_space_gp._run_filter`)
+  - [EQ-SUR-SSGP-007](uq.surrogates.md#eq-sur-ssgp-007--covariance-matrix-of-a-state-space-kernel-as-a-semiseparable-matrix) Covariance matrix of a state-space kernel as a semiseparable matrix (register Domain, Source)
 - Registry: [EQ-SUR-SSGP-005](../equation-registry.md#eq-sur-ssgp-005--likelihood-of-a-state-space-gaussian-process-by-the-kalman-filter)
 
 ### EQ-SUR-SSGP-006 — Posterior of the latent process by the Rauch-Tung-Striebel smoother
@@ -1732,6 +1945,8 @@ Backward from the last time: `G_k = C_k A_(k+1)' (C_(k+1)^-)^-1`, `m_k^s = m_k +
   - [REF-RAUCH-TUNG-STRIEBEL-1965](../references.md#ref-rauch-tung-striebel-1965): H. E. Rauch, F. Tung, and C. T. Striebel. "Maximum Likelihood Estimates of Linear Dynamic Systems." *AIAA Journal* 3(8), 1445-1450, 1965. DOI: [10.2514/3.3166](https://doi.org/10.2514/3.3166).
   - [REF-SARKKA-2013](../references.md#ref-sarkka-2013): Simo Särkkä. *Bayesian Filtering and Smoothing*. Institute of Mathematical Statistics Textbooks. Cambridge University Press, 2013.
   - [REF-RASMUSSEN-WILLIAMS-2006](../references.md#ref-rasmussen-williams-2006): Carl Edward Rasmussen and Christopher K. I. Williams. *Gaussian Processes for Machine Learning*. MIT Press, 2006.
+- Builds on:
+  - [EQ-SUR-SSGP-005](uq.surrogates.md#eq-sur-ssgp-005--likelihood-of-a-state-space-gaussian-process-by-the-kalman-filter) Likelihood of a state-space Gaussian process by the Kalman filter (register Domain; code `uq.surrogates.state_space_gp.state_space_gp_posterior` via `uq.surrogates.state_space_gp._run_filter`)
 - Registry: [EQ-SUR-SSGP-006](../equation-registry.md#eq-sur-ssgp-006--posterior-of-the-latent-process-by-the-rauch-tung-striebel-smoother)
 
 ### EQ-SUR-SSGP-007 — Covariance matrix of a state-space kernel as a semiseparable matrix
@@ -1743,6 +1958,12 @@ At sorted times `t_1 <= ... <= t_n`, by [EQ-SUR-SSGP-001] and the semigroup prop
 - Code: `uq.surrogates.semiseparable_gp_covariance`, `uq.surrogates.semiseparable_gp_log_likelihood`.
 - Source: derived here (ADR-0562). The semiseparable structure of such covariance matrices is the basis of [REF-FOREMAN-MACKEY-2017], not read. Checked against the dense covariance matrix and against [EQ-SUR-SSGP-005].
   - [REF-FOREMAN-MACKEY-2017](../references.md#ref-foreman-mackey-2017): Daniel Foreman-Mackey, Eric Agol, Sivaram Ambikasaran, and Ruth Angus. "Fast and Scalable Gaussian Process Modeling with Applications to Astronomical Time Series." *The Astronomical Journal* 154(6), 220, 2017. DOI: [10.3847/1538-3881/aa9332](https://doi.org/10.3847/1538-3881/aa9332). Cited for attribution of Gaussian process likelihoods in linear time from the semiseparable structure of the covariance matrix. Metadata checked against Crossref (2026-12-08). The article itself was not consulted: [EQ-LINALG-SEMISEP-003] and [EQ-SUR-SSGP-007] are derived in the equation registry and no code of the software described there was used or read.
+- Builds on:
+  - [EQ-LINALG-SEMISEP-001](numerics.linalg.md#eq-linalg-semisep-001--symmetric-semiseparable-plus-diagonal-matrix-in-generator-form) Symmetric semiseparable-plus-diagonal matrix in generator form (register formula)
+  - [EQ-LINALG-SEMISEP-003](numerics.linalg.md#eq-linalg-semisep-003--l-d-l-factorization-on-the-generators) `L D L'` factorization on the generators (register formula)
+  - [EQ-LINALG-SEMISEP-004](numerics.linalg.md#eq-linalg-semisep-004--solution-determinant-and-inertia-from-the-factorization) Solution, determinant and inertia from the factorization (register formula)
+  - [EQ-SUR-SSGP-001](uq.surrogates.md#eq-sur-ssgp-001--covariance-function-of-a-stationary-state-space-model) Covariance function of a stationary state-space model (register formula)
+  - [EQ-SUR-SSGP-005](uq.surrogates.md#eq-sur-ssgp-005--likelihood-of-a-state-space-gaussian-process-by-the-kalman-filter) Likelihood of a state-space Gaussian process by the Kalman filter (register Domain, Source)
 - Registry: [EQ-SUR-SSGP-007](../equation-registry.md#eq-sur-ssgp-007--covariance-matrix-of-a-state-space-kernel-as-a-semiseparable-matrix)
 
 ## `uncertis.uq.surrogates.stochastic_kriging`
