@@ -51,6 +51,24 @@ Uncertis registry. Copy recorded chapters, sections and equation numbers into
 the referenced work. For project contracts, `where` can point to the matching
 entry in `docs/references.md`, which links to the governing ADRs.
 
+The `review` value says how far the link between a definition and its source
+was checked. Each state answers a narrower question than the next one, and
+none of them tests the code:
+
+| `review` | What was checked | What it does not show |
+|---|---|---|
+| `pending` | nothing yet | that the locator is right |
+| `locator_checked` | the locator was found in an archived copy of the work, and the passage there describes what the definition does; a quote from that page is kept | that the code computes what the passage states |
+| `equation_read` | the equation or algorithm at the locator was read and compared with the code, which agrees with it up to the conventions the docstring states | that the code is numerically correct, or that every branch and default follows the equation |
+| `mapping_reviewed` | a person reviewed the whole mapping from the work to the code | numerical correctness |
+| `disputed` | the code and the passage disagree; `note` says how | — |
+
+A located source is therefore not a verified implementation. Numerical
+correctness rests on the tests, oracles and benchmarks, not on this field.
+Model readers record `locator_checked` and `equation_read` only through a
+checker that finds their quote and equation label on the cited page of the
+archived text, and an independent reader audits a sample of each round.
+
 The attribution query reports code declarations, documented citations and
 bibliography locations. Citations that reach the bibliography through an equation
 appear in that equation's `source_citations`. Local functions and overload
@@ -140,7 +158,8 @@ format of YKN's `schemas/revalidation_graph.schema.json`, and
 | Relation | From | To | Basis |
 |---|---|---|---|
 | `source` | `reference:REF-X` | `equation:EQ-Y` | the register's `Source` line names the reference |
-| `registry_reference` | `equation:EQ-A` | `equation:EQ-B` | the text of record EQ-B names EQ-A; the field is kept |
+| `registry_reference` | `equation:EQ-A` | `equation:EQ-B` | the formula, `Domain` or `Source` of record EQ-B names EQ-A; the field is kept |
+| `registry_mention` | `equation:EQ-A` | `equation:EQ-B` | only another field of EQ-B (`Meaning`, `Code`, `Status`) names EQ-A: a cross-reference for the reader, always `certain: false` |
 | `uses_result` | `equation:EQ-A` | `equation:EQ-B` | a definition computing EQ-B uses EQ-A through a call to a definition computing EQ-A |
 | `computes` | `equation:EQ-Y` | `implementation:<symbol>` | the `computes` role of the definition |
 | `calls` | `implementation:<callee>` | `implementation:<caller>` | the caller runs the callee, directly or through at most three definitions that compute no equation |
@@ -153,13 +172,24 @@ call on its chain was resolved from the code itself (a direct name, a typed
 receiver, a property, or a dataclass `__post_init__`), and uncertain when a
 step was a callback, dispatch table or protocol method. With these edges a
 change to an equation reaches every implementation that runs one that
-computes it, not only the equations it feeds. No node claims a complete dependency
+computes it, not only the equations it feeds.
+
+Two equations cannot each be built on the other. When both directions of a
+pair would be certain, the doubtful one becomes `certain: false` and its
+evidence carries `{"relation": "doubt", "basis": ...}`: a `uses_result` edge
+that runs against the register's own `registry_reference`
+(`register_states_the_reverse`; the shared code does not decide which equation
+is derived), or two records that name each other in their formula, `Domain`
+or `Source` (`register_names_both_ways`, for example "checked through EQ-A"),
+or code links in both directions (`code_links_both_ways`).
+A cycle of `calls` edges is recursion in the code and stays certain. No node claims a complete dependency
 list, because equations also rest on derivations and assumptions the register
 does not encode. `ykn.experimental.graph.graph_problems` accepts the graph.
 
 The equation-to-equation edges are also summarised in the tracked
 `docs/equation-dependencies.json`; `tools/generate_math_reference.py` renders
-them as the `Builds on` and `Used by` lines of `docs/math-reference/`. After
+them as the `Builds on` and `Used by` lines of `docs/math-reference/`, and a
+`registry_mention` as a `See also` line of both records. After
 `prepare.py` rewrites that file, regenerate the reference pages. The equation
 query of `equation_links.py` lists the edges as `rests_on` and `supports`.
 

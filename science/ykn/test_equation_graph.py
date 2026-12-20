@@ -107,7 +107,11 @@ def test_graph_edges_rest_on_their_source() -> None:
     assert edges[pair]["relation"] == "uses_result"
     assert edges[pair]["certain"] is True
     reasons = evidence["edges"]["equation:EQ-T-001 -> equation:EQ-T-002"]
-    assert {r["relation"] for r in reasons} == {"uses_result", "registry_reference"}
+    assert {r["relation"] for r in reasons} == {
+        "uses_result",
+        "registry_reference",
+        "registry_mention",
+    }
     assert edges[("reference:REF-A", "equation:EQ-T-001")]["relation"] == "source"
     assert edges[("equation:EQ-T-002", "implementation:uncertis.m.derived")][
         "relation"
@@ -118,6 +122,77 @@ def test_graph_edges_rest_on_their_source() -> None:
     assert all(a in ids and b in ids for a, b in edges)
     assert all(not node["dependencies_complete"] for node in graph["nodes"])
     assert graph["graph_complete"] is False
+
+
+def test_a_name_outside_formula_domain_and_source_is_only_a_mention() -> None:
+    """A record named in ``Meaning`` or ``Status`` is a cross-reference."""
+    register = REGISTER.replace(
+        "`w = 1`.", "`w = 1`.\n\n- Status: superseded by [EQ-T-001]."
+    )
+    graph, evidence = equation_graph(
+        _merged(), {"equation_links": {}}, registry_mentions(register, HEADING)
+    )
+    edges = {(e["from"], e["to"]): e for e in graph["edges"]}
+    mention = edges[("equation:EQ-T-001", "equation:EQ-T-003")]
+    assert (mention["relation"], mention["certain"]) == ("registry_mention", False)
+    built = edges[("equation:EQ-T-001", "equation:EQ-T-002")]
+    assert (built["relation"], built["certain"]) == ("registry_reference", True)
+    table = equation_dependencies(graph, evidence)["equations"]
+    assert table["EQ-T-003"] == [
+        {
+            "equation": "EQ-T-001",
+            "relation": "registry_mention",
+            "certain": False,
+            "register": ["Status"],
+        }
+    ]
+
+
+def test_code_against_the_register_direction_is_doubted() -> None:
+    """A code link opposite to the register's stated derivation loses certainty."""
+    relationships = {
+        "equation_links": {
+            "EQ-T-001": [
+                {
+                    "symbol": "uncertis.m.base",
+                    "line": 5,
+                    "roles": [{"role": "computes", "basis": "registry_code"}],
+                }
+            ],
+            "EQ-T-002": [
+                {
+                    "symbol": "uncertis.m.derived",
+                    "line": 9,
+                    "roles": [{"role": "computes", "basis": "registry_code"}],
+                },
+                {
+                    "symbol": "uncertis.m.base",
+                    "line": 5,
+                    "roles": [
+                        {
+                            "role": "uses",
+                            "basis": "static_call",
+                            "via": {"symbol": "uncertis.m.derived", "line": 9},
+                        }
+                    ],
+                },
+            ],
+        }
+    }
+    graph, evidence = equation_graph(
+        _merged(), relationships, registry_mentions(REGISTER, HEADING)
+    )
+    edges = {(e["from"], e["to"]): e for e in graph["edges"]}
+    stated = edges[("equation:EQ-T-001", "equation:EQ-T-002")]
+    against = edges[("equation:EQ-T-002", "equation:EQ-T-001")]
+    assert (stated["relation"], stated["certain"]) == ("registry_reference", True)
+    assert (against["relation"], against["certain"]) == ("uses_result", False)
+    doubts = [
+        r
+        for r in evidence["edges"]["equation:EQ-T-002 -> equation:EQ-T-001"]
+        if r["relation"] == "doubt"
+    ]
+    assert doubts == [{"relation": "doubt", "basis": "register_states_the_reverse"}]
 
 
 def test_a_lexical_scope_use_alone_is_uncertain() -> None:

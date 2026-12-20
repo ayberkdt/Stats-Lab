@@ -513,7 +513,7 @@ def _reason(item: dict) -> str:
     extra = item.get("code_witnesses", 0) - len(item.get("code", ()))
     if extra > 0:
         parts.append(f"{extra} more")
-    if not item.get("certain", True):
+    if not item.get("certain", True) and item.get("relation") != "registry_mention":
         parts.append("uncertain")
     return "; ".join(parts)
 
@@ -568,6 +568,7 @@ def _entry_markdown(
         own = graph.get(record.identifier, {})
         lines += _link_lines("Builds on", own.get("builds_on", []), links)
         lines += _link_lines("Used by", own.get("used_by", []), links)
+        lines += _link_lines("See also", own.get("see_also", []), links)
     lines.append(
         f"- Registry: [{record.identifier}](../equation-registry.md#{anchor(heading)})"
     )
@@ -731,10 +732,12 @@ def _index(entries: list[Entry], pages: dict[str, list[Entry]]) -> str:
 
 
 def dependency_graph() -> dict[str, dict[str, list[dict]]]:
-    """Return ``{record: {"builds_on": [...], "used_by": [...]}}``.
+    """Return ``{record: {"builds_on": [...], "used_by": [...], "see_also": [...]}}``.
 
     The edges come from ``docs/equation-dependencies.json``; a missing file
-    gives no links.
+    gives no links. A ``registry_mention`` names the other record only in a
+    field such as ``Meaning`` or ``Status``: it is a cross-reference, so both
+    records list it under ``see_also`` instead of as a dependency.
 
     References:
         [REF-PYTHON-DATAMODEL]. No mathematical equation is evaluated.
@@ -744,12 +747,24 @@ def dependency_graph() -> dict[str, dict[str, list[dict]]]:
         return {}
     document = json.loads(DEPENDENCIES.read_text(encoding="utf-8"))
     graph: dict[str, dict[str, list[dict]]] = {}
+
+    def node(record: str) -> dict[str, list[dict]]:
+        return graph.setdefault(
+            record, {"builds_on": [], "used_by": [], "see_also": []}
+        )
+
     for target, items in document["equations"].items():
         for item in items:
-            graph.setdefault(target, {"builds_on": [], "used_by": []})
-            graph[target]["builds_on"].append(item)
-            graph.setdefault(item["equation"], {"builds_on": [], "used_by": []})
-            graph[item["equation"]]["used_by"].append({**item, "equation": target})
+            other = item["equation"]
+            if item.get("relation") == "registry_mention":
+                for record, named in ((target, other), (other, target)):
+                    if all(
+                        seen["equation"] != named for seen in node(record)["see_also"]
+                    ):
+                        node(record)["see_also"].append({**item, "equation": named})
+                continue
+            node(target)["builds_on"].append(item)
+            node(other)["used_by"].append({**item, "equation": target})
     return graph
 
 
