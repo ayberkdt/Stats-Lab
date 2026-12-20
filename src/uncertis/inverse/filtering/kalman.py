@@ -21,6 +21,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass, replace
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.inverse.filtering.state_space import (
     LinearGaussianStateSpace,
@@ -763,6 +764,9 @@ def _information_update(
         "innovation likelihood."
     ),
 )
+@_scientific_method(
+    "uncertis.kalman_filter", operation="inverse.filtering.linear_gaussian_filter"
+)
 def kalman_filter(
     model: LinearGaussianStateSpace,
     observations: Sequence[Observation],
@@ -1104,6 +1108,9 @@ def rts_smoother(result: KalmanFilterResult) -> SmootherResult:
 @_equation("EQ-FILT-KF-005")
 @_source("REF-BAR-SHALOM-LI-KIRUBARAJAN-2001", where="Chapter 5", relation="background")
 @_source("REF-SIMON-2006", where="Chapter 7", relation="background")
+@_scientific_method(
+    "uncertis.steady_state_kalman", operation="inverse.filtering.steady_state_filter"
+)
 def steady_state_kalman(
     model: LinearGaussianStateSpace,
     *,

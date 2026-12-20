@@ -53,6 +53,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
 from uncertis.measurement.signal.multitaper import SlepianTapers, slepian_tapers
@@ -163,6 +164,10 @@ def _check_eigenvalues(eigenvalues: Sequence[float]) -> tuple[float, ...]:
 
 @_equation("EQ-MEAS-SIG-090")
 @_source("REF-THOMSON-1982", where=None, relation="background")
+@_scientific_method(
+    "uncertis.adaptive_weight_squares",
+    operation="measurement.signal.adaptive_spectral_weights",
+)
 def adaptive_weight_squares(
     eigenvalues: Sequence[float], level: float, variance: float
 ) -> tuple[float, ...]:
@@ -207,6 +212,10 @@ def adaptive_weight_squares(
 @_equation("EQ-MEAS-SIG-090")
 @_equation("EQ-MEAS-SIG-091")
 @_source("REF-THOMSON-1982", where=None, relation="background")
+@_scientific_method(
+    "uncertis.adaptive_combine",
+    operation="measurement.signal.adaptive_multitaper_estimate",
+)
 def adaptive_combine(
     eigenspectra: Sequence[float],
     eigenvalues: Sequence[float],
@@ -407,6 +416,10 @@ def adaptive_multitaper_psd(
 
 
 @_equation("EQ-MEAS-SIG-092")
+@_scientific_method(
+    "uncertis.ar_autocovariance",
+    operation="measurement.signal.autoregressive_autocovariance",
+)
 def ar_autocovariance(
     coefficients: Sequence[float], noise_variance: float, max_lag: int
 ) -> tuple[float, ...]:
@@ -460,6 +473,9 @@ def ar_autocovariance(
 
 
 @_equation("EQ-MEAS-SIG-092")
+@_scientific_method(
+    "uncertis.ar_spectrum", operation="measurement.signal.autoregressive_spectrum"
+)
 def ar_spectrum(
     coefficients: Sequence[float], noise_variance: float, frequency: float
 ) -> float:
@@ -494,6 +510,10 @@ def ar_spectrum(
 
 
 @_equation("EQ-MEAS-SIG-092")
+@_scientific_method(
+    "uncertis.eigenspectrum_expectation",
+    operation="measurement.signal.expected_eigenspectrum",
+)
 def eigenspectrum_expectation(
     autocovariance: Sequence[float], taper: Sequence[float], frequency: float
 ) -> float:

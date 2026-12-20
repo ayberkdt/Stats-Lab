@@ -66,6 +66,7 @@ from types import MappingProxyType
 from typing import Any, Literal
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import require_finite_real
@@ -590,7 +591,13 @@ def _evaluate(
 
 @_equation("EQ-AERO-CI-001")
 @_source("REF-CROCCO-1951", where=None, relation="background")
-@_source("REF-MAGRI-JUNIPER-2013", where=None, relation="background")
+@_source(
+    "REF-MAGRI-JUNIPER-2013",
+    where="arXiv:1303.4267, Section 5",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 @_source("REF-RAYLEIGH-1878", where=None, relation="background")
 def dispersion_function(omega: complex, config: ChamberConfig) -> complex:
     """Evaluate the complex dispersion function ``F(omega)`` of the chamber.
@@ -615,7 +622,8 @@ def dispersion_function(omega: complex, config: ChamberConfig) -> complex:
         [EQ-AERO-CI-001].
 
     References:
-        [REF-RAYLEIGH-1878], [REF-CROCCO-1951], [REF-MAGRI-JUNIPER-2013].
+        [REF-RAYLEIGH-1878], [REF-CROCCO-1951],
+        [REF-MAGRI-JUNIPER-2013, arXiv:1303.4267, Section 5].
 
     """
     if not isinstance(config, ChamberConfig):
@@ -697,6 +705,10 @@ class ThermoacousticMode:
 @_equation("EQ-AERO-CI-003")
 @_source("REF-CROCCO-1951", where=None, relation="background")
 @_source("REF-SUTTON-BIBLARZ-2017", where=None, relation="background")
+@_scientific_method(
+    "uncertis.acoustic_mode_guess",
+    operation="engineering.combustion.acoustic_mode_frequency",
+)
 def acoustic_mode_guess(config: ChamberConfig, mode: int) -> complex:
     """Return the Newton starting value of acoustic mode ``mode``.
 
@@ -1279,6 +1291,10 @@ class _ChamberResponse:
 @_equation("EQ-AERO-CI-006")
 @_source("REF-MAGRI-JUNIPER-2013", where=None, relation="background")
 @_source("REF-SUTTON-BIBLARZ-2017", where=None, relation="background")
+@_scientific_method(
+    "uncertis.thermoacoustic_model",
+    operation="engineering.aerospace.thermoacoustic_mode_model",
+)
 def thermoacoustic_model(
     config: ChamberConfig,
     relative_std: Mapping[str, float] | None = None,
@@ -1453,6 +1469,9 @@ class InstabilityProbabilityResult:
 @_equation("EQ-AERO-CI-007")
 @_source("REF-MAGRI-JUNIPER-2013", where=None, relation="background")
 @_source("REF-RAYLEIGH-1878", where=None, relation="background")
+@_scientific_method(
+    "uncertis.instability_probability", operation="uq.reliability.event_probability"
+)
 def instability_probability(
     model: ProbabilisticModel,
     *,

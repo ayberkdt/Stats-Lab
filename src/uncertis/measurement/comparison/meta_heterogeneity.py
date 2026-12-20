@@ -46,6 +46,7 @@ from dataclasses import dataclass
 from typing import Literal
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import RandomStream, require_finite_real, resolve_stream
 from uncertis.measurement.comparison.meta_regression import meta_regression
@@ -321,6 +322,9 @@ def _likelihood_maximum(
 
 @_equation("EQ-MEAS-CAL-040")
 @_equation("EQ-MEAS-INT-030")
+@_scientific_method(
+    "uncertis.tau2_boundary_lr", operation="measurement.comparison.tau2_boundary_test"
+)
 def tau2_boundary_lr(
     effects: Sequence[float],
     variances: Sequence[float],
@@ -631,6 +635,10 @@ def _tau2_standard_error(
         "library also implements Paule-Mandel, which is not listed there."
     ),
 )
+@_scientific_method(
+    "uncertis.tau2_estimate",
+    operation="measurement.comparison.between_study_variance_estimate",
+)
 def tau2_estimate(
     effects: Sequence[float],
     variances: Sequence[float],
@@ -795,6 +803,10 @@ class HeterogeneityInterval:
         "original interval method. It provides a numerical example and no "
         "inversion formula."
     ),
+)
+@_scientific_method(
+    "uncertis.heterogeneity_interval",
+    operation="measurement.comparison.between_study_heterogeneity",
 )
 def heterogeneity_interval(
     effects: Sequence[float],

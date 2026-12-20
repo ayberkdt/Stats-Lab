@@ -68,6 +68,7 @@ from dataclasses import dataclass
 from typing import Literal
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import require_non_negative_integer
@@ -786,6 +787,10 @@ class LinearGaussianSBCResult:
         "linear Gaussian sampler and Pearson chi-square test are additional "
         "choices."
     ),
+)
+@_scientific_method(
+    "uncertis.simulation_based_calibration_linear_gaussian",
+    operation="stats.validation.posterior_calibration_check",
 )
 def simulation_based_calibration_linear_gaussian(
     operator: object,

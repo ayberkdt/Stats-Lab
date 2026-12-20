@@ -70,6 +70,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis.core import require_finite_real
 from uncertis.measurement.signal.signal import dft
 from uncertis.numerics.linalg import (
@@ -369,6 +370,10 @@ def _terms(kind: str, t: float, theta: Vector) -> tuple[float, Vector, float, fl
 
 
 @_equation("EQ-MEAS-SIG-110")
+@_scientific_method(
+    "uncertis.timing_transient.step_response",
+    operation="measurement.dynamics.step_response_evaluation",
+)
 def step_response(
     kind: str, times: Sequence[float], theta: Sequence[float], *, step: float = 1.0
 ) -> Vector:
@@ -1065,6 +1070,9 @@ def _refine(
 @_equation("EQ-MEAS-SIG-084")
 @_equation("EQ-MEAS-SIG-112")
 @_equation("EQ-MEAS-SIG-113")
+@_scientific_method(
+    "uncertis.estimate_delay", operation="measurement.dynamics.delay_estimation"
+)
 def estimate_delay(
     reference: Sequence[float],
     copy: Sequence[float],
@@ -1154,6 +1162,9 @@ def estimate_delay(
 
 @_equation("EQ-MEAS-SIG-112")
 @_equation("EQ-MEAS-SIG-114")
+@_scientific_method(
+    "uncertis.fitted_gain", operation="measurement.dynamics.delay_fitted_gain"
+)
 def fitted_gain(
     reference: Sequence[float], copy: Sequence[float], dt: float, delay: float
 ) -> float:
@@ -1187,6 +1198,9 @@ def fitted_gain(
 
 @_equation("EQ-MEAS-SIG-113")
 @_equation("EQ-MEAS-SIG-114")
+@_scientific_method(
+    "uncertis.delay_gain_effect", operation="measurement.dynamics.delay_effect_on_gain"
+)
 def delay_gain_effect(
     reference: Sequence[float],
     dt: float,

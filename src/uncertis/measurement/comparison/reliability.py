@@ -43,6 +43,7 @@ from dataclasses import dataclass
 from typing import Literal
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import (
     RandomStream,
@@ -395,6 +396,10 @@ def intraclass_correlations(
 @_equation("EQ-MEAS-REL-003")
 @_source("REF-BROWN-1910", where=None, relation="background")
 @_source("REF-SPEARMAN-1910", where=None, relation="background")
+@_scientific_method(
+    "uncertis.spearman_brown",
+    operation="measurement.reliability.reliability_projection",
+)
 def spearman_brown(reliability: float, factor: float) -> float:
     """Project a reliability to a measurement lengthened by ``factor``.
 
@@ -428,6 +433,10 @@ def spearman_brown(reliability: float, factor: float) -> float:
 
 @_equation("EQ-MEAS-REL-003")
 @_source("REF-CRONBACH-GLESER-NANDA-RAJARATNAM-1972", where=None, relation="background")
+@_scientific_method(
+    "uncertis.standard_error_of_measurement",
+    operation="measurement.reliability.measurement_error",
+)
 def standard_error_of_measurement(sd: float, reliability: float) -> float:
     """Return the standard error of measurement ``sd sqrt(1 - R)``.
 
@@ -731,6 +740,10 @@ class FleissKappa:
 
 @_equation("EQ-MEAS-REL-005")
 @_source("REF-FLEISS-1971", where=None, relation="background")
+@_scientific_method(
+    "uncertis.fleiss_kappa",
+    operation="measurement.reliability.chance_corrected_agreement",
+)
 def fleiss_kappa(counts: Sequence[Sequence[float]]) -> FleissKappa:
     """Compute Fleiss' kappa from a subjects-by-categories count table.
 
@@ -1048,6 +1061,10 @@ class GeneralizabilityStudy:
 @_equation("EQ-MEAS-REL-007")
 @_source("REF-CRONBACH-GLESER-NANDA-RAJARATNAM-1972", where=None, relation="background")
 @_source("REF-SHROUT-FLEISS-1979", where=None, relation="background")
+@_scientific_method(
+    "uncertis.generalizability_study",
+    operation="measurement.reliability.variance_components",
+)
 def generalizability_study(
     ratings: Sequence[Sequence[float]],
     *,
@@ -1171,6 +1188,10 @@ class ConstrainedCountUncertainty:
         "Gives the fixed-total count and Monte Carlo model with multinomial "
         "sampling and additional examiner variability."
     ),
+)
+@_scientific_method(
+    "uncertis.constrained_count_uncertainty",
+    operation="measurement.comparison.count_uncertainty_under_fixed_total",
 )
 def constrained_count_uncertainty(
     counts: Sequence[float],

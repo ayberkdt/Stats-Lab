@@ -77,6 +77,7 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, replace
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core._checks import non_negative_real as _non_negative
 from uncertis.core._checks import positive_real as _positive
@@ -416,6 +417,9 @@ wind climatology and not tied to any site or season.
 
 @_equation("EQ-AERO-WIND-002")
 @_source("REF-CURTIS-2014", where=None, relation="background")
+@_scientific_method(
+    "uncertis.relative_flow", operation="engineering.aerospace.air_relative_flow"
+)
 def relative_flow(
     speed: float, flight_path_angle: float, wind: float
 ) -> tuple[float, float]:
@@ -508,6 +512,10 @@ class WindLoadHistory:
 @_equation("EQ-AERO-WIND-003")
 @_source("REF-CURTIS-2014", where=None, relation="background")
 @_source("REF-US-STANDARD-ATMOSPHERE-1976", where=None, relation="background")
+@_scientific_method(
+    "uncertis.wind_load_history",
+    operation="engineering.aerospace.wind_load_indicator_history",
+)
 def wind_load_history(
     trajectory: Sequence[tuple[float, float, float, float, float]],
     field: SyntheticWindField,
@@ -618,6 +626,10 @@ def wind_load_history(
 
 @_equation("EQ-AERO-WIND-004")
 @_source("REF-CURTIS-2014", where=None, relation="background")
+@_scientific_method(
+    "uncertis.small_wind_slope",
+    operation="engineering.aerospace.wind_load_first_order_slope",
+)
 def small_wind_slope(
     trajectory: Sequence[tuple[float, float, float, float, float]],
     field: SyntheticWindField,
@@ -950,6 +962,9 @@ class WindReliabilityStudy:
     ),
 )
 @_source("REF-MELCHERS-BECK-2018", where="Chapter 5", relation="background")
+@_scientific_method(
+    "uncertis.wind_reliability_study", operation="uq.reliability.exceedance_probability"
+)
 def wind_reliability_study(
     model: ProbabilisticModel,
     *,
@@ -1077,6 +1092,9 @@ def _empirical_quantile(sorted_values: Sequence[float], p: float) -> float:
 @_source("REF-BALKEMA-DEHAAN-1974", where=None, relation="background")
 @_source("REF-COLES-2001", where="Chapters 3 and 4", relation="background")
 @_source("REF-PICKANDS-1975", where=None, relation="background")
+@_scientific_method(
+    "uncertis.wind_extreme_study", operation="uq.reliability.exceedance_probability"
+)
 def wind_extreme_study(
     model: ProbabilisticModel,
     limit: float,

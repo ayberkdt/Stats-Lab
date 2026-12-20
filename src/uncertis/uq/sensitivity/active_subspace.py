@@ -44,6 +44,7 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import require_finite_real
@@ -340,6 +341,10 @@ def _subspace_distance(first: Matrix, second: Matrix) -> float:
         "gradient matrix. It does not establish the statistical active-subspace "
         "construction."
     ),
+)
+@_scientific_method(
+    "uncertis.active_subspace_from_gradients",
+    operation="uq.sensitivity.active_subspace",
 )
 def active_subspace_from_gradients(
     gradients: Sequence[Sequence[float]],

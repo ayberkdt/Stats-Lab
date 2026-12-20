@@ -38,6 +38,7 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core._checks import positive_integer as _positive_integer
 from uncertis.core.random_streams import RandomStream, resolve_stream
@@ -138,6 +139,9 @@ def _tail_fraction(t: float) -> float:
         "ratio. Rearrangement of the expected-improvement tail is local."
     ),
 )
+@_scientific_method(
+    "uncertis.log_improvement_function", operation="uq.design.acquisition_value"
+)
 def log_improvement_function(z: float) -> float:
     """Return ``log h(z)`` with ``h(z) = phi(z) + z Phi(z)``, stable in the tail.
 
@@ -187,6 +191,9 @@ def log_improvement_function(z: float) -> float:
 @_equation("EQ-DES-BO-001")
 @_equation("EQ-DES-BO-002")
 @_source("REF-JONES-SCHONLAU-WELCH-1998", where=None, relation="background")
+@_scientific_method(
+    "uncertis.improvement_function", operation="uq.design.acquisition_value"
+)
 def improvement_function(z: float) -> float:
     """Return ``h(z) = phi(z) + z Phi(z) = E[max(z + Z, 0)]``, ``Z ~ N(0, 1)``.
 
@@ -242,6 +249,9 @@ def _moments(mean: float, standard_deviation: float) -> tuple[float, float]:
 
 @_equation("EQ-DES-BO-001")
 @_source("REF-JONES-SCHONLAU-WELCH-1998", where=None, relation="background")
+@_scientific_method(
+    "uncertis.expected_improvement", operation="uq.design.acquisition_value"
+)
 def expected_improvement(
     mean: float,
     standard_deviation: float,
@@ -294,6 +304,9 @@ def expected_improvement(
     note="Locator read in the archived arXiv copy.",
 )
 @_source("REF-JONES-SCHONLAU-WELCH-1998", where=None, relation="background")
+@_scientific_method(
+    "uncertis.log_expected_improvement", operation="uq.design.acquisition_value"
+)
 def log_expected_improvement(
     mean: float,
     standard_deviation: float,
@@ -339,6 +352,9 @@ def log_expected_improvement(
     review="equation_read",
     relation="background",
     note="Locator read in the archived arXiv copy.",
+)
+@_scientific_method(
+    "uncertis.confidence_bound", operation="uq.design.acquisition_value"
 )
 def confidence_bound(
     mean: float,
@@ -389,6 +405,7 @@ def confidence_bound(
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )
+@_scientific_method("uncertis.gp_ucb_beta", operation="uq.design.exploration_schedule")
 def gp_ucb_beta(iteration: int, candidates: int, delta: float = 0.1) -> float:
     """Return the GP-UCB weight ``2 log(|D| t^2 pi^2 / (6 delta))``.
 
@@ -430,6 +447,9 @@ def gp_ucb_beta(iteration: int, candidates: int, delta: float = 0.1) -> float:
 
 @_equation("EQ-DES-BO-004")
 @_source("REF-GARDNER-ETAL-2014", where=None, relation="background")
+@_scientific_method(
+    "uncertis.probability_of_feasibility", operation="uq.design.acquisition_value"
+)
 def probability_of_feasibility(
     mean: float, standard_deviation: float, threshold: float = 0.0
 ) -> float:
@@ -536,6 +556,9 @@ def constrained_expected_improvement(
 
 @_equation("EQ-DES-BO-005")
 @_source("REF-FRAZIER-POWELL-DAYANIK-2008", where=None, relation="background")
+@_scientific_method(
+    "uncertis.knowledge_gradient", operation="uq.design.acquisition_value"
+)
 def knowledge_gradient(
     means: Sequence[float],
     standard_deviations: Sequence[float],
@@ -620,6 +643,10 @@ def knowledge_gradient(
         "Gives the jointly conditioned latent mean and cross-covariance at the "
         "requested test inputs."
     ),
+)
+@_scientific_method(
+    "uncertis.gaussian_process_joint_posterior",
+    operation="uq.surrogates.posterior_prediction",
 )
 def gaussian_process_joint_posterior(
     model: GaussianProcessRegression, points: Sequence[Sequence[float]]
@@ -720,6 +747,9 @@ class ThompsonDraw:
         "Establishes the joint law of the finite-set draw. The Thompson "
         "acquisition rule has separate attribution."
     ),
+)
+@_scientific_method(
+    "uncertis.thompson_sample", operation="uq.design.candidate_selection"
 )
 def thompson_sample(
     model: GaussianProcessRegression,

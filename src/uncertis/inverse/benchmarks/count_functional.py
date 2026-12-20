@@ -62,6 +62,7 @@ from dataclasses import dataclass, field
 from types import MappingProxyType
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core._checks import count_at_least as _positive_int
 from uncertis.core._checks import finite_real as _finite_real
@@ -304,6 +305,9 @@ class PoissonScalarReference:
 
 @_equation("EQ-INV-BENCH3-002")
 @_source("REF-GARWOOD-1936", where=None, relation="background")
+@_scientific_method(
+    "uncertis.zero_count_upper_limit", operation="inverse.count.poisson_upper_limit"
+)
 def zero_count_upper_limit(exposure: float, confidence: float = 0.95) -> float:
     """Return the exact one-sided upper limit of the intensity for a zero count.
 
@@ -334,6 +338,10 @@ def zero_count_upper_limit(exposure: float, confidence: float = 0.95) -> float:
 @_equation("EQ-INV-BENCH3-001")
 @_equation("EQ-INV-BENCH3-002")
 @_source("REF-MCCULLAGH-NELDER-1989", where=None, relation="background")
+@_scientific_method(
+    "uncertis.poisson_scalar_reference",
+    operation="inverse.count.poisson_mle_information",
+)
 def poisson_scalar_reference(count: int, exposure: float) -> PoissonScalarReference:
     """Return the closed-form MLE and Fisher information of one Poisson count.
 
@@ -866,6 +874,9 @@ def poisson_scalar_benchmark(
 @_equation("EQ-INV-BENCH3-004")
 @_source("REF-GAZZOLA-HANSEN-NAGY-2019", where=None, relation="background")
 @_source("REF-MCCULLAGH-NELDER-1989", where=None, relation="background")
+@_scientific_method(
+    "uncertis.poisson_image_benchmark", operation="inverse.benchmark.poisson_image_case"
+)
 def poisson_image_benchmark(
     size: int = 16,
     *,
@@ -1126,6 +1137,10 @@ def _matrix_rows(matrix: Sequence[Sequence[float]], name: str) -> Matrix:
         "Gaussian block-conditioning identity for the parameter and the "
         "observation vector."
     ),
+)
+@_scientific_method(
+    "uncertis.gaussian_conditional_reference",
+    operation="inverse.posterior.gaussian_conditional",
 )
 def gaussian_conditional_reference(
     design: Sequence[Sequence[float]],

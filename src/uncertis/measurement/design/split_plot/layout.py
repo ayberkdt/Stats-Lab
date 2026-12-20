@@ -37,6 +37,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import RandomStream, require_finite_real, resolve_stream
 from uncertis.measurement.design.factorial.two_level import (
@@ -171,6 +172,9 @@ class SplitPlotPlan:
         "Specifies random assignment of treatments to whole plots and separate "
         "assignment of subplots within each whole plot. Seed handling is local."
     ),
+)
+@_scientific_method(
+    "uncertis.randomized_split_plot", operation="measurement.design.split_plot_layout"
 )
 def randomized_split_plot(
     whole_factors: int,
@@ -492,7 +496,13 @@ def analyze_split_plot(
         "and the library's numerical treatment of the boundary are separate."
     ),
 )
-@_source("REF-PATTERSON-THOMPSON-1971", where=None, relation="background")
+@_source(
+    "REF-PATTERSON-THOMPSON-1971",
+    where="Section 3, Eq. (8)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived copy saved by hand.",
+)
 def split_plot_reml(
     plan: SplitPlotPlan, response: Sequence[float]
 ) -> LinearMixedModelResult:
@@ -518,7 +528,7 @@ def split_plot_reml(
         ValueError: On one replicate or a response of the wrong length.
 
     References:
-        [EQ-MEAS-DOE-006], [REF-PATTERSON-THOMPSON-1971],
+        [EQ-MEAS-DOE-006], [REF-PATTERSON-THOMPSON-1971, Section 3, Eq. (8)],
         [REF-JONES-NACHTSHEIM-2009].
 
     """

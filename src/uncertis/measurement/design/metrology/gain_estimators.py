@@ -96,6 +96,7 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import (
@@ -633,6 +634,9 @@ class InnerBudgetStudy:
     note="Locator read in the archived open-access copy (proceedings.mlr.press).",
 )
 @_source("REF-RYAN-2003", where=None, relation="background")
+@_scientific_method(
+    "uncertis.inner_budget_study", operation="measurement.design.nested_estimator_bias"
+)
 def inner_budget_study(
     problem: MeasurementAwareDesignProblem,
     design: Sequence[object] | ExactDesign,
@@ -1157,6 +1161,10 @@ def _start_indices(
 @_source("REF-ATKINSON-DONEV-TOBIAS-2007", where=None, relation="background")
 @_source("REF-ATTIA-ALEXANDERIAN-SAIBABA-2018", where=None, relation="background")
 @_source("REF-FEDOROV-1972", where=None, relation="background")
+@_scientific_method(
+    "uncertis.goal_oriented_exchange_design",
+    operation="measurement.design.goal_oriented_design",
+)
 def goal_oriented_exchange_design(
     problem: MeasurementAwareDesignProblem,
     contrast: Sequence[float],

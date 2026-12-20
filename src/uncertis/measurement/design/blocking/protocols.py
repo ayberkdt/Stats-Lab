@@ -59,6 +59,7 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import RandomStream, require_finite_real
 from uncertis.stats.inference import f_sf
@@ -799,6 +800,10 @@ def is_complete_block(
 
 
 @_equation("EQ-MEAS-DOE-012")
+@_scientific_method(
+    "uncertis.cyclic_latin_square",
+    operation="measurement.design.latin_square_generation",
+)
 def cyclic_latin_square(n: int) -> tuple[tuple[int, ...], ...]:
     """Return the cyclic standard Latin square ``L[i][j] = (i + j) mod n``.
 
@@ -1089,6 +1094,9 @@ class LatinSquareAnova:
     where="9th edition, Section 4.2",
     review="locator_checked",
     relation="background",
+)
+@_scientific_method(
+    "uncertis.analyze_latin_square", operation="measurement.design.latin_square_anova"
 )
 def analyze_latin_square(
     square: Sequence[Sequence[str | int]],

@@ -15,6 +15,7 @@ from collections.abc import Iterable
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.numerics.linalg import Matrix, Vector, as_matrix
 
@@ -59,6 +60,9 @@ class LedoitWolfResult:
 
 @_equation("EQ-STAT-LW-001")
 @_source("REF-LEDOIT-WOLF-2004", where=None, relation="background")
+@_scientific_method(
+    "uncertis.ledoit_wolf_covariance", operation="stats.estimation.covariance_shrinkage"
+)
 def ledoit_wolf_covariance(
     data: Iterable[Iterable[object]], *, center: bool = True
 ) -> LedoitWolfResult:

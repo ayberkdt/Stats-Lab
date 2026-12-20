@@ -53,6 +53,7 @@ from dataclasses import dataclass
 from statistics import NormalDist
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis.core import require_finite_real
 from uncertis.measurement.signal.instrument_chain_estimation import (
     _invert,
@@ -140,6 +141,10 @@ def _record(
 
 
 @_equation("EQ-MEAS-INST-042")
+@_scientific_method(
+    "uncertis.rounded_aging_log_likelihood",
+    operation="measurement.signal.rounded_reading_likelihood",
+)
 def rounded_aging_log_likelihood(
     times: Sequence[float],
     inputs: Sequence[float],
@@ -287,6 +292,9 @@ class AgingLeastSquares:
 
 @_equation("EQ-MEAS-INST-022")
 @_equation("EQ-MEAS-INST-043")
+@_scientific_method(
+    "uncertis.least_squares_aging", operation="measurement.signal.aging_model_fit"
+)
 def least_squares_aging(
     times: Sequence[float], inputs: Sequence[float], readings: Sequence[float]
 ) -> AgingLeastSquares:
@@ -613,6 +621,10 @@ class RoundedAgingStudy:
 
 
 @_equation("EQ-MEAS-INST-044")
+@_scientific_method(
+    "uncertis.rounded_aging_study",
+    operation="measurement.signal.aging_estimator_evaluation",
+)
 def rounded_aging_study(
     times: Sequence[float],
     inputs: Sequence[float],

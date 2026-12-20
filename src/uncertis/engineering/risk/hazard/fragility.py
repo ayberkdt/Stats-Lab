@@ -16,6 +16,7 @@ from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import coerce_finite_sample, require_finite_real
 from uncertis.numerics.linalg import Vector
@@ -195,6 +196,9 @@ class FragilityFit:
 @_equation("EQ-RISK-FRAG-MLE-001")
 @_source("REF-BAKER-2015", where=None, relation="background")
 @_source("REF-SHINOZUKA-ETAL-2000", where=None, relation="background")
+@_scientific_method(
+    "uncertis.fit_lognormal_fragility", operation="engineering.risk.fragility_fitting"
+)
 def fit_lognormal_fragility(
     intensities: Iterable[float],
     failures: Iterable[int | bool],
@@ -397,6 +401,9 @@ class HazardConvolution:
 @_equation("EQ-RISK-CONV-001")
 @_source("REF-BAKER-BRADLEY-STAFFORD-2021", where=None, relation="background")
 @_source("REF-CORNELL-ETAL-2002", where=None, relation="background")
+@_scientific_method(
+    "uncertis.annual_failure_frequency", operation="engineering.risk.failure_frequency"
+)
 def annual_failure_frequency(
     fragility: LognormalFragility | Callable[[float], float],
     hazard: Sequence[tuple[float, float]],
@@ -475,6 +482,10 @@ def annual_failure_frequency(
 
 @_equation("EQ-RISK-CONV-002")
 @_source("REF-CORNELL-ETAL-2002", where=None, relation="background")
+@_scientific_method(
+    "uncertis.power_law_failure_frequency",
+    operation="engineering.risk.failure_frequency",
+)
 def power_law_failure_frequency(
     k0: float, k: float, fragility: LognormalFragility
 ) -> float:

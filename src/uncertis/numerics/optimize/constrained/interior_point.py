@@ -157,6 +157,7 @@ from fractions import Fraction
 from typing import Literal
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core._dense import dot as _dot
 from uncertis.core._dense import infinity_norm as _norm_inf
@@ -1702,6 +1703,9 @@ def _solve_scaled(
         "Gives primal-dual barrier Newton iterations for nonlinear programs. "
         "The implementation's safeguarding and line search are local."
     ),
+)
+@_scientific_method(
+    "uncertis.minimize_interior_point", operation="numerics.optimize.nlp_minimization"
 )
 def minimize_interior_point(  # noqa: C901 - one auditable loop
     problem: NonlinearProblem,

@@ -55,6 +55,7 @@ from dataclasses import dataclass
 from fractions import Fraction
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis.measurement.design.blocking._shared import checked_int as _int
 from uncertis.measurement.design.blocking._shared import is_prime as _is_prime
 from uncertis.measurement.design.blocking.incomplete_blocks import (
@@ -253,6 +254,9 @@ class CarryoverBalance:
 
 
 @_equation("EQ-MEAS-DOE-030")
+@_scientific_method(
+    "uncertis.carryover_balance", operation="measurement.design.crossover_balance_check"
+)
 def carryover_balance(design: CrossoverDesign) -> CarryoverBalance:
     """Count the successive treatment pairs of a crossover design.
 
@@ -732,6 +736,9 @@ def _from_digits(digits: Sequence[int], p: int) -> int:
 
 
 @_equation("EQ-MEAS-DOE-032")
+@_scientific_method(
+    "uncertis.finite_field", operation="numerics.algebra.finite_field_construction"
+)
 def finite_field(order: int) -> FiniteField:
     """Build the finite field of a prime-power order ``q``.
 
@@ -961,6 +968,9 @@ class MolsCheck:
 
 @_equation("EQ-MEAS-DOE-018")
 @_equation("EQ-MEAS-DOE-032")
+@_scientific_method(
+    "uncertis.check_mols", operation="measurement.design.orthogonal_square_check"
+)
 def check_mols(squares: Sequence[Sequence[Sequence[Hashable]]]) -> MolsCheck:
     """Count the distinct symbol pairs of every pair of squares.
 
@@ -1011,6 +1021,10 @@ def check_mols(squares: Sequence[Sequence[Sequence[Hashable]]]) -> MolsCheck:
 
 @_equation("EQ-MEAS-DOE-032")
 @_equation("EQ-MEAS-DOE-033")
+@_scientific_method(
+    "uncertis.affine_plane_from_mols",
+    operation="measurement.design.resolvable_design_construction",
+)
 def affine_plane_from_mols(order: int) -> BalancedIncompleteBlockDesign:
     """Return the affine plane of order ``n`` built from ``n - 1`` MOLS.
 

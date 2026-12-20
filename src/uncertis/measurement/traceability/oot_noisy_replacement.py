@@ -81,6 +81,7 @@ from functools import lru_cache
 from statistics import NormalDist
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis.core import require_finite_real
 from uncertis.measurement.traceability.drift_nonlinear import DriftHistory
 from uncertis.measurement.traceability.oot_interval_brownian import (
@@ -1027,6 +1028,10 @@ class ReplacementSimulation:
 
 
 @_equation("EQ-MEAS-TRC-043")
+@_scientific_method(
+    "uncertis.simulate_age_replacement",
+    operation="measurement.traceability.replacement_cost_simulation",
+)
 def simulate_age_replacement(
     age: float,
     eta: float,

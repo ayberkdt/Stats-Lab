@@ -66,6 +66,7 @@ from bisect import bisect_right
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
 from uncertis.measurement.frames.attitude_interpolation import (
@@ -105,6 +106,10 @@ _Node = tuple[Quaternion, Matrix]
 
 
 @_equation("EQ-MEAS-TIME-090")
+@_scientific_method(
+    "uncertis.squad_control_point",
+    operation="measurement.frames.attitude_interpolation",
+)
 def squad_control_point(
     previous: Quaternion, current: Quaternion, following: Quaternion
 ) -> Quaternion:
@@ -136,6 +141,9 @@ def squad_control_point(
 
 
 @_equation("EQ-MEAS-TIME-090")
+@_scientific_method(
+    "uncertis.squad", operation="measurement.frames.attitude_interpolation"
+)
 def squad(
     first: Quaternion,
     second: Quaternion,
@@ -393,6 +401,9 @@ class SquadAttitude:
         "Supplies the covariance law applied to the sampled errors; quaternion "
         "SQUAD is the local model."
     ),
+)
+@_scientific_method(
+    "uncertis.squad_attitude", operation="measurement.frames.attitude_interpolation"
 )
 def squad_attitude(samples: SampledAttitude, time: float) -> SquadAttitude:
     """Interpolate the attitude by squad and propagate the sample errors.

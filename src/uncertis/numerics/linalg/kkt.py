@@ -65,6 +65,7 @@ from dataclasses import dataclass
 from typing import Literal
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core._dense import dot as _fsum_dot
 from uncertis.core._dense import infinity_norm as _norm_inf
@@ -277,6 +278,10 @@ class SymmetricIndefiniteFactorization:
         "Gives permuted symmetric block LDL-transpose factorization with "
         "one-by-one and two-by-two pivots."
     ),
+)
+@_scientific_method(
+    "uncertis.symmetric_indefinite_factorization",
+    operation="numerics.linalg.symmetric_factorization",
 )
 def symmetric_indefinite_factorization(
     matrix: Sequence[Sequence[float]],
@@ -662,6 +667,9 @@ def solve_symmetric_indefinite(
 
 
 @_equation("EQ-LINALG-KKT-002")
+@_scientific_method(
+    "uncertis.assemble_kkt_matrix", operation="numerics.linalg.kkt_matrix_assembly"
+)
 def assemble_kkt_matrix(
     hessian: Sequence[Sequence[float]],
     jacobian: Sequence[Sequence[float]] | None,

@@ -71,6 +71,7 @@ from dataclasses import dataclass, replace
 from typing import Literal
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core._checks import non_negative_real as _non_negative
 from uncertis.core._checks import positive_real as _positive
@@ -205,6 +206,10 @@ class AtmosphereState:
 
 @_equation("EQ-AERO-ASC-001")
 @_source("REF-US-STANDARD-ATMOSPHERE-1976", where=None, relation="background")
+@_scientific_method(
+    "uncertis.geometric_from_geopotential",
+    operation="engineering.atmosphere.altitude_conversion",
+)
 def geometric_from_geopotential(geopotential: float) -> float:
     """Convert geopotential altitude to geometric altitude.
 
@@ -595,6 +600,10 @@ class StageSpec:
 
 @_equation("EQ-AERO-ASC-003")
 @_source("REF-SUTTON-BIBLARZ-2017", where=None, relation="background")
+@_scientific_method(
+    "uncertis.stage_from_engine",
+    operation="engineering.propulsion.stage_from_engine_performance",
+)
 def stage_from_engine(
     performance: EnginePerformance,
     *,
@@ -832,6 +841,9 @@ class OrbitalElements:
 
 @_equation("EQ-AERO-ASC-005")
 @_source("REF-CURTIS-2014", where=None, relation="background")
+@_scientific_method(
+    "uncertis.specific_energy", operation="engineering.orbit.specific_orbital_energy"
+)
 def specific_energy(altitude: float, speed: float) -> float:
     """Specific orbital energy ``v^2/2 - mu/(R_E + h)`` in J/kg.
 
@@ -941,6 +953,10 @@ def orbital_elements(
 
 @_equation("EQ-AERO-ASC-006")
 @_source("REF-SUTTON-BIBLARZ-2017", where=None, relation="background")
+@_scientific_method(
+    "uncertis.rocket_equation_delta_v",
+    operation="engineering.propulsion.ideal_velocity_increment",
+)
 def rocket_equation_delta_v(
     specific_impulse: float, initial_mass: float, final_mass: float
 ) -> float:
@@ -2293,6 +2309,9 @@ class DispersionEllipse:
 
 @_equation("EQ-AERO-ASC-008")
 @_source("REF-CURTIS-2014", where=None, relation="background")
+@_scientific_method(
+    "uncertis.dispersion_ellipse", operation="uq.dispersion.gaussian_ellipse_fit"
+)
 def dispersion_ellipse(
     x: Sequence[float], y: Sequence[float], *, coverage: float = 0.9973
 ) -> DispersionEllipse:

@@ -38,6 +38,7 @@ from dataclasses import dataclass
 from itertools import accumulate
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import (
@@ -347,6 +348,9 @@ def _budget(max_simulations: int | None, default: int) -> int:
 @_equation("EQ-ABC-REJ-001")
 @_source("REF-BEAUMONT-CORNUET-MARIN-ROBERT-2009", where=None, relation="background")
 @_source("REF-PRITCHARD-ETAL-1999", where=None, relation="background")
+@_scientific_method(
+    "uncertis.abc_rejection", operation="stats.inference.approximate_posterior_sampling"
+)
 def abc_rejection(
     simulator: Simulator,
     prior_sampler: PriorSampler,

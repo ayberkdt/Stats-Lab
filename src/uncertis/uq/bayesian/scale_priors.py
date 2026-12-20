@@ -33,6 +33,7 @@ from dataclasses import dataclass
 from functools import cache
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import (
     RandomStream,
@@ -774,6 +775,10 @@ def scale_prior_posterior(
 
 @_equation("EQ-MEAS-GUM-020")
 @_equation("EQ-MEAS-GUM-062")
+@_scientific_method(
+    "uncertis.power_prior_posterior",
+    operation="stats.inference.power_prior_posterior_mean",
+)
 def power_prior_posterior(readings: Sequence[float], exponent: float) -> MeanPosterior:
     """Return the closed-form posterior of the mean for ``pi ~ sigma^-q``.
 

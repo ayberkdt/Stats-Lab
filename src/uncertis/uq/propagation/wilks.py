@@ -48,6 +48,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core._checks import integer_at_least_one as _positive_integer
 from uncertis.core._checks import open_level as _level
@@ -187,6 +188,9 @@ def _lower_confidence(size: int, probability: float, rank: int) -> float:
 @_equation("EQ-PROP-WILKS-001")
 @_source("REF-DAVID-NAGARAJA-2003", where="Section 7.1", relation="background")
 @_source("REF-WILKS-1941", where=None, relation="background")
+@_scientific_method(
+    "uncertis.wilks_rank", operation="uq.propagation.one_sided_rank_bound"
+)
 def wilks_rank(
     size: int, probability: float, confidence: float, *, sided: str = "upper"
 ) -> WilksRank:
@@ -270,6 +274,9 @@ def wilks_rank(
 @_source("REF-NUTT-WALLIS-2004", where=None, relation="background")
 @_source("REF-WILKS-1941", where=None, relation="background")
 @_source("REF-WILKS-1942", where=None, relation="background")
+@_scientific_method(
+    "uncertis.wilks_sample_size", operation="uq.propagation.one_sided_sample_size"
+)
 def wilks_sample_size(
     probability: float,
     confidence: float,

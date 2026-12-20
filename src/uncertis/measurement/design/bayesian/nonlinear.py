@@ -51,6 +51,7 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import (
@@ -443,6 +444,10 @@ def nested_monte_carlo_eig(
         "implemented here."
     ),
 )
+@_scientific_method(
+    "uncertis.contrastive_lower_bound_eig",
+    operation="measurement.design.expected_information_gain_lower_bound",
+)
 def contrastive_lower_bound_eig(
     model: NonlinearExperimentModel,
     design: Sequence[float],
@@ -524,6 +529,10 @@ def contrastive_lower_bound_eig(
     ),
 )
 @_source("REF-TIERNEY-KADANE-1986", where=None, relation="background")
+@_scientific_method(
+    "uncertis.laplace_eig",
+    operation="measurement.design.expected_information_gain_approximation",
+)
 def laplace_eig(
     model: NonlinearExperimentModel,
     design: Sequence[float],
@@ -749,6 +758,10 @@ def _check_candidates(candidates: Sequence[float]) -> Vector:
         "are package choices."
     ),
 )
+@_scientific_method(
+    "uncertis.exhaustive_nonlinear_design",
+    operation="measurement.design.condition_selection",
+)
 def exhaustive_nonlinear_design(
     model: NonlinearExperimentModel,
     candidates: Sequence[float],
@@ -955,6 +968,10 @@ def greedy_nonlinear_design(
         "this log-rate exponential-decay model."
     ),
 )
+@_scientific_method(
+    "uncertis.exponential_decay_model",
+    operation="measurement.design.synthetic_experiment_model",
+)
 def exponential_decay_model(
     *,
     amplitude: float,
@@ -1025,6 +1042,10 @@ def exponential_decay_model(
         "combustion kinetics. They do not give the one-dimensional "
         "inverse-square source-location model."
     ),
+)
+@_scientific_method(
+    "uncertis.source_location_model",
+    operation="uq.design.experiment_model_construction",
 )
 def source_location_model(
     *,

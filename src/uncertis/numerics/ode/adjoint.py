@@ -78,6 +78,7 @@ from dataclasses import dataclass
 from typing import Any
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core._checks import positive_float as _positive
 from uncertis.numerics.autodiff.forward import AutodiffUnsupportedError
@@ -499,6 +500,10 @@ def _node_cost(
     ),
 )
 @_source("REF-HAIRER-NORSETT-WANNER-1993", where="Section II.1", relation="background")
+@_scientific_method(
+    "uncertis.rk4_adjoint_gradient",
+    operation="numerics.ode.discrete_objective_gradient",
+)
 def rk4_adjoint_gradient(
     rhs: ParametricRhs,
     theta: Sequence[float],

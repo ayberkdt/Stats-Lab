@@ -50,6 +50,7 @@ from dataclasses import dataclass
 from statistics import NormalDist
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core._checks import integer_at_least_one as _positive_integer
 from uncertis.core._checks import open_level as _open_level
@@ -272,6 +273,10 @@ def _first_true(predicate: Callable[[int], bool], guess: int, *, limit: int) -> 
 
 @_equation("EQ-REL-CERT-001")
 @_source("REF-ROSS-2019", where="Section 8.3", relation="background")
+@_scientific_method(
+    "uncertis.certification_margin",
+    operation="engineering.reliability.certification_margin_rule",
+)
 def certification_margin(
     size: int, risk: float, false_certification: float = 0.05
 ) -> float:
@@ -625,6 +630,10 @@ def certification_sample_size(
     review="locator_checked",
     relation="background",
     note="Locator read in the archived arXiv copy.",
+)
+@_scientific_method(
+    "uncertis.moving_particles_certification_probability",
+    operation="engineering.reliability.certification_probability_moving_particles",
 )
 def moving_particles_certification_probability(
     particles: int,

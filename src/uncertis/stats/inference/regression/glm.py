@@ -29,6 +29,7 @@ from statistics import NormalDist
 from typing import Literal
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.numerics.linalg import (
     DEFAULT_RANK_TOLERANCE,
@@ -962,6 +963,7 @@ def _validate_response(family: GLMFamily, y: Vector) -> None:
     relation="background",
 )
 @_source("REF-NELDER-WEDDERBURN-1972", where=None, relation="background")
+@_scientific_method("uncertis.fit_glm", operation="stats.regression.glm_fit")
 def fit_glm(
     design: DesignMatrix | Iterable[Iterable[object]],
     response: Iterable[object],

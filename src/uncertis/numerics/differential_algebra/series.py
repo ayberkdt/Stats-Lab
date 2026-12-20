@@ -1429,7 +1429,13 @@ class TruncatedSeries(_TapeOperand):
         return cast(TruncatedSeries, _foreign(other))
 
     @_equation("EQ-DA-QUOTIENT-001")
-    @_source("REF-GRIEWANK-WALTHER-2008", where=None, relation="background")
+    @_source(
+        "REF-GRIEWANK-WALTHER-2008",
+        where="Section 13.2, Table 13.1",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived copy saved by hand.",
+    )
     @_source(
         "REF-NEIDINGER-2013",
         where="Section 2.1, Eq. (4)",
@@ -1450,7 +1456,8 @@ class TruncatedSeries(_TapeOperand):
             [EQ-DA-QUOTIENT-001].
 
         References:
-            [REF-GRIEWANK-WALTHER-2008], [REF-NEIDINGER-2013, Section 2.1, Eq. (4)].
+            [REF-GRIEWANK-WALTHER-2008, Section 13.2, Table 13.1],
+            [REF-NEIDINGER-2013, Section 2.1, Eq. (4)].
 
         """
         if isinstance(other, TruncatedSeries):
@@ -1468,7 +1475,13 @@ class TruncatedSeries(_TapeOperand):
         return cast(TruncatedSeries, _foreign(other))
 
     @_equation("EQ-DA-QUOTIENT-001")
-    @_source("REF-GRIEWANK-WALTHER-2008", where=None, relation="background")
+    @_source(
+        "REF-GRIEWANK-WALTHER-2008",
+        where="Section 13.2, Table 13.1",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived copy saved by hand.",
+    )
     def __rtruediv__(self, other: object) -> TruncatedSeries:
         """Return ``other / self`` for a real ``other``.
 
@@ -1479,7 +1492,7 @@ class TruncatedSeries(_TapeOperand):
             [EQ-DA-QUOTIENT-001].
 
         References:
-            [REF-GRIEWANK-WALTHER-2008].
+            [REF-GRIEWANK-WALTHER-2008, Section 13.2, Table 13.1].
 
         """
         if _is_scalar(other):
@@ -2407,7 +2420,13 @@ def _asin(x: TruncatedSeries) -> TruncatedSeries:
 
 
 @_equation("EQ-DA-RADIAL-001")
-@_source("REF-NEIDINGER-2013", where=None, relation="background")
+@_source(
+    "REF-NEIDINGER-2013",
+    where='Section "TAYLOR RECURRENCE RELATIONS"',
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (www.aimsciences.org).",
+)
 def _acos(x: TruncatedSeries) -> TruncatedSeries:
     """Return the arccosine of a series; ``g' = -1 / sqrt(1 - f^2)``.
 
@@ -2416,7 +2435,7 @@ def _acos(x: TruncatedSeries) -> TruncatedSeries:
         NonDifferentiableError: At ``+-1`` for an order above 0.
 
     References:
-        [EQ-DA-RADIAL-001], [REF-NEIDINGER-2013].
+        [EQ-DA-RADIAL-001], [REF-NEIDINGER-2013, Section "TAYLOR RECURRENCE RELATIONS"].
 
     """
     constant = math.acos(x.value)

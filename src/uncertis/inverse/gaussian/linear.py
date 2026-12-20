@@ -53,6 +53,7 @@ from dataclasses import dataclass
 from typing import Literal
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core._dense import dot as _dot
 from uncertis.core._dense import unit_vector as _unit
@@ -581,6 +582,9 @@ def _check_dense_limit(size: int, limit: int) -> None:
     note="Locator read in the archived open-access copy (doi.org).",
 )
 @_source("REF-TARANTOLA-2005", where=None, relation="background")
+@_scientific_method(
+    "uncertis.linear_gaussian_posterior", operation="inverse.gaussian.linear_posterior"
+)
 def linear_gaussian_posterior(
     operator: object,
     data: Sequence[float],
@@ -822,7 +826,13 @@ class LowRankGaussianPosterior:
 @_equation("EQ-INV-LG-007")
 @_equation("EQ-INV-LG-008")
 @_equation("EQ-INV-LG-009")
-@_source("REF-BUI-THANH-ETAL-2013", where=None, relation="background")
+@_source(
+    "REF-BUI-THANH-ETAL-2013",
+    where="arXiv:1308.1313, Section 5.2, Eq. (5.3)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 @_source(
     "REF-HALKO-MARTINSSON-TROPP-2011",
     where="arXiv:0909.4061, Algorithm 5.1",
@@ -836,6 +846,9 @@ class LowRankGaussianPosterior:
     review="locator_checked",
     relation="background",
     note="Locator read in the archived arXiv copy.",
+)
+@_scientific_method(
+    "uncertis.low_rank_posterior", operation="inverse.linear_gaussian.posterior"
 )
 def low_rank_posterior(
     operator: object,
@@ -879,7 +892,8 @@ def low_rank_posterior(
             method is unknown.
 
     References:
-        [EQ-INV-LG-007], [EQ-INV-LG-008], [EQ-INV-LG-009], [REF-BUI-THANH-ETAL-2013],
+        [EQ-INV-LG-007], [EQ-INV-LG-008], [EQ-INV-LG-009],
+        [REF-BUI-THANH-ETAL-2013, arXiv:1308.1313, Section 5.2, Eq. (5.3)],
         [REF-SPANTINI-ETAL-2015, arXiv:1407.3463, Section 2, Theorem 2.3],
         [REF-HALKO-MARTINSSON-TROPP-2011].
 
@@ -997,6 +1011,10 @@ class PriorWhitenedInformation:
     review="equation_read",
     relation="background",
     note="Locator read in the archived arXiv copy.",
+)
+@_scientific_method(
+    "uncertis.prior_whitened_information",
+    operation="inverse.linear_gaussian.information_gain",
 )
 def prior_whitened_information(
     operator: object,

@@ -73,6 +73,7 @@ from dataclasses import dataclass
 from statistics import NormalDist
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
 from uncertis.measurement.traceability.drift_nonlinear import DriftHistory
@@ -732,6 +733,10 @@ def _increments(
 
 
 @_equation("EQ-MEAS-TRC-031")
+@_scientific_method(
+    "uncertis.brownian_loglikelihood",
+    operation="measurement.traceability.drift_likelihood",
+)
 def brownian_loglikelihood(
     histories: Sequence[DriftHistory], drift: float, sigma: float
 ) -> float:
@@ -764,6 +769,9 @@ def brownian_loglikelihood(
 
 
 @_equation("EQ-MEAS-TRC-031")
+@_scientific_method(
+    "uncertis.fit_brownian_drift", operation="measurement.traceability.drift_fit"
+)
 def fit_brownian_drift(histories: Sequence[DriftHistory]) -> BrownianDriftFit:
     """Fit a Brownian motion with drift to calibration histories.
 
@@ -937,6 +945,10 @@ def _stay_eigen(time: float, mu: float, sigma: float, x: float, w: float) -> flo
 
 
 @_equation("EQ-MEAS-TRC-032")
+@_scientific_method(
+    "uncertis.brownian_stay_probability",
+    operation="measurement.traceability.tolerance_band_survival",
+)
 def brownian_stay_probability(
     time: float,
     drift: float,

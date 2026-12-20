@@ -139,6 +139,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis.core import require_finite_real
 from uncertis.measurement.traceability.oot_frailty_imperfect import (
     FrailtyWeibullFit,
@@ -353,6 +354,9 @@ def _canonical(
 
 
 @_equation("EQ-MEAS-TRC-142")
+@_scientific_method(
+    "uncertis.draw_frailty", operation="measurement.traceability.frailty_simulation"
+)
 def draw_frailty(rng: random.Random, law: str, theta: float) -> float:
     """Draw a frailty of mean one and variance ``theta``.
 
@@ -504,6 +508,9 @@ def simulate_frailty_groups(
 
 
 @_equation("EQ-MEAS-TRC-141")
+@_scientific_method(
+    "uncertis.bootstrap_p_value", operation="stats.inference.bootstrap_significance"
+)
 def bootstrap_p_value(
     observed: float, replicates: Sequence[float], n_failed: int = 0
 ) -> float:
@@ -1027,6 +1034,10 @@ class FrailtyLawStudy:
 
 
 @_equation("EQ-MEAS-TRC-143")
+@_scientific_method(
+    "uncertis.frailty_law_level_study",
+    operation="measurement.traceability.frailty_law_selection_rates",
+)
 def frailty_law_level_study(
     truth_law: str,
     *,

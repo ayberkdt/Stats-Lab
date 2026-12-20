@@ -24,6 +24,7 @@ from dataclasses import dataclass
 from types import MappingProxyType
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import (
@@ -338,6 +339,9 @@ def _correlated_draw(
 )
 @_source("REF-KENNEDY-OHAGAN-2001", where=None, relation="background")
 @_source("REF-SMITH-UQ-2024", where="Chapter 8", relation="background")
+@_scientific_method(
+    "uncertis.prediction.predict", operation="inverse.prediction.posterior_predictive"
+)
 def predict(
     source: CalibrationProblem | ProbabilisticModel,
     posterior: CalibrationPosterior | Sequence[Mapping[str, float]],

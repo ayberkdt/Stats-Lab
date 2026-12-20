@@ -46,6 +46,7 @@ import math
 from collections.abc import Callable, Sequence
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
 from uncertis.core._checks import count_at_least as _count
@@ -162,6 +163,10 @@ def _strategy(name: str) -> str:
         "Conditional mean equals the implied residual population total divided "
         "by remaining size."
     ),
+)
+@_scientific_method(
+    "uncertis.wor_conditional_mean",
+    operation="stats.inference.without_replacement_conditional_mean",
 )
 def wor_conditional_mean(
     m: float, partial_sum: float, t: int, population_size: int

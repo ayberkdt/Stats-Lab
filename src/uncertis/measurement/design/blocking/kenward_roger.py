@@ -62,6 +62,7 @@ from dataclasses import dataclass, field
 from fractions import Fraction
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.measurement.design.blocking.crossover import (
     CrossoverDesign,
@@ -463,6 +464,10 @@ class ClassicalSplitPlotTest:
     review="locator_checked",
     relation="background",
 )
+@_scientific_method(
+    "uncertis.classical_split_plot_anova",
+    operation="measurement.design.split_plot_anova",
+)
 def classical_split_plot_anova(
     whole_plot: Sequence[Hashable],
     a_level: Sequence[Hashable],
@@ -639,6 +644,9 @@ class LagBalance:
 
 @_equation("EQ-MEAS-DOE-030")
 @_equation("EQ-MEAS-DOE-053")
+@_scientific_method(
+    "uncertis.lag_balance", operation="measurement.design.crossover_lag_balance"
+)
 def lag_balance(design: CrossoverDesign, lag: int = 1) -> LagBalance:
     """Count the ordered pairs of treatments ``lag`` periods apart.
 

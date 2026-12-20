@@ -24,6 +24,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import (
@@ -81,6 +82,10 @@ class SequentialHalvingResult:
 
 @_equation("EQ-RISK-SH-001")
 @_source("REF-KARNIN-KOREN-SOMEKH-2013", where=None, relation="background")
+@_scientific_method(
+    "uncertis.best_arm.sequential_halving",
+    operation="engineering.risk.best_arm_identification",
+)
 def sequential_halving(
     pull: PullFunction,
     n_arms: int,

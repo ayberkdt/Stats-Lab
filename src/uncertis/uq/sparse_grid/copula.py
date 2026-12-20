@@ -110,6 +110,7 @@ import math
 from collections.abc import Callable, Sequence
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis.core import require_finite_real
 from uncertis.stats.distributions import Beta, Gamma, Normal, StudentT
 from uncertis.uq.sparse_grid.beta_lognormal import (
@@ -151,6 +152,9 @@ _STANDARD_NORMAL = Normal(0.0, 1.0)
 
 @_equation("EQ-MEAS-GUM-090")
 @_equation("EQ-MEAS-GUM-140")
+@_scientific_method(
+    "uncertis.correlation_cholesky_factor", operation="uq.copula.correlation_factor"
+)
 def correlation_cholesky_factor(
     correlation: Sequence[Sequence[float]], size: int | None = None
 ) -> tuple[tuple[float, ...], ...]:
@@ -394,6 +398,9 @@ def _check_inputs(
 @_equation("EQ-MEAS-GUM-084")
 @_equation("EQ-MEAS-GUM-140")
 @_equation("EQ-MEAS-GUM-141")
+@_scientific_method(
+    "uncertis.copula_sparse_grid_rule", operation="numerics.quadrature.sparse_grid_rule"
+)
 def copula_sparse_grid_rule(
     inputs: Sequence[BetaLognormalPosterior],
     correlation: Sequence[Sequence[float]],
@@ -493,6 +500,9 @@ def propagate_copula_sparse_grid(
 
 @_equation("EQ-MEAS-GUM-142")
 @_equation("EQ-MOD-COPULA-FIT-001")
+@_scientific_method(
+    "uncertis.copula_spearman_rho", operation="uq.copula.spearman_relation"
+)
 def copula_spearman_rho(correlation: float) -> float:
     """Return Spearman's rho of a Gaussian copula, ``(6 / pi) asin(r / 2)``.
 
@@ -523,6 +533,9 @@ def copula_spearman_rho(correlation: float) -> float:
 
 @_equation("EQ-MEAS-GUM-142")
 @_equation("EQ-MOD-COPULA-FIT-001")
+@_scientific_method(
+    "uncertis.copula_correlation_from_spearman", operation="uq.copula.spearman_relation"
+)
 def copula_correlation_from_spearman(rho: float) -> float:
     """Return the copula correlation of a Spearman rho, ``2 sin(pi rho / 6)``.
 

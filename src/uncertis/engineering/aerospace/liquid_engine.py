@@ -51,6 +51,7 @@ from dataclasses import dataclass
 from typing import Literal
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core._checks import non_negative_real as _non_negative
 from uncertis.core._checks import positive_real as _positive
@@ -149,6 +150,10 @@ def _fraction(value: object, name: str) -> float:
 
 @_equation("EQ-AERO-LRE-001")
 @_source("REF-SUTTON-BIBLARZ-2017", where=None, relation="background")
+@_scientific_method(
+    "uncertis.characteristic_velocity",
+    operation="engineering.nozzle.combustion_performance_index",
+)
 def characteristic_velocity(
     gamma: float, molecular_weight: float, chamber_temperature: float
 ) -> float:
@@ -189,6 +194,10 @@ def characteristic_velocity(
 
 @_equation("EQ-AERO-LRE-002")
 @_source("REF-SUTTON-BIBLARZ-2017", where=None, relation="background")
+@_scientific_method(
+    "uncertis.area_ratio_from_mach",
+    operation="engineering.nozzle.isentropic_area_ratio",
+)
 def area_ratio_from_mach(gamma: float, mach: float) -> float:
     """Return the isentropic area ratio ``A/A*`` at Mach number ``M``.
 
@@ -455,6 +464,10 @@ def exit_mach_from_area_ratio(
 
 @_equation("EQ-AERO-LRE-003")
 @_source("REF-SUTTON-BIBLARZ-2017", where=None, relation="background")
+@_scientific_method(
+    "uncertis.liquid_engine.exit_pressure_ratio",
+    operation="engineering.aerospace.nozzle_exit_pressure",
+)
 def exit_pressure_ratio(gamma: float, exit_mach: float) -> float:
     """Return the isentropic pressure ratio ``p_e / p_c``.
 
@@ -523,6 +536,10 @@ def expansion_ratio_from_pressure_ratio(gamma: float, pressure_ratio: float) -> 
 
 @_equation("EQ-AERO-LRE-006")
 @_source("REF-SUTTON-BIBLARZ-2017", where=None, relation="background")
+@_scientific_method(
+    "uncertis.divergence_factor",
+    operation="engineering.aerospace.nozzle_divergence_loss",
+)
 def divergence_factor(half_angle: float) -> float:
     """Return the conical-nozzle divergence factor ``lambda``.
 
@@ -556,6 +573,10 @@ def divergence_factor(half_angle: float) -> float:
 
 @_equation("EQ-AERO-LRE-004")
 @_source("REF-SUTTON-BIBLARZ-2017", where=None, relation="background")
+@_scientific_method(
+    "uncertis.limiting_thrust_coefficient",
+    operation="engineering.aerospace.thrust_coefficient_limit",
+)
 def limiting_thrust_coefficient(gamma: float) -> float:
     """Return the vacuum thrust coefficient of an infinite expansion.
 
@@ -658,6 +679,10 @@ def thrust_coefficient(
 
 @_equation("EQ-AERO-LRE-007")
 @_source("REF-SUTTON-BIBLARZ-2017", where=None, relation="background")
+@_scientific_method(
+    "uncertis.separation_margin",
+    operation="engineering.aerospace.nozzle_separation_margin",
+)
 def separation_margin(exit_pressure: float, ambient_pressure: float) -> float:
     """Return the Summerfield separation margin ``p_e - 0.4 p_a`` in Pa.
 
@@ -743,6 +768,10 @@ class EnginePerformance:
 @_equation("EQ-AERO-LRE-005")
 @_equation("EQ-AERO-LRE-007")
 @_source("REF-SUTTON-BIBLARZ-2017", where=None, relation="background")
+@_scientific_method(
+    "uncertis.ideal_rocket_performance",
+    operation="engineering.aerospace.rocket_engine_performance",
+)
 def ideal_rocket_performance(
     *,
     gamma: float,
@@ -1124,6 +1153,9 @@ class PumpSpec:
 
 @_equation("EQ-AERO-LRE-009")
 @_source("REF-SUTTON-BIBLARZ-2017", where=None, relation="background")
+@_scientific_method(
+    "uncertis.pump_power", operation="engineering.aerospace.pump_shaft_power"
+)
 def pump_power(pump: PumpSpec) -> float:
     """Return the shaft power ``P = mdot dp / (rho eta_p)`` of one pump in W.
 
@@ -1156,6 +1188,10 @@ def pump_power(pump: PumpSpec) -> float:
 
 @_equation("EQ-AERO-LRE-009")
 @_source("REF-SUTTON-BIBLARZ-2017", where=None, relation="background")
+@_scientific_method(
+    "uncertis.turbine_specific_work",
+    operation="engineering.aerospace.turbine_shaft_work",
+)
 def turbine_specific_work(
     *,
     specific_heat: float,

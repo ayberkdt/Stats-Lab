@@ -57,6 +57,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
 from uncertis.inverse.identification.modal import generalized_eigen
@@ -414,6 +415,10 @@ def _as_square(matrix: Matrix, size: int, name: str) -> Matrix:
 
 
 @_equation("EQ-MEAS-LAB-123")
+@_scientific_method(
+    "uncertis.structural_chain.rayleigh_damping_ratios",
+    operation="measurement.structural.rayleigh_modal_damping",
+)
 def rayleigh_damping_ratios(
     omega: Sequence[float], alpha: float, beta: float
 ) -> tuple[float, float, float]:
@@ -452,6 +457,10 @@ def rayleigh_damping_ratios(
 
 
 @_equation("EQ-MEAS-LAB-123")
+@_scientific_method(
+    "uncertis.rayleigh_coefficients",
+    operation="measurement.structural.rayleigh_damping_fit",
+)
 def rayleigh_coefficients(
     omega_a: float, zeta_a: float, omega_b: float, zeta_b: float
 ) -> tuple[float, float]:

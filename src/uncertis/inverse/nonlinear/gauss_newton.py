@@ -62,6 +62,7 @@ from dataclasses import dataclass
 from typing import Any, Literal, Protocol, runtime_checkable
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core._checks import bounded_real as _real
 from uncertis.core._checks import integer_at_least as _positive_int
@@ -589,6 +590,10 @@ class DerivativeCheck:
         "Gives Taylor and finite-difference approximations to directional "
         "derivatives. The adjoint dot-product test is separate."
     ),
+)
+@_scientific_method(
+    "uncertis.check_derivatives",
+    operation="inverse.derivative_check.jvp_vjp_consistency",
 )
 def check_derivatives(
     model: DifferentiableForward,
@@ -1169,6 +1174,10 @@ def _optional_iterations(value: int | None) -> int | None:
         "matrix-free solver and fixed regularization policy are local."
     ),
 )
+@_scientific_method(
+    "uncertis.gauss_newton_krylov",
+    operation="inverse.nonlinear.regularized_gauss_newton",
+)
 def gauss_newton_krylov(
     model: DifferentiableForward,
     data: Sequence[float],
@@ -1488,6 +1497,10 @@ def gauss_newton_krylov(
 @_equation("EQ-INV-GN-006")
 @_equation("EQ-INV-GN-007")
 @_source("REF-ENGL-HANKE-NEUBAUER-1996", where=None, relation="background")
+@_scientific_method(
+    "uncertis.iteratively_regularized_gauss_newton",
+    operation="inverse.nonlinear.discrepancy_regularized_inversion",
+)
 def iteratively_regularized_gauss_newton(
     model: DifferentiableForward,
     data: Sequence[float],

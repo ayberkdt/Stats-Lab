@@ -62,6 +62,7 @@ from dataclasses import dataclass, replace
 from typing import TypeVar
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.validation import (
     require_finite_real,
@@ -342,6 +343,10 @@ def defensive_mixture(
         " inverse-inclusion discrepancy term was located."
     ),
 )
+@_scientific_method(
+    "uncertis.two_phase_contribution",
+    operation="uq.monte_carlo.two_phase_estimator_term",
+)
 def two_phase_contribution(
     weight: float,
     low: float,
@@ -398,6 +403,10 @@ def two_phase_contribution(
         " condition does not establish this second-stage inclusion"
         " condition on H minus L."
     ),
+)
+@_scientific_method(
+    "uncertis.check_selection_support",
+    operation="uq.monte_carlo.selection_support_check",
 )
 def check_selection_support(
     points: Iterable[_Point],

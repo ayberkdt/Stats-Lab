@@ -52,6 +52,7 @@ from dataclasses import dataclass
 from typing import Any
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.numerics.linalg.covariance_like import CovarianceFactorView
 from uncertis.numerics.linalg.covariance_operators import (
@@ -722,6 +723,9 @@ class KrylovResultWithBackwardError:
 
 @_equation("EQ-LINALG-COVPRE-002")
 @_equation("EQ-LINALG-PMR-002")
+@_scientific_method(
+    "uncertis.attach_backward_error", operation="numerics.linalg.backward_error_report"
+)
 def attach_backward_error(
     operator: LinearOperator,
     data: Sequence[float],
@@ -852,6 +856,10 @@ class PriorPreconditionedSolve:
 @_equation("EQ-LINALG-COVPRE-001")
 @_equation("EQ-LINALG-COVPRE-002")
 @_equation("EQ-LINALG-KRY-011")
+@_scientific_method(
+    "uncertis.solve_prior_preconditioned",
+    operation="numerics.linalg.prior_preconditioned_solve",
+)
 def solve_prior_preconditioned(
     hessian: LinearOperator,
     data: Sequence[float],

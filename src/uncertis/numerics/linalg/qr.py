@@ -16,6 +16,7 @@ from dataclasses import dataclass
 from operator import mul
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.numerics.linalg.dense import (
     Matrix,
@@ -207,6 +208,9 @@ class HouseholderQR:
     note="Gives Householder QR through successive column eliminations.",
 )
 @_source("REF-HOUSEHOLDER-1958", where=None, relation="background")
+@_scientific_method(
+    "uncertis.householder_qr", operation="numerics.linalg.thin_qr_factorization"
+)
 def householder_qr(
     matrix: Matrix, *, rank_tolerance: float = DEFAULT_RANK_TOLERANCE
 ) -> HouseholderQR:

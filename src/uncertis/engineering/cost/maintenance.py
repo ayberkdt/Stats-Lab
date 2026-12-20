@@ -36,6 +36,7 @@ from dataclasses import dataclass
 from typing import Protocol
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
 from uncertis.engineering.cost._scalar import brent_minimize
@@ -193,6 +194,10 @@ class ReplacementPolicyResult:
 @_equation("EQ-COST-AGE-001")
 @_source("REF-BARLOW-PROSCHAN-1965", where=None, relation="background")
 @_source("REF-RAUSAND-BARROS-HOYLAND-2021", where=None, relation="background")
+@_scientific_method(
+    "uncertis.maintenance.age_replacement_cost_rate",
+    operation="engineering.reliability.replacement_policy_cost",
+)
 def age_replacement_cost_rate(
     law: LifetimeLaw, interval: float, preventive_cost: float, failure_cost: float
 ) -> float:
@@ -458,6 +463,10 @@ def renewal_function(
 @_equation("EQ-COST-RENEW-001")
 @_source("REF-BARLOW-PROSCHAN-1965", where=None, relation="background")
 @_source("REF-RAUSAND-BARROS-HOYLAND-2021", where=None, relation="background")
+@_scientific_method(
+    "uncertis.optimize_block_replacement",
+    operation="engineering.reliability.replacement_interval_optimization",
+)
 def optimize_block_replacement(
     law: LifetimeLaw,
     preventive_cost: float,
@@ -539,6 +548,10 @@ def optimize_block_replacement(
 @_equation("EQ-COST-MINREP-001")
 @_source("REF-BARLOW-PROSCHAN-1965", where=None, relation="background")
 @_source("REF-RAUSAND-BARROS-HOYLAND-2021", where=None, relation="background")
+@_scientific_method(
+    "uncertis.minimal_repair_overhaul",
+    operation="engineering.reliability.overhaul_period_optimization",
+)
 def minimal_repair_overhaul(
     beta: float, eta: float, overhaul_cost: float, repair_cost: float
 ) -> ReplacementPolicyResult:
@@ -744,6 +757,10 @@ class CorrectiveCost:
 @_equation("EQ-COST-CORR-001")
 @_source("REF-BLANK-TARQUIN-2012", where=None, relation="background")
 @_source("REF-RAUSAND-BARROS-HOYLAND-2021", where=None, relation="background")
+@_scientific_method(
+    "uncertis.expected_corrective_cost",
+    operation="engineering.cost.corrective_cost_expectation",
+)
 def expected_corrective_cost(
     intensity: Callable[[float], float],
     horizon: float,

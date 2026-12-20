@@ -19,6 +19,7 @@ from types import MappingProxyType
 from typing import Literal
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core._checks import positive_real as _require_positive
 from uncertis.core.validation import require_finite_real
@@ -761,6 +762,9 @@ def _hlrf_iterate(
 @_source("REF-HASOFER-LIND-1974", where=None, relation="background")
 @_source("REF-RACKWITZ-FIESSLER-1978", where=None, relation="background")
 @_source("REF-ZHANG-DERKIUREGHIAN-1995", where=None, relation="background")
+@_scientific_method(
+    "uncertis.form_hlrf", operation="engineering.reliability.form_design_point"
+)
 def form_hlrf(
     limit_state: ModelLimitState,
     *,
@@ -1056,6 +1060,10 @@ def generalized_reliability_index(probability: float) -> float:
 @_equation("EQ-REL-SORM-003")
 @_source("REF-BREITUNG-1984", where=None, relation="background")
 @_source("REF-HOHENBICHLER-RACKWITZ-1988", where=None, relation="background")
+@_scientific_method(
+    "uncertis.second_order_probabilities",
+    operation="engineering.reliability.sorm_failure_probability",
+)
 def second_order_probabilities(
     beta: float, curvatures: Sequence[float]
 ) -> tuple[float, float]:
@@ -1142,6 +1150,10 @@ def _rotation_with_last_row(alpha: Vector) -> Matrix:
 @_equation("EQ-REL-SORM-001")
 @_source("REF-BREITUNG-1984", where=None, relation="background")
 @_source("REF-DERKIUREGHIAN-2005", where=None, relation="background")
+@_scientific_method(
+    "uncertis.principal_curvatures",
+    operation="engineering.reliability.second_order_curvatures",
+)
 def principal_curvatures(gradient: Vector, hessian: Matrix) -> Vector:
     """Return principal curvatures of ``G = 0`` from its gradient and Hessian.
 
@@ -1285,6 +1297,10 @@ class InverseFORMResult:
 @_equation("EQ-REL-INV-001")
 @_source("REF-DERKIUREGHIAN-ZHANG-LI-1994", where=None, relation="background")
 @_source("REF-TU-CHOI-PARK-1999", where=None, relation="background")
+@_scientific_method(
+    "uncertis.inverse_form",
+    operation="engineering.reliability.threshold_for_target_index",
+)
 def inverse_form(
     limit_state: ModelLimitState,
     target_beta: float,
@@ -1392,6 +1408,10 @@ class DesignParameterResult:
 @_equation("EQ-REL-RBDO-001")
 @_source("REF-BRENT-1973", where="Chapter 4", relation="background")
 @_source("REF-TU-CHOI-PARK-1999", where=None, relation="background")
+@_scientific_method(
+    "uncertis.design_for_target_beta",
+    operation="engineering.reliability.design_parameter_for_target_index",
+)
 def design_for_target_beta(
     limit_state: ModelLimitState,
     parameter: str,

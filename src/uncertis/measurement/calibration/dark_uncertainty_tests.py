@@ -39,6 +39,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis.core import RandomStream, require_finite_real, resolve_stream
 from uncertis.measurement.calibration.calibration_bayes import DarkUncertaintyFit
 from uncertis.measurement.comparison.meta_heterogeneity import tau2_boundary_lr
@@ -66,6 +67,10 @@ __all__ = [
 
 
 @_equation("EQ-MEAS-CAL-040")
+@_scientific_method(
+    "uncertis.boundary_lr_p_value",
+    operation="stats.inference.boundary_likelihood_ratio_p_value",
+)
 def boundary_lr_p_value(statistic: float) -> float:
     """Return ``P(T >= t)`` for ``T ~ (1/2) chi^2_0 + (1/2) chi^2_1``.
 
@@ -94,6 +99,10 @@ def boundary_lr_p_value(statistic: float) -> float:
 
 
 @_equation("EQ-MEAS-CAL-040")
+@_scientific_method(
+    "uncertis.boundary_lr_critical_value",
+    operation="stats.inference.boundary_likelihood_ratio_critical_value",
+)
 def boundary_lr_critical_value(level: float = 0.05) -> float:
     """Return the upper critical value of the boundary mixture law.
 
@@ -124,6 +133,10 @@ def boundary_lr_critical_value(level: float = 0.05) -> float:
 
 
 @_equation("EQ-MEAS-CAL-041")
+@_scientific_method(
+    "uncertis.effective_uncertainties",
+    operation="measurement.calibration.reference_adjusted_uncertainties",
+)
 def effective_uncertainties(
     u: Sequence[float], reference_uncertainty: float | Sequence[float] = 0.0
 ) -> tuple[float, ...]:

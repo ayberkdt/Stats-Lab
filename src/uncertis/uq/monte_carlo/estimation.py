@@ -9,6 +9,7 @@ from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import coerce_finite_sample
 from uncertis.core.validation import (
@@ -158,6 +159,7 @@ class ProbabilityEstimate:
 @_equation("EQ-MC-SE-001")
 @_equation("EQ-MC-VAR-001")
 @_source("REF-ROBERT-CASELLA-2004", where="Chapters 3-4", relation="background")
+@_scientific_method("uncertis.estimate_mean", operation="uq.monte_carlo.mean_estimate")
 def estimate_mean(
     values: Iterable[object], *, confidence: float = 0.95
 ) -> MonteCarloEstimate:
@@ -220,6 +222,9 @@ def estimate_mean(
     where="pp. 209–210 (improved probable inference)",
     review="locator_checked",
     relation="background",
+)
+@_scientific_method(
+    "uncertis.estimate_probability", operation="uq.monte_carlo.probability_estimate"
 )
 def estimate_probability(
     events: Iterable[bool], *, confidence: float = 0.95
@@ -365,6 +370,10 @@ def estimate_mean_streaming(
 
 @_equation("EQ-MC-INT-001")
 @_source("REF-ROBERT-CASELLA-2004", where="Chapter 3", relation="background")
+@_scientific_method(
+    "uncertis.estimate_uniform_integral",
+    operation="numerics.quadrature.interval_integral",
+)
 def estimate_uniform_integral(
     function: Callable[[float], float],
     lower: float,

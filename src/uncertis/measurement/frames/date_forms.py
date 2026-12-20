@@ -34,6 +34,7 @@ from dataclasses import dataclass
 from datetime import date, timedelta
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis.measurement.frames._shared import is_leap as _is_leap
 
 __all__ = [
@@ -181,6 +182,9 @@ def days_in_year(year: int) -> int:
 
 
 @_equation("EQ-MEAS-TIME-060")
+@_scientific_method(
+    "uncertis.ordinal_date", operation="measurement.time.ordinal_date_conversion"
+)
 def ordinal_date(day: date) -> OrdinalDate:
     """Return the year and the day of the year of a calendar date.
 
@@ -198,6 +202,10 @@ def ordinal_date(day: date) -> OrdinalDate:
 
 
 @_equation("EQ-MEAS-TIME-060")
+@_scientific_method(
+    "uncertis.date_from_ordinal_date",
+    operation="measurement.time.ordinal_date_conversion",
+)
 def date_from_ordinal_date(year: int, day_of_year: int) -> date:
     """Return the calendar date of a year and a day of the year.
 
@@ -269,6 +277,9 @@ def format_ordinal_date(day: date, *, basic: bool = False) -> str:
 
 
 @_equation("EQ-MEAS-TIME-061")
+@_scientific_method(
+    "uncertis.month_interval", operation="measurement.time.calendar_interval"
+)
 def month_interval(year: int, month: int) -> DayInterval:
     """Return the days of one calendar month.
 

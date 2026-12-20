@@ -208,7 +208,13 @@ class _LocaleFormatter(string.Formatter):
         self._locale = locale
         self._escape = escape
 
-    @_source("REF-PYTHON-FORMAT-SPEC", where=None, relation="background")
+    @_source(
+        "REF-PYTHON-FORMAT-SPEC",
+        where='Section "Custom string formatting": Formatter.format_field',
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (docs.python.org).",
+    )
     @_source("REF-UNICODE-CLDR", where=None, relation="background")
     def format_field(self, value: Any, format_spec: str) -> str:
         """Format one field, localizing numbers and escaping text if asked.

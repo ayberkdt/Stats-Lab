@@ -79,6 +79,7 @@ from statistics import NormalDist
 from types import MappingProxyType
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core._checks import finite_real as _finite
 from uncertis.core._checks import integer_at_least as _count
@@ -477,6 +478,10 @@ class _Integrator:
 
 
 @_equation("EQ-INV-APP-COSMO-011")
+@_scientific_method(
+    "uncertis.offset_marginal_covariance",
+    operation="inverse.inference.magnitude_offset_marginal",
+)
 def offset_marginal_covariance(
     size: int, sigma: float, offset_sd: float
 ) -> list[list[float]]:
@@ -509,6 +514,10 @@ def offset_marginal_covariance(
 
 
 @_equation("EQ-INV-APP-COSMO-011")
+@_scientific_method(
+    "uncertis.offset_marginal_log_likelihood",
+    operation="inverse.inference.magnitude_offset_marginal",
+)
 def offset_marginal_log_likelihood(
     residual: Sequence[float], sigma: float, offset_sd: float
 ) -> float:
@@ -938,6 +947,9 @@ class LaplaceFit:
         "Gives the least-squares optimization step and local objective "
         "expansion. The statistical Laplace normalization is separate."
     ),
+)
+@_scientific_method(
+    "uncertis.laplace_fit", operation="inverse.inference.laplace_approximation"
 )
 def laplace_fit(problem: ExpansionInferenceProblem) -> LaplaceFit:
     """Return the Laplace approximation of a problem at its MAP.
@@ -1614,6 +1626,9 @@ class ModelComparison:
 
 @_equation("EQ-INV-APP-COSMO-014")
 @_source("REF-KASS-RAFTERY-1995", where=None, relation="background")
+@_scientific_method(
+    "uncertis.evidence_category", operation="inverse.model_comparison.evidence_scale"
+)
 def evidence_category(log_bayes_factor: float) -> str:
     """Return the Kass-Raftery category of ``2 ln B``.
 
@@ -1806,6 +1821,10 @@ class PriorSensitivityRow:
 
 
 @_equation("EQ-INV-APP-COSMO-014")
+@_scientific_method(
+    "uncertis.prior_width_sensitivity",
+    operation="inverse.model_comparison.prior_width_sweep",
+)
 def prior_width_sensitivity(
     data: ExpansionData,
     kind: str,

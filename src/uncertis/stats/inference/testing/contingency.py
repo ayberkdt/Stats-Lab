@@ -22,6 +22,7 @@ from fractions import Fraction
 from statistics import NormalDist
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.validation import require_probability
 from uncertis.stats.inference.testing.confidence import (
@@ -134,6 +135,9 @@ class TwoByTwoMeasures:
 @_source("REF-KATZ-ETAL-1978", where=None, relation="background")
 @_source("REF-NEWCOMBE-1998", where=None, relation="background")
 @_source("REF-WOOLF-1955", where=None, relation="background")
+@_scientific_method(
+    "uncertis.two_by_two_measures", operation="stats.inference.effect_measures_2x2"
+)
 def two_by_two_measures(
     table: Iterable[Iterable[object]], *, confidence: float = 0.95
 ) -> TwoByTwoMeasures:
@@ -246,6 +250,9 @@ class McNemarResult:
 @_equation("EQ-INF-CT-002")
 @_source("REF-AGRESTI-2013", where="Chapter 11", relation="background")
 @_source("REF-MCNEMAR-1947", where=None, relation="background")
+@_scientific_method(
+    "uncertis.mcnemar_test", operation="stats.inference.paired_proportion_test"
+)
 def mcnemar_test(
     table: Iterable[Iterable[object]],
     *,
@@ -345,6 +352,10 @@ class ContingencyResiduals:
 @_equation("EQ-INF-CT-003")
 @_source("REF-AGRESTI-2013", where="Chapter 2", relation="background")
 @_source("REF-HABERMAN-1973", where=None, relation="background")
+@_scientific_method(
+    "uncertis.contingency_residuals",
+    operation="stats.inference.contingency_table_analysis",
+)
 def contingency_residuals(table: Iterable[Iterable[object]]) -> ContingencyResiduals:
     """Return expected counts, Pearson and adjusted residuals, and proportions.
 

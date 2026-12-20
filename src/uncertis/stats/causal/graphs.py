@@ -24,6 +24,7 @@ from itertools import combinations
 from types import MappingProxyType
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 
 DEFAULT_MAX_CANDIDATES = 20
@@ -545,6 +546,9 @@ def satisfies_backdoor(
 @_equation("EQ-CAUSAL-BD-001")
 @_source("REF-LAURITZEN-ETAL-1990", where=None, relation="background")
 @_source("REF-PEARL-2009", where="Section 3.3.1", relation="background")
+@_scientific_method(
+    "uncertis.minimal_adjustment_sets", operation="stats.causal.adjustment_set_search"
+)
 def minimal_adjustment_sets(
     graph: CausalGraph,
     treatment: str | Iterable[str],

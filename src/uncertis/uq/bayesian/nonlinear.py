@@ -36,6 +36,7 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis.core import (
     RandomStream,
     require_finite_real,
@@ -749,6 +750,9 @@ class CoverageStudy:
 
 @_equation("EQ-MEAS-GUM-063")
 @_equation("EQ-MEAS-GUM-065")
+@_scientific_method(
+    "uncertis.nonlinear.coverage_study", operation="uq.bayesian.interval_coverage_study"
+)
 def coverage_study(
     model: Callable[..., float],
     true_means: Sequence[float],

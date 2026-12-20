@@ -43,6 +43,7 @@ from statistics import NormalDist, median
 from typing import Literal
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import (
     RandomStream,
@@ -623,6 +624,10 @@ def _observed_information_u(
         "multiple choices of estimator."
     ),
 )
+@_scientific_method(
+    "uncertis.consensus_value",
+    operation="measurement.interlaboratory.consensus_estimate",
+)
 def consensus_value(
     x: Sequence[float],
     u: Sequence[float],
@@ -821,6 +826,10 @@ class DegreeOfEquivalence:
 
 @_equation("EQ-MEAS-ILC-004")
 @_source("REF-COX-2002", where=None, relation="background")
+@_scientific_method(
+    "uncertis.degrees_of_equivalence",
+    operation="measurement.interlaboratory.degree_of_equivalence",
+)
 def degrees_of_equivalence(fit: ConsensusFit) -> tuple[DegreeOfEquivalence, ...]:
     """Return each laboratory's deviation from its own consensus.
 
@@ -964,6 +973,10 @@ class ProficiencyScores:
 @_equation("EQ-MEAS-ILC-004")
 @_source("REF-COX-2002", where=None, relation="background")
 @_source("REF-ISO-13528-2022", where=None, relation="background")
+@_scientific_method(
+    "uncertis.proficiency_scores",
+    operation="measurement.proficiency.performance_scores",
+)
 def proficiency_scores(
     x: float,
     u_x: float,
@@ -1031,6 +1044,10 @@ def proficiency_scores(
         "Estimates degrees of freedom from the chi-square variance of "
         "normalized reported variances, with a robust scaled-MAD option."
     ),
+)
+@_scientific_method(
+    "uncertis.uncertainty_degrees_of_freedom",
+    operation="measurement.uncertainty.effective_degrees_of_freedom",
 )
 def uncertainty_degrees_of_freedom(
     u: Sequence[float], *, robust: bool = False
@@ -1339,6 +1356,9 @@ class ResultCombination:
         "Compares the average and inverse-variance weighted average and gives a "
         "Welch-Satterthwaite coverage factor."
     ),
+)
+@_scientific_method(
+    "uncertis.combine_results", operation="measurement.interlaboratory.result_averaging"
 )
 def combine_results(
     x: Sequence[float],

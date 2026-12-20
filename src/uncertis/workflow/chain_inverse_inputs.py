@@ -60,6 +60,7 @@ from dataclasses import dataclass
 from statistics import NormalDist
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
 from uncertis.inverse import NonlinearBayesProblem
@@ -218,6 +219,10 @@ class UncertainInput:
 
 
 @_equation("EQ-MEAS-INST-040")
+@_scientific_method(
+    "uncertis.input_sensitivities",
+    operation="measurement.instrument.input_sensitivity_matrix",
+)
 def input_sensitivities(
     build: InputBuilder,
     inputs: Sequence[UncertainInput],
@@ -276,6 +281,10 @@ def input_sensitivities(
 
 
 @_equation("EQ-MEAS-INST-040")
+@_scientific_method(
+    "uncertis.input_noise_covariance",
+    operation="measurement.instrument.input_uncertainty_covariance",
+)
 def input_noise_covariance(
     inputs: Sequence[UncertainInput], sensitivities: Sequence[Sequence[float]]
 ) -> Matrix:

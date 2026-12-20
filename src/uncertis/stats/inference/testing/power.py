@@ -22,6 +22,7 @@ from statistics import NormalDist
 from typing import Literal
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import coerce_finite_sample
 from uncertis.core.validation import (
@@ -214,6 +215,9 @@ def _pooled_deviation(a: Sequence[float], b: Sequence[float]) -> float:
 
 @_equation("EQ-INF-ES-001")
 @_source("REF-COHEN-1988", where="Chapter 2", relation="background")
+@_scientific_method(
+    "uncertis.cohens_d", operation="stats.effect_size.standardized_mean_difference"
+)
 def cohens_d(
     first: Iterable[object],
     second: Iterable[object] | None = None,
@@ -282,6 +286,9 @@ def cohens_d(
 
 @_equation("EQ-INF-ES-001")
 @_source("REF-HEDGES-1981", where=None, relation="background")
+@_scientific_method(
+    "uncertis.hedges_correction", operation="stats.effect_size.small_sample_correction"
+)
 def hedges_correction(degrees_of_freedom: float) -> float:
     """Return Hedges' exact small-sample bias-correction factor ``J(m)``.
 
@@ -479,6 +486,7 @@ def z_test_power(
     where="noncentral t chapter",
     relation="background",
 )
+@_scientific_method("uncertis.t_test_power", operation="stats.inference.test_power")
 def t_test_power(
     effect_size: float,
     sample_size: int,
@@ -571,6 +579,9 @@ class SampleSizeResult:
 @_equation("EQ-INF-POWER-002")
 @_equation("EQ-INF-POWER-003")
 @_source("REF-COHEN-1988", where="Chapter 2", relation="background")
+@_scientific_method(
+    "uncertis.required_sample_size", operation="stats.inference.sample_size_planning"
+)
 def required_sample_size(
     effect_size: float,
     *,

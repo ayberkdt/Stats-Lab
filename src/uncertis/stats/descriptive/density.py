@@ -7,6 +7,7 @@ from collections.abc import Iterable
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import coerce_finite_sample
 from uncertis.core.random_streams import RandomStream, resolve_stream
@@ -38,6 +39,9 @@ _INV_SQRT_2PI = 1.0 / math.sqrt(2.0 * math.pi)
 @_source("REF-R-CORE-TEAM", where=None, relation="background")
 @_source("REF-SCOTT-2015", where=None, relation="background")
 @_source("REF-SILVERMAN-1986", where="Section 3.4.2", relation="background")
+@_scientific_method(
+    "uncertis.kde_bandwidth", operation="stats.density.bandwidth_selection"
+)
 def kde_bandwidth(values: Iterable[float], *, rule: str = "silverman") -> float:
     """Return a rule-of-thumb or cross-validated bandwidth for a Gaussian kernel.
 

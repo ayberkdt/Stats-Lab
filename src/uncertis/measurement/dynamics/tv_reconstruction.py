@@ -74,6 +74,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis.core import require_finite_real
 from uncertis.measurement.dynamics.dynamic_calibration import convolution_matrix
 from uncertis.numerics.linalg import cholesky, cholesky_solve
@@ -392,6 +393,9 @@ def tv_objective(
 
 
 @_equation("EQ-MEAS-SIG-071")
+@_scientific_method(
+    "uncertis.tv_certificate", operation="measurement.dynamics.tv_optimality_check"
+)
 def tv_certificate(
     x: Sequence[float],
     y: Sequence[float],
@@ -757,6 +761,10 @@ def _result(
 
 
 @_equation("EQ-MEAS-SIG-072")
+@_scientific_method(
+    "uncertis.tv_piecewise_constant_solution",
+    operation="measurement.dynamics.tv_denoising",
+)
 def tv_piecewise_constant_solution(
     y: Sequence[float], weight: float, *, tolerance: float = 0.0
 ) -> tuple[float, ...]:

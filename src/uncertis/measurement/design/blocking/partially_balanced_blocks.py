@@ -59,6 +59,7 @@ from collections.abc import Callable, Hashable, Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import RandomStream, require_finite_real, resolve_stream
 from uncertis.measurement.design.blocking._shared import is_prime as _is_prime
@@ -153,6 +154,10 @@ def _incidence(
 
 
 @_equation("EQ-MEAS-DOE-070")
+@_scientific_method(
+    "uncertis.ibd_concurrence_matrix",
+    operation="measurement.design.incomplete_block_concurrence",
+)
 def ibd_concurrence_matrix(
     blocks: Sequence[Sequence[Hashable]],
     treatments: Sequence[Hashable] | None = None,
@@ -189,6 +194,10 @@ def ibd_concurrence_matrix(
 
 @_equation("EQ-MEAS-DOE-070")
 @_source("REF-MONTGOMERY-2017", where=None, relation="background")
+@_scientific_method(
+    "uncertis.ibd_information_matrix",
+    operation="measurement.design.incomplete_block_information",
+)
 def ibd_information_matrix(
     blocks: Sequence[Sequence[Hashable]],
     treatments: Sequence[Hashable] | None = None,
@@ -282,6 +291,10 @@ class GroupDivisibleCheck:
 
 
 @_equation("EQ-MEAS-DOE-070")
+@_scientific_method(
+    "uncertis.check_group_divisible",
+    operation="measurement.design.group_divisible_check",
+)
 def check_group_divisible(
     blocks: Sequence[Sequence[int]], groups: Sequence[int]
 ) -> GroupDivisibleCheck:
@@ -519,6 +532,10 @@ class GroupDivisibleDesign:
 
 
 @_equation("EQ-MEAS-DOE-072")
+@_scientific_method(
+    "uncertis.transversal_group_divisible",
+    operation="measurement.design.group_divisible_construction",
+)
 def transversal_group_divisible(n: int, m: int) -> GroupDivisibleDesign:
     """Build the transversal group divisible design of a prime order.
 
@@ -559,6 +576,10 @@ def transversal_group_divisible(n: int, m: int) -> GroupDivisibleDesign:
 
 
 @_equation("EQ-MEAS-DOE-072")
+@_scientific_method(
+    "uncertis.cyclic_group_divisible",
+    operation="measurement.design.group_divisible_construction",
+)
 def cyclic_group_divisible(
     m: int, n: int, base_blocks: Sequence[Sequence[int]]
 ) -> GroupDivisibleDesign:
@@ -1452,6 +1473,10 @@ def ibd_reml_objective(
     relation="background",
     note="Locator read in the archived copy saved by hand.",
 )
+@_scientific_method(
+    "uncertis.analyze_ibd_combined",
+    operation="measurement.design.incomplete_block_combined_estimate",
+)
 def analyze_ibd_combined(
     blocks: Sequence[Sequence[Hashable]],
     response: Sequence[Sequence[float]],
@@ -1573,6 +1598,10 @@ class IncompleteBlockStudy:
 @_equation("EQ-MEAS-DOE-074")
 @_equation("EQ-MEAS-DOE-075")
 @_equation("EQ-MEAS-DOE-076")
+@_scientific_method(
+    "uncertis.ibd_recovery_study",
+    operation="measurement.design.incomplete_block_recovery_study",
+)
 def ibd_recovery_study(
     blocks: Sequence[Sequence[Hashable]],
     effects: Sequence[float],

@@ -46,6 +46,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import RandomStream, require_finite_real
 from uncertis.measurement.inference.imputation import PooledEstimate, rubin_pool
@@ -219,6 +220,10 @@ def _checked_data(
 
 @_equation("EQ-MEAS-QC-010")
 @_equation("EQ-MEAS-QC-013")
+@_scientific_method(
+    "uncertis.delta_adjusted_estimate",
+    operation="measurement.inference.delta_adjusted_pooling",
+)
 def delta_adjusted_estimate(
     observed: Sequence[float],
     imputations: Sequence[Sequence[float]],
@@ -528,6 +533,10 @@ def tipping_point(
 @_equation("EQ-MEAS-QC-013")
 @_source("REF-LITTLE-RUBIN-2019", where=None, relation="background")
 @_source("REF-RUBIN-1987", where=None, relation="background")
+@_scientific_method(
+    "uncertis.normal_imputations",
+    operation="measurement.inference.normal_reference_imputation",
+)
 def normal_imputations(
     observed: Sequence[float], n_missing: int, m: int, seed: int
 ) -> tuple[tuple[float, ...], ...]:

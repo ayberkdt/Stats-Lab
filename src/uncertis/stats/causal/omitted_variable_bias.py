@@ -36,6 +36,7 @@ import math
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.validation import require_finite_real
 from uncertis.stats.distributions import StudentT
@@ -102,6 +103,7 @@ def _unit_interval(value: object, *, name: str, closed_right: bool) -> float:
 
 @_equation("EQ-CAUSAL-OVB-001")
 @_source("REF-CINELLI-HAZLETT-2020", where=None, relation="background")
+@_scientific_method("uncertis.partial_r2", operation="stats.causal.partial_r_squared")
 def partial_r2(t_value: float, degrees_of_freedom: int) -> float:
     """Return the partial R-squared of a regressor from its t statistic.
 
@@ -134,6 +136,9 @@ def partial_r2(t_value: float, degrees_of_freedom: int) -> float:
 
 @_equation("EQ-CAUSAL-OVB-002")
 @_source("REF-CINELLI-HAZLETT-2020", where=None, relation="background")
+@_scientific_method(
+    "uncertis.omitted_variable_bias", operation="stats.causal.confounding_bias_bound"
+)
 def omitted_variable_bias(
     standard_error: float,
     degrees_of_freedom: int,
@@ -205,6 +210,9 @@ def _robustness_from_f(f: float) -> float:
 @_equation("EQ-CAUSAL-OVB-003")
 @_equation("EQ-CAUSAL-OVB-005")
 @_source("REF-CINELLI-HAZLETT-2020", where=None, relation="background")
+@_scientific_method(
+    "uncertis.robustness_value", operation="stats.causal.confounding_robustness"
+)
 def robustness_value(
     t_value: float,
     degrees_of_freedom: int,
@@ -406,6 +414,9 @@ class ConfounderAdjustment:
 @_equation("EQ-CAUSAL-OVB-002")
 @_equation("EQ-CAUSAL-OVB-004")
 @_source("REF-CINELLI-HAZLETT-2020", where=None, relation="background")
+@_scientific_method(
+    "uncertis.adjust_for_confounder", operation="stats.causal.confounder_adjustment"
+)
 def adjust_for_confounder(
     estimate: float,
     standard_error: float,

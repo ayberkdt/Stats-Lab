@@ -26,6 +26,7 @@ from types import MappingProxyType
 from typing import cast
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.validation import require_finite_real, require_probability
 from uncertis.numerics.linalg import Matrix, as_matrix
@@ -291,7 +292,13 @@ class MarkovPhasedMission:
         object.__setattr__(self, "_mappings", tuple(mappings))
 
     @_equation("EQ-SYS-MKPM-001")
-    @_source("REF-REIBMAN-TRIVEDI-1988", where=None, relation="background")
+    @_source(
+        "REF-REIBMAN-TRIVEDI-1988",
+        where="Section 3, Eq. (8)",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived copy saved by hand.",
+    )
     @_source("REF-SMOTHERMAN-ZEMOUDEH-1989", where=None, relation="background")
     def solve(self, tolerance: float = 1e-12) -> MarkovPhasedMissionResult:
         """Return the mission success probability and per-phase reliabilities.
@@ -313,7 +320,8 @@ class MarkovPhasedMission:
             [EQ-SYS-MKPM-001].
 
         References:
-            [REF-SMOTHERMAN-ZEMOUDEH-1989], [REF-REIBMAN-TRIVEDI-1988].
+            [REF-SMOTHERMAN-ZEMOUDEH-1989],
+            [REF-REIBMAN-TRIVEDI-1988, Section 3, Eq. (8)].
 
         """
         vector = list(cast(tuple[float, ...], self.initial))
@@ -410,6 +418,9 @@ class DiscreteMissionOutcome:
 @_equation("EQ-SYS-MKPM-002")
 @_source("REF-KEMENY-SNELL-1976", where="Chapter III", relation="background")
 @_source("REF-NORRIS-1997", where="Section 1.3", relation="background")
+@_scientific_method(
+    "uncertis.discrete_mission_outcome", operation="engineering.systems.mission_outcome"
+)
 def discrete_mission_outcome(
     markov_chain: MarkovChain,
     start: int | str,

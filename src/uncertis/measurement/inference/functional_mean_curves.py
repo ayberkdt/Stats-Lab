@@ -80,6 +80,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis.measurement.inference._shared import check_grid as _check_grid
 from uncertis.measurement.inference.functional_two_sample import _trapezoid_weights
 
@@ -161,6 +162,10 @@ def _check_group(curves: Sequence[Sequence[float]], name: str) -> list[list[floa
 
 @_equation("EQ-MEAS-INT-100")
 @_equation("EQ-MEAS-INT-101")
+@_scientific_method(
+    "uncertis.mean_curve_permutation_test",
+    operation="measurement.inference.two_sample_mean_curve_test",
+)
 def mean_curve_permutation_test(
     group1: Sequence[Sequence[float]],
     group2: Sequence[Sequence[float]],

@@ -81,6 +81,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.engineering.risk.regions.ellipsoid import (
     Ellipsoid,
@@ -425,6 +426,9 @@ class EllipsoidLotGuardBand:
         "The target-risk guard-band principle is reused for multiple "
         "ellipsoidal acceptance regions."
     ),
+)
+@_scientific_method(
+    "uncertis.ellipsoid_lot_guard_band", operation="engineering.risk.guard_band_scale"
 )
 def ellipsoid_lot_guard_band(
     items: Sequence[LotEllipsoidItem],

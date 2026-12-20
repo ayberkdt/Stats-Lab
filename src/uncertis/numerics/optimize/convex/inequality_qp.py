@@ -102,6 +102,7 @@ from fractions import Fraction
 from typing import Literal
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core._dense import dot as _dot
 from uncertis.core._dense import infinity_norm as _inf
@@ -336,6 +337,10 @@ def _exact_rows(
 
 
 @_equation("EQ-OPT-QP-002")
+@_scientific_method(
+    "uncertis.verify_infeasibility_certificate",
+    operation="numerics.optimize.farkas_certificate_check",
+)
 def verify_infeasibility_certificate(
     equality_jacobian: Sequence[Sequence[float]] | None,
     equality_rhs: Sequence[float] | None,
@@ -398,6 +403,10 @@ def verify_infeasibility_certificate(
 
 
 @_equation("EQ-OPT-QP-002")
+@_scientific_method(
+    "uncertis.verify_recession_direction",
+    operation="numerics.optimize.recession_direction_check",
+)
 def verify_recession_direction(
     hessian: Sequence[Sequence[float]],
     linear: Sequence[float],
@@ -1229,6 +1238,9 @@ def _run(
 
 
 @_equation("EQ-OPT-QP-002")
+@_scientific_method(
+    "uncertis.box_constraint_rows", operation="numerics.optimize.bound_constraint_rows"
+)
 def box_constraint_rows(
     lower: Sequence[float | None] | None,
     upper: Sequence[float | None] | None,

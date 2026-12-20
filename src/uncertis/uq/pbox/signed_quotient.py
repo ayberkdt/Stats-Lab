@@ -86,6 +86,7 @@ from dataclasses import dataclass
 from fractions import Fraction
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis.uq.pbox.intervals import CdfBounds, PBox
 
 __all__ = [
@@ -379,6 +380,10 @@ def _atoms(values: Sequence[float], name: str) -> list[float]:
 
 
 @_equation("EQ-MEAS-GUM-121")
+@_scientific_method(
+    "uncertis.signed_quotient_extremal_coupling",
+    operation="uq.pbox.quotient_bound_coupling",
+)
 def signed_quotient_extremal_coupling(
     x_atoms: Sequence[float],
     y_atoms: Sequence[float],

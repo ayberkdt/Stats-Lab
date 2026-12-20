@@ -374,7 +374,13 @@ class TaylorMap:
         return tuple(part.gradient() for part in self._components)
 
     @_equation("EQ-DA-DERIVATIVE-001")
-    @_source("REF-GRIEWANK-WALTHER-2008", where=None, relation="background")
+    @_source(
+        "REF-GRIEWANK-WALTHER-2008",
+        where="Section 13.3",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived copy saved by hand.",
+    )
     def derivative_tensor(
         self, order: int
     ) -> tuple[dict[tuple[int, ...], Coefficient], ...]:
@@ -397,7 +403,7 @@ class TaylorMap:
             [EQ-DA-DERIVATIVE-001].
 
         References:
-            [REF-GRIEWANK-WALTHER-2008].
+            [REF-GRIEWANK-WALTHER-2008, Section 13.3].
 
         """
         return tuple(part.derivative_tensor(order) for part in self._components)

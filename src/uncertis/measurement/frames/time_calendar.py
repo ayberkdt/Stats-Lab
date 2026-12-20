@@ -35,6 +35,7 @@ from dataclasses import dataclass
 from datetime import date, datetime, timedelta
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis.core.timescales import TimeStamp
 from uncertis.measurement.frames.leap_seconds import (
     IANA_LEAP_SECOND_TABLE,
@@ -114,6 +115,9 @@ def _weekday(day: date) -> int:
 
 
 @_equation("EQ-MEAS-TIME-040")
+@_scientific_method(
+    "uncertis.iso_week_date", operation="measurement.time.calendar_week_date"
+)
 def iso_week_date(day: date) -> WeekDate:
     """Return the ISO 8601 week date of a calendar date.
 
@@ -466,6 +470,9 @@ class OffsetReading:
 @_equation("EQ-MEAS-TIME-040")
 @_equation("EQ-MEAS-TIME-041")
 @_equation("EQ-MEAS-TIME-042")
+@_scientific_method(
+    "uncertis.parse_iso8601", operation="measurement.time.parse_timestamp"
+)
 def parse_iso8601(text: str) -> OffsetReading:
     """Read ``<date>T<time><offset>`` in the extended or the basic layout.
 

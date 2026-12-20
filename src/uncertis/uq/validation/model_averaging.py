@@ -33,6 +33,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import (
@@ -380,6 +381,9 @@ def pseudo_bma_weights(
 
 @_equation("EQ-VAL-STACK-003")
 @_source("REF-YAO-ETAL-2018", where="Equation 2.3", relation="background")
+@_scientific_method(
+    "uncertis.model_averaged_prediction", operation="uq.validation.mixture_prediction"
+)
 def model_averaged_prediction(
     weights: Sequence[object] | ModelWeights,
     means: Sequence[object],

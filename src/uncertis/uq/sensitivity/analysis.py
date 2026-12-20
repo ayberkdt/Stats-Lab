@@ -11,6 +11,7 @@ from operator import mul, sub
 from typing import Any, cast
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.validation import (
     require_finite_real,
@@ -260,6 +261,9 @@ class SobolResult:
 
 @_equation("EQ-SENS-LOCAL-001")
 @_source("REF-FORNBERG-1988", where=None, relation="background")
+@_scientific_method(
+    "uncertis.central_difference_gradient", operation="uq.sensitivity.local_gradient"
+)
 def central_difference_gradient(
     model: Callable[[tuple[float, ...]], float],
     point: Sequence[object],
@@ -341,6 +345,9 @@ def central_difference_gradient(
 )
 @_source("REF-SOBOL-1993", where=None, relation="background")
 @_source("REF-SOBOL-ETAL-2007", where=None, relation="background")
+@_scientific_method(
+    "uncertis.estimate_sobol_indices", operation="uq.sensitivity.sobol_indices"
+)
 def estimate_sobol_indices(
     model: Callable[[tuple[float, ...]], float],
     sample_a: Iterable[Sequence[object]],

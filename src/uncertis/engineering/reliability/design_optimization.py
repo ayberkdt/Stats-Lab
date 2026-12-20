@@ -63,6 +63,7 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core._checks import integer_at_least as _positive_int
 from uncertis.core._checks import positive_real as _positive
@@ -502,6 +503,9 @@ def _final_betas(
 @_source("REF-DERKIUREGHIAN-ZHANG-LI-1994", where=None, relation="background")
 @_source("REF-DU-CHEN-2004", where=None, relation="background")
 @_source("REF-TU-CHOI-PARK-1999", where=None, relation="background")
+@_scientific_method(
+    "uncertis.rbdo_sora", operation="engineering.reliability.reliability_based_design"
+)
 def rbdo_sora(
     cost: Callable[[Vector], float],
     limit_states: Sequence[LimitStateFactory],

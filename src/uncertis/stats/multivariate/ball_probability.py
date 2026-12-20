@@ -68,6 +68,7 @@ from collections.abc import Iterable
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.validation import require_finite_real
 from uncertis.numerics import gauss_kronrod
@@ -199,6 +200,9 @@ def _normal_interval(lower: float, upper: float) -> float:
         "Translating the miss-vector convention gives the disc probability used "
         "by the generic function."
     ),
+)
+@_scientific_method(
+    "uncertis.gaussian_disc_probability", operation="stats.probability.disc_probability"
 )
 def gaussian_disc_probability(
     mean: Iterable[float],
@@ -522,6 +526,10 @@ def isotropic_gaussian_ball_probability(
 )
 @_source("REF-RUBEN-1962", where=None, relation="background")
 @_source("REF-SHEIL-OMUIRCHEARTAIGH-1977", where=None, relation="background")
+@_scientific_method(
+    "uncertis.gaussian_ball_probability",
+    operation="stats.multivariate.ball_probability",
+)
 def gaussian_ball_probability(
     mean: Iterable[float],
     covariance: Iterable[Iterable[float]],
@@ -647,6 +655,9 @@ def gaussian_ball_probability(
 
 @_equation("EQ-MVN-SMALLDISC-001")
 @_source("REF-FOSTER-ESTES-1992", where=None, relation="background")
+@_scientific_method(
+    "uncertis.small_disc_probability", operation="stats.probability.disc_probability"
+)
 def small_disc_probability(
     mean: Iterable[float],
     covariance: Iterable[Iterable[float]],

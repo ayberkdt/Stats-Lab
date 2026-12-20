@@ -39,6 +39,7 @@ from dataclasses import dataclass
 from itertools import product
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real, require_probability
 from uncertis.core._checks import count_at_least as _count
@@ -1067,6 +1068,9 @@ def futility_boundaries(
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )
+@_scientific_method(
+    "uncertis.normal_mixture_radius", operation="stats.inference.confidence_sequence"
+)
 def normal_mixture_radius(
     n: int, sigma: float, alpha: float, prior_count: float
 ) -> float:
@@ -1109,6 +1113,9 @@ def normal_mixture_radius(
 
 
 @_equation("EQ-MEAS-PLAN-013")
+@_scientific_method(
+    "uncertis.tune_prior_count", operation="stats.inference.confidence_sequence"
+)
 def tune_prior_count(target_n: float, alpha: float) -> float:
     """Return the mixing count that minimizes the half-width at ``target_n``.
 
@@ -1278,6 +1285,10 @@ def normal_mixture_confidence_sequence(
 
 @_equation("EQ-MEAS-PLAN-005")
 @_equation("EQ-MEAS-PLAN-013")
+@_scientific_method(
+    "uncertis.confidence_sequence_horizon_miscoverage",
+    operation="stats.inference.confidence_sequence",
+)
 def confidence_sequence_horizon_miscoverage(
     horizon: int, *, alpha: float, prior_count: float, panels: int = 6
 ) -> float:

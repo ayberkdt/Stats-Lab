@@ -64,6 +64,7 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core._dense import dot as _dot
 from uncertis.core.random_streams import RandomStream
@@ -884,6 +885,10 @@ class StateSpaceDesign:
 
 
 @_equation("EQ-MEAS-DES-064")
+@_scientific_method(
+    "uncertis.sampling_schedules",
+    operation="inverse.design.reading_schedule_enumeration",
+)
 def sampling_schedules(steps: int, count: int) -> tuple[tuple[int, ...], ...]:
     """Return every choice of ``count`` reading times among ``steps``.
 

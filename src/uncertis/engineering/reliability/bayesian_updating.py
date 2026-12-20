@@ -24,6 +24,7 @@ from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import require_finite_real
@@ -103,6 +104,10 @@ def _prior_dimension(prior: object, dimension: object) -> int:
 
 @_equation("EQ-REL-BUS-001")
 @_source("REF-STRAUB-PAPAIOANNOU-2015", where=None, relation="background")
+@_scientific_method(
+    "uncertis.bus_limit_state",
+    operation="engineering.reliability.bayesian_updating_limit_state",
+)
 def bus_limit_state(
     log_likelihood: Callable[[Vector], float],
     prior: JointInput | None = None,
@@ -356,6 +361,10 @@ class BUSResult:
     "REF-PAPAIOANNOU-BETZ-ZWIRGLMAIER-STRAUB-2015", where=None, relation="background"
 )
 @_source("REF-STRAUB-PAPAIOANNOU-2015", where=None, relation="background")
+@_scientific_method(
+    "uncertis.bus_subset_simulation",
+    operation="engineering.reliability.bayesian_updating_posterior_and_evidence",
+)
 def bus_subset_simulation(
     log_likelihood: Callable[[Vector], float],
     prior: JointInput | None = None,

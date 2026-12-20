@@ -100,6 +100,7 @@ from dataclasses import dataclass
 from typing import cast
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis.core import require_finite_real
 from uncertis.core._checks import count_at_least as _count
 from uncertis.measurement.design.power.sample_size import _positive
@@ -327,6 +328,9 @@ def gamma_rate_log_numerator(
 
 
 @_equation("EQ-MEAS-PLAN-120")
+@_scientific_method(
+    "uncertis.gamma_rate_log_e_process", operation="stats.inference.e_value"
+)
 def gamma_rate_log_e_process(
     waiting_times: Sequence[float],
     null_rate: float,
@@ -628,6 +632,10 @@ def negative_binomial_log_numerator(
 
 
 @_equation("EQ-MEAS-PLAN-121")
+@_scientific_method(
+    "uncertis.negative_binomial_log_e_process",
+    operation="stats.inference.log_e_process",
+)
 def negative_binomial_log_e_process(
     counts: Sequence[float],
     null_mean: float,

@@ -83,6 +83,7 @@ from dataclasses import dataclass, replace
 from typing import Any, Protocol
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.inverse.forward.elliptic import adjoint_gradient
 from uncertis.numerics import rk4_adjoint_gradient
@@ -893,6 +894,7 @@ def affine_residual_model(
 
 
 @_equation("EQ-INV-REDUCED-001")
+@_scientific_method("uncertis.misfit_objective", operation="inverse.objective.misfit")
 def misfit_objective(
     observation: Any,
     data: Sequence[Number],
@@ -2072,6 +2074,7 @@ class Rk4ReducedFunctional:
         "derivative comparison. The diagnostic slope criterion is local."
     ),
 )
+@_scientific_method("uncertis.taylor_test", operation="inverse.gradient.taylor_check")
 def taylor_test(
     functional: _Differentiable,
     m: Sequence[Number],

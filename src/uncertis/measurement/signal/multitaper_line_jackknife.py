@@ -72,6 +72,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
 from uncertis.measurement.signal.multitaper import SlepianTapers, slepian_tapers
@@ -280,6 +281,9 @@ def _detrended(x: Sequence[float], detrend: str) -> list[float]:
 
 
 @_equation("EQ-MEAS-SIG-100")
+@_scientific_method(
+    "uncertis.harmonic_f_pvalue", operation="stats.inference.f_test_p_value"
+)
 def harmonic_f_pvalue(f_statistic: float, n_tapers: int) -> float:
     """Return the upper tail of ``F(2, 2K - 2)`` in closed form.
 
@@ -315,6 +319,9 @@ def harmonic_f_pvalue(f_statistic: float, n_tapers: int) -> float:
 
 
 @_equation("EQ-MEAS-SIG-100")
+@_scientific_method(
+    "uncertis.harmonic_f_critical", operation="stats.inference.critical_value"
+)
 def harmonic_f_critical(n_tapers: int, level: float) -> float:
     """Return the ``F`` value whose upper tail equals ``level``.
 
@@ -495,6 +502,9 @@ def harmonic_f_test(
 
 
 @_equation("EQ-MEAS-SIG-101")
+@_scientific_method(
+    "uncertis.harmonic_noncentrality", operation="measurement.signal.line_noncentrality"
+)
 def harmonic_noncentrality(
     amplitude: float, taper_sums: Sequence[float], noise_level: float
 ) -> float:
@@ -528,6 +538,7 @@ def harmonic_noncentrality(
 
 
 @_equation("EQ-MEAS-SIG-101")
+@_scientific_method("uncertis.harmonic_f_power", operation="stats.inference.test_power")
 def harmonic_f_power(n_tapers: int, noncentrality: float, level: float) -> float:
     """Return ``P(F' > c)`` for the noncentral ``F'(2, 2K - 2; delta)``.
 
@@ -597,6 +608,10 @@ def harmonic_f_power(n_tapers: int, noncentrality: float, level: float) -> float
 
 @_equation("EQ-MEAS-SIG-102")
 @_source("REF-THOMSON-1982", where=None, relation="background")
+@_scientific_method(
+    "uncertis.jackknife_log_estimate",
+    operation="measurement.signal.log_spectral_jackknife",
+)
 def jackknife_log_estimate(
     eigenspectra: Sequence[float], weights: Sequence[float] | None = None
 ) -> JackknifeEstimate:

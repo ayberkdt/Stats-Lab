@@ -23,6 +23,7 @@ from collections.abc import Callable, Iterable
 from dataclasses import dataclass, field
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import coerce_finite_sample
 from uncertis.core.random_streams import RandomStream, resolve_stream
@@ -301,6 +302,10 @@ def _delta_error(
     ),
 )
 @_source("REF-VAN-DER-VAART-1998", where="Chapter 3", relation="background")
+@_scientific_method(
+    "uncertis.parameter_uncertainty_band",
+    operation="stats.inference.parameter_uncertainty_propagation",
+)
 def parameter_uncertainty_band(
     fit: FitResult | MomentFitResult,
     grid: Iterable[float],

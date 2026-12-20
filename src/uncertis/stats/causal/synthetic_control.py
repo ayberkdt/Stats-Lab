@@ -39,6 +39,7 @@ from collections.abc import Iterable
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.validation import require_finite_real
 from uncertis.numerics.linalg import (
@@ -65,6 +66,9 @@ _POLISH_EVERY = 20
         "the simplex projection falls. The sorting-based threshold algorithm is "
         "separate."
     ),
+)
+@_scientific_method(
+    "uncertis.project_to_simplex", operation="stats.causal.simplex_projection"
 )
 def project_to_simplex(values: Iterable[object]) -> Vector:
     """Project a vector onto the probability simplex in Euclidean norm.
@@ -595,6 +599,10 @@ class PlaceboInference:
 @_equation("EQ-CAUSAL-SC-003")
 @_equation("EQ-CAUSAL-SC-004")
 @_source("REF-ABADIE-DIAMOND-HAINMUELLER-2010", where=None, relation="background")
+@_scientific_method(
+    "uncertis.synthetic_control_placebo",
+    operation="stats.causal.placebo_rank_inference",
+)
 def synthetic_control_placebo(
     treated_outcome: Iterable[object],
     donor_outcomes: Iterable[Iterable[object]],

@@ -48,6 +48,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
 from uncertis.measurement.signal.signal import dft, stability_estimate
@@ -257,6 +258,10 @@ def _solve_shifted(
 
 @_equation("EQ-MEAS-SIG-018")
 @_source("REF-PERCIVAL-WALDEN-1993", where=None, relation="background")
+@_scientific_method(
+    "uncertis.slepian_concentration",
+    operation="measurement.signal.taper_energy_concentration",
+)
 def slepian_concentration(taper: Sequence[float], half_bandwidth: float) -> float:
     """Return the in-band energy fraction of a unit-energy taper.
 
@@ -436,6 +441,9 @@ class SlepianSpectrum:
 @_equation("EQ-MEAS-SIG-019")
 @_source("REF-PERCIVAL-WALDEN-1993", where=None, relation="background")
 @_source("REF-THOMSON-1982", where=None, relation="background")
+@_scientific_method(
+    "uncertis.slepian_multitaper_psd", operation="measurement.signal.multitaper_psd"
+)
 def slepian_multitaper_psd(
     x: Sequence[float],
     fs: float,
@@ -601,6 +609,9 @@ def _quadratic_form(n: int, m: int, estimator: str) -> list[list[float]]:
         "not confirmed."
     ),
 )
+@_scientific_method(
+    "uncertis.deviation_edf", operation="measurement.signal.variance_estimate_edf"
+)
 def deviation_edf(
     n: int,
     m: int,
@@ -708,7 +719,13 @@ class DeviationInterval:
 
 
 @_equation("EQ-MEAS-SIG-020")
-@_source("REF-RILEY-2008", where=None, relation="background")
+@_source(
+    "REF-RILEY-2008",
+    where="Section 5.3.2",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (doi.org).",
+)
 @_source(
     "REF-SATTERTHWAITE-1946",
     where=None,
@@ -761,7 +778,7 @@ def deviation_interval(
         [EQ-MEAS-SIG-020].
 
     References:
-        [EQ-MEAS-SIG-020], [REF-SATTERTHWAITE-1946], [REF-RILEY-2008].
+        [EQ-MEAS-SIG-020], [REF-SATTERTHWAITE-1946], [REF-RILEY-2008, Section 5.3.2].
 
     """
     est = stability_estimate(y, tau0, m, estimator)

@@ -77,6 +77,7 @@ from dataclasses import dataclass
 from typing import Literal
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core._checks import strict_positive_real as _finite_positive
 from uncertis.core._dense import euclidean_norm as _norm2
@@ -444,6 +445,9 @@ class ILU0Preconditioner(_IncompleteBase):
         "Supports incomplete sparse factorization as preconditioning. The CSR "
         "zero-fill elimination and pivot policy are local."
     ),
+)
+@_scientific_method(
+    "uncertis.ilu0", operation="numerics.linalg.sparse_preconditioner_setup"
 )
 def ilu0(
     matrix: CSRMatrix | CSCMatrix, *, pivot_tolerance: float = _PIVOT_TOLERANCE
@@ -1042,6 +1046,9 @@ class SSORPreconditioner(_IncompleteBase):
         "Gives the symmetric SOR split preconditioner, subject to the "
         "implementation's sign convention and normalization."
     ),
+)
+@_scientific_method(
+    "uncertis.ssor", operation="numerics.linalg.sparse_preconditioner_setup"
 )
 def ssor(
     matrix: CSRMatrix | CSCMatrix,

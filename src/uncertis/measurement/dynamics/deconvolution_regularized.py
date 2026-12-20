@@ -55,6 +55,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis.core import require_finite_real
 from uncertis.measurement.dynamics.dynamic_calibration import (
     Deconvolution,
@@ -90,6 +91,10 @@ _IMAGINARY_TOLERANCE = 1e-9
 
 
 @_equation("EQ-MEAS-SIG-061")
+@_scientific_method(
+    "uncertis.circulant_matrix",
+    operation="measurement.signal.circulant_convolution_matrix",
+)
 def circulant_matrix(impulse_response: Sequence[float], size: int) -> Matrix:
     """Return the circulant matrix of a periodic convolution.
 
@@ -155,6 +160,10 @@ class RegularizedDeconvolution:
 
 @_equation("EQ-MEAS-SIG-024")
 @_equation("EQ-MEAS-SIG-060")
+@_scientific_method(
+    "uncertis.regularized_deconvolution",
+    operation="measurement.inverse.signal_deconvolution",
+)
 def regularized_deconvolution(
     impulse_response: Sequence[float],
     data: Sequence[float],
@@ -563,6 +572,10 @@ def _symmetric_matrix(
 @_equation("EQ-MEAS-SIG-024")
 @_equation("EQ-MEAS-SIG-062")
 @_equation("EQ-MEAS-SIG-063")
+@_scientific_method(
+    "uncertis.uncertain_operator_deconvolution",
+    operation="measurement.inverse.deconvolution_operator_uncertainty",
+)
 def uncertain_operator_deconvolution(
     impulse_response: Sequence[float],
     impulse_covariance: Sequence[Sequence[float]],

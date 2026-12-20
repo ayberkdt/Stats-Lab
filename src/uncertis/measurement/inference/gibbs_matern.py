@@ -39,6 +39,7 @@ import math
 from collections.abc import Callable, Sequence
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis.measurement.inference.correlation_builders import _scale
 from uncertis.measurement.inference.nonstationary_correlation import _positions, _scales
 from uncertis.numerics.linalg.dense import Matrix
@@ -102,6 +103,10 @@ def _check_smoothness(smoothness: float) -> float:
 
 
 @_equation("EQ-MEAS-FUS-112")
+@_scientific_method(
+    "uncertis.gibbs_matern_correlation",
+    operation="measurement.inference.correlation_matrix",
+)
 def gibbs_matern_correlation(
     positions: Sequence[float | Sequence[float]],
     length_scale: Callable[[tuple[float, ...]], float | Sequence[float]],

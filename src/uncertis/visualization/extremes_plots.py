@@ -13,6 +13,7 @@ from collections.abc import Sequence
 from typing import Any
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.validation import coerce_finite_sample
 from uncertis.engineering.risk.hazard.extremes import (
@@ -62,6 +63,9 @@ def _plain_log_axis(axis: Any) -> None:
 @_equation("EQ-RISK-RP-001")
 @_source("REF-COLES-2001", where="Section 3.3", relation="background")
 @_source("REF-WILK-GNANADESIKAN-1968", where=None, relation="background")
+@_scientific_method(
+    "uncertis.hazen_return_periods", operation="stats.extremes.empirical_return_periods"
+)
 def hazen_return_periods(count: int) -> tuple[float, ...]:
     """Return empirical return periods ``1/(1 - p_i)`` of sorted maxima.
 
@@ -381,6 +385,9 @@ def plot_mean_residual_life(
 
 @_equation("EQ-VIZ-QQBAND-001")
 @_source("REF-CASELLA-BERGER-2002", where="Section 5.4", relation="background")
+@_scientific_method(
+    "uncertis.order_statistic_band", operation="stats.inference.pointwise_qq_band"
+)
 def order_statistic_band(
     count: int, confidence: float = 0.95
 ) -> tuple[tuple[float, ...], tuple[float, ...]]:

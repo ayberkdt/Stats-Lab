@@ -6,6 +6,7 @@ import math
 from collections.abc import Iterable
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import coerce_finite_sample
 from uncertis.numerics import log_minus_digamma, trigamma
@@ -27,6 +28,9 @@ _MAX_NEWTON_ITERATIONS = 200
         "Gives the sample mean and the mean squared centred residual as the "
         "joint normal maximum likelihood estimates."
     ),
+)
+@_scientific_method(
+    "uncertis.fit_normal_mle", operation="stats.inference.maximum_likelihood_fit"
 )
 def fit_normal_mle(values: Iterable[object]) -> Normal:
     """Fit a non-degenerate normal law by maximum likelihood.
@@ -73,6 +77,9 @@ def fit_normal_mle(values: Iterable[object]) -> Normal:
     "REF-NIST-DISTRIBUTIONS",
     where="Lognormal Distribution",
     relation="background",
+)
+@_scientific_method(
+    "uncertis.fit_lognormal_mle", operation="stats.inference.maximum_likelihood_fit"
 )
 def fit_lognormal_mle(values: Iterable[object]) -> LogNormal:
     """Fit a two-parameter lognormal law by transformed normal MLE.
@@ -145,6 +152,9 @@ def _safeguarded_step(
     ),
 )
 @_source("REF-JKB-1994", where="Chapter 17", relation="background")
+@_scientific_method(
+    "uncertis.fit_gamma_mle", operation="stats.inference.maximum_likelihood_fit"
+)
 def fit_gamma_mle(values: Iterable[object]) -> Gamma:
     """Fit a shape-rate gamma law by maximum likelihood.
 
@@ -312,6 +322,10 @@ def fit_weibull_mle(values: Iterable[object]) -> Weibull:
 
 @_equation("EQ-INF-MLE-MVN-001")
 @_source("REF-MARDIA-KENT-BIBBY-1979", where="Chapter 4", relation="background")
+@_scientific_method(
+    "uncertis.fit_multivariate_normal_mle",
+    operation="stats.inference.maximum_likelihood_fit",
+)
 def fit_multivariate_normal_mle(
     rows: Iterable[Iterable[object]],
 ) -> MultivariateNormal:

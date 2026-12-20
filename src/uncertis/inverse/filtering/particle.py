@@ -18,6 +18,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import require_finite_real
@@ -156,6 +157,10 @@ def _normalized(weights: Sequence[float]) -> tuple[float, ...]:
 
 @_equation("EQ-FILT-PF-002")
 @_source("REF-DOUCET-JOHANSEN-2011", where=None, relation="background")
+@_scientific_method(
+    "uncertis.particle.effective_sample_size",
+    operation="inverse.filtering.particle_weight_diagnostic",
+)
 def effective_sample_size(weights: Sequence[float]) -> float:
     """Return the effective sample size ``1 / sum_i w_i^2``.
 
@@ -182,6 +187,9 @@ def effective_sample_size(weights: Sequence[float]) -> float:
 @_equation("EQ-FILT-PF-003")
 @_source("REF-DOUCET-JOHANSEN-2011", where=None, relation="background")
 @_source("REF-KITAGAWA-1996", where=None, relation="background")
+@_scientific_method(
+    "uncertis.systematic_resample", operation="inverse.filtering.systematic_resampling"
+)
 def systematic_resample(weights: Sequence[float], offset: float) -> tuple[int, ...]:
     """Return ancestor indices by systematic resampling.
 
@@ -274,6 +282,9 @@ def _weighted_moments(
         "Gives the bootstrap proposal and likelihood weights, and defines the "
         "adaptive effective-sample-size criterion for SIR."
     ),
+)
+@_scientific_method(
+    "uncertis.bootstrap_particle_filter", operation="inverse.filtering.particle_filter"
 )
 def bootstrap_particle_filter(
     model: StateSpaceModel,

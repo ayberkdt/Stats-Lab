@@ -79,6 +79,7 @@ from itertools import repeat
 from operator import mul
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.inverse._shared import int_at_least as _integer
@@ -235,6 +236,10 @@ def _normal_quantile(probability: float) -> float:
 
 @_equation("EQ-INV-IHCP-003")
 @_source("REF-CARSLAW-JAEGER-1959", where=None, relation="background")
+@_scientific_method(
+    "uncertis.semi_infinite_flux_response",
+    operation="inverse.heat_flux.forward_response",
+)
 def semi_infinite_flux_response(
     conductivity: float,
     diffusivity: float,
@@ -288,6 +293,10 @@ def semi_infinite_flux_response(
 
 @_equation("EQ-INV-IHCP-004")
 @_source("REF-CARSLAW-JAEGER-1959", where=None, relation="background")
+@_scientific_method(
+    "uncertis.insulated_slab_flux_response",
+    operation="inverse.heat_flux.forward_response",
+)
 def insulated_slab_flux_response(
     conductivity: float,
     diffusivity: float,
@@ -364,6 +373,9 @@ def insulated_slab_flux_response(
 
 @_equation("EQ-INV-IHCP-011")
 @_source("REF-BECK-BLACKWELL-STCLAIR-1985", where=None, relation="background")
+@_scientific_method(
+    "uncertis.impulse_response_peak_time", operation="inverse.heat_flux.sensor_time_lag"
+)
 def impulse_response_peak_time(depth: float, diffusivity: float) -> float:
     """Time of the maximum of the semi-infinite impulse response at a depth.
 
@@ -1089,7 +1101,13 @@ class SyntheticIHCPData:
 
 
 @_equation("EQ-INV-IHCP-001")
-@_source("REF-KAIPIO-SOMERSALO-2007", where=None, relation="background")
+@_source(
+    "REF-KAIPIO-SOMERSALO-2007",
+    where="Section 3, Eq. (6)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (doi.org).",
+)
 def synthetic_ihcp_data(
     slab: SlabProperties,
     sensors: Sequence[float],
@@ -1133,7 +1151,7 @@ def synthetic_ihcp_data(
         ValueError: If an argument is out of range.
 
     References:
-        [EQ-INV-IHCP-001], [REF-KAIPIO-SOMERSALO-2007].
+        [EQ-INV-IHCP-001], [REF-KAIPIO-SOMERSALO-2007, Section 3, Eq. (6)].
 
     """
     n_q = _integer("flux_intervals", flux_intervals, 1)
@@ -1327,6 +1345,9 @@ def beck_sequential_estimate(
 
 @_equation("EQ-INV-IHCP-008")
 @_source("REF-BECK-BLACKWELL-STCLAIR-1985", where=None, relation="background")
+@_scientific_method(
+    "uncertis.beck_linear_map", operation="inverse.heat_flux.linear_estimator"
+)
 def beck_linear_map(operator: SlabFluxOperator, *, future_steps: int = 3) -> Matrix:
     """Return the matrix ``G`` of the linear estimator ``q_hat = G y``.
 
@@ -1601,6 +1622,9 @@ def _rms_residual(
     ),
 )
 @_source("REF-HESTENES-STIEFEL-1952", where=None, relation="background")
+@_scientific_method(
+    "uncertis.cgls_flux_estimate", operation="inverse.heat_flux.estimate"
+)
 def cgls_flux_estimate(
     operator: object,
     data: Sequence[float],
@@ -1681,6 +1705,10 @@ def cgls_flux_estimate(
     where="Section 4.2.1, Eqs. (4.14)–(4.17)",
     review="locator_checked",
     relation="background",
+)
+@_scientific_method(
+    "uncertis.heat_flux.matern_covariance",
+    operation="stats.prior.stationary_covariance",
 )
 def matern_covariance(
     times: Sequence[float],
@@ -1803,7 +1831,13 @@ class FluxPosterior:
 
 
 @_equation("EQ-INV-IHCP-010")
-@_source("REF-KAIPIO-SOMERSALO-2007", where=None, relation="background")
+@_source(
+    "REF-KAIPIO-SOMERSALO-2007",
+    where="Section 2.1, Eq. (2)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (doi.org).",
+)
 @_source(
     "REF-RASMUSSEN-WILLIAMS-2006",
     where="Appendix A.2, Eqs. (A.5)-(A.6); Section 4.2.1, Eq. (4.14)",
@@ -1813,6 +1847,9 @@ class FluxPosterior:
         "Supports Gaussian conditioning and the Mat\u00e9rn covariance family, with "
         "the heat-flux forward operator supplied separately."
     ),
+)
+@_scientific_method(
+    "uncertis.bayesian_flux_posterior", operation="inverse.linear_gaussian.posterior"
 )
 def bayesian_flux_posterior(
     operator: object,
@@ -1857,7 +1894,7 @@ def bayesian_flux_posterior(
 
     References:
         [EQ-INV-IHCP-010], [REF-RASMUSSEN-WILLIAMS-2006],
-        [REF-KAIPIO-SOMERSALO-2007].
+        [REF-KAIPIO-SOMERSALO-2007, Section 2.1, Eq. (2)].
 
     """
     sigma = _positive("noise_std", noise_std)
@@ -1989,6 +2026,10 @@ def select_gp_hyperparameters(
     where="Chapter 2 (Tikhonov regularization)",
     relation="background",
 )
+@_scientific_method(
+    "uncertis.heat_flux.averaging_kernel",
+    operation="inverse.tikhonov.resolution_kernel",
+)
 def averaging_kernel(
     operator: object,
     noise_std: float,
@@ -2090,6 +2131,9 @@ class KernelResolution:
         "No matching lag or width summary for a heat-flux averaging kernel was "
         "located in the manual."
     ),
+)
+@_scientific_method(
+    "uncertis.kernel_resolution", operation="inverse.tikhonov.resolution_summary"
 )
 def kernel_resolution(
     kernel: Matrix,

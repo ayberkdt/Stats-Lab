@@ -37,6 +37,7 @@ from statistics import NormalDist, median
 from typing import Literal
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real, require_probability
 from uncertis.stats.distributions import StudentT
@@ -148,6 +149,10 @@ class AlgorithmAResult:
 
 @_equation("EQ-MEAS-PT-001")
 @_source("REF-ISO-13528-2022", where=None, relation="background")
+@_scientific_method(
+    "uncertis.robust_algorithm_a",
+    operation="measurement.comparison.robust_consensus_mean_sd",
+)
 def robust_algorithm_a(
     values: Sequence[float],
     *,
@@ -507,6 +512,10 @@ class ConcordanceInterval:
 @_source("REF-FISHER-1921", where=None, relation="background")
 @_source("REF-LIN-1989", where=None, relation="background")
 @_source("REF-LIN-2000", where=None, relation="background")
+@_scientific_method(
+    "uncertis.concordance_interval",
+    operation="measurement.comparison.concordance_coefficient",
+)
 def concordance_interval(
     a: Sequence[float], b: Sequence[float], *, level: float = 0.95
 ) -> ConcordanceInterval:
@@ -619,6 +628,9 @@ class GwetAc1:
 
 @_equation("EQ-MEAS-PT-004")
 @_source("REF-GWET-2008", where=None, relation="background")
+@_scientific_method(
+    "uncertis.gwet_ac1", operation="measurement.comparison.inter_rater_agreement"
+)
 def gwet_ac1(
     rater_a: Sequence[Hashable],
     rater_b: Sequence[Hashable],
@@ -722,6 +734,10 @@ class McDonaldOmega:
 
 @_equation("EQ-MEAS-PT-005")
 @_source("REF-MCDONALD-1999", where=None, relation="background")
+@_scientific_method(
+    "uncertis.mcdonald_omega",
+    operation="measurement.comparison.internal_consistency_reliability",
+)
 def mcdonald_omega(
     loadings: Sequence[float],
     *,

@@ -18,6 +18,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real, require_probability
 from uncertis.stats.descriptive.descriptive import (
@@ -180,6 +181,10 @@ def pearson_correlation(a: Sequence[float], b: Sequence[float]) -> float:
 
 @_equation("EQ-MEAS-AGR-002")
 @_source("REF-LIN-1989", where=None, relation="background")
+@_scientific_method(
+    "uncertis.concordance_correlation",
+    operation="measurement.comparison.concordance_coefficient",
+)
 def concordance_correlation(a: Sequence[float], b: Sequence[float]) -> float:
     """Return Lin's concordance correlation coefficient (moment estimator).
 

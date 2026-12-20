@@ -85,6 +85,7 @@ from pathlib import Path
 from typing import Any, TypeVar
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.evidence_records import canonical_json, sha256_digest
 from uncertis.core.random_streams import RandomStream, derive_seed
@@ -475,6 +476,7 @@ def _check_count(value: object, name: str, minimum: int) -> int:
 
 
 @_equation("EQ-RNG-BLOCK-001")
+@_scientific_method("uncertis.block_ranges", operation="core.sampling.block_partition")
 def block_ranges(n_samples: int, block_size: int) -> tuple[tuple[int, int], ...]:
     """Cut ``n_samples`` into fixed logical blocks of ``block_size``.
 
@@ -555,6 +557,7 @@ def block_stream(root_seed: int, block_index: int) -> RandomStream:
 
 
 @_equation("EQ-RNG-BLOCK-001")
+@_scientific_method("uncertis.merge_tree", operation="core.reduction.pairwise_reduce")
 def merge_tree(items: Sequence[T], combine: Callable[[T, T], T]) -> T:
     """Reduce ``items`` with a fixed pairwise merge tree.
 

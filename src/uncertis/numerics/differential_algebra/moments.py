@@ -57,6 +57,7 @@ from fractions import Fraction
 from typing import cast
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.numerics.differential_algebra.maps import TaylorMap
 from uncertis.numerics.differential_algebra.monomials import (
@@ -308,6 +309,10 @@ def gaussian_monomial_moments(
     note="Locator read in the archived open-access copy (archive.org).",
 )
 @_source("REF-PARK-SCHEERES-2006", where=None, relation="background")
+@_scientific_method(
+    "uncertis.gaussian_moments_of_map",
+    operation="numerics.differential_algebra.map_moments",
+)
 def gaussian_moments_of_map(
     taylor_map: TaylorMap,
     covariance: Sequence[Sequence[float | Fraction]],

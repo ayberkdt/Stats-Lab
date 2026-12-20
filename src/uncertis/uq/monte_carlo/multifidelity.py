@@ -35,6 +35,7 @@ from dataclasses import dataclass
 from typing import Any
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core._scalar import fsum_mean as _mean
 from uncertis.core.random_streams import RandomStream, resolve_stream
@@ -502,6 +503,9 @@ class MFMCAllocation:
     "REF-PEHERSTORFER-WILLCOX-GUNZBURGER-2016",
     where="Section 3",
     relation="background",
+)
+@_scientific_method(
+    "uncertis.pilot_statistics", operation="uq.monte_carlo.pilot_moments"
 )
 def pilot_statistics(
     models: Sequence[ModelFunction],
@@ -1037,6 +1041,9 @@ def select_mfmc_models(
     "REF-PEHERSTORFER-WILLCOX-GUNZBURGER-2016",
     where="Section 3",
     relation="background",
+)
+@_scientific_method(
+    "uncertis.mfmc_estimate", operation="uq.monte_carlo.multifidelity_mean"
 )
 def mfmc_estimate(
     models: Sequence[ModelFunction],

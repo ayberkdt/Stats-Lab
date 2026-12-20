@@ -33,6 +33,7 @@ from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import (
@@ -170,6 +171,10 @@ def _replicate(
         "Within-input replication and stochastic variance-component estimates "
         "require additional sources."
     ),
+)
+@_scientific_method(
+    "uncertis.stochastic_sobol_indices",
+    operation="uq.sensitivity.sobol_indices_stochastic",
 )
 def stochastic_sobol_indices(
     model: StochasticModel,

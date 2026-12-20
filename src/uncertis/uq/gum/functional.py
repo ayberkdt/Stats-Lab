@@ -35,6 +35,7 @@ from statistics import NormalDist
 from typing import Any
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import (
     RandomStream,
@@ -337,6 +338,10 @@ def propagate_functional_gum(
         "propagation."
     ),
 )
+@_scientific_method(
+    "uncertis.propagate_functional_mc",
+    operation="uq.functional.monte_carlo_propagation",
+)
 def propagate_functional_mc(
     curve: Curve,
     x: Sequence[float],
@@ -427,6 +432,9 @@ def propagate_functional_mc(
         "The finite-grid band is a hyper-rectangular coverage region from "
         "vector draws."
     ),
+)
+@_scientific_method(
+    "uncertis.simultaneous_band", operation="uq.propagation.coverage_band"
 )
 def simultaneous_band(
     draws: Sequence[Sequence[float]],
@@ -582,6 +590,9 @@ def gaussian_band(
         "hyper-rectangular region."
     ),
 )
+@_scientific_method(
+    "uncertis.functional.band_coverage", operation="uq.band.coverage_check"
+)
 def band_coverage(
     band: CurveBand, draws: Sequence[Sequence[float]]
 ) -> CurveBandCoverage:
@@ -629,6 +640,9 @@ def band_coverage(
         "Compares first-order and Monte Carlo intervals; applying it across a "
         "sampled curve is an extension."
     ),
+)
+@_scientific_method(
+    "uncertis.compare_functional", operation="uq.functional.propagation_comparison"
 )
 def compare_functional(
     gum: FunctionalPropagation, monte_carlo: FunctionalPropagation

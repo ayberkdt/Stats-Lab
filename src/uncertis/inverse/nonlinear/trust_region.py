@@ -71,6 +71,7 @@ from dataclasses import dataclass, replace
 from typing import Any, Literal
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core._checks import bounded_real as _real
 from uncertis.inverse.nonlinear.gauss_newton import DifferentiableForward
@@ -263,6 +264,10 @@ def _raw_vector(values: Sequence[float], size: int, name: str) -> Vector:
     ),
 )
 @_source("REF-STEIHAUG-1983", where=None, relation="background")
+@_scientific_method(
+    "uncertis.newton_trust_region_inversion",
+    operation="inverse.nonlinear.trust_region_regularized_inversion",
+)
 def newton_trust_region_inversion(
     model: DifferentiableForward,
     data: Sequence[float],

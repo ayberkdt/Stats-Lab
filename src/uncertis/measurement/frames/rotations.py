@@ -31,6 +31,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
 from uncertis.measurement.frames.time_frames import FramedVector, FrameRotation
@@ -515,6 +516,10 @@ def skew(vector: Sequence[float]) -> Matrix:
 
 
 @_equation("EQ-MEAS-TIME-013")
+@_scientific_method(
+    "uncertis.rotation_to_quaternion",
+    operation="measurement.frames.rotation_representation",
+)
 def rotation_to_quaternion(
     matrix: Sequence[Sequence[float]], tolerance: float = 1e-9
 ) -> Quaternion:
@@ -768,6 +773,10 @@ class FrameGraph:
         "Applies correlated uncertainty propagation after deriving local "
         "small-angle sensitivities."
     ),
+)
+@_scientific_method(
+    "uncertis.rotate_with_attitude_uncertainty",
+    operation="measurement.frames.attitude_uncertainty_propagation",
 )
 def rotate_with_attitude_uncertainty(
     quaternion: Quaternion,

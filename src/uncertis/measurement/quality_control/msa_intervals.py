@@ -44,6 +44,7 @@ from statistics import NormalDist
 from typing import Literal
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import (
     RandomStream,
@@ -639,6 +640,10 @@ class ComponentInterval:
 
 @_equation("EQ-MEAS-MSA-011")
 @_source("REF-GRAYBILL-WANG-1980", where=None, relation="background")
+@_scientific_method(
+    "uncertis.mls_interval",
+    operation="measurement.quality_control.mean_square_combination_interval",
+)
 def mls_interval(
     mean_squares: Sequence[float],
     dof: Sequence[float],
@@ -839,6 +844,10 @@ class CrossedBootstrap:
 @_equation("EQ-MEAS-MSA-012")
 @_source("REF-BURDICK-BORROR-MONTGOMERY-2005", where=None, relation="background")
 @_source("REF-EFRON-TIBSHIRANI-1993", where=None, relation="background")
+@_scientific_method(
+    "uncertis.crossed_parametric_bootstrap",
+    operation="measurement.quality_control.crossed_gauge_intervals",
+)
 def crossed_parametric_bootstrap(
     y: Sequence[Sequence[Sequence[float]]],
     *,
@@ -1029,6 +1038,10 @@ class NestedGaugeStudy:
 
 @_equation("EQ-MEAS-MSA-013")
 @_source("REF-SEARLE-CASELLA-MCCULLOCH-1992", where=None, relation="background")
+@_scientific_method(
+    "uncertis.nested_gauge_study",
+    operation="measurement.quality_control.nested_variance_components",
+)
 def nested_gauge_study(y: Sequence[Sequence[Sequence[float]]]) -> NestedGaugeStudy:
     """Fit the balanced nested gauge layout by ANOVA.
 
@@ -1224,6 +1237,10 @@ class PhaseTwoResult:
 @_equation("EQ-MEAS-MSA-014")
 @_source("REF-SHEWHART-1931", where=None, relation="background")
 @_source("REF-WESTERN-ELECTRIC-1956", where=None, relation="background")
+@_scientific_method(
+    "uncertis.phase_two_shewhart",
+    operation="measurement.quality_control.check_standard_signals",
+)
 def phase_two_shewhart(
     limits: CheckStandardLimits,
     values: Sequence[float],

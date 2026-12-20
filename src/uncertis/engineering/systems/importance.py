@@ -43,6 +43,7 @@ from dataclasses import dataclass
 from types import MappingProxyType
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.engineering.systems.structure import SystemStructure
 
@@ -142,6 +143,9 @@ def structural_importance(structure: SystemStructure) -> Mapping[str, float]:
 @_source("REF-LAMBERT-1975", where=None, relation="background")
 @_source("REF-RAUSAND-HOYLAND-2004", where=None, relation="background")
 @_source("REF-RAUZY-1993", where=None, relation="background")
+@_scientific_method(
+    "uncertis.importance_measures", operation="engineering.systems.component_importance"
+)
 def importance_measures(
     structure: SystemStructure,
     reliabilities: Mapping[str, float],

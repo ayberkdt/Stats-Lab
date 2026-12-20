@@ -15,6 +15,7 @@ from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
 from uncertis.core.random_streams import RandomStream, resolve_stream
@@ -280,6 +281,10 @@ class SlicedWassersteinResult:
         "Gives slicing over directions and one-dimensional Wasserstein distance "
         "for p equals two. The code generalizes p and estimates the integral."
     ),
+)
+@_scientific_method(
+    "uncertis.sliced_wasserstein",
+    operation="stats.information.sliced_transport_distance",
 )
 def sliced_wasserstein(
     source_points: Iterable[object],

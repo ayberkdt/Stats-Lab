@@ -41,6 +41,7 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core._checks import positive_integer
 from uncertis.core._scalar import softplus as _softplus
@@ -489,6 +490,10 @@ class RatioEstimator:
     note="Locator read in the archived arXiv copy.",
 )
 @_source("REF-KINGMA-BA-2015", where="Algorithm 1", relation="background")
+@_scientific_method(
+    "uncertis.fit_ratio_estimator",
+    operation="stats.inference.likelihood_ratio_estimation",
+)
 def fit_ratio_estimator(
     prior_sampler: PriorSampler,
     simulator: Simulator,

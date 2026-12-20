@@ -104,6 +104,7 @@ from dataclasses import dataclass
 from statistics import NormalDist
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis.core import require_finite_real
 from uncertis.measurement.estimation.bias_reversion_estimate import (
     ReversionFit,
@@ -964,6 +965,10 @@ def reversion_interval_study(
 
 @_equation("EQ-MEAS-FUS-102")
 @_equation("EQ-MEAS-FUS-122")
+@_scientific_method(
+    "uncertis.noisy_reversion_log_likelihood",
+    operation="measurement.estimation.bias_reversion_likelihood",
+)
 def noisy_reversion_log_likelihood(
     times: Sequence[float],
     readings: Sequence[float],
@@ -1224,6 +1229,10 @@ def _wald(
 @_equation("EQ-MEAS-FUS-104")
 @_equation("EQ-MEAS-FUS-122")
 @_equation("EQ-MEAS-FUS-123")
+@_scientific_method(
+    "uncertis.fit_bias_reversion_unknown_noise",
+    operation="measurement.estimation.bias_reversion_fit",
+)
 def fit_bias_reversion_unknown_noise(
     times: Sequence[float],
     readings: Sequence[float],

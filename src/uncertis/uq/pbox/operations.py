@@ -45,6 +45,7 @@ from bisect import bisect_left, bisect_right
 from collections.abc import Callable, Sequence
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis.uq.pbox.intervals import CdfBounds, PBox, pbox_condense, pbox_negate
 
 __all__ = [
@@ -418,6 +419,7 @@ def _dependency_tables(
 @_equation("EQ-MEAS-GUM-045")
 @_equation("EQ-MEAS-GUM-051")
 @_equation("EQ-MEAS-GUM-053")
+@_scientific_method("uncertis.dependency_bounds", operation="uq.pbox.dependence_bounds")
 def dependency_bounds(
     x: PBox,
     y: PBox,
@@ -593,6 +595,9 @@ def product_dependency_bounds(
 
 
 @_equation("EQ-MEAS-GUM-052")
+@_scientific_method(
+    "uncertis.minmax_cdf_bounds", operation="uq.pbox.extremum_cdf_bounds"
+)
 def minmax_cdf_bounds(
     x: PBox,
     y: PBox,

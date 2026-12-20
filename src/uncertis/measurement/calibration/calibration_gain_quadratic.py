@@ -62,6 +62,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import RandomStream, require_finite_real, resolve_stream
 from uncertis.core._dense import zeros as _zeros
@@ -272,6 +273,10 @@ def _psd_check(matrix: Matrix, name: str) -> None:
 
 
 @_equation("EQ-MEAS-CAL-080")
+@_scientific_method(
+    "uncertis.joint_reference_covariance",
+    operation="measurement.calibration.reference_covariance_assembly",
+)
 def joint_reference_covariance(
     spec: object,
     n: int,

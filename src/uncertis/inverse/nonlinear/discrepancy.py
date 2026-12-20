@@ -44,6 +44,7 @@ from dataclasses import dataclass, field
 from types import MappingProxyType
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import (
@@ -131,6 +132,9 @@ def _correlation(kernel: str, squared: float) -> float:
         "Gives the squared-exponential, Mat\u00e9rn five-halves and rational "
         "quadratic kernels used for discrepancy covariance."
     ),
+)
+@_scientific_method(
+    "uncertis.discrepancy_kernel", operation="inverse.discrepancy.covariance_evaluation"
 )
 def discrepancy_kernel(
     kernel: str,

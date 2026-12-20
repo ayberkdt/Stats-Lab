@@ -15,6 +15,7 @@ import math
 from collections.abc import Callable
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core._scalar import log_beta
 from uncertis.core.validation import require_finite_real
@@ -168,6 +169,9 @@ def standard_normal_cdf(value: float) -> float:
         "The defining erfc integral gives the normal survival as one half erfc "
         "at the rescaled argument."
     ),
+)
+@_scientific_method(
+    "uncertis.standard_normal_sf", operation="stats.distribution.upper_tail_probability"
 )
 def standard_normal_sf(value: float) -> float:
     """Return the standard normal survival function ``1 - Phi(z)``.
@@ -399,6 +403,9 @@ def student_t_two_sided_p(value: float, degrees_of_freedom: float) -> float:
         "survival after scaling the shape and argument by one half."
     ),
 )
+@_scientific_method(
+    "uncertis.chi_square_sf", operation="stats.distribution.chi_square_survival"
+)
 def chi_square_sf(value: float, degrees_of_freedom: float) -> float:
     """Return the chi-square upper tail ``P(X >= x)`` for ``k`` degrees of freedom.
 
@@ -449,6 +456,9 @@ def chi_square_sf(value: float, degrees_of_freedom: float) -> float:
         "from an F variate to a beta variate is a distributional calculation."
     ),
 )
+@_scientific_method(
+    "uncertis.f_sf", operation="stats.distribution.upper_tail_probability"
+)
 def f_sf(value: float, numerator_df: float, denominator_df: float) -> float:
     """Return the Fisher-Snedecor F upper tail ``P(F >= f)``.
 
@@ -496,6 +506,9 @@ def f_sf(value: float, numerator_df: float, denominator_df: float) -> float:
     "REF-JOHNSON-KOTZ-BALAKRISHNAN-1995",
     where="noncentral t chapter",
     relation="background",
+)
+@_scientific_method(
+    "uncertis.noncentral_t_cdf", operation="stats.distribution.cumulative_probability"
 )
 def noncentral_t_cdf(
     value: float, degrees_of_freedom: float, noncentrality: float

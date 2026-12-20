@@ -47,6 +47,7 @@ from dataclasses import dataclass
 from typing import Any
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
 from uncertis.measurement.quality_control._shared import wald as _wald
@@ -1004,6 +1005,10 @@ def _draw(
 
 @_equation("EQ-MEAS-MSA-076")
 @_source("REF-PATTERSON-THOMPSON-1971", where=None, relation="background")
+@_scientific_method(
+    "uncertis.nested_depth_reml_study",
+    operation="measurement.quality_control.interval_coverage",
+)
 def nested_depth_reml_study(
     sizes: Any,
     variances: Sequence[float],

@@ -46,6 +46,7 @@ from itertools import combinations, product
 from statistics import NormalDist
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
 from uncertis.engineering.reliability import bivariate_normal_cdf
@@ -424,6 +425,9 @@ class NonNormalSpecificRisks:
         "error law is local."
     ),
 )
+@_scientific_method(
+    "uncertis.specific_risks_nonnormal", operation="engineering.risk.specific_risks"
+)
 def specific_risks_nonnormal(
     reading: float,
     prior_mean: float,
@@ -799,6 +803,10 @@ def items_posterior(
 
 
 @_equation("EQ-MEAS-CONF-022")
+@_scientific_method(
+    "uncertis.items_common_correlation",
+    operation="engineering.risk.common_correlation_detection",
+)
 def items_common_correlation(
     items: GaussianItems, *, tolerance: float = 1e-9
 ) -> float | None:
@@ -881,6 +889,10 @@ def _cdf(z: float) -> float:
 
 
 @_equation("EQ-MEAS-CONF-022")
+@_scientific_method(
+    "uncertis.equicorrelated_all_conform_probability",
+    operation="engineering.risk.all_conform_probability",
+)
 def equicorrelated_all_conform_probability(
     mean: Sequence[float],
     sd: Sequence[float],
@@ -984,6 +996,10 @@ class SimulatedProbability:
 
 
 @_equation("EQ-MEAS-CONF-022")
+@_scientific_method(
+    "uncertis.simulate_all_conform_probability",
+    operation="engineering.risk.all_conform_probability",
+)
 def simulate_all_conform_probability(
     mean: Sequence[float],
     covariance: Sequence[Sequence[float]],
@@ -1331,6 +1347,9 @@ def _check_vector(
 
 @_equation("EQ-MEAS-CONF-013")
 @_equation("EQ-MEAS-CONF-023")
+@_scientific_method(
+    "uncertis.vector_decision", operation="engineering.risk.conformity_decision"
+)
 def vector_decision(
     means: Sequence[float], sds: Sequence[float], spec: VectorSpec
 ) -> VectorDecision:
@@ -1932,6 +1951,9 @@ class LookaheadDecision:
 
 @_equation("EQ-MEAS-CONF-013")
 @_equation("EQ-MEAS-CONF-024")
+@_scientific_method(
+    "uncertis.lookahead_decision", operation="engineering.risk.one_step_retest_decision"
+)
 def lookahead_decision(
     posterior_mean: float,
     posterior_sd: float,

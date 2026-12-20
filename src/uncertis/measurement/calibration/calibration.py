@@ -35,6 +35,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import RandomStream, require_finite_real, resolve_stream
 from uncertis.uq import BudgetEntry, UncertaintyBudget
@@ -519,6 +520,9 @@ class StraightLineFit:
         "are treated in this subsection."
     ),
 )
+@_scientific_method(
+    "uncertis.ols_line", operation="measurement.calibration.straight_line_fit"
+)
 def ols_line(x: Sequence[float], z: Sequence[float]) -> StraightLineFit:
     """Fit ``z = a x + b`` by ordinary least squares with exact references.
 
@@ -575,6 +579,10 @@ def ols_line(x: Sequence[float], z: Sequence[float]) -> StraightLineFit:
 
 @_equation("EQ-MEAS-CAL-002")
 @_source("REF-CANTRELL-2008", where=None, relation="background")
+@_scientific_method(
+    "uncertis.deming_slope",
+    operation="measurement.calibration.errors_in_variables_slope",
+)
 def deming_slope(sxx: float, szz: float, sxz: float, variance_ratio: float) -> float:
     """Return the Deming slope from centred sums.
 
@@ -945,6 +953,10 @@ class InversePrediction:
         "Monte Carlo supplement. Locator read in the archived open-access copy "
         "(www.bipm.org)."
     ),
+)
+@_scientific_method(
+    "uncertis.calibration.inverse_prediction",
+    operation="measurement.calibration.inverse_prediction_uncertainty",
 )
 def inverse_prediction(
     slope: float,

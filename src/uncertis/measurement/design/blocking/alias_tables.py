@@ -42,6 +42,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
 from uncertis.measurement.design.blocking.incomplete_blocks import (
@@ -68,6 +69,9 @@ from uncertis.measurement.design.factorial.two_level import (
     "REF-NIST-SEMATECH-SONOLUMINESCENT",
     where="Sections 5.6.2.1",
     relation="background",
+)
+@_scientific_method(
+    "uncertis.nist_label", operation="measurement.design.effect_label_convention"
 )
 def nist_label(word: str) -> str:
     """Return the handbook label of an effect word, for example ``"27"``.
@@ -101,6 +105,10 @@ def nist_label(word: str) -> str:
     "REF-NIST-SEMATECH-SONOLUMINESCENT",
     where="Sections 5.6.2.1",
     relation="background",
+)
+@_scientific_method(
+    "uncertis.word_from_nist_label",
+    operation="measurement.design.effect_label_convention",
 )
 def word_from_nist_label(label: str) -> str:
     """Return the library word of a handbook label, for example ``"BG"``.
@@ -238,6 +246,10 @@ class AliasEffectTable:
     where="Sections 5.6.2.6 and 5.6.2.8",
     relation="background",
 )
+@_scientific_method(
+    "uncertis.alias_effect_table",
+    operation="measurement.design.alias_structure_analysis",
+)
 def alias_effect_table(
     design: FractionalFactorial, response: Sequence[float], max_order: int = 3
 ) -> AliasEffectTable:
@@ -328,6 +340,10 @@ def _word_key(word: str) -> tuple[int, int, str]:
 
 
 @_equation("EQ-MEAS-DOE-042")
+@_scientific_method(
+    "uncertis.empirical_alias_sets",
+    operation="measurement.design.alias_structure_analysis",
+)
 def empirical_alias_sets(
     rows: Sequence[Sequence[float]],
     factors: str,
@@ -502,6 +518,10 @@ def foldover_aliasing(
 
 
 @_equation("EQ-MEAS-DOE-043")
+@_scientific_method(
+    "uncertis.interblock_weights",
+    operation="measurement.design.blocked_contrast_precision",
+)
 def interblock_weights(
     parameters: BibdParameters, sigma2: float, sigma_b2: float
 ) -> tuple[float, float]:
@@ -542,6 +562,10 @@ def interblock_weights(
 
 
 @_equation("EQ-MEAS-DOE-044")
+@_scientific_method(
+    "uncertis.combined_contrast_variance",
+    operation="measurement.design.blocked_contrast_precision",
+)
 def combined_contrast_variance(
     parameters: BibdParameters, sigma2: float, sigma_b2: float
 ) -> float:

@@ -58,6 +58,7 @@ from functools import cache
 from operator import mul
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
 from uncertis.engineering.risk.conformity.scalar import _legendre_rule
@@ -303,6 +304,9 @@ def _scaled(region: Region, factor: float, about: Point | None) -> Region:
 
 @_equation("EQ-MEAS-CONF-090")
 @_equation("EQ-MEAS-CONF-091")
+@_scientific_method(
+    "uncertis.region_retest_risks", operation="engineering.risk.retest_rule_risks"
+)
 def region_retest_risks(
     tolerance: Region,
     acceptance: Region,
@@ -492,6 +496,10 @@ def _mean_se(total: float, total_sq: float, n: int) -> tuple[float, float]:
 
 
 @_equation("EQ-MEAS-CONF-090")
+@_scientific_method(
+    "uncertis.simulate_region_retest",
+    operation="engineering.risk.retest_rule_simulation",
+)
 def simulate_region_retest(
     tolerance: Region,
     acceptance: Region,

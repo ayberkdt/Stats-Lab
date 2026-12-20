@@ -40,6 +40,7 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.validation import require_finite_real
 from uncertis.inverse.identification._shared import real as _real
@@ -694,6 +695,10 @@ def efficient_information(
 
 @_equation("EQ-INV-PROF-005")
 @_source("REF-SEBER-WILD-2003", where=None, relation="background")
+@_scientific_method(
+    "uncertis.profile.delta_method_variance",
+    operation="uq.propagation.linear_functional_variance",
+)
 def delta_method_variance(
     gradient: Sequence[float], covariance: Sequence[Sequence[float]]
 ) -> float:
@@ -742,6 +747,10 @@ def delta_method_variance(
     ),
 )
 @_source("REF-SEBER-WILD-2003", where=None, relation="background")
+@_scientific_method(
+    "uncertis.functional_estimability",
+    operation="inverse.identification.estimability_check",
+)
 def functional_estimability(
     functional: Sequence[float],
     matrix: Sequence[Sequence[float]],

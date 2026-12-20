@@ -38,6 +38,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
 from uncertis.numerics.linalg import inverse_spd
@@ -149,6 +150,10 @@ def _symmetric_matrix(
 
 
 @_equation("EQ-MEAS-QC-017")
+@_scientific_method(
+    "uncertis.rubin_pool_vector",
+    operation="measurement.inference.multiple_imputation_pooling",
+)
 def rubin_pool_vector(
     estimates: Sequence[Sequence[float]],
     covariances: Sequence[Sequence[Sequence[float]]],
@@ -311,6 +316,10 @@ def _positive_int(value: int, name: str) -> int:
 
 @_equation("EQ-MEAS-QC-030")
 @_source("REF-VAN-BUUREN-2018", where="Section 5.3.1", relation="background")
+@_scientific_method(
+    "uncertis.d1_degrees_of_freedom",
+    operation="measurement.inference.pooled_wald_denominator_dof",
+)
 def d1_degrees_of_freedom(k: int, m: int, relative_increase: float) -> float:
     """Return ``nu_1``, the denominator degrees of freedom of ``D_1``.
 
@@ -416,6 +425,10 @@ def multivariate_wald_d1(
 
 @_equation("EQ-MEAS-QC-032")
 @_source("REF-VAN-BUUREN-2018", where="Section 5.3.2", relation="background")
+@_scientific_method(
+    "uncertis.pool_chi_square_d2",
+    operation="measurement.inference.pooled_chi_square_statistic",
+)
 def pool_chi_square_d2(statistics: Sequence[float], k: int) -> PooledStatisticTest:
     """Pool ``m`` chi-square statistics of ``k`` degrees of freedom with ``D_2``.
 

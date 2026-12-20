@@ -52,6 +52,7 @@ from dataclasses import dataclass
 from typing import Protocol, runtime_checkable
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core._dense import symmetric_part as _symmetric_part
 from uncertis.numerics.linalg import (
@@ -2187,6 +2188,9 @@ class RetractionCheck:
 
 
 @_equation("EQ-OPT-RIEM-007")
+@_scientific_method(
+    "uncertis.check_retraction", operation="numerics.optimize.retraction_check"
+)
 def check_retraction(
     manifold: Manifold,
     x: Sequence[float],

@@ -24,6 +24,7 @@ from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import (
@@ -49,6 +50,9 @@ _LOG_2PI = math.log(2.0 * math.pi)
 @_equation("EQ-STAT-KDE-006")
 @_source("REF-SCOTT-2015", where=None, relation="background")
 @_source("REF-SILVERMAN-1986", where="Chapter 4", relation="background")
+@_scientific_method(
+    "uncertis.multivariate_kde_factor", operation="stats.density.bandwidth_selection"
+)
 def multivariate_kde_factor(
     size: int, dimension: int, *, rule: str = "silverman"
 ) -> float:

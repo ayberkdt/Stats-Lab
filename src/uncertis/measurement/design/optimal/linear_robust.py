@@ -53,6 +53,7 @@ from dataclasses import dataclass
 from typing import Any
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core._dense import dot as _dot
 from uncertis.core.random_streams import RandomStream, resolve_stream
@@ -355,6 +356,10 @@ class OperatorDCriterion:
 )
 @_source("REF-HALKO-MARTINSSON-TROPP-2011", where=None, relation="background")
 @_source("REF-LANCZOS-1950", where=None, relation="background")
+@_scientific_method(
+    "uncertis.operator_d_criterion",
+    operation="measurement.design.truncated_log_determinant",
+)
 def operator_d_criterion(
     candidate_rows: Sequence[Sequence[float]],
     noise_variances: Sequence[float],

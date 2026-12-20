@@ -18,6 +18,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import require_finite_real
@@ -105,6 +106,10 @@ class DirectionalSimulationResult:
 
 @_equation("EQ-REL-DIR-002")
 @_source("REF-BJERAGER-1988", where=None, relation="background")
+@_scientific_method(
+    "uncertis.default_radius_max",
+    operation="engineering.reliability.directional_radius_bound",
+)
 def default_radius_max(dimension: int) -> float:
     """Return the radius beyond which the chi(d) mass is below ``1e-15``.
 

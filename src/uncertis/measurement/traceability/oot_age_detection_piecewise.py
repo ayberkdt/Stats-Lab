@@ -83,6 +83,7 @@ from dataclasses import dataclass
 from functools import cache
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis.core import require_finite_real
 from uncertis.measurement.traceability.drift_nonlinear import DriftHistory
 from uncertis.measurement.traceability.oot_cure_checked import (
@@ -404,6 +405,10 @@ def aged_checked_cycle(
 
 
 @_equation("EQ-MEAS-TRC-091")
+@_scientific_method(
+    "uncertis.aged_checked_cost_rate",
+    operation="measurement.traceability.age_policy_cost_rate",
+)
 def aged_checked_cost_rate(
     age: float,
     interval: float,
@@ -546,6 +551,10 @@ def optimal_aged_checked_age(
 
 
 @_equation("EQ-MEAS-TRC-091")
+@_scientific_method(
+    "uncertis.simulate_aged_checked_replacement",
+    operation="measurement.traceability.age_policy_simulation",
+)
 def simulate_aged_checked_replacement(
     age: float,
     interval: float,
@@ -1108,6 +1117,10 @@ def _band_kernel(
 
 
 @_equation("EQ-MEAS-TRC-094")
+@_scientific_method(
+    "uncertis.piecewise_brownian_stay_probability",
+    operation="stats.stochastic.piecewise_brownian_band_probability",
+)
 def piecewise_brownian_stay_probability(
     time: float,
     breaks: Sequence[float],

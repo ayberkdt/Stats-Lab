@@ -46,6 +46,7 @@ from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.validation import (
     require_finite_real,
@@ -474,6 +475,10 @@ def _policy_matrix(mdp: FiniteMDP, policy: Policy) -> Matrix:
     ),
 )
 @_source("REF-NORRIS-1997", where=None, relation="background")
+@_scientific_method(
+    "uncertis.policy_evaluation",
+    operation="engineering.risk.markov_decision_evaluation",
+)
 def policy_evaluation(mdp: FiniteMDP, policy: Policy) -> Vector:
     """Return the value function of a stationary policy by a linear solve.
 
@@ -588,6 +593,10 @@ def greedy_policy(mdp: FiniteMDP, values: Iterable[object]) -> tuple[int, ...]:
 @_equation("EQ-RISK-MDP-002")
 @_equation("EQ-RISK-MDP-006")
 @_source("REF-NORRIS-1997", where="Section 5.4", relation="background")
+@_scientific_method(
+    "uncertis.bellman_residual",
+    operation="engineering.risk.markov_decision_optimality_check",
+)
 def bellman_residual(mdp: FiniteMDP, values: Iterable[object]) -> float:
     """Return ``|T V - V|_inf`` for the Bellman optimality operator ``T``.
 
@@ -661,6 +670,9 @@ def _solution(
 @_equation("EQ-RISK-MDP-006")
 @_source("REF-NORRIS-1997", where="Section 5.4", relation="background")
 @_source("REF-PUTERMAN-1994", where="Chapter 6", relation="background")
+@_scientific_method(
+    "uncertis.value_iteration", operation="engineering.risk.markov_decision_solution"
+)
 def value_iteration(
     mdp: FiniteMDP,
     *,
@@ -742,6 +754,9 @@ def value_iteration(
 @_equation("EQ-RISK-MDP-004")
 @_source("REF-NORRIS-1997", where="Section 5.4", relation="background")
 @_source("REF-PUTERMAN-1994", where="Chapter 6", relation="background")
+@_scientific_method(
+    "uncertis.policy_iteration", operation="engineering.risk.markov_decision_solution"
+)
 def policy_iteration(
     mdp: FiniteMDP,
     *,
@@ -831,6 +846,9 @@ def policy_iteration(
 
 @_equation("EQ-RISK-MDP-005")
 @_source("REF-NORRIS-1997", where=None, relation="background")
+@_scientific_method(
+    "uncertis.backward_induction", operation="engineering.risk.markov_decision_solution"
+)
 def backward_induction(
     mdp: FiniteMDP,
     horizon: int,

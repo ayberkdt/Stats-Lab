@@ -69,6 +69,7 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core._checks import integer_at_least as _count
 from uncertis.core.random_streams import RandomStream, resolve_stream
@@ -253,6 +254,10 @@ class ScenarioSampleSize:
 @_equation("EQ-REL-SCENARIO-001")
 @_equation("EQ-REL-SCENARIO-002")
 @_source("REF-CAMPI-GARATTI-2008", where="Theorem 2.4", relation="background")
+@_scientific_method(
+    "uncertis.scenario_sample_size",
+    operation="engineering.reliability.scenario_guarantee_sample_count",
+)
 def scenario_sample_size(
     violation_level: float, confidence: float, decision_dimension: int
 ) -> ScenarioSampleSize:
@@ -930,6 +935,10 @@ def normal_linear_violation_probability(
 
 @_equation("EQ-REL-CHANCE-FREE-001")
 @_source("REF-NEMIROVSKI-SHAPIRO-2006", where=None, relation="background")
+@_scientific_method(
+    "uncertis.distribution_free_chance_margin",
+    operation="engineering.reliability.chance_constraint_safety_margin",
+)
 def distribution_free_chance_margin(
     x: Sequence[float],
     mean: Sequence[float],

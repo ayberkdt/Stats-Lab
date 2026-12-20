@@ -89,6 +89,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis.core import RandomStream, require_finite_real, resolve_stream
 from uncertis.measurement.calibration.calibration_matrix_gain import (
     MatrixGainFit,
@@ -864,6 +865,10 @@ def equal_covariance_test(
 @_equation("EQ-MEAS-CAL-061")
 @_equation("EQ-MEAS-CAL-112")
 @_equation("EQ-MEAS-CAL-114")
+@_scientific_method(
+    "uncertis.separate_gain_inverse_prediction",
+    operation="measurement.calibration.separate_covariance_inverse_prediction",
+)
 def separate_gain_inverse_prediction(
     fit: SeparateCovarianceFit,
     y_new: Sequence[float] | None = None,

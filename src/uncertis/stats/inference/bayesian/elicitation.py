@@ -101,6 +101,7 @@ from dataclasses import dataclass
 from typing import Any, Literal
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core._scalar import logistic as _sigmoid
 from uncertis.core.validation import require_finite_real
@@ -1056,6 +1057,9 @@ def _canonical_family(family: str) -> str:
 )
 @_source("REF-OHAGAN-ETAL-2006", where=None, relation="background")
 @_source("REF-SHELF-OAKLEY-OHAGAN", where=None, relation="background")
+@_scientific_method(
+    "uncertis.fit_from_quantiles", operation="stats.elicitation.fit_quantile_statements"
+)
 def fit_from_quantiles(
     family: str,
     probabilities: Sequence[float],
@@ -2148,6 +2152,9 @@ class VincentizedLaw:
 @_equation("EQ-INF-ELICIT-004")
 @_source("REF-CLEMEN-WINKLER-1999", where=None, relation="background")
 @_source("REF-GENEST-ZIDEK-1986", where=None, relation="background")
+@_scientific_method(
+    "uncertis.quantile_average", operation="stats.elicitation.quantile_pool"
+)
 def quantile_average(
     laws: Sequence[Any], weights: Sequence[float] | None = None
 ) -> Normal | VincentizedLaw:
@@ -2346,6 +2353,9 @@ class CookeResult:
 @_equation("EQ-INF-ELICIT-005")
 @_source("REF-COOKE-1991", where=None, relation="background")
 @_source("REF-HANEA-NANE-2021", where="Section 3.2.1, Eq. 1", relation="background")
+@_scientific_method(
+    "uncertis.cooke_bin_probabilities", operation="stats.elicitation.bin_probabilities"
+)
 def cooke_bin_probabilities(
     probabilities: Sequence[float] = COOKE_PROBABILITIES,
 ) -> tuple[float, ...]:
@@ -2513,6 +2523,9 @@ def _fraction(
 @_equation("EQ-INF-ELICIT-006")
 @_source("REF-COOKE-1991", where=None, relation="background")
 @_source("REF-HANEA-NANE-2021", where="Section 3.1", relation="background")
+@_scientific_method(
+    "uncertis.cooke_intrinsic_ranges", operation="stats.elicitation.intrinsic_range"
+)
 def cooke_intrinsic_ranges(
     expert_quantiles: Sequence[Sequence[Sequence[float]]],
     realizations: Sequence[float] | None = None,
@@ -2691,6 +2704,9 @@ def cooke_information(
 @_equation("EQ-INF-ELICIT-007")
 @_source("REF-COOKE-1991", where=None, relation="background")
 @_source("REF-HANEA-NANE-2021", where="Sections 3.3, 4 and 4.1", relation="background")
+@_scientific_method(
+    "uncertis.cooke_weights", operation="stats.elicitation.performance_weights"
+)
 def cooke_weights(
     calibration: Sequence[float],
     information: Sequence[float],
@@ -3146,6 +3162,10 @@ class _LogUniformBin:
 @_equation("EQ-INF-ELICIT-007")
 @_source("REF-COOKE-1991", where=None, relation="background")
 @_source("REF-HANEA-NANE-2021", where="Sections 3.3, 4 and 4.1", relation="background")
+@_scientific_method(
+    "uncertis.cooke_decision_maker_law",
+    operation="stats.elicitation.decision_maker_law",
+)
 def cooke_decision_maker_law(
     weights: Sequence[float],
     expert_rows: Sequence[Sequence[float]],

@@ -76,6 +76,7 @@ from dataclasses import dataclass
 from functools import partial
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core._checks import integer_at_least as _integer
 from uncertis.core._checks import non_negative_real as _non_negative
@@ -265,6 +266,9 @@ def _ridge_least_squares(
 
 @_equation("EQ-SUR-ROM-003")
 @_source("REF-PEHERSTORFER-WILLCOX-2016", where=None, relation="background")
+@_scientific_method(
+    "uncertis.quadratic_features", operation="uq.surrogates.quadratic_feature_map"
+)
 def quadratic_features(state: Sequence[float]) -> Vector:
     """Return the compact quadratic features ``a_i a_j`` for ``i <= j``.
 
@@ -1987,6 +1991,10 @@ class _SampledInput:
 @_equation("EQ-SUR-ROM-005")
 @_source("REF-PEHERSTORFER-WILLCOX-2016", where=None, relation="background")
 @_source("REF-TIKHONOV-1963", where=None, relation="background")
+@_scientific_method(
+    "uncertis.select_operator_inference_regularization",
+    operation="uq.surrogates.regularization_selection",
+)
 def select_operator_inference_regularization(
     basis: PODBasis,
     snapshots: Sequence[Sequence[float]],
@@ -2302,6 +2310,7 @@ class DMDResult:
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )
+@_scientific_method("uncertis.fit_dmd", operation="uq.surrogates.koopman_operator_fit")
 def fit_dmd(
     snapshots: Sequence[Sequence[float]],
     *,
@@ -2504,6 +2513,7 @@ class EDMDResult:
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )
+@_scientific_method("uncertis.fit_edmd", operation="uq.surrogates.koopman_operator_fit")
 def fit_edmd(
     current: Sequence[Sequence[float]],
     successor: Sequence[Sequence[float]],
@@ -2598,6 +2608,10 @@ def fit_edmd(
         "cited matrix-computations source."
     ),
 )
+@_scientific_method(
+    "uncertis.finite_difference_derivatives",
+    operation="uq.surrogates.time_derivative_estimate",
+)
 def finite_difference_derivatives(
     snapshots: Sequence[Sequence[float]], step: float
 ) -> Matrix:
@@ -2668,6 +2682,10 @@ def finite_difference_derivatives(
     ),
 )
 @_source("REF-SAVITZKY-GOLAY-1964", where=None, relation="background")
+@_scientific_method(
+    "uncertis.local_polynomial_derivatives",
+    operation="uq.surrogates.time_derivative_estimate",
+)
 def local_polynomial_derivatives(
     snapshots: Sequence[Sequence[float]],
     step: float,

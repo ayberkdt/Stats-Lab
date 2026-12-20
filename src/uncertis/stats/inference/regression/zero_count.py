@@ -25,6 +25,7 @@ from dataclasses import dataclass
 from typing import Literal
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core._scalar import logistic
 from uncertis.numerics.linalg import Matrix, Vector, as_matrix
@@ -827,6 +828,9 @@ class VuongTest:
 @_equation("EQ-CNT-VUONG-001")
 @_source("REF-VUONG-1989", where=None, relation="background")
 @_source("REF-WILSON-2015", where=None, relation="background")
+@_scientific_method(
+    "uncertis.vuong_test", operation="stats.inference.nonnested_model_comparison"
+)
 def vuong_test(
     log_likelihood_a: Iterable[object],
     log_likelihood_b: Iterable[object],

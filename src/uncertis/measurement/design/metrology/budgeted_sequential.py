@@ -44,6 +44,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.validation import (
     require_finite_real,
@@ -313,6 +314,10 @@ class NuisanceElimination:
 @_equation("EQ-MEAS-DES-008")
 @_source("REF-ATKINSON-DONEV-TOBIAS-2007", where=None, relation="background")
 @_source("REF-PUKELSHEIM-2006", where=None, relation="background")
+@_scientific_method(
+    "uncertis.schur_complement_information",
+    operation="measurement.design.parameter_information_elimination",
+)
 def schur_complement_information(
     information: Sequence[Sequence[float]],
     interest: Sequence[int],
@@ -465,6 +470,10 @@ def _diagonal(values: Sequence[float]) -> Matrix:
         "a specialization."
     ),
 )
+@_scientific_method(
+    "uncertis.nuisance_information_gain",
+    operation="measurement.design.joint_and_physics_information_gain",
+)
 def nuisance_information_gain(
     theta_jacobian: Sequence[Sequence[float]],
     nuisance_jacobian: Sequence[Sequence[float]],
@@ -546,6 +555,10 @@ def nuisance_information_gain(
         "Gives the normal log-determinant gain. Combining the physics parameter "
         "and offset as the target and collapsing repeated readings is local."
     ),
+)
+@_scientific_method(
+    "uncertis.shared_offset_joint_information_gain",
+    operation="measurement.design.nuisance_offset_expected_gain",
 )
 def shared_offset_joint_information_gain(
     prior_variance: float,
@@ -676,6 +689,10 @@ def _log_det_or_floor(matrix: Matrix) -> float:
 @_equation("EQ-MEAS-DES-010")
 @_source("REF-ATKINSON-DONEV-TOBIAS-2007", where=None, relation="background")
 @_source("REF-FEDOROV-1972", where=None, relation="background")
+@_scientific_method(
+    "uncertis.budgeted_exchange_design",
+    operation="measurement.design.budgeted_exact_design",
+)
 def budgeted_exchange_design(
     problem: MeasurementAwareDesignProblem,
     costs: Sequence[float],
@@ -919,6 +936,10 @@ def _prior(
         "rule are local."
     ),
 )
+@_scientific_method(
+    "uncertis.next_measurement_choice",
+    operation="measurement.design.next_reading_choice",
+)
 def next_measurement_choice(
     problem: MeasurementAwareDesignProblem,
     posterior_covariance: Sequence[Sequence[float]],
@@ -985,6 +1006,10 @@ def next_measurement_choice(
         "readings. The vector, arbitrary design-row rank-one update is not "
         "derived there."
     ),
+)
+@_scientific_method(
+    "uncertis.linear_gaussian_posterior_update",
+    operation="measurement.design.sequential_posterior_update",
 )
 def linear_gaussian_posterior_update(
     mean: Sequence[float],

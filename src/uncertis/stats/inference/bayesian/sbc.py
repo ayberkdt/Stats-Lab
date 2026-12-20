@@ -28,6 +28,7 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import (
@@ -87,7 +88,13 @@ class SBCResult:
         """
         return min(self.p_values)
 
-    @_source("REF-TALTS-ETAL-2018", where=None, relation="background")
+    @_source(
+        "REF-TALTS-ETAL-2018",
+        where="arXiv:1804.06788, Section 4.1",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived arXiv copy.",
+    )
     def calibrated(self, level: float = 0.01) -> bool:
         """Return whether no parameter rejects uniformity at a Bonferroni level.
 
@@ -102,7 +109,8 @@ class SBCResult:
             ValueError: If ``level`` is not in ``(0, 1)``.
 
         References:
-            [REF-TALTS-ETAL-2018]. No equation is evaluated.
+            [REF-TALTS-ETAL-2018, arXiv:1804.06788, Section 4.1]. No equation is
+            evaluated.
 
         """
         checked = require_finite_real(level, name="level")
@@ -122,6 +130,9 @@ class SBCResult:
         "callable additionally supports tie allocation, which is not in that "
         "displayed rank definition."
     ),
+)
+@_scientific_method(
+    "uncertis.rank_statistic", operation="stats.inference.simulation_rank"
 )
 def rank_statistic(
     truth: float, draws: Sequence[float], *, tie_break: float = 0.5
@@ -167,7 +178,13 @@ def rank_statistic(
     return below + math.floor(share * (ties + 1))
 
 
-@_source("REF-TALTS-ETAL-2018", where=None, relation="background")
+@_source(
+    "REF-TALTS-ETAL-2018",
+    where="arXiv:1804.06788, Section 4.1",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def _default_bins(draws: int, replicates: int) -> int:
     """Return ``min(20, L + 1, max(2, N // 5))`` histogram bins.
 
@@ -175,7 +192,7 @@ def _default_bins(draws: int, replicates: int) -> int:
     reasonable.
 
     References:
-        [REF-TALTS-ETAL-2018]. No equation is evaluated.
+        [REF-TALTS-ETAL-2018, arXiv:1804.06788, Section 4.1]. No equation is evaluated.
 
     """
     return max(2, min(20, draws + 1, replicates // 5))

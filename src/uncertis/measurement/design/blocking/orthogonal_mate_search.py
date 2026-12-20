@@ -98,6 +98,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis.measurement.design.blocking.incomplete_blocks import (
     is_graeco_latin_square,
 )
@@ -365,6 +366,10 @@ def enumerate_transversals(
 
 @_equation("EQ-MEAS-DOE-120")
 @_equation("EQ-MEAS-DOE-121")
+@_scientific_method(
+    "uncertis.find_orthogonal_mate",
+    operation="measurement.design.orthogonal_mate_search",
+)
 def find_orthogonal_mate(
     square: Sequence[Sequence[object]], *, node_budget: int | None = DEFAULT_NODE_BUDGET
 ) -> MateSearch:
@@ -585,6 +590,10 @@ def latin_cycle_switch(
 
 
 @_equation("EQ-MEAS-DOE-122")
+@_scientific_method(
+    "uncertis.random_latin_square",
+    operation="measurement.design.latin_square_generation",
+)
 def random_latin_square(
     order: int, *, seed: int, steps: int = DEFAULT_WALK_STEPS
 ) -> Square:
@@ -632,6 +641,10 @@ def random_latin_square(
 @_equation("EQ-MEAS-DOE-120")
 @_equation("EQ-MEAS-DOE-121")
 @_equation("EQ-MEAS-DOE-122")
+@_scientific_method(
+    "uncertis.search_graeco_latin_square",
+    operation="measurement.design.orthogonal_mate_search",
+)
 def search_graeco_latin_square(
     order: int,
     *,

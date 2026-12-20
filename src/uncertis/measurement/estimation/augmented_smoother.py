@@ -59,6 +59,7 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.measurement.estimation._shared import vec as _vector
 from uncertis.measurement.estimation.cubature_fifth_degree import fifth_degree_rule
@@ -114,6 +115,9 @@ class GaussianRule:
 @_equation("EQ-MEAS-FUS-040")
 @_equation("EQ-MEAS-FUS-052")
 @_equation("EQ-MEAS-FUS-060")
+@_scientific_method(
+    "uncertis.gaussian_rule", operation="measurement.estimation.gaussian_quadrature"
+)
 def gaussian_rule(
     name: str,
     dimension: int,

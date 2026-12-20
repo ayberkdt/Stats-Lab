@@ -29,6 +29,7 @@ from dataclasses import dataclass
 from typing import Literal
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import RandomStream, require_finite_real, resolve_stream
 from uncertis.core._scalar import fsum_mean as _mean
@@ -182,6 +183,9 @@ class EstimatorEvaluation:
 )
 @_source("REF-LEHMANN-CASELLA-1998", where="Chapter 1", relation="background")
 @_source("REF-ROBERT-CASELLA-2004", where="Chapter 3", relation="background")
+@_scientific_method(
+    "uncertis.evaluate_estimator", operation="stats.inference.estimator_risk_simulation"
+)
 def evaluate_estimator(
     estimator: Estimator,
     sampler: SampleGenerator,
@@ -315,6 +319,9 @@ def evaluate_estimator(
     ),
 )
 @_source("REF-LEHMANN-CASELLA-1998", where="Sections 2.5-2.6", relation="background")
+@_scientific_method(
+    "uncertis.cramer_rao_bound", operation="stats.inference.variance_lower_bound"
+)
 def cramer_rao_bound(
     information: Matrix, n: int, gradient: Sequence[float] | None = None
 ) -> float:
@@ -425,6 +432,9 @@ class MLEEfficiency:
     ),
 )
 @_source("REF-LEHMANN-CASELLA-1998", where="Sections 2.5-2.6", relation="background")
+@_scientific_method(
+    "uncertis.mle_efficiency", operation="stats.inference.estimator_efficiency_bounds"
+)
 def mle_efficiency(family: MLEFamily, n: int, value: float) -> MLEEfficiency:
     """Return the exact MLE risk and Cramer-Rao bounds for a common family.
 
@@ -551,6 +561,10 @@ class EstimatorRisk:
         "examples. An arbitrary divisor is a specialization of these moments."
     ),
 )
+@_scientific_method(
+    "uncertis.normal_variance_estimator_risk",
+    operation="stats.inference.variance_estimator_risk",
+)
 def normal_variance_estimator_risk(
     standard_deviation: float, n: int, divisor: float
 ) -> EstimatorRisk:
@@ -598,6 +612,10 @@ def normal_variance_estimator_risk(
         "step."
     ),
 )
+@_scientific_method(
+    "uncertis.minimum_mse_variance_divisor",
+    operation="stats.inference.variance_estimator_divisor",
+)
 def minimum_mse_variance_divisor(n: int) -> int:
     """Return ``n + 1``, the divisor minimizing the normal-data MSE of ``SS/d``.
 
@@ -632,6 +650,10 @@ def minimum_mse_variance_divisor(n: int) -> int:
     ),
 )
 @_source("REF-LEHMANN-CASELLA-1998", where="Chapter 2", relation="background")
+@_scientific_method(
+    "uncertis.uniform_maximum_risks",
+    operation="stats.inference.uniform_endpoint_estimator_risk",
+)
 def uniform_maximum_risks(theta: float, n: int) -> tuple[EstimatorRisk, ...]:
     """Return exact risks of estimators of ``theta`` for ``Uniform(0, theta)``.
 
@@ -719,6 +741,10 @@ def poisson_zero_indicator(sample: Sample) -> float:
     ),
 )
 @_source("REF-LEHMANN-CASELLA-1998", where="Chapter 2", relation="background")
+@_scientific_method(
+    "uncertis.poisson_zero_rao_blackwell",
+    operation="stats.inference.zero_probability_estimator",
+)
 def poisson_zero_rao_blackwell(sample: Sample) -> float:
     """Return ``E[1{X_1 = 0} | S] = ((n - 1)/n)^S`` with ``S = sum X_i``.
 
@@ -780,6 +806,10 @@ class RaoBlackwellComparison:
     ),
 )
 @_source("REF-LEHMANN-CASELLA-1998", where="Chapter 2", relation="background")
+@_scientific_method(
+    "uncertis.poisson_zero_probability_risks",
+    operation="stats.inference.zero_probability_estimator_risk",
+)
 def poisson_zero_probability_risks(lam: float, n: int) -> RaoBlackwellComparison:
     """Return exact risks of three estimators of ``P(X = 0) = exp(-lambda)``.
 
@@ -862,6 +892,9 @@ class SufficiencyCheck:
     ),
 )
 @_source("REF-LEHMANN-CASELLA-1998", where="Section 1.6", relation="background")
+@_scientific_method(
+    "uncertis.check_sufficiency", operation="stats.inference.sufficiency_check"
+)
 def check_sufficiency(
     log_likelihood: Callable[[float, Sample], float],
     statistic: Callable[[Sample], float | Sequence[float]],
@@ -970,6 +1003,9 @@ class ConsistencyRow:
     ),
 )
 @_source("REF-WASSERMAN-2004", where="Chapter 6", relation="background")
+@_scientific_method(
+    "uncertis.consistency_profile", operation="stats.inference.estimator_consistency"
+)
 def consistency_profile(
     risk: Callable[[int], EstimatorRisk], sizes: Iterable[int], epsilon: float
 ) -> tuple[ConsistencyRow, ...]:

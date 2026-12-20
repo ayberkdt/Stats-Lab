@@ -90,6 +90,7 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis.core.validation import (
     require_finite_real,
     require_non_negative_integer,
@@ -336,6 +337,10 @@ class HeteroscedasticDesign:
 
 
 @_equation("EQ-MEAS-DES-105")
+@_scientific_method(
+    "uncertis.noise_of_mean",
+    operation="measurement.design.heteroscedastic_model_construction",
+)
 def noise_of_mean(
     mean: Callable[[Vector, float], float],
     noise: Callable[[float, Vector, float], float],
@@ -417,6 +422,10 @@ def noise_of_mean(
 
 
 @_equation("EQ-MEAS-DES-104")
+@_scientific_method(
+    "uncertis.point_information",
+    operation="measurement.design.heteroscedastic_point_information",
+)
 def point_information(
     model: HeteroscedasticModel, theta: Sequence[float], d: float
 ) -> tuple[Matrix, Matrix]:
@@ -499,6 +508,10 @@ def heteroscedastic_information(
 
 
 @_equation("EQ-MEAS-DES-106")
+@_scientific_method(
+    "uncertis.heteroscedastic_log_density",
+    operation="measurement.design.heteroscedastic_record_log_likelihood",
+)
 def heteroscedastic_log_density(
     model: HeteroscedasticModel,
     theta: Sequence[float],
@@ -540,6 +553,10 @@ def heteroscedastic_log_density(
 
 
 @_equation("EQ-MEAS-DES-106")
+@_scientific_method(
+    "uncertis.heteroscedastic_score",
+    operation="measurement.design.heteroscedastic_record_score",
+)
 def heteroscedastic_score(
     model: HeteroscedasticModel,
     theta: Sequence[float],

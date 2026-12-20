@@ -93,6 +93,7 @@ from dataclasses import dataclass
 from operator import mul
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core._checks import positive_int as _require_positive_int
 from uncertis.core._dense import hypot_norm as _norm
@@ -859,6 +860,7 @@ def cgls(
 @_equation("EQ-LINALG-KRY-007")
 @_source("REF-GOLUB-KAHAN-1965", where=None, relation="background")
 @_source("REF-PAIGE-SAUNDERS-1982", where="Section 4", relation="background")
+@_scientific_method("uncertis.lsqr", operation="numerics.linalg.least_squares_solve")
 def lsqr(
     operator: LinearOperator,
     data: Sequence[float],
@@ -1110,6 +1112,7 @@ def lsqr(
 @_equation("EQ-LINALG-KRY-006")
 @_equation("EQ-LINALG-KRY-008")
 @_source("REF-FONG-SAUNDERS-2011", where=None, relation="background")
+@_scientific_method("uncertis.lsmr", operation="numerics.linalg.least_squares_solve")
 def lsmr(
     operator: LinearOperator,
     data: Sequence[float],
@@ -1408,6 +1411,9 @@ def _preconditioner_breakdown(value: float, iteration: int, raises: bool) -> Non
     relation="background",
     note="Locator read in the archived open-access copy (doi.org).",
 )
+@_scientific_method(
+    "uncertis.conjugate_gradient", operation="numerics.linalg.spd_linear_solve"
+)
 def conjugate_gradient(
     operator: LinearOperator,
     data: Sequence[float],
@@ -1697,6 +1703,9 @@ def _gaussian_vector(stream: RandomStream, size: int) -> list[float]:
         "and taking the square root estimates the largest singular value."
     ),
 )
+@_scientific_method(
+    "uncertis.power_iteration", operation="numerics.linalg.spectral_norm_estimation"
+)
 def power_iteration(
     operator: LinearOperator,
     *,
@@ -1790,6 +1799,10 @@ class BackwardErrorEstimate:
 
 
 @_equation("EQ-LINALG-PMR-002")
+@_scientific_method(
+    "uncertis.normwise_backward_error",
+    operation="numerics.linalg.solution_backward_error",
+)
 def normwise_backward_error(
     operator: LinearOperator,
     data: Sequence[float],
@@ -2086,6 +2099,9 @@ class TraceEstimate:
 
 @_equation("EQ-LINALG-KRY-003")
 @_source("REF-HUTCHINSON-1989", where=None, relation="background")
+@_scientific_method(
+    "uncertis.hutchinson_trace", operation="numerics.linalg.trace_estimation"
+)
 def hutchinson_trace(
     operator: LinearOperator,
     *,
@@ -2207,6 +2223,9 @@ def _orthonormal_columns(columns: list[list[float]]) -> list[list[float]]:
     "REF-HALKO-MARTINSSON-TROPP-2011",
     where="Algorithms 4.4 and 5.1",
     relation="background",
+)
+@_scientific_method(
+    "uncertis.randomized_svd", operation="numerics.linalg.truncated_svd_approximation"
 )
 def randomized_svd(
     operator: LinearOperator,

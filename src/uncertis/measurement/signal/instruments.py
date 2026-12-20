@@ -44,6 +44,7 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
 from uncertis.stats.distributions._interval_mass import log_interval_mass_value
@@ -971,6 +972,9 @@ class PolynomialResponse:
 
 @_equation("EQ-MEAS-INST-003")
 @_source("REF-JCGM-200-2012", where="entry 4.17", relation="background")
+@_scientific_method(
+    "uncertis.dead_band", operation="measurement.signal.dead_band_response"
+)
 def dead_band(value: float, half_width: float) -> float:
     """Apply a symmetric dead band to an input change.
 
@@ -1054,6 +1058,9 @@ Matrix3 = tuple[tuple[float, float, float], ...]
 
 
 @_equation("EQ-MEAS-INST-003")
+@_scientific_method(
+    "uncertis.rotation_matrix", operation="measurement.signal.rotation_about_axis"
+)
 def rotation_matrix(axis: Sequence[float], angle: float) -> Matrix3:
     """Return the exact right-handed rotation about ``axis`` by ``angle``.
 
@@ -1301,6 +1308,10 @@ class ExposureOperator:
 
 
 @_equation("EQ-MEAS-INST-006")
+@_scientific_method(
+    "uncertis.affine_observation_covariance",
+    operation="measurement.signal.observation_covariance",
+)
 def affine_observation_covariance(
     gains: Sequence[float],
     input_covariance: Sequence[Sequence[float]],

@@ -9,6 +9,7 @@ from dataclasses import dataclass
 from typing import Literal
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import coerce_finite_sample
 from uncertis.core._checks import confidence_probability as _confidence_level
@@ -83,6 +84,10 @@ class ConfidenceInterval:
         "of its z test."
     ),
 )
+@_scientific_method(
+    "uncertis.normal_mean_confidence_interval",
+    operation="stats.inference.mean_confidence_interval",
+)
 def normal_mean_confidence_interval(
     values: Iterable[object],
     *,
@@ -145,6 +150,9 @@ def normal_mean_confidence_interval(
     where="pp. 209–210 (improved probable inference)",
     review="locator_checked",
     relation="background",
+)
+@_scientific_method(
+    "uncertis.wilson_score_interval", operation="stats.inference.confidence_interval"
 )
 def wilson_score_interval(
     successes: int,
@@ -218,6 +226,10 @@ def wilson_score_interval(
     ),
 )
 @_source("REF-STUDENT-1908", where=None, relation="background")
+@_scientific_method(
+    "uncertis.student_t_mean_confidence_interval",
+    operation="stats.inference.confidence_interval",
+)
 def student_t_mean_confidence_interval(
     values: Iterable[object],
     *,
@@ -281,6 +293,10 @@ def student_t_mean_confidence_interval(
         "Gives central confidence limits by inversion of the two inclusive "
         "binomial tails."
     ),
+)
+@_scientific_method(
+    "uncertis.clopper_pearson_interval",
+    operation="stats.inference.binomial_proportion_interval",
 )
 def clopper_pearson_interval(
     successes: int,
@@ -355,6 +371,10 @@ def clopper_pearson_interval(
         "Gives two tail inversions, either of which can be used alone at the "
         "requested one-sided significance level."
     ),
+)
+@_scientific_method(
+    "uncertis.clopper_pearson_bound",
+    operation="stats.inference.binomial_one_sided_bound",
 )
 def clopper_pearson_bound(
     successes: int,

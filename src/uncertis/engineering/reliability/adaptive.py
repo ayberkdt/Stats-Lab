@@ -21,6 +21,7 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core._checks import count_at_least as _require_count
 from uncertis.core.random_streams import RandomStream, resolve_stream
@@ -282,6 +283,10 @@ def _uncovered_fraction(elite: Sequence[Vector], mean: Vector) -> float:
 @_equation("EQ-REL-CE-004")
 @_source("REF-KURTZ-SONG-2013", where=None, relation="background")
 @_source("REF-RUBINSTEIN-KROESE-2004", where=None, relation="background")
+@_scientific_method(
+    "uncertis.cross_entropy_importance_sampling",
+    operation="engineering.reliability.failure_probability_estimate",
+)
 def cross_entropy_importance_sampling(
     limit_state: ModelLimitState,
     *,
@@ -680,6 +685,10 @@ def _line_probability(
 @_source("REF-BRENT-1973", where="Chapter 4", relation="background")
 @_source(
     "REF-KOUTSOURELAKIS-PRADLWARTER-SCHUELLER-2004", where=None, relation="background"
+)
+@_scientific_method(
+    "uncertis.line_sampling",
+    operation="engineering.reliability.failure_probability_estimate",
 )
 def line_sampling(
     limit_state: ModelLimitState,

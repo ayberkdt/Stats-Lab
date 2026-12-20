@@ -24,6 +24,7 @@ from enum import StrEnum
 from typing import Literal
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.validation import (
     require_finite_real,
@@ -175,6 +176,10 @@ def _refinement_differences(
 
 @_equation("EQ-VV-002")
 @_source("REF-ROACHE-1998", where="Chapters 4-5", relation="background")
+@_scientific_method(
+    "uncertis.richardson_extrapolation",
+    operation="uq.verification.discretization_extrapolation",
+)
 def richardson_extrapolation(
     medium: float,
     fine: float,
@@ -266,6 +271,10 @@ class ConvergenceType(StrEnum):
 
 @_equation("EQ-VV-GCI-001")
 @_source("REF-CELIK-ETAL-2008", where=None, relation="background")
+@_scientific_method(
+    "uncertis.representative_spacing",
+    operation="uq.verification.representative_grid_size",
+)
 def representative_spacing(
     cells: float, *, dimension: int, volume: float = 1.0
 ) -> float:
@@ -684,6 +693,10 @@ class GridConvergenceResult:
 @_source("REF-CELIK-ETAL-2008", where=None, relation="background")
 @_source("REF-ROACHE-1998", where="Chapters 4-5", relation="background")
 @_source("REF-ROY-2005", where=None, relation="background")
+@_scientific_method(
+    "uncertis.grid_convergence_index",
+    operation="uq.verification.discretization_uncertainty",
+)
 def grid_convergence_index(
     spacings: Sequence[float],
     values: Sequence[float],
@@ -898,6 +911,10 @@ def _fixed_order_fit(
 @_equation("EQ-VV-LSQ-002")
 @_source("REF-BRENT-1973", where="Chapter 5", relation="background")
 @_source("REF-ECA-HOEKSTRA-2014", where=None, relation="background")
+@_scientific_method(
+    "uncertis.least_squares_convergence",
+    operation="uq.verification.discretization_uncertainty",
+)
 def least_squares_convergence(
     spacings: Sequence[float],
     values: Sequence[float],
@@ -1235,6 +1252,9 @@ class SolutionVerification:
 @_source("REF-ECA-HOEKSTRA-2014", where=None, relation="background")
 @_source("REF-ROACHE-1998", where="Chapters 4-5", relation="background")
 @_source("REF-ROY-2005", where=None, relation="background")
+@_scientific_method(
+    "uncertis.verify_solution", operation="uq.verification.discretization_uncertainty"
+)
 def verify_solution(
     quantity: str,
     spacings: Sequence[float],

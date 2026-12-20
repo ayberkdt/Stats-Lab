@@ -48,6 +48,7 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
 from uncertis.core._dense import symmetric_part as _sym
@@ -232,6 +233,10 @@ Block = tuple[Sequence[Sequence[float]], Sequence[float], Sequence[Sequence[floa
 
 @_equation("EQ-MEAS-FUS-012")
 @_source("REF-BAR-SHALOM-LI-KIRUBARAJAN-2001", where=None, relation="background")
+@_scientific_method(
+    "uncertis.batch_gls_smoother",
+    operation="measurement.estimation.linear_gaussian_smoothing",
+)
 def batch_gls_smoother(
     initial_mean: Sequence[float],
     initial_covariance: Sequence[Sequence[float]],
@@ -334,6 +339,10 @@ def batch_gls_smoother(
 
 @_equation("EQ-MEAS-FUS-013")
 @_source("REF-BAR-SHALOM-LI-KIRUBARAJAN-2001", where=None, relation="background")
+@_scientific_method(
+    "uncertis.constant_velocity_discretization",
+    operation="measurement.estimation.model_discretization",
+)
 def constant_velocity_discretization(dt: float, q: float) -> tuple[Matrix, Matrix]:
     """Return the exact transition and process covariance of a CV model.
 
@@ -374,6 +383,10 @@ def constant_velocity_discretization(dt: float, q: float) -> tuple[Matrix, Matri
 
 @_equation("EQ-MEAS-FUS-013")
 @_source("REF-BAR-SHALOM-LI-KIRUBARAJAN-2001", where=None, relation="background")
+@_scientific_method(
+    "uncertis.first_order_discretization",
+    operation="measurement.estimation.model_discretization",
+)
 def first_order_discretization(
     dt: float, tau: float, q: float
 ) -> tuple[Matrix, Matrix]:

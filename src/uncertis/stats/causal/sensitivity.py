@@ -17,6 +17,7 @@ import math
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.validation import require_finite_real
 
@@ -51,7 +52,13 @@ def _positive(value: object, *, name: str) -> float:
 
 
 @_equation("EQ-CAUSAL-EVALUE-001")
-@_source("REF-VANDERWEELE-DING-2017", where=None, relation="background")
+@_source(
+    "REF-VANDERWEELE-DING-2017",
+    where='Section "The E-value for sensitivity analysis"',
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (dash.harvard.edu).",
+)
 def _e_value_of(ratio: float) -> float:
     """Return ``RR + sqrt(RR (RR - 1))`` after inverting protective ratios.
 
@@ -65,7 +72,7 @@ def _e_value_of(ratio: float) -> float:
         [EQ-CAUSAL-EVALUE-001].
 
     References:
-        [REF-VANDERWEELE-DING-2017].
+        [REF-VANDERWEELE-DING-2017, Section "The E-value for sensitivity analysis"].
 
     """
     rr = ratio if ratio >= 1.0 else 1.0 / ratio
@@ -96,7 +103,13 @@ class EValue:
 
 
 @_equation("EQ-CAUSAL-EVALUE-001")
-@_source("REF-VANDERWEELE-DING-2017", where=None, relation="background")
+@_source(
+    "REF-VANDERWEELE-DING-2017",
+    where="Table 1",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (dash.harvard.edu).",
+)
 def e_value(
     risk_ratio: float, *, lower: float | None = None, upper: float | None = None
 ) -> EValue:
@@ -124,7 +137,7 @@ def e_value(
         [EQ-CAUSAL-EVALUE-001].
 
     References:
-        [REF-VANDERWEELE-DING-2017].
+        [REF-VANDERWEELE-DING-2017, Table 1].
 
     """
     rr = _positive(risk_ratio, name="risk_ratio")
@@ -149,6 +162,9 @@ def e_value(
 
 @_equation("EQ-CAUSAL-BIAS-001")
 @_source("REF-VANDERWEELE-DING-2017", where=None, relation="background")
+@_scientific_method(
+    "uncertis.confounding_bias_factor", operation="stats.causal.confounding_bias_bound"
+)
 def confounding_bias_factor(
     exposure_confounder_rr: float, confounder_outcome_rr: float
 ) -> float:
@@ -186,7 +202,17 @@ def confounding_bias_factor(
 
 
 @_equation("EQ-CAUSAL-RRAPPROX-001")
-@_source("REF-VANDERWEELE-DING-2017", where=None, relation="background")
+@_source(
+    "REF-VANDERWEELE-DING-2017",
+    where="Table 2",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (dash.harvard.edu).",
+)
+@_scientific_method(
+    "uncertis.risk_ratio_from_odds_ratio",
+    operation="stats.causal.risk_ratio_conversion",
+)
 def risk_ratio_from_odds_ratio(odds_ratio: float, *, common_outcome: bool) -> float:
     """Approximate a risk ratio from an odds ratio for E-value purposes.
 
@@ -208,7 +234,7 @@ def risk_ratio_from_odds_ratio(odds_ratio: float, *, common_outcome: bool) -> fl
         [EQ-CAUSAL-RRAPPROX-001].
 
     References:
-        [REF-VANDERWEELE-DING-2017].
+        [REF-VANDERWEELE-DING-2017, Table 2].
 
     """
     checked = _positive(odds_ratio, name="odds_ratio")
@@ -216,7 +242,17 @@ def risk_ratio_from_odds_ratio(odds_ratio: float, *, common_outcome: bool) -> fl
 
 
 @_equation("EQ-CAUSAL-RRAPPROX-001")
-@_source("REF-VANDERWEELE-DING-2017", where=None, relation="background")
+@_source(
+    "REF-VANDERWEELE-DING-2017",
+    where="Table 2",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (dash.harvard.edu).",
+)
+@_scientific_method(
+    "uncertis.risk_ratio_from_standardized_difference",
+    operation="stats.causal.risk_ratio_conversion",
+)
 def risk_ratio_from_standardized_difference(difference: float) -> float:
     """Approximate a risk ratio from a standardized mean difference ``d``.
 
@@ -237,7 +273,7 @@ def risk_ratio_from_standardized_difference(difference: float) -> float:
         [EQ-CAUSAL-RRAPPROX-001].
 
     References:
-        [REF-VANDERWEELE-DING-2017].
+        [REF-VANDERWEELE-DING-2017, Table 2].
 
     """
     return math.exp(0.91 * require_finite_real(difference, name="difference"))

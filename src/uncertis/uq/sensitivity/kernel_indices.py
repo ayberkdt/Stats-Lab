@@ -38,6 +38,7 @@ from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import require_finite_real
@@ -240,6 +241,10 @@ def _resolve_kernel(
     note="Locator read in the archived arXiv copy.",
 )
 @_source("REF-JANON-ETAL-2014", where=None, relation="background")
+@_scientific_method(
+    "uncertis.kernel_sobol_indices",
+    operation="uq.sensitivity.kernel_first_order_indices",
+)
 def kernel_sobol_indices(
     model: Callable[[tuple[float, ...]], float],
     sample_a: Iterable[Sequence[object]],

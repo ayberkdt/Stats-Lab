@@ -44,6 +44,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
 from uncertis.measurement.frames.attitude_trajectory import (
@@ -221,6 +222,10 @@ def _checked_covariance(
 
 
 @_equation("EQ-MEAS-TIME-080")
+@_scientific_method(
+    "uncertis.rotation_vector_of",
+    operation="measurement.frames.rotation_vector_conversion",
+)
 def rotation_vector_of(quaternion: Quaternion) -> Vector:
     """Return the rotation vector ``angle * axis`` of a unit quaternion.
 
@@ -567,6 +572,10 @@ class InterpolatedAttitude:
         "First-order correlated-input covariance is background for the "
         "interpolation error propagation."
     ),
+)
+@_scientific_method(
+    "uncertis.interpolate_attitude",
+    operation="measurement.frames.attitude_interpolation",
 )
 def interpolate_attitude(samples: SampledAttitude, time: float) -> InterpolatedAttitude:
     """Interpolate the attitude at a time and propagate the sample errors.

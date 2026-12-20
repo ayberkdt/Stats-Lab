@@ -39,6 +39,7 @@ from types import MappingProxyType
 from typing import Generic, TypeVar
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.stats.probability.finite import FiniteEvent, FiniteProbabilityMeasure
 
@@ -321,6 +322,9 @@ def _real_values(
 @_equation("EQ-MEAS-001")
 @_source("REF-BILLINGSLEY-1995", where="Section 2", relation="background")
 @_source("REF-DURRETT-2019", where="Section 1.1", relation="background")
+@_scientific_method(
+    "uncertis.is_sigma_algebra", operation="stats.measure.verify_sigma_algebra"
+)
 def is_sigma_algebra(
     outcomes: Iterable[OutcomeT], collection: Iterable[EventLike[OutcomeT]]
 ) -> bool:
@@ -2011,6 +2015,9 @@ def _reduced_row_echelon(
     ),
 )
 @_source("REF-LEHMANN-CASELLA-1998", where="Section 1.6", relation="background")
+@_scientific_method(
+    "uncertis.check_completeness", operation="stats.inference.completeness_check"
+)
 def check_completeness(
     family: Mapping[Hashable, Mapping[OutcomeT, NumberLike]]
     | Sequence[Mapping[OutcomeT, NumberLike]],

@@ -50,6 +50,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
 from uncertis.core._checks import count_at_least as _count
@@ -164,6 +165,9 @@ def _sequence(unit: list[float], alpha: float, method: str) -> BettingSequence:
         "Supplies the time-uniform intervals; batch width thresholds are a "
         "local stopping policy."
     ),
+)
+@_scientific_method(
+    "uncertis.sequential_bounded_mean", operation="stats.inference.confidence_sequence"
 )
 def sequential_bounded_mean(
     draw: Callable[[], float],

@@ -161,6 +161,7 @@ from dataclasses import dataclass
 from operator import mul
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis.core import require_finite_real
 from uncertis.measurement.dynamics.armax import (
     _check_rank,
@@ -305,6 +306,10 @@ def state_space_predictor_stable(a: Sequence[float], k: Sequence[float]) -> bool
 
 
 @_equation("EQ-MEAS-SIG-150")
+@_scientific_method(
+    "uncertis.canonical_state_space",
+    operation="measurement.dynamics.state_space_realization",
+)
 def canonical_state_space(
     a: Sequence[float],
     b: Sequence[float],
@@ -397,6 +402,10 @@ def state_space_to_armax(
 
 @_equation("EQ-MEAS-SIG-050")
 @_equation("EQ-MEAS-SIG-150")
+@_scientific_method(
+    "uncertis.armax_to_state_space",
+    operation="measurement.dynamics.state_space_realization",
+)
 def armax_to_state_space(
     a: Sequence[float],
     b: Sequence[float],
@@ -1192,6 +1201,10 @@ class StateSpaceOrderSelection:
 
 @_equation("EQ-MEAS-SIG-133")
 @_equation("EQ-MEAS-SIG-154")
+@_scientific_method(
+    "uncertis.select_state_space_order",
+    operation="measurement.dynamics.state_space_order_selection",
+)
 def select_state_space_order(
     y: Sequence[float],
     u: Sequence[float],

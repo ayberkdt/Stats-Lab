@@ -13,6 +13,7 @@ from dataclasses import dataclass
 from operator import mul
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.validation import require_finite_real
 
@@ -486,6 +487,9 @@ def scale_matrix(matrix: Matrix, factor: float) -> Matrix:
         "covariances is a separate result."
     ),
 )
+@_scientific_method(
+    "uncertis.sandwich", operation="numerics.linalg.covariance_congruence"
+)
 def sandwich(design: Matrix, covariance: Matrix) -> Matrix:
     """Return the congruence ``H S H'`` used for linear covariance propagation.
 
@@ -779,6 +783,9 @@ def _require_vector_length(vector: Sized, size: int, name: str) -> None:
         "definite matrix."
     ),
 )
+@_scientific_method(
+    "uncertis.dense.cholesky", operation="numerics.linalg.cholesky_factor"
+)
 def cholesky(matrix: Matrix, *, symmetry_tolerance: float | None = None) -> Matrix:
     """Return the lower Cholesky factor of a positive-definite matrix.
 
@@ -845,6 +852,10 @@ def cholesky(matrix: Matrix, *, symmetry_tolerance: float | None = None) -> Matr
         "symmetric pivoting and does not establish the library's tolerance "
         "handling."
     ),
+)
+@_scientific_method(
+    "uncertis.cholesky_semidefinite",
+    operation="numerics.linalg.semidefinite_square_root",
 )
 def cholesky_semidefinite(matrix: Matrix, *, tolerance: float = 1e-12) -> Matrix:
     """Return a lower square root of a positive-semidefinite matrix.
@@ -993,6 +1004,9 @@ def _product_sum_at_the_range_edge(
     relation="background",
     note="Gives row-oriented forward substitution for a lower triangular system.",
 )
+@_scientific_method(
+    "uncertis.dense.solve_lower", operation="numerics.linalg.triangular_solve"
+)
 def solve_lower(lower: Matrix, right_hand_side: Vector) -> Vector:
     """Solve ``L x = b`` by forward substitution.
 
@@ -1040,6 +1054,9 @@ def solve_lower(lower: Matrix, right_hand_side: Vector) -> Vector:
     review="equation_read",
     relation="background",
     note="Gives row-oriented back substitution for an upper triangular system.",
+)
+@_scientific_method(
+    "uncertis.dense.solve_upper", operation="numerics.linalg.triangular_solve"
 )
 def solve_upper(upper: Matrix, right_hand_side: Vector) -> Vector:
     """Solve ``U x = b`` by back substitution.
@@ -1320,6 +1337,9 @@ def _inverse_from_cholesky_reference(lower: Matrix) -> Matrix:
         "its log sum to the log determinant."
     ),
 )
+@_scientific_method(
+    "uncertis.dense.log_det_spd", operation="numerics.linalg.log_determinant_spd"
+)
 def log_det_spd(matrix: Matrix) -> float:
     """Return ``log det A`` for a symmetric positive-definite matrix.
 
@@ -1581,6 +1601,10 @@ def determinant(matrix: Matrix) -> float:
         "sign. Summation of log absolute pivots follows algebraically."
     ),
 )
+@_scientific_method(
+    "uncertis.log_abs_determinant",
+    operation="numerics.linalg.log_determinant_magnitude",
+)
 def log_abs_determinant(matrix: Matrix) -> float:
     """Return ``log |det A|`` from a partial-pivot LU factorization.
 
@@ -1640,6 +1664,10 @@ def _scale_exponent(matrix: Matrix) -> int:
         "Gives cyclic Jacobi sweeps with orthogonal plane rotations for "
         "symmetric matrices."
     ),
+)
+@_scientific_method(
+    "uncertis.dense.symmetric_eigen",
+    operation="numerics.linalg.symmetric_eigendecomposition",
 )
 def symmetric_eigen(
     matrix: Matrix, *, tolerance: float = 1e-14, max_sweeps: int = 100

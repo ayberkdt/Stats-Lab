@@ -92,6 +92,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis.core import require_finite_real
 from uncertis.measurement.traceability.oot_covariates_modes import (
     _central_hessian,
@@ -1070,6 +1071,10 @@ def imperfect_checked_cycle(
 
 
 @_equation("EQ-MEAS-TRC-073")
+@_scientific_method(
+    "uncertis.imperfect_checked_cost_rate",
+    operation="measurement.traceability.imperfect_check_policy_cost_rate",
+)
 def imperfect_checked_cost_rate(
     age: float,
     interval: float,
@@ -1266,6 +1271,10 @@ def optimal_imperfect_checked_age(
 
 
 @_equation("EQ-MEAS-TRC-073")
+@_scientific_method(
+    "uncertis.simulate_imperfect_checked_replacement",
+    operation="measurement.traceability.imperfect_check_policy_simulation",
+)
 def simulate_imperfect_checked_replacement(
     age: float,
     interval: float,

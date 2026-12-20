@@ -21,6 +21,7 @@ from dataclasses import dataclass
 from types import MappingProxyType
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.stats.descriptive import quantile
@@ -535,6 +536,10 @@ def _validated_settings(
         "shared design. The multi-output reuse and interval logic are local."
     ),
 )
+@_scientific_method(
+    "uncertis.sobol_analysis_all",
+    operation="uq.sensitivity.sobol_indices_multi_quantity",
+)
 def sobol_analysis_all(
     model: ProbabilisticModel,
     size: int,
@@ -893,6 +898,9 @@ class MorrisResult:
 @_equation("EQ-SENS-MORRIS-001")
 @_source("REF-CAMPOLONGO-CARIBONI-SALTELLI-2007", where=None, relation="background")
 @_source("REF-MORRIS-1991", where=None, relation="background")
+@_scientific_method(
+    "uncertis.morris_screening", operation="uq.sensitivity.elementary_effects_screening"
+)
 def morris_screening(
     model: ProbabilisticModel,
     quantity: str,

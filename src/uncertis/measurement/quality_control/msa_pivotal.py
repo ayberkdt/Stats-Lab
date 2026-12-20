@@ -101,6 +101,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis.core import (
     RandomStream,
     require_finite_real,
@@ -461,6 +462,10 @@ def pivotal_combination_interval(
 
 @_equation("EQ-MEAS-MSA-080")
 @_equation("EQ-MEAS-MSA-081")
+@_scientific_method(
+    "uncertis.crossed_pivotal_intervals",
+    operation="measurement.quality_control.crossed_gauge_intervals",
+)
 def crossed_pivotal_intervals(
     y: Sequence[Sequence[Sequence[float]]],
     *,

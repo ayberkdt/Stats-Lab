@@ -19,6 +19,7 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core._dense import euclidean_norm as _euclidean_norm
 from uncertis.core.validation import require_finite_real
@@ -540,6 +541,9 @@ def _projections(svd: SingularValueDecomposition, data: Vector) -> tuple[Vector,
         "truncated inverse."
     ),
 )
+@_scientific_method(
+    "uncertis.truncated_svd", operation="inverse.regularization.spectral_solution"
+)
 def truncated_svd(
     operator: Matrix,
     data: Sequence[float],
@@ -619,6 +623,9 @@ def truncated_svd(
         "Gives the projections onto left singular vectors, their division by "
         "singular values, and the resulting diagnostic plot."
     ),
+)
+@_scientific_method(
+    "uncertis.picard_coefficients", operation="inverse.regularization.picard_diagnostic"
 )
 def picard_coefficients(
     operator: Matrix,
@@ -1343,6 +1350,10 @@ def discrepancy_principle(
 )
 @_source("REF-MORE-1978", where=None, relation="background")
 @_source("REF-TIKHONOV-1963", where=None, relation="background")
+@_scientific_method(
+    "uncertis.nonlinear_tikhonov",
+    operation="inverse.regularization.penalized_nonlinear_fit",
+)
 def nonlinear_tikhonov(
     residual: Callable[[Vector], Sequence[float]],
     x0: Sequence[float],

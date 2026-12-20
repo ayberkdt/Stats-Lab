@@ -32,6 +32,7 @@ from dataclasses import dataclass
 from statistics import NormalDist
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import coerce_finite_sample
 from uncertis.core.validation import (
@@ -195,6 +196,9 @@ def bspline_design_matrix(
 
 @_equation("EQ-SMOOTH-002")
 @_source("REF-EILERS-MARX-1996", where=None, relation="background")
+@_scientific_method(
+    "uncertis.uniform_knots", operation="stats.inference.spline_knot_placement"
+)
 def uniform_knots(
     lower: float, upper: float, segments: int = 20, degree: int = 3
 ) -> tuple[float, ...]:
@@ -240,6 +244,9 @@ def uniform_knots(
 
 @_equation("EQ-SMOOTH-002")
 @_source("REF-EILERS-MARX-1996", where=None, relation="background")
+@_scientific_method(
+    "uncertis.difference_penalty", operation="stats.inference.penalty_matrix"
+)
 def difference_penalty(size: int, order: int = 2) -> Matrix:
     """Return the difference penalty ``D_d' D_d`` on ``size`` coefficients.
 
@@ -1339,6 +1346,9 @@ def _working_response(ys: Sequence[float]) -> tuple[float, int, Vector]:
 @_source("REF-HUTCHINSON-DEHOOG-1985", where=None, relation="background")
 @_source("REF-REINSCH-1967", where=None, relation="background")
 @_source("REF-WOOD-2011", where=None, relation="background")
+@_scientific_method(
+    "uncertis.fit_smoothing_spline", operation="stats.inference.nonparametric_smoothing"
+)
 def fit_smoothing_spline(
     x: Iterable[float],
     y: Iterable[float],

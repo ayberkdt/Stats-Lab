@@ -43,6 +43,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core._dense import hypot_norm as _norm
 from uncertis.inverse.linear.problem import LinearInverseProblem, _finite_vector
@@ -208,6 +209,9 @@ def _errors(
 @_equation("EQ-INV-ITER-002")
 @_source("REF-ENGL-HANKE-NEUBAUER-1996", where=None, relation="background")
 @_source("REF-LANDWEBER-1951", where=None, relation="background")
+@_scientific_method(
+    "uncertis.landweber", operation="inverse.linear.iterative_regularization"
+)
 def landweber(
     problem: LinearInverseProblem,
     *,

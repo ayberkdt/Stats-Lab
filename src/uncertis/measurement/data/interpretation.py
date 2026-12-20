@@ -49,6 +49,7 @@ from operator import mul
 from typing import Literal
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real, require_probability
 from uncertis.numerics.linalg import (
@@ -152,6 +153,9 @@ def _positive(value: float, name: str) -> float:
 @_equation("EQ-MEAS-INT-001")
 @_source("REF-CARROLL-ET-AL-2006", where=None, relation="background")
 @_source("REF-FULLER-1987", where=None, relation="background")
+@_scientific_method(
+    "uncertis.reliability_ratio", operation="measurement.data.regression_attenuation"
+)
 def reliability_ratio(var_x: float, var_u: float) -> float:
     """Return the reliability ratio of an error-prone regressor.
 
@@ -184,6 +188,9 @@ def reliability_ratio(var_x: float, var_u: float) -> float:
 @_equation("EQ-MEAS-INT-001")
 @_source("REF-COOK-STEFANSKI-1994", where=None, relation="background")
 @_source("REF-FULLER-1987", where=None, relation="background")
+@_scientific_method(
+    "uncertis.attenuated_slope", operation="measurement.data.regression_attenuation"
+)
 def attenuated_slope(
     beta: float, var_x: float, var_u: float, lam: float = 0.0
 ) -> float:
@@ -221,6 +228,9 @@ def attenuated_slope(
 
 @_equation("EQ-MEAS-INT-001")
 @_source("REF-COOK-STEFANSKI-1994", where=None, relation="background")
+@_scientific_method(
+    "uncertis.simex_extrapolate", operation="measurement.data.error_free_extrapolation"
+)
 def simex_extrapolate(
     lambdas: Sequence[float], estimates: Sequence[float], degree: int = 2
 ) -> float:
@@ -480,6 +490,9 @@ class EquivalenceSummary:
 
 @_equation("EQ-MEAS-INT-002")
 @_source("REF-SCHUIRMANN-1987", where=None, relation="background")
+@_scientific_method(
+    "uncertis.equivalence_from_summary", operation="measurement.data.equivalence_test"
+)
 def equivalence_from_summary(
     difference: float,
     standard_error: float,
@@ -554,6 +567,9 @@ def equivalence_from_summary(
     "REF-UNCERTIS-VALIDATION",
     where="docs/references.md#ref-uncertis-validation",
     relation="background",
+)
+@_scientific_method(
+    "uncertis.pointwise_constant", operation="measurement.data.pointwise_band_constant"
 )
 def pointwise_constant(level: float = 0.95) -> float:
     """Return the two-sided pointwise normal constant.
@@ -845,6 +861,9 @@ class GaussianUpdate:
         "Gaussian sampling distribution."
     ),
 )
+@_scientific_method(
+    "uncertis.gaussian_update", operation="measurement.data.gaussian_posterior"
+)
 def gaussian_update(
     prior_mean: float, prior_sd: float, estimate: float, standard_error: float
 ) -> GaussianUpdate:
@@ -896,6 +915,9 @@ def gaussian_update(
         "Converts elicited lower and upper odds-reduction bounds to a central "
         "Gaussian prior interval on the log-odds scale."
     ),
+)
+@_scientific_method(
+    "uncertis.prior_from_reduction_range", operation="measurement.data.log_odds_prior"
 )
 def prior_from_reduction_range(
     low: float, high: float, level: float = 0.95
@@ -1084,6 +1106,10 @@ class DifferenceSignificance:
         "well."
     ),
 )
+@_scientific_method(
+    "uncertis.difference_significance",
+    operation="measurement.data.difference_of_measurements",
+)
 def difference_significance(
     x1: float, u1: float, x2: float, u2: float, correlation: float = 0.0
 ) -> DifferenceSignificance:
@@ -1248,6 +1274,9 @@ def isotope_atomic_weight_uncertainty(
 
 @_equation("EQ-MEAS-INT-006")
 @_source("REF-NIST-STRD-LLS", where=None, relation="background")
+@_scientific_method(
+    "uncertis.log_relative_error", operation="measurement.data.accuracy_digits"
+)
 def log_relative_error(computed: float, certified: float, cap: float = 15.0) -> float:
     """Return the number of correct digits of a computed value.
 
@@ -1314,6 +1343,9 @@ class LeastSquaresFit:
     ),
 )
 @_source("REF-NIST-STRD-LLS", where=None, relation="background")
+@_scientific_method(
+    "uncertis.least_squares_fit", operation="measurement.data.linear_regression_fit"
+)
 def least_squares_fit(
     design: Sequence[Sequence[float]],
     response: Sequence[float],

@@ -67,6 +67,7 @@ from dataclasses import dataclass
 from numbers import Real
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.validation import (
     coerce_finite_sample,
@@ -725,6 +726,10 @@ class OnlineChangePointResult:
     ),
 )
 @_source("REF-MURPHY-2007", where=None, relation="background")
+@_scientific_method(
+    "uncertis.bayesian_online_changepoint",
+    operation="stats.changepoint.online_run_length_posterior",
+)
 def bayesian_online_changepoint(
     series: Iterable[float],
     *,

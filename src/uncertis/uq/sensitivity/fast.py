@@ -62,6 +62,7 @@ from types import MappingProxyType
 from typing import Any
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core._checks import integer_at_least as _positive_int
 from uncertis.core.random_streams import RandomStream, resolve_stream
@@ -74,6 +75,9 @@ _UNIT_MARGIN = 2.0**-52
 @_equation("EQ-SENS-FAST-003")
 @_source("REF-CUKIER-1973", where=None, relation="background")
 @_source("REF-SALTELLI-TARANTOLA-CHAN-1999", where=None, relation="background")
+@_scientific_method(
+    "uncertis.fast_sample_size", operation="uq.sensitivity.fourier_curve_length"
+)
 def fast_sample_size(dimension: int, harmonics: int = 4) -> int:
     """Return the smallest curve length of extended FAST.
 
@@ -650,6 +654,9 @@ def fast_indices(
 @_source("REF-CUKIER-1973", where=None, relation="background")
 @_source("REF-SALTELLI-2008", where="Chapter 5", relation="background")
 @_source("REF-SALTELLI-TARANTOLA-CHAN-1999", where=None, relation="background")
+@_scientific_method(
+    "uncertis.fast_analysis", operation="uq.sensitivity.fourier_amplitude_indices"
+)
 def fast_analysis(
     model: ProbabilisticModel,
     quantity: str,

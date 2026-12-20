@@ -91,6 +91,7 @@ from functools import cache
 from typing import Literal
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis.core import require_finite_real
 from uncertis.numerics.linalg import symmetric_eigen
 from uncertis.uq.sparse_grid.correlated import (
@@ -734,6 +735,10 @@ def _smolyak(
 @_equation("EQ-MEAS-GUM-130")
 @_equation("EQ-MEAS-GUM-131")
 @_equation("EQ-MEAS-GUM-132")
+@_scientific_method(
+    "uncertis.beta_lognormal_sparse_grid_rule",
+    operation="numerics.quadrature.sparse_grid_rule",
+)
 def beta_lognormal_sparse_grid_rule(
     inputs: Sequence[BetaLognormalPosterior], level: int
 ) -> SparseGridRule:

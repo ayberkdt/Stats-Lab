@@ -52,6 +52,7 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.measurement.estimation._shared import vec as _vector
 from uncertis.measurement.estimation.cubature_smoother import (
@@ -98,6 +99,10 @@ class FifthDegreeRule:
 
 
 @_equation("EQ-MEAS-FUS-052")
+@_scientific_method(
+    "uncertis.fifth_degree_rule",
+    operation="measurement.estimation.gaussian_cubature_rule",
+)
 def fifth_degree_rule(dimension: int) -> FifthDegreeRule:
     """Return the fifth-degree rule for the standard normal in ``n`` dimensions.
 

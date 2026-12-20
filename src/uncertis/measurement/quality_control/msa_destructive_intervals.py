@@ -29,6 +29,7 @@ import random
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
 from uncertis.measurement.quality_control.msa_destructive_operators import (
@@ -258,6 +259,10 @@ class DestructiveIntervalCoverage:
         "The JSTOR article text was unavailable. No original passage was "
         "verified for the interval method underlying this coverage simulation."
     ),
+)
+@_scientific_method(
+    "uncertis.simulate_destructive_interval_coverage",
+    operation="measurement.quality_control.interval_coverage",
 )
 def simulate_destructive_interval_coverage(
     operators: int,

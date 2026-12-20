@@ -50,6 +50,7 @@ from dataclasses import dataclass
 from statistics import NormalDist
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
 from uncertis.engineering.risk.conformity.nonnormal import MeasurementErrorLaw
@@ -142,6 +143,9 @@ def _panels(
         "The general risk events are carried over to a lot with a supplied "
         "error law."
     ),
+)
+@_scientific_method(
+    "uncertis.lot_risks_nonnormal", operation="engineering.risk.lot_conformity_risks"
 )
 def lot_risks_nonnormal(
     items: int,

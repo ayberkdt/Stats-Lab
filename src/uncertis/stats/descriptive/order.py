@@ -6,6 +6,7 @@ import math
 from collections.abc import Iterable
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import coerce_finite_sample, require_probability
 from uncertis.stats.descriptive._hyndman_fan import (
@@ -117,6 +118,10 @@ def _largest_count_within(size: int, proportion: float) -> int:
         "by the method parameter. Argument validation and endpoint behavior are "
         "implementation details."
     ),
+)
+@_scientific_method(
+    "uncertis.order.quantile",
+    operation="stats.descriptive.order_statistic_interpolation",
 )
 def quantile(values: Iterable[float], probability: float, *, method: int = 7) -> float:
     """Return a sample quantile under an explicit Hyndman-Fan definition.
@@ -351,6 +356,9 @@ def trimmed_mean(values: Iterable[float], proportion: float = 0.1) -> float:
         "conversion to a normal scale uses a separate convention."
     ),
 )
+@_scientific_method(
+    "uncertis.median_absolute_deviation", operation="stats.descriptive.dispersion"
+)
 def median_absolute_deviation(
     values: Iterable[float], *, normal_consistent: bool = True
 ) -> float:
@@ -438,6 +446,9 @@ def _unit_deviations(sample: tuple[float, ...], message: str) -> list[float]:
 @_equation("EQ-STAT-SHAPE-001")
 @_equation("EQ-STAT-SHAPE-002")
 @_source("REF-JOANES-GILL-1998", where=None, relation="background")
+@_scientific_method(
+    "uncertis.order.skewness", operation="stats.descriptive.shape_moment"
+)
 def skewness(values: Iterable[float], *, type: int = 1) -> float:
     """Return the sample skewness under one of three Joanes-Gill conventions.
 
@@ -497,6 +508,9 @@ def skewness(values: Iterable[float], *, type: int = 1) -> float:
 @_equation("EQ-STAT-SHAPE-001")
 @_equation("EQ-STAT-SHAPE-002")
 @_source("REF-JOANES-GILL-1998", where=None, relation="background")
+@_scientific_method(
+    "uncertis.order.excess_kurtosis", operation="stats.descriptive.shape_moment"
+)
 def excess_kurtosis(values: Iterable[float], *, type: int = 1) -> float:
     """Return the sample excess kurtosis under one of three Joanes-Gill conventions.
 
@@ -555,6 +569,7 @@ def excess_kurtosis(values: Iterable[float], *, type: int = 1) -> float:
 
 @_equation("EQ-STAT-RANK-001")
 @_source("REF-HOLLANDER-WOLFE-CHICKEN-2014", where="Chapter 8", relation="background")
+@_scientific_method("uncertis.ranks", operation="stats.descriptive.rank_transform")
 def ranks(values: Iterable[float]) -> tuple[float, ...]:
     """Return one-based ranks with ties assigned their average rank.
 
@@ -591,6 +606,9 @@ def ranks(values: Iterable[float]) -> tuple[float, ...]:
 @_equation("EQ-STAT-007")
 @_equation("EQ-STAT-RANK-001")
 @_source("REF-HOLLANDER-WOLFE-CHICKEN-2014", where="Chapter 8", relation="background")
+@_scientific_method(
+    "uncertis.spearman_correlation", operation="stats.dependence.correlation"
+)
 def spearman_correlation(first: Iterable[float], second: Iterable[float]) -> float:
     """Return Spearman's rank correlation (Pearson correlation of ranks).
 

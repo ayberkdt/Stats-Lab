@@ -41,6 +41,7 @@ from dataclasses import dataclass, field
 from typing import cast
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.validation import (
     require_finite_real,
@@ -832,6 +833,10 @@ def single_repairable_unit(
 @_equation("EQ-SYS-MKV-006")
 @_source("REF-BILLINTON-ALLAN-1992", where=None, relation="background")
 @_source("REF-TRIVEDI-2002", where=None, relation="background")
+@_scientific_method(
+    "uncertis.repairable_k_out_of_n",
+    operation="engineering.systems.redundancy_markov_model",
+)
 def repairable_k_out_of_n(
     n: int,
     k: int,
@@ -969,6 +974,9 @@ def parallel_redundant_pair(
 @_equation("EQ-SYS-MKV-007")
 @_source("REF-RAUSAND-HOYLAND-2004", where=None, relation="background")
 @_source("REF-TRIVEDI-2002", where=None, relation="background")
+@_scientific_method(
+    "uncertis.standby_system", operation="engineering.systems.redundancy_markov_model"
+)
 def standby_system(
     spares: int,
     failure_rate: float,
@@ -1095,6 +1103,9 @@ def standby_system(
 @_equation("EQ-SYS-MKV-007")
 @_source("REF-RAUSAND-HOYLAND-2004", where=None, relation="background")
 @_source("REF-TRIVEDI-2002", where=None, relation="background")
+@_scientific_method(
+    "uncertis.load_sharing_pair", operation="engineering.systems.redundant_pair_model"
+)
 def load_sharing_pair(
     failure_rate: float,
     loaded_failure_rate: float,

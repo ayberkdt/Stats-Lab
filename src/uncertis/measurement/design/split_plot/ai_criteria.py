@@ -52,6 +52,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import RandomStream, require_finite_real, resolve_stream
 from uncertis.core._checks import count_at_least as _positive_int
@@ -594,6 +595,10 @@ def _exchange_loss(
         "Describes coordinate exchange for D and gives the integrated variance "
         "criterion. This finite-level, multistart A/I/D search is an extension."
     ),
+)
+@_scientific_method(
+    "uncertis.split_plot_criterion_exchange",
+    operation="measurement.design.split_plot_optimal_design",
 )
 def split_plot_criterion_exchange(
     plot_sizes: Sequence[int],

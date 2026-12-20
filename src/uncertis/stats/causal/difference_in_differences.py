@@ -40,6 +40,7 @@ from dataclasses import dataclass, field
 from typing import Literal
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.numerics.linalg import Matrix, Vector, as_matrix, as_vector
 from uncertis.stats.causal.double_ml import _wald_interval
@@ -100,6 +101,9 @@ class DifferenceInDifferencesResult:
     review="locator_checked",
     relation="background",
     note="Locator read in the archived arXiv copy.",
+)
+@_scientific_method(
+    "uncertis.did_two_by_two", operation="stats.causal.difference_in_differences"
 )
 def did_two_by_two(
     outcome_pre: Iterable[object],
@@ -546,6 +550,9 @@ def _groups(
     review="locator_checked",
     relation="background",
     note="Locator read in the archived arXiv copy.",
+)
+@_scientific_method(
+    "uncertis.group_time_effects", operation="stats.causal.difference_in_differences"
 )
 def group_time_effects(
     outcomes: Iterable[Iterable[object]],

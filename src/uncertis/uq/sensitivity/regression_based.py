@@ -39,6 +39,7 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, replace
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import require_finite_real
@@ -413,6 +414,10 @@ def _notes(
 @_source("REF-IMAN-CONOVER-1979", where=None, relation="background")
 @_source("REF-MONTGOMERY-PECK-VINING-2021", where="Chapter 3", relation="background")
 @_source("REF-SALTELLI-2008", where="Chapter 1", relation="background")
+@_scientific_method(
+    "uncertis.regression_sensitivity",
+    operation="uq.sensitivity.regression_coefficients",
+)
 def regression_sensitivity(
     inputs: Sequence[Sequence[float]],
     output: Sequence[float],

@@ -62,6 +62,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import RandomStream, require_finite_real, resolve_stream
 from uncertis.core._checks import count_at_least as _positive_int
@@ -146,6 +147,10 @@ def split_plot_e_criterion(
         "Substitution of a specified coefficient contrast is an implementation "
         "specialization."
     ),
+)
+@_scientific_method(
+    "uncertis.split_plot_c_criterion",
+    operation="measurement.design.split_plot_variance_criterion",
 )
 def split_plot_c_criterion(
     plots: Plots,
@@ -252,6 +257,10 @@ class SplitPlotGResult:
         "Gives the pointwise prediction variance integrand. Maximizing that "
         "variance across the design region is a separate criterion."
     ),
+)
+@_scientific_method(
+    "uncertis.split_plot_g_criterion",
+    operation="measurement.design.split_plot_prediction_criterion",
 )
 def split_plot_g_criterion(
     plots: Plots,

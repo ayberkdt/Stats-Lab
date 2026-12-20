@@ -58,6 +58,7 @@ from dataclasses import dataclass
 from statistics import NormalDist
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
 from uncertis.numerics.optimize import brent_root
@@ -437,6 +438,10 @@ class ExponentialOotFit:
 
 
 @_equation("EQ-MEAS-TRC-022")
+@_scientific_method(
+    "uncertis.fit_exponential_oot",
+    operation="measurement.traceability.exponential_time_fit",
+)
 def fit_exponential_oot(records: Sequence[OotRecord]) -> ExponentialOotFit:
     """Fit the shape-one Weibull (exponential) law in closed form.
 
@@ -497,6 +502,10 @@ class WeibullIntervalRecommendation:
 
 @_equation("EQ-MEAS-TRC-003")
 @_equation("EQ-MEAS-TRC-023")
+@_scientific_method(
+    "uncertis.weibull_interval",
+    operation="measurement.traceability.recalibration_interval_recommendation",
+)
 def weibull_interval(
     fit: WeibullOotFit,
     target: float,
@@ -606,6 +615,10 @@ class CostModel:
 
 
 @_equation("EQ-MEAS-TRC-024")
+@_scientific_method(
+    "uncertis.weibull_cost_rate",
+    operation="measurement.traceability.recalibration_cost_rate",
+)
 def weibull_cost_rate(
     interval: float, eta: float, beta: float, cost: CostModel
 ) -> float:

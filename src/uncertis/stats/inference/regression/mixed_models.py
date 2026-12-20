@@ -58,6 +58,7 @@ from statistics import NormalDist
 from typing import Literal
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core._dense import symmetric_part as _symmetrized
 from uncertis.core._dense import zeros as _dense_zero
@@ -1440,7 +1441,13 @@ def _check_terms(
 @_source("REF-BATES-ETAL-2015", where="Sections 2-3", relation="background")
 @_source("REF-HENDERSON-1975", where=None, relation="background")
 @_source("REF-KUZNETSOVA-ETAL-2017", where="Section 3", relation="background")
-@_source("REF-PATTERSON-THOMPSON-1971", where=None, relation="background")
+@_source(
+    "REF-PATTERSON-THOMPSON-1971",
+    where="Section 3, Eq. (8)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived copy saved by hand.",
+)
 def fit_linear_mixed_model(
     design: DesignMatrix | Iterable[Iterable[object]],
     response: Iterable[object],
@@ -1495,7 +1502,7 @@ def fit_linear_mixed_model(
 
     References:
         [REF-BATES-ETAL-2015, Sections 2-3], [REF-KUZNETSOVA-ETAL-2017],
-        [REF-PATTERSON-THOMPSON-1971], [REF-HENDERSON-1975].
+        [REF-PATTERSON-THOMPSON-1971, Section 3, Eq. (8)], [REF-HENDERSON-1975].
 
     """
     if method not in ("REML", "ML"):
@@ -2180,6 +2187,10 @@ def _refit(fit: LinearMixedModelResult, response: Vector) -> LinearMixedModelRes
 @_source("REF-EFRON-TIBSHIRANI-1993", where="Chapter 6", relation="background")
 @_source("REF-SELF-LIANG-1987", where=None, relation="background")
 @_source("REF-STRAM-LEE-1994", where=None, relation="background")
+@_scientific_method(
+    "uncertis.mixed_model_likelihood_ratio_test",
+    operation="stats.inference.nested_model_comparison",
+)
 def mixed_model_likelihood_ratio_test(
     reduced: LinearMixedModelResult,
     full: LinearMixedModelResult,

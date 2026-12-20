@@ -50,6 +50,7 @@ from dataclasses import dataclass, replace
 from operator import itemgetter
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import require_finite_real
@@ -391,6 +392,9 @@ def _target_values(
 @_source("REF-MARREL-CHABRIDON-2021", where=None, relation="background")
 @_source("REF-PHIPSON-SMYTH-2010", where=None, relation="background")
 @_source("REF-SONG-ETAL-2012", where=None, relation="background")
+@_scientific_method(
+    "uncertis.hsic_indices", operation="uq.sensitivity.hsic_independence"
+)
 def hsic_indices(
     inputs: Sequence[Sequence[float]],
     output: Sequence[float],

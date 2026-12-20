@@ -30,6 +30,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.measurement.estimation._shared import matrix as _matrix
 from uncertis.numerics.linalg import (
@@ -168,6 +169,10 @@ class FusionResult:
 
 @_equation("EQ-MEAS-FUS-001")
 @_source("REF-BAR-SHALOM-LI-KIRUBARAJAN-2001", where=None, relation="background")
+@_scientific_method(
+    "uncertis.fuse_independent",
+    operation="measurement.estimation.independent_information_fusion",
+)
 def fuse_independent(
     estimates: Sequence[Sequence[float]],
     covariances: Sequence[Sequence[Sequence[float]]],
@@ -270,6 +275,10 @@ def _ci_gradient(a: Matrix, b: Matrix, weight: float, objective: str) -> float:
 @_equation("EQ-MEAS-FUS-002")
 @_equation("EQ-MEAS-FUS-003")
 @_source("REF-JULIER-UHLMANN-1997", where=None, relation="background")
+@_scientific_method(
+    "uncertis.covariance_intersection",
+    operation="measurement.estimation.unknown_correlation_fusion",
+)
 def covariance_intersection(
     mean1: Sequence[float],
     covariance1: Sequence[Sequence[float]],
@@ -417,6 +426,10 @@ def _positive(value: float, name: str) -> float:
 
 @_equation("EQ-MEAS-FUS-004")
 @_source("REF-BAR-SHALOM-LI-KIRUBARAJAN-2001", where=None, relation="background")
+@_scientific_method(
+    "uncertis.random_walk_steady_state",
+    operation="measurement.estimation.steady_state_random_walk",
+)
 def random_walk_steady_state(q: float, r: float) -> RandomWalkSteadyState:
     """Return the closed-form steady state of ``x' = x + w``, ``z = x + v``.
 
@@ -446,6 +459,10 @@ def random_walk_steady_state(q: float, r: float) -> RandomWalkSteadyState:
 
 @_equation("EQ-MEAS-FUS-004")
 @_source("REF-BAR-SHALOM-LI-KIRUBARAJAN-2001", where=None, relation="background")
+@_scientific_method(
+    "uncertis.random_walk_riccati",
+    operation="measurement.estimation.steady_state_random_walk",
+)
 def random_walk_riccati(
     q: float,
     r: float,
@@ -666,6 +683,10 @@ def fisher_information(
 
 @_equation("EQ-MEAS-FUS-005")
 @_source("REF-RAUE-ETAL-2009", where=None, relation="background")
+@_scientific_method(
+    "uncertis.fusion.identifiability_report",
+    operation="measurement.estimation.local_identifiability",
+)
 def identifiability_report(
     jacobian: Sequence[Sequence[float]],
     covariance: Sequence[Sequence[float]] | None = None,
@@ -730,6 +751,10 @@ def identifiability_report(
 @_equation("EQ-MEAS-FUS-006")
 @_source("REF-BRYNJARSDOTTIR-OHAGAN-2014", where=None, relation="background")
 @_source("REF-KENNEDY-OHAGAN-2001", where=None, relation="background")
+@_scientific_method(
+    "uncertis.offset_intercept_jacobian",
+    operation="measurement.estimation.offset_design_matrix",
+)
 def offset_intercept_jacobian(readings: int, *, anchor: bool = False) -> Matrix:
     """Return the Jacobian of ``z_i = c + b + e_i`` with respect to ``(c, b)``.
 

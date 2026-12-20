@@ -47,6 +47,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core._dense import dot as _dot
 from uncertis.core._dense import hypot_norm as _norm
@@ -686,6 +687,10 @@ class RegularizedFactorization:
         "operator. Reusing the stored factor is an implementation choice."
     ),
 )
+@_scientific_method(
+    "uncertis.regularized_factorization",
+    operation="inverse.linear.regularized_solution",
+)
 def regularized_factorization(
     problem: LinearInverseProblem,
     regularization: float,
@@ -865,6 +870,9 @@ def _upper_inverse(upper: Matrix) -> list[list[float]]:
         "Gives the Tikhonov objective and the linear inverse and influence "
         "operators in GCV. The covariance analysis needs its own support."
     ),
+)
+@_scientific_method(
+    "uncertis.linear_estimator_analysis", operation="inverse.linear.estimator_analysis"
 )
 def linear_estimator_analysis(
     problem: LinearInverseProblem,
@@ -1057,6 +1065,10 @@ def _rmatvec(matrix: Sequence[Sequence[float]], vector: Sequence[float]) -> list
     ),
 )
 @_source("REF-LAWSON-HANSON-1995", where=None, relation="background")
+@_scientific_method(
+    "uncertis.equality_constrained_least_squares",
+    operation="inverse.linear.constrained_least_squares",
+)
 def equality_constrained_least_squares(
     operator: LinearOperator | Sequence[Sequence[float]],
     data: Sequence[float],
@@ -1494,6 +1506,10 @@ class TotalLeastSquaresSolution:
 @_equation("EQ-INV-LIN-006")
 @_source("REF-GOLUB-VANLOAN-1980", where=None, relation="background")
 @_source("REF-VAN-HUFFEL-VANDEWALLE-1991", where=None, relation="background")
+@_scientific_method(
+    "uncertis.total_least_squares",
+    operation="inverse.linear.errors_in_variables_solution",
+)
 def total_least_squares(
     matrix: Sequence[Sequence[float]],
     data: Sequence[float],

@@ -24,6 +24,7 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass, replace
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core._dense import zeros as _zeros
 from uncertis.core.random_streams import RandomStream, resolve_stream
@@ -203,6 +204,10 @@ def _run_gaussian_filter(
         "The optimizer and parameter constraints are local to the "
         "implementation."
     ),
+)
+@_scientific_method(
+    "uncertis.fit_state_space_mle",
+    operation="inverse.filtering.state_space_maximum_likelihood",
 )
 def fit_state_space_mle(
     builder: ModelBuilder,
@@ -389,6 +394,10 @@ class EMResult:
     ),
 )
 @_source("REF-SHUMWAY-STOFFER-1982", where=None, relation="background")
+@_scientific_method(
+    "uncertis.smoothed_lag_one_covariances",
+    operation="inverse.filtering.lag_one_smoothed_covariance",
+)
 def smoothed_lag_one_covariances(smoother: SmootherResult) -> tuple[Matrix, ...]:
     """Return ``Cov(x_k, x_(k-1) | y_1:T)`` for ``k = 1..T``.
 

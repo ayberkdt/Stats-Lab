@@ -34,6 +34,7 @@ from fractions import Fraction
 from statistics import NormalDist
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 
 #: Guard digits carried beyond the requested precision.
@@ -1583,6 +1584,9 @@ def reference_regularized_beta(
     review="locator_checked",
     relation="background",
 )
+@_scientific_method(
+    "uncertis.exact_regularized_beta", operation="numerics.reference.regularized_beta"
+)
 def exact_regularized_beta(x: RealInput, a: int, b: int) -> Fraction:
     """Return ``I_x(a, b)`` exactly for positive integer shapes.
 
@@ -1640,6 +1644,9 @@ def exact_regularized_beta(x: RealInput, a: int, b: int) -> Fraction:
     review="locator_checked",
     relation="background",
     note="Documented behavior of directly called math primitives.",
+)
+@_scientific_method(
+    "uncertis.ulp_error", operation="numerics.reference.float_accuracy_measure"
 )
 def ulp_error(value: float, reference: Decimal) -> float:
     """Return ``|value - reference|`` in units in the last place of the reference.

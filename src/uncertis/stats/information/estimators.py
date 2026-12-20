@@ -22,6 +22,7 @@ from collections.abc import Iterable, Sequence
 from typing import Literal
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
 from uncertis.numerics import digamma
@@ -239,6 +240,9 @@ def kozachenko_leonenko_entropy(
     review="equation_read",
     relation="background",
     note="Locator read in the archived arXiv copy.",
+)
+@_scientific_method(
+    "uncertis.ksg_mutual_information", operation="stats.information.mutual_information"
 )
 def ksg_mutual_information(
     x: Iterable[object],

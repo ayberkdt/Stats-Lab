@@ -15,6 +15,7 @@ from dataclasses import dataclass
 from typing import Literal
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import coerce_finite_sample
 from uncertis.core._checks import clamp_probability
@@ -108,6 +109,10 @@ def _check_method(method: object) -> RankMethod:
 @_equation("EQ-INF-MWU-001")
 @_source("REF-HOLLANDER-WOLFE-CHICKEN-2014", where="Chapter 4", relation="background")
 @_source("REF-MANN-WHITNEY-1947", where=None, relation="background")
+@_scientific_method(
+    "uncertis.mann_whitney_u_distribution",
+    operation="stats.inference.rank_statistic_null_distribution",
+)
 def mann_whitney_u_distribution(first_size: int, second_size: int) -> tuple[int, ...]:
     """Return the exact null counts of the Mann-Whitney ``U`` statistic.
 
@@ -152,6 +157,10 @@ def mann_whitney_u_distribution(first_size: int, second_size: int) -> tuple[int,
 @_equation("EQ-INF-WSR-001")
 @_source("REF-HOLLANDER-WOLFE-CHICKEN-2014", where="Chapter 3", relation="background")
 @_source("REF-WILCOXON-1945", where=None, relation="background")
+@_scientific_method(
+    "uncertis.signed_rank_distribution",
+    operation="stats.inference.rank_statistic_null_distribution",
+)
 def signed_rank_distribution(size: int) -> tuple[int, ...]:
     """Return the exact null counts of the Wilcoxon signed-rank sum ``W+``.
 

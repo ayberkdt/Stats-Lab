@@ -68,6 +68,7 @@ from dataclasses import dataclass
 from typing import Literal
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core._checks import integer_at_least as _count
 from uncertis.core._checks import non_negative_real as _non_negative
@@ -213,6 +214,10 @@ class GyroStarTrackerModel:
         "matching exact discretization of this gyro-bias noise model was "
         "located."
     ),
+)
+@_scientific_method(
+    "uncertis.attitude_process_noise",
+    operation="engineering.attitude.discrete_process_noise",
 )
 def attitude_process_noise(model: GyroStarTrackerModel) -> Matrix:
     """Return the exact discretised process noise of the two-state model.
@@ -400,6 +405,10 @@ def _from_predicted(
         "algebraic problem. This two-state closed form is an "
         "application-specific derivation."
     ),
+)
+@_scientific_method(
+    "uncertis.steady_state_attitude_closed_form",
+    operation="engineering.attitude.steady_state_covariance",
 )
 def steady_state_attitude_closed_form(
     model: GyroStarTrackerModel,
@@ -797,6 +806,9 @@ def simulate_attitude_error(
         "measurement model used by this simulation."
     ),
 )
+@_scientific_method(
+    "uncertis.simulate_gyro_rate", operation="engineering.attitude.gyro_rate_simulation"
+)
 def simulate_gyro_rate(
     sigma_v: float,
     sigma_u: float,
@@ -886,6 +898,10 @@ class AllanResult:
 
 
 @_equation("EQ-AERO-ATT-004")
+@_scientific_method(
+    "uncertis.overlapping_allan_deviation",
+    operation="measurement.allan.overlapping_deviation",
+)
 def overlapping_allan_deviation(
     rates: Sequence[float],
     dt: float,
@@ -970,6 +986,9 @@ def overlapping_allan_deviation(
 
 
 @_equation("EQ-AERO-ATT-005")
+@_scientific_method(
+    "uncertis.allan_model_variance", operation="measurement.allan.model_variance"
+)
 def allan_model_variance(
     sigma_v: float, sigma_u: float, dt: float, cluster_size: int
 ) -> float:
@@ -1648,6 +1667,10 @@ class GradeRequirementResult:
 
 @_equation("EQ-AERO-ATT-007")
 @_equation("EQ-AERO-ATT-009")
+@_scientific_method(
+    "uncertis.grade_requirement_probability",
+    operation="engineering.attitude.requirement_probability",
+)
 def grade_requirement_probability(
     grades: SensorGrades,
     dt: float,

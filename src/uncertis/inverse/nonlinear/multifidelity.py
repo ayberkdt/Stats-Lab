@@ -105,6 +105,7 @@ from itertools import product
 from typing import Literal, Protocol
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core._dense import hypot_norm as _norm2
 from uncertis.core.random_streams import RandomStream, resolve_stream
@@ -335,6 +336,10 @@ def measure_cost_model(
 
 
 @_equation("EQ-INV-MFX-001")
+@_scientific_method(
+    "uncertis.fine_equivalent_cost",
+    operation="inverse.multifidelity.fine_equivalent_work",
+)
 def fine_equivalent_cost(
     fine_evaluations: int, coarse_evaluations: int, model: CostModel
 ) -> float:
@@ -371,6 +376,10 @@ def fine_equivalent_cost(
 
 
 @_equation("EQ-INV-MFX-002")
+@_scientific_method(
+    "uncertis.cost_normalised_ess",
+    operation="inverse.multifidelity.cost_normalised_sample_size",
+)
 def cost_normalised_ess(effective_samples: float, cost: float) -> float:
     """Return the effective sample size per cost unit.
 
@@ -527,6 +536,10 @@ class ApproximationErrorCostReport:
 
 @_equation("EQ-INV-MFX-003")
 @_source("REF-KAIPIO-SOMERSALO-2007", where=None, relation="background")
+@_scientific_method(
+    "uncertis.approximation_error_cost",
+    operation="inverse.multifidelity.setup_cost_accounting",
+)
 def approximation_error_cost(
     error_model: ApproximationErrorModel,
     model: CostModel,
@@ -860,6 +873,10 @@ def _checked_log_target(function: object) -> LogFunction:
         "tail-sensitive fine-model acquisition procedure is outside this "
         "attribution."
     ),
+)
+@_scientific_method(
+    "uncertis.active_surrogate_posterior",
+    operation="inverse.surrogate.active_refinement",
 )
 def active_surrogate_posterior(
     log_target: LogFunction,
@@ -1564,6 +1581,10 @@ def multilevel_mcmc(
     where="Section 1.3 (allocation across levels)",
     review="locator_checked",
     relation="background",
+)
+@_scientific_method(
+    "uncertis.multilevel_sample_allocation",
+    operation="inverse.multifidelity.level_sample_allocation",
 )
 def multilevel_sample_allocation(
     result: MultilevelMCMCResult, target_variance: float

@@ -10,6 +10,7 @@ import math
 import sys
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.validation import require_finite_real
 
@@ -95,6 +96,9 @@ def _even_power_series(coefficients: tuple[float, ...], inverse_square: float) -
         "which can be evaluated after cancelling the leading logarithm."
     ),
 )
+@_scientific_method(
+    "uncertis.log_minus_digamma", operation="numerics.special.digamma_difference"
+)
 def log_minus_digamma(x: float) -> float:
     """Return ``log x - psi(x)`` without cancellation for large ``x``.
 
@@ -174,6 +178,9 @@ def digamma(x: float) -> float:
     review="equation_read",
     relation="background",
     note="Shift recurrence and asymptotic form.",
+)
+@_scientific_method(
+    "uncertis.trigamma", operation="numerics.special.polygamma_function"
 )
 def trigamma(x: float) -> float:
     """Return ``psi'(x)`` for ``x > 0``.

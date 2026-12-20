@@ -89,6 +89,7 @@ from dataclasses import dataclass
 from itertools import combinations
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.engineering.risk.regions.ellipsoid import _spd, _vector
 from uncertis.engineering.risk.regions.polyhedron import (
@@ -116,6 +117,9 @@ _VERTEX_TOLERANCE = 1e-9
 
 
 @_equation("EQ-MEAS-CONF-100")
+@_scientific_method(
+    "uncertis.inset_polyhedron", operation="engineering.risk.region_inset"
+)
 def inset_polyhedron(region: Polyhedron, distance: float) -> Polyhedron:
     """Return the polyhedron with every face moved inward by a distance.
 
@@ -256,6 +260,9 @@ def _is_bounded(rows: Sequence[Vec], k: int, limit: int) -> bool:
 
 
 @_equation("EQ-MEAS-CONF-102")
+@_scientific_method(
+    "uncertis.polyhedron_vertices", operation="engineering.risk.region_vertices"
+)
 def polyhedron_vertices(
     region: Polyhedron, *, max_subsets: int = 200_000
 ) -> tuple[Vec, ...]:
@@ -521,6 +528,9 @@ def _spread(error: float, slope: float) -> float:
         "Acceptance is adjusted to target a global consumer risk; the "
         "polyhedral solver is local."
     ),
+)
+@_scientific_method(
+    "uncertis.polyhedron_guard_band", operation="engineering.risk.guard_band_scale"
 )
 def polyhedron_guard_band(
     tolerance: Polyhedron,

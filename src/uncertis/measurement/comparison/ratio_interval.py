@@ -40,6 +40,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis.core.validation import require_probability
 from uncertis.measurement.comparison.noninferiority import _check_counts, _pmf_vector
 from uncertis.measurement.comparison.noninferiority_ratio import _ratio_z
@@ -305,6 +306,10 @@ class RatioCoverage:
 
 
 @_equation("EQ-MEAS-INT-071")
+@_scientific_method(
+    "uncertis.ratio_interval_coverage",
+    operation="measurement.comparison.ratio_of_proportions_coverage",
+)
 def ratio_interval_coverage(
     n1: int,
     n2: int,

@@ -83,6 +83,7 @@ from dataclasses import dataclass
 from typing import Literal
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core._checks import positive_real as _positive
 from uncertis.core._dense import infinity_norm as _infinity_norm
@@ -2628,6 +2629,10 @@ class IdentifiabilityReport:
 
 
 @_equation("EQ-INV-THERM-007")
+@_scientific_method(
+    "uncertis.thermal_network.identifiability_report",
+    operation="inverse.identification.identifiability_diagnosis",
+)
 def identifiability_report(laplace: ThermalLaplace) -> IdentifiabilityReport:
     """Summarize identifiability from a Laplace posterior.
 

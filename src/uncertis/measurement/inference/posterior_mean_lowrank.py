@@ -93,6 +93,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
 from uncertis.measurement.inference._shared import (
@@ -655,6 +656,10 @@ def _square(matrix: Sequence[Sequence[float]], name: str) -> Matrix:
     ),
 )
 @_source("REF-SPANTINI-ETAL-2015", where="Remark 4", relation="background")
+@_scientific_method(
+    "uncertis.posterior_mean_low_rank",
+    operation="inverse.linear.low_rank_posterior_mean",
+)
 def posterior_mean_low_rank(
     forward: Sequence[Sequence[float]],
     noise_covariance: Sequence[Sequence[float]],

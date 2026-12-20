@@ -36,6 +36,7 @@ from dataclasses import dataclass
 from typing import Generic, Literal, TypeVar
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.validation import (
     require_finite_real,
@@ -97,6 +98,9 @@ class EMResult(Generic[ParameterT]):
 @_source("REF-DEMPSTER-LAIRD-RUBIN-1977", where=None, relation="background")
 @_source("REF-MCLACHLAN-KRISHNAN-2008", where=None, relation="background")
 @_source("REF-WU-1983", where=None, relation="background")
+@_scientific_method(
+    "uncertis.expectation_maximization", operation="stats.inference.latent_variable_fit"
+)
 def expectation_maximization(
     initial: ParameterT,
     e_step: Callable[[ParameterT], tuple[StatisticsT, float]],
@@ -354,6 +358,10 @@ def _checked_intervals(
 @_source("REF-DEMPSTER-LAIRD-RUBIN-1977", where=None, relation="background")
 @_source("REF-JKB-1994", where="Chapter 13", relation="background")
 @_source("REF-MCLACHLAN-KRISHNAN-2008", where=None, relation="background")
+@_scientific_method(
+    "uncertis.fit_censored_normal",
+    operation="stats.inference.censored_normal_estimation",
+)
 def fit_censored_normal(
     intervals: Iterable[tuple[float, float]],
     *,

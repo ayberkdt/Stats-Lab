@@ -19,6 +19,7 @@ from dataclasses import dataclass
 from enum import StrEnum
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis.core.validation import require_finite_real
 
 __all__ = ["TimeScale", "TimeStamp", "convert_timestamp", "elapsed_seconds"]
@@ -75,6 +76,9 @@ class TimeStamp:
 
 
 @_equation("EQ-MEAS-TIME-001")
+@_scientific_method(
+    "uncertis.elapsed_seconds", operation="measurement.time.elapsed_interval"
+)
 def elapsed_seconds(later: TimeStamp, earlier: TimeStamp) -> float:
     """Return ``later - earlier`` in seconds for two compatible timestamps.
 

@@ -58,6 +58,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
 from uncertis.core._checks import count_at_least as _count
@@ -296,6 +297,9 @@ def lbow_bet(
     relation="background",
     note="The passage maximizes the lower bound over a single hindsight bet.",
 )
+@_scientific_method(
+    "uncertis.lbow_hindsight_bet", operation="stats.inference.hindsight_optimal_bet"
+)
 def lbow_hindsight_bet(observations: Sequence[float], m: float) -> float:
     """Return the hindsight bet ``lambda^L`` printed after equation (46).
 
@@ -335,6 +339,10 @@ def lbow_hindsight_bet(observations: Sequence[float], m: float) -> float:
         "Gives the two wealth lower bounds used according to the sign of the "
         "centered sum."
     ),
+)
+@_scientific_method(
+    "uncertis.lbow_log_lower_bound",
+    operation="stats.inference.bounded_mean_log_lower_bound",
 )
 def lbow_log_lower_bound(bet: float, observations: Sequence[float], m: float) -> float:
     """Return the lower bound (45) or (46) on ``log prod (1 + lambda (X - m))``.
@@ -1262,6 +1270,10 @@ def _hull(values: Sequence[float], grid: int, threshold: float) -> tuple[float, 
         "The algorithm updates positive and negative boundary-based wealth "
         "paths."
     ),
+)
+@_scientific_method(
+    "uncertis.conbo_log_capital",
+    operation="stats.inference.bounded_mean_betting_process",
 )
 def conbo_log_capital(
     observations: Sequence[float],

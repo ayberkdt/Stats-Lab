@@ -26,6 +26,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
 from uncertis.numerics.linalg import householder_qr
@@ -116,6 +117,9 @@ def simplex_lattice(components: int, degree: int) -> tuple[Row, ...]:
 @_equation("EQ-MEAS-DOE-008")
 @_source("REF-CORNELL-2002", where=None, relation="background")
 @_source("REF-SCHEFFE-1958", where=None, relation="background")
+@_scientific_method(
+    "uncertis.simplex_centroid", operation="measurement.design.mixture_design_points"
+)
 def simplex_centroid(components: int) -> tuple[Row, ...]:
     """Return the simplex-centroid design.
 
@@ -145,6 +149,9 @@ def simplex_centroid(components: int) -> tuple[Row, ...]:
 
 @_equation("EQ-MEAS-DOE-008")
 @_source("REF-SCHEFFE-1958", where=None, relation="background")
+@_scientific_method(
+    "uncertis.check_mixture", operation="measurement.design.mixture_simplex_validation"
+)
 def check_mixture(rows: Sequence[Sequence[float]], *, tolerance: float = 1e-12) -> None:
     """Check that every row is a point of the simplex.
 

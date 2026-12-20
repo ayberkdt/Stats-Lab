@@ -486,7 +486,13 @@ class StructuredSupport:
         return StructuredValue(tuple(values), jacobian)
 
     @_equation("EQ-PPL-TRANSFORM-005")
-    @_source("REF-STAN-FUNCTIONS-REFERENCE-2-36", where=None, relation="background")
+    @_source(
+        "REF-STAN-FUNCTIONS-REFERENCE-2-36",
+        where='Section "Correlation Matrix Distributions"',
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (mc-stan.org).",
+    )
     @_source(
         "REF-STAN-REFERENCE-MANUAL-2-36",
         where='Section "Cholesky factors of correlation matrices"',

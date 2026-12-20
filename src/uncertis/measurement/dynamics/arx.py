@@ -53,6 +53,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
 from uncertis.measurement.signal.signal import _stable
@@ -196,6 +197,9 @@ def _check_orders(na: int, nb: int, delay: int) -> None:
         "the matrix-computations text."
     ),
 )
+@_scientific_method(
+    "uncertis.arx_regression", operation="measurement.dynamics.regression_design"
+)
 def arx_regression(
     y: Sequence[float],
     u: Sequence[float],
@@ -283,6 +287,9 @@ def arx_denominator_stable(a: Sequence[float]) -> bool:
     review="locator_checked",
     relation="background",
     note="Supports the linear fit after lagged regressors have been built.",
+)
+@_scientific_method(
+    "uncertis.arx_fit", operation="measurement.dynamics.linear_model_fit"
 )
 def arx_fit(
     y: Sequence[float],

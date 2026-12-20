@@ -35,6 +35,7 @@ from types import MappingProxyType
 from typing import Generic, TypeVar
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import (
@@ -312,6 +313,9 @@ def _variance(values: Sequence[float]) -> float:
 @_equation("EQ-MLAB-ADEMP-005")
 @_equation("EQ-MLAB-ADEMP-006")
 @_source("REF-MORRIS-WHITE-CROWTHER-2019", where="Table 6", relation="background")
+@_scientific_method(
+    "uncertis.performance_measures", operation="uq.simulation.estimator_performance"
+)
 def performance_measures(
     estimates: Sequence[float],
     truth: float,
@@ -782,6 +786,10 @@ def run_simulation_study(
 @_equation("EQ-MLAB-ADEMP-001")
 @_equation("EQ-MLAB-ADEMP-006")
 @_source("REF-MORRIS-WHITE-CROWTHER-2019", where="Table 6", relation="background")
+@_scientific_method(
+    "uncertis.repetitions_for_standard_error",
+    operation="uq.simulation.repetition_planning",
+)
 def repetitions_for_standard_error(
     measure: str, target_standard_error: float, *, pilot: float
 ) -> int:

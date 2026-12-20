@@ -47,6 +47,7 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
 from uncertis.measurement.signal.chain_stages import (
@@ -182,6 +183,9 @@ def _check_components(
 
 @_equation("EQ-MEAS-INST-001")
 @_equation("EQ-MEAS-INST-010")
+@_scientific_method(
+    "uncertis.quantized_code_law", operation="measurement.signal.quantized_reading_law"
+)
 def quantized_code_law(
     quantizer: Quantizer, level: float, components: Sequence[NoiseComponent]
 ) -> dict[int, float]:
@@ -269,6 +273,10 @@ def quantized_law_moments(
 
 @_equation("EQ-MEAS-INST-001")
 @_equation("EQ-MEAS-INST-010")
+@_scientific_method(
+    "uncertis.quantized_log_likelihood",
+    operation="measurement.signal.quantized_observation_likelihood",
+)
 def quantized_log_likelihood(
     quantizer: Quantizer,
     codes: Sequence[int],
@@ -319,6 +327,10 @@ def quantized_log_likelihood(
 
 
 @_equation("EQ-MEAS-INST-010")
+@_scientific_method(
+    "uncertis.simulate_quantized_codes",
+    operation="measurement.signal.quantized_observation_simulation",
+)
 def simulate_quantized_codes(
     quantizer: Quantizer,
     levels: Sequence[float],
@@ -362,6 +374,9 @@ def simulate_quantized_codes(
 @_equation("EQ-MEAS-INST-010")
 @_equation("EQ-MEAS-NOISE-007")
 @_equation("EQ-MEAS-NOISE-008")
+@_scientific_method(
+    "uncertis.noise_components", operation="measurement.signal.noise_mixture_components"
+)
 def noise_components(stage: ChainStage) -> tuple[NoiseComponent, ...]:
     """Return the normal components of a chain noise stage.
 

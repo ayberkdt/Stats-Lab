@@ -31,6 +31,7 @@ from dataclasses import dataclass
 from fractions import Fraction
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.validation import require_finite_real
 from uncertis.numerics.linalg import Vector
@@ -99,6 +100,10 @@ class ConformalRiskControlResult:
     review="equation_read",
     relation="background",
     note="Locator read in the archived arXiv copy.",
+)
+@_scientific_method(
+    "uncertis.conformal_risk_control",
+    operation="stats.conformal.risk_control_threshold",
 )
 def conformal_risk_control(
     losses: Sequence[Sequence[float]],

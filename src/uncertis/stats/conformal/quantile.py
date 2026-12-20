@@ -20,6 +20,7 @@ from collections.abc import Iterable
 from fractions import Fraction
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.validation import require_finite_real
 
@@ -76,6 +77,9 @@ def _check_size(size: int) -> int:
     relation="background",
 )
 @_source("REF-VOVK-GAMMERMAN-SHAFER-2005", where=None, relation="background")
+@_scientific_method(
+    "uncertis.conformal_rank", operation="stats.conformal.quantile_rank"
+)
 def conformal_rank(size: int, alpha: float) -> int:
     """Return the conformal order-statistic index ``k = ceil((1-alpha)(n+1))``.
 
@@ -111,6 +115,9 @@ def conformal_rank(size: int, alpha: float) -> int:
     review="equation_read",
     relation="background",
     note="Locator read in the archived arXiv copy.",
+)
+@_scientific_method(
+    "uncertis.lower_conformal_rank", operation="stats.conformal.quantile_rank"
 )
 def lower_conformal_rank(size: int, alpha: float) -> int:
     """Return ``floor(alpha (n + 1))``, the lower jackknife+ order index.
@@ -187,6 +194,9 @@ def conformal_quantile(scores: Iterable[float], alpha: float) -> float:
     where="Section 2.2, Theorem 2",
     review="locator_checked",
     relation="background",
+)
+@_scientific_method(
+    "uncertis.split_conformal_coverage", operation="stats.conformal.coverage_guarantee"
 )
 def split_conformal_coverage(size: int, alpha: float) -> float:
     """Return the marginal coverage ``k / (n + 1)`` of split conformal sets.

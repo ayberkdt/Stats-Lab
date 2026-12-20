@@ -40,6 +40,7 @@ from functools import reduce
 from operator import add, mul
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import require_finite_real
@@ -209,6 +210,10 @@ class GaussianProcessRegularization:
         " source provides no stated input-range based box matching these"
         " bounds."
     ),
+)
+@_scientific_method(
+    "uncertis.gaussian_process_log_parameter_bounds",
+    operation="uq.surrogates.gp_parameter_bounds",
 )
 def gaussian_process_log_parameter_bounds(
     points: Sequence[Sequence[float]],
@@ -983,6 +988,10 @@ def _assemble(
     review="equation_read",
     relation="background",
     note="Marginal likelihood and gradient.",
+)
+@_scientific_method(
+    "uncertis.gaussian_process_log_marginal_likelihood",
+    operation="uq.surrogates.gp_likelihood",
 )
 def gaussian_process_log_marginal_likelihood(
     points: Sequence[Sequence[float]],

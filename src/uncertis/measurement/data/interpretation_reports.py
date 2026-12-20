@@ -48,6 +48,7 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core._checks import nonempty_text as _text
 from uncertis.core.evidence_records import (
@@ -801,6 +802,10 @@ def _evidence(
 
 @_equation("EQ-MEAS-INT-009")
 @_source("REF-SCHUIRMANN-1987", where=None, relation="background")
+@_scientific_method(
+    "uncertis.interpretation_from_equivalence",
+    operation="measurement.data.interpretation_decision",
+)
 def interpretation_from_equivalence(
     record_id: str,
     objective: ScientificObjective,

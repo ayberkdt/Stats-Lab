@@ -79,6 +79,7 @@ from dataclasses import dataclass
 from typing import Literal
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core._checks import non_negative_real as _non_negative
 from uncertis.core._checks import positive_real as _positive
@@ -283,6 +284,10 @@ def _density_function(
 
 @_equation("EQ-AERO-ENTRY-002")
 @_source("REF-SUTTON-GRAVES-1971", where=None, relation="background")
+@_scientific_method(
+    "uncertis.sutton_graves_heat_flux",
+    operation="engineering.entry.stagnation_heat_flux",
+)
 def sutton_graves_heat_flux(
     density: float,
     speed: float,
@@ -510,6 +515,10 @@ def _erfc_inverse(p: float) -> float:
 @_equation("EQ-AERO-ENTRY-008")
 @_source("REF-SUTTON-BIBLARZ-2017", where=None, relation="background")
 @_source("REF-SUTTON-GRAVES-1971", where=None, relation="background")
+@_scientific_method(
+    "uncertis.heat_shield_sizing",
+    operation="engineering.entry.ablative_shield_thickness",
+)
 def heat_shield_sizing(
     shield: HeatShield,
     heat_load: float,
@@ -1723,6 +1732,9 @@ class EntryCorridor:
 @_equation("EQ-AERO-ENTRY-010")
 @_source("REF-ALLEN-EGGERS-1958", where=None, relation="background")
 @_source("REF-CURTIS-2014", where=None, relation="background")
+@_scientific_method(
+    "uncertis.entry_corridor", operation="engineering.entry.corridor_bounds"
+)
 def entry_corridor(
     vehicle: EntryVehicle,
     *,

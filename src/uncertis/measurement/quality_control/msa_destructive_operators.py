@@ -26,6 +26,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
 
@@ -127,6 +128,10 @@ class DestructiveOperatorStudy:
 @_equation("EQ-MEAS-MSA-043")
 @_equation("EQ-MEAS-MSA-044")
 @_source("REF-SEARLE-CASELLA-MCCULLOCH-1992", where=None, relation="background")
+@_scientific_method(
+    "uncertis.destructive_operator_study",
+    operation="measurement.quality_control.destructive_variance_components",
+)
 def destructive_operator_study(
     y: Sequence[Sequence[Sequence[float]]],
     *,

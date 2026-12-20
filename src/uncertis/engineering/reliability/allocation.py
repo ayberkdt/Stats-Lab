@@ -44,6 +44,7 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real, require_probability
 from uncertis.numerics.optimize import brent_root, minimize_bfgs
@@ -189,6 +190,10 @@ def _from_rates(
 @_equation("EQ-REL-ALLOC-001")
 @_source("REF-EBELING-1997", where=None, relation="background")
 @_source("REF-MIL-HDBK-338B-1998", where=None, relation="background")
+@_scientific_method(
+    "uncertis.equal_apportionment",
+    operation="engineering.reliability.target_allocation",
+)
 def equal_apportionment(
     target: float,
     units: int,
@@ -267,6 +272,9 @@ def _budget(target: float, mission_time: float) -> tuple[float, float]:
 @_equation("EQ-REL-ALLOC-002")
 @_source("REF-EBELING-1997", where=None, relation="background")
 @_source("REF-MIL-HDBK-338B-1998", where=None, relation="background")
+@_scientific_method(
+    "uncertis.arinc_allocation", operation="engineering.reliability.target_allocation"
+)
 def arinc_allocation(
     target: float,
     failure_rates: Sequence[float],
@@ -394,6 +402,10 @@ def agree_allocation(
 
 @_equation("EQ-REL-ALLOC-002")
 @_source("REF-MIL-HDBK-338B-1998", where=None, relation="background")
+@_scientific_method(
+    "uncertis.feasibility_of_objectives",
+    operation="engineering.reliability.target_allocation",
+)
 def feasibility_of_objectives(
     target: float,
     ratings: Sequence[Sequence[float]],

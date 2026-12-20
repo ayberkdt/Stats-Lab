@@ -28,6 +28,7 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.numerics import integrate
 from uncertis.stats.generative._common import Point, as_points, mean_and_standard_error
@@ -165,6 +166,10 @@ def _grid(low: float, high: float, count: int = 9) -> list[float]:
 
 @_equation("EQ-GEN-DIAG-001")
 @_source("REF-PIESSENS-QUADPACK-1983", where=None, relation="background")
+@_scientific_method(
+    "uncertis.quadrature_normalizing_constant",
+    operation="stats.estimation.normalizing_constant",
+)
 def quadrature_normalizing_constant(
     log_function: LogFunction,
     lower: object,
@@ -294,6 +299,10 @@ def quadrature_normalizing_constant(
         "target-to-proposal ratio. The code works in logs."
     ),
 )
+@_scientific_method(
+    "uncertis.importance_normalizing_constant",
+    operation="stats.estimation.normalizing_constant",
+)
 def importance_normalizing_constant(
     log_function: LogFunction,
     samples: object,
@@ -376,6 +385,9 @@ def mean_log_likelihood(log_density: LogFunction, data: object) -> SampleMean:
 @_equation("EQ-GEN-DIAG-003")
 @_source("REF-COVER-THOMAS-2006", where="Section 2.3", relation="background")
 @_source("REF-PAPAMAKARIOS-ETAL-2021", where="Section 2.3.1", relation="background")
+@_scientific_method(
+    "uncertis.kl_divergence_estimate", operation="stats.information.kl_divergence"
+)
 def kl_divergence_estimate(
     log_p: LogFunction, log_q: LogFunction, samples: object
 ) -> SampleMean:

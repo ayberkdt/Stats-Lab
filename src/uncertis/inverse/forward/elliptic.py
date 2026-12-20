@@ -34,6 +34,7 @@ from itertools import islice
 from typing import Protocol
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 
 _LOG_K_LIMIT = 345.0
@@ -1039,6 +1040,9 @@ class EllipticDiffusion1D:
 
 @_equation("EQ-INV-PDE-008")
 @_source("REF-KAIPIO-SOMERSALO-2007", where=None, relation="background")
+@_scientific_method(
+    "uncertis.adjoint_gradient", operation="inverse.forward.misfit_gradient"
+)
 def adjoint_gradient(
     model: _ForwardLike,
     x: Sequence[float],

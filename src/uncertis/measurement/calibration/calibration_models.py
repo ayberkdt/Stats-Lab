@@ -55,6 +55,7 @@ from dataclasses import dataclass
 from statistics import NormalDist
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import RandomStream, require_finite_real, resolve_stream
 from uncertis.core._scalar import logistic as _sigmoid
@@ -184,6 +185,10 @@ class InformationCriteria:
 @_source("REF-AKAIKE-1974", where=None, relation="background")
 @_source("REF-HURVICH-TSAI-1989", where=None, relation="background")
 @_source("REF-SCHWARZ-1978", where=None, relation="background")
+@_scientific_method(
+    "uncertis.calibration_models.information_criteria",
+    operation="stats.inference.model_selection",
+)
 def information_criteria(
     chi_square: float, n_observations: int, n_parameters: int
 ) -> InformationCriteria:
@@ -221,6 +226,10 @@ def information_criteria(
 
 
 @_equation("EQ-MEAS-CAL-006")
+@_scientific_method(
+    "uncertis.chi_square_from_rmsr",
+    operation="measurement.calibration.residual_sum_of_squares",
+)
 def chi_square_from_rmsr(rmsr: float, n_observations: int, n_parameters: int) -> float:
     """Return ``chi^2 = RMSR^2 (N - k)`` from a root-mean-square residual.
 
@@ -310,6 +319,9 @@ def _binary_exponent(values: Sequence[float]) -> int:
 
 
 @_equation("EQ-MEAS-CAL-007")
+@_scientific_method(
+    "uncertis.polygon_area", operation="numerics.geometry.enclosed_area"
+)
 def polygon_area(points: Sequence[tuple[float, float]]) -> ClosedCurveArea:
     """Return the shoelace area of a closed polygon with its orientation.
 
@@ -363,6 +375,9 @@ def polygon_area(points: Sequence[tuple[float, float]]) -> ClosedCurveArea:
 
 
 @_equation("EQ-MEAS-CAL-007")
+@_scientific_method(
+    "uncertis.fourier_curve_area", operation="numerics.geometry.enclosed_area"
+)
 def fourier_curve_area(
     x_cos: Sequence[float],
     x_sin: Sequence[float],
@@ -851,6 +866,10 @@ class CoefficientTest:
         " located."
     ),
 )
+@_scientific_method(
+    "uncertis.polynomial_coefficient_tests",
+    operation="measurement.calibration.coefficient_significance_tests",
+)
 def polynomial_coefficient_tests(
     fit: PolynomialCalibration,
 ) -> tuple[CoefficientTest, ...]:
@@ -904,6 +923,10 @@ class NestedFTest:
 
 
 @_equation("EQ-MEAS-CAL-009")
+@_scientific_method(
+    "uncertis.polynomial_degree_tests",
+    operation="measurement.calibration.nested_degree_f_tests",
+)
 def polynomial_degree_tests(
     x: Sequence[float],
     z: Sequence[float],
@@ -955,6 +978,10 @@ def polynomial_degree_tests(
 
 @_equation("EQ-MEAS-CAL-009")
 @_source("REF-BRENT-1973", where=None, relation="background")
+@_scientific_method(
+    "uncertis.real_polynomial_roots",
+    operation="measurement.calibration.polynomial_real_roots",
+)
 def real_polynomial_roots(coefficients: Sequence[float]) -> tuple[float, ...]:
     """Return the real roots of ``sum_k c_k t^k`` in ascending order.
 
@@ -1185,6 +1212,10 @@ class PoissonJeffreysPosterior:
         "half and rate equal to the number of Poisson observations."
     ),
 )
+@_scientific_method(
+    "uncertis.poisson_jeffreys_posterior",
+    operation="stats.inference.poisson_rate_posterior",
+)
 def poisson_jeffreys_posterior(
     values: Sequence[int],
     frequencies: Sequence[int],
@@ -1259,6 +1290,9 @@ class PoissonGoodnessOfFit:
 
 
 @_equation("EQ-MEAS-CAL-010")
+@_scientific_method(
+    "uncertis.poisson_goodness_of_fit", operation="stats.inference.goodness_of_fit"
+)
 def poisson_goodness_of_fit(
     values: Sequence[int],
     frequencies: Sequence[int],

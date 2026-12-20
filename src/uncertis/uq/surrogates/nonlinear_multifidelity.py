@@ -65,6 +65,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import require_finite_real
@@ -227,6 +228,9 @@ class _ActiveKernel(Kernel):
 
 @_equation("EQ-SUR-NARGP-002")
 @_source("REF-PERDIKARIS-ETAL-2017", where=None, relation="background")
+@_scientific_method(
+    "uncertis.nargp_kernel", operation="uq.surrogate.multifidelity_kernel"
+)
 def nargp_kernel(
     dimension: int,
     *,
@@ -752,6 +756,7 @@ def _fit_best_start(
         "conditioning across fidelity levels."
     ),
 )
+@_scientific_method("uncertis.fit_nargp", operation="uq.surrogate.multifidelity_fit")
 def fit_nargp(
     designs: Sequence[Sequence[Sequence[float]]],
     responses: Sequence[Sequence[float]],
@@ -907,6 +912,9 @@ class NargpValidation:
 @_equation("EQ-SUR-NARGP-007")
 @_source("REF-BASTOS-OHAGAN-2009", where=None, relation="background")
 @_source("REF-PERDIKARIS-ETAL-2017", where=None, relation="background")
+@_scientific_method(
+    "uncertis.validate_nargp", operation="uq.surrogate.emulator_validation"
+)
 def validate_nargp(
     model: NonlinearMultiFidelityGP,
     points: Sequence[Sequence[float]],

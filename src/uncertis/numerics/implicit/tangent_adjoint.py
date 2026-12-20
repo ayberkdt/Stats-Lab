@@ -96,6 +96,7 @@ from dataclasses import dataclass
 from typing import Any
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core._dense import infinity_norm as _norm_vector
 from uncertis.core.validation import require_finite_real
@@ -1199,6 +1200,10 @@ def residual_implicit_tangent(
         "its sign convention and direct objective term. Locator read in the archived "
         "copy saved by hand."
     ),
+)
+@_scientific_method(
+    "uncertis.residual_implicit_adjoint",
+    operation="numerics.implicit.residual_adjoint_gradient",
 )
 def residual_implicit_adjoint(
     residual: Callable[..., Sequence[float]],

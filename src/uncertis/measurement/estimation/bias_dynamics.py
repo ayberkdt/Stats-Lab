@@ -48,6 +48,7 @@ from dataclasses import dataclass, replace
 from typing import Protocol
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis.core import require_finite_real
 from uncertis.core._checks import positive_integer as _positive_int
 from uncertis.measurement.estimation.bias_drift import (
@@ -968,6 +969,10 @@ class BiasModelScore:
 
 
 @_equation("EQ-MEAS-FUS-084")
+@_scientific_method(
+    "uncertis.bias_misspecification_study",
+    operation="measurement.estimation.bias_model_comparison",
+)
 def bias_misspecification_study(
     truth: _SimulatesBias,
     assumed: Mapping[str, _FusesBias],

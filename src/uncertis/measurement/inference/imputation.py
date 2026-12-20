@@ -26,6 +26,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis.core import require_finite_real
 
 __all__ = ["PooledEstimate", "rubin_pool"]
@@ -77,6 +78,9 @@ class PooledEstimate:
 
 
 @_equation("EQ-MEAS-QC-010")
+@_scientific_method(
+    "uncertis.rubin_pool", operation="measurement.inference.multiple_imputation_pooling"
+)
 def rubin_pool(
     estimates: Sequence[float],
     variances: Sequence[float],

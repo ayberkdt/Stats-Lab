@@ -14,6 +14,7 @@ from collections.abc import Mapping, Sequence
 from typing import Any
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.stats.causal import BalanceTable, EValue
 from uncertis.visualization._layout import halo
@@ -221,7 +222,16 @@ def plot_covariate_balance(
 
 
 @_equation("EQ-CAUSAL-BIAS-001")
-@_source("REF-VANDERWEELE-DING-2017", where=None, relation="background")
+@_source(
+    "REF-VANDERWEELE-DING-2017",
+    where="Figure 2",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (dash.harvard.edu).",
+)
+@_scientific_method(
+    "uncertis.explain_away_curve", operation="stats.causal.confounder_strength_curve"
+)
 def explain_away_curve(
     risk_ratio: float, strengths: Sequence[float]
 ) -> tuple[float, ...]:
@@ -245,7 +255,7 @@ def explain_away_curve(
         [EQ-CAUSAL-BIAS-001].
 
     References:
-        [REF-VANDERWEELE-DING-2017].
+        [REF-VANDERWEELE-DING-2017, Figure 2].
 
     """
     if not risk_ratio > 0.0:
@@ -260,7 +270,13 @@ def explain_away_curve(
 @_equation("EQ-CAUSAL-BIAS-001")
 @_equation("EQ-CAUSAL-EVALUE-001")
 @_source("REF-MATPLOTLIB", where=None, relation="background")
-@_source("REF-VANDERWEELE-DING-2017", where=None, relation="background")
+@_source(
+    "REF-VANDERWEELE-DING-2017",
+    where="Figure 2",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (dash.harvard.edu).",
+)
 def plot_e_value_contour(
     evalue: EValue,
     *,
@@ -290,7 +306,7 @@ def plot_e_value_contour(
         [EQ-CAUSAL-EVALUE-001], [EQ-CAUSAL-BIAS-001].
 
     References:
-        [REF-VANDERWEELE-DING-2017], [REF-MATPLOTLIB].
+        [REF-VANDERWEELE-DING-2017, Figure 2], [REF-MATPLOTLIB].
 
     """
     rr = evalue.risk_ratio if evalue.risk_ratio >= 1.0 else 1.0 / evalue.risk_ratio

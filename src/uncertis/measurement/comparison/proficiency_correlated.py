@@ -41,6 +41,7 @@ from dataclasses import dataclass
 from statistics import NormalDist
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real, require_probability
 from uncertis.measurement.comparison.proficiency import Decision, classify_score
@@ -126,6 +127,10 @@ def _vector(values: Sequence[float], n: int, name: str) -> list[float]:
 
 @_equation("EQ-MEAS-ILC-001")
 @_equation("EQ-MEAS-MSA-070")
+@_scientific_method(
+    "uncertis.stated_covariance",
+    operation="measurement.comparison.joint_covariance_construction",
+)
 def stated_covariance(
     u: Sequence[float], correlation: Sequence[Sequence[float]] | None = None
 ) -> Matrix:
@@ -176,6 +181,10 @@ def stated_covariance(
 
 @_equation("EQ-MEAS-ILC-001")
 @_equation("EQ-MEAS-MSA-070")
+@_scientific_method(
+    "uncertis.shared_standard_covariance",
+    operation="measurement.comparison.joint_covariance_construction",
+)
 def shared_standard_covariance(
     u_own: Sequence[float],
     shared: Mapping[Hashable, float],
@@ -316,6 +325,10 @@ def _precision_weights(s: list[list[float]]) -> tuple[list[float], float]:
 
 @_equation("EQ-MEAS-ILC-001")
 @_equation("EQ-MEAS-MSA-070")
+@_scientific_method(
+    "uncertis.joint_consensus",
+    operation="measurement.comparison.correlated_consensus_value",
+)
 def joint_consensus(
     x: Sequence[float], covariance: Sequence[Sequence[float]], *, tau2: float = 0.0
 ) -> JointConsensus:
@@ -430,6 +443,9 @@ class JointScores:
 @_equation("EQ-MEAS-ILC-004")
 @_equation("EQ-MEAS-MSA-071")
 @_source("REF-ISO-13528-2022", where=None, relation="background")
+@_scientific_method(
+    "uncertis.joint_scores", operation="measurement.comparison.proficiency_score"
+)
 def joint_scores(
     x: Sequence[float],
     covariance: Sequence[Sequence[float]],
@@ -610,6 +626,10 @@ class JointScoreStudy:
 
 @_equation("EQ-MEAS-MSA-071")
 @_equation("EQ-MEAS-MSA-072")
+@_scientific_method(
+    "uncertis.joint_score_study",
+    operation="measurement.comparison.score_coverage_study",
+)
 def joint_score_study(
     covariance: Sequence[Sequence[float]],
     *,

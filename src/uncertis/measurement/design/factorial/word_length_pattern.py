@@ -44,6 +44,7 @@ from dataclasses import dataclass
 from fractions import Fraction
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 
 __all__ = [
@@ -88,6 +89,10 @@ def _signs(design: Sequence[Sequence[float]]) -> list[list[int]]:
 
 
 @_equation("EQ-MEAS-DOE-083")
+@_scientific_method(
+    "uncertis.j_characteristic",
+    operation="measurement.design.column_set_orthogonality_count",
+)
 def j_characteristic(design: Sequence[Sequence[float]], columns: Sequence[int]) -> int:
     """Return the J-characteristic of a set of columns.
 
@@ -312,6 +317,10 @@ class ProjectionAberration:
 
 @_equation("EQ-MEAS-DOE-084")
 @_equation("EQ-MEAS-DOE-085")
+@_scientific_method(
+    "uncertis.projection_aberration_ranking",
+    operation="measurement.design.subset_projection_ordering",
+)
 def projection_aberration_ranking(
     design: Sequence[Sequence[float]], size: int, *, max_projections: int = 5000
 ) -> tuple[ProjectionAberration, ...]:

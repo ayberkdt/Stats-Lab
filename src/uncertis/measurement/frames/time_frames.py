@@ -37,6 +37,7 @@ from dataclasses import dataclass
 from typing import Final
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
 from uncertis.core.timescales import TimeScale, TimeStamp, elapsed_seconds
@@ -278,6 +279,9 @@ class LeapSecondTable:
 
 @_equation("EQ-MEAS-TIME-002")
 @_equation("EQ-MEAS-TIME-003")
+@_scientific_method(
+    "uncertis.convert_scale", operation="measurement.time.scale_conversion"
+)
 def convert_scale(
     stamp: TimeStamp,
     target: TimeScale,

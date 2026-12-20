@@ -52,6 +52,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import require_finite_real
@@ -235,6 +236,9 @@ class SquareMapReference:
 
 @_equation("EQ-INV-ENX-001")
 @_source("REF-GASPARI-COHN-1999", where=None, relation="background")
+@_scientific_method(
+    "uncertis.gaspari_cohn_taper", operation="inverse.localization.compact_taper_weight"
+)
 def gaspari_cohn_taper(distance: float, half_width: float) -> float:
     """Return the Gaspari-Cohn fifth-order compactly supported taper.
 
@@ -319,6 +323,10 @@ def _distance_matrix(values: object, rows: int, cols: int, name: str) -> Matrix:
 @_source("REF-EVENSEN-2003", where=None, relation="background")
 @_source("REF-GASPARI-COHN-1999", where=None, relation="background")
 @_source("REF-IGLESIAS-LAW-STUART-2013", where=None, relation="background")
+@_scientific_method(
+    "uncertis.localized_ensemble_kalman_update",
+    operation="inverse.ensemble.localized_stochastic_update",
+)
 def localized_ensemble_kalman_update(
     ensemble: Sequence[Sequence[float]],
     predictions: Sequence[Sequence[float]],
@@ -500,6 +508,10 @@ def localized_ensemble_kalman_update(
     note="Locator read in the archived open-access copy (tellusjournal.org).",
 )
 @_source("REF-WANG-BISHOP-2003", where=None, relation="background")
+@_scientific_method(
+    "uncertis.estimate_inflation",
+    operation="inverse.ensemble.innovation_inflation_factor",
+)
 def estimate_inflation(
     ensemble: Sequence[Sequence[float]],
     predictions: Sequence[Sequence[float]],
@@ -598,6 +610,9 @@ def estimate_inflation(
     note="Locator read in the archived open-access copy (tellusjournal.org).",
 )
 @_source("REF-WANG-BISHOP-2003", where=None, relation="background")
+@_scientific_method(
+    "uncertis.adaptive_inflation", operation="inverse.ensemble.anomaly_inflation"
+)
 def adaptive_inflation(
     ensemble: Sequence[Sequence[float]],
     predictions: Sequence[Sequence[float]],
@@ -706,6 +721,10 @@ def _weighted_covariance(
     review="equation_read",
     relation="background",
     note="Locator read in the archived arXiv copy.",
+)
+@_scientific_method(
+    "uncertis.ensemble_transform_particle_filter",
+    operation="inverse.ensemble.particle_filter_update",
 )
 def ensemble_transform_particle_filter(
     ensemble: Sequence[Sequence[float]],
@@ -833,6 +852,10 @@ def ensemble_transform_particle_filter(
         " transport and does not supply this scalar Bayesian posterior or"
         " reference quadrature."
     ),
+)
+@_scientific_method(
+    "uncertis.square_map_reference",
+    operation="inverse.reference.quadratic_observation_posterior",
 )
 def square_map_reference(
     prior_mean: float,

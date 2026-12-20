@@ -90,6 +90,7 @@ from dataclasses import dataclass, replace
 from typing import Literal
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core._checks import non_negative_real as _non_negative
 from uncertis.core._checks import positive_real as _positive
@@ -529,6 +530,9 @@ def demonstration_fragments() -> tuple[Fragment, ...]:
 
 
 @_equation("EQ-AERO-CASUALTY-005")
+@_scientific_method(
+    "uncertis.casualty_area", operation="engineering.aerospace.impact_hazard_area"
+)
 def casualty_area(fragment_area: float, person_area: float) -> float:
     """Return the debris casualty area ``(sqrt(A_p) + sqrt(A_f))^2`` in m^2.
 
@@ -709,6 +713,10 @@ def _fragment_rhs(
 @_source("REF-CURTIS-2014", where=None, relation="background")
 @_source("REF-SUTTON-GRAVES-1971", where=None, relation="background")
 @_source("REF-US-STANDARD-ATMOSPHERE-1976", where=None, relation="background")
+@_scientific_method(
+    "uncertis.simulate_fragment",
+    operation="engineering.aerospace.fragment_reentry_fate",
+)
 def simulate_fragment(
     fragment: Fragment,
     *,

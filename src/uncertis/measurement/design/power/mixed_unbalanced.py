@@ -49,6 +49,7 @@ from dataclasses import dataclass
 from statistics import NormalDist
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis.core import require_finite_real, require_probability
 from uncertis.core._checks import count_at_least as _count
 from uncertis.measurement.design.power.sample_size import _positive
@@ -274,6 +275,10 @@ def _information(
 
 
 @_equation("EQ-MEAS-PLAN-072")
+@_scientific_method(
+    "uncertis.unbalanced_contrast_variance",
+    operation="measurement.design.arm_contrast_variance",
+)
 def unbalanced_contrast_variance(
     sizes_control: Sequence[int],
     sizes_treated: Sequence[int],
@@ -496,6 +501,10 @@ def _reml_analysis(
 @_equation("EQ-MEAS-PLAN-010")
 @_equation("EQ-MEAS-PLAN-072")
 @_equation("EQ-MEAS-PLAN-073")
+@_scientific_method(
+    "uncertis.simulate_unbalanced_mixed_power",
+    operation="measurement.design.arm_contrast_power",
+)
 def simulate_unbalanced_mixed_power(
     sizes_control: Sequence[int],
     sizes_treated: Sequence[int],

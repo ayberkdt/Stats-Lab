@@ -28,6 +28,7 @@ from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
 from uncertis.engineering.risk.safety.event_tree import EventTree
@@ -179,6 +180,9 @@ class FNCurve:
 @_equation("EQ-RISK-FN-001")
 @_equation("EQ-RISK-FN-002")
 @_source("REF-JONKMAN-VANGELDER-VRIJLING-2003", where=None, relation="background")
+@_scientific_method(
+    "uncertis.fn_curve", operation="engineering.risk.frequency_consequence_curve"
+)
 def fn_curve(
     scenarios: Iterable[tuple[float, float]],
     criterion: FNCriterion | Callable[[float], float] | None = None,

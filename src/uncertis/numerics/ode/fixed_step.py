@@ -61,6 +61,7 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.numerics.ode._shared import is_real as _is_real
 
@@ -703,6 +704,9 @@ class FixedStepTrajectory:
     ),
 )
 @_source("REF-HAIRER-NORSETT-WANNER-1993", where="Section II.1", relation="background")
+@_scientific_method(
+    "uncertis.integrate_fixed_step", operation="numerics.ode.fixed_step_trajectory"
+)
 def integrate_fixed_step(
     rhs: Rhs,
     t0: float,

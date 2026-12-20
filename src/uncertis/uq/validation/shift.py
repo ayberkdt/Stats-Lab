@@ -31,6 +31,7 @@ from numbers import Real
 from typing import cast
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import (
     QuantileFunction,
@@ -689,6 +690,9 @@ def _order(value: object) -> float:
 
 @_equation("EQ-VAL-SHIFT-W-001")
 @_source("REF-PANARETOS-ZEMEL-2019", where=None, relation="background")
+@_scientific_method(
+    "uncertis.wasserstein_distance", operation="uq.validation.distribution_distance"
+)
 def wasserstein_distance(
     first: Sequence[float], second: Sequence[float], *, order: float = 1.0
 ) -> float:
@@ -867,6 +871,10 @@ def distribution_wasserstein_distance(
     review="equation_read",
     relation="background",
     note="Locator read in the archived arXiv copy.",
+)
+@_scientific_method(
+    "uncertis.normal_wasserstein_distance",
+    operation="uq.validation.distribution_distance",
 )
 def normal_wasserstein_distance(
     first_mu: float, first_sigma: float, second_mu: float, second_sigma: float

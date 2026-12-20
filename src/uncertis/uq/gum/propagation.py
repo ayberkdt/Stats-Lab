@@ -42,6 +42,7 @@ from statistics import NormalDist
 from typing import Any
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real, require_probability
 from uncertis.numerics import admath, hessian, jacobian
@@ -121,6 +122,10 @@ class TypeAEvaluation:
     relation="background",
     note="Mean, sample variance and variance of the mean.",
 )
+@_scientific_method(
+    "uncertis.type_a_evaluation",
+    operation="measurement.uncertainty.repeated_reading_summary",
+)
 def type_a_evaluation(readings: Sequence[float]) -> TypeAEvaluation:
     """Evaluate the mean of repeated indications and its standard uncertainty.
 
@@ -166,6 +171,10 @@ _TYPE_B = {
         "Supports normal coverage conversion and rectangular or triangular "
         "bounds; the arcsine branch is covered by the supplement."
     ),
+)
+@_scientific_method(
+    "uncertis.type_b_standard_uncertainty",
+    operation="measurement.uncertainty.interval_standard_uncertainty",
 )
 def type_b_standard_uncertainty(
     half_width: float, law: str, *, coverage_factor: float | None = None
@@ -305,6 +314,10 @@ class WelchSatterthwaite:
     relation="background",
     note="Effective degrees of freedom for independent inputs.",
 )
+@_scientific_method(
+    "uncertis.welch_satterthwaite",
+    operation="measurement.uncertainty.combined_standard_uncertainty",
+)
 def welch_satterthwaite(
     contributions: Sequence[float], dofs: Sequence[float], *, probability: float = 0.95
 ) -> WelchSatterthwaite:
@@ -356,6 +369,9 @@ def welch_satterthwaite(
 
 
 @_equation("EQ-MEAS-GUM-006")
+@_scientific_method(
+    "uncertis.joint_box_coverage", operation="uq.coverage.joint_box_probability_product"
+)
 def joint_box_coverage(probability: float, dimension: int) -> float:
     """Return the joint coverage of independent marginal intervals.
 
@@ -377,6 +393,9 @@ def joint_box_coverage(probability: float, dimension: int) -> float:
 
 
 @_equation("EQ-MEAS-GUM-006")
+@_scientific_method(
+    "uncertis.joint_box_halfwidth", operation="uq.coverage.joint_box_factor"
+)
 def joint_box_halfwidth(probability: float, dimension: int) -> float:
     """Return the half-width, in standard deviations, of a joint box.
 
@@ -484,6 +503,10 @@ def _square(m: Sequence[Sequence[float]], n: int, name: str) -> list[list[float]
 
 
 @_equation("EQ-MEAS-GUM-006")
+@_scientific_method(
+    "uncertis.gaussian_quadratic_moments",
+    operation="uq.propagation.quadratic_form_moments",
+)
 def gaussian_quadratic_moments(
     a_matrix: Sequence[Sequence[float]],
     b_vector: Sequence[float],
@@ -742,6 +765,9 @@ def _check_covariance(cov: Sequence[Sequence[float]]) -> None:
 @_equation("EQ-MEAS-GUM-003")
 @_equation("EQ-MEAS-GUM-004")
 @_source("REF-KRAGTEN-1994", where=None, relation="background")
+@_scientific_method(
+    "uncertis.propagate_gum", operation="uq.uncertainty.propagate_covariance"
+)
 def propagate_gum(
     model: Callable[[Sequence[Any]], Any],
     x: Sequence[float],
@@ -988,6 +1014,9 @@ def _unresolved(
 
 
 @_equation("EQ-MEAS-GUM-005")
+@_scientific_method(
+    "uncertis.implicit_propagation", operation="uq.propagation.implicit_solution"
+)
 def implicit_propagation(
     residual: Callable[[Sequence[Any], Sequence[Any]], Sequence[Any]],
     y0: Sequence[float],
@@ -1145,6 +1174,10 @@ def implicit_propagation(
     relation="background",
     note="Locator read in the archived open-access copy (www.bipm.org).",
 )
+@_scientific_method(
+    "uncertis.welch_satterthwaite_correlated",
+    operation="measurement.uncertainty.combined_standard_uncertainty",
+)
 def welch_satterthwaite_correlated(
     contributions: Sequence[float],
     correlation: Sequence[Sequence[float]],
@@ -1269,6 +1302,10 @@ class VectorTypeAEvaluation:
         "from simultaneous observations."
     ),
 )
+@_scientific_method(
+    "uncertis.type_a_vector_evaluation",
+    operation="measurement.uncertainty.repeated_reading_summary",
+)
 def type_a_vector_evaluation(
     rows: Sequence[Sequence[float]],
 ) -> VectorTypeAEvaluation:
@@ -1355,6 +1392,9 @@ class MatrixDefiniteness:
         "stored matrix used here was not located. Locator read in the archived "
         "open-access copy (www.bipm.org)."
     ),
+)
+@_scientific_method(
+    "uncertis.matrix_definiteness", operation="stats.matrix.definiteness_classification"
 )
 def matrix_definiteness(
     matrix: Sequence[Sequence[float]], *, relative_tolerance: float = 1e-10
@@ -1451,6 +1491,10 @@ class LinearizationTable:
 
 @_equation("EQ-MEAS-GUM-016")
 @_source("REF-JCGM-GUM-5-2026", where="Example 14", relation="background")
+@_scientific_method(
+    "uncertis.linearization_table",
+    operation="uq.sensitivity.linear_approximation_check",
+)
 def linearization_table(
     model: Callable[[Sequence[Any]], Any],
     x: Sequence[float],

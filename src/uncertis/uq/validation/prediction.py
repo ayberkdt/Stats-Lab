@@ -28,6 +28,7 @@ from types import MappingProxyType
 from typing import Literal
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import (
@@ -82,6 +83,9 @@ class DiscrepancyEstimate:
 @_source("REF-ASME-VV20-2009", where=None, relation="background")
 @_source("REF-KENNEDY-OHAGAN-2001", where=None, relation="background")
 @_source("REF-ROY-OBERKAMPF-2011", where=None, relation="background")
+@_scientific_method(
+    "uncertis.estimate_discrepancy", operation="uq.validation.model_error_estimate"
+)
 def estimate_discrepancy(
     evidence: ValidationAssessment | Sequence[AsmeComparison],
     *,
@@ -518,7 +522,17 @@ class ComponentPrediction:
     ),
 )
 @_source("REF-OBERKAMPF-ROY-2025", where="Part IV", relation="background")
-@_source("REF-ROY-OBERKAMPF-2011", where=None, relation="background")
+@_source(
+    "REF-ROY-OBERKAMPF-2011",
+    where="Section 4.6",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived copy saved by hand.",
+)
+@_scientific_method(
+    "uncertis.predict_with_uncertainty_components",
+    operation="uq.prediction.combined_prediction_interval",
+)
 def predict_with_uncertainty_components(
     quantity: str,
     condition: Mapping[str, float],
@@ -570,7 +584,7 @@ def predict_with_uncertainty_components(
         [EQ-VV-UNUM-001], [EQ-STAT-QUANT-001].
 
     References:
-        [REF-ROY-OBERKAMPF-2011], [REF-OBERKAMPF-ROY-2025, Part IV],
+        [REF-ROY-OBERKAMPF-2011, Section 4.6], [REF-OBERKAMPF-ROY-2025, Part IV],
         [REF-JCGM-100-2008, Sections 4.3.7 and 6.2], [REF-HYNDMAN-FAN-1996].
 
     """

@@ -20,6 +20,7 @@ from collections.abc import Iterable
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import require_non_negative_integer
@@ -134,6 +135,9 @@ class DirichletPosterior:
         "normalizations. The Dirichlet posterior update and likelihood identity "
         "are statistical results."
     ),
+)
+@_scientific_method(
+    "uncertis.dirichlet_posterior", operation="stats.inference.conjugate_posterior"
 )
 def dirichlet_posterior(prior: Dirichlet, counts: Iterable[int]) -> DirichletPosterior:
     """Update a Dirichlet prior with observed category counts.
@@ -449,6 +453,10 @@ class NormalInverseWishartPosterior:
     relation="background",
 )
 @_source("REF-MURPHY-2012", where="Section 4.6.3", relation="background")
+@_scientific_method(
+    "uncertis.normal_inverse_wishart_posterior",
+    operation="stats.inference.conjugate_posterior",
+)
 def normal_inverse_wishart_posterior(
     prior: NormalInverseWishart, observations: Iterable[Iterable[float]]
 ) -> NormalInverseWishartPosterior:

@@ -99,6 +99,7 @@ from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import (
     RandomStream,
@@ -946,6 +947,9 @@ class PertEstimate:
 
 @_equation("EQ-COST-PERT-001")
 @_source("REF-MALCOLM-1959", where=None, relation="background")
+@_scientific_method(
+    "uncertis.pert_three_point", operation="engineering.cost.pert_activity_duration"
+)
 def pert_three_point(
     optimistic: float, most_likely: float, pessimistic: float
 ) -> tuple[float, float]:
@@ -984,6 +988,9 @@ def pert_three_point(
 @_equation("EQ-COST-PERT-001")
 @_source("REF-MACCRIMMON-RYAVEC-1964", where=None, relation="background")
 @_source("REF-MALCOLM-1959", where=None, relation="background")
+@_scientific_method(
+    "uncertis.pert_estimate", operation="engineering.schedule.completion_approximation"
+)
 def pert_estimate(network: ActivityNetwork) -> PertEstimate:
     """Return the classical PERT approximation for a network.
 
@@ -1526,6 +1533,9 @@ def _safe_spearman(x: Sequence[float], y: Sequence[float]) -> float:
 @_source("REF-LIU-DERKIUREGHIAN-1986", where=None, relation="background")
 @_source("REF-VAN-SLYKE-1963", where=None, relation="background")
 @_source("REF-WILLIAMS-1992", where=None, relation="background")
+@_scientific_method(
+    "uncertis.simulate_schedule", operation="engineering.cost.schedule_risk_simulation"
+)
 def simulate_schedule(
     network: ActivityNetwork,
     *,
@@ -1744,6 +1754,9 @@ def _cost_value(
 @_equation("EQ-COST-LOAD-001")
 @_source("REF-GAO-16-89G", where=None, relation="background")
 @_source("REF-NASA-CEH-2015", where="Appendix J", relation="background")
+@_scientific_method(
+    "uncertis.cost_schedule_samples", operation="engineering.cost.cost_loading_samples"
+)
 def cost_schedule_samples(
     result: ScheduleRiskResult,
     *,

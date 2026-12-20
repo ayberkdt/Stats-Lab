@@ -54,6 +54,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis.core import require_finite_real
 from uncertis.numerics.linalg.dense import Matrix, Vector
 
@@ -330,6 +331,10 @@ def weighted_moments(
 
 
 @_equation("EQ-MEAS-FUS-080")
+@_scientific_method(
+    "uncertis.perturbation_sensitivity",
+    operation="measurement.inference.posterior_moment_sensitivity",
+)
 def perturbation_sensitivity(
     points: Sequence[Sequence[float]] | Sequence[float],
     direction: Sequence[float],
@@ -508,6 +513,10 @@ def contamination_sensitivity(
 
 
 @_equation("EQ-MEAS-FUS-081")
+@_scientific_method(
+    "uncertis.perturbed_moments",
+    operation="stats.inference.reweighted_posterior_moments",
+)
 def perturbed_moments(
     points: Sequence[Sequence[float]] | Sequence[float],
     factor: Sequence[float],
@@ -637,6 +646,9 @@ def contaminated_moments(
 
 
 @_equation("EQ-MEAS-FUS-080")
+@_scientific_method(
+    "uncertis.product_grid", operation="numerics.quadrature.tensor_trapezoid_grid"
+)
 def product_grid(
     lower: Sequence[float], upper: Sequence[float], counts: Sequence[int]
 ) -> tuple[list[Vector], list[float]]:

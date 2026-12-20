@@ -31,6 +31,7 @@ from dataclasses import dataclass
 from typing import Literal
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import (
     CumulativeDistribution,
@@ -116,6 +117,9 @@ def pit_values(
     note="Locator read in the archived open-access copy (hal.science).",
 )
 @_source("REF-HAMILL-2001", where=None, relation="background")
+@_scientific_method(
+    "uncertis.ensemble_pit", operation="uq.validation.ensemble_pit_values"
+)
 def ensemble_pit(
     ensembles: Sequence[Sequence[float]],
     observations: Sequence[float],
@@ -253,6 +257,7 @@ class PitHistogram:
     relation="background",
     note="Locator read in the archived open-access copy (hal.science).",
 )
+@_scientific_method("uncertis.pit_histogram", operation="uq.validation.pit_calibration")
 def pit_histogram(u_values: Sequence[float], *, bins: int = 10) -> PitHistogram:
     """Bin PIT values and test them for uniformity.
 
@@ -404,6 +409,7 @@ def _level(value: object) -> float:
     review="locator_checked",
     relation="background",
 )
+@_scientific_method("uncertis.pit_coverage", operation="uq.validation.pit_calibration")
 def pit_coverage(
     u_values: Sequence[float],
     levels: Sequence[float] = DEFAULT_LEVELS,
@@ -592,6 +598,9 @@ class ReliabilityDiagram:
 @_equation("EQ-VAL-CAL-REL-001")
 @_source("REF-BROCKER-SMITH-2007", where=None, relation="background")
 @_source("REF-MURPHY-1973", where=None, relation="background")
+@_scientific_method(
+    "uncertis.reliability_diagram", operation="uq.validation.calibration_check"
+)
 def reliability_diagram(
     probabilities: Sequence[float],
     outcomes: Sequence[object],
@@ -728,6 +737,9 @@ class SharpnessSummary:
         "forecast is an ensemble. The definition of forecast sharpness itself "
         "comes from a different source."
     ),
+)
+@_scientific_method(
+    "uncertis.sharpness_summary", operation="uq.validation.forecast_spread_summary"
 )
 def sharpness_summary(
     forecasts: Sequence[Sequence[float] | QuantileFunction],

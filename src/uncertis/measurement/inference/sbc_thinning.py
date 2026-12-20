@@ -41,6 +41,7 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream
 from uncertis.stats.inference.mcmc.core import quantile_effective_sample_size
@@ -112,6 +113,9 @@ def _min_quantile_ess(chain: Sequence[float], quantiles: int) -> float:
         "rounds."
     ),
 )
+@_scientific_method(
+    "uncertis.thinning_rule", operation="stats.sampling.chain_thinning_rule"
+)
 def thinning_rule(chain: Sequence[float], *, quantiles: int = 19) -> ThinningRule:
     """Return the thinning step of Section 5.1 for one scalar chain.
 
@@ -167,6 +171,7 @@ def thinning_rule(chain: Sequence[float], *, quantiles: int = 19) -> ThinningRul
         "ordered sequence to the target length."
     ),
 )
+@_scientific_method("uncertis.thin_chain", operation="stats.sampling.chain_thinning")
 def thin_chain(
     chain: Sequence[Sequence[float]], stride: int, length: int
 ) -> list[tuple[float, ...]]:

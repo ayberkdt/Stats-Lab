@@ -37,6 +37,7 @@ from __future__ import annotations
 from collections.abc import Sequence
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.numerics.linalg.dense import Vector
 from uncertis.numerics.linalg.operators import OperatorBase
@@ -276,6 +277,9 @@ def _square_generators(operator: ToeplitzOperator) -> tuple[list[float], list[fl
 @_equation("EQ-NUM-TOEP-002")
 @_source("REF-CHAN-NG-1996", where=None, relation="background")
 @_source("REF-STRANG-1986", where=None, relation="background")
+@_scientific_method(
+    "uncertis.strang_circulant", operation="numerics.transforms.circulant_approximation"
+)
 def strang_circulant(operator: ToeplitzOperator) -> CirculantOperator:
     """Return Strang's circulant approximation of a square Toeplitz matrix.
 
@@ -315,6 +319,9 @@ def strang_circulant(operator: ToeplitzOperator) -> CirculantOperator:
 @_equation("EQ-NUM-TOEP-002")
 @_source("REF-CHAN-1988", where=None, relation="background")
 @_source("REF-CHAN-NG-1996", where=None, relation="background")
+@_scientific_method(
+    "uncertis.chan_circulant", operation="numerics.transforms.circulant_approximation"
+)
 def chan_circulant(operator: ToeplitzOperator) -> CirculantOperator:
     """Return T. Chan's circulant approximation of a square Toeplitz matrix.
 

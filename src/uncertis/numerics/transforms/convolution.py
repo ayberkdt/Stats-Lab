@@ -48,6 +48,7 @@ from operator import add, mul
 from typing import Any
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.validation import require_finite_complex, require_finite_real
 from uncertis.numerics.transforms.planning import (
@@ -1324,6 +1325,10 @@ def convolve(
 
 @_equation("EQ-NUM-CONV-002")
 @_equation("EQ-NUM-CONV-005")
+@_scientific_method(
+    "uncertis.circular_method",
+    operation="numerics.convolution.circular_algorithm_choice",
+)
 def circular_method(length: int, *, real: bool = True, method: str = "auto") -> str:
     """Return the algorithm :func:`circular_convolve` uses for a length.
 

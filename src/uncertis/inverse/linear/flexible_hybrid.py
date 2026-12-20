@@ -61,6 +61,7 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core._checks import strict_positive_real as _positive_float
 from uncertis.core._dense import hypot_norm as _norm
@@ -205,6 +206,9 @@ def _orthogonalize(
     review="locator_checked",
     relation="background",
     note="Locator read in the archived arXiv copy.",
+)
+@_scientific_method(
+    "uncertis.flexible_hybrid_lsqr", operation="inverse.linear.regularized_solution"
 )
 def flexible_hybrid_lsqr(
     problem: LinearInverseProblem,

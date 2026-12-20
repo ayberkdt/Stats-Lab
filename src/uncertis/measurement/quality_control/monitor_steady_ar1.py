@@ -43,6 +43,7 @@ from itertools import pairwise
 from statistics import NormalDist
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis.core import require_finite_real
 from uncertis.core._checks import count_at_least as _check_count
 from uncertis.measurement.quality_control.monitor_delay_ar1 import (
@@ -435,6 +436,10 @@ def cusum_residual_steady_delay(
 
 
 @_equation("EQ-MEAS-QC-061")
+@_scientific_method(
+    "uncertis.lag_one_estimate_law",
+    operation="measurement.quality_control.autocorrelation_estimate_distribution",
+)
 def lag_one_estimate_law(
     phi: float, n_readings: int, *, bias: float = 0.0
 ) -> tuple[

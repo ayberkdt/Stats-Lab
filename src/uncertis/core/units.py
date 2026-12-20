@@ -35,6 +35,7 @@ from dataclasses import dataclass
 from fractions import Fraction
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.validation import require_finite_real
 
@@ -627,6 +628,9 @@ def convert_value(value: float, source: Unit | str, target: Unit | str) -> float
         "columns is the local vector form."
     ),
 )
+@_scientific_method(
+    "uncertis.convert_covariance", operation="measurement.units.covariance_conversion"
+)
 def convert_covariance(
     covariance: Sequence[Sequence[float]],
     sources: Sequence[Unit | str],
@@ -1028,6 +1032,9 @@ def parse_unit(text: str, *, kind: str | None = None) -> Unit:
 
 
 @_equation("EQ-MEAS-UNIT-004")
+@_scientific_method(
+    "uncertis.power_level_db", operation="measurement.level.decibel_level"
+)
 def power_level_db(ratio: float) -> float:
     """Return the level ``10 log10(P / P0)`` of a power ratio in decibels.
 
@@ -1048,6 +1055,9 @@ def power_level_db(ratio: float) -> float:
 
 
 @_equation("EQ-MEAS-UNIT-004")
+@_scientific_method(
+    "uncertis.amplitude_level_db", operation="measurement.level.decibel_level"
+)
 def amplitude_level_db(ratio: float) -> float:
     """Return the level ``20 log10(A / A0)`` of an amplitude ratio in decibels.
 

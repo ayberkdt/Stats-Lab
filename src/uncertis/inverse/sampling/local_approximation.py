@@ -100,6 +100,7 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import require_finite_real
@@ -718,6 +719,10 @@ def _check_common(
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )
+@_scientific_method(
+    "uncertis.local_approximation_metropolis",
+    operation="inverse.sampling.posterior_chain",
+)
 def local_approximation_metropolis(
     forward: ForwardMap,
     data: Sequence[float],
@@ -962,6 +967,10 @@ def local_approximation_metropolis(
 @_equation("EQ-INV-LOCAL-005")
 @_equation("EQ-INV-LOCAL-006")
 @_source("REF-CHRISTEN-FOX-2005", where=None, relation="background")
+@_scientific_method(
+    "uncertis.local_approximation_delayed_acceptance",
+    operation="inverse.sampling.surrogate_delayed_acceptance",
+)
 def local_approximation_delayed_acceptance(
     forward: ForwardMap,
     data: Sequence[float],

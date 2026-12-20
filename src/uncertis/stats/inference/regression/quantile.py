@@ -36,6 +36,7 @@ from dataclasses import dataclass
 from typing import Literal
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import require_finite_real, require_probability
@@ -57,6 +58,7 @@ _DERIVATIVE_TOLERANCE = 1e-12
 @_equation("EQ-INF-QR-001")
 @_source("REF-KOENKER-2005", where=None, relation="background")
 @_source("REF-KOENKER-BASSETT-1978", where=None, relation="background")
+@_scientific_method("uncertis.check_loss", operation="stats.regression.quantile_loss")
 def check_loss(residual: float, quantile: float) -> float:
     """Return the quantile check loss ``rho_tau(r) = r (tau - 1{r < 0})``.
 
@@ -438,6 +440,10 @@ def _degenerate_descent(
 @_source("REF-EFRON-TIBSHIRANI-1993", where="Chapter 9", relation="background")
 @_source("REF-KOENKER-2005", where=None, relation="background")
 @_source("REF-KOENKER-BASSETT-1978", where=None, relation="background")
+@_scientific_method(
+    "uncertis.fit_quantile_regression",
+    operation="stats.regression.conditional_quantile_fit",
+)
 def fit_quantile_regression(
     design: DesignMatrix | Iterable[Iterable[object]],
     response: Iterable[object],

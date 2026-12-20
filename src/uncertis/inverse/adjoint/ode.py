@@ -2184,7 +2184,13 @@ def _default_initial_condition(s: float) -> float:
 
 
 @_equation("EQ-INV-ODE-006")
-@_source("REF-KAIPIO-SOMERSALO-2007", where=None, relation="background")
+@_source(
+    "REF-KAIPIO-SOMERSALO-2007",
+    where="Section 3, Eq. (6)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (doi.org).",
+)
 def heat_coefficient_benchmark(
     *,
     interior_nodes: int = 15,
@@ -2230,7 +2236,7 @@ def heat_coefficient_benchmark(
         ValueError: If an argument is out of range.
 
     References:
-        [EQ-INV-ODE-006], [REF-KAIPIO-SOMERSALO-2007].
+        [EQ-INV-ODE-006], [REF-KAIPIO-SOMERSALO-2007, Section 3, Eq. (6)].
 
     """
     sigma = _real(noise_sd, "noise_sd", positive=True)

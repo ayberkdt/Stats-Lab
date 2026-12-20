@@ -22,6 +22,7 @@ from dataclasses import dataclass
 from typing import Literal, Protocol
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import coerce_finite_sample
 from uncertis.core.random_streams import RandomStream, resolve_stream
@@ -1196,6 +1197,10 @@ def _observed_information(
 @_source("REF-AKAIKE-1974", where=None, relation="background")
 @_source("REF-HURVICH-TSAI-1989", where=None, relation="background")
 @_source("REF-SCHWARZ-1978", where=None, relation="background")
+@_scientific_method(
+    "uncertis.fitting.information_criteria",
+    operation="stats.inference.model_selection_criteria",
+)
 def information_criteria(
     log_likelihood: float, parameter_count: int, sample_size: int
 ) -> tuple[float, float, float]:
@@ -1236,6 +1241,9 @@ def information_criteria(
 
 @_equation("EQ-INF-IC-004")
 @_source("REF-BURNHAM-ANDERSON-2002", where="Chapter 2", relation="background")
+@_scientific_method(
+    "uncertis.akaike_weights", operation="stats.inference.model_selection_weights"
+)
 def akaike_weights(criterion_values: Iterable[float]) -> tuple[float, ...]:
     """Return normalized weights ``exp(-Delta_i / 2) / sum_j exp(-Delta_j / 2)``.
 
@@ -1450,6 +1458,10 @@ def fit_distribution(
 @_source("REF-EFRON-TIBSHIRANI-1993", where="Chapter 16", relation="background")
 @_source("REF-LILLIEFORS-1967", where=None, relation="background")
 @_source("REF-STEPHENS-1974", where=None, relation="background")
+@_scientific_method(
+    "uncertis.bootstrap_goodness_of_fit",
+    operation="stats.inference.goodness_of_fit_calibration",
+)
 def bootstrap_goodness_of_fit(
     values: Iterable[object],
     family: DistributionFamily,
@@ -1557,6 +1569,9 @@ def bootstrap_goodness_of_fit(
     ),
 )
 @_source("REF-WILK-GNANADESIKAN-1968", where=None, relation="background")
+@_scientific_method(
+    "uncertis.qq_points", operation="stats.inference.goodness_of_fit_plot_points"
+)
 def qq_points(
     values: Iterable[object], distribution: FittableDistribution
 ) -> tuple[tuple[float, float], ...]:
@@ -1605,6 +1620,9 @@ def qq_points(
     ),
 )
 @_source("REF-WILK-GNANADESIKAN-1968", where=None, relation="background")
+@_scientific_method(
+    "uncertis.pp_points", operation="stats.inference.goodness_of_fit_plot_points"
+)
 def pp_points(
     values: Iterable[object], distribution: FittableDistribution
 ) -> tuple[tuple[float, float], ...]:

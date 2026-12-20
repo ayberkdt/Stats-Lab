@@ -6,6 +6,7 @@ import math
 from collections.abc import Iterable
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.validation import coerce_finite_sample
 
@@ -224,6 +225,9 @@ def mean(values: Iterable[float]) -> float:
         "The routine accepts alternative offsets and defaults to N."
     ),
 )
+@_scientific_method(
+    "uncertis.descriptive.variance", operation="stats.descriptive.dispersion"
+)
 def variance(values: Iterable[float], *, ddof: int = 0) -> float:
     """Return finite-sample variance with an explicit degrees-of-freedom offset.
 
@@ -281,6 +285,9 @@ def variance(values: Iterable[float], *, ddof: int = 0) -> float:
         "this convention."
     ),
 )
+@_scientific_method(
+    "uncertis.descriptive.standard_deviation", operation="stats.descriptive.dispersion"
+)
 def standard_deviation(values: Iterable[float], *, ddof: int = 0) -> float:
     """Return the non-negative square root of finite-sample variance.
 
@@ -332,6 +339,9 @@ def standard_deviation(values: Iterable[float], *, ddof: int = 0) -> float:
         "The selectable offset and constant-sample behavior are local."
     ),
 )
+@_scientific_method(
+    "uncertis.descriptive.z_scores", operation="stats.descriptive.standardization"
+)
 def z_scores(values: Iterable[float], *, ddof: int = 0) -> tuple[float, ...]:
     """Standardize observations relative to their sample center and spread.
 
@@ -372,6 +382,9 @@ def z_scores(values: Iterable[float], *, ddof: int = 0) -> tuple[float, ...]:
 
 @_equation("EQ-STAT-005")
 @_source("REF-WASSERMAN-2004", where="Section 7.3", relation="background")
+@_scientific_method(
+    "uncertis.empirical_cdf", operation="stats.descriptive.distribution_function"
+)
 def empirical_cdf(values: Iterable[float], x: float) -> float:
     """Evaluate the empirical cumulative distribution function at ``x``.
 
@@ -439,6 +452,10 @@ def _paired_samples(
         " cross-product with a selectable denominator used here."
     ),
 )
+@_scientific_method(
+    "uncertis.descriptive.covariance",
+    operation="stats.descriptive.pairwise_second_moment",
+)
 def covariance(
     x_values: Iterable[float], y_values: Iterable[float], *, ddof: int = 0
 ) -> float:
@@ -495,6 +512,9 @@ def covariance(
         "Pearson. The exact product-moment formula is in NIST's separate "
         "Dataplot manual."
     ),
+)
+@_scientific_method(
+    "uncertis.descriptive.pearson_correlation", operation="stats.dependence.correlation"
 )
 def pearson_correlation(x_values: Iterable[float], y_values: Iterable[float]) -> float:
     """Return the Pearson product-moment correlation coefficient.

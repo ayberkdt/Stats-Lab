@@ -61,6 +61,7 @@ from operator import mul
 from typing import Literal
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real, require_probability
 from uncertis.core._checks import count_at_least as _count
@@ -301,6 +302,10 @@ class BinomialSequentialPlan:
 
 @_equation("EQ-MEAS-PLAN-040")
 @_source("REF-NIST-SEMATECH-SEQUENTIAL", where="Section 6.2.6", relation="background")
+@_scientific_method(
+    "uncertis.binomial_sequential_plan",
+    operation="stats.inference.sequential_test_design",
+)
 def binomial_sequential_plan(
     p1: float, p2: float, alpha: float, beta: float
 ) -> BinomialSequentialPlan:
@@ -356,6 +361,9 @@ class PlanRow:
 
 @_equation("EQ-MEAS-PLAN-040")
 @_source("REF-NIST-SEMATECH-SEQUENTIAL", where="Section 6.2.6", relation="background")
+@_scientific_method(
+    "uncertis.sequential_plan_table", operation="stats.inference.sequential_test_design"
+)
 def sequential_plan_table(
     plan: BinomialSequentialPlan, n_max: int, n_min: int = 1
 ) -> tuple[PlanRow, ...]:
@@ -444,6 +452,10 @@ class SequentialOutcome:
 
 
 @_equation("EQ-MEAS-PLAN-041")
+@_scientific_method(
+    "uncertis.binomial_sequential_exact",
+    operation="stats.inference.sequential_test_outcome",
+)
 def binomial_sequential_exact(
     plan: BinomialSequentialPlan, p: float, truncation: int
 ) -> SequentialOutcome:
@@ -784,6 +796,10 @@ def normal_wald_approximation(
 
 
 @_equation("EQ-MEAS-PLAN-043")
+@_scientific_method(
+    "uncertis.normal_sequential_exact",
+    operation="stats.inference.sequential_test_outcome",
+)
 def normal_sequential_exact(
     plan: NormalSequentialPlan,
     mu: float,
@@ -946,6 +962,10 @@ def binomial_sequential_decide(
 
 
 @_equation("EQ-MEAS-PLAN-043")
+@_scientific_method(
+    "uncertis.normal_sequential_decide",
+    operation="stats.inference.sequential_test_decision",
+)
 def normal_sequential_decide(
     plan: NormalSequentialPlan,
     readings: Sequence[float],
@@ -987,6 +1007,9 @@ def normal_sequential_decide(
 
 
 @_equation("EQ-MEAS-PLAN-044")
+@_scientific_method(
+    "uncertis.conditional_power", operation="stats.inference.futility_conditional_power"
+)
 def conditional_power(
     score: float, t: float, final_critical: float, drift: float
 ) -> float:
@@ -1025,6 +1048,10 @@ def conditional_power(
 
 
 @_equation("EQ-MEAS-PLAN-044")
+@_scientific_method(
+    "uncertis.conditional_power_futility_boundaries",
+    operation="stats.inference.futility_conditional_power",
+)
 def conditional_power_futility_boundaries(
     final_critical: float,
     information_fractions: Sequence[float],

@@ -44,6 +44,7 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import require_finite_real
@@ -249,7 +250,13 @@ class RecursiveCoKriging:
 
     @_equation("EQ-SUR-MF-001")
     @_source("REF-KENNEDY-OHAGAN-2000", where=None, relation="background")
-    @_source("REF-LE-GRATIET-GARNIER-2014", where=None, relation="background")
+    @_source(
+        "REF-LE-GRATIET-GARNIER-2014",
+        where='arXiv:1210.0686, Section "Recursive multi-fidelity model", Eq. (11)',
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived arXiv copy.",
+    )
     def level_predictions(
         self, x: Sequence[float], *, include_noise: bool = False
     ) -> tuple[tuple[float, float], ...]:
@@ -290,7 +297,13 @@ class RecursiveCoKriging:
 
     @_equation("EQ-SUR-MF-001")
     @_source("REF-KENNEDY-OHAGAN-2000", where=None, relation="background")
-    @_source("REF-LE-GRATIET-GARNIER-2014", where=None, relation="background")
+    @_source(
+        "REF-LE-GRATIET-GARNIER-2014",
+        where='arXiv:1210.0686, Section "Recursive multi-fidelity model", Eq. (12)',
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived arXiv copy.",
+    )
     def predict_with_variance(
         self,
         x: Sequence[float],
@@ -442,6 +455,9 @@ class _LowerFidelityTrend:
     review="locator_checked",
     relation="background",
     note="Locator read in the archived arXiv copy.",
+)
+@_scientific_method(
+    "uncertis.fit_recursive_cokriging", operation="uq.surrogate.multifidelity_fit"
 )
 def fit_recursive_cokriging(
     designs: Sequence[Sequence[Sequence[float]]],

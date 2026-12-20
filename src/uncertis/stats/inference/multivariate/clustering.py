@@ -19,6 +19,7 @@ from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import require_non_negative_integer
@@ -249,6 +250,9 @@ def kmeans(
 
 @_equation("EQ-MVA-009")
 @_source("REF-ROUSSEEUW-1987", where=None, relation="background")
+@_scientific_method(
+    "uncertis.silhouette_samples", operation="stats.inference.cluster_silhouette"
+)
 def silhouette_samples(data: Iterable[object], labels: Iterable[int]) -> Vector:
     """Return Rousseeuw's silhouette width of every point.
 

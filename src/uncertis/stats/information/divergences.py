@@ -24,6 +24,7 @@ import math
 from collections.abc import Iterable
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
 from uncertis.core._dense import log_det_from_lower as _log_det_from_lower
@@ -67,6 +68,10 @@ def _pair(
 
 @_equation("EQ-DIV-TV-001")
 @_source("REF-TSYBAKOV-2009", where="Chapter 2", relation="background")
+@_scientific_method(
+    "uncertis.divergences.total_variation_distance",
+    operation="stats.information.discrete_distance",
+)
 def total_variation_distance(p: Iterable[object], q: Iterable[object]) -> float:
     """Return ``TV(p, q) = sum_i |p_i - q_i| / 2 = max_A |P(A) - Q(A)|``.
 
@@ -95,6 +100,9 @@ def total_variation_distance(p: Iterable[object], q: Iterable[object]) -> float:
 
 @_equation("EQ-DIV-HELL-001")
 @_source("REF-KAILATH-1967", where=None, relation="background")
+@_scientific_method(
+    "uncertis.bhattacharyya_coefficient", operation="stats.information.discrete_overlap"
+)
 def bhattacharyya_coefficient(p: Iterable[object], q: Iterable[object]) -> float:
     """Return ``BC(p, q) = sum_i sqrt(p_i q_i)`` in ``[0, 1]``.
 
@@ -149,6 +157,9 @@ def bhattacharyya_distance(p: Iterable[object], q: Iterable[object]) -> float:
 
 @_equation("EQ-DIV-HELL-001")
 @_source("REF-TSYBAKOV-2009", where="Chapter 2", relation="background")
+@_scientific_method(
+    "uncertis.hellinger_distance", operation="stats.information.discrete_overlap"
+)
 def hellinger_distance(p: Iterable[object], q: Iterable[object]) -> float:
     """Return ``H(p, q) = sqrt(sum_i (sqrt p_i - sqrt q_i)^2 / 2)`` in ``[0, 1]``.
 
@@ -206,7 +217,13 @@ def _order(alpha: float, *, allow_infinity: bool) -> float:
 
 
 @_equation("EQ-DIV-RENYI-001")
-@_source("REF-CICHOCKI-CRUCES-AMARI-2011", where=None, relation="background")
+@_source(
+    "REF-CICHOCKI-CRUCES-AMARI-2011",
+    where="Section 2.1, Eq. (24)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (www.mdpi.com).",
+)
 @_source(
     "REF-VAN-ERVEN-HARREMOES-2014",
     where="arXiv:1206.2459, Eq. (9)",
@@ -241,7 +258,7 @@ def _log_power_sum(
 
     References:
         [REF-VAN-ERVEN-HARREMOES-2014, arXiv:1206.2459, Eq. (9)],
-        [REF-CICHOCKI-CRUCES-AMARI-2011].
+        [REF-CICHOCKI-CRUCES-AMARI-2011, Section 2.1, Eq. (24)].
 
     """
     terms: list[float] = []
@@ -330,6 +347,9 @@ def renyi_divergence(
 
 @_equation("EQ-DIV-ALPHA-001")
 @_source("REF-CICHOCKI-CRUCES-AMARI-2011", where="Equation 25", relation="background")
+@_scientific_method(
+    "uncertis.alpha_divergence", operation="stats.information.divergence"
+)
 def alpha_divergence(p: Iterable[object], q: Iterable[object], alpha: float) -> float:
     """Return the alpha-divergence ``D_A^(alpha)(p || q)`` for PMFs.
 
@@ -528,6 +548,9 @@ def renyi_divergence_gaussian(
 @_equation("EQ-DIV-GAUSS-001")
 @_source("REF-CICHOCKI-CRUCES-AMARI-2011", where="Equation 25", relation="background")
 @_source("REF-GIL-ALAJAJI-LINDER-2013", where=None, relation="background")
+@_scientific_method(
+    "uncertis.alpha_divergence_gaussian", operation="stats.information.divergence"
+)
 def alpha_divergence_gaussian(
     mean0: Iterable[object],
     covariance0: Iterable[Iterable[object]],
@@ -663,6 +686,9 @@ def _phi(x: float) -> float:
 
 @_equation("EQ-DIV-GAUSS-002")
 @_source("REF-TSYBAKOV-2009", where="Chapter 2", relation="background")
+@_scientific_method(
+    "uncertis.total_variation_normal", operation="stats.information.gaussian_distance"
+)
 def total_variation_normal(
     mu0: float, sigma0: float, mu1: float, sigma1: float
 ) -> float:

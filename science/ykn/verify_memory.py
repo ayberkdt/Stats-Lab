@@ -23,7 +23,7 @@ def verify(path: Path) -> dict:
     memories = 0
     for method, contract in contracts.items():
         spec = contract["spec"]
-        controls = spec["x_controls"]
+        controls = spec.get("x_controls", {})
         total += len(controls)
         declaration = catalog.method(method)
         if declaration is None:

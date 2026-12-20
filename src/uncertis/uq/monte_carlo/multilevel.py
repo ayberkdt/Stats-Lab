@@ -22,6 +22,7 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import require_finite_real
@@ -297,6 +298,10 @@ def _level_cost(path_cost: PathCost, level: int) -> float:
     where="Section 1.3",
     review="locator_checked",
     relation="background",
+)
+@_scientific_method(
+    "uncertis.optimal_level_allocation",
+    operation="uq.monte_carlo.multilevel_allocation",
 )
 def optimal_level_allocation(
     variances: Sequence[float],

@@ -20,6 +20,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 
 if TYPE_CHECKING:
@@ -87,6 +88,10 @@ def _rgb(colour: str) -> tuple[int, int, int]:
     where='Definition "relative luminance"',
     relation="background",
 )
+@_scientific_method(
+    "uncertis.relative_luminance",
+    operation="visualization.accessibility.colour_luminance",
+)
 def relative_luminance(colour: str) -> float:
     """Return the WCAG 2.1 relative luminance of an sRGB colour.
 
@@ -118,6 +123,9 @@ def relative_luminance(colour: str) -> float:
     review="locator_checked",
     relation="background",
     note="Locator read in the archived open-access copy (www.w3.org).",
+)
+@_scientific_method(
+    "uncertis.contrast_ratio", operation="visualization.accessibility.colour_contrast"
 )
 def contrast_ratio(foreground: str, background: str) -> float:
     """Return the WCAG 2.1 contrast ratio of two sRGB colours.

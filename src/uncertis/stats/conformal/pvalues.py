@@ -28,6 +28,7 @@ from collections.abc import Iterable
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.validation import require_finite_real
 from uncertis.stats.inference import adjust_p_values
@@ -42,6 +43,9 @@ from uncertis.stats.inference import adjust_p_values
     note="Locator read in the archived arXiv copy.",
 )
 @_source("REF-VOVK-GAMMERMAN-SHAFER-2005", where=None, relation="background")
+@_scientific_method(
+    "uncertis.conformal_p_values", operation="stats.conformal.p_value_computation"
+)
 def conformal_p_values(
     calibration_scores: Iterable[float], test_scores: Iterable[float]
 ) -> tuple[float, ...]:

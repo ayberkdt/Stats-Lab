@@ -23,6 +23,7 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core._checks import count_at_least as _require_count
 from uncertis.core.random_streams import RandomStream, resolve_stream
@@ -217,6 +218,10 @@ class SequentialImportanceResult:
     "REF-PAPAIOANNOU-BETZ-ZWIRGLMAIER-STRAUB-2015", where=None, relation="background"
 )
 @_source("REF-PAPAIOANNOU-PAPADIMITRIOU-STRAUB-2016", where=None, relation="background")
+@_scientific_method(
+    "uncertis.sequential_importance_sampling",
+    operation="engineering.reliability.sequential_importance_failure_probability",
+)
 def sequential_importance_sampling(
     limit_state: ModelLimitState,
     *,

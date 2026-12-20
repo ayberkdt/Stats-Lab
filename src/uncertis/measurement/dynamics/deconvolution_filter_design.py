@@ -99,6 +99,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
 from uncertis.measurement.dynamics.dynamic_calibration import (
@@ -444,6 +445,10 @@ def butterworth_lowpass(
 
 
 @_equation("EQ-MEAS-SIG-161")
+@_scientific_method(
+    "uncertis.rational_sensor_response",
+    operation="measurement.dynamics.sensor_response",
+)
 def rational_sensor_response(
     numerator: Sequence[float],
     denominator: Sequence[float],
@@ -504,6 +509,10 @@ def rational_sensor_response(
 
 @_equation("EQ-MEAS-SIG-015")
 @_equation("EQ-MEAS-SIG-161")
+@_scientific_method(
+    "uncertis.second_order_sensor_response",
+    operation="measurement.dynamics.sensor_response",
+)
 def second_order_sensor_response(
     sensor: SecondOrderSensor, frequencies: Sequence[float], sampling_rate: float
 ) -> SensorResponse:
@@ -641,6 +650,10 @@ def _target(
 
 @_equation("EQ-MEAS-SIG-160")
 @_equation("EQ-MEAS-SIG-163")
+@_scientific_method(
+    "uncertis.design_deconvolution_filter",
+    operation="measurement.dynamics.inverse_filter_design",
+)
 def design_deconvolution_filter(
     frequencies: Sequence[float],
     response: Sequence[complex],
@@ -750,6 +763,10 @@ def design_deconvolution_filter(
         "First-order correlated-input propagation is applied to local filter "
         "coefficients."
     ),
+)
+@_scientific_method(
+    "uncertis.filter_coefficient_uncertainty",
+    operation="measurement.dynamics.filter_uncertainty_propagation",
 )
 def filter_coefficient_uncertainty(
     design: DeconvolutionFilterDesign,
@@ -885,6 +902,10 @@ def aligned_reference(
 
 @_equation("EQ-MEAS-SIG-021")
 @_equation("EQ-MEAS-SIG-162")
+@_scientific_method(
+    "uncertis.input_error_budget",
+    operation="measurement.dynamics.estimate_error_budget",
+)
 def input_error_budget(
     design: DeconvolutionFilterDesign,
     measured: Sequence[float],

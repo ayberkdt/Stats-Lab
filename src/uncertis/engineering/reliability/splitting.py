@@ -16,6 +16,7 @@ import math
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core._checks import count_at_least as _require_count
 from uncertis.core.validation import require_finite_real
@@ -215,6 +216,10 @@ OPTIMAL_LEVELS_PER_LOG = 1.0 / OPTIMAL_LEVEL_EXPONENT
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )
+@_scientific_method(
+    "uncertis.moving_particles_coefficient_of_variation",
+    operation="engineering.reliability.rare_event_relative_error",
+)
 def moving_particles_coefficient_of_variation(
     probability: float, particles: float
 ) -> float:
@@ -303,6 +308,10 @@ class OptimalSplittingResult:
     review="locator_checked",
     relation="background",
     note="Locator read in the archived open-access copy (hal.science).",
+)
+@_scientific_method(
+    "uncertis.optimal_splitting",
+    operation="engineering.reliability.splitting_level_design",
 )
 def optimal_splitting(probability: float, budget: int) -> OptimalSplittingResult:
     """Return the number of equal splitting levels that minimizes the c.o.v.

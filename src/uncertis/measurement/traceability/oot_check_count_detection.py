@@ -126,6 +126,7 @@ from dataclasses import dataclass
 from operator import mul
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis.core._scalar import logistic as _expit
 from uncertis.core._scalar import logit as _logit
 from uncertis.measurement.traceability.oot_covariates_modes import _covariance
@@ -536,6 +537,10 @@ def check_count_cycle(
 
 
 @_equation("EQ-MEAS-TRC-111")
+@_scientific_method(
+    "uncertis.check_count_cost_rate",
+    operation="measurement.traceability.count_policy_cost_rate",
+)
 def check_count_cost_rate(
     age: float,
     interval: float,
@@ -726,6 +731,10 @@ def optimal_check_count_age(
 
 
 @_equation("EQ-MEAS-TRC-111")
+@_scientific_method(
+    "uncertis.simulate_check_count_replacement",
+    operation="measurement.traceability.count_policy_simulation",
+)
 def simulate_check_count_replacement(
     age: float,
     interval: float,
@@ -859,6 +868,10 @@ class CheckHistory:
 
 
 @_equation("EQ-MEAS-TRC-112")
+@_scientific_method(
+    "uncertis.simulate_check_histories",
+    operation="measurement.traceability.check_history_simulation",
+)
 def simulate_check_histories(
     n_items: int,
     interval: float,

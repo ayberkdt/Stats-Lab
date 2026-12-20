@@ -41,6 +41,7 @@ from collections.abc import Iterable, Sequence
 from dataclasses import dataclass, replace
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import (
@@ -920,6 +921,10 @@ def _mean_information_covariance(
 @_source("REF-DEMPSTER-LAIRD-RUBIN-1977", where=None, relation="background")
 @_source("REF-LITTLE-RUBIN-2019", where=None, relation="background")
 @_source("REF-SCHAFER-1997", where=None, relation="background")
+@_scientific_method(
+    "uncertis.fit_incomplete_multivariate_normal",
+    operation="stats.inference.incomplete_normal_fit",
+)
 def fit_incomplete_multivariate_normal(
     rows: Iterable[Iterable[object]],
     *,
@@ -1072,6 +1077,7 @@ class LittleMCARResult:
 @_equation("EQ-MISS-004")
 @_source("REF-LITTLE-1988", where=None, relation="background")
 @_source("REF-LITTLE-RUBIN-2019", where=None, relation="background")
+@_scientific_method("uncertis.little_mcar_test", operation="stats.inference.mcar_test")
 def little_mcar_test(
     rows: Iterable[Iterable[object]],
     *,
@@ -1620,6 +1626,9 @@ class PooledEstimate:
 @_source("REF-BARNARD-RUBIN-1999", where=None, relation="background")
 @_source("REF-RUBIN-1987", where=None, relation="background")
 @_source("REF-SCHAFER-1997", where=None, relation="background")
+@_scientific_method(
+    "uncertis.pool_estimates", operation="stats.inference.multiple_imputation_pooling"
+)
 def pool_estimates(
     estimates: Iterable[float],
     variances: Iterable[float],

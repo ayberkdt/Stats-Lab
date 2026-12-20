@@ -36,6 +36,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
 from uncertis.measurement.frames.rotations import Quaternion, skew
@@ -825,6 +826,10 @@ def _by_degree(
         "The first-order cross-covariance law underlies the local chain of "
         "coordinate transformations."
     ),
+)
+@_scientific_method(
+    "uncertis.propagate_through_links",
+    operation="measurement.frames.attitude_uncertainty_propagation",
 )
 def propagate_through_links(
     point: FramedVector,

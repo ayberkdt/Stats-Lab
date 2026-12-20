@@ -49,6 +49,7 @@ from dataclasses import dataclass
 from statistics import NormalDist
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis.core import require_finite_real, require_probability
 from uncertis.core._checks import count_at_least as _count
 from uncertis.core._scalar import logistic as _expit
@@ -207,6 +208,10 @@ def _order(value: int) -> int:
 
 
 @_equation("EQ-MEAS-PLAN-080")
+@_scientific_method(
+    "uncertis.observation_probabilities",
+    operation="measurement.design.retention_probability",
+)
 def observation_probabilities(
     planned_visits: int,
     arm: int,
@@ -467,6 +472,10 @@ def _draw_informative_dataset(
 @_equation("EQ-MEAS-PLAN-010")
 @_equation("EQ-MEAS-PLAN-073")
 @_equation("EQ-MEAS-PLAN-081")
+@_scientific_method(
+    "uncertis.simulate_informative_dropout_power",
+    operation="measurement.design.dropout_power",
+)
 def simulate_informative_dropout_power(
     sizes_control: Sequence[int],
     sizes_treated: Sequence[int],

@@ -22,6 +22,7 @@ from dataclasses import dataclass
 from statistics import NormalDist
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import coerce_finite_sample
 from uncertis.core._checks import positive_integer as _positive_size
@@ -47,6 +48,10 @@ from uncertis.stats.inference.testing.confidence import ConfidenceInterval
     review="equation_read",
     relation="background",
     note="Locator read in the archived arXiv copy.",
+)
+@_scientific_method(
+    "uncertis.prediction_powered_variance",
+    operation="stats.inference.prediction_powered_estimator_variance",
 )
 def prediction_powered_variance(
     *,
@@ -116,6 +121,10 @@ def prediction_powered_variance(
     review="locator_checked",
     relation="background",
     note="Locator read in the archived arXiv copy.",
+)
+@_scientific_method(
+    "uncertis.prediction_powered_weight",
+    operation="stats.inference.prediction_powered_estimator_variance",
 )
 def prediction_powered_weight(
     *,
@@ -242,6 +251,10 @@ def _mean_and_centered(sample: tuple[float, ...]) -> tuple[float, tuple[float, .
     review="locator_checked",
     relation="background",
     note="Locator read in the archived arXiv copy.",
+)
+@_scientific_method(
+    "uncertis.prediction_powered_mean",
+    operation="stats.inference.prediction_powered_mean_estimation",
 )
 def prediction_powered_mean(
     labels: Iterable[object],

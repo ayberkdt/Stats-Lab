@@ -105,6 +105,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis.core import require_finite_real
 from uncertis.measurement.dynamics._shared import grid as _grid
 from uncertis.measurement.dynamics.armax import (
@@ -561,6 +562,9 @@ def _ar_start(v: Sequence[float], nd: int, rank_tolerance: float) -> list[float]
 @_equation("EQ-MEAS-SIG-140")
 @_equation("EQ-MEAS-SIG-141")
 @_equation("EQ-MEAS-SIG-142")
+@_scientific_method(
+    "uncertis.box_jenkins_fit", operation="measurement.dynamics.nonlinear_model_fit"
+)
 def box_jenkins_fit(
     y: Sequence[float],
     u: Sequence[float],
@@ -874,6 +878,10 @@ def _pick(
 
 @_equation("EQ-MEAS-SIG-133")
 @_equation("EQ-MEAS-SIG-143")
+@_scientific_method(
+    "uncertis.select_box_jenkins_order",
+    operation="measurement.dynamics.model_order_selection",
+)
 def select_box_jenkins_order(
     y: Sequence[float],
     u: Sequence[float],

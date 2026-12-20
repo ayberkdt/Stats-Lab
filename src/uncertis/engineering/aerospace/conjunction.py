@@ -60,6 +60,7 @@ from dataclasses import dataclass, replace
 from functools import lru_cache
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core._dense import dot as _dot
 from uncertis.core.random_streams import RandomStream, resolve_stream
@@ -581,6 +582,9 @@ def _validated_plane(
         "are local."
     ),
 )
+@_scientific_method(
+    "uncertis.plane_encounter", operation="engineering.aerospace.encounter_geometry"
+)
 def plane_encounter(
     miss_vector: Iterable[float],
     covariance: Iterable[Iterable[float]],
@@ -628,6 +632,10 @@ def plane_encounter(
         "to relative velocity, including covariance addition under "
         "independence. The stable choice of basis is local."
     ),
+)
+@_scientific_method(
+    "uncertis.encounter_plane_geometry",
+    operation="engineering.aerospace.encounter_geometry",
 )
 def encounter_plane_geometry(
     relative_position: Iterable[float],
@@ -796,6 +804,10 @@ def _gauss_legendre(order: int) -> tuple[tuple[float, ...], tuple[float, ...]]:
         "quadrature."
     ),
 )
+@_scientific_method(
+    "uncertis.foster_probability",
+    operation="engineering.aerospace.collision_probability",
+)
 def foster_probability(
     miss_vector: Iterable[float],
     covariance: Iterable[Iterable[float]],
@@ -912,6 +924,10 @@ def foster_probability(
         "approximations. The handbook does not print the isotropic recurrence "
         "or convergence choices."
     ),
+)
+@_scientific_method(
+    "uncertis.chan_series_probability",
+    operation="engineering.aerospace.collision_probability",
 )
 def chan_series_probability(
     miss_distance: float, sigma: float, hard_body_radius: float
@@ -1233,6 +1249,10 @@ def _exact_pc(geometry: EncounterGeometry, scale: float = 1.0) -> float:
         "implementation details."
     ),
 )
+@_scientific_method(
+    "uncertis.dilution_analysis",
+    operation="engineering.aerospace.covariance_scale_sensitivity",
+)
 def dilution_analysis(
     geometry: EncounterGeometry,
     *,
@@ -1541,6 +1561,10 @@ def pc_under_scale_uncertainty(
     review="locator_checked",
     relation="background",
 )
+@_scientific_method(
+    "uncertis.monte_carlo_collision_probability",
+    operation="engineering.aerospace.collision_probability",
+)
 def monte_carlo_collision_probability(
     relative_position: Iterable[float],
     relative_velocity: Iterable[float],
@@ -1654,6 +1678,9 @@ def monte_carlo_collision_probability(
         "reference and EDF goodness-of-fit approach. The wrapper and "
         "significance settings are local."
     ),
+)
+@_scientific_method(
+    "uncertis.conjunction_realism", operation="engineering.aerospace.covariance_realism"
 )
 def conjunction_realism(
     geometry: EncounterGeometry,

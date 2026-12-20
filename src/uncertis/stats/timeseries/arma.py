@@ -37,6 +37,7 @@ from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core._checks import positive_real as _positive
 from uncertis.core.random_streams import RandomStream, resolve_stream
@@ -389,6 +390,9 @@ class ARMAStateSpace:
 @_equation("EQ-TS-SSM-001")
 @_source("REF-DURBIN-KOOPMAN-2012", where="Chapter 3", relation="background")
 @_source("REF-HAMILTON-1994", where="Chapter 13", relation="background")
+@_scientific_method(
+    "uncertis.arma_state_space", operation="stats.timeseries.state_space_form"
+)
 def arma_state_space(
     ar: Sequence[float] = (),
     ma: Sequence[float] = (),
@@ -743,6 +747,7 @@ class YuleWalkerResult:
 @_equation("EQ-TS-YW-001")
 @_source("REF-BOX-JENKINS-2015", where="Chapter 7", relation="background")
 @_source("REF-BROCKWELL-DAVIS-2016", where="Chapter 5", relation="background")
+@_scientific_method("uncertis.yule_walker", operation="stats.timeseries.ar_estimation")
 def yule_walker(series: Iterable[float], order: int) -> YuleWalkerResult:
     """Estimate AR(p) coefficients by solving the Yule-Walker equations.
 
@@ -1056,6 +1061,7 @@ def _clipped_atanh(value: float, limit: float = 0.95) -> float:
 @_source("REF-DURBIN-KOOPMAN-2012", where="Chapter 7", relation="background")
 @_source("REF-HAMILTON-1994", where="Chapter 5", relation="background")
 @_source("REF-JONES-1980", where=None, relation="background")
+@_scientific_method("uncertis.fit_arima", operation="stats.timeseries.estimate_arima")
 def fit_arima(
     series: Iterable[float],
     order: tuple[int, int, int],
@@ -1232,6 +1238,9 @@ def fit_arima(
 @_source("REF-BOX-JENKINS-2015", where="Chapter 5", relation="background")
 @_source("REF-BROCKWELL-DAVIS-2016", where="Chapter 6", relation="background")
 @_source("REF-DURBIN-KOOPMAN-2012", where="Chapter 4", relation="background")
+@_scientific_method(
+    "uncertis.forecast_arima", operation="stats.timeseries.arima_forecast"
+)
 def forecast_arima(fit: ARIMAFit, steps: int, *, level: float = 0.95) -> ARIMAForecast:
     """Forecast a fitted ARIMA model with exact finite-sample intervals.
 
@@ -1325,6 +1334,9 @@ def forecast_arima(fit: ARIMAFit, steps: int, *, level: float = 0.95) -> ARIMAFo
 @_equation("EQ-TS-SIM-001")
 @_source("REF-BOX-JENKINS-2015", where="Chapter 3", relation="background")
 @_source("REF-BROCKWELL-DAVIS-2016", where="Chapter 3", relation="background")
+@_scientific_method(
+    "uncertis.simulate_arma", operation="stats.timeseries.arma_simulation"
+)
 def simulate_arma(
     ar: Sequence[float],
     ma: Sequence[float],

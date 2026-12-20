@@ -34,6 +34,7 @@ from dataclasses import dataclass
 from statistics import median
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import (
@@ -400,6 +401,9 @@ def _entropy(lower: Matrix) -> float:
     note="Locator read in the archived arXiv copy.",
 )
 @_source("REF-POLYAK-JUDITSKY-1992", where=None, relation="background")
+@_scientific_method(
+    "uncertis.advi", operation="stats.inference.variational_gaussian_fit"
+)
 def advi(
     log_density: LogDensity,
     initial: Sequence[float],

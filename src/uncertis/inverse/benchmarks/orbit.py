@@ -72,6 +72,7 @@ from statistics import NormalDist
 from types import MappingProxyType
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core._checks import count_at_least as _positive_int
 from uncertis.core._checks import finite_real as _finite_real
@@ -727,6 +728,10 @@ def _geometry(
 @_equation("EQ-INV-ORBIT-005")
 @_source("REF-KAIPIO-SOMERSALO-2007", where=None, relation="background")
 @_source("REF-SEBER-WILD-2003", where=None, relation="background")
+@_scientific_method(
+    "uncertis.orbit_determination_benchmark",
+    operation="inverse.benchmark.orbit_determination_case",
+)
 def orbit_determination_benchmark(
     *,
     dimension: int = 2,
@@ -991,6 +996,10 @@ class BiasIdentifiability:
 
 @_equation("EQ-INV-APP-ORBIT-002")
 @_source("REF-TAPLEY-SCHUTZ-BORN-2004", where=None, relation="background")
+@_scientific_method(
+    "uncertis.station_bias_identifiability",
+    operation="inverse.identifiability.parameter_determinacy",
+)
 def station_bias_identifiability(
     *,
     dimension: int = 2,
@@ -1212,6 +1221,10 @@ class CorrelationCalibration:
 
 @_equation("EQ-INV-APP-ORBIT-004")
 @_source("REF-TAPLEY-SCHUTZ-BORN-2004", where=None, relation="background")
+@_scientific_method(
+    "uncertis.correlation_calibration_study",
+    operation="inverse.calibration.interval_coverage",
+)
 def correlation_calibration_study(
     *,
     dimension: int = 2,

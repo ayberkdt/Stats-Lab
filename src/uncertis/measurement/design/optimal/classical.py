@@ -31,6 +31,7 @@ from dataclasses import dataclass, field
 from numbers import Real
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.validation import (
     require_finite_real,
@@ -857,6 +858,9 @@ def standardized_variances(
 @_equation("EQ-OED-CRIT-001")
 @_source("REF-ATKINSON-DONEV-TOBIAS-2007", where=None, relation="background")
 @_source("REF-FEDOROV-1972", where=None, relation="background")
+@_scientific_method(
+    "uncertis.design_criterion", operation="measurement.design.optimality_criterion"
+)
 def design_criterion(
     design: ApproximateDesign,
     basis: Basis,
@@ -972,6 +976,9 @@ def _smallest_eigenvalue(rows: Sequence[Vector], weights: Sequence[float]) -> fl
 
 @_equation("EQ-OED-CRIT-001")
 @_source("REF-ATKINSON-DONEV-TOBIAS-2007", where=None, relation="background")
+@_scientific_method(
+    "uncertis.d_efficiency", operation="measurement.design.efficiency_criterion"
+)
 def d_efficiency(
     design: ApproximateDesign, reference: ApproximateDesign, basis: Basis
 ) -> float:
@@ -1159,6 +1166,9 @@ class OptimalDesignResult:
 @_source("REF-FEDOROV-1972", where=None, relation="background")
 @_source("REF-SILVEY-TITTERINGTON-TORSNEY-1978", where=None, relation="background")
 @_source("REF-WYNN-1970", where=None, relation="background")
+@_scientific_method(
+    "uncertis.d_optimal_design", operation="measurement.design.optimal_weights"
+)
 def d_optimal_design(
     candidates: Sequence[object],
     basis: Basis,
@@ -1318,6 +1328,9 @@ def d_optimal_design(
 
 @_equation("EQ-OED-ROUND-001")
 @_source("REF-PUKELSHEIM-RIEDER-1992", where=None, relation="background")
+@_scientific_method(
+    "uncertis.efficient_rounding", operation="measurement.design.exact_rounding"
+)
 def efficient_rounding(design: ApproximateDesign, runs: int) -> ExactDesign:
     """Round an approximate design to an exact ``n``-run design.
 
@@ -1408,6 +1421,9 @@ class ExchangeResult:
 @_equation("EQ-OED-INFO-001")
 @_source("REF-ATKINSON-DONEV-TOBIAS-2007", where=None, relation="background")
 @_source("REF-FEDOROV-1972", where=None, relation="background")
+@_scientific_method(
+    "uncertis.exchange_exact_design", operation="measurement.design.exact_exchange"
+)
 def exchange_exact_design(
     design: ExactDesign,
     candidates: Sequence[object],

@@ -509,7 +509,13 @@ def exp_sinh(
 
 @_equation("EQ-NUM-DE-001")
 @_source("REF-MORI-SUGIHARA-2001", where=None, relation="background")
-@_source("REF-TAKAHASI-MORI-1974", where=None, relation="background")
+@_source(
+    "REF-TAKAHASI-MORI-1974",
+    where="Section 3, Eq. (3.12)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (www.ems-ph.org).",
+)
 def sinh_sinh(
     function: Callable[[float], float],
     *,
@@ -549,7 +555,7 @@ def sinh_sinh(
         [EQ-NUM-DE-001].
 
     References:
-        [REF-TAKAHASI-MORI-1974], [REF-MORI-SUGIHARA-2001].
+        [REF-TAKAHASI-MORI-1974, Section 3, Eq. (3.12)], [REF-MORI-SUGIHARA-2001].
 
     """
     targets = _check_common(function, abs_tol, rel_tol, max_level)

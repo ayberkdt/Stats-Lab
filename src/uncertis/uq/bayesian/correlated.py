@@ -36,6 +36,7 @@ from dataclasses import dataclass
 from functools import cache
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis.core import (
     RandomStream,
     require_finite_real,
@@ -348,6 +349,10 @@ def gaussian_joint_posterior(
 
 
 @_equation("EQ-MEAS-GUM-075")
+@_scientific_method(
+    "uncertis.joint_posterior_from_samples",
+    operation="uq.bayesian.posterior_from_draws",
+)
 def joint_posterior_from_samples(
     samples: Sequence[Sequence[float]],
 ) -> GaussianJointPosterior:
@@ -391,6 +396,10 @@ def joint_posterior_from_samples(
 
 
 @_equation("EQ-MEAS-GUM-076")
+@_scientific_method(
+    "uncertis.straight_line_posterior",
+    operation="uq.bayesian.linear_calibration_posterior",
+)
 def straight_line_posterior(
     x: Sequence[float], y: Sequence[float], sigma: float | None = None
 ) -> GaussianJointPosterior:

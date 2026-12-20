@@ -38,6 +38,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.inverse.linear.problem import CovarianceFactor, _finite_vector
 from uncertis.numerics.linalg import (
@@ -169,6 +170,9 @@ class SpectralDiagnostics:
         "Gives the singular spectrum and Picard coefficient diagnostics for the "
         "matrix supplied to the analysis."
     ),
+)
+@_scientific_method(
+    "uncertis.spectral_diagnostics", operation="inverse.spectral.diagnostics"
 )
 def spectral_diagnostics(
     operator: LinearOperator | Sequence[Sequence[float]],
@@ -506,6 +510,9 @@ def generalized_svd(
         "Gives the GSVD of the forward and penalty matrices and the regularized "
         "solution through filter factors."
     ),
+)
+@_scientific_method(
+    "uncertis.gsvd_tikhonov", operation="inverse.regularization.tikhonov_solution"
 )
 def gsvd_tikhonov(
     decomposition: GeneralizedSVD,

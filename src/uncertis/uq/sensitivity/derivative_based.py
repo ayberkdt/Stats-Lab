@@ -31,6 +31,7 @@ from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.numerics import AutodiffUnsupportedError, Dual
@@ -132,6 +133,9 @@ class DGSMResult:
 @_equation("EQ-SENS-DGSM-002")
 @_source("REF-LAMBONI-ETAL-2013", where=None, relation="background")
 @_source("REF-SOBOL-KUCHERENKO-2009", where=None, relation="background")
+@_scientific_method(
+    "uncertis.poincare_constant", operation="uq.sensitivity.total_index_bound_constant"
+)
 def poincare_constant(law: object) -> float | None:
     """Return the optimal Poincare constant of a supported input law.
 
@@ -219,6 +223,9 @@ def _dual_value_and_gradient(
     note="Locator read in the archived arXiv copy.",
 )
 @_source("REF-SOBOL-KUCHERENKO-2009", where=None, relation="background")
+@_scientific_method(
+    "uncertis.dgsm", operation="uq.sensitivity.derivative_based_measures"
+)
 def dgsm(
     model: ProbabilisticModel,
     quantity: str,

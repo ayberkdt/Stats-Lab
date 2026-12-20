@@ -61,6 +61,7 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import (
     RECORD_SCHEMA_VERSION,
@@ -734,6 +735,9 @@ class SourceInverseProblem:
 @_equation("EQ-MEAS-SRC-012")
 @_equation("EQ-MEAS-SRC-022")
 @_source("REF-KAIPIO-SOMERSALO-2007", where=None, relation="background")
+@_scientific_method(
+    "uncertis.source_inverse_problem", operation="inverse.source.build_inverse_problem"
+)
 def source_inverse_problem(
     likelihood: SourceLikelihood,
     graph: SourceGraph,

@@ -69,6 +69,7 @@ from enum import StrEnum
 from typing import Protocol
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core._scalar import normal_cdf as _standard_normal_cdf
 from uncertis.core.batch import (
@@ -1856,6 +1857,9 @@ def _scalar_model(
         "uncertainty budget and its propagation formula are separate."
     ),
 )
+@_scientific_method(
+    "uncertis.budget_from_model", operation="uq.budget.linearized_budget"
+)
 def budget_from_model(
     function: Callable[[Sequence[float]], float],
     estimates: Sequence[float],
@@ -2514,6 +2518,9 @@ class AdaptiveMonteCarloResult(MonteCarloResult):
         "summary values."
     ),
 )
+@_scientific_method(
+    "uncertis.average_standard_deviation", operation="uq.monte_carlo.average_deviation"
+)
 def average_standard_deviation(values: Sequence[float]) -> float:
     """Return the standard deviation associated with an average (7.9.4, step g).
 
@@ -2554,6 +2561,9 @@ def average_standard_deviation(values: Sequence[float]) -> float:
         "Checks stabilization of estimate, standard uncertainty and coverage "
         "endpoints."
     ),
+)
+@_scientific_method(
+    "uncertis.adaptive_stopping_rule", operation="uq.monte_carlo.stopping_check"
 )
 def adaptive_stopping_rule(deviations: Sequence[float], delta: float) -> bool:
     """Return whether the computation has stabilised (7.9.4, steps k and l).
@@ -2655,6 +2665,10 @@ def _finite_batch_outputs(values: Sequence[object], count: int) -> list[float]:
     review="locator_checked",
     relation="background",
     note="Locator read in the archived open-access copy (peps.python.org).",
+)
+@_scientific_method(
+    "uncertis.adaptive_monte_carlo_budget_procedure",
+    operation="uq.monte_carlo.adaptive_budget",
 )
 def adaptive_monte_carlo_budget_procedure(
     distributions: Sequence[_InputLaw],
@@ -3022,6 +3036,9 @@ class GumValidation:
     review="equation_read",
     relation="background",
     note="Tolerance is half the place value of the last retained digit.",
+)
+@_scientific_method(
+    "uncertis.numerical_tolerance", operation="uq.tolerance.significant_digit_tolerance"
 )
 def numerical_tolerance(value: float, significant_digits: int) -> float:
     """Return the numerical tolerance ``delta`` of a value (JCGM 101, 7.9.2).

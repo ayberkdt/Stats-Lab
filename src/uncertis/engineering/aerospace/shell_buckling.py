@@ -79,6 +79,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core._checks import non_negative_real as _non_negative
 from uncertis.core._checks import positive_real as _positive
@@ -159,6 +160,10 @@ def _poisson(value: object) -> float:
 
 @_equation("EQ-AERO-BUCK-001")
 @_source("REF-NASA-SP-8007-2020", where="Eq. 7 with gamma = 1", relation="background")
+@_scientific_method(
+    "uncertis.classical_buckling_stress",
+    operation="engineering.aerospace.shell_axial_buckling",
+)
 def classical_buckling_stress(
     youngs_modulus: float,
     thickness: float,
@@ -238,6 +243,10 @@ def classical_buckling_load(
 
 @_equation("EQ-AERO-BUCK-002")
 @_source("REF-NASA-SP-8007-2020", where="Eqs. 138-139", relation="background")
+@_scientific_method(
+    "uncertis.koiter_coefficient",
+    operation="engineering.aerospace.shell_imperfection_knockdown",
+)
 def koiter_coefficient(poisson_ratio: float = 0.33) -> float:
     """Return the Koiter constant ``c = (3/2) sqrt(3 (1 - nu^2))``.
 
@@ -272,6 +281,10 @@ def koiter_coefficient(poisson_ratio: float = 0.33) -> float:
 @_equation("EQ-AERO-BUCK-002")
 @_equation("EQ-AERO-BUCK-003")
 @_source("REF-NASA-SP-8007-2020", where="Eqs. 138-139", relation="background")
+@_scientific_method(
+    "uncertis.koiter_knockdown",
+    operation="engineering.aerospace.shell_imperfection_knockdown",
+)
 def koiter_knockdown(imperfection_ratio: float, coefficient: float) -> float:
     """Solve ``(1 - lambda)^2 = c lambda d`` for the knockdown ``lambda``.
 
@@ -306,6 +319,10 @@ def koiter_knockdown(imperfection_ratio: float, coefficient: float) -> float:
 
 @_equation("EQ-AERO-BUCK-003")
 @_source("REF-NASA-SP-8007-2020", where="Eqs. 138-139", relation="background")
+@_scientific_method(
+    "uncertis.koiter_imperfection_for_knockdown",
+    operation="engineering.aerospace.shell_imperfection_knockdown",
+)
 def koiter_imperfection_for_knockdown(knockdown: float, coefficient: float) -> float:
     """Return the imperfection ratio ``d = (1 - lambda)^2 / (c lambda)``.
 
@@ -377,6 +394,10 @@ def koiter_knockdown_derivative(imperfection_ratio: float, coefficient: float) -
 @_equation("EQ-AERO-BUCK-004")
 @_source("REF-NASA-SP-8007-1968", where=None, relation="background")
 @_source("REF-NASA-SP-8007-2020", where="Eqs. 9-10", relation="background")
+@_scientific_method(
+    "uncertis.sp8007_axial_knockdown",
+    operation="engineering.aerospace.shell_imperfection_knockdown",
+)
 def sp8007_axial_knockdown(radius: float, thickness: float) -> float:
     """Return the NASA SP-8007 axial-compression knockdown factor.
 
@@ -414,6 +435,10 @@ def sp8007_axial_knockdown(radius: float, thickness: float) -> float:
 
 @_equation("EQ-AERO-BUCK-004")
 @_source("REF-NASA-SP-8007-2020", where="Eqs. 7 and 9", relation="background")
+@_scientific_method(
+    "uncertis.sp8007_buckling_load",
+    operation="engineering.aerospace.shell_design_buckling_load",
+)
 def sp8007_buckling_load(
     youngs_modulus: float,
     thickness: float,
@@ -564,6 +589,10 @@ def lognormal_from_mean_cov(mean: float, cov: float) -> LogNormal:
     review="locator_checked",
     relation="background",
 )
+@_scientific_method(
+    "uncertis.weibull_from_mean_cov",
+    operation="engineering.aerospace.shell_imperfection_law",
+)
 def weibull_from_mean_cov(mean: float, cov: float) -> Weibull:
     """Return the two-parameter Weibull law with the given mean and c.o.v.
 
@@ -619,6 +648,10 @@ def weibull_from_mean_cov(mean: float, cov: float) -> Weibull:
 
 @_equation("EQ-AERO-BUCK-005")
 @_source("REF-MELCHERS-BECK-2018", where=None, relation="background")
+@_scientific_method(
+    "uncertis.probabilistic_knockdown",
+    operation="engineering.aerospace.shell_imperfection_knockdown",
+)
 def probabilistic_knockdown(
     imperfection: ContinuousMarginal,
     thickness: float,

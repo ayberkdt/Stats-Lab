@@ -61,6 +61,7 @@ from statistics import NormalDist
 from typing import Literal
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.validation import (
     require_finite_real,
@@ -279,6 +280,9 @@ def _feature_rows(model: DiscriminationModel, xs: Sequence[float]) -> Matrix:
         "model-specific."
     ),
 )
+@_scientific_method(
+    "uncertis.predictive_law", operation="measurement.design.predictive_distribution"
+)
 def predictive_law(
     model: DiscriminationModel,
     points: Sequence[float],
@@ -381,6 +385,9 @@ class DiscriminationScore:
         "directional KL between two model-predictive Gaussian laws."
     ),
 )
+@_scientific_method(
+    "uncertis.discrimination_score", operation="measurement.design.model_discrimination"
+)
 def discrimination_score(
     model_a: DiscriminationModel,
     model_b: DiscriminationModel,
@@ -429,6 +436,10 @@ def discrimination_score(
 @_equation("EQ-MEAS-DISC-003")
 @_source("REF-COVER-THOMAS-2006", where=None, relation="background")
 @_source("REF-PUKELSHEIM-2006", where=None, relation="background")
+@_scientific_method(
+    "uncertis.constant_shift_divergence",
+    operation="measurement.design.model_discrimination",
+)
 def constant_shift_divergence(
     delta: float, n_readings: int, noise_sd: float, shared_offset_sd: float = 0.0
 ) -> float:
@@ -500,6 +511,9 @@ class TCriterion:
 @_equation("EQ-MEAS-DISC-002")
 @_source("REF-ATKINSON-DONEV-TOBIAS-2007", where=None, relation="background")
 @_source("REF-COVER-THOMAS-2006", where=None, relation="background")
+@_scientific_method(
+    "uncertis.t_criterion", operation="measurement.design.model_discrimination"
+)
 def t_criterion(
     truth: Callable[[float], float],
     rival_features: Callable[[float], Sequence[float]],
@@ -706,6 +720,10 @@ def best_discriminating_design(
         "no equal-covariance Gaussian Bayes classification probability with "
         "model priors was located."
     ),
+)
+@_scientific_method(
+    "uncertis.gaussian_selection_probability",
+    operation="measurement.design.correct_selection_probability",
 )
 def gaussian_selection_probability(
     mean_a: Sequence[float],
@@ -932,6 +950,10 @@ class QuantizedDiscrimination:
         "the uniform quantizer's bin probabilities or KL between two quantized "
         "predictive laws."
     ),
+)
+@_scientific_method(
+    "uncertis.quantized_discrimination",
+    operation="measurement.design.model_discrimination",
 )
 def quantized_discrimination(
     mean_a: float,

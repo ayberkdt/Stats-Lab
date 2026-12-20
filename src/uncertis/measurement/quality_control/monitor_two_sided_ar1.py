@@ -55,6 +55,7 @@ from fractions import Fraction
 from itertools import pairwise
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis.core import require_finite_real
 from uncertis.core._scalar import normal_cdf as _phi
 from uncertis.core.random_streams import derive_seed
@@ -157,6 +158,9 @@ def _check_target(target_arl: float) -> float:
 
 
 @_equation("EQ-MEAS-QC-080")
+@_scientific_method(
+    "uncertis.dar1_chain", operation="measurement.quality_control.lattice_ar1_chain"
+)
 def dar1_chain(
     steps: Sequence[tuple[int, float | Fraction]], phi: float | Fraction
 ) -> tuple[list[int], list[Fraction], list[list[Fraction]]]:
@@ -360,6 +364,10 @@ def _solve_exact(rows: list[dict[int, Fraction]]) -> list[Fraction]:
 
 
 @_equation("EQ-MEAS-QC-080")
+@_scientific_method(
+    "uncertis.cusum_markov_lattice_arl",
+    operation="measurement.quality_control.two_sided_cusum_average_run_length",
+)
 def cusum_markov_lattice_arl(
     values: Sequence[int],
     initial: Sequence[float | Fraction],
@@ -405,6 +413,10 @@ def cusum_markov_lattice_arl(
 
 
 @_equation("EQ-MEAS-QC-080")
+@_scientific_method(
+    "uncertis.cusum_markov_lattice_signal_probabilities",
+    operation="measurement.quality_control.two_sided_cusum_signal_probability",
+)
 def cusum_markov_lattice_signal_probabilities(
     values: Sequence[int],
     initial: Sequence[float | Fraction],
@@ -967,6 +979,10 @@ def cusum_two_sided_signal_probabilities_ar1(
 
 
 @_equation("EQ-MEAS-QC-082")
+@_scientific_method(
+    "uncertis.cusum_two_sided_residual_arl",
+    operation="measurement.quality_control.two_sided_cusum_average_run_length",
+)
 def cusum_two_sided_residual_arl(
     k: float,
     h: float,
@@ -1045,6 +1061,10 @@ class RunLengthStudy:
 
 
 @_equation("EQ-MEAS-QC-083")
+@_scientific_method(
+    "uncertis.cusum_two_sided_run_length_study",
+    operation="measurement.quality_control.two_sided_cusum_run_length_simulation",
+)
 def cusum_two_sided_run_length_study(
     k: float,
     h: float,

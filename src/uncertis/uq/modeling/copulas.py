@@ -44,6 +44,7 @@ from statistics import NormalDist
 from typing import ClassVar
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core._scalar import logsumexp as _log_sum_exp
 from uncertis.core._scalar import normal_cdf as _normal_cdf
@@ -2302,6 +2303,7 @@ class FrankCopula(ArchimedeanCopula):
 @_equation("EQ-MOD-COP-DEBYE-001")
 @_equation("EQ-MOD-COP-FRANK-001")
 @_source("REF-NELSEN-2006", where="Chapter 5", relation="background")
+@_scientific_method("uncertis.frank_tau", operation="uq.copula.kendall_tau_archimedean")
 def frank_tau(theta: float) -> float:
     """Return Kendall's tau of the Frank copula with parameter ``theta``.
 
@@ -2418,6 +2420,9 @@ def _eigen_floor_projection(matrix: Matrix, floor: float) -> tuple[Matrix, float
         "Locator read in the archived open-access copy "
         "(eprints.maths.manchester.ac.uk)."
     ),
+)
+@_scientific_method(
+    "uncertis.nearest_correlation_matrix", operation="uq.copula.correlation_repair"
 )
 def nearest_correlation_matrix(
     matrix: Sequence[Sequence[float]],

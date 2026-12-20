@@ -28,6 +28,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core._scalar import logsumexp as _log_sum_exp
 from uncertis.core.validation import (
@@ -54,6 +55,9 @@ _LOG_SQRT_TWO_PI = 0.5 * math.log(2.0 * math.pi)
 @_equation("EQ-VAL-AREA-001")
 @_source("REF-FERSON-OBERKAMPF-GINZBURG-2008", where=None, relation="background")
 @_source("REF-OBERKAMPF-ROY-2025", where="Chapter 12", relation="background")
+@_scientific_method(
+    "uncertis.area_metric", operation="uq.validation.discrepancy_metric"
+)
 def area_metric(predictions: Sequence[float], observations: Sequence[float]) -> float:
     """Return the area between the predictive CDF and the data ECDF.
 
@@ -101,6 +105,10 @@ def area_metric(predictions: Sequence[float], observations: Sequence[float]) -> 
 
 @_equation("EQ-VAL-UPOOL-001")
 @_source("REF-FERSON-OBERKAMPF-GINZBURG-2008", where=None, relation="background")
+@_scientific_method(
+    "uncertis.probability_integral_transform",
+    operation="uq.validation.predictive_cdf_position",
+)
 def probability_integral_transform(
     predictions: Sequence[float], observation: float
 ) -> float:
@@ -131,6 +139,9 @@ def probability_integral_transform(
 
 @_equation("EQ-VAL-UPOOL-002")
 @_source("REF-FERSON-OBERKAMPF-GINZBURG-2008", where=None, relation="background")
+@_scientific_method(
+    "uncertis.uniform_area", operation="uq.validation.pooled_pit_diagnostic"
+)
 def uniform_area(u_values: Sequence[float]) -> float:
     """Return the exact area between the ECDF of ``u`` values and ``U(0, 1)``.
 
@@ -209,6 +220,9 @@ class UPoolingResult:
 @_equation("EQ-VAL-UPOOL-002")
 @_source("REF-FERSON-OBERKAMPF-GINZBURG-2008", where=None, relation="background")
 @_source("REF-NIST-GOF", where=None, relation="background")
+@_scientific_method(
+    "uncertis.u_pooling", operation="uq.validation.pooled_pit_diagnostic"
+)
 def u_pooling(
     pairs: Sequence[tuple[Sequence[float], Sequence[float]]],
 ) -> UPoolingResult:
@@ -290,6 +304,9 @@ class MahalanobisResult:
         "Gives the special function used to compute chi-square survival. The "
         "null law and its predictive validity conditions need separate support."
     ),
+)
+@_scientific_method(
+    "uncertis.mahalanobis_metric", operation="uq.validation.gaussian_consistency"
 )
 def mahalanobis_metric(
     observations: Sequence[float],
@@ -387,6 +404,9 @@ class ReliabilityMetricResult:
 
 @_equation("EQ-VAL-REL-001")
 @_source("REF-REBBA-MAHADEVAN-2008", where=None, relation="background")
+@_scientific_method(
+    "uncertis.reliability_metric", operation="uq.validation.reliability_estimate"
+)
 def reliability_metric(
     predictions: Sequence[float],
     observations: Sequence[float],
@@ -449,6 +469,10 @@ def reliability_metric(
         "bound gives a standard uncertainty of the half-width divided by "
         "sqrt(3)."
     ),
+)
+@_scientific_method(
+    "uncertis.budget_standard_uncertainty",
+    operation="uq.validation.numerical_uncertainty",
 )
 def budget_standard_uncertainty(budget: NumericalErrorBudget) -> float:
     """Convert an absolute numerical error bound to a standard uncertainty.
@@ -562,6 +586,10 @@ class AsmeComparison:
 @_equation("EQ-VAL-ASME-002")
 @_source("REF-ASME-VV20-2009", where=None, relation="background")
 @_source("REF-OBERKAMPF-ROY-2025", where="Chapter 12", relation="background")
+@_scientific_method(
+    "uncertis.asme_validation_comparison",
+    operation="uq.validation.model_error_estimate",
+)
 def asme_validation_comparison(
     simulation: float,
     data: float,

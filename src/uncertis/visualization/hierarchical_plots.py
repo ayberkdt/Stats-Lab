@@ -15,6 +15,7 @@ from collections.abc import Sequence
 from typing import Any
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.validation import coerce_finite_sample
 from uncertis.stats.distributions import Binomial
@@ -98,6 +99,9 @@ def theta_intervals(
 @_equation("EQ-HIER-002")
 @_source("REF-DAVIS-RABINOWITZ-1984", where=None, relation="background")
 @_source("REF-GELMAN-ETAL-2013", where="Chapter 5", relation="background")
+@_scientific_method(
+    "uncertis.tau_density", operation="stats.inference.hierarchical_scale_density"
+)
 def tau_density(posterior: HierarchicalNormalPosterior) -> tuple[float, ...]:
     """Return the normalized marginal density of ``tau`` on its grid.
 
@@ -639,6 +643,9 @@ def plot_predictive_check(
 @_equation("EQ-VIZ-PITBAND-001")
 @_source("REF-CASELLA-BERGER-2002", where="Section 3.2", relation="background")
 @_source("REF-GNEITING-BALABDAOUI-RAFTERY-2007", where=None, relation="background")
+@_scientific_method(
+    "uncertis.binomial_band", operation="stats.inference.pointwise_count_band"
+)
 def binomial_band(count: int, bins: int, confidence: float = 0.95) -> tuple[int, int]:
     """Return pointwise central limits of one bin count under uniformity.
 
@@ -686,6 +693,10 @@ def binomial_band(count: int, bins: int, confidence: float = 0.95) -> tuple[int,
 @_equation("EQ-VIZ-PITBAND-002")
 @_source("REF-GNEITING-BALABDAOUI-RAFTERY-2007", where=None, relation="background")
 @_source("REF-LEHMANN-ROMANO-2005", where="Chapter 9", relation="background")
+@_scientific_method(
+    "uncertis.simultaneous_binomial_band",
+    operation="stats.inference.simultaneous_count_band",
+)
 def simultaneous_binomial_band(
     count: int, bins: int, confidence: float = 0.95
 ) -> tuple[int, int]:

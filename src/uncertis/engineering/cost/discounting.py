@@ -19,6 +19,7 @@ import math
 from collections.abc import Iterable, Sequence
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
 from uncertis.core.validation import require_non_negative_integer
@@ -60,6 +61,9 @@ def _rate(value: object, *, name: str, compounding: str) -> float:
 
 @_equation("EQ-COST-DISC-001")
 @_source("REF-BLANK-TARQUIN-2012", where=None, relation="background")
+@_scientific_method(
+    "uncertis.discount_factor", operation="engineering.cost.discounting_factor"
+)
 def discount_factor(
     rate: float, time: float, *, compounding: str = "discrete"
 ) -> float:
@@ -119,6 +123,9 @@ def present_value(
 
 @_equation("EQ-COST-DISC-002")
 @_source("REF-BLANK-TARQUIN-2012", where=None, relation="background")
+@_scientific_method(
+    "uncertis.net_present_value", operation="engineering.cost.present_value_total"
+)
 def net_present_value(
     cash_flows: Iterable[float],
     rate: float,
@@ -167,6 +174,9 @@ def net_present_value(
 
 @_equation("EQ-COST-ANN-001")
 @_source("REF-BLANK-TARQUIN-2012", where=None, relation="background")
+@_scientific_method(
+    "uncertis.annuity_factor", operation="engineering.cost.present_worth_annuity_factor"
+)
 def annuity_factor(rate: float, periods: int) -> float:
     """Return the present-worth factor of a uniform end-of-period series.
 
@@ -194,6 +204,10 @@ def annuity_factor(rate: float, periods: int) -> float:
 
 @_equation("EQ-COST-ANN-001")
 @_source("REF-BLANK-TARQUIN-2012", where=None, relation="background")
+@_scientific_method(
+    "uncertis.capital_recovery_factor",
+    operation="engineering.cost.capital_recovery_conversion",
+)
 def capital_recovery_factor(rate: float, periods: int) -> float:
     """Return the factor converting a present amount to an equal annual series.
 
@@ -250,6 +264,9 @@ def equivalent_annual_cost(present_cost: float, rate: float, periods: int) -> fl
 @_equation("EQ-COST-FISHER-001")
 @_source("REF-BLANK-TARQUIN-2012", where=None, relation="background")
 @_source("REF-FISHER-1930", where=None, relation="background")
+@_scientific_method(
+    "uncertis.real_rate", operation="engineering.cost.rate_inflation_conversion"
+)
 def real_rate(nominal: float, inflation: float) -> float:
     """Return the real rate from a nominal rate and inflation (Fisher).
 
@@ -276,6 +293,9 @@ def real_rate(nominal: float, inflation: float) -> float:
 @_equation("EQ-COST-FISHER-001")
 @_source("REF-BLANK-TARQUIN-2012", where=None, relation="background")
 @_source("REF-FISHER-1930", where=None, relation="background")
+@_scientific_method(
+    "uncertis.nominal_rate", operation="engineering.cost.rate_inflation_conversion"
+)
 def nominal_rate(real: float, inflation: float) -> float:
     """Return the nominal rate from a real rate and inflation (Fisher).
 
@@ -322,6 +342,9 @@ def continuous_rate(discrete: float) -> float:
 @_equation("EQ-COST-ESC-001")
 @_source("REF-BLANK-TARQUIN-2012", where=None, relation="background")
 @_source("REF-NASA-CEH-2015", where=None, relation="background")
+@_scientific_method(
+    "uncertis.escalate", operation="engineering.cost.escalation_projection"
+)
 def escalate(amount: float, escalation_rate: float, time: float) -> float:
     """Return a base-year amount escalated to a later time.
 

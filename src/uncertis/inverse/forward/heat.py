@@ -54,6 +54,7 @@ from itertools import islice
 from operator import add
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.inverse._shared import int_at_least as _positive_int
 from uncertis.inverse.forward._shared import positive as _positive_real
@@ -143,6 +144,9 @@ def _real_list(name: str, values: Sequence[float]) -> list[float]:
 
 
 @_equation("EQ-INV-HEAT-007")
+@_scientific_method(
+    "uncertis.heat_amplification", operation="inverse.forward.heat_step_amplification"
+)
 def heat_amplification(scheme: str, x: float) -> float:
     """Return the per-step amplification factor ``g(x)``, ``x = mu dt``.
 
@@ -188,6 +192,10 @@ def heat_amplification(scheme: str, x: float) -> float:
         "The manual's heat entry discretizes a Volterra kernel and supplies no "
         "eigenvalue formula for this discrete final-time heat semigroup."
     ),
+)
+@_scientific_method(
+    "uncertis.heat_semigroup_singular_values",
+    operation="inverse.forward.heat_semigroup_spectrum",
 )
 def heat_semigroup_singular_values(
     cells: int,

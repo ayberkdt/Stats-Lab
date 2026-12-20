@@ -48,6 +48,7 @@ from dataclasses import dataclass
 from typing import cast
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.numerics.autodiff.forward import (
     AutodiffUnsupportedError,
@@ -733,6 +734,10 @@ def _output_tracer(item: object, trace: _Trace) -> DependencyTracer | None:
         "The code's chosen pattern representation and cancellation policy are "
         "local."
     ),
+)
+@_scientific_method(
+    "uncertis.jacobian_sparsity",
+    operation="numerics.autodiff.jacobian_pattern_detection",
 )
 def jacobian_sparsity(
     function: Callable[[tuple[DependencyTracer, ...]], Sequence[object]],

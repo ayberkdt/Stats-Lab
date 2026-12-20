@@ -79,6 +79,7 @@ from dataclasses import dataclass, field
 from typing import Literal, Protocol, runtime_checkable
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.engineering.aerospace._shared import integer as _integer
@@ -1233,6 +1234,10 @@ class ImpactEnvironment:
         "not supply this equal-probability angular quadrature."
     ),
 )
+@_scientific_method(
+    "uncertis.isotropic_angle_bins",
+    operation="engineering.aerospace.impact_angle_quadrature",
+)
 def isotropic_angle_bins(count: int) -> tuple[tuple[float, ...], tuple[float, ...]]:
     """Return equal-probability angle bins for an isotropic flux on a flat plate.
 
@@ -1349,6 +1354,10 @@ class PenetrationRisk:
         "Gives impact flux, shielding context and the Poisson zero-count "
         "relationship. The weighted angle-bin penetration model is separate."
     ),
+)
+@_scientific_method(
+    "uncertis.penetration_risk",
+    operation="engineering.aerospace.shield_penetration_probability",
 )
 def penetration_risk(
     surfaces: Sequence[Surface],
@@ -1893,6 +1902,10 @@ def mean_pnp_quadrature(
         "derivation."
     ),
 )
+@_scientific_method(
+    "uncertis.mean_pnp_gamma_flux",
+    operation="engineering.aerospace.probability_no_penetration",
+)
 def mean_pnp_gamma_flux(
     expected_penetrations: float, shape: float, rate: float
 ) -> float:
@@ -2301,6 +2314,9 @@ def required_thickness(
         "returned shape and rate."
     ),
 )
+@_scientific_method(
+    "uncertis.gamma_prior_from_mean_cv", operation="uq.prior.conjugate_gamma_prior"
+)
 def gamma_prior_from_mean_cv(mean: float, cv: float) -> tuple[float, float]:
     """Return the Gamma ``(shape, rate)`` of a given mean and variation.
 
@@ -2342,6 +2358,10 @@ def gamma_prior_from_mean_cv(mean: float, cv: float) -> tuple[float, float]:
         "Gives flux times effective cross-sectional area and mission duration. "
         "The function takes projected area and flux above a chosen diameter."
     ),
+)
+@_scientific_method(
+    "uncertis.baseline_impact_count",
+    operation="engineering.aerospace.expected_impact_count",
 )
 def baseline_impact_count(
     area: float, exposure_time: float, flux: CumulativeFlux, diameter: float
@@ -2549,6 +2569,9 @@ class FluxFactorPosterior:
         "Independent Poisson counts with differing exposures update the Gamma "
         "shape by total count and rate by total exposure."
     ),
+)
+@_scientific_method(
+    "uncertis.update_flux_factor", operation="uq.bayes.gamma_poisson_update"
 )
 def update_flux_factor(
     prior_shape: float,

@@ -87,6 +87,7 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import RandomStream, require_finite_real, resolve_stream
 from uncertis.core._checks import count_at_least as _positive_int
@@ -483,6 +484,10 @@ def _check_levels(levels: Sequence[float]) -> list[float]:
         "are additional."
     ),
 )
+@_scientific_method(
+    "uncertis.split_plot_egc_exchange",
+    operation="measurement.design.split_plot_optimal_design",
+)
 def split_plot_egc_exchange(
     plot_sizes: Sequence[int],
     n_hard: int,
@@ -771,6 +776,10 @@ def _project(
         "Gives the prediction variance at each point. The global or multistart "
         "maximization over box and ball constraints is outside the paper."
     ),
+)
+@_scientific_method(
+    "uncertis.split_plot_g_maximum",
+    operation="measurement.design.split_plot_prediction_criterion",
 )
 def split_plot_g_maximum(
     plots: Plots,

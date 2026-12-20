@@ -53,6 +53,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.validation import (
     require_finite_real,
@@ -240,6 +241,9 @@ def fit_generalized_pareto(
 
 @_equation("EQ-INF-PSIS-001")
 @_source("REF-VEHTARI-ETAL-2024", where="Algorithm 1", relation="background")
+@_scientific_method(
+    "uncertis.psis_tail_size", operation="stats.inference.smoothing_tail_size"
+)
 def psis_tail_size(sample_size: int) -> int:
     """Return the PSIS tail size ``M = ceil(min(S / 5, 3 sqrt(S)))``.
 
@@ -278,6 +282,9 @@ def psis_tail_size(sample_size: int) -> int:
     review="equation_read",
     relation="background",
     note="Locator read in the archived arXiv copy.",
+)
+@_scientific_method(
+    "uncertis.pareto_k_threshold", operation="stats.inference.reliability_threshold"
 )
 def pareto_k_threshold(sample_size: int) -> float:
     """Return the reliability threshold ``min(1 - 1 / log10(S), 0.7)``.
@@ -457,6 +464,9 @@ class PSISResult:
 @_equation("EQ-INF-PSIS-001")
 @_equation("EQ-INF-PSIS-003")
 @_source("REF-VEHTARI-ETAL-2024", where="Algorithm 1", relation="background")
+@_scientific_method(
+    "uncertis.pareto_smooth", operation="stats.inference.importance_weight_smoothing"
+)
 def pareto_smooth(log_ratios: Sequence[float]) -> PSISResult:
     """Pareto-smooth importance ratios given on the log scale.
 

@@ -82,6 +82,7 @@ from numbers import Real
 from typing import Any, cast
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.numerics import admath, value_and_gradient
 from uncertis.numerics.linalg import cholesky, cholesky_solve
@@ -1301,6 +1302,9 @@ class StateSpaceGPPosterior:
         "separate."
     ),
 )
+@_scientific_method(
+    "uncertis.state_space_gp_posterior", operation="uq.surrogates.gp_posterior"
+)
 def state_space_gp_posterior(
     kernel: StateSpaceKernel,
     times: Sequence[float],
@@ -1489,6 +1493,10 @@ def _observed(
         "observation noise. It does not derive the semiseparable storage or "
         "factorization."
     ),
+)
+@_scientific_method(
+    "uncertis.semiseparable_gp_covariance",
+    operation="uq.surrogates.state_space_gp_covariance",
 )
 def semiseparable_gp_covariance(
     kernel: StateSpaceKernel,

@@ -26,6 +26,7 @@ from dataclasses import dataclass
 from typing import Literal
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core._scalar import fsum_mean as _mean
 from uncertis.core.random_streams import RandomStream, resolve_stream
@@ -366,7 +367,13 @@ def _acv_continuous(
 
 
 @_equation("EQ-MC-MF-008")
-@_source("REF-GORODETSKY-GERACI-ELDRED-JAKEMAN-2020", where=None, relation="background")
+@_source(
+    "REF-GORODETSKY-GERACI-ELDRED-JAKEMAN-2020",
+    where="arXiv:1811.04988, Section 3.3",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def _acv_round(
     matrix: Matrix,
     weights: Vector,
@@ -382,7 +389,8 @@ def _acv_round(
     ``None`` when ``N < 1`` or the rounded design exceeds the budget.
 
     References:
-        [EQ-MC-MF-008], [REF-GORODETSKY-GERACI-ELDRED-JAKEMAN-2020].
+        [EQ-MC-MF-008],
+        [REF-GORODETSKY-GERACI-ELDRED-JAKEMAN-2020, arXiv:1811.04988, Section 3.3].
 
     """
     whole = math.floor(base * (1.0 + 1e-12))
@@ -589,6 +597,9 @@ def _acv_subset(
     review="locator_checked",
     relation="background",
     note="Locator read in the archived arXiv copy.",
+)
+@_scientific_method(
+    "uncertis.acv_estimate", operation="uq.monte_carlo.multifidelity_mean"
 )
 def acv_estimate(
     models: Sequence[ModelFunction],

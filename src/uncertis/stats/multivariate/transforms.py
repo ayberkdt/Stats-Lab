@@ -13,6 +13,7 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.validation import require_finite_real
 from uncertis.numerics.linalg import (
@@ -361,6 +362,9 @@ class DeltaMethodResult:
     ),
 )
 @_source("REF-MAGNUS-NEUDECKER-2019", where="Chapter 5", relation="background")
+@_scientific_method(
+    "uncertis.delta_method", operation="uq.propagation.linearized_moments"
+)
 def delta_method(
     function: VectorMap,
     mean: Sequence[float],

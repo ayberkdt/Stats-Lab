@@ -18,6 +18,7 @@ from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
 from uncertis.core._dense import symmetric_part as _sym
@@ -122,6 +123,9 @@ def _psd_power(matrix: Matrix, power: float, *, name: str) -> Matrix:
         "covariances. Numerical treatment of semidefinite inputs is local."
     ),
 )
+@_scientific_method(
+    "uncertis.bures_distance", operation="stats.information.gaussian_transport_distance"
+)
 def bures_distance(
     covariance0: Iterable[Iterable[object]], covariance1: Iterable[Iterable[object]]
 ) -> float:
@@ -221,6 +225,10 @@ def gaussian_wasserstein(
         "Gives the univariate specialization as Euclidean distance in mean and "
         "standard deviation."
     ),
+)
+@_scientific_method(
+    "uncertis.normal_wasserstein",
+    operation="stats.information.gaussian_transport_distance",
 )
 def normal_wasserstein(mu0: float, sigma0: float, mu1: float, sigma1: float) -> float:
     """Return ``W_2 = sqrt((mu0 - mu1)^2 + (sigma0 - sigma1)^2)`` for two normals.

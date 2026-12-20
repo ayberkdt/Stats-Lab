@@ -84,6 +84,7 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis.core import require_finite_real
 from uncertis.core._scalar import logistic as _expit
 from uncertis.measurement.traceability.oot_covariates_modes import (
@@ -1226,6 +1227,10 @@ def checked_expected_cycle(
 
 
 @_equation("EQ-MEAS-TRC-063")
+@_scientific_method(
+    "uncertis.checked_age_replacement_cost_rate",
+    operation="measurement.traceability.periodic_check_policy_cost_rate",
+)
 def checked_age_replacement_cost_rate(
     age: float,
     interval: float,
@@ -1455,6 +1460,10 @@ def optimal_checked_age(
 
 
 @_equation("EQ-MEAS-TRC-063")
+@_scientific_method(
+    "uncertis.simulate_checked_age_replacement",
+    operation="measurement.traceability.periodic_check_policy_simulation",
+)
 def simulate_checked_age_replacement(
     age: float,
     interval: float,

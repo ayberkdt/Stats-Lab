@@ -37,6 +37,7 @@ from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import coerce_finite_sample, require_finite_real
 from uncertis.engineering.risk.measures.loss_measures import (
@@ -211,6 +212,9 @@ def _scenarios(
 @_equation("EQ-RISK-CVAROPT-001")
 @_source("REF-ROCKAFELLAR-URYASEV-2000", where=None, relation="background")
 @_source("REF-ROCKAFELLAR-URYASEV-2002", where=None, relation="background")
+@_scientific_method(
+    "uncertis.cvar_ru_objective", operation="engineering.risk.cvar_minimization"
+)
 def cvar_ru_objective(
     eta: float,
     losses: Iterable[float],
@@ -253,6 +257,10 @@ def cvar_ru_objective(
 
 @_equation("EQ-RISK-CVAROPT-001")
 @_source("REF-ROCKAFELLAR-URYASEV-2002", where=None, relation="background")
+@_scientific_method(
+    "uncertis.cvar_ru_derivative_interval",
+    operation="engineering.risk.cvar_minimization",
+)
 def cvar_ru_derivative_interval(
     eta: float,
     losses: Iterable[float],
@@ -446,6 +454,9 @@ def _sigmoid(argument: float) -> float:
 
 @_equation("EQ-RISK-CVAROPT-002")
 @_source("REF-ROCKAFELLAR-URYASEV-2002", where=None, relation="background")
+@_scientific_method(
+    "uncertis.smoothed_cvar_objective", operation="engineering.risk.cvar_minimization"
+)
 def smoothed_cvar_objective(
     eta: float,
     losses: Iterable[float],
@@ -637,6 +648,10 @@ def smoothed_cvar(
 
 
 @_equation("EQ-RISK-CVAROPT-003")
+@_scientific_method(
+    "uncertis.mean_variance_objective",
+    operation="engineering.risk.mean_variance_minimization",
+)
 def mean_variance_objective(
     losses: Iterable[float],
     risk_aversion: float,
@@ -712,6 +727,10 @@ def mean_variance_objective(
 
 
 @_equation("EQ-RISK-CVAROPT-003")
+@_scientific_method(
+    "uncertis.combine_scenario_gradients",
+    operation="engineering.risk.risk_objective_gradient",
+)
 def combine_scenario_gradients(
     coefficients: Sequence[float], gradients: Sequence[Sequence[float]]
 ) -> tuple[float, ...]:

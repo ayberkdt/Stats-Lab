@@ -25,6 +25,7 @@ from types import MappingProxyType
 from typing import Literal
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core._checks import count_at_least as _require_count
 from uncertis.core.random_streams import RandomStream, resolve_stream
@@ -66,6 +67,9 @@ def _subset_weight(size: int, dimension: int) -> float:
 @_equation("EQ-SENS-SHAPLEY-001")
 @_source("REF-OWEN-2014", where=None, relation="background")
 @_source("REF-SONG-NELSON-STAUM-2016", where=None, relation="background")
+@_scientific_method(
+    "uncertis.exact_shapley_values", operation="uq.sensitivity.shapley_values"
+)
 def exact_shapley_values(
     dimension: int, value: Callable[[frozenset[int]], float]
 ) -> tuple[float, ...]:
@@ -125,6 +129,9 @@ def exact_shapley_values(
     note="Locator read in the archived arXiv copy.",
 )
 @_source("REF-OWEN-2014", where=None, relation="background")
+@_scientific_method(
+    "uncertis.linear_gaussian_shapley", operation="uq.sensitivity.shapley_attribution"
+)
 def linear_gaussian_shapley(
     coefficients: Sequence[float], covariance: Sequence[Sequence[float]]
 ) -> tuple[float, ...]:
@@ -342,6 +349,9 @@ class _ConditionalSampler:
 )
 @_source("REF-OWEN-2014", where=None, relation="background")
 @_source("REF-SONG-NELSON-STAUM-2016", where=None, relation="background")
+@_scientific_method(
+    "uncertis.shapley_effects", operation="uq.sensitivity.shapley_attribution"
+)
 def shapley_effects(
     model: ProbabilisticModel,
     quantity: str,

@@ -7,6 +7,7 @@ from collections.abc import Iterable
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import coerce_finite_sample
 from uncertis.stats.inference.regression.linear_models import (
@@ -64,6 +65,10 @@ class LinearRegressionResult:
 @_equation("EQ-REG-DIAG-001")
 @_equation("EQ-REG-OLS-001")
 @_source("REF-MONTGOMERY-PECK-VINING-2021", where="Chapters 1-2", relation="background")
+@_scientific_method(
+    "uncertis.fit_simple_linear_regression",
+    operation="stats.regression.simple_linear_fit",
+)
 def fit_simple_linear_regression(
     predictors: Iterable[object], observations: Iterable[object]
 ) -> LinearRegressionResult:

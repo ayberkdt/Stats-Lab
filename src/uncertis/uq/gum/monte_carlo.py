@@ -40,6 +40,7 @@ from statistics import NormalDist
 from typing import Any
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import (
     RandomStream,
@@ -400,6 +401,9 @@ class CurvilinearTrapezoid:
         "Explicitly uses a shifted Student-t distribution rescaled to a "
         "prescribed standard deviation. The function computes that rescaling."
     ),
+)
+@_scientific_method(
+    "uncertis.scaled_student_t", operation="uq.input_law.t_with_standard_deviation"
 )
 def scaled_student_t(dof: float, mean: float, standard_deviation: float) -> StudentT:
     """Return the t law with a given mean and standard deviation.
@@ -816,6 +820,9 @@ def _quantile_sorted(ordered: Sequence[float], probability: float) -> float:
         "output coordinates."
     ),
 )
+@_scientific_method(
+    "uncertis.monte_carlo.propagate_samples", operation="uq.propagation.sample_summary"
+)
 def propagate_samples(
     model: Callable[[Sequence[float]], Any],
     points: Sequence[Sequence[float]],
@@ -1111,6 +1118,9 @@ class DensityRegion:
         "for a bimodal density. The smoothed histogram algorithm is local."
     ),
 )
+@_scientific_method(
+    "uncertis.highest_density_region", operation="uq.coverage.density_region"
+)
 def highest_density_region(
     values: Sequence[float],
     probability: float,
@@ -1342,6 +1352,9 @@ def joint_coverage_factors(
         "factor."
     ),
 )
+@_scientific_method(
+    "uncertis.bonferroni_box_factor", operation="uq.coverage.joint_box_factor"
+)
 def bonferroni_box_factor(probability: float, dimension: int) -> float:
     """Return the Bonferroni box factor of JCGM 102 clause 6.5.2.3.
 
@@ -1372,6 +1385,10 @@ def bonferroni_box_factor(probability: float, dimension: int) -> float:
         "The probability is joint Gaussian mass inside the rectangular coverage "
         "region discussed there."
     ),
+)
+@_scientific_method(
+    "uncertis.bivariate_normal_box_probability",
+    operation="uq.coverage.joint_box_probability",
 )
 def bivariate_normal_box_probability(halfwidth: float, correlation: float) -> float:
     """Return ``P(|Z1| <= k, |Z2| <= k)`` for standard bivariate normal ``Z``.
@@ -1569,6 +1586,9 @@ class SignedRankInterval:
     ),
 )
 @_source("REF-WILCOXON-1945", where=None, relation="background")
+@_scientific_method(
+    "uncertis.signed_rank_interval", operation="stats.inference.location_interval"
+)
 def signed_rank_interval(
     values: Sequence[float], probability: float = 0.95
 ) -> SignedRankInterval:
@@ -1637,6 +1657,9 @@ def signed_rank_interval(
         "Documents additive examples with rectangular inputs; the general "
         "closed form is a local extension."
     ),
+)
+@_scientific_method(
+    "uncertis.uniform_sum_cdf", operation="uq.distribution.rectangular_sum_cdf"
 )
 def uniform_sum_cdf(halfwidths: Sequence[float], x: float) -> float:
     """Return the distribution function of a sum of centred rectangular inputs.
@@ -1831,6 +1854,9 @@ class IntervalComparison:
         "The two discrepancies of corresponding endpoints are individually "
         "compared with tolerance."
     ),
+)
+@_scientific_method(
+    "uncertis.compare_intervals", operation="uq.validation.interval_comparison"
 )
 def compare_intervals(
     estimate: float,

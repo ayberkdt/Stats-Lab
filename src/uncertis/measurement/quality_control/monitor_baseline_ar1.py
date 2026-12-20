@@ -56,6 +56,7 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis.core import require_finite_real
 from uncertis.core._checks import count_at_least as _check_count
 from uncertis.core.random_streams import derive_seed
@@ -180,6 +181,9 @@ def _check_alpha(alpha: float) -> float:
 
 
 @_equation("EQ-MEAS-QC-073")
+@_scientific_method(
+    "uncertis.ar1_log_likelihood", operation="stats.timeseries.ar1_likelihood"
+)
 def ar1_log_likelihood(
     x: Sequence[float], mean: float, variance: float, phi: float
 ) -> float:
@@ -223,6 +227,7 @@ def ar1_log_likelihood(
 
 
 @_equation("EQ-MEAS-QC-073")
+@_scientific_method("uncertis.ar1_score", operation="stats.timeseries.ar1_likelihood")
 def ar1_score(
     x: Sequence[float], mean: float, variance: float, phi: float
 ) -> tuple[float, float, float]:
@@ -553,6 +558,9 @@ def _fit_core(x: list[float]) -> tuple[float, float, float] | None:
 
 
 @_equation("EQ-MEAS-QC-074")
+@_scientific_method(
+    "uncertis.ar1_observed_information", operation="stats.timeseries.ar1_likelihood"
+)
 def ar1_observed_information(
     x: Sequence[float], mean: float, variance: float, phi: float
 ) -> list[list[float]]:
@@ -1009,6 +1017,10 @@ def known_limit_table(
 
 
 @_equation("EQ-MEAS-QC-076")
+@_scientific_method(
+    "uncertis.bootstrap_limit_multiplier",
+    operation="measurement.monitoring.estimated_baseline_limit",
+)
 def bootstrap_limit_multiplier(
     phi: float,
     n: int,
@@ -1389,6 +1401,10 @@ class EstimatedBaselineStudy:
 
 
 @_equation("EQ-MEAS-QC-076")
+@_scientific_method(
+    "uncertis.estimated_baseline_false_alarm_study",
+    operation="measurement.monitoring.false_alarm_rate",
+)
 def estimated_baseline_false_alarm_study(
     true_mean: float,
     true_variance: float,

@@ -20,6 +20,7 @@ from dataclasses import dataclass
 from typing import Literal
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.validation import require_finite_real
 from uncertis.numerics.linalg import (
@@ -1238,6 +1239,9 @@ def _exact_fit_ratio(
     ),
 )
 @_source("REF-MONTGOMERY-PECK-VINING-2021", where="Chapters 3-6", relation="background")
+@_scientific_method(
+    "uncertis.fit_linear_model", operation="stats.regression.linear_model_fit"
+)
 def fit_linear_model(
     design: DesignMatrix | Iterable[Iterable[object]],
     response: Iterable[object],
@@ -1468,6 +1472,10 @@ def fit_linear_model(
 
 @_equation("EQ-LM-VIF-001")
 @_source("REF-MONTGOMERY-PECK-VINING-2021", where="Chapter 9", relation="background")
+@_scientific_method(
+    "uncertis.linear_models.variance_inflation_factors",
+    operation="stats.regression.variance_inflation",
+)
 def variance_inflation_factors(
     design: DesignMatrix | Iterable[Iterable[object]],
     *,

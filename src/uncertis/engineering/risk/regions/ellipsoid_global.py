@@ -94,6 +94,7 @@ from functools import lru_cache
 from operator import mul
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.engineering.risk.conformity.scalar import _legendre_rule
 from uncertis.engineering.risk.regions.ellipsoid import (
@@ -284,6 +285,9 @@ def _slot_of(
 
 
 @_equation("EQ-MEAS-CONF-071")
+@_scientific_method(
+    "uncertis.scale_ellipsoid", operation="engineering.risk.region_scaling"
+)
 def scale_ellipsoid(ellipsoid: Ellipsoid, factor: float) -> Ellipsoid:
     """Return the ellipsoid with every semi-axis multiplied by ``factor``.
 

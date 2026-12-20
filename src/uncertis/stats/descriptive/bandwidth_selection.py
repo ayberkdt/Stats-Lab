@@ -41,6 +41,7 @@ from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import coerce_finite_sample
 from uncertis.numerics.optimize import brent_root
@@ -439,6 +440,9 @@ def kde_bcv(values: Iterable[float], bandwidth: float) -> float:
 @_equation("EQ-STAT-KDE-005")
 @_source("REF-R-CORE-TEAM", where=None, relation="background")
 @_source("REF-SCOTT-TERRELL-1987", where=None, relation="background")
+@_scientific_method(
+    "uncertis.oversmoothed_bandwidth", operation="stats.density.bandwidth_selection"
+)
 def oversmoothed_bandwidth(values: Iterable[float]) -> float:
     """Return ``h_os = 1.144 s n^(-1/5)``, the upper end of R's search interval.
 

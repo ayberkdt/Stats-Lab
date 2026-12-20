@@ -72,6 +72,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis.core.validation import require_finite_real
 from uncertis.measurement.design.information.heteroscedastic import _criterion_value
 from uncertis.numerics.linalg import Matrix, as_vector
@@ -173,6 +174,10 @@ def _steps(
 
 
 @_equation("EQ-MEAS-DES-135")
+@_scientific_method(
+    "uncertis.ar1.ar1_covariance",
+    operation="measurement.design.serially_correlated_covariance",
+)
 def ar1_covariance(
     n: int, rho: float, sigma: float, times: Sequence[float] | None = None
 ) -> Matrix:
@@ -252,6 +257,10 @@ def ar1_precision(
 
 @_equation("EQ-MEAS-DES-135")
 @_equation("EQ-MEAS-DES-136")
+@_scientific_method(
+    "uncertis.ar1_information",
+    operation="measurement.design.serially_correlated_information",
+)
 def ar1_information(
     rows: Sequence[Sequence[float]],
     rho: float,

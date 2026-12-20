@@ -41,6 +41,7 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
 from uncertis.core._checks import count_at_least as _count
@@ -133,6 +134,10 @@ def _nonnegative(value: float, name: str) -> float:
 @_equation("EQ-MEAS-QC-040")
 @_source("REF-MITML-0-4-5", where=None, relation="background")
 @_source("REF-VAN-BUUREN-2018", where="Section 5.3.1", relation="background")
+@_scientific_method(
+    "uncertis.reiter_df",
+    operation="measurement.inference.imputation_degrees_of_freedom",
+)
 def reiter_df(
     k: int, m: int, relative_increase: float, complete_data_df: float
 ) -> float:
@@ -244,6 +249,10 @@ def multivariate_wald_d1_reiter(
 @_equation("EQ-MEAS-QC-041")
 @_source("REF-MITML-0-4-5", where=None, relation="background")
 @_source("REF-VAN-BUUREN-2018", where="Section 5.3.1", relation="background")
+@_scientific_method(
+    "uncertis.observed_data_df",
+    operation="measurement.inference.imputation_degrees_of_freedom",
+)
 def observed_data_df(complete_data_df: float, relative_increase: float) -> float:
     """Return the observed-data degrees of freedom ``nu_obs``.
 

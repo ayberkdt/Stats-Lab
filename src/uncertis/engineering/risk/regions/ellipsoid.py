@@ -47,6 +47,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
 from uncertis.numerics.linalg import (
@@ -267,6 +268,10 @@ class EllipsoidProbability:
 
 @_equation("EQ-MEAS-CONF-060")
 @_source("REF-RUBEN-1962", where=None, relation="background")
+@_scientific_method(
+    "uncertis.ellipsoid_probability",
+    operation="engineering.risk.gaussian_region_probability",
+)
 def ellipsoid_probability(
     ellipsoid: Ellipsoid,
     mean: Sequence[float],

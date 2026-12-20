@@ -33,6 +33,7 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.stats.distributions.location_scale.student_t import StudentT
@@ -267,6 +268,7 @@ def _sample_standard_deviation(values: Sequence[float]) -> float:
     note="Locator read in the archived open-access copy (inria.hal.science).",
 )
 @_source("REF-OWEN-1995", where=None, relation="background")
+@_scientific_method("uncertis.rqmc_mean", operation="uq.sampling.randomized_qmc_mean")
 def rqmc_mean(
     function: Integrand,
     dimension: int,

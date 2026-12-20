@@ -27,6 +27,7 @@ from dataclasses import dataclass
 from typing import Literal
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.validation import (
     require_finite_real,
@@ -221,6 +222,7 @@ class SummandLaw:
         "law for independent equal-probability trials."
     ),
 )
+@_scientific_method("uncertis.bernoulli_summand", operation="stats.limit.summand_law")
 def bernoulli_summand(p: float) -> SummandLaw:
     """Return the Bernoulli(``p``) summand, whose sums are binomial.
 
@@ -270,6 +272,7 @@ def bernoulli_summand(p: float) -> SummandLaw:
         "addition rule for independent summands."
     ),
 )
+@_scientific_method("uncertis.exponential_summand", operation="stats.limit.summand_law")
 def exponential_summand(rate: float) -> SummandLaw:
     """Return the Exponential(``rate``) summand, whose sums are gamma.
 
@@ -317,6 +320,7 @@ def exponential_summand(rate: float) -> SummandLaw:
         "its rescaled sum."
     ),
 )
+@_scientific_method("uncertis.normal_summand", operation="stats.limit.summand_law")
 def normal_summand(mean: float, standard_deviation: float) -> SummandLaw:
     """Return the Normal(``mean``, ``sd^2``) summand, whose sums are normal.
 
@@ -371,6 +375,9 @@ def normal_summand(mean: float, standard_deviation: float) -> SummandLaw:
     review="locator_checked",
     relation="background",
     note="Locator read in the archived arXiv copy.",
+)
+@_scientific_method(
+    "uncertis.berry_esseen_bound", operation="stats.limit.normal_approximation_bound"
 )
 def berry_esseen_bound(
     third_absolute_moment: float,
@@ -641,6 +648,9 @@ def standardized_mean_cdf(summand: SummandLaw, n: int, z: float) -> float:
 
 @_equation("EQ-LIM-004")
 @_source("REF-HALL-1992", where="Chapter 2", relation="background")
+@_scientific_method(
+    "uncertis.edgeworth_cdf", operation="stats.limit.edgeworth_approximation"
+)
 def edgeworth_cdf(z: float, n: int, skewness: float) -> float:
     """Return the one-term Edgeworth approximation to ``P(Z_n <= z)``.
 
@@ -769,6 +779,10 @@ def _continuous_distance(
     ),
 )
 @_source("REF-HALL-1992", where="Chapter 2", relation="background")
+@_scientific_method(
+    "uncertis.kolmogorov_distance_to_normal",
+    operation="stats.limit.approximation_error",
+)
 def kolmogorov_distance_to_normal(
     summand: SummandLaw, n: int, *, edgeworth: bool = False
 ) -> float:
@@ -952,6 +966,7 @@ def clt_error_profile(
         "the independent sample mean."
     ),
 )
+@_scientific_method("uncertis.chebyshev_bound", operation="stats.limit.tail_bound")
 def chebyshev_bound(variance: float, n: int, t: float) -> float:
     """Return Chebyshev's ``P(|Xbar_n - mu| >= t) <= sigma^2 / (n t^2)``.
 
@@ -978,6 +993,9 @@ def chebyshev_bound(variance: float, n: int, t: float) -> float:
 @_equation("EQ-LIM-006")
 @_source("REF-HOEFFDING-1963", where=None, relation="background")
 @_source("REF-WASSERMAN-2004", where="Chapter 4", relation="background")
+@_scientific_method(
+    "uncertis.hoeffding_bound", operation="stats.concentration.tail_bound"
+)
 def hoeffding_bound(
     lower: float, upper: float, n: int, t: float, *, two_sided: bool = False
 ) -> float:
@@ -1021,6 +1039,7 @@ def hoeffding_bound(
     where="Corollary 2.11",
     relation="background",
 )
+@_scientific_method("uncertis.bernstein_bound", operation="stats.limit.tail_bound")
 def bernstein_bound(
     variance: float, bound: float, n: int, t: float, *, two_sided: bool = False
 ) -> float:
@@ -1334,6 +1353,10 @@ class DeltaMethodComparison:
         "is local."
     ),
 )
+@_scientific_method(
+    "uncertis.delta_method_normal_square",
+    operation="stats.limit.delta_method_comparison",
+)
 def delta_method_normal_square(
     mean: float, standard_deviation: float, n: int
 ) -> DeltaMethodComparison:
@@ -1377,6 +1400,9 @@ def delta_method_normal_square(
         "variance for its exponential transform."
     ),
 )
+@_scientific_method(
+    "uncertis.delta_method_normal_exp", operation="stats.limit.delta_method_comparison"
+)
 def delta_method_normal_exp(
     mean: float, standard_deviation: float, n: int
 ) -> DeltaMethodComparison:
@@ -1419,6 +1445,10 @@ def delta_method_normal_exp(
         "Gives the first-order approximation to a smooth transform of the mean. "
         "The exact inverse-gamma moments are a separate calculation."
     ),
+)
+@_scientific_method(
+    "uncertis.delta_method_exponential_reciprocal",
+    operation="stats.limit.delta_method_comparison",
 )
 def delta_method_exponential_reciprocal(rate: float, n: int) -> DeltaMethodComparison:
     """Compare ``Var(1 / Xbar)`` for exponential data with the delta method.

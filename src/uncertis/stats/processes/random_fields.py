@@ -27,6 +27,7 @@ from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core._checks import nonzero_count as _positive_integer
 from uncertis.core.random_streams import RandomStream, resolve_stream
@@ -243,6 +244,10 @@ def as_points(points: Sequence[float] | Sequence[Sequence[float]]) -> tuple[Poin
         "evaluations."
     ),
 )
+@_scientific_method(
+    "uncertis.random_fields.covariance_matrix",
+    operation="stats.processes.kernel_gram_matrix",
+)
 def covariance_matrix(
     kernel: CovarianceKernel, points: Sequence[float] | Sequence[Sequence[float]]
 ) -> Matrix:
@@ -285,6 +290,10 @@ def covariance_matrix(
         "Gives the reference-interval nodes and weights from the Jacobi "
         "eigensystem. The arbitrary interval uses an affine remapping."
     ),
+)
+@_scientific_method(
+    "uncertis.random_fields.gauss_legendre",
+    operation="numerics.quadrature.interval_rule",
 )
 def gauss_legendre(
     order: int, lower: float = -1.0, upper: float = 1.0
@@ -335,6 +344,9 @@ def gauss_legendre(
 
 @_equation("EQ-PROC-QUAD-001")
 @_source("REF-DAVIS-RABINOWITZ-1984", where="Chapter 2", relation="background")
+@_scientific_method(
+    "uncertis.interval_rule", operation="numerics.quadrature.nodes_and_weights"
+)
 def interval_rule(
     lower: float, upper: float, nodes: int, *, rule: str = "gauss_legendre"
 ) -> tuple[Vector, Vector]:
@@ -720,6 +732,7 @@ class KarhunenLoeveExpansion:
     note="Shows the sample-based Nystr\u00f6m covariance eigenproblem.",
 )
 @_source("REF-SUDRET-DERKIUREGHIAN-2000", where="Chapter 2", relation="background")
+@_scientific_method("uncertis.karhunen_loeve", operation="stats.processes.kl_expansion")
 def karhunen_loeve(
     kernel: CovarianceKernel,
     points: Sequence[float] | Sequence[Sequence[float]],
@@ -928,6 +941,9 @@ class ExponentialKLMode:
 @_equation("EQ-PROC-KL-004")
 @_source("REF-BRENT-1973", where="Chapter 4", relation="background")
 @_source("REF-GHANEM-SPANOS-1991", where="Chapter 2", relation="background")
+@_scientific_method(
+    "uncertis.exponential_kernel_kl_modes", operation="stats.processes.kl_eigenpairs"
+)
 def exponential_kernel_kl_modes(
     variance: float, correlation_length: float, half_width: float, count: int
 ) -> tuple[ExponentialKLMode, ...]:

@@ -26,6 +26,7 @@ from dataclasses import dataclass
 from operator import xor
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.numerics.linalg import cholesky, solve_lower
@@ -229,6 +230,9 @@ def monte_carlo_design(
         "randomization for the marginally stratified design."
     ),
 )
+@_scientific_method(
+    "uncertis.latin_hypercube", operation="uq.sampling.stratified_design"
+)
 def latin_hypercube(
     size: int,
     dimension: int,
@@ -375,6 +379,7 @@ def _scrambled_radical_inverse(
         "separately."
     ),
 )
+@_scientific_method("uncertis.halton", operation="uq.sampling.low_discrepancy_design")
 def halton(
     size: int,
     dimension: int,
@@ -566,6 +571,7 @@ def _owen_scramble(
     ),
 )
 @_source("REF-SOBOL-1967", where=None, relation="background")
+@_scientific_method("uncertis.sobol", operation="uq.sampling.low_discrepancy_design")
 def sobol(
     size: int,
     dimension: int,
@@ -712,6 +718,9 @@ def _pair_distances(points: Sequence[Sequence[float]]) -> list[list[float]]:
     relation="background",
     note="Locator read in the archived open-access copy (digital.library.unt.edu).",
 )
+@_scientific_method(
+    "uncertis.maximin_criterion", operation="uq.sampling.design_spread_criterion"
+)
 def maximin_criterion(design: SamplingDesign, *, power: int = 15) -> float:
     """Return the Morris-Mitchell criterion ``phi_p = (sum_(i<j) d_ij^-p)^(1/p)``.
 
@@ -749,6 +758,9 @@ def maximin_criterion(design: SamplingDesign, *, power: int = 15) -> float:
 @_equation("EQ-SAMP-MAXIMIN-001")
 @_source("REF-MCKAY-BECKMAN-CONOVER-1979", where=None, relation="background")
 @_source("REF-MORRIS-MITCHELL-1995", where=None, relation="background")
+@_scientific_method(
+    "uncertis.maximin_latin_hypercube", operation="uq.sampling.stratified_design"
+)
 def maximin_latin_hypercube(
     size: int,
     dimension: int,
@@ -847,6 +859,7 @@ def _ranks(values: Sequence[float]) -> list[int]:
 
 @_equation("EQ-SAMP-IC-001")
 @_source("REF-IMAN-CONOVER-1982", where=None, relation="background")
+@_scientific_method("uncertis.iman_conover", operation="uq.sampling.correlated_design")
 def iman_conover(
     design: SamplingDesign,
     correlation: Sequence[Sequence[float]],

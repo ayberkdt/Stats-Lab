@@ -18,6 +18,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
 from uncertis.measurement.calibration.calibration import (
@@ -119,6 +120,9 @@ class HoldoutCheck:
         "The guide's calibration example does not establish the "
         "held-out-validation procedure implemented here."
     ),
+)
+@_scientific_method(
+    "uncertis.holdout_check", operation="measurement.calibration.held_out_validation"
 )
 def holdout_check(
     fit: StraightLineFit,

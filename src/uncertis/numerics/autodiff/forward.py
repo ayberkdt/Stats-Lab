@@ -56,6 +56,7 @@ from numbers import Real
 from typing import cast
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.validation import require_finite_real
 from uncertis.numerics.autodiff._kink_policy import kink_refusal, strict_kinks_active
@@ -1903,6 +1904,10 @@ def _second_order_seeds(point: tuple[float, ...]) -> tuple[Dual, ...]:
         "Gives the forward tangent building block. Packaging the primal, "
         "gradient and nested-dual Hessian together is local."
     ),
+)
+@_scientific_method(
+    "uncertis.value_gradient_and_hessian",
+    operation="numerics.autodiff.value_gradient_hessian",
 )
 def value_gradient_and_hessian(
     function: Callable[[tuple[Dual, ...]], float | Dual], x: Sequence[float]

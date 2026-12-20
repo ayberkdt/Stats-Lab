@@ -28,6 +28,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis.core import require_finite_real
 from uncertis.core.timescales import TimeScale, TimeStamp
 from uncertis.numerics.linalg import inverse_spd, matmul, transpose
@@ -327,6 +328,9 @@ class ClockModel:
 
 @_equation("EQ-MEAS-QC-002")
 @_equation("EQ-MEAS-TIME-043")
+@_scientific_method(
+    "uncertis.fit_clock_model", operation="measurement.time.clock_model_fit"
+)
 def fit_clock_model(
     readings: Sequence[float],
     absolute: Sequence[float],

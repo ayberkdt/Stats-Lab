@@ -39,6 +39,7 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core._checks import count_at_least as _require_count
 from uncertis.core._checks import positive_real as _require_positive
@@ -670,6 +671,9 @@ def _kernel_settings(
     ),
 )
 @_source("REF-SCHOBI-SUDRET-MARELLI-2017", where=None, relation="background")
+@_scientific_method(
+    "uncertis.ak_ss", operation="engineering.reliability.failure_probability_estimate"
+)
 def ak_ss(
     limit_state: ModelLimitState,
     *,

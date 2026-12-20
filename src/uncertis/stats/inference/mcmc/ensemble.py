@@ -67,6 +67,7 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import require_finite_real
@@ -271,6 +272,9 @@ def _walker_matrix(initial: Sequence[Sequence[float]]) -> list[Vector]:
     review="equation_read",
     relation="background",
     note="Locator read in the archived open-access copy (msp.org).",
+)
+@_scientific_method(
+    "uncertis.stretch_move_sampler", operation="stats.inference.mcmc_sampling"
 )
 def stretch_move_sampler(
     log_density: LogDensity,

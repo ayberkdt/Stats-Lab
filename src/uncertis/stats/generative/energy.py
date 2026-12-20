@@ -39,6 +39,7 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core._checks import positive_integer
 from uncertis.core.random_streams import RandomStream
@@ -478,6 +479,9 @@ def _implicit_term(
 @_equation("EQ-AD-FOR-001")
 @_equation("EQ-GEN-EBM-002")
 @_source("REF-HYVARINEN-2005", where="Equation 4", relation="background")
+@_scientific_method(
+    "uncertis.score_matching_objective", operation="stats.estimation.score_matching"
+)
 def score_matching_objective(
     model: EnergyModel, parameters: Sequence[float], data: object
 ) -> float:
@@ -547,6 +551,10 @@ def _denoising_term(
 
 @_equation("EQ-GEN-EBM-004")
 @_source("REF-VINCENT-2011", where="Section 4.2", relation="background")
+@_scientific_method(
+    "uncertis.denoising_score_matching_objective",
+    operation="stats.estimation.score_matching_objective",
+)
 def denoising_score_matching_objective(
     model: EnergyModel,
     parameters: Sequence[float],

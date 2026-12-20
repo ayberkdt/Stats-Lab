@@ -72,6 +72,7 @@ from dataclasses import dataclass
 from typing import Literal
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core._checks import integer_at_least as _positive_int
 from uncertis.core._checks import positive_real as _positive_real
@@ -431,6 +432,10 @@ def _weights(weights: Sequence[float] | None, count: int) -> list[float]:
     review="locator_checked",
     relation="background",
     note="Locator read in the archived arXiv copy.",
+)
+@_scientific_method(
+    "uncertis.likelihood_informed_subspace",
+    operation="inverse.function_space.data_informed_directions",
 )
 def likelihood_informed_subspace(
     jacobians: Sequence[object],
@@ -886,6 +891,10 @@ class LISProjectionError:
 @_source(
     "REF-CUI-MARTIN-MARZOUK-SOLONEN-SPANTINI-2014", where=None, relation="background"
 )
+@_scientific_method(
+    "uncertis.lis_projection_error",
+    operation="inverse.function_space.projection_error_diagnostics",
+)
 def lis_projection_error(
     operator: object,
     data: Sequence[float],
@@ -1067,6 +1076,9 @@ def _default_panels(basis: _IntervalBasis) -> int:
 @_equation("EQ-INV-LIS-006")
 @_source("REF-KAIPIO-SOMERSALO-2007", where=None, relation="background")
 @_source("REF-TARANTOLA-2005", where=None, relation="background")
+@_scientific_method(
+    "uncertis.resolution_operator", operation="inverse.function_space.resolution_matrix"
+)
 def resolution_operator(
     basis: _IntervalBasis,
     operator: object,
@@ -1251,6 +1263,10 @@ class AveragingKernel:
 @_equation("EQ-INV-LIS-006")
 @_equation("EQ-INV-LIS-007")
 @_source("REF-TARANTOLA-2005", where=None, relation="background")
+@_scientific_method(
+    "uncertis.subspaces.averaging_kernel",
+    operation="inverse.function_space.resolution_kernel_measures",
+)
 def averaging_kernel(
     resolution: ResolutionOperator,
     basis: _IntervalBasis,
@@ -1402,6 +1418,10 @@ def resolution_kernel_surface(
         "Gives the Mat\u00e9rn radial covariance family. The precision-operator "
         "normalization is specific to the model implementation."
     ),
+)
+@_scientific_method(
+    "uncertis.subspaces.matern_covariance",
+    operation="inverse.function_space.stationary_covariance_kernel",
 )
 def matern_covariance(
     distance: float, kappa: float, alpha: int, amplitude: float = 1.0
@@ -2187,6 +2207,10 @@ class ShiftedLegendreBasis(_IntervalBasis):
     review="equation_read",
     relation="background",
     note="Locator read in the archived open-access copy (authors.library.caltech.edu).",
+)
+@_scientific_method(
+    "uncertis.cosine_spectral_prior",
+    operation="inverse.function_space.spectral_prior_covariance",
 )
 def cosine_spectral_prior(
     n: int, length: float, kappa: float, *, s: float = 1.0, amplitude: float = 1.0

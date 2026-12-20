@@ -67,6 +67,7 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import RandomStream, require_finite_real
 from uncertis.core._checks import count_at_least as _count
@@ -186,6 +187,10 @@ def _nonnegative_difference(
     review="equation_read",
     relation="background",
     note="Locator read in the archived arXiv copy.",
+)
+@_scientific_method(
+    "uncertis.stacked_lr_test",
+    operation="measurement.inference.stacked_likelihood_ratio_test",
 )
 def stacked_lr_test(
     max_loglik_each: Sequence[float],
@@ -339,6 +344,10 @@ def stacked_lr_test_from_data(
 
 @_equation("EQ-MEAS-QC-102")
 @_source("REF-CHAN-MENG-2021", where="Section 4.1", relation="background")
+@_scientific_method(
+    "uncertis.common_mean_dimensions",
+    operation="measurement.inference.common_mean_test_dimensions",
+)
 def common_mean_dimensions(p: int) -> tuple[int, int]:
     """Return ``(k, h)`` of the common-mean test for ``p`` variables.
 
@@ -682,6 +691,10 @@ def fit_common_mean(rows: Rows) -> CommonMeanFit:
 
 
 @_equation("EQ-MEAS-QC-102")
+@_scientific_method(
+    "uncertis.multivariate_normal_loglik",
+    operation="measurement.inference.normal_loglikelihood",
+)
 def multivariate_normal_loglik(
     rows: Rows, mean: Sequence[float], covariance: Sequence[Sequence[float]]
 ) -> float:

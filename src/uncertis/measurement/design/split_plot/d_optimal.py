@@ -46,6 +46,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import RandomStream, require_finite_real, resolve_stream
 from uncertis.numerics.linalg import log_det_spd
@@ -180,6 +181,10 @@ def split_plot_model_matrix(
         "product scaled by the variance ratio. The code computes it without a "
         "dense inverse."
     ),
+)
+@_scientific_method(
+    "uncertis.split_plot_information",
+    operation="measurement.design.split_plot_information_matrix",
 )
 def split_plot_information(
     plots: Plots, ratio: float, model: str = "interactions"

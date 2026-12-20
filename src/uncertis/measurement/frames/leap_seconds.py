@@ -37,6 +37,7 @@ from datetime import date, timedelta
 from typing import Final
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.timescales import TimeScale, TimeStamp
 from uncertis.measurement.frames.time_frames import LeapSecondTable
@@ -149,6 +150,9 @@ def date_to_ntp(day: date) -> int:
 
 @_equation("EQ-MEAS-TIME-010")
 @_source("REF-IANA-LEAP-SECONDS-LIST", where=None, relation="background")
+@_scientific_method(
+    "uncertis.leap_list_hash", operation="measurement.time.leap_second_table"
+)
 def leap_list_hash(
     rows: tuple[tuple[int, int, str], ...] = IANA_LEAP_SECOND_ROWS,
     *,
@@ -300,6 +304,9 @@ class UtcCalendar:
 
 @_equation("EQ-MEAS-TIME-011")
 @_equation("EQ-MEAS-TIME-012")
+@_scientific_method(
+    "uncertis.parse_iso8601_utc", operation="measurement.time.utc_calendar_conversion"
+)
 def parse_iso8601_utc(
     text: str, table: LeapSecondTable | None = IANA_LEAP_SECOND_TABLE
 ) -> UtcCalendar:
@@ -448,6 +455,9 @@ def _ntp_of(calendar: UtcCalendar) -> float:
 @_equation("EQ-MEAS-TIME-010")
 @_equation("EQ-MEAS-TIME-011")
 @_equation("EQ-MEAS-TIME-012")
+@_scientific_method(
+    "uncertis.utc_calendar_to_tai", operation="measurement.time.utc_calendar_conversion"
+)
 def utc_calendar_to_tai(
     calendar: UtcCalendar, table: LeapSecondTable = IANA_LEAP_SECOND_TABLE
 ) -> TimeStamp:
@@ -511,6 +521,9 @@ def utc_text_to_tai(
 
 @_equation("EQ-MEAS-TIME-010")
 @_equation("EQ-MEAS-TIME-012")
+@_scientific_method(
+    "uncertis.tai_to_utc_calendar", operation="measurement.time.utc_calendar_conversion"
+)
 def tai_to_utc_calendar(
     stamp: TimeStamp, table: LeapSecondTable = IANA_LEAP_SECOND_TABLE
 ) -> UtcCalendar:

@@ -65,6 +65,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core._checks import finite_real as _real
 from uncertis.core._dense import hypot_norm as _norm2
@@ -308,6 +309,10 @@ class IRLSResult:
     "REF-DAUBECHIES-DEVORE-FORNASIER-GUNTURK-2010", where=None, relation="background"
 )
 @_source("REF-RODRIGUEZ-WOHLBERG-2009", where=None, relation="background")
+@_scientific_method(
+    "uncertis.irls_regularized_least_squares",
+    operation="inverse.sparse.penalized_least_squares",
+)
 def irls_regularized_least_squares(
     operator: LinearOperator,
     data: Sequence[float],
@@ -723,6 +728,10 @@ class HuberTVResult:
     note="Locator read in the archived open-access copy (hal.science).",
 )
 @_source("REF-HUBER-1964", where=None, relation="background")
+@_scientific_method(
+    "uncertis.huber_total_variation_least_squares",
+    operation="inverse.sparse.penalized_least_squares",
+)
 def huber_total_variation_least_squares(
     operator: LinearOperator,
     data: Sequence[float],
@@ -985,6 +994,9 @@ class TGVResult:
 @_equation("EQ-INV-SPX-015")
 @_source("REF-BREDIES-KUNISCH-POCK-2010", where=None, relation="background")
 @_source("REF-CHAMBOLLE-POCK-2011", where=None, relation="background")
+@_scientific_method(
+    "uncertis.tgv2_least_squares_1d", operation="inverse.sparse.penalized_least_squares"
+)
 def tgv2_least_squares_1d(
     operator: LinearOperator,
     data: Sequence[float],
@@ -1379,6 +1391,9 @@ def _point_sum(values: Sequence[float], components: int) -> float:
 @_equation("EQ-INV-SPX-015")
 @_source("REF-BREDIES-KUNISCH-POCK-2010", where=None, relation="background")
 @_source("REF-CHAMBOLLE-POCK-2011", where=None, relation="background")
+@_scientific_method(
+    "uncertis.tgv2_least_squares_2d", operation="inverse.sparse.penalized_least_squares"
+)
 def tgv2_least_squares_2d(
     operator: LinearOperator,
     data: Sequence[float],
@@ -1660,6 +1675,9 @@ def _penalty_parameters(
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )
+@_scientific_method(
+    "uncertis.mcp_penalty", operation="inverse.sparse.penalty_evaluation"
+)
 def mcp_penalty(values: Sequence[float], lam: float, gamma: float = 3.0) -> float:
     """Return ``sum_i p(x_i)`` for the minimax concave penalty.
 
@@ -1772,6 +1790,7 @@ def _checked_step(step: float, limit: float, name: str) -> float:
 
 @_equation("EQ-INV-SPX-009")
 @_source("REF-ZHANG-2010", where=None, relation="background")
+@_scientific_method("uncertis.prox_mcp", operation="inverse.sparse.penalty_prox")
 def prox_mcp(
     vector: Sequence[float], step: float, lam: float, gamma: float = 3.0
 ) -> Vector:
@@ -1820,6 +1839,7 @@ def prox_mcp(
 
 @_equation("EQ-INV-SPX-010")
 @_source("REF-FAN-LI-2001", where=None, relation="background")
+@_scientific_method("uncertis.prox_scad", operation="inverse.sparse.penalty_prox")
 def prox_scad(
     vector: Sequence[float], step: float, lam: float, a: float = 3.7
 ) -> Vector:
@@ -1937,6 +1957,10 @@ class NonconvexResult:
     review="equation_read",
     relation="background",
     note="Locator read in the archived arXiv copy.",
+)
+@_scientific_method(
+    "uncertis.nonconvex_sparse_least_squares",
+    operation="inverse.sparse.penalized_least_squares",
 )
 def nonconvex_sparse_least_squares(
     operator: LinearOperator,

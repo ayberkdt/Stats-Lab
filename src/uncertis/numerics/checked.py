@@ -208,7 +208,13 @@ class CheckedLinearSolve:
     evidence: NumericalEvidence
 
 
-@_source("REF-PYTHON-FRACTIONS", where=None, relation="background")
+@_source(
+    "REF-PYTHON-FRACTIONS",
+    where='Section "classmethod from_float(f)"',
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (docs.python.org).",
+)
 def _dyadic_vector(values: Sequence[float]) -> tuple[list[int], int]:
     """Return integers ``n_i`` and a shift ``s`` with ``values[i] = n_i / 2**s``.
 
@@ -219,7 +225,8 @@ def _dyadic_vector(values: Sequence[float]) -> tuple[list[int], int]:
         The integers and the common shift; the representation is exact.
 
     References:
-        [REF-PYTHON-FRACTIONS]. No equation is evaluated.
+        [REF-PYTHON-FRACTIONS, Section "classmethod from_float(f)"]. No equation is
+        evaluated.
 
     """
     ratios = [value.as_integer_ratio() for value in values]

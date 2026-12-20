@@ -27,6 +27,7 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import (
@@ -210,6 +211,9 @@ class HalvingResult:
 
 @_equation("EQ-MLAB-SH-001")
 @_source("REF-KARNIN-KOREN-SOMEKH-2013", where=None, relation="background")
+@_scientific_method(
+    "uncertis.racing.sequential_halving", operation="uq.search.select_best_candidate"
+)
 def sequential_halving(
     candidates: int,
     pull: Pull,

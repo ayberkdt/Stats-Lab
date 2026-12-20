@@ -61,6 +61,7 @@ from dataclasses import dataclass, field
 from operator import mul
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core._scalar import logistic as _sigmoid
 from uncertis.core.random_streams import RandomStream, resolve_stream
@@ -595,6 +596,9 @@ class GPHyperPrior:
         "Section 5.2 explains Bayesian model selection. It does not define"
         " the range-derived prior used by this function."
     ),
+)
+@_scientific_method(
+    "uncertis.default_hyper_prior", operation="uq.surrogate.hyperprior_specification"
 )
 def default_hyper_prior(
     points: Sequence[Sequence[float]],
@@ -1259,6 +1263,9 @@ def _pivoted_errors(
 @_equation("EQ-SUR-GPB-004")
 @_equation("EQ-SUR-GPB-005")
 @_source("REF-BASTOS-OHAGAN-2009", where=None, relation="background")
+@_scientific_method(
+    "uncertis.validate_emulator_moments", operation="uq.surrogate.emulator_validation"
+)
 def validate_emulator_moments(
     observed: Sequence[float],
     mean: Sequence[float],
@@ -1594,6 +1601,9 @@ class GPSobolResult:
         "Matches the Saltelli first-order and Jansen total-order estimators for "
         "one function, normalized by its estimated output variance."
     ),
+)
+@_scientific_method(
+    "uncertis.sobol_estimates", operation="uq.sensitivity.sobol_indices"
 )
 def sobol_estimates(
     values: Sequence[float], count: int, dimension: int
@@ -2828,6 +2838,7 @@ def fit_student_t_process(
 @_equation("EQ-SUR-GPB-011")
 @_source("REF-BOX-COX-1964", where=None, relation="background")
 @_source("REF-SNELSON-RASMUSSEN-GHAHRAMANI-2004", where=None, relation="background")
+@_scientific_method("uncertis.box_cox", operation="uq.surrogate.output_warp")
 def box_cox(value: float, warp_lambda: float) -> float:
     """Return the Box-Cox transform ``(y^lambda - 1) / lambda`` (``log y`` at 0).
 
@@ -2867,6 +2878,7 @@ def box_cox(value: float, warp_lambda: float) -> float:
 @_equation("EQ-SUR-GPB-012")
 @_source("REF-BOX-COX-1964", where=None, relation="background")
 @_source("REF-SNELSON-RASMUSSEN-GHAHRAMANI-2004", where=None, relation="background")
+@_scientific_method("uncertis.inverse_box_cox", operation="uq.surrogate.output_warp")
 def inverse_box_cox(warped: float, warp_lambda: float) -> float:
     """Return the inverse Box-Cox transform ``(lambda z + 1)^(1/lambda)``.
 

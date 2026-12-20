@@ -17,6 +17,7 @@ from collections.abc import Iterable
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import (
@@ -61,6 +62,9 @@ class ChatterjeeResult:
     review="equation_read",
     relation="background",
     note="Locator read in the archived arXiv copy.",
+)
+@_scientific_method(
+    "uncertis.chatterjee_correlation", operation="stats.dependence.correlation"
 )
 def chatterjee_correlation(
     x: Iterable[float],
@@ -313,6 +317,9 @@ class DistanceCorrelationResult:
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )
+@_scientific_method(
+    "uncertis.distance_correlation", operation="stats.dependence.correlation"
+)
 def distance_correlation(
     x: Iterable[object],
     y: Iterable[object],
@@ -431,6 +438,10 @@ def distance_correlation(
     review="locator_checked",
     relation="background",
     note="Locator read in the archived arXiv copy.",
+)
+@_scientific_method(
+    "uncertis.distance_correlation_bivariate_normal",
+    operation="stats.dependence.correlation",
 )
 def distance_correlation_bivariate_normal(rho: float) -> float:
     """Return the population distance correlation of a bivariate normal pair.

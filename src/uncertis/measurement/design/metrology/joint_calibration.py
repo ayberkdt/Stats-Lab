@@ -118,6 +118,7 @@ from itertools import combinations
 from statistics import NormalDist
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import (
@@ -353,6 +354,10 @@ class SharedNuisanceModel:
         "readings. Expressing the unknown as the projected calibration offset "
         "and choosing its prior are local."
     ),
+)
+@_scientific_method(
+    "uncertis.calibrated_offset_variance",
+    operation="measurement.design.calibrated_nuisance_variance",
 )
 def calibrated_offset_variance(model: SharedNuisanceModel, calibrations: int) -> float:
     """Return the variance of ``a b`` after ``k`` calibration readings.
@@ -678,6 +683,10 @@ class MarginalPurchase:
         "two marginal purchase choices and their variances and costs are local."
     ),
 )
+@_scientific_method(
+    "uncertis.compare_marginal_purchase",
+    operation="measurement.design.marginal_purchase_choice",
+)
 def compare_marginal_purchase(
     model: SharedNuisanceModel,
     repeats: int,
@@ -825,6 +834,9 @@ class BudgetSplit:
         "are local."
     ),
 )
+@_scientific_method(
+    "uncertis.optimal_budget_split", operation="measurement.design.budget_allocation"
+)
 def optimal_budget_split(
     model: SharedNuisanceModel,
     budget: float,
@@ -928,6 +940,10 @@ def optimal_budget_split(
 @_equation("EQ-MEAS-DES-020")
 @_source("REF-HOWARD-1966", where=None, relation="background")
 @_source("REF-RAIFFA-SCHLAIFER-1961", where=None, relation="background")
+@_scientific_method(
+    "uncertis.normal_preposterior_evsi",
+    operation="measurement.design.value_of_information",
+)
 def normal_preposterior_evsi(
     prior_mean: float,
     prior_variance: float,
@@ -1006,6 +1022,9 @@ class DesignValue:
 @_equation("EQ-MEAS-DES-020")
 @_source("REF-HOWARD-1966", where=None, relation="background")
 @_source("REF-RAIFFA-SCHLAIFER-1961", where=None, relation="background")
+@_scientific_method(
+    "uncertis.evaluate_design_value", operation="measurement.design.design_value"
+)
 def evaluate_design_value(
     model: SharedNuisanceModel,
     prior_mean: float,
@@ -1249,6 +1268,10 @@ class LinearStateSpaceModel:
 
 @_equation("EQ-MEAS-DES-022")
 @_source("REF-PUKELSHEIM-2006", where=None, relation="background")
+@_scientific_method(
+    "uncertis.with_first_order_sensor",
+    operation="measurement.design.sensor_lag_augmentation",
+)
 def with_first_order_sensor(
     model: LinearStateSpaceModel, lag: float
 ) -> LinearStateSpaceModel:
@@ -1305,6 +1328,9 @@ def with_first_order_sensor(
 
 @_equation("EQ-MEAS-DES-022")
 @_equation("EQ-MEAS-DES-023")
+@_scientific_method(
+    "uncertis.sensor_gain", operation="measurement.design.sensor_amplitude_gain"
+)
 def sensor_gain(lag: float, omega: float) -> float:
     """Return the amplitude gain of the first-order sensor at ``omega``.
 
@@ -1394,6 +1420,10 @@ def response_matrix(model: LinearStateSpaceModel, horizon: int) -> Matrix:
 
 @_equation("EQ-MEAS-DES-021")
 @_source("REF-PUKELSHEIM-2006", where=None, relation="background")
+@_scientific_method(
+    "uncertis.joint_calibration.observation_covariance",
+    operation="measurement.design.stacked_reading_covariance",
+)
 def observation_covariance(model: LinearStateSpaceModel, horizon: int) -> Matrix:
     """Return the covariance of the stacked readings given the unknowns.
 
@@ -1618,6 +1648,9 @@ def state_space_fisher_information(
 @_equation("EQ-MEAS-DES-022")
 @_source("REF-ATTIA-ALEXANDERIAN-SAIBABA-2018", where=None, relation="background")
 @_source("REF-PUKELSHEIM-2006", where=None, relation="background")
+@_scientific_method(
+    "uncertis.sampling_loss", operation="measurement.design.sampling_schedule_criterion"
+)
 def sampling_loss(
     model: LinearStateSpaceModel,
     horizon: int,
@@ -1895,6 +1928,10 @@ def _mode_arguments(mode_a: float, mode_b: float, lag: float, noise: float) -> f
 
 @_equation("EQ-MEAS-DES-023")
 @_source("REF-PUKELSHEIM-2006", where=None, relation="background")
+@_scientific_method(
+    "uncertis.lagged_modal_information",
+    operation="measurement.design.modal_information",
+)
 def lagged_modal_information(
     mode_a: float, mode_b: float, lag: float, noise_variance: float
 ) -> float:
@@ -1940,6 +1977,10 @@ def lagged_modal_information(
 
 @_equation("EQ-MEAS-DES-023")
 @_source("REF-PUKELSHEIM-2006", where=None, relation="background")
+@_scientific_method(
+    "uncertis.lagged_modal_information_spectral",
+    operation="measurement.design.modal_information",
+)
 def lagged_modal_information_spectral(
     mode_a: float,
     mode_b: float,
@@ -2059,6 +2100,9 @@ class EigBudgetStudy:
 @_equation("EQ-MEAS-DES-024")
 @_source("REF-RAINFORTH-ETAL-2018", where="Theorems 1 and 3", relation="background")
 @_source("REF-RYAN-2003", where=None, relation="background")
+@_scientific_method(
+    "uncertis.eig_budget_study", operation="measurement.design.estimator_budget_study"
+)
 def eig_budget_study(
     problem: MeasurementAwareDesignProblem,
     design: Sequence[object] | ExactDesign,
@@ -2190,6 +2234,9 @@ class LogLogSlope:
 
 @_equation("EQ-MEAS-DES-026")
 @_source("REF-RAINFORTH-ETAL-2018", where="Page 4", relation="background")
+@_scientific_method(
+    "uncertis.log_log_slope", operation="measurement.design.error_rate_slope"
+)
 def log_log_slope(x: Sequence[float], y: Sequence[float]) -> LogLogSlope:
     """Fit ``log y = a + s log x`` by least squares and report ``s``.
 
@@ -2292,6 +2339,9 @@ class RankingStudy:
 @_equation("EQ-MEAS-DES-025")
 @_source("REF-RAINFORTH-ETAL-2018", where=None, relation="background")
 @_source("REF-RYAN-2003", where=None, relation="background")
+@_scientific_method(
+    "uncertis.design_ranking_probability", operation="measurement.design.design_ranking"
+)
 def design_ranking_probability(
     problem: MeasurementAwareDesignProblem,
     design_a: Sequence[object] | ExactDesign,

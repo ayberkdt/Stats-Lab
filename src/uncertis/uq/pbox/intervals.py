@@ -44,6 +44,7 @@ from fractions import Fraction
 from typing import Any
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import RandomStream, require_finite_real, resolve_stream
 from uncertis.stats.distributions import StudentT, Triangular, Uniform
@@ -110,6 +111,7 @@ Matrix = tuple[tuple[float, ...], ...]
         "transformation."
     ),
 )
+@_scientific_method("uncertis.rectangular_law", operation="uq.input.law_constructor")
 def rectangular_law(center: float, halfwidth: float) -> Uniform:
     """Return the rectangular law on ``[center - a, center + a]``.
 
@@ -149,6 +151,7 @@ def rectangular_law(center: float, halfwidth: float) -> Uniform:
         "uniform draws."
     ),
 )
+@_scientific_method("uncertis.triangular_law", operation="uq.input.law_constructor")
 def triangular_law(center: float, halfwidth: float) -> Triangular:
     """Return the symmetric triangular law on ``[center - a, center + a]``.
 
@@ -307,6 +310,9 @@ class LinearCurveMoments:
         "coefficient-wise propagation."
     ),
 )
+@_scientific_method(
+    "uncertis.linear_curve_moments", operation="uq.linear_curve.closed_form_moments"
+)
 def linear_curve_moments(
     coefficients: Sequence[Sequence[float]],
     laws: Sequence[Any],
@@ -385,6 +391,9 @@ def linear_curve_moments(
         "The independent-input Monte Carlo rule is used with curve values as "
         "vector outputs."
     ),
+)
+@_scientific_method(
+    "uncertis.propagate_functional_laws", operation="uq.propagation.monte_carlo_curve"
 )
 def propagate_functional_laws(
     curve: Curve,
@@ -979,6 +988,9 @@ def interval_abs(x: Interval | float) -> Interval:
 
 
 @_equation("EQ-MEAS-GUM-041")
+@_scientific_method(
+    "uncertis.interval_sqrt", operation="uq.interval.elementary_enclosure"
+)
 def interval_sqrt(x: Interval | float) -> Interval:
     """Return an enclosure of the square root.
 
@@ -1026,6 +1038,9 @@ def interval_exp(x: Interval | float) -> Interval:
 
 
 @_equation("EQ-MEAS-GUM-041")
+@_scientific_method(
+    "uncertis.interval_log", operation="uq.interval.elementary_enclosure"
+)
 def interval_log(x: Interval | float) -> Interval:
     """Return an enclosure of the natural logarithm.
 
@@ -1271,6 +1286,9 @@ def monotone_range(
 
 
 @_equation("EQ-MEAS-GUM-042")
+@_scientific_method(
+    "uncertis.monotonicity_violations", operation="uq.monotone.violation_search"
+)
 def monotonicity_violations(
     f: Callable[[Sequence[float]], float],
     box: Sequence[Interval | tuple[float, float]],
@@ -1701,6 +1719,10 @@ class PBox:
 
 
 @_equation("EQ-MEAS-GUM-043")
+@_scientific_method(
+    "uncertis.pbox_from_quantile_bounds",
+    operation="uq.pbox.quantile_bound_discretisation",
+)
 def pbox_from_quantile_bounds(
     q_small: Callable[[float], float], q_large: Callable[[float], float], n: int
 ) -> PBox:
@@ -1804,6 +1826,9 @@ def pbox_envelope(laws: Sequence[Any], n: int) -> PBox:
 
 
 @_equation("EQ-MEAS-GUM-043")
+@_scientific_method(
+    "uncertis.pbox_from_interval", operation="uq.pbox.vacuous_from_interval"
+)
 def pbox_from_interval(lo: float, hi: float, n: int) -> PBox:
     """Return the vacuous p-box of a variable known only to lie in ``[lo, hi]``.
 
@@ -1836,6 +1861,7 @@ def pbox_from_interval(lo: float, hi: float, n: int) -> PBox:
 
 
 @_equation("EQ-MEAS-GUM-043")
+@_scientific_method("uncertis.pbox_condense", operation="uq.pbox.condense_cells")
 def pbox_condense(box: PBox, cells: int) -> PBox:
     """Reduce the number of cells, keeping the bounds outward.
 
@@ -1921,6 +1947,7 @@ def _paired(x: PBox, y: PBox, cells: int | None) -> int:
 
 
 @_equation("EQ-MEAS-GUM-044")
+@_scientific_method("uncertis.pbox_sum", operation="uq.pbox.independent_sum")
 def pbox_sum(x: PBox, y: PBox, *, cells: int | None = None) -> PBox:
     """Bound ``X + Y`` for independent ``X`` and ``Y``.
 
@@ -1960,6 +1987,7 @@ def pbox_sum(x: PBox, y: PBox, *, cells: int | None = None) -> PBox:
 
 
 @_equation("EQ-MEAS-GUM-044")
+@_scientific_method("uncertis.pbox_product", operation="uq.pbox.independent_product")
 def pbox_product(x: PBox, y: PBox, *, cells: int | None = None) -> PBox:
     """Bound ``X Y`` for independent ``X`` and ``Y``.
 

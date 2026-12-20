@@ -39,6 +39,7 @@ from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import coerce_finite_sample
 from uncertis.core.random_streams import RandomStream, resolve_stream
@@ -166,6 +167,9 @@ def _checked_mu_prior(
     ),
 )
 @_source("REF-MORRIS-1983", where=None, relation="background")
+@_scientific_method(
+    "uncertis.shrinkage_factors", operation="stats.inference.partial_pooling_shrinkage"
+)
 def shrinkage_factors(
     standard_errors: Iterable[object], tau: float
 ) -> tuple[float, ...]:
@@ -726,6 +730,10 @@ class HierarchicalNormalSamples:
         "derivations."
     ),
 )
+@_scientific_method(
+    "uncertis.non_centered_log_density",
+    operation="stats.inference.hierarchical_posterior_density",
+)
 def non_centered_log_density(
     estimates: Iterable[object],
     standard_errors: Iterable[object],
@@ -1021,6 +1029,9 @@ def beta_binomial_log_likelihood(
         "Gives BFGS for the optimization stage. The beta-binomial likelihood "
         "and parameter interpretation are separate."
     ),
+)
+@_scientific_method(
+    "uncertis.fit_beta_binomial", operation="stats.inference.empirical_bayes_fit"
 )
 def fit_beta_binomial(
     successes: Iterable[object], trials: Iterable[object]

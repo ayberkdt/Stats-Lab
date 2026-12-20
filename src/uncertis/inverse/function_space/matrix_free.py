@@ -77,6 +77,7 @@ from dataclasses import dataclass
 from typing import Literal
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core._checks import integer_at_least as _positive_int
 from uncertis.core._checks import positive_real as _positive_real
@@ -767,6 +768,9 @@ def matrix_free_lis(
         "orthonormal subspace bases."
     ),
 )
+@_scientific_method(
+    "uncertis.subspace_angles", operation="inverse.subspace.principal_angle_comparison"
+)
 def subspace_angles(
     basis_a: Sequence[Sequence[float]], basis_b: Sequence[Sequence[float]]
 ) -> Vector:
@@ -1239,6 +1243,10 @@ def _indices(values: Sequence[int], size: int, name: str) -> tuple[int, ...]:
 @_equation("EQ-INV-LIS-019")
 @_source("REF-HUTCHINSON-1989", where=None, relation="background")
 @_source("REF-TARANTOLA-2005", where=None, relation="background")
+@_scientific_method(
+    "uncertis.probe_resolution",
+    operation="inverse.linear_gaussian.resolution_diagnostics",
+)
 def probe_resolution(
     forward: object,
     *,

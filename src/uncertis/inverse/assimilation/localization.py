@@ -33,6 +33,7 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream
 from uncertis.inverse.assimilation.enkf import (
@@ -51,6 +52,9 @@ from uncertis.numerics.linalg import Matrix, Vector
 
 @_equation("EQ-DA-LOC-001")
 @_source("REF-GASPARI-COHN-1999", where="Equation 4.10", relation="background")
+@_scientific_method(
+    "uncertis.gaspari_cohn", operation="inverse.localization.taper_correlation"
+)
 def gaspari_cohn(distance: float, half_width: float) -> float:
     """Return the Gaspari-Cohn fifth-order compactly supported correlation.
 

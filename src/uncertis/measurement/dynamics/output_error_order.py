@@ -71,6 +71,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis.core import require_finite_real
 from uncertis.measurement.dynamics._shared import grid as _grid
 from uncertis.measurement.dynamics.armax import OutputErrorFit, output_error_fit
@@ -212,6 +213,10 @@ class SelectionFrequency:
 
 @_equation("EQ-MEAS-SIG-073")
 @_equation("EQ-MEAS-SIG-133")
+@_scientific_method(
+    "uncertis.output_error_criteria",
+    operation="measurement.dynamics.order_selection_criteria",
+)
 def output_error_criteria(
     rss: float, n: int, p: int, *, rss_floor: float = 0.0
 ) -> OutputErrorCriteria:
@@ -428,6 +433,10 @@ def asymptotic_overfit_probability(criterion: str, extra: int, n: int) -> float:
 
 
 @_equation("EQ-MEAS-SIG-134")
+@_scientific_method(
+    "uncertis.selection_frequencies",
+    operation="measurement.dynamics.order_selection_frequencies",
+)
 def selection_frequencies(
     selected: Sequence[Sequence[int]],
 ) -> tuple[SelectionFrequency, ...]:

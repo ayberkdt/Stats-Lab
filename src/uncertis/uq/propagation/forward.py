@@ -7,6 +7,7 @@ from collections.abc import Callable, Iterable, Mapping
 from dataclasses import dataclass, field
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.validation import require_finite_real
 from uncertis.numerics import (
@@ -149,6 +150,10 @@ class PropagationResult:
 @_equation("EQ-UQ-001")
 @_source("REF-ROBERT-CASELLA-2004", where="Chapter 3", relation="background")
 @_source("REF-SMITH-UQ-2024", where="Chapters 3-4", relation="background")
+@_scientific_method(
+    "uncertis.forward.propagate_samples",
+    operation="uq.propagation.sampled_output_summary",
+)
 def propagate_samples(
     model: ForwardModel,
     parameter_samples: Iterable[Mapping[str, float]],

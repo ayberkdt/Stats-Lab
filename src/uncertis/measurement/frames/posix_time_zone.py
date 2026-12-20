@@ -48,6 +48,7 @@ import re
 from dataclasses import dataclass, field
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis.measurement.frames._shared import is_leap as _is_leap
 
 __all__ = [
@@ -95,6 +96,9 @@ def _month_length(year: int, month: int) -> int:
 
 
 @_equation("EQ-MEAS-TIME-073")
+@_scientific_method(
+    "uncertis.days_from_civil", operation="measurement.time.civil_day_number"
+)
 def days_from_civil(year: int, month: int, day: int) -> int:
     """Return the days from 1970-01-01 to a proleptic Gregorian date.
 
@@ -938,6 +942,9 @@ def _read_rule(text: str, pos: int) -> tuple[TransitionRule, int]:
 
 
 @_equation("EQ-MEAS-TIME-073")
+@_scientific_method(
+    "uncertis.parse_posix_tz", operation="measurement.time.posix_time_zone"
+)
 def parse_posix_tz(text: str) -> PosixTimeZone:
     """Read a POSIX ``TZ`` string.
 

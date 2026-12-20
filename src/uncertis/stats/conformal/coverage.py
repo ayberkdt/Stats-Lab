@@ -15,6 +15,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.validation import require_finite_real
 from uncertis.stats.conformal.regression import PredictionInterval
@@ -74,6 +75,9 @@ class CoverageReport:
         "Gives the exact interval for the binomial hit rate. The construction "
         "and validity of predictive intervals have separate attribution."
     ),
+)
+@_scientific_method(
+    "uncertis.empirical_coverage", operation="stats.conformal.coverage_measurement"
 )
 def empirical_coverage(
     intervals: Sequence[PredictionInterval],

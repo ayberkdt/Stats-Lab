@@ -23,6 +23,7 @@ from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import coerce_finite_sample
 from uncertis.core.validation import (
@@ -448,6 +449,9 @@ class IsotonicFit:
 @_equation("EQ-SMOOTH-011")
 @_source("REF-AYER-ETAL-1955", where=None, relation="background")
 @_source("REF-DE-LEEUW-HORNIK-MAIR-2009", where=None, relation="background")
+@_scientific_method(
+    "uncertis.isotonic_regression", operation="stats.inference.monotone_fit"
+)
 def isotonic_regression(
     y: Iterable[float],
     *,

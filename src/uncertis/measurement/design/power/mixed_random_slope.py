@@ -48,6 +48,7 @@ from dataclasses import dataclass
 from statistics import NormalDist
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis.core import require_finite_real, require_probability
 from uncertis.core._checks import count_at_least as _count
 from uncertis.measurement.design.power.mixed_unbalanced import (
@@ -247,6 +248,10 @@ def _cluster_terms(
 
 
 @_equation("EQ-MEAS-PLAN-093")
+@_scientific_method(
+    "uncertis.random_slope_information",
+    operation="measurement.design.gls_information_matrix",
+)
 def random_slope_information(
     clusters: Sequence[Cluster],
     control: ArmVariance,
@@ -326,6 +331,10 @@ def random_slope_contrast_variance(
 
 
 @_equation("EQ-MEAS-PLAN-094")
+@_scientific_method(
+    "uncertis.random_slope_known_variance_power",
+    operation="measurement.design.arm_contrast_power",
+)
 def random_slope_known_variance_power(
     sizes_control: Sequence[int],
     sizes_treated: Sequence[int],

@@ -48,6 +48,7 @@ from dataclasses import dataclass
 from statistics import NormalDist
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis.core import require_finite_real
 
 __all__ = [
@@ -199,6 +200,10 @@ class LevelStatistics:
 
 
 @_equation("EQ-MEAS-INST-020")
+@_scientific_method(
+    "uncertis.level_statistics",
+    operation="measurement.signal.level_variance_statistics",
+)
 def level_statistics(
     levels: Sequence[float],
     readings: Sequence[Sequence[float]],
@@ -248,6 +253,10 @@ def level_statistics(
 
 
 @_equation("EQ-MEAS-INST-020")
+@_scientific_method(
+    "uncertis.variance_log_likelihood",
+    operation="measurement.signal.variance_function_likelihood",
+)
 def variance_log_likelihood(
     stats: LevelStatistics, offset: float, slope: float
 ) -> float:
@@ -541,6 +550,10 @@ class SlopeInterval:
 
 
 @_equation("EQ-MEAS-INST-021")
+@_scientific_method(
+    "uncertis.instrument_chain_inference.wald_interval",
+    operation="measurement.signal.variance_slope_interval",
+)
 def wald_interval(
     fit: HeteroscedasticFit, parameter: str = "slope", level: float = 0.95
 ) -> SlopeInterval:
@@ -637,6 +650,10 @@ def _profile_offset_log_likelihood(stats: LevelStatistics, slope: float) -> floa
 
 
 @_equation("EQ-MEAS-INST-021")
+@_scientific_method(
+    "uncertis.profile_slope_interval",
+    operation="measurement.signal.variance_slope_interval",
+)
 def profile_slope_interval(
     fit: HeteroscedasticFit, level: float = 0.95
 ) -> SlopeInterval:
@@ -1036,6 +1053,9 @@ class AgingFilterResult:
 
 
 @_equation("EQ-MEAS-INST-023")
+@_scientific_method(
+    "uncertis.aging_filter", operation="measurement.signal.aging_state_filtering"
+)
 def aging_filter(
     times: Sequence[float],
     inputs: Sequence[float],
@@ -1146,6 +1166,9 @@ class AgingPrediction:
 
 
 @_equation("EQ-MEAS-INST-023")
+@_scientific_method(
+    "uncertis.predict_aging", operation="measurement.signal.aging_state_prediction"
+)
 def predict_aging(result: AgingFilterResult, time: float) -> AgingPrediction:
     """Propagate the last filtered state to a later time.
 
@@ -1173,6 +1196,10 @@ def predict_aging(result: AgingFilterResult, time: float) -> AgingPrediction:
 
 
 @_equation("EQ-MEAS-INST-022")
+@_scientific_method(
+    "uncertis.simulate_aging_record",
+    operation="measurement.signal.aging_state_simulation",
+)
 def simulate_aging_record(
     times: Sequence[float],
     inputs: Sequence[float],
