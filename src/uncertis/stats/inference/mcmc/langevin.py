@@ -33,6 +33,7 @@ import math
 from collections.abc import Sequence
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import require_finite_real
@@ -51,6 +52,9 @@ from uncertis.stats.inference.mcmc.hamiltonian import GradientFunction, _Target
 
 @_equation("EQ-INF-MALA-001")
 @_source("REF-ROBERTS-TWEEDIE-1996", where=None, relation="background")
+@_scientific_method(
+    "uncertis.mala_log_acceptance_ratio", operation="stats.inference.acceptance_ratio"
+)
 def mala_log_acceptance_ratio(
     log_density_current: float,
     log_density_proposal: float,
@@ -205,6 +209,10 @@ def _run_mala_chain(
 
 @_equation("EQ-INF-MALA-001")
 @_source("REF-ROBERTS-TWEEDIE-1996", where=None, relation="background")
+@_scientific_method(
+    "uncertis.metropolis_adjusted_langevin",
+    operation="stats.inference.posterior_sampling",
+)
 def metropolis_adjusted_langevin(
     log_density: LogDensity,
     initial: Sequence[float] | Sequence[Sequence[float]],

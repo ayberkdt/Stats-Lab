@@ -170,6 +170,9 @@ class PoissonCriticalCount:
 
 @_equation("EQ-MEAS-DET-002")
 @_source("REF-CURRIE-1968", where=None, relation="background")
+@_scientific_method(
+    "uncertis.poisson_critical_count", operation="measurement.detection.critical_value"
+)
 def poisson_critical_count(
     background_mean: float, alpha: float = 0.05
 ) -> PoissonCriticalCount:

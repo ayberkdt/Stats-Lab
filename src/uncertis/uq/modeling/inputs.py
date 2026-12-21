@@ -273,6 +273,9 @@ def _has_static(law: object, attribute: str) -> bool:
 
 
 @_source("REF-ROSS-2019", where="Chapter 4", relation="background")
+@_scientific_method(
+    "uncertis.is_discrete_law", operation="uq.inputs.law_classification"
+)
 def is_discrete_law(law: object) -> bool:
     """Return whether a marginal law is discrete (has ``pmf`` and no ``pdf``).
 
@@ -545,6 +548,9 @@ class IntegerCodedCategorical:
         "normal variable. Relative accuracy depends on the library evaluation."
     ),
 )
+@_scientific_method(
+    "uncertis.standard_normal_cdf", operation="uq.normal.distribution_function"
+)
 def standard_normal_cdf(z: float) -> float:
     """Return ``Phi(z)`` with full relative accuracy in both tails.
 
@@ -571,6 +577,9 @@ def standard_normal_cdf(z: float) -> float:
     review="locator_checked",
     relation="background",
     note="Locator read in the archived open-access copy (docs.python.org).",
+)
+@_scientific_method(
+    "uncertis.standard_normal_quantile", operation="uq.normal.distribution_function"
 )
 def standard_normal_quantile(probability: float) -> float:
     """Return ``Phi^-1(p)`` for ``0 < p < 1``.
@@ -683,6 +692,7 @@ def _hermite_polish(x: float, order: int) -> float:
         "steps."
     ),
 )
+@_scientific_method("uncertis.gauss_hermite", operation="uq.quadrature.gauss_rule")
 def gauss_hermite(order: int) -> tuple[Vector, Vector]:
     """Return probabilists' Gauss-Hermite nodes and weights.
 

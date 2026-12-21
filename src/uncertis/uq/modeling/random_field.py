@@ -18,6 +18,7 @@ from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.numerics.linalg import Vector
 from uncertis.stats.distributions import Normal
@@ -232,6 +233,9 @@ class RandomFieldInput:
 
 @_equation("EQ-MOD-RF-001")
 @_source("REF-GHANEM-SPANOS-1991", where="Chapter 2", relation="background")
+@_scientific_method(
+    "uncertis.karhunen_loeve_inputs", operation="uq.field.kl_coefficient_inputs"
+)
 def karhunen_loeve_inputs(
     expansion: KarhunenLoeveExpansion,
     prefix: str = "xi",

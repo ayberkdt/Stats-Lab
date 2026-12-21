@@ -464,6 +464,10 @@ class AdaptiveConformalResult:
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )
+@_scientific_method(
+    "uncertis.adaptive_conformal_intervals",
+    operation="stats.conformal.adaptive_intervals",
+)
 def adaptive_conformal_intervals(
     predictions: Sequence[object],
     observations: Sequence[object],

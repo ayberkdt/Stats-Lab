@@ -429,6 +429,10 @@ def _jacobian(kind: str, times: Vector, theta: Vector, u: float) -> Matrix:
 
 
 @_equation("EQ-MEAS-SIG-110")
+@_scientific_method(
+    "uncertis.step_response_sensitivities",
+    operation="measurement.dynamics.step_response_sensitivity",
+)
 def step_response_sensitivities(
     kind: str, times: Sequence[float], theta: Sequence[float], *, step: float = 1.0
 ) -> StepSensitivities:
@@ -491,6 +495,9 @@ def _sum_squares(kind: str, t: Vector, y: Vector, th: Vector, u: float) -> float
 
 
 @_equation("EQ-MEAS-SIG-110")
+@_scientific_method(
+    "uncertis.fit_step_response", operation="measurement.dynamics.step_response_fit"
+)
 def fit_step_response(
     kind: str,
     times: Sequence[float],
@@ -625,6 +632,9 @@ def _parameter_hessians(
 @_equation("EQ-MEAS-SIG-082")
 @_equation("EQ-MEAS-SIG-110")
 @_equation("EQ-MEAS-SIG-111")
+@_scientific_method(
+    "uncertis.step_timing_effect", operation="measurement.dynamics.step_timing_error"
+)
 def step_timing_effect(
     kind: str,
     times: Sequence[float],
@@ -922,6 +932,10 @@ def _eval(om: list[float], c: list[complex], d: float, order: int) -> float:
 
 @_equation("EQ-MEAS-SIG-084")
 @_equation("EQ-MEAS-SIG-112")
+@_scientific_method(
+    "uncertis.band_limited_correlation",
+    operation="measurement.timing.delay_correlation",
+)
 def band_limited_correlation(
     reference: Sequence[float],
     copy: Sequence[float],

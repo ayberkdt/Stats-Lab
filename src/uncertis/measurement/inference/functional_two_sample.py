@@ -336,6 +336,9 @@ def _difference_constant(
 
 @_equation("EQ-MEAS-INT-080")
 @_equation("EQ-MEAS-INT-081")
+@_scientific_method(
+    "uncertis.mean_difference_band", operation="measurement.inference.simultaneous_band"
+)
 def mean_difference_band(
     group1: Sequence[Sequence[float]],
     group2: Sequence[Sequence[float]] | None = None,

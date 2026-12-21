@@ -477,6 +477,10 @@ def estimate_control_variate(
     ),
 )
 @_source("REF-ROBERT-CASELLA-2004", where="Chapter 4", relation="background")
+@_scientific_method(
+    "uncertis.estimate_conditional_expectation",
+    operation="uq.variance_reduction.conditional_expectation_estimate",
+)
 def estimate_conditional_expectation(
     conditional_expectations: Iterable[object],
     *,

@@ -361,6 +361,10 @@ def _plugin_bets(
     relation="background",
     note="Gives the predictable variance-based plug-in bet.",
 )
+@_scientific_method(
+    "uncertis.empirical_bernstein_bets",
+    operation="stats.inference.betting_bet_sequence",
+)
 def empirical_bernstein_bets(
     observations: Sequence[float],
     alpha: float = 0.05,
@@ -501,6 +505,10 @@ def _closed_form_path(
     relation="background",
     note="States the predictable plug-in Hoeffding sequence.",
 )
+@_scientific_method(
+    "uncertis.hoeffding_confidence_sequence",
+    operation="stats.inference.confidence_sequence",
+)
 def hoeffding_confidence_sequence(
     observations: Sequence[float],
     alpha: float = 0.05,
@@ -550,6 +558,10 @@ def hoeffding_confidence_sequence(
         "States the predictable plug-in empirical-Bernstein confidence "
         "sequence."
     ),
+)
+@_scientific_method(
+    "uncertis.empirical_bernstein_confidence_sequence",
+    operation="stats.inference.confidence_sequence",
 )
 def empirical_bernstein_confidence_sequence(
     observations: Sequence[float],
@@ -613,6 +625,10 @@ def empirical_bernstein_confidence_sequence(
         "The implementation sums the logarithmic increments of the predictable "
         "plug-in process."
     ),
+)
+@_scientific_method(
+    "uncertis.empirical_bernstein_log_supermartingale",
+    operation="stats.inference.log_test_supermartingale",
 )
 def empirical_bernstein_log_supermartingale(
     observations: Sequence[float],
@@ -1022,6 +1038,10 @@ def _shifted_sums(
     review="locator_checked",
     relation="background",
     note="Locator read in the archived arXiv copy.",
+)
+@_scientific_method(
+    "uncertis.gaussian_t_log_e_process",
+    operation="stats.inference.log_test_supermartingale",
 )
 def gaussian_t_log_e_process(
     observations: Sequence[float],

@@ -632,6 +632,10 @@ def _combine(
         "the archived copy saved by hand."
     ),
 )
+@_scientific_method(
+    "uncertis.linear_implicit_tangent",
+    operation="numerics.implicit.linear_implicit_derivative",
+)
 def linear_implicit_tangent(
     matrix: Any,
     rhs: Any,
@@ -851,6 +855,10 @@ def _adjoint_residual(
         "did not expose the linear-system adjoint formula in the cited edition. "
         "Locator read in the archived copy saved by hand."
     ),
+)
+@_scientific_method(
+    "uncertis.linear_implicit_adjoint",
+    operation="numerics.implicit.linear_implicit_derivative",
 )
 def linear_implicit_adjoint(
     matrix: Any,
@@ -1093,6 +1101,10 @@ def _residual_gate(
         "root or its invertibility assumptions. Locator read in the archived copy "
         "saved by hand."
     ),
+)
+@_scientific_method(
+    "uncertis.residual_implicit_tangent",
+    operation="numerics.implicit.implicit_derivative",
 )
 def residual_implicit_tangent(
     residual: Callable[..., Sequence[float]],

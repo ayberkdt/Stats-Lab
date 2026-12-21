@@ -230,6 +230,9 @@ def greatest_convex_minorant(values: Sequence[float]) -> list[float]:
     ),
     relation="background",
 )
+@_scientific_method(
+    "uncertis.initial_sequence_estimates", operation="stats.mcmc.asymptotic_variance"
+)
 def initial_sequence_estimates(chain: Sequence[float]) -> InitialSequence:
     """Return the positive, monotone and convex sequence variance estimates.
 

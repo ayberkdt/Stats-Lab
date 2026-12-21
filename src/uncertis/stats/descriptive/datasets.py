@@ -11,6 +11,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import coerce_finite_sample
 
@@ -488,6 +489,9 @@ DATASETS: tuple[DataSet, ...] = (
         "The handbook data inventory and Section 1.3 do not define the"
         " package's five-source bundled corpus or its lookup keys."
     ),
+)
+@_scientific_method(
+    "uncertis.dataset_by_key", operation="stats.descriptive.dataset_lookup"
 )
 def dataset_by_key(key: str) -> DataSet:
     """Return a bundled data set by its key.

@@ -64,6 +64,9 @@ _PROPER_SLOPE = -1.2
 
 
 @_source("REF-GELMAN-2006", where=None, relation="background")
+@_scientific_method(
+    "uncertis.half_cauchy_log_prior", operation="stats.inference.prior_density"
+)
 def half_cauchy_log_prior(scale: float) -> LogTauPrior:
     """Return the unnormalized log-density of a half-Cauchy prior on ``tau``.
 
@@ -710,6 +713,10 @@ def _log_marginal_tau(
     ),
 )
 @_source("REF-RUBIN-1981", where=None, relation="background")
+@_scientific_method(
+    "uncertis.hierarchical_normal_posterior",
+    operation="stats.inference.hierarchical_posterior",
+)
 def hierarchical_normal_posterior(
     estimates: Iterable[object],
     standard_errors: Iterable[object],
@@ -973,6 +980,10 @@ def non_centered_log_density(
     ),
 )
 @_source("REF-HOFFMAN-GELMAN-2014", where=None, relation="background")
+@_scientific_method(
+    "uncertis.sample_hierarchical_normal",
+    operation="stats.inference.posterior_sampling",
+)
 def sample_hierarchical_normal(
     estimates: Iterable[object],
     standard_errors: Iterable[object],

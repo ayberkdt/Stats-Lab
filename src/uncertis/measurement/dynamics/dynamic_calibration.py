@@ -373,6 +373,9 @@ def _iir_matrix(numerator: Vector, tail: Vector, size: int) -> Matrix:
 
 @_equation("EQ-MEAS-SIG-021")
 @_equation("EQ-MEAS-SIG-022")
+@_scientific_method(
+    "uncertis.filter_matrix", operation="measurement.dynamics.linear_filter_operator"
+)
 def filter_matrix(
     numerator: Sequence[float], denominator: Sequence[float], size: int
 ) -> Matrix:
@@ -414,6 +417,10 @@ def filter_matrix(
 @_equation("EQ-MEAS-SIG-021")
 @_source("REF-ELSTER-LINK-2008", where=None, relation="background")
 @_source("REF-LINK-ELSTER-2009", where=None, relation="background")
+@_scientific_method(
+    "uncertis.fir_filter_covariance",
+    operation="measurement.dynamics.filter_uncertainty_propagation",
+)
 def fir_filter_covariance(
     coefficients: Sequence[float],
     signal: Sequence[float],
@@ -547,6 +554,10 @@ def _iir_run(
 @_equation("EQ-MEAS-SIG-022")
 @_source("REF-ELSTER-LINK-2008", where=None, relation="background")
 @_source("REF-LINK-ELSTER-2009", where=None, relation="background")
+@_scientific_method(
+    "uncertis.iir_filter_covariance",
+    operation="measurement.dynamics.filter_uncertainty_propagation",
+)
 def iir_filter_covariance(
     numerator: Sequence[float],
     denominator: Sequence[float],
@@ -814,6 +825,10 @@ def _fit(
 @_equation("EQ-MEAS-SIG-015")
 @_equation("EQ-MEAS-SIG-023")
 @_source("REF-SEBER-WILD-2003", where=None, relation="background")
+@_scientific_method(
+    "uncertis.calibrate_second_order_step",
+    operation="measurement.dynamics.sensor_calibration",
+)
 def calibrate_second_order_step(
     times: Sequence[float],
     response: Sequence[float],
@@ -975,6 +990,10 @@ def _per_point(value: float | Sequence[float], count: int, name: str) -> Vector:
 @_equation("EQ-MEAS-SIG-015")
 @_equation("EQ-MEAS-SIG-023")
 @_source("REF-ELSTER-LINK-2008", where=None, relation="background")
+@_scientific_method(
+    "uncertis.calibrate_second_order_frequency",
+    operation="measurement.dynamics.sensor_calibration",
+)
 def calibrate_second_order_frequency(
     frequencies_hz: Sequence[float],
     gain_ratio: Sequence[float],
@@ -1288,6 +1307,10 @@ class Deconvolution:
         "Gives the stacked inverse problem objective. The sensor dynamics and "
         "deconvolution input assembly are outside the manual."
     ),
+)
+@_scientific_method(
+    "uncertis.tikhonov_deconvolution",
+    operation="inverse.deconvolution.regularized_inverse",
 )
 def tikhonov_deconvolution(
     operator: Sequence[Sequence[float]],

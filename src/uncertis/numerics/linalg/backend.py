@@ -51,6 +51,7 @@ from contextlib import contextmanager
 from typing import Any, Protocol, runtime_checkable
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.validation import require_finite_real
 from uncertis.numerics.linalg import dense
@@ -1862,6 +1863,9 @@ _active: list[DenseBackend] = [PythonBackend()]
 
 
 @_source("REF-HARRIS-ETAL-2020", where=None, relation="background")
+@_scientific_method(
+    "uncertis.available_backends", operation="numerics.linalg.backend_selection"
+)
 def available_backends() -> tuple[str, ...]:
     """Return the registered backend names (not a check that NumPy imports).
 
@@ -1879,6 +1883,9 @@ def available_backends() -> tuple[str, ...]:
     "REF-UNCERTIS-API",
     where="docs/references.md#ref-uncertis-api",
     relation="background",
+)
+@_scientific_method(
+    "uncertis.get_backend", operation="numerics.linalg.backend_selection"
 )
 def get_backend() -> DenseBackend:
     """Return the active dense backend (initially :class:`PythonBackend`).
@@ -1928,6 +1935,9 @@ def _resolve(backend: str | DenseBackend) -> DenseBackend:
     "REF-UNCERTIS-API",
     where="docs/references.md#ref-uncertis-api",
     relation="background",
+)
+@_scientific_method(
+    "uncertis.set_backend", operation="numerics.linalg.backend_selection"
 )
 def set_backend(backend: str | DenseBackend) -> DenseBackend:
     """Select the dense backend for the whole process.

@@ -227,6 +227,10 @@ def _estimates(values: Sequence[float], prior: _Prior) -> list[tuple[float, floa
 
 
 @_equation("EQ-MEAS-PLAN-082")
+@_scientific_method(
+    "uncertis.predictable_normal_estimates",
+    operation="stats.inference.predictable_estimates",
+)
 def predictable_normal_estimates(
     observations: Sequence[float],
     *,
@@ -299,6 +303,10 @@ def _log_numerators(values: Sequence[float], prior: _Prior) -> list[float]:
 
 
 @_equation("EQ-MEAS-PLAN-082")
+@_scientific_method(
+    "uncertis.universal_t_log_numerator",
+    operation="stats.inference.e_process_numerator",
+)
 def universal_t_log_numerator(
     observations: Sequence[float],
     *,
@@ -439,6 +447,9 @@ class UniversalTProcess:
 
 
 @_equation("EQ-MEAS-PLAN-082")
+@_scientific_method(
+    "uncertis.universal_t_e_process", operation="stats.inference.e_process_test"
+)
 def universal_t_e_process(
     observations: Sequence[float],
     *,

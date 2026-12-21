@@ -250,6 +250,10 @@ def _validated(histories: Sequence[DriftHistory]) -> None:
 
 
 @_equation("EQ-MEAS-TRC-040")
+@_scientific_method(
+    "uncertis.noisy_brownian_loglikelihood",
+    operation="stats.inference.noisy_loglikelihood",
+)
 def noisy_brownian_loglikelihood(
     histories: Sequence[DriftHistory],
     drift: float,
@@ -296,6 +300,9 @@ def noisy_brownian_loglikelihood(
 
 
 @_equation("EQ-MEAS-TRC-040")
+@_scientific_method(
+    "uncertis.noisy_brownian_filter", operation="stats.filtering.state_estimate"
+)
 def noisy_brownian_filter(
     histories: Sequence[DriftHistory],
     drift: float,
@@ -430,6 +437,9 @@ _GRID_STEP = 0.25
 
 
 @_equation("EQ-MEAS-TRC-041")
+@_scientific_method(
+    "uncertis.fit_noisy_brownian", operation="stats.estimation.maximum_likelihood_fit"
+)
 def fit_noisy_brownian(
     histories: Sequence[DriftHistory], *, noise_variance: float | None = None
 ) -> NoisyBrownianFit:
@@ -648,6 +658,9 @@ def _legendre(n: int) -> tuple[tuple[float, ...], tuple[float, ...]]:
 
 
 @_equation("EQ-MEAS-TRC-042")
+@_scientific_method(
+    "uncertis.filtered_stay_probability", operation="stats.reliability.stay_probability"
+)
 def filtered_stay_probability(
     horizon: float,
     drift: float,
@@ -834,6 +847,10 @@ def _cycle(
 
 
 @_equation("EQ-MEAS-TRC-043")
+@_scientific_method(
+    "uncertis.age_replacement_cost_rate",
+    operation="engineering.maintenance.replacement_cost_rate",
+)
 def age_replacement_cost_rate(
     age: float, eta: float, beta: float, costs: AgeReplacementCosts
 ) -> float:
@@ -931,6 +948,10 @@ def _stationary(
 
 
 @_equation("EQ-MEAS-TRC-044")
+@_scientific_method(
+    "uncertis.optimal_replacement_age",
+    operation="engineering.maintenance.replacement_policy_optimum",
+)
 def optimal_replacement_age(
     eta: float,
     beta: float,

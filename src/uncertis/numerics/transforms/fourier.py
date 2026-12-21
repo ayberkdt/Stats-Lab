@@ -22,6 +22,7 @@ from __future__ import annotations
 from collections.abc import Sequence
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.numerics.transforms.planning import (
     BACKENDS,
@@ -68,6 +69,9 @@ def _length_of(values: object, name: str) -> int:
 @_equation("EQ-NUM-FFT-001")
 @_source("REF-BLUESTEIN-1970", where=None, relation="background")
 @_source("REF-COOLEY-TUKEY-1965", where=None, relation="background")
+@_scientific_method(
+    "uncertis.fft", operation="numerics.transforms.discrete_fourier_transform"
+)
 def fft(
     x: Sequence[complex],
     *,
@@ -108,6 +112,9 @@ def fft(
 
 
 @_equation("EQ-NUM-FFT-001")
+@_scientific_method(
+    "uncertis.ifft", operation="numerics.transforms.inverse_discrete_fourier_transform"
+)
 def ifft(
     spectrum: Sequence[complex],
     *,
@@ -147,6 +154,10 @@ def ifft(
 
 @_equation("EQ-NUM-FFT-001")
 @_equation("EQ-NUM-FFT-006")
+@_scientific_method(
+    "uncertis.fourier.rfft",
+    operation="numerics.transforms.real_discrete_fourier_transform",
+)
 def rfft(
     x: Sequence[float],
     *,
@@ -190,6 +201,9 @@ def rfft(
 
 @_equation("EQ-NUM-FFT-001")
 @_equation("EQ-NUM-FFT-006")
+@_scientific_method(
+    "uncertis.irfft", operation="numerics.transforms.real_inverse_transform"
+)
 def irfft(
     spectrum: Sequence[complex],
     n: int,

@@ -195,6 +195,10 @@ def _loglik(
 
 
 @_equation("EQ-MEAS-TRC-022")
+@_scientific_method(
+    "uncertis.weibull_loglikelihood",
+    operation="stats.inference.right_censored_loglikelihood",
+)
 def weibull_loglikelihood(
     records: Sequence[OotRecord], eta: float, beta: float
 ) -> float:
@@ -327,6 +331,9 @@ def _information(
 
 @_equation("EQ-MEAS-TRC-022")
 @_source("REF-KLEIN-MOESCHBERGER-2003", where=None, relation="background")
+@_scientific_method(
+    "uncertis.fit_weibull_oot", operation="stats.estimation.weibull_right_censored_fit"
+)
 def fit_weibull_oot(records: Sequence[OotRecord]) -> WeibullOotFit:
     """Fit a Weibull law to the time to out-of-tolerance by maximum likelihood.
 
@@ -683,6 +690,10 @@ class CostOptimalInterval:
 
 @_equation("EQ-MEAS-TRC-003")
 @_equation("EQ-MEAS-TRC-024")
+@_scientific_method(
+    "uncertis.cost_optimal_interval",
+    operation="engineering.maintenance.inspection_interval_optimum",
+)
 def cost_optimal_interval(
     eta: float,
     beta: float,

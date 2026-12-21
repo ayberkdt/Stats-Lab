@@ -367,6 +367,7 @@ def _agrapa(mu_hat: float, var_hat: float, m_t: float, c: float) -> float:
         "null mean."
     ),
 )
+@_scientific_method("uncertis.grapa_bet", operation="stats.inference.betting_bet")
 def grapa_bet(previous: Sequence[float], m_t: float, c: float = 0.75) -> float:
     """Return the GRAPA bet of equation (42) against the mean ``m_t``.
 
@@ -413,6 +414,7 @@ def grapa_bet(previous: Sequence[float], m_t: float, c: float = 0.75) -> float:
         "without-replacement null mean."
     ),
 )
+@_scientific_method("uncertis.agrapa_bet", operation="stats.inference.betting_bet")
 def agrapa_bet(
     previous: Sequence[float],
     m_t: float,
@@ -556,6 +558,7 @@ def _plain_path(
     relation="background",
     note="The manuscript combines a changing null mean with predictable stakes.",
 )
+@_scientific_method("uncertis.wor_bets", operation="stats.inference.betting_bet")
 def wor_bets(
     observations: Sequence[float],
     population_size: int,
@@ -603,6 +606,9 @@ def wor_bets(
     review="equation_read",
     relation="background",
     note="Uses predictable bet rules in the finite-population capital product.",
+)
+@_scientific_method(
+    "uncertis.wor_log_capital", operation="stats.inference.betting_capital_process"
 )
 def wor_log_capital(
     observations: Sequence[float],
@@ -657,6 +663,10 @@ def wor_log_capital(
     review="equation_read",
     relation="background",
     note="Accepts a supplied sequence of bets in the published capital product.",
+)
+@_scientific_method(
+    "uncertis.wor_log_capital_from_bets",
+    operation="stats.inference.betting_capital_process",
 )
 def wor_log_capital_from_bets(
     observations: Sequence[float],
@@ -818,6 +828,9 @@ def _invert_on_grid(
         "Inverts the without-replacement capital process at the reciprocal "
         "alpha threshold."
     ),
+)
+@_scientific_method(
+    "uncertis.wor_confidence_sequence", operation="stats.inference.confidence_sequence"
 )
 def wor_confidence_sequence(
     observations: Sequence[float],
@@ -1019,6 +1032,10 @@ def _hedged_setup(
         "mean."
     ),
 )
+@_scientific_method(
+    "uncertis.wor_hedged_log_capital",
+    operation="stats.inference.betting_capital_process",
+)
 def wor_hedged_log_capital(
     observations: Sequence[float],
     population_size: int,
@@ -1071,6 +1088,10 @@ def wor_hedged_log_capital(
     review="equation_read",
     relation="background",
     note="States the hedged confidence sequence for a bounded finite population.",
+)
+@_scientific_method(
+    "uncertis.wor_hedged_confidence_sequence",
+    operation="stats.inference.confidence_sequence",
 )
 def wor_hedged_confidence_sequence(
     observations: Sequence[float],

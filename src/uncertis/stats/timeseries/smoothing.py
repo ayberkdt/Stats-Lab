@@ -23,6 +23,7 @@ from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core._scalar import logistic as _logistic
 from uncertis.core.validation import (
@@ -323,6 +324,10 @@ def _fit(
 @_equation("EQ-TS-ES-001")
 @_source("REF-BROCKWELL-DAVIS-2016", where="Chapter 10", relation="background")
 @_source("REF-HOLT-2004", where=None, relation="background")
+@_scientific_method(
+    "uncertis.simple_exponential_smoothing",
+    operation="stats.timeseries.exponential_smoothing_fit",
+)
 def simple_exponential_smoothing(
     series: Iterable[float], *, alpha: float | None = None
 ) -> ExponentialSmoothingFit:
@@ -355,6 +360,9 @@ def simple_exponential_smoothing(
 @_equation("EQ-TS-ES-002")
 @_source("REF-BROCKWELL-DAVIS-2016", where="Chapter 10", relation="background")
 @_source("REF-HOLT-2004", where=None, relation="background")
+@_scientific_method(
+    "uncertis.holt_linear", operation="stats.timeseries.exponential_smoothing_fit"
+)
 def holt_linear(
     series: Iterable[float],
     *,

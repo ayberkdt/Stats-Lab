@@ -27,6 +27,7 @@ from pathlib import Path
 from typing import Any, BinaryIO
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 
 __all__ = [
     "JsonNumberText",
@@ -112,6 +113,9 @@ class ResourceLimits:
 
 
 @_equation("EQ-MEAS-QC-008")
+@_scientific_method(
+    "uncertis.read_text_limited", operation="measurement.data.limited_text_read"
+)
 def read_text_limited(
     source: str | bytes | Path | BinaryIO, limits: ResourceLimits
 ) -> str:
@@ -161,6 +165,9 @@ def read_text_limited(
 
 
 @_equation("EQ-MEAS-QC-008")
+@_scientific_method(
+    "uncertis.read_csv_rows_limited", operation="measurement.data.limited_csv_parse"
+)
 def read_csv_rows_limited(
     source: str | bytes | Path | BinaryIO,
     limits: ResourceLimits,
@@ -322,6 +329,9 @@ def _no_duplicates(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
 
 
 @_equation("EQ-MEAS-QC-008")
+@_scientific_method(
+    "uncertis.load_json_limited", operation="measurement.data.limited_json_parse"
+)
 def load_json_limited(
     source: str | bytes | Path | BinaryIO,
     limits: ResourceLimits,
@@ -405,6 +415,9 @@ def _lines(text: str) -> Iterator[tuple[int, str]]:
 
 
 @_equation("EQ-MEAS-QC-008")
+@_scientific_method(
+    "uncertis.load_jsonl_limited", operation="measurement.data.limited_jsonl_parse"
+)
 def load_jsonl_limited(
     source: str | bytes | Path | BinaryIO, limits: ResourceLimits
 ) -> list[Any]:

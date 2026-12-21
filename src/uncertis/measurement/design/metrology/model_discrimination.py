@@ -626,6 +626,10 @@ class DiscriminationDesign:
 @_equation("EQ-MEAS-DISC-001")
 @_source("REF-ATKINSON-DONEV-TOBIAS-2007", where=None, relation="background")
 @_source("REF-COVER-THOMAS-2006", where="Section 8.5", relation="background")
+@_scientific_method(
+    "uncertis.best_discriminating_design",
+    operation="measurement.design.model_discrimination",
+)
 def best_discriminating_design(
     model_a: DiscriminationModel,
     model_b: DiscriminationModel,
@@ -809,6 +813,10 @@ class SelectionEstimate:
         "The decision-rule discussion does not specify the simulated two-model "
         "MAP hit rate and uncertainty calculation implemented here."
     ),
+)
+@_scientific_method(
+    "uncertis.simulate_correct_selection",
+    operation="measurement.design.model_discrimination",
 )
 def simulate_correct_selection(
     model_a: DiscriminationModel,

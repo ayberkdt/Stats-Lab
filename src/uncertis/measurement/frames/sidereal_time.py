@@ -241,6 +241,9 @@ def _polynomial(coefficients: tuple[float, ...], t: float) -> float:
         "centuries, in arcseconds before conversion."
     ),
 )
+@_scientific_method(
+    "uncertis.lunisolar_arguments", operation="measurement.time.fundamental_arguments"
+)
 def lunisolar_arguments(centuries_tt: float) -> LunisolarArguments:
     """Return ``l, l', F, D, Omega`` of eq. (5.19) in radians.
 
@@ -279,6 +282,9 @@ def lunisolar_arguments(centuries_tt: float) -> LunisolarArguments:
         "Gives the precession-based mean obliquity polynomial and the J2000.0 "
         "obliquity constant."
     ),
+)
+@_scientific_method(
+    "uncertis.mean_obliquity_arcsec", operation="measurement.time.mean_obliquity"
 )
 def mean_obliquity_arcsec(centuries_tt: float) -> float:
     """Return the mean obliquity of the ecliptic in arcseconds, eq. (5.12).
@@ -403,6 +409,10 @@ def equation_of_equinoxes_complementary_arcsec(
         "Gives the longitude nutation times cosine of mean obliquity plus the "
         "displayed complementary terms."
     ),
+)
+@_scientific_method(
+    "uncertis.equation_of_equinoxes_arcsec",
+    operation="measurement.time.equation_of_equinoxes",
 )
 def equation_of_equinoxes_arcsec(
     centuries_tt: float,
@@ -682,6 +692,10 @@ def polar_motion_longitude_correction_arcsec(
         "degrees."
     ),
 )
+@_scientific_method(
+    "uncertis.polar_motion_longitude_degrees",
+    operation="measurement.frames.polar_motion_correction",
+)
 def polar_motion_longitude_degrees(
     longitude_degrees: float,
     latitude_degrees: float,
@@ -900,6 +914,9 @@ class SiderealTimes:
         "Gives the Earth rotation, mean sidereal time, nutation correction, "
         "apparent time and local longitude conversion composed by the function."
     ),
+)
+@_scientific_method(
+    "uncertis.sidereal_times", operation="measurement.time.sidereal_time"
 )
 def sidereal_times(
     ut1: Ut1Epoch,

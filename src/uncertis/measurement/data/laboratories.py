@@ -400,6 +400,9 @@ def heater_step_response(
 
 
 @_equation("EQ-MEAS-LAB-003")
+@_scientific_method(
+    "uncertis.lag_peak", operation="measurement.thermal.sensor_lag_peak"
+)
 def lag_peak(
     heat: float, conductance: float, capacitance: float, tau_sensor: float
 ) -> tuple[float, float]:
@@ -544,6 +547,10 @@ def pixel_covariance(
 
 @_equation("EQ-MEAS-LAB-004")
 @_source("REF-MITTAZ-2019", where=None, relation="background")
+@_scientific_method(
+    "uncertis.pixel_mean_uncertainty",
+    operation="measurement.imaging.area_mean_uncertainty",
+)
 def pixel_mean_uncertainty(
     n: int,
     sd_common: float,
@@ -816,6 +823,10 @@ def _information_covariance(
         "Fits the Weibull strength model and describes characteristic strength "
         "and a lower strength quantile as two measurands."
     ),
+)
+@_scientific_method(
+    "uncertis.weibull_strength_summary",
+    operation="measurement.strength.rupture_stress_summary",
 )
 def weibull_strength_summary(
     data: Sequence[float],

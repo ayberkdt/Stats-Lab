@@ -659,6 +659,10 @@ def _positive_vector(
         "the guide."
     ),
 )
+@_scientific_method(
+    "uncertis.calibrate_chain_modal",
+    operation="measurement.structure.modal_calibration",
+)
 def calibrate_chain_modal(
     masses: Sequence[float],
     nominal_stiffness: Sequence[float],

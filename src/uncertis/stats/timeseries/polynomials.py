@@ -428,6 +428,9 @@ def ma_root_check(ma: Sequence[float]) -> RootCheck:
 @_equation("EQ-TS-ROOT-002")
 @_source("REF-BROCKWELL-DAVIS-2016", where="Chapter 3", relation="background")
 @_source("REF-MONAHAN-1984", where=None, relation="background")
+@_scientific_method(
+    "uncertis.is_stationary", operation="stats.timeseries.lag_polynomial_stability"
+)
 def is_stationary(ar: Sequence[float]) -> bool:
     """Return whether an AR polynomial is causal (all roots outside |z| = 1).
 
@@ -454,6 +457,9 @@ def is_stationary(ar: Sequence[float]) -> bool:
 @_equation("EQ-TS-ROOT-002")
 @_source("REF-BROCKWELL-DAVIS-2016", where="Chapter 3", relation="background")
 @_source("REF-MONAHAN-1984", where=None, relation="background")
+@_scientific_method(
+    "uncertis.is_invertible", operation="stats.timeseries.lag_polynomial_stability"
+)
 def is_invertible(ma: Sequence[float]) -> bool:
     """Return whether an MA polynomial is invertible (all roots outside |z| = 1).
 

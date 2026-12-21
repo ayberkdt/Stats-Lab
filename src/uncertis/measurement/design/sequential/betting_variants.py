@@ -251,6 +251,7 @@ def _checked_previous(previous: Sequence[float]) -> tuple[float, ...]:
     relation="background",
     note="The displayed expression is the predictable LBOW bet.",
 )
+@_scientific_method("uncertis.lbow_bet", operation="stats.inference.betting_bet")
 def lbow_bet(
     previous: Sequence[float],
     m: float,
@@ -707,6 +708,9 @@ def _setup(
         "strategies in those passages."
     ),
 )
+@_scientific_method(
+    "uncertis.appendix_b_bets", operation="stats.inference.betting_bet_sequence"
+)
 def appendix_b_bets(
     observations: Sequence[float],
     m: float,
@@ -755,6 +759,10 @@ def appendix_b_bets(
         "Combines published predictable bet rules with the product capital "
         "update."
     ),
+)
+@_scientific_method(
+    "uncertis.appendix_b_log_capital",
+    operation="stats.inference.log_test_supermartingale",
 )
 def appendix_b_log_capital(
     observations: Sequence[float],
@@ -882,6 +890,9 @@ def _dkelly_path(
         "capitals."
     ),
 )
+@_scientific_method(
+    "uncertis.dkelly_log_capital", operation="stats.inference.betting_capital_process"
+)
 def dkelly_log_capital(
     observations: Sequence[float],
     m: float,
@@ -1006,6 +1017,9 @@ def _gkelly_path(
     relation="background",
     note="The fixed grid of bets supplies the wealth paths averaged by gKelly.",
 )
+@_scientific_method(
+    "uncertis.gkelly_log_capital", operation="stats.inference.betting_capital_process"
+)
 def gkelly_log_capital(
     observations: Sequence[float],
     m: float,
@@ -1093,6 +1107,9 @@ def _hgkelly_path(
     review="equation_read",
     relation="background",
     note="Separate positive and negative grids are combined through the hedge.",
+)
+@_scientific_method(
+    "uncertis.hgkelly_log_capital", operation="stats.inference.betting_capital_process"
 )
 def hgkelly_log_capital(
     observations: Sequence[float],
@@ -1408,6 +1425,10 @@ def conbo_log_capital(
     relation="background",
     note="Covers ConBo confidence sequences with and without replacement.",
 )
+@_scientific_method(
+    "uncertis.conbo_confidence_sequence",
+    operation="stats.inference.confidence_sequence",
+)
 def conbo_confidence_sequence(
     observations: Sequence[float],
     alpha: float = 0.05,
@@ -1483,6 +1504,10 @@ def conbo_confidence_sequence(
         "Bet strategies are used with inversion of the capital threshold to "
         "generate a sequence."
     ),
+)
+@_scientific_method(
+    "uncertis.appendix_b_confidence_sequence",
+    operation="stats.inference.confidence_sequence",
 )
 def appendix_b_confidence_sequence(
     observations: Sequence[float],

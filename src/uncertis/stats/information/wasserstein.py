@@ -177,6 +177,9 @@ def bures_distance(
         "displacement and covariance Bures distance."
     ),
 )
+@_scientific_method(
+    "uncertis.gaussian_wasserstein", operation="stats.information.wasserstein_distance"
+)
 def gaussian_wasserstein(
     mean0: Iterable[object],
     covariance0: Iterable[Iterable[object]],
@@ -272,6 +275,9 @@ def normal_wasserstein(mu0: float, sigma0: float, mu1: float, sigma1: float) -> 
 )
 @_source("REF-TAKAHASI-MORI-1974", where=None, relation="background")
 @_source("REF-VILLANI-2009", where="Chapter 6", relation="background")
+@_scientific_method(
+    "uncertis.quantile_wasserstein", operation="stats.information.wasserstein_distance"
+)
 def quantile_wasserstein(
     law0: object,
     law1: object,
@@ -544,6 +550,9 @@ class QuantileBarycenter:
         "mean for p equals two."
     ),
 )
+@_scientific_method(
+    "uncertis.quantile_barycenter", operation="stats.information.wasserstein_barycenter"
+)
 def quantile_barycenter(
     laws: Sequence[object], weights: Iterable[object] | None = None
 ) -> QuantileBarycenter:
@@ -693,6 +702,9 @@ def _barycenter_map(
     review="locator_checked",
     relation="background",
     note="Locator read in the archived arXiv copy.",
+)
+@_scientific_method(
+    "uncertis.gaussian_barycenter", operation="stats.information.wasserstein_barycenter"
 )
 def gaussian_barycenter(
     means: Sequence[Iterable[object]],

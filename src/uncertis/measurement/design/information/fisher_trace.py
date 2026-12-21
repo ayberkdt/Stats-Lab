@@ -378,6 +378,10 @@ def gaussian_fisher_trace_term(
 @_equation("EQ-MEAS-DES-140")
 @_source("REF-HUTCHINSON-1989", where=None, relation="background")
 @_source("REF-PUKELSHEIM-2006", where=None, relation="background")
+@_scientific_method(
+    "uncertis.matrix_free_gaussian_fisher_information",
+    operation="measurement.design.gaussian_fisher_information",
+)
 def matrix_free_gaussian_fisher_information(
     mean_derivatives: Sequence[Sequence[float]],
     covariance: LinearOperator,

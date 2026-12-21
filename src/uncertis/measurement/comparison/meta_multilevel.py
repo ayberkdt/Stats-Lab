@@ -994,6 +994,9 @@ def _criterion_mv(
 
 
 @_equation("EQ-MEAS-INT-051")
+@_scientific_method(
+    "uncertis.multivariate_gls", operation="stats.inference.pooled_mean"
+)
 def multivariate_gls(
     effects: Sequence[Sequence[float]],
     within: Sequence[Sequence[Sequence[float]]],
@@ -1040,6 +1043,10 @@ def multivariate_gls(
         "independent outcomes and identifies correlated multivariate analysis "
         "as future work."
     ),
+)
+@_scientific_method(
+    "uncertis.multivariate_log_likelihood",
+    operation="stats.inference.random_effects_loglikelihood",
 )
 def multivariate_log_likelihood(
     effects: Sequence[Sequence[float]],
@@ -1194,6 +1201,10 @@ def _project(t: Matrix) -> Matrix:
 
 
 @_equation("EQ-MEAS-INT-052")
+@_scientific_method(
+    "uncertis.multivariate_between_moment",
+    operation="stats.inference.between_study_covariance",
+)
 def multivariate_between_moment(
     effects: Sequence[Sequence[float]],
     within: Sequence[Sequence[Sequence[float]]],

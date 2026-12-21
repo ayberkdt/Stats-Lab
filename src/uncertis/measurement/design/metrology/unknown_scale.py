@@ -231,6 +231,10 @@ def _digamma(x: float) -> float:
     where="docs/references.md#ref-uncertis-api",
     relation="background",
 )
+@_scientific_method(
+    "uncertis.multivariate_t_entropy",
+    operation="stats.distribution.differential_entropy",
+)
 def multivariate_t_entropy(
     degrees: float, dimension: int, log_det_scale: float
 ) -> float:
@@ -598,6 +602,10 @@ class UnknownScaleGainEstimate:
     ),
 )
 @_source("REF-RYAN-2003", where=None, relation="background")
+@_scientific_method(
+    "uncertis.nested_unknown_scale_gain",
+    operation="measurement.design.information_gain",
+)
 def nested_unknown_scale_gain(
     problem: MeasurementAwareDesignProblem,
     design: Sequence[object] | ExactDesign,
@@ -1033,6 +1041,9 @@ def _runs_to_indices(
 
 @_equation("EQ-MEAS-DES-083")
 @_source("REF-ATKINSON-DONEV-TOBIAS-2007", where=None, relation="background")
+@_scientific_method(
+    "uncertis.whole_plot_order_cost", operation="measurement.design.changeover_cost"
+)
 def whole_plot_order_cost(
     problem: MeasurementAwareDesignProblem,
     run_order: Sequence[object],
@@ -1135,6 +1146,9 @@ def _cheapest_order(table: _PlotTable, chosen: Sequence[int]) -> list[int]:
 
 @_equation("EQ-MEAS-DES-083")
 @_source("REF-ATKINSON-DONEV-TOBIAS-2007", where=None, relation="background")
+@_scientific_method(
+    "uncertis.best_whole_plot_order", operation="measurement.design.run_order_plan"
+)
 def best_whole_plot_order(
     problem: MeasurementAwareDesignProblem,
     runs: Sequence[object] | ExactDesign,
@@ -1500,6 +1514,10 @@ def _result(
 @_equation("EQ-MEAS-DES-084")
 @_source("REF-ATKINSON-DONEV-TOBIAS-2007", where=None, relation="background")
 @_source("REF-FEDOROV-1972", where=None, relation="background")
+@_scientific_method(
+    "uncertis.whole_plot_exchange_design",
+    operation="measurement.design.whole_plot_design",
+)
 def whole_plot_exchange_design(
     problem: MeasurementAwareDesignProblem,
     runs: int,
@@ -1619,6 +1637,10 @@ def whole_plot_exchange_design(
 
 @_equation("EQ-MEAS-DES-084")
 @_source("REF-ATKINSON-DONEV-TOBIAS-2007", where=None, relation="background")
+@_scientific_method(
+    "uncertis.enumerate_whole_plot_design",
+    operation="measurement.design.whole_plot_design",
+)
 def enumerate_whole_plot_design(
     problem: MeasurementAwareDesignProblem,
     runs: int,

@@ -458,6 +458,9 @@ def _split_standards(x: Sequence[object], y: Sequence[object]) -> tuple[Matrix, 
 
 
 @_equation("EQ-MEAS-CAL-060")
+@_scientific_method(
+    "uncertis.matrix_gain_fit", operation="measurement.calibration.gain_fit"
+)
 def matrix_gain_fit(
     x: Sequence[object],
     y: Sequence[object],

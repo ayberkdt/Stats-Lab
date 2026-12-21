@@ -473,6 +473,10 @@ def clopper_pearson_bound(
         "The minimum sample-size calculation follows by rearrangement."
     ),
 )
+@_scientific_method(
+    "uncertis.zero_failure_sample_size",
+    operation="stats.testing.zero_failure_sample_planning",
+)
 def zero_failure_sample_size(confidence: float, violation_level: float) -> int:
     """Return the smallest ``n`` whose zero-failure upper bound is at most ``eps``.
 

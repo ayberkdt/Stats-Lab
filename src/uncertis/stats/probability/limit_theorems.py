@@ -606,6 +606,10 @@ def _binomial_pmf(n: int, p: float) -> list[float]:
         "exponential-sum branch. Other summand laws have separate sources."
     ),
 )
+@_scientific_method(
+    "uncertis.standardized_mean_cdf",
+    operation="stats.probability.standardized_mean_distribution",
+)
 def standardized_mean_cdf(summand: SummandLaw, n: int, z: float) -> float:
     """Return the exact ``P(Z_n <= z)`` from the closed-form law of the sum.
 
@@ -913,6 +917,9 @@ class CLTErrorRow:
 @_equation("EQ-LIM-004")
 @_source("REF-HALL-1992", where="Chapter 2", relation="background")
 @_source("REF-SHEVTSOVA-2011", where=None, relation="background")
+@_scientific_method(
+    "uncertis.clt_error_profile", operation="stats.probability.clt_approximation_error"
+)
 def clt_error_profile(
     summand: SummandLaw, sizes: Iterable[int]
 ) -> tuple[CLTErrorRow, ...]:
@@ -1124,6 +1131,9 @@ def _exact_tails(summand: SummandLaw, n: int, t: float) -> tuple[float, float]:
         "branch. The Bernoulli and normal branches are separate."
     ),
 )
+@_scientific_method(
+    "uncertis.sample_mean_upper_tail", operation="stats.probability.sample_mean_tail"
+)
 def sample_mean_upper_tail(summand: SummandLaw, n: int, t: float) -> float:
     """Return the exact one-sided tail ``P(Xbar_n - mu >= t)``.
 
@@ -1160,6 +1170,10 @@ def sample_mean_upper_tail(summand: SummandLaw, n: int, t: float) -> float:
         "Gives sampling distribution tools for sums and means. Conversion to "
         "exact two-sided tails for each supported family is local."
     ),
+)
+@_scientific_method(
+    "uncertis.sample_mean_two_sided_tail",
+    operation="stats.probability.sample_mean_tail",
 )
 def sample_mean_two_sided_tail(summand: SummandLaw, n: int, t: float) -> float:
     """Return the exact two-sided tail ``P(|Xbar_n - mu| >= t)``.
@@ -1230,6 +1244,10 @@ class TailBoundComparison:
     ),
 )
 @_source("REF-HOEFFDING-1963", where=None, relation="background")
+@_scientific_method(
+    "uncertis.compare_tail_bounds",
+    operation="stats.probability.sample_mean_tail_bounds",
+)
 def compare_tail_bounds(summand: SummandLaw, n: int, t: float) -> TailBoundComparison:
     """Compare exact sample-mean tails with Chebyshev, Hoeffding, Bernstein.
 
@@ -1493,6 +1511,10 @@ def delta_method_exponential_reciprocal(rate: float, n: int) -> DeltaMethodCompa
         "treatment for a binomial proportion at zero derivative. Exact variance "
         "calculations are local."
     ),
+)
+@_scientific_method(
+    "uncertis.delta_method_bernoulli",
+    operation="stats.probability.delta_method_variance",
 )
 def delta_method_bernoulli(
     function: Callable[[float], float],

@@ -616,6 +616,10 @@ def _run(
         "direction and retraction are separately sourced."
     ),
 )
+@_scientific_method(
+    "uncertis.riemannian_steepest_descent",
+    operation="numerics.manifold.riemannian_optimization",
+)
 def riemannian_steepest_descent(
     manifold: Manifold,
     objective: Objective,
@@ -701,6 +705,10 @@ def riemannian_steepest_descent(
         "Gives Euclidean nonlinear conjugate-gradient updates. Retraction, "
         "tangent-space transport and the manifold formulation are separate."
     ),
+)
+@_scientific_method(
+    "uncertis.riemannian_conjugate_gradient",
+    operation="numerics.manifold.riemannian_optimization",
 )
 def riemannian_conjugate_gradient(
     manifold: Manifold,
@@ -911,6 +919,10 @@ def check_gradient(
 
 
 @_equation("EQ-OPT-RIEM-008")
+@_scientific_method(
+    "uncertis.riemannian_hessian_eigenvalues",
+    operation="numerics.manifold.hessian_spectrum",
+)
 def riemannian_hessian_eigenvalues(
     manifold: HessianManifold,
     x: Sequence[float],

@@ -693,6 +693,9 @@ CovarianceFactor = DiagonalCovariance | DenseCovariance | BlockDiagonalCovarianc
 
 
 @_equation("EQ-LINALG-COV-001")
+@_scientific_method(
+    "uncertis.is_covariance_factor", operation="numerics.covariance.classify_covariance"
+)
 def is_covariance_factor(value: object) -> bool:
     """Return whether ``value`` is one of this module's covariance factors.
 

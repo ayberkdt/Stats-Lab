@@ -27,6 +27,7 @@ import math
 from functools import lru_cache
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.validation import require_finite_real
 from uncertis.numerics import gauss_kronrod
@@ -166,6 +167,9 @@ def _cdf(q: float, groups: int, df: float) -> float:
 @_source("REF-COPENHAVER-HOLLAND-1988", where=None, relation="background")
 @_source("REF-HOCHBERG-TAMHANE-1987", where=None, relation="background")
 @_source("REF-LUND-LUND-1983", where=None, relation="background")
+@_scientific_method(
+    "uncertis.studentized_range_cdf", operation="stats.distribution.studentized_range"
+)
 def studentized_range_cdf(value: float, groups: int, df: float) -> float:
     """Return ``P(Q <= q)`` for the studentized range of ``k`` means.
 
@@ -197,6 +201,9 @@ def studentized_range_cdf(value: float, groups: int, df: float) -> float:
 @_equation("EQ-INF-SRANGE-001")
 @_source("REF-COPENHAVER-HOLLAND-1988", where=None, relation="background")
 @_source("REF-LUND-LUND-1983", where=None, relation="background")
+@_scientific_method(
+    "uncertis.studentized_range_sf", operation="stats.distribution.studentized_range"
+)
 def studentized_range_sf(value: float, groups: int, df: float) -> float:
     """Return the upper tail ``P(Q > q)`` (the Tukey HSD p-value).
 
@@ -225,6 +232,10 @@ def studentized_range_sf(value: float, groups: int, df: float) -> float:
 @_equation("EQ-INF-SRANGE-001")
 @_source("REF-BRENT-1973", where="Chapter 4", relation="background")
 @_source("REF-COPENHAVER-HOLLAND-1988", where=None, relation="background")
+@_scientific_method(
+    "uncertis.studentized_range_quantile",
+    operation="stats.distribution.studentized_range",
+)
 def studentized_range_quantile(probability: float, groups: int, df: float) -> float:
     """Return the ``p``-quantile of the studentized range by Brent's method.
 

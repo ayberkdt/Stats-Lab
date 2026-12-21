@@ -395,6 +395,9 @@ def _log_e_core(
 
 
 @_equation("EQ-MEAS-PLAN-110")
+@_scientific_method(
+    "uncertis.poisson_log_numerator", operation="measurement.rate.predictable_numerator"
+)
 def poisson_log_numerator(
     counts: Sequence[float],
     *,
@@ -437,6 +440,9 @@ def poisson_log_numerator(
 
 
 @_equation("EQ-MEAS-PLAN-110")
+@_scientific_method(
+    "uncertis.poisson_log_e_process", operation="measurement.rate.log_e_process"
+)
 def poisson_log_e_process(
     counts: Sequence[float],
     null_rate: float,
@@ -488,6 +494,9 @@ def poisson_log_e_process(
 
 
 @_equation("EQ-MEAS-PLAN-110")
+@_scientific_method(
+    "uncertis.poisson_e_process", operation="measurement.rate.sequential_test"
+)
 def poisson_e_process(
     counts: Sequence[float],
     *,
@@ -537,6 +546,10 @@ def poisson_e_process(
 
 
 @_equation("EQ-MEAS-PLAN-110")
+@_scientific_method(
+    "uncertis.exponential_log_numerator",
+    operation="measurement.rate.predictable_numerator",
+)
 def exponential_log_numerator(
     waiting_times: Sequence[float],
     *,
@@ -576,6 +589,9 @@ def exponential_log_numerator(
 
 
 @_equation("EQ-MEAS-PLAN-110")
+@_scientific_method(
+    "uncertis.exponential_log_e_process", operation="measurement.rate.log_e_process"
+)
 def exponential_log_e_process(
     waiting_times: Sequence[float],
     null_rate: float,
@@ -625,6 +641,9 @@ def exponential_log_e_process(
 
 
 @_equation("EQ-MEAS-PLAN-110")
+@_scientific_method(
+    "uncertis.exponential_e_process", operation="measurement.rate.sequential_test"
+)
 def exponential_e_process(
     waiting_times: Sequence[float],
     *,
@@ -746,6 +765,10 @@ def _poisson_pmf(mean: float, tail: float) -> tuple[tuple[float, ...], int, floa
 
 
 @_equation("EQ-MEAS-PLAN-111")
+@_scientific_method(
+    "uncertis.poisson_exact_crossing",
+    operation="measurement.rate.sequential_test_crossing",
+)
 def poisson_exact_crossing(
     true_rate: float,
     null_rate: float,
@@ -1090,6 +1113,10 @@ def _running(
 
 
 @_equation("EQ-MEAS-PLAN-112")
+@_scientific_method(
+    "uncertis.rate_confidence_sequence",
+    operation="measurement.rate.confidence_sequence",
+)
 def rate_confidence_sequence(
     model: str,
     observations: Sequence[float],
@@ -1329,6 +1356,10 @@ def _study_exposures(
 
 @_equation("EQ-MEAS-PLAN-110")
 @_equation("EQ-MEAS-PLAN-113")
+@_scientific_method(
+    "uncertis.simulate_rate_study",
+    operation="measurement.rate.sequential_test_simulation",
+)
 def simulate_rate_study(
     model: str,
     true_rate: float,
@@ -1487,6 +1518,10 @@ class RateCoverageStudy:
 
 @_equation("EQ-MEAS-PLAN-112")
 @_equation("EQ-MEAS-PLAN-113")
+@_scientific_method(
+    "uncertis.simulate_rate_coverage",
+    operation="measurement.rate.sequential_test_simulation",
+)
 def simulate_rate_coverage(
     model: str,
     true_rate: float,

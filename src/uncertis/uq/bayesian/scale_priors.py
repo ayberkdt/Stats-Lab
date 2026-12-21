@@ -229,6 +229,7 @@ def half_normal_prior(
 
 
 @_equation("EQ-MEAS-GUM-060")
+@_scientific_method("uncertis.half_cauchy_prior", operation="uq.bayesian.scale_prior")
 def half_cauchy_prior(
     scale: float, lower: float = 0.0, upper: float = math.inf
 ) -> ScalePrior:
@@ -250,6 +251,7 @@ def half_cauchy_prior(
 
 
 @_equation("EQ-MEAS-GUM-060")
+@_scientific_method("uncertis.uniform_prior", operation="uq.bayesian.scale_prior")
 def uniform_prior(lower: float = 0.0, upper: float = math.inf) -> ScalePrior:
     """Return a uniform prior on ``(lower, upper)``, improper if unbounded.
 
@@ -270,6 +272,7 @@ def uniform_prior(lower: float = 0.0, upper: float = math.inf) -> ScalePrior:
 @_equation("EQ-MEAS-GUM-020")
 @_equation("EQ-MEAS-GUM-060")
 @_equation("EQ-MEAS-GUM-062")
+@_scientific_method("uncertis.log_uniform_prior", operation="uq.bayesian.scale_prior")
 def log_uniform_prior(lower: float = 0.0, upper: float = math.inf) -> ScalePrior:
     """Return the log-uniform prior ``1 / sigma`` on ``(lower, upper)``.
 
@@ -690,6 +693,9 @@ class ScaleMixturePosterior:
 @_equation("EQ-MEAS-GUM-020")
 @_equation("EQ-MEAS-GUM-060")
 @_equation("EQ-MEAS-GUM-061")
+@_scientific_method(
+    "uncertis.scale_prior_posterior", operation="uq.bayesian.measurand_posterior"
+)
 def scale_prior_posterior(
     readings: Sequence[float],
     prior: ScalePrior,

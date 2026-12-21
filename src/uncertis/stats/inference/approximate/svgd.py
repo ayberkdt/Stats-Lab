@@ -218,6 +218,9 @@ def _checked_particles(particles: Sequence[Sequence[float]]) -> tuple[Vector, ..
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )
+@_scientific_method(
+    "uncertis.svgd_direction", operation="stats.inference.particle_update_direction"
+)
 def svgd_direction(
     particles: Sequence[Sequence[float]],
     scores: Sequence[Sequence[float]],
@@ -306,6 +309,10 @@ def _direction(
     review="equation_read",
     relation="background",
     note="Locator read in the archived arXiv copy.",
+)
+@_scientific_method(
+    "uncertis.stein_variational_gradient_descent",
+    operation="stats.inference.particle_approximation",
 )
 def stein_variational_gradient_descent(
     log_density: LogDensity,

@@ -249,6 +249,10 @@ def _q_root(x: Sequence[float], u2: Sequence[float], target: float, q0: float) -
 
 @_equation("EQ-MEAS-ILC-007")
 @_source("REF-PAULE-MANDEL-1982", where=None, relation="background")
+@_scientific_method(
+    "uncertis.tau2_q_profile_interval",
+    operation="stats.inference.between_variance_interval",
+)
 def tau2_q_profile_interval(
     x: Sequence[float], u: Sequence[float], *, level: float = 0.95
 ) -> TauSquaredInterval:
@@ -411,6 +415,10 @@ def _grid_quantile(masses: Sequence[float], width: float, probability: float) ->
         "Supports a Bayesian laboratory random-effects model. The priors, "
         "posterior grid and integration are implementation choices."
     ),
+)
+@_scientific_method(
+    "uncertis.hierarchical_consensus",
+    operation="measurement.interlaboratory.consensus_posterior",
 )
 def hierarchical_consensus(
     x: Sequence[float],
@@ -748,6 +756,10 @@ class CrossedMlsIntervals:
 @_equation("EQ-MEAS-MSA-011")
 @_source("REF-BURDICK-BORROR-MONTGOMERY-2005", where=None, relation="background")
 @_source("REF-GRAYBILL-WANG-1980", where=None, relation="background")
+@_scientific_method(
+    "uncertis.crossed_mls_intervals",
+    operation="measurement.gauge.variance_component_intervals",
+)
 def crossed_mls_intervals(
     y: Sequence[Sequence[Sequence[float]]], *, level: float = 0.95
 ) -> CrossedMlsIntervals:
@@ -1147,6 +1159,10 @@ class CheckStandardLimits:
 
 @_equation("EQ-MEAS-MSA-014")
 @_source("REF-SHEWHART-1931", where=None, relation="background")
+@_scientific_method(
+    "uncertis.phase_one_check_standard",
+    operation="measurement.check_standard.limit_estimation",
+)
 def phase_one_check_standard(
     values: Sequence[float],
     *,
@@ -1343,6 +1359,9 @@ class MonitorTrace:
     ),
 )
 @_source("REF-ROBERTS-1959", where=None, relation="background")
+@_scientific_method(
+    "uncertis.check_standard_monitor", operation="measurement.check_standard.monitoring"
+)
 def check_standard_monitor(
     limits: CheckStandardLimits,
     values: Sequence[float],

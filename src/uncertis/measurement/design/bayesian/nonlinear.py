@@ -356,6 +356,9 @@ def _mean_error(values: Sequence[float]) -> tuple[float, float]:
     note="Locator read in the archived open-access copy (proceedings.mlr.press).",
 )
 @_source("REF-RYAN-2003", where=None, relation="background")
+@_scientific_method(
+    "uncertis.nested_monte_carlo_eig", operation="measurement.design.information_gain"
+)
 def nested_monte_carlo_eig(
     model: NonlinearExperimentModel,
     design: Sequence[float],
@@ -634,6 +637,9 @@ def laplace_eig(
         "The contrastive and Laplace branches are separate approximations."
     ),
 )
+@_scientific_method(
+    "uncertis.estimate_eig", operation="measurement.design.information_gain"
+)
 def estimate_eig(
     model: NonlinearExperimentModel,
     design: Sequence[float],
@@ -869,6 +875,9 @@ def exhaustive_nonlinear_design(
         "measurement. Appending a greedily selected candidate by incremental "
         "score is local."
     ),
+)
+@_scientific_method(
+    "uncertis.greedy_nonlinear_design", operation="measurement.design.point_selection"
 )
 def greedy_nonlinear_design(
     model: NonlinearExperimentModel,

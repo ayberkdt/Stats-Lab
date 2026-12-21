@@ -286,6 +286,9 @@ def greenhall_sx(t: float, f: float, alpha: int) -> float:
 
 @_equation("EQ-MEAS-SIG-040")
 @_source("REF-GREENHALL-RILEY-2004", where="Eq. (7)", relation="background")
+@_scientific_method(
+    "uncertis.greenhall_sz", operation="measurement.stability.greenhall_autocovariance"
+)
 def greenhall_sz(t: float, f: float, alpha: int, d: int) -> float:
     """Return ``s_z(t, F, alpha, d)`` of Eq. (9).
 
@@ -606,6 +609,9 @@ def greenhall_riley_edf(
 @_equation("EQ-MEAS-SIG-044")
 @_source("REF-GREENHALL-RILEY-2004", where=None, relation="background")
 @_source("REF-WEISS-NIST1436", where="P. 5", relation="background")
+@_scientific_method(
+    "uncertis.stability_variance_edf", operation="measurement.stability.equivalent_dof"
+)
 def stability_variance_edf(
     kind: str,
     alpha: int,

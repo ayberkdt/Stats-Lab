@@ -190,6 +190,9 @@ def _abc(variances: Sequence[float], stages: int) -> tuple[float, float, float]:
     relation="background",
     note="Locator read in the archived copy saved by hand.",
 )
+@_scientific_method(
+    "uncertis.nested_restricted_loglik", operation="stats.likelihood.restricted_loglik"
+)
 def nested_restricted_loglik(
     y: Sequence[Sequence[Sequence[float]]] | Sequence[Sequence[float]],
     variances: Sequence[float],
@@ -372,6 +375,9 @@ def _group_blocks(
 
 @_equation("EQ-MEAS-MSA-041")
 @_source("REF-PATTERSON-THOMPSON-1971", where=None, relation="background")
+@_scientific_method(
+    "uncertis.nested_score_information", operation="stats.likelihood.score_information"
+)
 def nested_score_information(
     y: Sequence[Sequence[Sequence[float]]] | Sequence[Sequence[float]],
     variances: Sequence[float],
@@ -817,6 +823,9 @@ class NestedRemlStudy:
 
 @_equation("EQ-MEAS-MSA-042")
 @_source("REF-PATTERSON-THOMPSON-1971", where=None, relation="background")
+@_scientific_method(
+    "uncertis.nested_reml_study", operation="measurement.gauge.estimator_simulation"
+)
 def nested_reml_study(
     sizes: Sequence[Sequence[int]] | Sequence[int],
     variances: Sequence[float],

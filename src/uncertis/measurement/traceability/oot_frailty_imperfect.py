@@ -463,6 +463,10 @@ def _total(
 
 @_equation("EQ-MEAS-TRC-030")
 @_equation("EQ-MEAS-TRC-070")
+@_scientific_method(
+    "uncertis.frailty_weibull_loglikelihood",
+    operation="measurement.traceability.frailty_weibull_likelihood",
+)
 def frailty_weibull_loglikelihood(
     groups: Sequence[Sequence[IntervalOotRecord]],
     eta: float,
@@ -504,6 +508,10 @@ def frailty_weibull_loglikelihood(
 
 
 @_equation("EQ-MEAS-TRC-071")
+@_scientific_method(
+    "uncertis.frailty_weibull_scores",
+    operation="measurement.traceability.frailty_likelihood_scores",
+)
 def frailty_weibull_scores(
     groups: Sequence[Sequence[IntervalOotRecord]],
     eta: float,
@@ -701,6 +709,10 @@ def _fit_from_interval(
 
 @_equation("EQ-MEAS-TRC-070")
 @_equation("EQ-MEAS-TRC-071")
+@_scientific_method(
+    "uncertis.fit_frailty_weibull",
+    operation="measurement.traceability.frailty_weibull_fit",
+)
 def fit_frailty_weibull(
     groups: Sequence[Sequence[IntervalOotRecord]],
     *,
@@ -997,6 +1009,10 @@ def _operating(
 
 
 @_equation("EQ-MEAS-TRC-072")
+@_scientific_method(
+    "uncertis.imperfect_checked_cycle",
+    operation="measurement.traceability.checked_replacement_cycle",
+)
 def imperfect_checked_cycle(
     age: float,
     interval: float,
@@ -1144,6 +1160,10 @@ class OptimalImperfectCheckedAge:
 
 
 @_equation("EQ-MEAS-TRC-073")
+@_scientific_method(
+    "uncertis.optimal_imperfect_checked_age",
+    operation="measurement.traceability.optimal_replacement_age",
+)
 def optimal_imperfect_checked_age(
     interval: float,
     detection_probability: float,

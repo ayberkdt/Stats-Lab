@@ -43,6 +43,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.validation import require_finite_real
 
@@ -104,6 +105,9 @@ def _sample_variance(values: Sequence[float]) -> float:
     review="locator_checked",
     relation="background",
     note="Locator read in the archived arXiv copy.",
+)
+@_scientific_method(
+    "uncertis.nested_rhat", operation="stats.diagnostics.convergence_diagnostic"
 )
 def nested_rhat(superchains: Sequence[Sequence[Sequence[float]]]) -> NestedRhat:
     """Return the nested R-hat of scalar draws grouped into superchains.

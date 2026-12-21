@@ -153,6 +153,7 @@ class MeanPosterior:
         "open-access copy (www.bipm.org). Earlier locator: Section 6.4.9."
     ),
 )
+@_scientific_method("uncertis.reference_prior", operation="uq.bayesian.conjugate_prior")
 def reference_prior() -> NormalInverseGamma:
     """Return the improper reference prior ``p(mu, sigma) ~ 1 / sigma``.
 
@@ -499,6 +500,10 @@ def bayesian_type_a(
         "Shows the Student-t variance and why it requires more than two degrees "
         "of freedom."
     ),
+)
+@_scientific_method(
+    "uncertis.bayesian_standard_uncertainty",
+    operation="uq.bayesian.standard_uncertainty",
 )
 def bayesian_standard_uncertainty(
     readings: Sequence[float], prior: NormalInverseGamma | None = None

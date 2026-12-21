@@ -436,6 +436,9 @@ class NormalMeanEstimate:
         "estimated standard error."
     ),
 )
+@_scientific_method(
+    "uncertis.plain_normal_mean", operation="uq.integration.normal_expectation"
+)
 def plain_normal_mean(
     function: Integrand,
     dimension: int,
@@ -476,6 +479,9 @@ def plain_normal_mean(
 
 @_equation("EQ-MEAS-DES-036")
 @_source("REF-L-ECUYER-2018", where=None, relation="background")
+@_scientific_method(
+    "uncertis.randomized_qmc_normal_mean", operation="uq.integration.normal_expectation"
+)
 def randomized_qmc_normal_mean(
     function: Integrand,
     dimension: int,

@@ -223,6 +223,9 @@ def thin_chain(
         "restart and the library's stride selection are implementation choices."
     ),
 )
+@_scientific_method(
+    "uncertis.thinned_posterior_sampler", operation="stats.sampling.thinned_draws"
+)
 def thinned_posterior_sampler(
     chain_sampler: Callable[[object, RandomStream, int], Sequence[Sequence[float]]],
     draws: int,

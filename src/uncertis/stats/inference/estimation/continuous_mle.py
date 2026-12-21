@@ -259,6 +259,9 @@ def _weibull_profile(
 @_equation("EQ-INF-MLE-WEIB-001")
 @_source("REF-JKB-1994", where="Chapter 21", relation="background")
 @_source("REF-NIST-DISTRIBUTIONS", where="Weibull Distribution", relation="background")
+@_scientific_method(
+    "uncertis.fit_weibull_mle", operation="stats.inference.parametric_distribution_fit"
+)
 def fit_weibull_mle(values: Iterable[object]) -> Weibull:
     """Fit a two-parameter Weibull law by maximum likelihood.
 

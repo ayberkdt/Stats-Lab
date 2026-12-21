@@ -99,6 +99,7 @@ from dataclasses import dataclass
 from typing import Any, cast
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core._checks import positive_float as _positive
 from uncertis.core._dense import plain_dot as _dot
@@ -695,6 +696,10 @@ def _screen_post_run(
         "corrections for event timing require separate sources."
     ),
 )
+@_scientific_method(
+    "uncertis.rk4_event_reset_sensitivity",
+    operation="numerics.ode.event_reset_sensitivity",
+)
 def rk4_event_reset_sensitivity(
     rhs: ParametricRhs,
     event: ParametricEvent,
@@ -861,6 +866,10 @@ def rk4_event_reset_sensitivity(
         "Gives the reverse sweep on the differentiable path. The event-reset "
         "and crossing-time terms are outside this source location."
     ),
+)
+@_scientific_method(
+    "uncertis.rk4_event_reset_adjoint_gradient",
+    operation="numerics.ode.event_reset_cost_gradient",
 )
 def rk4_event_reset_adjoint_gradient(
     rhs: ParametricRhs,

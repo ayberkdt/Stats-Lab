@@ -432,6 +432,10 @@ class OnlineQuantileResult:
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )
+@_scientific_method(
+    "uncertis.online_quantile_intervals",
+    operation="stats.conformal.online_quantile_tracking",
+)
 def online_quantile_intervals(
     predictions: Sequence[object],
     observations: Sequence[object],

@@ -214,6 +214,9 @@ def theo1_estimate(x: Sequence[float], tau0: float, m: int) -> Theo1Estimate:
     relation="background",
     note="Locator read in the archived open-access copy (doi.org).",
 )
+@_scientific_method(
+    "uncertis.theo1_from_frequency", operation="measurement.allan.theo1_estimate"
+)
 def theo1_from_frequency(y: Sequence[float], tau0: float, m: int) -> Theo1Estimate:
     """Return the Theo1 estimate of fractional frequency data.
 
@@ -317,6 +320,10 @@ def theo1_bias(alpha: int, m: int) -> float:
     review="locator_checked",
     relation="background",
     note="Locator read in the archived open-access copy (doi.org).",
+)
+@_scientific_method(
+    "uncertis.theo1_bias_corrected",
+    operation="measurement.allan.bias_corrected_variance",
 )
 def theo1_bias_corrected(estimate: Theo1Estimate, alpha: int) -> float:
     """Return the Theo1 variance multiplied by its bias factor.

@@ -254,6 +254,7 @@ def _polar(theta: Vector, offset: bool) -> tuple[Vector, Vector]:
 
 
 @_equation("EQ-MEAS-SIG-093")
+@_scientific_method("uncertis.sine_fit", operation="measurement.timing.sinusoid_fit")
 def sine_fit(
     times: Sequence[float],
     values: Sequence[float],
@@ -295,6 +296,9 @@ def sine_fit(
 
 
 @_equation("EQ-MEAS-SIG-093")
+@_scientific_method(
+    "uncertis.sine_fit_gain", operation="measurement.timing.sinusoid_fit_map"
+)
 def sine_fit_gain(
     times: Sequence[float], omegas: Sequence[float], *, offset: bool = True
 ) -> Matrix:
@@ -362,6 +366,10 @@ def _polar_derivatives(p: float, q: float) -> tuple[Vector, Vector, Matrix, Matr
 
 @_equation("EQ-MEAS-SIG-082")
 @_equation("EQ-MEAS-SIG-093")
+@_scientific_method(
+    "uncertis.sine_fit_timing_effect",
+    operation="measurement.timing.sinusoid_fit_timing_error",
+)
 def sine_fit_timing_effect(
     times: Sequence[float],
     components: Sequence[Sinusoid],
@@ -595,6 +603,10 @@ def first_order_parameters(
 
 @_equation("EQ-MEAS-SIG-093")
 @_equation("EQ-MEAS-SIG-094")
+@_scientific_method(
+    "uncertis.fit_first_order_calibration",
+    operation="measurement.dynamics.first_order_calibration_fit",
+)
 def fit_first_order_calibration(
     times: Sequence[float],
     inputs: Sequence[float],
@@ -748,6 +760,10 @@ def _calibration_jacobian(u: Vector, omegas: Vector) -> Matrix:
 
 @_equation("EQ-MEAS-SIG-093")
 @_equation("EQ-MEAS-SIG-094")
+@_scientific_method(
+    "uncertis.dynamic_calibration_timing_effect",
+    operation="measurement.timing.calibration_error_propagation",
+)
 def dynamic_calibration_timing_effect(
     times: Sequence[float],
     omegas: Sequence[float],

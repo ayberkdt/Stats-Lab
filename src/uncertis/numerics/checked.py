@@ -29,6 +29,7 @@ from fractions import Fraction
 from operator import mul
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.validation import require_finite_real
 from uncertis.numerics.evidence import NumericalEvidence, PrecisionStep
@@ -444,6 +445,10 @@ def _lu_or_refuse(a: Matrix, b: Vector) -> Vector:
 )
 @_source("REF-HIGHAM-2002", where="Chapters 7 and 12", relation="background")
 @_source("REF-PYTHON-FRACTIONS", where=None, relation="background")
+@_scientific_method(
+    "uncertis.solve_linear_checked",
+    operation="numerics.linalg.linear_system_certificate",
+)
 def solve_linear_checked(
     matrix: Sequence[Sequence[float]],
     right_hand_side: Sequence[float],

@@ -263,6 +263,9 @@ def _factors_of(term: str) -> frozenset[str]:
 @_source("REF-FOX-WEISBERG-2019", where=None, relation="background")
 @_source("REF-MONTGOMERY-2017", where="Chapter 5", relation="background")
 @_source("REF-SEARLE-CASELLA-MCCULLOCH-1992", where=None, relation="background")
+@_scientific_method(
+    "uncertis.linear_model_anova", operation="stats.inference.linear_model_term_tests"
+)
 def linear_model_anova(
     design: DesignMatrix | Iterable[Iterable[object]],
     response: Iterable[object],

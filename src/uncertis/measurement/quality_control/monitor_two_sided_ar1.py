@@ -473,6 +473,10 @@ def cusum_markov_lattice_signal_probabilities(
 
 
 @_equation("EQ-MEAS-QC-080")
+@_scientific_method(
+    "uncertis.cusum_lattice_dar1_arl",
+    operation="measurement.quality_control.average_run_length",
+)
 def cusum_lattice_dar1_arl(
     steps: Sequence[tuple[int, float | Fraction]],
     phi: float | Fraction,
@@ -512,6 +516,10 @@ def cusum_lattice_dar1_arl(
 
 
 @_equation("EQ-MEAS-QC-080")
+@_scientific_method(
+    "uncertis.cusum_lattice_dar1_signal_probabilities",
+    operation="measurement.quality_control.signal_probabilities",
+)
 def cusum_lattice_dar1_signal_probabilities(
     steps: Sequence[tuple[int, float | Fraction]],
     phi: float | Fraction,
@@ -560,6 +568,10 @@ def cusum_lattice_dar1_signal_probabilities(
 
 
 @_equation("EQ-MEAS-QC-083")
+@_scientific_method(
+    "uncertis.cusum_lattice_dar1_limit",
+    operation="measurement.quality_control.control_limit_design",
+)
 def cusum_lattice_dar1_limit(
     steps: Sequence[tuple[int, float | Fraction]],
     phi: float | Fraction,
@@ -863,6 +875,10 @@ def _check_grid(n_states: int, n_z: int, z_span: float) -> tuple[int, int, float
 
 
 @_equation("EQ-MEAS-QC-081")
+@_scientific_method(
+    "uncertis.cusum_two_sided_arl_ar1",
+    operation="measurement.quality_control.average_run_length",
+)
 def cusum_two_sided_arl_ar1(
     k: float,
     h: float,
@@ -917,6 +933,10 @@ def cusum_two_sided_arl_ar1(
 
 
 @_equation("EQ-MEAS-QC-081")
+@_scientific_method(
+    "uncertis.cusum_two_sided_signal_probabilities_ar1",
+    operation="measurement.quality_control.signal_probabilities",
+)
 def cusum_two_sided_signal_probabilities_ar1(
     k: float,
     h: float,
@@ -1161,6 +1181,10 @@ def cusum_two_sided_run_length_study(
 
 
 @_equation("EQ-MEAS-QC-083")
+@_scientific_method(
+    "uncertis.cusum_two_sided_limit_ar1",
+    operation="measurement.quality_control.control_limit_design",
+)
 def cusum_two_sided_limit_ar1(
     target_arl: float,
     k: float,

@@ -646,6 +646,9 @@ def _log_mean_exp(values: Sequence[float]) -> float:
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )
+@_scientific_method(
+    "uncertis.parallel_tempering", operation="stats.mcmc.tempered_sampling"
+)
 def parallel_tempering(
     log_likelihood: LogDensity,
     log_prior: LogDensity,

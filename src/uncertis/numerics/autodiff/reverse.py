@@ -57,6 +57,7 @@ from numbers import Real
 from typing import cast
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.validation import require_finite_real
 from uncertis.numerics.autodiff._kink_policy import (
@@ -1728,6 +1729,9 @@ def _input_adjoints(
         "output gradient."
     ),
 )
+@_scientific_method(
+    "uncertis.reverse_value_and_gradient", operation="numerics.autodiff.exact_partials"
+)
 def reverse_value_and_gradient(
     function: ScalarFunction, x: Sequence[float]
 ) -> tuple[float, tuple[float, ...]]:
@@ -1776,6 +1780,9 @@ def reverse_value_and_gradient(
         "Gives scalar-output reverse gradient propagation using a unit output "
         "seed."
     ),
+)
+@_scientific_method(
+    "uncertis.reverse_gradient", operation="numerics.autodiff.exact_partials"
 )
 def reverse_gradient(function: ScalarFunction, x: Sequence[float]) -> tuple[float, ...]:
     """Return the exact gradient of a scalar function by reverse mode.
@@ -1840,6 +1847,9 @@ def _vector_outputs(
         "Jacobian."
     ),
 )
+@_scientific_method(
+    "uncertis.vector_jacobian_product", operation="numerics.autodiff.derivative_product"
+)
 def vector_jacobian_product(
     function: VectorFunction, x: Sequence[float], cotangent: Sequence[float]
 ) -> tuple[float, ...]:
@@ -1903,6 +1913,9 @@ def vector_jacobian_product(
         "Gives seeded reverse products. Coordinate output seeds recover the "
         "corresponding Jacobian rows."
     ),
+)
+@_scientific_method(
+    "uncertis.reverse_jacobian", operation="numerics.autodiff.vector_partials"
 )
 def reverse_jacobian(
     function: VectorFunction, x: Sequence[float]
@@ -2031,6 +2044,9 @@ def reverse_value_gradient_and_hessian(
         "coordinate directions yields Hessian columns."
     ),
 )
+@_scientific_method(
+    "uncertis.reverse_hessian", operation="numerics.autodiff.exact_second_partials"
+)
 def reverse_hessian(
     function: ScalarFunction, x: Sequence[float]
 ) -> tuple[tuple[float, ...], ...]:
@@ -2070,6 +2086,9 @@ def reverse_hessian(
     ),
 )
 @_source("REF-PEARLMUTTER-1994", where=None, relation="background")
+@_scientific_method(
+    "uncertis.hessian_vector_product", operation="numerics.autodiff.derivative_product"
+)
 def hessian_vector_product(
     function: ScalarFunction, x: Sequence[float], direction: Sequence[float]
 ) -> tuple[float, ...]:

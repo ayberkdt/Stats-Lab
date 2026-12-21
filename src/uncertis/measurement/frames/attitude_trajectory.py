@@ -605,6 +605,10 @@ class AngularVelocity:
         "model is local."
     ),
 )
+@_scientific_method(
+    "uncertis.rotate_at_time",
+    operation="measurement.attitude.rotate_vector_with_uncertainty",
+)
 def rotate_at_time(
     attitude: AttitudePolynomial,
     vector: FramedVector,
@@ -680,6 +684,10 @@ def rotate_at_time(
         "their geometry is local."
     ),
 )
+@_scientific_method(
+    "uncertis.attitude_error_covariance",
+    operation="measurement.attitude.error_covariance",
+)
 def attitude_error_covariance(
     attitude: AttitudePolynomial, time: float, *, error_in: str = "target"
 ) -> Matrix:
@@ -727,6 +735,9 @@ def attitude_error_covariance(
         "Supplies the sensitivity-covariance form; the angular velocity "
         "extraction is local."
     ),
+)
+@_scientific_method(
+    "uncertis.angular_velocity_at", operation="measurement.attitude.angular_velocity"
 )
 def angular_velocity_at(
     attitude: AttitudePolynomial, time: float, *, frame: str = "target"

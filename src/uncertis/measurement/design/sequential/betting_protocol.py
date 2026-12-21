@@ -34,6 +34,7 @@ from dataclasses import dataclass, replace
 from typing import Any
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
 from uncertis.core._checks import count_at_least as _count
@@ -270,6 +271,9 @@ class BettingPlan:
 
 @_equation("EQ-MEAS-PLAN-044")
 @_equation("EQ-MEAS-PLAN-053")
+@_scientific_method(
+    "uncertis.betting_plan", operation="measurement.design.betting_protocol_declaration"
+)
 def betting_plan(
     population_size: int,
     alpha: float = 0.05,
@@ -340,6 +344,9 @@ def betting_plan(
 
 @_equation("EQ-MEAS-DOE-014")
 @_equation("EQ-MEAS-PLAN-053")
+@_scientific_method(
+    "uncertis.attach_betting_plan", operation="measurement.design.protocol_betting_plan"
+)
 def attach_betting_plan(
     protocol: ExperimentProtocol, plan: BettingPlan
 ) -> ExperimentProtocol:
@@ -378,6 +385,9 @@ def attach_betting_plan(
 
 
 @_equation("EQ-MEAS-PLAN-053")
+@_scientific_method(
+    "uncertis.betting_plan_of", operation="measurement.design.protocol_betting_plan"
+)
 def betting_plan_of(protocol: ExperimentProtocol) -> BettingPlan:
     """Read the betting plan declared in a protocol.
 
@@ -436,6 +446,10 @@ def betting_plan_of(protocol: ExperimentProtocol) -> BettingPlan:
 @_equation("EQ-MEAS-PLAN-050")
 @_equation("EQ-MEAS-PLAN-052")
 @_equation("EQ-MEAS-PLAN-053")
+@_scientific_method(
+    "uncertis.run_betting_plan",
+    operation="stats.inference.finite_population_confidence_sequence",
+)
 def run_betting_plan(
     plan: BettingPlan,
     population: Sequence[float],

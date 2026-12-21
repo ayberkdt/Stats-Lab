@@ -282,6 +282,10 @@ def _noise_covariance(variances: Sequence[float], offset: float) -> Matrix:
         "decomposition are additional."
     ),
 )
+@_scientific_method(
+    "uncertis.exact_design_information_gain",
+    operation="measurement.design.information_gain",
+)
 def exact_design_information_gain(
     problem: MeasurementAwareDesignProblem,
     design: Sequence[object] | ExactDesign,
@@ -476,6 +480,10 @@ def _gain_model(
 )
 @_source("REF-RAINFORTH-ETAL-2018", where=None, relation="background")
 @_source("REF-RYAN-2003", where=None, relation="background")
+@_scientific_method(
+    "uncertis.estimate_design_information_gain",
+    operation="measurement.design.information_gain",
+)
 def estimate_design_information_gain(
     problem: MeasurementAwareDesignProblem,
     design: Sequence[object] | ExactDesign,
@@ -1021,6 +1029,9 @@ def _prior_precision(
     note="Locator read in the archived arXiv copy.",
 )
 @_source("REF-PUKELSHEIM-2006", where=None, relation="background")
+@_scientific_method(
+    "uncertis.goal_oriented_variance", operation="measurement.design.goal_variance"
+)
 def goal_oriented_variance(
     problem: MeasurementAwareDesignProblem,
     design: Sequence[object] | ExactDesign,
@@ -1526,6 +1537,9 @@ def _order_indices(
 
 @_equation("EQ-MEAS-DES-016")
 @_source("REF-ATKINSON-DONEV-TOBIAS-2007", where=None, relation="background")
+@_scientific_method(
+    "uncertis.run_order_cost", operation="measurement.design.changeover_order_cost"
+)
 def run_order_cost(
     problem: MeasurementAwareDesignProblem,
     run_order: Sequence[object],
@@ -1609,6 +1623,9 @@ def _shortest_order(table: _CostTable, chosen: Sequence[int]) -> list[int]:
 
 @_equation("EQ-MEAS-DES-016")
 @_source("REF-ATKINSON-DONEV-TOBIAS-2007", where=None, relation="background")
+@_scientific_method(
+    "uncertis.best_run_order", operation="measurement.design.changeover_order"
+)
 def best_run_order(
     problem: MeasurementAwareDesignProblem,
     runs: Sequence[object] | ExactDesign,
@@ -1835,6 +1852,10 @@ def _changeover_settings(
 @_equation("EQ-MEAS-DES-017")
 @_source("REF-ATKINSON-DONEV-TOBIAS-2007", where=None, relation="background")
 @_source("REF-FEDOROV-1972", where=None, relation="background")
+@_scientific_method(
+    "uncertis.changeover_exchange_design",
+    operation="measurement.design.changeover_optimal_design",
+)
 def changeover_exchange_design(
     problem: MeasurementAwareDesignProblem,
     runs: int,
@@ -1919,6 +1940,10 @@ def changeover_exchange_design(
 
 @_equation("EQ-MEAS-DES-017")
 @_source("REF-ATKINSON-DONEV-TOBIAS-2007", where=None, relation="background")
+@_scientific_method(
+    "uncertis.enumerate_changeover_design",
+    operation="measurement.design.changeover_optimal_design",
+)
 def enumerate_changeover_design(
     problem: MeasurementAwareDesignProblem,
     runs: int,

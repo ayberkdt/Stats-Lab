@@ -418,6 +418,9 @@ def _pi(precision: int) -> Decimal:
     relation="background",
     note="Locator read in the archived open-access copy (docs.python.org).",
 )
+@_scientific_method(
+    "uncertis.reference_pi", operation="numerics.benchmark.reference_special_value"
+)
 def reference_pi(*, digits: int | None = None) -> Decimal:
     """Return ``pi`` rounded to ``digits`` significant digits.
 
@@ -448,6 +451,9 @@ def reference_pi(*, digits: int | None = None) -> Decimal:
     where="Python 3.12 decimal: decimal.Overflow, decimal.localcontext",
     review="locator_checked",
     relation="background",
+)
+@_scientific_method(
+    "uncertis.reference_exp", operation="numerics.benchmark.reference_special_value"
 )
 def reference_exp(x: RealInput, *, digits: int | None = None) -> Decimal:
     """Return ``exp(x)`` rounded to ``digits`` significant digits.
@@ -485,6 +491,9 @@ def reference_exp(x: RealInput, *, digits: int | None = None) -> Decimal:
     where="Python 3.12 decimal: decimal.localcontext",
     review="locator_checked",
     relation="background",
+)
+@_scientific_method(
+    "uncertis.reference_log", operation="numerics.benchmark.reference_special_value"
 )
 def reference_log(x: RealInput, *, digits: int | None = None) -> Decimal:
     """Return the natural logarithm ``ln x`` rounded to ``digits`` digits.
@@ -688,6 +697,9 @@ def _erfc_value(x: Decimal, precision: int) -> Decimal:
         "identity and the positive-real tail fraction."
     ),
 )
+@_scientific_method(
+    "uncertis.reference_erf", operation="numerics.benchmark.reference_special_value"
+)
 def reference_erf(x: RealInput, *, digits: int | None = None) -> Decimal:
     """Return the error function ``erf x`` rounded to ``digits`` digits.
 
@@ -732,6 +744,9 @@ def reference_erf(x: RealInput, *, digits: int | None = None) -> Decimal:
         "Gives the complementary error function and the expansions used by the "
         "moderate and large argument branches."
     ),
+)
+@_scientific_method(
+    "uncertis.reference_erfc", operation="numerics.benchmark.reference_special_value"
 )
 def reference_erfc(x: RealInput, *, digits: int | None = None) -> Decimal:
     """Return the complementary error function ``erfc x`` to ``digits`` digits.
@@ -803,6 +818,10 @@ def _normal_cdf_value(x: Decimal, precision: int) -> Decimal:
         "Gives erfc and its numerical representations. Standard normal scaling "
         "and output rounding are applied by the reference routine."
     ),
+)
+@_scientific_method(
+    "uncertis.reference_normal_cdf",
+    operation="numerics.benchmark.reference_special_value",
 )
 def reference_normal_cdf(x: RealInput, *, digits: int | None = None) -> Decimal:
     """Return the standard normal CDF ``Phi(x)`` rounded to ``digits`` digits.
@@ -911,6 +930,10 @@ def _lower_quantile(probability: Decimal, precision: int) -> Decimal:
         "inverts via a bracketed calculation rather than the DLMF asymptotic "
         "expansion."
     ),
+)
+@_scientific_method(
+    "uncertis.reference_normal_quantile",
+    operation="numerics.benchmark.reference_special_value",
 )
 def reference_normal_quantile(
     probability: RealInput, *, digits: int | None = None
@@ -1137,6 +1160,10 @@ def _log_gamma_value(x: Decimal, precision: int) -> Decimal:
         "remainder discussion for positive arguments."
     ),
 )
+@_scientific_method(
+    "uncertis.reference_log_gamma",
+    operation="numerics.benchmark.reference_special_value",
+)
 def reference_log_gamma(x: RealInput, *, digits: int | None = None) -> Decimal:
     """Return ``log Gamma(x)`` for ``x > 0`` rounded to ``digits`` digits.
 
@@ -1351,6 +1378,10 @@ def _gamma_arguments(
         "equivalent continued fraction for the complementary function."
     ),
 )
+@_scientific_method(
+    "uncertis.reference_regularized_gamma_p",
+    operation="numerics.benchmark.reference_special_value",
+)
 def reference_regularized_gamma_p(
     a: RealInput, x: RealInput, *, digits: int | None = None
 ) -> Decimal:
@@ -1405,6 +1436,10 @@ def reference_regularized_gamma_p(
         "Gives the normalized upper tail, its complement relation and the "
         "continued fraction and series used across regimes."
     ),
+)
+@_scientific_method(
+    "uncertis.reference_regularized_gamma_q",
+    operation="numerics.benchmark.reference_special_value",
 )
 def reference_regularized_gamma_q(
     a: RealInput, x: RealInput, *, digits: int | None = None
@@ -1528,6 +1563,10 @@ def _beta_fraction(x: Decimal, a: Decimal, b: Decimal, precision: int) -> Decima
         "Gives the reflection identity, continued fraction coefficients and the "
         "reflected evaluation rule."
     ),
+)
+@_scientific_method(
+    "uncertis.reference_regularized_beta",
+    operation="numerics.benchmark.reference_special_value",
 )
 def reference_regularized_beta(
     x: RealInput, a: RealInput, b: RealInput, *, digits: int | None = None
@@ -1797,6 +1836,9 @@ class ReferenceComparison:
     where="Python 3.12 decimal: decimal.Decimal, decimal.localcontext",
     review="locator_checked",
     relation="background",
+)
+@_scientific_method(
+    "uncertis.compare_to_reference", operation="numerics.benchmark.reference_comparison"
 )
 def compare_to_reference(
     function: Callable[..., float],

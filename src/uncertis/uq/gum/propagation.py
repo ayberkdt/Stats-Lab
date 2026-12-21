@@ -427,6 +427,9 @@ def joint_box_halfwidth(probability: float, dimension: int) -> float:
         "quantile."
     ),
 )
+@_scientific_method(
+    "uncertis.chi_square_radius", operation="uq.coverage.ellipsoid_radius"
+)
 def chi_square_radius(probability: float, dimension: int) -> float:
     """Return the squared Mahalanobis radius of a joint normal coverage ellipsoid.
 
@@ -1578,6 +1581,9 @@ def linearization_table(
 
 
 @_source("REF-JCGM-GUM-5-2026", where=None, relation="background")
+@_scientific_method(
+    "uncertis.flag_repeated_inputs", operation="uq.inputs.repeated_input_groups"
+)
 def flag_repeated_inputs(
     values: Sequence[float],
     standard_uncertainties: Sequence[float],

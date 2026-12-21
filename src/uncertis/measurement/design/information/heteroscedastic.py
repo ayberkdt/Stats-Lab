@@ -465,6 +465,10 @@ def point_information(
 
 
 @_equation("EQ-MEAS-DES-104")
+@_scientific_method(
+    "uncertis.heteroscedastic_information",
+    operation="measurement.design.gaussian_fisher_information",
+)
 def heteroscedastic_information(
     model: HeteroscedasticModel, theta: Sequence[float], design: Sequence[float]
 ) -> HeteroscedasticInformation:
@@ -656,6 +660,10 @@ def _criterion_value(information: Matrix, criterion: str) -> float:
 
 
 @_equation("EQ-MEAS-DES-107")
+@_scientific_method(
+    "uncertis.best_heteroscedastic_design",
+    operation="measurement.design.optimal_design_selection",
+)
 def best_heteroscedastic_design(
     model: HeteroscedasticModel,
     theta: Sequence[float],

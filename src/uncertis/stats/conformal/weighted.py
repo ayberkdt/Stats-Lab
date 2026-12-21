@@ -159,6 +159,10 @@ def _sorted_pairs(
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )
+@_scientific_method(
+    "uncertis.weighted_conformal_quantile",
+    operation="stats.conformal.weighted_quantile",
+)
 def weighted_conformal_quantile(
     scores: Iterable[float],
     weights: Iterable[float],
@@ -209,6 +213,10 @@ def weighted_conformal_quantile(
     review="equation_read",
     relation="background",
     note="Locator read in the archived arXiv copy.",
+)
+@_scientific_method(
+    "uncertis.nonexchangeable_conformal_quantile",
+    operation="stats.conformal.weighted_quantile",
 )
 def nonexchangeable_conformal_quantile(
     scores: Iterable[float], weights: Iterable[float], alpha: float
@@ -581,6 +589,10 @@ def _build(
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )
+@_scientific_method(
+    "uncertis.weighted_split_conformal_regression",
+    operation="stats.conformal.weighted_split_intervals",
+)
 def weighted_split_conformal_regression(
     predictor: PredictorLike,
     x_calibration: Sequence[Sequence[float]],
@@ -653,6 +665,10 @@ def weighted_split_conformal_regression(
     review="equation_read",
     relation="background",
     note="Locator read in the archived arXiv copy.",
+)
+@_scientific_method(
+    "uncertis.nonexchangeable_split_conformal_regression",
+    operation="stats.conformal.weighted_split_intervals",
 )
 def nonexchangeable_split_conformal_regression(
     predictor: PredictorLike,

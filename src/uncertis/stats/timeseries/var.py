@@ -29,6 +29,7 @@ from dataclasses import dataclass
 from dataclasses import replace as dataclass_replace
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import (
@@ -1136,6 +1137,9 @@ class VAROrderSelection:
 @_source("REF-HANNAN-QUINN-1979", where=None, relation="background")
 @_source("REF-LUTKEPOHL-2005", where="Chapter 4", relation="background")
 @_source("REF-SCHWARZ-1978", where=None, relation="background")
+@_scientific_method(
+    "uncertis.select_var_order", operation="stats.timeseries.var_order_selection"
+)
 def select_var_order(
     data: Sequence[Sequence[float]],
     max_order: int,

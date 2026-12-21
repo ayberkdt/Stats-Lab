@@ -227,6 +227,10 @@ def _scale(
 
 
 @_equation("EQ-MEAS-FUS-062")
+@_scientific_method(
+    "uncertis.exponential_decay_covariance",
+    operation="measurement.inference.correlated_error_covariance",
+)
 def exponential_decay_covariance(
     standard_deviations: Sequence[float],
     positions: Sequence[float | Sequence[float]],
@@ -264,6 +268,10 @@ def exponential_decay_covariance(
 
 
 @_equation("EQ-MEAS-FUS-063")
+@_scientific_method(
+    "uncertis.ar1_index_covariance",
+    operation="measurement.inference.correlated_error_covariance",
+)
 def ar1_index_covariance(
     standard_deviations: Sequence[float],
     phi: float,

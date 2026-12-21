@@ -275,6 +275,10 @@ def _predictor_polynomial(a: Sequence[float], k: Sequence[float]) -> list[float]
 
 
 @_equation("EQ-MEAS-SIG-150")
+@_scientific_method(
+    "uncertis.state_space_predictor_stable",
+    operation="stats.model.predictor_stability_check",
+)
 def state_space_predictor_stable(a: Sequence[float], k: Sequence[float]) -> bool:
     """Return whether ``A - K C`` has all eigenvalues inside the unit circle.
 
@@ -358,6 +362,9 @@ def canonical_state_space(
 
 @_equation("EQ-MEAS-SIG-050")
 @_equation("EQ-MEAS-SIG-150")
+@_scientific_method(
+    "uncertis.state_space_to_armax", operation="stats.model.armax_equivalence_map"
+)
 def state_space_to_armax(
     a: Sequence[float],
     b: Sequence[float],
@@ -617,6 +624,10 @@ def _check_model(
 
 
 @_equation("EQ-MEAS-SIG-151")
+@_scientific_method(
+    "uncertis.state_space_prediction_errors",
+    operation="stats.model.innovations_prediction_error",
+)
 def state_space_prediction_errors(
     y: Sequence[float],
     u: Sequence[float],
@@ -655,6 +666,10 @@ def state_space_prediction_errors(
 
 
 @_equation("EQ-MEAS-SIG-152")
+@_scientific_method(
+    "uncertis.state_space_sensitivities",
+    operation="stats.model.prediction_error_sensitivities",
+)
 def state_space_sensitivities(
     y: Sequence[float],
     u: Sequence[float],
@@ -939,6 +954,9 @@ def _gauss_newton_step(
 @_equation("EQ-MEAS-SIG-151")
 @_equation("EQ-MEAS-SIG-152")
 @_equation("EQ-MEAS-SIG-153")
+@_scientific_method(
+    "uncertis.state_space_fit", operation="stats.inference.state_space_identification"
+)
 def state_space_fit(
     y: Sequence[float],
     u: Sequence[float],

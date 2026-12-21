@@ -436,6 +436,10 @@ def _check_series(
 
 
 @_equation("EQ-MEAS-SIG-140")
+@_scientific_method(
+    "uncertis.box_jenkins_prediction_errors",
+    operation="measurement.dynamics.prediction_errors",
+)
 def box_jenkins_prediction_errors(
     y: Sequence[float],
     u: Sequence[float],
@@ -482,6 +486,10 @@ def box_jenkins_prediction_errors(
 
 
 @_equation("EQ-MEAS-SIG-141")
+@_scientific_method(
+    "uncertis.box_jenkins_sensitivities",
+    operation="measurement.dynamics.prediction_error_jacobian",
+)
 def box_jenkins_sensitivities(
     y: Sequence[float],
     u: Sequence[float],

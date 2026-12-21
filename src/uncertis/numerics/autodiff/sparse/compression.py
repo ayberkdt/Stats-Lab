@@ -464,6 +464,9 @@ def plan_jacobian(
         "component of its seeded matrix-vector product."
     ),
 )
+@_scientific_method(
+    "uncertis.recover_jacobian", operation="numerics.autodiff.jacobian_recovery"
+)
 def recover_jacobian(
     plan: CompressionPlan,
     forward_product: Sequence[Sequence[float]],
@@ -608,6 +611,10 @@ def _probe_direction(size: int) -> tuple[float, ...]:
         "source does not specify the library's callable and sparse matrix "
         "contracts."
     ),
+)
+@_scientific_method(
+    "uncertis.sparse_jacobian",
+    operation="numerics.autodiff.sparse_jacobian_computation",
 )
 def sparse_jacobian(
     function: Callable[[tuple[object, ...]], Sequence[object]],
@@ -869,6 +876,10 @@ def recover_hessian_direct(
         "Gives a substitutable partition and recovery by eliminating leaves in "
         "induced two-color forests."
     ),
+)
+@_scientific_method(
+    "uncertis.recover_hessian_substitution",
+    operation="numerics.autodiff.hessian_recovery",
 )
 def recover_hessian_substitution(
     pattern: SparsityPattern,

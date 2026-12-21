@@ -313,6 +313,7 @@ def _columns(
 @_source("REF-GENEST-GHOUDI-RIVEST-1995", where=None, relation="background")
 @_source("REF-KRUSKAL-1958", where=None, relation="background")
 @_source("REF-MCNEIL-FREY-EMBRECHTS-2015", where=None, relation="background")
+@_scientific_method("uncertis.fit_gaussian_copula", operation="uq.modeling.copula_fit")
 def fit_gaussian_copula(
     data: Mapping[str, Iterable[object]],
     *,
@@ -406,6 +407,7 @@ def fit_gaussian_copula(
     relation="background",
     note="Locator read in the archived copy saved by hand.",
 )
+@_scientific_method("uncertis.fit_joint_input", operation="uq.modeling.joint_input_fit")
 def fit_joint_input(
     data: Mapping[str, Iterable[object]],
     *,
@@ -622,6 +624,9 @@ def kendall_to_latent_correlation(tau: float) -> float:
 @_equation("EQ-MOD-COPULA-FIT-002")
 @_equation("EQ-STAT-RANK-001")
 @_source("REF-GENEST-GHOUDI-RIVEST-1995", where=None, relation="background")
+@_scientific_method(
+    "uncertis.pseudo_observations", operation="uq.copula.rank_pseudo_observations"
+)
 def pseudo_observations(
     data: Mapping[str, Iterable[object]],
 ) -> tuple[tuple[str, ...], tuple[tuple[float, ...], ...]]:
@@ -880,6 +885,7 @@ def _golden_maximize(
 @_source("REF-GENEST-GHOUDI-RIVEST-1995", where=None, relation="background")
 @_source("REF-GENEST-RIVEST-1993", where=None, relation="background")
 @_source("REF-JOE-2014", where=None, relation="background")
+@_scientific_method("uncertis.fit_copula", operation="uq.modeling.copula_fit")
 def fit_copula(
     data: Mapping[str, Iterable[object]],
     family: CopulaFamily,

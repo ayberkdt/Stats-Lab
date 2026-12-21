@@ -69,6 +69,7 @@ import math
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core._checks import positive_int as _require_positive_int
 from uncertis.core.random_streams import RandomStream, resolve_stream
@@ -162,6 +163,9 @@ def _project_out(basis: list[list[float]], vector: list[float]) -> list[float]:
 @_equation("EQ-LINALG-KRY-013")
 @_source("REF-HALKO-MARTINSSON-TROPP-2011", where=None, relation="background")
 @_source("REF-HUTCHINSON-1989", where=None, relation="background")
+@_scientific_method(
+    "uncertis.deflated_hutchinson_trace", operation="numerics.trace.estimate_trace"
+)
 def deflated_hutchinson_trace(
     operator: LinearOperator,
     *,

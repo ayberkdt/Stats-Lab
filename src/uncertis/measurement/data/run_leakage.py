@@ -24,6 +24,7 @@ from dataclasses import dataclass
 from typing import Any
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 
 __all__ = ["RunLeakageReport", "check_run_leakage"]
 
@@ -98,6 +99,9 @@ def _pairs(records: Iterable[Any]) -> list[tuple[str, str | None]]:
 
 
 @_equation("EQ-MEAS-QC-016")
+@_scientific_method(
+    "uncertis.check_run_leakage", operation="measurement.data.run_leakage_check"
+)
 def check_run_leakage(
     calibration: Sequence[Any], validation: Sequence[Any]
 ) -> RunLeakageReport:

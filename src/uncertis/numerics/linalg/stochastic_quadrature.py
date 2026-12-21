@@ -24,6 +24,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core._checks import positive_int as _require_positive_int
 from uncertis.core.random_streams import RandomStream, resolve_stream
@@ -191,6 +192,10 @@ def _tridiagonal_quadrature(
 @_equation("EQ-LINALG-KRY-010")
 @_source("REF-HUTCHINSON-1989", where=None, relation="background")
 @_source("REF-LANCZOS-1950", where=None, relation="background")
+@_scientific_method(
+    "uncertis.stochastic_lanczos_logdet",
+    operation="numerics.linalg.log_determinant_estimate",
+)
 def stochastic_lanczos_logdet(
     operator: LinearOperator,
     *,

@@ -3846,6 +3846,9 @@ class StreamingRunResult:
 @_equation("EQ-STAT-STREAM-007")
 @_source("REF-ROBERT-CASELLA-2004", where="Chapters 3-4", relation="background")
 @_source("REF-WELFORD-1962", where=None, relation="background")
+@_scientific_method(
+    "uncertis.run_until", operation="stats.streaming.sequential_stopping"
+)
 def run_until(
     source: Iterable[float] | Callable[[], float],
     *,

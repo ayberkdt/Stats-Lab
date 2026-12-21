@@ -444,6 +444,9 @@ def pit_values(
     relation="background",
     note="Locator read in the archived open-access copy (hal.science).",
 )
+@_scientific_method(
+    "uncertis.pit_uniformity", operation="stats.diagnostics.predictive_uniformity_test"
+)
 def pit_uniformity(values: Iterable[object]) -> KolmogorovSmirnovResult:
     """Return the KS distance of PIT values from ``Uniform(0, 1)``.
 

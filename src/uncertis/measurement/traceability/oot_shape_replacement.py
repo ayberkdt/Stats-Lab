@@ -432,6 +432,10 @@ def _theta(
 
 
 @_equation("EQ-MEAS-TRC-080")
+@_scientific_method(
+    "uncertis.shape_covariate_weibull_loglikelihood",
+    operation="stats.inference.covariate_loglikelihood",
+)
 def shape_covariate_weibull_loglikelihood(
     records: Sequence[IntervalOotRecord],
     scale_covariates: Sequence[Sequence[float]] | None,
@@ -477,6 +481,10 @@ def shape_covariate_weibull_loglikelihood(
 
 
 @_equation("EQ-MEAS-TRC-080")
+@_scientific_method(
+    "uncertis.shape_covariate_weibull_scores",
+    operation="stats.inference.log_likelihood_scores",
+)
 def shape_covariate_weibull_scores(
     records: Sequence[IntervalOotRecord],
     scale_covariates: Sequence[Sequence[float]] | None,
@@ -515,6 +523,10 @@ def shape_covariate_weibull_scores(
 
 
 @_equation("EQ-MEAS-TRC-081")
+@_scientific_method(
+    "uncertis.shape_covariate_weibull_information",
+    operation="stats.inference.observed_information",
+)
 def shape_covariate_weibull_information(
     records: Sequence[IntervalOotRecord],
     scale_covariates: Sequence[Sequence[float]] | None,

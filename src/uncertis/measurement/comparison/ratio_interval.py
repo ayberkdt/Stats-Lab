@@ -60,6 +60,10 @@ _LOG_LIMIT = math.log(1e300)
 
 @_equation("EQ-MEAS-INT-061")
 @_equation("EQ-MEAS-INT-070")
+@_scientific_method(
+    "uncertis.ratio_score_statistic",
+    operation="stats.inference.ratio_of_proportions_test",
+)
 def ratio_score_statistic(x1: int, n1: int, x2: int, n2: int, ratio: float) -> float:
     """Return the two-sided score statistic of ``H0: p1 / p2 = ratio``.
 
@@ -200,6 +204,10 @@ def _crossing(x1: int, n1: int, x2: int, n2: int, target: float) -> float:
 
 @_equation("EQ-MEAS-INT-061")
 @_equation("EQ-MEAS-INT-070")
+@_scientific_method(
+    "uncertis.ratio_score_interval",
+    operation="stats.inference.ratio_of_proportions_interval",
+)
 def ratio_score_interval(
     x1: int, n1: int, x2: int, n2: int, *, level: float = 0.95
 ) -> RatioConfidenceInterval:

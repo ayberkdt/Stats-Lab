@@ -485,6 +485,10 @@ def one_way_from_summaries(
         "locator: Example 12."
     ),
 )
+@_scientific_method(
+    "uncertis.one_way_components",
+    operation="measurement.quality_control.variance_components",
+)
 def one_way_components(groups: Sequence[Sequence[float]]) -> OneWayComponents:
     """Balanced one-way ANOVA from the raw observations of each group.
 

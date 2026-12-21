@@ -376,6 +376,9 @@ def _reduced_hessian(
 @_equation("EQ-LINALG-KKT-003")
 @_equation("EQ-LINALG-KKT-004")
 @_equation("EQ-OPT-QP-001")
+@_scientific_method(
+    "uncertis.solve_equality_qp", operation="numerics.optimize.equality_constrained_qp"
+)
 def solve_equality_qp(
     hessian: Sequence[Sequence[float]],
     linear: Sequence[float],

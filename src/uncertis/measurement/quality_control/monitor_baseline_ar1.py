@@ -669,6 +669,9 @@ def _in_units(value: float, power: int, what: str) -> float:
 
 @_equation("EQ-MEAS-QC-073")
 @_equation("EQ-MEAS-QC-074")
+@_scientific_method(
+    "uncertis.fit_ar1", operation="measurement.quality_control.ar1_baseline_fit"
+)
 def fit_ar1(x: Sequence[float], *, errors: bool = True) -> Ar1Fit:
     """Estimate the mean, marginal variance and AR(1) coefficient jointly.
 
@@ -791,6 +794,9 @@ def _simulate(
 
 
 @_equation("EQ-MEAS-QC-075")
+@_scientific_method(
+    "uncertis.cusum_peak", operation="measurement.quality_control.cusum_statistic"
+)
 def cusum_peak(z: Sequence[float], k: float, *, two_sided: bool = True) -> float:
     """Largest value reached by the CUSUM statistic over a path.
 
@@ -870,6 +876,10 @@ def _quantile_limit(peaks: list[float], alpha: float) -> float:
 
 
 @_equation("EQ-MEAS-QC-075")
+@_scientific_method(
+    "uncertis.known_parameter_cusum_limit",
+    operation="measurement.quality_control.cusum_limit_design",
+)
 def known_parameter_cusum_limit(
     phi: float,
     k: float,
@@ -970,6 +980,10 @@ def _check_grid(phis: Sequence[float]) -> tuple[float, ...]:
 
 
 @_equation("EQ-MEAS-QC-075")
+@_scientific_method(
+    "uncertis.known_limit_table",
+    operation="measurement.quality_control.cusum_limit_design",
+)
 def known_limit_table(
     phis: Sequence[float],
     k: float,
@@ -1162,6 +1176,10 @@ class CusumLimitCurve:
 
 
 @_equation("EQ-MEAS-QC-076")
+@_scientific_method(
+    "uncertis.cusum_limit_curve",
+    operation="measurement.quality_control.cusum_limit_design",
+)
 def cusum_limit_curve(
     n: int,
     k: float,
@@ -1292,6 +1310,10 @@ _DEFAULT_GRID = (-0.6, -0.4, -0.2, 0.0, 0.15, 0.3, 0.45, 0.6, 0.75, 0.9)
 
 @_equation("EQ-MEAS-QC-074")
 @_equation("EQ-MEAS-QC-076")
+@_scientific_method(
+    "uncertis.estimated_baseline_chart",
+    operation="measurement.quality_control.cusum_limit_design",
+)
 def estimated_baseline_chart(
     baseline: Sequence[float],
     k: float,

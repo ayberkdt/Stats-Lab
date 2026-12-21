@@ -401,6 +401,9 @@ def pbox_monotone_unary(
 @_equation("EQ-MEAS-GUM-044")
 @_equation("EQ-MEAS-GUM-050")
 @_equation("EQ-MEAS-GUM-080")
+@_scientific_method(
+    "uncertis.pbox_monotone_infinite", operation="uq.pbox.independent_map_bounds"
+)
 def pbox_monotone_infinite(
     x: PBox,
     y: PBox,
@@ -522,6 +525,9 @@ def _positive_cell_quotient(
 
 @_equation("EQ-MEAS-GUM-044")
 @_equation("EQ-MEAS-GUM-081")
+@_scientific_method(
+    "uncertis.pbox_quotient_infinite", operation="uq.pbox.independent_quotient_bounds"
+)
 def pbox_quotient_infinite(x: PBox, y: PBox, *, cells: int | None = None) -> PBox:
     """Bound ``X / Y`` for independent inputs with a divisor away from zero.
 
@@ -685,6 +691,9 @@ def _extremum_bounds(
 
 @_equation("EQ-MEAS-GUM-052")
 @_equation("EQ-MEAS-GUM-082")
+@_scientific_method(
+    "uncertis.pbox_extremum", operation="uq.pbox.extremum_of_independent_pair"
+)
 def pbox_extremum(
     x: PBox,
     y: PBox,
@@ -941,6 +950,10 @@ def _check_dependence(dependence: str) -> None:
 
 @_equation("EQ-MEAS-GUM-045")
 @_equation("EQ-MEAS-GUM-083")
+@_scientific_method(
+    "uncertis.dependency_free_cdf_bounds",
+    operation="uq.pbox.cdf_bounds_under_dependence",
+)
 def dependency_free_cdf_bounds(
     x: PBox,
     y: PBox,
@@ -1001,6 +1014,9 @@ def dependency_free_cdf_bounds(
 
 @_equation("EQ-MEAS-GUM-043")
 @_equation("EQ-MEAS-GUM-083")
+@_scientific_method(
+    "uncertis.dependency_free_pbox", operation="uq.pbox.cdf_bounds_under_dependence"
+)
 def dependency_free_pbox(
     x: PBox,
     y: PBox,
@@ -1090,6 +1106,10 @@ def _quotient_directions(x: PBox, y: PBox) -> tuple[int, int]:
 
 
 @_equation("EQ-MEAS-GUM-083")
+@_scientific_method(
+    "uncertis.quotient_dependency_free_bounds",
+    operation="uq.pbox.dependence_free_bounds",
+)
 def quotient_dependency_free_bounds(
     x: PBox,
     y: PBox,

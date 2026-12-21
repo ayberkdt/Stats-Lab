@@ -19,6 +19,7 @@ from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core._scalar import logistic
 from uncertis.numerics.linalg import Matrix, Vector, as_matrix, inverse_spd
@@ -432,6 +433,10 @@ class OrdinalRegressionResult:
 @_source("REF-AGRESTI-2013", where=None, relation="background")
 @_source("REF-ALBERT-ANDERSON-1984", where=None, relation="background")
 @_source("REF-MCCULLAGH-1980", where=None, relation="background")
+@_scientific_method(
+    "uncertis.fit_ordinal_logistic",
+    operation="stats.inference.ordinal_logit_estimation",
+)
 def fit_ordinal_logistic(
     design: DesignMatrix | Iterable[Iterable[object]] | None,
     response: Iterable[object],
@@ -586,6 +591,9 @@ def _quadratic_test(estimate: Vector, covariance: Matrix) -> float:
 @_equation("EQ-CAT-BRANT-001")
 @_source("REF-AGRESTI-2013", where=None, relation="background")
 @_source("REF-BRANT-1990", where=None, relation="background")
+@_scientific_method(
+    "uncertis.brant_test", operation="stats.inference.shared_slope_test"
+)
 def brant_test(result: OrdinalRegressionResult) -> BrantTest:
     """Test the shared-slope assumption of a proportional-odds fit.
 
@@ -1012,6 +1020,10 @@ class MultinomialLogitResult:
 
 @_equation("EQ-CAT-MNL-001")
 @_source("REF-AGRESTI-2013", where=None, relation="background")
+@_scientific_method(
+    "uncertis.fit_multinomial_logit",
+    operation="stats.inference.multinomial_logit_estimation",
+)
 def fit_multinomial_logit(
     design: DesignMatrix | Iterable[Iterable[object]],
     response: Iterable[object],

@@ -140,6 +140,7 @@ from dataclasses import dataclass
 from typing import Any
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis.numerics.linalg._shared import check_rhs as _check_rhs
 from uncertis.numerics.linalg.sparse import CSCMatrix, CSRMatrix, from_triplets
 from uncertis.numerics.linalg.sparse_factorization import (
@@ -321,6 +322,7 @@ def _match_columns(
 
 
 @_equation("EQ-LINALG-SPLU-002")
+@_scientific_method("uncertis.structural_rank", operation="numerics.linalg.matrix_rank")
 def structural_rank(matrix: CSRMatrix | CSCMatrix) -> int:
     """Return the structural rank: the size of a maximum matching of the pattern.
 
@@ -845,6 +847,9 @@ def _reach(
 
 @_equation("EQ-LINALG-SPLU-001")
 @_equation("EQ-LINALG-SPLU-002")
+@_scientific_method(
+    "uncertis.sparse_lu_factor", operation="numerics.linalg.sparse_lu_factorization"
+)
 def sparse_lu_factor(
     matrix: CSRMatrix | CSCMatrix,
     ordering: OrderingSpec = "min_degree",
@@ -1171,6 +1176,9 @@ def _import_scipy() -> tuple[Any, Any, Any]:
 
 
 @_equation("EQ-LINALG-SPLU-003")
+@_scientific_method(
+    "uncertis.to_scipy_csr", operation="numerics.linalg.sparse_format_conversion"
+)
 def to_scipy_csr(matrix: CSRMatrix | CSCMatrix, *, array: bool = False) -> Any:
     """Return a SciPy CSR matrix holding a COPY of ``matrix``.
 
@@ -1211,6 +1219,9 @@ def to_scipy_csr(matrix: CSRMatrix | CSCMatrix, *, array: bool = False) -> Any:
 
 
 @_equation("EQ-LINALG-SPLU-003")
+@_scientific_method(
+    "uncertis.from_scipy_sparse", operation="numerics.linalg.convert_sparse_format"
+)
 def from_scipy_sparse(obj: Any, *, explicit_zeros: str = "keep") -> CSRMatrix:
     """Return a :class:`CSRMatrix` built from any SciPy sparse matrix or array.
 
@@ -1299,6 +1310,9 @@ class ScipySolve:
 
 
 @_equation("EQ-LINALG-SPLU-003")
+@_scientific_method(
+    "uncertis.scipy_splu_solve", operation="numerics.linalg.sparse_direct_solve"
+)
 def scipy_splu_solve(
     matrix: CSRMatrix | CSCMatrix,
     rhs: Sequence[float],

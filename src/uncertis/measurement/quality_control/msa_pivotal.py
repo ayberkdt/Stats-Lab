@@ -374,6 +374,10 @@ def _interval_of(
 
 
 @_equation("EQ-MEAS-MSA-080")
+@_scientific_method(
+    "uncertis.pivotal_combination_interval",
+    operation="stats.inference.combination_interval",
+)
 def pivotal_combination_interval(
     mean_squares: Sequence[float],
     dof: Sequence[float],

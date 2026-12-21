@@ -199,6 +199,9 @@ def _support_solve(
         "control formulation is separate."
     ),
 )
+@_scientific_method(
+    "uncertis.synthetic_control_weights", operation="stats.causal.synthetic_control_fit"
+)
 def synthetic_control_weights(
     treated_predictors: Iterable[object],
     donor_predictors: Iterable[Iterable[object]],
@@ -476,6 +479,9 @@ def _validated_panel(
 @_equation("EQ-CAUSAL-SC-001")
 @_equation("EQ-CAUSAL-SC-003")
 @_source("REF-ABADIE-DIAMOND-HAINMUELLER-2010", where=None, relation="background")
+@_scientific_method(
+    "uncertis.synthetic_control", operation="stats.causal.synthetic_control_fit"
+)
 def synthetic_control(
     treated_outcome: Iterable[object],
     donor_outcomes: Iterable[Iterable[object]],

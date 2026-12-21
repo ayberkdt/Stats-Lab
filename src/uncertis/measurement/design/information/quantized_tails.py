@@ -84,6 +84,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis.core.validation import require_finite_real
 from uncertis.measurement.design.information.quantized import Quantizer, _bin_arrays
 from uncertis.stats.distributions._interval_mass import (
@@ -203,6 +204,9 @@ def _wrap(result: IntervalMass) -> LogBinMass:
 
 
 @_equation("EQ-MEAS-DES-137")
+@_scientific_method(
+    "uncertis.log_bin_mass", operation="measurement.design.interval_log_mass"
+)
 def log_bin_mass(lower: float, upper: float, mu: float, sigma: float) -> LogBinMass:
     """Return ``log(Phi(b') - Phi(a'))`` and its derivatives in ``mu`` and ``sigma``.
 
@@ -228,6 +232,9 @@ def log_bin_mass(lower: float, upper: float, mu: float, sigma: float) -> LogBinM
 
 
 @_equation("EQ-MEAS-DES-137")
+@_scientific_method(
+    "uncertis.code_log_bin_mass", operation="measurement.design.converter_code_mass"
+)
 def code_log_bin_mass(
     code: int,
     mu: float,
@@ -284,6 +291,9 @@ def code_log_bin_mass(
 @_equation("EQ-MEAS-DES-131")
 @_equation("EQ-MEAS-DES-137")
 @_equation("EQ-MEAS-DES-142")
+@_scientific_method(
+    "uncertis.quantizer_log_bin_mass", operation="measurement.design.quantized_bin_law"
+)
 def quantizer_log_bin_mass(
     code: int, mu: float, sigma: float, quantizer: Quantizer
 ) -> LogBinMass:
@@ -458,6 +468,10 @@ def _total(
 
 
 @_equation("EQ-MEAS-DES-138")
+@_scientific_method(
+    "uncertis.censored_log_likelihood",
+    operation="measurement.design.interval_log_likelihood",
+)
 def censored_log_likelihood(
     observations: Sequence[tuple[float, float]], mu: float, sigma: float
 ) -> IntervalLikelihood:
@@ -492,6 +506,10 @@ def censored_log_likelihood(
 
 
 @_equation("EQ-MEAS-DES-138")
+@_scientific_method(
+    "uncertis.truncated_log_likelihood",
+    operation="measurement.design.interval_log_likelihood",
+)
 def truncated_log_likelihood(
     observations: Sequence[tuple[float, float]],
     selection: tuple[float, float],

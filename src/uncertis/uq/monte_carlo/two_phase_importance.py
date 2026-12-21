@@ -479,6 +479,10 @@ def check_selection_support(
         "the randomized second-phase discrepancy correction."
     ),
 )
+@_scientific_method(
+    "uncertis.estimate_two_phase_importance",
+    operation="uq.importance.two_phase_estimate",
+)
 def estimate_two_phase_importance(
     low_fidelity: Callable[[float], float],
     high_fidelity: Callable[[float], float],

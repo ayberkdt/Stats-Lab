@@ -190,6 +190,9 @@ def _kruskal_exact_p(
 @_equation("EQ-INF-KW-001")
 @_source("REF-HOLLANDER-WOLFE-CHICKEN-2014", where="Chapter 6", relation="background")
 @_source("REF-KRUSKAL-WALLIS-1952", where=None, relation="background")
+@_scientific_method(
+    "uncertis.kruskal_wallis_test", operation="stats.inference.location_equality_test"
+)
 def kruskal_wallis_test(
     *groups: Iterable[object],
     method: str = "auto",
@@ -497,6 +500,9 @@ def levene_test(*groups: Iterable[object], center: str = "mean") -> ClassicalTes
 
 @_equation("EQ-INF-LEVENE-001")
 @_source("REF-BROWN-FORSYTHE-1974", where=None, relation="background")
+@_scientific_method(
+    "uncertis.brown_forsythe_test", operation="stats.inference.variance_equality_test"
+)
 def brown_forsythe_test(*groups: Iterable[object]) -> ClassicalTestResult:
     """Run the Brown-Forsythe test: Levene's test centred on group medians.
 
@@ -817,6 +823,9 @@ def shapiro_wilk_coefficients(size: int) -> tuple[float, ...]:
 @_source("REF-ROYSTON-1992", where=None, relation="background")
 @_source("REF-ROYSTON-1995", where=None, relation="background")
 @_source("REF-SHAPIRO-WILK-1965", where=None, relation="background")
+@_scientific_method(
+    "uncertis.shapiro_wilk_test", operation="stats.inference.normality_test"
+)
 def shapiro_wilk_test(values: Iterable[object]) -> ClassicalTestResult:
     """Run the Shapiro-Wilk test of normality (Royston's algorithm AS R94).
 

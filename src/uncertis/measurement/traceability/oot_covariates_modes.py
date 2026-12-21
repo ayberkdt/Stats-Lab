@@ -73,6 +73,7 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
 from uncertis.measurement.traceability.oot_interval_brownian import (
@@ -353,6 +354,10 @@ def _aft_eval(
 
 
 @_equation("EQ-MEAS-TRC-050")
+@_scientific_method(
+    "uncertis.covariate_weibull_loglikelihood",
+    operation="measurement.traceability.covariate_weibull_likelihood",
+)
 def covariate_weibull_loglikelihood(
     records: Sequence[IntervalOotRecord],
     covariates: Sequence[Sequence[float]],
@@ -500,6 +505,10 @@ class CovariateWeibullFit:
 
 @_equation("EQ-MEAS-TRC-050")
 @_source("REF-KLEIN-MOESCHBERGER-2003", where=None, relation="background")
+@_scientific_method(
+    "uncertis.fit_covariate_weibull",
+    operation="measurement.traceability.covariate_weibull_fit",
+)
 def fit_covariate_weibull(
     records: Sequence[IntervalOotRecord],
     covariates: Sequence[Sequence[float]],
@@ -999,6 +1008,10 @@ def _group_modes(
 
 
 @_equation("EQ-MEAS-TRC-051")
+@_scientific_method(
+    "uncertis.competing_loglikelihood",
+    operation="measurement.traceability.competing_mode_likelihood",
+)
 def competing_loglikelihood(
     records: Sequence[ModeRecord],
     etas: Sequence[float],
@@ -1121,6 +1134,10 @@ class CompetingWeibullFit:
 
 
 @_equation("EQ-MEAS-TRC-052")
+@_scientific_method(
+    "uncertis.mode_cumulative_incidence",
+    operation="measurement.traceability.cause_specific_incidence",
+)
 def mode_cumulative_incidence(
     mode: int,
     time: float,
@@ -1202,6 +1219,10 @@ def _competing_start(records: Sequence[ModeRecord], mode: int) -> tuple[float, f
 
 @_equation("EQ-MEAS-TRC-051")
 @_source("REF-KLEIN-MOESCHBERGER-2003", where=None, relation="background")
+@_scientific_method(
+    "uncertis.fit_competing_weibull",
+    operation="measurement.traceability.competing_mode_fit",
+)
 def fit_competing_weibull(
     records: Sequence[ModeRecord], n_modes: int
 ) -> CompetingWeibullFit:

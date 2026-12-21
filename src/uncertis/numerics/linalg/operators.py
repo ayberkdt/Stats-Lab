@@ -444,6 +444,9 @@ def _apply_transpose(operator: LinearOperator, vector: Sequence[float]) -> Vecto
 
 
 @_equation("EQ-LINALG-OP-001")
+@_scientific_method(
+    "uncertis.require_operator", operation="numerics.linalg.operator_validation"
+)
 def require_operator(operator: object, *, name: str = "operator") -> LinearOperator:
     """Return ``operator`` after checking that it is a linear operator.
 
@@ -2032,6 +2035,9 @@ class CountingOperator(OperatorBase):
 
 
 @_equation("EQ-LINALG-OP-001")
+@_scientific_method(
+    "uncertis.materialize", operation="numerics.linalg.operator_densification"
+)
 def materialize(
     operator: LinearOperator, *, max_entries: int = _DEFAULT_MATERIALIZE_LIMIT
 ) -> Matrix:
@@ -2182,6 +2188,9 @@ class SymmetricPositiveDefinite(Protocol):
 
 @_equation("EQ-LINALG-OP-005")
 @_source("REF-STUART-2010", where="Section 2", relation="background")
+@_scientific_method(
+    "uncertis.weighted_adjoint", operation="numerics.linalg.adjoint_operator"
+)
 def weighted_adjoint(
     operator: LinearOperator,
     *,
@@ -2239,6 +2248,7 @@ def weighted_adjoint(
 
 
 @_equation("EQ-LINALG-OP-001")
+@_scientific_method("uncertis.apply", operation="numerics.linalg.operator_product")
 def apply(operator: LinearOperator, vector: Sequence[float]) -> Vector:
     """Return ``A x`` for any :class:`LinearOperator`, validating the result.
 
@@ -2257,6 +2267,9 @@ def apply(operator: LinearOperator, vector: Sequence[float]) -> Vector:
 
 
 @_equation("EQ-LINALG-OP-001")
+@_scientific_method(
+    "uncertis.apply_transpose", operation="numerics.linalg.operator_product"
+)
 def apply_transpose(operator: LinearOperator, vector: Sequence[float]) -> Vector:
     """Return ``A'y`` for any :class:`LinearOperator`, validating the result.
 

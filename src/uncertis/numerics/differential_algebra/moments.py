@@ -246,6 +246,10 @@ def _monomial_moments(
     note="Locator read in the archived open-access copy (archive.org).",
 )
 @_source("REF-STEIN-1981", where=None, relation="background")
+@_scientific_method(
+    "uncertis.gaussian_monomial_moments",
+    operation="numerics.differential_algebra.gaussian_moments",
+)
 def gaussian_monomial_moments(
     covariance: Sequence[Sequence[float | Fraction]],
     degree: int,

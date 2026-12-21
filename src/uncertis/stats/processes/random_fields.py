@@ -867,6 +867,10 @@ def karhunen_loeve(
         "weights."
     ),
 )
+@_scientific_method(
+    "uncertis.karhunen_loeve_interval",
+    operation="uq.random_field.karhunen_loeve_expansion",
+)
 def karhunen_loeve_interval(
     kernel: CovarianceKernel,
     lower: float,

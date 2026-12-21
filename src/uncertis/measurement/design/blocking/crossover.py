@@ -176,6 +176,9 @@ class CrossoverDesign:
 
 
 @_equation("EQ-MEAS-DOE-030")
+@_scientific_method(
+    "uncertis.williams_design", operation="measurement.design.crossover_construction"
+)
 def williams_design(treatments: int, *, replicates: int = 1) -> CrossoverDesign:
     """Return a Williams design for ``t`` treatments in ``t`` periods.
 
@@ -458,6 +461,9 @@ def _difference(
 
 
 @_equation("EQ-MEAS-DOE-031")
+@_scientific_method(
+    "uncertis.analyze_crossover", operation="measurement.design.crossover_effects"
+)
 def analyze_crossover(
     design: CrossoverDesign, responses: Sequence[Sequence[float]]
 ) -> CrossoverFit:
@@ -853,6 +859,9 @@ def _check_field(field: FiniteField) -> None:
 
 @_equation("EQ-MEAS-DOE-018")
 @_equation("EQ-MEAS-DOE-032")
+@_scientific_method(
+    "uncertis.mols", operation="measurement.design.orthogonal_latin_squares"
+)
 def mols(order: int) -> tuple[Square, ...]:
     """Return a complete set of ``n - 1`` mutually orthogonal Latin squares.
 
@@ -919,6 +928,10 @@ def mols(order: int) -> tuple[Square, ...]:
 
 
 @_equation("EQ-MEAS-DOE-032")
+@_scientific_method(
+    "uncertis.graeco_latin_pair",
+    operation="measurement.design.orthogonal_latin_squares",
+)
 def graeco_latin_pair(order: int) -> tuple[Square, Square]:
     """Return two orthogonal Latin squares of a prime-power order ``n >= 3``.
 
@@ -1097,6 +1110,9 @@ class Resolvability:
 
 
 @_equation("EQ-MEAS-DOE-034")
+@_scientific_method(
+    "uncertis.check_resolution", operation="measurement.design.resolution_check"
+)
 def check_resolution(
     blocks: Sequence[Sequence[int]],
     points: int,
@@ -1189,6 +1205,9 @@ def _parallel_classes(
 
 
 @_equation("EQ-MEAS-DOE-034")
+@_scientific_method(
+    "uncertis.resolvability", operation="measurement.design.block_resolvability"
+)
 def resolvability(
     blocks: Sequence[Sequence[int]],
     points: int,

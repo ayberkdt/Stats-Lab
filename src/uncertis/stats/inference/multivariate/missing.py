@@ -215,6 +215,9 @@ def _pattern_summary(
 
 @_source("REF-LITTLE-RUBIN-2019", where=None, relation="background")
 @_source("REF-SCHAFER-1997", where=None, relation="background")
+@_scientific_method(
+    "uncertis.missing_pattern", operation="stats.missing.missingness_summary"
+)
 def missing_pattern(rows: Iterable[Iterable[object]]) -> MissingPattern:
     """Summarize the missingness of a data set.
 
@@ -239,6 +242,9 @@ def missing_pattern(rows: Iterable[Iterable[object]]) -> MissingPattern:
 
 @_equation("EQ-MISS-009")
 @_source("REF-LITTLE-RUBIN-2019", where=None, relation="background")
+@_scientific_method(
+    "uncertis.complete_cases", operation="stats.missing.complete_case_selection"
+)
 def complete_cases(rows: Iterable[Iterable[object]]) -> tuple[Vector, ...]:
     """Return the fully observed rows (listwise deletion).
 
@@ -271,6 +277,7 @@ def complete_cases(rows: Iterable[Iterable[object]]) -> tuple[Vector, ...]:
 
 @_equation("EQ-MISS-009")
 @_source("REF-LITTLE-RUBIN-2019", where=None, relation="background")
+@_scientific_method("uncertis.mean_impute", operation="stats.missing.single_imputation")
 def mean_impute(rows: Iterable[Iterable[object]]) -> tuple[Vector, ...]:
     """Fill each missing entry with its variable's observed mean.
 
@@ -601,6 +608,10 @@ def _checked_parameters(
 @_equation("EQ-MISS-001")
 @_source("REF-LITTLE-RUBIN-2019", where=None, relation="background")
 @_source("REF-SCHAFER-1997", where=None, relation="background")
+@_scientific_method(
+    "uncertis.incomplete_normal_log_likelihood",
+    operation="stats.inference.observed_data_likelihood",
+)
 def incomplete_normal_log_likelihood(
     rows: Iterable[Iterable[object]],
     mean: Iterable[object],
@@ -1232,6 +1243,10 @@ def _checked_scale(scale: Iterable[Iterable[object]]) -> Matrix:
 )
 @_source("REF-MARDIA-KENT-BIBBY-1979", where="Chapter 3", relation="background")
 @_source("REF-SMITH-HOCKING-1972", where=None, relation="background")
+@_scientific_method(
+    "uncertis.sample_inverse_wishart",
+    operation="stats.sampling.inverse_wishart_matrices",
+)
 def sample_inverse_wishart(
     scale: Iterable[Iterable[object]],
     degrees_of_freedom: float,
@@ -1477,6 +1492,9 @@ class MultipleImputation:
 @_source("REF-RUBIN-1987", where=None, relation="background")
 @_source("REF-SCHAFER-1997", where=None, relation="background")
 @_source("REF-TANNER-WONG-1987", where=None, relation="background")
+@_scientific_method(
+    "uncertis.impute_multivariate_normal", operation="stats.missing.multiple_imputation"
+)
 def impute_multivariate_normal(
     rows: Iterable[Iterable[object]],
     imputations: int = 5,

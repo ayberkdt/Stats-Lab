@@ -206,6 +206,9 @@ def quantile(values: Iterable[float], probability: float, *, method: int = 7) ->
         "Sorting once is a local implementation choice."
     ),
 )
+@_scientific_method(
+    "uncertis.quantiles", operation="stats.descriptive.sample_quantiles"
+)
 def quantiles(
     values: Iterable[float], probabilities: Iterable[float], *, method: int = 7
 ) -> tuple[float, ...]:
@@ -245,6 +248,7 @@ def quantiles(
         "satisfying it at probability one half."
     ),
 )
+@_scientific_method("uncertis.median", operation="stats.descriptive.sample_location")
 def median(values: Iterable[float]) -> float:
     """Return the sample median (type-7 quantile at one half).
 
@@ -285,6 +289,9 @@ def median(values: Iterable[float]) -> float:
         "interpolation convention is separately cited."
     ),
 )
+@_scientific_method(
+    "uncertis.interquartile_range", operation="stats.descriptive.spread_estimate"
+)
 def interquartile_range(values: Iterable[float]) -> float:
     """Return the type-7 interquartile range ``Q(0.75) - Q(0.25)``.
 
@@ -307,6 +314,9 @@ def interquartile_range(values: Iterable[float]) -> float:
 
 @_equation("EQ-STAT-TRIM-001")
 @_source("REF-STIGLER-1977", where=None, relation="background")
+@_scientific_method(
+    "uncertis.trimmed_mean", operation="stats.descriptive.sample_location"
+)
 def trimmed_mean(values: Iterable[float], proportion: float = 0.1) -> float:
     """Return the symmetric trimmed mean.
 

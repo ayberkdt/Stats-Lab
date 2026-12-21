@@ -162,6 +162,7 @@ def autocovariance(series: Iterable[float], max_lag: int | None = None) -> Vecto
 @_equation("EQ-TS-ACF-001")
 @_source("REF-BOX-JENKINS-2015", where="Chapter 2", relation="background")
 @_source("REF-BROCKWELL-DAVIS-2016", where="Chapter 1", relation="background")
+@_scientific_method("uncertis.acf", operation="stats.timeseries.sample_autocorrelation")
 def acf(series: Iterable[float], max_lag: int | None = None) -> Vector:
     """Return the sample autocorrelations ``rho_hat(0..max_lag)``.
 
@@ -271,6 +272,9 @@ def durbin_levinson(autocorrelations: Sequence[float]) -> DurbinLevinsonResult:
 @_equation("EQ-TS-PACF-001")
 @_source("REF-BOX-JENKINS-2015", where="Chapter 3", relation="background")
 @_source("REF-BROCKWELL-DAVIS-2016", where="Chapter 3", relation="background")
+@_scientific_method(
+    "uncertis.pacf", operation="stats.timeseries.sample_partial_autocorrelation"
+)
 def pacf(series: Iterable[float], max_lag: int | None = None) -> Vector:
     """Return the sample partial autocorrelations ``phi_hat_kk`` for ``k = 1..K``.
 
@@ -491,6 +495,9 @@ def difference(series: Iterable[float], order: int = 1, *, lag: int = 1) -> Vect
 @_equation("EQ-TS-DIFF-001")
 @_source("REF-BOX-JENKINS-2015", where="Chapter 9", relation="background")
 @_source("REF-BROCKWELL-DAVIS-2016", where="Chapter 6", relation="background")
+@_scientific_method(
+    "uncertis.seasonal_difference", operation="stats.timeseries.periodic_differencing"
+)
 def seasonal_difference(series: Iterable[float], period: int, order: int = 1) -> Vector:
     """Apply the seasonal difference ``(1 - B^s)^D``.
 
@@ -637,6 +644,10 @@ def centered_moving_average(
 @_equation("EQ-TS-DECOMP-001")
 @_source("REF-BOX-JENKINS-2015", where="Chapter 9", relation="background")
 @_source("REF-BROCKWELL-DAVIS-2016", where="Chapter 1", relation="background")
+@_scientific_method(
+    "uncertis.classical_decomposition",
+    operation="stats.timeseries.seasonal_decomposition",
+)
 def classical_decomposition(
     series: Iterable[float], period: int, *, model: str = "additive"
 ) -> ClassicalDecomposition:

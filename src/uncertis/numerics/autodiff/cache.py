@@ -66,6 +66,7 @@ import threading
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, replace
 
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 
 __all__ = [
@@ -265,6 +266,7 @@ class EvaluationKey:
 
 
 @_source("REF-PYTHON-DATAMODEL", where=None, relation="background")
+@_scientific_method("uncertis.point_bytes", operation="core.cache.exact_point_key")
 def point_bytes(values: Sequence[float]) -> bytes:
     """Return the exact little-endian IEEE-754 bytes of a finite point.
 

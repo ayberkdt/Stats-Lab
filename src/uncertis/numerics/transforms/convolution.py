@@ -1151,6 +1151,9 @@ def _plan_range(
 
 @_equation("EQ-NUM-CONV-001")
 @_equation("EQ-NUM-CONV-005")
+@_scientific_method(
+    "uncertis.plan_convolution", operation="numerics.transforms.convolution_planning"
+)
 def plan_convolution(
     first_length: int,
     second_length: int,
@@ -1259,6 +1262,9 @@ def _run_plan(
 @_equation("EQ-NUM-CONV-001")
 @_equation("EQ-NUM-CONV-005")
 @_source("REF-STOCKHAM-1966", where=None, relation="background")
+@_scientific_method(
+    "uncertis.convolve", operation="numerics.transforms.linear_convolution"
+)
 def convolve(
     a: Sequence[complex],
     b: Sequence[complex],
@@ -1366,6 +1372,9 @@ def circular_method(length: int, *, real: bool = True, method: str = "auto") -> 
 
 @_equation("EQ-NUM-CONV-002")
 @_equation("EQ-NUM-CONV-004")
+@_scientific_method(
+    "uncertis.circular_convolve", operation="numerics.transforms.circular_convolution"
+)
 def circular_convolve(
     a: Sequence[complex],
     b: Sequence[complex],

@@ -156,6 +156,9 @@ class GeneralizedParetoFit:
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )
+@_scientific_method(
+    "uncertis.fit_generalized_pareto", operation="stats.inference.tail_distribution_fit"
+)
 def fit_generalized_pareto(
     exceedances: Sequence[float], *, regularize: bool = True
 ) -> GeneralizedParetoFit:
@@ -573,6 +576,9 @@ def pareto_smooth(log_ratios: Sequence[float]) -> PSISResult:
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )
+@_scientific_method(
+    "uncertis.psis_expectation", operation="stats.inference.importance_expectation"
+)
 def psis_expectation(
     log_ratios: Sequence[float], values: Sequence[float]
 ) -> ImportanceEstimate:
@@ -709,6 +715,9 @@ def _total_standard_error(values: Sequence[float]) -> float:
     review="locator_checked",
     relation="background",
     note="Locator read in the archived arXiv copy.",
+)
+@_scientific_method(
+    "uncertis.psis_loo", operation="stats.inference.leave_one_out_predictive_accuracy"
 )
 def psis_loo(log_likelihood: Sequence[Sequence[float]]) -> PSISLOOResult:
     """Estimate leave-one-out predictive accuracy from posterior draws by PSIS.

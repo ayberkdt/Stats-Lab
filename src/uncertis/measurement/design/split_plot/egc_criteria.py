@@ -105,6 +105,10 @@ _MIN_GAIN = 1e-12
         "split-plot model."
     ),
 )
+@_scientific_method(
+    "uncertis.split_plot_e_criterion",
+    operation="measurement.design.split_plot_criterion",
+)
 def split_plot_e_criterion(
     plots: Plots, ratio: float, model: str = "interactions"
 ) -> float:
@@ -196,6 +200,9 @@ def split_plot_c_criterion(
 
 
 @_equation("EQ-MEAS-DOE-110")
+@_scientific_method(
+    "uncertis.region_grid", operation="measurement.design.candidate_grid"
+)
 def region_grid(
     n_factors: int, levels: Sequence[float] = (-1.0, 0.0, 1.0)
 ) -> list[tuple[float, ...]]:
@@ -492,6 +499,10 @@ def _exchange_layout(
         "three-stratum search is not presented here and the separate 2009 paper "
         "is only cited."
     ),
+)
+@_scientific_method(
+    "uncertis.split_split_plot_exchange",
+    operation="measurement.design.coordinate_exchange",
 )
 def split_split_plot_exchange(
     sizes: Sequence[Sequence[int]],

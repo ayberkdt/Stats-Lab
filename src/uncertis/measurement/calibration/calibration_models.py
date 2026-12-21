@@ -1950,6 +1950,9 @@ class BootstrapSummary:
         "bootstrap sample. The example uses the Deming slope."
     ),
 )
+@_scientific_method(
+    "uncertis.bootstrap_pairs", operation="stats.inference.bootstrap_interval"
+)
 def bootstrap_pairs(
     statistic: Callable[[Sequence[float], Sequence[float]], float],
     x: Sequence[float],

@@ -213,6 +213,10 @@ def _loglik(data: _Data, tau2: float, rho: float) -> float:
 
 @_equation("EQ-MEAS-MSA-050")
 @_source("REF-PATTERSON-THOMPSON-1971", where=None, relation="background")
+@_scientific_method(
+    "uncertis.group_restricted_loglikelihood",
+    operation="stats.inference.random_effects_loglikelihood",
+)
 def group_restricted_loglikelihood(
     x: Sequence[float],
     u: Sequence[float],

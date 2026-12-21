@@ -167,6 +167,10 @@ class DestructiveOperatorIntervals:
         "checked against the original."
     ),
 )
+@_scientific_method(
+    "uncertis.destructive_operator_intervals",
+    operation="measurement.gauge.variance_component_intervals",
+)
 def destructive_operator_intervals(
     study: DestructiveOperatorStudy, *, level: float = 0.95
 ) -> DestructiveOperatorIntervals:

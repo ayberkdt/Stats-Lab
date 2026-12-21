@@ -374,6 +374,10 @@ def dark_uncertainty_lr_test(
 
 
 @_equation("EQ-MEAS-CAL-040")
+@_scientific_method(
+    "uncertis.line_dark_uncertainty_p_value",
+    operation="measurement.calibration.dark_uncertainty_test",
+)
 def line_dark_uncertainty_p_value(fit: DarkUncertaintyFit) -> float:
     """Return the boundary p-value of the dark-uncertainty fit of a line.
 

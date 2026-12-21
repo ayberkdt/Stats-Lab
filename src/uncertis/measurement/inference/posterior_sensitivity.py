@@ -306,6 +306,9 @@ def _moments(pts: list[Vector], w: list[float]) -> PosteriorMoments:
 
 
 @_equation("EQ-MEAS-FUS-081")
+@_scientific_method(
+    "uncertis.weighted_moments", operation="measurement.inference.posterior_moments"
+)
 def weighted_moments(
     points: Sequence[Sequence[float]] | Sequence[float],
     weights: Sequence[float] | None = None,
@@ -439,6 +442,9 @@ def perturbation_sensitivity(
 
 @_equation("EQ-MEAS-FUS-019")
 @_equation("EQ-MEAS-FUS-080")
+@_scientific_method(
+    "uncertis.power_scaling_sensitivity", operation="uq.sensitivity.posterior_moments"
+)
 def power_scaling_sensitivity(
     points: Sequence[Sequence[float]] | Sequence[float],
     log_prior: Sequence[float],
@@ -478,6 +484,9 @@ def power_scaling_sensitivity(
 
 @_equation("EQ-MEAS-FUS-080")
 @_equation("EQ-MEAS-FUS-081")
+@_scientific_method(
+    "uncertis.contamination_sensitivity", operation="uq.sensitivity.posterior_moments"
+)
 def contamination_sensitivity(
     points: Sequence[Sequence[float]] | Sequence[float],
     ratio: Sequence[float],
@@ -556,6 +565,9 @@ def perturbed_moments(
 
 @_equation("EQ-MEAS-FUS-019")
 @_equation("EQ-MEAS-FUS-081")
+@_scientific_method(
+    "uncertis.power_scaled_moments", operation="uq.sensitivity.posterior_moments"
+)
 def power_scaled_moments(
     points: Sequence[Sequence[float]] | Sequence[float],
     log_prior: Sequence[float],
@@ -604,6 +616,9 @@ def power_scaled_moments(
 
 
 @_equation("EQ-MEAS-FUS-081")
+@_scientific_method(
+    "uncertis.contaminated_moments", operation="uq.sensitivity.posterior_moments"
+)
 def contaminated_moments(
     points: Sequence[Sequence[float]] | Sequence[float],
     ratio: Sequence[float],

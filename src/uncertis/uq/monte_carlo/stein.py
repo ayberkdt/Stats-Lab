@@ -966,6 +966,9 @@ def _fit_control_coefficients(
     relation="background",
     note="Locator read in the archived arXiv copy. Earlier locator: Section 2.2.1.",
 )
+@_scientific_method(
+    "uncertis.estimate_zero_variance", operation="uq.stein.zero_variance_expectation"
+)
 def estimate_zero_variance(
     samples: Iterable[object],
     integrand: Callable[..., object],
@@ -1276,6 +1279,9 @@ def _require_kernel(
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )
+@_scientific_method(
+    "uncertis.stein_kernel", operation="uq.stein.reproducing_kernel_value"
+)
 def stein_kernel(
     x: Sequence[float] | float,
     y: Sequence[float] | float,
@@ -1382,6 +1388,10 @@ def _stein_gram(
     review="locator_checked",
     relation="background",
     note="Locator read in the archived arXiv copy.",
+)
+@_scientific_method(
+    "uncertis.median_heuristic_length_scale",
+    operation="uq.stein.kernel_length_scale_heuristic",
 )
 def median_heuristic_length_scale(samples: Iterable[object]) -> float:
     """Return the median-heuristic length-scale ``sqrt(H_n / 2)``.
@@ -1758,6 +1768,10 @@ def _require_regularization(regularization: object) -> float:
     "REF-OATES-GIROLAMI-CHOPIN-2017",
     where="Sections 2.2.1, 2.3.2 (Lemma 3, Eq. (3)) and 2.3.4",
     relation="background",
+)
+@_scientific_method(
+    "uncertis.estimate_control_functional",
+    operation="uq.stein.control_functional_expectation",
 )
 def estimate_control_functional(
     samples: Iterable[object],

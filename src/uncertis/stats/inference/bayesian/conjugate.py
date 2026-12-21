@@ -580,6 +580,9 @@ def _symmetric_covariance(
         "and its two signs follow from transformation of the Student density."
     ),
 )
+@_scientific_method(
+    "uncertis.student_t_cdf", operation="stats.distribution.cumulative_probability"
+)
 def student_t_cdf(value: float, degrees_of_freedom: float) -> float:
     """Return the standard Student-t CDF through the incomplete beta function.
 
@@ -623,6 +626,9 @@ def student_t_cdf(value: float, degrees_of_freedom: float) -> float:
         "Gives the beta function used in the Student-t CDF that is inverted. "
         "Brent root finding has separate provenance."
     ),
+)
+@_scientific_method(
+    "uncertis.student_t_quantile", operation="stats.distribution.quantile"
 )
 def student_t_quantile(probability: float, degrees_of_freedom: float) -> float:
     """Return the standard Student-t quantile by bracketed Brent inversion.

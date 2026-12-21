@@ -347,6 +347,7 @@ def _gaussian_proposal(
 
 
 @_equation("EQ-MEAS-DES-102")
+@_scientific_method("uncertis.prior_proposal", operation="stats.sampling.proposal")
 def prior_proposal(model: NonlinearExperimentModel) -> LaplaceProposal:
     """Return the prior of ``model`` as a proposal.
 
@@ -560,6 +561,9 @@ def _gauss_newton_system(
 
 @_equation("EQ-MEAS-DES-100")
 @_source("REF-TIERNEY-KADANE-1986", where=None, relation="background")
+@_scientific_method(
+    "uncertis.laplace_proposal", operation="stats.inference.laplace_approximation"
+)
 def laplace_proposal(
     model: NonlinearExperimentModel,
     design: Sequence[float],
@@ -686,6 +690,9 @@ def laplace_proposal(
         "Gives the importance integration identity underlying the evidence "
         "estimate."
     ),
+)
+@_scientific_method(
+    "uncertis.importance_evidence", operation="stats.inference.marginal_likelihood"
 )
 def importance_evidence(
     model: NonlinearExperimentModel,

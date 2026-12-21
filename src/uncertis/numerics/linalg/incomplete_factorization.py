@@ -779,6 +779,9 @@ def _ic_attempt(
         "from the input lower triangle."
     ),
 )
+@_scientific_method(
+    "uncertis.ic0", operation="numerics.linalg.preconditioner_factorization"
+)
 def ic0(
     matrix: CSRMatrix | CSCMatrix,
     *,
@@ -1149,6 +1152,10 @@ def ssor(
 
 
 @_equation("EQ-LINALG-ILU-001")
+@_scientific_method(
+    "uncertis.declared_property",
+    operation="numerics.linalg.preconditioner_property_query",
+)
 def declared_property(preconditioner: LinearOperator) -> str | None:
     """Return the declared property of a preconditioner operator.
 
@@ -1202,6 +1209,9 @@ def _require_spd(preconditioner: LinearOperator, method: str, assume_spd: bool) 
 
 @_equation("EQ-LINALG-ILU-001")
 @_equation("EQ-LINALG-KRY-011")
+@_scientific_method(
+    "uncertis.preconditioned_cg", operation="numerics.linalg.spd_linear_solve"
+)
 def preconditioned_cg(
     operator: LinearOperator,
     data: Sequence[float],
@@ -1245,6 +1255,9 @@ def preconditioned_cg(
 
 @_equation("EQ-LINALG-ILU-001")
 @_equation("EQ-LINALG-PMR-001")
+@_scientific_method(
+    "uncertis.preconditioned_minres", operation="numerics.linalg.symmetric_linear_solve"
+)
 def preconditioned_minres(
     operator: LinearOperator,
     data: Sequence[float],
@@ -1285,6 +1298,10 @@ def preconditioned_minres(
 
 @_equation("EQ-LINALG-GMRES-001")
 @_equation("EQ-LINALG-ILU-001")
+@_scientific_method(
+    "uncertis.preconditioned_gmres",
+    operation="numerics.linalg.nonsymmetric_linear_solve",
+)
 def preconditioned_gmres(
     operator: LinearOperator,
     data: Sequence[float],
@@ -1421,6 +1438,10 @@ class PreconditionerStudyRow:
 
 
 @_equation("EQ-LINALG-ILU-001")
+@_scientific_method(
+    "uncertis.preconditioner_study",
+    operation="numerics.linalg.preconditioner_comparison",
+)
 def preconditioner_study(
     matrix: CSRMatrix,
     rhs: Sequence[float],

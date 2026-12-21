@@ -594,6 +594,10 @@ def _residuals(
 @_equation("EQ-MEAS-SIG-093")
 @_equation("EQ-MEAS-SIG-130")
 @_equation("EQ-MEAS-SIG-132")
+@_scientific_method(
+    "uncertis.sine_reference_response",
+    operation="measurement.dynamics.reference_frequency_response",
+)
 def sine_reference_response(
     times: Sequence[float],
     device: Sequence[float],

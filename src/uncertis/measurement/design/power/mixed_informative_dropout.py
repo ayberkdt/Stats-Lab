@@ -314,6 +314,10 @@ class RetainedSize:
 
 
 @_equation("EQ-MEAS-PLAN-080")
+@_scientific_method(
+    "uncertis.expected_retained_size",
+    operation="measurement.design.retained_sample_size",
+)
 def expected_retained_size(
     sizes_control: Sequence[int],
     sizes_treated: Sequence[int],

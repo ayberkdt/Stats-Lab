@@ -214,6 +214,9 @@ def numerical_hessian(
 
 @_equation("EQ-MEAS-FUS-015")
 @_source("REF-RAUE-ETAL-2009", where=None, relation="background")
+@_scientific_method(
+    "uncertis.profile_adapter", operation="stats.inference.profile_likelihood_interval"
+)
 def profile_adapter(
     negative_log_likelihood: Callable[[Vector], float],
     estimate: Sequence[float],
@@ -452,6 +455,9 @@ def _log_mixture(z: float, contamination: float, inflation: float) -> float:
 @_equation("EQ-MEAS-FUS-016")
 @_source("REF-DEMPSTER-LAIRD-RUBIN-1977", where=None, relation="background")
 @_source("REF-LANGE-LITTLE-TAYLOR-1989", where=None, relation="background")
+@_scientific_method(
+    "uncertis.robust_fusion", operation="measurement.fusion.robust_estimate"
+)
 def robust_fusion(
     estimates: Sequence[float],
     standard_uncertainties: Sequence[float],
@@ -879,6 +885,10 @@ def sbc_from_ranks(
         "Gives the prior-truth rank procedure used by this scalar test. The "
         "Gaussian conjugate posterior simulation is supplied separately."
     ),
+)
+@_scientific_method(
+    "uncertis.conjugate_normal_sbc",
+    operation="stats.inference.simulation_based_calibration",
 )
 def conjugate_normal_sbc(
     *,

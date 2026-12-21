@@ -354,6 +354,10 @@ def _log_likelihood(
 
 
 @_equation("EQ-MEAS-FUS-032")
+@_scientific_method(
+    "uncertis.solve_dof_equation",
+    operation="stats.inference.degrees_of_freedom_estimate",
+)
 def solve_dof_equation(
     statistic: float, *, dof_min: float = 1e-2, dof_max: float = 1e6
 ) -> float:
@@ -417,6 +421,10 @@ def solve_dof_equation(
 
 
 @_equation("EQ-MEAS-FUS-031")
+@_scientific_method(
+    "uncertis.student_t_log_likelihood",
+    operation="measurement.fusion.student_t_location",
+)
 def student_t_log_likelihood(
     measurements: Sequence[Sequence[float]],
     covariances: Sequence[Sequence[Sequence[float]]] | Sequence[Sequence[float]],
@@ -465,6 +473,9 @@ def student_t_log_likelihood(
 @_equation("EQ-MEAS-FUS-033")
 @_source("REF-DEMPSTER-LAIRD-RUBIN-1977", where=None, relation="background")
 @_source("REF-LANGE-LITTLE-TAYLOR-1989", where=None, relation="background")
+@_scientific_method(
+    "uncertis.student_t_fusion", operation="measurement.fusion.student_t_location"
+)
 def student_t_fusion(
     measurements: Sequence[Sequence[float]],
     covariances: Sequence[Sequence[Sequence[float]]] | Sequence[Sequence[float]],

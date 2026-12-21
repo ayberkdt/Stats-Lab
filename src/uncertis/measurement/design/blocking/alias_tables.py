@@ -422,6 +422,9 @@ class FoldoverAliasing:
 
 @_equation("EQ-MEAS-DOE-042")
 @_source("REF-BOX-HUNTER-1961", where=None, relation="background")
+@_scientific_method(
+    "uncertis.foldover_aliasing", operation="measurement.design.fold_over_aliasing"
+)
 def foldover_aliasing(
     design: FractionalFactorial,
     columns: Sequence[str] | None = None,
@@ -641,6 +644,9 @@ class InterblockFit:
 
 @_equation("EQ-MEAS-DOE-043")
 @_equation("EQ-MEAS-DOE-044")
+@_scientific_method(
+    "uncertis.interblock_analysis", operation="measurement.design.interblock_recovery"
+)
 def interblock_analysis(
     blocks: Sequence[Sequence[object]],
     response: Sequence[Sequence[float]],

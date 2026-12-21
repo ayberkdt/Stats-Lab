@@ -42,6 +42,7 @@ from dataclasses import dataclass
 from typing import Literal
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import require_probability
 from uncertis.stats.distributions import Normal
@@ -478,6 +479,9 @@ def _restricted(x1: int, n1: int, x2: int, n2: int, s0: float) -> tuple[float, f
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )
+@_scientific_method(
+    "uncertis.restricted_proportions", operation="measurement.comparison.restricted_mle"
+)
 def restricted_proportions(
     x1: int, n1: int, x2: int, n2: int, difference: float
 ) -> tuple[float, float]:
@@ -665,6 +669,10 @@ class ScoreDifferenceTest:
     review="locator_checked",
     relation="background",
     note="Locator read in the archived arXiv copy.",
+)
+@_scientific_method(
+    "uncertis.score_difference_test",
+    operation="measurement.comparison.noninferiority_test",
 )
 def score_difference_test(
     x_test: int,
@@ -862,6 +870,10 @@ def _wilson(x: int, n: int, z: float, correct: bool) -> tuple[float, float]:
     note="Locator read in the archived arXiv copy.",
 )
 @_source("REF-NEWCOMBE-1998", where=None, relation="background")
+@_scientific_method(
+    "uncertis.difference_interval",
+    operation="measurement.comparison.proportion_difference_interval",
+)
 def difference_interval(
     x_test: int,
     n_test: int,
@@ -1154,6 +1166,10 @@ def _region_probability(
     review="locator_checked",
     relation="background",
     note="Locator read in the archived arXiv copy.",
+)
+@_scientific_method(
+    "uncertis.exact_likelihood_score_test",
+    operation="measurement.comparison.noninferiority_test",
 )
 def exact_likelihood_score_test(
     x_test: int,

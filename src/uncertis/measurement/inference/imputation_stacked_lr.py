@@ -614,6 +614,9 @@ def _require_well_conditioned(cov: tuple[tuple[float, ...], ...], name: str) -> 
 
 
 @_equation("EQ-MEAS-QC-102")
+@_scientific_method(
+    "uncertis.fit_common_mean", operation="measurement.inference.common_mean_fit"
+)
 def fit_common_mean(rows: Rows) -> CommonMeanFit:
     """Fit a multivariate normal sample, with and without a common mean.
 
@@ -787,6 +790,10 @@ def _wishart_precision(
     review="locator_checked",
     relation="background",
     note="Locator read in the archived arXiv copy.",
+)
+@_scientific_method(
+    "uncertis.impute_normal_rows",
+    operation="measurement.inference.multivariate_normal_imputation",
 )
 def impute_normal_rows(
     observed: Rows, n_missing: int, m: int, seed: int

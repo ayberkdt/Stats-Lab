@@ -463,6 +463,9 @@ def _scaled_or_refuse(value: float, exponent: int, name: str) -> float:
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )
+@_scientific_method(
+    "uncertis.catoni_mean", operation="stats.descriptive.sample_location"
+)
 def catoni_mean(
     values: Iterable[float],
     *,

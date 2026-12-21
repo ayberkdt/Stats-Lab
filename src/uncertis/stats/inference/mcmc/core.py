@@ -979,6 +979,9 @@ def _names(names: Sequence[str] | None, dimension: int) -> tuple[str, ...]:
     note="Locator read in the archived open-access copy (www.osti.gov).",
 )
 @_source("REF-ROBERT-CASELLA-2004", where="Section 7.5", relation="background")
+@_scientific_method(
+    "uncertis.random_walk_metropolis", operation="stats.mcmc.posterior_sampling"
+)
 def random_walk_metropolis(
     log_density: LogDensity,
     initial: Sequence[float] | Sequence[Sequence[float]],
@@ -1404,6 +1407,9 @@ def _potential_scale_reduction(chains: tuple[tuple[float, ...], ...]) -> float:
     ),
 )
 @_source("REF-GELMAN-RUBIN-1992", where=None, relation="background")
+@_scientific_method(
+    "uncertis.split_rhat", operation="stats.mcmc.convergence_diagnostics"
+)
 def split_rhat(chains: Sequence[Sequence[float]]) -> float:
     """Return the split potential scale reduction factor ``R-hat``.
 
@@ -1517,6 +1523,9 @@ def rank_normalized_rhat(chains: Sequence[Sequence[float]]) -> float:
     where="Section 3.2 (author manuscript)",
     review="locator_checked",
     relation="background",
+)
+@_scientific_method(
+    "uncertis.core.effective_sample_size", operation="stats.mcmc.effective_sample_size"
 )
 def effective_sample_size(
     chains: Sequence[Sequence[float]], *, split: bool = True
@@ -1694,6 +1703,9 @@ def _ess(checked: tuple[tuple[float, ...], ...]) -> float:
     review="locator_checked",
     relation="background",
 )
+@_scientific_method(
+    "uncertis.monte_carlo_standard_error", operation="stats.mcmc.monte_carlo_error"
+)
 def monte_carlo_standard_error(chains: Sequence[Sequence[float]]) -> float:
     """Return the Monte Carlo standard error of the posterior-mean estimate.
 
@@ -1753,6 +1765,9 @@ def _z_scale(
     where="Section 4.1 (author manuscript)",
     review="locator_checked",
     relation="background",
+)
+@_scientific_method(
+    "uncertis.bulk_effective_sample_size", operation="stats.mcmc.effective_sample_size"
 )
 def bulk_effective_sample_size(chains: Sequence[Sequence[float]]) -> float:
     """Return the bulk effective sample size of Vehtari et al. (2021).
@@ -1868,6 +1883,9 @@ def quantile_effective_sample_size(
     review="locator_checked",
     relation="background",
 )
+@_scientific_method(
+    "uncertis.tail_effective_sample_size", operation="stats.mcmc.effective_sample_size"
+)
 def tail_effective_sample_size(chains: Sequence[Sequence[float]]) -> float:
     """Return the tail effective sample size of Vehtari et al. (2021).
 
@@ -1968,6 +1986,9 @@ def mcse_quantile(chains: Sequence[Sequence[float]], probability: float) -> floa
     ),
 )
 @_source("REF-VEHTARI-ETAL-2021", where="Section 4.4", relation="background")
+@_scientific_method(
+    "uncertis.summarize_draws", operation="stats.mcmc.posterior_summary"
+)
 def summarize_draws(
     chains: Sequence[Sequence[float]],
     *,
@@ -2054,6 +2075,9 @@ def _format_items(items: Sequence[tuple[str, float]], digits: int) -> str:
     where="Sections 4.1–4.3 (author manuscript)",
     review="locator_checked",
     relation="background",
+)
+@_scientific_method(
+    "uncertis.convergence_warnings", operation="stats.mcmc.convergence_diagnostics"
 )
 def convergence_warnings(result: MCMCResult) -> tuple[str, ...]:
     """Check multi-chain draws against the recommendations of Vehtari et al.

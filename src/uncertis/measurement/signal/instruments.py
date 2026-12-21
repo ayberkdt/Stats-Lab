@@ -722,6 +722,10 @@ def _sample_deviation(values: Sequence[float], mean: float) -> float:
 
 
 @_equation("EQ-MEAS-INST-002")
+@_scientific_method(
+    "uncertis.resolution_assessment",
+    operation="measurement.quantization.averaging_assessment",
+)
 def resolution_assessment(
     readings: Sequence[float], step: float, *, min_codes: int = 3
 ) -> ResolutionAssessment:
@@ -1121,6 +1125,10 @@ def rotation_matrix(axis: Sequence[float], angle: float) -> Matrix3:
 
 
 @_equation("EQ-MEAS-INST-003")
+@_scientific_method(
+    "uncertis.small_angle_rotation",
+    operation="measurement.rotation.linearized_rotation",
+)
 def small_angle_rotation(angles: Sequence[float]) -> Matrix3:
     """Return the small-angle approximation ``I + [theta]_x`` of a rotation.
 

@@ -359,6 +359,10 @@ def d1_degrees_of_freedom(k: int, m: int, relative_increase: float) -> float:
 
 @_equation("EQ-MEAS-QC-030")
 @_source("REF-VAN-BUUREN-2018", where="Section 5.3.1", relation="background")
+@_scientific_method(
+    "uncertis.multivariate_wald_d1",
+    operation="measurement.inference.multiple_imputation_test",
+)
 def multivariate_wald_d1(
     pooled: VectorPooledEstimate,
     null_value: Sequence[float] | None = None,

@@ -192,6 +192,9 @@ class OperatorACriterion:
 )
 @_source("REF-HESTENES-STIEFEL-1952", where=None, relation="background")
 @_source("REF-HUTCHINSON-1989", where=None, relation="background")
+@_scientific_method(
+    "uncertis.operator_a_criterion", operation="measurement.design.a_criterion_estimate"
+)
 def operator_a_criterion(
     candidate_rows: Sequence[Sequence[float]],
     noise_variances: Sequence[float],
@@ -546,6 +549,9 @@ def _paired_se(first: Vector, second: Vector) -> float:
     note="Locator read in the archived arXiv copy.",
 )
 @_source("REF-HUTCHINSON-1989", where=None, relation="background")
+@_scientific_method(
+    "uncertis.greedy_operator_a_design", operation="measurement.design.sensor_selection"
+)
 def greedy_operator_a_design(
     candidate_rows: Sequence[Sequence[float]],
     noise_variances: Sequence[float],
@@ -756,6 +762,10 @@ def _noise_draw(stream: RandomStream, candidate: int, repeat: int) -> float:
 @_equation("EQ-DES-OPX-004")
 @_source("REF-ALEXANDERIAN-2021", where=None, relation="background")
 @_source("REF-KAIPIO-SOMERSALO-2007", where=None, relation="background")
+@_scientific_method(
+    "uncertis.sequential_linear_design",
+    operation="measurement.design.sequential_sensor_selection",
+)
 def sequential_linear_design(
     candidate_rows: Sequence[Sequence[float]],
     noise_variances: Sequence[float],
@@ -966,6 +976,9 @@ class DesignScenario:
         "local."
     ),
 )
+@_scientific_method(
+    "uncertis.jacobian_scenarios", operation="measurement.design.scenario_set"
+)
 def jacobian_scenarios(
     jacobian: Callable[[Vector], Sequence[Sequence[float]]],
     theta_samples: Sequence[Sequence[float]],
@@ -1131,6 +1144,9 @@ def _aggregate(
         "Discusses prior-averaged and robust design criteria over parameter "
         "uncertainty. The finite-scenario optimization is local."
     ),
+)
+@_scientific_method(
+    "uncertis.robust_linear_design", operation="measurement.design.robust_selection"
 )
 def robust_linear_design(
     scenarios: Sequence[DesignScenario],

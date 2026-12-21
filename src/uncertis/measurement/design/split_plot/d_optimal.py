@@ -143,6 +143,9 @@ def _check_plots(plots: Plots) -> int:
 
 
 @_equation("EQ-MEAS-DOE-080")
+@_scientific_method(
+    "uncertis.split_plot_model_matrix", operation="measurement.design.model_matrix"
+)
 def split_plot_model_matrix(
     runs: Sequence[Sequence[float]], model: str = "interactions"
 ) -> list[list[float]]:
@@ -249,6 +252,10 @@ def split_plot_information(
         "Gives the determinant of the residual-variance-scaled GLS information. "
         "The implementation computes its logarithm, preserving the ordering."
     ),
+)
+@_scientific_method(
+    "uncertis.split_plot_d_criterion",
+    operation="measurement.design.split_plot_criterion",
 )
 def split_plot_d_criterion(
     plots: Plots, ratio: float, model: str = "interactions"
@@ -391,6 +398,10 @@ def _exchange_once(
         "criterion. The finite-level updates, initializations and stopping rule "
         "are the package implementation."
     ),
+)
+@_scientific_method(
+    "uncertis.split_plot_coordinate_exchange",
+    operation="measurement.design.split_plot_exchange_search",
 )
 def split_plot_coordinate_exchange(
     plot_sizes: Sequence[int],

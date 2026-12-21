@@ -94,6 +94,7 @@ from dataclasses import dataclass
 from typing import Any, cast
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core._checks import positive_float as _positive
 from uncertis.core._dense import plain_dot as _dot
@@ -733,6 +734,9 @@ def _prepare(
     ),
 )
 @_source("REF-HAIRER-NORSETT-WANNER-1993", where="Section II.1", relation="background")
+@_scientific_method(
+    "uncertis.rk4_state_sensitivity", operation="numerics.ode.state_sensitivity"
+)
 def rk4_state_sensitivity(
     rhs: ParametricRhs,
     theta: Sequence[float],
@@ -975,6 +979,9 @@ def _screen_step(
     "REF-HAIRER-NORSETT-WANNER-1993",
     where="Sections II.1 and II.6",
     relation="background",
+)
+@_scientific_method(
+    "uncertis.rk4_event_sensitivity", operation="numerics.ode.event_sensitivity"
 )
 def rk4_event_sensitivity(
     rhs: ParametricRhs,

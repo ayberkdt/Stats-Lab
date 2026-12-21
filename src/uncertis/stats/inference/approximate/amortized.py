@@ -29,6 +29,7 @@ from dataclasses import dataclass
 from typing import Any
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import (
@@ -312,6 +313,10 @@ def _finite_vector(
     review="locator_checked",
     relation="background",
     note="Locator read in the archived arXiv copy.",
+)
+@_scientific_method(
+    "uncertis.fit_amortized_gaussian_posterior",
+    operation="stats.inference.amortized_posterior_fit",
 )
 def fit_amortized_gaussian_posterior(
     prior_sampler: PriorSampler,

@@ -219,6 +219,10 @@ def power_cost_matrix(
         "to the Euclidean metric."
     ),
 )
+@_scientific_method(
+    "uncertis.squared_euclidean_cost_matrix",
+    operation="stats.information.transport_cost_matrix",
+)
 def squared_euclidean_cost_matrix(
     source_points: Iterable[object], target_points: Iterable[object]
 ) -> Matrix:
@@ -764,6 +768,9 @@ def exact_transport(
     ),
 )
 @_source("REF-VILLANI-2009", where="Chapter 6", relation="background")
+@_scientific_method(
+    "uncertis.discrete_wasserstein", operation="stats.information.wasserstein_distance"
+)
 def discrete_wasserstein(
     source_points: Iterable[object],
     source_weights: Iterable[object],
@@ -887,6 +894,9 @@ def _logsumexp(values: Sequence[float]) -> float:
         "Gives alternating scalings and the equivalent stabilized log-domain "
         "updates."
     ),
+)
+@_scientific_method(
+    "uncertis.sinkhorn", operation="stats.information.entropic_transport"
 )
 def sinkhorn(
     source_weights: Iterable[object],
@@ -1162,6 +1172,9 @@ def _self_transport_cost(
         " and dual proxies. Neither is the debiased self-cost subtraction"
         " used here."
     ),
+)
+@_scientific_method(
+    "uncertis.sinkhorn_divergence", operation="stats.information.entropic_discrepancy"
 )
 def sinkhorn_divergence(
     source_points: Iterable[object],

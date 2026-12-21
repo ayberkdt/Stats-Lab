@@ -504,6 +504,10 @@ def _forward(
         "update."
     ),
 )
+@_scientific_method(
+    "uncertis.cubature_kalman_filter",
+    operation="measurement.estimation.state_filtering",
+)
 def cubature_kalman_filter(
     transition: Callable[[Vector], Sequence[float]],
     observe: Callable[[Vector], Sequence[float]],

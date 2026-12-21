@@ -790,6 +790,10 @@ class VelocityNetwork:
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )
+@_scientific_method(
+    "uncertis.flow_matching_loss_and_gradient",
+    operation="stats.generative.training_loss_gradient",
+)
 def flow_matching_loss_and_gradient(
     network: VelocityNetwork,
     parameters: Sequence[float],
@@ -1235,6 +1239,9 @@ class FlowMatchingFit:
     review="equation_read",
     relation="background",
     note="Locator read in the archived arXiv copy.",
+)
+@_scientific_method(
+    "uncertis.fit_flow_matching", operation="stats.generative.flow_matching_fit"
 )
 def fit_flow_matching(
     data: object,

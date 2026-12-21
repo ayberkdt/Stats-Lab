@@ -372,6 +372,9 @@ def solve_sde(
 @_equation("EQ-PROC-SDE-001")
 @_source("REF-HIGHAM-2001", where=None, relation="background")
 @_source("REF-KLOEDEN-PLATEN-1992", where="Section 10.2", relation="background")
+@_scientific_method(
+    "uncertis.euler_maruyama", operation="stats.processes.sde_path_simulation"
+)
 def euler_maruyama(
     sde: ScalarSDE,
     initial: float,
@@ -415,6 +418,9 @@ def euler_maruyama(
 @_equation("EQ-PROC-SDE-002")
 @_source("REF-HIGHAM-2001", where=None, relation="background")
 @_source("REF-KLOEDEN-PLATEN-1992", where="Section 10.3", relation="background")
+@_scientific_method(
+    "uncertis.milstein", operation="stats.processes.sde_path_simulation"
+)
 def milstein(
     sde: ScalarSDE,
     initial: float,

@@ -121,6 +121,9 @@ def _basis_values(x: float, t: Sequence[float], p: int) -> tuple[int, list[float
 
 @_equation("EQ-SMOOTH-001")
 @_source("REF-DE-BOOR-1972", where=None, relation="background")
+@_scientific_method(
+    "uncertis.bspline_basis", operation="stats.smoothing.bspline_basis_evaluation"
+)
 def bspline_basis(x: float, knots: Iterable[float], degree: int = 3) -> Vector:
     """Evaluate every B-spline ``B_{i,p}`` of a knot vector at one point.
 
@@ -160,6 +163,10 @@ def bspline_basis(x: float, knots: Iterable[float], degree: int = 3) -> Vector:
 @_equation("EQ-SMOOTH-001")
 @_source("REF-DE-BOOR-1972", where=None, relation="background")
 @_source("REF-EILERS-MARX-1996", where=None, relation="background")
+@_scientific_method(
+    "uncertis.bspline_design_matrix",
+    operation="stats.smoothing.bspline_basis_evaluation",
+)
 def bspline_design_matrix(
     points: Iterable[float], knots: Iterable[float], degree: int = 3
 ) -> Matrix:
@@ -561,6 +568,7 @@ def _origin_free_design(
     note="Locator read in the archived open-access copy (purehost.bath.ac.uk).",
 )
 @_source("REF-WOOD-2017", where="Chapters 5 and 6", relation="background")
+@_scientific_method("uncertis.fit_pspline", operation="stats.smoothing.pspline_fit")
 def fit_pspline(
     x: Iterable[float],
     y: Iterable[float],

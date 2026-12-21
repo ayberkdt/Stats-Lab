@@ -292,6 +292,10 @@ def staircase_step(
     where="Section 3, Method 1",
     relation="background",
 )
+@_scientific_method(
+    "uncertis.staircase_history",
+    operation="measurement.traceability.calibration_interval_history",
+)
 def staircase_history(
     deviations: Sequence[float],
     tolerance: float,

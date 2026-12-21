@@ -1375,6 +1375,9 @@ def _estimate(
     ),
 )
 @_source("REF-SCHWARZ-1978", where=None, relation="background")
+@_scientific_method(
+    "uncertis.fit_distribution", operation="stats.inference.parametric_fit"
+)
 def fit_distribution(
     values: Iterable[object],
     family: DistributionFamily,
@@ -1720,6 +1723,9 @@ def _resolve_candidates(
 @_source("REF-BURNHAM-ANDERSON-2002", where="Chapter 2", relation="background")
 @_source("REF-SCHWARZ-1978", where=None, relation="background")
 @_source("REF-STEPHENS-1974", where=None, relation="background")
+@_scientific_method(
+    "uncertis.select_distribution", operation="stats.inference.model_selection"
+)
 def select_distribution(
     values: Iterable[object],
     candidates: Sequence[DistributionFamily | str] | None = None,

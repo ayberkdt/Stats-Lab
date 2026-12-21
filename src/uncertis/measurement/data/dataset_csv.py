@@ -31,6 +31,7 @@ from pathlib import Path
 from typing import Any
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.evidence_records import (
     ObservationBatch,
@@ -723,6 +724,9 @@ def _check_named_columns(manifest: DatasetManifest, needed: Iterable[str]) -> No
     review="locator_checked",
     relation="background",
     note="Locator read in the archived open-access copy (nvlpubs.nist.gov).",
+)
+@_scientific_method(
+    "uncertis.read_dataset_csv", operation="measurement.data.dataset_ingestion"
 )
 def read_dataset_csv(
     manifest: DatasetManifest,

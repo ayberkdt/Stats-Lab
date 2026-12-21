@@ -24,6 +24,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
 from uncertis.numerics.linalg import householder_qr
@@ -191,6 +192,10 @@ def _full_rank_about(
     ),
 )
 @_source("REF-NIST-STRD-LLS", where=None, relation="background")
+@_scientific_method(
+    "uncertis.polynomial_calibration",
+    operation="measurement.calibration.calibration_curve_fit",
+)
 def polynomial_calibration(
     x: Sequence[float],
     z: Sequence[float],

@@ -325,6 +325,9 @@ def _search(
 
 @_equation("EQ-MEAS-SIG-073")
 @_equation("EQ-MEAS-SIG-074")
+@_scientific_method(
+    "uncertis.select_arx_order", operation="measurement.dynamics.model_order_selection"
+)
 def select_arx_order(
     y: Sequence[float],
     u: Sequence[float],
@@ -374,6 +377,10 @@ def select_arx_order(
 
 @_equation("EQ-MEAS-SIG-073")
 @_equation("EQ-MEAS-SIG-074")
+@_scientific_method(
+    "uncertis.select_armax_order",
+    operation="measurement.dynamics.model_order_selection",
+)
 def select_armax_order(
     y: Sequence[float],
     u: Sequence[float],

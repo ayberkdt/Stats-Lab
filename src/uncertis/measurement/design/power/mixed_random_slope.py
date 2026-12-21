@@ -296,6 +296,10 @@ def random_slope_information(
 
 
 @_equation("EQ-MEAS-PLAN-093")
+@_scientific_method(
+    "uncertis.random_slope_contrast_variance",
+    operation="measurement.design.contrast_variance",
+)
 def random_slope_contrast_variance(
     sizes_control: Sequence[int],
     sizes_treated: Sequence[int],
@@ -493,6 +497,10 @@ def _known_analysis(
 @_equation("EQ-MEAS-PLAN-010")
 @_equation("EQ-MEAS-PLAN-093")
 @_equation("EQ-MEAS-PLAN-094")
+@_scientific_method(
+    "uncertis.simulate_random_slope_power",
+    operation="measurement.design.mixed_model_power",
+)
 def simulate_random_slope_power(
     sizes_control: Sequence[int],
     sizes_treated: Sequence[int],

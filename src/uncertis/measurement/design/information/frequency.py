@@ -540,6 +540,9 @@ class InputSpectrum:
 
 
 @_equation("EQ-MEAS-DES-070")
+@_scientific_method(
+    "uncertis.arma_input", operation="measurement.design.input_signal_construction"
+)
 def arma_input(
     name: str,
     power: float,
@@ -576,6 +579,9 @@ def arma_input(
 
 
 @_equation("EQ-MEAS-DES-070")
+@_scientific_method(
+    "uncertis.multisine_input", operation="measurement.design.input_signal_construction"
+)
 def multisine_input(
     name: str, power: float, frequencies: Sequence[float]
 ) -> InputSpectrum:
@@ -1185,6 +1191,10 @@ def convergence_gaps(
 
 
 @_equation("EQ-MEAS-DES-075")
+@_scientific_method(
+    "uncertis.multisine_frequency_sets",
+    operation="measurement.design.multisine_frequency_selection",
+)
 def multisine_frequency_sets(
     grid: Sequence[float], lines: int
 ) -> tuple[tuple[float, ...], ...]:

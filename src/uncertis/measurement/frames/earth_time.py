@@ -241,6 +241,9 @@ def tdb_minus_tt(centuries: float) -> float:
 
 
 @_equation("EQ-MEAS-TIME-020")
+@_scientific_method(
+    "uncertis.tdb_minus_tt_at", operation="measurement.time.tdb_minus_tt"
+)
 def tdb_minus_tt_at(tt: TimeStamp) -> float:
     """Return ``TDB - TT`` in seconds at a TT timestamp.
 
@@ -547,6 +550,10 @@ def ut2_minus_ut1(t_besselian: float) -> float:
 
 @_equation("EQ-MEAS-TIME-022")
 @_source("REF-IERS-BULLETIN-A-2026-11-26", where=None, relation="background")
+@_scientific_method(
+    "uncertis.bulletin_a_ut1_minus_utc",
+    operation="measurement.time.ut1_minus_utc_prediction",
+)
 def bulletin_a_ut1_minus_utc(
     mjd: float, parameters: BulletinAPrediction = BULLETIN_A_PREDICTION
 ) -> float:
@@ -686,6 +693,7 @@ class Ut1Epoch:
         "from J2000.0."
     ),
 )
+@_scientific_method("uncertis.ut1_epoch", operation="measurement.time.utc_to_ut1")
 def ut1_epoch(calendar: UtcCalendar, ut1_minus_utc: float) -> Ut1Epoch:
     """Return the UT1 instant of a UTC reading and a value of ``UT1 - UTC``.
 
@@ -964,6 +972,9 @@ class EarthTimeChain:
 @_equation("EQ-MEAS-TIME-021")
 @_equation("EQ-MEAS-TIME-023")
 @_equation("EQ-MEAS-TIME-026")
+@_scientific_method(
+    "uncertis.utc_to_earth_time", operation="measurement.time.earth_time_chain"
+)
 def utc_to_earth_time(
     calendar: UtcCalendar,
     ut1_table: Ut1UtcTable,

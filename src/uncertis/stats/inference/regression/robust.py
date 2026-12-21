@@ -103,6 +103,7 @@ def _check_psi(psi: object, tuning: object) -> tuple[PsiFunction, float]:
 @_source("REF-BEATON-TUKEY-1974", where=None, relation="background")
 @_source("REF-HUBER-1964", where=None, relation="background")
 @_source("REF-MARONNA-MARTIN-YOHAI-2006", where=None, relation="background")
+@_scientific_method("uncertis.psi_function", operation="stats.robust.psi_score")
 def psi_function(
     value: float, *, psi: PsiFunction = "huber", tuning: float | None = None
 ) -> float:
@@ -474,6 +475,9 @@ def _inverse(matrix: Matrix) -> Matrix:
 @_source("REF-BEATON-TUKEY-1974", where=None, relation="background")
 @_source("REF-HUBER-1981", where=None, relation="background")
 @_source("REF-MARONNA-MARTIN-YOHAI-2006", where=None, relation="background")
+@_scientific_method(
+    "uncertis.fit_robust_linear_model", operation="stats.regression.robust_linear_fit"
+)
 def fit_robust_linear_model(
     design: DesignMatrix | Iterable[Iterable[object]],
     response: Iterable[object],

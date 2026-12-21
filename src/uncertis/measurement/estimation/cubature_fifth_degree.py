@@ -182,6 +182,9 @@ def _points(mean: Vector, covariance: Matrix, rule: FifthDegreeRule) -> list[Vec
 
 
 @_equation("EQ-MEAS-FUS-052")
+@_scientific_method(
+    "uncertis.cubature5_expectation", operation="uq.propagation.gaussian_expectation"
+)
 def cubature5_expectation(
     g: Callable[[Vector], Sequence[float]],
     mean: Sequence[float],
@@ -389,6 +392,10 @@ def _forward(
         "cubature. It does not provide this fifth-degree point rule."
     ),
 )
+@_scientific_method(
+    "uncertis.cubature5_kalman_filter",
+    operation="measurement.estimation.state_filtering",
+)
 def cubature5_kalman_filter(
     transition: Callable[[Vector], Sequence[float]],
     observe: Callable[[Vector], Sequence[float]],
@@ -448,6 +455,10 @@ def cubature5_kalman_filter(
         "Gives the additive Gaussian smoothing recurrence. This fifth-degree "
         "rule is separately sourced."
     ),
+)
+@_scientific_method(
+    "uncertis.cubature5_rts_smoother",
+    operation="measurement.estimation.state_smoothing",
 )
 def cubature5_rts_smoother(
     transition: Callable[[Vector], Sequence[float]],

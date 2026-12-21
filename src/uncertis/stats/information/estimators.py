@@ -175,6 +175,10 @@ def _log_unit_ball_volume(dimension: int, metric: str) -> float:
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )
+@_scientific_method(
+    "uncertis.kozachenko_leonenko_entropy",
+    operation="stats.information.differential_entropy_estimate",
+)
 def kozachenko_leonenko_entropy(
     samples: Iterable[object],
     *,

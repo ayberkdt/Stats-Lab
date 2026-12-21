@@ -650,6 +650,10 @@ _GUIDANCE = {
 
 
 @_equation("EQ-MEAS-INT-009")
+@_scientific_method(
+    "uncertis.interpretation_report",
+    operation="measurement.interpretation.record_report",
+)
 def interpretation_report(record: InterpretationRecord) -> str:
     """Return a Markdown report generated from an interpretation record.
 

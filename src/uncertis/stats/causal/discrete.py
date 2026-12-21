@@ -853,6 +853,10 @@ class AdjustmentComparison:
 @_equation("EQ-CAUSAL-ADJ-001")
 @_source("REF-HERNAN-ROBINS-2020", where="Chapter 2", relation="background")
 @_source("REF-PEARL-2009", where="Section 6.1", relation="background")
+@_scientific_method(
+    "uncertis.compare_naive_and_adjusted",
+    operation="stats.causal.adjustment_comparison",
+)
 def compare_naive_and_adjusted(
     joint: JointTable,
     treatment: str,

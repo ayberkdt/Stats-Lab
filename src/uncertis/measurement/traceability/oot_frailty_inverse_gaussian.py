@@ -253,6 +253,10 @@ def _pieces(k: int, theta: float, s: float) -> tuple[float, float, float]:
 
 
 @_equation("EQ-MEAS-TRC-120")
+@_scientific_method(
+    "uncertis.inverse_gaussian_frailty_moment",
+    operation="stats.distribution.frailty_laplace_moment",
+)
 def inverse_gaussian_frailty_moment(s: float, theta: float, order: int = 0) -> float:
     """Return ``E[Z^k exp(-s Z)]`` for an inverse Gaussian ``Z``.
 
@@ -478,6 +482,10 @@ def _total_ig(
 
 @_equation("EQ-MEAS-TRC-030")
 @_equation("EQ-MEAS-TRC-121")
+@_scientific_method(
+    "uncertis.inverse_gaussian_frailty_loglikelihood",
+    operation="measurement.traceability.frailty_marginal_loglikelihood",
+)
 def inverse_gaussian_frailty_loglikelihood(
     groups: Sequence[Sequence[IntervalOotRecord]],
     eta: float,
@@ -521,6 +529,10 @@ def inverse_gaussian_frailty_loglikelihood(
 
 
 @_equation("EQ-MEAS-TRC-121")
+@_scientific_method(
+    "uncertis.inverse_gaussian_frailty_scores",
+    operation="measurement.traceability.frailty_likelihood_scores",
+)
 def inverse_gaussian_frailty_scores(
     groups: Sequence[Sequence[IntervalOotRecord]],
     eta: float,
@@ -921,6 +933,10 @@ def _boundary_slope(
 
 @_equation("EQ-MEAS-TRC-121")
 @_equation("EQ-MEAS-TRC-122")
+@_scientific_method(
+    "uncertis.fit_inverse_gaussian_frailty",
+    operation="measurement.traceability.frailty_likelihood_fit",
+)
 def fit_inverse_gaussian_frailty(
     groups: Sequence[Sequence[IntervalOotRecord]],
     *,
@@ -1281,6 +1297,10 @@ def _total_cov(
 
 @_equation("EQ-MEAS-TRC-070")
 @_equation("EQ-MEAS-TRC-124")
+@_scientific_method(
+    "uncertis.gamma_frailty_covariate_loglikelihood",
+    operation="measurement.traceability.frailty_marginal_loglikelihood",
+)
 def gamma_frailty_covariate_loglikelihood(
     groups: Sequence[Sequence[IntervalOotRecord]],
     covariates: Sequence[float],
@@ -1327,6 +1347,10 @@ def gamma_frailty_covariate_loglikelihood(
 
 
 @_equation("EQ-MEAS-TRC-124")
+@_scientific_method(
+    "uncertis.gamma_frailty_covariate_scores",
+    operation="measurement.traceability.frailty_likelihood_scores",
+)
 def gamma_frailty_covariate_scores(
     groups: Sequence[Sequence[IntervalOotRecord]],
     covariates: Sequence[float],
@@ -1490,6 +1514,10 @@ class GammaFrailtyCovariateFit:
 
 
 @_equation("EQ-MEAS-TRC-124")
+@_scientific_method(
+    "uncertis.fit_gamma_frailty_covariate",
+    operation="measurement.traceability.frailty_likelihood_fit",
+)
 def fit_gamma_frailty_covariate(
     groups: Sequence[Sequence[IntervalOotRecord]],
     covariates: Sequence[float],

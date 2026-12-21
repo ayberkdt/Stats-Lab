@@ -257,6 +257,10 @@ class NormalMeanPriors:
 
 @_equation("EQ-MEAS-PLAN-018")
 @_source("REF-OHAGAN-STEVENS-CAMPBELL-2005", where=None, relation="background")
+@_scientific_method(
+    "uncertis.posterior_probability_assurance",
+    operation="measurement.design.assurance_probability",
+)
 def posterior_probability_assurance(
     priors: NormalMeanPriors,
     n: int,
@@ -512,6 +516,10 @@ def _bayes_loss(
 
 @_equation("EQ-MEAS-PLAN-020")
 @_source("REF-RAIFFA-SCHLAIFER-1961", where=None, relation="background")
+@_scientific_method(
+    "uncertis.decision_loss_assurance",
+    operation="measurement.design.assurance_probability",
+)
 def decision_loss_assurance(
     priors: NormalMeanPriors,
     n: int,
@@ -651,6 +659,10 @@ def _simulate(
 
 
 @_equation("EQ-MEAS-PLAN-018")
+@_scientific_method(
+    "uncertis.monte_carlo_posterior_probability_assurance",
+    operation="measurement.design.assurance_probability",
+)
 def monte_carlo_posterior_probability_assurance(
     priors: NormalMeanPriors,
     n: int,
@@ -707,6 +719,10 @@ def monte_carlo_posterior_probability_assurance(
 
 
 @_equation("EQ-MEAS-PLAN-020")
+@_scientific_method(
+    "uncertis.monte_carlo_decision_loss_assurance",
+    operation="measurement.design.assurance_probability",
+)
 def monte_carlo_decision_loss_assurance(
     priors: NormalMeanPriors,
     n: int,
@@ -920,6 +936,10 @@ def assurance_sample_size(
 
 @_equation("EQ-MEAS-PLAN-018")
 @_equation("EQ-MEAS-PLAN-021")
+@_scientific_method(
+    "uncertis.posterior_probability_sample_size",
+    operation="measurement.design.assurance_sample_size",
+)
 def posterior_probability_sample_size(
     priors: NormalMeanPriors,
     target: float,
@@ -959,6 +979,9 @@ def posterior_probability_sample_size(
 
 @_equation("EQ-MEAS-PLAN-019")
 @_equation("EQ-MEAS-PLAN-021")
+@_scientific_method(
+    "uncertis.width_sample_size", operation="measurement.design.assurance_sample_size"
+)
 def width_sample_size(
     priors: NormalMeanPriors,
     max_width: float,
@@ -999,6 +1022,10 @@ def width_sample_size(
 
 @_equation("EQ-MEAS-PLAN-019")
 @_equation("EQ-MEAS-PLAN-021")
+@_scientific_method(
+    "uncertis.unknown_variance_width_sample_size",
+    operation="measurement.design.assurance_sample_size",
+)
 def unknown_variance_width_sample_size(
     sigma: float,
     max_width: float,
@@ -1036,6 +1063,10 @@ def unknown_variance_width_sample_size(
 
 @_equation("EQ-MEAS-PLAN-020")
 @_equation("EQ-MEAS-PLAN-021")
+@_scientific_method(
+    "uncertis.decision_loss_sample_size",
+    operation="measurement.design.assurance_sample_size",
+)
 def decision_loss_sample_size(
     priors: NormalMeanPriors,
     target: float,

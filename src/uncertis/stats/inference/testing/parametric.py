@@ -404,6 +404,9 @@ def _varying_sample(values: Iterable[object], name: str) -> tuple[float, ...]:
     ),
 )
 @_source("REF-STUDENT-1908", where=None, relation="background")
+@_scientific_method(
+    "uncertis.one_sample_t_test", operation="stats.inference.mean_t_test"
+)
 def one_sample_t_test(
     values: Iterable[object],
     *,
@@ -459,6 +462,7 @@ def one_sample_t_test(
     ),
 )
 @_source("REF-STUDENT-1908", where=None, relation="background")
+@_scientific_method("uncertis.paired_t_test", operation="stats.inference.mean_t_test")
 def paired_t_test(
     first: Iterable[object],
     second: Iterable[object],
@@ -595,6 +599,9 @@ def _two_sample_parts(
     ),
 )
 @_source("REF-WELCH-1947", where=None, relation="background")
+@_scientific_method(
+    "uncertis.two_sample_t_test", operation="stats.inference.mean_difference_t_test"
+)
 def two_sample_t_test(
     first: Iterable[object],
     second: Iterable[object],
@@ -1348,6 +1355,9 @@ def _binomial_pmf(k: int, n: int, p: float) -> float:
         "minimum-likelihood ordering differs from the paper's central interval "
         "construction."
     ),
+)
+@_scientific_method(
+    "uncertis.binomial_test", operation="stats.inference.proportion_exact_test"
 )
 def binomial_test(
     successes: int,

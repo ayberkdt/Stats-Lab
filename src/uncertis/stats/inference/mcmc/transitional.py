@@ -873,6 +873,9 @@ def _prior_probabilities(
 @_equation("EQ-INF-TMCMC-005")
 @_source("REF-BECK-YUEN-2004", where=None, relation="background")
 @_source("REF-KASS-RAFTERY-1995", where=None, relation="background")
+@_scientific_method(
+    "uncertis.model_class_selection", operation="stats.inference.model_selection"
+)
 def model_class_selection(
     evidences: Mapping[str, float | TMCMCResult],
     prior_probabilities: Mapping[str, float] | Sequence[float] | None = None,
@@ -993,6 +996,10 @@ class ModelAveragedPredictive:
 @_equation("EQ-INF-TMCMC-007")
 @_source("REF-BECK-YUEN-2004", where=None, relation="background")
 @_source("REF-HOETING-ETAL-1999", where=None, relation="background")
+@_scientific_method(
+    "uncertis.model_averaged_predictive",
+    operation="stats.inference.model_averaged_prediction",
+)
 def model_averaged_predictive(
     results: Mapping[str, TMCMCResult],
     predictors: Mapping[str, PredictiveSampler],
@@ -1290,6 +1297,10 @@ def _log_normal_density(x: float, mean: float, std: float) -> float:
         "custom calibration hierarchy and transitional Monte Carlo are "
         "separate."
     ),
+)
+@_scientific_method(
+    "uncertis.hierarchical_calibration",
+    operation="stats.inference.parameter_calibration",
 )
 def hierarchical_calibration(
     test_log_likelihoods: Sequence[LogDensity],

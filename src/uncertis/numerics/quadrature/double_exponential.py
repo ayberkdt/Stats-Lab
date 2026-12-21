@@ -232,6 +232,9 @@ def tanh_sinh(
 
 
 @_source("REF-TAKAHASI-MORI-1974", where=None, relation="background")
+@_scientific_method(
+    "uncertis.warn_if_unreliable", operation="numerics.quadrature.convergence_warning"
+)
 def warn_if_unreliable(
     result: DEQuadrature, what: str, *, stacklevel: int = 3
 ) -> float:
@@ -369,6 +372,10 @@ def tanh_sinh_pieces(
 
 
 @_source("REF-TAKAHASI-MORI-1974", where=None, relation="background")
+@_scientific_method(
+    "uncertis.sign_change_points",
+    operation="numerics.quadrature.sign_change_breakpoints",
+)
 def sign_change_points(
     function: Callable[[float, float], float],
     *,

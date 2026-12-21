@@ -323,6 +323,9 @@ def gamma_entropy(
         "used for beta entropy."
     ),
 )
+@_scientific_method(
+    "uncertis.beta_entropy", operation="stats.information.continuous_entropy"
+)
 def beta_entropy(alpha: float, beta: float, *, unit: InformationUnit = "nats") -> float:
     """Return the ``Beta(a, b)`` entropy.
 
@@ -435,6 +438,9 @@ def gev_entropy(sigma: float, xi: float, *, unit: InformationUnit = "nats") -> f
 @_equation("EQ-INFO-DH-004")
 @_equation("EQ-INFO-DH-005")
 @_source("REF-COVER-THOMAS-2006", where="Chapter 8", relation="background")
+@_scientific_method(
+    "uncertis.differential_entropy", operation="stats.information.continuous_entropy"
+)
 def differential_entropy(law: object, *, unit: InformationUnit = "nats") -> float:
     """Return the closed-form differential entropy of a supported law.
 
@@ -557,6 +563,10 @@ def kl_normal(
         "Gives positive-definite factors and triangular solves used in the "
         "divergence evaluation. The Gaussian divergence identity is separate."
     ),
+)
+@_scientific_method(
+    "uncertis.kl_multivariate_normal",
+    operation="stats.information.divergence_between_laws",
 )
 def kl_multivariate_normal(
     mean0: Iterable[object],

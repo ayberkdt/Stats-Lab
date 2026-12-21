@@ -27,6 +27,7 @@ from collections.abc import Iterable, Mapping
 from fractions import Fraction
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis.core.seed_lineage import SeedLineage
 from uncertis.measurement.data.dataset_csv import OK, IngestTable
 from uncertis.measurement.data.dataset_manifest import SplitDeclaration
@@ -35,6 +36,7 @@ __all__ = ["assign_rows", "plan_unit_split", "table_units", "verify_split_plan"]
 
 
 @_equation("EQ-MEAS-OBS-006")
+@_scientific_method("uncertis.table_units", operation="measurement.data.unit_listing")
 def table_units(table: IngestTable, unit_column: str) -> tuple[str, ...]:
     """Return the distinct units of a column, sorted.
 
@@ -104,6 +106,9 @@ def _counts(fractions: Mapping[str, float], n: int) -> dict[str, int]:
 
 
 @_equation("EQ-MEAS-OBS-006")
+@_scientific_method(
+    "uncertis.plan_unit_split", operation="measurement.data.unit_split_planning"
+)
 def plan_unit_split(
     split_id: str,
     units: Iterable[str],
@@ -161,6 +166,9 @@ def plan_unit_split(
 
 
 @_equation("EQ-MEAS-OBS-006")
+@_scientific_method(
+    "uncertis.verify_split_plan", operation="measurement.data.unit_split_planning"
+)
 def verify_split_plan(declaration: SplitDeclaration) -> None:
     """Check that a declaration is what the planner gives for its inputs.
 
@@ -194,6 +202,9 @@ def verify_split_plan(declaration: SplitDeclaration) -> None:
 
 
 @_equation("EQ-MEAS-OBS-006")
+@_scientific_method(
+    "uncertis.assign_rows", operation="measurement.data.unit_split_assignment"
+)
 def assign_rows(
     table: IngestTable, declaration: SplitDeclaration
 ) -> dict[str, tuple[str, ...]]:

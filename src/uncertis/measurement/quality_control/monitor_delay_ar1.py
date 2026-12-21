@@ -47,6 +47,7 @@ import math
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis.core import require_finite_real
 from uncertis.core._checks import count_at_least as _check_count
 from uncertis.numerics.linalg.dense import lu_solve_probability_scale
@@ -737,6 +738,9 @@ def _check_cusum(k: float, h: float) -> tuple[float, float]:
 
 @_equation("EQ-MEAS-QC-050")
 @_equation("EQ-MEAS-QC-052")
+@_scientific_method(
+    "uncertis.ewma_delay_ar1", operation="measurement.quality_control.detection_delay"
+)
 def ewma_delay_ar1(
     smoothing: float,
     width: float,
@@ -798,6 +802,9 @@ def ewma_delay_ar1(
 
 
 @_equation("EQ-MEAS-QC-050")
+@_scientific_method(
+    "uncertis.ewma_arl_ar1", operation="measurement.quality_control.average_run_length"
+)
 def ewma_arl_ar1(
     smoothing: float,
     width: float,
@@ -849,6 +856,10 @@ def ewma_arl_ar1(
 
 @_equation("EQ-MEAS-QC-050")
 @_equation("EQ-MEAS-QC-052")
+@_scientific_method(
+    "uncertis.cusum_delay_ar1",
+    operation="measurement.quality_control.cusum_detection_performance",
+)
 def cusum_delay_ar1(
     k: float,
     h: float,
@@ -905,6 +916,10 @@ def cusum_delay_ar1(
 
 
 @_equation("EQ-MEAS-QC-050")
+@_scientific_method(
+    "uncertis.cusum_arl_ar1",
+    operation="measurement.quality_control.cusum_detection_performance",
+)
 def cusum_arl_ar1(
     k: float,
     h: float,
@@ -1005,6 +1020,10 @@ def _residual_problem(prob: _Problem) -> _Problem:
 
 
 @_equation("EQ-MEAS-QC-053")
+@_scientific_method(
+    "uncertis.ewma_residual_delay",
+    operation="measurement.quality_control.detection_delay",
+)
 def ewma_residual_delay(
     smoothing: float,
     width: float,
@@ -1064,6 +1083,10 @@ def ewma_residual_delay(
 
 
 @_equation("EQ-MEAS-QC-053")
+@_scientific_method(
+    "uncertis.cusum_residual_delay",
+    operation="measurement.quality_control.detection_delay",
+)
 def cusum_residual_delay(
     k: float,
     h: float,

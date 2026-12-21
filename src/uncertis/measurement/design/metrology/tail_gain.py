@@ -246,6 +246,10 @@ def _quadratic(matrix: Matrix, a: Vector) -> float:
         "numerical integral are local."
     ),
 )
+@_scientific_method(
+    "uncertis.tail_event_information_gain",
+    operation="measurement.design.tail_event_gain",
+)
 def tail_event_information_gain(
     problem: MeasurementAwareDesignProblem,
     design: Sequence[object] | ExactDesign,
@@ -357,6 +361,9 @@ class TailGainEstimate:
     ),
 )
 @_source("REF-RYAN-2003", where=None, relation="background")
+@_scientific_method(
+    "uncertis.nested_tail_event_gain", operation="measurement.design.tail_event_gain"
+)
 def nested_tail_event_gain(
     problem: MeasurementAwareDesignProblem,
     design: Sequence[object] | ExactDesign,
@@ -815,6 +822,10 @@ def _indices(problem: NonlinearForwardProblem, design: object) -> list[int]:
 
 @_equation("EQ-MEAS-DES-123")
 @_source("REF-FEDOROV-1972", where=None, relation="background")
+@_scientific_method(
+    "uncertis.local_design_criterion",
+    operation="measurement.design.nonlinear_criterion",
+)
 def local_design_criterion(
     problem: NonlinearForwardProblem,
     design: Sequence[object] | ExactDesign,
@@ -897,6 +908,10 @@ def _prior_draws(
     ),
 )
 @_source("REF-FEDOROV-1972", where=None, relation="background")
+@_scientific_method(
+    "uncertis.pseudo_bayesian_design_criterion",
+    operation="measurement.design.nonlinear_criterion",
+)
 def pseudo_bayesian_design_criterion(
     problem: NonlinearForwardProblem,
     design: Sequence[object] | ExactDesign,
@@ -1016,6 +1031,10 @@ def _build_context(
     ),
 )
 @_source("REF-FEDOROV-1972", where=None, relation="background")
+@_scientific_method(
+    "uncertis.nonlinear_exchange_design",
+    operation="measurement.design.nonlinear_exchange",
+)
 def nonlinear_exchange_design(
     problem: NonlinearForwardProblem,
     runs: int,
@@ -1109,6 +1128,10 @@ def nonlinear_exchange_design(
 
 @_equation("EQ-MEAS-DES-123")
 @_source("REF-FEDOROV-1972", where=None, relation="background")
+@_scientific_method(
+    "uncertis.enumerate_nonlinear_design",
+    operation="measurement.design.nonlinear_exchange",
+)
 def enumerate_nonlinear_design(
     problem: NonlinearForwardProblem,
     runs: int,

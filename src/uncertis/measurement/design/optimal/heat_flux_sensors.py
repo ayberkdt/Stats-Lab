@@ -427,6 +427,9 @@ def build_ihcp_design_problem(
 
 @_equation("EQ-DES-IHCPD-001")
 @_equation("EQ-INV-IHCP-010")
+@_scientific_method(
+    "uncertis.ihcp_problem_with", operation="measurement.design.problem_variant"
+)
 def ihcp_problem_with(
     problem: IHCPDesignProblem,
     *,
@@ -1053,6 +1056,9 @@ class IHCPDepthStudyRow:
 
 @_equation("EQ-DES-IHCPD-004")
 @_source("REF-ALEXANDERIAN-2021", where=None, relation="background")
+@_scientific_method(
+    "uncertis.optimal_depth_study", operation="measurement.design.depth_grid_study"
+)
 def optimal_depth_study(
     problem: IHCPDesignProblem,
     sizes: Sequence[int],
@@ -1297,6 +1303,10 @@ def sensor_frequency_profile(
 
 
 @_equation("EQ-DES-IHCPD-006")
+@_scientific_method(
+    "uncertis.depth_frequency_study",
+    operation="measurement.design.sensor_frequency_profile",
+)
 def depth_frequency_study(
     problem: IHCPDesignProblem,
 ) -> tuple[IHCPFrequencyProfile, ...]:

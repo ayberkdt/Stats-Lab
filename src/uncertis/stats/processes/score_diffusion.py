@@ -1036,6 +1036,9 @@ class TrainedScore:
     note="Locator read in the archived arXiv copy.",
 )
 @_source("REF-VINCENT-2011", where=None, relation="background")
+@_scientific_method(
+    "uncertis.train_score_network", operation="stats.processes.score_network_fit"
+)
 def train_score_network(
     sde: ForwardSDE,
     data: Sequence[float | Sequence[float]],
@@ -1382,6 +1385,9 @@ def _reverse_step(
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )
+@_scientific_method(
+    "uncertis.reverse_sde_sample", operation="stats.processes.score_diffusion_sample"
+)
 def reverse_sde_sample(
     sde: ForwardSDE,
     score: ScoreFunction,
@@ -1692,6 +1698,10 @@ def probability_flow_map(
     review="locator_checked",
     relation="background",
     note="Locator read in the archived arXiv copy.",
+)
+@_scientific_method(
+    "uncertis.probability_flow_sample",
+    operation="stats.processes.score_diffusion_sample",
 )
 def probability_flow_sample(
     sde: ForwardSDE,

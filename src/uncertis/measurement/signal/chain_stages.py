@@ -1228,6 +1228,10 @@ def as_extended(chain: MeasurementChain) -> ExtendedMeasurementChain:
 
 
 @_equation("EQ-MEAS-INST-009")
+@_scientific_method(
+    "uncertis.exact_log_likelihood",
+    operation="measurement.signal.chain_exact_log_likelihood",
+)
 def exact_log_likelihood(
     chain: MeasurementChain,
     observed: Sequence[float],

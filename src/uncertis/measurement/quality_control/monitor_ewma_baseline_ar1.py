@@ -199,6 +199,9 @@ def ewma_ar1_variance(smoothing: float, phi: float, t: int | None = None) -> flo
 
 
 @_equation("EQ-MEAS-QC-091")
+@_scientific_method(
+    "uncertis.ewma_peak", operation="measurement.quality_control.path_peak_statistic"
+)
 def ewma_peak(z: Sequence[float], smoothing: float) -> float:
     """Largest ``|y_t|`` reached by the EWMA statistic over a path.
 
@@ -255,6 +258,10 @@ def _peak(z: Sequence[float], lam: float) -> float:
 
 
 @_equation("EQ-MEAS-QC-091")
+@_scientific_method(
+    "uncertis.known_parameter_ewma_limit",
+    operation="measurement.quality_control.false_alarm_limit",
+)
 def known_parameter_ewma_limit(
     phi: float,
     smoothing: float,
@@ -299,6 +306,10 @@ def known_parameter_ewma_limit(
 
 
 @_equation("EQ-MEAS-QC-091")
+@_scientific_method(
+    "uncertis.known_ewma_limit_table",
+    operation="measurement.quality_control.limit_table",
+)
 def known_ewma_limit_table(
     phis: Sequence[float],
     smoothing: float,
@@ -343,6 +354,10 @@ def known_ewma_limit_table(
 
 
 @_equation("EQ-MEAS-QC-091")
+@_scientific_method(
+    "uncertis.ewma_false_alarm_probability",
+    operation="measurement.quality_control.false_alarm_probability",
+)
 def ewma_false_alarm_probability(
     phi: float,
     smoothing: float,
@@ -689,6 +704,9 @@ class EwmaLimitCurve:
 
 
 @_equation("EQ-MEAS-QC-092")
+@_scientific_method(
+    "uncertis.ewma_limit_curve", operation="measurement.quality_control.limit_table"
+)
 def ewma_limit_curve(
     n: int,
     smoothing: float,
@@ -832,6 +850,10 @@ class EstimatedEwmaChart:
 
 @_equation("EQ-MEAS-QC-074")
 @_equation("EQ-MEAS-QC-092")
+@_scientific_method(
+    "uncertis.estimated_ewma_chart",
+    operation="measurement.quality_control.baseline_limit_design",
+)
 def estimated_ewma_chart(
     baseline: Sequence[float],
     smoothing: float,

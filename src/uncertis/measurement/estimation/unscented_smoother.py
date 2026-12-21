@@ -430,6 +430,10 @@ def _update(
         "cross-covariance."
     ),
 )
+@_scientific_method(
+    "uncertis.unscented_rts_smoother",
+    operation="measurement.fusion.fixed_interval_smoothing",
+)
 def unscented_rts_smoother(
     transition: Callable[[Vector], Sequence[float]],
     observe: Callable[[Vector], Sequence[float]],

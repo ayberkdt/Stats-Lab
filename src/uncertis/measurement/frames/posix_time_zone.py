@@ -159,6 +159,10 @@ def _civil_from_days(days: int) -> tuple[int, int, int]:
 
 
 @_equation("EQ-MEAS-TIME-073")
+@_scientific_method(
+    "uncertis.unix_seconds_from_civil",
+    operation="measurement.time.posix_civil_conversion",
+)
 def unix_seconds_from_civil(
     year: int, month: int, day: int, hour: int = 0, minute: int = 0, second: int = 0
 ) -> int:
@@ -188,6 +192,10 @@ def unix_seconds_from_civil(
 
 
 @_equation("EQ-MEAS-TIME-073")
+@_scientific_method(
+    "uncertis.civil_from_unix_seconds",
+    operation="measurement.time.posix_civil_conversion",
+)
 def civil_from_unix_seconds(seconds: int) -> tuple[int, int, int, int, int, int]:
     """Return the civil fields of POSIX seconds read as UTC.
 
@@ -992,6 +1000,9 @@ def parse_posix_tz(text: str) -> PosixTimeZone:
 
 
 @_equation("EQ-MEAS-TIME-075")
+@_scientific_method(
+    "uncertis.local_to_utc", operation="measurement.time.local_reading_resolution"
+)
 def local_to_utc(
     zone: PosixTimeZone,
     year: int,

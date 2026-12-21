@@ -94,6 +94,7 @@ from dataclasses import dataclass
 from typing import Any, Literal, Protocol
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.numerics.implicit._shared import is_sequence as _is_sequence
 from uncertis.numerics.implicit.kkt import (
@@ -2207,6 +2208,9 @@ def _parametric_problem(
 @_equation("EQ-IMPL-KKT-001")
 @_equation("EQ-IMPL-NLP-001")
 @_equation("EQ-IMPL-NLP-002")
+@_scientific_method(
+    "uncertis.nlp_solution_map", operation="numerics.implicit.nlp_solution_derivative"
+)
 def nlp_solution_map(  # noqa: C901 - one auditable sequence of gates
     parametric: ParametricNLP,
     theta: Sequence[float],
@@ -2508,6 +2512,10 @@ def nlp_solution_map(  # noqa: C901 - one auditable sequence of gates
 
 
 @_equation("EQ-IMPL-NLP-001")
+@_scientific_method(
+    "uncertis.check_parameter_derivatives",
+    operation="numerics.implicit.derivative_validation",
+)
 def check_parameter_derivatives(  # noqa: C901 - one table of four comparisons
     parametric: ParametricNLP,
     theta: Sequence[float],
@@ -2734,6 +2742,9 @@ def _branch_label(
 
 
 @_equation("EQ-IMPL-KKT-006")
+@_scientific_method(
+    "uncertis.resolve_check", operation="numerics.implicit.derivative_validation"
+)
 def resolve_check(
     solution_map: NLPSolutionMap,
     parametric: ParametricNLP,

@@ -668,6 +668,9 @@ def _pilot_coefficient(setup: _Setup, pilot: int, stream: RandomStream) -> float
 @_equation("EQ-DES-NOED-001")
 @_equation("EQ-MEAS-DES-094")
 @_equation("EQ-MEAS-DES-095")
+@_scientific_method(
+    "uncertis.nested_eig_with_control", operation="measurement.design.information_gain"
+)
 def nested_eig_with_control(
     model: NonlinearExperimentModel,
     design: Sequence[float],
@@ -905,6 +908,10 @@ def _log_variance_se(values: Sequence[float]) -> float:
 
 
 @_equation("EQ-MEAS-DES-096")
+@_scientific_method(
+    "uncertis.variance_reduction_study",
+    operation="measurement.design.estimator_variance_study",
+)
 def variance_reduction_study(
     model: NonlinearExperimentModel,
     design: Sequence[float],

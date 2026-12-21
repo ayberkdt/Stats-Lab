@@ -190,6 +190,10 @@ def rounded_aging_log_likelihood(
 
 
 @_equation("EQ-MEAS-INST-042")
+@_scientific_method(
+    "uncertis.rounded_aging_derivatives",
+    operation="stats.inference.likelihood_derivatives",
+)
 def rounded_aging_derivatives(
     times: Sequence[float],
     inputs: Sequence[float],
@@ -424,6 +428,9 @@ def _solve_ridge(matrix: list[list[float]], rhs: list[float]) -> list[float]:
 
 @_equation("EQ-MEAS-INST-042")
 @_equation("EQ-MEAS-INST-043")
+@_scientific_method(
+    "uncertis.fit_rounded_aging", operation="measurement.aging.rounded_readings_fit"
+)
 def fit_rounded_aging(
     times: Sequence[float],
     inputs: Sequence[float],

@@ -24,6 +24,7 @@ from dataclasses import dataclass
 from operator import mul, truediv
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core._dense import dot_unchecked as _dot
 from uncertis.core.validation import require_finite_real
@@ -427,6 +428,10 @@ def _tall_svd(
     ),
 )
 @_source("REF-HESTENES-1958", where=None, relation="background")
+@_scientific_method(
+    "uncertis.singular_value_decomposition",
+    operation="numerics.linalg.spectral_factorization",
+)
 def singular_value_decomposition(
     matrix: Matrix,
     *,
@@ -526,6 +531,9 @@ def singular_value_decomposition(
     relation="background",
     note="Locator read in the archived open-access copy (www.cambridge.org).",
 )
+@_scientific_method(
+    "uncertis.pseudo_inverse", operation="numerics.linalg.generalized_inverse"
+)
 def pseudo_inverse(matrix: Matrix, *, rcond: float | None = None) -> Matrix:
     """Return the Moore-Penrose pseudo-inverse with a relative cut-off.
 
@@ -564,6 +572,7 @@ def pseudo_inverse(matrix: Matrix, *, rcond: float | None = None) -> Matrix:
         "The relative cutoff and tolerance are library choices."
     ),
 )
+@_scientific_method("uncertis.numerical_rank", operation="numerics.linalg.matrix_rank")
 def numerical_rank(matrix: Matrix, *, tolerance: float | None = None) -> int:
     """Return the number of singular values above ``tolerance * sigma_1``.
 

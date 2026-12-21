@@ -472,6 +472,10 @@ def _positive(value: float, name: str) -> float:
 
 @_equation("EQ-MEAS-FUS-014")
 @_equation("EQ-MEAS-FUS-102")
+@_scientific_method(
+    "uncertis.reversion_log_likelihood",
+    operation="measurement.estimation.bias_reversion_likelihood",
+)
 def reversion_log_likelihood(
     times: Sequence[float],
     readings: Sequence[float],
@@ -1097,6 +1101,10 @@ class ReversionStudy:
 
 @_equation("EQ-MEAS-FUS-102")
 @_equation("EQ-MEAS-FUS-104")
+@_scientific_method(
+    "uncertis.bias_reversion_study",
+    operation="measurement.estimation.reversion_simulation_coverage",
+)
 def bias_reversion_study(
     times: Sequence[float],
     noise_variance: float,

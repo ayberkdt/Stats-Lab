@@ -310,6 +310,7 @@ def _loess_at(
 @_equation("EQ-SMOOTH-009")
 @_equation("EQ-SMOOTH-010")
 @_source("REF-CLEVELAND-1979", where=None, relation="background")
+@_scientific_method("uncertis.loess", operation="stats.smoothing.local_regression_fit")
 def loess(
     x: Iterable[float],
     y: Iterable[float],
@@ -770,6 +771,9 @@ def _rule_of_thumb_bandwidth(xs: Sequence[float]) -> float:
     relation="background",
 )
 @_source("REF-NADARAYA-1964", where=None, relation="background")
+@_scientific_method(
+    "uncertis.kernel_regression", operation="stats.smoothing.kernel_regression_fit"
+)
 def kernel_regression(
     x: Iterable[float],
     y: Iterable[float],

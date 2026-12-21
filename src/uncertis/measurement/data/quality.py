@@ -396,6 +396,9 @@ class HuberLocation:
 
 @_equation("EQ-MEAS-QC-004")
 @_source("REF-HUBER-1964", where=None, relation="background")
+@_scientific_method(
+    "uncertis.huber_location", operation="measurement.data.robust_location"
+)
 def huber_location(
     values: Sequence[float],
     *,
@@ -672,6 +675,9 @@ class QualityFlag:
 
 
 @_equation("EQ-MEAS-QC-003")
+@_scientific_method(
+    "uncertis.quality_flags", operation="measurement.quality.series_flagging"
+)
 def quality_flags(
     values: Sequence[float | None], policy: QualityPolicy
 ) -> tuple[QualityFlag, ...]:
@@ -754,6 +760,9 @@ def quality_flags(
 
 
 @_equation("EQ-MEAS-QC-006")
+@_scientific_method(
+    "uncertis.content_digest", operation="measurement.data.content_fingerprint"
+)
 def content_digest(data: bytes | str) -> str:
     """Return the SHA-256 digest of raw content.
 

@@ -858,6 +858,10 @@ def _reverse_rows(
         "and products of first-order supports."
     ),
 )
+@_scientific_method(
+    "uncertis.hessian_sparsity",
+    operation="numerics.autodiff.hessian_sparsity_detection",
+)
 def hessian_sparsity(
     function: Callable[[tuple[DependencyTracer, ...]], object],
     x: Sequence[float],

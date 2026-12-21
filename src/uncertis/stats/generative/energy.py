@@ -787,6 +787,9 @@ def _prepare(
 @_equation("EQ-GEN-EBM-005")
 @_equation("EQ-OPT-ADAM-002")
 @_source("REF-HYVARINEN-2005", where="Theorem 1", relation="background")
+@_scientific_method(
+    "uncertis.fit_score_matching", operation="stats.generative.energy_fit"
+)
 def fit_score_matching(
     data: object,
     model: EnergyModel | None = None,
@@ -882,6 +885,9 @@ def fit_score_matching(
 @_equation("EQ-GEN-EBM-004")
 @_equation("EQ-OPT-ADAM-002")
 @_source("REF-VINCENT-2011", where="Section 4.2", relation="background")
+@_scientific_method(
+    "uncertis.fit_denoising_score_matching", operation="stats.generative.energy_fit"
+)
 def fit_denoising_score_matching(
     data: object,
     model: EnergyModel | None = None,

@@ -451,6 +451,9 @@ def _grid_series(
         "arXiv copy."
     ),
 )
+@_scientific_method(
+    "uncertis.srp_log_capital", operation="stats.inference.log_test_supermartingale"
+)
 def srp_log_capital(
     observations: Sequence[float],
     m: float,
@@ -514,6 +517,10 @@ def srp_log_capital(
         "copy."
     ),
 )
+@_scientific_method(
+    "uncertis.srp_grid_log_capital",
+    operation="stats.inference.log_test_supermartingale",
+)
 def srp_grid_log_capital(
     observations: Sequence[float],
     m: float,
@@ -569,6 +576,9 @@ def srp_grid_log_capital(
         "archived arXiv copy."
     ),
 )
+@_scientific_method(
+    "uncertis.srp_weights", operation="stats.inference.predictable_portfolio_weights"
+)
 def srp_weights(
     observations: Sequence[float],
     m: float,
@@ -620,6 +630,10 @@ def srp_weights(
         "No matching arbitrary predictable rule for reallocating capital among bets "
         "was located in the manuscript. Locator read in the archived arXiv copy."
     ),
+)
+@_scientific_method(
+    "uncertis.srp_log_capital_from_rule",
+    operation="stats.inference.log_test_supermartingale",
 )
 def srp_log_capital_from_rule(
     observations: Sequence[float],

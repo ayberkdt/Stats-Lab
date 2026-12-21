@@ -242,6 +242,10 @@ def total_variance_edf(
     relation="background",
     note="Locator read in the archived open-access copy (doi.org).",
 )
+@_scientific_method(
+    "uncertis.modified_total_variance_edf",
+    operation="measurement.stability.equivalent_dof",
+)
 def modified_total_variance_edf(alpha: int, record_over_tau: float) -> float:
     """Return the SP 1065 degrees of freedom of the modified total variance.
 
@@ -280,6 +284,9 @@ def modified_total_variance_edf(alpha: int, record_over_tau: float) -> float:
     review="locator_checked",
     relation="background",
     note="Locator read in the archived open-access copy (doi.org).",
+)
+@_scientific_method(
+    "uncertis.sp1065_edf", operation="measurement.stability.equivalent_dof"
 )
 def sp1065_edf(
     estimator: str,

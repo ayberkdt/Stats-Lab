@@ -575,6 +575,10 @@ def _residual(matrix: Matrix, x: Vector, b: Vector) -> Vector:
         "separate steps."
     ),
 )
+@_scientific_method(
+    "uncertis.solve_symmetric_indefinite",
+    operation="numerics.linalg.symmetric_indefinite_solve",
+)
 def solve_symmetric_indefinite(
     matrix: Sequence[Sequence[float]],
     right_hand_side: Sequence[float],
@@ -1295,6 +1299,10 @@ class ConstraintAnalysis:
         "comparing equality constraints and their right-hand side."
     ),
 )
+@_scientific_method(
+    "uncertis.analyze_equality_constraints",
+    operation="numerics.linalg.constraint_consistency_analysis",
+)
 def analyze_equality_constraints(
     jacobian: Sequence[Sequence[float]],
     rhs: Sequence[float],
@@ -1552,6 +1560,9 @@ def _saddle_block_residuals(
 
 @_equation("EQ-LINALG-KKT-005")
 @_source("REF-LANCZOS-1950", where=None, relation="background")
+@_scientific_method(
+    "uncertis.solve_saddle_point_minres", operation="numerics.linalg.saddle_point_solve"
+)
 def solve_saddle_point_minres(
     saddle: SaddlePointOperator,
     rhs_primal: Sequence[float],

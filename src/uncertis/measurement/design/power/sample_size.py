@@ -166,6 +166,9 @@ class AnovaPower:
 
 
 @_equation("EQ-MEAS-PLAN-001")
+@_scientific_method(
+    "uncertis.anova_power", operation="measurement.design.power_analysis"
+)
 def anova_power(
     means: Sequence[float], n_per_group: int, sigma: float, *, alpha: float = 0.05
 ) -> AnovaPower:
@@ -308,6 +311,10 @@ def design_effect(cluster_size: int, intracluster_correlation: float) -> float:
 
 
 @_equation("EQ-MEAS-PLAN-003")
+@_scientific_method(
+    "uncertis.sample_size.effective_sample_size",
+    operation="measurement.design.design_effect_adjustment",
+)
 def effective_sample_size(
     observations: int, cluster_size: int, intracluster_correlation: float
 ) -> float:
@@ -561,6 +568,10 @@ class GroupSequentialDesign:
 @_equation("EQ-MEAS-PLAN-005")
 @_source("REF-OBRIEN-FLEMING-1979", where=None, relation="background")
 @_source("REF-POCOCK-1977", where=None, relation="background")
+@_scientific_method(
+    "uncertis.group_sequential_boundaries",
+    operation="measurement.design.sequential_stopping_boundaries",
+)
 def group_sequential_boundaries(
     information_fractions: Sequence[float],
     *,
@@ -800,6 +811,10 @@ class ProportionSampleSize:
     "REF-NIST-SEMATECH-SAMPLE-SIZE",
     where="Section 7.2.4.2",
     relation="background",
+)
+@_scientific_method(
+    "uncertis.proportion_sample_size",
+    operation="measurement.design.sample_size_planning",
 )
 def proportion_sample_size(
     p0: float, p1: float, *, alpha: float = 0.05, beta: float = 0.1

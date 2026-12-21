@@ -1030,6 +1030,10 @@ class SampleAverageObjective:
 
 
 @_equation("EQ-OPT-SAA-001")
+@_scientific_method(
+    "uncertis.finite_sum_objective",
+    operation="stats.optimization.sample_average_objective",
+)
 def finite_sum_objective(
     objective: SampleAverageObjective, *, batch_size: int = 1
 ) -> Callable[[tuple[float, ...], RandomStream], tuple[float, tuple[float, ...]]]:
@@ -1084,6 +1088,10 @@ def finite_sum_objective(
 
 
 @_equation("EQ-OPT-SAA-001")
+@_scientific_method(
+    "uncertis.streaming_objective",
+    operation="stats.optimization.stochastic_gradient_oracle",
+)
 def streaming_objective(
     sampler: Sampler,
     loss: LossFunction,
@@ -1246,6 +1254,9 @@ def _stationarity(
         "No matching sample-average approximation on a fixed random batch was "
         "located in this cited edition."
     ),
+)
+@_scientific_method(
+    "uncertis.solve_saa", operation="stats.optimization.sample_average_minimization"
 )
 def solve_saa(
     loss: LossFunction,
@@ -1494,6 +1505,9 @@ class SAAValidationReport:
 
 @_equation("EQ-OPT-SAA-002")
 @_equation("EQ-OPT-SAA-003")
+@_scientific_method(
+    "uncertis.replicated_saa", operation="stats.optimization.sample_average_validation"
+)
 def replicated_saa(
     loss: LossFunction,
     provider: ScenarioProvider,

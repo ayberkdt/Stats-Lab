@@ -551,6 +551,9 @@ def _check_rank(qr: HouseholderQR, names: Sequence[str], what: str) -> None:
         "and extended iteration are outside this attribution."
     ),
 )
+@_scientific_method(
+    "uncertis.armax_fit", operation="measurement.dynamics.model_identification"
+)
 def armax_fit(
     y: Sequence[float],
     u: Sequence[float],
@@ -1060,6 +1063,10 @@ def _check_sections(
 
 @_equation("EQ-MEAS-SIG-054")
 @_source("REF-LINK-ELSTER-2009", where=None, relation="background")
+@_scientific_method(
+    "uncertis.cascade_frequency_response",
+    operation="measurement.dynamics.frequency_response",
+)
 def cascade_frequency_response(
     sections: Sequence[SecondOrderSection],
     frequencies_hz: Sequence[float],
@@ -1170,6 +1177,9 @@ def cascade_frequency_response(
 
 @_equation("EQ-MEAS-SIG-054")
 @_source("REF-LINK-ELSTER-2009", where=None, relation="background")
+@_scientific_method(
+    "uncertis.cascade_filter", operation="measurement.dynamics.cascade_filtering"
+)
 def cascade_filter(
     sections: Sequence[SecondOrderSection], x: Sequence[float]
 ) -> tuple[float, ...]:
@@ -1200,6 +1210,10 @@ def cascade_filter(
 
 
 @_equation("EQ-MEAS-SIG-054")
+@_scientific_method(
+    "uncertis.cascade_polynomials",
+    operation="measurement.dynamics.cascade_polynomial_form",
+)
 def cascade_polynomials(
     sections: Sequence[SecondOrderSection],
 ) -> tuple[tuple[float, ...], tuple[float, ...]]:
@@ -1293,6 +1307,9 @@ def _pair_roots(roots: Sequence[complex], what: str) -> list[tuple[float, float]
 
 
 @_equation("EQ-MEAS-SIG-055")
+@_scientific_method(
+    "uncertis.sections_from_zpk", operation="measurement.dynamics.section_construction"
+)
 def sections_from_zpk(
     zeros: Sequence[complex], poles: Sequence[complex], gain: float = 1.0
 ) -> tuple[SecondOrderSection, ...]:

@@ -309,6 +309,9 @@ def _student_t_beta(t: float, nu: float) -> float:
         "The t-specific argument and shape are separate."
     ),
 )
+@_scientific_method(
+    "uncertis.student_t_sf", operation="stats.distribution.student_t_tail"
+)
 def student_t_sf(value: float, degrees_of_freedom: float) -> float:
     """Return the Student-t upper tail ``P(T >= t)`` for ``nu`` degrees of freedom.
 
@@ -361,6 +364,9 @@ def student_t_sf(value: float, degrees_of_freedom: float) -> float:
         "statistic's tail. Combining symmetric t tails is a distributional "
         "step."
     ),
+)
+@_scientific_method(
+    "uncertis.student_t_two_sided_p", operation="stats.distribution.student_t_tail"
 )
 def student_t_two_sided_p(value: float, degrees_of_freedom: float) -> float:
     """Return the two-sided Student-t tail probability ``P(|T| >= |t|)``.

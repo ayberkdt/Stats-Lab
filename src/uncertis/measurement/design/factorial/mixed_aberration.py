@@ -289,6 +289,10 @@ class MixedWordLength:
 @_equation("EQ-MEAS-DOE-084")
 @_equation("EQ-MEAS-DOE-100")
 @_equation("EQ-MEAS-DOE-101")
+@_scientific_method(
+    "uncertis.mixed_word_length_pattern",
+    operation="measurement.design.factorial_aberration",
+)
 def mixed_word_length_pattern(
     design: Sequence[Sequence[int]],
     levels: Sequence[int] | None = None,
@@ -430,6 +434,9 @@ def is_hadamard(matrix: Sequence[Sequence[int]]) -> bool:
 
 
 @_equation("EQ-MEAS-DOE-102")
+@_scientific_method(
+    "uncertis.hadamard_matrix", operation="measurement.design.hadamard_construction"
+)
 def hadamard_matrix(order: int, kind: str = "auto") -> tuple[tuple[int, ...], ...]:
     """Build a Hadamard matrix of a given order.
 
@@ -516,6 +523,10 @@ def hadamard_matrix(order: int, kind: str = "auto") -> tuple[tuple[int, ...], ..
 
 
 @_equation("EQ-MEAS-DOE-102")
+@_scientific_method(
+    "uncertis.hadamard_columns",
+    operation="measurement.design.hadamard_candidate_columns",
+)
 def hadamard_columns(
     matrix: Sequence[Sequence[int]], base: int = 0
 ) -> tuple[tuple[int, ...], ...]:
@@ -603,6 +614,9 @@ def _j_square_sums(masks: Sequence[int], n: int) -> tuple[int, ...]:
 
 @_equation("EQ-MEAS-DOE-084")
 @_equation("EQ-MEAS-DOE-103")
+@_scientific_method(
+    "uncertis.column_subset_pattern", operation="measurement.design.word_length_pattern"
+)
 def column_subset_pattern(
     columns: Sequence[Sequence[int]], subset: Sequence[int]
 ) -> tuple[Fraction, ...]:

@@ -22,6 +22,7 @@ from dataclasses import dataclass
 from typing import Protocol, runtime_checkable
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import require_finite_real
@@ -187,6 +188,9 @@ class SurrogateConformalResult:
     ),
 )
 @_source("REF-SUDRET-2008", where=None, relation="background")
+@_scientific_method(
+    "uncertis.conformalize_surrogate", operation="uq.surrogate.conformal_error_bars"
+)
 def conformalize_surrogate(
     model: ProbabilisticModel,
     surrogate: Surrogate,

@@ -53,6 +53,7 @@ from datetime import date
 from enum import StrEnum
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
 from uncertis.measurement.traceability._shared import (
@@ -797,6 +798,10 @@ class IntervalRecommendation:
 
 @_equation("EQ-MEAS-TRC-003")
 @_source("REF-ILAC-G24-2022", where=None, relation="background")
+@_scientific_method(
+    "uncertis.recalibration_interval",
+    operation="measurement.drift.recalibration_scheduling",
+)
 def recalibration_interval(
     model: LinearDriftModel,
     *,

@@ -39,6 +39,7 @@ from pathlib import Path
 from typing import Any
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.measurement.data.dataset_csv import (
     _BOM,
@@ -81,6 +82,9 @@ _JSONL_KEYS = ("kind", "units_line", "id_column", "key_columns")
 
 
 @_equation("EQ-MEAS-QC-008")
+@_scientific_method(
+    "uncertis.format_kind", operation="measurement.data.text_format_identification"
+)
 def format_kind(fmt: CsvFormat | JsonlFormat) -> str:
     """Return ``"csv"``, ``"tsv"`` or ``"jsonl"`` for a format.
 
@@ -103,6 +107,10 @@ def format_kind(fmt: CsvFormat | JsonlFormat) -> str:
 
 
 @_equation("EQ-MEAS-OBS-005")
+@_scientific_method(
+    "uncertis.declared_text_format",
+    operation="measurement.data.text_format_identification",
+)
 def declared_text_format(manifest: DatasetManifest) -> str | None:
     """Return the text format a manifest declares in its parser field.
 
@@ -122,6 +130,9 @@ def declared_text_format(manifest: DatasetManifest) -> str | None:
 
 
 @_equation("EQ-MEAS-QC-008")
+@_scientific_method(
+    "uncertis.text_format_from_dict", operation="measurement.data.text_format_record"
+)
 def text_format_from_dict(data: Mapping[str, Any]) -> CsvFormat | JsonlFormat:
     """Rebuild a format from its ``as_dict`` data.
 
@@ -224,6 +235,9 @@ def _parser_of(kind: str) -> str:
 @_equation("EQ-MEAS-OBS-005")
 @_equation("EQ-MEAS-QC-008")
 @_source("REF-NIST-FIPS-180-4", where=None, relation="background")
+@_scientific_method(
+    "uncertis.read_dataset_table", operation="measurement.data.dataset_ingestion"
+)
 def read_dataset_table(
     manifest: DatasetManifest,
     root: str | Path,
@@ -289,6 +303,9 @@ def read_dataset_table(
 
 
 @_equation("EQ-MEAS-QC-008")
+@_scientific_method(
+    "uncertis.indication_csv_text", operation="measurement.data.comma_text_conversion"
+)
 def indication_csv_text(
     raw: bytes,
     manifest: DatasetManifest,

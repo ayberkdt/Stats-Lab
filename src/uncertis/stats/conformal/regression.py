@@ -664,6 +664,10 @@ class JackknifePlusRegressor:
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )
+@_scientific_method(
+    "uncertis.jackknife_plus_regression",
+    operation="stats.conformal.jackknife_plus_intervals",
+)
 def jackknife_plus_regression(
     fit: FitFunction,
     x_train: Sequence[Sequence[float]],

@@ -670,6 +670,9 @@ class CovarianceFactorView:
 
 
 @_equation("EQ-MEAS-OBS-004")
+@_scientific_method(
+    "uncertis.as_covariance_like", operation="numerics.covariance.coerce_covariance"
+)
 def as_covariance_like(value: object) -> CovarianceLike:
     """Return a ``CovarianceLike`` object for ``value``.
 

@@ -615,6 +615,9 @@ def _score(name: str, information: Matrix) -> DesignScore:
 @_equation("EQ-MEAS-SRC-021")
 @_source("REF-ATKINSON-DONEV-TOBIAS-2007", where=None, relation="background")
 @_source("REF-PUKELSHEIM-2006", where=None, relation="background")
+@_scientific_method(
+    "uncertis.rank_designs", operation="measurement.design.design_ranking"
+)
 def rank_designs(
     candidates: dict[str, ParameterGaussianModel],
     theta: Sequence[float],

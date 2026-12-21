@@ -806,6 +806,10 @@ def _pseudo_inverse_information(
 
 @_equation("EQ-MEAS-DOE-073")
 @_source("REF-MONTGOMERY-2017", where=None, relation="background")
+@_scientific_method(
+    "uncertis.analyze_ibd_intrablock",
+    operation="measurement.design.incomplete_block_analysis",
+)
 def analyze_ibd_intrablock(
     blocks: Sequence[Sequence[Hashable]],
     response: Sequence[Sequence[float]],
@@ -1425,6 +1429,9 @@ def _build_model(
 
 @_equation("EQ-LMM-004")
 @_equation("EQ-MEAS-DOE-075")
+@_scientific_method(
+    "uncertis.ibd_reml_objective", operation="stats.estimation.reml_objective"
+)
 def ibd_reml_objective(
     blocks: Sequence[Sequence[Hashable]],
     response: Sequence[Sequence[float]],

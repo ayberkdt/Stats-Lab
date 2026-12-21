@@ -473,6 +473,10 @@ def categorical_fisher_information(probabilities: Iterable[object]) -> Matrix:
         "by differentiation."
     ),
 )
+@_scientific_method(
+    "uncertis.multivariate_normal_mean_fisher_information",
+    operation="stats.information.fisher_matrix",
+)
 def multivariate_normal_mean_fisher_information(
     covariance: Iterable[Iterable[object]],
 ) -> Matrix:
@@ -514,6 +518,9 @@ def multivariate_normal_mean_fisher_information(
     review="locator_checked",
     relation="background",
     note="Locator read in the archived arXiv copy.",
+)
+@_scientific_method(
+    "uncertis.geometry.fisher_information", operation="stats.information.fisher_matrix"
 )
 def fisher_information(law: object) -> Matrix:
     """Return the closed-form Fisher information of a supported law.
@@ -634,6 +641,9 @@ def _integer_nodes(law: object, tail_mass: float) -> list[tuple[float, float]]:
     ),
 )
 @_source("REF-MIYAMOTO-ETAL-2024", where="Section 1", relation="background")
+@_scientific_method(
+    "uncertis.numerical_fisher_information", operation="stats.information.fisher_matrix"
+)
 def numerical_fisher_information(
     family: Callable[[Vector], object],
     parameters: Iterable[object],
@@ -863,6 +873,9 @@ def fisher_rao_categorical(
     review="locator_checked",
     relation="background",
     note="Locator read in the archived arXiv copy. Earlier locator: Section 3.1.",
+)
+@_scientific_method(
+    "uncertis.fisher_rao_bernoulli", operation="stats.information.fisher_rao_distance"
 )
 def fisher_rao_bernoulli(p0: float, p1: float) -> float:
     """Return ``2 |asin sqrt(p0) - asin sqrt(p1)|`` between Bernoulli laws.

@@ -79,6 +79,7 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.numerics.linalg import (
     Matrix,
@@ -520,6 +521,10 @@ def _leading_sign(d: Sequence[float]) -> float:
     ),
 )
 @_source("REF-STEIHAUG-1983", where=None, relation="background")
+@_scientific_method(
+    "uncertis.riemannian_trust_region",
+    operation="numerics.manifold.riemannian_optimization",
+)
 def riemannian_trust_region(
     manifold: HessianManifold,
     objective: Objective,
@@ -875,6 +880,9 @@ def riemannian_trust_region(
 
 
 @_equation("EQ-OPT-RIEM-010")
+@_scientific_method(
+    "uncertis.check_second_order", operation="numerics.manifold.taylor_check"
+)
 def check_second_order(
     manifold: HessianManifold,
     objective: Objective,

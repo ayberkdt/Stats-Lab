@@ -240,6 +240,10 @@ def _forward(
         "rule is separately sourced."
     ),
 )
+@_scientific_method(
+    "uncertis.cubature7_kalman_filter",
+    operation="measurement.estimation.state_filtering",
+)
 def cubature7_kalman_filter(
     transition: Callable[[Vector], Sequence[float]],
     observe: Callable[[Vector], Sequence[float]],

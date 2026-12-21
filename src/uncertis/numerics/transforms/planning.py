@@ -46,6 +46,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass, field
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.validation import require_finite_complex, require_finite_real
 from uncertis.numerics.transforms._kernels import (
@@ -93,6 +94,9 @@ _MAX_CACHED_ENTRIES = 1 << 20
 
 
 @_equation("EQ-NUM-FFT-003")
+@_scientific_method(
+    "uncertis.prime_factors", operation="numerics.transform.prime_factorization"
+)
 def prime_factors(n: int) -> tuple[int, ...]:
     """Return the prime factors of ``n`` in ascending order with multiplicity.
 
@@ -953,6 +957,7 @@ def _numpy_only_auto(method: str, accuracy: str) -> None:
 @_equation("EQ-NUM-FFT-001")
 @_equation("EQ-NUM-FFT-009")
 @_source("REF-FRIGO-JOHNSON-2005", where=None, relation="background")
+@_scientific_method("uncertis.plan_fft", operation="numerics.transform.fft_planning")
 def plan_fft(
     n: int,
     *,
@@ -1017,6 +1022,7 @@ def plan_fft(
 
 @_equation("EQ-NUM-FFT-006")
 @_equation("EQ-NUM-FFT-009")
+@_scientific_method("uncertis.plan_rfft", operation="numerics.transform.fft_planning")
 def plan_rfft(
     n: int,
     *,
@@ -1217,6 +1223,9 @@ _CACHE = _PlanCache(_MAX_CACHED_PLANS, _MAX_CACHED_ENTRIES)
 
 
 @_equation("EQ-NUM-FFT-009")
+@_scientific_method(
+    "uncertis.cached_plan", operation="numerics.transforms.cached_complex_plan"
+)
 def cached_plan(n: int, method: str, backend: str) -> TransformPlan:
     """Return the complex plan for a length, from the cache when it is there.
 
@@ -1247,6 +1256,10 @@ def cached_plan(n: int, method: str, backend: str) -> TransformPlan:
 
 
 @_equation("EQ-NUM-FFT-009")
+@_scientific_method(
+    "uncertis.cached_real_plan",
+    operation="numerics.transforms.cached_real_transform_plan",
+)
 def cached_real_plan(n: int, method: str, backend: str) -> RealTransformPlan:
     """Return the real plan for a length, from the cache when it is there.
 
@@ -1291,6 +1304,9 @@ def clear_plan_cache() -> None:
 
 
 @_equation("EQ-NUM-FFT-009")
+@_scientific_method(
+    "uncertis.plan_cache_info", operation="numerics.transform.plan_cache"
+)
 def plan_cache_info() -> PlanCacheInfo:
     """Return the number and total table size of the cached plans.
 

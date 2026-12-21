@@ -212,6 +212,10 @@ def _default_bins(draws: int, replicates: int) -> int:
         "specified."
     ),
 )
+@_scientific_method(
+    "uncertis.simulation_based_calibration",
+    operation="stats.inference.calibration_check",
+)
 def simulation_based_calibration(
     prior_sampler: Callable[..., Sequence[float]],
     simulator: Callable[..., object],

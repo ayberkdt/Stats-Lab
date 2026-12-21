@@ -725,6 +725,10 @@ def _block_plan(
     review="locator_checked",
     relation="background",
 )
+@_scientific_method(
+    "uncertis.randomized_complete_block",
+    operation="measurement.design.randomized_block_plan",
+)
 def randomized_complete_block(
     treatments: Sequence[str],
     blocks: Sequence[str],
@@ -766,6 +770,9 @@ def randomized_complete_block(
 
 
 @_equation("EQ-MEAS-DOE-011")
+@_scientific_method(
+    "uncertis.is_complete_block", operation="measurement.design.completeness_check"
+)
 def is_complete_block(
     runs: Sequence[BlockRun],
     blocks: Sequence[str],
@@ -829,6 +836,9 @@ def cyclic_latin_square(n: int) -> tuple[tuple[int, ...], ...]:
 
 
 @_equation("EQ-MEAS-DOE-012")
+@_scientific_method(
+    "uncertis.is_latin_square", operation="measurement.design.latin_square_check"
+)
 def is_latin_square(square: Sequence[Sequence[object]]) -> bool:
     """Return whether ``square`` is a Latin square.
 
@@ -927,6 +937,10 @@ def _latin_plan(symbols: tuple[str, ...], seed: int) -> LatinSquarePlan:
     review="locator_checked",
     relation="background",
 )
+@_scientific_method(
+    "uncertis.randomized_latin_square",
+    operation="measurement.design.randomized_latin_square_plan",
+)
 def randomized_latin_square(symbols: Sequence[str] | int, seed: int) -> LatinSquarePlan:
     """Randomize the cyclic Latin square by permuting rows, columns, symbols.
 
@@ -968,6 +982,10 @@ def randomized_latin_square(symbols: Sequence[str] | int, seed: int) -> LatinSqu
 @_equation("EQ-MEAS-DOE-011")
 @_equation("EQ-MEAS-DOE-012")
 @_equation("EQ-MEAS-DOE-014")
+@_scientific_method(
+    "uncertis.reproduce_randomization",
+    operation="measurement.design.randomization_reproduction",
+)
 def reproduce_randomization(record: RandomizationRecord) -> RandomizationRecord:
     """Regenerate a record from its method, seed and parameters.
 
@@ -1012,6 +1030,9 @@ def reproduce_randomization(record: RandomizationRecord) -> RandomizationRecord:
 
 
 @_equation("EQ-MEAS-DOE-014")
+@_scientific_method(
+    "uncertis.audit_randomization", operation="measurement.design.randomization_audit"
+)
 def audit_randomization(record: RandomizationRecord) -> bool:
     """Return whether a record is unedited and reproducible from its seed.
 

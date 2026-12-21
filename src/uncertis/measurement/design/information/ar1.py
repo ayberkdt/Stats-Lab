@@ -216,6 +216,9 @@ def ar1_covariance(
 
 
 @_equation("EQ-MEAS-DES-135")
+@_scientific_method(
+    "uncertis.ar1_precision", operation="measurement.design.ar1_information"
+)
 def ar1_precision(
     n: int, rho: float, sigma: float, times: Sequence[float] | None = None
 ) -> Matrix:
@@ -307,6 +310,9 @@ def ar1_information(
 
 
 @_equation("EQ-MEAS-DES-136")
+@_scientific_method(
+    "uncertis.best_ar1_ordering", operation="measurement.design.ar1_ordering"
+)
 def best_ar1_ordering(
     rows: Sequence[Sequence[float]],
     rho: float,
@@ -359,6 +365,9 @@ def best_ar1_ordering(
 
 
 @_equation("EQ-MEAS-DES-136")
+@_scientific_method(
+    "uncertis.best_ar1_spacing", operation="measurement.design.optimal_design_selection"
+)
 def best_ar1_spacing(
     candidates: Sequence[tuple[float, Sequence[float]]],
     runs: int,

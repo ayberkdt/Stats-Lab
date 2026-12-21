@@ -440,6 +440,10 @@ def _simulate_record(
 
 
 @_equation("EQ-MEAS-TRC-142")
+@_scientific_method(
+    "uncertis.simulate_frailty_groups",
+    operation="stats.simulation.frailty_interval_records",
+)
 def simulate_frailty_groups(
     rng: random.Random,
     template: Sequence[Sequence[IntervalOotRecord]],
@@ -821,6 +825,10 @@ def _not_computed(
 
 @_equation("EQ-MEAS-TRC-140")
 @_equation("EQ-MEAS-TRC-141")
+@_scientific_method(
+    "uncertis.frailty_law_bootstrap_test",
+    operation="stats.inference.frailty_law_bootstrap_comparison",
+)
 def frailty_law_bootstrap_test(
     groups: Sequence[Sequence[IntervalOotRecord]],
     checks: Sequence[float],

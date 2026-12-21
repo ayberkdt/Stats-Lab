@@ -260,6 +260,10 @@ class DestructiveOperatorSimulation:
 
 @_equation("EQ-MEAS-MSA-044")
 @_source("REF-SEARLE-CASELLA-MCCULLOCH-1992", where=None, relation="background")
+@_scientific_method(
+    "uncertis.simulate_destructive_operator_study",
+    operation="measurement.gauge.estimator_simulation",
+)
 def simulate_destructive_operator_study(
     operators: int,
     batches: int,

@@ -272,6 +272,9 @@ def _matrix_t_entropy_core(dof: float, runs: int, responses: int) -> float:
 @_equation("EQ-MEAS-DES-110")
 @_source("REF-ANDERSON-2003", where=None, relation="background")
 @_source("REF-SMITH-HOCKING-1972", where=None, relation="background")
+@_scientific_method(
+    "uncertis.matrix_t_log_density", operation="stats.distribution.log_density"
+)
 def matrix_t_log_density(
     value: Sequence[Sequence[float]],
     mean: Sequence[Sequence[float]],
@@ -424,6 +427,10 @@ class WishartNoiseGain:
         "comparison. Unknown Wishart covariance, its integrated gains and "
         "excess are derived separately."
     ),
+)
+@_scientific_method(
+    "uncertis.wishart_noise_information_gain",
+    operation="measurement.design.noise_information_gain",
 )
 def wishart_noise_information_gain(
     problem: MeasurementAwareDesignProblem,
@@ -754,6 +761,10 @@ def _mean_rows(factors: Matrix, x: Matrix) -> Matrix:
 )
 @_source("REF-RYAN-2003", where=None, relation="background")
 @_source("REF-SMITH-HOCKING-1972", where=None, relation="background")
+@_scientific_method(
+    "uncertis.nested_wishart_noise_gain",
+    operation="measurement.design.noise_information_gain",
+)
 def nested_wishart_noise_gain(
     problem: MeasurementAwareDesignProblem,
     design: Sequence[object] | ExactDesign,
@@ -905,6 +916,10 @@ def _conditional_log_density(white: Matrix, s: _Setup, post: Matrix) -> float:
     ),
 )
 @_source("REF-RYAN-2003", where=None, relation="background")
+@_scientific_method(
+    "uncertis.independent_prior_noise_gain",
+    operation="measurement.design.noise_information_gain",
+)
 def independent_prior_noise_gain(
     problem: MeasurementAwareDesignProblem,
     design: Sequence[object] | ExactDesign,

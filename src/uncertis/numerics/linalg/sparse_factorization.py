@@ -247,6 +247,9 @@ def _resolve_ordering(
 
 
 @_equation("EQ-LINALG-SPCHOL-003")
+@_scientific_method(
+    "uncertis.matrix_bandwidth", operation="numerics.linalg.measure_bandwidth"
+)
 def matrix_bandwidth(
     matrix: CSRMatrix | CSCMatrix, permutation: Sequence[int] | None = None
 ) -> int:
@@ -716,6 +719,9 @@ def _symbolic(
 
 
 @_equation("EQ-LINALG-SPCHOL-001")
+@_scientific_method(
+    "uncertis.elimination_tree", operation="numerics.linalg.symbolic_factorization"
+)
 def elimination_tree(
     matrix: CSRMatrix | CSCMatrix, permutation: Sequence[int] | None = None
 ) -> tuple[int, ...]:
@@ -753,6 +759,9 @@ def elimination_tree(
 
 @_equation("EQ-LINALG-SPCHOL-001")
 @_equation("EQ-LINALG-SPCHOL-003")
+@_scientific_method(
+    "uncertis.symbolic_cholesky", operation="numerics.linalg.symbolic_factorization"
+)
 def symbolic_cholesky(
     matrix: CSRMatrix | CSCMatrix, ordering: OrderingSpec = "rcm"
 ) -> SymbolicFactorization:
@@ -1141,6 +1150,9 @@ def _check_tolerance(value: float) -> float:
 
 @_equation("EQ-LINALG-SPCHOL-001")
 @_equation("EQ-LINALG-SPCHOL-002")
+@_scientific_method(
+    "uncertis.sparse_cholesky", operation="numerics.linalg.factor_sparse_symmetric"
+)
 def sparse_cholesky(
     matrix: CSRMatrix | CSCMatrix,
     ordering: OrderingSpec = "rcm",
@@ -1410,6 +1422,10 @@ def _refused(
 
 
 @_equation("EQ-LINALG-SPCHOL-004")
+@_scientific_method(
+    "uncertis.sparse_ldl_quasidefinite",
+    operation="numerics.linalg.factor_sparse_symmetric",
+)
 def sparse_ldl_quasidefinite(
     matrix: CSRMatrix | CSCMatrix,
     primal_size: int,

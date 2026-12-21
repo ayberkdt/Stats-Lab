@@ -1879,6 +1879,9 @@ def _first_order(output: object, size: int) -> tuple[float, tuple[float, ...]]:
         "coordinates as gradient seeds."
     ),
 )
+@_scientific_method(
+    "uncertis.value_and_gradient", operation="numerics.autodiff.exact_partials"
+)
 def value_and_gradient(
     function: Callable[[tuple[Dual, ...]], float | Dual], x: Sequence[float]
 ) -> tuple[float, tuple[float, ...]]:
@@ -1923,6 +1926,7 @@ def value_and_gradient(
         "gradient."
     ),
 )
+@_scientific_method("uncertis.gradient", operation="numerics.autodiff.exact_partials")
 def gradient(
     function: Callable[[tuple[Dual, ...]], float | Dual], x: Sequence[float]
 ) -> tuple[float, ...]:
@@ -1959,6 +1963,9 @@ def gradient(
         "derivative."
     ),
 )
+@_scientific_method(
+    "uncertis.derivative", operation="numerics.autodiff.univariate_sensitivity"
+)
 def derivative(function: Callable[[Dual], float | Dual], x: float) -> float:
     """Return ``f'(x)`` of a scalar function of one variable.
 
@@ -1994,6 +2001,7 @@ def derivative(function: Callable[[Dual], float | Dual], x: float) -> float:
         "Jacobian columns."
     ),
 )
+@_scientific_method("uncertis.jacobian", operation="numerics.autodiff.vector_partials")
 def jacobian(
     function: Callable[[tuple[Dual, ...]], Sequence[float | Dual]], x: Sequence[float]
 ) -> tuple[tuple[float, ...], ...]:
@@ -2134,6 +2142,9 @@ def value_gradient_and_hessian(
         "differentiation. The nested-dual Hessian representation is "
         "implementation-specific."
     ),
+)
+@_scientific_method(
+    "uncertis.hessian", operation="numerics.autodiff.exact_second_partials"
 )
 def hessian(
     function: Callable[[tuple[Dual, ...]], float | Dual], x: Sequence[float]

@@ -36,6 +36,7 @@ from __future__ import annotations
 import math
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.validation import require_non_negative_integer
 from uncertis.stats.inference.testing._shared import (
@@ -60,6 +61,10 @@ _PI_POW_1_5 = math.pi**1.5
     "REF-CSORGO-FARAWAY-1996",
     where="Equations 1.2 and 1.3",
     relation="background",
+)
+@_scientific_method(
+    "uncertis.cramer_von_mises_asymptotic_cdf",
+    operation="stats.inference.goodness_of_fit_null_distribution",
 )
 def cramer_von_mises_asymptotic_cdf(statistic: float) -> float:
     """Evaluate the limiting null CDF ``V(x) = lim P(W_n^2 <= x)``.
@@ -100,6 +105,10 @@ def cramer_von_mises_asymptotic_cdf(statistic: float) -> float:
 @_equation("EQ-INF-GOF-CVM-002")
 @_equation("EQ-INF-GOF-CVM-003")
 @_source("REF-ANDERSON-DARLING-1952", where=None, relation="background")
+@_scientific_method(
+    "uncertis.cramer_von_mises_asymptotic_sf",
+    operation="stats.inference.goodness_of_fit_null_distribution",
+)
 def cramer_von_mises_asymptotic_sf(statistic: float) -> float:
     """Evaluate the limiting null tail ``1 - V(x) = lim P(W_n^2 > x)``.
 
@@ -150,6 +159,10 @@ def cramer_von_mises_asymptotic_sf(statistic: float) -> float:
     where="Equations 1.8 and 1.10",
     relation="background",
 )
+@_scientific_method(
+    "uncertis.cramer_von_mises_cdf",
+    operation="stats.inference.goodness_of_fit_null_distribution",
+)
 def cramer_von_mises_cdf(statistic: float, sample_size: int) -> float:
     """Return ``P(W_n^2 <= x)`` for a fully specified continuous null.
 
@@ -195,6 +208,10 @@ def cramer_von_mises_cdf(statistic: float, sample_size: int) -> float:
     "REF-CSORGO-FARAWAY-1996",
     where="Equations 1.8 and 1.10",
     relation="background",
+)
+@_scientific_method(
+    "uncertis.cramer_von_mises_sf",
+    operation="stats.inference.goodness_of_fit_null_distribution",
 )
 def cramer_von_mises_sf(statistic: float, sample_size: int) -> float:
     """Return ``P(W_n^2 > x)``, the p-value of a statistic, for ``n`` observations.

@@ -148,6 +148,7 @@ class CUSUMResult:
     ),
 )
 @_source("REF-PLOBERGER-KRAMER-1992", where=None, relation="background")
+@_scientific_method("uncertis.cusum_test", operation="stats.timeseries.mean_shift_test")
 def cusum_test(series: Iterable[float], *, lags: int = 0) -> CUSUMResult:
     """Test for a single change in the mean with the CUSUM of deviations.
 

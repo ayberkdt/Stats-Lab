@@ -325,6 +325,7 @@ class KernelDensity:
 
 @_equation("EQ-STAT-KDE-001")
 @_source("REF-SILVERMAN-1986", where="Chapter 3", relation="background")
+@_scientific_method("uncertis.gaussian_kde", operation="stats.kde.density_estimate")
 def gaussian_kde(
     values: Iterable[float],
     *,

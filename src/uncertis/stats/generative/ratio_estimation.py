@@ -74,6 +74,10 @@ LogPrior = Callable[[Sequence[float]], float]
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )
+@_scientific_method(
+    "uncertis.ratio_loss_and_gradient",
+    operation="stats.generative.training_loss_gradient",
+)
 def ratio_loss_and_gradient(
     network: MLP,
     parameters: Sequence[float],

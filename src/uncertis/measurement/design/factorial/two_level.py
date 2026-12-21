@@ -328,6 +328,9 @@ def _signed(word: str) -> tuple[int, str]:
 
 @_equation("EQ-MEAS-DOE-001")
 @_source("REF-BOX-HUNTER-1961", where=None, relation="background")
+@_scientific_method(
+    "uncertis.fractional_factorial", operation="measurement.design.fractional_design"
+)
 def fractional_factorial(
     base_factors: int, generators: Mapping[str, str]
 ) -> FractionalFactorial:
@@ -397,6 +400,7 @@ def fractional_factorial(
     review="locator_checked",
     relation="background",
 )
+@_scientific_method("uncertis.foldover", operation="measurement.design.foldover_design")
 def foldover(
     rows: Sequence[Sequence[float]], columns: Sequence[int] | None = None
 ) -> tuple[Row, ...]:
@@ -464,6 +468,9 @@ class TwoLevelEffects:
 
 @_equation("EQ-MEAS-DOE-002")
 @_source("REF-NIST-SEMATECH-DOE", where=None, relation="background")
+@_scientific_method(
+    "uncertis.two_level_effects", operation="measurement.design.effect_estimation"
+)
 def two_level_effects(
     rows: Sequence[Sequence[float]],
     response: Sequence[float],
@@ -667,6 +674,9 @@ has not been checked against the paper."""
 
 
 @_source("REF-PLACKETT-BURMAN-1946", where=None, relation="background")
+@_scientific_method(
+    "uncertis.plackett_burman_12", operation="measurement.design.screening_design"
+)
 def plackett_burman_12() -> tuple[Row, ...]:
     """Return the 12-run, 11-factor two-level screening design.
 
@@ -756,6 +766,9 @@ def paley_conference_matrix(order: int) -> tuple[tuple[int, ...], ...]:
 @_equation("EQ-MEAS-DOE-004")
 @_source("REF-JONES-NACHTSHEIM-2011", where=None, relation="background")
 @_source("REF-XIAO-LIN-BAI-2012", where=None, relation="background")
+@_scientific_method(
+    "uncertis.definitive_screening", operation="measurement.design.screening_design"
+)
 def definitive_screening(factors: int) -> tuple[Row, ...]:
     """Return a definitive screening design from a Paley conference matrix.
 
@@ -834,6 +847,9 @@ def central_composite(
 
 
 @_source("REF-BOX-BEHNKEN-1960", where=None, relation="background")
+@_scientific_method(
+    "uncertis.box_behnken", operation="measurement.design.response_surface_design"
+)
 def box_behnken(k: int, center_points: int = 1) -> tuple[Row, ...]:
     """Return a Box-Behnken design for three to five factors.
 
@@ -971,6 +987,9 @@ class Factor:
     review="locator_checked",
     relation="background",
 )
+@_scientific_method(
+    "uncertis.decode_rows", operation="measurement.design.factor_decoding"
+)
 def decode_rows(
     rows: Sequence[Sequence[float]], factors: Sequence[Factor]
 ) -> tuple[Row, ...]:
@@ -998,6 +1017,9 @@ def decode_rows(
 
 
 @_source("REF-MONTGOMERY-2017", where=None, relation="background")
+@_scientific_method(
+    "uncertis.randomize_rows", operation="measurement.design.run_order_randomization"
+)
 def randomize_rows(
     rows: Sequence[Sequence[float]], seed: int | RandomStream
 ) -> tuple[tuple[int, ...], tuple[Row, ...]]:
@@ -1076,6 +1098,9 @@ def _unit_scaled(values: Sequence[float]) -> list[float]:
 
 
 @_source("REF-MONTGOMERY-2017", where=None, relation="background")
+@_scientific_method(
+    "uncertis.check_estimability", operation="measurement.design.estimability_check"
+)
 def check_estimability(
     columns: Mapping[str, Sequence[float]], *, rtol: float = 1e-10
 ) -> Estimability:
@@ -1590,6 +1615,9 @@ def column_randomization_test(
 
 @_equation("EQ-MEAS-DOE-010")
 @_source("REF-PHIPSON-SMYTH-2010", where=None, relation="background")
+@_scientific_method(
+    "uncertis.randomization_test", operation="stats.inference.permutation_test"
+)
 def randomization_test(
     rows: Sequence[Sequence[float]],
     response: Sequence[float],

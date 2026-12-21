@@ -110,6 +110,7 @@ class EValue:
     relation="background",
     note="Locator read in the archived open-access copy (dash.harvard.edu).",
 )
+@_scientific_method("uncertis.e_value", operation="stats.causal.sensitivity_e_value")
 def e_value(
     risk_ratio: float, *, lower: float | None = None, upper: float | None = None
 ) -> EValue:

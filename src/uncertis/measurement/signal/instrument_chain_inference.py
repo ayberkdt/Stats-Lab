@@ -455,6 +455,10 @@ def _interior_fit(stats: LevelStatistics) -> tuple[float, float] | None:
 
 
 @_equation("EQ-MEAS-INST-020")
+@_scientific_method(
+    "uncertis.fit_variance_function",
+    operation="measurement.instrument_chain.heteroscedastic_variance_estimation",
+)
 def fit_variance_function(stats: LevelStatistics) -> HeteroscedasticFit:
     """Fit ``v(x) = a + b x^2`` by maximum likelihood with ``a, b >= 0``.
 
@@ -797,6 +801,9 @@ class SlopeCoverage:
 
 
 @_equation("EQ-MEAS-INST-021")
+@_scientific_method(
+    "uncertis.slope_interval_coverage", operation="stats.inference.coverage_assessment"
+)
 def slope_interval_coverage(
     levels: Sequence[float],
     counts: Sequence[int],

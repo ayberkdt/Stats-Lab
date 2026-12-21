@@ -167,6 +167,10 @@ def _quantile_coupling_cost(
     ),
 )
 @_source("REF-VILLANI-2009", where="Chapter 6", relation="background")
+@_scientific_method(
+    "uncertis.empirical_wasserstein_1d",
+    operation="stats.information.wasserstein_distance",
+)
 def empirical_wasserstein_1d(
     source: Iterable[float],
     target: Iterable[float],

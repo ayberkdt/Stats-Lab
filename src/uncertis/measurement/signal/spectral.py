@@ -166,6 +166,7 @@ class LombScargle:
 @_equation("EQ-MEAS-SIG-009")
 @_source("REF-LOMB-1976", where=None, relation="background")
 @_source("REF-SCARGLE-1982", where=None, relation="background")
+@_scientific_method("uncertis.lomb_scargle", operation="measurement.signal.periodogram")
 def lomb_scargle(
     t: Sequence[float],
     y: Sequence[float],
@@ -712,6 +713,9 @@ def sine_tapers(length: int, count: int) -> tuple[tuple[float, ...], ...]:
 @_equation("EQ-MEAS-SIG-012")
 @_source("REF-PERCIVAL-WALDEN-1993", where=None, relation="background")
 @_source("REF-THOMSON-1982", where=None, relation="background")
+@_scientific_method(
+    "uncertis.multitaper_psd", operation="measurement.signal.power_spectral_density"
+)
 def multitaper_psd(
     x: Sequence[float],
     fs: float,
@@ -1064,6 +1068,10 @@ class AllanInterval:
     review="locator_checked",
     relation="background",
     note="Locator read in the archived open-access copy (doi.org).",
+)
+@_scientific_method(
+    "uncertis.allan_deviation_interval",
+    operation="measurement.allan.deviation_interval",
 )
 def allan_deviation_interval(
     y: Sequence[float],

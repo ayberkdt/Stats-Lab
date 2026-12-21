@@ -152,6 +152,9 @@ def _ldexp(value: float, exponent: int, what: str) -> float:
 
 
 @_equation("EQ-MEAS-AGR-002")
+@_scientific_method(
+    "uncertis.pearson_correlation", operation="stats.dependence.correlation_coefficient"
+)
 def pearson_correlation(a: Sequence[float], b: Sequence[float]) -> float:
     """Return Pearson's correlation of two paired samples.
 
@@ -306,6 +309,9 @@ class BlandAltman:
 
 @_equation("EQ-MEAS-AGR-001")
 @_source("REF-BLAND-ALTMAN-1986", where=None, relation="background")
+@_scientific_method(
+    "uncertis.bland_altman", operation="measurement.comparison.method_agreement"
+)
 def bland_altman(
     a: Sequence[float],
     b: Sequence[float],

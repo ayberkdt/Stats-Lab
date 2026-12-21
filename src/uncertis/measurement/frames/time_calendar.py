@@ -150,6 +150,9 @@ def iso_week_date(day: date) -> WeekDate:
 
 
 @_equation("EQ-MEAS-TIME-040")
+@_scientific_method(
+    "uncertis.weeks_in_iso_year", operation="measurement.time.iso_weeks_per_year"
+)
 def weeks_in_iso_year(year: int) -> int:
     """Return the number of weeks, 52 or 53, of a week-numbering year.
 
@@ -170,6 +173,9 @@ def weeks_in_iso_year(year: int) -> int:
 
 
 @_equation("EQ-MEAS-TIME-040")
+@_scientific_method(
+    "uncertis.date_from_week", operation="measurement.time.iso_week_to_date"
+)
 def date_from_week(year: int, week: int, weekday: int) -> date:
     """Return the calendar date of an ISO 8601 week date.
 
@@ -204,6 +210,9 @@ def date_from_week(year: int, week: int, weekday: int) -> date:
 
 @_equation("EQ-MEAS-TIME-040")
 @_equation("EQ-MEAS-TIME-041")
+@_scientific_method(
+    "uncertis.format_iso8601_date", operation="measurement.time.iso8601_date_text"
+)
 def format_iso8601_date(day: date, *, basic: bool = False, week: bool = False) -> str:
     """Write a calendar date, as a calendar date or as a week date.
 
@@ -231,6 +240,9 @@ def format_iso8601_date(day: date, *, basic: bool = False, week: bool = False) -
 
 @_equation("EQ-MEAS-TIME-040")
 @_equation("EQ-MEAS-TIME-041")
+@_scientific_method(
+    "uncertis.parse_iso8601_date", operation="measurement.time.iso8601_date_text"
+)
 def parse_iso8601_date(text: str) -> date:
     """Read a calendar date or a week date in the extended or basic layout.
 
@@ -534,6 +546,10 @@ def parse_iso8601(text: str) -> OffsetReading:
 
 @_equation("EQ-MEAS-TIME-012")
 @_equation("EQ-MEAS-TIME-042")
+@_scientific_method(
+    "uncertis.offset_text_to_tai",
+    operation="measurement.time.offset_timestamp_conversion",
+)
 def offset_text_to_tai(
     text: str, table: LeapSecondTable = IANA_LEAP_SECOND_TABLE
 ) -> TimeStamp:
@@ -558,6 +574,10 @@ def offset_text_to_tai(
 
 @_equation("EQ-MEAS-TIME-012")
 @_equation("EQ-MEAS-TIME-042")
+@_scientific_method(
+    "uncertis.tai_to_offset_text",
+    operation="measurement.time.offset_timestamp_conversion",
+)
 def tai_to_offset_text(
     stamp: TimeStamp,
     offset_minutes: int,

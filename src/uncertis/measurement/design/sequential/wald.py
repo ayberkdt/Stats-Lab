@@ -581,6 +581,10 @@ def _wald_summary(
 
 
 @_equation("EQ-MEAS-PLAN-042")
+@_scientific_method(
+    "uncertis.binomial_wald_approximation",
+    operation="measurement.design.wald_approximation",
+)
 def binomial_wald_approximation(
     plan: BinomialSequentialPlan, p: float
 ) -> WaldApproximation:
@@ -728,6 +732,10 @@ class NormalSequentialPlan:
 
 
 @_equation("EQ-MEAS-PLAN-042")
+@_scientific_method(
+    "uncertis.normal_sequential_plan",
+    operation="measurement.design.sequential_test_plan",
+)
 def normal_sequential_plan(
     mu0: float, mu1: float, sigma: float, alpha: float, beta: float
 ) -> NormalSequentialPlan:
@@ -765,6 +773,10 @@ def normal_sequential_plan(
 
 
 @_equation("EQ-MEAS-PLAN-042")
+@_scientific_method(
+    "uncertis.normal_wald_approximation",
+    operation="measurement.design.wald_approximation",
+)
 def normal_wald_approximation(
     plan: NormalSequentialPlan, mu: float
 ) -> WaldApproximation:
@@ -919,6 +931,10 @@ class SequentialDecision:
 
 
 @_equation("EQ-MEAS-PLAN-041")
+@_scientific_method(
+    "uncertis.binomial_sequential_decide",
+    operation="measurement.design.sequential_decision",
+)
 def binomial_sequential_decide(
     plan: BinomialSequentialPlan,
     outcomes: Sequence[int],
@@ -1141,6 +1157,10 @@ class FutilityPlan:
 
 @_equation("EQ-MEAS-PLAN-012")
 @_equation("EQ-MEAS-PLAN-044")
+@_scientific_method(
+    "uncertis.one_sided_futility_plan",
+    operation="measurement.design.sequential_futility_plan",
+)
 def one_sided_futility_plan(
     efficacy_boundaries: Sequence[float],
     information_fractions: Sequence[float],

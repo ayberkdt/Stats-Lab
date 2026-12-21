@@ -198,6 +198,9 @@ class PiecewiseLinearCdf:
 
 
 @_equation("EQ-MEAS-GUM-064")
+@_scientific_method(
+    "uncertis.shortest_interval", operation="uq.interval.shortest_coverage_interval"
+)
 def shortest_interval(
     distribution: PiecewiseLinearCdf, probability: float
 ) -> tuple[float, float]:
@@ -491,6 +494,9 @@ def _value(model: Callable[..., float], *args: float) -> float:
 @_equation("EQ-MEAS-GUM-061")
 @_equation("EQ-MEAS-GUM-063")
 @_equation("EQ-MEAS-GUM-064")
+@_scientific_method(
+    "uncertis.propagate_quadrature", operation="uq.propagation.posterior_output_summary"
+)
 def propagate_quadrature(
     model: Callable[..., float],
     inputs: Sequence[ScaleMixturePosterior],
@@ -662,6 +668,9 @@ def _shortest_of_draws(
 
 @_equation("EQ-MEAS-GUM-061")
 @_equation("EQ-MEAS-GUM-065")
+@_scientific_method(
+    "uncertis.propagate_sampling", operation="uq.propagation.posterior_output_summary"
+)
 def propagate_sampling(
     model: Callable[..., float],
     inputs: Sequence[ScaleMixturePosterior],

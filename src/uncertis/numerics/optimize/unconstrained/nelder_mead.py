@@ -6,6 +6,7 @@ import math
 from collections.abc import Sequence
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.numerics.linalg import Vector, as_vector, norm
 from uncertis.numerics.optimize._common import _EPS, ScalarFunction
@@ -31,6 +32,10 @@ _MAX_RESTARTS = 3
     review="equation_read",
     relation="background",
     note="Gives simplex reflection, expansion, contraction, and shrink steps.",
+)
+@_scientific_method(
+    "uncertis.minimize_nelder_mead",
+    operation="numerics.optimize.derivative_free_minimization",
 )
 def minimize_nelder_mead(
     function: ScalarFunction,

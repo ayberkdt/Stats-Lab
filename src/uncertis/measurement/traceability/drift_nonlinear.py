@@ -49,6 +49,7 @@ from dataclasses import dataclass
 from statistics import NormalDist
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
 from uncertis.numerics.linalg import inverse_spd, solve_spd
@@ -402,6 +403,10 @@ def _normal_matrix(
         "Supports the QR solution of the linearized residual step. The "
         "exponential drift model and Gauss-Newton procedure are separate."
     ),
+)
+@_scientific_method(
+    "uncertis.fit_exponential_drift",
+    operation="measurement.traceability.drift_model_fit",
 )
 def fit_exponential_drift(
     times: Sequence[float],
@@ -981,6 +986,10 @@ def _check_g(g: Sequence[Sequence[float]]) -> _Mat2:
 @_equation("EQ-MEAS-TRC-021")
 @_source("REF-HENDERSON-1975", where=None, relation="background")
 @_source("REF-LAIRD-WARE-1982", where=None, relation="background")
+@_scientific_method(
+    "uncertis.fit_hierarchical_drift",
+    operation="measurement.traceability.drift_model_fit",
+)
 def fit_hierarchical_drift(
     histories: Sequence[DriftHistory],
     *,

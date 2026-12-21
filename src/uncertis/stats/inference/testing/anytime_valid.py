@@ -903,6 +903,10 @@ def betting_mean_test(
         "and rescaling are local."
     ),
 )
+@_scientific_method(
+    "uncertis.paired_betting_test",
+    operation="stats.testing.sequential_paired_comparison",
+)
 def paired_betting_test(
     first: Iterable[object],
     second: Iterable[object],
@@ -1127,6 +1131,10 @@ def _last_true(flags: Sequence[bool]) -> int:
         "Inverts the betting test for each candidate mean; the finite grid is a "
         "local approximation."
     ),
+)
+@_scientific_method(
+    "uncertis.betting_confidence_sequence",
+    operation="stats.inference.anytime_confidence_sequence",
 )
 def betting_confidence_sequence(
     observations: Iterable[object],
@@ -1484,6 +1492,10 @@ def _log_split_ratio(
     review="equation_read",
     relation="background",
     note="Locator read in the archived arXiv copy.",
+)
+@_scientific_method(
+    "uncertis.split_likelihood_ratio_test",
+    operation="stats.testing.split_likelihood_ratio_evalue",
 )
 def split_likelihood_ratio_test(
     data: Sequence[ObservationT],

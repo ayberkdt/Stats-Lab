@@ -427,6 +427,9 @@ def _transform(
         "augmented unscented option. Other point rules are supplied separately."
     ),
 )
+@_scientific_method(
+    "uncertis.augmented_transform", operation="uq.transform.gaussian_moment_transform"
+)
 def augmented_transform(
     g: Callable[[Vector, Vector], Sequence[float]],
     mean: Sequence[float],
@@ -719,6 +722,10 @@ def _forward(
         "matching. The library supplies the selected point rule."
     ),
 )
+@_scientific_method(
+    "uncertis.non_additive_kalman_filter",
+    operation="uq.filter.nonadditive_gaussian_filter",
+)
 def non_additive_kalman_filter(
     transition: Callable[[Vector, Vector], Sequence[float]],
     observe: Callable[[Vector, Vector], Sequence[float]],
@@ -792,6 +799,10 @@ def non_additive_kalman_filter(
         "Gives Gaussian filtering and the non-additive smoothing recursion "
         "using a state-noise integral."
     ),
+)
+@_scientific_method(
+    "uncertis.non_additive_rts_smoother",
+    operation="uq.smoother.nonadditive_gaussian_smoother",
 )
 def non_additive_rts_smoother(
     transition: Callable[[Vector, Vector], Sequence[float]],

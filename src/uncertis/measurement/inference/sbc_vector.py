@@ -290,6 +290,10 @@ def vector_sbc(
         "are local."
     ),
 )
+@_scientific_method(
+    "uncertis.conjugate_mvn_sbc",
+    operation="stats.inference.simulation_based_calibration",
+)
 def conjugate_mvn_sbc(
     *,
     prior_mean: Sequence[float],
@@ -621,6 +625,10 @@ class PowerScalingEstimate:
         "Gives normalized density-ratio weights for changing the target law. "
         "The prior-power ratio and returned sensitivity summaries are local."
     ),
+)
+@_scientific_method(
+    "uncertis.power_scaling_importance",
+    operation="stats.inference.power_scaled_moments",
 )
 def power_scaling_importance(
     draws: Sequence[float],

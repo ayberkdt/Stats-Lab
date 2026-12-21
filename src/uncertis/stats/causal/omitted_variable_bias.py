@@ -329,6 +329,10 @@ class SensitivityStatistics:
 @_equation("EQ-CAUSAL-OVB-003")
 @_equation("EQ-CAUSAL-OVB-005")
 @_source("REF-CINELLI-HAZLETT-2020", where=None, relation="background")
+@_scientific_method(
+    "uncertis.sensitivity_statistics",
+    operation="stats.causal.omitted_variable_sensitivity",
+)
 def sensitivity_statistics(
     estimate: float,
     standard_error: float,

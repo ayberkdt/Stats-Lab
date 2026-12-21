@@ -498,6 +498,10 @@ def _log_feasibility(mean: float, standard_deviation: float) -> float:
 @_equation("EQ-DES-BO-004")
 @_source("REF-GARDNER-ETAL-2014", where=None, relation="background")
 @_source("REF-JONES-SCHONLAU-WELCH-1998", where=None, relation="background")
+@_scientific_method(
+    "uncertis.constrained_expected_improvement",
+    operation="measurement.design.acquisition_value",
+)
 def constrained_expected_improvement(
     mean: float,
     standard_deviation: float,
@@ -921,6 +925,10 @@ class BayesianOptimizationResult:
     review="equation_read",
     relation="background",
     note="Locator read in the archived arXiv copy.",
+)
+@_scientific_method(
+    "uncertis.bayesian_optimization",
+    operation="measurement.design.sequential_optimization",
 )
 def bayesian_optimization(
     objective: Callable[[Vector], float],

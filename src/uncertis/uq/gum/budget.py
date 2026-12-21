@@ -2224,6 +2224,9 @@ class MonteCarloResult:
         "Carlo outcomes."
     ),
 )
+@_scientific_method(
+    "uncertis.sample_coverage_intervals", operation="uq.coverage.sample_interval"
+)
 def sample_coverage_intervals(
     values: Sequence[float], coverage: float = 0.95
 ) -> tuple[tuple[float, float], tuple[float, float]]:
@@ -2584,6 +2587,9 @@ def _summarize(
     ),
 )
 @_source("REF-NELSEN-2006", where=None, relation="background")
+@_scientific_method(
+    "uncertis.monte_carlo_budget", operation="uq.propagation.uncertainty_budget"
+)
 def monte_carlo_budget(
     function: Callable[[Sequence[float]], float],
     distributions: Sequence[_InputLaw],
@@ -3106,6 +3112,10 @@ def _adaptive_batches(
         "and interval-endpoint checks."
     ),
 )
+@_scientific_method(
+    "uncertis.adaptive_monte_carlo_budget",
+    operation="uq.propagation.uncertainty_budget",
+)
 def adaptive_monte_carlo_budget(
     function: Callable[[Sequence[float]], float],
     distributions: Sequence[_InputLaw],
@@ -3298,6 +3308,10 @@ def numerical_tolerance(value: float, significant_digits: int) -> float:
         "Compares corresponding GUM and Monte Carlo endpoints against numerical "
         "tolerance."
     ),
+)
+@_scientific_method(
+    "uncertis.compare_with_law_of_propagation",
+    operation="uq.validation.coverage_interval_agreement",
 )
 def compare_with_law_of_propagation(
     estimate: float,

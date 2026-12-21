@@ -398,6 +398,9 @@ def _slope(levels: Sequence[int], values: Sequence[float], base: int) -> float:
     review="locator_checked",
     relation="background",
 )
+@_scientific_method(
+    "uncertis.convergence_rates", operation="uq.multilevel.rate_estimation"
+)
 def convergence_rates(
     means: Sequence[float],
     variances: Sequence[float],
@@ -657,6 +660,10 @@ def _bias_estimate(abs_means: Sequence[float], alpha: float, refinement: int) ->
     review="locator_checked",
     relation="background",
 )
+@_scientific_method(
+    "uncertis.multilevel_monte_carlo",
+    operation="uq.multilevel.fixed_allocation_expectation",
+)
 def multilevel_monte_carlo(
     level_sampler: LevelSampler,
     samples: Sequence[int],
@@ -725,6 +732,10 @@ def multilevel_monte_carlo(
     where="Section 3.1, Algorithm 1",
     review="locator_checked",
     relation="background",
+)
+@_scientific_method(
+    "uncertis.adaptive_multilevel_monte_carlo",
+    operation="uq.multilevel.expectation_to_target_rmse",
 )
 def adaptive_multilevel_monte_carlo(
     level_sampler: LevelSampler,

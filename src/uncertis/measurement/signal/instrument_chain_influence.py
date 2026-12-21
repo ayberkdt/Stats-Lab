@@ -239,6 +239,10 @@ class QuantizedLawMoments:
 
 @_equation("EQ-MEAS-INST-002")
 @_equation("EQ-MEAS-INST-010")
+@_scientific_method(
+    "uncertis.quantized_law_moments",
+    operation="measurement.instrument_chain.quantized_reading_statistics",
+)
 def quantized_law_moments(
     quantizer: Quantizer, level: float, components: Sequence[NoiseComponent]
 ) -> QuantizedLawMoments:
@@ -464,6 +468,10 @@ def _mixed_chain_parts(
 
 
 @_equation("EQ-MEAS-INST-010")
+@_scientific_method(
+    "uncertis.chain_quantized_code_laws",
+    operation="measurement.instrument_chain.quantized_code_distribution",
+)
 def chain_quantized_code_laws(
     chain: MeasurementChain,
     q: Sequence[float],
@@ -494,6 +502,10 @@ def chain_quantized_code_laws(
 
 @_equation("EQ-MEAS-INST-009")
 @_equation("EQ-MEAS-INST-010")
+@_scientific_method(
+    "uncertis.chain_quantized_log_likelihood",
+    operation="measurement.instrument_chain.quantized_likelihood",
+)
 def chain_quantized_log_likelihood(
     chain: MeasurementChain,
     codes: Sequence[int],
@@ -653,6 +665,9 @@ class HysteresisLoop:
 
 
 @_equation("EQ-MEAS-INST-011")
+@_scientific_method(
+    "uncertis.hysteresis_loop", operation="measurement.instrument_chain.play_hysteresis"
+)
 def hysteresis_loop(half_width: float, inputs: Sequence[float]) -> HysteresisLoop:
     """Return the up-scan and down-scan of a play over ascending inputs.
 

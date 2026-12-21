@@ -176,6 +176,10 @@ class QuantizedFisherInformation:
         "Gaussian location or the bin-probability derivatives."
     ),
 )
+@_scientific_method(
+    "uncertis.quantized_gaussian_fisher_information",
+    operation="measurement.design.quantized_fisher_information",
+)
 def quantized_gaussian_fisher_information(
     mu: float,
     sigma: float,
@@ -1138,6 +1142,10 @@ class SequentialRun:
         "closed-loop simulation with a cost budget and two different "
         "observation protocols is local."
     ),
+)
+@_scientific_method(
+    "uncertis.simulate_sequential_design",
+    operation="measurement.design.sequential_design_simulation",
 )
 def simulate_sequential_design(
     problem: MeasurementAwareDesignProblem,

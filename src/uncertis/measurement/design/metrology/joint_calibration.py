@@ -408,6 +408,10 @@ def calibrated_offset_variance(model: SharedNuisanceModel, calibrations: int) ->
         "effective noise."
     ),
 )
+@_scientific_method(
+    "uncertis.design_effective_variance",
+    operation="measurement.design.effective_noise_variance",
+)
 def design_effective_variance(
     model: SharedNuisanceModel, repeats: int, calibrations: int = 0
 ) -> float:
@@ -484,6 +488,9 @@ class DesignInformation:
         "noise. The library supplies the effective noise after separate offset "
         "calibration."
     ),
+)
+@_scientific_method(
+    "uncertis.design_information", operation="measurement.design.information_gain"
 )
 def design_information(
     model: SharedNuisanceModel, repeats: int, calibrations: int = 0
@@ -581,6 +588,10 @@ class SaturationPoint:
         "observations. It does not derive this calibrated shared-offset "
         "saturation fraction and repeat count."
     ),
+)
+@_scientific_method(
+    "uncertis.repeats_for_information_fraction",
+    operation="measurement.design.repeats_for_saturation_fraction",
 )
 def repeats_for_information_fraction(
     model: SharedNuisanceModel, calibrations: int, fraction: float
@@ -1108,6 +1119,9 @@ class NetValueSearch:
 @_equation("EQ-MEAS-DES-020")
 @_source("REF-HOWARD-1966", where=None, relation="background")
 @_source("REF-RAIFFA-SCHLAIFER-1961", where=None, relation="background")
+@_scientific_method(
+    "uncertis.optimal_net_value_design", operation="measurement.design.net_value_design"
+)
 def optimal_net_value_design(
     model: SharedNuisanceModel,
     prior_mean: float,
@@ -1389,6 +1403,9 @@ def _row_powers(model: LinearStateSpaceModel, horizon: int) -> list[Vector]:
 
 @_equation("EQ-MEAS-DES-021")
 @_source("REF-PUKELSHEIM-2006", where=None, relation="background")
+@_scientific_method(
+    "uncertis.response_matrix", operation="measurement.design.state_space_response"
+)
 def response_matrix(model: LinearStateSpaceModel, horizon: int) -> Matrix:
     """Return the response ``J`` of the readings to the unknown initial state.
 
@@ -1550,6 +1567,10 @@ def _times(horizon: int, times: Sequence[int] | None) -> tuple[int, ...]:
     ),
 )
 @_source("REF-PUKELSHEIM-2006", where=None, relation="background")
+@_scientific_method(
+    "uncertis.state_space_fisher_information",
+    operation="measurement.design.state_space_information",
+)
 def state_space_fisher_information(
     model: LinearStateSpaceModel,
     horizon: int,
@@ -1744,6 +1765,9 @@ class SamplingDesign:
 @_equation("EQ-MEAS-DES-022")
 @_source("REF-ATTIA-ALEXANDERIAN-SAIBABA-2018", where=None, relation="background")
 @_source("REF-PUKELSHEIM-2006", where=None, relation="background")
+@_scientific_method(
+    "uncertis.best_sampling_times", operation="measurement.design.sampling_schedule"
+)
 def best_sampling_times(
     model: LinearStateSpaceModel,
     horizon: int,
@@ -1816,6 +1840,10 @@ def best_sampling_times(
 @_equation("EQ-MEAS-DES-021")
 @_source("REF-PUKELSHEIM-2006", where=None, relation="background")
 @_source("REF-RAUE-ETAL-2009", where=None, relation="background")
+@_scientific_method(
+    "uncertis.state_space_negative_log_likelihood",
+    operation="measurement.design.state_space_likelihood",
+)
 def state_space_negative_log_likelihood(
     model: LinearStateSpaceModel,
     observations: Sequence[float],

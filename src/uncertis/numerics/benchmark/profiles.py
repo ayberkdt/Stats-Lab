@@ -505,6 +505,9 @@ class PerformanceProfile:
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )
+@_scientific_method(
+    "uncertis.performance_profile", operation="numerics.benchmark.solver_comparison"
+)
 def performance_profile(costs: Mapping[str, Sequence[Cost]]) -> PerformanceProfile:
     """Build Dolan-Moré performance profiles from a cost table.
 

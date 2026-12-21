@@ -571,6 +571,10 @@ def _profile_at(
 
 @_equation("EQ-MEAS-FUS-102")
 @_equation("EQ-MEAS-FUS-120")
+@_scientific_method(
+    "uncertis.reversion_profile_log_likelihood",
+    operation="measurement.estimation.profile_likelihood",
+)
 def reversion_profile_log_likelihood(
     times: Sequence[float],
     readings: Sequence[float],
@@ -794,6 +798,10 @@ def _interval_from_record(
 @_equation("EQ-MEAS-FUS-104")
 @_equation("EQ-MEAS-FUS-120")
 @_equation("EQ-MEAS-FUS-121")
+@_scientific_method(
+    "uncertis.reversion_profile_interval",
+    operation="stats.inference.confidence_interval",
+)
 def reversion_profile_interval(
     times: Sequence[float],
     readings: Sequence[float],
@@ -884,6 +892,10 @@ class ReversionIntervalStudy:
 
 @_equation("EQ-MEAS-FUS-104")
 @_equation("EQ-MEAS-FUS-121")
+@_scientific_method(
+    "uncertis.reversion_interval_study",
+    operation="measurement.estimation.reversion_interval_coverage",
+)
 def reversion_interval_study(
     times: Sequence[float],
     noise_variance: float,
@@ -1361,6 +1373,10 @@ class NoiseReversionStudy:
 
 @_equation("EQ-MEAS-FUS-122")
 @_equation("EQ-MEAS-FUS-123")
+@_scientific_method(
+    "uncertis.noisy_reversion_study",
+    operation="measurement.estimation.reversion_simulation_coverage",
+)
 def noisy_reversion_study(
     times: Sequence[float],
     noise_variance: float,

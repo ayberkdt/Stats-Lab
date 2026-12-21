@@ -117,6 +117,7 @@ def as_matrix(
         "rejecting large asymmetry are library procedures."
     ),
 )
+@_scientific_method("uncertis.symmetrize", operation="numerics.matrix.symmetric_part")
 def symmetrize(
     values: Iterable[Iterable[object]],
     *,
@@ -227,6 +228,7 @@ def transpose(matrix: Matrix) -> Matrix:
         "compensated accumulator is separate."
     ),
 )
+@_scientific_method("uncertis.dot", operation="numerics.vector.inner_product")
 def dot(left: Vector, right: Vector) -> float:
     """Return the compensated Euclidean inner product.
 
@@ -307,6 +309,7 @@ def _scaled_dot(left: Vector, right: Vector) -> float:
         "call determines intermediate-overflow behavior."
     ),
 )
+@_scientific_method("uncertis.norm", operation="numerics.vector.euclidean_norm")
 def norm(vector: Vector) -> float:
     """Return the Euclidean norm without intermediate overflow.
 
@@ -330,6 +333,7 @@ def norm(vector: Vector) -> float:
     relation="background",
     note="Gives dot-product and scaled-column-add matrix-vector formulations.",
 )
+@_scientific_method("uncertis.matvec", operation="numerics.matrix.multiply")
 def matvec(matrix: Matrix, vector: Vector) -> Vector:
     """Multiply a matrix by a compatible vector.
 
@@ -360,6 +364,7 @@ def matvec(matrix: Matrix, vector: Vector) -> Vector:
         "compatible pair."
     ),
 )
+@_scientific_method("uncertis.matmul", operation="numerics.matrix.multiply")
 def matmul(left: Matrix, right: Matrix) -> Matrix:
     """Multiply two compatible matrices.
 
@@ -647,6 +652,9 @@ def _matrix_norm(matrix: Matrix, kind: str) -> float:
 
 
 @_equation("EQ-LINALG-FACT-001")
+@_scientific_method(
+    "uncertis.scaled_residual", operation="numerics.linear_system.backward_error"
+)
 def scaled_residual(
     matrix: Matrix,
     solution: Vector,
@@ -1115,6 +1123,7 @@ def solve_upper(upper: Matrix, right_hand_side: Vector) -> Vector:
         "factor and its transpose."
     ),
 )
+@_scientific_method("uncertis.cholesky_solve", operation="numerics.linear_system.solve")
 def cholesky_solve(lower: Matrix, right_hand_side: Vector) -> Vector:
     """Solve ``L L' x = b`` from a precomputed Cholesky factor.
 
@@ -1149,6 +1158,7 @@ def cholesky_solve(lower: Matrix, right_hand_side: Vector) -> Vector:
         "solves."
     ),
 )
+@_scientific_method("uncertis.solve_spd", operation="numerics.linear_system.solve")
 def solve_spd(
     matrix: Matrix,
     right_hand_side: Vector,
@@ -1196,6 +1206,7 @@ def solve_spd(
         "identity's columns."
     ),
 )
+@_scientific_method("uncertis.inverse_spd", operation="numerics.linear_system.invert")
 def inverse_spd(matrix: Matrix) -> Matrix:
     """Invert a symmetric positive-definite matrix by Cholesky solves.
 
@@ -1374,6 +1385,7 @@ def log_det_spd(matrix: Matrix) -> float:
         "triangular solves."
     ),
 )
+@_scientific_method("uncertis.lu_solve", operation="numerics.linear_system.solve")
 def lu_solve(matrix: Matrix, right_hand_side: Vector) -> Vector:
     """Solve a general square system by Gaussian elimination with pivoting.
 
@@ -1404,6 +1416,9 @@ def lu_solve(matrix: Matrix, right_hand_side: Vector) -> Vector:
 
 @_equation("EQ-LINALG-004")
 @_source("REF-GOLUB-VANLOAN-2013", where="Section 3.4", relation="background")
+@_scientific_method(
+    "uncertis.lu_solve_probability_scale", operation="numerics.linear_system.solve"
+)
 def lu_solve_probability_scale(matrix: Matrix, right_hand_side: Vector) -> Vector:
     """Solve a system built from probabilities with an absolute pivot floor.
 
@@ -1561,6 +1576,7 @@ def _lu_diagonal(matrix: Matrix) -> tuple[Vector, int] | None:
     ),
 )
 @_source("REF-STRANG-2016", where="Chapter 5", relation="background")
+@_scientific_method("uncertis.determinant", operation="numerics.matrix.signed_volume")
 def determinant(matrix: Matrix) -> float:
     """Return ``det A`` from a partial-pivot LU factorization.
 

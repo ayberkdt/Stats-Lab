@@ -44,6 +44,7 @@ from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field, replace
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import (
@@ -1493,6 +1494,9 @@ class _Problem:
 @_source("REF-JAYNES-1957", where=None, relation="background")
 @_source("REF-JUNK-2000", where=None, relation="background")
 @_source("REF-MEAD-PAPANICOLAOU-1984", where=None, relation="background")
+@_scientific_method(
+    "uncertis.maximum_entropy", operation="stats.distribution.maximum_entropy_fit"
+)
 def maximum_entropy(
     lower: float = -math.inf,
     upper: float = math.inf,

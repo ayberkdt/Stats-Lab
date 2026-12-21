@@ -212,6 +212,10 @@ def _joint_rows(
 
 @_equation("EQ-MEAS-QC-070")
 @_source("REF-BROOK-EVANS-1972", where=None, relation="background")
+@_scientific_method(
+    "uncertis.cusum_two_sided_arl",
+    operation="measurement.quality_control.average_run_length",
+)
 def cusum_two_sided_arl(
     k: float,
     h: float,
@@ -265,6 +269,10 @@ def cusum_two_sided_arl(
 
 
 @_equation("EQ-MEAS-QC-070")
+@_scientific_method(
+    "uncertis.cusum_signal_probabilities",
+    operation="measurement.quality_control.signal_probabilities",
+)
 def cusum_signal_probabilities(
     k: float,
     h: float,
@@ -384,6 +392,10 @@ def combine_one_sided_arls(arl_upper: float, arl_lower: float) -> float:
 
 @_equation("EQ-MEAS-QC-012")
 @_equation("EQ-MEAS-QC-071")
+@_scientific_method(
+    "uncertis.cusum_two_sided_arl_combined",
+    operation="measurement.quality_control.average_run_length",
+)
 def cusum_two_sided_arl_combined(
     k: float,
     h: float,
@@ -537,6 +549,10 @@ def _lattice_rows(
 
 
 @_equation("EQ-MEAS-QC-072")
+@_scientific_method(
+    "uncertis.cusum_lattice_arl",
+    operation="measurement.quality_control.average_run_length",
+)
 def cusum_lattice_arl(
     steps: Sequence[tuple[int, float | Fraction]],
     k: int,
@@ -597,6 +613,10 @@ def cusum_lattice_arl(
 
 
 @_equation("EQ-MEAS-QC-072")
+@_scientific_method(
+    "uncertis.cusum_lattice_signal_probabilities",
+    operation="measurement.quality_control.signal_probabilities",
+)
 def cusum_lattice_signal_probabilities(
     steps: Sequence[tuple[int, float | Fraction]],
     k: int,

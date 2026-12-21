@@ -208,6 +208,9 @@ class RandomEffectTerm:
     note="Locator read in the archived arXiv copy.",
 )
 @_source("REF-LAIRD-WARE-1982", where=None, relation="background")
+@_scientific_method(
+    "uncertis.random_effect", operation="stats.regression.random_effect_specification"
+)
 def random_effect(
     groups: Iterable[Hashable],
     *,
@@ -1583,6 +1586,10 @@ def _check_terms(
     relation="background",
     note="Locator read in the archived copy saved by hand.",
 )
+@_scientific_method(
+    "uncertis.fit_linear_mixed_model",
+    operation="stats.inference.linear_mixed_model_estimation",
+)
 def fit_linear_mixed_model(
     design: DesignMatrix | Iterable[Iterable[object]],
     response: Iterable[object],
@@ -2066,6 +2073,10 @@ def _kr_quantities(fit: LinearMixedModelResult) -> _KRQuantities:
     where="Appendix A.1, items 1-10",
     relation="background",
 )
+@_scientific_method(
+    "uncertis.kenward_roger_covariance",
+    operation="stats.inference.small_sample_covariance_adjustment",
+)
 def kenward_roger_covariance(fit: LinearMixedModelResult) -> Matrix:
     """Return the Kenward-Roger adjusted covariance of the fixed effects.
 
@@ -2100,6 +2111,10 @@ def kenward_roger_covariance(fit: LinearMixedModelResult) -> Matrix:
     relation="background",
 )
 @_source("REF-PBKRTEST-SOURCE", where=None, relation="background")
+@_scientific_method(
+    "uncertis.kenward_roger_test",
+    operation="stats.inference.small_sample_fixed_effect_test",
+)
 def kenward_roger_test(
     fit: LinearMixedModelResult,
     restriction: Iterable[object],
@@ -2896,6 +2911,10 @@ class GeneralizedLinearMixedModelResult:
 @_equation("EQ-GLMM-002")
 @_source("REF-LIU-PIERCE-1994", where=None, relation="background")
 @_source("REF-PINHEIRO-BATES-1995", where=None, relation="background")
+@_scientific_method(
+    "uncertis.glmm_deviance",
+    operation="stats.inference.generalized_mixed_model_deviance",
+)
 def glmm_deviance(
     design: DesignMatrix | Iterable[Iterable[object]],
     response: Iterable[object],
@@ -3020,6 +3039,10 @@ def _prepare_glmm(
 @_source("REF-LIU-PIERCE-1994", where=None, relation="background")
 @_source("REF-MCCULLAGH-NELDER-1989", where=None, relation="background")
 @_source("REF-PINHEIRO-BATES-1995", where=None, relation="background")
+@_scientific_method(
+    "uncertis.fit_generalized_linear_mixed_model",
+    operation="stats.inference.generalized_mixed_model_estimation",
+)
 def fit_generalized_linear_mixed_model(
     design: DesignMatrix | Iterable[Iterable[object]],
     response: Iterable[object],

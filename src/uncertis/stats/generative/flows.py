@@ -1539,6 +1539,9 @@ class NormalizingFlow:
     note="Locator read in the archived arXiv copy.",
 )
 @_source("REF-KINGMA-DHARIWAL-2018", where="Section 3.1", relation="background")
+@_scientific_method(
+    "uncertis.real_nvp_flow", operation="stats.generative.flow_construction"
+)
 def real_nvp_flow(
     dimension: int,
     *,
@@ -1656,6 +1659,7 @@ def _mean_log_likelihood(
 @_equation("EQ-GEN-FLOW-007")
 @_equation("EQ-OPT-ADAM-002")
 @_source("REF-PAPAMAKARIOS-ETAL-2021", where="Equations 13-15", relation="background")
+@_scientific_method("uncertis.fit_flow", operation="stats.generative.flow_fit")
 def fit_flow(
     data: object,
     flow: NormalizingFlow | None = None,

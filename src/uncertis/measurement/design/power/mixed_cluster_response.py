@@ -307,6 +307,9 @@ def _nodes(sigma: float, order: int) -> list[tuple[float, float]]:
 
 
 @_equation("EQ-MEAS-PLAN-100")
+@_scientific_method(
+    "uncertis.cluster_summary_moments", operation="measurement.design.cluster_summary"
+)
 def cluster_summary_moments(
     kind: str,
     linear_predictor: float,
@@ -380,6 +383,10 @@ def cluster_summary_moments(
 
 
 @_equation("EQ-MEAS-PLAN-100")
+@_scientific_method(
+    "uncertis.cluster_summary_distribution",
+    operation="measurement.design.cluster_summary",
+)
 def cluster_summary_distribution(
     kind: str,
     linear_predictor: float,
@@ -900,6 +907,10 @@ def _fourth_se(values: list[float]) -> tuple[float, float]:
 
 @_equation("EQ-MEAS-PLAN-010")
 @_equation("EQ-MEAS-PLAN-102")
+@_scientific_method(
+    "uncertis.simulate_cluster_response_power",
+    operation="measurement.design.cluster_power",
+)
 def simulate_cluster_response_power(
     kind: str,
     baseline: float,
