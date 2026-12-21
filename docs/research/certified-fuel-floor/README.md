@@ -84,9 +84,9 @@ Known: see stage 1.
 - Three searches for singular control with periodic coefficients and an average cost, and
   for a lower bound of station-keeping fuel under navigation errors, found neither.
 
-Verdict: the constant and the band are close to known results. The normal form, the
-deferral, the two bounds for periodic coefficients and their limits are potentially
-novel; verification is incomplete.
+Verdict: the constant and the band are close to known results. The deferral extends a
+deterministic check in Simó et al. 1987 (FINAL_NOVELTY_AUDIT.md). The normal form, the two bounds
+for periodic coefficients and their limits are potentially novel; verification is incomplete.
 
 ## Stage 2: the proof of ADR-0608 completed
 

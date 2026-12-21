@@ -17,7 +17,11 @@ found" is not a proof that something does not exist.
 | Brown, Smith and Sun 2010 | Skimmed in full, section 2 read | Bounds by duality with penalties, finite horizon |
 | Wang and Boyd 2009 | First pages | Lower bounds for the long-run mean cost by a quadratic value function |
 | Haugh and Lim 2012; Kuhn, Wiesemann and Georghiou 2011; Pennanen and Perkkiö, arXiv 2205.02045 | Abstracts | Duality for linear-quadratic control; primal and dual decision rules; the general dual of convex stochastic optimization |
-| Bismut 1973; Rockafellar and Wets 1976; Rogers 2007 | **Not read** | Known as the sources of convex duality in stochastic control |
+| Bismut 1973; Rockafellar and Wets 1976; Rogers 2007 | Introductions, settings and main statements, 22 December 2026 | Convex duality with martingale multipliers on a finite horizon (Bismut, Rockafellar and Wets); pathwise duals in discrete time, finite or discounted (Rogers). None treats a long-run mean |
+| Simó, Gómez, Llibre, Martínez and Rodríguez 1987, 10.1016/0094-5765(87)90175-5 | Read in full, 22 December 2026 | Contains the deterministic form of the deferral and a rule with a threshold. See below |
+| Breakwell, Kamel and Ratner 1974, 10.1007/bf01586864 | Read in full, 22 December 2026 | Periodic linear quadratic control with a filter, as in Breakwell 1973; no bound on the velocity change |
+| Scheeres, Han and Hou 2001; Dunham and Roberts 2001; Serban et al. 2002; Brown and Petersen 2014 | Read in full or skimmed, 22 December 2026 | Orbit uncertainty near a halo orbit; a review of flown station keeping; optimal correction of a transfer; least single correction along the stable direction. None bounds the fuel of a policy |
+| Karatzas 1983; Taksar 1985; Menaldi, Robin and Taksar 1992; Menaldi and Robin 2013; Weerasinghe 2007; Jack and Zervos 2006 | Settings and assumptions read, 22 December 2026 (Taksar from the scanned first pages) | Ergodic singular and impulse control. Their assumptions exclude the unstable drift treated here. See below |
 | Ramponi, Chatterjee, Milias-Argeitis, Hokayem and Lygeros, arXiv 0907.1436 | Abstract | Bounded controls keep the variance of a marginally stable system bounded |
 | Shrivastava and Oguri, arXiv 2610.12906 | Searched in full | Robust periodic feedback on a halo orbit with errors of execution; a quadratic cost, bounded from above; no floor over rules |
 
@@ -47,6 +51,29 @@ about 3 m/s per month (p. 758). Halo orbits are left to later work (p. 768). A l
 rules, a deferral of corrections and a rule with a threshold do not appear. The conference version
 has the same content.
 
+### Simó et al. 1987: deferral and threshold
+
+The control cancels the growing Floquet component of the error, and a gain function `g(t)` gives
+its price along the orbit. Section 4 asks whether a correction should wait and examines
+`R(t) = exp((t/T) ln λ) / g(t)`, the growth over the gain. For the Sun-Earth halo orbits studied
+`R` always increases, so corrections are made at once. This is the deterministic form of the
+deferral of Theorem 3, `G(τ) = sup_u g(τ + u) e^(-u)`: there `G = g`. The simulation of section 6
+corrects only when the estimated growing component exceeds a threshold `UC_min`, chosen from the
+accuracy of the orbit determination, with Gaussian errors of determination and execution. That is
+a band rule with random errors. The paper reports simulated velocity changes and states no
+bound over rules.
+
+### Ergodic singular control: the assumptions
+
+Weerasinghe 2007 requires a stable drift, `x μ(x) < 0` (condition 1.6). Menaldi, Robin and
+Taksar 1992 and Menaldi and Robin 2013 treat several dimensions with a linear drift `g + f y`, but
+require `f` to be a stable matrix (conditions 2.2 and 8). Karatzas 1983 treats Brownian motion
+with a quadratic cost; Taksar 1985 Brownian motion with a constant drift and a holding cost that may
+be infinite outside an interval. Jack and Zervos 2006 allow a general drift for impulse control
+but need a running cost that grows at least linearly. The growing mode of an unstable orbit has an
+outward linear drift and, in the fuel problem, no running cost, so none of these results applies
+to it directly. The methods are the same.
+
 ### Howell and Pernicka 1993
 
 Corrections at the times of tracking minimise a weighted quadratic cost of the velocity change and
@@ -75,7 +102,7 @@ other adapted rule is cheaper.
 | The floor for the whole period and all adapted rules, for an unstable orbit | Novel aerospace application | The dual programme is known. No source with this bound for station keeping was found, also not in the two closed papers read on 22 December 2026 |
 | The same floor in discrete time, with the whole proof in Lean (`floor`, `ceiling`) | Novel aerospace application | The argument is standard verification. New are the reduction to corrections after fixes and the formal proof |
 | End-to-end verified bounds for one halo orbit | Novel aerospace application | The parts (interval Newton, enclosed flows, ball arithmetic) are known. No verified bound of station-keeping fuel was found |
-| Deferral: only the best later response counts | Potentially novel mathematical theorem, small | Not found. A specialist would derive it quickly; present it as a lemma |
+| Deferral: only the best later response counts | Extension of a known observation | The deterministic check, growth against gain, is in Simó et al. 1987, section 4. New is the equality of the stochastic problems over all adapted rules and its failure under constraints. Present it as a lemma with this reference |
 | Smallest impulse: equal Dawson values at trigger and target | Potentially novel mathematical theorem | Trigger and target under a *fixed cost* are known (Helmes, Stockbridge and Zhu). The version with a smallest size was not found |
 | Fixed cost, constant coefficients | New derivation of a known result | As above, for a linear unstable drift |
 | Periodic impulse control with given chances | Novel aerospace application | A quasi-variational inequality in discrete time is a standard tool |
@@ -86,12 +113,16 @@ other adapted rule is cheaper.
 | Part of a correction across the growing mode | Novel aerospace application | Elementary inequality; the use was not found |
 | Bounded mean size of the neutral coordinates | New derivation of a known result | Compare Ramponi et al.; here the corrections are a share of the fuel of another coordinate |
 
-No result is called a discovery. The label "potentially novel" stands until a specialist has looked
-and the sources of the dual and of ergodic singular control have been read.
+No result is called a discovery. The label "potentially novel" stands until a specialist has looked.
 
 ## Gate A, literature part
 
 **Partially passed.** The central question, a bound over all controllers for station keeping, was
 not found in anything read. The two papers in which it was most likely to be found, Renault and
 Scheeres 2003 and Gustafson and Scheeres 2009, were read on 22 December 2026 and do not contain it.
-The gate stays partially passed because the mathematical sources named above are unread.
+The sources of the dual and of ergodic singular control were read on the same day as far as their
+settings and main statements; their assumptions exclude the unstable drift. The gate stays
+partially passed: no specialist has read the proofs, and Weerasinghe 2002 and the chapter of
+Scheeres 2003 in *Libration Point Orbits and Applications* (10.1142/9789812704849_0018) are unread.
+Gustafson and Scheeres 2009 cite that chapter for the result that in one unstable degree of freedom
+the best interval of impulsive corrections equals the growth time.
