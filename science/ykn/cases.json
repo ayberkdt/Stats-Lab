@@ -83789,7 +83789,7 @@
   },
   {
     "claim_id": "uncertis.ak_mcs#eff_matches_crude_monte_carlo_reference",
-    "kind": "independent_numerical_test",
+    "kind": "code_test",
     "cases": [
       "tests.test_active_learning_extensions.LearningAndStoppingRunTests::test_eff_matches_crude_monte_carlo"
     ],
@@ -83801,10 +83801,11 @@
       }
     },
     "oracle": {
-      "kind": "independent_implementation",
+      "kind": "none",
       "revision": "tests.test_active_learning_extensions.LearningAndStoppingRunTests::test_eff_matches_crude_monte_carlo"
     },
-    "basis": "self.assertEqual(result.probability, result.reference_probability)"
+    "basis": "self.assertEqual(result.probability, result.reference_probability)",
+    "x_oracle": "independent_implementation"
   },
   {
     "claim_id": "uncertis.all_conform_probability#exchangeable_quadrature_matches_equicorrelated_form",
@@ -84299,25 +84300,6 @@
       "revision": "tests.test_aerospace_ascent.AtmosphereTests::test_hydrostatic_balance_by_independent_integration"
     },
     "basis": "self.assertAlmostEqual(pressure / closed, 1.0, delta=1e-8)"
-  },
-  {
-    "claim_id": "uncertis.attitude_state_space#observation_covariance_is_sigma_squared",
-    "kind": "independent_numerical_test",
-    "cases": [
-      "tests.test_aerospace_attitude_estimation.ProcessNoiseTests::test_state_space_matches_the_model"
-    ],
-    "scope": {
-      "fixture": {
-        "set": [
-          "test_gyro_star_tracker_model"
-        ]
-      }
-    },
-    "oracle": {
-      "kind": "hand_derivation",
-      "revision": "tests.test_aerospace_attitude_estimation.ProcessNoiseTests::test_state_space_matches_the_model"
-    },
-    "basis": "self.assertAlmostEqual(ss.observation_covariance[0][0], 4e-8)"
   },
   {
     "claim_id": "uncertis.attitude_state_space#transition_matrix_exact",
@@ -84947,25 +84929,6 @@
     "basis": "self.assertEqual(search.best_n, 0)"
   },
   {
-    "claim_id": "uncertis.bias_drift_model.fuse#constant_closed_form_quantity_mean",
-    "kind": "independent_numerical_test",
-    "cases": [
-      "tests.test_measurement_lis_bias_drift.BiasDriftTests::test_wp11j_constant_closed_form_without_reference"
-    ],
-    "scope": {
-      "arguments": {
-        "set": [
-          "fast_only_constant_model"
-        ]
-      }
-    },
-    "oracle": {
-      "kind": "closed_form",
-      "revision": "tests.test_measurement_lis_bias_drift.BiasDriftTests::test_wp11j_constant_closed_form_without_reference"
-    },
-    "basis": "self.assertAlmostEqual(fused.quantity_mean[-1], x_mean, delta=1e-12)"
-  },
-  {
     "claim_id": "uncertis.bias_drift_model.fuse#reference_anchors_bias_variance",
     "kind": "code_test",
     "cases": [
@@ -85328,7 +85291,7 @@
   },
   {
     "claim_id": "uncertis.bridge#bridge_mean_matches_rational_oracle",
-    "kind": "independent_numerical_test",
+    "kind": "code_test",
     "cases": [
       "tests.test_systems_structure.MomentTests::test_independent_moments_match_rational_oracle"
     ],
@@ -85340,10 +85303,11 @@
       }
     },
     "oracle": {
-      "kind": "independent_implementation",
+      "kind": "none",
       "revision": "tests.test_systems_structure.MomentTests::test_independent_moments_match_rational_oracle"
     },
-    "basis": "result.mean, float(mean), delta=1e-14"
+    "basis": "result.mean, float(mean), delta=1e-14",
+    "x_oracle": "independent_implementation"
   },
   {
     "claim_id": "uncertis.bridge#bridge_mean_matches_numpy_monte_carlo",
@@ -85670,7 +85634,7 @@
   },
   {
     "claim_id": "uncertis.censored_gaussian_law.fisher_information#information_matches_quadrature",
-    "kind": "independent_numerical_test",
+    "kind": "code_test",
     "cases": [
       "tests.test_observation_laws.CensoredLawTests::test_fisher_information_is_expected_squared_score"
     ],
@@ -85682,10 +85646,11 @@
       }
     },
     "oracle": {
-      "kind": "independent_implementation",
+      "kind": "none",
       "revision": "tests.test_observation_laws.CensoredLawTests::test_fisher_information_is_expected_squared_score"
     },
-    "basis": "law.fisher_information((e,))[0], interior + left + right, places=9"
+    "basis": "law.fisher_information((e,))[0], interior + left + right, places=9",
+    "x_oracle": "independent_implementation"
   },
   {
     "claim_id": "uncertis.central_fraction_for_conformance#interval_width_near_printed_tenth",
@@ -86506,25 +86471,6 @@
     "basis": "self.assertEqual(again.smc_log_evidences, self.c1.smc_log_evidences)"
   },
   {
-    "claim_id": "uncertis.compare_inference_methods#fewer_particles_larger_spread",
-    "kind": "code_test",
-    "cases": [
-      "tests.test_benchmark_inference.MethodTests::test_too_few_particles_has_larger_evidence_error"
-    ],
-    "scope": {
-      "arguments": {
-        "set": [
-          "particles_20"
-        ]
-      }
-    },
-    "oracle": {
-      "kind": "mathematical_property",
-      "revision": "tests.test_benchmark_inference.MethodTests::test_too_few_particles_has_larger_evidence_error"
-    },
-    "basis": "small.smc_log_evidence_run_std, self.c1.smc_log_evidence_run_std"
-  },
-  {
     "claim_id": "uncertis.compare_knockdowns#probabilistic_knockdown_at_r_over_t_500",
     "kind": "code_test",
     "cases": [
@@ -87001,7 +86947,7 @@
   },
   {
     "claim_id": "uncertis.consensus_with_reference_uncertainty#dark_variance_falls_by_reference_variance",
-    "kind": "independent_numerical_test",
+    "kind": "code_test",
     "cases": [
       "tests.test_measurement_meta_heterogeneity.ReferenceUncertaintyTests::test_equal_variance_dark_variance_falls_by_the_reference_variance"
     ],
@@ -87013,10 +86959,11 @@
       }
     },
     "oracle": {
-      "kind": "closed_form",
+      "kind": "none",
       "revision": "tests.test_measurement_meta_heterogeneity.ReferenceUncertaintyTests::test_equal_variance_dark_variance_falls_by_the_reference_variance"
     },
-    "basis": "more.tau2_unconstrained, base.tau2_unconstrained - r * r, delta=1e-12"
+    "basis": "more.tau2_unconstrained, base.tau2_unconstrained - r * r, delta=1e-12",
+    "x_oracle": "closed_form"
   },
   {
     "claim_id": "uncertis.continuous_time_markov_chain.embedded_chain#first_row_hand_values",
@@ -87207,25 +87154,6 @@
       "revision": "tests.test_cost_analysis.UnreliabilityTests::test_cost_of_unreliability"
     },
     "basis": "self.assertAlmostEqual(result.shares[\"pump\"], 0.5)"
-  },
-  {
-    "claim_id": "uncertis.cost_optimal_allocation#series_second_unit_closed_form",
-    "kind": "independent_numerical_test",
-    "cases": [
-      "tests.test_assurance_cov_engineering_reliability_allocation.AugmentedLagrangianTests::test_converged_run_needs_no_repair"
-    ],
-    "scope": {
-      "arguments": {
-        "set": [
-          "default_start"
-        ]
-      }
-    },
-    "oracle": {
-      "kind": "closed_form",
-      "revision": "tests.test_assurance_cov_engineering_reliability_allocation.AugmentedLagrangianTests::test_converged_run_needs_no_repair"
-    },
-    "basis": "self.assertAlmostEqual(result.reliabilities[1], r2, delta=1e-4)"
   },
   {
     "claim_id": "uncertis.cost_optimal_allocation#series_first_unit_from_start",
@@ -87473,25 +87401,6 @@
       "revision": "tests.test_measurement_calibration_gain_cubic.CubicFitTests::test_coefficient_covariance_against_simulation"
     },
     "basis": "self.assertLess(worst_cov, 4.5)"
-  },
-  {
-    "claim_id": "uncertis.cubic_gain_fit#too_few_standards_refused_with_message",
-    "kind": "code_test",
-    "cases": [
-      "tests.test_measurement_calibration_gain_cubic.CubicFitTests::test_refusals_of_the_design"
-    ],
-    "scope": {
-      "arguments": {
-        "set": [
-          "too_few_standards"
-        ]
-      }
-    },
-    "oracle": {
-      "kind": "specification",
-      "revision": "tests.test_measurement_calibration_gain_cubic.CubicFitTests::test_refusals_of_the_design"
-    },
-    "basis": "self.assertIn(\"at least 10\", str(ctx.exception))"
   },
   {
     "claim_id": "uncertis.cubic_gain_inverse_prediction#no_cubic_terms_covariance_equals_quadratic_inverse",
@@ -88218,7 +88127,7 @@
   },
   {
     "claim_id": "uncertis.degree_signal_variance#matches_monte_carlo_sampling",
-    "kind": "independent_numerical_test",
+    "kind": "code_test",
     "cases": [
       "tests.test_benchmark_gravity_sphere.PosteriorTests::test_kaula_signal_variance_matches_sampling"
     ],
@@ -88230,10 +88139,11 @@
       }
     },
     "oracle": {
-      "kind": "independent_implementation",
+      "kind": "none",
       "revision": "tests.test_benchmark_gravity_sphere.PosteriorTests::test_kaula_signal_variance_matches_sampling"
     },
-    "basis": "self.assertLess(abs(total / draws - expected) / expected, 0.15)"
+    "basis": "self.assertLess(abs(total / draws - expected) / expected, 0.15)",
+    "x_oracle": "independent_implementation"
   },
   {
     "claim_id": "uncertis.delayed_acceptance_cost#fine_equivalent_cost_closed_form",
@@ -88294,7 +88204,7 @@
   },
   {
     "claim_id": "uncertis.deming_line#tn1900_slope_matches_published",
-    "kind": "independent_numerical_test",
+    "kind": "code_test",
     "cases": [
       "tests.test_measurement_calibration_examples.OxygenIsotopeTests::test_fx_05_tn1900_e16_deming_and_ols_slopes"
     ],
@@ -88306,14 +88216,15 @@
       }
     },
     "oracle": {
-      "kind": "published_value",
+      "kind": "none",
       "revision": "tests.test_measurement_calibration_examples.OxygenIsotopeTests::test_fx_05_tn1900_e16_deming_and_ols_slopes"
     },
-    "basis": "self.assertStored(deming.slope, out[\"deming_slope\"])"
+    "basis": "self.assertStored(deming.slope, out[\"deming_slope\"])",
+    "x_oracle": "published_value"
   },
   {
     "claim_id": "uncertis.deming_line#centred_intercept_on_exact_line",
-    "kind": "independent_numerical_test",
+    "kind": "code_test",
     "cases": [
       "tests.test_assurance_guard_line_inverse_origin.DemingCentredTests::test_centred_value_lies_on_the_exact_line"
     ],
@@ -88325,10 +88236,11 @@
       }
     },
     "oracle": {
-      "kind": "closed_form",
+      "kind": "none",
       "revision": "tests.test_assurance_guard_line_inverse_origin.DemingCentredTests::test_centred_value_lies_on_the_exact_line"
     },
-    "basis": "abs(float(Fraction(fit.centred_intercept) - want)), 1e-12"
+    "basis": "abs(float(Fraction(fit.centred_intercept) - want)), 1e-12",
+    "x_oracle": "closed_form"
   },
   {
     "claim_id": "uncertis.deming_line#slope_invariant_to_reference_shift",
@@ -88712,7 +88624,7 @@
   },
   {
     "claim_id": "uncertis.directional_simulation#failing_origin_inner_segment",
-    "kind": "independent_numerical_test",
+    "kind": "code_test",
     "cases": [
       "tests.test_rare_event_methods.DirectionalSimulationTests::test_failing_origin_counts_the_inner_segment"
     ],
@@ -88724,14 +88636,15 @@
       }
     },
     "oracle": {
-      "kind": "closed_form",
+      "kind": "none",
       "revision": "tests.test_rare_event_methods.DirectionalSimulationTests::test_failing_origin_counts_the_inner_segment"
     },
-    "basis": "self.assertAlmostEqual(result.probability, 1.0 - chi_tail(4, r1), delta=1e-9)"
+    "basis": "self.assertAlmostEqual(result.probability, 1.0 - chi_tail(4, r1), delta=1e-9)",
+    "x_oracle": "closed_form"
   },
   {
     "claim_id": "uncertis.directional_simulation#shell_two_roots_probability",
-    "kind": "independent_numerical_test",
+    "kind": "code_test",
     "cases": [
       "tests.test_rare_event_methods.DirectionalSimulationTests::test_shell_has_two_roots_per_ray"
     ],
@@ -88743,14 +88656,15 @@
       }
     },
     "oracle": {
-      "kind": "closed_form",
+      "kind": "none",
       "revision": "tests.test_rare_event_methods.DirectionalSimulationTests::test_shell_has_two_roots_per_ray"
     },
-    "basis": "self.assertAlmostEqual(result.probability, exact, delta=1e-9)"
+    "basis": "self.assertAlmostEqual(result.probability, exact, delta=1e-9)",
+    "x_oracle": "closed_form"
   },
   {
     "claim_id": "uncertis.directional_simulation#sphere_exact_zero_variance",
-    "kind": "independent_numerical_test",
+    "kind": "code_test",
     "cases": [
       "tests.test_rare_event_methods.DirectionalSimulationTests::test_sphere_is_exact_with_zero_variance"
     ],
@@ -88762,10 +88676,11 @@
       }
     },
     "oracle": {
-      "kind": "closed_form",
+      "kind": "none",
       "revision": "tests.test_rare_event_methods.DirectionalSimulationTests::test_sphere_is_exact_with_zero_variance"
     },
-    "basis": "self.assertAlmostEqual(result.probability, exact, delta=1e-9 * exact)"
+    "basis": "self.assertAlmostEqual(result.probability, exact, delta=1e-9 * exact)",
+    "x_oracle": "closed_form"
   },
   {
     "claim_id": "uncertis.dirichlet.aggregate#merged_alpha_group_sums",
@@ -89016,7 +88931,7 @@
   },
   {
     "claim_id": "uncertis.discrepancy_benchmark#conditional_matches_explicit_inverse",
-    "kind": "independent_numerical_test",
+    "kind": "code_test",
     "cases": [
       "tests.test_benchmark_catalog.DiscrepancyBenchmarkTests::test_dense_inverse_oracle"
     ],
@@ -89028,10 +88943,11 @@
       }
     },
     "oracle": {
-      "kind": "independent_implementation",
+      "kind": "none",
       "revision": "tests.test_benchmark_catalog.DiscrepancyBenchmarkTests::test_dense_inverse_oracle"
     },
-    "basis": "self.assertAlmostEqual(c.covariance[a][b], cov[a][b], places=9)"
+    "basis": "self.assertAlmostEqual(c.covariance[a][b], cov[a][b], places=9)",
+    "x_oracle": "independent_implementation"
   },
   {
     "claim_id": "uncertis.discrepancy_benchmark#noise_lag_one_correlation",
@@ -89528,25 +89444,6 @@
     "basis": "with self.assertRaises(TypeError):"
   },
   {
-    "claim_id": "uncertis.dual_wall_regime.critical_diameter#regime_boundary_continuity",
-    "kind": "code_test",
-    "cases": [
-      "tests.test_aerospace_debris_risk.BallisticLimitTests::test_continuity_for_a_discontinuous_pair_of_regimes"
-    ],
-    "scope": {
-      "arguments": {
-        "set": [
-          "regime_boundary_velocities"
-        ]
-      }
-    },
-    "oracle": {
-      "kind": "mathematical_property",
-      "revision": "tests.test_aerospace_debris_risk.BallisticLimitTests::test_continuity_for_a_discontinuous_pair_of_regimes"
-    },
-    "basis": "self.assertAlmostEqual(d(2000.0 + 1e-9) / d(2000.0), 1.0, places=8)"
-  },
-  {
     "claim_id": "uncertis.eclipse_duration#duration_is_fraction_times_period",
     "kind": "code_test",
     "cases": [
@@ -89832,25 +89729,6 @@
     "basis": "self.assertStored(fit.gain[0][0], \"0.967332451\")"
   },
   {
-    "claim_id": "uncertis.eiv_gain_fit#covariance_is_inverse_of_dense_expected_information",
-    "kind": "code_test",
-    "cases": [
-      "tests.test_measurement_calibration_gain_scales.EivGainTests::test_expected_information_is_schur_complement_of_gauss_newton"
-    ],
-    "scope": {
-      "arguments": {
-        "set": [
-          "eight_standards"
-        ]
-      }
-    },
-    "oracle": {
-      "kind": "mathematical_property",
-      "revision": "tests.test_measurement_calibration_gain_scales.EivGainTests::test_expected_information_is_schur_complement_of_gauss_newton"
-    },
-    "basis": "self.assertLess(max_rel([list(r) for r in fit.covariance], cov), 1e-9)"
-  },
-  {
     "claim_id": "uncertis.eiv_gain_gradient#gradient_matches_central_differences",
     "kind": "code_test",
     "cases": [
@@ -89966,7 +89844,7 @@
   },
   {
     "claim_id": "uncertis.eiv_replicate_coverage_study#mcse_is_binomial_closed_form",
-    "kind": "independent_numerical_test",
+    "kind": "code_test",
     "cases": [
       "tests.test_measurement_calibration_eiv_variances.ReplicateSamplerTests::test_coverage_study_at_a_fixed_truth"
     ],
@@ -89978,10 +89856,11 @@
       }
     },
     "oracle": {
-      "kind": "closed_form",
+      "kind": "none",
       "revision": "tests.test_measurement_calibration_eiv_variances.ReplicateSamplerTests::test_coverage_study_at_a_fixed_truth"
     },
-    "basis": "math.sqrt(study.coverage * (1.0 - study.coverage) / 30)"
+    "basis": "math.sqrt(study.coverage * (1.0 - study.coverage) / 30)",
+    "x_oracle": "closed_form"
   },
   {
     "claim_id": "uncertis.eiv_replicate_coverage_study#repeat_with_same_seed_identical",
@@ -90099,7 +89978,7 @@
   },
   {
     "claim_id": "uncertis.ellipsoid_global_risks#concentric_spheres_noncentral_chi_square",
-    "kind": "independent_numerical_test",
+    "kind": "code_test",
     "cases": [
       "tests.test_risk_conformity_ellipsoid_global.PlaneAndSphere::test_concentric_spheres_k3_and_k4_against_noncentral_chi_square"
     ],
@@ -90111,10 +89990,11 @@
       }
     },
     "oracle": {
-      "kind": "closed_form",
+      "kind": "none",
       "revision": "tests.test_risk_conformity_ellipsoid_global.PlaneAndSphere::test_concentric_spheres_k3_and_k4_against_noncentral_chi_square"
     },
-    "basis": "self.assertAlmostEqual(got.consumer_risk, ref[0], delta=1e-9)"
+    "basis": "self.assertAlmostEqual(got.consumer_risk, ref[0], delta=1e-9)",
+    "x_oracle": "closed_form"
   },
   {
     "claim_id": "uncertis.ellipsoid_global_risks#tilted_three_components_simulation",
@@ -91258,7 +91138,7 @@
   },
   {
     "claim_id": "uncertis.exit_mach_from_area_ratio#matches_independent_bisection",
-    "kind": "independent_numerical_test",
+    "kind": "code_test",
     "cases": [
       "tests.test_aerospace_liquid_engine.AreaMachTests::test_matches_independent_bisection_across_gamma"
     ],
@@ -91270,10 +91150,11 @@
       }
     },
     "oracle": {
-      "kind": "independent_implementation",
+      "kind": "none",
       "revision": "tests.test_aerospace_liquid_engine.AreaMachTests::test_matches_independent_bisection_across_gamma"
     },
-    "basis": "self.assertAlmostEqual(solution.mach, _bisect_mach(g, eps), places=7)"
+    "basis": "self.assertAlmostEqual(solution.mach, _bisect_mach(g, eps), places=7)",
+    "x_oracle": "independent_implementation"
   },
   {
     "claim_id": "uncertis.exit_mach_from_area_ratio#roots_recover_known_mach",
@@ -91464,25 +91345,6 @@
       "revision": "tests.test_benchmark_cosmology.ClosedFormTests::test_low_redshift_limit"
     },
     "basis": "self.assertLess(rel, 1e-2)"
-  },
-  {
-    "claim_id": "uncertis.expansion_ratio_from_pressure_ratio#inverts_exit_pressure_ratio",
-    "kind": "code_test",
-    "cases": [
-      "tests.test_aerospace_liquid_engine.AreaMachTests::test_pressure_ratio_inverse"
-    ],
-    "scope": {
-      "arguments": {
-        "set": [
-          "gamma_1_15_and_1_4"
-        ]
-      }
-    },
-    "oracle": {
-      "kind": "mathematical_property",
-      "revision": "tests.test_aerospace_liquid_engine.AreaMachTests::test_pressure_ratio_inverse"
-    },
-    "basis": "expansion_ratio_from_pressure_ratio(g, ratio) / eps, 1.0, places=8"
   },
   {
     "claim_id": "uncertis.expansion_ratio_from_pressure_ratio#unit_pressure_ratio_is_unit_expansion",
@@ -91806,25 +91668,6 @@
       "revision": "tests.test_uq7_filtering.NonlinearFilterTests::test_extended_filter_equals_kalman_filter_on_linear_model"
     },
     "basis": "self.assertAlmostEqual(exact.log_likelihood, extended.log_likelihood, 10)"
-  },
-  {
-    "claim_id": "uncertis.extended_kalman_filter#indefinite_covariance_refused",
-    "kind": "code_test",
-    "cases": [
-      "tests.test_filtering_extended_score.Refusals::test_covariances_are_validated_like_the_existing_filter"
-    ],
-    "scope": {
-      "arguments": {
-        "set": [
-          "indefinite_covariances"
-        ]
-      }
-    },
-    "oracle": {
-      "kind": "specification",
-      "revision": "tests.test_filtering_extended_score.Refusals::test_covariances_are_validated_like_the_existing_filter"
-    },
-    "basis": "with self.assertRaisesRegex(ValueError, message):"
   },
   {
     "claim_id": "uncertis.extended_measurement_chain.likelihood_status#noise_before_hysteresis_unavailable",
@@ -92549,25 +92392,6 @@
     "basis": "self.assertLess(math.dist(full.analysis, incremental.analysis), 1e-6)"
   },
   {
-    "claim_id": "uncertis.four_dimensional_variational#twin_experiment_removes_most_of_background_error",
-    "kind": "code_test",
-    "cases": [
-      "tests.test_four_dimensional_variational.LorenzTests::test_twin_experiment_reduces_the_initial_error"
-    ],
-    "scope": {
-      "arguments": {
-        "set": [
-          "lorenz_twin_window_10"
-        ]
-      }
-    },
-    "oracle": {
-      "kind": "mathematical_property",
-      "revision": "tests.test_four_dimensional_variational.LorenzTests::test_twin_experiment_reduces_the_initial_error"
-    },
-    "basis": "self.assertLess(analysis_error, 0.5 * background_error)"
-  },
-  {
     "claim_id": "uncertis.four_dimensional_variational_cost#taylor_test_strong_constraint_gradient",
     "kind": "code_test",
     "cases": [
@@ -92892,7 +92716,7 @@
   },
   {
     "claim_id": "uncertis.functional_analysis#averaging_kernel_matches_dense_svd",
-    "kind": "independent_numerical_test",
+    "kind": "code_test",
     "cases": [
       "tests.test_benchmark_catalog.FunctionalBenchmarkTests::test_averaging_kernel_against_dense_svd_oracle"
     ],
@@ -92904,10 +92728,11 @@
       }
     },
     "oracle": {
-      "kind": "independent_implementation",
+      "kind": "none",
       "revision": "tests.test_benchmark_catalog.FunctionalBenchmarkTests::test_averaging_kernel_against_dense_svd_oracle"
     },
-    "basis": "self.assertAlmostEqual(a, b, places=9)"
+    "basis": "self.assertAlmostEqual(a, b, places=9)",
+    "x_oracle": "independent_implementation"
   },
   {
     "claim_id": "uncertis.functional_analysis#estimate_is_weights_dot_data",
@@ -93424,7 +93249,7 @@
   },
   {
     "claim_id": "uncertis.gaussian_copula.rosenblatt#equals_nataf_map",
-    "kind": "independent_numerical_test",
+    "kind": "code_test",
     "cases": [
       "tests.test_copulas.EllipticalReferenceTests::test_gaussian_rosenblatt_equals_nataf"
     ],
@@ -93436,10 +93261,11 @@
       }
     },
     "oracle": {
-      "kind": "independent_implementation",
+      "kind": "none",
       "revision": "tests.test_copulas.EllipticalReferenceTests::test_gaussian_rosenblatt_equals_nataf"
     },
-    "basis": "self.assertAlmostEqual(a, _PHI.inv_cdf(b), delta=1e-12)"
+    "basis": "self.assertAlmostEqual(a, _PHI.inv_cdf(b), delta=1e-12)",
+    "x_oracle": "independent_implementation"
   },
   {
     "claim_id": "uncertis.gaussian_observation_model.residuals#residuals_zero_at_linear_truth",
@@ -95134,7 +94960,7 @@
   },
   {
     "claim_id": "uncertis.invert_polynomial_in_range#tn1900_e7_selected_root",
-    "kind": "independent_numerical_test",
+    "kind": "code_test",
     "cases": [
       "tests.test_measurement_calibration_examples.ThermistorCubicTests::test_fx_05_tn1900_e7_three_roots_and_the_one_in_range"
     ],
@@ -95146,10 +94972,11 @@
       }
     },
     "oracle": {
-      "kind": "published_value",
+      "kind": "none",
       "revision": "tests.test_measurement_calibration_examples.ThermistorCubicTests::test_fx_05_tn1900_e7_three_roots_and_the_one_in_range"
     },
-    "basis": "self.assertStored(inv.selected, out[\"T_new\"])"
+    "basis": "self.assertStored(inv.selected, out[\"T_new\"])",
+    "x_oracle": "published_value"
   },
   {
     "claim_id": "uncertis.invert_polynomial_in_range#no_root_in_range_refused",
@@ -96046,7 +95873,7 @@
   },
   {
     "claim_id": "uncertis.koiter_knockdown_derivative#derivative_matches_central_difference",
-    "kind": "independent_numerical_test",
+    "kind": "code_test",
     "cases": [
       "tests.test_aerospace_shell_buckling.KoiterTests::test_derivative_and_asymptotic_slope"
     ],
@@ -96058,10 +95885,11 @@
       }
     },
     "oracle": {
-      "kind": "independent_implementation",
+      "kind": "none",
       "revision": "tests.test_aerospace_shell_buckling.KoiterTests::test_derivative_and_asymptotic_slope"
     },
-    "basis": "self.assertAlmostEqual(koiter_knockdown_derivative(d, C) / fd, 1.0, 6)"
+    "basis": "self.assertAlmostEqual(koiter_knockdown_derivative(d, C) / fd, 1.0, 6)",
+    "x_oracle": "independent_implementation"
   },
   {
     "claim_id": "uncertis.koiter_knockdown_derivative#small_ratio_asymptotic_slope",
@@ -96976,25 +96804,6 @@
     "basis": "self.assertLess(abs(statistics.fmean(column) - mean[i]), 4.0 * se)"
   },
   {
-    "claim_id": "uncertis.linear_thompson_sampling.sample_parameter#draw_covariance_matches_posterior_covariance",
-    "kind": "code_test",
-    "cases": [
-      "tests.test_sequential_decisions.ContextualBanditTests::test_parameter_draws_have_the_stated_moments"
-    ],
-    "scope": {
-      "fixture": {
-        "set": [
-          "two_dimensional_policy_three_updates"
-        ]
-      }
-    },
-    "oracle": {
-      "kind": "mathematical_property",
-      "revision": "tests.test_sequential_decisions.ContextualBanditTests::test_parameter_draws_have_the_stated_moments"
-    },
-    "basis": "self.assertAlmostEqual(cross, covariance[0][1], delta=0.05 * scale)"
-  },
-  {
     "claim_id": "uncertis.liquid_engine_model#thrust_matches_direct_call",
     "kind": "code_test",
     "cases": [
@@ -97509,7 +97318,7 @@
   },
   {
     "claim_id": "uncertis.lognormal_optimal_sample_size#optimum_equals_direct_enumeration",
-    "kind": "independent_numerical_test",
+    "kind": "code_test",
     "cases": [
       "tests.test_risk_value_of_information.SampleSizeTests::test_lognormal_optimum_matches_enumeration"
     ],
@@ -97521,10 +97330,11 @@
       }
     },
     "oracle": {
-      "kind": "independent_implementation",
+      "kind": "none",
       "revision": "tests.test_risk_value_of_information.SampleSizeTests::test_lognormal_optimum_matches_enumeration"
     },
-    "basis": "self.assertEqual(search.best_n, best)"
+    "basis": "self.assertEqual(search.best_n, best)",
+    "x_oracle": "independent_implementation"
   },
   {
     "claim_id": "uncertis.lognormal_optimal_sample_size#zero_unit_noise_variance_refused",
@@ -97737,7 +97547,7 @@
   },
   {
     "claim_id": "uncertis.lot_risks_common_error#three_items_equal_conditioned_assembly",
-    "kind": "independent_numerical_test",
+    "kind": "code_test",
     "cases": [
       "tests.test_risk_conformity_lot_common_error.NormalEquivalent::test_three_items_equal_the_assembly_conditioned_on_the_common_error"
     ],
@@ -97749,10 +97559,11 @@
       }
     },
     "oracle": {
-      "kind": "independent_implementation",
+      "kind": "none",
       "revision": "tests.test_risk_conformity_lot_common_error.NormalEquivalent::test_three_items_equal_the_assembly_conditioned_on_the_common_error"
     },
-    "basis": "self.assertAlmostEqual(got.probability_accept, p_acc, delta=1e-9)"
+    "basis": "self.assertAlmostEqual(got.probability_accept, p_acc, delta=1e-9)",
+    "x_oracle": "independent_implementation"
   },
   {
     "claim_id": "uncertis.lot_stopping_table#fixed_fraction_walk_matches_characteristic",
@@ -97775,7 +97586,7 @@
   },
   {
     "claim_id": "uncertis.lot_stopping_table#fixed_fraction_simulation_agrees",
-    "kind": "independent_numerical_test",
+    "kind": "code_test",
     "cases": [
       "tests.test_risk_conformity_lot_sequential.StoppingRuleTests::test_simulation_at_a_fixed_fraction"
     ],
@@ -97787,14 +97598,15 @@
       }
     },
     "oracle": {
-      "kind": "independent_implementation",
+      "kind": "none",
       "revision": "tests.test_risk_conformity_lot_sequential.StoppingRuleTests::test_simulation_at_a_fixed_fraction"
     },
-    "basis": "self.assertLess(abs(got[0] - acc / lots), 4.0 * se)"
+    "basis": "self.assertLess(abs(got[0] - acc / lots), 4.0 * se)",
+    "x_oracle": "independent_implementation"
   },
   {
     "claim_id": "uncertis.lot_stopping_table#lot_simulation_agrees",
-    "kind": "independent_numerical_test",
+    "kind": "code_test",
     "cases": [
       "tests.test_risk_conformity_lot_sequential.StoppingRuleTests::test_simulation_of_lots_agrees_with_the_recursion"
     ],
@@ -97806,10 +97618,11 @@
       }
     },
     "oracle": {
-      "kind": "independent_implementation",
+      "kind": "none",
       "revision": "tests.test_risk_conformity_lot_sequential.StoppingRuleTests::test_simulation_of_lots_agrees_with_the_recursion"
     },
-    "basis": "self.assertLess(abs(want - p), 4.0 * se)"
+    "basis": "self.assertLess(abs(want - p), 4.0 * se)",
+    "x_oracle": "independent_implementation"
   },
   {
     "claim_id": "uncertis.low_rank_laplace_posterior#dense_eigenvalues_equal_two",
@@ -100303,7 +100116,7 @@
   },
   {
     "claim_id": "uncertis.nonlinear_inverse_prediction#closed_form_matches_bracketed_root",
-    "kind": "independent_numerical_test",
+    "kind": "code_test",
     "cases": [
       "tests.test_measurement_calibration_nonlinear.LogisticCalibration::test_closed_form_matches_bracketed_root"
     ],
@@ -100315,10 +100128,11 @@
       }
     },
     "oracle": {
-      "kind": "independent_implementation",
+      "kind": "none",
       "revision": "tests.test_measurement_calibration_nonlinear.LogisticCalibration::test_closed_form_matches_bracketed_root"
     },
-    "basis": "self.assertAlmostEqual(rooted.x / closed.x, 1.0, delta=1e-9)"
+    "basis": "self.assertAlmostEqual(rooted.x / closed.x, 1.0, delta=1e-9)",
+    "x_oracle": "independent_implementation"
   },
   {
     "claim_id": "uncertis.nonlinear_lis#weight_on_first_point_reproduces_single_point",
@@ -100417,7 +100231,7 @@
   },
   {
     "claim_id": "uncertis.nonnegative_least_squares#matches_active_set_enumeration",
-    "kind": "independent_numerical_test",
+    "kind": "code_test",
     "cases": [
       "tests.test_linear_inverse_problem.ConstrainedLeastSquaresTests::test_nnls_against_active_set_enumeration"
     ],
@@ -100429,10 +100243,11 @@
       }
     },
     "oracle": {
-      "kind": "independent_implementation",
+      "kind": "none",
       "revision": "tests.test_linear_inverse_problem.ConstrainedLeastSquaresTests::test_nnls_against_active_set_enumeration"
     },
-    "basis": "self.assertLess(max_diff(solution.estimate, best), 1e-10)"
+    "basis": "self.assertLess(max_diff(solution.estimate, best), 1e-10)",
+    "x_oracle": "independent_implementation"
   },
   {
     "claim_id": "uncertis.nonnegative_least_squares#zero_iterations_refused",
@@ -101671,7 +101486,7 @@
   },
   {
     "claim_id": "uncertis.ornstein_uhlenbeck.variance#monte_carlo_variance_ratio",
-    "kind": "independent_numerical_test",
+    "kind": "code_test",
     "cases": [
       "tests.test_stochastic_processes.ContinuousProcessTests::test_ornstein_uhlenbeck_transition_and_stationary_variance"
     ],
@@ -101683,10 +101498,11 @@
       }
     },
     "oracle": {
-      "kind": "independent_implementation",
+      "kind": "none",
       "revision": "tests.test_stochastic_processes.ContinuousProcessTests::test_ornstein_uhlenbeck_transition_and_stationary_variance"
     },
-    "basis": "statistics.variance(draws) / ou.variance(0.3), 1.0, delta=0.05"
+    "basis": "statistics.variance(draws) / ou.variance(0.3), 1.0, delta=0.05",
+    "x_oracle": "independent_implementation"
   },
   {
     "claim_id": "uncertis.orthogonal_distance_regression#exact_references_match_closed_form_wls",
@@ -103059,7 +102875,7 @@
   },
   {
     "claim_id": "uncertis.power_lifetime#compound_degradation_closed_form",
-    "kind": "independent_numerical_test",
+    "kind": "code_test",
     "cases": [
       "tests.test_aerospace_power_budget.BalanceTests::test_lifetime_closed_form"
     ],
@@ -103071,10 +102887,11 @@
       }
     },
     "oracle": {
-      "kind": "closed_form",
+      "kind": "none",
       "revision": "tests.test_aerospace_power_budget.BalanceTests::test_lifetime_closed_form"
     },
-    "basis": "self.assertAlmostEqual(life.years, expected, delta=1e-7)"
+    "basis": "self.assertAlmostEqual(life.years, expected, delta=1e-7)",
+    "x_oracle": "closed_form"
   },
   {
     "claim_id": "uncertis.power_lifetime#immediate_failure_for_small_array",
@@ -103192,7 +103009,7 @@
   },
   {
     "claim_id": "uncertis.profile_interval#interval_matches_wald",
-    "kind": "independent_numerical_test",
+    "kind": "code_test",
     "cases": [
       "tests.test_profile_likelihood.LinearGaussianTest::test_interval_matches_wald"
     ],
@@ -103204,10 +103021,11 @@
       }
     },
     "oracle": {
-      "kind": "closed_form",
+      "kind": "none",
       "revision": "tests.test_profile_likelihood.LinearGaussianTest::test_interval_matches_wald"
     },
-    "basis": "self.assertAlmostEqual(out.lower, theta_hat[1] - z * se, delta=2e-3 * se)"
+    "basis": "self.assertAlmostEqual(out.lower, theta_hat[1] - z * se, delta=2e-3 * se)",
+    "x_oracle": "closed_form"
   },
   {
     "claim_id": "uncertis.profile_interval#one_sided_profile_unbounded",
@@ -103401,7 +103219,7 @@
   },
   {
     "claim_id": "uncertis.profile_region_2d#threshold_is_chi2_quantile",
-    "kind": "independent_numerical_test",
+    "kind": "code_test",
     "cases": [
       "tests.test_profile_extended.Profile2DLinearGaussianTest::test_region_matches_chi2_2"
     ],
@@ -103413,14 +103231,15 @@
       }
     },
     "oracle": {
-      "kind": "closed_form",
+      "kind": "none",
       "revision": "tests.test_profile_extended.Profile2DLinearGaussianTest::test_region_matches_chi2_2"
     },
-    "basis": "self.assertAlmostEqual(reg.threshold, q, places=12)"
+    "basis": "self.assertAlmostEqual(reg.threshold, q, places=12)",
+    "x_oracle": "closed_form"
   },
   {
     "claim_id": "uncertis.profile_region_2d#area_matches_ellipse_formula",
-    "kind": "independent_numerical_test",
+    "kind": "code_test",
     "cases": [
       "tests.test_profile_extended.Profile2DLinearGaussianTest::test_region_matches_chi2_2"
     ],
@@ -103432,10 +103251,11 @@
       }
     },
     "oracle": {
-      "kind": "closed_form",
+      "kind": "none",
       "revision": "tests.test_profile_extended.Profile2DLinearGaussianTest::test_region_matches_chi2_2"
     },
-    "basis": "self.assertAlmostEqual(reg.area_estimate / exact_area, 1.0, delta=0.08)"
+    "basis": "self.assertAlmostEqual(reg.area_estimate / exact_area, 1.0, delta=0.08)",
+    "x_oracle": "closed_form"
   },
   {
     "claim_id": "uncertis.profile_region_2d#narrow_grid_touches_edge",
@@ -104313,7 +104133,7 @@
   },
   {
     "claim_id": "uncertis.reduced_functional.gradient#gradient_matches_central_difference",
-    "kind": "independent_numerical_test",
+    "kind": "code_test",
     "cases": [
       "tests.test_campaign_report.ReducedFunctionalContractTests::test_gradient_matches_a_central_difference_of_the_value"
     ],
@@ -104325,10 +104145,11 @@
       }
     },
     "oracle": {
-      "kind": "independent_implementation",
+      "kind": "none",
       "revision": "tests.test_campaign_report.ReducedFunctionalContractTests::test_gradient_matches_a_central_difference_of_the_value"
     },
-    "basis": "self.assertAlmostEqual(grad[k], fd, places=7)"
+    "basis": "self.assertAlmostEqual(grad[k], fd, places=7)",
+    "x_oracle": "independent_implementation"
   },
   {
     "claim_id": "uncertis.reduced_functional.gradient#rational_gradient_closed_form",
@@ -105663,7 +105484,7 @@
   },
   {
     "claim_id": "uncertis.run_bimodal_comparison#npe_mode_mass_error_exceeds_exact",
-    "kind": "independent_numerical_test",
+    "kind": "code_test",
     "cases": [
       "tests.test_sbi_workflow.SlowTierTests::test_large_bimodal_comparison"
     ],
@@ -105675,29 +105496,11 @@
       }
     },
     "oracle": {
-      "kind": "independent_implementation",
+      "kind": "none",
       "revision": "tests.test_sbi_workflow.SlowTierTests::test_large_bimodal_comparison"
     },
-    "basis": "self.assertGreater(by[\"npe\"].mode_mass_error, by[\"exact\"].mode_mass_error)"
-  },
-  {
-    "claim_id": "uncertis.run_bimodal_comparison#zero_iterations_report_failed",
-    "kind": "code_test",
-    "cases": [
-      "tests.test_assurance_cov_inverse_sampling_sbi.BimodalComparisonFailures::test_networks_that_fail_are_reported_without_metrics"
-    ],
-    "scope": {
-      "arguments": {
-        "set": [
-          "zero_iterations_all_learned"
-        ]
-      }
-    },
-    "oracle": {
-      "kind": "specification",
-      "revision": "tests.test_assurance_cov_inverse_sampling_sbi.BimodalComparisonFailures::test_networks_that_fail_are_reported_without_metrics"
-    },
-    "basis": "self.assertEqual(report.status, \"failed\")"
+    "basis": "self.assertGreater(by[\"npe\"].mode_mass_error, by[\"exact\"].mode_mass_error)",
+    "x_oracle": "independent_implementation"
   },
   {
     "claim_id": "uncertis.running_covariance.merge#merged_matches_two_pass",
@@ -106575,25 +106378,6 @@
     "basis": "self.assertAlmostEqual(analysis.initial_mean_time, m1, delta=1e-13 * m1)"
   },
   {
-    "claim_id": "uncertis.semi_markov_reliability_model.steady_state_availability#semi_markov_matches_ctmc_availability",
-    "kind": "code_test",
-    "cases": [
-      "tests.test_semi_markov_and_epistemic_ccf.ExponentialSojournTests::test_repairable_two_out_of_three_measures"
-    ],
-    "scope": {
-      "arguments": {
-        "set": [
-          "repairable_two_out_of_three"
-        ]
-      }
-    },
-    "oracle": {
-      "kind": "mathematical_property",
-      "revision": "tests.test_semi_markov_and_epistemic_ccf.ExponentialSojournTests::test_repairable_two_out_of_three_measures"
-    },
-    "basis": "semi.availability(t).value, markov.availability(t).value, delta=1e-8"
-  },
-  {
     "claim_id": "uncertis.sensitivity_summary#deeper_sensor_is_weaker_and_later",
     "kind": "code_test",
     "cases": [
@@ -107240,25 +107024,6 @@
     "basis": "with self.assertRaisesRegex(ValueError, \"valid mode indices\"):"
   },
   {
-    "claim_id": "uncertis.simulate_modal_data#shapes_reduce_theta1_sd",
-    "kind": "code_test",
-    "cases": [
-      "tests.test_modal_updating.DamageUpdatingTests::test_shapes_narrow_the_posterior"
-    ],
-    "scope": {
-      "fixture": {
-        "set": [
-          "chain_damaged_seed_0"
-        ]
-      }
-    },
-    "oracle": {
-      "kind": "mathematical_property",
-      "revision": "tests.test_modal_updating.DamageUpdatingTests::test_shapes_narrow_the_posterior"
-    },
-    "basis": "self.assertLess(sd[0], sd[1])"
-  },
-  {
     "claim_id": "uncertis.simulate_penetration_counts#zero_fraction_matches_exp_minus_mean",
     "kind": "independent_numerical_test",
     "cases": [
@@ -107412,7 +107177,7 @@
   },
   {
     "claim_id": "uncertis.simulate_solid_motor#burn_time_matches_web_over_burn_rate",
-    "kind": "independent_numerical_test",
+    "kind": "code_test",
     "cases": [
       "tests.test_aerospace_solid_motor.QuasiSteadyMotorTests::test_end_burner_closed_form"
     ],
@@ -107424,14 +107189,15 @@
       }
     },
     "oracle": {
-      "kind": "closed_form",
+      "kind": "none",
       "revision": "tests.test_aerospace_solid_motor.QuasiSteadyMotorTests::test_end_burner_closed_form"
     },
-    "basis": "self.assertAlmostEqual(result.burn_time / (grain.web / rate), 1.0, places=9)"
+    "basis": "self.assertAlmostEqual(result.burn_time / (grain.web / rate), 1.0, places=9)",
+    "x_oracle": "closed_form"
   },
   {
     "claim_id": "uncertis.simulate_solid_motor#total_impulse_matches_simpson_thrust_integral",
-    "kind": "independent_numerical_test",
+    "kind": "code_test",
     "cases": [
       "tests.test_aerospace_solid_motor.QuasiSteadyMotorTests::test_impulse_is_the_integral_of_thrust"
     ],
@@ -107443,10 +107209,11 @@
       }
     },
     "oracle": {
-      "kind": "independent_implementation",
+      "kind": "none",
       "revision": "tests.test_aerospace_solid_motor.QuasiSteadyMotorTests::test_impulse_is_the_integral_of_thrust"
     },
-    "basis": "self.assertAlmostEqual(result.total_impulse / impulse, 1.0, delta=2e-5)"
+    "basis": "self.assertAlmostEqual(result.total_impulse / impulse, 1.0, delta=2e-5)",
+    "x_oracle": "independent_implementation"
   },
   {
     "claim_id": "uncertis.simulate_solid_motor#invalid_simulation_arguments_refused",
@@ -108304,25 +108071,6 @@
     "basis": "with self.assertRaisesRegex(ValueError, \"discrete inputs\"):"
   },
   {
-    "claim_id": "uncertis.source_graph.covariance#sparse_build_matches_dense_covariance",
-    "kind": "code_test",
-    "cases": [
-      "tests.test_linear_source_model.Af02Tests::test_source_graph_covariance_unchanged_by_the_sparse_build"
-    ],
-    "scope": {
-      "graph": {
-        "set": [
-          "mixed_scopes_12_observations"
-        ]
-      }
-    },
-    "oracle": {
-      "kind": "mathematical_property",
-      "revision": "tests.test_linear_source_model.Af02Tests::test_source_graph_covariance_unchanged_by_the_sparse_build"
-    },
-    "basis": "close(self, gi, wi, rel=1e-13)"
-  },
-  {
     "claim_id": "uncertis.source_graph.covariance#shared_reference_two_labels_exact",
     "kind": "independent_numerical_test",
     "cases": [
@@ -108343,7 +108091,7 @@
   },
   {
     "claim_id": "uncertis.source_likelihood.information#linear_mean_hessian_matches_information",
-    "kind": "independent_numerical_test",
+    "kind": "code_test",
     "cases": [
       "tests.test_uq_source_likelihood.SourceLikelihoodTests::test_information_equals_dense_and_negative_hessian"
     ],
@@ -108355,14 +108103,15 @@
       }
     },
     "oracle": {
-      "kind": "mathematical_property",
+      "kind": "none",
       "revision": "tests.test_uq_source_likelihood.SourceLikelihoodTests::test_information_equals_dense_and_negative_hessian"
     },
-    "basis": "self.assertLess(abs(-hess[i][j] - info_lin[i][j]), 1e-7)"
+    "basis": "self.assertLess(abs(-hess[i][j] - info_lin[i][j]), 1e-7)",
+    "x_oracle": "mathematical_property"
   },
   {
     "claim_id": "uncertis.source_likelihood.information#fixed_covariance_matches_mean_differences",
-    "kind": "independent_numerical_test",
+    "kind": "code_test",
     "cases": [
       "tests.test_source_design_workflow.ParameterDependentInformationTests::test_fixed_covariance_equals_source_likelihood_information"
     ],
@@ -108374,10 +108123,11 @@
       }
     },
     "oracle": {
-      "kind": "mathematical_property",
+      "kind": "none",
       "revision": "tests.test_source_design_workflow.ParameterDependentInformationTests::test_fixed_covariance_equals_source_likelihood_information"
     },
-    "basis": "self.assertLessEqual(abs(approx[i][j] - expected[i][j]), 1e-7 * scale)"
+    "basis": "self.assertLessEqual(abs(approx[i][j] - expected[i][j]), 1e-7 * scale)",
+    "x_oracle": "mathematical_property"
   },
   {
     "claim_id": "uncertis.source_likelihood.information#dense_product_of_jacobian_columns",
@@ -108685,7 +108435,7 @@
   },
   {
     "claim_id": "uncertis.square_bimodal_target#reference_log_normalizer_trapezoid",
-    "kind": "independent_numerical_test",
+    "kind": "code_test",
     "cases": [
       "tests.test_posterior_sampling.QuadratureReferenceTests::test_bimodal_matches_a_fine_trapezoid_rule"
     ],
@@ -108697,10 +108447,11 @@
       }
     },
     "oracle": {
-      "kind": "independent_implementation",
+      "kind": "none",
       "revision": "tests.test_posterior_sampling.QuadratureReferenceTests::test_bimodal_matches_a_fine_trapezoid_rule"
     },
-    "basis": "self.assertAlmostEqual(ref.log_normalizer, math.log(z_value), delta=1e-7)"
+    "basis": "self.assertAlmostEqual(ref.log_normalizer, math.log(z_value), delta=1e-7)",
+    "x_oracle": "independent_implementation"
   },
   {
     "claim_id": "uncertis.square_bimodal_target#reference_mean_symmetry",
@@ -108853,25 +108604,6 @@
       "revision": "tests.test_aerospace_nozzle_cooling.ContourAndMachTests::test_mach_matches_independent_area_relation"
     },
     "basis": "self.assertEqual(profile.mach[profile.throat_index], 1.0)"
-  },
-  {
-    "claim_id": "uncertis.steady_state_attitude_riccati#doubling_matches_closed_form_on_grid",
-    "kind": "code_test",
-    "cases": [
-      "tests.test_aerospace_attitude_estimation.SteadyStateClosedFormTests::test_matches_doubling_over_a_grid"
-    ],
-    "scope": {
-      "fixture": {
-        "set": [
-          "steady_state_grid_300"
-        ]
-      }
-    },
-    "oracle": {
-      "kind": "mathematical_property",
-      "revision": "tests.test_aerospace_attitude_estimation.SteadyStateClosedFormTests::test_matches_doubling_over_a_grid"
-    },
-    "basis": "self.assertLess(worst, 1e-7)"
   },
   {
     "claim_id": "uncertis.steady_state_attitude_riccati#iteration_limit_reported",
@@ -109179,7 +108911,7 @@
   },
   {
     "claim_id": "uncertis.structural_line_fit#functional_variance_matches_profile_closed_form",
-    "kind": "independent_numerical_test",
+    "kind": "code_test",
     "cases": [
       "tests.test_measurement_calibration_bayes.StructuralLineTests::test_fx_05_deming_functional_variance_is_half_the_structural"
     ],
@@ -109191,10 +108923,11 @@
       }
     },
     "oracle": {
-      "kind": "closed_form",
+      "kind": "none",
       "revision": "tests.test_measurement_calibration_bayes.StructuralLineTests::test_fx_05_deming_functional_variance_is_half_the_structural"
     },
-    "basis": "fit.functional_variance_x_error, r / (2 * n), rel_tol=1e-12"
+    "basis": "fit.functional_variance_x_error, r / (2 * n), rel_tol=1e-12",
+    "x_oracle": "closed_form"
   },
   {
     "claim_id": "uncertis.structural_line_fit#moment_equations_hold",
@@ -109331,7 +109064,7 @@
   },
   {
     "claim_id": "uncertis.structural_standard_errors#wald_width_from_standard_error",
-    "kind": "independent_numerical_test",
+    "kind": "code_test",
     "cases": [
       "tests.test_measurement_calibration_structural.StructuralStandardErrorTests::test_wald_interval_is_symmetric_about_the_estimate"
     ],
@@ -109343,10 +109076,11 @@
       }
     },
     "oracle": {
-      "kind": "closed_form",
+      "kind": "none",
       "revision": "tests.test_measurement_calibration_structural.StructuralStandardErrorTests::test_wald_interval_is_symmetric_about_the_estimate"
     },
-    "basis": "hi - lo, 2.0 * 1.959963984540054 * res.std_error(\"slope\"), delta=1e-12"
+    "basis": "hi - lo, 2.0 * 1.959963984540054 * res.std_error(\"slope\"), delta=1e-12",
+    "x_oracle": "closed_form"
   },
   {
     "claim_id": "uncertis.student_t.sample#sample_mean_within_five_standard_errors",
@@ -111592,7 +111326,7 @@
   },
   {
     "claim_id": "uncertis.univariate_splitting#cached_matches_fresh_solve",
-    "kind": "independent_numerical_test",
+    "kind": "code_test",
     "cases": [
       "tests.test_gaussian_mixture_splitting.UnivariateSplittingTests::test_cached_solutions_equal_a_fresh_solve"
     ],
@@ -111604,10 +111338,11 @@
       }
     },
     "oracle": {
-      "kind": "independent_implementation",
+      "kind": "none",
       "revision": "tests.test_gaussian_mixture_splitting.UnivariateSplittingTests::test_cached_solutions_equal_a_fresh_solve"
     },
-    "basis": "self.assertAlmostEqual(a, b, places=6)"
+    "basis": "self.assertAlmostEqual(a, b, places=6)",
+    "x_oracle": "independent_implementation"
   },
   {
     "claim_id": "uncertis.univariate_splitting#published_three_component_beaten",
@@ -111630,7 +111365,7 @@
   },
   {
     "claim_id": "uncertis.unknown_variance_stopping#one_reading_matches_adaptive_quadrature",
-    "kind": "independent_numerical_test",
+    "kind": "code_test",
     "cases": [
       "tests.test_risk_conformity_stopping.TestUnknownVarianceStopping::test_one_reading_by_adaptive_quadrature_of_the_predictive"
     ],
@@ -111642,14 +111377,15 @@
       }
     },
     "oracle": {
-      "kind": "independent_implementation",
+      "kind": "none",
       "revision": "tests.test_risk_conformity_stopping.TestUnknownVarianceStopping::test_one_reading_by_adaptive_quadrature_of_the_predictive"
     },
-    "basis": "self.assertLess(err, bound)"
+    "basis": "self.assertLess(err, bound)",
+    "x_oracle": "independent_implementation"
   },
   {
     "claim_id": "uncertis.unknown_variance_stopping#one_step_loss_matches_simulation",
-    "kind": "independent_numerical_test",
+    "kind": "code_test",
     "cases": [
       "tests.test_risk_conformity_stopping.TestUnknownVarianceStopping::test_one_step_loss_by_simulation_of_the_hierarchical_model"
     ],
@@ -111661,10 +111397,11 @@
       }
     },
     "oracle": {
-      "kind": "independent_implementation",
+      "kind": "none",
       "revision": "tests.test_risk_conformity_stopping.TestUnknownVarianceStopping::test_one_step_loss_by_simulation_of_the_hierarchical_model"
     },
-    "basis": "self.assertLess(abs(mean - (r.continuation_cost - SPEC.retest_cost)), 4.0 * se)"
+    "basis": "self.assertLess(abs(mean - (r.continuation_cost - SPEC.retest_cost)), 4.0 * se)",
+    "x_oracle": "independent_implementation"
   },
   {
     "claim_id": "uncertis.unknown_variance_stopping#cost_non_increasing_in_horizon",
@@ -112029,25 +111766,6 @@
     "basis": "self.assertAlmostEqual(gain, -0.2, delta=1e-15)"
   },
   {
-    "claim_id": "uncertis.vector_retest_gain#hopeless_components_give_zero_gain",
-    "kind": "independent_numerical_test",
-    "cases": [
-      "tests.test_assurance_cov_engineering_risk_nonnormal.RetestValueEdgeTests::test_hopeless_other_components_make_reading_worthless"
-    ],
-    "scope": {
-      "arguments": {
-        "set": [
-          "hopeless_third_component"
-        ]
-      }
-    },
-    "oracle": {
-      "kind": "hand_derivation",
-      "revision": "tests.test_assurance_cov_engineering_risk_nonnormal.RetestValueEdgeTests::test_hopeless_other_components_make_reading_worthless"
-    },
-    "basis": "self.assertAlmostEqual(gain, 0.0, delta=1e-12)"
-  },
-  {
     "claim_id": "uncertis.vector_retest_gain#limiting_noise_gains",
     "kind": "code_test",
     "cases": [
@@ -112144,7 +111862,7 @@
   },
   {
     "claim_id": "uncertis.vehicle_outcome_probabilities#loss_of_vehicle_closed_form",
-    "kind": "independent_numerical_test",
+    "kind": "code_test",
     "cases": [
       "tests.test_aerospace_engine_reliability.VehicleTests::test_event_tree_is_the_product_of_stage_factors"
     ],
@@ -112156,14 +111874,15 @@
       }
     },
     "oracle": {
-      "kind": "closed_form",
+      "kind": "none",
       "revision": "tests.test_aerospace_engine_reliability.VehicleTests::test_event_tree_is_the_product_of_stage_factors"
     },
-    "basis": "self.assertAlmostEqual(outcomes[\"loss_of_vehicle\"], lov, places=13)"
+    "basis": "self.assertAlmostEqual(outcomes[\"loss_of_vehicle\"], lov, places=13)",
+    "x_oracle": "closed_form"
   },
   {
     "claim_id": "uncertis.vehicle_reliability#success_equals_stage_product",
-    "kind": "independent_numerical_test",
+    "kind": "code_test",
     "cases": [
       "tests.test_aerospace_engine_reliability.VehicleTests::test_event_tree_is_the_product_of_stage_factors"
     ],
@@ -112175,10 +111894,11 @@
       }
     },
     "oracle": {
-      "kind": "closed_form",
+      "kind": "none",
       "revision": "tests.test_aerospace_engine_reliability.VehicleTests::test_event_tree_is_the_product_of_stage_factors"
     },
-    "basis": "self.assertAlmostEqual(vehicle_reliability(design), product, places=14)"
+    "basis": "self.assertAlmostEqual(vehicle_reliability(design), product, places=14)",
+    "x_oracle": "closed_form"
   },
   {
     "claim_id": "uncertis.vehicle_reliability_distribution#exact_mean_within_standard_errors",

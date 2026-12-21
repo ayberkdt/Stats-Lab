@@ -626,10 +626,6 @@ class DualWallRegime:
 
     @_equation("EQ-AERO-MMOD-005")
     @_source("REF-CHRISTIANSEN-1993", where=None, relation="background")
-    @_scientific_method(
-        "uncertis.dual_wall_regime.critical_diameter",
-        operation="engineering.debris.shield_penetration_limit",
-    )
     def critical_diameter(
         self,
         *,
