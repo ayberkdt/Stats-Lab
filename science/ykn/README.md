@@ -83,60 +83,127 @@ the source attaches it to its function. The operation names the shared
 task, so `ykn method find --operation` returns every method that performs
 it.
 
-`contracts.json` holds 1,787 contracts. They come from two sources:
+`contracts.json` holds 3,923 contracts and `cases.json` the 9,116 claims they
+require:
 
-| Source | Count | `x_review` | Status |
+| Source | Contracts | `x_review` | Reviewed by |
 |---|---|---|---|
-| reviewed pilot | 7 | — | conditions, claims and evidence reviewed by hand |
-| model-drafted | 1,780 | `model_drafted` | `lifecycle: experimental`; reviewed only in samples |
+| pilot | 7 | — | a person: conditions, claims and evidence |
+| drafted | 3,916 | `model_reviewed` | a second model, against the source and the tests |
+
+Every drafted contract has `lifecycle: experimental`. Of the claims, 4,267
+are `independent_numerical_test`, 4,834 `code_test`, 14
+`convergence_study` and 1 `formal_proof`.
 
 ### How the drafts were made
 
-The candidates were the 1,841 public module-level functions that compute an
-equation in the equation graph and that at least one test calls. A small
-model drafted each contract from the function's source and up to eight of
-its tests. The first batches saw four tests. A recorder accepted a draft only
-if it passed YKN's `validate_method` and three further checks:
+Each round drafted contracts with a small model and then reviewed every
+draft with a stronger one:
 
-- each executable condition quotes a line of the function's source;
-- each claim quotes an assertion line of a listed test;
-- each limitation is a whole docstring sentence.
+| Round | Candidates | Drafted | Confirmed | Corrected | Withdrawn |
+|---|---|---|---|---|---|
+| 1 | 1,841 | 1,780 | 1,576 | 202 | 2 |
+| 2 and 3 | 2,415 | 2,140 | 1,940 | 198 | 2 |
 
-Of the 1,841 candidates, 1,780 became contracts:
+The first round took the public module-level functions that compute an
+equation in the equation graph and that a test calls. The later rounds took
+the remaining public functions with tests. They put methods that compute an
+equation first, and skipped plotting, formatting and file-writing helpers.
 
-| Outcome | Count |
-|---|---|
-| skipped: helper, or no assertion on the function's own output | 35 |
-| excluded after a reported or audited defect | 16 |
-| left with no claim after stricter checks | 8 |
-| already covered by a pilot contract | 2 |
-| **applied** | **1,780** |
+The drafting model read a function's source and its direct tests. A draft
+entered the register only if it passed YKN's `validate_method` and these
+checks:
 
-Within the applied contracts, 70 claims were dropped. 45 of them had a
-quoted line that was only a fragment; the other 25 were reported or
-audited as overstated. Three claims were changed from
-`independent_numerical_test` to `code_test`. Unverified capabilities were
-removed, and so were limitations that were not whole sentences.
+- each executable condition quotes one line of the function's source;
+- each claim quotes an assertion line of a cited test, with the numbers
+  copied from that test;
+- each limitation is a whole docstring sentence;
+- each constraint bound is an integer, because YKN refuses floats in hashed
+  records. A decimal bound is scaled to integer coefficients, so `p < 0.5`
+  becomes `2p < 1`. An irrational bound such as π/2 stays only in the
+  condition text;
+- in rounds 2 and 3, an operation name does not repeat the function's own
+  name.
 
-`contracts.json` keeps each condition's quoted source line in
+`contracts.json` keeps each condition's quoted line in
 `x_condition_basis`. `cases.json` keeps each claim's assertion line in
 `basis`.
 
+### How they were reviewed
+
+The reviewing model read the function body and every cited test, and in the
+last round also the assertion helpers those tests use. A recorder took one
+verdict per contract and one per claim, condition and limitation, each with
+the line it rests on:
+
+| Verdict | Effect |
+|---|---|
+| keep | unchanged |
+| `to_code_test` | an independent claim becomes a `code_test`; the old label stays in `x_oracle` |
+| drop | the claim, condition or limitation is removed |
+| wrong | the contract is withdrawn and its `@scientific_method` decorator removed |
+
+Across the three rounds the reviews changed:
+
+| Change | Count | Typical reason |
+|---|---|---|
+| claims moved to `code_test` | 246 | the reference was computed with another Uncertis function the method also calls, or from the method's own output |
+| claims dropped | 121 | the proposition named a wider fixture, a different tolerance or a different function than the assertion checks |
+| contracts withdrawn | 4 | the only claim did not hold, or its test called another function |
+
+Two contracts that a reviewer called wrong only because every claim was
+worded too broadly were kept instead. Their propositions were rewritten to
+match the assertions. Summaries that reviewers found loose were rewritten
+from the source.
+
 ### How far to trust them
 
-A quote shows where a condition or claim comes from, not that its wording is
-right. A stronger model compared samples with the source and the tests:
+A model-reviewed contract was drafted by one model and read by a second
+against the code and the tests. No person has reviewed it. Read it as an
+index into the tests:
 
-| Sample | Good | Fixable | Wrong |
-|---|---|---|---|
-| calibration, first brief | 5 | 11 | 0 |
-| first wave | 10 | 5 | 1 |
-| later waves | 14 | 6 | 0 |
+- a condition shows a line where the function checks its input, not that
+  the check is complete;
+- a claim shows an assertion that supports it, not that the test is strong;
+- a `code_test` claim checks consistency within Uncertis, not correctness
+  against an outside reference.
 
-The most common fixable defect is a claim marked independent although its
-reference is computed with another Uncertis function, which makes it a
-consistency check. Read a drafted contract as an index into the tests. Set
-`x_review` to a reviewed state only after a person has checked it.
+Keep `x_review` at `model_reviewed` until a person has checked the
+contract.
+
+### Checks that keep them tied to the code
+
+`tests/test_ykn_contracts.py` fails when the code and a contract drift
+apart:
+
+- every contract's symbol exists and declares that method ID;
+- every quoted condition line is still in its function;
+- every claim's tests exist and one of them contains its quoted assertion;
+- every required claim has cases.
+
+`prepare.py` removes method and claim inputs that no register entry
+produces, so a withdrawn contract or a dropped claim leaves no stale input.
+The catalog build refuses a summary over 200 characters and a float bound.
+
+### Trust query
+
+```powershell
+python -X utf8 -B science/ykn/trust.py EQ-INF-CI-WILSON-001 --depth 3 --summary
+```
+
+The query grades one equation on two independent scales:
+
+| Scale | Levels, weakest first | Read from |
+|---|---|---|
+| source | `none`, `pending`, `locator_checked`, `equation_read`, `mapping_reviewed` | the `review` state of the implementations' `@source` declarations |
+| tests | `none`, `code_test`, `independent`, `independent_passing` | the contracts of the implementations, their claims and the recorded evidence |
+
+It then follows the equation dependency graph upstream. The report names
+the weakest equation that the subject certainly rests on. Uncertain edges
+are listed apart and do not lower the grade. Grades are ordinal summaries
+of recorded facts, not probabilities, and each grade lists the records
+behind it. The `tests` grade reads the evidence recorded locally, so run
+the claim tests first.
 
 ### Limits of the encoding
 
@@ -149,14 +216,11 @@ kinds. `cases.json` keeps that label in `x_oracle` and maps it as follows:
 | `independent_implementation`, `published_value` | `independent_implementation` |
 | `mathematical_property`, `regression_value`, `specification` | `none` |
 
-A claim mapped to `none` is a `code_test`. Ten drafted claims became code
-tests: eight convergence studies whose tests record no refinement data, and
-two claims whose reference was another Uncertis function.
+A claim mapped to `none` is a `code_test`. A convergence study whose test
+records no refinement data is also a `code_test`.
 
 Executable conditions use the pilot's `summary.constraint` checker. YKN's
-main branch does not register that checker. The native `constraints` keep
-only integer bounds, because hashed records cannot hold floats. A
-non-integer bound such as π/2 appears only in the condition text.
+main branch does not register that checker.
 
 ## Source attribution
 
