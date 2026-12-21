@@ -17,8 +17,8 @@ HERE = Path(__file__).parent
 RESULTS = HERE.parents[3] / "benchmarks" / "results"
 EDGE = 0.9241388730045918
 SERIES = (
-    ("Band with side part, each hour", ("band", "side"), None),
-    ("LQR, each hour", ("quadratic",), None),
+    ("Band with side part, each step", ("band", "side"), None),
+    ("LQR, each step", ("quadratic",), None),
     ("LQR, 8 per revolution", ("quadratic",), 8),
     ("Target point, 8 per revolution", ("target",), 8),
 )
@@ -45,6 +45,10 @@ def main() -> None:
     s.varlik("Sun-Earth L2 halo", baglam=True)
     s.varlik("Cut to the best band")
     s.varlik("Correction to zero", baglam=True)
+    s.nicelik("closest", "Closest approach to the Moon", "km", eksen="x", olcek="log")
+    s.varlik("LQ rule, daily", baglam=True)
+    s.varlik("Trained rule, hourly", renk="#000000")
+    s.varlik("Trained rule, daily", renk="#882255")
 
     rows = load("station_keeping_baselines")["holdout"]
     sure = load("station_keeping_certificates")["orbits"]
@@ -131,6 +135,90 @@ def main() -> None:
     ax.annotate("correction to zero", (0.2, 2.14), xytext=(0.27, 2.14))
     s.panel_harfleri([axes["a"], axes["b"]])
     s.kaydet(fig, str(HERE / "operational_limits"))
+    accuracy(s)
+    family(s)
+
+
+def accuracy(s: dw.Seti) -> None:
+    """Draw the floor for all coordinates and three rules."""
+    flown = load("station_keeping_fair")["result"]
+    fig, axes = s.figur(oran=0.48, mozaik=[["a", "b"]], sharey=True)
+    for key, file, orbit in (
+        ("a", "station_keeping_accuracy_L2", "Earth-Moon L2 halo"),
+        ("b", "station_keeping_accuracy_L1", "Earth-Moon L1 halo"),
+    ):
+        ax, row = axes[key], load(file)
+        low, high = row["floor_run"], row["rule_run"]
+        known = low["navigation_error_km2"]
+        error = np.geomspace(0.4, 10.0, 200)
+        lines = [
+            g - 3.0 * e - a * (error**2 - known)
+            for a, g, e in zip(
+                low["prices"], low["mean_m_s_year"], low["error_m_s_year"], strict=True
+            )
+        ]
+        floor = np.max([*lines, np.full(200, row["scalar_floor"])], axis=0)
+        ax.fill_between(error, 0.6, floor, color="0.9", lw=0)
+        ax.plot(error, floor, color="0.35", lw=0.8, ls=(0, (1, 1.5)))
+        ax.annotate(
+            "below the lower bound",
+            (0.05, 0.05),
+            xycoords="axes fraction",
+            color="0.35",
+        )
+        points = sorted(zip(high["square_km2"], high["fuel_m_s_year"], strict=True))
+        x, y = np.array([(np.sqrt(q + known), f) for q, f in points]).T
+        ax.plot(x, y, **s.stil("Trained rule, hourly", "cizgi", isaretli=True))
+        for name, rule in (
+            ("Trained rule, daily", "trained rule"),
+            ("LQ rule, daily", "linear quadratic"),
+        ):
+            line = sorted(
+                {
+                    (r["rms_km"], r["fuel_m_s_year"])
+                    for r in flown
+                    if (r["orbit"], r["smallest_mm_s"], r["rule"]) == (orbit, 1.0, rule)
+                }
+            )
+            ax.plot(*np.array(line).T, **s.stil(name, "cizgi", isaretli=True))
+        s.eksen(ax, x="error", y="fuel")
+        ax.set_xlim(0.4, 11.0)
+        ax.set_ylim(0.6, 3.6)
+        ax.set_yticks([0.6, 1.0, 1.5, 2.0, 3.0], ["0.6", "1", "1.5", "2", "3"])
+        ax.set_title(orbit)
+    axes["b"].set_ylabel("")
+    s.panel_harfleri([axes["a"], axes["b"]])
+    dw.lejant.ortak(fig)
+    s.kaydet(fig, str(HERE / "accuracy_bounds"))
+
+
+def family(s: dw.Seti) -> None:
+    """Draw the floor and the fuel at 1 km along the halo family."""
+    rows = [r for r in load("station_keeping_family") if r["closest_km"] > 1737.4]
+    fig, ax = s.figur(oran=0.55)
+    x = [r["closest_km"] for r in rows]
+    y = [r["quadratic_rule_m_s_year"]["every 24 h"]["1.0"] for r in rows]
+    ax.plot(x, y, **s.stil("LQ rule, daily", "cizgi"))
+    # A gap where the orbit has no growing mode or two of them.
+    y = [r["floor_m_s_year"] if r["growing_modes"] == 1 else np.nan for r in rows]
+    ax.plot(x, y, color="0.35", lw=1.2, marker="o", ms=2.5)
+    s.eksen(ax, x="closest", y="fuel")
+    ax.annotate(
+        "LQ rule, daily, 1 km RMS",
+        (9000, 1.3),
+        xytext=(0, 5),
+        textcoords="offset points",
+        ha="center",
+    )
+    ax.annotate(
+        "floor of the growing mode",
+        (24000, 0.42),
+        xytext=(-6, 6),
+        textcoords="offset points",
+        ha="right",
+        color="0.35",
+    )
+    s.kaydet(fig, str(HERE / "family"))
 
 
 if __name__ == "__main__":

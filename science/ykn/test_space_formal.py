@@ -43,7 +43,8 @@ def _audit(tmp_path: Path, module: str, theorems: tuple[str, ...]) -> None:
         [EQ-AERO-VTARGET-002], [EQ-AERO-SKFLOOR-001],
         [EQ-AERO-SKFLOOR-002], [EQ-AERO-SKBOUND-001],
         [EQ-AERO-SKBOUND-002], [EQ-AERO-SKBOUND-003],
-        [EQ-AERO-SKCERT-001], [EQ-AERO-SKIMP-001]. Lean proof audit.
+        [EQ-AERO-SKCERT-001], [EQ-AERO-SKIMP-001],
+        [EQ-AERO-SKFIX-001]. Lean proof audit.
 
     """
     setting = os.environ.get("MATHLIB_PACKAGES")
@@ -291,6 +292,30 @@ def test_station_keeping_impulse_kernel_and_axioms(tmp_path: Path) -> None:
         tmp_path,
         "StationKeepingImpulse",
         tuple(f"StatsLab.StationKeepingImpulse.{name}" for name in names),
+    )
+
+
+def test_station_keeping_fixes_kernel_and_axioms(tmp_path: Path) -> None:
+    """Check the bounds for corrections after fixes at given times."""
+    names = (
+        "mean_after_fix",
+        "floor_with_cost",
+        "floor",
+        "accuracy_floor",
+        "ceiling",
+        "beyond",
+        "rise_right",
+        "rise_left",
+        "size_is_not_enough",
+        "dual_step",
+        "dual_floor",
+        "centre_step",
+        "mean_size",
+    )
+    _audit(
+        tmp_path,
+        "StationKeepingFixes",
+        tuple(f"StatsLab.StationKeepingFixes.{name}" for name in names),
     )
 
 

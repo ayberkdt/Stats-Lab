@@ -66,13 +66,27 @@ and does not fall.
 ## 3. Upper bound by a certificate
 
 **Theorem 2.** Let `F` be as above, `β(τ)` piecewise constant with only finitely many jumps per
-period. Assume on `|x| <= β`: `F_τ + F_xx / 2 + x F_x <= ρ(τ)`; at `|x| = β`: `|F_x| >= 1 / G`;
-and at a jump of `β` to a smaller value the same for all `|x|` between both values. Then
+period. Assume
+
+- on `|x| <= β`: `F_τ + F_xx / 2 + x F_x <= ρ(τ)`;
+- at `x = β`: `F_x >= 1 / G`, and at `x = -β`: `F_x <= -1 / G`;
+- where `β` jumps from `β₋` to a smaller `β₊`: `F_x >= 1 / G` for all `x` in `[β₊, β₋]` and
+  `F_x <= -1 / G` for all `x` in `[-β₋, -β₊]`.
+
+Then
 reflection of the process with the response `G` at `±β`, with a correction to the new edge at
 such a jump, costs at most the mean of `ρ`.
 
-*Proof.* The same formula with the reversed inequalities (Lean: `ceiling_of_balance`). `x` is
-bounded, so `F(T, x_T) / T -> 0`. ∎
+*Proof.* The same formula with the reversed inequalities (Lean: `ceiling_of_balance`). At `β` the
+rule moves `x` down: `dx = -G d|U|`, so `F` changes by `-F_x G d|U| <= -d|U|`. At `-β` it moves `x`
+up, and `F` changes by `F_x G d|U| <= -d|U|`. A jump from `x > β₊` to `β₊` lowers `F` by
+`∫ F_x >= (x - β₊) / G`, the fuel (Lean: `rise_right`, `rise_left`). `x` is bounded, so
+`F(T, x_T) / T -> 0`. ∎
+
+An earlier version asked for `|F_x| >= 1 / G` only. **That is not enough**: with the wrong sign a
+correction raises `F` instead of paying for itself (Lean: `size_is_not_enough`, `F = -x`). For `F`
+even, as in every certificate of this study, both signs follow from `F_x >= 1 / G` at `β`. The
+program always checked the slope with its sign as a function of `|x|`, so no number changes.
 
 The response `G` is the best one within reach, not `g`. The next section shows that the fuel is
 the same.
@@ -130,6 +144,17 @@ over the period of the free growth `(e^{2u} - 1) / 2` on the stretch; the same f
 Lower bounds computed with `G` therefore stay true with every constraint on the deviation. The
 ceilings and the equality do not.
 
+**Under other limits.** What is left of `J*(g) = J*(G)`:
+
+| Limit | `J*(G) <= J*(g)` | Equality | Reason |
+| --- | --- | --- | --- |
+| None | yes | yes | Theorem 3 |
+| Largest deviation at each time, or mean square of the deviation | yes | no | Counterexample above |
+| Fixed cost per correction | yes | yes | A correction `v` with `g` becomes `v g / G`, one for one; late corrections at the same time merge, so their number does not grow |
+| Smallest impulse `m` | **no** | no | `v g / G` may be smaller than `m`; two late corrections of opposite sign may leave a rest smaller than `m`. The floor *without* the smallest impulse stays valid, `J*(g, m) >= J*(g) = J*(G)`. A floor that uses `m` has to use the true response at each chance |
+| Given times of correction | yes | yes | Theorem 3 with `g = 0` between the times; `G` is then the best response at a later time |
+| Finite horizon | yes | yes | With `G_T` |
+
 ## 5. A mission of finite length
 
 **Theorem 4.** For a certificate `F` with the mean `ρ` per revolution and a mission of `N` whole
@@ -177,7 +202,8 @@ by more than its size plus `κ`, and the gain is at least `J` (Lean: `fixed_leas
 So correcting from `±B` to `±a` is the best rule.
 
 *Proof.* `fixed_least` treats the slope `2 J D` on the whole line. Beyond `B` the slope one is at
-least `2 J D`, but a stretch beyond `B` adds its own length and no more, so the bound stays. ∎
+least `2 J D`, but a stretch beyond `B` adds its own length and no more, so the bound stays (Lean:
+`beyond`). The gain there is `x >= B >= J`, since `D(B) >= 1 / (2 B)` for `B >= b`. ∎
 
 For small limits the expansion of `D` about `b`, `D ≈ D(b) (1 - (x - b)²)`, gives
 `J / b = 1 + m² / 12` and `J / b = 1 + (3 κ / 4)^(2/3)` to leading order.

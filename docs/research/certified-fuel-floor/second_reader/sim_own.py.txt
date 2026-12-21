@@ -1,0 +1,30 @@
+import numpy as np, pickle, sys, time
+import station_keeping_periodic_impulses as P
+from station_keeping_hours import hourly
+name=sys.argv[1]; every=int(sys.argv[2]); small=float(sys.argv[3]); ships=int(sys.argv[4]); seed=int(sys.argv[5]); cells=int(sys.argv[6])
+o=hourly(name); act=P.allowed(o,every)
+law=P.solve(o,act,small*1e-3,0.0,cells); chk=P.checked(o,law)
+print("floor",chk["floor"],"recursion",law["fuel"])
+# own flight: m-process, rule = their trigger/target tables, my loop
+n=o["n"]; lam=o["grow"]; var=o["variance"]; c=o["effect"]
+rng=np.random.default_rng(seed)
+revs=40; first=10
+m=np.zeros(ships); fuel=np.zeros(ships)
+for rev in range(revs):
+    for k in range(n):
+        if act[k]:
+            a=np.abs(m); x=law["x"][k]
+            idx=np.minimum(np.searchsorted(x,a),len(x)-1)
+            go=law["go"][k][idx]
+            tgt=np.where(go,np.interp(a,x,law["aim"][k]),a)
+            tgt=np.where(a>x[-1],law["aim"][k][-1],tgt)
+            tgt=np.minimum(tgt,a-c[k]*law["small"]) if law["small"]>0 else tgt
+            tgt=np.where(go,tgt,a)
+            u=np.where(go,(a-tgt)/c[k],0.0)
+            if rev>=first: fuel+=np.abs(u)
+            m=np.where(go,np.sign(m)*tgt,m)
+        m=m+np.sqrt(var[k])*rng.standard_normal(ships)
+    m=m*lam
+years=(revs-first)/o["revolutions"]
+f=fuel*o["scale"][1]/ (1.0) if False else fuel*o["year"]/(revs-first)
+print("own flight fuel",f.mean(),"+-",f.std(ddof=1)/np.sqrt(ships))

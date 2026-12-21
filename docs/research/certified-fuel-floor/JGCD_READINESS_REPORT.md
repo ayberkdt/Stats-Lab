@@ -1,5 +1,7 @@
 # Readiness for a journal paper
 
+> Replaced by [JGCD_SUBMISSION_READINESS.md](JGCD_SUBMISSION_READINESS.md). Kept as the record of the earlier state.
+
 State of 21 December 2026, branch `codex/jgcd-fuel-certificates`.
 
 | Gate | Status | Reason |

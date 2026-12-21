@@ -3,21 +3,21 @@
   "command": "python tools/build_proof_matrix.py --write",
   "sha256_note": "SHA-256 of the Lean file with LF line endings",
   "summary": {
-    "records": 128,
+    "records": 132,
     "by_relation": {
       "same formula evaluated in floating point": 31,
-      "algebraic identity behind the implementation": 58,
+      "algebraic identity behind the implementation": 62,
       "property of the stored constants": 4,
       "bound used in documentation only": 7,
       "no consumer": 28
     },
     "by_gap": {
-      "real arithmetic, not floating point": 125,
+      "real arithmetic, not floating point": 129,
       "approximation or truncation not covered": 16,
       "algorithm convergence not covered": 3,
       "model validity not covered": 27,
       "hypothesis not checked at run time": 8,
-      "statement narrower than the documented claim": 29,
+      "statement narrower than the documented claim": 33,
       "none identified": 2
     },
     "without_independent_test": 37,
@@ -237,6 +237,11 @@
       "sha256": "f03b524a444a1d6a715d63c098f176d2c52e89ed6014713820d8cc18902bbbce",
       "lean_has_sorry_or_admit": false,
       "records": 3
+    },
+    "formal/StatsLabFormal/StationKeepingFixes.lean": {
+      "sha256": "bc50006c9d42d0ac4bb3719ffb13ced03ff4de6bf890a7d303c1f8f86e829af6",
+      "lean_has_sorry_or_admit": false,
+      "records": 4
     },
     "formal/StatsLabFormal/StationKeepingFloor.lean": {
       "sha256": "0e8647470e61fbd9e5d61f883c7b825f2132c9fde1c20783477ef6fee81ea251",
@@ -4067,6 +4072,175 @@
         "StatsLab.StationKeepingCertificate.noise_convex",
         "StatsLab.StationKeepingCertificate.two_modes",
         "StatsLab.StationKeepingCertificate.two_modes_across"
+      ],
+      "not_in_axiom_audit": []
+    },
+    {
+      "theorem": "StatsLab.StationKeepingFixes.floor_with_cost",
+      "also": [
+        "StatsLab.StationKeepingFixes.mean_after_fix",
+        "StatsLab.StationKeepingFixes.floor",
+        "StatsLab.StationKeepingFixes.accuracy_floor"
+      ],
+      "lean_file": "formal/StatsLabFormal/StationKeepingFixes.lean",
+      "lean_sha256": "bc50006c9d42d0ac4bb3719ffb13ced03ff4de6bf890a7d303c1f8f86e829af6",
+      "lean_has_sorry_or_admit": false,
+      "claim": "The mean charge of every rule that sees only the past is at least the sum of the gains of a trial function less its mean at the end.",
+      "hypotheses": [
+        "the innovation is independent of the state after the correction",
+        "a correction lowers the trial function by at most its charge",
+        "the trial function gains at least the rate between two fixes"
+      ],
+      "adr": [
+        "ADR-0612"
+      ],
+      "equation": "EQ-AERO-SKFIX-001",
+      "consumer": {
+        "file": "benchmarks/station_keeping_periodic_impulses.py",
+        "name": "checked"
+      },
+      "relation": "algebraic identity behind the implementation",
+      "tests": [
+        {
+          "file": "tests/test_station_keeping_fixes.py",
+          "name": "test_floor_recursion_and_flight_agree"
+        }
+      ],
+      "gap": [
+        "real arithmetic, not floating point",
+        "statement narrower than the documented claim"
+      ],
+      "note": "The program checks the two inequalities in double precision on whole cells, and by ball arithmetic for one orbit without limits.",
+      "listed_in_axiom_audit": [
+        "StatsLab.StationKeepingFixes.floor_with_cost",
+        "StatsLab.StationKeepingFixes.mean_after_fix",
+        "StatsLab.StationKeepingFixes.floor",
+        "StatsLab.StationKeepingFixes.accuracy_floor"
+      ],
+      "not_in_axiom_audit": []
+    },
+    {
+      "theorem": "StatsLab.StationKeepingFixes.ceiling",
+      "also": [
+        "StatsLab.StationKeepingFixes.beyond",
+        "StatsLab.StationKeepingFixes.rise_right",
+        "StatsLab.StationKeepingFixes.rise_left",
+        "StatsLab.StationKeepingFixes.size_is_not_enough"
+      ],
+      "lean_file": "formal/StatsLabFormal/StationKeepingFixes.lean",
+      "lean_sha256": "bc50006c9d42d0ac4bb3719ffb13ced03ff4de6bf890a7d303c1f8f86e829af6",
+      "lean_has_sorry_or_admit": false,
+      "claim": "A rule that keeps the state in a set where the trial function gains at most the rate, and pays at most what it lowers it by, needs at most the sum.",
+      "hypotheses": [
+        "the innovation is independent of the state after the correction",
+        "the rule lowers the trial function by at least its fuel"
+      ],
+      "adr": [
+        "ADR-0612"
+      ],
+      "equation": "EQ-AERO-SKFIX-001",
+      "consumer": {
+        "file": "benchmarks/station_keeping_verified_orbit.py",
+        "name": "check"
+      },
+      "relation": "algebraic identity behind the implementation",
+      "tests": [
+        {
+          "file": "tests/test_station_keeping_fixes.py",
+          "name": "test_two_recursions_agree"
+        }
+      ],
+      "gap": [
+        "real arithmetic, not floating point",
+        "statement narrower than the documented claim"
+      ],
+      "note": null,
+      "listed_in_axiom_audit": [
+        "StatsLab.StationKeepingFixes.ceiling",
+        "StatsLab.StationKeepingFixes.beyond",
+        "StatsLab.StationKeepingFixes.rise_right",
+        "StatsLab.StationKeepingFixes.rise_left",
+        "StatsLab.StationKeepingFixes.size_is_not_enough"
+      ],
+      "not_in_axiom_audit": []
+    },
+    {
+      "theorem": "StatsLab.StationKeepingFixes.dual_floor",
+      "also": [
+        "StatsLab.StationKeepingFixes.dual_step"
+      ],
+      "lean_file": "formal/StatsLabFormal/StationKeepingFixes.lean",
+      "lean_sha256": "bc50006c9d42d0ac4bb3719ffb13ced03ff4de6bf890a7d303c1f8f86e829af6",
+      "lean_has_sorry_or_admit": false,
+      "claim": "A price process with a velocity part of size at most one bounds the fuel plus a price of the squared position error of every rule from below.",
+      "hypotheses": [
+        "the price process knows only the past",
+        "its velocity part has a size of at most one",
+        "the difference to the conditional mean is a price of the position"
+      ],
+      "adr": [
+        "ADR-0612"
+      ],
+      "equation": "EQ-AERO-SKFIX-001",
+      "consumer": {
+        "file": "benchmarks/station_keeping_frontier.py",
+        "name": "Floor.step"
+      },
+      "relation": "algebraic identity behind the implementation",
+      "tests": [
+        {
+          "file": "tests/test_station_keeping_fixes.py",
+          "name": "test_dual_price_bounds_a_known_rule"
+        }
+      ],
+      "gap": [
+        "real arithmetic, not floating point",
+        "statement narrower than the documented claim"
+      ],
+      "note": "The property of the conditional mean is a hypothesis. The mean of the bound is estimated by simulation.",
+      "listed_in_axiom_audit": [
+        "StatsLab.StationKeepingFixes.dual_floor",
+        "StatsLab.StationKeepingFixes.dual_step"
+      ],
+      "not_in_axiom_audit": []
+    },
+    {
+      "theorem": "StatsLab.StationKeepingFixes.centre_step",
+      "also": [
+        "StatsLab.StationKeepingFixes.mean_size"
+      ],
+      "lean_file": "formal/StatsLabFormal/StationKeepingFixes.lean",
+      "lean_sha256": "bc50006c9d42d0ac4bb3719ffb13ced03ff4de6bf890a7d303c1f8f86e829af6",
+      "lean_has_sorry_or_admit": false,
+      "claim": "If the corrections across point inwards and the fuel to come has a positive mean whatever the state is, the mean size of the neutral coordinates stays bounded in the mean over time.",
+      "hypotheses": [
+        "the free motion keeps the norm",
+        "the correction across points inwards with a given effect",
+        "the conditional mean of the fuel is at least m"
+      ],
+      "adr": [
+        "ADR-0612"
+      ],
+      "equation": "EQ-AERO-SKFIX-001",
+      "consumer": {
+        "file": "benchmarks/station_keeping_fair.py",
+        "name": "rule"
+      },
+      "relation": "algebraic identity behind the implementation",
+      "tests": [
+        {
+          "file": "tests/test_station_keeping_fixes.py",
+          "name": "test_part_across_keeps_neutral_coordinates_bounded"
+        }
+      ],
+      "gap": [
+        "real arithmetic, not floating point",
+        "statement narrower than the documented claim"
+      ],
+      "note": "It does not cover the shift along the orbit and the energy, which form a Jordan block.",
+      "listed_in_axiom_audit": [
+        "StatsLab.StationKeepingFixes.centre_step",
+        "StatsLab.StationKeepingFixes.mean_size"
       ],
       "not_in_axiom_audit": []
     },

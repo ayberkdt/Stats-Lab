@@ -468,6 +468,15 @@ T_SKBOUND_SPIRAL = _c(
     T + "test_aerospace_station_keeping_bounds.py",
     "SpiralTests.test_certificate",
 )
+SKFIX_CHECKED = _c("benchmarks/station_keeping_periodic_impulses.py", "checked")
+SKFIX_CHECK = _c("benchmarks/station_keeping_verified_orbit.py", "check")
+SKFIX_FLOOR = _c("benchmarks/station_keeping_frontier.py", "Floor.step")
+SKFIX_ACROSS = _c("benchmarks/station_keeping_fair.py", "rule")
+T_SKFIX = T + "test_station_keeping_fixes.py"
+T_SKFIX_FLIGHT = _c(T_SKFIX, "test_floor_recursion_and_flight_agree")
+T_SKFIX_TWO = _c(T_SKFIX, "test_two_recursions_agree")
+T_SKFIX_DUAL = _c(T_SKFIX, "test_dual_price_bounds_a_known_rule")
+T_SKFIX_ACROSS = _c(T_SKFIX, "test_part_across_keeps_neutral_coordinates_bounded")
 T_SKCERT_KNOWN = _c(
     T + "test_aerospace_station_keeping_certificate.py",
     "CertificateTests.test_bounds_enclose_the_known_least_fuel",
@@ -2001,6 +2010,100 @@ RECORDS: list[dict[str, Any]] = [
         ],
         note="Ito's formula, which turns the inequality into a bound of the fuel, is "
         "not in the file.",
+    ),
+    # StationKeepingFixes -------------------------------------------------------------
+    _r(
+        "StatsLab.StationKeepingFixes.floor_with_cost",
+        "StationKeepingFixes.lean",
+        "The mean charge of every rule that sees only the past is at least "
+        "the sum of the gains of a trial function less its mean at the end.",
+        [
+            "the innovation is independent of the state after the correction",
+            "a correction lowers the trial function by at most its charge",
+            "the trial function gains at least the rate between two fixes",
+        ],
+        [612],
+        SKFIX_CHECKED,
+        ALGEBRA,
+        [REAL, NARROW],
+        equation="EQ-AERO-SKFIX-001",
+        tests=[T_SKFIX_FLIGHT],
+        also=[
+            "StatsLab.StationKeepingFixes.mean_after_fix",
+            "StatsLab.StationKeepingFixes.floor",
+            "StatsLab.StationKeepingFixes.accuracy_floor",
+        ],
+        note="The program checks the two inequalities in double precision on "
+        "whole cells, and by ball arithmetic for one orbit without limits.",
+    ),
+    _r(
+        "StatsLab.StationKeepingFixes.ceiling",
+        "StationKeepingFixes.lean",
+        "A rule that keeps the state in a set where the trial function "
+        "gains at most the rate, and pays at most what it lowers it by, "
+        "needs at most the sum.",
+        [
+            "the innovation is independent of the state after the correction",
+            "the rule lowers the trial function by at least its fuel",
+        ],
+        [612],
+        SKFIX_CHECK,
+        ALGEBRA,
+        [REAL, NARROW],
+        equation="EQ-AERO-SKFIX-001",
+        tests=[T_SKFIX_TWO],
+        also=[
+            "StatsLab.StationKeepingFixes.beyond",
+            "StatsLab.StationKeepingFixes.rise_right",
+            "StatsLab.StationKeepingFixes.rise_left",
+            "StatsLab.StationKeepingFixes.size_is_not_enough",
+        ],
+    ),
+    _r(
+        "StatsLab.StationKeepingFixes.dual_floor",
+        "StationKeepingFixes.lean",
+        "A price process with a velocity part of size at most one bounds "
+        "the fuel plus a price of the squared position error of every rule "
+        "from below.",
+        [
+            "the price process knows only the past",
+            "its velocity part has a size of at most one",
+            "the difference to the conditional mean is a price of the position",
+        ],
+        [612],
+        SKFIX_FLOOR,
+        ALGEBRA,
+        [REAL, NARROW],
+        equation="EQ-AERO-SKFIX-001",
+        tests=[T_SKFIX_DUAL],
+        also=[
+            "StatsLab.StationKeepingFixes.dual_step",
+        ],
+        note="The property of the conditional mean is a hypothesis. The mean of "
+        "the bound is estimated by simulation.",
+    ),
+    _r(
+        "StatsLab.StationKeepingFixes.centre_step",
+        "StationKeepingFixes.lean",
+        "If the corrections across point inwards and the fuel to come has a "
+        "positive mean whatever the state is, the mean size of the neutral "
+        "coordinates stays bounded in the mean over time.",
+        [
+            "the free motion keeps the norm",
+            "the correction across points inwards with a given effect",
+            "the conditional mean of the fuel is at least m",
+        ],
+        [612],
+        SKFIX_ACROSS,
+        ALGEBRA,
+        [REAL, NARROW],
+        equation="EQ-AERO-SKFIX-001",
+        tests=[T_SKFIX_ACROSS],
+        also=[
+            "StatsLab.StationKeepingFixes.mean_size",
+        ],
+        note="It does not cover the shift along the orbit and the energy, which "
+        "form a Jordan block.",
     ),
     # StationKeepingCertificate, StationKeepingImpulse --------------------------------
     _r(

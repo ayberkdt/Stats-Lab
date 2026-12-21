@@ -1,0 +1,7 @@
+figür denetimi: 0 HATA · 1 UYARI · 2 BİLGİ · TESLİM EDİLEBİLİR
+  [UYARI] log-tik-az         y log ekseninde 0 etiketli tik — ölçek okunmaz
+          → dar aralıkta 1-2-5 tikleri (cila bunu kendisi yapar) ya da doğrusal eksen  [Franconeri2021 (Lohse1993); Sweller2019 bölünmüş dikkat; IEEEGraphics; Wilke2019 W4]
+  [BİLGİ] banking-45         eksen 0: çizim alanı y/g = 0.78; 45° için ≈ 3.20
+          → eğim karşılaştırması amaçsa oranı yaklaştır (ax.set_box_aspect)  [ClevelandMcGillMcGill1988 (VS); Kosara2013b; TalbotGerthHanrahan2011 — başlangıç sezgisi]
+  [BİLGİ] banking-45         eksen 1: çizim alanı y/g = 0.78; 45° için ≈ 1.63
+          → eğim karşılaştırması amaçsa oranı yaklaştır (ax.set_box_aspect)  [ClevelandMcGillMcGill1988 (VS); Kosara2013b; TalbotGerthHanrahan2011 — başlangıç sezgisi]

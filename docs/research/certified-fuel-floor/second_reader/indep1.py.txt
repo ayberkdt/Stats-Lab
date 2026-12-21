@@ -1,0 +1,43 @@
+# independent: CR3BP L2 halo, monodromy, periodic Kalman, m-process data
+import numpy as np, pickle
+from scipy.integrate import solve_ivp
+from scipy.optimize import fsolve
+MU=0.012150584269940356
+def rhs(t,s):
+    x,y,z,vx,vy,vz=s[:6]
+    r1=np.sqrt((x+MU)**2+y*y+z*z); r2=np.sqrt((x-1+MU)**2+y*y+z*z)
+    ax= 2*vy + x - (1-MU)*(x+MU)/r1**3 - MU*(x-1+MU)/r2**3
+    ay=-2*vx + y - (1-MU)*y/r1**3 - MU*y/r2**3
+    az= -(1-MU)*z/r1**3 - MU*z/r2**3
+    out=[vx,vy,vz,ax,ay,az]
+    if len(s)>6:
+        # Hessian of effective potential
+        Uxx=1-(1-MU)*(1/r1**3-3*(x+MU)**2/r1**5)-MU*(1/r2**3-3*(x-1+MU)**2/r2**5)
+        Uyy=1-(1-MU)*(1/r1**3-3*y*y/r1**5)-MU*(1/r2**3-3*y*y/r2**5)
+        Uzz=-(1-MU)*(1/r1**3-3*z*z/r1**5)-MU*(1/r2**3-3*z*z/r2**5)
+        Uxy=3*(1-MU)*(x+MU)*y/r1**5+3*MU*(x-1+MU)*y/r2**5
+        Uxz=3*(1-MU)*(x+MU)*z/r1**5+3*MU*(x-1+MU)*z/r2**5
+        Uyz=3*(1-MU)*y*z/r1**5+3*MU*y*z/r2**5
+        A=np.zeros((6,6)); A[:3,3:]=np.eye(3)
+        A[3:,:3]=[[Uxx,Uxy,Uxz],[Uxy,Uyy,Uyz],[Uxz,Uyz,Uzz]]
+        A[3,4]=2; A[4,3]=-2
+        out=np.r_[out,(A@s[6:].reshape(6,6)).ravel()]
+    return out
+def half(q,z0):
+    s0=np.r_[q[0],0,z0,0,q[1],0]
+    ev=lambda t,s: s[1]
+    ev.terminal=True; ev.direction=1.0 if q[1]<0 else -1.0
+    # skip t=0
+    sol=solve_ivp(rhs,(0,5),s0,method="DOP853",rtol=1e-12,atol=1e-13,events=ev,first_step=1e-4)
+    return sol
+def orbit(z0=0.014,guess=(1.1809,-0.1561)):
+    def res(q):
+        sol=half(q,z0); e=sol.y_events[0][0]; return [e[3],e[5]]
+    q=fsolve(res,guess,xtol=1e-13); sol=half(q,z0)
+    return q,2*sol.t_events[0][0]
+q,T=orbit(); print("q",q,"T",T,"days",T*4.342479844)
+s0=np.r_[q[0],0,0.014,0,q[1],0]
+sol=solve_ivp(rhs,(0,T),np.r_[s0,np.eye(6).ravel()],method="DOP853",rtol=1e-13,atol=1e-14)
+M=sol.y[6:,-1].reshape(6,6); print("closure",np.abs(sol.y[:6,-1]-s0).max())
+w=np.linalg.eigvals(M); w=w[np.argsort(-abs(w))]; print("multipliers",w)
+pickle.dump((q,T),open("D:/Temp/claude/s/393512285694/scratchpad/audit/orbit_l2.pkl","wb"))

@@ -1,0 +1,31 @@
+import pickle, inspect, numpy as np, sys
+import station_keeping_periodic_impulses as P
+A="D:/Temp/claude/s/393512285694/scratchpad/audit/"
+src=inspect.getsource(P.checked).replace('return {"floor": rate.sum() * o["year"], "largest_excess": worst}','return rate, worst')
+ns=dict(P.__dict__); exec(src,ns); chk_rate=ns["checked"]
+o,act,law=pickle.load(open(A+sys.argv[1],"rb"))
+rate,worst=chk_rate(o,law); print("their floor",rate.sum()*o["year"],worst)
+n=o["n"]; grow=abs(o["grow"])
+def Fk(k,m):  # even, piecewise linear, tail slope
+    a=np.abs(m); x=law["x"][k]; f=law["f"][k]
+    return np.interp(a,x,f)+law["slope"][k]*np.maximum(a-x[-1],0)
+rng=np.random.default_rng(1)
+ks=sorted(set(list(np.flatnonzero(act))+list(rng.choice(n,25,replace=False))+[0,n-1,n-2]))
+ours={}
+for k in ks:
+    j=(k+1)%n; s=grow if j==0 else 1.0
+    sd=np.sqrt(o["variance"][k])
+    top=law["x"][k][-1]*1.6+10*sd
+    m=np.unique(np.r_[np.linspace(0,top,4001), law["x"][k], np.linspace(0,law["x"][k][-1],20001)[::7]])
+    z,w=np.polynomial.hermite_e.hermegauss(0) if False else (np.linspace(-9,9,3601),None)
+    wt=np.exp(-z**2/2); wt/=wt.sum()
+    # dense quadrature over e
+    out=np.empty(len(m))
+    for i0 in range(0,len(m),500):
+        mm=m[i0:i0+500,None]+sd*z[None]
+        out[i0:i0+500]=(Fj:=Fk(j,s*mm))@wt if False else (Fk(j,s*mm)*wt[None]).sum(1)
+    d=out-Fk(k,m)
+    ours[k]=d.min(); 
+    flag = "VIOL" if d.min()< rate[k]-1e-7*max(1,abs(rate[k])) else ""
+    print(k, bool(act[k]), "dense min",d.min(),"their r",rate[k],"rel",(d.min()-rate[k])/abs(rate[k]) , flag, flush=True)
+pickle.dump(ours,open(A+"ours_"+sys.argv[1],"wb"))

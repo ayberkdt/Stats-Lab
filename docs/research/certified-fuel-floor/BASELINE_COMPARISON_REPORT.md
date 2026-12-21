@@ -1,8 +1,16 @@
 # Comparison with other rules
 
+> **Correction, 21 December 2026.** This report used to call its densest chances "hourly". They were
+> every 1/300 of a revolution: 1.19 h on the L2 halo, 0.95 h on the L1 halo and 0.52 h near the Moon.
+> The labels are corrected; the numbers are unchanged. The noise of the measurements was given per
+> hour, as a spectral density, so all orbits had the same information per hour. The weights of the
+> regulator ended at 1000, where its fuel still falls. The comparison with equal chances, errors of
+> execution, a smallest impulse and wider sweeps is [FAIR_BASELINE_COMPARISON.md](FAIR_BASELINE_COMPARISON.md),
+> and **its conclusions replace those below** where they differ.
+
 ![Fuel against position error](figures/fuel_accuracy.png)
 
-*Fuel against position error for a year. (a) With hourly chances the band with a part across the
+*Fuel against position error for a year. (a) With a chance at every step the band with a part across the
 correction needs less fuel than the regulator at the same error, down to about 1.5 km. (b) Near
 the Moon the same rule drifts along the orbit and is useless; the regulator is the better choice.
 Points are settings, not fitted curves; the axes of the panels differ. 200 ships per point.*
@@ -29,16 +37,16 @@ the quadratic cost, in the units of the three-body problem.
 
 | Rule | Setting | Fuel, m/s per year | P95 | P99 | RMS, km | RMS in the last revolution | RMS across the orbit | Corrections per year |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Band of ADR-0609 | hourly | 0.749 ± 0.004 | 0.853 | 0.882 | 18.52 | 28.47 | 14.06 | 1363 |
-| Band of ADR-0608, one size | hourly | 0.754 ± 0.004 | 0.849 | 0.890 | 18.32 | 28.19 | 13.67 | 1370 |
-| Floquet cancellation | hourly | 4.212 ± 0.003 | 4.283 | 4.303 | 13.71 | 21.35 | 10.44 | 7390 |
-| Band with part across | hourly, θ = 0.2 | 0.764 ± 0.004 | 0.870 | 0.899 | 7.29 | 9.32 | 4.97 | 1363 |
-| Band with part across | hourly, θ = 0.4 | 0.807 ± 0.005 | 0.918 | 0.950 | 3.07 | 2.91 | 2.04 | 1363 |
-| Band with part across | hourly, θ = 0.8 | 0.951 ± 0.005 | 1.085 | 1.122 | 1.64 | 1.60 | 1.17 | 1363 |
-| LQR | hourly, R = 1000 | 0.946 ± 0.004 | 1.045 | 1.085 | 3.16 | 3.11 | 2.11 | 7390 |
-| LQR | hourly, R = 100 | 0.999 ± 0.004 | 1.090 | 1.127 | 1.84 | 1.85 | 1.28 | 7390 |
-| LQR | hourly, R = 10 | 1.136 ± 0.004 | 1.216 | 1.252 | 1.05 | 1.06 | 0.78 | 7390 |
-| LQR | hourly, R = 1 | 1.446 ± 0.003 | 1.522 | 1.535 | 0.65 | 0.66 | 0.53 | 7390 |
+| Band of ADR-0609 | every step | 0.749 ± 0.004 | 0.853 | 0.882 | 18.52 | 28.47 | 14.06 | 1363 |
+| Band of ADR-0608, one size | every step | 0.754 ± 0.004 | 0.849 | 0.890 | 18.32 | 28.19 | 13.67 | 1370 |
+| Floquet cancellation | every step | 4.212 ± 0.003 | 4.283 | 4.303 | 13.71 | 21.35 | 10.44 | 7390 |
+| Band with part across | every step, θ = 0.2 | 0.764 ± 0.004 | 0.870 | 0.899 | 7.29 | 9.32 | 4.97 | 1363 |
+| Band with part across | every step, θ = 0.4 | 0.807 ± 0.005 | 0.918 | 0.950 | 3.07 | 2.91 | 2.04 | 1363 |
+| Band with part across | every step, θ = 0.8 | 0.951 ± 0.005 | 1.085 | 1.122 | 1.64 | 1.60 | 1.17 | 1363 |
+| LQR | every step, R = 1000 | 0.946 ± 0.004 | 1.045 | 1.085 | 3.16 | 3.11 | 2.11 | 7390 |
+| LQR | every step, R = 100 | 0.999 ± 0.004 | 1.090 | 1.127 | 1.84 | 1.85 | 1.28 | 7390 |
+| LQR | every step, R = 10 | 1.136 ± 0.004 | 1.216 | 1.252 | 1.05 | 1.06 | 0.78 | 7390 |
+| LQR | every step, R = 1 | 1.446 ± 0.003 | 1.522 | 1.535 | 0.65 | 0.66 | 0.53 | 7390 |
 | Correction to zero | 8 per revolution | 1.132 ± 0.005 | 1.250 | 1.299 | 19.49 | 29.84 | 14.74 | 196 |
 | Same with part across | 8 per revolution, θ = 0.8 | 1.403 ± 0.006 | 1.546 | 1.601 | 1.52 | 1.53 | 1.09 | 196 |
 | LQR | 8 per revolution, R = 100 | 1.060 ± 0.005 | 1.189 | 1.249 | 4.98 | 4.98 | 3.11 | 196 |
@@ -60,16 +68,16 @@ the quadratic cost, in the units of the three-body problem.
 
 | Rule | Setting | Fuel, m/s per year | P95 | P99 | RMS, km | RMS in the last revolution | RMS across the orbit | Corrections per year |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Band of ADR-0609 | hourly | 1.108 ± 0.005 | 1.239 | 1.288 | 13.67 | 17.10 | 9.48 | 1763 |
-| Band of ADR-0608, one size | hourly | 1.110 ± 0.005 | 1.230 | 1.287 | 13.56 | 17.08 | 9.35 | 1763 |
-| Floquet cancellation | hourly | 5.968 ± 0.004 | 6.060 | 6.107 | 9.85 | 12.69 | 6.59 | 9187 |
-| Band with part across | hourly, θ = 0.2 | 1.130 ± 0.005 | 1.264 | 1.314 | 3.84 | 3.87 | 2.38 | 1763 |
-| Band with part across | hourly, θ = 0.4 | 1.193 ± 0.006 | 1.334 | 1.387 | 1.65 | 1.63 | 1.12 | 1763 |
-| Band with part across | hourly, θ = 0.8 | 1.396 ± 0.006 | 1.557 | 1.609 | 1.08 | 1.09 | 0.79 | 1763 |
-| LQR | hourly, R = 1000 | 1.370 ± 0.005 | 1.488 | 1.530 | 2.68 | 2.52 | 1.78 | 9187 |
-| LQR | hourly, R = 100 | 1.408 ± 0.005 | 1.526 | 1.565 | 1.60 | 1.50 | 1.11 | 9187 |
-| LQR | hourly, R = 10 | 1.504 ± 0.005 | 1.617 | 1.650 | 0.96 | 0.92 | 0.72 | 9187 |
-| LQR | hourly, R = 1 | 1.753 ± 0.004 | 1.854 | 1.886 | 0.63 | 0.62 | 0.51 | 9187 |
+| Band of ADR-0609 | every step | 1.108 ± 0.005 | 1.239 | 1.288 | 13.67 | 17.10 | 9.48 | 1763 |
+| Band of ADR-0608, one size | every step | 1.110 ± 0.005 | 1.230 | 1.287 | 13.56 | 17.08 | 9.35 | 1763 |
+| Floquet cancellation | every step | 5.968 ± 0.004 | 6.060 | 6.107 | 9.85 | 12.69 | 6.59 | 9187 |
+| Band with part across | every step, θ = 0.2 | 1.130 ± 0.005 | 1.264 | 1.314 | 3.84 | 3.87 | 2.38 | 1763 |
+| Band with part across | every step, θ = 0.4 | 1.193 ± 0.006 | 1.334 | 1.387 | 1.65 | 1.63 | 1.12 | 1763 |
+| Band with part across | every step, θ = 0.8 | 1.396 ± 0.006 | 1.557 | 1.609 | 1.08 | 1.09 | 0.79 | 1763 |
+| LQR | every step, R = 1000 | 1.370 ± 0.005 | 1.488 | 1.530 | 2.68 | 2.52 | 1.78 | 9187 |
+| LQR | every step, R = 100 | 1.408 ± 0.005 | 1.526 | 1.565 | 1.60 | 1.50 | 1.11 | 9187 |
+| LQR | every step, R = 10 | 1.504 ± 0.005 | 1.617 | 1.650 | 0.96 | 0.92 | 0.72 | 9187 |
+| LQR | every step, R = 1 | 1.753 ± 0.004 | 1.854 | 1.886 | 0.63 | 0.62 | 0.51 | 9187 |
 | Correction to zero | 8 per revolution | 1.681 ± 0.006 | 1.833 | 1.864 | 14.87 | 18.96 | 10.40 | 244 |
 | Same with part across | 8 per revolution, θ = 0.8 | 2.062 ± 0.008 | 2.239 | 2.284 | 1.09 | 1.09 | 0.80 | 244 |
 | LQR | 8 per revolution, R = 100 | 1.576 ± 0.007 | 1.741 | 1.779 | 4.38 | 4.36 | 2.74 | 244 |
@@ -91,16 +99,16 @@ the quadratic cost, in the units of the three-body problem.
 
 | Rule | Setting | Fuel, m/s per year | P95 | P99 | RMS, km | RMS in the last revolution | RMS across the orbit | Corrections per year |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Band of ADR-0609 | hourly | 0.137 ± 0.002 | 0.177 | 0.186 | 2269.20 | 3923.77 | 26.62 | 376 |
-| Band of ADR-0608, one size | hourly | 0.235 ± 0.002 | 0.290 | 0.311 | 1010.05 | 1724.28 | 12.49 | 1053 |
-| Floquet cancellation | hourly | 3.530 ± 0.002 | 3.574 | 3.588 | 869.24 | 1488.64 | 11.11 | 16697 |
-| Band with part across | hourly, θ = 0.2 | 0.140 ± 0.002 | 0.180 | 0.189 | 2216.68 | 3822.15 | 26.23 | 376 |
-| Band with part across | hourly, θ = 0.4 | 0.148 ± 0.002 | 0.190 | 0.200 | 2165.65 | 3723.75 | 25.86 | 376 |
-| Band with part across | hourly, θ = 0.8 | 0.176 ± 0.002 | 0.226 | 0.238 | 2067.86 | 3535.97 | 25.18 | 376 |
-| LQR | hourly, R = 1000 | 0.485 ± 0.003 | 0.547 | 0.567 | 4.64 | 4.49 | 2.31 | 16697 |
-| LQR | hourly, R = 100 | 0.709 ± 0.003 | 0.766 | 0.820 | 2.27 | 2.27 | 1.25 | 16697 |
-| LQR | hourly, R = 10 | 1.108 ± 0.003 | 1.183 | 1.212 | 1.11 | 1.15 | 0.73 | 16697 |
-| LQR | hourly, R = 1 | 1.740 ± 0.004 | 1.827 | 1.861 | 0.65 | 0.66 | 0.47 | 16697 |
+| Band of ADR-0609 | every step | 0.137 ± 0.002 | 0.177 | 0.186 | 2269.20 | 3923.77 | 26.62 | 376 |
+| Band of ADR-0608, one size | every step | 0.235 ± 0.002 | 0.290 | 0.311 | 1010.05 | 1724.28 | 12.49 | 1053 |
+| Floquet cancellation | every step | 3.530 ± 0.002 | 3.574 | 3.588 | 869.24 | 1488.64 | 11.11 | 16697 |
+| Band with part across | every step, θ = 0.2 | 0.140 ± 0.002 | 0.180 | 0.189 | 2216.68 | 3822.15 | 26.23 | 376 |
+| Band with part across | every step, θ = 0.4 | 0.148 ± 0.002 | 0.190 | 0.200 | 2165.65 | 3723.75 | 25.86 | 376 |
+| Band with part across | every step, θ = 0.8 | 0.176 ± 0.002 | 0.226 | 0.238 | 2067.86 | 3535.97 | 25.18 | 376 |
+| LQR | every step, R = 1000 | 0.485 ± 0.003 | 0.547 | 0.567 | 4.64 | 4.49 | 2.31 | 16697 |
+| LQR | every step, R = 100 | 0.709 ± 0.003 | 0.766 | 0.820 | 2.27 | 2.27 | 1.25 | 16697 |
+| LQR | every step, R = 10 | 1.108 ± 0.003 | 1.183 | 1.212 | 1.11 | 1.15 | 0.73 | 16697 |
+| LQR | every step, R = 1 | 1.740 ± 0.004 | 1.827 | 1.861 | 0.65 | 0.66 | 0.47 | 16697 |
 | Correction to zero | 8 per revolution | 0.656 ± 0.002 | 0.705 | 0.718 | 1046.18 | 1788.76 | 12.83 | 444 |
 | Same with part across | 8 per revolution, θ = 0.8 | 0.837 ± 0.003 | 0.903 | 0.918 | 65.32 | 92.75 | 5.28 | 444 |
 | LQR | 8 per revolution, R = 100 | 0.415 ± 0.003 | 0.478 | 0.502 | 5.88 | 5.78 | 2.59 | 444 |
@@ -152,7 +160,7 @@ the quadratic cost, in the units of the three-body problem.
 
 ## What follows
 
-- **Hourly chances, halo orbits.** At equal position error the band with a part across needs 15 %
+- **A chance at every step, halo orbits.** At equal position error the band with a part across needs 15 %
   less fuel than the regulator at about 3 km (L2) or 1.7 km (L1), and 6 to 7 % less at 1.1 to
   1.6 km, with a fifth of the corrections. Below about 1 km the regulator is better.
 - **Four or eight chances per revolution.** The regulator is better by 7 to 16 % at the same

@@ -51,8 +51,9 @@ Zervos [2008.05576](https://arxiv.org/abs/2008.05576), Christensen, Thomsen and 
    prove. It should be presented as a lemma.
 4. *Is the front of fuel against accuracy new?* It is a Lagrange form of singular control with
    the running cost `A x²`. The formula was not found; the method is known.
-5. *Is the spiral a special case of radial control?* Probably. The potential is quadratic and the
-   problem radial. The disc must be called an application until the formula of 2023 is checked.
+5. *Is the spiral a special case of radial control?* The value of the disc without rotation is: it
+   follows from the formula of Christensen, Thomsen and Trottner (FINAL_NOVELTY_AUDIT.md). The
+   floor over all rules and the rotation are not covered there.
 6. *Difference to Gustafson and Scheeres?* They minimise a quadratic energy in a class of
    linear feedbacks with updates at fixed intervals. Here it is the velocity change over all
    adapted rules. Their rule of thumb, one update per growth time, costs 1.54 times the floor here

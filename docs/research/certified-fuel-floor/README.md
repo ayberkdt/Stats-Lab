@@ -11,6 +11,21 @@ growth rate and the noise are one. `D` is the Dawson function, `b = 0.9241388730
 root of `2 b D(b) = 1`, `V(0) = 0`, `V' = 2 b D` in `[-b, b]` and `V' = sign` outside, and
 `V(b) = 0.607625953361768`.
 
+**Where to start.** The newest state is stage 9 (ADR-0612):
+
+| Document | Question |
+| --- | --- |
+| [JGCD_SUBMISSION_READINESS.md](JGCD_SUBMISSION_READINESS.md) | Which gates are passed, what a paper can claim |
+| [FINAL_NOVELTY_AUDIT.md](FINAL_NOVELTY_AUDIT.md) | What is known, what may be new |
+| [RIGOROUS_THEOREM_REVIEW.md](RIGOROUS_THEOREM_REVIEW.md) | Do the proofs hold, what is in Lean |
+| [VERIFIED_ORBIT_CERTIFICATION.md](VERIFIED_ORBIT_CERTIFICATION.md) | A bound from the equations of motion on |
+| [FULL_STATE_FUEL_ACCURACY_FRONTIER.md](FULL_STATE_FUEL_ACCURACY_FRONTIER.md) | Least fuel at a required accuracy |
+| [PERIODIC_IMPULSE_CONTROL.md](PERIODIC_IMPULSE_CONTROL.md) | Smallest impulse, fixed cost, given times |
+| [FAIR_BASELINE_COMPARISON.md](FAIR_BASELINE_COMPARISON.md) | Nine rules under equal conditions |
+| [NRHO_FAMILY_ANALYSIS.md](NRHO_FAMILY_ANALYSIS.md) | The family down to the near-rectilinear orbits |
+| [EPHEMERIS_VALIDATION.md](EPHEMERIS_VALIDATION.md) | One orbit in an ephemeris model |
+| [INDEPENDENT_REPRODUCIBILITY_AUDIT.md](INDEPENDENT_REPRODUCIBILITY_AUDIT.md) | Attempts to refute the claims |
+
 ## Summary by kind of evidence
 
 Machine-checked in Lean (`formal/StatsLabFormal/StationKeeping*.lean`, no `sorry`, no new
@@ -290,8 +305,7 @@ points and a simple predictive controller. The documents:
 - [Where the results fail](FAILURE_REGIMES.md) and [open questions](OPEN_CONJECTURES.md)
 - [Readiness for a journal paper](JGCD_READINESS_REPORT.md): not ready
 
-A largest thrust, delays, correlated noise, an ephemeris model and a refinement of the time step
-of the flights are open.
+A largest thrust, delays and correlated noise are open.
 
 ## A growing oscillation
 

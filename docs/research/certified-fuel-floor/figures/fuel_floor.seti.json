@@ -10,14 +10,14 @@
  "cift_kodlama": true,
  "ondalik_ayirici": ".",
  "varliklar": {
-  "Band with side part, each hour": {
+  "Band with side part, each step": {
    "renk": "#0072b2",
    "baglam": false,
    "isaret": "o",
    "cizgi": "-",
    "sira": 0
   },
-  "LQR, each hour": {
+  "LQR, each step": {
    "renk": "#d55e00",
    "baglam": false,
    "isaret": "s",
@@ -81,6 +81,39 @@
    "isaret": null,
    "cizgi": "-",
    "sira": 7
+  },
+  "LQ rule, daily": {
+   "renk": "#919191",
+   "baglam": true,
+   "isaret": null,
+   "cizgi": "-",
+   "sira": 8
+  },
+  "Trained rule, hourly": {
+   "renk": "#000000",
+   "baglam": false,
+   "isaret": "X",
+   "cizgi": [
+    0,
+    [
+     1,
+     1
+    ]
+   ],
+   "sira": 9
+  },
+  "Trained rule, daily": {
+   "renk": "#882255",
+   "baglam": false,
+   "isaret": "*",
+   "cizgi": [
+    0,
+    [
+     8,
+     2
+    ]
+   ],
+   "sira": 10
   }
  },
  "nicelikler": {
@@ -126,12 +159,22 @@
    ],
    "olcek": null,
    "bicim": null
+  },
+  "closest": {
+   "etiket": "Closest approach to the Moon",
+   "birim": "km",
+   "eksen": "x",
+   "sinir": null,
+   "olcek": "log",
+   "bicim": null
   }
  },
  "siralar": {},
  "haritalar": {},
  "figurler": {
   "fuel_accuracy": "fuel_accuracy.dw.json",
-  "operational_limits": "operational_limits.dw.json"
+  "operational_limits": "operational_limits.dw.json",
+  "accuracy_bounds": "accuracy_bounds.dw.json",
+  "family": "family.dw.json"
  }
 }

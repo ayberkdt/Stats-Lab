@@ -26,7 +26,7 @@ about the random process is in class 4, since Ito's formula is not formalised.
 | Unbiased errors of execution keep the floor | proofs, theorem 5 | 3; inequality 4 | Convex certificate, which the program does not check; finitely many corrections in a finite time |
 | Part across the correction, factor `√(1 + θ²)` | proofs, theorem 8 | 3; algebra 4 | Linear model |
 | Two growing modes, floor `√(L₁² + L₂²)` | proofs, theorem 9 | 3; algebra 4 | Two real modes; not computed for an orbit |
-| The part across beats the LQR by 6 to 15 % | benchmark | 7 | Halo orbits, hourly corrections, one sensor model |
+| The part across beats the LQR by 6 to 15 % | benchmark | 7 | Halo orbits, a correction at every 1/300 of a revolution, one sensor model |
 | Best direction halves the fuel near the Moon | ADR-0609 | 9 | The ship drifts along the orbit by thousands of kilometres |
 | Longer period never costs less | OPEN_CONJECTURES.md | 8 | - |
 

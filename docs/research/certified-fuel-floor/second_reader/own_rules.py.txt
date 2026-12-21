@@ -1,0 +1,26 @@
+import numpy as np, itertools
+import station_keeping_periodic_impulses as P
+from station_keeping_hours import hourly
+o=hourly("Earth-Moon L2 halo"); act=P.allowed(o,24)
+law=P.solve(o,act,0.0,0.0,160); fl=P.checked(o,law)["floor"]
+n=o["n"]; lam=o["grow"]; var=o["variance"]; c=o["effect"]
+T=np.zeros(n)
+for k in np.flatnonzero(act):
+    i=np.flatnonzero(law["go"][k]); T[k]=law["x"][k][i[0]]
+print("floor",fl)
+res=[]
+for s,b in itertools.product((0.5,0.7,1.0,1.4,2.0),(0.0,0.5,0.9)):
+    rng=np.random.default_rng(5); ships=6000; revs=30; first=8
+    m=np.zeros(ships); fuel=np.zeros(ships)
+    for rev in range(revs):
+        for k in range(n):
+            if act[k]:
+                a=np.abs(m); go=a>s*T[k]
+                tgt=np.where(go,b*s*T[k],a)
+                if rev>=first: fuel+=np.abs(a-tgt)/c[k]
+                m=np.sign(m)*tgt
+            m=m+np.sqrt(var[k])*rng.standard_normal(ships)
+        m*=lam
+    f=fuel.mean()*o["year"]/(revs-first); se=fuel.std(ddof=1)/np.sqrt(ships)*o["year"]/(revs-first)
+    res.append((f,se,s,b)); print(s,b,round(f,4),round(se,4),flush=True)
+print("min",min(res), "floor",fl)

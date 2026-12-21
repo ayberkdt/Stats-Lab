@@ -1,3 +1,11 @@
-set tutarlılığı (2 figür): 0 HATA · 1 UYARI · 0 BİLGİ · SET TUTARLI
-  [UYARI] cizim-alani-hizasi genel-cift: çizim alanının sol kenarı figürden figüre 8.1 pt oynuyor — fuel_accuracy 10.6 mm, operational_limits 7.8 mm
+set tutarlılığı (4 figür): 0 HATA · 3 UYARI · 2 BİLGİ · SET TUTARLI
+  [UYARI] isaret-boyu        isaret boyu figürden figüre değişiyor — 4 pt: fuel_accuracy · 4.49 pt: accuracy_bounds · 2.5 pt: family
+          → aynı rol aynı kalınlık; vurgu/bağlam farkı figür içinde kalsın  [06 T6: APSStyleGuide §II.S.1 ('consistent line widths'); tolerans datawiz-secimi]
+  [UYARI] cizim-alani-hizasi genel-cift: çizim alanının sol kenarı figürden figüre 12.3 pt oynuyor — fuel_accuracy 10.6 mm, operational_limits 7.8 mm, accuracy_bounds 10.6 mm, family 6.3 mm
           → alt alta duran figürlerde eksenler aynı hizada olsun: S.kenar(*S.kenar_oner()) ile sabit kenar, sonra figürleri yeniden üret  [06 T15: Wilke2019Ch21 §21.2 (paneller hizalı) — figürler arasına genişletme datawiz-secimi]
+  [UYARI] harf-bicimi        eksen adlarında harf düzeni karışık — Cümle düzeni: accuracy_bounds, fuel_accuracy, operational_limits · Tek sözcük: accuracy_bounds, family, fuel_accuracy · karışık: family
+          → tek düzen: cümle düzeni ('Elapsed time'); Nature: ilk harf büyük, gerisi küçük  [06 T3/T16: AIAAFig; APSStyleGuide; Kosslyn2012]
+  [BİLGİ] nicelik-aralik     'positionerror,rms' (x) aralığı figürden figüre farklı — 0.4…11: accuracy_bounds · 0.3556…20.22: fuel_accuracy
+          → figürler karşılaştırılacaksa ortak sınır: Seti.nicelik(ad, sinir=(a, b))  [06 T5 + §7a: Wilke2019Ch21 §21.1; UrbanStyle; Qu2018 C1.1; mekanizma (tek grafik, dolaylı): Correll2020, Witt2019 — dar aralık aynı etkiyi büyük gösterir; serbest/ortak ölçek deneyi yok]
+  [BİLGİ] nicelik-aralik     'fuel' (y) aralığı figürden figüre farklı — 0.6918…3.997: fuel_accuracy · 0.1164…4.467: fuel_accuracy · 0.6…3.6: accuracy_bounds · 0.07149…1.526: family
+          → figürler karşılaştırılacaksa ortak sınır: Seti.nicelik(ad, sinir=(a, b))  [06 T5 + §7a: Wilke2019Ch21 §21.1; UrbanStyle; Qu2018 C1.1; mekanizma (tek grafik, dolaylı): Correll2020, Witt2019 — dar aralık aynı etkiyi büyük gösterir; serbest/ortak ölçek deneyi yok]

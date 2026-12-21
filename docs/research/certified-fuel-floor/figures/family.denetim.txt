@@ -1,0 +1,3 @@
+figür denetimi: 0 HATA · 1 UYARI · 0 BİLGİ · TESLİM EDİLEBİLİR
+  [UYARI] cizgi-nefes        'LQ rule, daily, 1 km' yazısının bir harf yakınından çizgi geçiyor (LQ rule, daily)
+          → yazıyı bir harf boşluğu (≈ 0,3 em) uzağa al; yığılmış etiketlerde satır aralığını büyüt  [Franconeri2021 (Lohse1993); Sweller2019 bölünmüş dikkat; IEEEGraphics; Wilke2019 W4]

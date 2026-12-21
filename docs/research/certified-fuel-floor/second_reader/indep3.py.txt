@@ -1,0 +1,45 @@
+import numpy as np, pickle, sys, time
+A="D:/Temp/claude/s/393512285694/scratchpad/audit/"
+d=pickle.load(open(A+"mproc_l2.pkl","rb"))
+lam,var,eff,yr,N=d["lam"],d["var"],d["eff"],d["yr"],d["N"]
+# compare with repo records
+from station_keeping_hours import hourly
+o=hourly("Earth-Moon L2 halo")
+print("var rel diff max",np.abs(var/o["variance"]-1).max(),"eff rel diff max",np.abs(eff/o["effect"]-1).max(), "grow",o["grow"],lam)
+npts=int(sys.argv[1]); WID=float(sys.argv[2]); turns=int(sys.argv[3])
+left=np.cumsum(var[::-1])[::-1]+var.sum()/(lam**2-1)
+W=WID*np.sqrt(left)           # half width per k
+cm=np.maximum.accumulate(eff[::-1])[::-1]
+# best future effect (with wrap): independent computation
+best=np.empty(N); last=0.0
+for _ in range(2):
+    last/=lam
+    for k in range(N-1,-1,-1):
+        last=max(last,eff[k]); best[k]=last
+slope=1.0/best
+t=np.linspace(0,1,npts)
+grid=[W[k]*(np.sinh(3*t)/np.sinh(3)) for k in range(N)]   # m>=0 nodes, dense near 0
+def Fev(k,F,m):
+    a=np.abs(m); g=grid[k]
+    return np.interp(a,g,F)+slope[k]*np.maximum(a-g[-1],0)
+F=[np.minimum(grid[k]**2/ (np.sqrt(left[k])*2), grid[k])*slope[k] for k in range(N)]
+z=np.linspace(-8,8,641); wq=np.exp(-z*z/2); wq/=wq.sum()
+rate=np.zeros(N)
+t0=time.time()
+for it in range(turns):
+    for k in range(N-1,-1,-1):
+        j=(k+1)%N; s=lam if j==0 else 1.0
+        sd=np.sqrt(var[k]); m=grid[k]
+        G=np.empty(npts)
+        for i0 in range(0,npts,200):
+            mm=m[i0:i0+200,None]+sd*z[None]
+            G[i0:i0+200]=(Fev(j,F[j],s*mm)*wq).sum(1)
+        rate[k]=G[0]
+        G=G-G[0]
+        # free correction at every hour: F(m)=min_z G(z)+|m-z|/c ; on full line using symmetry
+        full=np.r_[-m[:0:-1],m]; Gf=np.r_[G[:0:-1],G]; c=eff[k]
+        fw=np.minimum.accumulate(Gf-full/c)+full/c    # z<=m
+        bw=(np.minimum.accumulate((Gf+full/c)[::-1])[::-1])-full/c   # z>=m
+        Ff=np.minimum(np.minimum(Gf,fw),bw)
+        F[k]=Ff[npts-1:]
+    print("turn",it,"fuel",rate.sum()*yr, time.time()-t0,flush=True)

@@ -32,24 +32,24 @@ matrix stale until it is regenerated.
 
 ## Summary
 
-128 rows over 46 Lean files. 37 rows list no independent test (9 of them have a consumer).
+132 rows over 47 Lean files. 37 rows list no independent test (9 of them have a consumer).
 
 | Relation | Rows |
 |---|---|
 | same formula evaluated in floating point | 31 |
-| algebraic identity behind the implementation | 58 |
+| algebraic identity behind the implementation | 62 |
 | property of the stored constants | 4 |
 | bound used in documentation only | 7 |
 | no consumer | 28 |
 
 | Gap | Rows |
 |---|---|
-| real arithmetic, not floating point | 125 |
+| real arithmetic, not floating point | 129 |
 | approximation or truncation not covered | 16 |
 | algorithm convergence not covered | 3 |
 | model validity not covered | 27 |
 | hypothesis not checked at run time | 8 |
-| statement narrower than the documented claim | 29 |
+| statement narrower than the documented claim | 33 |
 | none identified | 2 |
 
 | Lean file | Rows | `sorry` or `admit` outside comments |
@@ -89,6 +89,7 @@ matrix stale until it is regenerated.
 | `SparseRecovery.lean` | 2 | no |
 | `StationKeeping.lean` | 4 | no |
 | `StationKeepingCertificate.lean` | 3 | no |
+| `StationKeepingFixes.lean` | 4 | no |
 | `StationKeepingFloor.lean` | 4 | no |
 | `StationKeepingImpulse.lean` | 2 | no |
 | `StationKeepingOrbit.lean` | 3 | no |
@@ -374,6 +375,15 @@ matrix stale until it is regenerated.
 | `StationKeepingCertificate.long_run`<br>`StationKeepingCertificate.push_le`<br>`StationKeepingCertificate.floor_of_balance`<br>`StationKeepingCertificate.ceiling_of_balance`<br>(in axiom audit: 4 of 4)<br>ADR-0611 | If fuel and final cost together are at least a rate times the duration, and the final cost grows slower than time, the fuel per time is at least the rate in the limit.<br><br>Note: Ito's formula, which turns the inequality into a bound of the fuel, is not in the file. | - the final cost over time tends to zero | `certified_fuel_floor`<br>`src/uncertis/engineering/aerospace/station_keeping_certificate.py`<br>EQ-AERO-SKCERT-001<br>Relation: algebraic identity behind the implementation. | `test_aerospace_station_keeping_certificate.py::CertificateTests.test_bounds_enclose_the_known_least_fuel` | - real arithmetic, not floating point<br>- statement narrower than the documented claim |
 | `StationKeepingCertificate.bernstein_three`<br>`StationKeepingCertificate.bernstein_two`<br>`StationKeepingCertificate.interval_gain`<br>(in axiom audit: 3 of 3)<br>ADR-0611 | A cubic in Bernstein form is at least its smallest coefficient on the unit interval. | - the place lies between zero and one | `certified_fuel_floor`<br>`src/uncertis/engineering/aerospace/station_keeping_certificate.py`<br>EQ-AERO-SKCERT-001<br>Relation: algebraic identity behind the implementation. | `test_aerospace_station_keeping_certificate.py::CertificateTests.test_a_peak_between_two_times_is_seen` | - real arithmetic, not floating point<br>- statement narrower than the documented claim |
 | `StationKeepingCertificate.final_price`<br>`StationKeepingCertificate.wait_same`<br>`StationKeepingCertificate.wait_error`<br>`StationKeepingCertificate.noise_convex`<br>`StationKeepingCertificate.two_modes`<br>`StationKeepingCertificate.two_modes_across`<br>(in axiom audit: 6 of 6)<br>ADR-0611 | A cost function whose slope is at most the price is at most the price times the size of the deviation.<br><br>Note: Ito's formula, which turns the inequality into a bound of the fuel, is not in the file. | - the slope is bounded by the price | `finite_time_fuel_floor`<br>`src/uncertis/engineering/aerospace/station_keeping_certificate.py`<br>EQ-AERO-SKCERT-002<br>Relation: algebraic identity behind the implementation. | `test_aerospace_station_keeping_certificate.py::FiniteTimeTests.test_simulated_missions_stay_above` | - real arithmetic, not floating point<br>- statement narrower than the documented claim |
+
+## StationKeepingFixes.lean
+
+| Theorem | Claim | Hypotheses | Consumer | Tests | Gaps |
+|---|---|---|---|---|---|
+| `StationKeepingFixes.floor_with_cost`<br>`StationKeepingFixes.mean_after_fix`<br>`StationKeepingFixes.floor`<br>`StationKeepingFixes.accuracy_floor`<br>(in axiom audit: 4 of 4)<br>ADR-0612 | The mean charge of every rule that sees only the past is at least the sum of the gains of a trial function less its mean at the end.<br><br>Note: The program checks the two inequalities in double precision on whole cells, and by ball arithmetic for one orbit without limits. | - the innovation is independent of the state after the correction<br>- a correction lowers the trial function by at most its charge<br>- the trial function gains at least the rate between two fixes | `checked`<br>`benchmarks/station_keeping_periodic_impulses.py`<br>EQ-AERO-SKFIX-001<br>Relation: algebraic identity behind the implementation. | `test_station_keeping_fixes.py::test_floor_recursion_and_flight_agree` | - real arithmetic, not floating point<br>- statement narrower than the documented claim |
+| `StationKeepingFixes.ceiling`<br>`StationKeepingFixes.beyond`<br>`StationKeepingFixes.rise_right`<br>`StationKeepingFixes.rise_left`<br>`StationKeepingFixes.size_is_not_enough`<br>(in axiom audit: 5 of 5)<br>ADR-0612 | A rule that keeps the state in a set where the trial function gains at most the rate, and pays at most what it lowers it by, needs at most the sum. | - the innovation is independent of the state after the correction<br>- the rule lowers the trial function by at least its fuel | `check`<br>`benchmarks/station_keeping_verified_orbit.py`<br>EQ-AERO-SKFIX-001<br>Relation: algebraic identity behind the implementation. | `test_station_keeping_fixes.py::test_two_recursions_agree` | - real arithmetic, not floating point<br>- statement narrower than the documented claim |
+| `StationKeepingFixes.dual_floor`<br>`StationKeepingFixes.dual_step`<br>(in axiom audit: 2 of 2)<br>ADR-0612 | A price process with a velocity part of size at most one bounds the fuel plus a price of the squared position error of every rule from below.<br><br>Note: The property of the conditional mean is a hypothesis. The mean of the bound is estimated by simulation. | - the price process knows only the past<br>- its velocity part has a size of at most one<br>- the difference to the conditional mean is a price of the position | `Floor.step`<br>`benchmarks/station_keeping_frontier.py`<br>EQ-AERO-SKFIX-001<br>Relation: algebraic identity behind the implementation. | `test_station_keeping_fixes.py::test_dual_price_bounds_a_known_rule` | - real arithmetic, not floating point<br>- statement narrower than the documented claim |
+| `StationKeepingFixes.centre_step`<br>`StationKeepingFixes.mean_size`<br>(in axiom audit: 2 of 2)<br>ADR-0612 | If the corrections across point inwards and the fuel to come has a positive mean whatever the state is, the mean size of the neutral coordinates stays bounded in the mean over time.<br><br>Note: It does not cover the shift along the orbit and the energy, which form a Jordan block. | - the free motion keeps the norm<br>- the correction across points inwards with a given effect<br>- the conditional mean of the fuel is at least m | `rule`<br>`benchmarks/station_keeping_fair.py`<br>EQ-AERO-SKFIX-001<br>Relation: algebraic identity behind the implementation. | `test_station_keeping_fixes.py::test_part_across_keeps_neutral_coordinates_bounded` | - real arithmetic, not floating point<br>- statement narrower than the documented claim |
 
 ## StationKeepingFloor.lean
 

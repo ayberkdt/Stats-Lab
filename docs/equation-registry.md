@@ -34476,6 +34476,15 @@ Inputs `theta = (h_b, gamma_b, V_b, s_h, rho_pop, s_T[mat], s_L[mat], s_eps[mat]
 - Code: `engineering.aerospace.station_keeping_impulses.limited_correction_rate`.
 - Source: derived in ADR-0611; the inequalities are proved in Lean (`level`, `most_above`, `window_least`, `fixed_least`, `outer_gain`). Trigger and target are the known form of the best impulse control with a fixed cost; the window for a smallest impulse was not found in the sources read (literature verification incomplete).
 
+### EQ-AERO-SKFIX-001 — Fuel bounds for corrections after fixes at given times
+
+Scalar floor: `|F_k(m) - F_k(m + c_k u)| <= |u|` and `E F_(k+1)(m + e_k) >= F_k(m) + r_k` give `sum E|u_k| >= sum r_k + F_0 - E F_n`. All coordinates: `sum (E|u_k| + a E|q-part|^2) >= sum (E<p_(k+1), e_k> - E|q_k|^2 / (4 a)) + E<p_0, x_0> - E<p_n, x_n>`
+
+- Domain: linear motion, `x_(k+1) = A_k (x_k + (0, u_k)) + e_k`, `e_k` the innovation of the filter, independent of the past; `m = <l, x>` with `l` the left solution of the growing mode, multiplied by `lambda` after each revolution; `F_(k+N)(lambda m) = F_k(m)`. In the second bound `q-part` is the position after the correction, `a > 0`, `p_k` any process that knows the past with a velocity part of size at most one, and `p_k = A_k' E[p_(k+1) | past] + (q_k, 0)`.
+- Meaning: with a price `|u| + K` and corrections of at least a given size the first bound is the periodic quasi-variational inequality of impulse control; the reversed inequalities inside a band give a ceiling. The second gives the least fuel at an RMS position error `eps` as `rho(a) - a (eps^2 - nu)`, `nu` the mean square of the navigation error.
+- Code: `benchmarks/station_keeping_verified_orbit.py::check`, `benchmarks/station_keeping_periodic_impulses.py::checked`, `benchmarks/station_keeping_frontier.py::Floor`.
+- Source: derived in ADR-0612; the whole stochastic argument is in Lean (`floor_with_cost`, `ceiling`, `dual_floor`), the conditional mean in `dual_floor` being a hypothesis. The dual bound is of the kind of the information relaxations and martingale duals of stochastic control; its use for station keeping was not found in the sources read (literature verification incomplete).
+
 ## Observation models and covariance protocols (ADR-0146)
 
 ### EQ-MEAS-OBS-001 — Low-rank-plus-diagonal covariance, product and diagonal

@@ -1,0 +1,46 @@
+import numpy as np, pickle, sys, time
+A="D:/Temp/claude/s/393512285694/scratchpad/audit/"
+d=pickle.load(open(A+"mproc_l2.pkl","rb"))
+lam,var,eff,yr,N=d["lam"],d["var"],d["eff"],d["yr"],d["N"]
+a_mm=float(sys.argv[1]); mode=sys.argv[2]   # mode: scalar (|u|>=a on along-axis) or 3d (cost max(a,|dm|/c))
+npts=int(sys.argv[3]); turns=int(sys.argv[4])
+V=1024.5; a=a_mm*1e-3/V           # scaled units (velocity)
+chances=np.zeros(N,bool); cnt=round(N/24); chances[np.round(np.arange(cnt)*N/cnt).astype(int)%N]=True
+left=np.cumsum(var[::-1])[::-1]+var.sum()/(lam**2-1)
+best=np.empty(N); last=0.0
+for _ in range(2):
+    last=last/lam
+    for k in range(N-1,-1,-1):
+        last=max(last,eff[k] if chances[k] else 0.0); best[k]=last
+slope=1.0/best
+W=np.maximum(8*np.sqrt(left),4*a*best)
+t=np.linspace(0,1,npts)
+grid=[W[k]*(np.sinh(3*t)/np.sinh(3)) for k in range(N)]
+def Fev(k,F,m):
+    aa=np.abs(m); g=grid[k]
+    return np.interp(aa,g,F)+slope[k]*np.maximum(aa-g[-1],0)
+F=[np.minimum(grid[k]**2/(np.sqrt(left[k])*2),grid[k])*slope[k] for k in range(N)]
+z=np.linspace(-8,8,641); wq=np.exp(-z*z/2); wq/=wq.sum()
+rate=np.zeros(N); t0=time.time()
+for it in range(turns):
+    for k in range(N-1,-1,-1):
+        j=(k+1)%N; s=lam if j==0 else 1.0
+        sd=np.sqrt(var[k]); m=grid[k]
+        G=np.empty(npts)
+        for i0 in range(0,npts,200):
+            mm=m[i0:i0+200,None]+sd*z[None]
+            G[i0:i0+200]=(Fev(j,F[j],s*mm)*wq).sum(1)
+        rate[k]=G[0]; G=G-G[0]
+        if chances[k]:
+            c=eff[k]
+            full=np.r_[-m[:0:-1],m]; Gf=np.r_[G[:0:-1],G]
+            D=np.abs(full[:,None]-full[None,:])/c       # |dm|/c
+            if mode=="3d": cost=np.maximum(D,a)
+            else: cost=np.where(D>=a*(1-1e-12),D,np.inf)
+            np.fill_diagonal(cost,0.0)
+            Mf=(cost+Gf[None,:]).min(1)
+            # tail beyond grid: corrections to zero etc covered by grid (grid wide)
+            Ff=np.minimum(Gf,Mf)
+        else: Ff=np.r_[G[:0:-1],G]
+        F[k]=Ff[npts-1:]
+    print(mode,"a",a_mm,"turn",it,"fuel",rate.sum()*yr,round(time.time()-t0),flush=True)

@@ -76,6 +76,36 @@ UNREGISTERED_DATA_FILES: dict[str, str] = {
     "benchmarks/results/real_conjunction_timing.json": (
         "study record; no test uses it as an expected value"
     ),
+    "benchmarks/results/station_keeping_verified_orbit.json": (
+        "study record; no test uses it as an expected value"
+    ),
+    "benchmarks/results/station_keeping_periodic_impulses.json": (
+        "study record; no test uses it as an expected value"
+    ),
+    "benchmarks/results/station_keeping_accuracy_L1.json": (
+        "study record; no test uses it as an expected value"
+    ),
+    "benchmarks/results/station_keeping_accuracy_L2.json": (
+        "study record; no test uses it as an expected value"
+    ),
+    "benchmarks/results/station_keeping_accuracy_near.json": (
+        "study record; no test uses it as an expected value"
+    ),
+    "benchmarks/results/station_keeping_fair.json": (
+        "study record; no test uses it as an expected value"
+    ),
+    "benchmarks/results/station_keeping_family.json": (
+        "study record; no test uses it as an expected value"
+    ),
+    "benchmarks/results/station_keeping_ephemeris.json": (
+        "study record; no test uses it as an expected value"
+    ),
+    "benchmarks/results/station_keeping_ephemeris_epochs.json": (
+        "study record; no test uses it as an expected value"
+    ),
+    "benchmarks/results/station_keeping_convergence.json": (
+        "study record; no test uses it as an expected value"
+    ),
     "benchmarks/results/station_keeping_baselines.json": (
         "study record; no test uses it as an expected value"
     ),

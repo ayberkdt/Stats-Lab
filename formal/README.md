@@ -35,6 +35,7 @@ numerical check: `docs/research/formal-verification/README.md`.
 | `StatsLabFormal/StationKeepingOrbit.lean` | 0609 | one normal form for all periodic orbits with a growing mode; gain of the cost function under a moving price; best effect of a correction within reach and its limits for a short period |
 | `StatsLabFormal/StationKeepingPareto.lean`, `StationKeepingSpiral.lean` | 0610 | least fuel for a given mean square of the deviation; cost function for a growing oscillation, whose best region is a disc |
 | `StatsLabFormal/StationKeepingCertificate.lean`, `StationKeepingImpulse.lean` | 0611 | steps of the checked certificates: price of a correction, balance over a mission, Bernstein bounds, waiting with errors of execution, two growing modes; best trigger and target for a smallest impulse or a fixed cost; the part of a correction across the growing mode |
+| `StatsLabFormal/StationKeepingFixes.lean` | 0612 | corrections after fixes at given times, without stochastic calculus: floor and ceiling of the mean fuel over all rules, floor at a required accuracy, the signs that the two edges of a band need, a dual floor for all coordinates, and a bound of the coordinates that neither grow nor fade |
 | `AxiomAudit.lean` | — | `#print axioms` of the main theorems |
 
 ## Checking

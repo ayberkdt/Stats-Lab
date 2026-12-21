@@ -100,11 +100,21 @@ Stored JSON files that are not registered as oracles:
 - `benchmarks/results/qoi_covariance.json`: performance record (times, operator applications and traced memory); no test uses it as an expected value.
 - `benchmarks/results/quick.json`: benchmark record read by tools/build_presentation_data.py for the presentation, not as an expected value of a test.
 - `benchmarks/results/real_conjunction_timing.json`: study record; no test uses it as an expected value.
+- `benchmarks/results/station_keeping_accuracy_L1.json`: study record; no test uses it as an expected value.
+- `benchmarks/results/station_keeping_accuracy_L2.json`: study record; no test uses it as an expected value.
+- `benchmarks/results/station_keeping_accuracy_near.json`: study record; no test uses it as an expected value.
 - `benchmarks/results/station_keeping_baselines.json`: study record; no test uses it as an expected value.
 - `benchmarks/results/station_keeping_bounds.json`: study record; no test uses it as an expected value.
 - `benchmarks/results/station_keeping_certificates.json`: study record; no test uses it as an expected value.
+- `benchmarks/results/station_keeping_convergence.json`: study record; no test uses it as an expected value.
+- `benchmarks/results/station_keeping_ephemeris.json`: study record; no test uses it as an expected value.
+- `benchmarks/results/station_keeping_ephemeris_epochs.json`: study record; no test uses it as an expected value.
+- `benchmarks/results/station_keeping_fair.json`: study record; no test uses it as an expected value.
+- `benchmarks/results/station_keeping_family.json`: study record; no test uses it as an expected value.
 - `benchmarks/results/station_keeping_floor.json`: study record; no test uses it as an expected value.
 - `benchmarks/results/station_keeping_impulses.json`: study record; no test uses it as an expected value.
+- `benchmarks/results/station_keeping_periodic_impulses.json`: study record; no test uses it as an expected value.
+- `benchmarks/results/station_keeping_verified_orbit.json`: study record; no test uses it as an expected value.
 - `benchmarks/results/streaming_memory.json`: performance record; no test uses it as an expected value.
 - `benchmarks/results/velocity_hold.json`: study record; no test uses it as an expected value.
 - `benchmarks/results/velocity_targeting.json`: study record; no test uses it as an expected value.

@@ -14,6 +14,27 @@ evaluations of a model it does not own. Each records in its decision record whic
 sources were opened and which were confirmed bibliographically only, with
 the mathematics re-derived.
 
+### Added (fuel bounds with fixes and all coordinates, ADR-0612)
+
+- `benchmarks/station_keeping_verified_orbit.py`: bounds of the station-keeping fuel of one
+  Earth-Moon halo orbit from the equations of motion on, in ball arithmetic: 0.746938 to
+  0.749340 m/s per year.
+- `benchmarks/station_keeping_periodic_impulses.py`: the periodic problem with a smallest
+  impulse, a fixed cost and given times, with a checked lower bound.
+- `benchmarks/station_keeping_frontier.py`: a lower bound of the fuel at a given accuracy of
+  all six coordinates, and a rule close to it.
+- A comparison of nine rules under equal conditions, a study of the L2 family down to the
+  near-rectilinear orbits, and flights in an ephemeris model.
+- Lean proofs of the stochastic argument (`StationKeepingFixes.lean`).
+
+### Fixed (station-keeping study)
+
+- The written proof of the fuel ceiling lacked the signs of the slope at the edges of the band.
+- The earlier comparison called corrections at every 1/300 of a revolution hourly.
+- The floors with a smallest impulse limited the part along the growing mode; the engine limits
+  the size of the vector. With tilted impulses the floors at 10 and 30 mm/s fall by up to 7 %.
+- The check of those floors allowed two corrections at one fix; it was weak on the L1 halo.
+
 ### Added (checked certificates and large impulses, ADR-0611)
 
 - `engineering.aerospace.station_keeping_certificate` (experimental): checks proposed lower

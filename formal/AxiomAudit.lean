@@ -383,3 +383,16 @@ import StatsLabFormal.StationKeepingImpulse
 #print axioms StatsLab.StationKeepingImpulse.trial_gain
 #print axioms StatsLab.StationKeepingImpulse.outer_gain
 #print axioms StatsLab.StationKeepingImpulse.share
+#print axioms StatsLab.StationKeepingFixes.mean_after_fix
+#print axioms StatsLab.StationKeepingFixes.floor_with_cost
+#print axioms StatsLab.StationKeepingFixes.floor
+#print axioms StatsLab.StationKeepingFixes.accuracy_floor
+#print axioms StatsLab.StationKeepingFixes.ceiling
+#print axioms StatsLab.StationKeepingFixes.beyond
+#print axioms StatsLab.StationKeepingFixes.rise_right
+#print axioms StatsLab.StationKeepingFixes.rise_left
+#print axioms StatsLab.StationKeepingFixes.size_is_not_enough
+#print axioms StatsLab.StationKeepingFixes.dual_step
+#print axioms StatsLab.StationKeepingFixes.dual_floor
+#print axioms StatsLab.StationKeepingFixes.centre_step
+#print axioms StatsLab.StationKeepingFixes.mean_size
