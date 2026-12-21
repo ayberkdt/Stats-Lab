@@ -12,11 +12,11 @@ taken as proof that it does not exist. Gate 1 therefore stays at "partially pass
 | Breakwell 1973 (full) | Holding a halo orbit | Linear, periodic | Mean square of the control, with a weight | Linear feedback with a Kalman filter | Spectral factorisation | Same | Same |
 | Breakwell, Kamel and Ratner 1974 (abstract) | Same | Same | Same, as far as the abstract tells | - | Not checked | - | Not checked |
 | Gustafson and Scheeres, ACC 2008 (full); Gustafson 2010, ch. 2 (full) | Time between updates | Linear, unstable; halo as an example | Mean of the integral of `u²` per time | Continuous linear feedback, one update per interval | Best interval near the growth time; an upper bound of the velocity change by Cauchy-Schwarz | Closest question. Their bound is from above, for their rule | Floor over all rules, periodic coefficients, band |
-| Gustafson and Scheeres, JGCD 2009 (not open) | Same | - | - | - | Taken from the two works above | - | To be read before a submission |
-| Renault and Scheeres, 2002 (part) | Placing of statistical corrections | Unstable, constant | Velocity change per time | Impulses at fixed intervals | Numerical best interval near the growth time | Same cost, one family of rules | Floor over all rules; 1.52 as the price of a schedule |
-| Renault and Scheeres, JGCD 2003 (not open) | Same, later version | - | - | - | Not checked | **The most likely place for an earlier result** | To be read before a submission |
+| Gustafson and Scheeres, JGCD 2009 (full) | Same | Same | Same | Same | Same; also a best split of position and velocity error | Same as the two works above | Floor over all rules |
+| Renault and Scheeres, 2002 (full) | Placing of statistical corrections | Unstable, constant | Velocity change per time | Impulses at fixed intervals | Numerical best interval near the growth time | Same cost, one family of rules | Floor over all rules; 1.52 as the price of a schedule |
+| Renault and Scheeres, JGCD 2003 (full) | Same, later version | Hill and restricted problem at L1 and L2 | Mean velocity change per time, in closed form | Return to the point, stable manifold, linear quadratic regulator | Best spacing near `1/λ`; the regulator is the cheapest; an upper bound for it | Same cost, three families of rules; contains no earlier floor | Floor over all rules; periodic orbits |
 | Simo et al. 1987 (abstract) | Halo station keeping | Floquet modes | Size of the correction | Removal of the unstable mode | Gain functions along the orbit | Same coordinate and response | Randomness, band, floor |
-| Howell and Pernicka 1993 (abstract) | Target points | Halo | Weighted sum of squares | One correction to targets | Gains | Baseline | - |
+| Howell and Pernicka 1993 (full) | Target points | Sun-Earth L1 halo and Lissajous | Weighted sum of squares | One correction to two targets | Simulated costs with random errors | Baseline | - |
 | Farres et al. 2022 (part) | Direction and size along the orbit | Halo | Size of one correction | Single corrections | Geometry of the response | Same `c(t)` | Random problem over time |
 | Elobaid et al. 2022 (full) | Predictive control | Elliptic problem with radiation pressure | Quadratic | Sampled control | Feasible tracking | Baseline type | Floor |
 | Vega, Manchester and Lo 2024 (full) | Corrections in a convex programme | Three-body problem | Sum of absolute components | Impulses, two solutions per revolution | Global optimum of each convex programme, not of the policy | Closest cost in new work | A bound of the policy; navigation errors |
@@ -42,7 +42,8 @@ Zervos [2008.05576](https://arxiv.org/abs/2008.05576), Christensen, Thomsen and 
 ## The six questions
 
 1. *An earlier lower bound over all controllers for station keeping?* Not found in any source
-   read. Not settled: Renault and Scheeres 2003 was not open.
+   read, also not in Renault and Scheeres 2003 and Gustafson and Scheeres 2009 (read on
+   22 December 2026). Both bound their own rules from above only.
 2. *Deferral of corrections elsewhere?* Not found, neither in space flight nor in singular or
    impulse control. The placing of measurements by Gustafson is a different question.
 3. *Does the envelope follow from known theory?* Partly. Given the dual programme the envelope is
