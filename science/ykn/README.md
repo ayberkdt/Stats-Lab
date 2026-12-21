@@ -59,6 +59,9 @@ which is gitignored.
 | `prepare.py` | renders the registers into the generated files below |
 | `pytest_claims.py` | registers the existing tests with YKN's evidence recorder |
 | `equation_links.py` | queries attributions, equation roles, call chains and audits |
+| `trust.py` | grades how far an equation is supported, and what it rests on |
+| `review_stamps.json` | one review stamp per contract |
+| `review_queue.py` | lists what needs a review and records stamps |
 
 `prepare.py` writes these files under `.science/uncertis-pilot/`:
 
@@ -171,6 +174,59 @@ index into the tests:
 Keep `x_review` at `model_reviewed` until a person has checked the
 contract.
 
+### Review queue
+
+```powershell
+python -X utf8 -B science/ykn/review_queue.py
+python -X utf8 -B science/ykn/review_queue.py --json
+python -X utf8 -B science/ykn/review_queue.py --stamp <method-id> ... --round <name>
+python -X utf8 -B science/ykn/review_queue.py --accept-unflagged --round <name>
+```
+
+A review is never repeated on what it already covered. `review_stamps.json`
+records each review as a stamp: the reviewer (`person`, `model` or the risk
+rule), the round, the git revision and a fingerprint of what the reviewer
+read. The fingerprint has one digest each for the function's source, the
+summary with the limitations, the conditions, and every claim's wording and
+tests. Each digest is taken over the syntax tree. Layout, comments and
+citation decorators such as `@source(review=...)` therefore leave it
+unchanged.
+
+The queue lists a contract only for what is new since its stamp:
+
+| Reason | What the reviewer reads |
+|---|---|
+| `not_reviewed` | the risky claims |
+| `source_changed` | the summary and the risky claims |
+| `summary_changed` | the summary |
+| `conditions_changed` | nothing; the basis checks cover conditions |
+| `claims_changed` | each claim that is new, reworded or whose test changed |
+
+Within a queued contract only risky claims go to a reviewer. The rule
+`risk-v1` was measured on the three review rounds above (3,920 contracts,
+9,231 claims, 378 claims changed by a reviewer). It flags a claim for one
+of three reasons:
+
+| Flag | Claim | Changed when flagged | Changed otherwise |
+|---|---|---|---|
+| `external_reference` | an independent test against an external implementation or a published value | 12.1% and 8.3% | — |
+| `shared_code_reference` | an independent test whose body calls other Uncertis code | 7.3% | 2.6% |
+| `quantifier` | the proposition says each, every, all or any | 6.6% | 3.7% |
+
+The flags mark 44% of the claims and held 78% of the changes. Unflagged
+claims changed in 1.6% of cases. They are accepted without a model review,
+and their stamp names the rule as reviewer. Conditions changed in 0.4% of
+cases and are not sent to a reviewer.
+
+The register was seeded from history. Each contract is stamped as of the
+commit that applied its review. The pilot is stamped as of `6ddbe96d`, the
+last commit before drafting began. On this seed the queue is empty.
+
+A new contract enters the register with a stamp, which
+`tests/test_ykn_contracts.py` requires. After a review round, stamp the
+reviewed contracts. Then accept the queued contracts that have no risky
+claim with `--accept-unflagged`.
+
 ### Checks that keep them tied to the code
 
 `tests/test_ykn_contracts.py` fails when the code and a contract drift
@@ -179,7 +235,10 @@ apart:
 - every contract's symbol exists and declares that method ID;
 - every quoted condition line is still in its function;
 - every claim's tests exist and one of them contains its quoted assertion;
-- every required claim has cases.
+- every required claim has cases;
+- every claim's oracle is one of YKN's kinds, and an independent test has
+  one;
+- every contract has a review stamp, and every stamp a contract.
 
 `prepare.py` removes method and claim inputs that no register entry
 produces, so a withdrawn contract or a dropped claim leaves no stale input.

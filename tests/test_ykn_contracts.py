@@ -188,3 +188,17 @@ def test_claims_use_ykn_oracle_kinds() -> None:
         elif record["kind"] == "independent_numerical_test" and kind == "none":
             failures.append((record["claim_id"], "independent test without oracle"))
     assert not failures, failures[:20]
+
+
+def test_every_contract_has_a_review_stamp() -> None:
+    """A contract enters the register only with a review stamp.
+
+    ``science/ykn/review_queue.py --stamp`` records a review and
+    ``--accept-unflagged`` records the risk rule's acceptance; the queue then
+    reopens a contract only where its code, tests or wording change.
+    """
+    stamps = json.loads(
+        (_ROOT / "science/ykn/review_stamps.json").read_text(encoding="utf-8")
+    )["stamps"]
+    assert sorted(set(_CONTRACTS) - set(stamps))[:20] == []
+    assert sorted(set(stamps) - set(_CONTRACTS))[:20] == []
