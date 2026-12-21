@@ -212703,7 +212703,7 @@
           "claim_id": "uncertis.damped_oscillator_benchmark#observed_order_of_exact_data_above_three",
           "proposition": "With data_refinement 1 and steps_per_interval 2 and 4, the observed order of exact_data against a 64 divided by steps refinement is greater than 3.0.",
           "requirement": {
-            "kind": "convergence_study"
+            "kind": "code_test"
           }
         },
         {
@@ -214764,7 +214764,7 @@
           "claim_id": "uncertis.diffusion_convergence_study#exact_score_covariance_order_near_one",
           "proposition": "With the exact score and steps 40, 80, 160 and 320, the last covariance convergence order lies between 0.8 and 1.25 for both the sde and ode samplers.",
           "requirement": {
-            "kind": "convergence_study"
+            "kind": "code_test"
           }
         },
         {
@@ -217381,7 +217381,7 @@
           "claim_id": "uncertis.eiv_gain_expected_information#schur_complement_of_gauss_newton",
           "proposition": "For draw_standards(7, n=8), reference covariance ((0.09, 0.02), (0.02, 0.12)) and the test's error covariance, the expected information equals the Schur complement of the dense Gauss-Newton information to relative 1e-10.",
           "requirement": {
-            "kind": "independent_numerical_test"
+            "kind": "code_test"
           }
         },
         {
@@ -235365,7 +235365,7 @@
           "claim_id": "uncertis.linear_kernel.gradient#linear_gradient_matches_finite_differences",
           "proposition": "For LinearKernel(0.5, 2.0) at x=(0.3, -0.2) and y=(1.1, 0.4), each gradient component matches a finite-difference derivative in the log parameters to absolute tolerance 1e-7 times (1 + |component|).",
           "requirement": {
-            "kind": "independent_numerical_test"
+            "kind": "code_test"
           }
         }
       ],
@@ -246212,7 +246212,7 @@
           "claim_id": "uncertis.orbital_decay#altitude_fraction_convergence",
           "proposition": "With initial altitude 500 km and ballistic 50.0, the lifetime for altitude_fraction 0.1 differs from the 0.025 run by a relative amount below 2.0e-4.",
           "requirement": {
-            "kind": "convergence_study"
+            "kind": "code_test"
           }
         },
         {
@@ -248273,7 +248273,7 @@
           "claim_id": "uncertis.periodic_kernel.gradient#periodic_gradient_matches_finite_differences",
           "proposition": "For PeriodicKernel(1.2, 0.8, 1.7) at x=(0.3, -0.2) and y=(1.1, 0.4), each gradient component matches a finite-difference derivative in the log parameters to absolute tolerance 1e-7 times (1 + |component|).",
           "requirement": {
-            "kind": "independent_numerical_test"
+            "kind": "code_test"
           }
         }
       ],
@@ -253605,7 +253605,7 @@
           "claim_id": "uncertis.rational_quadratic_kernel.gradient#rq_gradient_matches_finite_differences",
           "proposition": "For RationalQuadraticKernel(0.9, 1.1, 2.0) at x=(0.3, -0.2) and y=(1.1, 0.4), each gradient component matches a finite-difference derivative in the log parameters to absolute tolerance 1e-7 times (1 + |component|).",
           "requirement": {
-            "kind": "independent_numerical_test"
+            "kind": "code_test"
           }
         }
       ],
@@ -260319,7 +260319,7 @@
           "claim_id": "uncertis.simulate_entry#heat_error_halves_by_factor_twelve",
           "proposition": "For idealised flight with max_step 100.0 and resolution 1.0, 0.5, 0.25 and 0.125, the heat-load error against the Allen-Eggers closed form falls by a factor above 12 at each halving of the step.",
           "requirement": {
-            "kind": "convergence_study"
+            "kind": "code_test"
           }
         },
         {
@@ -268370,7 +268370,7 @@
           "claim_id": "uncertis.three_dof_chain.two_mass_limit#rigid_spring_error_halves_per_decade",
           "proposition": "For ThreeDofChain(1.0, 1.3, 0.4, 2.0, 0.9, k3) with k3 of 1e2, 1e3 and 1e4, the error against this limit chain falls by a factor of 10 per step, to within 0.2.",
           "requirement": {
-            "kind": "convergence_study"
+            "kind": "code_test"
           }
         }
       ],
@@ -308452,7 +308452,7 @@
           "claim_id": "uncertis.filtered_stay_probability#quadrature_order_convergence",
           "proposition": "Using 40 Gauss-Legendre nodes per panel instead of 16 changes the value by less than absolute 1e-12 for the test's horizon, drift and state cases.",
           "requirement": {
-            "kind": "convergence_study"
+            "kind": "code_test"
           }
         },
         {
@@ -315588,14 +315588,14 @@
           "claim_id": "uncertis.flow_expansion#logistic_derivative_convergence",
           "proposition": "For the logistic flow with theta 1.5 from y0 0.25 over horizon 1.0, RK4 expansions with 8 and 16 steps show first and second derivative errors falling by a factor above 10 when the steps double.",
           "requirement": {
-            "kind": "convergence_study"
+            "kind": "code_test"
           }
         },
         {
           "claim_id": "uncertis.flow_expansion#matrix_exponential_convergence",
           "proposition": "For the linear closed-form matrix with exact=True and RK4, the state transition matrix error against the matrix exponential falls by a factor above 10 when the steps double from 4 to 8.",
           "requirement": {
-            "kind": "convergence_study"
+            "kind": "code_test"
           }
         }
       ],
@@ -375709,7 +375709,7 @@
           "claim_id": "uncertis.sine_fit_timing_effect#order_two_bias_convergence",
           "proposition": "With independent jitter at order two, halving the timing standard deviation from 4e-3 to 2e-3 divides the coefficient bias error by 16 to within 0.5.",
           "requirement": {
-            "kind": "convergence_study"
+            "kind": "code_test"
           }
         },
         {
@@ -383189,7 +383189,7 @@
           "claim_id": "uncertis.stay_probability_uncertainty#order_six_matches_order_four",
           "proposition": "For horizon 5.0, limits -1.5 and 1.5, and panel order 8, the averaged probability at order 4 agrees with order 6 to absolute 1e-4.",
           "requirement": {
-            "kind": "convergence_study"
+            "kind": "code_test"
           }
         },
         {

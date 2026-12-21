@@ -157,3 +157,34 @@ def test_every_required_claim_has_cases() -> None:
                     (method_id, claim["claim_id"], "kind differs from its cases")
                 )
     assert not failures, failures[:20]
+
+
+#: YKN's oracle kinds (``ykn.evidence.records.ORACLE_KINDS``); the evidence
+#: plugin refuses any other value when it marks a test.
+_ORACLE_KINDS = frozenset(
+    {
+        "hand_derivation",
+        "symbolic_or_high_precision",
+        "independent_implementation",
+        "certified_bound",
+        "experimental",
+        "formal_proof",
+        "human_review",
+        "exact_solution",
+        "manufactured_solution",
+        "manufactured_universe",
+        "none",
+    }
+)
+
+
+def test_claims_use_ykn_oracle_kinds() -> None:
+    """Each claim's oracle is a YKN kind, and an independent test has one."""
+    failures = []
+    for record in _CASES:
+        kind = record["oracle"]["kind"]
+        if kind not in _ORACLE_KINDS:
+            failures.append((record["claim_id"], f"oracle kind {kind!r}"))
+        elif record["kind"] == "independent_numerical_test" and kind == "none":
+            failures.append((record["claim_id"], "independent test without oracle"))
+    assert not failures, failures[:20]
