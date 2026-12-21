@@ -32,24 +32,24 @@ matrix stale until it is regenerated.
 
 ## Summary
 
-91 rows over 33 Lean files. 36 rows list no independent test (9 of them have a consumer).
+101 rows over 36 Lean files. 37 rows list no independent test (9 of them have a consumer).
 
 | Relation | Rows |
 |---|---|
-| same formula evaluated in floating point | 25 |
-| algebraic identity behind the implementation | 28 |
+| same formula evaluated in floating point | 31 |
+| algebraic identity behind the implementation | 31 |
 | property of the stored constants | 4 |
 | bound used in documentation only | 7 |
-| no consumer | 27 |
+| no consumer | 28 |
 
 | Gap | Rows |
 |---|---|
-| real arithmetic, not floating point | 88 |
+| real arithmetic, not floating point | 98 |
 | approximation or truncation not covered | 16 |
 | algorithm convergence not covered | 3 |
-| model validity not covered | 22 |
+| model validity not covered | 27 |
 | hypothesis not checked at run time | 8 |
-| statement narrower than the documented claim | 12 |
+| statement narrower than the documented claim | 14 |
 | none identified | 2 |
 
 | Lean file | Rows | `sorry` or `admit` outside comments |
@@ -61,6 +61,7 @@ matrix stale until it is regenerated.
 | `DiscMaximum.lean` | 2 | no |
 | `EValuesAndPPI.lean` | 4 | no |
 | `EntryBallistic.lean` | 4 | no |
+| `EquilibriumFrequencySum.lean` | 3 | no |
 | `GaussianLimitState.lean` | 5 | no |
 | `GaussianMoments.lean` | 4 | no |
 | `GumPropagation.lean` | 5 | no |
@@ -69,6 +70,7 @@ matrix stale until it is regenerated.
 | `KalmanUpdate.lean` | 3 | no |
 | `KeplerIteration.lean` | 3 | no |
 | `MaterialsBounds.lean` | 2 | no |
+| `NonlinearMeasurement.lean` | 3 | no |
 | `OrbitMeanMotion.lean` | 3 | no |
 | `PositiveRuleD2.lean` | 1 | no |
 | `PositiveRuleD3.lean` | 1 | no |
@@ -83,6 +85,7 @@ matrix stale until it is regenerated.
 | `SamplingTrig.lean` | 2 | no |
 | `SmaGradient.lean` | 1 | no |
 | `SparseRecovery.lean` | 2 | no |
+| `StationKeeping.lean` | 4 | no |
 | `SuccessRun.lean` | 4 | no |
 | `TwoBodyConservation.lean` | 5 | no |
 | `VirialKepler.lean` | 1 | no |
@@ -146,6 +149,14 @@ matrix stale until it is regenerated.
 | `Entry.decel_peak`<br>`Entry.decel_eq`<br>`Entry.decel_le`<br>`Entry.velocity_peak`<br>`Entry.decel_eq_peak_iff`<br>`Entry.mul_exp_neg_le`<br>`Entry.mul_exp_neg_eq_iff`<br>(in axiom audit: 4 of 7)<br>ADR-0396 | The deceleration never exceeds V_E^2 s/(2 e H), is attained at one altitude only, and the speed there is V_E e^(-1/2).<br><br>Note: The peak lies above ground only when rho0 H >= beta s; the formulas hold for every real altitude. | - H, beta, s positive (rho0 positive for attainment)<br>- V_E not zero for the 'only there' statement | `AllenEggersEntry.peak_deceleration`<br>`src/uncertis/engineering/aerospace/entry.py`<br>EQ-AERO-ENTRY-004<br>Relation: same formula evaluated in floating point. | `test_aerospace_entry.py::AllenEggersTests.test_peak_identities`<br>`test_aerospace_entry.py::AllenEggersTests.test_peaks_are_maxima_on_a_scan`<br>`test_aerospace_entry.py::ModelIdentityTests.test_peak_load_is_independent_of_the_ballistic_coefficient` | - real arithmetic, not floating point<br>- model validity not covered |
 | `Entry.peakAltitude_sub`<br>(in axiom audit: 1 of 1)<br>ADR-0396 | Changing the ballistic coefficient from beta1 to beta2 moves the peak-deceleration altitude by H log(beta1/beta2).<br><br>Note: The listed test checks that the peak load does not depend on beta; no test found checks the altitude shift directly. | - H, s, rho0, beta1, beta2 positive | `AllenEggersEntry.peak_deceleration_altitude`<br>`src/uncertis/engineering/aerospace/entry.py`<br>EQ-AERO-ENTRY-004<br>Relation: same formula evaluated in floating point. | `test_aerospace_entry.py::ModelIdentityTests.test_peak_load_is_independent_of_the_ballistic_coefficient` | - real arithmetic, not floating point<br>- model validity not covered |
 | `Entry.heatFlux_peak`<br>`Entry.heatFlux_le`<br>`Entry.sqrt_mul_exp_le`<br>(in axiom audit: 2 of 3)<br>ADR-0396 | The Sutton-Graves heat flux is at most k V_E^3 e^(-1/2) sqrt(beta s/(3 H Rn)), attained H log 3 above the deceleration peak. | - k >= 0, Rn > 0, V_E >= 0 for the bound; rho0 > 0 for attainment<br>- H, beta, s positive | `AllenEggersEntry.peak_heat_flux`<br>`src/uncertis/engineering/aerospace/entry.py`<br>EQ-AERO-ENTRY-005<br>Relation: same formula evaluated in floating point. | `test_aerospace_entry.py::AllenEggersTests.test_peak_identities`<br>`test_aerospace_entry.py::AllenEggersTests.test_peaks_are_maxima_on_a_scan` | - real arithmetic, not floating point<br>- model validity not covered |
+
+## EquilibriumFrequencySum.lean
+
+| Theorem | Claim | Hypotheses | Consumer | Tests | Gaps |
+|---|---|---|---|---|---|
+| `EquilibriumFrequency.det_pencil`<br>`EquilibriumFrequency.trace_effective`<br>`EquilibriumFrequency.trace_cross_sq`<br>(in axiom audit: 3 of 3)<br>ADR-0600 | The characteristic determinant at a rotating equilibrium is a cubic in lambda^2 with the coefficients the code evaluates. | - H is symmetric<br>- the spin vector is constant | `rotating_equilibrium_modes`<br>`src/uncertis/engineering/aerospace/relative_equilibria.py`<br>EQ-AERO-RELEQ-001<br>Relation: same formula evaluated in floating point. | `test_aerospace_relative_equilibria.py::ModeTests.test_random_fields_solve_the_characteristic_equation` | - real arithmetic, not floating point |
+| `EquilibriumFrequency.freq_sq_sum`<br>`EquilibriumFrequency.freq_sq_sum_vacuum`<br>`EquilibriumFrequency.trace_companion_sq`<br>(in axiom audit: 3 of 3)<br>ADR-0600 | The three squared frequencies, real or complex, add up to 2 \|w\|^2 minus the trace of the force Jacobian.<br><br>Note: Poisson's equation, which turns the trace into the density, is not part of the Lean statement. | - the characteristic cubic factors into the three roots | `frequency_square_sum`<br>`src/uncertis/engineering/aerospace/relative_equilibria.py`<br>EQ-AERO-RELEQ-002<br>Relation: same formula evaluated in floating point. | `test_aerospace_relative_equilibria.py::SumRuleTests.test_bennu_published_periods_obey_the_sum_rule` | - real arithmetic, not floating point<br>- model validity not covered |
+| `EquilibriumFrequency.det_bound`<br>`EquilibriumFrequency.freq_sq_lt`<br>`EquilibriumFrequency.middle_bound`<br>(in axiom audit: 3 of 3)<br>ADR-0600 | At a stable equilibrium each squared frequency is below the sum S, their product is at most (S/3)^3 and their pair sum at most S^2/3. | - the three squared frequencies are positive | none<br>EQ-AERO-RELEQ-002<br>Relation: no consumer. | none | - real arithmetic, not floating point |
 
 ## GaussianLimitState.lean
 
@@ -214,6 +225,14 @@ matrix stale until it is regenerated.
 |---|---|---|---|---|---|
 | `Materials.reuss_le_voigt`<br>`Materials.two_phase_gap`<br>`Materials.bounds_of_interval`<br>(in axiom audit: 3 of 3)<br>ADR-0396 | The Reuss average (harmonic) of positive phase moduli is at most the Voigt average (arithmetic), and interval moduli give interval bounds.<br><br>Note: Hill's theorem (the effective modulus lies between the two) is cited, not proved; no library function found by name search. | - volume fractions are non-negative and sum to 1<br>- moduli are positive | none<br>Relation: no consumer. | none | - real arithmetic, not floating point |
 | `Materials.survival_series`<br>`Materials.survival_scale`<br>`Materials.survival_strengthQuantile`<br>`Materials.strengthQuantile_ratio`<br>(in axiom audit: 4 of 4)<br>ADR-0396 | Under a Weibull survival law per volume, n volumes in series multiply survival, the strength scales with (V0/V)^(1/m), and the quantile ratio is (V2/V1)^(1/m).<br><br>Note: The weakest-link law itself is the hypothesis, not a result. | - survival of one volume is exp(-(V/V0)(sigma/sigma0)^m)<br>- V0, sigma0, m and the volumes are positive | none<br>Relation: no consumer. | none | - real arithmetic, not floating point<br>- model validity not covered |
+
+## NonlinearMeasurement.lean
+
+| Theorem | Claim | Hypotheses | Consumer | Tests | Gaps |
+|---|---|---|---|---|---|
+| `NonlinearMeasurement.gain_optimal`<br>`NonlinearMeasurement.worst_ge`<br>`NonlinearMeasurement.worst_gain`<br>`NonlinearMeasurement.gain_clipped`<br>`NonlinearMeasurement.inflated_noise`<br>(in axiom audit: 5 of 5)<br>ADR-0602 | For a remainder of mean square below the prior variance the closed-form gain, limited to one, has the smallest worst-case error of all gains. | - 0 <= b < p<br>- R > 0 | `remainder_robust_gain`<br>`src/uncertis/inverse/filtering/remainder_robust.py`<br>EQ-FILT-REM-002<br>Relation: same formula evaluated in floating point. | `test_filtering_remainder_robust.py::GainTests.test_no_gain_on_a_grid_is_better` | - real arithmetic, not floating point |
+| `NonlinearMeasurement.no_gain_helps`<br>`NonlinearMeasurement.improves`<br>`NonlinearMeasurement.second_moment_le`<br>`NonlinearMeasurement.second_moment_attained`<br>(in axiom audit: 4 of 4)<br>ADR-0602 | If the remainder may be as large as the prior error, no gain guarantees an improvement; if it is smaller, some gain does, for every noise variance. | - R >= 0<br>- finite ensembles for the attained worst case | `remainder_robust_gain`<br>`src/uncertis/inverse/filtering/remainder_robust.py`<br>EQ-FILT-REM-001<br>Relation: algebraic identity behind the implementation. | `test_filtering_remainder_robust.py::GainTests.test_no_gain_on_a_grid_is_better` | - real arithmetic, not floating point |
+| `NonlinearMeasurement.split_bound`<br>(in axiom audit: 1 of 1)<br>ADR-0602 | (a - c)^2 is at most (1 + s) a^2 + (1 + 1/s) c^2 for every s > 0.<br><br>Note: The average over the error and the matrix form are not in Lean. | - s > 0 | `remainder_robust_update`<br>`src/uncertis/inverse/filtering/remainder_robust.py`<br>EQ-FILT-REM-003<br>Relation: algebraic identity behind the implementation. | `test_filtering_remainder_robust.py::UpdateTests.test_bound_holds_in_every_direction_for_adversarial_remainders` | - real arithmetic, not floating point<br>- statement narrower than the documented claim |
 
 ## OrbitMeanMotion.lean
 
@@ -312,6 +331,15 @@ matrix stale until it is regenerated.
 |---|---|---|---|---|---|
 | `Sparse.uncertainty`<br>`Sparse.uncertainty_sum`<br>`Sparse.dft_isometry`<br>`Sparse.donoho_stark`<br>(in axiom audit: 4 of 4)<br>ADR-0396 | For a norm-preserving matrix with entries bounded by mu, a non-zero vector and its image cannot both be sparse (product bound, then sum bound).<br><br>Note: Donoho-Stark for the unitary DFT is the special case mu = 1/sqrt(N). | - U preserves the Euclidean norm<br>- entries of U have modulus at most mu<br>- the vector is not zero | none<br>Relation: no consumer. | none | - real arithmetic, not floating point |
 | `Sparse.sparse_unique`<br>`Sparse.kernel_eq_zero_of_coherence`<br>`Sparse.sparse_unique_of_coherence`<br>(in axiom audit: 3 of 3)<br>ADR-0396 | If the kernel of A has no non-zero vector of at most 2k entries, two k-sparse vectors with the same image are equal; mutual coherence gives such a kernel condition. | - unit-norm columns for the coherence form<br>- off-diagonal inner products of columns bounded by mu<br>- (2k - 1) mu < 1 | none<br>Relation: no consumer. | none | - real arithmetic, not floating point |
+
+## StationKeeping.lean
+
+| Theorem | Claim | Hypotheses | Consumer | Tests | Gaps |
+|---|---|---|---|---|---|
+| `StationKeeping.exec_fixed_point`<br>`StationKeeping.exec_diverges`<br>`StationKeeping.mix_ratio`<br>(in axiom audit: 3 of 3)<br>ADR-0601 | The steady mean-square correction with a proportional execution error is s (1 + E) / (1 - h^2 E), and it diverges when h^2 E is at least one. | - navigation noise only<br>- h^2 E < 1 for the steady state | `correction_rate`<br>`src/uncertis/engineering/aerospace/correction_timing.py`<br>EQ-AERO-CORR-001<br>Relation: same formula evaluated in floating point. | `test_aerospace_correction_timing.py::CorrectionRateTests.test_matches_simulation` | - real arithmetic, not floating point<br>- model validity not covered<br>- statement narrower than the documented claim |
+| `StationKeeping.cost_min`<br>`StationKeeping.root_exists`<br>`StationKeeping.schedule_floor`<br>`StationKeeping.schedule_floor_attained`<br>(in axiom audit: 4 of 4)<br>ADR-0601 | The root v >= 1/2 of (v - 1) e^(2v) = beta exists and minimises the cost per unit time over all positive intervals. | - -1 <= beta <= 1<br>- no proportional execution error | `optimal_correction_interval`<br>`src/uncertis/engineering/aerospace/correction_timing.py`<br>EQ-AERO-CORR-002<br>Relation: same formula evaluated in floating point. | `test_aerospace_correction_timing.py::OptimalIntervalTests.test_matches_grid_search` | - real arithmetic, not floating point<br>- model validity not covered |
+| `StationKeeping.window`<br>`StationKeeping.one_efold_regret`<br>`StationKeeping.exec_shortens`<br>(in axiom audit: 3 of 3)<br>ADR-0601 | The best interval lies in [0.79, 1.11] e-folding times for every noise mixture, and one e-folding time costs at most 4 % more in the square. | - -1 <= beta <= 1<br>- no proportional execution error | `optimal_correction_interval`<br>`src/uncertis/engineering/aerospace/correction_timing.py`<br>EQ-AERO-CORR-002<br>Relation: algebraic identity behind the implementation. | `test_aerospace_correction_timing.py::OptimalIntervalTests.test_window_and_two_percent_rule` | - real arithmetic, not floating point<br>- model validity not covered |
+| `StationKeeping.filtered_correction`<br>`StationKeeping.filtered_rate_floor`<br>(in axiom audit: 2 of 2)<br>ADR-0601 | With an optimal steady-state filter the mean-square correction is (2 s sinh u)^2, and the rate never falls below 2 s per e-folding time. | - p > 0 is a fixed point of the filter variance<br>- no forcing | `filtered_correction_rate`<br>`src/uncertis/engineering/aerospace/correction_timing.py`<br>EQ-AERO-CORR-003<br>Relation: same formula evaluated in floating point. | `test_aerospace_correction_timing.py::FilteredRateTests.test_matches_iterated_filter_variance` | - real arithmetic, not floating point<br>- model validity not covered |
 
 ## SuccessRun.lean
 

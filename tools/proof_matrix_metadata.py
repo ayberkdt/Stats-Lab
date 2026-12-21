@@ -193,6 +193,16 @@ COAST = _c(ASCENT, "coast_arc")
 SMA_GRADIENT = _c(
     SRC + "engineering/aerospace/orbit_uncertainty.py", "semi_major_axis_gradient"
 )
+REMAINDER = SRC + "inverse/filtering/remainder_robust.py"
+ROBUST_GAIN = _c(REMAINDER, "remainder_robust_gain")
+ROBUST_UPDATE = _c(REMAINDER, "remainder_robust_update")
+RELEQ = SRC + "engineering/aerospace/relative_equilibria.py"
+EQUILIBRIUM_MODES = _c(RELEQ, "rotating_equilibrium_modes")
+FREQUENCY_SUM = _c(RELEQ, "frequency_square_sum")
+CORR = SRC + "engineering/aerospace/correction_timing.py"
+CORRECTION_RATE = _c(CORR, "correction_rate")
+OPTIMAL_INTERVAL = _c(CORR, "optimal_correction_interval")
+FILTERED_RATE = _c(CORR, "filtered_correction_rate")
 INERTIA = SRC + "inverse/identification/inertia.py"
 SIMULATE_RATES = _c(INERTIA, "simulate_rates")
 ENTRY = SRC + "engineering/aerospace/entry.py"
@@ -378,6 +388,38 @@ T_ELEMENTS_CIRCULAR = _c(
 )
 T_ELEMENTS_UNBOUND = _c(
     T + "test_aerospace_ascent.py", "OrbitTests.test_unbound_and_degenerate_states"
+)
+T_ROBUST_GRID = _c(
+    T + "test_filtering_remainder_robust.py",
+    "GainTests.test_no_gain_on_a_grid_is_better",
+)
+T_ROBUST_ADVERSARY = _c(
+    T + "test_filtering_remainder_robust.py",
+    "UpdateTests.test_bound_holds_in_every_direction_for_adversarial_remainders",
+)
+T_MODES_DET = _c(
+    T + "test_aerospace_relative_equilibria.py",
+    "ModeTests.test_random_fields_solve_the_characteristic_equation",
+)
+T_BENNU = _c(
+    T + "test_aerospace_relative_equilibria.py",
+    "SumRuleTests.test_bennu_published_periods_obey_the_sum_rule",
+)
+T_CORR_MC = _c(
+    T + "test_aerospace_correction_timing.py",
+    "CorrectionRateTests.test_matches_simulation",
+)
+T_CORR_GRID = _c(
+    T + "test_aerospace_correction_timing.py",
+    "OptimalIntervalTests.test_matches_grid_search",
+)
+T_CORR_WINDOW = _c(
+    T + "test_aerospace_correction_timing.py",
+    "OptimalIntervalTests.test_window_and_two_percent_rule",
+)
+T_CORR_FILTER = _c(
+    T + "test_aerospace_correction_timing.py",
+    "FilteredRateTests.test_matches_iterated_filter_variance",
 )
 T_SMA_FD = _c(
     T + "test_aerospace_orbit_uncertainty.py",
@@ -1389,6 +1431,177 @@ RECORDS: list[dict[str, Any]] = [
         equation="EQ-AERO-ORBUQ-001",
         tests=[T_SMA_FD, T_SMA_CIRCULAR],
         also=["StatsLab.Orbit.hasDerivAt_sma_velocity"],
+    ),
+    # EquilibriumFrequencySum --------------------------------------------------------
+    _r(
+        "StatsLab.EquilibriumFrequency.det_pencil",
+        "EquilibriumFrequencySum.lean",
+        "The characteristic determinant at a rotating equilibrium is a cubic in "
+        "lambda^2 with the coefficients the code evaluates.",
+        ["H is symmetric", "the spin vector is constant"],
+        [600],
+        EQUILIBRIUM_MODES,
+        SAME,
+        [REAL],
+        equation="EQ-AERO-RELEQ-001",
+        tests=[T_MODES_DET],
+        also=[
+            "StatsLab.EquilibriumFrequency.trace_effective",
+            "StatsLab.EquilibriumFrequency.trace_cross_sq",
+        ],
+    ),
+    _r(
+        "StatsLab.EquilibriumFrequency.freq_sq_sum",
+        "EquilibriumFrequencySum.lean",
+        "The three squared frequencies, real or complex, add up to 2 |w|^2 minus "
+        "the trace of the force Jacobian.",
+        ["the characteristic cubic factors into the three roots"],
+        [600],
+        FREQUENCY_SUM,
+        SAME,
+        [REAL, MODEL],
+        equation="EQ-AERO-RELEQ-002",
+        tests=[T_BENNU],
+        also=[
+            "StatsLab.EquilibriumFrequency.freq_sq_sum_vacuum",
+            "StatsLab.EquilibriumFrequency.trace_companion_sq",
+        ],
+        note="Poisson's equation, which turns the trace into the density, is not "
+        "part of the Lean statement.",
+    ),
+    _r(
+        "StatsLab.EquilibriumFrequency.det_bound",
+        "EquilibriumFrequencySum.lean",
+        "At a stable equilibrium each squared frequency is below the sum S, their "
+        "product is at most (S/3)^3 and their pair sum at most S^2/3.",
+        ["the three squared frequencies are positive"],
+        [600],
+        None,
+        NO_CONSUMER,
+        [REAL],
+        equation="EQ-AERO-RELEQ-002",
+        also=[
+            "StatsLab.EquilibriumFrequency.freq_sq_lt",
+            "StatsLab.EquilibriumFrequency.middle_bound",
+        ],
+    ),
+    # StationKeeping -----------------------------------------------------------------
+    _r(
+        "StatsLab.StationKeeping.exec_fixed_point",
+        "StationKeeping.lean",
+        "The steady mean-square correction with a proportional execution error is "
+        "s (1 + E) / (1 - h^2 E), and it diverges when h^2 E is at least one.",
+        ["navigation noise only", "h^2 E < 1 for the steady state"],
+        [601],
+        CORRECTION_RATE,
+        SAME,
+        [REAL, MODEL, NARROW],
+        equation="EQ-AERO-CORR-001",
+        tests=[T_CORR_MC],
+        also=[
+            "StatsLab.StationKeeping.exec_diverges",
+            "StatsLab.StationKeeping.mix_ratio",
+        ],
+    ),
+    _r(
+        "StatsLab.StationKeeping.cost_min",
+        "StationKeeping.lean",
+        "The root v >= 1/2 of (v - 1) e^(2v) = beta exists and minimises the cost "
+        "per unit time over all positive intervals.",
+        ["-1 <= beta <= 1", "no proportional execution error"],
+        [601],
+        OPTIMAL_INTERVAL,
+        SAME,
+        [REAL, MODEL],
+        equation="EQ-AERO-CORR-002",
+        tests=[T_CORR_GRID],
+        also=[
+            "StatsLab.StationKeeping.root_exists",
+            "StatsLab.StationKeeping.schedule_floor",
+            "StatsLab.StationKeeping.schedule_floor_attained",
+        ],
+    ),
+    _r(
+        "StatsLab.StationKeeping.window",
+        "StationKeeping.lean",
+        "The best interval lies in [0.79, 1.11] e-folding times for every noise "
+        "mixture, and one e-folding time costs at most 4 % more in the square.",
+        ["-1 <= beta <= 1", "no proportional execution error"],
+        [601],
+        OPTIMAL_INTERVAL,
+        ALGEBRA,
+        [REAL, MODEL],
+        equation="EQ-AERO-CORR-002",
+        tests=[T_CORR_WINDOW],
+        also=[
+            "StatsLab.StationKeeping.one_efold_regret",
+            "StatsLab.StationKeeping.exec_shortens",
+        ],
+    ),
+    _r(
+        "StatsLab.StationKeeping.filtered_correction",
+        "StationKeeping.lean",
+        "With an optimal steady-state filter the mean-square correction is "
+        "(2 s sinh u)^2, and the rate never falls below 2 s per e-folding time.",
+        ["p > 0 is a fixed point of the filter variance", "no forcing"],
+        [601],
+        FILTERED_RATE,
+        SAME,
+        [REAL, MODEL],
+        equation="EQ-AERO-CORR-003",
+        tests=[T_CORR_FILTER],
+        also=["StatsLab.StationKeeping.filtered_rate_floor"],
+    ),
+    # NonlinearMeasurement -----------------------------------------------------------
+    _r(
+        "StatsLab.NonlinearMeasurement.gain_optimal",
+        "NonlinearMeasurement.lean",
+        "For a remainder of mean square below the prior variance the closed-form "
+        "gain, limited to one, has the smallest worst-case error of all gains.",
+        ["0 <= b < p", "R > 0"],
+        [602],
+        ROBUST_GAIN,
+        SAME,
+        [REAL],
+        equation="EQ-FILT-REM-002",
+        tests=[T_ROBUST_GRID],
+        also=[
+            "StatsLab.NonlinearMeasurement.worst_ge",
+            "StatsLab.NonlinearMeasurement.worst_gain",
+            "StatsLab.NonlinearMeasurement.gain_clipped",
+            "StatsLab.NonlinearMeasurement.inflated_noise",
+        ],
+    ),
+    _r(
+        "StatsLab.NonlinearMeasurement.no_gain_helps",
+        "NonlinearMeasurement.lean",
+        "If the remainder may be as large as the prior error, no gain guarantees an "
+        "improvement; if it is smaller, some gain does, for every noise variance.",
+        ["R >= 0", "finite ensembles for the attained worst case"],
+        [602],
+        ROBUST_GAIN,
+        ALGEBRA,
+        [REAL],
+        equation="EQ-FILT-REM-001",
+        tests=[T_ROBUST_GRID],
+        also=[
+            "StatsLab.NonlinearMeasurement.improves",
+            "StatsLab.NonlinearMeasurement.second_moment_le",
+            "StatsLab.NonlinearMeasurement.second_moment_attained",
+        ],
+    ),
+    _r(
+        "StatsLab.NonlinearMeasurement.split_bound",
+        "NonlinearMeasurement.lean",
+        "(a - c)^2 is at most (1 + s) a^2 + (1 + 1/s) c^2 for every s > 0.",
+        ["s > 0"],
+        [602],
+        ROBUST_UPDATE,
+        ALGEBRA,
+        [REAL, NARROW],
+        equation="EQ-FILT-REM-003",
+        tests=[T_ROBUST_ADVERSARY],
+        note="The average over the error and the matrix form are not in Lean.",
     ),
     # KeplerIteration ---------------------------------------------------------------
     _r(

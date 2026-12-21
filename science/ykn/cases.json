@@ -182020,5 +182020,573 @@
     },
     "basis": "self.assertLess(abs(hits / replications - expected), 4.0 * error)",
     "x_oracle": "closed_form"
+  },
+  {
+    "claim_id": "uncertis.rotating_equilibrium_modes#triangular_point",
+    "kind": "independent_numerical_test",
+    "cases": [
+      "tests.test_aerospace_relative_equilibria.ModeTests::test_triangular_point_matches_the_classical_frequencies"
+    ],
+    "scope": {
+      "fixture": {
+        "set": [
+          "triangular_points"
+        ]
+      }
+    },
+    "oracle": {
+      "kind": "hand_derivation",
+      "revision": "tests.test_aerospace_relative_equilibria.ModeTests::test_triangular_point_matches_the_classical_frequencies"
+    }
+  },
+  {
+    "claim_id": "uncertis.rotating_equilibrium_modes#characteristic_equation",
+    "kind": "independent_numerical_test",
+    "cases": [
+      "tests.test_aerospace_relative_equilibria.ModeTests::test_random_fields_solve_the_characteristic_equation"
+    ],
+    "scope": {
+      "fixture": {
+        "set": [
+          "random_point_mass_fields"
+        ]
+      }
+    },
+    "oracle": {
+      "kind": "independent_implementation",
+      "revision": "tests.test_aerospace_relative_equilibria.ModeTests::test_random_fields_solve_the_characteristic_equation"
+    }
+  },
+  {
+    "claim_id": "uncertis.rotating_equilibrium_modes#characteristic_cubic",
+    "kind": "formal_proof",
+    "cases": [
+      "science.ykn.test_space_formal::test_frequency_sum_kernel_and_axioms"
+    ],
+    "scope": {
+      "fixture": {
+        "set": [
+          "real_symmetric_matrices"
+        ]
+      }
+    },
+    "oracle": {
+      "kind": "formal_proof",
+      "revision": "Lean 4.33.1 with repository-pinned Mathlib v4.33.1"
+    }
+  },
+  {
+    "claim_id": "uncertis.rotating_equilibrium_modes#invalid_input_refused",
+    "kind": "code_test",
+    "cases": [
+      "tests.test_aerospace_relative_equilibria.ModeTests::test_invalid_input_is_refused"
+    ],
+    "scope": {
+      "fixture": {
+        "set": [
+          "invalid_inputs"
+        ]
+      }
+    },
+    "oracle": {
+      "kind": "none",
+      "revision": "tests.test_aerospace_relative_equilibria.ModeTests::test_invalid_input_is_refused",
+      "x_oracle": "specification"
+    }
+  },
+  {
+    "claim_id": "uncertis.equilibrium_frequency_square_sum#bennu_published_periods",
+    "kind": "independent_numerical_test",
+    "cases": [
+      "tests.test_aerospace_relative_equilibria.SumRuleTests::test_bennu_published_periods_obey_the_sum_rule"
+    ],
+    "scope": {
+      "fixture": {
+        "set": [
+          "bennu_stable_point"
+        ]
+      }
+    },
+    "oracle": {
+      "kind": "independent_implementation",
+      "revision": "tests.test_aerospace_relative_equilibria.SumRuleTests::test_bennu_published_periods_obey_the_sum_rule"
+    }
+  },
+  {
+    "claim_id": "uncertis.equilibrium_frequency_square_sum#sum_rule",
+    "kind": "formal_proof",
+    "cases": [
+      "science.ykn.test_space_formal::test_frequency_sum_kernel_and_axioms"
+    ],
+    "scope": {
+      "fixture": {
+        "set": [
+          "any_force_jacobian_and_spin"
+        ]
+      }
+    },
+    "oracle": {
+      "kind": "formal_proof",
+      "revision": "Lean 4.33.1 with repository-pinned Mathlib v4.33.1"
+    }
+  },
+  {
+    "claim_id": "uncertis.equilibrium_frequency_square_sum#invalid_levels_refused",
+    "kind": "code_test",
+    "cases": [
+      "tests.test_aerospace_relative_equilibria.SumRuleTests::test_invalid_levels_are_refused"
+    ],
+    "scope": {
+      "fixture": {
+        "set": [
+          "invalid_levels"
+        ]
+      }
+    },
+    "oracle": {
+      "kind": "none",
+      "revision": "tests.test_aerospace_relative_equilibria.SumRuleTests::test_invalid_levels_are_refused",
+      "x_oracle": "specification"
+    }
+  },
+  {
+    "claim_id": "uncertis.remaining_equilibrium_frequency#collinear_growth_rate",
+    "kind": "independent_numerical_test",
+    "cases": [
+      "tests.test_aerospace_relative_equilibria.SumRuleTests::test_missing_unstable_direction_is_imaginary"
+    ],
+    "scope": {
+      "fixture": {
+        "set": [
+          "collinear_point_constant_4"
+        ]
+      }
+    },
+    "oracle": {
+      "kind": "hand_derivation",
+      "revision": "tests.test_aerospace_relative_equilibria.SumRuleTests::test_missing_unstable_direction_is_imaginary"
+    }
+  },
+  {
+    "claim_id": "uncertis.remaining_equilibrium_frequency#bennu_third_period",
+    "kind": "independent_numerical_test",
+    "cases": [
+      "tests.test_aerospace_relative_equilibria.SumRuleTests::test_bennu_third_period_follows_from_the_other_two"
+    ],
+    "scope": {
+      "fixture": {
+        "set": [
+          "bennu_stable_point"
+        ]
+      }
+    },
+    "oracle": {
+      "kind": "independent_implementation",
+      "revision": "tests.test_aerospace_relative_equilibria.SumRuleTests::test_bennu_third_period_follows_from_the_other_two"
+    }
+  },
+  {
+    "claim_id": "uncertis.density_from_equilibrium_frequencies#uniform_sphere",
+    "kind": "independent_numerical_test",
+    "cases": [
+      "tests.test_aerospace_relative_equilibria.SumRuleTests::test_density_inside_a_uniform_sphere"
+    ],
+    "scope": {
+      "fixture": {
+        "set": [
+          "uniform_sphere_centre"
+        ]
+      }
+    },
+    "oracle": {
+      "kind": "hand_derivation",
+      "revision": "tests.test_aerospace_relative_equilibria.SumRuleTests::test_density_inside_a_uniform_sphere"
+    }
+  },
+  {
+    "claim_id": "uncertis.density_from_equilibrium_frequencies#invalid_frequencies_refused",
+    "kind": "code_test",
+    "cases": [
+      "tests.test_aerospace_relative_equilibria.SumRuleTests::test_invalid_levels_are_refused"
+    ],
+    "scope": {
+      "fixture": {
+        "set": [
+          "invalid_frequencies"
+        ]
+      }
+    },
+    "oracle": {
+      "kind": "none",
+      "revision": "tests.test_aerospace_relative_equilibria.SumRuleTests::test_invalid_levels_are_refused",
+      "x_oracle": "specification"
+    }
+  },
+  {
+    "claim_id": "uncertis.orbit_correction_rate#monte_carlo",
+    "kind": "independent_numerical_test",
+    "cases": [
+      "tests.test_aerospace_correction_timing.CorrectionRateTests::test_matches_simulation"
+    ],
+    "scope": {
+      "fixture": {
+        "set": [
+          "four_noise_sets"
+        ]
+      }
+    },
+    "oracle": {
+      "kind": "independent_implementation",
+      "revision": "tests.test_aerospace_correction_timing.CorrectionRateTests::test_matches_simulation"
+    }
+  },
+  {
+    "claim_id": "uncertis.orbit_correction_rate#units_scale_out",
+    "kind": "code_test",
+    "cases": [
+      "tests.test_aerospace_correction_timing.CorrectionRateTests::test_time_and_amplitude_units_scale_out"
+    ],
+    "scope": {
+      "fixture": {
+        "set": [
+          "one_rescaling"
+        ]
+      }
+    },
+    "oracle": {
+      "kind": "none",
+      "revision": "tests.test_aerospace_correction_timing.CorrectionRateTests::test_time_and_amplitude_units_scale_out",
+      "x_oracle": "specification"
+    }
+  },
+  {
+    "claim_id": "uncertis.orbit_correction_rate#unbounded_cost",
+    "kind": "code_test",
+    "cases": [
+      "tests.test_aerospace_correction_timing.CorrectionRateTests::test_unbounded_when_execution_error_wins"
+    ],
+    "scope": {
+      "fixture": {
+        "set": [
+          "execution_error_0_2"
+        ]
+      }
+    },
+    "oracle": {
+      "kind": "none",
+      "revision": "tests.test_aerospace_correction_timing.CorrectionRateTests::test_unbounded_when_execution_error_wins",
+      "x_oracle": "specification"
+    }
+  },
+  {
+    "claim_id": "uncertis.optimal_correction_interval#grid_search",
+    "kind": "independent_numerical_test",
+    "cases": [
+      "tests.test_aerospace_correction_timing.OptimalIntervalTests::test_matches_grid_search"
+    ],
+    "scope": {
+      "fixture": {
+        "set": [
+          "five_noise_sets"
+        ]
+      }
+    },
+    "oracle": {
+      "kind": "independent_implementation",
+      "revision": "tests.test_aerospace_correction_timing.OptimalIntervalTests::test_matches_grid_search"
+    }
+  },
+  {
+    "claim_id": "uncertis.optimal_correction_interval#navigation_only_fixed_point",
+    "kind": "independent_numerical_test",
+    "cases": [
+      "tests.test_aerospace_correction_timing.OptimalIntervalTests::test_navigation_noise_alone_is_a_fixed_point"
+    ],
+    "scope": {
+      "fixture": {
+        "set": [
+          "navigation_noise_only"
+        ]
+      }
+    },
+    "oracle": {
+      "kind": "hand_derivation",
+      "revision": "tests.test_aerospace_correction_timing.OptimalIntervalTests::test_navigation_noise_alone_is_a_fixed_point"
+    }
+  },
+  {
+    "claim_id": "uncertis.optimal_correction_interval#window_and_regret",
+    "kind": "formal_proof",
+    "cases": [
+      "science.ykn.test_space_formal::test_correction_timing_kernel_and_axioms"
+    ],
+    "scope": {
+      "fixture": {
+        "set": [
+          "every_additive_noise_mixture"
+        ]
+      }
+    },
+    "oracle": {
+      "kind": "formal_proof",
+      "revision": "Lean 4.33.1 with repository-pinned Mathlib v4.33.1"
+    }
+  },
+  {
+    "claim_id": "uncertis.optimal_correction_interval#execution_error_shortens",
+    "kind": "code_test",
+    "cases": [
+      "tests.test_aerospace_correction_timing.OptimalIntervalTests::test_execution_error_only_shortens"
+    ],
+    "scope": {
+      "fixture": {
+        "set": [
+          "three_forcing_levels"
+        ]
+      }
+    },
+    "oracle": {
+      "kind": "none",
+      "revision": "tests.test_aerospace_correction_timing.OptimalIntervalTests::test_execution_error_only_shortens",
+      "x_oracle": "specification"
+    }
+  },
+  {
+    "claim_id": "uncertis.filtered_orbit_correction_rate#iterated_variance",
+    "kind": "independent_numerical_test",
+    "cases": [
+      "tests.test_aerospace_correction_timing.FilteredRateTests::test_matches_iterated_filter_variance"
+    ],
+    "scope": {
+      "fixture": {
+        "set": [
+          "three_intervals"
+        ]
+      }
+    },
+    "oracle": {
+      "kind": "independent_implementation",
+      "revision": "tests.test_aerospace_correction_timing.FilteredRateTests::test_matches_iterated_filter_variance"
+    }
+  },
+  {
+    "claim_id": "uncertis.filtered_orbit_correction_rate#filter_law",
+    "kind": "formal_proof",
+    "cases": [
+      "science.ykn.test_space_formal::test_correction_timing_kernel_and_axioms"
+    ],
+    "scope": {
+      "fixture": {
+        "set": [
+          "steady_filter_without_forcing"
+        ]
+      }
+    },
+    "oracle": {
+      "kind": "formal_proof",
+      "revision": "Lean 4.33.1 with repository-pinned Mathlib v4.33.1"
+    }
+  },
+  {
+    "claim_id": "uncertis.remainder_robust_gain#grid_minimum",
+    "kind": "independent_numerical_test",
+    "cases": [
+      "tests.test_filtering_remainder_robust.GainTests::test_no_gain_on_a_grid_is_better"
+    ],
+    "scope": {
+      "fixture": {
+        "set": [
+          "random_parameters"
+        ]
+      }
+    },
+    "oracle": {
+      "kind": "independent_implementation",
+      "revision": "tests.test_filtering_remainder_robust.GainTests::test_no_gain_on_a_grid_is_better"
+    }
+  },
+  {
+    "claim_id": "uncertis.remainder_robust_gain#minimax_law",
+    "kind": "formal_proof",
+    "cases": [
+      "science.ykn.test_space_formal::test_nonlinear_measurement_kernel_and_axioms"
+    ],
+    "scope": {
+      "fixture": {
+        "set": [
+          "real_parameters_and_finite_ensembles"
+        ]
+      }
+    },
+    "oracle": {
+      "kind": "formal_proof",
+      "revision": "Lean 4.33.1 with repository-pinned Mathlib v4.33.1"
+    }
+  },
+  {
+    "claim_id": "uncertis.remainder_robust_gain#threshold_free_of_noise",
+    "kind": "code_test",
+    "cases": [
+      "tests.test_filtering_remainder_robust.GainTests::test_threshold_does_not_depend_on_noise"
+    ],
+    "scope": {
+      "fixture": {
+        "set": [
+          "four_noise_levels"
+        ]
+      }
+    },
+    "oracle": {
+      "kind": "none",
+      "revision": "tests.test_filtering_remainder_robust.GainTests::test_threshold_does_not_depend_on_noise",
+      "x_oracle": "specification"
+    }
+  },
+  {
+    "claim_id": "uncertis.remainder_robust_gain#invalid_levels_refused",
+    "kind": "code_test",
+    "cases": [
+      "tests.test_filtering_remainder_robust.GainTests::test_invalid_levels_are_refused"
+    ],
+    "scope": {
+      "fixture": {
+        "set": [
+          "invalid_levels"
+        ]
+      }
+    },
+    "oracle": {
+      "kind": "none",
+      "revision": "tests.test_filtering_remainder_robust.GainTests::test_invalid_levels_are_refused",
+      "x_oracle": "specification"
+    }
+  },
+  {
+    "claim_id": "uncertis.gaussian_remainder_bound#monte_carlo",
+    "kind": "independent_numerical_test",
+    "cases": [
+      "tests.test_filtering_remainder_robust.UpdateTests::test_gaussian_bound_matches_simulation_of_a_sphere"
+    ],
+    "scope": {
+      "fixture": {
+        "set": [
+          "isotropic_quadratic"
+        ]
+      }
+    },
+    "oracle": {
+      "kind": "independent_implementation",
+      "revision": "tests.test_filtering_remainder_robust.UpdateTests::test_gaussian_bound_matches_simulation_of_a_sphere"
+    }
+  },
+  {
+    "claim_id": "uncertis.remainder_robust_update#range_simulation",
+    "kind": "independent_numerical_test",
+    "cases": [
+      "tests.test_filtering_remainder_robust.UpdateTests::test_range_measurement_keeps_the_bound_where_the_ekf_fails"
+    ],
+    "scope": {
+      "fixture": {
+        "set": [
+          "range_1000_two_cross_range_levels"
+        ]
+      }
+    },
+    "oracle": {
+      "kind": "independent_implementation",
+      "revision": "tests.test_filtering_remainder_robust.UpdateTests::test_range_measurement_keeps_the_bound_where_the_ekf_fails"
+    }
+  },
+  {
+    "claim_id": "uncertis.remainder_robust_update#adversarial_remainders",
+    "kind": "independent_numerical_test",
+    "cases": [
+      "tests.test_filtering_remainder_robust.UpdateTests::test_bound_holds_in_every_direction_for_adversarial_remainders"
+    ],
+    "scope": {
+      "fixture": {
+        "set": [
+          "linear_remainders"
+        ]
+      }
+    },
+    "oracle": {
+      "kind": "independent_implementation",
+      "revision": "tests.test_filtering_remainder_robust.UpdateTests::test_bound_holds_in_every_direction_for_adversarial_remainders"
+    }
+  },
+  {
+    "claim_id": "uncertis.remainder_robust_update#kalman_limit",
+    "kind": "independent_numerical_test",
+    "cases": [
+      "tests.test_filtering_remainder_robust.UpdateTests::test_without_remainder_it_is_the_kalman_update"
+    ],
+    "scope": {
+      "fixture": {
+        "set": [
+          "two_component_example"
+        ]
+      }
+    },
+    "oracle": {
+      "kind": "hand_derivation",
+      "revision": "tests.test_filtering_remainder_robust.UpdateTests::test_without_remainder_it_is_the_kalman_update"
+    }
+  },
+  {
+    "claim_id": "uncertis.remainder_robust_update#invalid_input_refused",
+    "kind": "code_test",
+    "cases": [
+      "tests.test_filtering_remainder_robust.UpdateTests::test_invalid_input_is_refused"
+    ],
+    "scope": {
+      "fixture": {
+        "set": [
+          "invalid_inputs"
+        ]
+      }
+    },
+    "oracle": {
+      "kind": "none",
+      "revision": "tests.test_filtering_remainder_robust.UpdateTests::test_invalid_input_is_refused",
+      "x_oracle": "specification"
+    }
+  },
+  {
+    "claim_id": "uncertis.remainder_robust_update#scalar_law",
+    "kind": "code_test",
+    "cases": [
+      "tests.test_filtering_remainder_robust.UpdateTests::test_one_state_gives_the_scalar_law"
+    ],
+    "scope": {
+      "fixture": {
+        "set": [
+          "random_one_state_cases"
+        ]
+      }
+    },
+    "oracle": {
+      "kind": "none",
+      "revision": "tests.test_filtering_remainder_robust.UpdateTests::test_one_state_gives_the_scalar_law",
+      "x_oracle": "specification"
+    }
+  },
+  {
+    "claim_id": "uncertis.remainder_robust_update#least_determinant",
+    "kind": "independent_numerical_test",
+    "cases": [
+      "tests.test_filtering_remainder_robust.UpdateTests::test_no_split_on_a_grid_has_a_smaller_determinant"
+    ],
+    "scope": {
+      "fixture": {
+        "set": [
+          "two_state_example"
+        ]
+      }
+    },
+    "oracle": {
+      "kind": "independent_implementation",
+      "revision": "tests.test_filtering_remainder_robust.UpdateTests::test_no_split_on_a_grid_has_a_smaller_determinant"
+    }
   }
 ]

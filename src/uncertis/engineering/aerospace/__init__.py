@@ -62,7 +62,12 @@ validated against any specific engine, and their cases are synthetic.
     the probability of collision on the encounter plane;
 ``orbit_uncertainty``
     the semi-major-axis gradient and a directional positive cubature for
-    propagating orbit uncertainty.
+    propagating orbit uncertainty;
+``relative_equilibria``
+    linear modes at the equilibria of a rotating gravity field and the sum
+    rule of their frequencies;
+``correction_timing``
+    the interval between station-keeping manoeuvres of least cost.
 
 Main entry points:
     ``liquid_engine_model``, ``solid_motor_model``,
@@ -200,6 +205,13 @@ from uncertis.engineering.aerospace.conjunction import (
     monte_carlo_collision_probability,
     pc_under_scale_uncertainty,
     plane_encounter,
+)
+from uncertis.engineering.aerospace.correction_timing import (
+    CorrectionInterval,
+    CorrectionNoise,
+    correction_rate,
+    filtered_correction_rate,
+    optimal_correction_interval,
 )
 from uncertis.engineering.aerospace.debris_risk import (
     CumulativeFlux,
@@ -428,6 +440,14 @@ from uncertis.engineering.aerospace.reentry_casualty import (
     reentry_casualty_model,
     simulate_fragment,
     sphere_fragment,
+)
+from uncertis.engineering.aerospace.relative_equilibria import (
+    GRAVITATIONAL_CONSTANT,
+    EquilibriumModes,
+    density_from_frequencies,
+    frequency_square_sum,
+    remaining_frequency,
+    rotating_equilibrium_modes,
 )
 from uncertis.engineering.aerospace.shell_buckling import (
     SP8007_COEFFICIENT,
@@ -851,4 +871,15 @@ __all__ = [
     "vehicle_reliability",
     "vehicle_reliability_distribution",
     "weibull_demonstration_units",
+    "CorrectionInterval",
+    "CorrectionNoise",
+    "correction_rate",
+    "filtered_correction_rate",
+    "optimal_correction_interval",
+    "GRAVITATIONAL_CONSTANT",
+    "EquilibriumModes",
+    "density_from_frequencies",
+    "frequency_square_sum",
+    "remaining_frequency",
+    "rotating_equilibrium_modes",
 ]

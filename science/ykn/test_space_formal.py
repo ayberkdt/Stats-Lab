@@ -1,0 +1,110 @@
+"""Optional Lean kernel and axiom check of the astrodynamics theorems."""
+
+from __future__ import annotations
+
+import os
+import re
+import shutil
+import subprocess
+from pathlib import Path
+
+import pytest
+
+_ALLOWED_AXIOMS = {"propext", "Classical.choice", "Quot.sound"}
+
+
+def _audit(tmp_path: Path, module: str, theorems: tuple[str, ...]) -> None:
+    """Compile one checked-in module and check the axioms of its theorems.
+
+    References:
+        [EQ-AERO-RELEQ-002], [EQ-AERO-CORR-002], [EQ-FILT-REM-002]. Lean proof audit.
+
+    """
+    setting = os.environ.get("MATHLIB_PACKAGES")
+    if not setting or shutil.which("lean") is None:
+        pytest.skip("requires Lean and a built MATHLIB_PACKAGES checkout")
+    libraries = [
+        package / ".lake" / "build" / "lib" / "lean"
+        for package in sorted(Path(setting).resolve().iterdir())
+    ]
+    if not any((library / "Mathlib").is_dir() for library in libraries):
+        pytest.skip("configured Mathlib package has no compiled modules")
+    formal = Path(__file__).resolve().parents[2] / "formal"
+    source = (formal / "StatsLabFormal" / f"{module}.lean").read_text("utf-8")
+    commands = "".join(f"#print axioms {name}\n" for name in theorems)
+    (tmp_path / "Audit.lean").write_text(source + "\n" + commands, encoding="utf-8")
+    shutil.copyfile(formal / "lean-toolchain", tmp_path / "lean-toolchain")
+    path = os.pathsep.join(str(p) for p in libraries if p.is_dir())
+    process = subprocess.run(
+        ["lean", "Audit.lean"],
+        cwd=tmp_path,
+        env={**os.environ, "LEAN_PATH": path},
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        timeout=600,
+        check=False,
+    )
+    print(process.stdout, process.stderr)
+    assert process.returncode == 0
+    assert "sorry" not in process.stdout
+    for name in theorems:
+        found = re.search(
+            rf"'{re.escape(name)}' depends on axioms: \[([^\]]*)\]", process.stdout
+        )
+        if found is None:
+            assert f"'{name}' does not depend on any axioms" in process.stdout
+            continue
+        axioms = {axiom.strip() for axiom in found[1].split(",")}
+        assert axioms <= _ALLOWED_AXIOMS, f"{name}: {axioms}"
+
+
+def test_frequency_sum_kernel_and_axioms(tmp_path: Path) -> None:
+    """Check the characteristic cubic and the frequency sum rule."""
+    names = ("det_pencil", "freq_sq_sum", "freq_sq_sum_vacuum", "det_bound")
+    _audit(
+        tmp_path,
+        "EquilibriumFrequencySum",
+        tuple(f"StatsLab.EquilibriumFrequency.{name}" for name in names),
+    )
+
+
+def test_nonlinear_measurement_kernel_and_axioms(tmp_path: Path) -> None:
+    """Check the threshold, the minimax gain and the splitting bound."""
+    names = (
+        "second_moment_le",
+        "second_moment_attained",
+        "no_gain_helps",
+        "improves",
+        "gain_optimal",
+        "gain_clipped",
+        "split_bound",
+    )
+    _audit(
+        tmp_path,
+        "NonlinearMeasurement",
+        tuple(f"StatsLab.NonlinearMeasurement.{name}" for name in names),
+    )
+
+
+def test_correction_timing_kernel_and_axioms(tmp_path: Path) -> None:
+    """Check the best interval, its window, the 2 % rule and the filter law."""
+    names = (
+        "cost_min",
+        "window",
+        "one_efold_regret",
+        "mix_ratio",
+        "root_exists",
+        "exec_fixed_point",
+        "exec_diverges",
+        "schedule_floor",
+        "schedule_floor_attained",
+        "exec_shortens",
+        "filtered_correction",
+        "filtered_rate_floor",
+    )
+    _audit(
+        tmp_path,
+        "StationKeeping",
+        tuple(f"StatsLab.StationKeeping.{name}" for name in names),
+    )

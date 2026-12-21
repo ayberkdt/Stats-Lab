@@ -31,3 +31,6 @@ import StatsLabFormal.RigidBodyEuler
 import StatsLabFormal.KeplerIteration
 import StatsLabFormal.SmaGradient
 import StatsLabFormal.VirialKepler
+import StatsLabFormal.EquilibriumFrequencySum
+import StatsLabFormal.StationKeeping
+import StatsLabFormal.NonlinearMeasurement

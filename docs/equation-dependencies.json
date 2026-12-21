@@ -448,6 +448,16 @@
         "relation": "registry_reference"
       }
     ],
+    "EQ-AERO-CORR-002": [
+      {
+        "certain": true,
+        "equation": "EQ-AERO-CORR-001",
+        "register": [
+          "Domain"
+        ],
+        "relation": "registry_reference"
+      }
+    ],
     "EQ-AERO-DECAY-006": [
       {
         "certain": true,
@@ -942,6 +952,16 @@
         "equation": "EQ-AERO-REL-009",
         "register": [
           "formula"
+        ],
+        "relation": "registry_reference"
+      }
+    ],
+    "EQ-AERO-RELEQ-002": [
+      {
+        "certain": true,
+        "equation": "EQ-AERO-RELEQ-001",
+        "register": [
+          "Domain"
         ],
         "relation": "registry_reference"
       }
@@ -4386,6 +4406,26 @@
           "Domain"
         ],
         "relation": "uses_result"
+      }
+    ],
+    "EQ-FILT-REM-002": [
+      {
+        "certain": true,
+        "equation": "EQ-FILT-REM-001",
+        "register": [
+          "Domain"
+        ],
+        "relation": "registry_reference"
+      }
+    ],
+    "EQ-FILT-REM-003": [
+      {
+        "certain": true,
+        "equation": "EQ-FILT-REM-001",
+        "register": [
+          "Domain"
+        ],
+        "relation": "registry_reference"
       }
     ],
     "EQ-FILT-SSM-002": [

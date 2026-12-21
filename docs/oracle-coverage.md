@@ -90,6 +90,7 @@ Stored JSON files that are not registered as oracles:
 - `benchmarks/results/dense_perf.json`: performance record; no test uses it as an expected value.
 - `benchmarks/results/fourier_structured.json`: performance record (ADR-0511 to ADR-0513); no test uses it as an expected value.
 - `benchmarks/results/fourier_structured_crossovers.json`: performance record (ADR-0511 to ADR-0513); no test uses it as an expected value.
+- `benchmarks/results/halo_correction_interval.json`: study record; no test uses it as an expected value.
 - `benchmarks/results/measurement-full-newer.json`: benchmark record; no test uses it as an expected value.
 - `benchmarks/results/measurement-full.json`: benchmark record; no test uses it as an expected value.
 - `benchmarks/results/measurement-quick.json`: benchmark record; no test uses it as an expected value.
@@ -225,7 +226,7 @@ Stored data files of the catalogue:
 | FX-06-KRIPPENDORFF | `secondary_example` | - | 1 | 4 | `literal_match` |
 | FX-06-CCC-BIAS | `closed_form` | - | 2 | 2 | `literal_match` |
 | FX-06-PT-CONSENSUS | `cross_route` | - | 7 | 29 | `literal_match` |
-| FX-06-GTHEORY | `closed_form` | - | 1 | 8 | `literal_match` |
+| FX-06-GTHEORY | `closed_form` | - | 1 | 9 | `literal_match` |
 | FX-07-FRAC-2-4-1 | `closed_form` | - | 2 | 4 | `no_literal_match` |
 | FX-07-PB12 | `closed_form` | - | 4 | 8 | `literal_match` |
 | FX-07-DSD-6 | `closed_form` | - | 2 | 2 | `no_literal_match` |

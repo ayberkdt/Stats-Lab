@@ -37,6 +37,9 @@ import StatsLabFormal.RigidBodyEuler
 import StatsLabFormal.KeplerIteration
 import StatsLabFormal.SmaGradient
 import StatsLabFormal.VirialKepler
+import StatsLabFormal.EquilibriumFrequencySum
+import StatsLabFormal.StationKeeping
+import StatsLabFormal.NonlinearMeasurement
 
 #print axioms StatsLab.Cubature.plane21_exact
 #print axioms StatsLab.Cubature.T6.exact
@@ -248,3 +251,34 @@ import StatsLabFormal.VirialKepler
 #print axioms StatsLab.Virial.virial_integral
 #print axioms StatsLab.Virial.virial_average_le
 #print axioms StatsLab.Virial.virial_periodic
+#print axioms StatsLab.EquilibriumFrequency.det_pencil
+#print axioms StatsLab.EquilibriumFrequency.trace_effective
+#print axioms StatsLab.EquilibriumFrequency.freq_sq_sum
+#print axioms StatsLab.EquilibriumFrequency.freq_sq_sum_vacuum
+#print axioms StatsLab.EquilibriumFrequency.freq_sq_lt
+#print axioms StatsLab.EquilibriumFrequency.det_bound
+#print axioms StatsLab.EquilibriumFrequency.middle_bound
+#print axioms StatsLab.EquilibriumFrequency.trace_companion_sq
+#print axioms StatsLab.EquilibriumFrequency.trace_cross_sq
+#print axioms StatsLab.StationKeeping.mix_ratio
+#print axioms StatsLab.StationKeeping.cost_min
+#print axioms StatsLab.StationKeeping.root_exists
+#print axioms StatsLab.StationKeeping.window
+#print axioms StatsLab.StationKeeping.one_efold_regret
+#print axioms StatsLab.StationKeeping.schedule_floor
+#print axioms StatsLab.StationKeeping.schedule_floor_attained
+#print axioms StatsLab.StationKeeping.exec_shortens
+#print axioms StatsLab.StationKeeping.exec_fixed_point
+#print axioms StatsLab.StationKeeping.exec_diverges
+#print axioms StatsLab.StationKeeping.filtered_correction
+#print axioms StatsLab.StationKeeping.filtered_rate_floor
+#print axioms StatsLab.NonlinearMeasurement.second_moment_le
+#print axioms StatsLab.NonlinearMeasurement.second_moment_attained
+#print axioms StatsLab.NonlinearMeasurement.no_gain_helps
+#print axioms StatsLab.NonlinearMeasurement.worst_ge
+#print axioms StatsLab.NonlinearMeasurement.worst_gain
+#print axioms StatsLab.NonlinearMeasurement.gain_optimal
+#print axioms StatsLab.NonlinearMeasurement.gain_clipped
+#print axioms StatsLab.NonlinearMeasurement.improves
+#print axioms StatsLab.NonlinearMeasurement.split_bound
+#print axioms StatsLab.NonlinearMeasurement.inflated_noise

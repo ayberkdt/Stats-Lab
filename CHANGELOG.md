@@ -14,6 +14,40 @@ evaluations of a model it does not own. Each records in its decision record whic
 sources were opened and which were confirmed bibliographically only, with
 the mathematics re-derived.
 
+### Added (measurement updates with a nonlinear remainder, ADR-0602)
+
+- `inverse.filtering.remainder_robust` (experimental): `remainder_robust_gain`
+  gives the gain of smallest guaranteed error when only the mean square of the
+  neglected nonlinear part of a scalar measurement is bounded. The measurement
+  can be guaranteed to help if and only if that bound is below the prior
+  variance of the measured quantity, whatever the noise.
+  `remainder_robust_update` applies split covariance intersection to a state
+  and returns a covariance bound, or refuses the measurement; `gaussian_remainder_bound` computes the
+  bound from the curvature. The scalar statements are proved in Lean
+  (`formal/StatsLabFormal/NonlinearMeasurement.lean`).
+
+### Added (rotating equilibria and correction timing, ADR-0600, ADR-0601)
+
+- `engineering.aerospace.relative_equilibria` (experimental): linear modes at
+  an equilibrium of a uniformly rotating gravity field
+  (`rotating_equilibrium_modes`), and the rule that the three squared
+  frequencies add up to twice the squared spin rate plus `4 pi G rho`
+  (`frequency_square_sum`), used for the third frequency from two others
+  (`remaining_frequency`) and for the local density
+  (`density_from_frequencies`).
+- `engineering.aerospace.correction_timing` (experimental): the steady cost
+  of cancelling an unstable direction (`correction_rate`), the interval of
+  least cost (`optimal_correction_interval`) and the cost with a filter that
+  combines all fixes (`filtered_correction_rate`). Without proportional
+  execution error the best interval is between 0.79 and 1.11 e-folding times
+  for every noise mixture, and one manoeuvre per e-folding time costs at most
+  2 % more than the best. With a growth rate that varies along the orbit, the
+  cheapest schedule spaces manoeuvres by equal accumulated growth.
+- Both sets of statements are proved in Lean
+  (`formal/StatsLabFormal/EquilibriumFrequencySum.lean`,
+  `StationKeeping.lean`). `benchmarks/halo_correction_interval.py` checks the
+  cost on the full three-body equations about a Sun-Earth L2 halo orbit.
+
 ### Added (polynomial flow maps and moments of polynomial maps, ADR-0561)
 
 - `numerics.differential_algebra` (experimental): `flow_expansion` runs

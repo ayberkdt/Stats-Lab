@@ -9861,3 +9861,52 @@ preprint (Australian National University technical report TR-CS-95-07), not
 of the published article, and in part only: the two definitions and the
 norms each minimizes. Its theorems on the clustering of the preconditioned
 spectrum are not restated in this library; iteration counts are measured.
+
+## REF-RENAULT-SCHEERES-2002
+
+C. A. Renault and D. J. Scheeres. "Optimal placement of statistical maneuvers
+in an unstable orbital environment." AIAA/AAS Astrodynamics Specialist
+Conference and Exhibit, Monterey, California, 5-8 August 2002. Open copy:
+University of Michigan Deep Blue repository. Related journal article: "Statistical
+analysis of control maneuvers in unstable orbital environments," *Journal of
+Guidance, Control, and Dynamics* 26(5), 758-769, 2003, DOI:
+[10.2514/2.5110](https://doi.org/10.2514/2.5110).
+Read as a text extraction of the conference paper (2026-12-21), in part: the
+abstract, the choice of the cost per unit time, the numerical optima and the
+conclusions. The journal article was not read. Cited for the numerical
+finding that a manoeuvre spacing near the characteristic time of the unstable
+eigenvalue is optimal; the paper ignores execution errors.
+
+## REF-SCHEERES-ETAL-2019-BENNU
+
+D. J. Scheeres et al. "The dynamic geophysical environment of (101955) Bennu
+based on OSIRIS-REx measurements." *Nature Astronomy* 3, 352-361, 2019. Open
+manuscript: [PMC7323631](https://pmc.ncbi.nlm.nih.gov/articles/PMC7323631/).
+Cited for the three periods of the stable equilibrium point, 5.8, 8.6 and
+3.9 hours, read in the open manuscript (2026-12-21).
+
+## REF-LAURETTA-ETAL-2019
+
+D. S. Lauretta et al. "The unexpected surface of asteroid (101955) Bennu."
+*Nature* 568, 55-60, 2019. Open manuscript:
+[PMC6557581](https://pmc.ncbi.nlm.nih.gov/articles/PMC6557581/).
+Cited for the sidereal rotation period of Bennu, 4.296056 +- 0.000002 h.
+
+## REF-ZANETTI-DEMARS-BISHOP-2010
+
+Renato Zanetti, Kyle J. DeMars and Robert H. Bishop. "Underweighting
+nonlinear measurements." *Journal of Guidance, Control, and Dynamics* 33(5),
+1670-1675, 2010. DOI: [10.2514/1.50596](https://doi.org/10.2514/1.50596).
+Read in part as a text extraction of the authors' manuscript (2026-12-21):
+the second-order terms of the update for a Gaussian prior error and the choice
+of the underweighting factor. Cited for those terms and for the practice of
+inflating the residual covariance.
+
+## REF-CROS-ETAL-2023
+
+Colin Cros, Pierre-Olivier Amblard, Christophe Prieur and Jean-François Da
+Rocha. "Optimality of split covariance intersection fusion." Preprint, 2023.
+[arXiv:2307.14741](https://arxiv.org/abs/2307.14741).
+Read in part (2026-12-21): the abstract, the problem statement and Theorem 2,
+which states that split covariance intersection gives the optimal
+conservative bound for two estimates with an uncorrelated component.

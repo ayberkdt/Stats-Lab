@@ -3,24 +3,24 @@
   "command": "python tools/build_proof_matrix.py --write",
   "sha256_note": "SHA-256 of the Lean file with LF line endings",
   "summary": {
-    "records": 91,
+    "records": 101,
     "by_relation": {
-      "same formula evaluated in floating point": 25,
-      "algebraic identity behind the implementation": 28,
+      "same formula evaluated in floating point": 31,
+      "algebraic identity behind the implementation": 31,
       "property of the stored constants": 4,
       "bound used in documentation only": 7,
-      "no consumer": 27
+      "no consumer": 28
     },
     "by_gap": {
-      "real arithmetic, not floating point": 88,
+      "real arithmetic, not floating point": 98,
       "approximation or truncation not covered": 16,
       "algorithm convergence not covered": 3,
-      "model validity not covered": 22,
+      "model validity not covered": 27,
       "hypothesis not checked at run time": 8,
-      "statement narrower than the documented claim": 12,
+      "statement narrower than the documented claim": 14,
       "none identified": 2
     },
-    "without_independent_test": 36,
+    "without_independent_test": 37,
     "without_independent_test_among_rows_with_consumer": 9,
     "theorems_without_independent_test": [
       "StatsLab.Betting.upCapital_antitoneOn",
@@ -34,6 +34,7 @@
       "StatsLab.Cubature.no_degree_eight_of_equal_moduli",
       "StatsLab.Cubature.no_degree_eight_of_small_support",
       "StatsLab.Disc.dilate_combination",
+      "StatsLab.EquilibriumFrequency.det_bound",
       "StatsLab.FORM.stdGaussian_ball_le",
       "StatsLab.Cubature.T6.integrates_exactly",
       "StatsLab.Gum.variance_mean_uncorrelated",
@@ -97,6 +98,11 @@
       "lean_has_sorry_or_admit": false,
       "records": 4
     },
+    "formal/StatsLabFormal/EquilibriumFrequencySum.lean": {
+      "sha256": "6d2f00eb3f0f7b77565341bf4397744ed214b0efbe8d5312f3f509e74e68c78e",
+      "lean_has_sorry_or_admit": false,
+      "records": 3
+    },
     "formal/StatsLabFormal/GaussianLimitState.lean": {
       "sha256": "5b4563d0e9198039b1cdb83b76acc8ffc68b1a3c177810af4d1465542bc44a24",
       "lean_has_sorry_or_admit": false,
@@ -136,6 +142,11 @@
       "sha256": "c6f25e68df8796822d2f7358e2a709d19387cd4df9ab9f26100a55b1bca02ab2",
       "lean_has_sorry_or_admit": false,
       "records": 2
+    },
+    "formal/StatsLabFormal/NonlinearMeasurement.lean": {
+      "sha256": "d75b236103bcfbca33392063668f27aba27743dbcdb71d7ceebd2e7ad500f537",
+      "lean_has_sorry_or_admit": false,
+      "records": 3
     },
     "formal/StatsLabFormal/OrbitMeanMotion.lean": {
       "sha256": "37f977f93f97f69bef0d5ae9fa2e76dff4e098152104022b9614fb6c527bb628",
@@ -206,6 +217,11 @@
       "sha256": "4ef78a5a1616f8ed52de315e45773e1792dd89e8530bb4f060a3a689c49b4020",
       "lean_has_sorry_or_admit": false,
       "records": 2
+    },
+    "formal/StatsLabFormal/StationKeeping.lean": {
+      "sha256": "add2859f16787bd298ed71929f33d65d100312313bb8fbd6e884cdb888e0b973",
+      "lean_has_sorry_or_admit": false,
+      "records": 4
     },
     "formal/StatsLabFormal/SuccessRun.lean": {
       "sha256": "56040abab0d9217520c25648e18eff16ff0c76c4cf5ae0c4e461ad72c2096fe0",
@@ -1124,6 +1140,117 @@
       "not_in_axiom_audit": [
         "StatsLab.Entry.sqrt_mul_exp_le"
       ]
+    },
+    {
+      "theorem": "StatsLab.EquilibriumFrequency.det_pencil",
+      "also": [
+        "StatsLab.EquilibriumFrequency.trace_effective",
+        "StatsLab.EquilibriumFrequency.trace_cross_sq"
+      ],
+      "lean_file": "formal/StatsLabFormal/EquilibriumFrequencySum.lean",
+      "lean_sha256": "6d2f00eb3f0f7b77565341bf4397744ed214b0efbe8d5312f3f509e74e68c78e",
+      "lean_has_sorry_or_admit": false,
+      "claim": "The characteristic determinant at a rotating equilibrium is a cubic in lambda^2 with the coefficients the code evaluates.",
+      "hypotheses": [
+        "H is symmetric",
+        "the spin vector is constant"
+      ],
+      "adr": [
+        "ADR-0600"
+      ],
+      "equation": "EQ-AERO-RELEQ-001",
+      "consumer": {
+        "file": "src/uncertis/engineering/aerospace/relative_equilibria.py",
+        "name": "rotating_equilibrium_modes"
+      },
+      "relation": "same formula evaluated in floating point",
+      "tests": [
+        {
+          "file": "tests/test_aerospace_relative_equilibria.py",
+          "name": "ModeTests.test_random_fields_solve_the_characteristic_equation"
+        }
+      ],
+      "gap": [
+        "real arithmetic, not floating point"
+      ],
+      "note": null,
+      "listed_in_axiom_audit": [
+        "StatsLab.EquilibriumFrequency.det_pencil",
+        "StatsLab.EquilibriumFrequency.trace_effective",
+        "StatsLab.EquilibriumFrequency.trace_cross_sq"
+      ],
+      "not_in_axiom_audit": []
+    },
+    {
+      "theorem": "StatsLab.EquilibriumFrequency.freq_sq_sum",
+      "also": [
+        "StatsLab.EquilibriumFrequency.freq_sq_sum_vacuum",
+        "StatsLab.EquilibriumFrequency.trace_companion_sq"
+      ],
+      "lean_file": "formal/StatsLabFormal/EquilibriumFrequencySum.lean",
+      "lean_sha256": "6d2f00eb3f0f7b77565341bf4397744ed214b0efbe8d5312f3f509e74e68c78e",
+      "lean_has_sorry_or_admit": false,
+      "claim": "The three squared frequencies, real or complex, add up to 2 |w|^2 minus the trace of the force Jacobian.",
+      "hypotheses": [
+        "the characteristic cubic factors into the three roots"
+      ],
+      "adr": [
+        "ADR-0600"
+      ],
+      "equation": "EQ-AERO-RELEQ-002",
+      "consumer": {
+        "file": "src/uncertis/engineering/aerospace/relative_equilibria.py",
+        "name": "frequency_square_sum"
+      },
+      "relation": "same formula evaluated in floating point",
+      "tests": [
+        {
+          "file": "tests/test_aerospace_relative_equilibria.py",
+          "name": "SumRuleTests.test_bennu_published_periods_obey_the_sum_rule"
+        }
+      ],
+      "gap": [
+        "real arithmetic, not floating point",
+        "model validity not covered"
+      ],
+      "note": "Poisson's equation, which turns the trace into the density, is not part of the Lean statement.",
+      "listed_in_axiom_audit": [
+        "StatsLab.EquilibriumFrequency.freq_sq_sum",
+        "StatsLab.EquilibriumFrequency.freq_sq_sum_vacuum",
+        "StatsLab.EquilibriumFrequency.trace_companion_sq"
+      ],
+      "not_in_axiom_audit": []
+    },
+    {
+      "theorem": "StatsLab.EquilibriumFrequency.det_bound",
+      "also": [
+        "StatsLab.EquilibriumFrequency.freq_sq_lt",
+        "StatsLab.EquilibriumFrequency.middle_bound"
+      ],
+      "lean_file": "formal/StatsLabFormal/EquilibriumFrequencySum.lean",
+      "lean_sha256": "6d2f00eb3f0f7b77565341bf4397744ed214b0efbe8d5312f3f509e74e68c78e",
+      "lean_has_sorry_or_admit": false,
+      "claim": "At a stable equilibrium each squared frequency is below the sum S, their product is at most (S/3)^3 and their pair sum at most S^2/3.",
+      "hypotheses": [
+        "the three squared frequencies are positive"
+      ],
+      "adr": [
+        "ADR-0600"
+      ],
+      "equation": "EQ-AERO-RELEQ-002",
+      "consumer": null,
+      "relation": "no consumer",
+      "tests": [],
+      "gap": [
+        "real arithmetic, not floating point"
+      ],
+      "note": null,
+      "listed_in_axiom_audit": [
+        "StatsLab.EquilibriumFrequency.det_bound",
+        "StatsLab.EquilibriumFrequency.freq_sq_lt",
+        "StatsLab.EquilibriumFrequency.middle_bound"
+      ],
+      "not_in_axiom_audit": []
     },
     {
       "theorem": "StatsLab.FORM.failure_prob_linear",
@@ -2199,6 +2326,127 @@
       "not_in_axiom_audit": []
     },
     {
+      "theorem": "StatsLab.NonlinearMeasurement.gain_optimal",
+      "also": [
+        "StatsLab.NonlinearMeasurement.worst_ge",
+        "StatsLab.NonlinearMeasurement.worst_gain",
+        "StatsLab.NonlinearMeasurement.gain_clipped",
+        "StatsLab.NonlinearMeasurement.inflated_noise"
+      ],
+      "lean_file": "formal/StatsLabFormal/NonlinearMeasurement.lean",
+      "lean_sha256": "d75b236103bcfbca33392063668f27aba27743dbcdb71d7ceebd2e7ad500f537",
+      "lean_has_sorry_or_admit": false,
+      "claim": "For a remainder of mean square below the prior variance the closed-form gain, limited to one, has the smallest worst-case error of all gains.",
+      "hypotheses": [
+        "0 <= b < p",
+        "R > 0"
+      ],
+      "adr": [
+        "ADR-0602"
+      ],
+      "equation": "EQ-FILT-REM-002",
+      "consumer": {
+        "file": "src/uncertis/inverse/filtering/remainder_robust.py",
+        "name": "remainder_robust_gain"
+      },
+      "relation": "same formula evaluated in floating point",
+      "tests": [
+        {
+          "file": "tests/test_filtering_remainder_robust.py",
+          "name": "GainTests.test_no_gain_on_a_grid_is_better"
+        }
+      ],
+      "gap": [
+        "real arithmetic, not floating point"
+      ],
+      "note": null,
+      "listed_in_axiom_audit": [
+        "StatsLab.NonlinearMeasurement.gain_optimal",
+        "StatsLab.NonlinearMeasurement.worst_ge",
+        "StatsLab.NonlinearMeasurement.worst_gain",
+        "StatsLab.NonlinearMeasurement.gain_clipped",
+        "StatsLab.NonlinearMeasurement.inflated_noise"
+      ],
+      "not_in_axiom_audit": []
+    },
+    {
+      "theorem": "StatsLab.NonlinearMeasurement.no_gain_helps",
+      "also": [
+        "StatsLab.NonlinearMeasurement.improves",
+        "StatsLab.NonlinearMeasurement.second_moment_le",
+        "StatsLab.NonlinearMeasurement.second_moment_attained"
+      ],
+      "lean_file": "formal/StatsLabFormal/NonlinearMeasurement.lean",
+      "lean_sha256": "d75b236103bcfbca33392063668f27aba27743dbcdb71d7ceebd2e7ad500f537",
+      "lean_has_sorry_or_admit": false,
+      "claim": "If the remainder may be as large as the prior error, no gain guarantees an improvement; if it is smaller, some gain does, for every noise variance.",
+      "hypotheses": [
+        "R >= 0",
+        "finite ensembles for the attained worst case"
+      ],
+      "adr": [
+        "ADR-0602"
+      ],
+      "equation": "EQ-FILT-REM-001",
+      "consumer": {
+        "file": "src/uncertis/inverse/filtering/remainder_robust.py",
+        "name": "remainder_robust_gain"
+      },
+      "relation": "algebraic identity behind the implementation",
+      "tests": [
+        {
+          "file": "tests/test_filtering_remainder_robust.py",
+          "name": "GainTests.test_no_gain_on_a_grid_is_better"
+        }
+      ],
+      "gap": [
+        "real arithmetic, not floating point"
+      ],
+      "note": null,
+      "listed_in_axiom_audit": [
+        "StatsLab.NonlinearMeasurement.no_gain_helps",
+        "StatsLab.NonlinearMeasurement.improves",
+        "StatsLab.NonlinearMeasurement.second_moment_le",
+        "StatsLab.NonlinearMeasurement.second_moment_attained"
+      ],
+      "not_in_axiom_audit": []
+    },
+    {
+      "theorem": "StatsLab.NonlinearMeasurement.split_bound",
+      "also": [],
+      "lean_file": "formal/StatsLabFormal/NonlinearMeasurement.lean",
+      "lean_sha256": "d75b236103bcfbca33392063668f27aba27743dbcdb71d7ceebd2e7ad500f537",
+      "lean_has_sorry_or_admit": false,
+      "claim": "(a - c)^2 is at most (1 + s) a^2 + (1 + 1/s) c^2 for every s > 0.",
+      "hypotheses": [
+        "s > 0"
+      ],
+      "adr": [
+        "ADR-0602"
+      ],
+      "equation": "EQ-FILT-REM-003",
+      "consumer": {
+        "file": "src/uncertis/inverse/filtering/remainder_robust.py",
+        "name": "remainder_robust_update"
+      },
+      "relation": "algebraic identity behind the implementation",
+      "tests": [
+        {
+          "file": "tests/test_filtering_remainder_robust.py",
+          "name": "UpdateTests.test_bound_holds_in_every_direction_for_adversarial_remainders"
+        }
+      ],
+      "gap": [
+        "real arithmetic, not floating point",
+        "statement narrower than the documented claim"
+      ],
+      "note": "The average over the error and the matrix form are not in Lean.",
+      "listed_in_axiom_audit": [
+        "StatsLab.NonlinearMeasurement.split_bound"
+      ],
+      "not_in_axiom_audit": []
+    },
+    {
       "theorem": "StatsLab.Orbit.meanMotion_jensen",
       "also": [
         "StatsLab.Orbit.hasDerivAt_meanMotion",
@@ -3244,6 +3492,171 @@
         "StatsLab.Sparse.sparse_unique",
         "StatsLab.Sparse.kernel_eq_zero_of_coherence",
         "StatsLab.Sparse.sparse_unique_of_coherence"
+      ],
+      "not_in_axiom_audit": []
+    },
+    {
+      "theorem": "StatsLab.StationKeeping.exec_fixed_point",
+      "also": [
+        "StatsLab.StationKeeping.exec_diverges",
+        "StatsLab.StationKeeping.mix_ratio"
+      ],
+      "lean_file": "formal/StatsLabFormal/StationKeeping.lean",
+      "lean_sha256": "add2859f16787bd298ed71929f33d65d100312313bb8fbd6e884cdb888e0b973",
+      "lean_has_sorry_or_admit": false,
+      "claim": "The steady mean-square correction with a proportional execution error is s (1 + E) / (1 - h^2 E), and it diverges when h^2 E is at least one.",
+      "hypotheses": [
+        "navigation noise only",
+        "h^2 E < 1 for the steady state"
+      ],
+      "adr": [
+        "ADR-0601"
+      ],
+      "equation": "EQ-AERO-CORR-001",
+      "consumer": {
+        "file": "src/uncertis/engineering/aerospace/correction_timing.py",
+        "name": "correction_rate"
+      },
+      "relation": "same formula evaluated in floating point",
+      "tests": [
+        {
+          "file": "tests/test_aerospace_correction_timing.py",
+          "name": "CorrectionRateTests.test_matches_simulation"
+        }
+      ],
+      "gap": [
+        "real arithmetic, not floating point",
+        "model validity not covered",
+        "statement narrower than the documented claim"
+      ],
+      "note": null,
+      "listed_in_axiom_audit": [
+        "StatsLab.StationKeeping.exec_fixed_point",
+        "StatsLab.StationKeeping.exec_diverges",
+        "StatsLab.StationKeeping.mix_ratio"
+      ],
+      "not_in_axiom_audit": []
+    },
+    {
+      "theorem": "StatsLab.StationKeeping.cost_min",
+      "also": [
+        "StatsLab.StationKeeping.root_exists",
+        "StatsLab.StationKeeping.schedule_floor",
+        "StatsLab.StationKeeping.schedule_floor_attained"
+      ],
+      "lean_file": "formal/StatsLabFormal/StationKeeping.lean",
+      "lean_sha256": "add2859f16787bd298ed71929f33d65d100312313bb8fbd6e884cdb888e0b973",
+      "lean_has_sorry_or_admit": false,
+      "claim": "The root v >= 1/2 of (v - 1) e^(2v) = beta exists and minimises the cost per unit time over all positive intervals.",
+      "hypotheses": [
+        "-1 <= beta <= 1",
+        "no proportional execution error"
+      ],
+      "adr": [
+        "ADR-0601"
+      ],
+      "equation": "EQ-AERO-CORR-002",
+      "consumer": {
+        "file": "src/uncertis/engineering/aerospace/correction_timing.py",
+        "name": "optimal_correction_interval"
+      },
+      "relation": "same formula evaluated in floating point",
+      "tests": [
+        {
+          "file": "tests/test_aerospace_correction_timing.py",
+          "name": "OptimalIntervalTests.test_matches_grid_search"
+        }
+      ],
+      "gap": [
+        "real arithmetic, not floating point",
+        "model validity not covered"
+      ],
+      "note": null,
+      "listed_in_axiom_audit": [
+        "StatsLab.StationKeeping.cost_min",
+        "StatsLab.StationKeeping.root_exists",
+        "StatsLab.StationKeeping.schedule_floor",
+        "StatsLab.StationKeeping.schedule_floor_attained"
+      ],
+      "not_in_axiom_audit": []
+    },
+    {
+      "theorem": "StatsLab.StationKeeping.window",
+      "also": [
+        "StatsLab.StationKeeping.one_efold_regret",
+        "StatsLab.StationKeeping.exec_shortens"
+      ],
+      "lean_file": "formal/StatsLabFormal/StationKeeping.lean",
+      "lean_sha256": "add2859f16787bd298ed71929f33d65d100312313bb8fbd6e884cdb888e0b973",
+      "lean_has_sorry_or_admit": false,
+      "claim": "The best interval lies in [0.79, 1.11] e-folding times for every noise mixture, and one e-folding time costs at most 4 % more in the square.",
+      "hypotheses": [
+        "-1 <= beta <= 1",
+        "no proportional execution error"
+      ],
+      "adr": [
+        "ADR-0601"
+      ],
+      "equation": "EQ-AERO-CORR-002",
+      "consumer": {
+        "file": "src/uncertis/engineering/aerospace/correction_timing.py",
+        "name": "optimal_correction_interval"
+      },
+      "relation": "algebraic identity behind the implementation",
+      "tests": [
+        {
+          "file": "tests/test_aerospace_correction_timing.py",
+          "name": "OptimalIntervalTests.test_window_and_two_percent_rule"
+        }
+      ],
+      "gap": [
+        "real arithmetic, not floating point",
+        "model validity not covered"
+      ],
+      "note": null,
+      "listed_in_axiom_audit": [
+        "StatsLab.StationKeeping.window",
+        "StatsLab.StationKeeping.one_efold_regret",
+        "StatsLab.StationKeeping.exec_shortens"
+      ],
+      "not_in_axiom_audit": []
+    },
+    {
+      "theorem": "StatsLab.StationKeeping.filtered_correction",
+      "also": [
+        "StatsLab.StationKeeping.filtered_rate_floor"
+      ],
+      "lean_file": "formal/StatsLabFormal/StationKeeping.lean",
+      "lean_sha256": "add2859f16787bd298ed71929f33d65d100312313bb8fbd6e884cdb888e0b973",
+      "lean_has_sorry_or_admit": false,
+      "claim": "With an optimal steady-state filter the mean-square correction is (2 s sinh u)^2, and the rate never falls below 2 s per e-folding time.",
+      "hypotheses": [
+        "p > 0 is a fixed point of the filter variance",
+        "no forcing"
+      ],
+      "adr": [
+        "ADR-0601"
+      ],
+      "equation": "EQ-AERO-CORR-003",
+      "consumer": {
+        "file": "src/uncertis/engineering/aerospace/correction_timing.py",
+        "name": "filtered_correction_rate"
+      },
+      "relation": "same formula evaluated in floating point",
+      "tests": [
+        {
+          "file": "tests/test_aerospace_correction_timing.py",
+          "name": "FilteredRateTests.test_matches_iterated_filter_variance"
+        }
+      ],
+      "gap": [
+        "real arithmetic, not floating point",
+        "model validity not covered"
+      ],
+      "note": null,
+      "listed_in_axiom_audit": [
+        "StatsLab.StationKeeping.filtered_correction",
+        "StatsLab.StationKeeping.filtered_rate_floor"
       ],
       "not_in_axiom_audit": []
     },

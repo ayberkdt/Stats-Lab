@@ -24445,6 +24445,33 @@ transform of `N(m_i, C_i)`.
   `inverse.filtering.gaussian_mixture._curvature_index`.
 - Source: [REF-JULIER-UHLMANN-2004], [REF-DEMARS-BISHOP-JAH-2013].
 
+### EQ-FILT-REM-001 — When a nonlinear measurement is guaranteed to help
+
+`sup E (z - g (z + r + v))^2 = (|1 - g| sqrt(q) + |g| sqrt(b))^2 + g^2 R`; it is below `q` for some `g` if and only if `b < q`
+
+- Domain: scalar measurement; `z` is the linear part of its prior error with `E z^2 = q`; `v` independent noise of variance `R`; the remainder `r` has `E r^2 <= b` and may depend on `z` in any way. The supremum is over such remainders.
+- Meaning: the noise variance is absent from the condition. For a state vector the same holds for the total mean-square error with `q = h P h'`: a small gain along `h` helps when `b < q`, and the remainder `-sqrt(b) K'e / sqrt(K'P K)` defeats any gain `K` when `b >= q` (checked numerically, not in Lean).
+- Code: `inverse.filtering.remainder_robust.remainder_robust_gain`.
+- Source: derived here and proved in Lean (`second_moment_le`, `second_moment_attained`, `no_gain_helps`, `improves`). This is the scalar case of the optimality of split covariance intersection [REF-CROS-ETAL-2023].
+
+### EQ-FILT-REM-002 — Gain of smallest guaranteed error
+
+`g = min(1, (1 - c) / ((1 - c)^2 + R / q))`, `c = sqrt(b / q) < 1`; guaranteed error `q R / (q (1 - c)^2 + R)`, or `b + R` when `g = 1`
+
+- Domain: as [EQ-FILT-REM-001] with `b < q`; for `b >= q` the gain is zero.
+- Meaning: the guaranteed error is that of a Kalman update whose noise variance is `R / (1 - c)^2`. This is the inflation that underweighting rules choose by experience. `b = 0` gives the Kalman gain.
+- Code: `inverse.filtering.remainder_robust.remainder_robust_gain`, `inverse.filtering.remainder_robust.RemainderRobustGain`.
+- Source: derived here and proved in Lean (`gain_optimal`, `gain_clipped`, `inflated_noise`) for `R > 0`. It equals the optimum of split covariance intersection [REF-CROS-ETAL-2023] for one state: minimising `1 / (w / q + (1 - w) / (b + R (1 - w)))` over `w` gives the same expression.
+
+### EQ-FILT-REM-003 — State update with a covariance bound
+
+`P+^-1 = (1 - x) P^-1 + h' h x / (b + R x)`, `K = P h' / (q + (1 - x) (b / x + R))`, `q = h P h'`; `x` in `(0, 1]` minimises `det P+` (`x = 1` only for one state); Gaussian prior: `b = L^2 ((tr P)^2 + 2 tr P^2) / 4`
+
+- Domain: as [EQ-FILT-REM-001]; `L` bounds the spectral norm of the Hessian of the measurement; `P` in the formula for `b` is the covariance of the components on which the measurement is nonlinear.
+- Meaning: split covariance intersection of the prior and the measurement, with the remainder as the part of unknown correlation. `P+` bounds the second moment of the updated error in every direction. The log-determinant is convex in `x` and falls at `x = 0` if and only if `n b < q`, with `n` the number of states; otherwise the prior is returned. The determinant makes the choice independent of the units of the state.
+- Code: `inverse.filtering.remainder_robust.remainder_robust_update`, `inverse.filtering.remainder_robust.gaussian_remainder_bound`, `inverse.filtering.remainder_robust.RemainderRobustUpdate`.
+- Source: [REF-CROS-ETAL-2023] for the family of bounds and its optimality; the inequality behind it is `split_bound` in Lean; the fourth moment of a Gaussian vector is standard. The second-order terms of the update are treated in [REF-ZANETTI-DEMARS-BISHOP-2010].
+
 ### EQ-UQ-BUDGET-010 — Adaptive Monte Carlo procedure and its stopping rule
 
 Run batches of `M = max(ceil(100 / (1 - p)), 10^4)` trials; batch `r` gives
@@ -34232,6 +34259,51 @@ Inputs `theta = (h_b, gamma_b, V_b, s_h, rho_pop, s_T[mat], s_L[mat], s_eps[mat]
 - Meaning: the mean anomaly drifts as `M = M0 + n(a) t`, `n(a) = sqrt(mu / a^3)`, so after many revolutions the state depends strongly on the initial semi-major axis, and the first-order secular nonlinearity is along the whitened direction `u`. The rule of [EQ-MEAS-FUS-156] with this `u` resolves the drift along one direction and treats the other five coarsely. Measured (LEO `a = 7000 km`, `e = 0.01`, `i = 50 deg`, initial standard deviations 1 km and 1 m/s per axis, J2, RK4 with 400 steps per period, 100 periods; error of the mean in units of the reference standard deviations): 1.7e-8 with 150 points (`m = 15`, complement degree 3), against 7.0e-5 for the fully symmetric degree-nine rule (429 points) and 2.9e-4 for the positive degree-seven rule (137 points); with 3 km and 3 m/s over 100 periods, 1.6e-7 with 310 points (`m = 31`) against 6.7e-2 for degree nine. The reference (`m = 61` and `m = 91` with a degree-seven complement) agreed to 1.2e-11 or better and, with 2e4 Monte Carlo samples, within 0.8 to 1.6 sampling standard errors (`benchmarks/results/orbital_directional_cubature.json`). Below about 0.1 rad of drift the rule is not better: at 20 periods with 1 km and 1 m/s the positive degree-seven rule has 4.3e-9 and the directional rule with 150 points 1.1e-8. Warning: the Cartesian mean of a long-propagated orbit distribution lies off the orbit, so these moments must not be fed into a Gaussian 2-D collision-probability formula; in two-body tests with drift up to 0.75 rad that combination underestimated the probability of collision by factors of 3.4 to 370, while the linearized (state-transition-matrix) covariance about the nominal trajectory agreed with Monte Carlo within 3.1% (1e6 samples, within 1.4 standard errors). Use the propagated moments for filtering, covariance realism and moment summaries; compute the probability of collision from the nominal-trajectory linearization or by Monte Carlo.
 - Code: `engineering.aerospace.orbit_uncertainty.semi_major_axis_gradient`, `engineering.aerospace.orbit_uncertainty.orbital_cubature_transform`.
 - Source: derived here; the use of the semi-major-axis gradient as a quadrature direction was not found in the sources read (literature verification incomplete); positive-weight rules for orbit propagation: [REF-ADURTHI-2018].
+
+### EQ-AERO-RELEQ-001 — Modes at an equilibrium of a rotating gravity field
+
+`x'' + 2 w x x' = H x`, `H = G + |w|^2 I - w w'`; with `s = lambda^2`: `s^3 + (4 |w|^2 - tr H) s^2 + (e2(H) - 4 w'H w) s - det H = 0`
+
+- Domain: constant spin vector `w != 0` in any direction, symmetric Jacobian `G` of a force per unit mass that depends on position only, motion linearised at the equilibrium.
+- Meaning: the squared frequencies are `f^2 = -s`. The point is linearly stable when the three values are real and positive; the code also asks for distinct values, because a repeated one may give linear growth. The determinant is expanded in Lean (`StatsLab.EquilibriumFrequency.det_pencil`).
+- Code: `engineering.aerospace.relative_equilibria.rotating_equilibrium_modes`, `engineering.aerospace.relative_equilibria.EquilibriumModes`.
+- Source: derived here; the linearisation is classical.
+
+### EQ-AERO-RELEQ-002 — Sum rule of the frequencies at a rotating equilibrium
+
+`f1^2 + f2^2 + f3^2 = 2 |w|^2 - tr G = 2 |w|^2 + 4 pi G_N rho`
+
+- Domain: as [EQ-AERO-RELEQ-001], with `G` the Jacobian of the gravity of the density `rho`; `rho = 0` outside the mass. An unstable direction with growth rate `g` enters as `-g^2` and a complex quadruplet `+-g +- i h` as `2 (h^2 - g^2)`.
+- Meaning: the sum depends on the spin rate and the local density only, not on the shape of the body, the place of the point or the spin axis. In vacuum a stable equilibrium has every frequency below `sqrt(2) |w|` and `-det H <= 8 |w|^6 / 27`. Published periods of the stable point of Bennu (5.8, 8.6 and 3.9 h) with the spin period 4.296056 h give a sum 1.006 times the rule; rounding of the periods to 0.1 h allows 0.984 to 1.028. For `N` bodies in relative equilibrium the `3 N` squared frequencies add up to `2 N |w|^2` (`trace_companion_sq`; checked on 295 configurations).
+- Code: `engineering.aerospace.relative_equilibria.frequency_square_sum`, `engineering.aerospace.relative_equilibria.remaining_frequency`, `engineering.aerospace.relative_equilibria.density_from_frequencies`.
+- Source: derived here and proved in Lean (`freq_sq_sum`). The special case of nearly circular orbits in an axisymmetric field is classical in galactic dynamics. No statement for general rotating equilibria was found (literature verification incomplete). Published periods: [REF-SCHEERES-ETAL-2019-BENNU]; spin period: [REF-LAURETTA-ETAL-2019].
+
+### EQ-AERO-CORR-001 — Steady cost of correcting an unstable direction
+
+`V^2 = (a E + b) / (1 - h^2 E)`, `E = e^(2 L T)`, `a = s^2 + q / (2 L) + f^2`, `b = s^2 - q / (2 L)`; cost per unit time `V / T`
+
+- Domain: one direction `x' = L x + noise`, `L > 0`; a manoeuvre every `T` cancels the measured value; independent fixes of standard deviation `s`, forcing of spectral density `q`, execution error of fixed part `f` and proportional part `h`; steady state exists only for `h^2 E < 1`.
+- Meaning: after a manoeuvre the variance is `s^2 + f^2 + h^2 V^2`; it grows by `E`, forcing adds `q (E - 1) / (2 L)` and the next fix adds `s^2`. `V` is the commanded correction; the executed one is larger by `sqrt(1 + h^2)`, which does not move the optimum.
+- Code: `engineering.aerospace.correction_timing.correction_rate`, `engineering.aerospace.correction_timing.CorrectionNoise`.
+- Source: derived here. The criterion, cost per unit time, is that of [REF-RENAULT-SCHEERES-2002].
+
+### EQ-AERO-CORR-002 — Interval of least correction cost
+
+`u E (a + h^2 b) = (a E + b) (1 - h^2 E)`, `u = L T`; for `h = 0`: `u = 1 + (b / a) e^(-2 u)`
+
+- Domain: as [EQ-AERO-CORR-001]. The residual divided by `a E` is negative before its only positive root and positive after it.
+- Meaning: for `h = 0`, `|b| <= a` puts the root between 0.79 and 1.11 for every noise mixture, and `u = 1` costs at most 2 % more than the root. Navigation noise alone gives `u = 1 + W(2 e^-2) / 2 = 1.10886`, forcing alone 0.79681. A proportional error only shortens the interval. If the growth rate varies along the orbit, let `u` be its integral between manoeuvres: for navigation noise and a fixed execution error, constant in the coordinate of the unstable mode, no schedule costs less than one manoeuvre per optimal `u` (`schedule_floor`). Measured on the full three-body equations about a Sun-Earth L2 halo orbit (e-folding time 25.3 days): up to one common factor the simulated and predicted costs agree within 1 % from 0.5 to 2.5 e-folding times, and within 3.2 % with a proportional error of 5 % (`benchmarks/results/halo_correction_interval.json`).
+- Code: `engineering.aerospace.correction_timing.optimal_correction_interval`, `engineering.aerospace.correction_timing.CorrectionInterval`.
+- Source: derived here and proved in Lean (`cost_min`, `window`, `one_efold_regret`, `schedule_floor`, `exec_shortens`). [REF-RENAULT-SCHEERES-2002] found numerically that a spacing near the characteristic time is optimal, for a controller that targets position; its interval is 1.35 e-folding times and lies outside the window. No closed form and no bound over noise mixtures was found (literature verification incomplete).
+
+### EQ-AERO-CORR-003 — Correction cost with a filter that combines all fixes
+
+`V = 2 s sinh(L T)`, `V / T >= 2 s L`
+
+- Domain: `x' = L x` without forcing; one independent fix of standard deviation `s` per manoeuvre; optimal filter in steady state.
+- Meaning: the steady posterior variance is `p = s^2 (1 - e^(-2 u))` and the correction has variance `(e^(2 u) - 1) p`. The rate increases with `T`, so there is no best interval; `2 s L` is its limit for short intervals.
+- Code: `engineering.aerospace.correction_timing.filtered_correction_rate`.
+- Source: derived here and proved in Lean (`filtered_correction`, `filtered_rate_floor`).
 
 ## Observation models and covariance protocols (ADR-0146)
 
