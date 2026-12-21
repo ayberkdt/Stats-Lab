@@ -377,12 +377,14 @@ Correction timing.
 - Renault and Scheeres [REF-RENAULT-SCHEERES-2002] minimise the same cost per
   unit time and find numerically a best spacing near the characteristic time.
   That finding is theirs. They ignore execution errors.
-- Gustafson and Scheeres (2009) study update times for continuous control.
-  Only the abstract was seen.
+- Renault and Scheeres [REF-RENAULT-SCHEERES-2003] give the mean cost of three families of
+  rules in closed form. Scheeres [REF-SCHEERES-2003], eq. 115, derives one correction per
+  growth time for an error of the state estimate without process noise.
+- Gustafson and Scheeres [REF-GUSTAFSON-SCHEERES-2009] choose the update interval of a
+  continuous linear feedback for the least mean energy per time.
 - Farrés et al. (NTRS 20220005226), Petersen (NTRS 20190028877) and Brown and
   Petersen (NTRS 20140017813) treat station keeping at the libration points;
   a text search found no best interval in closed form.
-- Not read: the 2003 journal article of Renault and Scheeres.
 
 Nonlinear measurements.
 

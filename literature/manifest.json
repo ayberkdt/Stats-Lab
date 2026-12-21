@@ -2287,6 +2287,31 @@
       "title": "Adaptive Sampling with the Ensemble Transform Kalman Filter. Part I: Theoretical Aspects",
       "year": 2001
     },
+    "REF-BISMUT-1973": {
+      "authors": "Jean-Michel Bismut",
+      "bibliographic_check": {
+        "checked_at": "2026-12-22",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 10215,
+      "copy": {
+        "found_by": "semantic_scholar",
+        "host": "www.sciencedirect.com",
+        "license": null,
+        "provider": "www.sciencedirect.com",
+        "url": "https://www.sciencedirect.com/science/article/pii/0022247X73900668/pdf",
+        "version": "bronze"
+      },
+      "file": "pdf/bismut-1973.pdf",
+      "identifiers": {
+        "doi": "10.1016/0022-247x(73)90066-8"
+      },
+      "kind": "article",
+      "open_access": "bronze",
+      "title": "Conjugate convex functions in optimal stochastic control",
+      "year": 1973
+    },
     "REF-BJERAGER-1988": {
       "authors": "Peter Bjerager",
       "bibliographic_check": {
@@ -2824,6 +2849,22 @@
       "title": "Investigation of halo satellite orbit control",
       "year": 1973
     },
+    "REF-BREAKWELL-KAMEL-RATNER-1974": {
+      "authors": "John V. Breakwell, Ahmed A. Kamel, and Martin J. Ratner",
+      "bibliographic_check": {
+        "checked_at": "2026-12-22",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 10113,
+      "identifiers": {
+        "doi": "10.1007/bf01586864"
+      },
+      "kind": "article",
+      "open_access": "closed",
+      "title": "Station-keeping for a translunar communication station",
+      "year": 1974
+    },
     "REF-BREDIES-KUNISCH-POCK-2010": {
       "authors": "Kristian Bredies, Karl Kunisch and Thomas Pock",
       "bibliographic_check": {
@@ -3052,15 +3093,26 @@
     "REF-BROWN-PETERSEN-2014": {
       "authors": "Jonathan M. Brown and Jeremy D. Petersen",
       "bibliographic_check": {
-        "checked_at": null,
-        "source": null,
-        "status": "unchecked"
+        "checked_at": "2026-12-22",
+        "source": "api.crossref.org",
+        "status": "confirmed"
       },
-      "bibliography_line": 10033,
+      "bibliography_line": 10062,
+      "copy": {
+        "found_by": "semantic_scholar",
+        "host": "ntrs.nasa.gov",
+        "license": null,
+        "provider": "ntrs.nasa.gov",
+        "url": "https://ntrs.nasa.gov/api/citations/20140017813/downloads/20140017813.pdf",
+        "version": "green"
+      },
+      "file": "pdf/brown-petersen-2014.pdf",
       "identifiers": {
+        "doi": "10.2514/6.2014-4304",
         "url": "https://ntrs.nasa.gov/citations/20140017813"
       },
       "kind": "article",
+      "open_access": "green",
       "title": "Applying dynamical systems theory to optimize libration point orbit stationkeeping maneuvers for WIND",
       "year": 2014
     },
@@ -6214,6 +6266,22 @@
       "title": "IEEE Transactions on Computers",
       "year": 1976
     },
+    "REF-DUNHAM-ROBERTS-2001": {
+      "authors": "David W. Dunham and Craig E. Roberts",
+      "bibliographic_check": {
+        "checked_at": "2026-12-22",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 10129,
+      "identifiers": {
+        "doi": "10.1007/bf03546340"
+      },
+      "kind": "article",
+      "open_access": null,
+      "title": "Stationkeeping techniques for libration-point satellites",
+      "year": 2001
+    },
     "REF-DUNN-1964": {
       "authors": "Olive Jean Dunn",
       "bibliographic_check": {
@@ -8778,6 +8846,31 @@
       "title": "nortest: Tests for Normality",
       "year": 2015
     },
+    "REF-GUSTAFSON-SCHEERES-2009": {
+      "authors": "Eric D. Gustafson and Daniel J. Scheeres",
+      "bibliographic_check": {
+        "checked_at": "2026-12-22",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 10083,
+      "copy": {
+        "found_by": "semantic_scholar",
+        "host": "hdl.handle.net",
+        "license": null,
+        "provider": "hdl.handle.net",
+        "url": "https://hdl.handle.net/2027.42/77040",
+        "version": "green"
+      },
+      "file": "pdf/gustafson-scheeres-2009.pdf",
+      "identifiers": {
+        "doi": "10.2514/1.38570"
+      },
+      "kind": "article",
+      "open_access": "green",
+      "title": "Optimal timing of control-law updates for unstable systems with continuous control",
+      "year": 2009
+    },
     "REF-GUYADER-HENGARTNER-MATZNER-LOBER-2011": {
       "authors": "Arnaud Guyader, Nicolas Hengartner, and Eric Matzner-Løber",
       "bibliographic_check": {
@@ -10445,6 +10538,35 @@
       "title": "Two-Sided Tolerance Limits for Normal Populations - Some Improvements",
       "year": 1969
     },
+    "REF-HOWELL-PERNICKA-1993": {
+      "authors": "K. C. Howell and H. J. Pernicka",
+      "bibliographic_check": {
+        "checked_at": "2026-12-22",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 10104,
+      "identifiers": {
+        "doi": "10.2514/3.11440"
+      },
+      "kind": "article",
+      "open_access": "closed",
+      "title": "Station-keeping method for libration point trajectories",
+      "year": 1993
+    },
+    "REF-HSIAO-SCHEERES-2002": {
+      "authors": "F. Y. Hsiao and D. J. Scheeres",
+      "bibliographic_check": {
+        "checked_at": null,
+        "source": null,
+        "status": "unchecked"
+      },
+      "bibliography_line": 10153,
+      "identifiers": {},
+      "kind": "article",
+      "title": "The dynamics of formation flight about a stable trajectory",
+      "year": 2002
+    },
     "REF-HUAN-MARZOUK-2013": {
       "authors": "Xun Huan and Youssef M. Marzouk",
       "bibliographic_check": {
@@ -11112,6 +11234,22 @@
       "sha256": "84aa3a0788db7c397c60386348535d6f1363fbb458ea201b2c3cf72f407f30a8",
       "title": "On a Formula for the Product-Moment Coefficient of any Order of a Normal Frequency Distribution in any Number of Variables",
       "year": 1918
+    },
+    "REF-JACK-ZERVOS-2006": {
+      "authors": "Andrew Jack and Mihail Zervos",
+      "bibliographic_check": {
+        "checked_at": "2026-12-22",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 10207,
+      "identifiers": {
+        "doi": "10.1007/s00245-005-0853-y"
+      },
+      "kind": "article",
+      "open_access": "closed",
+      "title": "Impulse control of one-dimensional Itô diffusions with an expected and a pathwise ergodic criterion",
+      "year": 2006
     },
     "REF-JAIN-CHLAMTAC-1985": {
       "authors": "Raj Jain and Imrich Chlamtac",
@@ -11941,6 +12079,22 @@
       "kind": "book",
       "title": "The IAU Resolutions on Astronomical Reference Systems, Time Scales, and Earth Rotation Models: Explanation and Implementation",
       "year": 2005
+    },
+    "REF-KARATZAS-1983": {
+      "authors": "Ioannis Karatzas",
+      "bibliographic_check": {
+        "checked_at": "2026-12-22",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 10160,
+      "identifiers": {
+        "doi": "10.2307/1426435"
+      },
+      "kind": "article",
+      "open_access": "closed",
+      "title": "A class of singular stochastic control problems",
+      "year": 1983
     },
     "REF-KARLGAARD-KUTTY-SCHOENENBERGER-MUNK-2014": {
       "authors": "Christopher D. Karlgaard, Prasad Kutty, Mark Schoenenberger, and Michael M. Munk",
@@ -15285,6 +15439,56 @@
       "kind": "book",
       "title": "Structural Reliability Analysis and Prediction",
       "year": 2018
+    },
+    "REF-MENALDI-ROBIN-2013": {
+      "authors": "J. L. Menaldi and M. Robin",
+      "bibliographic_check": {
+        "checked_at": "2026-12-22",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 10184,
+      "copy": {
+        "found_by": "semantic_scholar",
+        "host": "digitalcommons.wayne.edu",
+        "license": null,
+        "provider": "digitalcommons.wayne.edu",
+        "url": "https://digitalcommons.wayne.edu/cgi/viewcontent.cgi?article=1076&context=mathfrp",
+        "version": "green"
+      },
+      "file": "pdf/menaldi-robin-2013.pdf",
+      "identifiers": {
+        "doi": "10.1080/17442508.2013.795569"
+      },
+      "kind": "article",
+      "open_access": "green",
+      "title": "Singular ergodic control for multidimensional Gaussian-Poisson processes",
+      "year": 2013
+    },
+    "REF-MENALDI-ROBIN-TAKSAR-1992": {
+      "authors": "J. L. Menaldi, M. Robin, and M. I. Taksar",
+      "bibliographic_check": {
+        "checked_at": "2026-12-22",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 10176,
+      "copy": {
+        "found_by": "semantic_scholar",
+        "host": "digitalcommons.wayne.edu",
+        "license": null,
+        "provider": "digitalcommons.wayne.edu",
+        "url": "https://digitalcommons.wayne.edu/cgi/viewcontent.cgi?article=1079&context=mathfrp",
+        "version": "green"
+      },
+      "file": "pdf/menaldi-robin-taksar-1992.pdf",
+      "identifiers": {
+        "doi": "10.1007/bf01211978"
+      },
+      "kind": "article",
+      "open_access": "green",
+      "title": "Singular ergodic control for multidimensional Gaussian processes",
+      "year": 1992
     },
     "REF-METAFOR-SOURCE-5-2-1": {
       "authors": "R source of the metafor package, version 5.2-1 (GPL >= 2), file `R/rma.uni.r` of the CRAN mirror   read as text only (never run): lines 1467-1485 (HS and HSk), 1487-1494 (HE), 1499-1509 (DL), 1654-1672 (SJ), 1725-1740 (PM), 1785-1817 (ML and REML scoring), 1787-1830 (EB scoring loop, step at 1819-1821) and 1922-1944 (standard errors of HS, HSk and EB) of the local copy `rma.uni.R`. Cited for the definitions of the heterogeneity estimators; the source of the 2010 paper's estimators",
@@ -19220,7 +19424,7 @@
     "REF-RENAULT-SCHEERES-2002": {
       "authors": "C. A. Renault and D. J. Scheeres",
       "bibliographic_check": {
-        "checked_at": "2026-12-21",
+        "checked_at": "2026-12-22",
         "source": "api.crossref.org",
         "status": "confirmed"
       },
@@ -19232,6 +19436,22 @@
       "open_access": "closed",
       "title": "Optimal placement of statistical maneuvers in an unstable orbital environment",
       "year": 2002
+    },
+    "REF-RENAULT-SCHEERES-2003": {
+      "authors": "C. A. Renault and D. J. Scheeres",
+      "bibliographic_check": {
+        "checked_at": "2026-12-22",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 10073,
+      "identifiers": {
+        "doi": "10.2514/2.5110"
+      },
+      "kind": "article",
+      "open_access": "closed",
+      "title": "Statistical analysis of control maneuvers in unstable orbital environments",
+      "year": 2003
     },
     "REF-REZENDE-MOHAMED-2015": {
       "authors": "Danilo Jimenez Rezende and Shakir Mohamed",
@@ -19531,6 +19751,22 @@
       "title": "Conditional Value-at-Risk for General Loss Distributions",
       "year": 2002
     },
+    "REF-ROCKAFELLAR-WETS-1976": {
+      "authors": "R. T. Rockafellar and R. J.-B. Wets",
+      "bibliographic_check": {
+        "checked_at": "2026-12-22",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 10223,
+      "identifiers": {
+        "doi": "10.1007/bfb0120750"
+      },
+      "kind": "article",
+      "open_access": "closed",
+      "title": "Nonanticipativity and L1-martingales in stochastic optimization problems",
+      "year": 1976
+    },
     "REF-RODRIGUEZ-WOHLBERG-2009": {
       "authors": "Paul Rodriguez and Brendt Wohlberg",
       "bibliographic_check": {
@@ -19546,6 +19782,22 @@
       "open_access": "closed",
       "title": "Efficient Minimization Method for a Generalized Total Variation Functional",
       "year": 2009
+    },
+    "REF-ROGERS-2007": {
+      "authors": "L. C. G. Rogers",
+      "bibliographic_check": {
+        "checked_at": "2026-12-22",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 10231,
+      "identifiers": {
+        "doi": "10.1137/050642885"
+      },
+      "kind": "article",
+      "open_access": "closed",
+      "title": "Pathwise stochastic optimal control",
+      "year": 2007
     },
     "REF-ROMANO-PATTERSON-CANDES-2019": {
       "alternates": [
@@ -20365,6 +20617,38 @@
       "title": "Accuracy of the discrete Fourier transform and the fast Fourier transform",
       "year": 1996
     },
+    "REF-SCHEERES-2003": {
+      "authors": "D. J. Scheeres",
+      "bibliographic_check": {
+        "checked_at": "2026-12-22",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 10093,
+      "identifiers": {
+        "doi": "10.1142/9789812704849_0018"
+      },
+      "kind": "article",
+      "open_access": "closed",
+      "title": "Navigation of spacecraft in unstable orbital environments",
+      "year": 2003
+    },
+    "REF-SCHEERES-2012": {
+      "authors": "Daniel J. Scheeres",
+      "bibliographic_check": {
+        "checked_at": "2026-12-22",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 10146,
+      "identifiers": {
+        "doi": "10.1007/978-3-642-03256-1"
+      },
+      "kind": "book",
+      "open_access": "closed",
+      "title": "Orbital Motion in Strongly Perturbed Environments",
+      "year": 2012
+    },
     "REF-SCHEERES-ETAL-2019-BENNU": {
       "authors": "D. J. Scheeres et al",
       "bibliographic_check": {
@@ -20379,6 +20663,22 @@
       "kind": "article",
       "title": "The dynamic geophysical environment of (101955) Bennu based on OSIRIS-REx measurements",
       "year": 2019
+    },
+    "REF-SCHEERES-HAN-HOU-2001": {
+      "authors": "D. J. Scheeres, D. Han, and Y. Hou",
+      "bibliographic_check": {
+        "checked_at": "2026-12-22",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 10121,
+      "identifiers": {
+        "doi": "10.2514/2.4749"
+      },
+      "kind": "article",
+      "open_access": "closed",
+      "title": "Influence of unstable manifolds on orbit uncertainty",
+      "year": 2001
     },
     "REF-SCHEFFE-1958": {
       "authors": "H. Scheffe",
@@ -20779,6 +21079,31 @@
       "title": "Estimates of the Regression Coefficient Based on Kendall's Tau",
       "year": 1968
     },
+    "REF-SERBAN-ETAL-2002": {
+      "authors": "Radu Serban, Wang S. Koon, Martin W. Lo, Jerrold E. Marsden, Linda R. Petzold, Shane D. Ross, and Roby S. Wilson",
+      "bibliographic_check": {
+        "checked_at": "2026-12-22",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 10137,
+      "copy": {
+        "found_by": "semantic_scholar",
+        "host": "authors.library.caltech.edu",
+        "license": null,
+        "provider": "authors.library.caltech.edu",
+        "url": "https://authors.library.caltech.edu/19937/2/LOMjpltr00-0815.pdf",
+        "version": "green"
+      },
+      "file": "pdf/serban-etal-2002.pdf",
+      "identifiers": {
+        "doi": "10.1016/s0005-1098(01)00279-5"
+      },
+      "kind": "article",
+      "open_access": "green",
+      "title": "Halo orbit mission correction maneuvers using optimal control",
+      "year": 2002
+    },
     "REF-SHAH-WILSON-GHAHRAMANI-2014": {
       "authors": "Amar Shah, Andrew Gordon Wilson, and Zoubin Ghahramani",
       "bibliographic_check": {
@@ -21043,11 +21368,11 @@
     "REF-SIMO-ETAL-1987": {
       "authors": "C. Simó, G. Gómez, J. Llibre, R. Martínez, and J. Rodríguez",
       "bibliographic_check": {
-        "checked_at": "2026-12-21",
+        "checked_at": "2026-12-22",
         "source": "api.crossref.org",
         "status": "confirmed"
       },
-      "bibliography_line": 10025,
+      "bibliography_line": 10024,
       "identifiers": {
         "doi": "10.1016/0094-5765(87)90175-5"
       },
@@ -22138,6 +22463,22 @@
       "sha256": "47a00491cc913f6ab66ec18563d96019628bd17cd5e82a5dc1ca65d0c8364de7",
       "title": "Double Exponential Formulas for Numerical Integration",
       "year": 1974
+    },
+    "REF-TAKSAR-1985": {
+      "authors": "M. I. Taksar",
+      "bibliographic_check": {
+        "checked_at": "2026-12-22",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 10168,
+      "identifiers": {
+        "doi": "10.1287/moor.10.1.63"
+      },
+      "kind": "article",
+      "open_access": "closed",
+      "title": "Average optimal singular control and a related stopping problem",
+      "year": 1985
     },
     "REF-TALTS-ETAL-2018": {
       "authors": "Sean Talts, Michael Betancourt, Daniel Simpson, Aki Vehtari, and Andrew Gelman",
@@ -23676,6 +24017,38 @@
       "sha256": "d783b1200025fbdf89b0edf718c19712c1e7acfec263a4b07a68609b4d7ac4ef",
       "title": "Estimating means of bounded random variables by betting",
       "year": 2024
+    },
+    "REF-WEERASINGHE-2002": {
+      "authors": "Ananda P. N. Weerasinghe",
+      "bibliographic_check": {
+        "checked_at": "2026-12-22",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 10192,
+      "identifiers": {
+        "doi": "10.1239/aap/1019160953"
+      },
+      "kind": "article",
+      "open_access": "closed",
+      "title": "Stationary stochastic control for Itô processes",
+      "year": 2002
+    },
+    "REF-WEERASINGHE-2007": {
+      "authors": "Ananda Weerasinghe",
+      "bibliographic_check": {
+        "checked_at": "2026-12-22",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 10199,
+      "identifiers": {
+        "doi": "10.1137/050646998"
+      },
+      "kind": "article",
+      "open_access": "closed",
+      "title": "An Abelian limit approach to a singular ergodic control problem",
+      "year": 2007
     },
     "REF-WEISS-NIST1436": {
       "authors": "M. A. Weiss, F. L. Walls, C. A. Greenhall and T. Walter",

@@ -30,7 +30,11 @@ Assumptions and validity.
     oscillations about a libration point, and damping them costs a little more.
     Station keeping with quadratic costs under noise [REF-FARQUHAR-1968],
     [REF-BREAKWELL-1973] and reflection at two barriers as the optimal form of such
-    a control [REF-ALVAREZ-2018] are known.
+    a control [REF-ALVAREZ-2018] are known. Results of ergodic singular control
+    assume Brownian motion or a stable drift [REF-KARATZAS-1983],
+    [REF-WEERASINGHE-2007]. The rule of one correction per growth time comes from
+    [REF-SCHEERES-2003]; costs and upper bounds of given rules are in
+    [REF-RENAULT-SCHEERES-2003] and [REF-GUSTAFSON-SCHEERES-2009].
 
 Units are free but must be consistent.
 
@@ -38,7 +42,9 @@ Experimental (added in 0.28).
 
 References:
     [EQ-AERO-SKFLOOR-001], [EQ-AERO-SKFLOOR-002], [EQ-AERO-SKFLOOR-003],
-    [REF-ALVAREZ-2018], [REF-FARQUHAR-1968], [REF-BREAKWELL-1973].
+    [REF-ALVAREZ-2018], [REF-FARQUHAR-1968], [REF-BREAKWELL-1973],
+    [REF-KARATZAS-1983], [REF-WEERASINGHE-2007], [REF-SCHEERES-2003],
+    [REF-RENAULT-SCHEERES-2003], [REF-GUSTAFSON-SCHEERES-2009].
 
 """
 
@@ -296,6 +302,13 @@ def least_correction_rate(
 
 
 @_equation("EQ-AERO-SKFLOOR-003")
+@_source(
+    "REF-SCHEERES-2003",
+    where="section 4.3.2, eqs. 108-115",
+    relation="adapts",
+    note="same rule with process noise instead of an error of the estimate",
+)
+@_source("REF-RENAULT-SCHEERES-2003", where=None, relation="background")
 @_scientific_method(
     "uncertis.scheduled_correction_rate",
     operation="orbit.station_keeping.scheduled_correction_rate",
@@ -311,7 +324,8 @@ def scheduled_correction_rate(
 
     Each correction removes the estimated deviation that has built up since the
     last one. The best interval is ``0.797 / l``, about 1.15 doubling times; its rate
-    is 1.52 times that of ``least_correction_rate``.
+    is 1.52 times that of ``least_correction_rate``. With an error of the estimate
+    instead of process noise the best interval is ``1 / l`` [REF-SCHEERES-2003].
 
     Args:
         growth_rate: Growth rate ``l``, positive.
@@ -332,7 +346,7 @@ def scheduled_correction_rate(
         [EQ-AERO-SKFLOOR-003].
 
     References:
-        [EQ-AERO-SKFLOOR-003].
+        [EQ-AERO-SKFLOOR-003], [REF-SCHEERES-2003], [REF-RENAULT-SCHEERES-2003].
 
     """
     rate = _positive(growth_rate, "growth_rate")

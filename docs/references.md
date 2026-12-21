@@ -9871,11 +9871,10 @@ University of Michigan Deep Blue repository. Related journal article: "Statistic
 analysis of control maneuvers in unstable orbital environments," *Journal of
 Guidance, Control, and Dynamics* 26(5), 758-769, 2003, DOI:
 [10.2514/2.5110](https://doi.org/10.2514/2.5110).
-Read as a text extraction of the conference paper (2026-12-21), in part: the
-abstract, the choice of the cost per unit time, the numerical optima and the
-conclusions. The journal article was not read. Cited for the numerical
-finding that a manoeuvre spacing near the characteristic time of the unstable
-eigenvalue is optimal; the paper ignores execution errors.
+Conference paper DOI: [10.2514/6.2002-4725](https://doi.org/10.2514/6.2002-4725).
+Read in full (2026-12-22), the journal article too ([REF-RENAULT-SCHEERES-2003]).
+Cited for the numerical finding that a manoeuvre spacing near the characteristic
+time of the unstable eigenvalue is optimal; the paper ignores execution errors.
 
 ## REF-SCHEERES-ETAL-2019-BENNU
 
@@ -10027,8 +10026,11 @@ coefficients do not depend on time.
 C. Simó, G. Gómez, J. Llibre, R. Martínez, and J. Rodríguez. "On the optimal station
 keeping control of halo orbits." *Acta Astronautica* 15(6-7), 391-397, 1987. DOI:
 [10.1016/0094-5765(87)90175-5](https://doi.org/10.1016/0094-5765%2887%2990175-5).
-Bibliographic data confirmed; only a description of the abstract was seen (2026-12-21):
-projection and gain functions from the Floquet modes of a halo orbit.
+Read in full (2026-12-22): projection and gain functions from the Floquet modes of a
+halo orbit. Section 4 decides whether a correction should wait from the growth over the
+gain, `R(t) = exp((t/T) ln lambda) / g(t)`; for the orbits studied `R` increases, so
+corrections are made at once. The simulation of section 6 corrects only above a
+threshold `UC_min` of the estimated growing component. No bound over rules.
 
 ## REF-FARRES-ETAL-2022
 
@@ -10061,9 +10063,178 @@ root mean square control.
 
 Jonathan M. Brown and Jeremy D. Petersen. "Applying dynamical systems theory to
 optimize libration point orbit stationkeeping maneuvers for WIND." 2014.
-[NTRS 20140017813](https://ntrs.nasa.gov/citations/20140017813).
-Read in part (2026-12-21): from operational experience an error of a manoeuvre doubles
-every 16 days.
+[NTRS 20140017813](https://ntrs.nasa.gov/citations/20140017813). AIAA/AAS
+Astrodynamics Specialist Conference, DOI:
+[10.2514/6.2014-4304](https://doi.org/10.2514/6.2014-4304).
+Read in part (2026-12-21) and skimmed in full (2026-12-22): from operational
+experience an error of a manoeuvre doubles every 16 days; the least single correction
+is computed along the stable direction. No bound on the fuel of a policy.
+
+## REF-RENAULT-SCHEERES-2003
+
+C. A. Renault and D. J. Scheeres. "Statistical analysis of control maneuvers in
+unstable orbital environments." *Journal of Guidance, Control, and Dynamics* 26(5),
+758-769, 2003. DOI: [10.2514/2.5110](https://doi.org/10.2514/2.5110).
+Read in full (2026-12-22). The mean size of a correction for three families of rules
+with a fixed spacing (closed form in eq. A19), an upper bound `sqrt(tr(K P K'))`
+(p. 764), about 3 m/s per month for an Earth-Moon libration orbit (p. 758); halo orbits
+are left to future work (p. 768). No lower bound over rules.
+
+## REF-GUSTAFSON-SCHEERES-2009
+
+Eric D. Gustafson and Daniel J. Scheeres. "Optimal timing of control-law updates for
+unstable systems with continuous control." *Journal of Guidance, Control, and
+Dynamics* 32(3), 878-887, 2009. DOI: [10.2514/1.38570](https://doi.org/10.2514/1.38570).
+Read in full (2026-12-22). Linear feedback that minimises the integral of `u'u` between
+updates, with all uncertainty in the state estimate; the interval is chosen for the least
+mean energy per time. The velocity change appears only as an upper bound of this rule
+(eqs. 25-28). No lower bound over rules.
+
+## REF-SCHEERES-2003
+
+D. J. Scheeres. "Navigation of spacecraft in unstable orbital environments." In
+*Libration Point Orbits and Applications*, pp. 399-438, World Scientific, 2003.
+DOI: [10.1142/9789812704849_0018](https://doi.org/10.1142/9789812704849_0018).
+Read in full (2026-12-22). Section 4.3.2: for `x'' = l^2 x` with an error of the state
+estimate and no process noise, a correction every `T` that removes the growing part has
+the mean `sqrt(2/pi) exp(l T) sqrt(l^2 sr^2 + sv^2)` (eq. 109), and the rate is least at
+`T = 1 / l` (eq. 115), one correction per growth time. Eq. 56 bounds the mean size of a
+given correction from above. No lower bound over rules.
+
+## REF-HOWELL-PERNICKA-1993
+
+K. C. Howell and H. J. Pernicka. "Station-keeping method for libration point
+trajectories." *Journal of Guidance, Control, and Dynamics* 16(1), 151-159, 1993.
+DOI: [10.2514/3.11440](https://doi.org/10.2514/3.11440).
+Read in full (2026-12-22). Corrections at tracking times minimise a weighted quadratic
+cost of the velocity change and of the deviations at future target points (eq. 3);
+weights tuned by simulation with Gaussian errors. No bound.
+
+## REF-BREAKWELL-KAMEL-RATNER-1974
+
+John V. Breakwell, Ahmed A. Kamel, and Martin J. Ratner. "Station-keeping for a
+translunar communication station." *Celestial Mechanics* 10(3), 357-373, 1974.
+DOI: [10.1007/bf01586864](https://doi.org/10.1007/bf01586864).
+Read in full (2026-12-22). Periodic linear quadratic control with a filter along a halo
+orbit; no bound on the velocity change.
+
+## REF-SCHEERES-HAN-HOU-2001
+
+D. J. Scheeres, D. Han, and Y. Hou. "Influence of unstable manifolds on orbit
+uncertainty." *Journal of Guidance, Control, and Dynamics* 24(3), 573-585, 2001.
+DOI: [10.2514/2.4749](https://doi.org/10.2514/2.4749).
+Skimmed in full (2026-12-22). Growth of the covariance of an orbit along the unstable
+manifold of a libration orbit. No bound on fuel.
+
+## REF-DUNHAM-ROBERTS-2001
+
+David W. Dunham and Craig E. Roberts. "Stationkeeping techniques for libration-point
+satellites." *The Journal of the Astronautical Sciences* 49(1), 127-144, 2001.
+DOI: [10.1007/bf03546340](https://doi.org/10.1007/bf03546340).
+Skimmed in full (2026-12-22). Review of the station keeping flown for ISEE-3, SOHO and
+ACE. No bound on fuel.
+
+## REF-SERBAN-ETAL-2002
+
+Radu Serban, Wang S. Koon, Martin W. Lo, Jerrold E. Marsden, Linda R. Petzold, Shane D.
+Ross, and Roby S. Wilson. "Halo orbit mission correction maneuvers using optimal
+control." *Automatica* 38(4), 571-583, 2002.
+DOI: [10.1016/s0005-1098(01)00279-5](https://doi.org/10.1016/s0005-1098%2801%2900279-5).
+Skimmed in full (2026-12-22). Optimal correction of the transfer to a halo orbit after a
+launch error, deterministic. No bound for station keeping.
+
+## REF-SCHEERES-2012
+
+Daniel J. Scheeres. *Orbital Motion in Strongly Perturbed Environments*. Springer, 2012.
+DOI: [10.1007/978-3-642-03256-1](https://doi.org/10.1007/978-3-642-03256-1).
+Contents searched and chapter 11 read (2026-12-22): hovering near an asteroid with a dead
+band, deterministic; the statistical control of the hovering point is left out (p. 258).
+
+## REF-HSIAO-SCHEERES-2002
+
+F. Y. Hsiao and D. J. Scheeres. "The dynamics of formation flight about a stable
+trajectory." AAS/AIAA Space Flight Mechanics Meeting, paper AAS 02-189, 2002.
+Skimmed in full (2026-12-22). A halo orbit made stable by continuous feedback and the
+relative motion of a formation about it. No bound on fuel.
+
+## REF-KARATZAS-1983
+
+Ioannis Karatzas. "A class of singular stochastic control problems." *Advances in
+Applied Probability* 15(2), 225-254, 1983.
+DOI: [10.2307/1426435](https://doi.org/10.2307/1426435).
+Setting and assumptions read (2026-12-22): singular control of Brownian motion with a
+quadratic running cost.
+
+## REF-TAKSAR-1985
+
+M. I. Taksar. "Average optimal singular control and a related stopping problem."
+*Mathematics of Operations Research* 10(1), 63-81, 1985.
+DOI: [10.1287/moor.10.1.63](https://doi.org/10.1287/moor.10.1.63).
+First pages read from the scan (2026-12-22): Brownian motion with a constant drift and a
+holding cost that may be infinite outside an interval; long-run average cost.
+
+## REF-MENALDI-ROBIN-TAKSAR-1992
+
+J. L. Menaldi, M. Robin, and M. I. Taksar. "Singular ergodic control for
+multidimensional Gaussian processes." *Mathematics of Control, Signals, and Systems*
+5(1), 93-114, 1992. DOI: [10.1007/bf01211978](https://doi.org/10.1007/bf01211978).
+Setting and assumptions read (2026-12-22): linear drift `g + f y` in several dimensions
+with `f` a stable matrix (condition 2.2).
+
+## REF-MENALDI-ROBIN-2013
+
+J. L. Menaldi and M. Robin. "Singular ergodic control for multidimensional
+Gaussian-Poisson processes." *Stochastics* 85(4), 682-691, 2013.
+DOI: [10.1080/17442508.2013.795569](https://doi.org/10.1080/17442508.2013.795569).
+Setting and assumptions read (2026-12-22): as Menaldi, Robin and Taksar 1992 with jumps;
+the drift matrix is stable (condition 8).
+
+## REF-WEERASINGHE-2002
+
+Ananda P. N. Weerasinghe. "Stationary stochastic control for Itô processes." *Advances
+in Applied Probability* 34(1), 128-140, 2002.
+DOI: [10.1239/aap/1019160953](https://doi.org/10.1239/aap/1019160953).
+Bibliographic data confirmed (Crossref, 2026-12-22); not read.
+
+## REF-WEERASINGHE-2007
+
+Ananda Weerasinghe. "An Abelian limit approach to a singular ergodic control problem."
+*SIAM Journal on Control and Optimization* 46(2), 714-737, 2007.
+DOI: [10.1137/050646998](https://doi.org/10.1137/050646998).
+Setting and assumptions read (2026-12-22): a one-dimensional diffusion with a stable
+drift, `x mu(x) < 0` (condition 1.6).
+
+## REF-JACK-ZERVOS-2006
+
+Andrew Jack and Mihail Zervos. "Impulse control of one-dimensional Itô diffusions with an
+expected and a pathwise ergodic criterion." *Applied Mathematics and Optimization*
+54(1), 71-93, 2006. DOI: [10.1007/s00245-005-0853-y](https://doi.org/10.1007/s00245-005-0853-y).
+Setting and assumptions read (2026-12-22): a general drift, but a running cost that grows
+at least linearly.
+
+## REF-BISMUT-1973
+
+Jean-Michel Bismut. "Conjugate convex functions in optimal stochastic control."
+*Journal of Mathematical Analysis and Applications* 44(2), 384-404, 1973.
+DOI: [10.1016/0022-247x(73)90066-8](https://doi.org/10.1016/0022-247x%2873%2990066-8).
+Introduction, setting and main statements read (2026-12-22): convex duality with
+martingale multipliers on a finite horizon.
+
+## REF-ROCKAFELLAR-WETS-1976
+
+R. T. Rockafellar and R. J.-B. Wets. "Nonanticipativity and L1-martingales in stochastic
+optimization problems." *Mathematical Programming Studies* 6, 170-187, 1976.
+DOI: [10.1007/bfb0120750](https://doi.org/10.1007/bfb0120750).
+Introduction, setting and main statements read (2026-12-22): multipliers of
+nonanticipativity on a finite horizon.
+
+## REF-ROGERS-2007
+
+L. C. G. Rogers. "Pathwise stochastic optimal control." *SIAM Journal on Control and
+Optimization* 46(3), 1116-1132, 2007.
+DOI: [10.1137/050642885](https://doi.org/10.1137/050642885).
+Introduction, setting and main statements read (2026-12-22): pathwise duals in discrete
+time with a finite horizon or discounting. None of these three treats a long-run mean.
 
 ## REF-HAO-2026
 

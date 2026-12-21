@@ -33,7 +33,7 @@ Experimental (added in 0.28).
 
 References:
     [EQ-AERO-SKBOUND-001], [EQ-AERO-SKBOUND-002], [EQ-AERO-SKBOUND-003],
-    [REF-ALVAREZ-2018].
+    [REF-ALVAREZ-2018], [REF-SIMO-ETAL-1987].
 
 """
 
@@ -130,6 +130,12 @@ def _least_total(prices: Sequence[float], widths: Sequence[float]) -> float:
 
 
 @_equation("EQ-AERO-SKBOUND-001")
+@_source(
+    "REF-SIMO-ETAL-1987",
+    where="section 4",
+    relation="background",
+    note="deterministic form of the deferral of corrections",
+)
 @_scientific_method(
     "uncertis.orbit_correction_bounds",
     operation="orbit.station_keeping.orbit_correction_bounds",
@@ -184,7 +190,7 @@ def orbit_correction_bounds(
         [EQ-AERO-SKBOUND-001].
 
     References:
-        [EQ-AERO-SKBOUND-001].
+        [EQ-AERO-SKBOUND-001], [REF-SIMO-ETAL-1987].
 
     """
     if isinstance(steps, bool) or not isinstance(steps, int) or steps < 1:

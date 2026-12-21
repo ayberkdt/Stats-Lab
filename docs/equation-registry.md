@@ -34411,7 +34411,7 @@ Inputs `theta = (h_b, gamma_b, V_b, s_h, rho_pop, s_T[mat], s_L[mat], s_eps[mat]
 - Domain: `dz = l z dt + s dW + c dU` with `l, s, c > 0`; `U` the velocity change in the direction of the largest effect `c`; `D(x) = exp(-x^2) int_0^x exp(u^2) du` the Dawson function; rules with `E|z_T| / T -> 0`.
 - Meaning: `f` is the mean velocity change per unit time. Only reflection at the band `a = beta s / sqrt(l)` attains the bound among symmetric bands, and there `f = l a / c`. `c` is the length of the velocity part of the left eigenvector whose product with the growing direction of unit position is one; it is `1 / (2 l)` for `x'' = l^2 x`.
 - Code: `engineering.aerospace.station_keeping_floor.least_correction_rate`.
-- Source: derived here; the calculus is proved in Lean (`exists_edge`, `dawson_lt`, `slope_abs_le`, `slope_generator`, `band_ge`), the step by Ito's formula is written out in ADR-0608. Reflection at two barriers as the best control for a class of diffusions is known [REF-ALVAREZ-2018]; the closed form for station keeping was not found in the sources read (literature verification incomplete).
+- Source: derived here; the calculus is proved in Lean (`exists_edge`, `dawson_lt`, `slope_abs_le`, `slope_generator`, `band_ge`), the step by Ito's formula is written out in ADR-0608. Reflection at two barriers as the best control for a class of diffusions is known [REF-ALVAREZ-2018]; the closed form for station keeping was not found in the sources read (literature verification incomplete). Ergodic singular control assumes Brownian motion or a stable drift [REF-KARATZAS-1983], [REF-TAKSAR-1985], [REF-WEERASINGHE-2007], [REF-MENALDI-ROBIN-TAKSAR-1992], which excludes the outward drift here. The station-keeping sources give costs or upper bounds of given rules only [REF-RENAULT-SCHEERES-2003], [REF-GUSTAFSON-SCHEERES-2009].
 
 ### EQ-AERO-SKFLOOR-003 — Corrections to zero on a schedule
 
@@ -34420,7 +34420,7 @@ Inputs `theta = (h_b, gamma_b, V_b, s_h, rho_pop, s_T[mat], s_L[mat], s_eps[mat]
 - Domain: as [EQ-AERO-SKFLOOR-002]; the estimate is set to zero after every time `T`.
 - Meaning: the mean absolute value of a normal variable over the interval. The best interval is `0.79681 / l` with `f = 1.40216 s sqrt(l) / c`, 1.517 times the least fuel.
 - Code: `engineering.aerospace.station_keeping_floor.scheduled_correction_rate`.
-- Source: derived here from the variance of a linear process; compare [EQ-AERO-CORR-002].
+- Source: derived here from the variance of a linear process; compare [EQ-AERO-CORR-002]. The same rule with an error of the state estimate and no process noise is least at `T = 1 / l` [REF-SCHEERES-2003], eq. 115, the rule of one correction per growth time; numerical optima near that spacing are in [REF-RENAULT-SCHEERES-2002] and [REF-RENAULT-SCHEERES-2003].
 
 ### EQ-AERO-SKBOUND-001 — Bounds of the fuel along a periodic orbit
 
@@ -34429,7 +34429,7 @@ Inputs `theta = (h_b, gamma_b, V_b, s_h, rho_pop, s_T[mat], s_L[mat], s_eps[mat]
 - Domain: `dz = l z dt + s dW + c dU` with coefficients of period `P` and a positive integral of `l`; `h` the positive periodic solution; `C(t) = sup_{u >= t} c(u) exp(-int_t^u l)`; `b = 0.92414`, `V = 0.60763`; rules with `E|z_T| / T -> 0`.
 - Meaning: `f` is the least mean velocity change per unit time. `L_j(m)` are the lengths, on the clock `s^2 / (2 h) dt`, of the intervals where `sqrt(2 h) / C > m`; where this holds everywhere the term is `b` times the whole length. The upper bound is attained by corrections to `|z| = b sqrt(2 h)`, each made at the later time of largest effect. The ratio of the bounds is below 2.92.
 - Code: `engineering.aerospace.station_keeping_bounds.orbit_correction_bounds`.
-- Source: derived in ADR-0609; the normal form and the inequalities are proved in Lean (`scaled_mode`, `clock_total`, `dual_ge`, `envelope_lag`, `envelope_bounds`); the steps by Ito's formula and the deferral are written arguments. Not found in the sources read (literature verification incomplete).
+- Source: derived in ADR-0609; the normal form and the inequalities are proved in Lean (`scaled_mode`, `clock_total`, `dual_ge`, `envelope_lag`, `envelope_bounds`); the steps by Ito's formula and the deferral are written arguments. The deterministic form of the deferral, the growth over the gain, is in [REF-SIMO-ETAL-1987], section 4. The floor was not found in the sources read (literature verification incomplete).
 
 ### EQ-AERO-SKBOUND-002 — Least fuel for a given accuracy
 
@@ -34456,7 +34456,7 @@ Inputs `theta = (h_b, gamma_b, V_b, s_h, rho_pop, s_T[mat], s_L[mat], s_eps[mat]
 - Domain: `T` the clock of [EQ-AERO-SKBOUND-001] with the length `P` in time of a period, `x` the scaled deviation, `p = sqrt(2 h) / C` its price; drift `a` and noise `r` between given ends, one for exact coefficients; `F` even in `x` and periodic in `T`; rules with `E|z_T| / T -> 0`.
 - Meaning: `q` is piecewise quadratic in `T` and `x`, so the inequalities are signs of polynomials, checked by their Bernstein coefficients in rational arithmetic. The search for `q` need not be trusted.
 - Code: `engineering.aerospace.station_keeping_certificate.certified_fuel_floor`, `certified_fuel_ceiling`, `enclose_scaled_orbit`.
-- Source: derived in ADR-0611; the algebra is proved in Lean (`push_le`, `floor_of_balance`, `ceiling_of_balance`, `long_run`, `bernstein_two`, `bernstein_three`, `interval_gain`), the step by Ito's formula is a written argument. A dual feasible point of the linear programme of singular control [REF-KURTZ-STOCKBRIDGE-2017], here for periodic coefficients.
+- Source: derived in ADR-0611; the algebra is proved in Lean (`push_le`, `floor_of_balance`, `ceiling_of_balance`, `long_run`, `bernstein_two`, `bernstein_three`, `interval_gain`), the step by Ito's formula is a written argument. A dual feasible point of the linear programme of singular control [REF-KURTZ-STOCKBRIDGE-2017], here for periodic coefficients. Convex duals of stochastic control on a finite horizon or with discounting: [REF-BISMUT-1973], [REF-ROCKAFELLAR-WETS-1976], [REF-ROGERS-2007].
 
 ### EQ-AERO-SKCERT-002 — Least fuel of a mission of finite length
 
@@ -34474,7 +34474,7 @@ Inputs `theta = (h_b, gamma_b, V_b, s_h, rho_pop, s_T[mat], s_L[mat], s_eps[mat]
 - Domain: constant coefficients in scaled units, `D` the Dawson function, impulses `m / u` and costs `k / u` in units of `u = s / (sqrt(l) c)`, cost per growth time `1 / l`; with both limits the wider of the two windows.
 - Meaning: wait for the trigger `B`, correct to the target `a > 0`. The denominator is the mean time between corrections. For small limits the cost exceeds the floor of [EQ-AERO-SKFLOOR-002] by the factors `1 + m^2 / 12` and `1 + (3 k / 4)^(2/3)`.
 - Code: `engineering.aerospace.station_keeping_impulses.limited_correction_rate`.
-- Source: derived in ADR-0611; the inequalities are proved in Lean (`level`, `most_above`, `window_least`, `fixed_least`, `outer_gain`). Trigger and target are the known form of the best impulse control with a fixed cost; the window for a smallest impulse was not found in the sources read (literature verification incomplete).
+- Source: derived in ADR-0611; the inequalities are proved in Lean (`level`, `most_above`, `window_least`, `fixed_least`, `outer_gain`). Trigger and target are the known form of the best impulse control with a fixed cost [REF-JACK-ZERVOS-2006], there with a running cost; a threshold on the estimated growing component is used in [REF-SIMO-ETAL-1987]; the window for a smallest impulse was not found in the sources read (literature verification incomplete).
 
 ### EQ-AERO-SKFIX-001 — Fuel bounds for corrections after fixes at given times
 

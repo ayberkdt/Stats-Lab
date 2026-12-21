@@ -70,16 +70,17 @@ Known: see stage 1.
   constant coefficients is a linear programme over occupation measures. The certified bound
   of stage 4 is a restriction of the dual programme with the phase as a further state.
   The paper treats models that do not depend on time.
-- Simo and co-workers [REF-SIMO-ETAL-1987] use Floquet modes and gain functions for the
-  place of a correction; only the abstract was read. Farres and co-workers
+- Simo and co-workers [REF-SIMO-ETAL-1987], read in full on 22 December 2026, use Floquet
+  modes and gain functions for the place of a correction. Farres and co-workers
   [REF-FARRES-ETAL-2022] compare the direction and the size of corrections along
   halo orbits. Neither states a bound for a random deviation in the parts read.
 - Vega, Manchester and Lo (arXiv 2405.20458) and a study of near-rectilinear orbits
   (arXiv 2512.01182) optimise or compare the places of corrections numerically. The second
   reports that the region near the closest approach is avoided because it amplifies errors.
   Stage 6 agrees.
-- Weerasinghe (2007) and Stockbridge (2005) were confirmed bibliographically only; no open copy
-  was found. Kurtz and Stockbridge (2001) and Saarinen and Lempa (arXiv 1909.05047) were
+- Weerasinghe (2007) requires a stable drift (setting and assumptions read on 22 December
+  2026, FINAL_NOVELTY_AUDIT.md). Stockbridge (2005) was confirmed bibliographically only; no
+  open copy was found. Kurtz and Stockbridge (2001) and Saarinen and Lempa (arXiv 1909.05047) were
   not read beyond the title page.
 - Three searches for singular control with periodic coefficients and an average cost, and
   for a lower bound of station-keeping fuel under navigation errors, found neither.
