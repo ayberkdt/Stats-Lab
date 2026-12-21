@@ -24,7 +24,10 @@ that only takes energy out, no point outside a rotating body can be held
 without a position gain [EQ-AERO-HOVER-002].
 
 The statements are proved in Lean
-(``formal/StatsLabFormal/VelocityHold.lean``).
+(``formal/StatsLabFormal/VelocityHold.lean``). For symmetric matrices the best rate
+is due to [REF-FREITAS-LANCASTER-1999]. A rule that changes with time is not
+bound by the determinant; see
+:mod:`uncertis.engineering.aerospace.velocity_targeting`.
 
 Assumptions and validity.
     Those of :mod:`uncertis.engineering.aerospace.hover_gain` except the one on
@@ -41,7 +44,8 @@ Experimental (added in 0.28).
 
 References:
     [EQ-AERO-VHOLD-001], [EQ-AERO-VHOLD-002], [EQ-AERO-HOVER-001],
-    [REF-UDWADIA-2020].
+    [REF-UDWADIA-2020],
+    [REF-FREITAS-LANCASTER-1999].
 
 """
 

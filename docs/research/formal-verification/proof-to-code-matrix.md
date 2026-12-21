@@ -32,24 +32,24 @@ matrix stale until it is regenerated.
 
 ## Summary
 
-111 rows over 39 Lean files. 37 rows list no independent test (9 of them have a consumer).
+114 rows over 40 Lean files. 37 rows list no independent test (9 of them have a consumer).
 
 | Relation | Rows |
 |---|---|
 | same formula evaluated in floating point | 31 |
-| algebraic identity behind the implementation | 41 |
+| algebraic identity behind the implementation | 44 |
 | property of the stored constants | 4 |
 | bound used in documentation only | 7 |
 | no consumer | 28 |
 
 | Gap | Rows |
 |---|---|
-| real arithmetic, not floating point | 108 |
+| real arithmetic, not floating point | 111 |
 | approximation or truncation not covered | 16 |
 | algorithm convergence not covered | 3 |
 | model validity not covered | 27 |
 | hypothesis not checked at run time | 8 |
-| statement narrower than the documented claim | 17 |
+| statement narrower than the documented claim | 18 |
 | none identified | 2 |
 
 | Lean file | Rows | `sorry` or `admit` outside comments |
@@ -91,6 +91,7 @@ matrix stale until it is regenerated.
 | `SuccessRun.lean` | 4 | no |
 | `TwoBodyConservation.lean` | 5 | no |
 | `VelocityHold.lean` | 4 | no |
+| `VelocityTargeting.lean` | 3 | no |
 | `VirialKepler.lean` | 1 | no |
 | `WishartExcess.lean` | 1 | no |
 
@@ -387,6 +388,14 @@ matrix stale until it is regenerated.
 | `VelocityHold.assign`<br>`VelocityHold.assign_diagonal`<br>`VelocityHold.fastest`<br>(in axiom audit: 3 of 3)<br>ADR-0605 | For a symmetric 3 x 3 matrix S that is regular and not a multiple of the identity, some real C gives every monic real sextic with constant term det S as det(z^2 + z C + S).<br><br>Note: The code uses the same construction with a free diagonal entry and rescaled axes; that choice is not in Lean. | - S is symmetric<br>- det S != 0<br>- S is not a multiple of the identity | `velocity_hold_feedback`<br>`src/uncertis/engineering/aerospace/velocity_hold.py`<br>EQ-AERO-VHOLD-001<br>Relation: algebraic identity behind the implementation. | `test_aerospace_velocity_hold.py::FeedbackTests.test_slowest_mode_has_the_requested_rate` | - real arithmetic, not floating point<br>- statement narrower than the documented claim |
 | `VelocityHold.gain_gt`<br>`VelocityHold.gain_attained`<br>(in axiom audit: 2 of 2)<br>ADR-0605 | If det(-H) < 0 < det(K - H), some direction is stretched more by K than by H.<br><br>Note: gain_attained gives the determinant for a gain along one eigenvector of H. | - H and K are real and square | `one_axis_position_gain`<br>`src/uncertis/engineering/aerospace/velocity_hold.py`<br>EQ-AERO-VHOLD-002<br>Relation: algebraic identity behind the implementation. | `test_aerospace_velocity_hold.py::PositionGainTests.test_smaller_gains_leave_a_growing_mode` | - real arithmetic, not floating point |
 | `VelocityHold.sphere_det`<br>`VelocityHold.trace_sq`<br>(in axiom audit: 2 of 2)<br>ADR-0605 | Determinant of the effective force Jacobian for a point carried round by a rotating sphere. | - s^2 + c^2 = 1 | `velocity_hold_limit`<br>`src/uncertis/engineering/aerospace/velocity_hold.py`<br>EQ-AERO-VHOLD-001<br>Relation: algebraic identity behind the implementation. | `test_aerospace_velocity_hold.py::LimitTests.test_rotating_sphere` | - real arithmetic, not floating point |
+
+## VelocityTargeting.lean
+
+| Theorem | Claim | Hypotheses | Consumer | Tests | Gaps |
+|---|---|---|---|---|---|
+| `VelocityTargeting.two_coasts`<br>(in axiom audit: 1 of 1)<br>ADR-0607 | After a coast from rest the impulse matrix makes the next coast end at zero position deviation. | - det C_1 != 0<br>- det B_2 != 0<br>- zero velocity deviation at the start | `velocity_only_correction`<br>`src/uncertis/engineering/aerospace/velocity_targeting.py`<br>EQ-AERO-VTARGET-001<br>Relation: algebraic identity behind the implementation. | `test_aerospace_velocity_targeting.py::CorrectionTests.test_random_fields_with_and_without_a_constant_gain` | - real arithmetic, not floating point |
+| `VelocityTargeting.holdable_iff`<br>`VelocityTargeting.coast_invertible`<br>`VelocityTargeting.constant_deviation`<br>(in axiom audit: 3 of 3)<br>ADR-0607 | The rule exists after all short coasts exactly when det H is not zero.<br><br>Note: The second hypothesis follows from constant_deviation and the uniqueness of solutions, which is not in the file. | - B and C are zero at time zero with derivatives I and H<br>- H x = 0 implies C(t) x = 0 | `velocity_only_correction`<br>`src/uncertis/engineering/aerospace/velocity_targeting.py`<br>EQ-AERO-VTARGET-001<br>Relation: algebraic identity behind the implementation. | `test_aerospace_velocity_targeting.py::CorrectionTests.test_unseen_deviation_is_refused` | - real arithmetic, not floating point<br>- statement narrower than the documented claim |
+| `VelocityTargeting.error_ge`<br>`VelocityTargeting.error_eq`<br>`VelocityTargeting.axis_errors`<br>(in axiom audit: 3 of 3)<br>ADR-0607 | The mean square position error of the rule with equal coasts along one unstable axis is at least (5 + 4 sqrt 2) / k^2 times that of the velocity. | - k > 0<br>- s = sinh(k t) > 0 | `velocity_only_hold_error`<br>`src/uncertis/engineering/aerospace/velocity_targeting.py`<br>EQ-AERO-VTARGET-002<br>Relation: algebraic identity behind the implementation. | `test_aerospace_velocity_targeting.py::HoldErrorTests.test_no_coast_time_beats_the_best_one` | - real arithmetic, not floating point |
 
 ## VirialKepler.lean
 

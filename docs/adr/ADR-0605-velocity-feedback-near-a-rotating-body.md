@@ -33,9 +33,12 @@ The proofs are in `formal/StatsLabFormal/VelocityHold.lean`.
 Classical: an odd number of unstable directions cannot be held by velocity
 terms. Kelvin, Tait and Chetaev treat gyroscopic stabilisation without damping and
 its loss when damping is added; here the velocity term is unrestricted. Known
-for generic systems: an even number can be held [REF-UDWADIA-2020]. The exact
-fastest rate, the assignment of all modes for a given stiffness and the bound on
-the position gain are potentially novel; literature verification is incomplete.
+for generic systems: an even number can be held [REF-UDWADIA-2020]. For
+symmetric matrices the best rate of decay and its attainment are due to Freitas
+and Lancaster [REF-FREITAS-LANCASTER-1999], of whom only the abstract was read;
+the first version of this record missed that. The assignment of all modes for a
+given stiffness and the bound on the position gain are potentially novel;
+literature verification is incomplete.
 
 ## Consequences
 

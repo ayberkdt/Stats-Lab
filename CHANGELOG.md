@@ -14,6 +14,17 @@ evaluations of a model it does not own. Each records in its decision record whic
 sources were opened and which were confirmed bibliographically only, with
 the mathematics re-derived.
 
+### Added (return with velocity measurements alone, ADR-0607)
+
+- `engineering.aerospace.velocity_targeting` (experimental): the impulse between two
+  coasts that removes a position deviation seen only in the velocity
+  (`velocity_only_correction`), and the least position error of the rule with equal
+  coasts along one unstable axis (`velocity_only_hold_error`). It holds points that no
+  constant velocity gain can hold. Proved in Lean
+  (`formal/StatsLabFormal/VelocityTargeting.lean`).
+- `benchmarks/velocity_targeting.py` holds the Earth-Moon libration points and a
+  halo orbit with velocity measurements alone.
+
 ### Added (velocity feedback and real conjunction messages, ADR-0605, ADR-0606)
 
 - `engineering.aerospace.velocity_hold` (experimental): the fastest decay rate that

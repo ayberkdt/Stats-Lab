@@ -30,6 +30,7 @@ numerical check: `docs/research/formal-verification/README.md`.
 | `StatsLabFormal/NonlinearMeasurement.lean` | 0602 | a measurement with a remainder of mean square `b²` is guaranteed to help iff `b` is below the prior deviation, whatever the noise; the minimax gain and its value |
 | `StatsLabFormal/AvoidanceTiming.lean`, `HoverGain.lean` | 0603, 0604 | best time of a single avoidance manoeuvre, where the required miss distance grows like the square root of the time left; trace of the position gain needed to hover at a decay rate `σ`, at least `tr H + 3σ²` |
 | `StatsLabFormal/VelocityHold.lean` | 0605 | velocity feedback can hold a point exactly when `det (K - H) > 0`, at most at the rate `det (K - H)^(1/6)`, which is attained; smallest position gain otherwise |
+| `StatsLabFormal/VelocityTargeting.lean` | 0607 | stop, coast, throw, coast removes a deviation seen only in the velocity; possible for short coasts exactly when `det H != 0`; least error along one axis for equal coasts |
 | `AxiomAudit.lean` | — | `#print axioms` of the main theorems |
 
 ## Checking

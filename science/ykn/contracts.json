@@ -419729,5 +419729,317 @@
       },
       "x_review": "model_reviewed"
     }
+  },
+  "uncertis.velocity_only_correction": {
+    "public_symbol": "uncertis.engineering.aerospace.velocity_only_correction",
+    "dependency_files": [],
+    "spec": {
+      "revision": 1,
+      "summary": "Returns the impulse between two coasts that removes a position deviation seen only in the velocity, with the effect of the measurement errors.",
+      "inputs": [
+        {
+          "name": "first",
+          "semantic": "orbit.hovering.first_transition",
+          "shape": [
+            6,
+            6
+          ]
+        },
+        {
+          "name": "second",
+          "semantic": "orbit.hovering.second_transition",
+          "shape": [
+            6,
+            6
+          ]
+        }
+      ],
+      "outputs": [
+        {
+          "name": "correction",
+          "semantic": "orbit.hovering.velocity_only_correction",
+          "shape": []
+        }
+      ],
+      "conditions": [
+        {
+          "id": "A.velocity_shows_position",
+          "description": "The velocity block of the first coast is regular: its largest entry times that of its inverse is below 1e10, else ValueError.",
+          "kind": "analytic",
+          "checker": null
+        },
+        {
+          "id": "A.throw_reaches_position",
+          "description": "The position block of the second coast per velocity is regular in the same sense, else ValueError.",
+          "kind": "analytic",
+          "checker": null
+        },
+        {
+          "id": "A.linear_deviation",
+          "description": "Deviations are linear, the impulses are exact and the velocity deviation is zero at the start of the cycle.",
+          "kind": "analytic",
+          "checker": null
+        }
+      ],
+      "required_claims": [
+        {
+          "claim_id": "uncertis.velocity_only_correction#random_fields",
+          "proposition": "For random symmetric force Jacobians and spins one cycle integrated in the test leaves a position below 1e-6 from a start of order one, also where velocity_hold_limit is zero.",
+          "requirement": {
+            "kind": "independent_numerical_test"
+          }
+        },
+        {
+          "claim_id": "uncertis.velocity_only_correction#error_matrices",
+          "proposition": "The two error matrices equal the deviation of an integrated cycle with given measurement errors to 7 decimals at L1.",
+          "requirement": {
+            "kind": "independent_numerical_test"
+          }
+        },
+        {
+          "claim_id": "uncertis.velocity_only_correction#three_body_return",
+          "proposition": "In the nonlinear Earth-Moon problem a start about 1000 km from L1 falls below 3 percent, 1e-4 and 1e-8 of the start after one, two and three cycles.",
+          "requirement": {
+            "kind": "independent_numerical_test"
+          }
+        },
+        {
+          "claim_id": "uncertis.velocity_only_correction#exact_return_and_condition",
+          "proposition": "In real arithmetic the rule ends at zero position, and for short coasts it exists exactly when the force Jacobian is regular.",
+          "requirement": {
+            "kind": "formal_proof"
+          }
+        },
+        {
+          "claim_id": "uncertis.velocity_only_correction#unseen_deviation_refused",
+          "proposition": "A free motion, whose velocity does not depend on the position, and a second coast of length zero raise ValueError.",
+          "requirement": {
+            "kind": "code_test"
+          }
+        },
+        {
+          "claim_id": "uncertis.velocity_only_correction#invalid_input_refused",
+          "proposition": "Misshapen or infinite matrices raise ValueError.",
+          "requirement": {
+            "kind": "code_test"
+          }
+        }
+      ],
+      "lifecycle": "experimental",
+      "capabilities": {},
+      "limitations": [
+        "Only the last measurement is used; a filter over all measurements can do better."
+      ],
+      "x_notes": [],
+      "x_research": [
+        {
+          "path": "formal/StatsLabFormal/VelocityTargeting.lean",
+          "locator": "constant_deviation",
+          "kind": "formal_source"
+        },
+        {
+          "path": "formal/StatsLabFormal/VelocityTargeting.lean",
+          "locator": "two_coasts",
+          "kind": "formal_source"
+        },
+        {
+          "path": "formal/StatsLabFormal/VelocityTargeting.lean",
+          "locator": "coast_invertible",
+          "kind": "formal_source"
+        },
+        {
+          "path": "formal/StatsLabFormal/VelocityTargeting.lean",
+          "locator": "holdable_iff",
+          "kind": "formal_source"
+        }
+      ],
+      "x_condition_basis": {
+        "A.velocity_shows_position": "seen = _inverse(c1, \"the velocity block of the first coast\")",
+        "A.throw_reaches_position": "reach = _inverse(b2, \"the position block of the second coast\")"
+      },
+      "x_review": "model_reviewed"
+    }
+  },
+  "uncertis.velocity_only_hold_error": {
+    "public_symbol": "uncertis.engineering.aerospace.velocity_only_hold_error",
+    "dependency_files": [],
+    "spec": {
+      "revision": 1,
+      "summary": "Returns the position error of the repeated two-coast rule along one unstable axis, and the coast with the least error.",
+      "inputs": [
+        {
+          "name": "growth_rate",
+          "semantic": "orbit.growth_rate",
+          "shape": [],
+          "unit": "1/s"
+        },
+        {
+          "name": "velocity_deviation",
+          "semantic": "orbit.hovering.velocity_deviation",
+          "shape": [],
+          "unit": "m/s"
+        },
+        {
+          "name": "coast_time",
+          "semantic": "orbit.hovering.coast_time",
+          "shape": [],
+          "unit": "s"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "hold",
+          "semantic": "orbit.hovering.velocity_only_hold",
+          "shape": []
+        }
+      ],
+      "conditions": [
+        {
+          "checker": "summary.constraint",
+          "constraints": [
+            {
+              "op": ">",
+              "terms": {
+                "growth_rate": 1
+              },
+              "value": 0
+            }
+          ],
+          "description": "The growth rate is finite and positive.",
+          "id": "C.growth_rate_positive",
+          "kind": "executable",
+          "variables": {
+            "growth_rate": {
+              "domain": "real",
+              "quantity": "orbit.growth_rate",
+              "unit": "1/s"
+            }
+          }
+        },
+        {
+          "checker": "summary.constraint",
+          "constraints": [
+            {
+              "op": ">=",
+              "terms": {
+                "velocity_deviation": 1
+              },
+              "value": 0
+            }
+          ],
+          "description": "The velocity deviation is finite and non-negative.",
+          "id": "C.velocity_deviation_non_negative",
+          "kind": "executable",
+          "variables": {
+            "velocity_deviation": {
+              "domain": "real",
+              "quantity": "orbit.hovering.velocity_deviation",
+              "unit": "m/s"
+            }
+          }
+        },
+        {
+          "checker": "summary.constraint",
+          "constraints": [
+            {
+              "op": ">",
+              "terms": {
+                "coast_time": 1
+              },
+              "value": 0
+            }
+          ],
+          "description": "The coast time is finite and positive.",
+          "id": "C.coast_time_positive",
+          "kind": "executable",
+          "variables": {
+            "coast_time": {
+              "domain": "real",
+              "quantity": "orbit.hovering.coast_time",
+              "unit": "s"
+            }
+          }
+        },
+        {
+          "id": "A.independent_errors",
+          "description": "The measurement errors are independent with one standard deviation, and the impulses are exact.",
+          "kind": "analytic",
+          "checker": null
+        },
+        {
+          "id": "A.coast_in_range",
+          "description": "The two coasts are equal and growth_rate * coast_time is at most 350, else ValueError.",
+          "kind": "analytic",
+          "checker": null
+        }
+      ],
+      "required_claims": [
+        {
+          "claim_id": "uncertis.velocity_only_hold_error#matrix_rule",
+          "proposition": "For three pairs of rate and coast time the value equals the one from the error matrices of velocity_only_correction to 9 digits.",
+          "requirement": {
+            "kind": "code_test"
+          }
+        },
+        {
+          "claim_id": "uncertis.velocity_only_hold_error#simulated_hold",
+          "proposition": "Over 60000 simulated cycles with random errors the standard deviation agrees with the default value within 1.5 percent.",
+          "requirement": {
+            "kind": "independent_numerical_test"
+          }
+        },
+        {
+          "claim_id": "uncertis.velocity_only_hold_error#best_coast",
+          "proposition": "No coast time on a grid from 0.05 to 20 times the default gives a smaller value, and the default equals sqrt(5 + 4 sqrt 2) s / k.",
+          "requirement": {
+            "kind": "independent_numerical_test"
+          }
+        },
+        {
+          "claim_id": "uncertis.velocity_only_hold_error#least_error",
+          "proposition": "In real arithmetic the mean square error for equal coasts is at least (5 + 4 sqrt 2) / k^2 times that of the velocity, with equality at sinh(k t)^2 = 1 / sqrt 2.",
+          "requirement": {
+            "kind": "formal_proof"
+          }
+        },
+        {
+          "claim_id": "uncertis.velocity_only_hold_error#invalid_input_refused",
+          "proposition": "Rates, errors or coast times outside their range raise ValueError.",
+          "requirement": {
+            "kind": "code_test"
+          }
+        }
+      ],
+      "lifecycle": "experimental",
+      "capabilities": {},
+      "limitations": [
+        "The bound holds for this rule and not for every estimator."
+      ],
+      "x_notes": [],
+      "x_research": [
+        {
+          "path": "formal/StatsLabFormal/VelocityTargeting.lean",
+          "locator": "axis_errors",
+          "kind": "formal_source"
+        },
+        {
+          "path": "formal/StatsLabFormal/VelocityTargeting.lean",
+          "locator": "error_ge",
+          "kind": "formal_source"
+        },
+        {
+          "path": "formal/StatsLabFormal/VelocityTargeting.lean",
+          "locator": "error_eq",
+          "kind": "formal_source"
+        }
+      ],
+      "x_condition_basis": {
+        "C.growth_rate_positive": "if rate <= 0.0:",
+        "C.coast_time_positive": "if time <= 0.0:",
+        "C.velocity_deviation_non_negative": "if error < 0.0:",
+        "A.coast_in_range": "if not 0.0 < angle <= 350.0:"
+      },
+      "x_review": "model_reviewed"
+    }
   }
 }

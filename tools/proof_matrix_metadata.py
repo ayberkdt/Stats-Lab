@@ -202,6 +202,9 @@ AVOID_TIME = _c(AVOID, "avoidance_decision_time")
 HOVER = SRC + "engineering/aerospace/hover_gain.py"
 HOVER_BUDGET = _c(HOVER, "hover_gain_budget")
 HOVER_FEEDBACK = _c(HOVER, "hover_feedback")
+VTARGET = SRC + "engineering/aerospace/velocity_targeting.py"
+VTARGET_RULE = _c(VTARGET, "velocity_only_correction")
+VTARGET_ERROR = _c(VTARGET, "velocity_only_hold_error")
 VHOLD = SRC + "engineering/aerospace/velocity_hold.py"
 VHOLD_LIMIT = _c(VHOLD, "velocity_hold_limit")
 VHOLD_FEEDBACK = _c(VHOLD, "velocity_hold_feedback")
@@ -430,6 +433,18 @@ T_HOVER_TRACE = _c(
 T_HOVER_DAMPING = _c(
     T + "test_aerospace_hover_gain.py",
     "BudgetTests.test_damping_alone_never_holds_a_vacuum_point",
+)
+T_VTARGET_RULE = _c(
+    T + "test_aerospace_velocity_targeting.py",
+    "CorrectionTests.test_random_fields_with_and_without_a_constant_gain",
+)
+T_VTARGET_UNSEEN = _c(
+    T + "test_aerospace_velocity_targeting.py",
+    "CorrectionTests.test_unseen_deviation_is_refused",
+)
+T_VTARGET_BEST = _c(
+    T + "test_aerospace_velocity_targeting.py",
+    "HoldErrorTests.test_no_coast_time_beats_the_best_one",
 )
 T_VHOLD_LIMIT = _c(
     T + "test_aerospace_velocity_hold.py",
@@ -1749,6 +1764,58 @@ RECORDS: list[dict[str, Any]] = [
         also=[
             "StatsLab.HoverGain.energy_antitone",
             "StatsLab.HoverGain.no_passive_capture",
+        ],
+    ),
+    # VelocityTargeting --------------------------------------------------------------
+    _r(
+        "StatsLab.VelocityTargeting.two_coasts",
+        "VelocityTargeting.lean",
+        "After a coast from rest the impulse matrix makes the next coast end at zero "
+        "position deviation.",
+        ["det C_1 != 0", "det B_2 != 0", "zero velocity deviation at the start"],
+        [607],
+        VTARGET_RULE,
+        ALGEBRA,
+        [REAL],
+        equation="EQ-AERO-VTARGET-001",
+        tests=[T_VTARGET_RULE],
+    ),
+    _r(
+        "StatsLab.VelocityTargeting.holdable_iff",
+        "VelocityTargeting.lean",
+        "The rule exists after all short coasts exactly when det H is not zero.",
+        [
+            "B and C are zero at time zero with derivatives I and H",
+            "H x = 0 implies C(t) x = 0",
+        ],
+        [607],
+        VTARGET_RULE,
+        ALGEBRA,
+        [REAL, NARROW],
+        equation="EQ-AERO-VTARGET-001",
+        tests=[T_VTARGET_UNSEEN],
+        also=[
+            "StatsLab.VelocityTargeting.coast_invertible",
+            "StatsLab.VelocityTargeting.constant_deviation",
+        ],
+        note="The second hypothesis follows from constant_deviation and the "
+        "uniqueness of solutions, which is not in the file.",
+    ),
+    _r(
+        "StatsLab.VelocityTargeting.error_ge",
+        "VelocityTargeting.lean",
+        "The mean square position error of the rule with equal coasts along one "
+        "unstable axis is at least (5 + 4 sqrt 2) / k^2 times that of the velocity.",
+        ["k > 0", "s = sinh(k t) > 0"],
+        [607],
+        VTARGET_ERROR,
+        ALGEBRA,
+        [REAL],
+        equation="EQ-AERO-VTARGET-002",
+        tests=[T_VTARGET_BEST],
+        also=[
+            "StatsLab.VelocityTargeting.error_eq",
+            "StatsLab.VelocityTargeting.axis_errors",
         ],
     ),
     # VelocityHold -------------------------------------------------------------------

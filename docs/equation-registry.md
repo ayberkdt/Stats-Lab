@@ -34366,7 +34366,7 @@ Inputs `theta = (h_b, gamma_b, V_b, s_h, rho_pop, s_T[mat], s_L[mat], s_eps[mat]
 - Domain: as [EQ-AERO-HOVER-001] with symmetric `K` and any real `C`.
 - Meaning: if `det(K - H) < 0`, a real growing mode exists for every `C`. If it is positive, no `C` makes all modes decay faster than `s_max` and some `C` gives six modes with that rate. There the modes coincide, so errors decay like `e^(-s_max t)` times a power of `t`; every smaller rate is met without such a factor. Unless `K - H` is a multiple of the identity, `C` can give every real characteristic polynomial with the constant term `det(K - H)`. For a point fixed to a rotating sphere, `det H = (w^2 - k) k (2 w^2 - 2 k - 3 w^2 sin^2 a)` with `k = mu / r^3` and the angle `a` from the spin axis: velocity feedback alone holds points with `1 - 1.5 sin^2 a < k / w^2 < 1`. An error of `H` as large as the smallest eigenvalue of `K - H` in size can make the determinant vanish.
 - Code: `engineering.aerospace.velocity_hold.velocity_hold_limit`, `engineering.aerospace.velocity_hold.velocity_hold_feedback`.
-- Source: derived here and proved in Lean (`growing_mode`, `rate_le`, `assign`, `fastest`, `sphere_det`). That a potential with an odd number of negative eigenvalues cannot be stabilised by velocity terms is classical, and that an even number can be for generic systems is known [REF-UDWADIA-2020]. The rate and the assignment were not found in the sources read (literature verification incomplete).
+- Source: derived here and proved in Lean (`growing_mode`, `rate_le`, `assign`, `fastest`, `sphere_det`). That a potential with an odd number of negative eigenvalues cannot be stabilised by velocity terms is classical, and that an even number can be for generic systems is known [REF-UDWADIA-2020]. For symmetric matrices the best rate of decay over all symmetric damping matrices, and that it is attained, is due to [REF-FREITAS-LANCASTER-1999]; only its abstract was read. The assignment of all modes was not found in the sources read (literature verification incomplete).
 
 ### EQ-AERO-VHOLD-002 — Position gain that lets velocity feedback work
 
@@ -34376,6 +34376,24 @@ Inputs `theta = (h_b, gamma_b, V_b, s_h, rho_pop, s_T[mat], s_L[mat], s_eps[mat]
 - Meaning: `det(K - H) = s^6`, so velocity feedback reaches the rate `s`. Any `K` with `det(K - H) > 0` stretches some direction `v` more than `H` does, so its norm exceeds `|l|`; the gain given approaches that bound as `s` tends to zero. For a given `s` a gain on several axes can have a smaller norm. For `l < 0` it pushes away from the point along `e`.
 - Code: `engineering.aerospace.velocity_hold.one_axis_position_gain`.
 - Source: derived here and proved in Lean (`gain_gt`, `gain_attained`); not found in the sources read (literature verification incomplete).
+
+### EQ-AERO-VTARGET-001 — Return with velocity measurements alone
+
+`E = -B_2^-1 A_2 A_1 C_1^-1`; `v -> E v` after the first coast, `v -> 0` after the second
+
+- Domain: deviations with `[x; v]` mapped by `[A_i, B_i; C_i, D_i]` over coast `i`; `C_1` and `B_2` regular; `v = 0` at the start.
+- Meaning: the velocity `C_1 x` after the first coast determines `x`, and the impulse makes the second coast end at `x = 0`. For `x'' = H x + G x' + u` the blocks are regular for every short coast if `det H != 0`. If `H x = 0` for some `x != 0`, a spacecraft at rest there shows no velocity deviation and no feedback on velocity moves it. With errors `e_0` at the stop before the cycle and `e_1` at the throw the position at the end is `B_2 (E - I) e_1 - (A_2 B_1 + B_2 E D_1) e_0`.
+- Code: `engineering.aerospace.velocity_targeting.velocity_only_correction`.
+- Source: derived here; the algebra and the condition are proved in Lean, the effect of the errors is not (`constant_deviation`, `two_coasts`, `coast_invertible`, `holdable_iff`). That periodic feedback on an output can place the poles of a linear system is known [REF-CHAMMAS-LEONDES-1979]. The rule and the condition on `H` for the hold of a point were not found in the sources read (literature verification incomplete).
+
+### EQ-AERO-VTARGET-002 — Position error of a hold on velocity along one axis
+
+`sigma_x = (sigma_v / k) sqrt(cosh(2 k t)^2 + cosh(k t)^2) / sinh(k t) >= (sigma_v / k) sqrt(5 + 4 sqrt(2))`
+
+- Domain: `x'' = k^2 x` with `k > 0`, the rule of [EQ-AERO-VTARGET-001] with two equal coasts of length `t`, independent measurement errors with standard deviation `sigma_v`.
+- Meaning: the position at the end of each cycle. The bound, about `3.264 sigma_v / k`, belongs to `sinh(k t)^2 = 1 / sqrt(2)`. It holds for equal coasts and this rule, not for every estimator. For unequal coasts `t_1`, `t_2` the variance at the end of the cycle is `(sigma_v / k)^2 ((c_1 c_2 / s_1 + s_2)^2 + c_2^2 / s_1^2)` with `c_i = cosh(k t_i)`, `s_i = sinh(k t_i)`; it tends to `(sigma_v / k)^2` for a long first and a short second coast, while the error during the first coast grows.
+- Code: `engineering.aerospace.velocity_targeting.velocity_only_hold_error`.
+- Source: derived here; the algebra for equal coasts is proved in Lean (`axis_errors`, `error_ge`, `error_eq`); not found in the sources read (literature verification incomplete).
 
 ## Observation models and covariance protocols (ADR-0146)
 

@@ -19,7 +19,8 @@ def _audit(tmp_path: Path, module: str, theorems: tuple[str, ...]) -> None:
     References:
         [EQ-AERO-RELEQ-002], [EQ-AERO-CORR-002], [EQ-FILT-REM-002],
         [EQ-AERO-AVOID-002], [EQ-AERO-HOVER-002],
-        [EQ-AERO-VHOLD-001]. Lean proof audit.
+        [EQ-AERO-VHOLD-001], [EQ-AERO-VTARGET-001],
+        [EQ-AERO-VTARGET-002]. Lean proof audit.
 
     """
     setting = os.environ.get("MATHLIB_PACKAGES")
@@ -121,6 +122,24 @@ def test_hover_gain_kernel_and_axioms(tmp_path: Path) -> None:
         tmp_path,
         "HoverGain",
         tuple(f"StatsLab.HoverGain.{name}" for name in names),
+    )
+
+
+def test_velocity_targeting_kernel_and_axioms(tmp_path: Path) -> None:
+    """Check the two-coast rule, its condition and its least error."""
+    names = (
+        "constant_deviation",
+        "two_coasts",
+        "coast_invertible",
+        "holdable_iff",
+        "error_ge",
+        "error_eq",
+        "axis_errors",
+    )
+    _audit(
+        tmp_path,
+        "VelocityTargeting",
+        tuple(f"StatsLab.VelocityTargeting.{name}" for name in names),
     )
 
 

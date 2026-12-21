@@ -102,6 +102,7 @@ Stored JSON files that are not registered as oracles:
 - `benchmarks/results/real_conjunction_timing.json`: study record; no test uses it as an expected value.
 - `benchmarks/results/streaming_memory.json`: performance record; no test uses it as an expected value.
 - `benchmarks/results/velocity_hold.json`: study record; no test uses it as an expected value.
+- `benchmarks/results/velocity_targeting.json`: study record; no test uses it as an expected value.
 
 ## Mutation checks
 

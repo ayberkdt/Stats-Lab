@@ -3717,6 +3717,22 @@
       "title": "An Introduction to Continuous Optimization for Imaging",
       "year": 2016
     },
+    "REF-CHAMMAS-LEONDES-1979": {
+      "authors": "A. B. Chammas and C. T. Leondes",
+      "bibliographic_check": {
+        "checked_at": "2026-12-21",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 9991,
+      "identifiers": {
+        "doi": "10.1080/00207177908922677"
+      },
+      "kind": "article",
+      "open_access": "closed",
+      "title": "Pole assignment by piecewise constant output feedback",
+      "year": 1979
+    },
     "REF-CHAN-1988": {
       "authors": "Tony F. Chan",
       "bibliographic_check": {
@@ -4117,6 +4133,31 @@
       "open_access": "closed",
       "title": "Markov Chain Monte Carlo Using an Approximation",
       "year": 2005
+    },
+    "REF-CHRISTIAN-2019": {
+      "authors": "John A. Christian",
+      "bibliographic_check": {
+        "checked_at": "2026-12-21",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 9999,
+      "copy": {
+        "found_by": "semantic_scholar",
+        "host": "www.mdpi.com",
+        "license": "CCBY",
+        "provider": "www.mdpi.com",
+        "url": "https://www.mdpi.com/1424-8220/19/19/4064/pdf?version=1569215277",
+        "version": "gold"
+      },
+      "file": "pdf/christian-2019.pdf",
+      "identifiers": {
+        "doi": "10.3390/s19194064"
+      },
+      "kind": "article",
+      "open_access": "gold",
+      "title": "StarNAV: Autonomous optical navigation of a spacecraft by the relativistic perturbation of starlight",
+      "year": 2019
     },
     "REF-CHRISTIANSEN-1993": {
       "authors": "Eric L. Christiansen",
@@ -7243,6 +7284,22 @@
       "open_access": "closed",
       "title": "Note on an Exact Treatment of Contingency, Goodness of Fit and Other Problems of Significance",
       "year": 1951
+    },
+    "REF-FREITAS-LANCASTER-1999": {
+      "authors": "Pedro Freitas and Peter Lancaster",
+      "bibliographic_check": {
+        "checked_at": "2026-12-21",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 9982,
+      "identifiers": {
+        "doi": "10.1137/S0895479897331850"
+      },
+      "kind": "article",
+      "open_access": "closed",
+      "title": "On the optimal value of the spectral abscissa for a system of linear oscillators",
+      "year": 1999
     },
     "REF-FRIEDMAN-1937": {
       "authors": "Milton Friedman",

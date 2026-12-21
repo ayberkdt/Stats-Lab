@@ -282,6 +282,23 @@ What limits the use at L4:
 
 At L1 with a position gain of 5.2 and at L2 with 4.9 no error of 3 % caused a failure.
 
+### A rule that changes with time
+
+The determinant only limits constant gains. Stop the deviation in velocity,
+coast, and the velocity that appears shows the position. One impulse then makes the
+next coast end at zero deviation ([EQ-AERO-VTARGET-001], ADR-0607). This works for
+short coasts exactly when `det H` is not zero. So L1 and L2 can be held with
+velocity measurements alone, and a halo orbit too. The price is the
+measurement error: along one axis with growth rate `k` and with two equal coasts the position error at
+the stops is at least `3.264 / k` times the velocity error ([EQ-AERO-VTARGET-002]).
+
+In the full Earth-Moon problem (`benchmarks/velocity_targeting.py`) a start 1000 km
+from L1 ends 20 km away after one cycle of 3 days and 4 m away after two.
+Velocity errors of 1 cm/s leave 5.0 km and cost 21 m/s a year. On a halo orbit with a
+period of 6.57 days errors of 1 mm/s leave at most 2.2 km along the orbit, for
+12 m/s a year. At L3 and L4 `det H` is small and force gradient errors of 1 %
+usually defeat the rule.
+
 ## 7. Prior work and novelty
 
 Status of the results on equilibria, correction timing, avoidance timing,
@@ -348,8 +365,21 @@ Velocity feedback.
 - Hao [REF-HAO-2026] treats positive definite stiffness and a given damping,
   with the skew velocity term as the unknown.
 - Searches for pole assignment with velocity feedback only and for hovering without
-  position measurement found neither the rate nor the smallest gain. The
+  position measurement did not find the smallest gain. Correction: the first
+  version of this note called the rate new. Freitas and Lancaster
+  [REF-FREITAS-LANCASTER-1999] found the best rate for symmetric matrices in
+  1999 and showed that it is attained; only their abstract was read. The
   literature on inverse quadratic eigenvalue problems was seen as abstracts only.
+
+Return with velocity measurements.
+
+- That periodic output feedback can place the poles of a linear system is known
+  [REF-CHAMMAS-LEONDES-1979]. The explicit rule, the condition on `H` and the least
+  error were not found.
+- Farquhar (NTRS 19680021946) holds collinear points with range and range rate
+  along one axis, so with position data. Searches for station keeping on velocity
+  alone found none.
+- Christian [REF-CHRISTIAN-2019] proposes a sensor that measures velocity only.
 
 Hovering.
 
@@ -361,6 +391,9 @@ Hovering.
 - Not read: the papers of Sawai, Scheeres and Broschart on hovering control.
 
 ## 8. Limits
+
+The velocity-only return leaves out errors of the impulses, the Sun and the
+eccentricity of the orbit of the Moon. It uses only the last measurement.
 
 The sum rule needs a constant spin rate and spin axis, no damping and forces
 that do not change in time in the rotating frame. A tumbling asteroid and an

@@ -9979,6 +9979,31 @@ Read in part (2026-12-21): abstract and the statements of Results 1 to 3. Generi
 systems with an even number of negative eigenvalues of the potential matrix can
 be made exponentially stable by gyroscopic terms and indefinite damping.
 
+## REF-FREITAS-LANCASTER-1999
+
+Pedro Freitas and Peter Lancaster. "On the optimal value of the spectral abscissa for a
+system of linear oscillators." *SIAM Journal on Matrix Analysis and Applications*
+21(1), 195-208, 1999. DOI:
+[10.1137/S0895479897331850](https://doi.org/10.1137/S0895479897331850).
+Abstract only (2026-12-21): for symmetric matrices the best rate of decay over
+all symmetric damping matrices is found and shown to be attained.
+
+## REF-CHAMMAS-LEONDES-1979
+
+A. B. Chammas and C. T. Leondes. "Pole assignment by piecewise constant output
+feedback." *International Journal of Control* 29(1), 1979. DOI:
+[10.1080/00207177908922677](https://doi.org/10.1080/00207177908922677).
+Abstract only (2026-12-21): necessary and sufficient conditions for pole
+assignment by a periodic piecewise constant output feedback.
+
+## REF-CHRISTIAN-2019
+
+John A. Christian. "StarNAV: Autonomous optical navigation of a spacecraft by the
+relativistic perturbation of starlight." *Sensors* 19(19), 4064, 2019. DOI:
+[10.3390/s19194064](https://doi.org/10.3390/s19194064).
+Read in part (2026-12-21): the velocity of a spacecraft from stellar aberration; an
+error of 0.1 mas in a star direction corresponds to about 0.15 m/s.
+
 ## REF-HAO-2026
 
 Zeping Hao. "A two-trace criterion for gyroscopic stabilization: orthogonal

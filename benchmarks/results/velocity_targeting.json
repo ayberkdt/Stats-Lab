@@ -1,0 +1,154 @@
+{
+  "one_axis_best_error_times_rate": 3.264484,
+  "L1": {
+    "limit_of_a_constant_velocity_gain": 0.0,
+    "coasts_days": [
+      1.51,
+      1.51
+    ],
+    "largest_entry_of_the_throw": 1.56,
+    "km_after_each_cycle_from_1000_km": [
+      19.713,
+      0.004,
+      0.0,
+      0.0
+    ],
+    "predicted_rms_km_per_cm_per_s": 5.12,
+    "hold_with_random_errors": {
+      "1 cm/s": {
+        "rms_km": 5.0,
+        "m_per_s_per_year": 20.6
+      },
+      "10 cm/s": {
+        "rms_km": 50.02,
+        "m_per_s_per_year": 205.9
+      }
+    },
+    "share_stable_by_field_error": {
+      "0.001": 1.0,
+      "0.01": 1.0,
+      "0.03": 1.0
+    }
+  },
+  "L2": {
+    "limit_of_a_constant_velocity_gain": 0.0,
+    "coasts_days": [
+      1.98,
+      1.98
+    ],
+    "largest_entry_of_the_throw": 1.6,
+    "km_after_each_cycle_from_1000_km": [
+      27.211,
+      0.011,
+      0.0,
+      0.0
+    ],
+    "predicted_rms_km_per_cm_per_s": 6.92,
+    "hold_with_random_errors": {
+      "1 cm/s": {
+        "rms_km": 6.74,
+        "m_per_s_per_year": 16.6
+      },
+      "10 cm/s": {
+        "rms_km": 67.38,
+        "m_per_s_per_year": 166.4
+      }
+    },
+    "share_stable_by_field_error": {
+      "0.001": 1.0,
+      "0.01": 1.0,
+      "0.03": 1.0
+    }
+  },
+  "L3": {
+    "limit_of_a_constant_velocity_gain": 0.0,
+    "coasts_days": [
+      19.92,
+      19.92
+    ],
+    "largest_entry_of_the_throw": 1.6,
+    "km_after_each_cycle_from_1000_km": [
+      1415.581,
+      6.351,
+      0.033,
+      0.0
+    ],
+    "predicted_rms_km_per_cm_per_s": 111.62,
+    "hold_with_random_errors": {
+      "0.1 cm/s": {
+        "rms_km": 11.27,
+        "m_per_s_per_year": 0.5
+      },
+      "1 cm/s": {
+        "rms_km": 112.76,
+        "m_per_s_per_year": 4.6
+      }
+    },
+    "share_stable_by_field_error": {
+      "0.001": 0.63,
+      "0.01": 0.06,
+      "0.03": 0.015
+    }
+  },
+  "L4": {
+    "limit_of_a_constant_velocity_gain": 0.658,
+    "coasts_days": [
+      16.34,
+      16.34
+    ],
+    "largest_entry_of_the_throw": 1.99,
+    "km_after_each_cycle_from_1000_km": [
+      57.525,
+      0.162,
+      0.0,
+      0.0
+    ],
+    "predicted_rms_km_per_cm_per_s": 18.01,
+    "hold_with_random_errors": {
+      "0.1 cm/s": {
+        "rms_km": 1.81,
+        "m_per_s_per_year": 0.3
+      },
+      "1 cm/s": {
+        "rms_km": 18.2,
+        "m_per_s_per_year": 3.3
+      }
+    },
+    "share_stable_by_field_error": {
+      "0.001": 0.985,
+      "0.01": 0.195,
+      "0.03": 0.035
+    }
+  },
+  "halo_orbit_about_L2": {
+    "period_days": 6.57,
+    "stop_days_after_the_far_point": 2.46,
+    "largest_rms_km_along_the_orbit_per_cm_per_s": 21.6,
+    "coasts_days": [
+      6.36,
+      0.21
+    ],
+    "largest_entry_of_the_throw": 10.78,
+    "km_after_each_cycle_from_1000_km": [
+      258.125,
+      13.762,
+      0.005,
+      0.0
+    ],
+    "predicted_rms_km_per_cm_per_s": 5.11,
+    "hold_with_random_errors": {
+      "0.1 cm/s": {
+        "rms_km": 0.5,
+        "m_per_s_per_year": 11.9
+      },
+      "1 cm/s": {
+        "rms_km": 4.95,
+        "m_per_s_per_year": 119.0
+      },
+      "10 cm/s": {
+        "rms_km": 49.55,
+        "m_per_s_per_year": 1191.0
+      }
+    }
+  }
+}

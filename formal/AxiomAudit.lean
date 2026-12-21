@@ -43,6 +43,7 @@ import StatsLabFormal.NonlinearMeasurement
 import StatsLabFormal.AvoidanceTiming
 import StatsLabFormal.HoverGain
 import StatsLabFormal.VelocityHold
+import StatsLabFormal.VelocityTargeting
 
 #print axioms StatsLab.Cubature.plane21_exact
 #print axioms StatsLab.Cubature.T6.exact
@@ -310,3 +311,10 @@ import StatsLabFormal.VelocityHold
 #print axioms StatsLab.VelocityHold.gain_attained
 #print axioms StatsLab.VelocityHold.trace_sq
 #print axioms StatsLab.VelocityHold.sphere_det
+#print axioms StatsLab.VelocityTargeting.constant_deviation
+#print axioms StatsLab.VelocityTargeting.two_coasts
+#print axioms StatsLab.VelocityTargeting.coast_invertible
+#print axioms StatsLab.VelocityTargeting.holdable_iff
+#print axioms StatsLab.VelocityTargeting.error_ge
+#print axioms StatsLab.VelocityTargeting.error_eq
+#print axioms StatsLab.VelocityTargeting.axis_errors

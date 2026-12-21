@@ -298,6 +298,8 @@
    "VapourPressureModel": {"kind": "class", "signature": "(a, b, c, t_min, t_max, label='')", "stability": "experimental"},
    "VehicleSpec": {"kind": "class", "signature": "(stages, payload_mass)", "stability": "experimental"},
    "VehicleUncertainty": {"kind": "class", "signature": "(first_stage, separation_failure, upper_ignition_failure, upper_stage)", "stability": "experimental"},
+   "VelocityOnlyCorrection": {"kind": "class", "signature": "(throw, throw_error, stop_error)", "stability": "experimental"},
+   "VelocityOnlyHold": {"kind": "class", "signature": "(coast_time, position_deviation)", "stability": "experimental"},
    "WallCorrection": {"kind": "class", "signature": "(chamber_temperature, stagnation_factor, viscosity_exponent=0.6)", "stability": "experimental"},
    "WallNetworkSolution": {"kind": "class", "signature": "(heat_flux, gas_wall_temperature, coolant_wall_temperature, gas_coefficient, iterations, converged)", "stability": "experimental"},
    "WindExtremeStudy": {"kind": "class", "signature": "(samples, mean, quantiles, threshold, exceedances, gpd_sigma, gpd_xi, gpd_converged, gpd_probability, gev_block_size, gev_xi, gev_probability, empirical_probability, limit)", "stability": "experimental"},
@@ -514,6 +516,8 @@
    "vehicle_reliability_distribution": {"kind": "function", "signature": "(uncertainty, *, samples=4000, sobol_samples=500, level=0.9, seed=0)", "stability": "experimental"},
    "velocity_hold_feedback": {"kind": "function", "signature": "(force_jacobian, spin, decay_rate, position=None)", "stability": "experimental"},
    "velocity_hold_limit": {"kind": "function", "signature": "(force_jacobian, spin, position=None)", "stability": "experimental"},
+   "velocity_only_correction": {"kind": "function", "signature": "(first, second)", "stability": "experimental"},
+   "velocity_only_hold_error": {"kind": "function", "signature": "(growth_rate, velocity_deviation, *, coast_time=None)", "stability": "experimental"},
    "vertical_burn_closed_form": {"kind": "function", "signature": "(specific_impulse, initial_mass, mass_flow, burn_time, *, gravity=9.80665)", "stability": "experimental"},
    "weibull_demonstration_units": {"kind": "function", "signature": "(reliability, confidence, mission_time, test_time, shape, *, allowed_failures=0)", "stability": "experimental"},
    "weibull_from_mean_cov": {"kind": "function", "signature": "(mean, cov)", "stability": "experimental"},
@@ -7229,6 +7233,6 @@
    "source_inverse_problem": {"kind": "function", "signature": "(likelihood, graph, data, *, prior_mean, prior_sd, mean_model_id=None, data_transformation_id=None)", "stability": "provisional"}
   }
  },
- "public_names": 7146,
+ "public_names": 7150,
  "schema": 1
 }

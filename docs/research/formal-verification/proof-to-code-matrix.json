@@ -3,21 +3,21 @@
   "command": "python tools/build_proof_matrix.py --write",
   "sha256_note": "SHA-256 of the Lean file with LF line endings",
   "summary": {
-    "records": 111,
+    "records": 114,
     "by_relation": {
       "same formula evaluated in floating point": 31,
-      "algebraic identity behind the implementation": 41,
+      "algebraic identity behind the implementation": 44,
       "property of the stored constants": 4,
       "bound used in documentation only": 7,
       "no consumer": 28
     },
     "by_gap": {
-      "real arithmetic, not floating point": 108,
+      "real arithmetic, not floating point": 111,
       "approximation or truncation not covered": 16,
       "algorithm convergence not covered": 3,
       "model validity not covered": 27,
       "hypothesis not checked at run time": 8,
-      "statement narrower than the documented claim": 17,
+      "statement narrower than the documented claim": 18,
       "none identified": 2
     },
     "without_independent_test": 37,
@@ -247,6 +247,11 @@
       "sha256": "3bb05c504150a887d313f871986a4a88d04873d07df4647e3168a389ae189f88",
       "lean_has_sorry_or_admit": false,
       "records": 4
+    },
+    "formal/StatsLabFormal/VelocityTargeting.lean": {
+      "sha256": "ba64b2b23c0579537b47761f00bc3997d072e303e3857558d2c853554ddbb225",
+      "lean_has_sorry_or_admit": false,
+      "records": 3
     },
     "formal/StatsLabFormal/VirialKepler.lean": {
       "sha256": "1e6283ed2b5b89759185191a57848c323d8d4af0887a9493ff5546b3789d6dc3",
@@ -4459,6 +4464,123 @@
       "listed_in_axiom_audit": [
         "StatsLab.VelocityHold.sphere_det",
         "StatsLab.VelocityHold.trace_sq"
+      ],
+      "not_in_axiom_audit": []
+    },
+    {
+      "theorem": "StatsLab.VelocityTargeting.two_coasts",
+      "also": [],
+      "lean_file": "formal/StatsLabFormal/VelocityTargeting.lean",
+      "lean_sha256": "ba64b2b23c0579537b47761f00bc3997d072e303e3857558d2c853554ddbb225",
+      "lean_has_sorry_or_admit": false,
+      "claim": "After a coast from rest the impulse matrix makes the next coast end at zero position deviation.",
+      "hypotheses": [
+        "det C_1 != 0",
+        "det B_2 != 0",
+        "zero velocity deviation at the start"
+      ],
+      "adr": [
+        "ADR-0607"
+      ],
+      "equation": "EQ-AERO-VTARGET-001",
+      "consumer": {
+        "file": "src/uncertis/engineering/aerospace/velocity_targeting.py",
+        "name": "velocity_only_correction"
+      },
+      "relation": "algebraic identity behind the implementation",
+      "tests": [
+        {
+          "file": "tests/test_aerospace_velocity_targeting.py",
+          "name": "CorrectionTests.test_random_fields_with_and_without_a_constant_gain"
+        }
+      ],
+      "gap": [
+        "real arithmetic, not floating point"
+      ],
+      "note": null,
+      "listed_in_axiom_audit": [
+        "StatsLab.VelocityTargeting.two_coasts"
+      ],
+      "not_in_axiom_audit": []
+    },
+    {
+      "theorem": "StatsLab.VelocityTargeting.holdable_iff",
+      "also": [
+        "StatsLab.VelocityTargeting.coast_invertible",
+        "StatsLab.VelocityTargeting.constant_deviation"
+      ],
+      "lean_file": "formal/StatsLabFormal/VelocityTargeting.lean",
+      "lean_sha256": "ba64b2b23c0579537b47761f00bc3997d072e303e3857558d2c853554ddbb225",
+      "lean_has_sorry_or_admit": false,
+      "claim": "The rule exists after all short coasts exactly when det H is not zero.",
+      "hypotheses": [
+        "B and C are zero at time zero with derivatives I and H",
+        "H x = 0 implies C(t) x = 0"
+      ],
+      "adr": [
+        "ADR-0607"
+      ],
+      "equation": "EQ-AERO-VTARGET-001",
+      "consumer": {
+        "file": "src/uncertis/engineering/aerospace/velocity_targeting.py",
+        "name": "velocity_only_correction"
+      },
+      "relation": "algebraic identity behind the implementation",
+      "tests": [
+        {
+          "file": "tests/test_aerospace_velocity_targeting.py",
+          "name": "CorrectionTests.test_unseen_deviation_is_refused"
+        }
+      ],
+      "gap": [
+        "real arithmetic, not floating point",
+        "statement narrower than the documented claim"
+      ],
+      "note": "The second hypothesis follows from constant_deviation and the uniqueness of solutions, which is not in the file.",
+      "listed_in_axiom_audit": [
+        "StatsLab.VelocityTargeting.holdable_iff",
+        "StatsLab.VelocityTargeting.coast_invertible",
+        "StatsLab.VelocityTargeting.constant_deviation"
+      ],
+      "not_in_axiom_audit": []
+    },
+    {
+      "theorem": "StatsLab.VelocityTargeting.error_ge",
+      "also": [
+        "StatsLab.VelocityTargeting.error_eq",
+        "StatsLab.VelocityTargeting.axis_errors"
+      ],
+      "lean_file": "formal/StatsLabFormal/VelocityTargeting.lean",
+      "lean_sha256": "ba64b2b23c0579537b47761f00bc3997d072e303e3857558d2c853554ddbb225",
+      "lean_has_sorry_or_admit": false,
+      "claim": "The mean square position error of the rule with equal coasts along one unstable axis is at least (5 + 4 sqrt 2) / k^2 times that of the velocity.",
+      "hypotheses": [
+        "k > 0",
+        "s = sinh(k t) > 0"
+      ],
+      "adr": [
+        "ADR-0607"
+      ],
+      "equation": "EQ-AERO-VTARGET-002",
+      "consumer": {
+        "file": "src/uncertis/engineering/aerospace/velocity_targeting.py",
+        "name": "velocity_only_hold_error"
+      },
+      "relation": "algebraic identity behind the implementation",
+      "tests": [
+        {
+          "file": "tests/test_aerospace_velocity_targeting.py",
+          "name": "HoldErrorTests.test_no_coast_time_beats_the_best_one"
+        }
+      ],
+      "gap": [
+        "real arithmetic, not floating point"
+      ],
+      "note": null,
+      "listed_in_axiom_audit": [
+        "StatsLab.VelocityTargeting.error_ge",
+        "StatsLab.VelocityTargeting.error_eq",
+        "StatsLab.VelocityTargeting.axis_errors"
       ],
       "not_in_axiom_audit": []
     },

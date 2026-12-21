@@ -73,7 +73,9 @@ validated against any specific engine, and their cases are synthetic.
 ``hover_gain``
     the position gain needed to hover near a rotating body;
 ``velocity_hold``
-    holding such a point with velocity feedback, and how fast.
+    holding such a point with velocity feedback, and how fast;
+``velocity_targeting``
+    returning to a point or a path with velocity measurements alone.
 
 Main entry points:
     ``liquid_engine_model``, ``solid_motor_model``,
@@ -531,6 +533,12 @@ from uncertis.engineering.aerospace.velocity_hold import (
     velocity_hold_feedback,
     velocity_hold_limit,
 )
+from uncertis.engineering.aerospace.velocity_targeting import (
+    VelocityOnlyCorrection,
+    VelocityOnlyHold,
+    velocity_only_correction,
+    velocity_only_hold_error,
+)
 from uncertis.engineering.aerospace.wind_loads import (
     SYNTHETIC_DEMONSTRATION_WIND,
     SyntheticWindField,
@@ -916,6 +924,10 @@ __all__ = [
     "one_axis_position_gain",
     "velocity_hold_feedback",
     "velocity_hold_limit",
+    "velocity_only_correction",
+    "velocity_only_hold_error",
+    "VelocityOnlyCorrection",
+    "VelocityOnlyHold",
     "density_from_frequencies",
     "frequency_square_sum",
     "remaining_frequency",
