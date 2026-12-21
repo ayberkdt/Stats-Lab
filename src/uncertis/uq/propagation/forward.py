@@ -275,6 +275,9 @@ def propagate_samples(
 @_equation("EQ-PROP-EXP-001")
 @_source("REF-DAVIS-RABINOWITZ-1984", where="Chapter 2", relation="background")
 @_source("REF-SMITH-UQ-2024", where="Chapter 3", relation="background")
+@_scientific_method(
+    "uncertis.expectation_by_quadrature", operation="numerics.quadrature.expectation"
+)
 def expectation_by_quadrature(
     transform: Callable[[float], float],
     density: Callable[[float], float],

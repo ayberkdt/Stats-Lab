@@ -349,6 +349,9 @@ def _check_signal(y: Sequence[float]) -> list[float]:
 
 
 @_equation("EQ-MEAS-SIG-070")
+@_scientific_method(
+    "uncertis.tv_objective", operation="inverse.regularization.total_variation_value"
+)
 def tv_objective(
     x: Sequence[float],
     y: Sequence[float],
@@ -546,6 +549,10 @@ def _polish(
 
 @_equation("EQ-MEAS-SIG-070")
 @_equation("EQ-MEAS-SIG-071")
+@_scientific_method(
+    "uncertis.tv_reconstruction",
+    operation="inverse.regularization.total_variation_reconstruction",
+)
 def tv_reconstruction(
     y: Sequence[float],
     weight: float,

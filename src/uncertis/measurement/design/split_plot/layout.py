@@ -391,6 +391,9 @@ def _check_plan(plan: SplitPlotPlan, response: Sequence[float]) -> list[float]:
         "from cell and group totals."
     ),
 )
+@_scientific_method(
+    "uncertis.analyze_split_plot", operation="measurement.design.split_plot_analysis"
+)
 def analyze_split_plot(
     plan: SplitPlotPlan, response: Sequence[float]
 ) -> SplitPlotAnalysis:
@@ -564,6 +567,10 @@ def split_plot_reml(
     ),
 )
 @_source("REF-PHIPSON-SMYTH-2010", where=None, relation="background")
+@_scientific_method(
+    "uncertis.split_plot_randomization_test",
+    operation="stats.inference.randomization_test",
+)
 def split_plot_randomization_test(
     plan: SplitPlotPlan,
     response: Sequence[float],

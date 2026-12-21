@@ -402,6 +402,9 @@ def rank_sobol_indices(
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )
+@_scientific_method(
+    "uncertis.model_rank_sobol_indices", operation="uq.sensitivity.rank_based_indices"
+)
 def model_rank_sobol_indices(
     model: ProbabilisticModel,
     quantity: str,
@@ -505,6 +508,9 @@ def _xi_from_ranks(ranks: Sequence[int], order: Sequence[int], scale: int) -> fl
     review="equation_read",
     relation="background",
     note="Locator read in the archived arXiv copy.",
+)
+@_scientific_method(
+    "uncertis.chatterjee_xi", operation="uq.sensitivity.rank_dependence_measure"
 )
 def chatterjee_xi(
     x: Sequence[float],

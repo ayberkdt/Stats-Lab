@@ -361,6 +361,9 @@ def _xlogy_ratio(x: float, y: float) -> float:
 
 @_equation("EQ-GLM-FAM-001")
 @_source("REF-MCCULLAGH-NELDER-1989", where="Section 2.2", relation="background")
+@_scientific_method(
+    "uncertis.glm_family", operation="stats.inference.glm_family_specification"
+)
 def glm_family(
     family: FamilyName | str, link: LinkName | str | None = None
 ) -> GLMFamily:

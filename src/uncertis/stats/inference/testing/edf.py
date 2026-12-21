@@ -301,6 +301,10 @@ def kolmogorov_smirnov_test(
 @_source("REF-ESARY-PROSCHAN-WALKUP-1967", where=None, relation="background")
 @_source("REF-MARSAGLIA-TSANG-WANG-2003", where=None, relation="background")
 @_source("REF-NOE-1972", where=None, relation="background")
+@_scientific_method(
+    "uncertis.kolmogorov_exact_sf",
+    operation="stats.inference.goodness_of_fit_null_distribution",
+)
 def kolmogorov_exact_sf(count: int, statistic: float) -> float:
     """Return the exact two-sided one-sample KS tail ``P(D_n >= d)``.
 
@@ -582,6 +586,9 @@ def anderson_darling_test(
     relation="background",
 )
 @_source("REF-STEPHENS-1974", where=None, relation="background")
+@_scientific_method(
+    "uncertis.cramer_von_mises_test", operation="stats.inference.goodness_of_fit_test"
+)
 def cramer_von_mises_test(
     values: Iterable[object],
     distribution: CumulativeDistribution,

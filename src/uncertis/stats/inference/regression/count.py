@@ -590,6 +590,10 @@ def _check_covariance(covariance: str) -> None:
 )
 @_source("REF-MCCULLAGH-NELDER-1989", where="Chapter 6", relation="background")
 @_source("REF-WHITE-1982", where=None, relation="background")
+@_scientific_method(
+    "uncertis.fit_poisson_regression",
+    operation="stats.inference.count_regression_estimation",
+)
 def fit_poisson_regression(
     design: DesignMatrix | Iterable[Iterable[object]],
     response: Iterable[object],
@@ -724,6 +728,10 @@ def _nb_terms(
     "REF-CAMERON-TRIVEDI-2013",
     where="chapter \"Basic Count Regression\"",
     relation="background",
+)
+@_scientific_method(
+    "uncertis.fit_negative_binomial_regression",
+    operation="stats.inference.count_regression_estimation",
 )
 def fit_negative_binomial_regression(
     design: DesignMatrix | Iterable[Iterable[object]],

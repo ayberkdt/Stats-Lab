@@ -434,6 +434,10 @@ def _cancellation(
 
 @_equation("EQ-MEAS-QS-002")
 @_source("REF-KRANTZ-LUCE-SUPPES-TVERSKY-1971", where=None, relation="background")
+@_scientific_method(
+    "uncertis.double_cancellation_count",
+    operation="measurement.comparison.cancellation_violation_count",
+)
 def double_cancellation_count(
     table: Table, *, tolerance: float = 0.0, max_listed: int = 20
 ) -> AxiomCount:
@@ -470,6 +474,10 @@ def double_cancellation_count(
 
 @_equation("EQ-MEAS-QS-003")
 @_source("REF-KRANTZ-LUCE-SUPPES-TVERSKY-1971", where=None, relation="background")
+@_scientific_method(
+    "uncertis.thomsen_count",
+    operation="measurement.comparison.cancellation_violation_count",
+)
 def thomsen_count(
     table: Table, *, tolerance: float = 0.0, max_listed: int = 20
 ) -> AxiomCount:
@@ -540,6 +548,10 @@ class ConjointReport:
 @_equation("EQ-MEAS-QS-002")
 @_equation("EQ-MEAS-QS-003")
 @_source("REF-KRANTZ-LUCE-SUPPES-TVERSKY-1971", where=None, relation="background")
+@_scientific_method(
+    "uncertis.conjoint_report",
+    operation="measurement.comparison.conjoint_cancellation_checks",
+)
 def conjoint_report(
     table: Table,
     *,
@@ -865,6 +877,9 @@ class AdditivityAssessment:
 @_equation("EQ-MEAS-QS-004")
 @_source("REF-KRANTZ-LUCE-SUPPES-TVERSKY-1971", where=None, relation="background")
 @_source("REF-MICHELL-1997", where=None, relation="background")
+@_scientific_method(
+    "uncertis.assess_additivity", operation="measurement.comparison.additivity_test"
+)
 def assess_additivity(
     table: Table,
     noise_sd: float,

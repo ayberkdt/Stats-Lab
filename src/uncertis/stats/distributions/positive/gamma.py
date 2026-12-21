@@ -6,6 +6,7 @@ import math
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import (
@@ -394,6 +395,9 @@ class Gamma(ContinuousDistribution):
     @_equation("EQ-DIST-INV-001")
     @_source("REF-BRENT-1973", where="Chapter 4", relation="background")
     @_source("REF-NIST-DLMF-GAMMA", where="Section 8.10", relation="background")
+    @_scientific_method(
+        "uncertis.gamma.quantile", operation="stats.distributions.inverse_cdf"
+    )
     def quantile(self, probability: float) -> float:
         """Return the gamma quantile by tail-aware numerical inversion.
 

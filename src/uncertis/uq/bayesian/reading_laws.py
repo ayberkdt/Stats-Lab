@@ -178,6 +178,7 @@ def rectangular_reading_law() -> ReadingLaw:
 
 
 @_equation("EQ-MEAS-GUM-102")
+@_scientific_method("uncertis.reading_law", operation="uq.bayesian.error_law")
 def reading_law(law: ErrorLaw | ReadingLaw) -> ReadingLaw:
     """Convert a law of the existing module to a :class:`ReadingLaw`.
 
@@ -253,6 +254,9 @@ class StudentTLocationPrior:
 
 
 @_equation("EQ-MEAS-GUM-102")
+@_scientific_method(
+    "uncertis.student_t_location_prior", operation="uq.bayesian.location_prior"
+)
 def student_t_location_prior(
     mean: float, scale: float, df: float
 ) -> StudentTLocationPrior:
@@ -1156,6 +1160,9 @@ def reading_posterior(
 
 
 @_equation("EQ-MEAS-GUM-100")
+@_scientific_method(
+    "uncertis.triangular_posterior", operation="uq.bayesian.measurand_posterior"
+)
 def triangular_posterior(
     readings: Sequence[float],
     half_width: float,
@@ -1182,6 +1189,9 @@ def triangular_posterior(
 
 
 @_equation("EQ-MEAS-GUM-101")
+@_scientific_method(
+    "uncertis.arcsine_posterior", operation="uq.bayesian.measurand_posterior"
+)
 def arcsine_posterior(
     readings: Sequence[float],
     half_width: float,

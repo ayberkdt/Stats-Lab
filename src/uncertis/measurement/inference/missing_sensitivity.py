@@ -312,6 +312,10 @@ def _result(
 
 @_equation("EQ-MEAS-QC-013")
 @_equation("EQ-MEAS-QC-014")
+@_scientific_method(
+    "uncertis.delta_analysis",
+    operation="measurement.inference.missing_data_sensitivity",
+)
 def delta_analysis(
     observed: Sequence[float],
     imputations: Sequence[Sequence[float]],
@@ -342,6 +346,10 @@ def delta_analysis(
 
 @_equation("EQ-MEAS-QC-013")
 @_equation("EQ-MEAS-QC-014")
+@_scientific_method(
+    "uncertis.delta_sensitivity",
+    operation="measurement.inference.missing_data_sensitivity",
+)
 def delta_sensitivity(
     observed: Sequence[float],
     imputations: Sequence[Sequence[float]],
@@ -423,6 +431,9 @@ def _scale(observed: Sequence[float]) -> float:
 
 @_equation("EQ-MEAS-QC-013")
 @_equation("EQ-MEAS-QC-014")
+@_scientific_method(
+    "uncertis.tipping_point", operation="measurement.inference.missing_data_sensitivity"
+)
 def tipping_point(
     observed: Sequence[float],
     imputations: Sequence[Sequence[float]],

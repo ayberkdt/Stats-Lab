@@ -456,6 +456,10 @@ def _nested_coefficients(
         "checked against it."
     ),
 )
+@_scientific_method(
+    "uncertis.nested_gauge_intervals",
+    operation="measurement.gauge.variance_component_intervals",
+)
 def nested_gauge_intervals(
     y: Sequence[Sequence[Sequence[float]]] | NestedGaugeStudy,
     *,

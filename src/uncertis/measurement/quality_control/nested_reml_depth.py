@@ -391,6 +391,10 @@ def _loglik(groups: list[_Group], var: Sequence[float], stages: int) -> float:
 
 @_equation("EQ-MEAS-MSA-073")
 @_source("REF-PATTERSON-THOMPSON-1971", where=None, relation="background")
+@_scientific_method(
+    "uncertis.nested_depth_restricted_loglik",
+    operation="measurement.variance_components.nested_restricted_loglik",
+)
 def nested_depth_restricted_loglik(y: Any, variances: Sequence[float]) -> float:
     """Return the restricted log-likelihood of a nested layout of any depth.
 
@@ -532,6 +536,10 @@ def _score_information(
 
 @_equation("EQ-MEAS-MSA-074")
 @_source("REF-PATTERSON-THOMPSON-1971", where=None, relation="background")
+@_scientific_method(
+    "uncertis.nested_depth_score_information",
+    operation="measurement.variance_components.nested_reml_score_information",
+)
 def nested_depth_score_information(
     y: Any, variances: Sequence[float]
 ) -> tuple[list[float], list[list[float]]]:
@@ -761,6 +769,10 @@ def _require_identified(info: list[list[float]]) -> None:
 @_equation("EQ-MEAS-MSA-074")
 @_equation("EQ-MEAS-MSA-075")
 @_source("REF-PATTERSON-THOMPSON-1971", where=None, relation="background")
+@_scientific_method(
+    "uncertis.fit_nested_depth_reml",
+    operation="measurement.variance_components.nested_reml_fit",
+)
 def fit_nested_depth_reml(y: Any, *, level: float = 0.95) -> NestedDepthFit:
     """Fit an unbalanced nested layout of any depth by REML.
 

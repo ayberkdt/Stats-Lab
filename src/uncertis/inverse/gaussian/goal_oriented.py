@@ -85,6 +85,7 @@ from dataclasses import dataclass
 from typing import Literal
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core._dense import dot as _dot
 from uncertis.core._dense import euclidean_norm as _euclidean_norm
@@ -324,6 +325,10 @@ class GaussNewtonOperator(OperatorBase):
         return isinstance(self.noise, _FACTOR_TYPES)
 
     @_equation("EQ-INV-GOAL-002")
+    @_scientific_method(
+        "uncertis.gauss_newton_operator.smallest_eigenvalue_lower_bound",
+        operation="inverse.goal_oriented.hessian_eigenvalue_bound",
+    )
     def smallest_eigenvalue_lower_bound(self) -> float | None:
         """Return a guaranteed lower bound of ``lambda_min(H)``, or ``None``.
 
@@ -700,6 +705,9 @@ def _low_rank_goal(
 @_equation("EQ-INV-GOAL-001")
 @_equation("EQ-INV-GOAL-002")
 @_equation("EQ-INV-GOAL-003")
+@_scientific_method(
+    "uncertis.goal_posterior_covariance", operation="inverse.goal.posterior_variance"
+)
 def goal_posterior_covariance(
     hessian: GaussNewtonOperator,
     goal: Sequence[float],

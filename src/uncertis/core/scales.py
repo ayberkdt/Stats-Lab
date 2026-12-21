@@ -30,6 +30,7 @@ from dataclasses import dataclass
 from enum import StrEnum
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.validation import require_finite_real
 
@@ -61,7 +62,13 @@ class ScaleType(StrEnum):
         return list(ScaleType).index(self)
 
     @property
-    @_source("REF-JCGM-200-2012", where="entries 1.30 and 2.1", relation="background")
+    @_source(
+        "REF-JCGM-200-2012",
+        where="entries 1.30 and 2.1",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (www.bipm.org).",
+    )
     def is_measurement(self) -> bool:
         """Return whether values on this scale are quantities (not nominal).
 
@@ -136,6 +143,9 @@ class Meaningfulness:
 @_equation("EQ-MEAS-SCALE-001")
 @_source("REF-KRANTZ-LUCE-SUPPES-TVERSKY-1971", where=None, relation="background")
 @_source("REF-VELLEMAN-WILKINSON-1993", where=None, relation="background")
+@_scientific_method(
+    "uncertis.meaningfulness", operation="measurement.scale.meaningfulness_check"
+)
 def meaningfulness(
     statistic: str, scale: ScaleType | str, *, strict: bool = False
 ) -> Meaningfulness:
@@ -178,6 +188,9 @@ def meaningfulness(
 
 @_source("REF-KRANTZ-LUCE-SUPPES-TVERSKY-1971", where=None, relation="background")
 @_source("REF-STEVENS-1946", where=None, relation="background")
+@_scientific_method(
+    "uncertis.is_admissible", operation="measurement.scale.admissibility_check"
+)
 def is_admissible(
     scale: ScaleType | str,
     original: Sequence[float],

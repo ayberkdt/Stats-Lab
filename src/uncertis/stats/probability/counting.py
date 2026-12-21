@@ -39,6 +39,9 @@ def factorial(n: int) -> int:
 
 @_equation("EQ-COMB-002")
 @_source("REF-ROSS-2019", where="Section 1.4", relation="background")
+@_scientific_method(
+    "uncertis.permutations", operation="stats.probability.ordered_count"
+)
 def permutations(n: int, r: int) -> int:
     """Return ordered selections of ``r`` objects from ``n`` distinct objects.
 

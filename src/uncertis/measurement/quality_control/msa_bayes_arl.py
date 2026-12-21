@@ -494,6 +494,10 @@ def _state_fit(layout: GaugeLayout, state: GibbsState) -> list[float]:
 
 @_equation("EQ-MEAS-MSA-024")
 @_source("REF-GELMAN-2006", where=None, relation="background")
+@_scientific_method(
+    "uncertis.log_joint_density",
+    operation="measurement.quality_control.posterior_log_density",
+)
 def log_joint_density(
     layout: GaugeLayout,
     state: GibbsState,
@@ -665,6 +669,10 @@ class BayesianVarianceComponents:
 @_equation("EQ-MEAS-MSA-024")
 @_source("REF-GELMAN-2006", where=None, relation="background")
 @_source("REF-SEARLE-CASELLA-MCCULLOCH-1992", where=None, relation="background")
+@_scientific_method(
+    "uncertis.gibbs_variance_components",
+    operation="measurement.quality_control.variance_components",
+)
 def gibbs_variance_components(
     layout: GaugeLayout,
     *,
@@ -1436,6 +1444,10 @@ def _baseline_inputs(
 
 @_equation("EQ-MEAS-MSA-026")
 @_source("REF-ROBERTS-1959", where=None, relation="background")
+@_scientific_method(
+    "uncertis.shewhart_arl_estimated",
+    operation="stats.control_chart.average_run_length",
+)
 def shewhart_arl_estimated(
     m: int,
     *,
@@ -1520,6 +1532,10 @@ def shewhart_arl_estimated(
 @_equation("EQ-MEAS-MSA-026")
 @_source("REF-BROOK-EVANS-1972", where=None, relation="background")
 @_source("REF-ROBERTS-1959", where=None, relation="background")
+@_scientific_method(
+    "uncertis.ewma_arl_estimated",
+    operation="measurement.quality_control.average_run_length",
+)
 def ewma_arl_estimated(
     m: int,
     *,

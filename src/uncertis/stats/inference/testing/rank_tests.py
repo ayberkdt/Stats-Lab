@@ -273,6 +273,9 @@ def _normal_p_value(
 @_equation("EQ-INF-MWU-001")
 @_source("REF-HOLLANDER-WOLFE-CHICKEN-2014", where="Chapter 4", relation="background")
 @_source("REF-MANN-WHITNEY-1947", where=None, relation="background")
+@_scientific_method(
+    "uncertis.mann_whitney_u_test", operation="stats.inference.rank_sum_test"
+)
 def mann_whitney_u_test(
     first: Iterable[object],
     second: Iterable[object],
@@ -360,6 +363,10 @@ def mann_whitney_u_test(
 @_equation("EQ-INF-WSR-001")
 @_source("REF-HOLLANDER-WOLFE-CHICKEN-2014", where="Chapter 3", relation="background")
 @_source("REF-WILCOXON-1945", where=None, relation="background")
+@_scientific_method(
+    "uncertis.wilcoxon_signed_rank_test",
+    operation="stats.inference.location_shift_test",
+)
 def wilcoxon_signed_rank_test(
     first: Iterable[object],
     second: Iterable[object] | None = None,

@@ -412,6 +412,10 @@ def _poisson_chi_square(
 
 @_equation("EQ-MVN-RICE-001")
 @_source("REF-JOHNSON-KOTZ-BALAKRISHNAN-1995", where=None, relation="background")
+@_scientific_method(
+    "uncertis.noncentral_chi_square_cdf",
+    operation="stats.distribution.chi_square_probability",
+)
 def noncentral_chi_square_cdf(
     x: float, degrees_of_freedom: int, noncentrality: float
 ) -> float:
@@ -459,6 +463,10 @@ def noncentral_chi_square_cdf(
 
 @_equation("EQ-MVN-RICE-001")
 @_source("REF-JOHNSON-KOTZ-BALAKRISHNAN-1995", where=None, relation="background")
+@_scientific_method(
+    "uncertis.isotropic_gaussian_ball_probability",
+    operation="stats.multivariate.ball_probability",
+)
 def isotropic_gaussian_ball_probability(
     offset: float, sigma: float, radius: float, *, dimension: int = 2
 ) -> BallProbability:
@@ -731,6 +739,10 @@ def small_disc_probability(
         "covariance scales. It does not provide the numerical maximizing-scale "
         "search."
     ),
+)
+@_scientific_method(
+    "uncertis.maximum_disc_probability",
+    operation="stats.multivariate.disc_probability_maximum",
 )
 def maximum_disc_probability(
     mean: Iterable[float],

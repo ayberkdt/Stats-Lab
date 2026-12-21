@@ -83,6 +83,9 @@ def _compositions(total: int, parts: int) -> list[tuple[int, ...]]:
 
 @_equation("EQ-MEAS-DOE-008")
 @_source("REF-SCHEFFE-1958", where=None, relation="background")
+@_scientific_method(
+    "uncertis.simplex_lattice", operation="measurement.design.mixture_design"
+)
 def simplex_lattice(components: int, degree: int) -> tuple[Row, ...]:
     """Return the ``{q, m}`` simplex-lattice design.
 
@@ -184,6 +187,9 @@ def check_mixture(rows: Sequence[Sequence[float]], *, tolerance: float = 1e-12) 
 
 @_equation("EQ-MEAS-DOE-008")
 @_source("REF-CORNELL-2002", where=None, relation="background")
+@_scientific_method(
+    "uncertis.pseudo_components", operation="measurement.design.mixture_design"
+)
 def pseudo_components(
     rows: Sequence[Sequence[float]], lower: Sequence[float]
 ) -> tuple[Row, ...]:
@@ -357,6 +363,9 @@ class ScheffeFit:
 
 @_equation("EQ-MEAS-DOE-009")
 @_source("REF-SCHEFFE-1958", where=None, relation="background")
+@_scientific_method(
+    "uncertis.fit_scheffe", operation="measurement.design.mixture_model_fit"
+)
 def fit_scheffe(
     rows: Sequence[Sequence[float]], response: Sequence[float], model: str = "quadratic"
 ) -> ScheffeFit:

@@ -557,6 +557,10 @@ class ExpansionHistoryModel:
 
     @_equation("EQ-INV-COSMO-003")
     @_equation("EQ-INV-COSMO-009")
+    @_scientific_method(
+        "uncertis.expansion_history_model.value",
+        operation="inverse.forward.model_observables",
+    )
     def value(self, x: Sequence[float]) -> Vector:
         """Return the observables ``G(x)``.
 
@@ -606,6 +610,10 @@ class ExpansionHistoryModel:
 
     @_equation("EQ-INV-COSMO-004")
     @_equation("EQ-INV-COSMO-005")
+    @_scientific_method(
+        "uncertis.expansion_history_model.jvp",
+        operation="inverse.sensitivity.jacobian_vector_product",
+    )
     def jvp(self, x: Sequence[float], v: Sequence[float]) -> Vector:
         """Return the exact derivative of ``value`` along ``v``.
 
@@ -956,6 +964,10 @@ def _project_truth(
     note="Locator read in the archived arXiv copy.",
 )
 @_source("REF-STUART-2010", where=None, relation="background")
+@_scientific_method(
+    "uncertis.synthetic_expansion_history_benchmark",
+    operation="inverse.benchmark.generate_problem",
+)
 def synthetic_expansion_history_benchmark(
     *,
     truth: str = "lcdm",
@@ -1862,6 +1874,9 @@ class JointExpansionModel:
 
 
 @_equation("EQ-INV-APP-COSMO-005")
+@_scientific_method(
+    "uncertis.nominal_expansion_point", operation="inverse.benchmark.nominal_base_point"
+)
 def nominal_expansion_point(
     parameter_names: Sequence[str],
     *,
@@ -1943,6 +1958,9 @@ def default_prior_sd(parameter_names: Sequence[str], *, bin_sd: float = 0.5) -> 
 
 
 @_equation("EQ-INV-COSMO-005")
+@_scientific_method(
+    "uncertis.jacobian_columns", operation="inverse.model.jacobian_evaluation"
+)
 def jacobian_columns(model: Any, x: Sequence[float]) -> list[Vector]:
     """Return the Jacobian of a differentiable model as ``n`` columns.
 
@@ -2358,6 +2376,9 @@ def _rank_one_eig(
         "Greedy redshift selection and the cosmological forward model are "
         "local."
     ),
+)
+@_scientific_method(
+    "uncertis.greedy_redshift_design", operation="inverse.design.experiment_selection"
 )
 def greedy_redshift_design(
     base_redshifts: Sequence[float],

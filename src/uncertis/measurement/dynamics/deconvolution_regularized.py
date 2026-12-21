@@ -365,6 +365,10 @@ def _spectrum(value: float | Sequence[float], size: int, name: str) -> Vector:
 
 @_equation("EQ-MEAS-SIG-024")
 @_equation("EQ-MEAS-SIG-061")
+@_scientific_method(
+    "uncertis.wiener_deconvolution",
+    operation="measurement.dynamics.regularized_deconvolution",
+)
 def wiener_deconvolution(
     impulse_response: Sequence[float],
     data: Sequence[float],

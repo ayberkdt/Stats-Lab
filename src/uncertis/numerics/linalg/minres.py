@@ -157,6 +157,9 @@ def check_operator_symmetry(
 @_equation("EQ-LINALG-KRY-012")
 @_equation("EQ-LINALG-PMR-001")
 @_source("REF-LANCZOS-1950", where=None, relation="background")
+@_scientific_method(
+    "uncertis.minres", operation="numerics.linalg.symmetric_linear_solve"
+)
 def minres(
     operator: LinearOperator,
     data: Sequence[float],

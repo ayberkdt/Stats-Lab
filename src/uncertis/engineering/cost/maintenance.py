@@ -232,6 +232,10 @@ def age_replacement_cost_rate(
 @_source("REF-BARLOW-PROSCHAN-1965", where=None, relation="background")
 @_source("REF-BRENT-1973", where="Chapter 5", relation="background")
 @_source("REF-RAUSAND-BARROS-HOYLAND-2021", where=None, relation="background")
+@_scientific_method(
+    "uncertis.optimize_age_replacement",
+    operation="engineering.cost.replacement_policy_optimization",
+)
 def optimize_age_replacement(
     law: LifetimeLaw,
     preventive_cost: float,
@@ -421,6 +425,9 @@ def _renewal_rs(cdf_values: list[float]) -> list[float]:
 @_equation("EQ-COST-RENEW-001")
 @_source("REF-ROSS-1996", where="Chapter 3", relation="background")
 @_source("REF-XIE-1989", where=None, relation="background")
+@_scientific_method(
+    "uncertis.renewal_function", operation="engineering.reliability.renewal_expectation"
+)
 def renewal_function(
     law: LifetimeLaw, horizon: float, *, steps: int = 400
 ) -> RenewalFunction:
@@ -651,6 +658,10 @@ def periodic_overhaul_cost_rate(
 @_equation("EQ-COST-MINREP-001")
 @_source("REF-BARLOW-PROSCHAN-1965", where=None, relation="background")
 @_source("REF-BRENT-1973", where="Chapter 5", relation="background")
+@_scientific_method(
+    "uncertis.optimize_periodic_overhaul",
+    operation="engineering.maintenance.optimal_overhaul_period",
+)
 def optimize_periodic_overhaul(
     cumulative_intensity: Callable[[float], float],
     overhaul_cost: float,

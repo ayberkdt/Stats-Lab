@@ -40,6 +40,7 @@ import math
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis.measurement.comparison.noninferiority import (
     _check_counts,
     _loglik,
@@ -114,6 +115,10 @@ def _ratio_log_likelihood(
 
 @_equation("EQ-MEAS-INT-019")
 @_equation("EQ-MEAS-INT-060")
+@_scientific_method(
+    "uncertis.restricted_ratio_proportions",
+    operation="measurement.comparison.restricted_mle",
+)
 def restricted_ratio_proportions(
     x1: int, n1: int, x2: int, n2: int, ratio: float
 ) -> tuple[float, float]:
@@ -265,6 +270,10 @@ def _tail(z: float, upper: bool) -> float:
 
 
 @_equation("EQ-MEAS-INT-061")
+@_scientific_method(
+    "uncertis.ratio_noninferiority_test",
+    operation="measurement.comparison.noninferiority_test",
+)
 def ratio_noninferiority_test(
     x_test: int,
     n_test: int,
@@ -375,6 +384,9 @@ class RatioSizeResult:
 
 
 @_equation("EQ-MEAS-INT-062")
+@_scientific_method(
+    "uncertis.ratio_test_size", operation="measurement.comparison.test_size"
+)
 def ratio_test_size(
     n_test: int,
     n_control: int,

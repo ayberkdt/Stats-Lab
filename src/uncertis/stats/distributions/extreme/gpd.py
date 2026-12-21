@@ -6,6 +6,7 @@ import math
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import (
@@ -308,6 +309,9 @@ class GeneralizedPareto(ContinuousDistribution):
 
     @_equation("EQ-DIST-GPD-001")
     @_source("REF-COLES-2001", where="Section 4.2", relation="background")
+    @_scientific_method(
+        "uncertis.generalized_pareto.hazard", operation="stats.survival.failure_rate"
+    )
     def hazard(self, x: float) -> float:
         """Return the hazard ``1/(sigma (1 + xi z))`` on the support.
 

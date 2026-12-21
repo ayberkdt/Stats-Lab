@@ -480,6 +480,9 @@ def _screen_step(
     where="Sections II.1 and II.6",
     relation="background",
 )
+@_scientific_method(
+    "uncertis.integrate_to_event", operation="numerics.ode.event_location"
+)
 def integrate_to_event(
     rhs: Rhs,
     initial_state: Sequence[float],

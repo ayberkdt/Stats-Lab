@@ -291,7 +291,9 @@ def stacked_lr_test(
 @_source(
     "REF-CHAN-MENG-2021",
     where="Equations 2.3, 2.7, 2.9 to 2.11, 3.1, 3.2 and Algorithm 1",
+    review="locator_checked",
     relation="background",
+    note="Locator read in the archived arXiv copy.",
 )
 def stacked_lr_test_from_data(
     completed: Sequence[Rows],
@@ -343,7 +345,13 @@ def stacked_lr_test_from_data(
 
 
 @_equation("EQ-MEAS-QC-102")
-@_source("REF-CHAN-MENG-2021", where="Section 4.1", relation="background")
+@_source(
+    "REF-CHAN-MENG-2021",
+    where="Section 4.1",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 @_scientific_method(
     "uncertis.common_mean_dimensions",
     operation="measurement.inference.common_mean_test_dimensions",
@@ -606,6 +614,9 @@ def _require_well_conditioned(cov: tuple[tuple[float, ...], ...], name: str) -> 
 
 
 @_equation("EQ-MEAS-QC-102")
+@_scientific_method(
+    "uncertis.fit_common_mean", operation="measurement.inference.common_mean_fit"
+)
 def fit_common_mean(rows: Rows) -> CommonMeanFit:
     """Fit a multivariate normal sample, with and without a common mean.
 
@@ -773,7 +784,17 @@ def _wishart_precision(
 
 
 @_equation("EQ-MEAS-QC-103")
-@_source("REF-CHAN-MENG-2021", where="Appendix A.6", relation="background")
+@_source(
+    "REF-CHAN-MENG-2021",
+    where="Appendix A.6",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
+@_scientific_method(
+    "uncertis.impute_normal_rows",
+    operation="measurement.inference.multivariate_normal_imputation",
+)
 def impute_normal_rows(
     observed: Rows, n_missing: int, m: int, seed: int
 ) -> tuple[tuple[tuple[float, ...], ...], ...]:

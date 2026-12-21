@@ -165,8 +165,13 @@ class BetSpec:
 @_equation("EQ-MEAS-PLAN-060")
 @_source(
     "REF-WAUDBY-SMITH-RAMDAS-2024",
-    where="Appendix B.4, Lemma 3",
+    where="arXiv:2010.09686, Appendix B.4, Eq. (47)",
+    review="locator_checked",
     relation="background",
+    note=(
+        "Locator read in the archived arXiv copy. Earlier locator: Appendix B.4, "
+        "Lemma 3."
+    ),
 )
 def _lbow(mu_hat: float, var_hat: float, m: float, c: float) -> float:
     """Return the truncated LBOW bet of equation (47) from moment estimates.
@@ -246,6 +251,7 @@ def _checked_previous(previous: Sequence[float]) -> tuple[float, ...]:
     relation="background",
     note="The displayed expression is the predictable LBOW bet.",
 )
+@_scientific_method("uncertis.lbow_bet", operation="stats.inference.betting_bet")
 def lbow_bet(
     previous: Sequence[float],
     m: float,
@@ -388,7 +394,9 @@ def lbow_log_lower_bound(bet: float, observations: Sequence[float], m: float) ->
 @_source(
     "REF-WAUDBY-SMITH-RAMDAS-2024",
     where="Appendix B.5, Algorithm 1",
+    review="locator_checked",
     relation="background",
+    note="Locator read in the archived arXiv copy.",
 )
 def _ons_series(xs: Sequence[float], ms: Sequence[float], spec: BetSpec) -> list[float]:
     """Return the ONS-m bets ``lambda_1, ..., lambda_{k+1}`` of Algorithm 1.
@@ -700,6 +708,9 @@ def _setup(
         "strategies in those passages."
     ),
 )
+@_scientific_method(
+    "uncertis.appendix_b_bets", operation="stats.inference.betting_bet_sequence"
+)
 def appendix_b_bets(
     observations: Sequence[float],
     m: float,
@@ -748,6 +759,10 @@ def appendix_b_bets(
         "Combines published predictable bet rules with the product capital "
         "update."
     ),
+)
+@_scientific_method(
+    "uncertis.appendix_b_log_capital",
+    operation="stats.inference.log_test_supermartingale",
 )
 def appendix_b_log_capital(
     observations: Sequence[float],
@@ -875,6 +890,9 @@ def _dkelly_path(
         "capitals."
     ),
 )
+@_scientific_method(
+    "uncertis.dkelly_log_capital", operation="stats.inference.betting_capital_process"
+)
 def dkelly_log_capital(
     observations: Sequence[float],
     m: float,
@@ -999,6 +1017,9 @@ def _gkelly_path(
     relation="background",
     note="The fixed grid of bets supplies the wealth paths averaged by gKelly.",
 )
+@_scientific_method(
+    "uncertis.gkelly_log_capital", operation="stats.inference.betting_capital_process"
+)
 def gkelly_log_capital(
     observations: Sequence[float],
     m: float,
@@ -1086,6 +1107,9 @@ def _hgkelly_path(
     review="equation_read",
     relation="background",
     note="Separate positive and negative grids are combined through the hedge.",
+)
+@_scientific_method(
+    "uncertis.hgkelly_log_capital", operation="stats.inference.betting_capital_process"
 )
 def hgkelly_log_capital(
     observations: Sequence[float],
@@ -1192,7 +1216,9 @@ class ConBoRun:
 @_source(
     "REF-WAUDBY-SMITH-RAMDAS-2024",
     where="Appendix B.7, Algorithm 2, Corollaries 1 and 2",
+    review="locator_checked",
     relation="background",
+    note="Locator read in the archived arXiv copy.",
 )
 def _boundary_bet(
     prefix: tuple[float, ...],
@@ -1399,6 +1425,10 @@ def conbo_log_capital(
     relation="background",
     note="Covers ConBo confidence sequences with and without replacement.",
 )
+@_scientific_method(
+    "uncertis.conbo_confidence_sequence",
+    operation="stats.inference.confidence_sequence",
+)
 def conbo_confidence_sequence(
     observations: Sequence[float],
     alpha: float = 0.05,
@@ -1474,6 +1504,10 @@ def conbo_confidence_sequence(
         "Bet strategies are used with inversion of the capital threshold to "
         "generate a sequence."
     ),
+)
+@_scientific_method(
+    "uncertis.appendix_b_confidence_sequence",
+    operation="stats.inference.confidence_sequence",
 )
 def appendix_b_confidence_sequence(
     observations: Sequence[float],

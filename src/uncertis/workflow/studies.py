@@ -243,7 +243,16 @@ class _StudyBase:
         return self._campaign.calibrate(**kwargs)
 
     @_equation("EQ-MEAS-CAL-004")
-    @_source("REF-JCGM-100-2008", where="Section 5.1.2", relation="background")
+    @_source(
+        "REF-JCGM-100-2008",
+        where="Section H.3.4",
+        review="locator_checked",
+        relation="background",
+        note=(
+            "Locator read in the archived open-access copy (www.bipm.org). Earlier "
+            "locator: Section 5.1.2."
+        ),
+    )
     def infer(self, **kwargs: Any) -> dict[str, Any]:
         """Run :meth:`ExperimentCampaign.infer`.
 

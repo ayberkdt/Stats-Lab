@@ -258,6 +258,9 @@ class MultifidelityComparison:
 
 
 @_source("REF-SCHADEN-ULLMANN-2020", where=None, relation="background")
+@_scientific_method(
+    "uncertis.mlblue_groups", operation="uq.multilevel.group_enumeration"
+)
 def mlblue_groups(models: int, *, max_size: int | None = None) -> Groups:
     """Return all non-empty model groups up to a size limit.
 
@@ -420,6 +423,9 @@ def _as_group_counts(samples: Sequence[float], groups: Groups) -> list[float]:
 
 @_equation("EQ-MC-MF-009")
 @_source("REF-SCHADEN-ULLMANN-2020", where=None, relation="background")
+@_scientific_method(
+    "uncertis.mlblue_variance", operation="uq.multilevel.blue_variance_prediction"
+)
 def mlblue_variance(
     covariance: Iterable[Iterable[object]],
     groups: Iterable[Iterable[int]],
@@ -462,6 +468,9 @@ def mlblue_variance(
 
 @_equation("EQ-MC-MF-009")
 @_source("REF-SCHADEN-ULLMANN-2020", where=None, relation="background")
+@_scientific_method(
+    "uncertis.mlblue_estimate", operation="uq.multilevel.blue_estimation"
+)
 def mlblue_estimate(
     models: Sequence[ModelFunction],
     input_sampler: InputSampler,
@@ -929,6 +938,9 @@ def _round_allocation(
     note="Locator read in the archived arXiv copy.",
 )
 @_source("REF-SCHADEN-ULLMANN-2020", where=None, relation="background")
+@_scientific_method(
+    "uncertis.mlblue_allocation", operation="uq.multilevel.blue_sample_allocation"
+)
 def mlblue_allocation(
     covariance: Iterable[Iterable[object]],
     costs: Sequence[float],

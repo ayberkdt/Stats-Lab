@@ -298,6 +298,9 @@ def _assemble(
     where="Equations 25-27 and Section 7",
     relation="background",
 )
+@_scientific_method(
+    "uncertis.lorenz63", operation="inverse.filtering.benchmark_state_space"
+)
 def lorenz63(
     sigma: float = 10.0,
     rho: float = 28.0,

@@ -22,6 +22,7 @@ from dataclasses import dataclass
 from operator import mul
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.numerics.checked import (
     _BINARY64_DIGITS,
@@ -306,6 +307,10 @@ def _covariance_verdict(
         "Gives the nonlinear least-squares iterations used for the candidate. "
         "The independent checking criteria need separate support."
     ),
+)
+@_scientific_method(
+    "uncertis.least_squares_checked",
+    operation="numerics.optimization.nonlinear_least_squares",
 )
 def least_squares_checked(
     residual: Callable[[Vector], Sequence[float]],

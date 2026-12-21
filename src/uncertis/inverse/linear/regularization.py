@@ -433,6 +433,7 @@ def _stacked_qr(
     ),
 )
 @_source("REF-TIKHONOV-1963", where=None, relation="background")
+@_scientific_method("uncertis.tikhonov", operation="inverse.linear.affine_tikhonov")
 def tikhonov(
     operator: Matrix,
     data: Sequence[float],
@@ -1087,6 +1088,7 @@ def _choose_by_extremum(
     ),
 )
 @_source("REF-HANSEN-OLEARY-1993", where="Sections 4.2 and 5.1", relation="background")
+@_scientific_method("uncertis.l_curve", operation="inverse.linear.parameter_choice")
 def l_curve(
     operator: Matrix,
     data: Sequence[float],
@@ -1153,6 +1155,9 @@ def l_curve(
         "residual trace."
     ),
 )
+@_scientific_method(
+    "uncertis.generalized_cross_validation", operation="inverse.linear.parameter_choice"
+)
 def generalized_cross_validation(
     operator: Matrix,
     data: Sequence[float],
@@ -1216,6 +1221,9 @@ def generalized_cross_validation(
     ),
 )
 @_source("REF-MOROZOV-1966", where=None, relation="background")
+@_scientific_method(
+    "uncertis.discrepancy_principle", operation="inverse.linear.parameter_choice"
+)
 def discrepancy_principle(
     operator: Matrix,
     data: Sequence[float],

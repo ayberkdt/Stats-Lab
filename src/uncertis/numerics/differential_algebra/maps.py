@@ -56,6 +56,7 @@ from fractions import Fraction
 from typing import cast
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.numerics.differential_algebra.monomials import (
     DEFAULT_MAX_COEFFICIENTS,
@@ -518,6 +519,9 @@ class TaylorMap:
         "available chapter preview did not expose the recurrence for comparison with "
         "this implementation. Locator read in the archived copy saved by hand."
     ),
+)
+@_scientific_method(
+    "uncertis.taylor_expand", operation="numerics.differential_algebra.taylor_expansion"
 )
 def taylor_expand(
     function: Callable[[tuple[TruncatedSeries, ...]], object],

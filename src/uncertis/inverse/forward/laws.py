@@ -52,6 +52,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core._dense import euclidean_norm as _norm
 from uncertis.core._scalar import softplus as _softplus
@@ -1083,6 +1084,10 @@ class StudentTLaw(ObservationLaw):
 
     @_equation("EQ-INV-OBSLAW-009")
     @_source("REF-LANGE-LITTLE-TAYLOR-1989", where=None, relation="background")
+    @_scientific_method(
+        "uncertis.student_t_law.irls_weights",
+        operation="inverse.observation.robust_weights",
+    )
     def irls_weights(self, y: Sequence[float], eta: Sequence[float]) -> Vector:
         """Return ``(nu + 1) / (nu s^2 + r^2)`` with ``r = y - eta``.
 
@@ -1329,6 +1334,10 @@ class CensoredGaussianLaw(ObservationLaw):
         return tuple(result)
 
     @_equation("EQ-INV-OBSLAW-006")
+    @_scientific_method(
+        "uncertis.censored_gaussian_law.fisher_information",
+        operation="inverse.observation.expected_information",
+    )
     def fisher_information(self, eta: Sequence[float]) -> Vector:
         """Return the expected information of the censored observation.
 
@@ -1738,6 +1747,10 @@ class MaximumLikelihoodResult:
         "of expected Fisher information for the observed likelihood Hessian in "
         "this method."
     ),
+)
+@_scientific_method(
+    "uncertis.maximum_likelihood_linear",
+    operation="inverse.estimation.penalized_maximum_likelihood",
 )
 def maximum_likelihood_linear(
     operator: LinearOperator | Sequence[Sequence[float]],

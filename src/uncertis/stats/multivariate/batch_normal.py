@@ -17,6 +17,7 @@ from dataclasses import dataclass
 from itertools import islice
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.numerics.linalg import (
     CholeskyFactorization,
@@ -130,6 +131,9 @@ def _blocks(
     ),
 )
 @_source("REF-MARDIA-KENT-BIBBY-1979", where="Chapter 1", relation="background")
+@_scientific_method(
+    "uncertis.batch_log_pdf", operation="stats.distribution.batch_log_density"
+)
 def batch_log_pdf(
     law: MultivariateNormal,
     points: Iterable[Iterable[float]],

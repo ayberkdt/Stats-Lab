@@ -107,8 +107,10 @@ class LeastAngleRegressionPath:
 
 @_source(
     "REF-EFRON-HASTIE-JOHNSTONE-TIBSHIRANI-2004",
-    where="Section 2",
+    where="arXiv:math/0406456, Section 1",
+    review="locator_checked",
     relation="background",
+    note="Locator read in the archived arXiv copy. Earlier locator: Section 2.",
 )
 def _standardize_columns(
     columns: Sequence[Sequence[float]],
@@ -123,7 +125,7 @@ def _standardize_columns(
         on the design is left at zero and marked unusable.
 
     References:
-        [REF-EFRON-HASTIE-JOHNSTONE-TIBSHIRANI-2004, Section 2].
+        [REF-EFRON-HASTIE-JOHNSTONE-TIBSHIRANI-2004, arXiv:math/0406456, Section 1].
 
     """
     standardized: list[list[float]] = []
@@ -284,8 +286,10 @@ class _LeastAngle:
     @_equation("EQ-SUR-SPCE-001")
     @_source(
         "REF-EFRON-HASTIE-JOHNSTONE-TIBSHIRANI-2004",
-        where="Section 2",
+        where="arXiv:math/0406456, Section 2, Eq. (2.13)",
+        review="locator_checked",
         relation="background",
+        note="Locator read in the archived arXiv copy. Earlier locator: Section 2.",
     )
     def _advance(self) -> int | None:
         """Move along the equiangular direction to the next knot.
@@ -378,6 +382,9 @@ class _LeastAngle:
     review="locator_checked",
     relation="background",
     note="Locator read in the archived arXiv copy.",
+)
+@_scientific_method(
+    "uncertis.least_angle_regression", operation="uq.surrogate.sparse_regression_path"
 )
 def least_angle_regression(
     matrix: Sequence[Sequence[float]],
@@ -918,6 +925,10 @@ def sparse_polynomial_chaos_from_samples(
 @_source("REF-BLATMAN-SUDRET-2011", where=None, relation="background")
 @_source(
     "REF-EFRON-HASTIE-JOHNSTONE-TIBSHIRANI-2004", where=None, relation="background"
+)
+@_scientific_method(
+    "uncertis.fit_sparse_polynomial_chaos",
+    operation="uq.surrogate.sparse_polynomial_chaos_regression",
 )
 def fit_sparse_polynomial_chaos(
     model: ProbabilisticModel,

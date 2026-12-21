@@ -57,6 +57,7 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
 from uncertis.measurement.signal.instrument_chain import (
@@ -1053,6 +1054,10 @@ class ExtendedMeasurementChain(MeasurementChain):
         ]
 
     @_equation("EQ-MEAS-INST-009")
+    @_scientific_method(
+        "uncertis.extended_measurement_chain.likelihood_status",
+        operation="measurement.likelihood.availability_status",
+    )
     def likelihood_status(self, path_known: bool = False) -> LikelihoodStatus:
         """Return whether the exact likelihood is available.
 
@@ -1148,6 +1153,10 @@ class ExtendedMeasurementChain(MeasurementChain):
     @_equation("EQ-MEAS-NOISE-007")
     @_equation("EQ-MEAS-NOISE-008")
     @_equation("EQ-MEAS-NOISE-009")
+    @_scientific_method(
+        "uncertis.extended_measurement_chain.log_likelihood",
+        operation="measurement.likelihood.record_log_density",
+    )
     def log_likelihood(
         self,
         codes: Sequence[float],
@@ -1219,6 +1228,10 @@ def as_extended(chain: MeasurementChain) -> ExtendedMeasurementChain:
 
 
 @_equation("EQ-MEAS-INST-009")
+@_scientific_method(
+    "uncertis.exact_log_likelihood",
+    operation="measurement.signal.chain_exact_log_likelihood",
+)
 def exact_log_likelihood(
     chain: MeasurementChain,
     observed: Sequence[float],

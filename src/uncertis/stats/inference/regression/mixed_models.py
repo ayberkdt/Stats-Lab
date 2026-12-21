@@ -159,7 +159,13 @@ class RandomEffectTerm:
     level_index: tuple[int, ...]
 
     @property
-    @_source("REF-BATES-ETAL-2015", where="Section 2.1", relation="background")
+    @_source(
+        "REF-BATES-ETAL-2015",
+        where="arXiv:1406.5823, Section 2.3",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived arXiv copy. Earlier locator: Section 2.1.",
+    )
     def size(self) -> int:
         """Return the number of effect columns ``r``.
 
@@ -173,7 +179,13 @@ class RandomEffectTerm:
         return len(self.column_names)
 
     @property
-    @_source("REF-BATES-ETAL-2015", where="Section 2.1", relation="background")
+    @_source(
+        "REF-BATES-ETAL-2015",
+        where="arXiv:1406.5823, Section 2.3",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived arXiv copy. Earlier locator: Section 2.1.",
+    )
     def n_levels(self) -> int:
         """Return the number of levels ``l`` of the grouping factor.
 
@@ -188,8 +200,17 @@ class RandomEffectTerm:
 
 
 @_equation("EQ-LMM-001")
-@_source("REF-BATES-ETAL-2015", where="Section 2.1", relation="background")
+@_source(
+    "REF-BATES-ETAL-2015",
+    where="Section 2.1",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 @_source("REF-LAIRD-WARE-1982", where=None, relation="background")
+@_scientific_method(
+    "uncertis.random_effect", operation="stats.regression.random_effect_specification"
+)
 def random_effect(
     groups: Iterable[Hashable],
     *,
@@ -288,7 +309,13 @@ class _Structure:
 
 
 @_equation("EQ-LMM-001")
-@_source("REF-BATES-ETAL-2015", where="Section 2.3", relation="background")
+@_source(
+    "REF-BATES-ETAL-2015",
+    where="Section 2.3",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def _structure(terms: Sequence[RandomEffectTerm], n: int) -> _Structure:
     """Lay out ``u``, ``theta`` and the sparse rows of ``Z``.
 
@@ -363,7 +390,13 @@ def _structure(terms: Sequence[RandomEffectTerm], n: int) -> _Structure:
 
 
 @_equation("EQ-LMM-001")
-@_source("REF-BATES-ETAL-2015", where="Section 3.1", relation="background")
+@_source(
+    "REF-BATES-ETAL-2015",
+    where="arXiv:1406.5823, Section 2.3.2",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy. Earlier locator: Section 3.1.",
+)
 def _relative_factors(
     structure: _Structure, theta: Sequence[float]
 ) -> list[list[list[float]]]:
@@ -373,7 +406,7 @@ def _relative_factors(
     lme4 order.
 
     References:
-        [EQ-LMM-001], [REF-BATES-ETAL-2015, Section 3.1].
+        [EQ-LMM-001], [REF-BATES-ETAL-2015, arXiv:1406.5823, Section 2.3.2].
 
     """
     factors: list[list[list[float]]] = []
@@ -389,12 +422,18 @@ def _relative_factors(
     return factors
 
 
-@_source("REF-BATES-ETAL-2015", where="Section 3.4", relation="background")
+@_source(
+    "REF-BATES-ETAL-2015",
+    where="arXiv:1406.5823, Section 2.3.2",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy. Earlier locator: Section 3.4.",
+)
 def _initial_theta(structure: _Structure) -> list[float]:
     """Return lme4's starting value: ones on the diagonal, zeros elsewhere.
 
     References:
-        [REF-BATES-ETAL-2015, Section 3.4]. No equation is evaluated.
+        [REF-BATES-ETAL-2015, arXiv:1406.5823, Section 2.3.2]. No equation is evaluated.
 
     """
     theta = [0.0] * structure.theta_size
@@ -404,7 +443,13 @@ def _initial_theta(structure: _Structure) -> list[float]:
 
 
 @_equation("EQ-LMM-001")
-@_source("REF-BATES-ETAL-2015", where="Section 3.1", relation="background")
+@_source(
+    "REF-BATES-ETAL-2015",
+    where="arXiv:1406.5823, Section 4",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy. Earlier locator: Section 3.1.",
+)
 def _normalize_theta(structure: _Structure, theta: Sequence[float]) -> list[float]:
     """Flip columns of each ``T_k`` so that its diagonal is non-negative.
 
@@ -412,7 +457,7 @@ def _normalize_theta(structure: _Structure, theta: Sequence[float]) -> list[floa
     unconstrained coordinates and the result is mapped to lme4's convention.
 
     References:
-        [EQ-LMM-001], [REF-BATES-ETAL-2015, Section 3.1].
+        [EQ-LMM-001], [REF-BATES-ETAL-2015, arXiv:1406.5823, Section 4].
 
     """
     normalized = [float(value) for value in theta]
@@ -428,7 +473,13 @@ def _normalize_theta(structure: _Structure, theta: Sequence[float]) -> list[floa
 
 
 @_equation("EQ-LMM-002")
-@_source("REF-BATES-ETAL-2015", where="Section 3.2", relation="background")
+@_source(
+    "REF-BATES-ETAL-2015",
+    where="Section 3.2",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def _penalized_cross(
     structure: _Structure,
     cross: list[list[float]],
@@ -558,7 +609,13 @@ def _lambda_transpose(
 
 
 @_equation("EQ-LMM-001")
-@_source("REF-BATES-ETAL-2015", where="Section 3.1", relation="background")
+@_source(
+    "REF-BATES-ETAL-2015",
+    where="Section 3.1",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def _lambda(
     structure: _Structure, factors: list[list[list[float]]], vector: Sequence[float]
 ) -> list[float]:
@@ -611,14 +668,20 @@ def _z_cross(
 
 
 @_equation("EQ-LMM-005")
-@_source("REF-BATES-ETAL-2015", where="Section 3.6", relation="background")
+@_source(
+    "REF-BATES-ETAL-2015",
+    where="arXiv:1406.5823, Section 5.1.4",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy. Earlier locator: Section 3.6.",
+)
 def _block_inverse_diagonals(
     structure: _Structure, lower: list[list[float]]
 ) -> list[list[list[float]]]:
     """Return the diagonal blocks of ``(L L')^-1``, one per (term, level).
 
     References:
-        [EQ-LMM-005], [REF-BATES-ETAL-2015, Section 3.6].
+        [EQ-LMM-005], [REF-BATES-ETAL-2015, arXiv:1406.5823, Section 5.1.4].
 
     """
     q = structure.q
@@ -771,7 +834,13 @@ def _variance_components(
 
 
 @_equation("EQ-LMM-005")
-@_source("REF-BATES-ETAL-2015", where="Section 3.6", relation="background")
+@_source(
+    "REF-BATES-ETAL-2015",
+    where="arXiv:1406.5823, Section 5.1.4",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy. Earlier locator: Section 3.6.",
+)
 def _random_effect_estimates(
     structure: _Structure,
     factors: list[list[list[float]]],
@@ -782,7 +851,7 @@ def _random_effect_estimates(
     """Return ``b = Lambda u`` and ``scale Lambda (L L')^-1 Lambda'`` per level.
 
     References:
-        [EQ-LMM-005], [REF-BATES-ETAL-2015, Section 3.6].
+        [EQ-LMM-005], [REF-BATES-ETAL-2015, arXiv:1406.5823, Section 5.1.4].
 
     """
     b = _lambda(structure, factors, u)
@@ -811,18 +880,30 @@ def _random_effect_estimates(
     return tuple(estimates)
 
 
-@_source("REF-BATES-ETAL-2015", where="Section 3.1", relation="background")
+@_source(
+    "REF-BATES-ETAL-2015",
+    where="arXiv:1406.5823, Section 4",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy. Earlier locator: Section 3.1.",
+)
 def _is_singular(structure: _Structure, theta: Sequence[float]) -> bool:
     """Return whether some diagonal of a ``T_k`` is below ``1e-4`` (lme4 rule).
 
     References:
-        [REF-BATES-ETAL-2015, Section 3.1]. No equation is evaluated.
+        [REF-BATES-ETAL-2015, arXiv:1406.5823, Section 4]. No equation is evaluated.
 
     """
     return any(abs(theta[i]) < _SINGULAR_TOLERANCE for i in structure.diagonal_theta)
 
 
-@_source("REF-BATES-ETAL-2015", where="Section 3.4", relation="background")
+@_source(
+    "REF-BATES-ETAL-2015",
+    where="arXiv:1406.5823, Section 4",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy. Earlier locator: Section 3.4.",
+)
 @_source("REF-NOCEDAL-WRIGHT-2006", where="Chapter 6", relation="background")
 def _run_optimizer(
     objective: Callable[[Vector], float],
@@ -890,7 +971,13 @@ def _saddle_escape(
     return None
 
 
-@_source("REF-BATES-ETAL-2015", where="Section 3.4", relation="background")
+@_source(
+    "REF-BATES-ETAL-2015",
+    where="Section 3.4",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 @_source("REF-NOCEDAL-WRIGHT-2006", where="Chapter 6", relation="background")
 def _minimize(
     objective: Callable[[Vector], float],
@@ -1002,7 +1089,13 @@ def _lmm_data(structure: _Structure, x: Matrix, y: Vector) -> _LMMData:
 
 
 @_equation("EQ-LMM-002")
-@_source("REF-BATES-ETAL-2015", where="Section 3.2", relation="background")
+@_source(
+    "REF-BATES-ETAL-2015",
+    where="Section 3.2",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def _lmm_state(data: _LMMData, theta: Sequence[float]) -> _LMMState:
     """Solve the penalized least-squares problem by block Cholesky.
 
@@ -1057,7 +1150,13 @@ def _lmm_state(data: _LMMData, theta: Sequence[float]) -> _LMMState:
 
 @_equation("EQ-LMM-003")
 @_equation("EQ-LMM-004")
-@_source("REF-BATES-ETAL-2015", where="Section 3.4", relation="background")
+@_source(
+    "REF-BATES-ETAL-2015",
+    where="Section 3.4",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def _profiled_deviance(state: _LMMState, n: int, p: int, reml: bool) -> float:
     """Return the profiled ML or REML deviance of a penalized LS solution.
 
@@ -1100,12 +1199,18 @@ def _full_deviance(state: _LMMState, sigma: float, n: int, p: int, reml: bool) -
 
 
 @_equation("EQ-LMM-005")
-@_source("REF-BATES-ETAL-2015", where="Section 3.5", relation="background")
+@_source(
+    "REF-BATES-ETAL-2015",
+    where="arXiv:1406.5823, Section 5.1",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy. Earlier locator: Section 3.5.",
+)
 def _beta_covariance(state: _LMMState, variance: float) -> Matrix:
     """Return ``sigma^2 (R_X' R_X)^-1``.
 
     References:
-        [EQ-LMM-005], [REF-BATES-ETAL-2015, Section 3.5].
+        [EQ-LMM-005], [REF-BATES-ETAL-2015, arXiv:1406.5823, Section 5.1].
 
     """
     p = len(state.rx)
@@ -1265,7 +1370,16 @@ class LinearMixedModelResult:
         return self.coefficients[self.column_names.index(name)]
 
     @_equation("EQ-LMM-006")
-    @_source("REF-KUZNETSOVA-ETAL-2017", where="Section 3", relation="background")
+    @_source(
+        "REF-KUZNETSOVA-ETAL-2017",
+        where="Section 6",
+        review="locator_checked",
+        relation="background",
+        note=(
+            "Locator read in the archived open-access copy (www.jstatsoft.org). "
+            "Earlier locator: Section 3."
+        ),
+    )
     def coefficient_intervals(
         self, level: float = 0.95
     ) -> tuple[tuple[float, float], ...]:
@@ -1284,7 +1398,7 @@ class LinearMixedModelResult:
             [EQ-LMM-006].
 
         References:
-            [REF-KUZNETSOVA-ETAL-2017, Section 3].
+            [REF-KUZNETSOVA-ETAL-2017, Section 6].
 
         """
         checked = _validate_level(level)
@@ -1305,7 +1419,16 @@ class LinearMixedModelResult:
         return tuple(out)
 
     @_equation("EQ-LMM-006")
-    @_source("REF-KUZNETSOVA-ETAL-2017", where="Section 3.2", relation="background")
+    @_source(
+        "REF-KUZNETSOVA-ETAL-2017",
+        where="Appendix A, Eq. (12)",
+        review="locator_checked",
+        relation="background",
+        note=(
+            "Locator read in the archived open-access copy (www.jstatsoft.org). "
+            "Earlier locator: Section 3.2."
+        ),
+    )
     @_source("REF-SATTERTHWAITE-1946", where=None, relation="background")
     def test_contrast(self, contrast: Iterable[object]) -> ContrastTest:
         """Test ``c' beta = 0`` with a Satterthwaite t reference.
@@ -1324,7 +1447,7 @@ class LinearMixedModelResult:
             [EQ-LMM-006].
 
         References:
-            [REF-KUZNETSOVA-ETAL-2017, Section 3.2], [REF-SATTERTHWAITE-1946].
+            [REF-KUZNETSOVA-ETAL-2017, Appendix A, Eq. (12)], [REF-SATTERTHWAITE-1946].
 
         """
         c = as_vector(contrast, name="contrast")
@@ -1438,15 +1561,34 @@ def _check_terms(
 @_equation("EQ-LMM-004")
 @_equation("EQ-LMM-005")
 @_equation("EQ-LMM-006")
-@_source("REF-BATES-ETAL-2015", where="Sections 2-3", relation="background")
+@_source(
+    "REF-BATES-ETAL-2015",
+    where="Sections 2-3",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 @_source("REF-HENDERSON-1975", where=None, relation="background")
-@_source("REF-KUZNETSOVA-ETAL-2017", where="Section 3", relation="background")
+@_source(
+    "REF-KUZNETSOVA-ETAL-2017",
+    where="Section 2, Eq. (1)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Locator read in the archived open-access copy (www.jstatsoft.org). Earlier "
+        "locator: Section 3."
+    ),
+)
 @_source(
     "REF-PATTERSON-THOMPSON-1971",
     where="Section 3, Eq. (8)",
     review="locator_checked",
     relation="background",
     note="Locator read in the archived copy saved by hand.",
+)
+@_scientific_method(
+    "uncertis.fit_linear_mixed_model",
+    operation="stats.inference.linear_mixed_model_estimation",
 )
 def fit_linear_mixed_model(
     design: DesignMatrix | Iterable[Iterable[object]],
@@ -1931,6 +2073,10 @@ def _kr_quantities(fit: LinearMixedModelResult) -> _KRQuantities:
     where="Appendix A.1, items 1-10",
     relation="background",
 )
+@_scientific_method(
+    "uncertis.kenward_roger_covariance",
+    operation="stats.inference.small_sample_covariance_adjustment",
+)
 def kenward_roger_covariance(fit: LinearMixedModelResult) -> Matrix:
     """Return the Kenward-Roger adjusted covariance of the fixed effects.
 
@@ -1965,6 +2111,10 @@ def kenward_roger_covariance(fit: LinearMixedModelResult) -> Matrix:
     relation="background",
 )
 @_source("REF-PBKRTEST-SOURCE", where=None, relation="background")
+@_scientific_method(
+    "uncertis.kenward_roger_test",
+    operation="stats.inference.small_sample_fixed_effect_test",
+)
 def kenward_roger_test(
     fit: LinearMixedModelResult,
     restriction: Iterable[object],
@@ -2183,7 +2333,13 @@ def _refit(fit: LinearMixedModelResult, response: Vector) -> LinearMixedModelRes
 
 
 @_equation("EQ-LMM-007")
-@_source("REF-BATES-ETAL-2015", where="Section 5.2", relation="background")
+@_source(
+    "REF-BATES-ETAL-2015",
+    where="Section 5.2",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 @_source("REF-EFRON-TIBSHIRANI-1993", where="Chapter 6", relation="background")
 @_source("REF-SELF-LIANG-1987", where=None, relation="background")
 @_source("REF-STRAM-LEE-1994", where=None, relation="background")
@@ -2715,7 +2871,13 @@ class GeneralizedLinearMixedModelResult:
     n_observations: int
 
     @_equation("EQ-GLM-WALD-001")
-    @_source("REF-BATES-ETAL-2015", where="Section 5", relation="background")
+    @_source(
+        "REF-BATES-ETAL-2015",
+        where="arXiv:1406.5823, Section 5.1",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived arXiv copy. Earlier locator: Section 5.",
+    )
     def coefficient_intervals(
         self, level: float = 0.95
     ) -> tuple[tuple[float, float], ...]:
@@ -2734,7 +2896,7 @@ class GeneralizedLinearMixedModelResult:
             [EQ-GLM-WALD-001].
 
         References:
-            [REF-BATES-ETAL-2015, Section 5].
+            [REF-BATES-ETAL-2015, arXiv:1406.5823, Section 5.1].
 
         """
         checked = _validate_level(level)
@@ -2749,6 +2911,10 @@ class GeneralizedLinearMixedModelResult:
 @_equation("EQ-GLMM-002")
 @_source("REF-LIU-PIERCE-1994", where=None, relation="background")
 @_source("REF-PINHEIRO-BATES-1995", where=None, relation="background")
+@_scientific_method(
+    "uncertis.glmm_deviance",
+    operation="stats.inference.generalized_mixed_model_deviance",
+)
 def glmm_deviance(
     design: DesignMatrix | Iterable[Iterable[object]],
     response: Iterable[object],
@@ -2873,6 +3039,10 @@ def _prepare_glmm(
 @_source("REF-LIU-PIERCE-1994", where=None, relation="background")
 @_source("REF-MCCULLAGH-NELDER-1989", where=None, relation="background")
 @_source("REF-PINHEIRO-BATES-1995", where=None, relation="background")
+@_scientific_method(
+    "uncertis.fit_generalized_linear_mixed_model",
+    operation="stats.inference.generalized_mixed_model_estimation",
+)
 def fit_generalized_linear_mixed_model(
     design: DesignMatrix | Iterable[Iterable[object]],
     response: Iterable[object],

@@ -271,6 +271,10 @@ class EnergyModel:
 
     @_equation("EQ-GEN-EBM-001")
     @_equation("EQ-GEN-EBM-003")
+    @_scientific_method(
+        "uncertis.energy_model.precision",
+        operation="stats.generative.energy_quadratic_form",
+    )
     def precision(self, parameters: Sequence[float]) -> tuple[tuple[float, ...], ...]:
         """Return the precision ``L L'`` of the quadratic part.
 
@@ -338,6 +342,10 @@ class EnergyModel:
 
     @_equation("EQ-AD-FOR-001")
     @_equation("EQ-GEN-EBM-002")
+    @_scientific_method(
+        "uncertis.energy_model.energy_laplacian",
+        operation="stats.generative.energy_derivatives",
+    )
     def energy_laplacian(self, parameters: Sequence[float], x: object) -> float:
         """Return ``Laplacian_x E(x)`` from the exact forward-over-reverse Hessian.
 
@@ -388,7 +396,19 @@ class EnergyModel:
         return list(parameters[:d]), precision, trace
 
     @_equation("EQ-GEN-EBM-005")
-    @_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 13", relation="background")
+    @_source(
+        "REF-GRIEWANK-WALTHER-2008",
+        where="Section 13.2",
+        review="locator_checked",
+        relation="background",
+        note=(
+            "Locator read in the archived copy saved by hand. Earlier locator: "
+            "Chapter 13."
+        ),
+    )
+    @_scientific_method(
+        "uncertis.energy_model.jet", operation="stats.generative.energy_derivatives"
+    )
     def jet(
         self,
         parameters: Sequence[Any],
@@ -418,7 +438,7 @@ class EnergyModel:
             ValueError: On a length mismatch.
 
         References:
-            [EQ-GEN-EBM-005], [REF-GRIEWANK-WALTHER-2008, Chapter 13].
+            [EQ-GEN-EBM-005], [REF-GRIEWANK-WALTHER-2008, Section 13.2].
 
         """
         d = self.dimension
@@ -767,6 +787,9 @@ def _prepare(
 @_equation("EQ-GEN-EBM-005")
 @_equation("EQ-OPT-ADAM-002")
 @_source("REF-HYVARINEN-2005", where="Theorem 1", relation="background")
+@_scientific_method(
+    "uncertis.fit_score_matching", operation="stats.generative.energy_fit"
+)
 def fit_score_matching(
     data: object,
     model: EnergyModel | None = None,
@@ -862,6 +885,9 @@ def fit_score_matching(
 @_equation("EQ-GEN-EBM-004")
 @_equation("EQ-OPT-ADAM-002")
 @_source("REF-VINCENT-2011", where="Section 4.2", relation="background")
+@_scientific_method(
+    "uncertis.fit_denoising_score_matching", operation="stats.generative.energy_fit"
+)
 def fit_denoising_score_matching(
     data: object,
     model: EnergyModel | None = None,

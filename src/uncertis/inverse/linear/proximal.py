@@ -484,7 +484,7 @@ def _bounds_pair(
 @_source(
     "REF-DAUBECHIES-DEFRISE-DEMOL-2004",
     where="arXiv:math/0307152, Eq. (3)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )
@@ -764,6 +764,9 @@ def _tv_of_gradient(
 
 @_equation("EQ-INV-SPARSE-003")
 @_source("REF-RUDIN-OSHER-FATEMI-1992", where=None, relation="background")
+@_scientific_method(
+    "uncertis.total_variation_value", operation="inverse.sparse.total_variation"
+)
 def total_variation_value(
     values: Sequence[float],
     gradient: LinearOperator | None = None,

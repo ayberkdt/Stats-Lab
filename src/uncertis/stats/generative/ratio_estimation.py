@@ -74,6 +74,10 @@ LogPrior = Callable[[Sequence[float]], float]
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )
+@_scientific_method(
+    "uncertis.ratio_loss_and_gradient",
+    operation="stats.generative.training_loss_gradient",
+)
 def ratio_loss_and_gradient(
     network: MLP,
     parameters: Sequence[float],
@@ -489,7 +493,13 @@ class RatioEstimator:
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )
-@_source("REF-KINGMA-BA-2015", where="Algorithm 1", relation="background")
+@_source(
+    "REF-KINGMA-BA-2015",
+    where="Algorithm 1",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 @_scientific_method(
     "uncertis.fit_ratio_estimator",
     operation="stats.inference.likelihood_ratio_estimation",

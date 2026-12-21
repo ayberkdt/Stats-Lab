@@ -6,6 +6,7 @@ import math
 from collections.abc import Callable, Sequence
 from typing import Any
 
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.numerics.linalg import Vector, as_vector
@@ -28,6 +29,9 @@ from uncertis.numerics.optimize.unconstrained.nelder_mead import minimize_nelder
     ),
 )
 @_source("REF-STEELE-LEA-FLOOD-2014", where=None, relation="background")
+@_scientific_method(
+    "uncertis.multi_start", operation="numerics.optimize.multistart_minimization"
+)
 def multi_start(
     function: ScalarFunction,
     bounds: Bounds,

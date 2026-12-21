@@ -64,6 +64,7 @@ from fractions import Fraction
 from typing import Any, cast
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.numerics.differential_algebra.maps import TaylorMap, taylor_expand
 from uncertis.numerics.differential_algebra.monomials import (
@@ -468,6 +469,9 @@ def _named_step(
 @_equation("EQ-DA-FLOW-001")
 @_source("REF-BERZ-1999", where=None, relation="background")
 @_source("REF-HAIRER-NORSETT-WANNER-1993", where=None, relation="background")
+@_scientific_method(
+    "uncertis.flow_expansion", operation="numerics.differential_algebra.taylor_flow_map"
+)
 def flow_expansion(
     rhs: Callable[..., Sequence[Any]],
     y0: Sequence[float | Fraction],
@@ -643,6 +647,10 @@ def flow_expansion(
 
 @_equation("EQ-DA-FLOW-002")
 @_source("REF-HAIRER-NORSETT-WANNER-1993", where=None, relation="background")
+@_scientific_method(
+    "uncertis.flow_step_halving",
+    operation="numerics.differential_algebra.flow_error_estimate",
+)
 def flow_step_halving(
     rhs: Callable[..., Sequence[Any]],
     y0: Sequence[float | Fraction],

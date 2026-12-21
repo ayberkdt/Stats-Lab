@@ -95,6 +95,7 @@ from dataclasses import dataclass
 from typing import Any
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core._checks import positive_integer as _positive_int
 from uncertis.core._checks import strict_positive_real as _positive_real
@@ -336,6 +337,9 @@ def _resolve_stream(seed: int | RandomStream) -> RandomStream:
 
 
 @_source("REF-STEELE-LEA-FLOOD-2014", where=None, relation="background")
+@_scientific_method(
+    "uncertis.sample_ids", operation="stats.sample.epoch_component_identifiers"
+)
 def sample_ids(
     n: int,
     seed: int | RandomStream,
@@ -387,6 +391,10 @@ def sample_ids(
 
 
 @_equation("EQ-OPT-SGD-001")
+@_scientific_method(
+    "uncertis.uniform_component_objective",
+    operation="stats.optimization.component_sampled_objective",
+)
 def uniform_component_objective(
     component: ComponentFunction, n: int
 ) -> StochasticObjective:
@@ -801,6 +809,10 @@ def _failure(
 @_equation("EQ-OPT-SGD-002")
 @_equation("EQ-OPT-VR-001")
 @_source("REF-JOHNSON-ZHANG-2013", where="Figure 1, Theorem 1", relation="background")
+@_scientific_method(
+    "uncertis.svrg_minimize",
+    operation="stats.optimization.variance_reduced_minimization",
+)
 def svrg_minimize(
     component: ComponentFunction,
     n: int,
@@ -936,7 +948,13 @@ def svrg_minimize(
 @_source(
     "REF-DEFAZIO-BACH-LACOSTE-JULIEN-2014",
     where="Section 2, Theorem 1, Corollary 1, Theorem 2",
+    review="locator_checked",
     relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
+@_scientific_method(
+    "uncertis.saga_minimize",
+    operation="stats.optimization.variance_reduced_minimization",
 )
 def saga_minimize(
     component: ComponentFunction,
@@ -1178,6 +1196,10 @@ def _verdict(
 
 @_equation("EQ-OPT-VR-001")
 @_source("REF-JOHNSON-ZHANG-2013", where="Figure 1, Theorem 1", relation="background")
+@_scientific_method(
+    "uncertis.svrg_theorem_check",
+    operation="stats.optimization.convergence_theorem_check",
+)
 def svrg_theorem_check(
     *,
     smoothness: float,
@@ -1299,7 +1321,13 @@ def svrg_theorem_check(
 @_source(
     "REF-DEFAZIO-BACH-LACOSTE-JULIEN-2014",
     where="Section 2, Theorem 1, Corollary 1, Theorem 2",
+    review="locator_checked",
     relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
+@_scientific_method(
+    "uncertis.saga_theorem_check",
+    operation="stats.optimization.convergence_theorem_check",
 )
 def saga_theorem_check(
     *,
@@ -1402,8 +1430,16 @@ def saga_theorem_check(
 @_equation("EQ-OPT-VR-002")
 @_source(
     "REF-DEFAZIO-BACH-LACOSTE-JULIEN-2014",
-    where="Section 2, Theorem 1, Corollary 1, Theorem 2",
+    where="arXiv:1407.0202, Corollary 1",
+    review="locator_checked",
     relation="background",
+    note=(
+        "Locator read in the archived arXiv copy. Earlier locator: Section 2, Theorem "
+        "1, Corollary 1, Theorem 2."
+    ),
+)
+@_scientific_method(
+    "uncertis.saga_initial_quantity", operation="stats.optimization.convergence_bound"
 )
 def saga_initial_quantity(
     *,

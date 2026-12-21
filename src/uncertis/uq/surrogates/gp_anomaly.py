@@ -323,6 +323,9 @@ class SyntheticChannel:
     ),
 )
 @_source("REF-SARKKA-ALVAREZ-LAWRENCE-2019", where=None, relation="background")
+@_scientific_method(
+    "uncertis.simulate_telemetry", operation="uq.detection.synthetic_channel_simulation"
+)
 def simulate_telemetry(
     count: int,
     spec: ChannelSpec | None = None,
@@ -461,6 +464,9 @@ def contaminate_values(
         "local."
     ),
 )
+@_scientific_method(
+    "uncertis.orbital_kernel", operation="uq.surrogate.kernel_construction"
+)
 def orbital_kernel(
     period: float,
     *,
@@ -549,12 +555,21 @@ class NominalModel:
     stop_reason: str
 
 
-@_source("REF-RASMUSSEN-WILLIAMS-2006", where="Chapter 4", relation="background")
+@_source(
+    "REF-RASMUSSEN-WILLIAMS-2006",
+    where="Section 4.2, Eq. (4.31)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Locator read in the archived open-access copy (gaussianprocess.org). Earlier "
+        "locator: Chapter 4."
+    ),
+)
 def _replace_period(kernel: Kernel, period: float) -> Kernel:
     """Return the orbital kernel with its periodic period replaced.
 
     References:
-        [REF-RASMUSSEN-WILLIAMS-2006, Chapter 4].
+        [REF-RASMUSSEN-WILLIAMS-2006, Section 4.2, Eq. (4.31)].
 
     """
     core, white, _ = _split_fitted(kernel)
@@ -956,7 +971,13 @@ class SlidingWindowGP:
     @_source(
         "REF-RASMUSSEN-WILLIAMS-2006",
         where="Algorithm 2.1",
+        review="locator_checked",
         relation="background",
+        note="Locator read in the archived open-access copy (gaussianprocess.org).",
+    )
+    @_scientific_method(
+        "uncertis.sliding_window_gp.predict",
+        operation="uq.surrogate.one_step_prediction",
     )
     def predict(self, t: float) -> tuple[float, float]:
         """Return the predictive mean and latent variance at time ``t``.
@@ -1060,6 +1081,9 @@ class SlidingWindowGP:
         "Gives the batch GP latent prediction formula used on the selected "
         "window."
     ),
+)
+@_scientific_method(
+    "uncertis.batch_window_predict", operation="uq.surrogate.gaussian_process_predict"
 )
 def batch_window_predict(
     kernel: Kernel,
@@ -1169,7 +1193,7 @@ class ScoreSeries:
 @_source(
     "REF-RASMUSSEN-WILLIAMS-2006",
     where="Section 5.4.2, Eq. (5.10)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
 )
 @_source("REF-SHAH-WILSON-GHAHRAMANI-2014", where=None, relation="background")
@@ -1208,6 +1232,9 @@ def _nlpd(z: float, variance: float, nu: float) -> float:
     ),
 )
 @_source("REF-SHAH-WILSON-GHAHRAMANI-2014", where=None, relation="background")
+@_scientific_method(
+    "uncertis.sliding_window_scores", operation="uq.detection.one_step_scoring"
+)
 def sliding_window_scores(
     model: NominalModel,
     times: Sequence[float],
@@ -1293,6 +1320,9 @@ def sliding_window_scores(
 
 @_equation("EQ-SUR-GPANOM-008")
 @_source("REF-PAGE-1954", where=None, relation="background")
+@_scientific_method(
+    "uncertis.rolling_zscore", operation="uq.detection.standardized_score"
+)
 def rolling_zscore(
     values: Sequence[float],
     window: int,
@@ -1430,6 +1460,10 @@ def cusum(z: Sequence[float], *, k: float = 0.5, h: float | None = None) -> Cusu
         "retrospective alarm budget."
     ),
 )
+@_scientific_method(
+    "uncertis.calibrate_cusum_threshold",
+    operation="uq.surrogate.cusum_threshold_calibration",
+)
 def calibrate_cusum_threshold(
     z: Sequence[float], alarm_rate: float, *, k: float = 0.5
 ) -> float:
@@ -1506,6 +1540,9 @@ def gaussian_threshold(alpha: float) -> float:
 
 @_equation("EQ-SUR-GPANOM-005")
 @_source("REF-SHAH-WILSON-GHAHRAMANI-2014", where=None, relation="background")
+@_scientific_method(
+    "uncertis.student_t_threshold", operation="uq.detection.threshold_calibration"
+)
 def student_t_threshold(alpha: float, nu: float) -> float:
     """Return the two-sided Student-t threshold for ``|z|`` at rate ``alpha``.
 
@@ -1588,6 +1625,9 @@ def conformal_threshold(scores: Sequence[float], alpha: float) -> float:
 
 @_equation("EQ-SUR-GPANOM-004")
 @_source("REF-LEI-ETAL-2018", where=None, relation="background")
+@_scientific_method(
+    "uncertis.false_alarm_rate", operation="uq.detection.operating_characteristics"
+)
 def false_alarm_rate(statistic: Sequence[float], threshold: float) -> float:
     """Return the share of samples with ``statistic > threshold``.
 
@@ -1837,6 +1877,9 @@ def _first_in(indices: Sequence[int], start: int, stop: int) -> int | None:
     ),
 )
 @_source("REF-VOVK-GAMMERMAN-SHAFER-2005", where=None, relation="background")
+@_scientific_method(
+    "uncertis.detection_study", operation="uq.detection.operating_characteristics"
+)
 def detection_study(
     model: NominalModel,
     spec: ChannelSpec,

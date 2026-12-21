@@ -7,6 +7,7 @@ from dataclasses import dataclass
 from fractions import Fraction
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import (
@@ -174,7 +175,13 @@ class NegativeBinomial(DiscreteDistribution):
         return 0.0 if log_mass == -math.inf else math.exp(log_mass)
 
     @_equation("EQ-DIST-NBIN-002")
-    @_source("REF-NIST-DLMF-BETA", where="Section 8.17", relation="background")
+    @_source(
+        "REF-NIST-DLMF-BETA",
+        where="Section 8.17",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (dlmf.nist.gov).",
+    )
     def cdf(self, x: float) -> float:
         """Evaluate cumulative probability through ``floor(x)``.
 
@@ -203,7 +210,13 @@ class NegativeBinomial(DiscreteDistribution):
         return regularized_beta(self.p, float(self.r), cutoff + 1.0)
 
     @_equation("EQ-DIST-NBIN-002")
-    @_source("REF-NIST-DLMF-BETA", where="Section 8.17", relation="background")
+    @_source(
+        "REF-NIST-DLMF-BETA",
+        where="Section 8.17",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (dlmf.nist.gov).",
+    )
     def sf(self, x: float) -> float:
         """Evaluate the direct survival probability ``P(X > x)``.
 
@@ -310,6 +323,10 @@ class NegativeBinomial(DiscreteDistribution):
 
     @_equation("EQ-DIST-NBIN-005")
     @_source("REF-CASELLA-BERGER-2002", where="Chapter 2", relation="background")
+    @_scientific_method(
+        "uncertis.negative_binomial.quantile",
+        operation="stats.distribution.inverse_cdf",
+    )
     def quantile(self, probability: float) -> float:
         """Return the generalized inverse CDF by bracketing and bisection.
 

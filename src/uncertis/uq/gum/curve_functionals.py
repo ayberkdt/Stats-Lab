@@ -420,6 +420,9 @@ def _quad_form(
         "covariance law with a row of quadrature weights."
     ),
 )
+@_scientific_method(
+    "uncertis.integral_of_curve", operation="uq.functional.curve_integral"
+)
 def integral_of_curve(
     grid: Sequence[float],
     y: Sequence[float],
@@ -477,6 +480,9 @@ def integral_of_curve(
         "The bilinear covariance is the cross term obtained from the guide's "
         "scalar covariance law."
     ),
+)
+@_scientific_method(
+    "uncertis.functional_cross_covariance", operation="uq.functional.linear_covariance"
 )
 def functional_cross_covariance(
     weights_1: Sequence[float],
@@ -641,6 +647,7 @@ def _sensitivities(
         "the peak interpolation."
     ),
 )
+@_scientific_method("uncertis.peak_of_curve", operation="uq.functional.curve_peak")
 def peak_of_curve(
     grid: Sequence[float],
     y: Sequence[float],
@@ -1011,23 +1018,27 @@ def _level(level: float, replications: int) -> float:
 @_source(
     "REF-JCGM-100-2008",
     where="Section 6",
-    review="pending",
+    review="locator_checked",
     relation="background",
     note=(
-        "Section 6 defines expanded uncertainty. No matching"
-        " repeated-coverage study for an integral of a sampled curve was"
-        " located."
+        "Section 6 defines expanded uncertainty. No matching repeated-coverage study "
+        "for an integral of a sampled curve was located. Locator read in the archived "
+        "open-access copy (www.bipm.org)."
     ),
 )
 @_source(
     "REF-JCGM-101-2008",
     where="Sections 8.1–8.2",
-    review="pending",
+    review="locator_checked",
     relation="background",
     note=(
         "The GUM comparison procedure does not supply this curve-integral "
-        "repeated-coverage experiment."
+        "repeated-coverage experiment. Locator read in the archived open-access copy "
+        "(www.bipm.org)."
     ),
+)
+@_scientific_method(
+    "uncertis.integral_coverage_study", operation="uq.coverage.curve_functional_study"
 )
 def integral_coverage_study(
     grid: Sequence[float],
@@ -1081,22 +1092,27 @@ def integral_coverage_study(
 @_source(
     "REF-JCGM-100-2008",
     where="Section 6",
-    review="pending",
+    review="locator_checked",
     relation="background",
     note=(
-        "Section 6 gives coverage guidance. A matching repeated-coverage"
-        " study for a sampled curve peak was not located."
+        "Section 6 gives coverage guidance. A matching repeated-coverage study for a "
+        "sampled curve peak was not located. Locator read in the archived open-access "
+        "copy (www.bipm.org)."
     ),
 )
 @_source(
     "REF-JCGM-101-2008",
     where="Sections 8.1–8.2",
-    review="pending",
+    review="locator_checked",
     relation="background",
     note=(
         "The GUM comparison procedure does not supply this curve-peak "
-        "repeated-coverage experiment."
+        "repeated-coverage experiment. Locator read in the archived open-access copy "
+        "(www.bipm.org)."
     ),
+)
+@_scientific_method(
+    "uncertis.peak_coverage_study", operation="uq.coverage.curve_functional_study"
 )
 def peak_coverage_study(
     grid: Sequence[float],

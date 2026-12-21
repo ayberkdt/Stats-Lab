@@ -427,6 +427,9 @@ def _check_family(family: str) -> bool:
     relation="background",
 )
 @_source("REF-LAMBERT-1992", where=None, relation="background")
+@_scientific_method(
+    "uncertis.fit_zero_inflated", operation="stats.regression.zero_count_fit"
+)
 def fit_zero_inflated(
     design: DesignMatrix | Iterable[Iterable[object]],
     response: Iterable[object],
@@ -655,6 +658,7 @@ def _truncated_terms(
     relation="background",
 )
 @_source("REF-MULLAHY-1986", where=None, relation="background")
+@_scientific_method("uncertis.fit_hurdle", operation="stats.regression.zero_count_fit")
 def fit_hurdle(
     design: DesignMatrix | Iterable[Iterable[object]],
     response: Iterable[object],

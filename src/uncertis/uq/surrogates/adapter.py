@@ -18,6 +18,7 @@ from types import MappingProxyType
 from typing import Protocol, runtime_checkable
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.validation import require_finite_real
 from uncertis.uq.modeling import ProbabilisticModel
@@ -60,7 +61,13 @@ class ProbabilisticSurrogate(Surrogate, Protocol):
 
     """
 
-    @_source("REF-RASMUSSEN-WILLIAMS-2006", where="Section 2.2", relation="background")
+    @_source(
+        "REF-RASMUSSEN-WILLIAMS-2006",
+        where="Section 2.2",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (gaussianprocess.org).",
+    )
     def predict_with_variance(self, x: Sequence[float]) -> tuple[float, float]:
         """Return the predictive mean and non-negative variance at ``x``.
 
@@ -181,6 +188,10 @@ class SurrogateModel:
 @_equation("EQ-UQ-001")
 @_source("REF-SMITH-UQ-2024", where="Chapters 1-3", relation="background")
 @_source("REF-SUDRET-2008", where=None, relation="background")
+@_scientific_method(
+    "uncertis.surrogate_probabilistic_model",
+    operation="uq.surrogates.substitute_model_with_surrogates",
+)
 def surrogate_probabilistic_model(
     model: ProbabilisticModel,
     surrogates: Mapping[str, Surrogate],

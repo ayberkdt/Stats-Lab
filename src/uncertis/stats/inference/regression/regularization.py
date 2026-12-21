@@ -807,6 +807,9 @@ def _path(
     where="Section 2.5",
     relation="background",
 )
+@_scientific_method(
+    "uncertis.elastic_net_path", operation="stats.inference.regularization_path_fit"
+)
 def elastic_net_path(
     predictors: DesignMatrix | Iterable[Iterable[object]],
     response: Iterable[object],
@@ -970,6 +973,10 @@ def kfold_assignment(
     "REF-HASTIE-TIBSHIRANI-FRIEDMAN-2009",
     where="Section 7.10",
     relation="background",
+)
+@_scientific_method(
+    "uncertis.cross_validate_elastic_net",
+    operation="stats.inference.regularization_parameter_selection",
 )
 def cross_validate_elastic_net(
     predictors: DesignMatrix | Iterable[Iterable[object]],

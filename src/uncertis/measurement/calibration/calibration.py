@@ -386,24 +386,42 @@ class StraightLineFit:
     centred_covariance: tuple[tuple[float, float], tuple[float, float]] | None = None
 
     @property
-    @_source("REF-JCGM-100-2008", where="Section H.3", relation="background")
+    @_source(
+        "REF-JCGM-100-2008",
+        where="Section H.3.2",
+        review="locator_checked",
+        relation="background",
+        note=(
+            "Locator read in the archived open-access copy (www.bipm.org). Earlier "
+            "locator: Section H.3."
+        ),
+    )
     def u_slope(self) -> float | None:
         """Return the standard uncertainty of the slope, if available.
 
         References:
-            [REF-JCGM-100-2008, Section H.3]. No mathematical equation is
+            [REF-JCGM-100-2008, Section H.3.2]. No mathematical equation is
             evaluated.
 
         """
         return None if self.covariance is None else math.sqrt(self.covariance[0][0])
 
     @property
-    @_source("REF-JCGM-100-2008", where="Section H.3", relation="background")
+    @_source(
+        "REF-JCGM-100-2008",
+        where="Section H.3.2",
+        review="locator_checked",
+        relation="background",
+        note=(
+            "Locator read in the archived open-access copy (www.bipm.org). Earlier "
+            "locator: Section H.3."
+        ),
+    )
     def u_intercept(self) -> float | None:
         """Return the standard uncertainty of the intercept, if available.
 
         References:
-            [REF-JCGM-100-2008, Section H.3]. No mathematical equation is
+            [REF-JCGM-100-2008, Section H.3.2]. No mathematical equation is
             evaluated.
 
         """
@@ -625,6 +643,9 @@ def deming_slope(sxx: float, szz: float, sxz: float, variance_ratio: float) -> f
 
 @_equation("EQ-MEAS-CAL-002")
 @_source("REF-CANTRELL-2008", where=None, relation="background")
+@_scientific_method(
+    "uncertis.deming_line", operation="measurement.calibration.straight_line_fit"
+)
 def deming_line(
     x: Sequence[float], z: Sequence[float], variance_ratio: float
 ) -> StraightLineFit:
@@ -674,12 +695,20 @@ def deming_line(
 @_equation("EQ-MEAS-CAL-003")
 @_source(
     "REF-CANTRELL-2008",
-    where="Equations (5)–(9), Tables 2 and 3",
+    where="Eq. (5)",
+    review="locator_checked",
     relation="background",
+    note=(
+        "Locator read in the archived open-access copy (acp.copernicus.org). Earlier "
+        "locator: Equations (5)–(9), Tables 2 and 3."
+    ),
 )
 @_source("REF-WILLIAMSON-1968", where=None, relation="background")
 @_source("REF-YORK-1966", where=None, relation="background")
 @_source("REF-YORK-EVENSEN-MARTINEZ-DELGADO-2004", where=None, relation="background")
+@_scientific_method(
+    "uncertis.york_line", operation="measurement.calibration.straight_line_fit"
+)
 def york_line(
     x: Sequence[float],
     z: Sequence[float],

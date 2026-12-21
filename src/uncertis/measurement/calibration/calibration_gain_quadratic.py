@@ -739,6 +739,10 @@ def _coefficients(
 
 
 @_equation("EQ-MEAS-CAL-080")
+@_scientific_method(
+    "uncertis.joint_eiv_negative_log_likelihood",
+    operation="measurement.calibration.negative_log_likelihood",
+)
 def joint_eiv_negative_log_likelihood(
     gain: Sequence[Sequence[float]],
     offset: Sequence[float],
@@ -779,6 +783,10 @@ def joint_eiv_negative_log_likelihood(
 
 
 @_equation("EQ-MEAS-CAL-081")
+@_scientific_method(
+    "uncertis.joint_eiv_gradient",
+    operation="measurement.calibration.likelihood_gradient",
+)
 def joint_eiv_gradient(
     gain: Sequence[Sequence[float]],
     offset: Sequence[float],
@@ -817,6 +825,10 @@ def joint_eiv_gradient(
 
 
 @_equation("EQ-MEAS-CAL-081")
+@_scientific_method(
+    "uncertis.joint_eiv_observed_information",
+    operation="measurement.calibration.observed_information",
+)
 def joint_eiv_observed_information(
     gain: Sequence[Sequence[float]],
     offset: Sequence[float],
@@ -1124,6 +1136,9 @@ def _coefficient_scales(theta: Vector, term: _Joint, p: int, q: int) -> list[flo
 
 @_equation("EQ-MEAS-CAL-080")
 @_equation("EQ-MEAS-CAL-081")
+@_scientific_method(
+    "uncertis.joint_eiv_gain_fit", operation="measurement.calibration.gain_fit"
+)
 def joint_eiv_gain_fit(
     x: Sequence[object],
     y: Sequence[object],
@@ -1266,6 +1281,10 @@ def joint_eiv_gain_fit(
         "(www.bipm.org)."
     ),
 )
+@_scientific_method(
+    "uncertis.joint_eiv_inverse_prediction",
+    operation="measurement.calibration.gain_inverse_prediction",
+)
 def joint_eiv_inverse_prediction(
     fit: JointEivGainFit,
     y_new: Sequence[float],
@@ -1352,6 +1371,10 @@ class JointEivCoverageStudy:
 
 
 @_equation("EQ-MEAS-CAL-082")
+@_scientific_method(
+    "uncertis.joint_eiv_coverage_study",
+    operation="measurement.calibration.gain_coverage_study",
+)
 def joint_eiv_coverage_study(
     gain: Sequence[Sequence[float]],
     offset: Sequence[float],
@@ -1501,6 +1524,9 @@ def joint_eiv_coverage_study(
 
 
 @_equation("EQ-MEAS-CAL-083")
+@_scientific_method(
+    "uncertis.full_quadratic_terms", operation="measurement.calibration.quadratic_terms"
+)
 def full_quadratic_terms(q: int) -> tuple[tuple[int, int], ...]:
     """Return every product ``x_k x_l`` with ``k <= l`` for ``q`` quantities.
 
@@ -1523,6 +1549,9 @@ def full_quadratic_terms(q: int) -> tuple[tuple[int, int], ...]:
 
 
 @_equation("EQ-MEAS-CAL-083")
+@_scientific_method(
+    "uncertis.square_terms", operation="measurement.calibration.quadratic_terms"
+)
 def square_terms(q: int) -> tuple[tuple[int, int], ...]:
     """Return the squares ``x_k^2`` of ``q`` quantities (no cross products).
 
@@ -1991,6 +2020,9 @@ def _centred_fit(
 
 
 @_equation("EQ-MEAS-CAL-083")
+@_scientific_method(
+    "uncertis.quadratic_gain_fit", operation="measurement.calibration.gain_fit"
+)
 def quadratic_gain_fit(
     x: Sequence[object],
     y: Sequence[object],
@@ -2314,6 +2346,10 @@ def _centre_start(
         "A matching Newton inversion for the quadratic gain model was not "
         "established in the guide."
     ),
+)
+@_scientific_method(
+    "uncertis.quadratic_gain_inverse_prediction",
+    operation="measurement.calibration.gain_inverse_prediction",
 )
 def quadratic_gain_inverse_prediction(
     fit: QuadraticGainFit,
@@ -2648,6 +2684,10 @@ class QuadraticGainCoverageStudy:
 
 
 @_equation("EQ-MEAS-CAL-085")
+@_scientific_method(
+    "uncertis.quadratic_gain_coverage_study",
+    operation="measurement.calibration.gain_coverage_study",
+)
 def quadratic_gain_coverage_study(
     gain: Sequence[Sequence[float]],
     quadratic: Sequence[Sequence[float]],

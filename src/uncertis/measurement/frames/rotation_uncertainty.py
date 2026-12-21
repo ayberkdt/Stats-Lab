@@ -474,6 +474,10 @@ def _single_rotation_moments(
         "open-access copy (www.bipm.org)."
     ),
 )
+@_scientific_method(
+    "uncertis.rotate_with_attitude_uncertainty_second_order",
+    operation="measurement.frames.attitude_uncertainty_propagation",
+)
 def rotate_with_attitude_uncertainty_second_order(
     quaternion: Quaternion,
     vector: FramedVector,

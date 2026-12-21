@@ -139,6 +139,9 @@ def log_minus_digamma(x: float) -> float:
     relation="background",
     note="Definition, shift recurrence and asymptotic form.",
 )
+@_scientific_method(
+    "uncertis.digamma", operation="numerics.special.log_gamma_derivative"
+)
 def digamma(x: float) -> float:
     """Return ``psi(x) = d/dx log Gamma(x)`` for ``x > 0``.
 

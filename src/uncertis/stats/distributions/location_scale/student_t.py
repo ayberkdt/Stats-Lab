@@ -7,6 +7,7 @@ from dataclasses import dataclass
 from fractions import Fraction
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import (
@@ -116,7 +117,13 @@ class StudentT(ContinuousDistribution):
     @_equation("EQ-DIST-T-001")
     @_equation("EQ-NUM-BETA-001")
     @_source("REF-JKB-1995", where="Chapter 28", relation="background")
-    @_source("REF-NIST-DLMF-BETA", where="Section 8.17", relation="background")
+    @_source(
+        "REF-NIST-DLMF-BETA",
+        where="Section 8.17",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (dlmf.nist.gov).",
+    )
     def _upper_standard_tail(self, magnitude: float) -> float:
         """Return ``P(T > |t|)`` for the standard t law.
 
@@ -267,7 +274,13 @@ class StudentT(ContinuousDistribution):
 
     @_equation("EQ-DIST-STT-002")
     @_equation("EQ-DIST-T-001")
-    @_source("REF-NIST-DLMF-BETA", where="Section 8.17", relation="background")
+    @_source(
+        "REF-NIST-DLMF-BETA",
+        where="Section 8.17",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (dlmf.nist.gov).",
+    )
     def cdf(self, x: float) -> float:
         """Evaluate the Student-t CDF through the incomplete beta function.
 
@@ -295,7 +308,13 @@ class StudentT(ContinuousDistribution):
 
     @_equation("EQ-DIST-STT-002")
     @_equation("EQ-DIST-T-001")
-    @_source("REF-NIST-DLMF-BETA", where="Section 8.17", relation="background")
+    @_source(
+        "REF-NIST-DLMF-BETA",
+        where="Section 8.17",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (dlmf.nist.gov).",
+    )
     def sf(self, x: float) -> float:
         """Evaluate the direct Student-t survival function.
 
@@ -323,7 +342,13 @@ class StudentT(ContinuousDistribution):
 
     @_equation("EQ-DIST-INV-001")
     @_source("REF-BRENT-1973", where="Chapter 4", relation="background")
-    @_source("REF-NIST-DLMF-BETA", where="Section 8.17", relation="background")
+    @_source(
+        "REF-NIST-DLMF-BETA",
+        where="Section 8.17",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (dlmf.nist.gov).",
+    )
     def _invert(self, lower: float, upper: float) -> float:
         """Solve the tail equation on the coordinate ``t = asinh(z)``.
 
@@ -355,7 +380,13 @@ class StudentT(ContinuousDistribution):
         )
 
     @_equation("EQ-NUM-LOGTAIL-002")
-    @_source("REF-NIST-DLMF-BETA", where="Section 8.17", relation="background")
+    @_source(
+        "REF-NIST-DLMF-BETA",
+        where="Section 8.17",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (dlmf.nist.gov).",
+    )
     def _log_cdf_deep(self, x: float, value: float) -> float:
         """Return ``log F(x)`` for the lower tail through the beta relation.
 
@@ -387,7 +418,13 @@ class StudentT(ContinuousDistribution):
         return self._log_standard_tail(-z, value)
 
     @_equation("EQ-NUM-LOGTAIL-002")
-    @_source("REF-NIST-DLMF-BETA", where="Section 8.17", relation="background")
+    @_source(
+        "REF-NIST-DLMF-BETA",
+        where="Section 8.17",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (dlmf.nist.gov).",
+    )
     def _log_sf_deep(self, x: float, value: float) -> float:
         """Return ``log S(x)`` for the upper tail through the beta relation.
 
@@ -416,7 +453,13 @@ class StudentT(ContinuousDistribution):
         return self._log_standard_tail(z, value)
 
     @_equation("EQ-NUM-LOGTAIL-002")
-    @_source("REF-NIST-DLMF-BETA", where="Section 8.17", relation="background")
+    @_source(
+        "REF-NIST-DLMF-BETA",
+        where="Section 8.17",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (dlmf.nist.gov).",
+    )
     def _log_standard_tail(self, magnitude: float, value: float) -> float:
         """Return ``log P(T > |t|)`` for the standard t law, in log space.
 
@@ -457,7 +500,13 @@ class StudentT(ContinuousDistribution):
     @_equation("EQ-DIST-INV-001")
     @_equation("EQ-DIST-STT-002")
     @_source("REF-BRENT-1973", where="Chapter 4", relation="background")
-    @_source("REF-NIST-DLMF-BETA", where="Section 8.17", relation="background")
+    @_source(
+        "REF-NIST-DLMF-BETA",
+        where="Section 8.17",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (dlmf.nist.gov).",
+    )
     def quantile(self, probability: float) -> float:
         """Return the Student-t quantile by tail-aware numerical inversion.
 
@@ -488,7 +537,13 @@ class StudentT(ContinuousDistribution):
     @_equation("EQ-DIST-INV-001")
     @_equation("EQ-DIST-ISF-001")
     @_source("REF-BRENT-1973", where="Chapter 4", relation="background")
-    @_source("REF-NIST-DLMF-BETA", where="Section 8.17", relation="background")
+    @_source(
+        "REF-NIST-DLMF-BETA",
+        where="Section 8.17",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (dlmf.nist.gov).",
+    )
     def isf(self, probability: float) -> float:
         """Return the inverse survival function ``x`` with ``S(x) = q``.
 
@@ -659,6 +714,9 @@ class StudentT(ContinuousDistribution):
     @_equation("EQ-DIST-STT-004")
     @_source("REF-DEVROYE-1986", where="Chapter IX", relation="background")
     @_source("REF-MARSAGLIA-TSANG-2000", where=None, relation="background")
+    @_scientific_method(
+        "uncertis.student_t.sample", operation="stats.distributions.random_draws"
+    )
     def sample(
         self, size: int = 1, *, seed: int | RandomStream | None = None
     ) -> tuple[float, ...]:

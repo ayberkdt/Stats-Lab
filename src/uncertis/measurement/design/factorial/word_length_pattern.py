@@ -201,6 +201,10 @@ def _pattern_of(signs: list[list[int]]) -> GeneralizedWordLength:
 @_equation("EQ-MEAS-DOE-083")
 @_equation("EQ-MEAS-DOE-084")
 @_source("REF-FRIES-HUNTER-1980", where=None, relation="background")
+@_scientific_method(
+    "uncertis.generalized_word_length_pattern",
+    operation="measurement.design.word_length_pattern",
+)
 def generalized_word_length_pattern(
     design: Sequence[Sequence[float]], *, max_factors: int = 16
 ) -> GeneralizedWordLength:
@@ -231,6 +235,9 @@ def generalized_word_length_pattern(
 
 
 @_equation("EQ-MEAS-DOE-084")
+@_scientific_method(
+    "uncertis.compare_aberration", operation="measurement.design.aberration_comparison"
+)
 def compare_aberration(
     first: GeneralizedWordLength, second: GeneralizedWordLength
 ) -> int:
@@ -265,6 +272,10 @@ def compare_aberration(
 
 
 @_equation("EQ-MEAS-DOE-084")
+@_scientific_method(
+    "uncertis.minimum_aberration_index",
+    operation="measurement.design.aberration_selection",
+)
 def minimum_aberration_index(
     designs: Sequence[Sequence[Sequence[float]]], *, max_factors: int = 16
 ) -> tuple[int, int]:

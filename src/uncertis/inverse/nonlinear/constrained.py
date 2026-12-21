@@ -1508,6 +1508,10 @@ class _Separable:
 @_equation("EQ-INV-NLX-006")
 @_source("REF-GOLUB-PEREYRA-1973", where=None, relation="background")
 @_source("REF-KAUFMAN-1975", where=None, relation="background")
+@_scientific_method(
+    "uncertis.variable_projection_reduced_system",
+    operation="inverse.nonlinear.variable_projection_fit",
+)
 def variable_projection_reduced_system(
     basis: BasisCallback,
     data: Sequence[float],
@@ -1564,6 +1568,10 @@ def variable_projection_reduced_system(
 @_source("REF-GOLUB-PEREYRA-1973", where=None, relation="background")
 @_source("REF-KAUFMAN-1975", where=None, relation="background")
 @_source("REF-OLEARY-RUST-2013", where=None, relation="background")
+@_scientific_method(
+    "uncertis.variable_projection",
+    operation="inverse.nonlinear.variable_projection_fit",
+)
 def variable_projection(
     basis: BasisCallback,
     data: Sequence[float],

@@ -110,6 +110,9 @@ def elapsed_seconds(later: TimeStamp, earlier: TimeStamp) -> float:
 
 
 @_equation("EQ-MEAS-TIME-001")
+@_scientific_method(
+    "uncertis.convert_timestamp", operation="measurement.time.scale_conversion"
+)
 def convert_timestamp(stamp: TimeStamp, scale: TimeScale) -> TimeStamp:
     """Return the timestamp on another scale; only the identity is supported.
 

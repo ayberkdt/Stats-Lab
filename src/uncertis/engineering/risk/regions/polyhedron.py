@@ -51,6 +51,7 @@ from dataclasses import dataclass
 from statistics import NormalDist
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
 from uncertis.engineering.risk.conformity.scalar import _conformance_split
@@ -443,6 +444,9 @@ def _probability(
 
 
 @_equation("EQ-MEAS-CONF-080")
+@_scientific_method(
+    "uncertis.polyhedron_probability", operation="engineering.conformity.region_mass"
+)
 def polyhedron_probability(
     region: Polyhedron,
     mean: Sequence[float],
@@ -1182,6 +1186,10 @@ def _union_bracket(
         "probability."
     ),
 )
+@_scientific_method(
+    "uncertis.polyhedron_specific_risk",
+    operation="engineering.risk.specific_conformance",
+)
 def polyhedron_specific_risk(
     reading: Sequence[float],
     tolerance_region: Polyhedron,
@@ -1462,6 +1470,9 @@ class PolyhedronGlobalRisks:
         "The event integrals generalize to polyhedral tolerance and acceptance "
         "sets."
     ),
+)
+@_scientific_method(
+    "uncertis.polyhedron_global_risks", operation="engineering.conformity.global_risks"
 )
 def polyhedron_global_risks(
     tolerance: Polyhedron,

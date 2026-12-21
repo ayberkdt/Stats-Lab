@@ -357,6 +357,9 @@ def importance_normalizing_constant(
 
 @_equation("EQ-GEN-DIAG-002")
 @_source("REF-PAPAMAKARIOS-ETAL-2021", where="Section 2.3.1", relation="background")
+@_scientific_method(
+    "uncertis.mean_log_likelihood", operation="stats.generative.model_log_likelihood"
+)
 def mean_log_likelihood(log_density: LogFunction, data: object) -> SampleMean:
     """Return the mean log-density of data and its standard error.
 

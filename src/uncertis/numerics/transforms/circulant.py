@@ -38,6 +38,7 @@ from collections.abc import Sequence
 from typing import Any
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.numerics.linalg.covariance_operators import _CovarianceBase
 from uncertis.numerics.linalg.dense import Vector
@@ -283,6 +284,10 @@ class CirculantOperator(OperatorBase):
         return _is_symmetric(self.first_column)
 
     @_equation("EQ-NUM-CIRC-001")
+    @_scientific_method(
+        "uncertis.circulant_operator.eigenvalues",
+        operation="numerics.transform.circulant_spectrum",
+    )
     def eigenvalues(self) -> tuple[complex, ...]:
         """Return ``lambda_k = sum_j c_j exp(-2 pi i j k / n)``, ``k = 0 .. n - 1``.
 

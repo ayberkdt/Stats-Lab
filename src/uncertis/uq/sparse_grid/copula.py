@@ -226,6 +226,9 @@ def correlation_cholesky_factor(
 
 @_equation("EQ-DIST-INV-001")
 @_equation("EQ-MEAS-GUM-140")
+@_scientific_method(
+    "uncertis.copula_input_value", operation="uq.sparse_grid.copula_marginal_transform"
+)
 def copula_input_value(post: BetaLognormalPosterior, z: float) -> float:
     """Map a standard normal score to an input, ``F^-1(Phi(z))``.
 
@@ -461,6 +464,10 @@ def copula_sparse_grid_rule(
 
 @_equation("EQ-MEAS-GUM-085")
 @_equation("EQ-MEAS-GUM-141")
+@_scientific_method(
+    "uncertis.propagate_copula_sparse_grid",
+    operation="uq.sparse_grid.propagate_correlated_posteriors",
+)
 def propagate_copula_sparse_grid(
     model: Callable[..., float],
     inputs: Sequence[BetaLognormalPosterior],

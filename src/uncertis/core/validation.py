@@ -7,6 +7,7 @@ from collections.abc import Iterable
 from numbers import Complex, Real
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 
 
@@ -82,6 +83,9 @@ def require_probability(value: object, *, name: str = "p") -> float:
     review="locator_checked",
     relation="background",
     note="Documented behavior of directly called math primitives.",
+)
+@_scientific_method(
+    "uncertis.require_finite_real", operation="numerics.validation.finite_real"
 )
 def require_finite_real(value: object, *, name: str) -> float:
     """Validate and return a finite real number.

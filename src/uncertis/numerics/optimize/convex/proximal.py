@@ -424,6 +424,9 @@ def prox_nonnegative_l1(
 
 
 @_equation("EQ-OPT-PROX-002")
+@_scientific_method(
+    "uncertis.project_box", operation="numerics.optimize.box_projection"
+)
 def project_box(
     vector: Sequence[float],
     lower: float | Sequence[float] | None = None,
@@ -623,6 +626,9 @@ def project_l2_ball(vector: Sequence[float], radius: float) -> Vector:
 
 
 @_equation("EQ-OPT-PROX-005")
+@_scientific_method(
+    "uncertis.project_linf_ball", operation="numerics.optimization.ball_projection"
+)
 def project_linf_ball(
     vector: Sequence[float], radius: float | Sequence[float]
 ) -> Vector:
@@ -703,6 +709,9 @@ def project_pointwise_l2_ball(
 
 
 @_equation("EQ-OPT-PROX-005")
+@_scientific_method(
+    "uncertis.prox_pointwise_l2", operation="numerics.optimization.proximal_operator"
+)
 def prox_pointwise_l2(
     vector: Sequence[float],
     step: float,
@@ -1088,6 +1097,9 @@ def _proximal_gradient_checked(
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )
+@_scientific_method(
+    "uncertis.ista", operation="numerics.optimize.proximal_gradient_minimize"
+)
 def ista(
     smooth_value: Callable[[Vector], float],
     smooth_gradient: Callable[[Vector], Vector],
@@ -1166,6 +1178,9 @@ def ista(
 @_equation("EQ-OPT-PROX-006")
 @_equation("EQ-OPT-PROX-007")
 @_source("REF-BECK-TEBOULLE-2009", where=None, relation="background")
+@_scientific_method(
+    "uncertis.fista", operation="numerics.optimize.proximal_gradient_minimize"
+)
 def fista(
     smooth_value: Callable[[Vector], float],
     smooth_gradient: Callable[[Vector], Vector],
@@ -1302,7 +1317,7 @@ class PDHGResult:
 @_source(
     "REF-CHAMBOLLE-POCK-2011",
     where="Algorithm 1",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note="Locator read in the archived open-access copy (hal.science).",
 )

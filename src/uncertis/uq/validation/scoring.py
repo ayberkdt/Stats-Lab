@@ -532,6 +532,9 @@ def crps_quadrature(
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )
+@_scientific_method(
+    "uncertis.crps_distribution", operation="uq.validation.forecast_scoring"
+)
 def crps_distribution(
     distribution: CumulativeDistribution,
     observation: float,

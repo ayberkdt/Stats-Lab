@@ -6,6 +6,7 @@ import math
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import (
@@ -244,6 +245,9 @@ class Logistic(ContinuousDistribution):
 
     @_equation("EQ-DIST-LOGIS-003")
     @_source("REF-JKB-1995", where="Chapter 23", relation="background")
+    @_scientific_method(
+        "uncertis.logistic.quantile", operation="stats.distributions.inverse_cdf"
+    )
     def quantile(self, probability: float) -> float:
         """Return ``mu + s (log p - log(1 - p))``.
 
@@ -274,6 +278,9 @@ class Logistic(ContinuousDistribution):
     @_equation("EQ-DIST-ISF-001")
     @_equation("EQ-DIST-LOGIS-003")
     @_source("REF-JKB-1995", where="Chapter 23", relation="background")
+    @_scientific_method(
+        "uncertis.logistic.isf", operation="stats.distributions.quantile"
+    )
     def isf(self, probability: float) -> float:
         """Return ``mu + s (log(1 - q) - log q)`` without forming ``1 - q``.
 
@@ -355,6 +362,9 @@ class Logistic(ContinuousDistribution):
 
     @_equation("EQ-DIST-LOGIS-003")
     @_source("REF-DEVROYE-1986", where="Chapter II", relation="background")
+    @_scientific_method(
+        "uncertis.logistic.sample", operation="stats.distributions.random_draws"
+    )
     def sample(
         self, size: int = 1, *, seed: int | RandomStream | None = None
     ) -> tuple[float, ...]:

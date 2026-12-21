@@ -118,6 +118,9 @@ def fast_sample_size(dimension: int, harmonics: int = 4) -> int:
 @_equation("EQ-SENS-FAST-003")
 @_source("REF-CUKIER-1973", where=None, relation="background")
 @_source("REF-SALTELLI-TARANTOLA-CHAN-1999", where=None, relation="background")
+@_scientific_method(
+    "uncertis.fast_frequencies", operation="uq.sensitivity.fourier_frequency_plan"
+)
 def fast_frequencies(
     dimension: int, samples: int, harmonics: int = 4
 ) -> tuple[int, tuple[int, ...]]:
@@ -590,6 +593,9 @@ def _through_quantiles(
 @_source("REF-CUKIER-1973", where=None, relation="background")
 @_source("REF-SALTELLI-2008", where="Chapter 5", relation="background")
 @_source("REF-SALTELLI-TARANTOLA-CHAN-1999", where=None, relation="background")
+@_scientific_method(
+    "uncertis.fast_indices", operation="uq.sensitivity.first_order_indices"
+)
 def fast_indices(
     function: Callable[[tuple[float, ...]], float],
     marginals: Sequence[Any] | Mapping[str, Any],
@@ -741,8 +747,13 @@ def fast_analysis(
 @_source("REF-TARANTOLA-GATELLI-MARA-2006", where=None, relation="background")
 @_source(
     "REF-TISSOT-PRIEUR-2012",
-    where="Eqs. (21)–(23), (26) and (31)",
+    where="Section 3.3, Eqs. (21)–(23)",
+    review="locator_checked",
     relation="background",
+    note=(
+        "Locator read in the archived open-access copy (hal.science). Earlier "
+        "locator: Eqs. (21)–(23), (26) and (31)."
+    ),
 )
 def _rbd(
     function: UnitFunction,
@@ -800,8 +811,13 @@ def _rbd(
 @_source("REF-TARANTOLA-GATELLI-MARA-2006", where=None, relation="background")
 @_source(
     "REF-TISSOT-PRIEUR-2012",
-    where="Eqs. (21)–(23) and (31)",
+    where="Section 3.3, Eqs. (21)–(23)",
+    review="locator_checked",
     relation="background",
+    note=(
+        "Locator read in the archived open-access copy (hal.science). Earlier "
+        "locator: Eqs. (21)–(23) and (31)."
+    ),
 )
 def _rbd_result(
     names: tuple[str, ...],
@@ -864,8 +880,16 @@ def _rbd_result(
 @_source("REF-TARANTOLA-GATELLI-MARA-2006", where=None, relation="background")
 @_source(
     "REF-TISSOT-PRIEUR-2012",
-    where="Eqs. (21)–(23) and (31)",
+    where="Section 3.3, Eqs. (21)–(23)",
+    review="locator_checked",
     relation="background",
+    note=(
+        "Locator read in the archived open-access copy (hal.science). Earlier "
+        "locator: Eqs. (21)–(23) and (31)."
+    ),
+)
+@_scientific_method(
+    "uncertis.rbd_fast_indices", operation="uq.sensitivity.first_order_indices"
 )
 def rbd_fast_indices(
     function: Callable[[tuple[float, ...]], float],
@@ -930,8 +954,16 @@ def rbd_fast_indices(
 @_source("REF-TARANTOLA-GATELLI-MARA-2006", where=None, relation="background")
 @_source(
     "REF-TISSOT-PRIEUR-2012",
-    where="Eqs. (21)–(23) and (31)",
+    where="Section 3.3, Eqs. (21)–(23)",
+    review="locator_checked",
     relation="background",
+    note=(
+        "Locator read in the archived open-access copy (hal.science). Earlier "
+        "locator: Eqs. (21)–(23) and (31)."
+    ),
+)
+@_scientific_method(
+    "uncertis.rbd_fast_analysis", operation="uq.sensitivity.first_order_indices"
 )
 def rbd_fast_analysis(
     model: ProbabilisticModel,

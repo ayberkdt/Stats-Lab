@@ -949,6 +949,7 @@ def hamiltonian_energy(
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )
+@_scientific_method("uncertis.leapfrog", operation="stats.mcmc.hamiltonian_integration")
 def leapfrog(
     gradient: GradientFunction,
     position: Sequence[float],
@@ -1110,6 +1111,9 @@ class _DualAveraging:
 
 @_source("REF-BETANCOURT-2017", where=None, relation="background")
 @_source("REF-HOFFMAN-GELMAN-2014", where=None, relation="background")
+@_scientific_method(
+    "uncertis.adaptation_windows", operation="stats.mcmc.warmup_schedule"
+)
 def adaptation_windows(warmup: int) -> tuple[int, int, tuple[int, ...]]:
     """Return the simplified Stan-style warm-up schedule.
 
@@ -1507,7 +1511,13 @@ class _WeightedTree:
 
 @_equation("EQ-NUTS-MULTINOMIAL-001")
 @_equation("EQ-NUTS-UTURN-001")
-@_source("REF-BETANCOURT-2017", where="Appendix A.3", relation="background")
+@_source(
+    "REF-BETANCOURT-2017",
+    where="Appendix A.3",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 @_source("REF-HOFFMAN-GELMAN-2014", where=None, relation="background")
 def _multinomial_nuts_transition(
     target: _Target,
@@ -2004,6 +2014,9 @@ def _sample(
 @_equation("EQ-HMC-BFMI-001")
 @_source("REF-BETANCOURT-2017", where=None, relation="background")
 @_source("REF-HOFFMAN-GELMAN-2014", where=None, relation="background")
+@_scientific_method(
+    "uncertis.hamiltonian_warnings", operation="stats.mcmc.convergence_diagnostics"
+)
 def hamiltonian_warnings(result: HamiltonianResult) -> tuple[str, ...]:
     """Return the sampler-specific convergence messages of an HMC/NUTS run.
 
@@ -2098,6 +2111,9 @@ def hamiltonian_warnings(result: HamiltonianResult) -> tuple[str, ...]:
     review="locator_checked",
     relation="background",
     note="Locator read in the archived open-access copy (research.dial.uclouvain.be).",
+)
+@_scientific_method(
+    "uncertis.hamiltonian_monte_carlo", operation="stats.mcmc.posterior_sampling"
 )
 def hamiltonian_monte_carlo(
     log_density: LogDensity,
@@ -2225,7 +2241,13 @@ def hamiltonian_monte_carlo(
 @_equation("EQ-NUTS-MULTINOMIAL-001")
 @_equation("EQ-NUTS-SLICE-001")
 @_equation("EQ-NUTS-UTURN-001")
-@_source("REF-BETANCOURT-2017", where="Appendix A.3", relation="background")
+@_source(
+    "REF-BETANCOURT-2017",
+    where="Appendix A.3",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 @_source(
     "REF-GRIEWANK-WALTHER-2008",
     where="Sections 3.1-3.2, Table 3.4 and Eq. (3.12)",
@@ -2244,6 +2266,9 @@ def hamiltonian_monte_carlo(
     review="locator_checked",
     relation="background",
     note="Locator read in the archived open-access copy (research.dial.uclouvain.be).",
+)
+@_scientific_method(
+    "uncertis.no_u_turn_sampler", operation="stats.mcmc.posterior_sampling"
 )
 def no_u_turn_sampler(
     log_density: LogDensity,

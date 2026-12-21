@@ -89,6 +89,9 @@ def _wald_interval(
 
 @_equation("EQ-LM-OLS-001")
 @_source("REF-MONTGOMERY-PECK-VINING-2021", where="Chapter 3", relation="background")
+@_scientific_method(
+    "uncertis.linear_learner", operation="stats.causal.nuisance_learner"
+)
 def linear_learner() -> Learner:
     """Return a learner that fits least squares with an intercept.
 
@@ -130,6 +133,7 @@ def linear_learner() -> Learner:
 
 @_equation("EQ-PEN-RIDGE-001")
 @_source("REF-HOERL-KENNARD-1970", where=None, relation="background")
+@_scientific_method("uncertis.ridge_learner", operation="stats.causal.nuisance_learner")
 def ridge_learner(penalty: float) -> Learner:
     """Return a learner that fits ridge regression with a fixed penalty.
 
@@ -175,6 +179,7 @@ def ridge_learner(penalty: float) -> Learner:
     where="Section 2.3",
     relation="background",
 )
+@_scientific_method("uncertis.knn_learner", operation="stats.causal.nuisance_learner")
 def knn_learner(neighbours: int, *, standardize: bool = True) -> Learner:
     """Return a k-nearest-neighbour regression learner.
 
@@ -259,6 +264,9 @@ def knn_learner(neighbours: int, *, standardize: bool = True) -> Learner:
 @_equation("EQ-GLM-IRLS-001")
 @_source("REF-MCCULLAGH-NELDER-1989", where="Chapter 4", relation="background")
 @_source("REF-ROSENBAUM-RUBIN-1983", where=None, relation="background")
+@_scientific_method(
+    "uncertis.logistic_learner", operation="stats.causal.nuisance_learner"
+)
 def logistic_learner() -> Learner:
     """Return a learner that fits a logistic regression with an intercept.
 

@@ -201,6 +201,10 @@ class TridiagonalFactorization:
 
     @_equation("EQ-INV-PDE-005")
     @_source("REF-GOLUB-VANLOAN-2013", where=None, relation="background")
+    @_scientific_method(
+        "uncertis.tridiagonal_factorization.solve",
+        operation="numerics.linear.tridiagonal_solve",
+    )
     def solve(self, rhs: Sequence[float]) -> list[float]:
         """Solve ``A x = rhs``.
 
@@ -293,6 +297,9 @@ class TridiagonalFactorization:
         "bandwidth-one, no-pivot tridiagonal recurrence."
     ),
 )
+@_scientific_method(
+    "uncertis.solve_tridiagonal", operation="numerics.linalg.tridiagonal_solve"
+)
 def solve_tridiagonal(
     lower: Sequence[float],
     diagonal: Sequence[float],
@@ -332,6 +339,10 @@ def solve_tridiagonal(
         "Gives bandwidth-one elimination and triangular substitutions. "
         "Transposition exchanges the upper and lower bands."
     ),
+)
+@_scientific_method(
+    "uncertis.solve_tridiagonal_transpose",
+    operation="numerics.linalg.tridiagonal_solve",
 )
 def solve_tridiagonal_transpose(
     lower: Sequence[float],
@@ -919,6 +930,10 @@ class EllipticDiffusion1D:
         return tuple(a + b for a, b in zip(hu, self._offset, strict=True))
 
     @_equation("EQ-INV-PDE-003")
+    @_scientific_method(
+        "uncertis.elliptic_diffusion1_d.jvp",
+        operation="inverse.sensitivity.jacobian_vector_product",
+    )
     def jvp(self, x: Sequence[float], v: Sequence[float]) -> tuple[float, ...]:
         """Apply the Jacobian: one tangent solve ``K du = -(dr/dx)[v]``.
 
@@ -953,6 +968,10 @@ class EllipticDiffusion1D:
         return tuple(self._observe(du))
 
     @_equation("EQ-INV-PDE-004")
+    @_scientific_method(
+        "uncertis.elliptic_diffusion1_d.vjp",
+        operation="inverse.sensitivity.vector_jacobian_product",
+    )
     def vjp(self, x: Sequence[float], w: Sequence[float]) -> tuple[float, ...]:
         """Apply the transposed Jacobian: one adjoint solve ``K' p = H' w``.
 

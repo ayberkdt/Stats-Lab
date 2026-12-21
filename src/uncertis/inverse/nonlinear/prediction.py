@@ -73,7 +73,13 @@ class PredictedQuantity:
 
     @property
     @_equation("EQ-CAL-PRED-001")
-    @_source("REF-GELMAN-ETAL-2013", where="Section 6.3", relation="background")
+    @_source(
+        "REF-GELMAN-ETAL-2013",
+        where="Section 6.3",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (sites.stat.columbia.edu).",
+    )
     def mean(self) -> float:
         """Return the posterior mean of the latent prediction.
 
@@ -88,7 +94,13 @@ class PredictedQuantity:
 
     @property
     @_equation("EQ-CAL-PRED-001")
-    @_source("REF-GELMAN-ETAL-2013", where="Section 6.3", relation="background")
+    @_source(
+        "REF-GELMAN-ETAL-2013",
+        where="Section 6.3",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (sites.stat.columbia.edu).",
+    )
     def latent_variance(self) -> float:
         """Return the sample variance due to parameter uncertainty.
 
@@ -103,7 +115,13 @@ class PredictedQuantity:
 
     @property
     @_equation("EQ-CAL-PRED-001")
-    @_source("REF-GELMAN-ETAL-2013", where="Section 6.3", relation="background")
+    @_source(
+        "REF-GELMAN-ETAL-2013",
+        where="Section 6.3",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (sites.stat.columbia.edu).",
+    )
     def observed_variance(self) -> float:
         """Return the sample variance of noisy predictions.
 
@@ -283,7 +301,13 @@ def _correlated_conditions(
 
 
 @_equation("EQ-CAL-CORR-002")
-@_source("REF-RASMUSSEN-WILLIAMS-2006", where="Section A.2", relation="background")
+@_source(
+    "REF-RASMUSSEN-WILLIAMS-2006",
+    where="Section A.2",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (gaussianprocess.org).",
+)
 def _correlated_draw(
     generator: random.Random,
     item: NoiseModel,

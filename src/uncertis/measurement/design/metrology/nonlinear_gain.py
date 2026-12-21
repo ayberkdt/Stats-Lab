@@ -315,6 +315,10 @@ def correlated_noise_covariance(
         "determinant identity."
     ),
 )
+@_scientific_method(
+    "uncertis.gaussian_information_gain_general_noise",
+    operation="measurement.design.information_gain",
+)
 def gaussian_information_gain_general_noise(
     rows: Sequence[Sequence[float]],
     prior_covariance: Sequence[Sequence[float]],
@@ -374,6 +378,10 @@ def gaussian_information_gain_general_noise(
         "general forward map, optional parameters and separation of goals are "
         "local."
     ),
+)
+@_scientific_method(
+    "uncertis.exact_correlated_design_gain",
+    operation="measurement.design.information_gain",
 )
 def exact_correlated_design_gain(
     problem: MeasurementAwareDesignProblem,
@@ -635,6 +643,10 @@ def _draw(setup: _Setup, generator: random.Random) -> Vector:
         "example."
     ),
 )
+@_scientific_method(
+    "uncertis.linearized_correlated_gain",
+    operation="measurement.design.information_gain",
+)
 def linearized_correlated_gain(
     forward: Forward,
     runs: Sequence[object] | ExactDesign,
@@ -699,6 +711,9 @@ def linearized_correlated_gain(
     ),
 )
 @_source("REF-TIERNEY-KADANE-1986", where=None, relation="background")
+@_scientific_method(
+    "uncertis.laplace_correlated_gain", operation="measurement.design.information_gain"
+)
 def laplace_correlated_gain(
     forward: Forward,
     runs: Sequence[object] | ExactDesign,
@@ -776,6 +791,9 @@ def laplace_correlated_gain(
     ),
 )
 @_source("REF-RYAN-2003", where=None, relation="background")
+@_scientific_method(
+    "uncertis.nested_correlated_gain", operation="measurement.design.information_gain"
+)
 def nested_correlated_gain(
     forward: Forward,
     runs: Sequence[object] | ExactDesign,
@@ -1070,6 +1088,9 @@ def _record(
 
 @_equation("EQ-MEAS-DES-055")
 @_source("REF-ATKINSON-DONEV-TOBIAS-2007", where=None, relation="background")
+@_scientific_method(
+    "uncertis.level_run_order_cost", operation="measurement.design.run_order_plan"
+)
 def level_run_order_cost(
     run_order: Sequence[object], costs: LevelChangeoverCosts
 ) -> ChangeoverCostReport:
@@ -1104,6 +1125,9 @@ def level_run_order_cost(
 
 @_equation("EQ-MEAS-DES-055")
 @_source("REF-ATKINSON-DONEV-TOBIAS-2007", where=None, relation="background")
+@_scientific_method(
+    "uncertis.best_level_run_order", operation="measurement.design.run_order_plan"
+)
 def best_level_run_order(
     runs: Sequence[object] | ExactDesign, costs: LevelChangeoverCosts
 ) -> ChangeoverCostReport:

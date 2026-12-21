@@ -162,6 +162,9 @@ def _check_year(year: int) -> int:
 
 
 @_equation("EQ-MEAS-TIME-060")
+@_scientific_method(
+    "uncertis.days_in_year", operation="measurement.time.calendar_day_count"
+)
 def days_in_year(year: int) -> int:
     """Return the number of days of a calendar year.
 
@@ -235,6 +238,9 @@ def date_from_ordinal_date(year: int, day_of_year: int) -> date:
 
 
 @_equation("EQ-MEAS-TIME-060")
+@_scientific_method(
+    "uncertis.parse_ordinal_date", operation="measurement.time.ordinal_date_text"
+)
 def parse_ordinal_date(text: str) -> date:
     """Read an ordinal date ``YYYY-DDD`` or ``YYYYDDD``.
 
@@ -258,6 +264,9 @@ def parse_ordinal_date(text: str) -> date:
 
 
 @_equation("EQ-MEAS-TIME-060")
+@_scientific_method(
+    "uncertis.format_ordinal_date", operation="measurement.time.ordinal_date_text"
+)
 def format_ordinal_date(day: date, *, basic: bool = False) -> str:
     """Write a calendar date as an ordinal date.
 
@@ -306,6 +315,7 @@ def month_interval(year: int, month: int) -> DayInterval:
 
 
 @_equation("EQ-MEAS-TIME-061")
+@_scientific_method("uncertis.year_interval", operation="measurement.time.day_interval")
 def year_interval(first_year: int, last_year: int | None = None) -> DayInterval:
     """Return the days from 1 January of a year to 31 December of a year.
 
@@ -334,6 +344,9 @@ def year_interval(first_year: int, last_year: int | None = None) -> DayInterval:
 
 
 @_equation("EQ-MEAS-TIME-061")
+@_scientific_method(
+    "uncertis.parse_reduced_date", operation="measurement.time.reduced_date_text"
+)
 def parse_reduced_date(text: str) -> DayInterval:
     """Read a date of reduced precision as the interval of days it covers.
 
@@ -366,6 +379,9 @@ def parse_reduced_date(text: str) -> DayInterval:
 
 
 @_equation("EQ-MEAS-TIME-061")
+@_scientific_method(
+    "uncertis.format_reduced_date", operation="measurement.time.reduced_date_text"
+)
 def format_reduced_date(interval: DayInterval) -> str:
     """Write an interval of days as a date of reduced precision.
 

@@ -22,6 +22,7 @@ import sys
 from collections.abc import Callable
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.validation import (
     require_finite_real,
@@ -150,6 +151,9 @@ def kronrod_panel(
     "REF-PIESSENS-QUADPACK-1983",
     where="Sections 2.2-2.3 and routines QAG, QAGI",
     relation="background",
+)
+@_scientific_method(
+    "uncertis.gauss_kronrod", operation="numerics.quadrature.adaptive_gauss_kronrod"
 )
 def gauss_kronrod(
     function: Callable[[float], float],

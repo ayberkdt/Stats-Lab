@@ -34,6 +34,7 @@ from dataclasses import dataclass
 from types import MappingProxyType
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.validation import (
     require_finite_real,
@@ -301,6 +302,10 @@ def _incidence(
 @_equation("EQ-SURV-CIF-002")
 @_source("REF-AALEN-JOHANSEN-1978", where=None, relation="background")
 @_source("REF-GREENWOOD-1926", where=None, relation="background")
+@_scientific_method(
+    "uncertis.cumulative_incidence",
+    operation="stats.survival.cumulative_incidence_estimate",
+)
 def cumulative_incidence(
     times: Iterable[object],
     causes: Iterable[object],
@@ -368,6 +373,10 @@ def cumulative_incidence(
 @_equation("EQ-SURV-CIF-001")
 @_equation("EQ-SURV-CIF-002")
 @_source("REF-AALEN-JOHANSEN-1978", where=None, relation="background")
+@_scientific_method(
+    "uncertis.cumulative_incidence_curves",
+    operation="stats.survival.cumulative_incidence_estimate",
+)
 def cumulative_incidence_curves(
     times: Iterable[object], causes: Iterable[object], *, confidence: float = 0.95
 ) -> Mapping[int, CumulativeIncidenceEstimate]:

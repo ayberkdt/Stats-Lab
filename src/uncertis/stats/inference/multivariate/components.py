@@ -399,6 +399,7 @@ def _varimax_criterion(loadings: Sequence[Sequence[float]]) -> float:
 
 @_equation("EQ-MVA-003")
 @_source("REF-KAISER-1958", where=None, relation="background")
+@_scientific_method("uncertis.varimax", operation="stats.factor.rotation")
 def varimax(
     loadings: Iterable[Iterable[object]],
     *,

@@ -321,7 +321,13 @@ class _KernelSettings:
 
 
 @_equation("EQ-SUR-GP-003")
-@_source("REF-RASMUSSEN-WILLIAMS-2006", where="Algorithm 2.1", relation="background")
+@_source(
+    "REF-RASMUSSEN-WILLIAMS-2006",
+    where="Algorithm 2.1",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (gaussianprocess.org).",
+)
 def _posterior_mean(
     posterior: GaussianProcessPopulationPosterior,
 ) -> Callable[[Vector], float]:

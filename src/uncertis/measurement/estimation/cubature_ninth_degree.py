@@ -109,6 +109,7 @@ from dataclasses import dataclass
 from functools import cache
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis.measurement.estimation._shared import vec as _vector
 from uncertis.measurement.estimation.cubature_seventh_degree import _checked
 from uncertis.measurement.estimation.unscented_smoother import _moments
@@ -667,6 +668,9 @@ def _unpack(
 
 
 @_equation("EQ-MEAS-FUS-130")
+@_scientific_method(
+    "uncertis.solve_ninth_degree_rule", operation="numerics.quadrature.cubature_rule"
+)
 def solve_ninth_degree_rule(
     dimension: int,
     *,
@@ -784,6 +788,9 @@ def _has_duplicate(structure: Sequence[str], radii: Sequence[Sequence[float]]) -
 
 
 @_equation("EQ-MEAS-FUS-130")
+@_scientific_method(
+    "uncertis.ninth_degree_rule", operation="numerics.quadrature.cubature_rule"
+)
 def ninth_degree_rule(dimension: int) -> NinthDegreeRule:
     """Return the stored degree-nine rule for ``N(0, I_n)``.
 
@@ -870,6 +877,9 @@ def _place(
 
 
 @_equation("EQ-MEAS-FUS-130")
+@_scientific_method(
+    "uncertis.cubature9_expectation", operation="uq.propagation.gaussian_expectation"
+)
 def cubature9_expectation(
     g: Callable[[Vector], Sequence[float]],
     mean: Sequence[float],
@@ -916,6 +926,9 @@ def cubature9_expectation(
 @_equation("EQ-MEAS-FUS-091")
 @_equation("EQ-MEAS-FUS-130")
 @_equation("EQ-MEAS-FUS-131")
+@_scientific_method(
+    "uncertis.cubature9_transform", operation="uq.propagation.gaussian_moment_transform"
+)
 def cubature9_transform(
     f: Callable[[Vector], Sequence[float]],
     mean: Sequence[float],

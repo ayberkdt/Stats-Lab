@@ -573,6 +573,12 @@ class GeneralizabilityTests(StoredValueMixin):
         self.assertLess(g.sigma2_p, 0.0)
         self.assertIn("sigma2_p", g.truncated)
 
+    def test_fx_06_gtheory_zero_relative_denominator_is_refused(self) -> None:
+        """FX-06-GTHEORY: with only facet variance, Erho^2 is 0/0 and refused."""
+        g = GeneralizabilityStudy("p x r", 0.0, 1.0, 0.0, ())
+        with self.assertRaises(ValueError):
+            g.d_study(2)
+
     def test_fx_06_gtheory_facet_of_differentiation(self) -> None:
         """FX-06-GTHEORY: the symmetry principle transposes the object."""
         a = generalizability_study(SF_RATINGS, facet_of_differentiation="columns")

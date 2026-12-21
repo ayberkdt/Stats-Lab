@@ -52,6 +52,7 @@ from dataclasses import dataclass
 from typing import Any
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core._checks import positive_int as _positive_int
 from uncertis.core._dense import euclidean_norm as _euclidean_norm
@@ -556,7 +557,16 @@ class FourDimensionalVariationalCost:
     @_equation("EQ-AD-REVERSE-001")
     @_equation("EQ-DA-4DVAR-002")
     @_equation("EQ-OPT-FD-001")
-    @_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 3", relation="background")
+    @_source(
+        "REF-GRIEWANK-WALTHER-2008",
+        where="Section 3.2",
+        review="locator_checked",
+        relation="background",
+        note=(
+            "Locator read in the archived copy saved by hand. Earlier locator: "
+            "Chapter 3."
+        ),
+    )
     @_source("REF-LE-DIMET-TALAGRAND-1986", where=None, relation="background")
     @_source("REF-NOCEDAL-WRIGHT-2006", where="Section 8.1", relation="background")
     def value_and_gradient(
@@ -634,13 +644,22 @@ class FourDimensionalVariationalCost:
 
     @_equation("EQ-AD-REVERSE-001")
     @_equation("EQ-DA-4DVAR-002")
-    @_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 3", relation="background")
+    @_source(
+        "REF-GRIEWANK-WALTHER-2008",
+        where="Section 3.2",
+        review="locator_checked",
+        relation="background",
+        note=(
+            "Locator read in the archived copy saved by hand. Earlier locator: "
+            "Chapter 3."
+        ),
+    )
     def _jacobian_gradient(self, point: Vector) -> tuple[float, Vector]:
         """Return ``J`` and ``grad J`` with an analytic observation Jacobian.
 
         References:
             [EQ-DA-4DVAR-002], [EQ-AD-REVERSE-001],
-            [REF-GRIEWANK-WALTHER-2008, Chapter 3].
+            [REF-GRIEWANK-WALTHER-2008, Section 3.2].
 
         """
         n = self.state_dimension
@@ -840,9 +859,19 @@ class FourDimensionalVariationalCost:
 
 @_equation("EQ-DA-4DVAR-001")
 @_equation("EQ-DA-4DVAR-004")
-@_source("REF-CARRASSI-ETAL-2018", where="Section 3.2.1", relation="background")
+@_source(
+    "REF-CARRASSI-ETAL-2018",
+    where="Section 3.2.1",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 @_source("REF-LE-DIMET-TALAGRAND-1986", where=None, relation="background")
 @_source("REF-TREMOLET-2006", where=None, relation="background")
+@_scientific_method(
+    "uncertis.four_dimensional_variational_cost",
+    operation="inverse.assimilation.variational_cost",
+)
 def four_dimensional_variational_cost(
     background: Sequence[float],
     background_covariance: Iterable[Iterable[object]],
@@ -1077,7 +1106,13 @@ def _bfgs_result(
 @_equation("EQ-DA-4DVAR-001")
 @_equation("EQ-DA-4DVAR-002")
 @_equation("EQ-OPT-BFGS-001")
-@_source("REF-CARRASSI-ETAL-2018", where="Section 3.2.1", relation="background")
+@_source(
+    "REF-CARRASSI-ETAL-2018",
+    where="Section 3.2.1",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 @_source(
     "REF-GRIEWANK-WALTHER-2008",
     where="Section 3.2, Eqs. (3.3), (3.12), pp. 38-41",
@@ -1098,6 +1133,10 @@ def _bfgs_result(
         "Gives the BFGS minimizer for the strong-constraint objective. The "
         "data-assimilation objective and adjoint are separately sourced."
     ),
+)
+@_scientific_method(
+    "uncertis.four_dimensional_variational",
+    operation="inverse.assimilation.variational_analysis",
 )
 def four_dimensional_variational(
     background: Sequence[float],
@@ -1173,7 +1212,13 @@ def four_dimensional_variational(
 
 @_equation("EQ-DA-4DVAR-003")
 @_equation("EQ-LINALG-009")
-@_source("REF-CARRASSI-ETAL-2018", where="Appendix D", relation="background")
+@_source(
+    "REF-CARRASSI-ETAL-2018",
+    where='arXiv:1709.02798, Appendix D, "Incremental 4DVar and 3DVar"',
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy. Earlier locator: Appendix D.",
+)
 @_source("REF-COURTIER-THEPAUT-HOLLINGSWORTH-1994", where=None, relation="background")
 @_source(
     "REF-GOLUB-VANLOAN-2013",
@@ -1186,6 +1231,10 @@ def four_dimensional_variational(
     ),
 )
 @_source("REF-LAWLESS-GRATTON-NICHOLS-2005", where=None, relation="background")
+@_scientific_method(
+    "uncertis.incremental_four_dimensional_variational",
+    operation="inverse.assimilation.variational_analysis",
+)
 def incremental_four_dimensional_variational(
     background: Sequence[float],
     background_covariance: Iterable[Iterable[object]],
@@ -1315,7 +1364,13 @@ def incremental_four_dimensional_variational(
 
 @_equation("EQ-DA-4DVAR-004")
 @_equation("EQ-OPT-BFGS-001")
-@_source("REF-CARRASSI-ETAL-2018", where="Section 3.2.1", relation="background")
+@_source(
+    "REF-CARRASSI-ETAL-2018",
+    where="Section 3.2.1",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 @_source(
     "REF-NOCEDAL-WRIGHT-2006",
     where="Section 6.1, Algorithm 6.1",
@@ -1328,6 +1383,10 @@ def incremental_four_dimensional_variational(
     ),
 )
 @_source("REF-TREMOLET-2006", where=None, relation="background")
+@_scientific_method(
+    "uncertis.weak_constraint_four_dimensional_variational",
+    operation="inverse.assimilation.variational_analysis",
+)
 def weak_constraint_four_dimensional_variational(
     background: Sequence[float],
     background_covariance: Iterable[Iterable[object]],

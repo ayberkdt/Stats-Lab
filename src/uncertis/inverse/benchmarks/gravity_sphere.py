@@ -224,6 +224,10 @@ def normalized_legendre_table(max_degree: int, colatitude: float) -> list[list[f
 
 @_equation("EQ-INV-APP-GRAV-006")
 @_source("REF-HEISKANEN-MORITZ-1967", where=None, relation="background")
+@_scientific_method(
+    "uncertis.legendre_orthonormality_error",
+    operation="numerics.legendre.orthonormality_check",
+)
 def legendre_orthonormality_error(max_degree: int) -> float:
     """Return the worst deviation from orthonormality of the table.
 
@@ -407,6 +411,9 @@ class GravityDesign:
 
 @_equation("EQ-INV-APP-GRAV-007")
 @_source("REF-HEISKANEN-MORITZ-1967", where=None, relation="background")
+@_scientific_method(
+    "uncertis.gravity_design", operation="inverse.gravity.forward_operator_assembly"
+)
 def gravity_design(
     colatitudes: Sequence[float],
     longitudes: Sequence[float],
@@ -474,6 +481,9 @@ def gravity_design(
 
 
 @_equation("EQ-INV-APP-GRAV-007")
+@_scientific_method(
+    "uncertis.potential", operation="inverse.gravity.harmonic_potential"
+)
 def potential(
     colatitude: float,
     longitude: float,
@@ -528,6 +538,9 @@ def potential(
 
 @_equation("EQ-INV-APP-GRAV-007")
 @_source("REF-HEISKANEN-MORITZ-1967", where=None, relation="background")
+@_scientific_method(
+    "uncertis.point_mass_coefficients", operation="inverse.gravity.harmonic_expansion"
+)
 def point_mass_coefficients(
     colatitude: float,
     longitude: float,
@@ -712,6 +725,9 @@ def attenuation(degree: int, radius: float) -> float:
 
 @_equation("EQ-INV-APP-GRAV-008")
 @_source("REF-KAULA-1966", where=None, relation="background")
+@_scientific_method(
+    "uncertis.degree_signal_variance", operation="inverse.gravity.prior_signal_variance"
+)
 def degree_signal_variance(
     degree: int, radius: float, *, kappa: float = 1e-5, exponent: float = 2.0
 ) -> float:
@@ -1206,7 +1222,7 @@ class GravitySphereBenchmark:
 @_source(
     "REF-KAIPIO-SOMERSALO-2007",
     where="Section 3, Eq. (6)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note="Locator read in the archived open-access copy (doi.org).",
 )
@@ -1375,6 +1391,9 @@ class ResolutionSweepRow:
 
 
 @_equation("EQ-INV-APP-GRAV-009")
+@_scientific_method(
+    "uncertis.resolution_sweep", operation="inverse.gravity.resolution_analysis"
+)
 def resolution_sweep(
     design: GravityDesign,
     prior_sd: Sequence[float],

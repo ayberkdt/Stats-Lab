@@ -49,6 +49,7 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.stats.descriptive import gaussian_kde, kde_bandwidth
@@ -371,6 +372,9 @@ def _null_summary(
 @_source("REF-BORGONOVO-2007", where=None, relation="background")
 @_source("REF-PHIPSON-SMYTH-2010", where=None, relation="background")
 @_source("REF-PLISCHKE-BORGONOVO-SMITH-2013", where=None, relation="background")
+@_scientific_method(
+    "uncertis.borgonovo_delta", operation="uq.sensitivity.moment_independent_indices"
+)
 def borgonovo_delta(
     inputs: Sequence[Sequence[float]],
     outputs: Sequence[float],
@@ -541,6 +545,9 @@ def _class_ks(
 @_equation("EQ-SENS-PAWN-001")
 @_source("REF-PHIPSON-SMYTH-2010", where=None, relation="background")
 @_source("REF-PIANOSI-WAGENER-2015", where=None, relation="background")
+@_scientific_method(
+    "uncertis.pawn_indices", operation="uq.sensitivity.moment_independent_indices"
+)
 def pawn_indices(
     inputs: Sequence[Sequence[float]],
     outputs: Sequence[float],

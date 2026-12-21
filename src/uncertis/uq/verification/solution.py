@@ -93,6 +93,9 @@ class NumericalErrorBudget:
 
 @_equation("EQ-VV-001")
 @_source("REF-ROACHE-1998", where="Chapters 4-5", relation="background")
+@_scientific_method(
+    "uncertis.observed_order_of_accuracy", operation="uq.verification.observed_order"
+)
 def observed_order_of_accuracy(
     coarse: float,
     medium: float,
@@ -392,6 +395,10 @@ def _classify(ratio: float, r21: float, r32: float) -> ConvergenceType:
 @_equation("EQ-VV-GCI-006")
 @_source("REF-CELIK-ETAL-2008", where=None, relation="background")
 @_source("REF-ROY-2005", where=None, relation="background")
+@_scientific_method(
+    "uncertis.classify_convergence",
+    operation="uq.verification.convergence_classification",
+)
 def classify_convergence(
     spacings: Sequence[float], values: Sequence[float]
 ) -> ConvergenceType:
@@ -1166,7 +1173,13 @@ class SolutionVerification:
         return self.convergence is ConvergenceType.MONOTONE and not self.warnings
 
     @_equation("EQ-VV-UNUM-001")
-    @_source("REF-JCGM-100-2008", where="Sections 4.3.7 and 6.2", relation="background")
+    @_source(
+        "REF-JCGM-100-2008",
+        where="Sections 4.3.7 and 6.2",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (www.bipm.org).",
+    )
     @_source("REF-ROACHE-1998", where="Chapters 4-5", relation="background")
     def standard_uncertainty(
         self, distribution: NumericalErrorDistribution = "uniform"

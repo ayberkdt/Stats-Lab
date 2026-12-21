@@ -74,6 +74,7 @@ from fractions import Fraction
 from functools import cache
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis.measurement.estimation._shared import vec as _vector
 from uncertis.measurement.estimation.unscented_smoother import _matrix, _moments
 from uncertis.numerics.linalg import cholesky_semidefinite
@@ -295,6 +296,9 @@ def _checked(
 
 
 @_equation("EQ-MEAS-FUS-090")
+@_scientific_method(
+    "uncertis.cubature7_expectation", operation="uq.propagation.gaussian_expectation"
+)
 def cubature7_expectation(
     g: Callable[[Vector], Sequence[float]],
     mean: Sequence[float],
@@ -337,6 +341,9 @@ def cubature7_expectation(
 @_equation("EQ-MEAS-FUS-053")
 @_equation("EQ-MEAS-FUS-090")
 @_equation("EQ-MEAS-FUS-091")
+@_scientific_method(
+    "uncertis.cubature7_transform", operation="uq.propagation.gaussian_moment_transform"
+)
 def cubature7_transform(
     f: Callable[[Vector], Sequence[float]],
     mean: Sequence[float],

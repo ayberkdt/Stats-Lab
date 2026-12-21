@@ -138,6 +138,9 @@ def _pairs(x: PBox, y: PBox, cells: int | None) -> None:
 
 @_equation("EQ-MEAS-GUM-044")
 @_equation("EQ-MEAS-GUM-050")
+@_scientific_method(
+    "uncertis.pbox_monotone", operation="uq.pbox.independent_map_bounds"
+)
 def pbox_monotone(
     x: PBox,
     y: PBox,
@@ -204,6 +207,7 @@ def pbox_monotone(
 
 
 @_equation("EQ-MEAS-GUM-050")
+@_scientific_method("uncertis.pbox_quotient", operation="uq.pbox.quotient_bounds")
 def pbox_quotient(x: PBox, y: PBox, *, cells: int | None = None) -> PBox:
     """Bound ``X / Y`` for independent ``X >= 0`` and ``Y > 0``.
 
@@ -232,6 +236,9 @@ def pbox_quotient(x: PBox, y: PBox, *, cells: int | None = None) -> PBox:
 
 
 @_equation("EQ-MEAS-GUM-050")
+@_scientific_method(
+    "uncertis.pbox_minimum", operation="uq.pbox.extremum_of_independent_pair"
+)
 def pbox_minimum(x: PBox, y: PBox, *, cells: int | None = None) -> PBox:
     """Bound ``min(X, Y)`` for independent inputs.
 
@@ -262,6 +269,9 @@ def pbox_minimum(x: PBox, y: PBox, *, cells: int | None = None) -> PBox:
 
 
 @_equation("EQ-MEAS-GUM-050")
+@_scientific_method(
+    "uncertis.pbox_maximum", operation="uq.pbox.extremum_of_independent_pair"
+)
 def pbox_maximum(x: PBox, y: PBox, *, cells: int | None = None) -> PBox:
     """Bound ``max(X, Y)`` for independent inputs.
 
@@ -508,6 +518,9 @@ def dependency_bounds(
 
 @_equation("EQ-MEAS-GUM-051")
 @_equation("EQ-MEAS-GUM-053")
+@_scientific_method(
+    "uncertis.quotient_dependency_bounds", operation="uq.pbox.quotient_cdf_bounds"
+)
 def quotient_dependency_bounds(
     x: PBox,
     y: PBox,
@@ -552,6 +565,9 @@ def quotient_dependency_bounds(
 
 @_equation("EQ-MEAS-GUM-051")
 @_equation("EQ-MEAS-GUM-053")
+@_scientific_method(
+    "uncertis.product_dependency_bounds", operation="uq.pbox.product_cdf_bounds"
+)
 def product_dependency_bounds(
     x: PBox,
     y: PBox,

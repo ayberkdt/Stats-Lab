@@ -99,7 +99,13 @@ _EXP_LIMIT = 709.0
 
 
 @_equation("EQ-KOH-KERNEL-001")
-@_source("REF-RASMUSSEN-WILLIAMS-2006", where="Section 4.2", relation="background")
+@_source(
+    "REF-RASMUSSEN-WILLIAMS-2006",
+    where="Section 4.2",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (gaussianprocess.org).",
+)
 def _correlation(kernel: str, squared: float) -> float:
     """Return the unit-variance stationary correlation as a function of ``r^2``.
 
@@ -749,7 +755,13 @@ class DiscrepancyPrediction:
 
     @property
     @_equation("EQ-KOH-PRED-001")
-    @_source("REF-GELMAN-ETAL-2013", where="Section 6.3", relation="background")
+    @_source(
+        "REF-GELMAN-ETAL-2013",
+        where="Section 6.3",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (sites.stat.columbia.edu).",
+    )
     def simulator_mean(self) -> float:
         """Return the posterior mean of the simulator alone.
 
@@ -765,7 +777,13 @@ class DiscrepancyPrediction:
     @property
     @_equation("EQ-KOH-PRED-001")
     @_equation("EQ-MC-VAR-001")
-    @_source("REF-GELMAN-ETAL-2013", where="Section 6.3", relation="background")
+    @_source(
+        "REF-GELMAN-ETAL-2013",
+        where="Section 6.3",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (sites.stat.columbia.edu).",
+    )
     def simulator_variance(self) -> float:
         """Return the parameter-uncertainty variance of the simulator.
 
@@ -851,7 +869,13 @@ class DiscrepancyPrediction:
 
     @_equation("EQ-KOH-PRED-001")
     @_equation("EQ-STAT-QUANT-001")
-    @_source("REF-GELMAN-ETAL-2013", where="Section 6.3", relation="background")
+    @_source(
+        "REF-GELMAN-ETAL-2013",
+        where="Section 6.3",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (sites.stat.columbia.edu).",
+    )
     @_source("REF-HYNDMAN-FAN-1996", where=None, relation="background")
     def interval(
         self, probability: float = 0.95, *, kind: str = "corrected"
@@ -1307,7 +1331,13 @@ class DiscrepancyCalibration:
         return tuple(self._simulate(base, vector) for base in self._bases)
 
     @_equation("EQ-KOH-KERNEL-001")
-    @_source("REF-RASMUSSEN-WILLIAMS-2006", where="Section 4.2", relation="background")
+    @_source(
+        "REF-RASMUSSEN-WILLIAMS-2006",
+        where="Section 4.2",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (gaussianprocess.org).",
+    )
     def discrepancy_covariance(
         self, sigma_delta: float, length_scales: Sequence[float]
     ) -> Matrix:
@@ -1346,7 +1376,16 @@ class DiscrepancyCalibration:
         review="locator_checked",
         relation="background",
     )
-    @_source("REF-RASMUSSEN-WILLIAMS-2006", where="Sec. 2.2", relation="background")
+    @_source(
+        "REF-RASMUSSEN-WILLIAMS-2006",
+        where="Section 2.2, Eq. (2.30)",
+        review="locator_checked",
+        relation="background",
+        note=(
+            "Locator read in the archived open-access copy (gaussianprocess.org). "
+            "Earlier locator: Sec. 2.2."
+        ),
+    )
     def marginal_covariance(self, parameters: Sequence[float]) -> Matrix:
         """Return ``K_psi + diag(sigma_i^2)`` for a full parameter vector.
 
@@ -1392,7 +1431,16 @@ class DiscrepancyCalibration:
         review="locator_checked",
         relation="background",
     )
-    @_source("REF-RASMUSSEN-WILLIAMS-2006", where="Sec. 2.2", relation="background")
+    @_source(
+        "REF-RASMUSSEN-WILLIAMS-2006",
+        where="Section 2.2, Eq. (2.30)",
+        review="locator_checked",
+        relation="background",
+        note=(
+            "Locator read in the archived open-access copy (gaussianprocess.org). "
+            "Earlier locator: Sec. 2.2."
+        ),
+    )
     def log_likelihood(self, parameters: Sequence[float]) -> float:
         """Return the marginal log-likelihood ``log N(y; eta(C, theta), C_psi)``.
 
@@ -1420,7 +1468,16 @@ class DiscrepancyCalibration:
         return self._log_likelihood(theta, sigma_delta, lengths, coefficients)
 
     @_equation("EQ-KOH-MARG-001")
-    @_source("REF-RASMUSSEN-WILLIAMS-2006", where="Section 2.2", relation="background")
+    @_source(
+        "REF-RASMUSSEN-WILLIAMS-2006",
+        where="Section 2.2, Eq. (2.30)",
+        review="locator_checked",
+        relation="background",
+        note=(
+            "Locator read in the archived open-access copy (gaussianprocess.org). "
+            "Earlier locator: Section 2.2."
+        ),
+    )
     def _log_likelihood(
         self,
         theta: Vector,
@@ -1431,7 +1488,7 @@ class DiscrepancyCalibration:
         """Evaluate the marginal likelihood for split parameters.
 
         References:
-            [EQ-KOH-MARG-001], [REF-RASMUSSEN-WILLIAMS-2006, Section 2.2].
+            [EQ-KOH-MARG-001], [REF-RASMUSSEN-WILLIAMS-2006, Section 2.2, Eq. (2.30)].
 
         """
         noise_sds = self._noise_sds(coefficients)
@@ -1497,6 +1554,10 @@ class DiscrepancyCalibration:
         review="locator_checked",
         relation="background",
     )
+    @_scientific_method(
+        "uncertis.discrepancy_calibration.log_prior",
+        operation="inverse.calibration.prior_log_density",
+    )
     def log_prior(self, parameters: Sequence[float]) -> float:
         """Return the prior log-density of ``(theta, log psi, a, b)``.
 
@@ -1518,7 +1579,13 @@ class DiscrepancyCalibration:
 
     @_equation("EQ-BAYES-RULE-001")
     @_equation("EQ-KOH-POST-001")
-    @_source("REF-GELMAN-ETAL-2013", where="Section 1.3", relation="background")
+    @_source(
+        "REF-GELMAN-ETAL-2013",
+        where="Section 1.3",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (sites.stat.columbia.edu).",
+    )
     @_source(
         "REF-KENNEDY-OHAGAN-2001",
         where="Sections 4.4–4.5, Eq. (9)",
@@ -1550,6 +1617,10 @@ class DiscrepancyCalibration:
         relation="background",
     )
     @_source("REF-LIU-DERKIUREGHIAN-1986", where=None, relation="background")
+    @_scientific_method(
+        "uncertis.discrepancy_calibration.standard_log_posterior",
+        operation="inverse.calibration.unnormalized_log_posterior",
+    )
     def standard_log_posterior(self, coordinates: Sequence[float]) -> float:
         """Return the log posterior in sampling coordinates ``(u, log psi, a, b)``.
 
@@ -1657,6 +1728,10 @@ class DiscrepancyCalibration:
         relation="background",
     )
     @_source("REF-NOCEDAL-WRIGHT-2006", where="Chapter 6", relation="background")
+    @_scientific_method(
+        "uncertis.discrepancy_calibration.fit",
+        operation="inverse.calibration.point_estimate_fit",
+    )
     def fit(
         self,
         *,
@@ -1915,7 +1990,17 @@ class DiscrepancyCalibration:
         review="locator_checked",
         relation="background",
     )
-    @_source("REF-RASMUSSEN-WILLIAMS-2006", where="Sec. 2.2", relation="background")
+    @_source(
+        "REF-RASMUSSEN-WILLIAMS-2006",
+        where="Sec. 2.2",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (gaussianprocess.org).",
+    )
+    @_scientific_method(
+        "uncertis.discrepancy_calibration.predict",
+        operation="inverse.calibration.discrepancy_prediction",
+    )
     def predict(
         self,
         source: DiscrepancyPosterior | DiscrepancyFit | Sequence[Sequence[float]],

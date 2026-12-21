@@ -109,6 +109,10 @@ def _ratio(numerator: float, denominator: float) -> float | None:
 
 @_equation("EQ-SYS-IMP-001")
 @_source("REF-BIRNBAUM-1969", where=None, relation="background")
+@_scientific_method(
+    "uncertis.structural_importance",
+    operation="engineering.reliability.component_importance",
+)
 def structural_importance(structure: SystemStructure) -> Mapping[str, float]:
     """Return Birnbaum's structural importance of every component.
 

@@ -29,6 +29,7 @@ from dataclasses import dataclass, field, replace
 from typing import Any
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core._checks import nonzero_count as _positive_integer
 from uncertis.core.random_streams import RandomStream, resolve_stream
@@ -660,6 +661,9 @@ class NeuralSDEFit:
     note="Locator read in the archived arXiv copy.",
 )
 @_source("REF-KLOEDEN-PLATEN-1992", where="Section 10.2", relation="background")
+@_scientific_method(
+    "uncertis.fit_neural_sde", operation="stats.processes.neural_sde_fit"
+)
 def fit_neural_sde(
     model: NeuralSDE,
     paths: Sequence[SamplePath | VectorSamplePath | Sequence[float | Sequence[float]]],

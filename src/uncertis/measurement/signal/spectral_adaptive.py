@@ -298,6 +298,10 @@ def adaptive_combine(
 @_equation("EQ-MEAS-SIG-090")
 @_equation("EQ-MEAS-SIG-091")
 @_source("REF-THOMSON-1982", where=None, relation="background")
+@_scientific_method(
+    "uncertis.adaptive_multitaper_psd",
+    operation="measurement.signal.power_spectral_density",
+)
 def adaptive_multitaper_psd(
     x: Sequence[float],
     fs: float,

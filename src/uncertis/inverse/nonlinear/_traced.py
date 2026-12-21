@@ -314,7 +314,13 @@ def solve_lower(
 
 
 @_equation("EQ-CAL-LIK-001")
-@_source("REF-GELMAN-ETAL-2013", where="Section 17.2", relation="background")
+@_source(
+    "REF-GELMAN-ETAL-2013",
+    where="Section 17.2",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (sites.stat.columbia.edu).",
+)
 @_source("REF-LANGE-LITTLE-TAYLOR-1989", where=None, relation="background")
 def observation_log_density(
     residual: float,

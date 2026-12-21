@@ -46,6 +46,7 @@ from numbers import Real
 from statistics import NormalDist
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import (
@@ -607,6 +608,9 @@ class RunningMoments:
     @_equation("EQ-STAT-STREAM-010")
     @_source("REF-PEBAY-2008", where=None, relation="background")
     @_source("REF-WELFORD-1962", where=None, relation="background")
+    @_scientific_method(
+        "uncertis.running_moments.push", operation="stats.streaming.accumulate"
+    )
     def push(self, value: float) -> None:
         """Add one observation in constant time and memory.
 
@@ -749,6 +753,10 @@ class RunningMoments:
     @_equation("EQ-STAT-STREAM-010")
     @_source("REF-CHAN-GOLUB-LEVEQUE-1983", where=None, relation="background")
     @_source("REF-PEBAY-2008", where=None, relation="background")
+    @_scientific_method(
+        "uncertis.running_moments.merge",
+        operation="stats.streaming.combine_accumulators",
+    )
     def merge(self, other: RunningMoments) -> RunningMoments:
         """Return the accumulator of the concatenated data of two accumulators.
 
@@ -2129,6 +2137,10 @@ class WeightedRunningMoments:
         )
 
     @_equation("EQ-STAT-STREAM-012")
+    @_scientific_method(
+        "uncertis.weighted_running_moments.to_state",
+        operation="core.persistence.state_snapshot",
+    )
     def to_state(self) -> dict[str, object]:
         """Return the state as plain JSON data (no pickle).
 
@@ -2528,6 +2540,9 @@ class RunningCovariance:
     @_equation("EQ-STAT-STREAM-002")
     @_source("REF-PEBAY-2008", where=None, relation="background")
     @_source("REF-WELFORD-1962", where=None, relation="background")
+    @_scientific_method(
+        "uncertis.running_covariance.push", operation="stats.streaming.accumulate"
+    )
     def push(self, vector: Sequence[float]) -> None:
         """Add one observation vector.
 
@@ -2606,6 +2621,10 @@ class RunningCovariance:
     @_equation("EQ-STAT-STREAM-002")
     @_source("REF-CHAN-GOLUB-LEVEQUE-1983", where=None, relation="background")
     @_source("REF-PEBAY-2008", where=None, relation="background")
+    @_scientific_method(
+        "uncertis.running_covariance.merge",
+        operation="stats.streaming.combine_accumulators",
+    )
     def merge(self, other: RunningCovariance) -> RunningCovariance:
         """Return the accumulator of the concatenated vector data.
 
@@ -3738,6 +3757,10 @@ class ExceedanceCounter:
         review="locator_checked",
         relation="background",
     )
+    @_scientific_method(
+        "uncertis.exceedance_counter.wilson_interval",
+        operation="stats.inference.confidence_interval",
+    )
     def wilson_interval(self, *, confidence: float = 0.95) -> tuple[float, float]:
         """Return the Wilson score interval for the event probability.
 
@@ -3823,6 +3846,9 @@ class StreamingRunResult:
 @_equation("EQ-STAT-STREAM-007")
 @_source("REF-ROBERT-CASELLA-2004", where="Chapters 3-4", relation="background")
 @_source("REF-WELFORD-1962", where=None, relation="background")
+@_scientific_method(
+    "uncertis.run_until", operation="stats.streaming.sequential_stopping"
+)
 def run_until(
     source: Iterable[float] | Callable[[], float],
     *,

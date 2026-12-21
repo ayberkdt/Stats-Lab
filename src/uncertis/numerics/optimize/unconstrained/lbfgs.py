@@ -31,6 +31,7 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.validation import require_finite_real
 from uncertis.numerics.linalg import Vector, as_vector, dot, norm
@@ -109,6 +110,9 @@ class _BudgetExhausted(Exception):
         "Gives the two-loop multiplication by the limited-memory "
         "inverse-Hessian approximation."
     ),
+)
+@_scientific_method(
+    "uncertis.two_loop_direction", operation="numerics.optimize.inverse_hessian_product"
 )
 def two_loop_direction(
     vector: Sequence[float],
@@ -270,6 +274,9 @@ def _safeguarded_pair(
         "Gives limited-memory BFGS and the strong Wolfe search used to select "
         "the step."
     ),
+)
+@_scientific_method(
+    "uncertis.minimize_lbfgs", operation="numerics.optimize.unconstrained_minimization"
 )
 def minimize_lbfgs(
     function: ScalarFunction,

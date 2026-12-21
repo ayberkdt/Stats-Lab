@@ -206,6 +206,10 @@ class NormalInverseGammaPrior:
 
     @_equation("EQ-TS-BOCPD-002")
     @_source("REF-MURPHY-2007", where=None, relation="background")
+    @_scientific_method(
+        "uncertis.normal_inverse_gamma_prior.log_marginal_likelihood",
+        operation="stats.inference.marginal_likelihood",
+    )
     def log_marginal_likelihood(self, values: Iterable[float]) -> float:
         """Return the closed-form log evidence of one segment.
 
@@ -346,6 +350,10 @@ class GammaPoissonPrior:
         review="locator_checked",
         relation="background",
         note="Locator read in the archived open-access copy (sites.stat.columbia.edu).",
+    )
+    @_scientific_method(
+        "uncertis.gamma_poisson_prior.log_marginal_likelihood",
+        operation="stats.inference.marginal_likelihood",
     )
     def log_marginal_likelihood(self, values: Iterable[float]) -> float:
         """Return the closed-form log evidence of one segment of counts.
@@ -710,7 +718,7 @@ class OnlineChangePointResult:
 @_source(
     "REF-ADAMS-MACKAY-2007",
     where="arXiv:0710.3742, Algorithm 1",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )

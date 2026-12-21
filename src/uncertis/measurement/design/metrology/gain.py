@@ -265,6 +265,10 @@ def shared_offset_information_limit(
         "saturation bound or its stopping count."
     ),
 )
+@_scientific_method(
+    "uncertis.readings_for_information_fraction",
+    operation="measurement.design.reading_count_for_target",
+)
 def readings_for_information_fraction(
     prior_variance: float,
     noise_variance: float,
@@ -989,6 +993,10 @@ class RoundingReport:
 @_equation("EQ-OED-ROUND-001")
 @_source("REF-ATKINSON-DONEV-TOBIAS-2007", where=None, relation="background")
 @_source("REF-PUKELSHEIM-RIEDER-1992", where=None, relation="background")
+@_scientific_method(
+    "uncertis.round_design_with_report",
+    operation="measurement.design.exact_design_rounding",
+)
 def round_design_with_report(
     problem: MeasurementAwareDesignProblem,
     design: ApproximateDesign,
@@ -1186,6 +1194,10 @@ class AllocationSearch:
     ),
 )
 @_source("REF-NEMHAUSER-WOLSEY-FISHER-1978", where=None, relation="background")
+@_scientific_method(
+    "uncertis.search_calibration_allocation",
+    operation="measurement.design.calibration_allocation",
+)
 def search_calibration_allocation(
     budget: float,
     reading_cost: float,

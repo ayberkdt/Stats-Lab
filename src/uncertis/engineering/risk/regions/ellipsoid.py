@@ -499,6 +499,9 @@ def _ball_upper_tail(
         "tolerance set."
     ),
 )
+@_scientific_method(
+    "uncertis.ellipsoid_specific_risk", operation="engineering.conformity.specific_risk"
+)
 def ellipsoid_specific_risk(
     reading: Sequence[float],
     tolerance_region: Ellipsoid,

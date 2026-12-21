@@ -183,6 +183,9 @@ def squad(
 
 
 @_equation("EQ-MEAS-TIME-090")
+@_scientific_method(
+    "uncertis.squad_control_points", operation="measurement.attitude.interpolation"
+)
 def squad_control_points(samples: SampledAttitude) -> tuple[Quaternion, ...]:
     """Return the control point of every sample of a sampled attitude.
 
@@ -494,6 +497,10 @@ def squad_attitude(samples: SampledAttitude, time: float) -> SquadAttitude:
 
 @_equation("EQ-MEAS-TIME-016")
 @_equation("EQ-MEAS-TIME-092")
+@_scientific_method(
+    "uncertis.rotate_squad",
+    operation="measurement.attitude.rotate_vector_with_uncertainty",
+)
 def rotate_squad(
     samples: SampledAttitude,
     vector: FramedVector,

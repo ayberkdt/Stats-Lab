@@ -400,7 +400,9 @@ def _correlation(kernel: str, squared: float) -> float:
 @_source(
     "REF-RASMUSSEN-WILLIAMS-2006",
     where="Sections 4.2 and 5.4",
+    review="locator_checked",
     relation="background",
+    note="Locator read in the archived open-access copy (gaussianprocess.org).",
 )
 def _length_scale_factor(kernel: str, squared: float) -> float:
     """Return ``(dk/d log ell_i) / (sigma_f^2 (Delta_i/ell_i)^2)``.
@@ -492,7 +494,13 @@ def _cross_covariance(
     return tuple(kernel_value(kernel, point, other, scales, signal) for other in train)
 
 
-@_source("REF-RASMUSSEN-WILLIAMS-2006", where="Section 5.4", relation="background")
+@_source(
+    "REF-RASMUSSEN-WILLIAMS-2006",
+    where="Section 5.4",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (gaussianprocess.org).",
+)
 def _split_parameters(
     log_parameters: Sequence[float], dimension: int, estimate_noise: bool
 ) -> tuple[float, Vector, float]:
@@ -839,7 +847,9 @@ def _dense_likelihood(
 @_source(
     "REF-RASMUSSEN-WILLIAMS-2006",
     where="Sections 4.2 and 5.4",
+    review="locator_checked",
     relation="background",
+    note="Locator read in the archived open-access copy (gaussianprocess.org).",
 )
 def _assemble(
     points: Sequence[Sequence[float]],
@@ -1201,7 +1211,9 @@ class GaussianProcessRegression:
     @_source(
         "REF-RASMUSSEN-WILLIAMS-2006",
         where="Algorithm 2.1",
+        review="locator_checked",
         relation="background",
+        note="Locator read in the archived open-access copy (gaussianprocess.org).",
     )
     def __post_init__(self) -> None:
         """Factorize the training kernel matrix once for all predictions.
@@ -1234,7 +1246,9 @@ class GaussianProcessRegression:
     @_source(
         "REF-RASMUSSEN-WILLIAMS-2006",
         where="Algorithm 2.1",
+        review="locator_checked",
         relation="background",
+        note="Locator read in the archived open-access copy (gaussianprocess.org).",
     )
     def _standardized(
         self,
@@ -1292,7 +1306,13 @@ class GaussianProcessRegression:
 
     @property
     @_equation("EQ-SUR-GP-006")
-    @_source("REF-RASMUSSEN-WILLIAMS-2006", where="Section 2.2", relation="background")
+    @_source(
+        "REF-RASMUSSEN-WILLIAMS-2006",
+        where="Section 2.2",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (gaussianprocess.org).",
+    )
     def standardized_noise_variance(self) -> float:
         """Diagonal noise variance of the kernel matrix in standardized units.
 
@@ -1393,7 +1413,9 @@ class GaussianProcessRegression:
     @_source(
         "REF-RASMUSSEN-WILLIAMS-2006",
         where="Algorithm 2.1",
+        review="locator_checked",
         relation="background",
+        note="Locator read in the archived open-access copy (gaussianprocess.org).",
     )
     def _predict_standardized(
         self, x: Sequence[float], include_noise: bool
@@ -1652,6 +1674,9 @@ def _condition_number(
         "Gives the Cholesky regression calculation and GP evidence objective "
         "and derivatives."
     ),
+)
+@_scientific_method(
+    "uncertis.fit_gaussian_process", operation="uq.surrogates.train_gaussian_process"
 )
 def fit_gaussian_process(
     points: Sequence[Sequence[float]],
@@ -2056,6 +2081,10 @@ def fit_gaussian_process(
         "input law is local to this wrapper."
     ),
 )
+@_scientific_method(
+    "uncertis.fit_gaussian_process_to_model",
+    operation="uq.surrogates.train_gaussian_process",
+)
 def fit_gaussian_process_to_model(
     model: ProbabilisticModel,
     quantity: str | None = None,
@@ -2174,7 +2203,13 @@ class GaussianProcessFactory:
             raise ValueError("restarts must be a positive integer")
 
     @_equation("EQ-SUR-GP-004")
-    @_source("REF-RASMUSSEN-WILLIAMS-2006", where="Section 5.4", relation="background")
+    @_source(
+        "REF-RASMUSSEN-WILLIAMS-2006",
+        where="Section 5.4",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (gaussianprocess.org).",
+    )
     def __call__(
         self,
         points: Sequence[Sequence[float]],

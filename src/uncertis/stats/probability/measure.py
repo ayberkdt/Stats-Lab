@@ -2124,6 +2124,9 @@ def check_completeness(
 
 @_equation("EQ-MEAS-010")
 @_source("REF-LEHMANN-CASELLA-1998", where="Section 1.6", relation="background")
+@_scientific_method(
+    "uncertis.is_complete_statistic", operation="stats.inference.completeness_check"
+)
 def is_complete_statistic(
     family: Mapping[Hashable, Mapping[OutcomeT, NumberLike]]
     | Sequence[Mapping[OutcomeT, NumberLike]],

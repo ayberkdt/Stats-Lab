@@ -321,6 +321,10 @@ class ThreeDofChain:
 
     @_equation("EQ-MEAS-LAB-002")
     @_equation("EQ-MEAS-LAB-122")
+    @_scientific_method(
+        "uncertis.three_dof_chain.two_mass_limit",
+        operation="measurement.structure.rigid_limit_chain",
+    )
     def two_mass_limit(self) -> TwoDofChain:
         """Return the two-mass chain that ``k3 -> infinity`` approaches.
 
@@ -654,6 +658,10 @@ def _positive_vector(
         "No matching modal calibration of the three-mass chain was located in "
         "the guide."
     ),
+)
+@_scientific_method(
+    "uncertis.calibrate_chain_modal",
+    operation="measurement.structure.modal_calibration",
 )
 def calibrate_chain_modal(
     masses: Sequence[float],

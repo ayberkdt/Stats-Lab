@@ -395,6 +395,9 @@ def column_coloring(
         "bipartite graph, as the implementation does by transposition."
     ),
 )
+@_scientific_method(
+    "uncertis.row_coloring", operation="numerics.autodiff.sparsity_coloring"
+)
 def row_coloring(pattern: SparsityPattern, *, order: str = "largest_first") -> Coloring:
     """Partition the rows of a pattern into structurally orthogonal groups.
 
@@ -642,6 +645,10 @@ def is_proper_coloring(graph: Graph, colors: Sequence[int]) -> bool:
         "Gives the structural orthogonality condition of at most one entry per "
         "group in every row."
     ),
+)
+@_scientific_method(
+    "uncertis.is_column_partition",
+    operation="numerics.autodiff.sparsity_coloring_check",
 )
 def is_column_partition(pattern: SparsityPattern, colors: Sequence[int]) -> bool:
     """Tell whether no row has two structural nonzeros in columns of one color.

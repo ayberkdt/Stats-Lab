@@ -17,6 +17,7 @@ from dataclasses import dataclass
 from types import MappingProxyType
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.validation import require_finite_real
 from uncertis.uq.verification.solution import (
@@ -156,6 +157,10 @@ class ComputationalExperiment:
 @_equation("EQ-UQ-001")
 @_source("REF-OBERKAMPF-ROY-2025", where="Chapters 1-2", relation="background")
 @_source("REF-SMITH-UQ-2024", where="Chapters 1-3", relation="background")
+@_scientific_method(
+    "uncertis.run_computational_experiment",
+    operation="uq.verification.computational_experiment",
+)
 def run_computational_experiment(
     model: ForwardModel,
     quantities: Iterable[QuantityOfInterest],
@@ -258,6 +263,9 @@ class RefinementStudy:
 @_source("REF-CELIK-ETAL-2008", where=None, relation="background")
 @_source("REF-OBERKAMPF-ROY-2025", where="Chapters 6-8", relation="background")
 @_source("REF-ROACHE-1998", where="Chapters 4-5", relation="background")
+@_scientific_method(
+    "uncertis.refinement_study", operation="uq.verification.solution_verification"
+)
 def refinement_study(
     model: ForwardModel,
     quantity: QuantityOfInterest,

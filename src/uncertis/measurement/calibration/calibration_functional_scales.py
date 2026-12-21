@@ -44,6 +44,7 @@ from dataclasses import dataclass
 from statistics import NormalDist, median
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import RandomStream, require_finite_real, resolve_stream
 from uncertis.measurement.calibration.calibration_functional_prior import (
@@ -313,6 +314,10 @@ def _evaluate(
 
 
 @_equation("EQ-MEAS-CAL-074")
+@_scientific_method(
+    "uncertis.functional_log_marginal_likelihood",
+    operation="measurement.calibration.functional_scale_likelihood",
+)
 def functional_log_marginal_likelihood(
     x: Sequence[float],
     z: Sequence[float],
@@ -361,6 +366,10 @@ def functional_log_marginal_likelihood(
 
 
 @_equation("EQ-MEAS-CAL-075")
+@_scientific_method(
+    "uncertis.functional_log_marginal_gradient",
+    operation="measurement.calibration.functional_scale_likelihood",
+)
 def functional_log_marginal_gradient(
     x: Sequence[float],
     z: Sequence[float],
@@ -552,6 +561,10 @@ def _information(
 @_equation("EQ-MEAS-CAL-074")
 @_equation("EQ-MEAS-CAL-075")
 @_equation("EQ-MEAS-CAL-076")
+@_scientific_method(
+    "uncertis.estimate_functional_scales",
+    operation="measurement.calibration.functional_scale_estimation",
+)
 def estimate_functional_scales(
     x: Sequence[float],
     z: Sequence[float],
@@ -764,6 +777,10 @@ class ScalePlugInInverse:
         "scales was located in the guide."
     ),
 )
+@_scientific_method(
+    "uncertis.functional_inverse_with_estimated_scales",
+    operation="measurement.calibration.functional_inverse_prediction",
+)
 def functional_inverse_with_estimated_scales(
     x: Sequence[float],
     z: Sequence[float],
@@ -895,6 +912,10 @@ class FunctionalScaleStudy:
 
 
 @_equation("EQ-MEAS-CAL-077")
+@_scientific_method(
+    "uncertis.functional_scale_study",
+    operation="measurement.calibration.functional_scale_coverage_study",
+)
 def functional_scale_study(
     design: Sequence[float],
     true_x: float,

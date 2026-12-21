@@ -466,6 +466,7 @@ class ADFResult:
 @_source("REF-MACKINNON-2010", where="Tables 2-4", relation="background")
 @_source("REF-SAID-DICKEY-1984", where=None, relation="background")
 @_source("REF-SCHWERT-1989", where=None, relation="background")
+@_scientific_method("uncertis.adf_test", operation="stats.timeseries.unit_root_test")
 def adf_test(
     series: Iterable[float],
     *,
@@ -659,6 +660,10 @@ def _kpss_eigenvalues(regression: str) -> tuple[Vector, float, float, float]:
     ),
 )
 @_source("REF-KPSS-1992", where=None, relation="background")
+@_scientific_method(
+    "uncertis.kpss_asymptotic_sf",
+    operation="stats.timeseries.stationarity_null_distribution",
+)
 def kpss_asymptotic_sf(statistic: float, regression: str = "c") -> float:
     """Return ``P(eta > x)`` under the limiting null law of the KPSS statistic.
 
@@ -727,6 +732,10 @@ def kpss_asymptotic_sf(statistic: float, regression: str = "c") -> float:
 @_equation("EQ-TS-KPSS-002")
 @_source("REF-IMHOF-1961", where=None, relation="background")
 @_source("REF-KPSS-1992", where=None, relation="background")
+@_scientific_method(
+    "uncertis.kpss_critical_values",
+    operation="stats.timeseries.stationarity_null_distribution",
+)
 def kpss_critical_values(regression: str = "c") -> dict[float, float]:
     """Return upper-tail critical values of the KPSS limiting null law.
 
@@ -823,6 +832,9 @@ class KPSSResult:
 @_equation("EQ-TS-KPSS-002")
 @_source("REF-KPSS-1992", where=None, relation="background")
 @_source("REF-NEWEY-WEST-1987", where=None, relation="background")
+@_scientific_method(
+    "uncertis.kpss_test", operation="stats.timeseries.stationarity_test"
+)
 def kpss_test(
     series: Iterable[float],
     *,

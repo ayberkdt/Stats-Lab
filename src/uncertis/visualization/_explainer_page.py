@@ -444,8 +444,13 @@ def svg_chart(
 @_equation("EQ-VIZ-WCAG-002")
 @_source(
     "REF-W3C-WCAG21-2018",
-    where='Definition "contrast ratio"',
+    where="Section 1.4.3",
+    review="locator_checked",
     relation="background",
+    note=(
+        "Locator read in the archived open-access copy (www.w3.org). Earlier locator: "
+        "Definition \"contrast ratio\"."
+    ),
 )
 def _palette_tokens(palette: ChartPalette, surface: str) -> str:
     """Return the CSS custom properties of one palette.

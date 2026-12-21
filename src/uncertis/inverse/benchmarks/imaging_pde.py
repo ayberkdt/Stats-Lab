@@ -386,6 +386,10 @@ def _block_average(
         "realization."
     ),
 )
+@_scientific_method(
+    "uncertis.image_deblur_benchmark",
+    operation="inverse.benchmark.instance_construction",
+)
 def image_deblur_benchmark(
     rows: int = 16,
     cols: int = 16,
@@ -778,6 +782,10 @@ def _analytic_line_integral(size: int, angle: float, offset: float) -> float:
         "tomography benchmark was located in the manual."
     ),
 )
+@_scientific_method(
+    "uncertis.masked_tomography_benchmark",
+    operation="inverse.benchmark.instance_construction",
+)
 def masked_tomography_benchmark(
     size: int = 12,
     angles: int | Sequence[float] = 12,
@@ -868,6 +876,10 @@ def masked_tomography_benchmark(
 @_equation("EQ-INV-BENCH2-004")
 @_source("REF-KAIPIO-SOMERSALO-2007", where=None, relation="background")
 @_source("REF-SEBER-WILD-2003", where=None, relation="background")
+@_scientific_method(
+    "uncertis.exponential_decay_benchmark",
+    operation="inverse.benchmark.instance_construction",
+)
 def exponential_decay_benchmark(
     times: Sequence[float] | None = None,
     amplitude: float = 2.0,
@@ -1001,6 +1013,10 @@ def exponential_decay_benchmark(
 
 @_equation("EQ-INV-BENCH2-005")
 @_source("REF-KAIPIO-SOMERSALO-2007", where=None, relation="background")
+@_scientific_method(
+    "uncertis.squared_map_benchmark",
+    operation="inverse.benchmark.instance_construction",
+)
 def squared_map_benchmark(
     dimension: int = 2,
     *,
@@ -1150,6 +1166,9 @@ def _elliptic_source(s: float) -> float:
     relation="background",
     note="Locator read in the archived open-access copy (authors.library.caltech.edu).",
 )
+@_scientific_method(
+    "uncertis.elliptic_benchmark", operation="inverse.benchmark.instance_construction"
+)
 def elliptic_benchmark(
     cells: int = 16,
     sensors: int | Sequence[float] = 8,
@@ -1266,6 +1285,10 @@ def _initial_profile(s: float) -> float:
     review="locator_checked",
     relation="background",
     note="Locator read in the archived open-access copy (doi.org).",
+)
+@_scientific_method(
+    "uncertis.heat_initial_condition_benchmark",
+    operation="inverse.benchmark.instance_construction",
 )
 def heat_initial_condition_benchmark(
     cells: int = 24,

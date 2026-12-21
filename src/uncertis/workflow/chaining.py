@@ -37,6 +37,7 @@ from dataclasses import dataclass, field
 from typing import Literal
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.validation import require_finite_real
 from uncertis.uq.modeling import (
@@ -252,6 +253,7 @@ def _stable(value: object) -> object:
 
 
 @_source("REF-PYTHON-DATAMODEL", where=None, relation="background")
+@_scientific_method("uncertis.input_law_hash", operation="uq.input_law.fingerprint")
 def input_law_hash(inputs: JointInput) -> str:
     """Return a stable 12-hex-digit hash of a joint input law.
 
@@ -275,7 +277,13 @@ def input_law_hash(inputs: JointInput) -> str:
     return hashlib.sha256(payload.encode("utf-8")).hexdigest()[:12]
 
 
-@_source("REF-GELMAN-ETAL-2013", where="Chapter 11", relation="background")
+@_source(
+    "REF-GELMAN-ETAL-2013",
+    where="Chapter 11",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (sites.stat.columbia.edu).",
+)
 def _thin(count: int, limit: int) -> list[int]:
     """Return at most ``limit`` evenly spaced indices of ``range(count)``.
 
@@ -310,6 +318,9 @@ def _thin(count: int, limit: int) -> list[int]:
     review="locator_checked",
     relation="background",
     note="Locator read in the archived copy saved by hand.",
+)
+@_scientific_method(
+    "uncertis.posterior_joint_input", operation="uq.input_law.posterior_approximation"
 )
 def posterior_joint_input(
     prior: JointInput,

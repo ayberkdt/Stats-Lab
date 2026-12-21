@@ -140,6 +140,7 @@ def _key_to_int(key: int | str) -> int:
 
 @_equation("EQ-RNG-SPLITMIX-001")
 @_source("REF-STEELE-LEA-FLOOD-2014", where=None, relation="background")
+@_scientific_method("uncertis.derive_seed", operation="core.random.key_path_seed")
 def derive_seed(root: int, *path: int | str) -> int:
     """Derive a reproducible child seed from a root seed and a key path.
 

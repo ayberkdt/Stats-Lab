@@ -458,6 +458,9 @@ def _split_standards(x: Sequence[object], y: Sequence[object]) -> tuple[Matrix, 
 
 
 @_equation("EQ-MEAS-CAL-060")
+@_scientific_method(
+    "uncertis.matrix_gain_fit", operation="measurement.calibration.gain_fit"
+)
 def matrix_gain_fit(
     x: Sequence[object],
     y: Sequence[object],
@@ -923,6 +926,10 @@ class MatrixGainCoverageStudy:
 
 
 @_equation("EQ-MEAS-CAL-062")
+@_scientific_method(
+    "uncertis.matrix_gain_coverage_study",
+    operation="measurement.calibration.gain_coverage_study",
+)
 def matrix_gain_coverage_study(
     gain: Sequence[Sequence[float]],
     offset: Sequence[float],

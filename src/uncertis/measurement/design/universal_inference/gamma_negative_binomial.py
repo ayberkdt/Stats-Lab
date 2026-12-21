@@ -286,6 +286,9 @@ def _gamma_log_null_max(
 
 
 @_equation("EQ-MEAS-PLAN-120")
+@_scientific_method(
+    "uncertis.gamma_rate_log_numerator", operation="stats.inference.e_process_numerator"
+)
 def gamma_rate_log_numerator(
     waiting_times: Sequence[float],
     *,
@@ -391,6 +394,9 @@ def gamma_rate_log_e_process(
 
 
 @_equation("EQ-MEAS-PLAN-120")
+@_scientific_method(
+    "uncertis.gamma_rate_e_process", operation="stats.inference.e_process_test"
+)
 def gamma_rate_e_process(
     waiting_times: Sequence[float],
     *,
@@ -590,6 +596,10 @@ def _nb_log_null_max(
 
 
 @_equation("EQ-MEAS-PLAN-121")
+@_scientific_method(
+    "uncertis.negative_binomial_log_numerator",
+    operation="stats.inference.e_process_numerator",
+)
 def negative_binomial_log_numerator(
     counts: Sequence[float],
     *,
@@ -689,6 +699,9 @@ def negative_binomial_log_e_process(
 
 
 @_equation("EQ-MEAS-PLAN-121")
+@_scientific_method(
+    "uncertis.negative_binomial_e_process", operation="stats.inference.e_process_test"
+)
 def negative_binomial_e_process(
     counts: Sequence[float],
     *,
@@ -1038,6 +1051,9 @@ def _stop_table(
 @_equation("EQ-MEAS-PLAN-120")
 @_equation("EQ-MEAS-PLAN-121")
 @_equation("EQ-MEAS-PLAN-122")
+@_scientific_method(
+    "uncertis.simulate_gamma_nb_study", operation="stats.inference.e_process_simulation"
+)
 def simulate_gamma_nb_study(
     model: str,
     known: float,

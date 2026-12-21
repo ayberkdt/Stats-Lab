@@ -182,7 +182,13 @@ class _ValidationStages(_StudyBase):
         return result
 
     @_equation("EQ-VV-UNUM-001")
-    @_source("REF-JCGM-100-2008", where="Sections 4.3.7 and 6.2", relation="background")
+    @_source(
+        "REF-JCGM-100-2008",
+        where="Sections 4.3.7 and 6.2",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (www.bipm.org).",
+    )
     def numerical_uncertainty(self, quantity: str) -> float:
         """Return ``u_num`` of the latest :meth:`verify` run for a QoI.
 

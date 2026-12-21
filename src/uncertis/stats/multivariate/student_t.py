@@ -7,6 +7,7 @@ from collections.abc import Iterable
 from dataclasses import dataclass, field
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core._dense import log_det_from_lower as log_det_from_factor
 from uncertis.core.random_streams import RandomStream, resolve_stream
@@ -116,7 +117,16 @@ class MultivariateStudentT:
         return math.fsum(component * component for component in whitened)
 
     @_equation("EQ-DIST-MVT-001")
-    @_source("REF-GELMAN-ETAL-2013", where="Appendix A", relation="background")
+    @_source(
+        "REF-GELMAN-ETAL-2013",
+        where="Appendix A, Table A.1",
+        review="locator_checked",
+        relation="background",
+        note=(
+            "Locator read in the archived open-access copy (sites.stat.columbia.edu). "
+            "Earlier locator: Appendix A."
+        ),
+    )
     @_source("REF-KOTZ-NADARAJAH-2004", where="Chapter 1", relation="background")
     @_source("REF-NIST-DLMF-GAMMA", where="Section 5.11", relation="background")
     def log_pdf(self, value: Iterable[float]) -> float:
@@ -292,6 +302,10 @@ class MultivariateStudentT:
 
     @_equation("EQ-DIST-MVT-003")
     @_source("REF-KOTZ-NADARAJAH-2004", where="Chapter 1", relation="background")
+    @_scientific_method(
+        "uncertis.multivariate_student_t.marginal",
+        operation="stats.marginalization.component_marginal",
+    )
     def marginal(self, index: int) -> StudentT:
         """Return the univariate marginal ``t_nu(mu_i, sqrt(Sigma_ii))``.
 
@@ -324,6 +338,10 @@ class MultivariateStudentT:
     @_equation("EQ-DIST-MVT-004")
     @_source("REF-DEVROYE-1986", where="Chapter XI", relation="background")
     @_source("REF-KOTZ-NADARAJAH-2004", where="Chapter 1", relation="background")
+    @_scientific_method(
+        "uncertis.multivariate_student_t.sample",
+        operation="stats.sampling.draw_reproducible",
+    )
     def sample(
         self, size: int = 1, *, seed: int | RandomStream | None = None
     ) -> tuple[Vector, ...]:

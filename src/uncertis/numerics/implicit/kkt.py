@@ -1712,6 +1712,9 @@ def _primal_scale(row: Sequence[float], x_size: float) -> float:
 @_equation("EQ-IMPL-KKT-001")
 @_equation("EQ-IMPL-KKT-003")
 @_equation("EQ-IMPL-KKT-005")
+@_scientific_method(
+    "uncertis.kkt_solution_map", operation="numerics.implicit.kkt_solution_derivative"
+)
 def kkt_solution_map(
     problem: ParametricKKTProblem,
     point: KKTPoint,
@@ -3599,6 +3602,10 @@ def _regularized_record_test(
 
 
 @_equation("EQ-IMPL-KKT-008")
+@_scientific_method(
+    "uncertis.regularized_kkt_solution_map",
+    operation="numerics.implicit.kkt_solution_derivative",
+)
 def regularized_kkt_solution_map(
     problem: ParametricKKTProblem,
     point: KKTPoint,
@@ -4708,6 +4715,10 @@ def _extreme_singular_probe(
 @_equation("EQ-IMPL-KKT-005")
 @_equation("EQ-IMPL-KKT-007")
 @_equation("EQ-IMPL-KKT-009")
+@_scientific_method(
+    "uncertis.operator_kkt_solution_map",
+    operation="numerics.implicit.kkt_solution_derivative",
+)
 def operator_kkt_solution_map(
     problem: OperatorKKTProblem,
     point: KKTPoint,

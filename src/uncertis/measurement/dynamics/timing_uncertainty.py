@@ -243,6 +243,10 @@ def sinusoid_samples(
         "timing-specific bias calculation is local."
     ),
 )
+@_scientific_method(
+    "uncertis.timing_error_moments",
+    operation="measurement.timing.derivative_timing_error_moments",
+)
 def timing_error_moments(
     derivatives: Sequence[Sequence[float]],
     sd: float,
@@ -342,6 +346,10 @@ def timing_error_moments(
         "Section 5.1.2 is a Taylor-based uncertainty law and does not establish "
         "this exact Gaussian timing-moment formula."
     ),
+)
+@_scientific_method(
+    "uncertis.sinusoid_timing_moments",
+    operation="measurement.timing.sinusoid_timing_error_moments",
 )
 def sinusoid_timing_moments(
     components: Sequence[Sinusoid],
@@ -582,6 +590,9 @@ def _spectrum(samples: Sequence[float]) -> tuple[list[complex], int]:
 
 @_equation("EQ-MEAS-SIG-001")
 @_equation("EQ-MEAS-SIG-084")
+@_scientific_method(
+    "uncertis.spectral_derivative", operation="measurement.signal.periodic_derivative"
+)
 def spectral_derivative(samples: Sequence[float], dt: float, order: int = 1) -> Vector:
     """Return the derivative of a periodic band-limited record.
 
@@ -625,6 +636,9 @@ def spectral_derivative(samples: Sequence[float], dt: float, order: int = 1) -> 
 
 @_equation("EQ-MEAS-SIG-001")
 @_equation("EQ-MEAS-SIG-084")
+@_scientific_method(
+    "uncertis.periodic_shift", operation="measurement.timing.periodic_sample_shift"
+)
 def periodic_shift(samples: Sequence[float], shift: float) -> Vector:
     """Return ``x(t_n + shift)`` of a periodic band-limited record, exactly.
 

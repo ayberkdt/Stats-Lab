@@ -129,6 +129,9 @@ TraceMethod = Literal["whitened", "coefficient"]
 
 
 @_equation("EQ-INV-LIS-014")
+@_scientific_method(
+    "uncertis.jvp_vjp_operator", operation="numerics.linalg.wrap_callback_operator"
+)
 def jvp_vjp_operator(
     jvp: Callable[[Vector], Sequence[float]],
     vjp: Callable[[Vector], Sequence[float]],
@@ -578,6 +581,10 @@ def _rayleigh_pairs(
     note="Locator read in the archived arXiv copy.",
 )
 @_source("REF-LANCZOS-1950", where=None, relation="background")
+@_scientific_method(
+    "uncertis.matrix_free_lis",
+    operation="inverse.subspace.likelihood_informed_subspace",
+)
 def matrix_free_lis(
     jacobians: Sequence[object],
     *,

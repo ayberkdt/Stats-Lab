@@ -62,6 +62,7 @@ from collections.abc import Hashable, Iterable, Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import (
@@ -1388,6 +1389,10 @@ class _Exponentials:
     ),
 )
 @_source("REF-DUGAN-BAVUSO-BOYD-1992", where=None, relation="background")
+@_scientific_method(
+    "uncertis.monte_carlo_unreliability",
+    operation="engineering.reliability.fault_tree_unreliability",
+)
 def monte_carlo_unreliability(
     tree: DynamicFaultTree,
     times: Iterable[float],

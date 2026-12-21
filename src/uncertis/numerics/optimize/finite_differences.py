@@ -15,6 +15,7 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core._checks import finite_value as _finite_value
 from uncertis.core.validation import require_finite_real
@@ -348,6 +349,9 @@ def _difference_columns(
         "One-sided handling of unavailable points is local."
     ),
 )
+@_scientific_method(
+    "uncertis.central_gradient", operation="numerics.derivative.finite_difference"
+)
 def central_gradient(
     function: ScalarFunction,
     x: Sequence[float],
@@ -430,6 +434,9 @@ def central_gradient(
         "Backward fallback is local."
     ),
 )
+@_scientific_method(
+    "uncertis.forward_gradient", operation="numerics.derivative.finite_difference"
+)
 def forward_gradient(
     function: ScalarFunction,
     x: Sequence[float],
@@ -504,6 +511,9 @@ def forward_gradient(
         "Gives the centered scalar formula and componentwise directional "
         "Jacobian approximation, combined for the vector stencil."
     ),
+)
+@_scientific_method(
+    "uncertis.central_jacobian", operation="numerics.derivative.finite_difference"
 )
 def central_jacobian(
     function: VectorFunction,
@@ -815,6 +825,10 @@ def _select_level(
     ),
 )
 @_source("REF-RIDDERS-1982", where=None, relation="background")
+@_scientific_method(
+    "uncertis.checked_central_jacobian",
+    operation="numerics.derivative.checked_finite_difference",
+)
 def checked_central_jacobian(
     function: VectorFunction,
     x: Sequence[float],
@@ -1002,6 +1016,9 @@ def checked_central_jacobian(
         "Gives second-order Taylor expansion and Hessian approximation "
         "background. The function uses mixed and diagonal objective stencils."
     ),
+)
+@_scientific_method(
+    "uncertis.central_hessian", operation="numerics.derivative.finite_difference"
 )
 def central_hessian(
     function: ScalarFunction,

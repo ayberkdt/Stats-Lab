@@ -46,6 +46,7 @@ from functools import cache
 from statistics import NormalDist
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
 from uncertis.engineering.risk.conformity.scalar import _legendre_rule
@@ -427,6 +428,9 @@ class RetestCosts:
 
 @_equation("EQ-MEAS-CONF-062")
 @_source("REF-RAIFFA-SCHLAIFER-1961", where=None, relation="background")
+@_scientific_method(
+    "uncertis.retest_costs", operation="engineering.risk.retest_decision"
+)
 def retest_costs(first_reading: float, problem: RetestProblem) -> RetestCosts:
     """Return the cost of deciding now against buying one more reading.
 
@@ -635,6 +639,9 @@ def _region_of_readings(
 
 
 @_equation("EQ-MEAS-CONF-063")
+@_scientific_method(
+    "uncertis.retest_region", operation="engineering.risk.retest_decision"
+)
 def retest_region(
     problem: RetestProblem, *, grid_points: int = 401, half_width: float = 9.0
 ) -> RetestRegion:
@@ -706,6 +713,7 @@ class RetestValue:
 
 @_equation("EQ-MEAS-CONF-063")
 @_source("REF-RAIFFA-SCHLAIFER-1961", where=None, relation="background")
+@_scientific_method("uncertis.retest_value", operation="engineering.risk.retest_value")
 def retest_value(
     problem: RetestProblem, *, grid_points: int = 401, half_width: float = 9.0
 ) -> RetestValue:

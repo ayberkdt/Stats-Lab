@@ -90,6 +90,7 @@ from dataclasses import dataclass
 from typing import Any
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core._checks import positive_float as _positive
 from uncertis.core._dense import plain_dot as _dot
@@ -337,6 +338,9 @@ to the event time, the event state and the parameters, all independent."""
     "REF-HAIRER-NORSETT-WANNER-1993",
     where="Sections II.1 and II.6",
     relation="background",
+)
+@_scientific_method(
+    "uncertis.rk4_event_adjoint_gradient", operation="numerics.ode.event_cost_gradient"
 )
 def rk4_event_adjoint_gradient(
     rhs: ParametricRhs,

@@ -407,6 +407,10 @@ def _normal_pair_log_likelihood(
 @_equation("EQ-MEAS-CAL-024")
 @_source("REF-CARROLL-ET-AL-2006", where=None, relation="background")
 @_source("REF-FULLER-1987", where=None, relation="background")
+@_scientific_method(
+    "uncertis.structural_line_fit",
+    operation="measurement.calibration.errors_in_variables_line",
+)
 def structural_line_fit(
     x: Sequence[float],
     z: Sequence[float],
@@ -680,6 +684,10 @@ class EstimatorErrorStudy:
 
 @_equation("EQ-MEAS-CAL-025")
 @_source("REF-OSBORNE-1991", where=None, relation="background")
+@_scientific_method(
+    "uncertis.estimator_error_study",
+    operation="measurement.calibration.estimator_error_comparison",
+)
 def estimator_error_study(
     x_design: Sequence[float],
     slope: float,
@@ -923,6 +931,10 @@ class BayesianInversePrediction:
 
 @_equation("EQ-MEAS-CAL-026")
 @_source("REF-HOADLEY-1970", where=None, relation="background")
+@_scientific_method(
+    "uncertis.bayesian_inverse_prediction",
+    operation="measurement.calibration.inverse_prediction_posterior",
+)
 def bayesian_inverse_prediction(
     x: Sequence[float],
     z: Sequence[float],
@@ -1277,6 +1289,10 @@ def _uncertainties(u: Sequence[float] | float, n: int) -> tuple[float, ...]:
 @_equation("EQ-MEAS-CAL-027")
 @_source("REF-POSSOLO-KOEPKE-NEWTON-WINCHESTER-2022", where=None, relation="background")
 @_source("REF-THOMPSON-ELLISON-2011", where=None, relation="background")
+@_scientific_method(
+    "uncertis.dark_uncertainty_fit",
+    operation="measurement.calibration.dark_uncertainty_estimate",
+)
 def dark_uncertainty_fit(
     x: Sequence[float],
     z: Sequence[float],
@@ -1471,6 +1487,10 @@ def dark_uncertainty_posterior(
 
 @_equation("EQ-MEAS-CAL-028")
 @_source("REF-POSSOLO-KOEPKE-NEWTON-WINCHESTER-2022", where=None, relation="background")
+@_scientific_method(
+    "uncertis.dark_uncertainty_prior_sensitivity",
+    operation="measurement.calibration.dark_uncertainty_posterior",
+)
 def dark_uncertainty_prior_sensitivity(
     x: Sequence[float],
     z: Sequence[float],

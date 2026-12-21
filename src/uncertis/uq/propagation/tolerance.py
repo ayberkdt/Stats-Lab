@@ -62,6 +62,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core._checks import open_level as _level
 from uncertis.core._scalar import normal_cdf as _normal_cdf
@@ -434,7 +435,16 @@ def _howe_factor(n: int, coverage: float, confidence: float) -> float:
 @_equation("EQ-PROP-TOL-004")
 @_source("REF-HOWE-1969", where=None, relation="background")
 @_source("REF-KRISHNAMOORTHY-MATHEW-2009", where=None, relation="background")
-@_source("REF-NIST-SEMATECH-HANDBOOK", where="Section 7.2.6.3", relation="background")
+@_source(
+    "REF-NIST-SEMATECH-HANDBOOK",
+    where="Section 7.2.6.3",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (www.itl.nist.gov).",
+)
+@_scientific_method(
+    "uncertis.normal_tolerance_factor", operation="uq.tolerance.normal_factor"
+)
 def normal_tolerance_factor(
     size: int,
     coverage: float,
@@ -528,7 +538,16 @@ def _moments(values: Sequence[float]) -> tuple[int, float, float]:
 
 @_equation("EQ-PROP-TOL-001")
 @_source("REF-KRISHNAMOORTHY-MATHEW-2009", where=None, relation="background")
-@_source("REF-NIST-SEMATECH-HANDBOOK", where="Section 7.2.6.3", relation="background")
+@_source(
+    "REF-NIST-SEMATECH-HANDBOOK",
+    where="Section 7.2.6.3",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (www.itl.nist.gov).",
+)
+@_scientific_method(
+    "uncertis.normal_tolerance_bound", operation="uq.tolerance.normal_limits"
+)
 def normal_tolerance_bound(
     values: Sequence[float],
     coverage: float,
@@ -586,6 +605,9 @@ def normal_tolerance_bound(
 @_equation("EQ-PROP-TOL-004")
 @_source("REF-HOWE-1969", where=None, relation="background")
 @_source("REF-KRISHNAMOORTHY-MATHEW-2009", where=None, relation="background")
+@_scientific_method(
+    "uncertis.normal_tolerance_interval", operation="uq.tolerance.normal_limits"
+)
 def normal_tolerance_interval(
     values: Sequence[float],
     coverage: float,
@@ -643,6 +665,9 @@ def normal_tolerance_interval(
 @_equation("EQ-PROP-TOL-003")
 @_source("REF-KRISHNAMOORTHY-MATHEW-2009", where=None, relation="background")
 @_source("REF-ODEH-OWEN-1980", where=None, relation="background")
+@_scientific_method(
+    "uncertis.normal_tolerance_sample_size", operation="uq.tolerance.sample_size"
+)
 def normal_tolerance_sample_size(
     coverage: float,
     confidence: float,
@@ -724,6 +749,9 @@ def normal_tolerance_sample_size(
 @_equation("EQ-PROP-WILKS-001")
 @_source("REF-KRISHNAMOORTHY-MATHEW-2009", where=None, relation="background")
 @_source("REF-WILKS-1941", where=None, relation="background")
+@_scientific_method(
+    "uncertis.normality_price", operation="uq.tolerance.normal_vs_wilks"
+)
 def normality_price(
     values: Sequence[float],
     coverage: float,

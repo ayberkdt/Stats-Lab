@@ -162,7 +162,13 @@ def _row_scaled(matrix: tuple[tuple[float, ...], ...]) -> list[list[float]]:
 
 
 @_equation("EQ-VAL-STACK-001")
-@_source("REF-YAO-ETAL-2018", where="Section 2.1", relation="background")
+@_source(
+    "REF-YAO-ETAL-2018",
+    where="Section 2.1",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def _mixture_log_score(
     matrix: tuple[tuple[float, ...], ...], weights: Sequence[float]
 ) -> float:
@@ -183,7 +189,13 @@ def _mixture_log_score(
 
 
 @_equation("EQ-VAL-STACK-002")
-@_source("REF-YAO-ETAL-2018", where="Section 2.4", relation="background")
+@_source(
+    "REF-YAO-ETAL-2018",
+    where="Section 2.4",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def _elpd(matrix: tuple[tuple[float, ...], ...]) -> tuple[float, ...]:
     """Return the column sums of the pointwise log densities.
 
@@ -222,7 +234,16 @@ def _softmax(values: Sequence[float]) -> tuple[float, ...]:
         "predictive log-score objective has separate attribution."
     ),
 )
-@_source("REF-YAO-ETAL-2018", where="Section 2.1", relation="background")
+@_source(
+    "REF-YAO-ETAL-2018",
+    where="Section 2.1",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
+@_scientific_method(
+    "uncertis.stacking_weights", operation="uq.validation.model_weighting"
+)
 def stacking_weights(
     log_densities: Sequence[Sequence[object]],
     *,
@@ -309,7 +330,12 @@ def stacking_weights(
 @_source(
     "REF-YAO-ETAL-2018",
     where="Section 2.4, Equations 2.5 and 2.6",
+    review="locator_checked",
     relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
+@_scientific_method(
+    "uncertis.pseudo_bma_weights", operation="uq.validation.model_weighting"
 )
 def pseudo_bma_weights(
     log_densities: Sequence[Sequence[object]],
@@ -380,7 +406,13 @@ def pseudo_bma_weights(
 
 
 @_equation("EQ-VAL-STACK-003")
-@_source("REF-YAO-ETAL-2018", where="Equation 2.3", relation="background")
+@_source(
+    "REF-YAO-ETAL-2018",
+    where="Equation 2.3",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 @_scientific_method(
     "uncertis.model_averaged_prediction", operation="uq.validation.mixture_prediction"
 )

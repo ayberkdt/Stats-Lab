@@ -106,6 +106,7 @@ from dataclasses import dataclass
 from operator import mul
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
 from uncertis.core._scalar import normal_cdf as _phi
@@ -442,6 +443,9 @@ def _lot_sums(
         "The false-accept and false-reject event integrals are generalized to a "
         "lot with shared error."
     ),
+)
+@_scientific_method(
+    "uncertis.lot_risks_common_error", operation="uq.lot.acceptance_risks"
 )
 def lot_risks_common_error(
     items: int,

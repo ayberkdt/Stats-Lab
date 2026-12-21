@@ -289,6 +289,10 @@ def _joint(
 
 
 @_equation("EQ-MEAS-GUM-074")
+@_scientific_method(
+    "uncertis.gaussian_joint_posterior",
+    operation="uq.bayesian.joint_posterior_construction",
+)
 def gaussian_joint_posterior(
     means: Sequence[float],
     covariance: Sequence[Sequence[float]] | None = None,
@@ -516,6 +520,10 @@ def _value(model: Callable[..., float], *args: float) -> float:
 
 
 @_equation("EQ-MEAS-GUM-074")
+@_scientific_method(
+    "uncertis.propagate_correlated_quadrature",
+    operation="uq.propagation.correlated_output_summary",
+)
 def propagate_correlated_quadrature(
     model: Callable[..., float], joint: GaussianJointPosterior, order: int = 12
 ) -> CorrelatedOutput:
@@ -627,6 +635,10 @@ def _summary(ys: Sequence[float], probability: float) -> SampledOutput:
 
 
 @_equation("EQ-MEAS-GUM-075")
+@_scientific_method(
+    "uncertis.propagate_correlated_sampling",
+    operation="uq.propagation.correlated_output_summary",
+)
 def propagate_correlated_sampling(
     model: Callable[..., float],
     joint: GaussianJointPosterior,
@@ -674,6 +686,10 @@ def propagate_correlated_sampling(
 
 
 @_equation("EQ-MEAS-GUM-075")
+@_scientific_method(
+    "uncertis.propagate_joint_samples",
+    operation="uq.propagation.correlated_output_summary",
+)
 def propagate_joint_samples(
     model: Callable[..., float],
     samples: Sequence[Sequence[float]],

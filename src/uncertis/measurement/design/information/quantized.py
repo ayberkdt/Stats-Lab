@@ -534,6 +534,9 @@ def _bin_law(
 @_equation("EQ-MEAS-DES-130")
 @_equation("EQ-MEAS-DES-131")
 @_equation("EQ-MEAS-DES-142")
+@_scientific_method(
+    "uncertis.bin_probabilities", operation="measurement.design.quantized_bin_law"
+)
 def bin_probabilities(
     mean: float, sd: float, quantizer: Quantizer, *, tail: float = _TAIL
 ) -> BinLaw:
@@ -766,6 +769,10 @@ def _push(info: Matrix, g_mu: Vector, g_sd: Vector) -> Matrix:
 @_equation("EQ-MEAS-DES-104")
 @_equation("EQ-MEAS-DES-130")
 @_equation("EQ-MEAS-DES-133")
+@_scientific_method(
+    "uncertis.quantized_information",
+    operation="measurement.design.quantized_fisher_information",
+)
 def quantized_information(
     model: HeteroscedasticModel,
     theta: Sequence[float],
@@ -1066,6 +1073,9 @@ def best_quantized_design(
 
 
 @_equation("EQ-MEAS-DES-134")
+@_scientific_method(
+    "uncertis.best_dither_width", operation="measurement.design.dither_width_selection"
+)
 def best_dither_width(
     model: HeteroscedasticModel,
     theta: Sequence[float],

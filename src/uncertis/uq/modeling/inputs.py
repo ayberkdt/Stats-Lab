@@ -89,9 +89,9 @@ _UPPER_CLAMP = 1.0 - 2.0**-53
     relation="background",
 )
 def _checked_vector(values: Iterable[object], name: str) -> Vector:
-    """Return.
+    """Return ``values`` as a vector, with a fast path.
 
-    Func:`~uncertis.numerics.linalg.as_vector` of ``values`` with a fast path.
+    The slow path is :func:`~uncertis.numerics.linalg.as_vector`.
 
     A vector whose entries are all exactly of type ``float`` and finite is
     returned as the tuple of its entries, which is what the validator returns
@@ -273,6 +273,9 @@ def _has_static(law: object, attribute: str) -> bool:
 
 
 @_source("REF-ROSS-2019", where="Chapter 4", relation="background")
+@_scientific_method(
+    "uncertis.is_discrete_law", operation="uq.inputs.law_classification"
+)
 def is_discrete_law(law: object) -> bool:
     """Return whether a marginal law is discrete (has ``pmf`` and no ``pdf``).
 
@@ -545,6 +548,9 @@ class IntegerCodedCategorical:
         "normal variable. Relative accuracy depends on the library evaluation."
     ),
 )
+@_scientific_method(
+    "uncertis.standard_normal_cdf", operation="uq.normal.distribution_function"
+)
 def standard_normal_cdf(z: float) -> float:
     """Return ``Phi(z)`` with full relative accuracy in both tails.
 
@@ -571,6 +577,9 @@ def standard_normal_cdf(z: float) -> float:
     review="locator_checked",
     relation="background",
     note="Locator read in the archived open-access copy (docs.python.org).",
+)
+@_scientific_method(
+    "uncertis.standard_normal_quantile", operation="uq.normal.distribution_function"
 )
 def standard_normal_quantile(probability: float) -> float:
     """Return ``Phi^-1(p)`` for ``0 < p < 1``.
@@ -683,6 +692,7 @@ def _hermite_polish(x: float, order: int) -> float:
         "steps."
     ),
 )
+@_scientific_method("uncertis.gauss_hermite", operation="uq.quadrature.gauss_rule")
 def gauss_hermite(order: int) -> tuple[Vector, Vector]:
     """Return probabilists' Gauss-Hermite nodes and weights.
 
@@ -781,7 +791,7 @@ def _marginal_from_latent(law: Marginal, z: float) -> float:
 @_source(
     "REF-LIU-DERKIUREGHIAN-1986",
     where='Section "THE NATAF MODEL", Eq. (10)',
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note="Locator read in the archived copy saved by hand.",
 )
@@ -1908,7 +1918,7 @@ class JointInput:
     @_source(
         "REF-LIU-DERKIUREGHIAN-1986",
         where='Section "THE NATAF MODEL", Eq. (10)',
-        review="locator_checked",
+        review="equation_read",
         relation="background",
         note="Locator read in the archived copy saved by hand.",
     )
@@ -1992,6 +2002,10 @@ class JointInput:
     )
     @_source("REF-MELCHERS-BECK-2018", where="Chapter 5", relation="background")
     @_source("REF-ROSENBLATT-1952", where=None, relation="background")
+    @_scientific_method(
+        "uncertis.joint_input.to_standard_normal",
+        operation="uq.input.standard_normal_transform",
+    )
     def to_standard_normal(
         self, x: Sequence[float], *, seed: int | RandomStream | None = None
     ) -> Vector:
@@ -2064,6 +2078,10 @@ class JointInput:
         note="Locator read in the archived copy saved by hand.",
     )
     @_source("REF-ROSENBLATT-1952", where=None, relation="background")
+    @_scientific_method(
+        "uncertis.joint_input.from_standard_normal",
+        operation="uq.input.standard_normal_transform",
+    )
     def from_standard_normal(self, u: Sequence[float]) -> Vector:
         """Map independent standard normals ``u`` to physical inputs.
 
@@ -2284,6 +2302,9 @@ class JointInput:
         note="Locator read in the archived copy saved by hand.",
     )
     @_source("REF-NELSEN-2006", where="Section 2.3", relation="background")
+    @_scientific_method(
+        "uncertis.joint_input.log_pdf", operation="uq.input.joint_log_density"
+    )
     def log_pdf(self, x: Sequence[float]) -> float:
         """Return the joint log-density of physical inputs.
 

@@ -963,6 +963,9 @@ def _constraint_scales(problem: NonlinearProblem) -> tuple[Vector, Vector]:
 
 
 @_equation("EQ-OPT-NLP-001")
+@_scientific_method(
+    "uncertis.nlp_kkt_residual", operation="numerics.optimize.optimality_residual"
+)
 def nlp_kkt_residual(
     problem: NonlinearProblem,
     x: Sequence[float],

@@ -1064,6 +1064,9 @@ def propagate(
         "does not specify the library's multi-design comparison wrapper."
     ),
 )
+@_scientific_method(
+    "uncertis.compare_designs", operation="uq.sampling.design_comparison"
+)
 def compare_designs(
     model: ProbabilisticModel,
     quantity: str,

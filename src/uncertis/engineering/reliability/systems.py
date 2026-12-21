@@ -390,6 +390,10 @@ def _bivariate_upper_scheme(h: float, k: float, rho: float) -> float:
 @_equation("EQ-REL-BVN-002")
 @_source("REF-DREZNER-WESOLOWSKY-1990", where=None, relation="background")
 @_source("REF-GENZ-2004", where=None, relation="background")
+@_scientific_method(
+    "uncertis.bivariate_normal_cdf",
+    operation="stats.distribution.bivariate_normal_probability",
+)
 def bivariate_normal_cdf(
     h: float, k: float, rho: float, *, relative_tail: bool = True
 ) -> float:

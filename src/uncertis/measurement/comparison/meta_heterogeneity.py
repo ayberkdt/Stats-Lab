@@ -185,6 +185,10 @@ def _score(
         "REML. The profiled formulas follow algebraically from that model."
     ),
 )
+@_scientific_method(
+    "uncertis.random_effects_log_likelihood",
+    operation="stats.inference.random_effects_loglikelihood",
+)
 def random_effects_log_likelihood(
     effects: Sequence[float],
     variances: Sequence[float],
@@ -734,6 +738,9 @@ def tau2_estimate(
         "method choices. The six-estimate bundle and its algorithms are local."
     ),
 )
+@_scientific_method(
+    "uncertis.tau2_estimates", operation="stats.inference.heterogeneity_variance"
+)
 def tau2_estimates(
     effects: Sequence[float], variances: Sequence[float]
 ) -> tuple[Tau2Estimate, ...]:
@@ -929,6 +936,9 @@ def _z_of(y: Sequence[float], v: Sequence[float], method: Tau2Method) -> float:
         "statistics, with an exact intercept-only example."
     ),
 )
+@_scientific_method(
+    "uncertis.sign_permutation_test", operation="stats.inference.permutation_test"
+)
 def sign_permutation_test(
     effects: Sequence[float],
     variances: Sequence[float],
@@ -1046,6 +1056,9 @@ def sign_permutation_test(
         "and omnibus statistics. The implementation selects its own "
         "sampled-permutation correction."
     ),
+)
+@_scientific_method(
+    "uncertis.moderator_permutation_test", operation="stats.inference.permutation_test"
 )
 def moderator_permutation_test(
     effects: Sequence[float],

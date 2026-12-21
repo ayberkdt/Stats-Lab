@@ -348,6 +348,10 @@ def gls_fusion(
 @_equation("EQ-MEAS-FUS-007")
 @_equation("EQ-MEAS-OBS-001")
 @_equation("EQ-MEAS-SRC-001")
+@_scientific_method(
+    "uncertis.gls_fusion_from_source_graph",
+    operation="measurement.fusion.combine_measurements",
+)
 def gls_fusion_from_source_graph(
     graph: SourceGraph,
     measurements: Sequence[float],
@@ -537,6 +541,9 @@ class KalmanRun:
 @_equation("EQ-FILT-KF-002")
 @_equation("EQ-FILT-KF-003")
 @_source("REF-BAR-SHALOM-LI-KIRUBARAJAN-2001", where="Chapter 5", relation="background")
+@_scientific_method(
+    "uncertis.linear_kalman_filter", operation="measurement.estimation.state_filtering"
+)
 def linear_kalman_filter(
     transition: Sequence[Sequence[float]],
     observation: Sequence[Sequence[float]],
@@ -695,6 +702,9 @@ def nis_statistics(
 
 @_equation("EQ-MEAS-FUS-009")
 @_source("REF-BAR-SHALOM-LI-KIRUBARAJAN-2001", where=None, relation="background")
+@_scientific_method(
+    "uncertis.nees_statistics", operation="uq.consistency.normalized_error_statistic"
+)
 def nees_statistics(
     errors: Sequence[Sequence[float]],
     covariances: Sequence[Sequence[Sequence[float]]],
@@ -840,6 +850,9 @@ def normalized_statistics_test(
 
 @_equation("EQ-MEAS-FUS-009")
 @_source("REF-BAR-SHALOM-LI-KIRUBARAJAN-2001", where=None, relation="background")
+@_scientific_method(
+    "uncertis.nis_test", operation="uq.consistency.filter_consistency_test"
+)
 def nis_test(
     innovations: Sequence[Sequence[float]],
     innovation_covariances: Sequence[Sequence[Sequence[float]]],
@@ -877,6 +890,9 @@ def nis_test(
 
 @_equation("EQ-MEAS-FUS-009")
 @_source("REF-BAR-SHALOM-LI-KIRUBARAJAN-2001", where=None, relation="background")
+@_scientific_method(
+    "uncertis.nees_test", operation="uq.consistency.filter_consistency_test"
+)
 def nees_test(
     errors: Sequence[Sequence[float]],
     covariances: Sequence[Sequence[Sequence[float]]],

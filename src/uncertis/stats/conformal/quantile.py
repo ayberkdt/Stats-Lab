@@ -154,6 +154,9 @@ def lower_conformal_rank(size: int, alpha: float) -> int:
     relation="background",
 )
 @_source("REF-VOVK-GAMMERMAN-SHAFER-2005", where=None, relation="background")
+@_scientific_method(
+    "uncertis.conformal_quantile", operation="stats.conformal.finite_sample_quantile"
+)
 def conformal_quantile(scores: Iterable[float], alpha: float) -> float:
     """Return the finite-sample conformal quantile of calibration scores.
 

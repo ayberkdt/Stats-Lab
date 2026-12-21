@@ -318,6 +318,10 @@ def unbalanced_contrast_variance(
 
 
 @_equation("EQ-MEAS-PLAN-072")
+@_scientific_method(
+    "uncertis.unbalanced_known_variance_power",
+    operation="measurement.design.mixed_model_power",
+)
 def unbalanced_known_variance_power(
     sizes_control: Sequence[int],
     sizes_treated: Sequence[int],

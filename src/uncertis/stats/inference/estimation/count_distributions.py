@@ -412,6 +412,9 @@ def _build_fit(
     ),
 )
 @_source("REF-ROSS-2019", where="Chapter 4", relation="background")
+@_scientific_method(
+    "uncertis.fit_poisson_counts", operation="stats.inference.parametric_fit"
+)
 def fit_poisson_counts(values: Iterable[object]) -> CountFit:
     """Fit a Poisson law to counts by maximum likelihood.
 
@@ -467,6 +470,9 @@ def fit_poisson_counts(values: Iterable[object]) -> CountFit:
 )
 @_source("REF-LEVIN-REEDS-1977", where=None, relation="background")
 @_source("REF-ROSS-2019", where="Chapter 4", relation="background")
+@_scientific_method(
+    "uncertis.fit_negative_binomial_counts", operation="stats.inference.count_model_fit"
+)
 def fit_negative_binomial_counts(values: Iterable[object]) -> CountFit:
     """Fit a negative binomial law with real size by maximum likelihood.
 
@@ -761,6 +767,10 @@ def _cumulative(fit: CountFit) -> list[float]:
 @_equation("EQ-INF-GOF-PB-001")
 @_source("REF-COCHRAN-1954", where=None, relation="background")
 @_source("REF-DAVISON-HINKLEY-1997", where="Chapter 4", relation="background")
+@_scientific_method(
+    "uncertis.count_goodness_of_fit",
+    operation="stats.inference.count_model_goodness_of_fit",
+)
 def count_goodness_of_fit(
     values: Iterable[object],
     fit: CountFit,

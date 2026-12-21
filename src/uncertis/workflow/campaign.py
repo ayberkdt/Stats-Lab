@@ -2155,7 +2155,13 @@ class ExperimentCampaign:
 
     @_equation("EQ-MEAS-CAL-001")
     @_equation("EQ-MEAS-CAL-003")
-    @_source("REF-JCGM-100-2008", where="Section H.3", relation="background")
+    @_source(
+        "REF-JCGM-100-2008",
+        where="Section H.3",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (www.bipm.org).",
+    )
     @_source(
         "REF-YORK-EVENSEN-MARTINEZ-DELGADO-2004", where=None, relation="background"
     )
@@ -2271,7 +2277,16 @@ class ExperimentCampaign:
         return payload
 
     @_equation("EQ-MEAS-CAL-004")
-    @_source("REF-JCGM-100-2008", where="Section 5.1.2", relation="background")
+    @_source(
+        "REF-JCGM-100-2008",
+        where="Section H.3.4",
+        review="locator_checked",
+        relation="background",
+        note=(
+            "Locator read in the archived open-access copy (www.bipm.org). Earlier "
+            "locator: Section 5.1.2."
+        ),
+    )
     @_source("REF-JCGM-101-2008", where=None, relation="background")
     def infer(
         self,
@@ -2308,7 +2323,7 @@ class ExperimentCampaign:
                 or an argument is invalid.
 
         References:
-            [EQ-MEAS-CAL-004], [REF-JCGM-100-2008, Section 5.1.2],
+            [EQ-MEAS-CAL-004], [REF-JCGM-100-2008, Section H.3.4],
             [REF-JCGM-101-2008].
 
         """
@@ -2370,7 +2385,13 @@ class ExperimentCampaign:
 
     @_equation("EQ-BAYES-NIG-001")
     @_equation("EQ-WF-CAMPAIGN-001")
-    @_source("REF-GELMAN-ETAL-2013", where="Section 14.2", relation="background")
+    @_source(
+        "REF-GELMAN-ETAL-2013",
+        where="Section 14.2",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (sites.stat.columbia.edu).",
+    )
     @_source("REF-MURPHY-2012", where="Section 7.6.3", relation="background")
     def infer_bayesian(
         self,
@@ -3664,7 +3685,13 @@ class ExperimentCampaign:
 
     # --------------------------------------------------------------- report
 
-    @_source("REF-JCGM-100-2008", where="Section 7.2.6", relation="background")
+    @_source(
+        "REF-JCGM-100-2008",
+        where="Section 7.2.6",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (www.bipm.org).",
+    )
     @_source(
         "REF-UNCERTIS-REPORTING",
         where="docs/references.md#ref-uncertis-reporting",

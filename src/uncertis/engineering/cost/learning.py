@@ -180,6 +180,10 @@ class LearningCurve:
     @_equation("EQ-COST-LEARN-002")
     @_source("REF-WRIGHT-1936", where=None, relation="background")
     @_source("REF-YELLE-1979", where=None, relation="background")
+    @_scientific_method(
+        "uncertis.learning_curve.cumulative_cost",
+        operation="engineering.cost.cumulative_production_cost",
+    )
     def cumulative_cost(self, n: int) -> float:
         """Return the exact total cost of units ``1, ..., n``.
 
@@ -206,6 +210,10 @@ class LearningCurve:
     @_equation("EQ-COST-LEARN-002")
     @_source("REF-WRIGHT-1936", where=None, relation="background")
     @_source("REF-YELLE-1979", where=None, relation="background")
+    @_scientific_method(
+        "uncertis.learning_curve.lot_cost",
+        operation="engineering.cost.lot_production_cost",
+    )
     def lot_cost(self, first: int, last: int) -> float:
         """Return the exact total cost of units ``first, ..., last``.
 
@@ -239,6 +247,10 @@ class LearningCurve:
     @_equation("EQ-COST-LEARN-003")
     @_source("REF-NASA-CEH-2015", where=None, relation="background")
     @_source("REF-YELLE-1979", where=None, relation="background")
+    @_scientific_method(
+        "uncertis.learning_curve.lot_midpoint_approximation",
+        operation="engineering.cost.lot_cost_approximation",
+    )
     def lot_midpoint_approximation(self, first: int, last: int) -> LotApproximation:
         """Return the unit-theory lot cost by the lot-midpoint approximation.
 

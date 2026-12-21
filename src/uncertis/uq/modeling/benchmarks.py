@@ -239,6 +239,7 @@ def _flood_response(parameters: Mapping[str, float]) -> Mapping[str, float]:
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )
+@_scientific_method("uncertis.flood_model", operation="uq.modeling.benchmark_model")
 def flood_model() -> ProbabilisticModel:
     """Return the flood model with its eight independent input laws.
 
@@ -361,6 +362,9 @@ def _four_branch_response(parameters: Mapping[str, float]) -> Mapping[str, float
     note="Locator read in the archived copy saved by hand.",
 )
 @_source("REF-WAARTS-2000", where=None, relation="background")
+@_scientific_method(
+    "uncertis.four_branch_model", operation="uq.modeling.benchmark_model"
+)
 def four_branch_model(k: float = 7.0) -> ProbabilisticModel:
     """Return the four-branch limit state on two independent standard normals.
 
@@ -452,6 +456,7 @@ def _ishigami_response(parameters: Mapping[str, float]) -> Mapping[str, float]:
 @_equation("EQ-LAB-ISHIGAMI-001")
 @_source("REF-ISHIGAMI-HOMMA-1990", where=None, relation="background")
 @_source("REF-SALTELLI-2008", where="Chapter 4", relation="background")
+@_scientific_method("uncertis.ishigami_model", operation="uq.modeling.benchmark_model")
 def ishigami_model(a: float = 7.0, b: float = 0.1) -> ProbabilisticModel:
     """Return the Ishigami function with inputs independent uniform on ``[-pi, pi]``.
 
@@ -576,6 +581,9 @@ def _oscillator_response(parameters: Mapping[str, float]) -> Mapping[str, float]
 )
 @_source("REF-ECHARD-GAYTON-LEMAIRE-RELUN-2013", where=None, relation="background")
 @_source("REF-GAYTON-BOURINET-LEMAIRE-2003", where=None, relation="background")
+@_scientific_method(
+    "uncertis.oscillator_model", operation="uq.modeling.benchmark_model"
+)
 def oscillator_model(
     force_mean: float = 1.0, force_std: float = 0.2
 ) -> ProbabilisticModel:
@@ -697,6 +705,7 @@ def _rastrigin_response(parameters: Mapping[str, float]) -> Mapping[str, float]:
     relation="background",
     note="Locator read in the archived copy saved by hand.",
 )
+@_scientific_method("uncertis.rastrigin_model", operation="uq.modeling.benchmark_model")
 def rastrigin_model() -> ProbabilisticModel:
     """Return the modified Rastrigin limit state on two independent standard normals.
 

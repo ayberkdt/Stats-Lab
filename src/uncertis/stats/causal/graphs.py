@@ -501,6 +501,9 @@ def _treatment_outcome(
     where="Definition 3.3.1 and Theorem 3.3.2",
     relation="background",
 )
+@_scientific_method(
+    "uncertis.satisfies_backdoor", operation="stats.causal.identification_criterion"
+)
 def satisfies_backdoor(
     graph: CausalGraph,
     treatment: str | Iterable[str],
@@ -621,6 +624,9 @@ def minimal_adjustment_sets(
     "REF-PEARL-2009",
     where="Definition 3.3.3 and Theorem 3.3.4",
     relation="background",
+)
+@_scientific_method(
+    "uncertis.satisfies_frontdoor", operation="stats.causal.identification_criterion"
 )
 def satisfies_frontdoor(
     graph: CausalGraph, treatment: str, outcome: str, mediators: Iterable[str]

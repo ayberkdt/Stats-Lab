@@ -109,6 +109,9 @@ _DAY: Final[int] = 86400
 
 
 @_equation("EQ-MEAS-TIME-010")
+@_scientific_method(
+    "uncertis.ntp_to_date", operation="measurement.time.ntp_date_conversion"
+)
 def ntp_to_date(ntp_seconds: int) -> date:
     """Return the calendar date of an NTP timestamp on a day boundary.
 
@@ -132,6 +135,9 @@ def ntp_to_date(ntp_seconds: int) -> date:
 
 
 @_equation("EQ-MEAS-TIME-010")
+@_scientific_method(
+    "uncertis.date_to_ntp", operation="measurement.time.ntp_date_conversion"
+)
 def date_to_ntp(day: date) -> int:
     """Return the NTP seconds of the midnight that starts a date.
 
@@ -206,6 +212,9 @@ IANA_LEAP_SECOND_TABLE: Final[LeapSecondTable] = _build_table()
 
 
 @_equation("EQ-MEAS-TIME-010")
+@_scientific_method(
+    "uncertis.tai_minus_utc", operation="measurement.time.leap_second_offset"
+)
 def tai_minus_utc(day: date, table: LeapSecondTable = IANA_LEAP_SECOND_TABLE) -> float:
     """Return ``TAI - UTC`` in seconds at the start of a UTC date.
 
@@ -497,6 +506,9 @@ def utc_calendar_to_tai(
 
 @_equation("EQ-MEAS-TIME-010")
 @_equation("EQ-MEAS-TIME-012")
+@_scientific_method(
+    "uncertis.utc_text_to_tai", operation="measurement.time.utc_to_tai_conversion"
+)
 def utc_text_to_tai(
     text: str, table: LeapSecondTable = IANA_LEAP_SECOND_TABLE
 ) -> TimeStamp:

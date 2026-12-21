@@ -90,12 +90,21 @@ class PredictiveStatisticCheck:
 
     @property
     @_equation("EQ-PPC-001")
-    @_source("REF-GELMAN-ETAL-2013", where="Chapter 6", relation="background")
+    @_source(
+        "REF-GELMAN-ETAL-2013",
+        where="Section 4.5",
+        review="locator_checked",
+        relation="background",
+        note=(
+            "Locator read in the archived open-access copy (sites.stat.columbia.edu). "
+            "Earlier locator: Chapter 6."
+        ),
+    )
     def two_sided_p_value(self) -> float:
         """Return ``min(1, 2 min(upper, lower))``.
 
         References:
-            [REF-GELMAN-ETAL-2013, Chapter 6]. Equation [EQ-PPC-001].
+            [REF-GELMAN-ETAL-2013, Section 4.5]. Equation [EQ-PPC-001].
 
         """
         return min(1.0, 2.0 * min(self.p_value, self.lower_p_value))
@@ -434,6 +443,9 @@ def pit_values(
     review="locator_checked",
     relation="background",
     note="Locator read in the archived open-access copy (hal.science).",
+)
+@_scientific_method(
+    "uncertis.pit_uniformity", operation="stats.diagnostics.predictive_uniformity_test"
 )
 def pit_uniformity(values: Iterable[object]) -> KolmogorovSmirnovResult:
     """Return the KS distance of PIT values from ``Uniform(0, 1)``.

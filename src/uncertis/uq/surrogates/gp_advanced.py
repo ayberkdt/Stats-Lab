@@ -353,7 +353,13 @@ class Kernel(ABC):
     @property
     @abstractmethod
     @_equation("EQ-SUR-GPX-001")
-    @_source("REF-RASMUSSEN-WILLIAMS-2006", where="Chapter 5", relation="background")
+    @_source(
+        "REF-RASMUSSEN-WILLIAMS-2006",
+        where="Chapter 5",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (gaussianprocess.org).",
+    )
     def log_parameters(self) -> Vector:
         """Return the hyperparameters in log units.
 
@@ -365,7 +371,13 @@ class Kernel(ABC):
     @property
     @abstractmethod
     @_equation("EQ-SUR-GPX-001")
-    @_source("REF-RASMUSSEN-WILLIAMS-2006", where="Chapter 5", relation="background")
+    @_source(
+        "REF-RASMUSSEN-WILLIAMS-2006",
+        where="Chapter 5",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (gaussianprocess.org).",
+    )
     def parameter_names(self) -> tuple[str, ...]:
         """Return one name per log parameter.
 
@@ -376,7 +388,13 @@ class Kernel(ABC):
 
     @abstractmethod
     @_equation("EQ-SUR-GPX-001")
-    @_source("REF-RASMUSSEN-WILLIAMS-2006", where="Chapter 5", relation="background")
+    @_source(
+        "REF-RASMUSSEN-WILLIAMS-2006",
+        where="Chapter 5",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (gaussianprocess.org).",
+    )
     def with_log_parameters(self, log_parameters: Sequence[float]) -> Kernel:
         """Return a kernel of the same structure with new log parameters.
 
@@ -396,7 +414,13 @@ class Kernel(ABC):
 
     @abstractmethod
     @_equation("EQ-SUR-GPX-001")
-    @_source("REF-RASMUSSEN-WILLIAMS-2006", where="Chapter 4", relation="background")
+    @_source(
+        "REF-RASMUSSEN-WILLIAMS-2006",
+        where="Chapter 4",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (gaussianprocess.org).",
+    )
     def evaluate(self, x: Sequence[float], y: Sequence[float]) -> float:
         """Return the latent covariance ``k(x, y)`` (zero for white noise).
 
@@ -414,7 +438,13 @@ class Kernel(ABC):
 
     @abstractmethod
     @_equation("EQ-SUR-GPX-001")
-    @_source("REF-RASMUSSEN-WILLIAMS-2006", where="Section 5.4", relation="background")
+    @_source(
+        "REF-RASMUSSEN-WILLIAMS-2006",
+        where="Section 5.4",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (gaussianprocess.org).",
+    )
     def gradient(self, x: Sequence[float], y: Sequence[float]) -> Vector:
         """Return ``dk(x, y)/d theta_j`` for every log parameter.
 
@@ -433,7 +463,13 @@ class Kernel(ABC):
 
     @property
     @_equation("EQ-SUR-GPX-001")
-    @_source("REF-RASMUSSEN-WILLIAMS-2006", where="Chapter 5", relation="background")
+    @_source(
+        "REF-RASMUSSEN-WILLIAMS-2006",
+        where="Chapter 5",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (gaussianprocess.org).",
+    )
     def parameter_count(self) -> int:
         """Return the number of log parameters.
 
@@ -445,7 +481,13 @@ class Kernel(ABC):
 
     @property
     @_equation("EQ-SUR-GPX-002")
-    @_source("REF-RASMUSSEN-WILLIAMS-2006", where="Chapter 2", relation="background")
+    @_source(
+        "REF-RASMUSSEN-WILLIAMS-2006",
+        where="Chapter 2",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (gaussianprocess.org).",
+    )
     def diagonal_variance(self) -> float:
         """Return the white variance added to the diagonal of training matrices.
 
@@ -457,19 +499,34 @@ class Kernel(ABC):
 
     @property
     @_equation("EQ-SUR-GPX-002")
-    @_source("REF-RASMUSSEN-WILLIAMS-2006", where="Chapter 2", relation="background")
+    @_source(
+        "REF-RASMUSSEN-WILLIAMS-2006",
+        where="Section 5.4",
+        review="locator_checked",
+        relation="background",
+        note=(
+            "Locator read in the archived open-access copy (gaussianprocess.org). "
+            "Earlier locator: Chapter 2."
+        ),
+    )
     def diagonal_variance_gradient(self) -> Vector:
         """Return ``d diagonal_variance / d theta_j`` for every log parameter.
 
         References:
-            [EQ-SUR-GPX-002], [REF-RASMUSSEN-WILLIAMS-2006, Chapter 2].
+            [EQ-SUR-GPX-002], [REF-RASMUSSEN-WILLIAMS-2006, Section 5.4].
 
         """
         return (0.0,) * self.parameter_count
 
     @property
     @_equation("EQ-SUR-GPX-002")
-    @_source("REF-RASMUSSEN-WILLIAMS-2006", where="Chapter 2", relation="background")
+    @_source(
+        "REF-RASMUSSEN-WILLIAMS-2006",
+        where="Chapter 2",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (gaussianprocess.org).",
+    )
     def has_white(self) -> bool:
         """Return whether a white component is present.
 
@@ -480,7 +537,13 @@ class Kernel(ABC):
         return False
 
     @_equation("EQ-SUR-GPX-001")
-    @_source("REF-RASMUSSEN-WILLIAMS-2006", where="Chapter 2", relation="background")
+    @_source(
+        "REF-RASMUSSEN-WILLIAMS-2006",
+        where="Chapter 2",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (gaussianprocess.org).",
+    )
     def matrix(self, points: Sequence[Sequence[float]]) -> Matrix2:
         """Return the training covariance ``K(X, X)`` including white noise.
 
@@ -534,7 +597,13 @@ class Kernel(ABC):
         return mats
 
     @_equation("EQ-SUR-GPX-001")
-    @_source("REF-RASMUSSEN-WILLIAMS-2006", where="Chapter 2", relation="background")
+    @_source(
+        "REF-RASMUSSEN-WILLIAMS-2006",
+        where="Chapter 2",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (gaussianprocess.org).",
+    )
     def cross(
         self, left: Sequence[Sequence[float]], right: Sequence[Sequence[float]]
     ) -> Matrix2:
@@ -554,7 +623,13 @@ class Kernel(ABC):
         return [[self.evaluate(a, b) for b in right] for a in left]
 
     @_equation("EQ-SUR-GPX-001")
-    @_source("REF-RASMUSSEN-WILLIAMS-2006", where="Section 4.2", relation="background")
+    @_source(
+        "REF-RASMUSSEN-WILLIAMS-2006",
+        where="Section 4.2",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (gaussianprocess.org).",
+    )
     def __add__(self, other: object) -> Kernel:
         """Return the sum kernel ``k + other``.
 
@@ -567,7 +642,13 @@ class Kernel(ABC):
         return SumKernel(self, other)
 
     @_equation("EQ-SUR-GPX-001")
-    @_source("REF-RASMUSSEN-WILLIAMS-2006", where="Section 4.2", relation="background")
+    @_source(
+        "REF-RASMUSSEN-WILLIAMS-2006",
+        where="Section 4.2",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (gaussianprocess.org).",
+    )
     def __mul__(self, other: object) -> Kernel:
         """Return the product kernel ``k * other``.
 
@@ -622,7 +703,16 @@ class StationaryKernel(Kernel):
     length_scales: Vector = (1.0,)
 
     @_equation("EQ-SUR-GP-001")
-    @_source("REF-RASMUSSEN-WILLIAMS-2006", where="Section 4.2", relation="background")
+    @_source(
+        "REF-RASMUSSEN-WILLIAMS-2006",
+        where="Section 4.2.1",
+        review="locator_checked",
+        relation="background",
+        note=(
+            "Locator read in the archived open-access copy (gaussianprocess.org). "
+            "Earlier locator: Section 4.2."
+        ),
+    )
     def __post_init__(self) -> None:
         """Validate the kernel name and hyperparameters.
 
@@ -630,7 +720,7 @@ class StationaryKernel(Kernel):
             ValueError: If a value is out of range.
 
         References:
-            [EQ-SUR-GP-001], [REF-RASMUSSEN-WILLIAMS-2006, Section 4.2].
+            [EQ-SUR-GP-001], [REF-RASMUSSEN-WILLIAMS-2006, Section 4.2.1].
 
         """
         if self.name not in KERNELS:
@@ -644,12 +734,21 @@ class StationaryKernel(Kernel):
 
     @property
     @_equation("EQ-SUR-GPX-001")
-    @_source("REF-RASMUSSEN-WILLIAMS-2006", where="Section 5.4", relation="background")
+    @_source(
+        "REF-RASMUSSEN-WILLIAMS-2006",
+        where="Section 5.1",
+        review="locator_checked",
+        relation="background",
+        note=(
+            "Locator read in the archived open-access copy (gaussianprocess.org). "
+            "Earlier locator: Section 5.4."
+        ),
+    )
     def log_parameters(self) -> Vector:
         """Return ``(log sigma_f^2, log ell_i...)``.
 
         References:
-            [EQ-SUR-GPX-001], [REF-RASMUSSEN-WILLIAMS-2006, Section 5.4].
+            [EQ-SUR-GPX-001], [REF-RASMUSSEN-WILLIAMS-2006, Section 5.1].
 
         """
         return (
@@ -659,12 +758,21 @@ class StationaryKernel(Kernel):
 
     @property
     @_equation("EQ-SUR-GPX-001")
-    @_source("REF-RASMUSSEN-WILLIAMS-2006", where="Section 5.4", relation="background")
+    @_source(
+        "REF-RASMUSSEN-WILLIAMS-2006",
+        where="Section 5.1",
+        review="locator_checked",
+        relation="background",
+        note=(
+            "Locator read in the archived open-access copy (gaussianprocess.org). "
+            "Earlier locator: Section 5.4."
+        ),
+    )
     def parameter_names(self) -> tuple[str, ...]:
         """Return the names of the log parameters.
 
         References:
-            [EQ-SUR-GPX-001], [REF-RASMUSSEN-WILLIAMS-2006, Section 5.4].
+            [EQ-SUR-GPX-001], [REF-RASMUSSEN-WILLIAMS-2006, Section 5.1].
 
         """
         return (
@@ -673,7 +781,16 @@ class StationaryKernel(Kernel):
         )
 
     @_equation("EQ-SUR-GPX-001")
-    @_source("REF-RASMUSSEN-WILLIAMS-2006", where="Section 5.4", relation="background")
+    @_source(
+        "REF-RASMUSSEN-WILLIAMS-2006",
+        where="Section 5.1",
+        review="locator_checked",
+        relation="background",
+        note=(
+            "Locator read in the archived open-access copy (gaussianprocess.org). "
+            "Earlier locator: Section 5.4."
+        ),
+    )
     def with_log_parameters(self, log_parameters: Sequence[float]) -> Kernel:
         """Return the kernel with new log parameters.
 
@@ -684,7 +801,7 @@ class StationaryKernel(Kernel):
             New :class:`StationaryKernel`.
 
         References:
-            [EQ-SUR-GPX-001], [REF-RASMUSSEN-WILLIAMS-2006, Section 5.4].
+            [EQ-SUR-GPX-001], [REF-RASMUSSEN-WILLIAMS-2006, Section 5.1].
 
         """
         theta = _check_theta(log_parameters, 1 + len(self.length_scales))
@@ -768,7 +885,16 @@ class PeriodicKernel(Kernel):
     period: float = 1.0
 
     @_equation("EQ-SUR-GPX-002")
-    @_source("REF-RASMUSSEN-WILLIAMS-2006", where="Chapter 4", relation="background")
+    @_source(
+        "REF-RASMUSSEN-WILLIAMS-2006",
+        where="Section 4.2.3",
+        review="locator_checked",
+        relation="background",
+        note=(
+            "Locator read in the archived open-access copy (gaussianprocess.org). "
+            "Earlier locator: Chapter 4."
+        ),
+    )
     def __post_init__(self) -> None:
         """Validate the hyperparameters.
 
@@ -776,7 +902,7 @@ class PeriodicKernel(Kernel):
             ValueError: If a value is not positive.
 
         References:
-            [EQ-SUR-GPX-002], [REF-RASMUSSEN-WILLIAMS-2006, Chapter 4].
+            [EQ-SUR-GPX-002], [REF-RASMUSSEN-WILLIAMS-2006, Section 4.2.3].
 
         """
         _require_positive(self.signal_variance, "signal_variance")
@@ -785,12 +911,21 @@ class PeriodicKernel(Kernel):
 
     @property
     @_equation("EQ-SUR-GPX-002")
-    @_source("REF-RASMUSSEN-WILLIAMS-2006", where="Chapter 4", relation="background")
+    @_source(
+        "REF-RASMUSSEN-WILLIAMS-2006",
+        where="Section 4.2.3",
+        review="locator_checked",
+        relation="background",
+        note=(
+            "Locator read in the archived open-access copy (gaussianprocess.org). "
+            "Earlier locator: Chapter 4."
+        ),
+    )
     def log_parameters(self) -> Vector:
         """Return ``(log sigma^2, log ell, log p)``.
 
         References:
-            [EQ-SUR-GPX-002], [REF-RASMUSSEN-WILLIAMS-2006, Chapter 4].
+            [EQ-SUR-GPX-002], [REF-RASMUSSEN-WILLIAMS-2006, Section 4.2.3].
 
         """
         return (
@@ -801,18 +936,36 @@ class PeriodicKernel(Kernel):
 
     @property
     @_equation("EQ-SUR-GPX-002")
-    @_source("REF-RASMUSSEN-WILLIAMS-2006", where="Chapter 4", relation="background")
+    @_source(
+        "REF-RASMUSSEN-WILLIAMS-2006",
+        where="Section 4.2.3",
+        review="locator_checked",
+        relation="background",
+        note=(
+            "Locator read in the archived open-access copy (gaussianprocess.org). "
+            "Earlier locator: Chapter 4."
+        ),
+    )
     def parameter_names(self) -> tuple[str, ...]:
         """Return the parameter names.
 
         References:
-            [EQ-SUR-GPX-002], [REF-RASMUSSEN-WILLIAMS-2006, Chapter 4].
+            [EQ-SUR-GPX-002], [REF-RASMUSSEN-WILLIAMS-2006, Section 4.2.3].
 
         """
         return ("signal_variance", "length_scale", "period")
 
     @_equation("EQ-SUR-GPX-002")
-    @_source("REF-RASMUSSEN-WILLIAMS-2006", where="Chapter 4", relation="background")
+    @_source(
+        "REF-RASMUSSEN-WILLIAMS-2006",
+        where="Section 4.2.3",
+        review="locator_checked",
+        relation="background",
+        note=(
+            "Locator read in the archived open-access copy (gaussianprocess.org). "
+            "Earlier locator: Chapter 4."
+        ),
+    )
     def with_log_parameters(self, log_parameters: Sequence[float]) -> Kernel:
         """Return the kernel with new log parameters.
 
@@ -823,14 +976,26 @@ class PeriodicKernel(Kernel):
             New :class:`PeriodicKernel`.
 
         References:
-            [EQ-SUR-GPX-002], [REF-RASMUSSEN-WILLIAMS-2006, Chapter 4].
+            [EQ-SUR-GPX-002], [REF-RASMUSSEN-WILLIAMS-2006, Section 4.2.3].
 
         """
         theta = _check_theta(log_parameters, 3)
         return PeriodicKernel(*(math.exp(v) for v in theta))
 
     @_equation("EQ-SUR-GPX-002")
-    @_source("REF-RASMUSSEN-WILLIAMS-2006", where="Chapter 4", relation="background")
+    @_source(
+        "REF-RASMUSSEN-WILLIAMS-2006",
+        where="Section 4.2.3",
+        review="locator_checked",
+        relation="background",
+        note=(
+            "Locator read in the archived open-access copy (gaussianprocess.org). "
+            "Earlier locator: Chapter 4."
+        ),
+    )
+    @_scientific_method(
+        "uncertis.periodic_kernel.evaluate", operation="uq.surrogate.kernel_covariance"
+    )
     def evaluate(self, x: Sequence[float], y: Sequence[float]) -> float:
         """Return ``k(x, y)``.
 
@@ -842,7 +1007,7 @@ class PeriodicKernel(Kernel):
             The covariance.
 
         References:
-            [EQ-SUR-GPX-002], [REF-RASMUSSEN-WILLIAMS-2006, Chapter 4].
+            [EQ-SUR-GPX-002], [REF-RASMUSSEN-WILLIAMS-2006, Section 4.2.3].
 
         """
         u = math.pi * math.sqrt(_squared_distance(x, y)) / self.period
@@ -851,6 +1016,10 @@ class PeriodicKernel(Kernel):
         )
 
     @_equation("EQ-SUR-GPX-002")
+    @_scientific_method(
+        "uncertis.periodic_kernel.gradient",
+        operation="uq.surrogate.kernel_hyperparameter_gradient",
+    )
     def gradient(self, x: Sequence[float], y: Sequence[float]) -> Vector:
         """Return ``dk/d(log sigma^2, log ell, log p)``.
 
@@ -898,7 +1067,16 @@ class RationalQuadraticKernel(Kernel):
     alpha: float = 1.0
 
     @_equation("EQ-SUR-GPX-002")
-    @_source("REF-RASMUSSEN-WILLIAMS-2006", where="Chapter 4", relation="background")
+    @_source(
+        "REF-RASMUSSEN-WILLIAMS-2006",
+        where="Section 4.2.1",
+        review="locator_checked",
+        relation="background",
+        note=(
+            "Locator read in the archived open-access copy (gaussianprocess.org). "
+            "Earlier locator: Chapter 4."
+        ),
+    )
     def __post_init__(self) -> None:
         """Validate the hyperparameters.
 
@@ -906,7 +1084,7 @@ class RationalQuadraticKernel(Kernel):
             ValueError: If a value is not positive.
 
         References:
-            [EQ-SUR-GPX-002], [REF-RASMUSSEN-WILLIAMS-2006, Chapter 4].
+            [EQ-SUR-GPX-002], [REF-RASMUSSEN-WILLIAMS-2006, Section 4.2.1].
 
         """
         _require_positive(self.signal_variance, "signal_variance")
@@ -915,12 +1093,21 @@ class RationalQuadraticKernel(Kernel):
 
     @property
     @_equation("EQ-SUR-GPX-002")
-    @_source("REF-RASMUSSEN-WILLIAMS-2006", where="Chapter 4", relation="background")
+    @_source(
+        "REF-RASMUSSEN-WILLIAMS-2006",
+        where="Section 4.2.1",
+        review="locator_checked",
+        relation="background",
+        note=(
+            "Locator read in the archived open-access copy (gaussianprocess.org). "
+            "Earlier locator: Chapter 4."
+        ),
+    )
     def log_parameters(self) -> Vector:
         """Return ``(log sigma^2, log ell, log alpha)``.
 
         References:
-            [EQ-SUR-GPX-002], [REF-RASMUSSEN-WILLIAMS-2006, Chapter 4].
+            [EQ-SUR-GPX-002], [REF-RASMUSSEN-WILLIAMS-2006, Section 4.2.1].
 
         """
         return (
@@ -931,18 +1118,36 @@ class RationalQuadraticKernel(Kernel):
 
     @property
     @_equation("EQ-SUR-GPX-002")
-    @_source("REF-RASMUSSEN-WILLIAMS-2006", where="Chapter 4", relation="background")
+    @_source(
+        "REF-RASMUSSEN-WILLIAMS-2006",
+        where="Section 4.2.1",
+        review="locator_checked",
+        relation="background",
+        note=(
+            "Locator read in the archived open-access copy (gaussianprocess.org). "
+            "Earlier locator: Chapter 4."
+        ),
+    )
     def parameter_names(self) -> tuple[str, ...]:
         """Return the parameter names.
 
         References:
-            [EQ-SUR-GPX-002], [REF-RASMUSSEN-WILLIAMS-2006, Chapter 4].
+            [EQ-SUR-GPX-002], [REF-RASMUSSEN-WILLIAMS-2006, Section 4.2.1].
 
         """
         return ("signal_variance", "length_scale", "alpha")
 
     @_equation("EQ-SUR-GPX-002")
-    @_source("REF-RASMUSSEN-WILLIAMS-2006", where="Chapter 4", relation="background")
+    @_source(
+        "REF-RASMUSSEN-WILLIAMS-2006",
+        where="Section 4.2.1",
+        review="locator_checked",
+        relation="background",
+        note=(
+            "Locator read in the archived open-access copy (gaussianprocess.org). "
+            "Earlier locator: Chapter 4."
+        ),
+    )
     def with_log_parameters(self, log_parameters: Sequence[float]) -> Kernel:
         """Return the kernel with new log parameters.
 
@@ -953,7 +1158,7 @@ class RationalQuadraticKernel(Kernel):
             New :class:`RationalQuadraticKernel`.
 
         References:
-            [EQ-SUR-GPX-002], [REF-RASMUSSEN-WILLIAMS-2006, Chapter 4].
+            [EQ-SUR-GPX-002], [REF-RASMUSSEN-WILLIAMS-2006, Section 4.2.1].
 
         """
         theta = _check_theta(log_parameters, 3)
@@ -966,6 +1171,10 @@ class RationalQuadraticKernel(Kernel):
         review="equation_read",
         relation="background",
         note="Rational-quadratic covariance shape.",
+    )
+    @_scientific_method(
+        "uncertis.rational_quadratic_kernel.evaluate",
+        operation="uq.surrogate.kernel_covariance",
     )
     def evaluate(self, x: Sequence[float], y: Sequence[float]) -> float:
         """Return ``k(x, y)``.
@@ -985,6 +1194,10 @@ class RationalQuadraticKernel(Kernel):
         return self.signal_variance * math.exp(-self.alpha * math.log1p(w))
 
     @_equation("EQ-SUR-GPX-002")
+    @_scientific_method(
+        "uncertis.rational_quadratic_kernel.gradient",
+        operation="uq.surrogate.kernel_hyperparameter_gradient",
+    )
     def gradient(self, x: Sequence[float], y: Sequence[float]) -> Vector:
         """Return ``dk/d(log sigma^2, log ell, log alpha)``.
 
@@ -1028,7 +1241,16 @@ class LinearKernel(Kernel):
     slope_variance: float = 1.0
 
     @_equation("EQ-SUR-GPX-002")
-    @_source("REF-RASMUSSEN-WILLIAMS-2006", where="Chapter 4", relation="background")
+    @_source(
+        "REF-RASMUSSEN-WILLIAMS-2006",
+        where="Section 4.2.2",
+        review="locator_checked",
+        relation="background",
+        note=(
+            "Locator read in the archived open-access copy (gaussianprocess.org). "
+            "Earlier locator: Chapter 4."
+        ),
+    )
     def __post_init__(self) -> None:
         """Validate the hyperparameters.
 
@@ -1036,7 +1258,7 @@ class LinearKernel(Kernel):
             ValueError: If a value is not positive.
 
         References:
-            [EQ-SUR-GPX-002], [REF-RASMUSSEN-WILLIAMS-2006, Chapter 4].
+            [EQ-SUR-GPX-002], [REF-RASMUSSEN-WILLIAMS-2006, Section 4.2.2].
 
         """
         _require_positive(self.bias_variance, "bias_variance")
@@ -1044,30 +1266,57 @@ class LinearKernel(Kernel):
 
     @property
     @_equation("EQ-SUR-GPX-002")
-    @_source("REF-RASMUSSEN-WILLIAMS-2006", where="Chapter 4", relation="background")
+    @_source(
+        "REF-RASMUSSEN-WILLIAMS-2006",
+        where="Section 4.2.2",
+        review="locator_checked",
+        relation="background",
+        note=(
+            "Locator read in the archived open-access copy (gaussianprocess.org). "
+            "Earlier locator: Chapter 4."
+        ),
+    )
     def log_parameters(self) -> Vector:
         """Return ``(log b, log v)``.
 
         References:
-            [EQ-SUR-GPX-002], [REF-RASMUSSEN-WILLIAMS-2006, Chapter 4].
+            [EQ-SUR-GPX-002], [REF-RASMUSSEN-WILLIAMS-2006, Section 4.2.2].
 
         """
         return (math.log(self.bias_variance), math.log(self.slope_variance))
 
     @property
     @_equation("EQ-SUR-GPX-002")
-    @_source("REF-RASMUSSEN-WILLIAMS-2006", where="Chapter 4", relation="background")
+    @_source(
+        "REF-RASMUSSEN-WILLIAMS-2006",
+        where="Section 4.2.2",
+        review="locator_checked",
+        relation="background",
+        note=(
+            "Locator read in the archived open-access copy (gaussianprocess.org). "
+            "Earlier locator: Chapter 4."
+        ),
+    )
     def parameter_names(self) -> tuple[str, ...]:
         """Return the parameter names.
 
         References:
-            [EQ-SUR-GPX-002], [REF-RASMUSSEN-WILLIAMS-2006, Chapter 4].
+            [EQ-SUR-GPX-002], [REF-RASMUSSEN-WILLIAMS-2006, Section 4.2.2].
 
         """
         return ("bias_variance", "slope_variance")
 
     @_equation("EQ-SUR-GPX-002")
-    @_source("REF-RASMUSSEN-WILLIAMS-2006", where="Chapter 4", relation="background")
+    @_source(
+        "REF-RASMUSSEN-WILLIAMS-2006",
+        where="Section 4.2.2",
+        review="locator_checked",
+        relation="background",
+        note=(
+            "Locator read in the archived open-access copy (gaussianprocess.org). "
+            "Earlier locator: Chapter 4."
+        ),
+    )
     def with_log_parameters(self, log_parameters: Sequence[float]) -> Kernel:
         """Return the kernel with new log parameters.
 
@@ -1078,14 +1327,26 @@ class LinearKernel(Kernel):
             New :class:`LinearKernel`.
 
         References:
-            [EQ-SUR-GPX-002], [REF-RASMUSSEN-WILLIAMS-2006, Chapter 4].
+            [EQ-SUR-GPX-002], [REF-RASMUSSEN-WILLIAMS-2006, Section 4.2.2].
 
         """
         theta = _check_theta(log_parameters, 2)
         return LinearKernel(*(math.exp(v) for v in theta))
 
     @_equation("EQ-SUR-GPX-002")
-    @_source("REF-RASMUSSEN-WILLIAMS-2006", where="Chapter 4", relation="background")
+    @_source(
+        "REF-RASMUSSEN-WILLIAMS-2006",
+        where="Section 4.2.2",
+        review="locator_checked",
+        relation="background",
+        note=(
+            "Locator read in the archived open-access copy (gaussianprocess.org). "
+            "Earlier locator: Chapter 4."
+        ),
+    )
+    @_scientific_method(
+        "uncertis.linear_kernel.evaluate", operation="uq.surrogate.kernel_covariance"
+    )
     def evaluate(self, x: Sequence[float], y: Sequence[float]) -> float:
         """Return ``k(x, y)``.
 
@@ -1100,7 +1361,7 @@ class LinearKernel(Kernel):
             ValueError: If the inputs differ in length.
 
         References:
-            [EQ-SUR-GPX-002], [REF-RASMUSSEN-WILLIAMS-2006, Chapter 4].
+            [EQ-SUR-GPX-002], [REF-RASMUSSEN-WILLIAMS-2006, Section 4.2.2].
 
         """
         if len(x) != len(y):
@@ -1109,6 +1370,10 @@ class LinearKernel(Kernel):
         return self.bias_variance + self.slope_variance * dot
 
     @_equation("EQ-SUR-GPX-002")
+    @_scientific_method(
+        "uncertis.linear_kernel.gradient",
+        operation="uq.surrogate.kernel_hyperparameter_gradient",
+    )
     def gradient(self, x: Sequence[float], y: Sequence[float]) -> Vector:
         """Return ``dk/d(log b, log v)``.
 
@@ -1148,7 +1413,16 @@ class WhiteKernel(Kernel):
     variance: float = 1.0
 
     @_equation("EQ-SUR-GPX-002")
-    @_source("REF-RASMUSSEN-WILLIAMS-2006", where="Chapter 2", relation="background")
+    @_source(
+        "REF-RASMUSSEN-WILLIAMS-2006",
+        where="Section 2.2, Eq. (2.20)",
+        review="locator_checked",
+        relation="background",
+        note=(
+            "Locator read in the archived open-access copy (gaussianprocess.org). "
+            "Earlier locator: Chapter 2."
+        ),
+    )
     def __post_init__(self) -> None:
         """Validate the variance.
 
@@ -1156,37 +1430,64 @@ class WhiteKernel(Kernel):
             ValueError: If the variance is not positive.
 
         References:
-            [EQ-SUR-GPX-002], [REF-RASMUSSEN-WILLIAMS-2006, Chapter 2].
+            [EQ-SUR-GPX-002], [REF-RASMUSSEN-WILLIAMS-2006, Section 2.2, Eq. (2.20)].
 
         """
         _require_positive(self.variance, "variance")
 
     @property
     @_equation("EQ-SUR-GPX-002")
-    @_source("REF-RASMUSSEN-WILLIAMS-2006", where="Chapter 2", relation="background")
+    @_source(
+        "REF-RASMUSSEN-WILLIAMS-2006",
+        where="Section 2.2, Eq. (2.20)",
+        review="locator_checked",
+        relation="background",
+        note=(
+            "Locator read in the archived open-access copy (gaussianprocess.org). "
+            "Earlier locator: Chapter 2."
+        ),
+    )
     def log_parameters(self) -> Vector:
         """Return ``(log sigma_n^2,)``.
 
         References:
-            [EQ-SUR-GPX-002], [REF-RASMUSSEN-WILLIAMS-2006, Chapter 2].
+            [EQ-SUR-GPX-002], [REF-RASMUSSEN-WILLIAMS-2006, Section 2.2, Eq. (2.20)].
 
         """
         return (math.log(self.variance),)
 
     @property
     @_equation("EQ-SUR-GPX-002")
-    @_source("REF-RASMUSSEN-WILLIAMS-2006", where="Chapter 2", relation="background")
+    @_source(
+        "REF-RASMUSSEN-WILLIAMS-2006",
+        where="Section 2.2, Eq. (2.20)",
+        review="locator_checked",
+        relation="background",
+        note=(
+            "Locator read in the archived open-access copy (gaussianprocess.org). "
+            "Earlier locator: Chapter 2."
+        ),
+    )
     def parameter_names(self) -> tuple[str, ...]:
         """Return the parameter names.
 
         References:
-            [EQ-SUR-GPX-002], [REF-RASMUSSEN-WILLIAMS-2006, Chapter 2].
+            [EQ-SUR-GPX-002], [REF-RASMUSSEN-WILLIAMS-2006, Section 2.2, Eq. (2.20)].
 
         """
         return ("noise_variance",)
 
     @_equation("EQ-SUR-GPX-002")
-    @_source("REF-RASMUSSEN-WILLIAMS-2006", where="Chapter 2", relation="background")
+    @_source(
+        "REF-RASMUSSEN-WILLIAMS-2006",
+        where="Section 2.2, Eq. (2.20)",
+        review="locator_checked",
+        relation="background",
+        note=(
+            "Locator read in the archived open-access copy (gaussianprocess.org). "
+            "Earlier locator: Chapter 2."
+        ),
+    )
     def with_log_parameters(self, log_parameters: Sequence[float]) -> Kernel:
         """Return the kernel with a new log variance.
 
@@ -1197,14 +1498,23 @@ class WhiteKernel(Kernel):
             New :class:`WhiteKernel`.
 
         References:
-            [EQ-SUR-GPX-002], [REF-RASMUSSEN-WILLIAMS-2006, Chapter 2].
+            [EQ-SUR-GPX-002], [REF-RASMUSSEN-WILLIAMS-2006, Section 2.2, Eq. (2.20)].
 
         """
         theta = _check_theta(log_parameters, 1)
         return WhiteKernel(math.exp(theta[0]))
 
     @_equation("EQ-SUR-GPX-002")
-    @_source("REF-RASMUSSEN-WILLIAMS-2006", where="Chapter 2", relation="background")
+    @_source(
+        "REF-RASMUSSEN-WILLIAMS-2006",
+        where="Section 2.2, Eq. (2.20)",
+        review="locator_checked",
+        relation="background",
+        note=(
+            "Locator read in the archived open-access copy (gaussianprocess.org). "
+            "Earlier locator: Chapter 2."
+        ),
+    )
     def evaluate(self, x: Sequence[float], y: Sequence[float]) -> float:
         """Return the latent covariance, which is zero.
 
@@ -1216,7 +1526,7 @@ class WhiteKernel(Kernel):
             ``0.0``; the variance sits on the training diagonal.
 
         References:
-            [EQ-SUR-GPX-002], [REF-RASMUSSEN-WILLIAMS-2006, Chapter 2].
+            [EQ-SUR-GPX-002], [REF-RASMUSSEN-WILLIAMS-2006, Section 2.2, Eq. (2.20)].
 
         """
         return 0.0
@@ -1240,36 +1550,63 @@ class WhiteKernel(Kernel):
 
     @property
     @_equation("EQ-SUR-GPX-002")
-    @_source("REF-RASMUSSEN-WILLIAMS-2006", where="Chapter 2", relation="background")
+    @_source(
+        "REF-RASMUSSEN-WILLIAMS-2006",
+        where="Section 2.2, Eq. (2.20)",
+        review="locator_checked",
+        relation="background",
+        note=(
+            "Locator read in the archived open-access copy (gaussianprocess.org). "
+            "Earlier locator: Chapter 2."
+        ),
+    )
     def diagonal_variance(self) -> float:
         """Return ``sigma_n^2``.
 
         References:
-            [EQ-SUR-GPX-002], [REF-RASMUSSEN-WILLIAMS-2006, Chapter 2].
+            [EQ-SUR-GPX-002], [REF-RASMUSSEN-WILLIAMS-2006, Section 2.2, Eq. (2.20)].
 
         """
         return self.variance
 
     @property
     @_equation("EQ-SUR-GPX-002")
-    @_source("REF-RASMUSSEN-WILLIAMS-2006", where="Chapter 2", relation="background")
+    @_source(
+        "REF-RASMUSSEN-WILLIAMS-2006",
+        where="Section 2.2, Eq. (2.20)",
+        review="locator_checked",
+        relation="background",
+        note=(
+            "Locator read in the archived open-access copy (gaussianprocess.org). "
+            "Earlier locator: Chapter 2."
+        ),
+    )
     def diagonal_variance_gradient(self) -> Vector:
         """Return ``d sigma_n^2 / d log sigma_n^2 = sigma_n^2``.
 
         References:
-            [EQ-SUR-GPX-002], [REF-RASMUSSEN-WILLIAMS-2006, Chapter 2].
+            [EQ-SUR-GPX-002], [REF-RASMUSSEN-WILLIAMS-2006, Section 2.2, Eq. (2.20)].
 
         """
         return (self.variance,)
 
     @property
     @_equation("EQ-SUR-GPX-002")
-    @_source("REF-RASMUSSEN-WILLIAMS-2006", where="Chapter 2", relation="background")
+    @_source(
+        "REF-RASMUSSEN-WILLIAMS-2006",
+        where="Section 2.2, Eq. (2.20)",
+        review="locator_checked",
+        relation="background",
+        note=(
+            "Locator read in the archived open-access copy (gaussianprocess.org). "
+            "Earlier locator: Chapter 2."
+        ),
+    )
     def has_white(self) -> bool:
         """Return ``True``.
 
         References:
-            [EQ-SUR-GPX-002], [REF-RASMUSSEN-WILLIAMS-2006, Chapter 2].
+            [EQ-SUR-GPX-002], [REF-RASMUSSEN-WILLIAMS-2006, Section 2.2, Eq. (2.20)].
 
         """
         return True
@@ -1298,7 +1635,13 @@ class SumKernel(Kernel):
     right: Kernel
 
     @_equation("EQ-SUR-GPX-001")
-    @_source("REF-RASMUSSEN-WILLIAMS-2006", where="Section 4.2", relation="background")
+    @_source(
+        "REF-RASMUSSEN-WILLIAMS-2006",
+        where="Section 4.2",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (gaussianprocess.org).",
+    )
     def __post_init__(self) -> None:
         """Validate the operands.
 
@@ -1314,24 +1657,42 @@ class SumKernel(Kernel):
 
     @property
     @_equation("EQ-SUR-GPX-001")
-    @_source("REF-RASMUSSEN-WILLIAMS-2006", where="Section 4.2", relation="background")
+    @_source(
+        "REF-RASMUSSEN-WILLIAMS-2006",
+        where="Section 4.2.4",
+        review="locator_checked",
+        relation="background",
+        note=(
+            "Locator read in the archived open-access copy (gaussianprocess.org). "
+            "Earlier locator: Section 4.2."
+        ),
+    )
     def log_parameters(self) -> Vector:
         """Return the concatenated log parameters.
 
         References:
-            [EQ-SUR-GPX-001], [REF-RASMUSSEN-WILLIAMS-2006, Section 4.2].
+            [EQ-SUR-GPX-001], [REF-RASMUSSEN-WILLIAMS-2006, Section 4.2.4].
 
         """
         return self.left.log_parameters + self.right.log_parameters
 
     @property
     @_equation("EQ-SUR-GPX-001")
-    @_source("REF-RASMUSSEN-WILLIAMS-2006", where="Section 4.2", relation="background")
+    @_source(
+        "REF-RASMUSSEN-WILLIAMS-2006",
+        where="Section 4.2.4",
+        review="locator_checked",
+        relation="background",
+        note=(
+            "Locator read in the archived open-access copy (gaussianprocess.org). "
+            "Earlier locator: Section 4.2."
+        ),
+    )
     def parameter_names(self) -> tuple[str, ...]:
         """Return the names, prefixed by operand (``left.`` / ``right.``).
 
         References:
-            [EQ-SUR-GPX-001], [REF-RASMUSSEN-WILLIAMS-2006, Section 4.2].
+            [EQ-SUR-GPX-001], [REF-RASMUSSEN-WILLIAMS-2006, Section 4.2.4].
 
         """
         return tuple(f"left.{n}" for n in self.left.parameter_names) + tuple(
@@ -1339,7 +1700,16 @@ class SumKernel(Kernel):
         )
 
     @_equation("EQ-SUR-GPX-001")
-    @_source("REF-RASMUSSEN-WILLIAMS-2006", where="Section 4.2", relation="background")
+    @_source(
+        "REF-RASMUSSEN-WILLIAMS-2006",
+        where="Section 4.2.4",
+        review="locator_checked",
+        relation="background",
+        note=(
+            "Locator read in the archived open-access copy (gaussianprocess.org). "
+            "Earlier locator: Section 4.2."
+        ),
+    )
     def with_log_parameters(self, log_parameters: Sequence[float]) -> Kernel:
         """Return the sum with new log parameters.
 
@@ -1350,7 +1720,7 @@ class SumKernel(Kernel):
             New :class:`SumKernel`.
 
         References:
-            [EQ-SUR-GPX-001], [REF-RASMUSSEN-WILLIAMS-2006, Section 4.2].
+            [EQ-SUR-GPX-001], [REF-RASMUSSEN-WILLIAMS-2006, Section 4.2.4].
 
         """
         theta = _check_theta(log_parameters, self.parameter_count)
@@ -1361,7 +1731,13 @@ class SumKernel(Kernel):
         )
 
     @_equation("EQ-SUR-GPX-001")
-    @_source("REF-RASMUSSEN-WILLIAMS-2006", where="Section 4.2", relation="background")
+    @_source(
+        "REF-RASMUSSEN-WILLIAMS-2006",
+        where="Section 4.2",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (gaussianprocess.org).",
+    )
     def evaluate(self, x: Sequence[float], y: Sequence[float]) -> float:
         """Return ``k_1(x, y) + k_2(x, y)``.
 
@@ -1397,7 +1773,13 @@ class SumKernel(Kernel):
 
     @property
     @_equation("EQ-SUR-GPX-002")
-    @_source("REF-RASMUSSEN-WILLIAMS-2006", where="Chapter 2", relation="background")
+    @_source(
+        "REF-RASMUSSEN-WILLIAMS-2006",
+        where="Chapter 2",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (gaussianprocess.org).",
+    )
     def diagonal_variance(self) -> float:
         """Return the sum of the operands' white variances.
 
@@ -1409,12 +1791,21 @@ class SumKernel(Kernel):
 
     @property
     @_equation("EQ-SUR-GPX-002")
-    @_source("REF-RASMUSSEN-WILLIAMS-2006", where="Chapter 2", relation="background")
+    @_source(
+        "REF-RASMUSSEN-WILLIAMS-2006",
+        where="Section 5.4",
+        review="locator_checked",
+        relation="background",
+        note=(
+            "Locator read in the archived open-access copy (gaussianprocess.org). "
+            "Earlier locator: Chapter 2."
+        ),
+    )
     def diagonal_variance_gradient(self) -> Vector:
         """Return the concatenated white-variance gradients.
 
         References:
-            [EQ-SUR-GPX-002], [REF-RASMUSSEN-WILLIAMS-2006, Chapter 2].
+            [EQ-SUR-GPX-002], [REF-RASMUSSEN-WILLIAMS-2006, Section 5.4].
 
         """
         return (
@@ -1423,12 +1814,21 @@ class SumKernel(Kernel):
 
     @property
     @_equation("EQ-SUR-GPX-002")
-    @_source("REF-RASMUSSEN-WILLIAMS-2006", where="Chapter 2", relation="background")
+    @_source(
+        "REF-RASMUSSEN-WILLIAMS-2006",
+        where="Section 2.2, Eq. (2.20)",
+        review="locator_checked",
+        relation="background",
+        note=(
+            "Locator read in the archived open-access copy (gaussianprocess.org). "
+            "Earlier locator: Chapter 2."
+        ),
+    )
     def has_white(self) -> bool:
         """Return whether either operand is white.
 
         References:
-            [EQ-SUR-GPX-002], [REF-RASMUSSEN-WILLIAMS-2006, Chapter 2].
+            [EQ-SUR-GPX-002], [REF-RASMUSSEN-WILLIAMS-2006, Section 2.2, Eq. (2.20)].
 
         """
         return self.left.has_white or self.right.has_white
@@ -1458,7 +1858,13 @@ class ProductKernel(Kernel):
     right: Kernel
 
     @_equation("EQ-SUR-GPX-001")
-    @_source("REF-RASMUSSEN-WILLIAMS-2006", where="Section 4.2", relation="background")
+    @_source(
+        "REF-RASMUSSEN-WILLIAMS-2006",
+        where="Section 4.2",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (gaussianprocess.org).",
+    )
     def __post_init__(self) -> None:
         """Validate the operands.
 
@@ -1477,7 +1883,13 @@ class ProductKernel(Kernel):
 
     @property
     @_equation("EQ-SUR-GPX-001")
-    @_source("REF-RASMUSSEN-WILLIAMS-2006", where="Section 4.2", relation="background")
+    @_source(
+        "REF-RASMUSSEN-WILLIAMS-2006",
+        where="Section 4.2",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (gaussianprocess.org).",
+    )
     def log_parameters(self) -> Vector:
         """Return the concatenated log parameters.
 
@@ -1489,7 +1901,13 @@ class ProductKernel(Kernel):
 
     @property
     @_equation("EQ-SUR-GPX-001")
-    @_source("REF-RASMUSSEN-WILLIAMS-2006", where="Section 4.2", relation="background")
+    @_source(
+        "REF-RASMUSSEN-WILLIAMS-2006",
+        where="Section 4.2",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (gaussianprocess.org).",
+    )
     def parameter_names(self) -> tuple[str, ...]:
         """Return the names, prefixed by operand (``left.`` / ``right.``).
 
@@ -1502,7 +1920,13 @@ class ProductKernel(Kernel):
         )
 
     @_equation("EQ-SUR-GPX-001")
-    @_source("REF-RASMUSSEN-WILLIAMS-2006", where="Section 4.2", relation="background")
+    @_source(
+        "REF-RASMUSSEN-WILLIAMS-2006",
+        where="Section 4.2",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (gaussianprocess.org).",
+    )
     def with_log_parameters(self, log_parameters: Sequence[float]) -> Kernel:
         """Return the product with new log parameters.
 
@@ -1524,7 +1948,13 @@ class ProductKernel(Kernel):
         )
 
     @_equation("EQ-SUR-GPX-001")
-    @_source("REF-RASMUSSEN-WILLIAMS-2006", where="Section 4.2", relation="background")
+    @_source(
+        "REF-RASMUSSEN-WILLIAMS-2006",
+        where="Section 4.2",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (gaussianprocess.org).",
+    )
     def evaluate(self, x: Sequence[float], y: Sequence[float]) -> float:
         """Return ``k_1(x, y) k_2(x, y)``.
 
@@ -1670,7 +2100,9 @@ class KernelGaussianProcess:
     @_source(
         "REF-RASMUSSEN-WILLIAMS-2006",
         where="Algorithm 2.1",
+        review="locator_checked",
         relation="background",
+        note="Locator read in the archived open-access copy (gaussianprocess.org).",
     )
     def __post_init__(self) -> None:
         """Factorize the training matrix once and record its condition number.
@@ -1800,6 +2232,9 @@ class KernelGaussianProcess:
         "Gives the optimization objective and kernel composition rules for the "
         "underlying GP fit."
     ),
+)
+@_scientific_method(
+    "uncertis.fit_kernel_gp", operation="uq.surrogate.gaussian_process_fit"
 )
 def fit_kernel_gp(
     points: Sequence[Sequence[float]],
@@ -1981,7 +2416,13 @@ def fit_kernel_gp(
 
 
 @_equation("EQ-SUR-GPX-004")
-@_source("REF-RASMUSSEN-WILLIAMS-2006", where="Chapter 4", relation="background")
+@_source(
+    "REF-RASMUSSEN-WILLIAMS-2006",
+    where="Chapter 4",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (gaussianprocess.org).",
+)
 def _phi_derivatives(name: str, squared: float) -> tuple[float, float, float]:
     """Return ``phi, dphi/dq, d2phi/dq2`` of the unit kernel at ``q = r^2``.
 
@@ -2055,6 +2496,10 @@ class DerivativeKernelBlocks:
     ),
 )
 @_source("REF-SOLAK-ETAL-2002", where=None, relation="background")
+@_scientific_method(
+    "uncertis.derivative_kernel_blocks",
+    operation="uq.surrogates.derivative_kernel_covariance",
+)
 def derivative_kernel_blocks(
     kernel: str,
     x: Sequence[float],
@@ -2123,7 +2568,16 @@ def derivative_kernel_blocks(
 
 
 @_equation("EQ-SUR-GPX-004")
-@_source("REF-RASMUSSEN-WILLIAMS-2006", where="Chapter 9", relation="background")
+@_source(
+    "REF-RASMUSSEN-WILLIAMS-2006",
+    where="Section 9.4, Eq. (9.1)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Locator read in the archived open-access copy (gaussianprocess.org). Earlier "
+        "locator: Chapter 9."
+    ),
+)
 def _block_entry(blocks: DerivativeKernelBlocks, row: int, column: int) -> float:
     """Return ``cov`` of component ``row`` at ``x`` and ``column`` at ``y``.
 
@@ -2133,7 +2587,7 @@ def _block_entry(blocks: DerivativeKernelBlocks, row: int, column: int) -> float
         [EQ-SUR-GPX-004].
 
     References:
-        [REF-RASMUSSEN-WILLIAMS-2006, Chapter 9].
+        [REF-RASMUSSEN-WILLIAMS-2006, Section 9.4, Eq. (9.1)].
 
     """
     if row < 0 and column < 0:
@@ -2189,7 +2643,16 @@ def _groups(
 
 
 @_equation("EQ-SUR-GPX-005")
-@_source("REF-RASMUSSEN-WILLIAMS-2006", where="Chapter 9", relation="background")
+@_source(
+    "REF-RASMUSSEN-WILLIAMS-2006",
+    where="Section 9.4, Eq. (9.1)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Locator read in the archived open-access copy (gaussianprocess.org). Earlier "
+        "locator: Chapter 9."
+    ),
+)
 @_source("REF-SOLAK-ETAL-2002", where=None, relation="background")
 def _joint_matrix(
     kernel: str,
@@ -2204,7 +2667,7 @@ def _joint_matrix(
         [EQ-SUR-GPX-005].
 
     References:
-        [REF-RASMUSSEN-WILLIAMS-2006, Chapter 9], [REF-SOLAK-ETAL-2002].
+        [REF-RASMUSSEN-WILLIAMS-2006, Section 9.4, Eq. (9.1)], [REF-SOLAK-ETAL-2002].
 
     """
     total = groups[-1][2] + len(groups[-1][1])
@@ -2270,7 +2733,16 @@ class DerivativeGaussianProcess:
     _alpha: Vector = field(init=False, repr=False, compare=False)
 
     @_equation("EQ-SUR-GPX-005")
-    @_source("REF-RASMUSSEN-WILLIAMS-2006", where="Chapter 9", relation="background")
+    @_source(
+        "REF-RASMUSSEN-WILLIAMS-2006",
+        where="Section 9.4",
+        review="locator_checked",
+        relation="background",
+        note=(
+            "Locator read in the archived open-access copy (gaussianprocess.org). "
+            "Earlier locator: Chapter 9."
+        ),
+    )
     def __post_init__(self) -> None:
         """Factorize the joint covariance once.
 
@@ -2281,7 +2753,7 @@ class DerivativeGaussianProcess:
             [EQ-SUR-GPX-005].
 
         References:
-            [REF-RASMUSSEN-WILLIAMS-2006, Chapter 9].
+            [REF-RASMUSSEN-WILLIAMS-2006, Section 9.4].
 
         """
         dimension = len(self.length_scales)
@@ -2303,7 +2775,16 @@ class DerivativeGaussianProcess:
         )
 
     @_equation("EQ-SUR-GPX-005")
-    @_source("REF-RASMUSSEN-WILLIAMS-2006", where="Chapter 9", relation="background")
+    @_source(
+        "REF-RASMUSSEN-WILLIAMS-2006",
+        where="Section 9.4",
+        review="locator_checked",
+        relation="background",
+        note=(
+            "Locator read in the archived open-access copy (gaussianprocess.org). "
+            "Earlier locator: Chapter 9."
+        ),
+    )
     def _joint_prediction(self, x: Vector) -> tuple[Vector, Matrix2]:
         """Return the posterior mean and covariance of ``(f(x), grad f(x))``.
 
@@ -2311,7 +2792,7 @@ class DerivativeGaussianProcess:
             [EQ-SUR-GPX-005].
 
         References:
-            [REF-RASMUSSEN-WILLIAMS-2006, Chapter 9].
+            [REF-RASMUSSEN-WILLIAMS-2006, Section 9.4].
 
         """
         dimension = len(self.length_scales)
@@ -2343,7 +2824,16 @@ class DerivativeGaussianProcess:
         return tuple(mean), covariance
 
     @_equation("EQ-SUR-GPX-005")
-    @_source("REF-RASMUSSEN-WILLIAMS-2006", where="Chapter 9", relation="background")
+    @_source(
+        "REF-RASMUSSEN-WILLIAMS-2006",
+        where="Section 9.4",
+        review="locator_checked",
+        relation="background",
+        note=(
+            "Locator read in the archived open-access copy (gaussianprocess.org). "
+            "Earlier locator: Chapter 9."
+        ),
+    )
     def predict_with_variance(self, x: Sequence[float]) -> tuple[float, float]:
         """Return the posterior mean and variance of ``f(x)``.
 
@@ -2360,14 +2850,23 @@ class DerivativeGaussianProcess:
             [EQ-SUR-GPX-005].
 
         References:
-            [REF-RASMUSSEN-WILLIAMS-2006, Chapter 9].
+            [REF-RASMUSSEN-WILLIAMS-2006, Section 9.4].
 
         """
         mean, covariance = self._joint_prediction(as_vector(x, name="x"))
         return mean[0], max(covariance[0][0], 0.0)
 
     @_equation("EQ-SUR-GPX-005")
-    @_source("REF-RASMUSSEN-WILLIAMS-2006", where="Chapter 9", relation="background")
+    @_source(
+        "REF-RASMUSSEN-WILLIAMS-2006",
+        where="Section 9.4",
+        review="locator_checked",
+        relation="background",
+        note=(
+            "Locator read in the archived open-access copy (gaussianprocess.org). "
+            "Earlier locator: Chapter 9."
+        ),
+    )
     def predict_gradient(self, x: Sequence[float]) -> GradientPrediction:
         """Return the posterior mean and covariance of ``grad f(x)``.
 
@@ -2384,7 +2883,7 @@ class DerivativeGaussianProcess:
             [EQ-SUR-GPX-005].
 
         References:
-            [REF-RASMUSSEN-WILLIAMS-2006, Chapter 9].
+            [REF-RASMUSSEN-WILLIAMS-2006, Section 9.4].
 
         """
         mean, covariance = self._joint_prediction(as_vector(x, name="x"))
@@ -2407,6 +2906,9 @@ class DerivativeGaussianProcess:
     ),
 )
 @_source("REF-SOLAK-ETAL-2002", where=None, relation="background")
+@_scientific_method(
+    "uncertis.fit_derivative_gp", operation="uq.surrogate.gaussian_process_fit"
+)
 def fit_derivative_gp(
     points: Sequence[Sequence[float]],
     values: Sequence[float],
@@ -2981,6 +3483,9 @@ class SparseGaussianProcess:
 @_source("REF-QUINONERO-CANDELA-RASMUSSEN-2005", where=None, relation="background")
 @_source("REF-SNELSON-GHAHRAMANI-2006", where=None, relation="background")
 @_source("REF-TITSIAS-2009", where=None, relation="background")
+@_scientific_method(
+    "uncertis.fit_sparse_gp", operation="uq.surrogate.gaussian_process_fit"
+)
 def fit_sparse_gp(
     points: Sequence[Sequence[float]],
     values: Sequence[float],
@@ -3585,7 +4090,16 @@ def _coregionalization(w: Sequence[Sequence[float]], kappa: Sequence[float]) -> 
 
 @_equation("EQ-SUR-GPX-012")
 @_source("REF-ALVAREZ-ROSASCO-LAWRENCE-2012", where=None, relation="background")
-@_source("REF-RASMUSSEN-WILLIAMS-2006", where="Section 5.4", relation="background")
+@_source(
+    "REF-RASMUSSEN-WILLIAMS-2006",
+    where="Section 5.4, Eq. (5.9)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Locator read in the archived open-access copy (gaussianprocess.org). Earlier "
+        "locator: Section 5.4."
+    ),
+)
 def _lmc_marginal(
     theta: Sequence[float],
     kernels: Sequence[Kernel],
@@ -3904,6 +4418,9 @@ class MultiOutputGaussianProcess:
         "Supports latent-output linear combinations and the Gaussian "
         "marginal-likelihood objective. The ICM parameter optimizer is local."
     ),
+)
+@_scientific_method(
+    "uncertis.fit_multi_output_gp", operation="uq.surrogate.gaussian_process_fit"
 )
 def fit_multi_output_gp(
     inputs: Sequence[Sequence[Sequence[float]]],
@@ -4246,7 +4763,16 @@ class LinearDifferentialOperator:
 
 
 @_equation("EQ-SUR-GPX-013")
-@_source("REF-RASMUSSEN-WILLIAMS-2006", where="Chapter 4", relation="background")
+@_source(
+    "REF-RASMUSSEN-WILLIAMS-2006",
+    where="Section 4.2.1, Eq. (4.9)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Locator read in the archived open-access copy (gaussianprocess.org). Earlier "
+        "locator: Chapter 4."
+    ),
+)
 def _se_derivative(order: int, delta: float, scale: float, variance: float) -> float:
     """Return ``d^m/dDelta^m [s2 exp(-Delta^2/(2 ell^2))]`` for ``m = order``.
 
@@ -4257,7 +4783,7 @@ def _se_derivative(order: int, delta: float, scale: float, variance: float) -> f
         [EQ-SUR-GPX-013].
 
     References:
-        [REF-RASMUSSEN-WILLIAMS-2006, Chapter 4].
+        [REF-RASMUSSEN-WILLIAMS-2006, Section 4.2.1, Eq. (4.9)].
 
     """
     t = delta / scale
@@ -4285,6 +4811,9 @@ def _se_derivative(order: int, delta: float, scale: float, variance: float) -> f
     review="equation_read",
     relation="background",
     note="Locator read in the archived arXiv copy.",
+)
+@_scientific_method(
+    "uncertis.operator_covariances", operation="uq.surrogate.linear_operator_covariance"
 )
 def operator_covariances(
     operator: LinearDifferentialOperator,
@@ -4580,6 +5109,9 @@ def _operator_matrix(
     review="equation_read",
     relation="background",
     note="Locator read in the archived arXiv copy.",
+)
+@_scientific_method(
+    "uncertis.fit_operator_gp", operation="uq.surrogate.gaussian_process_fit"
 )
 def fit_operator_gp(
     operator: LinearDifferentialOperator,

@@ -221,6 +221,9 @@ def _log_abs_diagonal(upper: Sequence[Sequence[float]]) -> float:
 @_source("REF-GOLUB-HEATH-WAHBA-1979", where=None, relation="background")
 @_source("REF-HUTCHINSON-1989", where=None, relation="background")
 @_source("REF-VOGEL-2002", where=None, relation="background")
+@_scientific_method(
+    "uncertis.regularization_path", operation="inverse.linear.regularization_sweep"
+)
 def regularization_path(
     problem: LinearInverseProblem,
     regularizations: Sequence[float],
@@ -794,6 +797,10 @@ def _median(values: Sequence[float]) -> float:
     ),
 )
 @_source("REF-VOGEL-2002", where=None, relation="background")
+@_scientific_method(
+    "uncertis.selection_rule_study",
+    operation="inverse.linear.selection_rule_comparison",
+)
 def selection_rule_study(
     families: Mapping[str, Callable[[int], _StudyCase]],
     seeds: Sequence[int],

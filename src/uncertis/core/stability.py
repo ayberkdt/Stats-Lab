@@ -22,6 +22,7 @@ from collections.abc import Callable, Mapping
 from types import MappingProxyType
 from typing import Literal, ParamSpec, TypeVar
 
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 
 Stability = Literal["stable", "provisional", "experimental"]
@@ -168,6 +169,9 @@ keeps its own label. Keys are dotted names without the ``uncertis.`` prefix.
     where="docs/references.md#ref-uncertis-api",
     relation="background",
 )
+@_scientific_method(
+    "uncertis.package_stability", operation="core.stability.package_label"
+)
 def package_stability(name: str) -> Stability:
     """Return the stability label of a package or of a labelled module.
 
@@ -205,6 +209,7 @@ def package_stability(name: str) -> Stability:
     where="docs/references.md#ref-uncertis-api",
     relation="background",
 )
+@_scientific_method("uncertis.deprecated", operation="core.api.deprecation_notice")
 def deprecated(
     *, since: str, removal: str, alternative: str | None = None
 ) -> Callable[[Callable[_P, _R]], Callable[_P, _R]]:

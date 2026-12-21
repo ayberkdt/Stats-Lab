@@ -34,6 +34,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass, field
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core._checks import count_at_least as _require_count
 from uncertis.core._checks import positive_real as _require_positive
@@ -314,6 +315,9 @@ def _extra_points(
     review="equation_read",
     relation="background",
     note="Locator read in the archived open-access copy (hal.science).",
+)
+@_scientific_method(
+    "uncertis.ak_mcs", operation="engineering.reliability.failure_probability"
 )
 def ak_mcs(
     limit_state: ModelLimitState,

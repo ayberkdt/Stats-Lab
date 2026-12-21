@@ -423,6 +423,9 @@ def _strong_rows(
 
 
 @_equation("EQ-LINALG-AMG-001")
+@_scientific_method(
+    "uncertis.amg_strength_of_connection", operation="numerics.linalg.amg_coarsening"
+)
 def amg_strength_of_connection(
     matrix: CSRMatrix | CSCMatrix, strength_threshold: float = 0.08
 ) -> tuple[tuple[int, ...], ...]:
@@ -516,6 +519,9 @@ def _aggregate(
 
 
 @_equation("EQ-LINALG-AMG-001")
+@_scientific_method(
+    "uncertis.amg_aggregate", operation="numerics.linalg.amg_coarsening"
+)
 def amg_aggregate(
     matrix: CSRMatrix | CSCMatrix,
     strong: Sequence[Sequence[int]] | None = None,

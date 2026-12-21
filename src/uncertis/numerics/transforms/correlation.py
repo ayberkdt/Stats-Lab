@@ -50,6 +50,7 @@ from collections.abc import Sequence
 from typing import Any
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.numerics.transforms.convolution import (
     _as_complex,
@@ -111,6 +112,9 @@ def _check_max_lag(max_lag: object, limit: int) -> int:
 
 
 @_equation("EQ-NUM-CORR-001")
+@_scientific_method(
+    "uncertis.correlation_lags", operation="numerics.transforms.correlation_lag_range"
+)
 def correlation_lags(
     first_length: int, second_length: int | None = None, *, max_lag: int | None = None
 ) -> range:
@@ -188,6 +192,9 @@ def _choose(
 
 @_equation("EQ-NUM-CONV-005")
 @_equation("EQ-NUM-CORR-003")
+@_scientific_method(
+    "uncertis.correlation_method", operation="numerics.transforms.correlation_route"
+)
 def correlation_method(
     first_length: int,
     second_length: int | None = None,
@@ -487,6 +494,10 @@ def _correlate(
 @_equation("EQ-NUM-CORR-001")
 @_equation("EQ-NUM-CORR-002")
 @_source("REF-STOCKHAM-1966", where=None, relation="background")
+@_scientific_method(
+    "uncertis.cross_correlation",
+    operation="numerics.transforms.sample_cross_correlation",
+)
 def cross_correlation(
     x: Sequence[complex],
     y: Sequence[complex],
@@ -537,6 +548,9 @@ def cross_correlation(
 
 @_equation("EQ-NUM-CORR-001")
 @_equation("EQ-NUM-CORR-003")
+@_scientific_method(
+    "uncertis.autocorrelation", operation="numerics.transforms.sample_correlation"
+)
 def autocorrelation(
     x: Sequence[complex],
     *,
@@ -584,6 +598,9 @@ def autocorrelation(
 @_equation("EQ-NUM-CORR-001")
 @_equation("EQ-NUM-CORR-002")
 @_source("REF-BROCKWELL-DAVIS-2016", where=None, relation="background")
+@_scientific_method(
+    "uncertis.cross_covariance", operation="numerics.transforms.sample_cross_covariance"
+)
 def cross_covariance(
     x: Sequence[complex],
     y: Sequence[complex],
@@ -636,6 +653,9 @@ def cross_covariance(
 @_equation("EQ-NUM-CORR-003")
 @_source("REF-BROCKWELL-DAVIS-2016", where=None, relation="background")
 @_source("REF-PERCIVAL-WALDEN-1993", where=None, relation="background")
+@_scientific_method(
+    "uncertis.autocovariance", operation="numerics.transforms.sample_autocovariance"
+)
 def autocovariance(
     x: Sequence[complex],
     *,

@@ -616,6 +616,10 @@ def split_plot_egc_exchange(
         "warm-start single-design E/G/c search is a separate implementation."
     ),
 )
+@_scientific_method(
+    "uncertis.split_plot_egc_improve",
+    operation="measurement.design.coordinate_exchange",
+)
 def split_plot_egc_improve(
     plots: Plots,
     n_hard: int,

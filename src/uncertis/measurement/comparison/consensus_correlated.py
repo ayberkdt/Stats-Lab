@@ -210,6 +210,9 @@ class CorrelatedConsensus:
 @_equation("EQ-MEAS-ILC-001")
 @_equation("EQ-MEAS-MSA-033")
 @_equation("EQ-MEAS-MSA-034")
+@_scientific_method(
+    "uncertis.correlated_consensus", operation="measurement.comparison.consensus_value"
+)
 def correlated_consensus(
     x: Sequence[float],
     u: Sequence[float],

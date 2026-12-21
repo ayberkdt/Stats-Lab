@@ -439,6 +439,10 @@ class MultivariateKernelDensity:
 @_equation("EQ-STAT-KDE-006")
 @_source("REF-DUIN-1976", where=None, relation="background")
 @_source("REF-SILVERMAN-1986", where="Section 3.4", relation="background")
+@_scientific_method(
+    "uncertis.multivariate_kde_loo_log_likelihood",
+    operation="stats.kde.bandwidth_criterion",
+)
 def multivariate_kde_loo_log_likelihood(
     points: Iterable[Sequence[float]], factor: float, *, leave_one_out: bool = True
 ) -> float:
@@ -543,6 +547,9 @@ def _whitened_rows(
 @_source("REF-DUIN-1976", where=None, relation="background")
 @_source("REF-SCOTT-2015", where=None, relation="background")
 @_source("REF-SILVERMAN-1986", where="Chapter 4", relation="background")
+@_scientific_method(
+    "uncertis.gaussian_kde_multivariate", operation="stats.kde.density_estimate"
+)
 def gaussian_kde_multivariate(
     points: Iterable[Sequence[float]],
     *,

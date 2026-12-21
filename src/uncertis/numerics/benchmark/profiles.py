@@ -29,7 +29,13 @@ Cost = float | int | None
 
 
 @_equation("EQ-NUM-PROFILE-001")
-@_source("REF-DOLAN-MORE-2002", where="Section 2", relation="background")
+@_source(
+    "REF-DOLAN-MORE-2002",
+    where="Section 2",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def _failure(value: Cost) -> bool:
     """Return whether a cost entry marks a failure.
 
@@ -104,7 +110,13 @@ def _cost_table(
 
 
 @_equation("EQ-NUM-PROFILE-001")
-@_source("REF-DOLAN-MORE-2002", where="Section 2", relation="background")
+@_source(
+    "REF-DOLAN-MORE-2002",
+    where="Section 2",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 @_scientific_method(
     "uncertis.performance_ratios", operation="numerics.benchmark.performance_profile"
 )
@@ -190,7 +202,13 @@ def _required_count(fraction: float, problems: int) -> int:
 
 
 @_equation("EQ-NUM-PROFILE-002")
-@_source("REF-DOLAN-MORE-2002", where="Section 2", relation="background")
+@_source(
+    "REF-DOLAN-MORE-2002",
+    where="Section 2",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def _step_value(sorted_values: Sequence[float], threshold: float, total: int) -> float:
     """Return the fraction of sorted values at or below ``threshold``.
 
@@ -210,7 +228,13 @@ def _step_value(sorted_values: Sequence[float], threshold: float, total: int) ->
 
 
 @_equation("EQ-NUM-PROFILE-002")
-@_source("REF-DOLAN-MORE-2002", where="Section 2", relation="background")
+@_source(
+    "REF-DOLAN-MORE-2002",
+    where="Section 2",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def _breakpoints(
     sorted_values: Sequence[float], total: int
 ) -> tuple[tuple[float, float], ...]:
@@ -290,7 +314,13 @@ class PerformanceProfile:
         return max(finite, default=1.0)
 
     @_equation("EQ-NUM-PROFILE-002")
-    @_source("REF-DOLAN-MORE-2002", where="Section 2", relation="background")
+    @_source(
+        "REF-DOLAN-MORE-2002",
+        where="Section 2",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived arXiv copy.",
+    )
     def value(self, solver: str, tau: float) -> float:
         """Return ``rho_s(tau)``, the fraction of problems with ``r <= tau``.
 
@@ -314,7 +344,13 @@ class PerformanceProfile:
         return _step_value(self._sorted(solver), tau, self.problems)
 
     @_equation("EQ-NUM-PROFILE-002")
-    @_source("REF-DOLAN-MORE-2002", where="Section 2", relation="background")
+    @_source(
+        "REF-DOLAN-MORE-2002",
+        where="Section 2",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived arXiv copy.",
+    )
     def wins(self, solver: str) -> float:
         """Return ``rho_s(1)``: the fraction of problems the solver is best on.
 
@@ -336,7 +372,13 @@ class PerformanceProfile:
         return self.value(solver, 1.0)
 
     @_equation("EQ-NUM-PROFILE-002")
-    @_source("REF-DOLAN-MORE-2002", where="Section 2", relation="background")
+    @_source(
+        "REF-DOLAN-MORE-2002",
+        where="Section 2",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived arXiv copy.",
+    )
     def solved_fraction(self, solver: str) -> float:
         """Return ``rho_s*``, the fraction of problems the solver solves at all.
 
@@ -425,7 +467,13 @@ class PerformanceProfile:
         return total / (self.problems * span)
 
     @_equation("EQ-NUM-PROFILE-002")
-    @_source("REF-DOLAN-MORE-2002", where="Section 2", relation="background")
+    @_source(
+        "REF-DOLAN-MORE-2002",
+        where="Section 2",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived arXiv copy.",
+    )
     def breakpoints(self, solver: str) -> tuple[tuple[float, float], ...]:
         """Return the jumps ``(tau, rho_s(tau))`` of the step profile.
 
@@ -450,7 +498,16 @@ class PerformanceProfile:
 
 @_equation("EQ-NUM-PROFILE-001")
 @_equation("EQ-NUM-PROFILE-002")
-@_source("REF-DOLAN-MORE-2002", where="Section 2", relation="background")
+@_source(
+    "REF-DOLAN-MORE-2002",
+    where="Section 2",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
+@_scientific_method(
+    "uncertis.performance_profile", operation="numerics.benchmark.solver_comparison"
+)
 def performance_profile(costs: Mapping[str, Sequence[Cost]]) -> PerformanceProfile:
     """Build Dolan-Moré performance profiles from a cost table.
 

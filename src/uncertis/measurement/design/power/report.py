@@ -22,6 +22,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis.measurement.design.power.spending_cost import SimulatedPower
 
 __all__ = [
@@ -231,6 +232,9 @@ class PlanningReport:
 
 
 @_equation("EQ-MEAS-PLAN-010")
+@_scientific_method(
+    "uncertis.build_planning_report", operation="measurement.design.planning_report"
+)
 def build_planning_report(
     title: str,
     objective: str,

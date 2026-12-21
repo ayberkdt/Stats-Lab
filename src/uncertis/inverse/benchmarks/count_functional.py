@@ -466,6 +466,9 @@ def _uniform_start(operator: LinearOperator, counts: Vector) -> Vector:
 @_source("REF-LUCY-1974", where=None, relation="background")
 @_source("REF-RICHARDSON-1972", where=None, relation="background")
 @_source("REF-SHEPP-VARDI-1982", where=None, relation="background")
+@_scientific_method(
+    "uncertis.poisson_em", operation="inverse.count_data.maximum_likelihood"
+)
 def poisson_em(
     operator: LinearOperator | Sequence[Sequence[float]],
     counts: Sequence[float],
@@ -785,6 +788,10 @@ _POSITIVITY_BLURRED = (
 @_equation("EQ-INV-BENCH3-001")
 @_equation("EQ-INV-BENCH3-002")
 @_source("REF-MCCULLAGH-NELDER-1989", where=None, relation="background")
+@_scientific_method(
+    "uncertis.poisson_scalar_benchmark",
+    operation="inverse.benchmark.instance_construction",
+)
 def poisson_scalar_benchmark(
     intensity: float = 4.0,
     exposure: float = 5.0,
@@ -1124,7 +1131,7 @@ def _matrix_rows(matrix: Sequence[Sequence[float]], name: str) -> Matrix:
 @_source(
     "REF-KAIPIO-SOMERSALO-2007",
     where="Section 3, Eq. (11)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note="Locator read in the archived open-access copy (doi.org).",
 )
@@ -1377,6 +1384,9 @@ def _ar1_covariance(n: int, sd: float, correlation: float) -> Matrix:
         "discrepancy, with a signal variance factor in the benchmark."
     ),
 )
+@_scientific_method(
+    "uncertis.discrepancy_benchmark", operation="inverse.benchmark.generate_problem"
+)
 def discrepancy_benchmark(
     size: int = 24,
     *,
@@ -1554,6 +1564,9 @@ class CoverageStudy:
 @_equation("EQ-INV-BENCH3-007")
 @_source("REF-BRYNJARSDOTTIR-OHAGAN-2014", where=None, relation="background")
 @_source("REF-KENNEDY-OHAGAN-2001", where=None, relation="background")
+@_scientific_method(
+    "uncertis.discrepancy_coverage_study", operation="inverse.benchmark.coverage_study"
+)
 def discrepancy_coverage_study(
     seeds: Sequence[int] = COVERAGE_SEEDS_QUICK,
     *,
@@ -1681,6 +1694,9 @@ _PROFILE_NAMES = ("smooth", "bump")
         "selectable benchmark kernel shapes are locally specified."
     ),
 )
+@_scientific_method(
+    "uncertis.fredholm_kernel", operation="inverse.operator.fredholm_kernel_definition"
+)
 def fredholm_kernel(
     name: str, *, width: float = 0.1
 ) -> Callable[[float, float], float]:
@@ -1715,6 +1731,9 @@ def fredholm_kernel(
 
 
 @_equation("EQ-INV-BENCH3-008")
+@_scientific_method(
+    "uncertis.functional_truth_profile", operation="inverse.benchmark.truth_profile"
+)
 def functional_truth_profile(name: str) -> Callable[[float], float]:
     """Return the analytic truth ``f(t)`` of the F01 benchmark.
 
@@ -1887,6 +1906,9 @@ def _kernel_times(
         "Gives the first-kind Fredholm problem and its matrix discretization. "
         "Local-average targets and seeded benchmark values are local."
     ),
+)
+@_scientific_method(
+    "uncertis.functional_benchmark", operation="inverse.benchmark.generate_problem"
 )
 def functional_benchmark(
     size: int = 32,
@@ -2096,6 +2118,10 @@ class FunctionalAnalysis:
         "Gives the truncated spectral inverse. The functional averaging kernel "
         "and resolution trade-off are separate."
     ),
+)
+@_scientific_method(
+    "uncertis.functional_analysis",
+    operation="inverse.functional.truncated_svd_estimate",
 )
 def functional_analysis(
     problem: FunctionalBenchmark,

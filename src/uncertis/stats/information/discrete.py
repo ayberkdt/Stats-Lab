@@ -172,6 +172,7 @@ def _plogp_sum(values: Iterable[float]) -> float:
 
 @_equation("EQ-INFO-H-001")
 @_source("REF-COVER-THOMAS-2006", where="Section 2.1", relation="background")
+@_scientific_method("uncertis.entropy", operation="stats.information.discrete_entropy")
 def entropy(pmf: Iterable[object], *, unit: InformationUnit = "nats") -> float:
     """Return the Shannon entropy ``H(X) = -sum p log p``.
 

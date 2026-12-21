@@ -140,6 +140,10 @@ def _binomial_lower_tail(n: int, p: float, k: int) -> float:
 
 @_equation("EQ-REL-SCENARIO-001")
 @_source("REF-CAMPI-GARATTI-2008", where="Theorem 2.4", relation="background")
+@_scientific_method(
+    "uncertis.scenario_confidence",
+    operation="engineering.reliability.scenario_guarantee",
+)
 def scenario_confidence(
     sample_size: int, decision_dimension: int, violation_level: float
 ) -> float:
@@ -179,6 +183,10 @@ def scenario_confidence(
 
 @_equation("EQ-REL-SCENARIO-001")
 @_source("REF-CAMPI-GARATTI-2008", where="Theorem 2.4", relation="background")
+@_scientific_method(
+    "uncertis.scenario_violation_bound",
+    operation="engineering.reliability.scenario_guarantee",
+)
 def scenario_violation_bound(
     sample_size: int, decision_dimension: int, confidence: float
 ) -> float:
@@ -313,6 +321,10 @@ def scenario_sample_size(
 
 @_equation("EQ-REL-SCENARIO-003")
 @_source("REF-CAMPI-GARATTI-2018", where="Theorem 2", relation="background")
+@_scientific_method(
+    "uncertis.scenario_posterior_violation_bound",
+    operation="engineering.reliability.scenario_guarantee",
+)
 def scenario_posterior_violation_bound(
     sample_size: int,
     support_constraints: int,
@@ -435,6 +447,10 @@ class ViolationCertificate:
         "binomial violation rate."
     ),
 )
+@_scientific_method(
+    "uncertis.certify_violation_frequency",
+    operation="engineering.reliability.violation_certification",
+)
 def certify_violation_frequency(
     violations: int, samples: int, *, confidence: float = 0.95
 ) -> ViolationCertificate:
@@ -516,6 +532,10 @@ def _worst(value: float | Sequence[float]) -> float:
         "design. Independent validation draws and design selection are "
         "separate."
     ),
+)
+@_scientific_method(
+    "uncertis.certify_design",
+    operation="engineering.reliability.violation_certification",
 )
 def certify_design(
     design: Sequence[float],
@@ -625,6 +645,10 @@ class ChanceConstrainedResult:
 )
 @_source("REF-LUEDTKE-AHMED-2008", where="Section 2", relation="background")
 @_source("REF-NEMIROVSKI-SHAPIRO-2006", where=None, relation="background")
+@_scientific_method(
+    "uncertis.solve_chance_constrained",
+    operation="engineering.reliability.chance_constrained_design",
+)
 def solve_chance_constrained(
     objective: Callable[[Vector], float],
     constraint: ConstraintFunction,
@@ -838,6 +862,10 @@ def _quadratic_form(x: Vector, covariance: Matrix) -> float:
 
 @_equation("EQ-REL-CHANCE-NORMAL-001")
 @_source("REF-NEMIROVSKI-SHAPIRO-2006", where=None, relation="background")
+@_scientific_method(
+    "uncertis.normal_linear_chance_margin",
+    operation="engineering.reliability.normal_chance_constraint",
+)
 def normal_linear_chance_margin(
     x: Sequence[float],
     mean: Sequence[float],
@@ -892,6 +920,10 @@ def normal_linear_chance_margin(
 
 @_equation("EQ-REL-CHANCE-NORMAL-001")
 @_source("REF-NEMIROVSKI-SHAPIRO-2006", where=None, relation="background")
+@_scientific_method(
+    "uncertis.normal_linear_violation_probability",
+    operation="engineering.reliability.normal_chance_constraint",
+)
 def normal_linear_violation_probability(
     x: Sequence[float], mean: Sequence[float], covariance: Matrix, bound: float
 ) -> float:

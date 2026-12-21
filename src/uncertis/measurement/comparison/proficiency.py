@@ -278,6 +278,10 @@ class PerformanceScore:
 
 
 @_equation("EQ-MEAS-PT-002")
+@_scientific_method(
+    "uncertis.classify_score",
+    operation="measurement.comparison.performance_score_decision",
+)
 def classify_score(
     score: float, *, warning: float = 2.0, action: float = 3.0
 ) -> Decision:
@@ -352,6 +356,9 @@ def _score(
 
 @_equation("EQ-MEAS-PT-002")
 @_source("REF-ISO-13528-2022", where=None, relation="background")
+@_scientific_method(
+    "uncertis.z_score", operation="measurement.comparison.performance_score"
+)
 def z_score(
     x: float,
     x_pt: float,
@@ -390,6 +397,9 @@ def z_score(
 
 @_equation("EQ-MEAS-PT-002")
 @_source("REF-ISO-13528-2022", where=None, relation="background")
+@_scientific_method(
+    "uncertis.z_prime_score", operation="measurement.comparison.performance_score"
+)
 def z_prime_score(
     x: float,
     x_pt: float,
@@ -433,6 +443,9 @@ def z_prime_score(
 
 @_equation("EQ-MEAS-PT-002")
 @_source("REF-ISO-13528-2022", where=None, relation="background")
+@_scientific_method(
+    "uncertis.zeta_score", operation="measurement.comparison.performance_score"
+)
 def zeta_score(
     x: float,
     u_x: float,
@@ -853,6 +866,10 @@ class RepeatedBlandAltman:
 
 @_equation("EQ-MEAS-PT-006")
 @_source("REF-BLAND-ALTMAN-2007", where=None, relation="background")
+@_scientific_method(
+    "uncertis.repeated_bland_altman",
+    operation="measurement.comparison.limits_of_agreement",
+)
 def repeated_bland_altman(
     subjects: Sequence[tuple[Sequence[float], Sequence[float]]],
     *,

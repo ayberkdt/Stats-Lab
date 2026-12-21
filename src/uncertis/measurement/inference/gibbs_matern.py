@@ -159,6 +159,10 @@ def gibbs_matern_correlation(
 
 @_equation("EQ-MEAS-FUS-062")
 @_equation("EQ-MEAS-FUS-112")
+@_scientific_method(
+    "uncertis.gibbs_matern_covariance",
+    operation="measurement.inference.correlated_error_covariance",
+)
 def gibbs_matern_covariance(
     standard_deviations: Sequence[float],
     positions: Sequence[float | Sequence[float]],

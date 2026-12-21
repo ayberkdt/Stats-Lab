@@ -131,7 +131,9 @@ class SequentialStoppingResult:
 @_source(
     "REF-WAUDBY-SMITH-RAMDAS-2024",
     where="Equations (11) to (16) and Remark 1",
+    review="locator_checked",
     relation="background",
+    note="Locator read in the archived arXiv copy.",
 )
 def _sequence(unit: list[float], alpha: float, method: str) -> BettingSequence:
     """Return the existing confidence sequence of the chosen family.

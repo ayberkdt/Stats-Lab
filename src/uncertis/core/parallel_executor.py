@@ -506,6 +506,9 @@ def block_ranges(n_samples: int, block_size: int) -> tuple[tuple[int, int], ...]
 @_equation("EQ-RNG-BLOCK-001")
 @_equation("EQ-RNG-SPLITMIX-001")
 @_source("REF-STEELE-LEA-FLOOD-2014", where=None, relation="background")
+@_scientific_method(
+    "uncertis.block_seed", operation="core.parallel.block_random_stream"
+)
 def block_seed(root_seed: int, block_index: int) -> int:
     """Return the seed of logical block ``block_index``.
 
@@ -536,6 +539,9 @@ def block_seed(root_seed: int, block_index: int) -> int:
 @_equation("EQ-RNG-BLOCK-001")
 @_equation("EQ-RNG-SPLITMIX-001")
 @_source("REF-STEELE-LEA-FLOOD-2014", where=None, relation="background")
+@_scientific_method(
+    "uncertis.block_stream", operation="core.parallel.block_random_stream"
+)
 def block_stream(root_seed: int, block_index: int) -> RandomStream:
     """Return the random stream of logical block ``block_index``.
 
@@ -1314,6 +1320,9 @@ def _adopt_temp(path: Path, header: dict[str, Any], n_blocks: int) -> str | None
 
 
 @_equation("EQ-RNG-BLOCK-001")
+@_scientific_method(
+    "uncertis.checkpoint_status", operation="core.parallel.checkpoint_inspection"
+)
 def checkpoint_status(path: str | os.PathLike[str]) -> CheckpointStatus:
     """Report what a checkpoint holds, without running or changing anything.
 
@@ -1560,6 +1569,9 @@ def _check_task_for_process(task: Callable[[int, RandomStream], Any]) -> None:
 @_equation("EQ-RNG-BLOCK-001")
 @_equation("EQ-RNG-SPLITMIX-001")
 @_source("REF-STEELE-LEA-FLOOD-2014", where=None, relation="background")
+@_scientific_method(
+    "uncertis.run_blocks", operation="core.parallel.checkpointed_block_run"
+)
 def run_blocks(
     task: Callable[[int, RandomStream], Any],
     n_blocks: int,

@@ -70,7 +70,13 @@ def strict_kinks_active() -> bool:
     return _STRICT_KINKS.get()
 
 
-@_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 14", relation="background")
+@_source(
+    "REF-GRIEWANK-WALTHER-2008",
+    where="Chapter 14",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived copy saved by hand.",
+)
 def kink_refusal(operation: str, point: object) -> NonDifferentiableError:
     """Return the error raised by a kink primitive under the strict policy.
 

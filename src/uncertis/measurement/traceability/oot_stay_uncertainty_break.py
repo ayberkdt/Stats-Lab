@@ -436,6 +436,10 @@ class StayProbabilityUncertainty:
 
 @_equation("EQ-MEAS-TRC-100")
 @_equation("EQ-MEAS-TRC-101")
+@_scientific_method(
+    "uncertis.stay_probability_uncertainty",
+    operation="stats.reliability.stay_probability",
+)
 def stay_probability_uncertainty(
     histories: Sequence[DriftHistory],
     fit: NoisyBrownianFit,
@@ -967,6 +971,9 @@ def _two_piece_fit(
 
 @_equation("EQ-MEAS-TRC-092")
 @_equation("EQ-MEAS-TRC-102")
+@_scientific_method(
+    "uncertis.fit_at_break_time", operation="stats.estimation.piecewise_drift_fit"
+)
 def fit_at_break_time(
     histories: Sequence[DriftHistory],
     break_time: float,
@@ -1154,6 +1161,9 @@ def _scan(
 
 
 @_equation("EQ-MEAS-TRC-102")
+@_scientific_method(
+    "uncertis.fit_break_time", operation="stats.estimation.change_point_location"
+)
 def fit_break_time(
     histories: Sequence[DriftHistory],
     *,

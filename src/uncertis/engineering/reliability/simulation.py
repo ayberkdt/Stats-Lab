@@ -163,6 +163,10 @@ class ModelMonteCarloResult:
     review="locator_checked",
     relation="background",
 )
+@_scientific_method(
+    "uncertis.model_monte_carlo",
+    operation="engineering.reliability.failure_probability",
+)
 def model_monte_carlo(
     limit_state: ModelLimitState,
     samples: int,

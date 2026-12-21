@@ -226,6 +226,9 @@ class CostModel:
 
 
 @_equation("EQ-INV-MFX-001")
+@_scientific_method(
+    "uncertis.declare_cost_model", operation="inverse.nonlinear.cost_model_declaration"
+)
 def declare_cost_model(
     coarse_cost: float, fine_cost: float, *, note: str = "declared by the caller"
 ) -> CostModel:
@@ -258,6 +261,9 @@ def declare_cost_model(
 
 
 @_equation("EQ-INV-MFX-001")
+@_scientific_method(
+    "uncertis.measure_cost_model", operation="inverse.nonlinear.cost_model_measurement"
+)
 def measure_cost_model(
     fine: Callable[[Sequence[float]], object],
     coarse: Callable[[Sequence[float]], object],
@@ -441,6 +447,10 @@ class CostReport:
 @_equation("EQ-INV-MFX-001")
 @_equation("EQ-INV-MFX-002")
 @_source("REF-CHRISTEN-FOX-2005", where=None, relation="background")
+@_scientific_method(
+    "uncertis.delayed_acceptance_cost",
+    operation="inverse.nonlinear.multifidelity_cost_report",
+)
 def delayed_acceptance_cost(
     result: DelayedAcceptanceResult,
     model: CostModel,
@@ -760,6 +770,10 @@ def _distance(a: Vector, b: Vector) -> float:
 
 
 @_equation("EQ-INV-MFX-006")
+@_scientific_method(
+    "uncertis.extrapolation_report",
+    operation="inverse.nonlinear.extrapolation_flagging",
+)
 def extrapolation_report(
     design: Sequence[Sequence[float]],
     points: Sequence[Sequence[float]],
@@ -1088,6 +1102,10 @@ def _trapezoid_weights(axis: Sequence[float]) -> list[float]:
 
 
 @_equation("EQ-INV-MFX-007")
+@_scientific_method(
+    "uncertis.grid_posterior_error",
+    operation="inverse.nonlinear.posterior_grid_comparison",
+)
 def grid_posterior_error(
     log_exact: LogFunction,
     log_surrogate: LogFunction,
@@ -1756,6 +1774,10 @@ def _warm_evaluations(result: GaussNewtonResult, derivative_cost: float) -> floa
         "coarse-to-fine schedule and transfer are separate."
     ),
 )
+@_scientific_method(
+    "uncertis.coarse_to_fine_warm_start",
+    operation="inverse.nonlinear.multilevel_least_squares",
+)
 def coarse_to_fine_warm_start(
     models: Sequence[DifferentiableForward],
     prolongations: Sequence[Prolongation],
@@ -2117,6 +2139,10 @@ def _summary(values: Sequence[float]) -> tuple[float, float, float]:
         "the held-out cross-fidelity derivative error procedure."
     ),
 )
+@_scientific_method(
+    "uncertis.validate_sensitivities",
+    operation="inverse.nonlinear.surrogate_sensitivity_check",
+)
 def validate_sensitivities(
     fine: DifferentiableForward,
     approximate: DifferentiableForward,
@@ -2337,6 +2363,10 @@ def validate_sensitivities(
 
 @_equation("EQ-INV-GN-002")
 @_equation("EQ-INV-MFX-012")
+@_scientific_method(
+    "uncertis.surrogate_mean_forward",
+    operation="inverse.nonlinear.surrogate_forward_model",
+)
 def surrogate_mean_forward(
     surrogate: PredictiveSurrogate,
     input_dimension: int,

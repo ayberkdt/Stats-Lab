@@ -230,6 +230,9 @@ def greatest_convex_minorant(values: Sequence[float]) -> list[float]:
     ),
     relation="background",
 )
+@_scientific_method(
+    "uncertis.initial_sequence_estimates", operation="stats.mcmc.asymptotic_variance"
+)
 def initial_sequence_estimates(chain: Sequence[float]) -> InitialSequence:
     """Return the positive, monotone and convex sequence variance estimates.
 
@@ -312,7 +315,13 @@ def initial_sequence_estimates(chain: Sequence[float]) -> InitialSequence:
 
 
 @_equation("EQ-MEAS-FUS-051")
-@_source("REF-TALTS-ETAL-2018", where="Section 5.1", relation="background")
+@_source(
+    "REF-TALTS-ETAL-2018",
+    where="Section 5.1",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def _min_indicator_ess(chain: Sequence[float], quantiles: int, method: str) -> float:
     """Return the smallest effective size over the quantile indicators.
 

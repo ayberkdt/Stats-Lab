@@ -7,6 +7,7 @@ from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import coerce_finite_sample
 from uncertis.core.validation import require_finite_real
@@ -115,6 +116,10 @@ class GaussianObservationModel:
 
     @_equation("EQ-INV-RESID-001")
     @_source("REF-SMITH-UQ-2024", where="Chapter 8", relation="background")
+    @_scientific_method(
+        "uncertis.gaussian_observation_model.residuals",
+        operation="inverse.observation.calibration_residuals",
+    )
     def residuals(
         self, forward_model: ForwardResponse, parameters: Iterable[object]
     ) -> tuple[float, ...]:
@@ -135,7 +140,13 @@ class GaussianObservationModel:
 
     @_equation("EQ-BAYES-LIKE-001")
     @_equation("EQ-INV-OBS-001")
-    @_source("REF-GELMAN-ETAL-2013", where="Section 3.2", relation="background")
+    @_source(
+        "REF-GELMAN-ETAL-2013",
+        where="Section 3.2",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (sites.stat.columbia.edu).",
+    )
     def log_likelihood(
         self, forward_model: ForwardResponse, parameters: Iterable[object]
     ) -> float:

@@ -49,6 +49,10 @@ _RIGHT_CROSSING = 0.8
 @_equation("EQ-INF-GOF-AD-002")
 @_source("REF-ANDERSON-DARLING-1952", where=None, relation="background")
 @_source("REF-MARSAGLIA-MARSAGLIA-2004", where="Section 2", relation="background")
+@_scientific_method(
+    "uncertis.anderson_darling_asymptotic_cdf",
+    operation="stats.testing.goodness_of_fit_null_cdf",
+)
 def anderson_darling_asymptotic_cdf(statistic: float) -> float:
     """Evaluate the limiting null CDF ``ADinf(z) = lim P(A_n^2 < z)``.
 

@@ -72,6 +72,10 @@ _LOG_BOX = 25.0
         "uses a fixed constant mean."
     ),
 )
+@_scientific_method(
+    "uncertis.gaussian_process_from_hyperparameters",
+    operation="uq.surrogate.gp_condition",
+)
 def gaussian_process_from_hyperparameters(
     points: Sequence[Sequence[float]],
     values: Sequence[float],
@@ -253,7 +257,7 @@ class RecursiveCoKriging:
     @_source(
         "REF-LE-GRATIET-GARNIER-2014",
         where='arXiv:1210.0686, Section "Recursive multi-fidelity model", Eq. (11)',
-        review="locator_checked",
+        review="equation_read",
         relation="background",
         note="Locator read in the archived arXiv copy.",
     )

@@ -430,6 +430,9 @@ def cost_risk_analysis(
 @_equation("EQ-COST-MOM-001")
 @_source("REF-FABRYCKY-BLANCHARD-1991", where=None, relation="background")
 @_source("REF-NASA-CEH-2015", where=None, relation="background")
+@_scientific_method(
+    "uncertis.life_cycle_cost_risk", operation="engineering.cost.cost_risk_distribution"
+)
 def life_cycle_cost_risk(
     model: LifeCycleCostModel,
     correlation: Sequence[Sequence[float]] | None = None,
@@ -551,7 +554,13 @@ def _paired(
 
 
 @_equation("EQ-COST-JCL-001")
-@_source("REF-NASA-CEH-2015", where="Appendix J, Section J.1", relation="background")
+@_source(
+    "REF-NASA-CEH-2015",
+    where="Appendix J, Section J.1",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (www.nasa.gov).",
+)
 @_scientific_method(
     "uncertis.joint_confidence_level",
     operation="engineering.cost.joint_confidence_assessment",
@@ -601,7 +610,16 @@ def joint_confidence_level(
 
 
 @_equation("EQ-COST-JCL-001")
-@_source("REF-NASA-CEH-2015", where="Appendix J, Section J.1", relation="background")
+@_source(
+    "REF-NASA-CEH-2015",
+    where="Appendix J, Section J.5.2",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Locator read in the archived open-access copy (www.nasa.gov). Earlier "
+        "locator: Appendix J, Section J.1."
+    ),
+)
 @_scientific_method(
     "uncertis.cost_for_joint_confidence",
     operation="engineering.cost.joint_confidence_target",

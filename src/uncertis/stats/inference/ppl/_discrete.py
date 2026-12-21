@@ -69,8 +69,13 @@ def primal(value: Any) -> float:
 @_equation("EQ-PPL-ENUM-001")
 @_source(
     "REF-STAN-USERS-GUIDE-2-36",
-    where='Section "The benefits of marginalization"',
+    where='Section "Marginalizing out the discrete parameter"',
+    review="locator_checked",
     relation="background",
+    note=(
+        "Locator read in the archived open-access copy (mc-stan.org). Earlier "
+        "locator: Section \"The benefits of marginalization\"."
+    ),
 )
 def log_sum_exp(values: Sequence[Any]) -> Any:
     """Return ``log sum_i exp(v_i)`` with a float shift (dual-transparent).
@@ -110,8 +115,13 @@ def _limit_message(site: str, count: int) -> str:
 @_equation("EQ-PPL-ENUM-003")
 @_source(
     "REF-STAN-USERS-GUIDE-2-36",
-    where='Chapter "Latent Discrete Parameters"',
+    where='Section "Multiple change points"',
+    review="locator_checked",
     relation="background",
+    note=(
+        "Locator read in the archived open-access copy (mc-stan.org). Earlier "
+        "locator: Chapter \"Latent Discrete Parameters\"."
+    ),
 )
 def product_support(
     element_values: Sequence[tuple[Any, ...]], site: str
@@ -352,10 +362,12 @@ def _categorical(weights: Sequence[float], generator: random.Random) -> int:
 @_source(
     "REF-STAN-USERS-GUIDE-2-36",
     where=(
-        'Sections "Posterior distribution of the discrete change point" and '
-        '"The mathematics of recovering marginalized parameters"'
+        "Sections \"Posterior distribution of the discrete change point\" and \"The "
+        "mathematics of recovering marginalized parameters\""
     ),
+    review="locator_checked",
     relation="background",
+    note="Locator read in the archived open-access copy (mc-stan.org).",
 )
 def normalized(log_weights: Sequence[float]) -> tuple[float, ...]:
     """Return ``exp(w_i - logsumexp(w))`` for float log-weights.
@@ -846,10 +858,13 @@ class DiscreteDraws:
     @_source(
         "REF-STAN-USERS-GUIDE-2-36",
         where=(
-            'Sections "Posterior distribution of the discrete change point" '
-            'and "The mathematics of recovering marginalized parameters"'
+            "Sections \"Posterior distribution of the discrete change point\" and "
+            "\"The "
+            "mathematics of recovering marginalized parameters\""
         ),
+        review="locator_checked",
         relation="background",
+        note="Locator read in the archived open-access copy (mc-stan.org).",
     )
     def marginal(self, name: str) -> tuple[float, ...]:
         """Return the posterior probability of each support value of a site.
@@ -1028,10 +1043,12 @@ def _group_support(conditional: DiscreteConditional, name: str) -> tuple[Any, ..
 @_source(
     "REF-STAN-USERS-GUIDE-2-36",
     where=(
-        'Sections "Posterior distribution of the discrete change point" and '
-        '"The mathematics of recovering marginalized parameters"'
+        "Sections \"Posterior distribution of the discrete change point\" and \"The "
+        "mathematics of recovering marginalized parameters\""
     ),
+    review="locator_checked",
     relation="background",
+    note="Locator read in the archived open-access copy (mc-stan.org).",
 )
 def recover_discrete(
     conditionals: Iterable[DiscreteConditional],

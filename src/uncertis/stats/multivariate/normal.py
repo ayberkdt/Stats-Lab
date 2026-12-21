@@ -14,6 +14,7 @@ from collections.abc import Iterable
 from dataclasses import dataclass, field
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import require_non_negative_integer
@@ -115,6 +116,10 @@ class MultivariateNormal:
 
     @_equation("EQ-DIST-MVN-002")
     @_source("REF-MARDIA-KENT-BIBBY-1979", where="Chapter 1", relation="background")
+    @_scientific_method(
+        "uncertis.multivariate_normal.mahalanobis_squared",
+        operation="stats.distance.covariance_scaled_distance",
+    )
     def mahalanobis_squared(self, value: Iterable[float]) -> float:
         """Return squared Mahalanobis distance from the mean.
 
@@ -192,6 +197,9 @@ class MultivariateNormal:
     @_equation("EQ-DIST-MVN-001")
     @_equation("EQ-DIST-MVN-002")
     @_source("REF-MARDIA-KENT-BIBBY-1979", where="Chapter 1", relation="background")
+    @_scientific_method(
+        "uncertis.multivariate_normal.log_pdf", operation="stats.density.log_evaluation"
+    )
     def log_pdf(self, value: Iterable[float]) -> float:
         """Evaluate the multivariate normal log-density.
 
@@ -250,6 +258,10 @@ class MultivariateNormal:
 
     @_equation("EQ-DIST-MVN-003")
     @_source("REF-MARDIA-KENT-BIBBY-1979", where="Chapter 3", relation="background")
+    @_scientific_method(
+        "uncertis.multivariate_normal.marginal",
+        operation="stats.marginalization.component_marginal",
+    )
     def marginal(self, index: int) -> Normal:
         """Return one univariate normal marginal.
 
@@ -350,6 +362,10 @@ class MultivariateNormal:
     @_equation("EQ-DIST-MVN-007")
     @_source("REF-BISHOP-2006", where="Section 2.3.1", relation="background")
     @_source("REF-MARDIA-KENT-BIBBY-1979", where="Chapter 3", relation="background")
+    @_scientific_method(
+        "uncertis.multivariate_normal.conditional",
+        operation="stats.conditioning.gaussian_conditional",
+    )
     def conditional(
         self, indices: Iterable[int], values: Iterable[float]
     ) -> MultivariateNormal:
@@ -422,6 +438,10 @@ class MultivariateNormal:
 
     @_equation("EQ-DIST-MVN-004")
     @_source("REF-MARDIA-KENT-BIBBY-1979", where="Chapter 1", relation="background")
+    @_scientific_method(
+        "uncertis.multivariate_normal.correlation",
+        operation="stats.dependence.correlation_coefficient",
+    )
     def correlation(self, first: int, second: int) -> float:
         """Return the Pearson correlation between two components.
 
@@ -452,6 +472,10 @@ class MultivariateNormal:
     @_equation("EQ-DIST-MVN-005")
     @_source("REF-DEVROYE-1986", where="Chapter XI", relation="background")
     @_source("REF-MARDIA-KENT-BIBBY-1979", where="Chapter 3", relation="background")
+    @_scientific_method(
+        "uncertis.multivariate_normal.sample",
+        operation="stats.sampling.draw_reproducible",
+    )
     def sample(
         self, size: int = 1, *, seed: int | RandomStream | None = None
     ) -> tuple[Vector, ...]:

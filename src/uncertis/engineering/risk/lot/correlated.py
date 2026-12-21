@@ -55,6 +55,7 @@ from dataclasses import dataclass
 from statistics import NormalDist
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
 from uncertis.engineering.risk.conformity.nonnormal import _cholesky
@@ -564,6 +565,9 @@ def _box_probability(
 
 
 @_equation("EQ-MEAS-CONF-040")
+@_scientific_method(
+    "uncertis.normal_box_probability", operation="stats.distribution.box_probability"
+)
 def normal_box_probability(
     mean: Sequence[float],
     covariance: Sequence[Sequence[float]],
@@ -1298,7 +1302,16 @@ below ``0.05`` it is off by up to ``6e-7`` at ``1e-5`` and ``2e-4`` in all.
 
 
 @_equation("EQ-MEAS-CONF-041")
-@_source("REF-JCGM-106-2012", where="Section 9.5.2", relation="background")
+@_source(
+    "REF-JCGM-106-2012",
+    where="Section 9.5.3, Eq. (19) and (20)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Locator read in the archived open-access copy (www.bipm.org). Earlier "
+        "locator: Section 9.5.2."
+    ),
+)
 def _plain_lot_risks(
     model: LotModel,
     lo: Sequence[float],
@@ -1337,7 +1350,7 @@ def _plain_lot_risks(
         the rules used.
 
     References:
-        [EQ-MEAS-CONF-041], [REF-JCGM-106-2012, Section 9.5.2].
+        [EQ-MEAS-CONF-041], [REF-JCGM-106-2012, Section 9.5.3, Eq. (19) and (20)].
 
     """
     p_acc = p_conf = p_joint = 1.0
@@ -1431,6 +1444,7 @@ def _plain_lot_risks(
         "lot items is a local extension."
     ),
 )
+@_scientific_method("uncertis.lot_global_risks", operation="uq.lot.acceptance_risks")
 def lot_global_risks(
     model: LotModel,
     *,

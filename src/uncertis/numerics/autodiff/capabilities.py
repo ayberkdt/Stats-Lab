@@ -81,6 +81,7 @@ from dataclasses import dataclass
 from decimal import Decimal
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.solver_status import (
     BREAKDOWN,
@@ -877,6 +878,9 @@ def _pair_check(
 
 
 @_equation("EQ-LINALG-OP-001")
+@_scientific_method(
+    "uncertis.dot_test", operation="numerics.autodiff.product_consistency_check"
+)
 def dot_test(
     provider: ProductProvider,
     x: Sequence[float],
@@ -945,6 +949,9 @@ def dot_test(
 
 
 @_equation("EQ-LINALG-OP-001")
+@_scientific_method(
+    "uncertis.symmetry_test", operation="numerics.autodiff.product_consistency_check"
+)
 def symmetry_test(
     provider: ProductProvider,
     x: Sequence[float],
@@ -1031,6 +1038,10 @@ def _as_floats(result: object, length: int) -> list[float]:
 
 
 @_source("REF-PYTHON-DATAMODEL", where=None, relation="background")
+@_scientific_method(
+    "uncertis.finite_difference_provider",
+    operation="numerics.autodiff.derivative_provider",
+)
 def finite_difference_provider(
     value: Callable[[tuple[float, ...]], object],
     dimension: int,
@@ -1235,6 +1246,9 @@ def finite_difference_provider(
         "API, named math functions and fallback selection are implementation "
         "details."
     ),
+)
+@_scientific_method(
+    "uncertis.autodiff_provider", operation="numerics.autodiff.derivative_provider"
 )
 def autodiff_provider(
     function: Callable[[tuple[float, ...]], object],

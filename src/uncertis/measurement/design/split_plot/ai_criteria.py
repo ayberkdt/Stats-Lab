@@ -130,6 +130,9 @@ def _check_ratio(value: float, name: str) -> float:
 
 
 @_equation("EQ-MEAS-DOE-091")
+@_scientific_method(
+    "uncertis.model_term_exponents", operation="measurement.design.model_terms"
+)
 def model_term_exponents(
     n_factors: int, model: str = "interactions"
 ) -> list[tuple[int, ...]]:
@@ -207,6 +210,9 @@ def _interval_moment(power: int, lower: float, upper: float) -> float:
 
 
 @_equation("EQ-MEAS-DOE-091")
+@_scientific_method(
+    "uncertis.region_moment_matrix", operation="measurement.design.model_moment_matrix"
+)
 def region_moment_matrix(
     n_factors: int,
     model: str = "interactions",
@@ -331,6 +337,10 @@ def _i_from_information(
         "criterion here uses the unweighted trace, which is a separate choice."
     ),
 )
+@_scientific_method(
+    "uncertis.split_plot_a_criterion",
+    operation="measurement.design.split_plot_criterion",
+)
 def split_plot_a_criterion(
     plots: Plots, ratio: float, model: str = "interactions"
 ) -> float:
@@ -370,6 +380,10 @@ def split_plot_a_criterion(
         "Gives the trace of inverse information times region moment matrix. The "
         "function normalizes the moments for its specified box."
     ),
+)
+@_scientific_method(
+    "uncertis.split_plot_i_criterion",
+    operation="measurement.design.split_plot_criterion",
 )
 def split_plot_i_criterion(
     plots: Plots,
@@ -850,6 +864,10 @@ def _three_stratum_sums(
         "three-component information matrix."
     ),
 )
+@_scientific_method(
+    "uncertis.split_split_plot_information",
+    operation="measurement.design.gls_information_matrix",
+)
 def split_split_plot_information(
     layout: Layout,
     ratio_whole: float,
@@ -900,6 +918,10 @@ def split_split_plot_information(
         "Supports the determinant of GLS information as design criterion. The "
         "third variance stratum comes from extending the two-level model."
     ),
+)
+@_scientific_method(
+    "uncertis.split_split_plot_d_criterion",
+    operation="measurement.design.split_plot_criterion",
 )
 def split_split_plot_d_criterion(
     layout: Layout,
@@ -964,6 +986,9 @@ class SplitSplitPlotFit:
         "implemented whole-plot, subplot and within-subplot covariance was "
         "found."
     ),
+)
+@_scientific_method(
+    "uncertis.split_split_plot_gls", operation="measurement.design.gls_fixed_effects"
 )
 def split_split_plot_gls(
     layout: Layout,
@@ -1094,6 +1119,10 @@ def _spread(effects: Sequence[float] | None, count: int, name: str) -> float:
         "the expected mean squares for three nested randomization strata "
         "computed here."
     ),
+)
+@_scientific_method(
+    "uncertis.balanced_three_stratum_mean_squares",
+    operation="measurement.design.expected_mean_squares",
 )
 def balanced_three_stratum_mean_squares(
     n_a: int,

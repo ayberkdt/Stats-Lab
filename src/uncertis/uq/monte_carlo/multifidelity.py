@@ -676,6 +676,9 @@ def _mfmc_violation(rho: Sequence[float], weights: Sequence[float]) -> str | Non
     where="Section 3",
     relation="background",
 )
+@_scientific_method(
+    "uncertis.mfmc_admissible", operation="uq.multifidelity.allocation_admissibility"
+)
 def mfmc_admissible(
     covariance: Iterable[Iterable[object]],
     costs: Sequence[float],
@@ -755,6 +758,9 @@ def _mfmc_variance_ordered(
     "REF-PEHERSTORFER-WILLCOX-GUNZBURGER-2016",
     where="Section 3",
     relation="background",
+)
+@_scientific_method(
+    "uncertis.mfmc_variance", operation="uq.multifidelity.estimator_variance"
 )
 def mfmc_variance(
     covariance: Iterable[Iterable[object]],
@@ -892,6 +898,9 @@ def _mfmc_plan(
     where="Section 3",
     relation="background",
 )
+@_scientific_method(
+    "uncertis.mfmc_allocation", operation="uq.multifidelity.sample_allocation"
+)
 def mfmc_allocation(
     covariance: Iterable[Iterable[object]],
     costs: Sequence[float],
@@ -962,6 +971,9 @@ def mfmc_allocation(
     "REF-PEHERSTORFER-WILLCOX-GUNZBURGER-2016",
     where="Section 3",
     relation="background",
+)
+@_scientific_method(
+    "uncertis.select_mfmc_models", operation="uq.multifidelity.model_selection"
 )
 def select_mfmc_models(
     covariance: Iterable[Iterable[object]],

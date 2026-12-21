@@ -401,6 +401,9 @@ def _eigencoefficients(
 
 @_equation("EQ-MEAS-SIG-100")
 @_source("REF-THOMSON-1982", where=None, relation="background")
+@_scientific_method(
+    "uncertis.harmonic_f_test", operation="measurement.signal.harmonic_line_detection"
+)
 def harmonic_f_test(
     x: Sequence[float],
     fs: float = 1.0,
@@ -676,6 +679,10 @@ def jackknife_log_estimate(
 @_equation("EQ-MEAS-SIG-019")
 @_equation("EQ-MEAS-SIG-102")
 @_source("REF-THOMSON-1982", where=None, relation="background")
+@_scientific_method(
+    "uncertis.jackknife_multitaper_psd",
+    operation="measurement.signal.spectral_density_interval",
+)
 def jackknife_multitaper_psd(
     x: Sequence[float],
     fs: float,

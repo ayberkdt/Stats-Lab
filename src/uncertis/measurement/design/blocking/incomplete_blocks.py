@@ -485,6 +485,9 @@ def cyclic_bibd(v: int, base_block: Sequence[int]) -> BalancedIncompleteBlockDes
 
 
 @_equation("EQ-MEAS-DOE-015")
+@_scientific_method(
+    "uncertis.difference_set_bibd", operation="measurement.design.bibd_construction"
+)
 def difference_set_bibd(v: int, k: int, lam: int) -> BalancedIncompleteBlockDesign:
     """Build a BIBD from the listed cyclic difference set ``(v, k, lambda)``.
 
@@ -898,6 +901,10 @@ def analyze_bibd(
 
 
 @_equation("EQ-MEAS-DOE-017")
+@_scientific_method(
+    "uncertis.analyze_bibd_plan",
+    operation="measurement.design.bibd_intrablock_analysis",
+)
 def analyze_bibd_plan(
     plan: BibdPlan, response_by_position: Sequence[float]
 ) -> BibdAnova:
@@ -1021,6 +1028,10 @@ def orthogonal_latin_squares(n: int) -> tuple[Square, Square]:
 
 
 @_equation("EQ-MEAS-DOE-018")
+@_scientific_method(
+    "uncertis.is_graeco_latin_square",
+    operation="measurement.design.graeco_latin_verification",
+)
 def is_graeco_latin_square(
     latin: Sequence[Sequence[Hashable]], greek: Sequence[Sequence[Hashable]]
 ) -> bool:
@@ -1208,6 +1219,10 @@ class GraecoLatinAnova:
     where="9th edition, Section 4.3",
     review="locator_checked",
     relation="background",
+)
+@_scientific_method(
+    "uncertis.analyze_graeco_latin_square",
+    operation="measurement.design.graeco_latin_anova",
 )
 def analyze_graeco_latin_square(
     latin: Sequence[Sequence[str | int]],
@@ -1676,6 +1691,9 @@ def constrained_mixture_design(
 
 @_equation("EQ-MEAS-DOE-020")
 @_source("REF-CORNELL-2002", where=None, relation="background")
+@_scientific_method(
+    "uncertis.extreme_vertices", operation="measurement.design.bounded_mixture_vertices"
+)
 def extreme_vertices(
     lower: Sequence[float | int | Fraction], upper: Sequence[float | int | Fraction]
 ) -> tuple[tuple[float, ...], ...]:
@@ -1754,6 +1772,10 @@ def reproduce_blocks_ext_randomization(
 
 @_equation("EQ-MEAS-DOE-014")
 @_equation("EQ-MEAS-DOE-022")
+@_scientific_method(
+    "uncertis.audit_blocks_ext_randomization",
+    operation="measurement.design.randomization_audit",
+)
 def audit_blocks_ext_randomization(record: RandomizationRecord) -> bool:
     """Return whether a record is unedited and reproducible from its seed.
 
@@ -1844,6 +1866,9 @@ def run_sheet_rows(protocol: ExperimentProtocol) -> tuple[tuple[str, ...], ...]:
 
 
 @_equation("EQ-MEAS-DOE-022")
+@_scientific_method(
+    "uncertis.run_sheet_csv", operation="measurement.design.run_sheet_export"
+)
 def run_sheet_csv(protocol: ExperimentProtocol) -> str:
     """Export the run sheet of a protocol as CSV text.
 
@@ -1888,6 +1913,9 @@ def _cell(text: str) -> str:
 
 
 @_equation("EQ-MEAS-DOE-022")
+@_scientific_method(
+    "uncertis.run_sheet_markdown", operation="measurement.design.run_sheet_export"
+)
 def run_sheet_markdown(protocol: ExperimentProtocol) -> str:
     """Export the run sheet of a protocol as Markdown text.
 

@@ -178,6 +178,10 @@ def _rts_core(
 
 @_equation("EQ-MEAS-FUS-011")
 @_source("REF-RAUCH-TUNG-STRIEBEL-1965", where=None, relation="background")
+@_scientific_method(
+    "uncertis.multirate_fusion.rts_smoother",
+    operation="measurement.fusion.fixed_interval_smoothing",
+)
 def rts_smoother(
     transition: Sequence[Sequence[float]],
     run: KalmanRun,
@@ -552,6 +556,9 @@ def _joseph_update(
 @_equation("EQ-MEAS-FUS-013")
 @_equation("EQ-MEAS-FUS-014")
 @_source("REF-BAR-SHALOM-LI-KIRUBARAJAN-2001", where=None, relation="background")
+@_scientific_method(
+    "uncertis.async_fusion", operation="measurement.fusion.fixed_interval_smoothing"
+)
 def async_fusion(
     measurements: Sequence[SensorMeasurement],
     discretize: Callable[[float], tuple[Matrix, Matrix]],

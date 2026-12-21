@@ -129,6 +129,10 @@ class NormalityTests:
 @_equation("EQ-INF-GOF-CVM-001")
 @_source("REF-STEPHENS-1974", where=None, relation="background")
 @_source("REF-STEPHENS-1986", where=None, relation="background")
+@_scientific_method(
+    "uncertis.cramer_von_mises_statistic",
+    operation="stats.inference.goodness_of_fit_statistic",
+)
 def cramer_von_mises_statistic(
     values: Iterable[object], distribution: CumulativeDistribution
 ) -> float:
@@ -179,6 +183,9 @@ def cramer_von_mises_statistic(
 @_source("REF-LILLIEFORS-1967", where=None, relation="background")
 @_source("REF-STEPHENS-1974", where=None, relation="background")
 @_source("REF-STEPHENS-1986", where="Table 4.9", relation="background")
+@_scientific_method(
+    "uncertis.normality_tests", operation="stats.inference.normality_test"
+)
 def normality_tests(values: Iterable[object]) -> NormalityTests:
     """Test normality with estimated mean and variance by three EDF statistics.
 

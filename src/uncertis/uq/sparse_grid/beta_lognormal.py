@@ -278,6 +278,10 @@ def _check_order_shapes(order: int, alpha: float, beta: float) -> tuple[float, f
 
 
 @_equation("EQ-MEAS-GUM-130")
+@_scientific_method(
+    "uncertis.beta_recurrence",
+    operation="uq.sparse_grid.orthogonal_recurrence_coefficients",
+)
 def beta_recurrence(
     order: int, alpha: float, beta: float
 ) -> tuple[tuple[float, ...], tuple[float, ...]]:
@@ -452,6 +456,9 @@ def _beta_rule(
 
 @_equation("EQ-LINALG-005")
 @_equation("EQ-MEAS-GUM-130")
+@_scientific_method(
+    "uncertis.beta_gauss_rule", operation="uq.sparse_grid.gauss_quadrature_rule"
+)
 def beta_gauss_rule(
     order: int, alpha: float, beta: float
 ) -> tuple[tuple[float, ...], tuple[float, ...]]:
@@ -492,6 +499,10 @@ def beta_gauss_rule(
 
 
 @_equation("EQ-MEAS-GUM-130")
+@_scientific_method(
+    "uncertis.beta_rule_moment_error",
+    operation="uq.sparse_grid.gauss_rule_moment_error",
+)
 def beta_rule_moment_error(
     order: int, alpha: float, beta: float
 ) -> tuple[float, float]:
@@ -806,6 +817,10 @@ def beta_lognormal_sparse_grid_rule(
 
 @_equation("EQ-MEAS-GUM-085")
 @_equation("EQ-MEAS-GUM-132")
+@_scientific_method(
+    "uncertis.propagate_beta_lognormal_sparse_grid",
+    operation="uq.sparse_grid.propagate_independent_posteriors",
+)
 def propagate_beta_lognormal_sparse_grid(
     model: Callable[..., float],
     inputs: Sequence[BetaLognormalPosterior],

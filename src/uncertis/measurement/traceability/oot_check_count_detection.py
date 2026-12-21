@@ -462,6 +462,10 @@ def _operating(
 
 
 @_equation("EQ-MEAS-TRC-110")
+@_scientific_method(
+    "uncertis.check_count_cycle",
+    operation="measurement.traceability.checked_replacement_cycle",
+)
 def check_count_cycle(
     age: float,
     interval: float,
@@ -599,6 +603,10 @@ def _horizon_checks(tau: float, eta: float, beta: float, n_states: int) -> int:
 
 
 @_equation("EQ-MEAS-TRC-111")
+@_scientific_method(
+    "uncertis.optimal_check_count_age",
+    operation="measurement.traceability.optimal_checked_replacement_age",
+)
 def optimal_check_count_age(
     interval: float,
     detection: CheckCountDetection,
@@ -1062,6 +1070,10 @@ def _loglik(
 
 
 @_equation("EQ-MEAS-TRC-112")
+@_scientific_method(
+    "uncertis.check_history_loglikelihood",
+    operation="measurement.traceability.check_detection_likelihood",
+)
 def check_history_loglikelihood(
     histories: Sequence[CheckHistory],
     interval: float,
@@ -1614,6 +1626,10 @@ def _fit(
 
 @_equation("EQ-MEAS-TRC-112")
 @_equation("EQ-MEAS-TRC-113")
+@_scientific_method(
+    "uncertis.fit_check_count_detection",
+    operation="measurement.traceability.check_detection_fit",
+)
 def fit_check_count_detection(
     histories: Sequence[CheckHistory], interval: float, *, n_free: int = 1
 ) -> CheckCountFit:
@@ -1664,6 +1680,10 @@ def fit_check_count_detection(
 
 @_equation("EQ-MEAS-TRC-112")
 @_equation("EQ-MEAS-TRC-113")
+@_scientific_method(
+    "uncertis.fit_fading_detection",
+    operation="measurement.traceability.check_detection_fit",
+)
 def fit_fading_detection(
     histories: Sequence[CheckHistory], interval: float
 ) -> CheckCountFit:
@@ -1721,6 +1741,10 @@ class DetectionTrendTest:
 
 
 @_equation("EQ-MEAS-TRC-113")
+@_scientific_method(
+    "uncertis.detection_trend_test",
+    operation="measurement.traceability.check_detection_trend_test",
+)
 def detection_trend_test(
     histories: Sequence[CheckHistory], interval: float
 ) -> DetectionTrendTest:

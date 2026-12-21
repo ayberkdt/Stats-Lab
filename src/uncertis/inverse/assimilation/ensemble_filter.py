@@ -29,6 +29,7 @@ from collections.abc import Iterator, Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import require_finite_real
@@ -288,9 +289,15 @@ def _cycles(
 @_source(
     "REF-HUNT-KOSTELICH-SZUNYOGH-2007",
     where="Sections 2.3 and 3",
+    review="locator_checked",
     relation="background",
+    note="Locator read in the archived arXiv copy.",
 )
 @_source("REF-WHITAKER-HAMILL-2012", where="Equations 2-3", relation="background")
+@_scientific_method(
+    "uncertis.ensemble_kalman_filter",
+    operation="inverse.assimilation.sequential_filter",
+)
 def ensemble_kalman_filter(
     model: AdditiveGaussianModel,
     observations: Sequence[Sequence[float] | None],

@@ -313,6 +313,9 @@ class Fragment:
 
 @_equation("EQ-AERO-CASUALTY-009")
 @_source("REF-SUTTON-GRAVES-1971", where=None, relation="background")
+@_scientific_method(
+    "uncertis.sphere_fragment", operation="engineering.reentry.fragment_geometry"
+)
 def sphere_fragment(
     name: str,
     material: Material,
@@ -363,6 +366,9 @@ def sphere_fragment(
 
 @_equation("EQ-AERO-CASUALTY-009")
 @_source("REF-SUTTON-GRAVES-1971", where=None, relation="background")
+@_scientific_method(
+    "uncertis.cylinder_fragment", operation="engineering.reentry.fragment_geometry"
+)
 def cylinder_fragment(
     name: str,
     material: Material,
@@ -417,6 +423,9 @@ def cylinder_fragment(
 
 @_equation("EQ-AERO-CASUALTY-009")
 @_source("REF-SUTTON-GRAVES-1971", where=None, relation="background")
+@_scientific_method(
+    "uncertis.plate_fragment", operation="engineering.reentry.fragment_geometry"
+)
 def plate_fragment(
     name: str,
     material: Material,
@@ -1069,6 +1078,10 @@ def _aggregate(
 @_equation("EQ-AERO-CASUALTY-006")
 @_source("REF-ALLEN-EGGERS-1958", where=None, relation="background")
 @_source("REF-SUTTON-GRAVES-1971", where=None, relation="background")
+@_scientific_method(
+    "uncertis.assess_reentry_casualty",
+    operation="engineering.reentry.casualty_assessment",
+)
 def assess_reentry_casualty(
     fragments: Sequence[Fragment],
     *,
@@ -1357,6 +1370,10 @@ def _expand(
 @_equation("EQ-AERO-CASUALTY-008")
 @_source("REF-ALLEN-EGGERS-1958", where=None, relation="background")
 @_source("REF-SUTTON-GRAVES-1971", where=None, relation="background")
+@_scientific_method(
+    "uncertis.reentry_casualty_model",
+    operation="engineering.reentry.casualty_expectation",
+)
 def reentry_casualty_model(
     fragments: Sequence[Fragment],
     *,

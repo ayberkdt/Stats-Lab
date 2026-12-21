@@ -168,6 +168,10 @@ def _partial_likelihood(
 @_source("REF-COX-1972", where=None, relation="background")
 @_source("REF-EFRON-1977", where=None, relation="background")
 @_source("REF-KLEIN-MOESCHBERGER-2003", where="Chapter 8", relation="background")
+@_scientific_method(
+    "uncertis.cox_partial_likelihood",
+    operation="stats.survival.cox_partial_likelihood_evaluation",
+)
 def cox_partial_likelihood(
     data: SurvivalData,
     covariates: Sequence[Sequence[float]],

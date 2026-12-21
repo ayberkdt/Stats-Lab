@@ -34,6 +34,7 @@ from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core._checks import positive_real as _positive
 from uncertis.core.validation import (
@@ -95,7 +96,13 @@ class AdaptiveConformalPredictor:
         "_window",
     )
 
-    @_source("REF-GIBBS-CANDES-2021", where="Section 2", relation="background")
+    @_source(
+        "REF-GIBBS-CANDES-2021",
+        where="Section 2",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived arXiv copy.",
+    )
     def __init__(
         self,
         alpha: float = 0.1,
@@ -139,7 +146,13 @@ class AdaptiveConformalPredictor:
             self._remember(value)
 
     @property
-    @_source("REF-GIBBS-CANDES-2021", where="Section 2", relation="background")
+    @_source(
+        "REF-GIBBS-CANDES-2021",
+        where="Section 2",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived arXiv copy.",
+    )
     def alpha(self) -> float:
         """Return the target miscoverage level.
 
@@ -150,7 +163,13 @@ class AdaptiveConformalPredictor:
         return self._target
 
     @property
-    @_source("REF-GIBBS-CANDES-2021", where="Section 2.1", relation="background")
+    @_source(
+        "REF-GIBBS-CANDES-2021",
+        where="Section 2.1",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived arXiv copy.",
+    )
     def gamma(self) -> float:
         """Return the step size.
 
@@ -172,7 +191,13 @@ class AdaptiveConformalPredictor:
         return self._alpha_t
 
     @property
-    @_source("REF-GIBBS-CANDES-2021", where="Section 2", relation="background")
+    @_source(
+        "REF-GIBBS-CANDES-2021",
+        where="Section 2",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived arXiv copy.",
+    )
     def errors(self) -> tuple[bool, ...]:
         """Return the miss indicators ``err_1, ..., err_T`` recorded so far.
 
@@ -185,8 +210,17 @@ class AdaptiveConformalPredictor:
     @_equation("EQ-CONF-ACI-002")
     @_source(
         "REF-GIBBS-CANDES-2021",
-        where="Section 1.1 and Section 4.1",
+        where="arXiv:2106.00170, Section 2",
+        review="locator_checked",
         relation="background",
+        note=(
+            "Locator read in the archived arXiv copy. Earlier locator: Section 1.1 "
+            "and Section 4.1."
+        ),
+    )
+    @_scientific_method(
+        "uncertis.adaptive_conformal_predictor.radius",
+        operation="stats.conformal.score_threshold",
     )
     def radius(self) -> float:
         """Return the score threshold ``q_t``, the ``(1 - alpha_t)`` quantile.
@@ -202,7 +236,7 @@ class AdaptiveConformalPredictor:
             [EQ-CONF-ACI-002].
 
         References:
-            [REF-GIBBS-CANDES-2021, Section 1.1 and Section 4.1].
+            [REF-GIBBS-CANDES-2021, arXiv:2106.00170, Section 2].
 
         """
         level = self._alpha_t
@@ -219,7 +253,13 @@ class AdaptiveConformalPredictor:
         return self._sorted[rank - 1]
 
     @_equation("EQ-CONF-ACI-002")
-    @_source("REF-GIBBS-CANDES-2021", where="Section 2", relation="background")
+    @_source(
+        "REF-GIBBS-CANDES-2021",
+        where="Section 2",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived arXiv copy.",
+    )
     def interval(self, prediction: float, scale: float = 1.0) -> PredictionInterval:
         """Return the current interval ``prediction +/- q_t scale``.
 
@@ -255,7 +295,17 @@ class AdaptiveConformalPredictor:
 
     @_equation("EQ-CONF-ACI-001")
     @_equation("EQ-CONF-ACI-002")
-    @_source("REF-GIBBS-CANDES-2021", where="Equation 2", relation="background")
+    @_source(
+        "REF-GIBBS-CANDES-2021",
+        where="Equation 2",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived arXiv copy.",
+    )
+    @_scientific_method(
+        "uncertis.adaptive_conformal_predictor.update",
+        operation="stats.conformal.sequential_update",
+    )
     def update(self, prediction: float, observation: float, scale: float = 1.0) -> bool:
         """Score one revealed response, record the miss, and step ``alpha_t``.
 
@@ -289,7 +339,13 @@ class AdaptiveConformalPredictor:
         return missed
 
     @_equation("EQ-CONF-ACI-003")
-    @_source("REF-GIBBS-CANDES-2021", where="Proposition 4.1", relation="background")
+    @_source(
+        "REF-GIBBS-CANDES-2021",
+        where="Proposition 4.1",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived arXiv copy.",
+    )
     def long_run_bound(self) -> float:
         """Return ``(max(alpha_1, 1 - alpha_1) + gamma) / (gamma T)``.
 
@@ -361,7 +417,13 @@ class AdaptiveConformalResult:
         """
         return sum(self.errors) / len(self.errors)
 
-    @_source("REF-GIBBS-CANDES-2021", where="Equation 4", relation="background")
+    @_source(
+        "REF-GIBBS-CANDES-2021",
+        where="Equation 4",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived arXiv copy.",
+    )
     def local_coverage(self, width: int) -> tuple[float, ...]:
         """Return trailing-window coverage frequencies ``1 - mean(err)``.
 
@@ -398,7 +460,13 @@ class AdaptiveConformalResult:
 @_source(
     "REF-GIBBS-CANDES-2021",
     where="Equation 2 and Proposition 4.1",
+    review="locator_checked",
     relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
+@_scientific_method(
+    "uncertis.adaptive_conformal_intervals",
+    operation="stats.conformal.adaptive_intervals",
 )
 def adaptive_conformal_intervals(
     predictions: Sequence[object],

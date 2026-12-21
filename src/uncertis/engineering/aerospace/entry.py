@@ -885,6 +885,10 @@ class AllenEggersEntry:
     @_equation("EQ-AERO-ENTRY-005")
     @_source("REF-ALLEN-EGGERS-1958", where=None, relation="background")
     @_source("REF-SUTTON-GRAVES-1971", where=None, relation="background")
+    @_scientific_method(
+        "uncertis.allen_eggers_entry.heat_load",
+        operation="engineering.entry.convective_heat_load",
+    )
     def heat_load(self, altitude_end: float) -> float:
         """Convective heat load in J/m^2 down to ``altitude_end``.
 
@@ -1174,6 +1178,9 @@ def _locate_terminal(
 @_source("REF-CURTIS-2014", where=None, relation="background")
 @_source("REF-SUTTON-GRAVES-1971", where=None, relation="background")
 @_source("REF-US-STANDARD-ATMOSPHERE-1976", where=None, relation="background")
+@_scientific_method(
+    "uncertis.simulate_entry", operation="engineering.entry.trajectory_simulation"
+)
 def simulate_entry(
     vehicle: EntryVehicle,
     *,
@@ -1566,6 +1573,9 @@ class _EntryForward:
     ),
 )
 @_source("REF-SUTTON-GRAVES-1971", where=None, relation="background")
+@_scientific_method(
+    "uncertis.entry_model", operation="uq.model.probabilistic_entry_heating"
+)
 def entry_model(
     vehicle: EntryVehicle,
     shield: HeatShield,

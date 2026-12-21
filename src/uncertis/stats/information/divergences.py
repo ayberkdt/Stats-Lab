@@ -131,6 +131,10 @@ def bhattacharyya_coefficient(p: Iterable[object], q: Iterable[object]) -> float
 
 @_equation("EQ-DIV-HELL-001")
 @_source("REF-KAILATH-1967", where=None, relation="background")
+@_scientific_method(
+    "uncertis.bhattacharyya_distance",
+    operation="stats.information.divergence_between_laws",
+)
 def bhattacharyya_distance(p: Iterable[object], q: Iterable[object]) -> float:
     """Return ``D_B(p, q) = -log BC(p, q)`` (``inf`` for disjoint supports).
 
@@ -288,6 +292,9 @@ def _log_power_sum(
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )
+@_scientific_method(
+    "uncertis.renyi_divergence", operation="stats.information.divergence_between_laws"
+)
 def renyi_divergence(
     p: Iterable[object],
     q: Iterable[object],
@@ -346,7 +353,13 @@ def renyi_divergence(
 
 
 @_equation("EQ-DIV-ALPHA-001")
-@_source("REF-CICHOCKI-CRUCES-AMARI-2011", where="Equation 25", relation="background")
+@_source(
+    "REF-CICHOCKI-CRUCES-AMARI-2011",
+    where="Equation 25",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (www.mdpi.com).",
+)
 @_scientific_method(
     "uncertis.alpha_divergence", operation="stats.information.divergence"
 )
@@ -492,6 +505,10 @@ def _gaussian_log_affinity(
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )
+@_scientific_method(
+    "uncertis.renyi_divergence_gaussian",
+    operation="stats.information.divergence_between_laws",
+)
 def renyi_divergence_gaussian(
     mean0: Iterable[object],
     covariance0: Iterable[Iterable[object]],
@@ -546,7 +563,13 @@ def renyi_divergence_gaussian(
 
 @_equation("EQ-DIV-ALPHA-001")
 @_equation("EQ-DIV-GAUSS-001")
-@_source("REF-CICHOCKI-CRUCES-AMARI-2011", where="Equation 25", relation="background")
+@_source(
+    "REF-CICHOCKI-CRUCES-AMARI-2011",
+    where="Equation 25",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (www.mdpi.com).",
+)
 @_source("REF-GIL-ALAJAJI-LINDER-2013", where=None, relation="background")
 @_scientific_method(
     "uncertis.alpha_divergence_gaussian", operation="stats.information.divergence"
@@ -599,6 +622,10 @@ def alpha_divergence_gaussian(
 
 @_equation("EQ-DIV-GAUSS-001")
 @_source("REF-KAILATH-1967", where=None, relation="background")
+@_scientific_method(
+    "uncertis.bhattacharyya_distance_gaussian",
+    operation="stats.information.divergence_between_laws",
+)
 def bhattacharyya_distance_gaussian(
     mean0: Iterable[object],
     covariance0: Iterable[Iterable[object]],
@@ -636,6 +663,10 @@ def bhattacharyya_distance_gaussian(
 @_equation("EQ-DIV-GAUSS-001")
 @_source("REF-KAILATH-1967", where=None, relation="background")
 @_source("REF-TSYBAKOV-2009", where="Chapter 2", relation="background")
+@_scientific_method(
+    "uncertis.hellinger_distance_gaussian",
+    operation="stats.information.hellinger_distance",
+)
 def hellinger_distance_gaussian(
     mean0: Iterable[object],
     covariance0: Iterable[Iterable[object]],

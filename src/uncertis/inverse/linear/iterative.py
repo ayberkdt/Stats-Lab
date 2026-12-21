@@ -329,6 +329,10 @@ def landweber(
         "needs its own source."
     ),
 )
+@_scientific_method(
+    "uncertis.krylov_regularization",
+    operation="inverse.linear.krylov_iterative_regularization",
+)
 def krylov_regularization(
     problem: LinearInverseProblem,
     *,
@@ -670,6 +674,9 @@ def _adaptive_gcv_weight(
     note="Locator read in the archived arXiv copy.",
 )
 @_source("REF-GOLUB-KAHAN-1965", where=None, relation="background")
+@_scientific_method(
+    "uncertis.hybrid_lsqr", operation="inverse.linear.hybrid_iterative_regularization"
+)
 def hybrid_lsqr(
     problem: LinearInverseProblem,
     *,

@@ -176,6 +176,10 @@ def diagnose_linear_identifiability(
     ),
 )
 @_source("REF-MONTGOMERY-PECK-VINING-2021", where="Chapters 1-2", relation="background")
+@_scientific_method(
+    "uncertis.calibrate_linear_gaussian",
+    operation="inverse.calibration.linear_gaussian",
+)
 def calibrate_linear_gaussian(
     predictors: Iterable[object],
     observations: Iterable[object],

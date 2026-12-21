@@ -285,6 +285,9 @@ def one_sided_t_log_e_process(
 
 
 @_equation("EQ-MEAS-PLAN-090")
+@_scientific_method(
+    "uncertis.one_sided_t_e_process", operation="stats.inference.e_process_test"
+)
 def one_sided_t_e_process(
     observations: Sequence[float],
     *,
@@ -615,6 +618,9 @@ def bernoulli_log_e_process(
 
 
 @_equation("EQ-MEAS-PLAN-091")
+@_scientific_method(
+    "uncertis.bernoulli_e_process", operation="stats.inference.e_process_test"
+)
 def bernoulli_e_process(
     observations: Sequence[float],
     *,
@@ -877,6 +883,10 @@ def _summary(
 
 @_equation("EQ-MEAS-PLAN-090")
 @_equation("EQ-MEAS-PLAN-092")
+@_scientific_method(
+    "uncertis.simulate_one_sided_t_study",
+    operation="stats.inference.e_process_simulation",
+)
 def simulate_one_sided_t_study(
     true_mean: float,
     null_mean: float,
@@ -983,6 +993,10 @@ def simulate_one_sided_t_study(
 
 @_equation("EQ-MEAS-PLAN-091")
 @_equation("EQ-MEAS-PLAN-092")
+@_scientific_method(
+    "uncertis.simulate_bernoulli_study",
+    operation="stats.inference.e_process_simulation",
+)
 def simulate_bernoulli_study(
     true_rate: float,
     null_rate: float,

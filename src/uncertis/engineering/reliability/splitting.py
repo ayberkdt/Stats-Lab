@@ -106,6 +106,10 @@ def _relative_variance(probability: float, levels: int, budget: float) -> float:
     relation="background",
     note="Locator read in the archived open-access copy (hal.science).",
 )
+@_scientific_method(
+    "uncertis.splitting_coefficient_of_variation",
+    operation="engineering.reliability.estimator_coefficient_of_variation",
+)
 def splitting_coefficient_of_variation(
     probability: float, levels: int, budget: int
 ) -> float:

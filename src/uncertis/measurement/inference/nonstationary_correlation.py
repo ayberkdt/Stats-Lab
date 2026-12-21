@@ -118,6 +118,10 @@ def _positions(
 
 
 @_equation("EQ-PROC-KER-001")
+@_scientific_method(
+    "uncertis.squared_exponential_correlation",
+    operation="uq.covariance.stationary_correlation",
+)
 def squared_exponential_correlation(
     positions: Sequence[float | Sequence[float]], length_scale: float
 ) -> Matrix:
@@ -252,6 +256,9 @@ def gibbs_correlation(
 
 @_equation("EQ-MEAS-FUS-062")
 @_equation("EQ-MEAS-FUS-092")
+@_scientific_method(
+    "uncertis.gibbs_covariance", operation="uq.covariance.nonstationary_covariance"
+)
 def gibbs_covariance(
     standard_deviations: Sequence[float],
     positions: Sequence[float | Sequence[float]],
@@ -292,6 +299,9 @@ def gibbs_covariance(
 @_equation("EQ-MEAS-FUS-062")
 @_equation("EQ-MEAS-FUS-093")
 @_equation("EQ-PROC-KER-001")
+@_scientific_method(
+    "uncertis.warped_correlation", operation="uq.covariance.nonstationary_correlation"
+)
 def warped_correlation(
     positions: Sequence[float | Sequence[float]],
     warp: Callable[[tuple[float, ...]], float | Sequence[float]],
@@ -339,6 +349,9 @@ def warped_correlation(
 
 @_equation("EQ-MEAS-FUS-062")
 @_equation("EQ-MEAS-FUS-093")
+@_scientific_method(
+    "uncertis.warped_covariance", operation="uq.covariance.nonstationary_covariance"
+)
 def warped_covariance(
     standard_deviations: Sequence[float],
     positions: Sequence[float | Sequence[float]],

@@ -134,6 +134,7 @@ from dataclasses import dataclass
 from functools import lru_cache
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis.measurement.traceability.oot_covariates_modes import (
     _central_hessian,
     _covariance,
@@ -321,6 +322,9 @@ def _unit_rule(shape: float, order: int) -> tuple[tuple[float, ...], tuple[float
 
 
 @_equation("EQ-MEAS-TRC-130")
+@_scientific_method(
+    "uncertis.gamma_frailty_rule", operation="numerics.quadrature.frailty_gauss_rule"
+)
 def gamma_frailty_rule(theta: float, order: int) -> GammaFrailtyRule:
     """Return the Gauss rule of a gamma frailty of mean one and variance theta.
 
@@ -809,6 +813,10 @@ class QuadratureLikelihood:
 
 
 @_equation("EQ-MEAS-TRC-131")
+@_scientific_method(
+    "uncertis.quadrature_frailty_loglikelihood",
+    operation="measurement.traceability.frailty_marginal_loglikelihood",
+)
 def quadrature_frailty_loglikelihood(
     groups: Sequence[Sequence[IntervalOotRecord]],
     eta: float,
@@ -1009,6 +1017,10 @@ def _total_scores(
 
 
 @_equation("EQ-MEAS-TRC-132")
+@_scientific_method(
+    "uncertis.quadrature_frailty_scores",
+    operation="measurement.traceability.frailty_likelihood_scores",
+)
 def quadrature_frailty_scores(
     groups: Sequence[Sequence[IntervalOotRecord]],
     eta: float,
@@ -1090,6 +1102,10 @@ def _group_slope(terms: _Terms) -> float:
 
 
 @_equation("EQ-MEAS-TRC-133")
+@_scientific_method(
+    "uncertis.frailty_variance_slope",
+    operation="measurement.traceability.frailty_boundary_slope",
+)
 def frailty_variance_slope(
     groups: Sequence[Sequence[IntervalOotRecord]], eta: float, beta: float
 ) -> float:
@@ -1398,6 +1414,10 @@ def _evaluator_held(
 
 @_equation("EQ-MEAS-TRC-133")
 @_equation("EQ-MEAS-TRC-134")
+@_scientific_method(
+    "uncertis.fit_quadrature_frailty",
+    operation="measurement.traceability.frailty_likelihood_fit",
+)
 def fit_quadrature_frailty(
     groups: Sequence[Sequence[IntervalOotRecord]],
     *,

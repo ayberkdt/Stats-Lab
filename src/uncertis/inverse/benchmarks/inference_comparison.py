@@ -249,6 +249,9 @@ class ModelSpec:
 
 
 @_equation("EQ-INV-APP-COSMO-010")
+@_scientific_method(
+    "uncertis.model_spec", operation="inverse.benchmark.model_specification"
+)
 def model_spec(
     kind: str,
     *,
@@ -658,6 +661,10 @@ def _fine_moduli(
 
 @_equation("EQ-INV-APP-COSMO-010")
 @_source("REF-HOGG-1999", where=None, relation="background")
+@_scientific_method(
+    "uncertis.synthetic_expansion_data",
+    operation="inverse.benchmark.expansion_truth_data",
+)
 def synthetic_expansion_data(
     truth: str = "cpl",
     *,
@@ -825,6 +832,9 @@ class ExpansionInferenceProblem:
 
 @_equation("EQ-INV-APP-COSMO-010")
 @_equation("EQ-INV-APP-COSMO-011")
+@_scientific_method(
+    "uncertis.build_problem", operation="inverse.cosmology.problem_construction"
+)
 def build_problem(
     spec: ModelSpec, data: ExpansionData, *, quadrature_order: int = 6
 ) -> ExpansionInferenceProblem:
@@ -1360,6 +1370,10 @@ def _reference_summary(
 @_equation("EQ-INV-SMP-002")
 @_source("REF-DELMORAL-DOUCET-JASRA-2006", where=None, relation="background")
 @_source("REF-LEE-WHITELEY-2018", where=None, relation="background")
+@_scientific_method(
+    "uncertis.compare_inference_methods",
+    operation="inverse.inference.method_comparison",
+)
 def compare_inference_methods(
     problem: ExpansionInferenceProblem,
     *,
@@ -1667,6 +1681,9 @@ def evidence_category(log_bayes_factor: float) -> str:
 
 @_equation("EQ-INV-APP-COSMO-014")
 @_source("REF-KASS-RAFTERY-1995", where=None, relation="background")
+@_scientific_method(
+    "uncertis.compare_models", operation="inverse.benchmark.model_comparison"
+)
 def compare_models(
     data: ExpansionData,
     specs: Sequence[ModelSpec],

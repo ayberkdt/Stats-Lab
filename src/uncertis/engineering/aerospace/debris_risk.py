@@ -1446,6 +1446,10 @@ def _check_surfaces(surfaces: Sequence[Surface]) -> tuple[Surface, ...]:
         "supplies that mean."
     ),
 )
+@_scientific_method(
+    "uncertis.simulate_penetration_counts",
+    operation="engineering.aerospace.debris_risk.penetration_sampling",
+)
 def simulate_penetration_counts(
     expected_penetrations: float,
     size: int,
@@ -1649,6 +1653,10 @@ def _draw_factors(
     ),
 )
 @_source("REF-SMITH-UQ-2024", where=None, relation="background")
+@_scientific_method(
+    "uncertis.pnp_distribution",
+    operation="engineering.aerospace.debris_risk.expected_pnp",
+)
 def pnp_distribution(
     surfaces: Sequence[Surface],
     environment: ImpactEnvironment,
@@ -1802,6 +1810,10 @@ class QuadraturePNP:
         "Tensor combination, impact-risk evaluation and Jensen gap are outside "
         "the paper."
     ),
+)
+@_scientific_method(
+    "uncertis.mean_pnp_quadrature",
+    operation="engineering.aerospace.debris_risk.expected_pnp",
 )
 def mean_pnp_quadrature(
     surfaces: Sequence[Surface],
@@ -2012,6 +2024,10 @@ class _MMODForward:
     ),
 )
 @_source("REF-SMITH-UQ-2024", where=None, relation="background")
+@_scientific_method(
+    "uncertis.mmod_risk_model",
+    operation="engineering.aerospace.debris_risk.uncertainty_model",
+)
 def mmod_risk_model(
     surfaces: Sequence[Surface],
     environment: ImpactEnvironment,
@@ -2144,6 +2160,10 @@ class ThicknessDesign:
         "Section 10.5.5 discusses shielding and damage models. It does not "
         "specify this numerical inversion for the minimum thickness."
     ),
+)
+@_scientific_method(
+    "uncertis.required_thickness",
+    operation="engineering.aerospace.debris_risk.wall_thickness_design",
 )
 def required_thickness(
     build: Callable[[float], Sequence[Surface]],

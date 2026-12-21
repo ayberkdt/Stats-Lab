@@ -39,6 +39,7 @@ from types import MappingProxyType
 from typing import ClassVar, TypeVar
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.validation import (
     require_non_negative_finite_real,
@@ -1036,6 +1037,9 @@ class BDD:
         review="locator_checked",
         relation="background",
     )
+    @_scientific_method(
+        "uncertis.bdd.evaluate", operation="engineering.reliability.bdd_evaluation"
+    )
     def evaluate(self, f: int, assignment: Mapping[str, bool | int]) -> bool:
         """Return ``f`` at a complete assignment of its support.
 
@@ -1873,6 +1877,10 @@ class BDD:
     @_equation("EQ-SYS-MOM-001")
     @_source("REF-APOSTOLAKIS-KAPLAN-1981", where=None, relation="background")
     @_source("REF-RAUZY-1993", where=None, relation="background")
+    @_scientific_method(
+        "uncertis.bdd.moments",
+        operation="engineering.reliability.bdd_epistemic_moments",
+    )
     def moments(
         self,
         f: int,
@@ -2009,6 +2017,10 @@ class BDD:
     @_equation("EQ-SYS-MOM-002")
     @_source("REF-APOSTOLAKIS-KAPLAN-1981", where=None, relation="background")
     @_source("REF-RAUZY-1993", where=None, relation="background")
+    @_scientific_method(
+        "uncertis.bdd.grouped_moments",
+        operation="engineering.reliability.bdd_epistemic_moments",
+    )
     def grouped_moments(
         self,
         f: int,

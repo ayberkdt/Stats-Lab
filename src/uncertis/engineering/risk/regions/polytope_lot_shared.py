@@ -123,6 +123,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.engineering.risk.regions.polyhedron import (
     Polyhedron,
@@ -433,6 +434,10 @@ def _evaluate(
         "The source gives the global events; the common-error polytope model "
         "extends them."
     ),
+)
+@_scientific_method(
+    "uncertis.polytope_lot_risks_shared_error",
+    operation="engineering.risk.lot_conformance_risks",
 )
 def polytope_lot_risks_shared_error(
     items: Sequence[PolytopeLotItem],

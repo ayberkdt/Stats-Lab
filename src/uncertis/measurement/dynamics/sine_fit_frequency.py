@@ -324,6 +324,10 @@ def _normal_equations(jac: Matrix, resid: Vector) -> tuple[Matrix, Vector]:
 
 
 @_equation("EQ-MEAS-SIG-120")
+@_scientific_method(
+    "uncertis.fit_sine_unknown_frequency",
+    operation="measurement.dynamics.sine_parameter_fit",
+)
 def fit_sine_unknown_frequency(
     times: Sequence[float],
     values: Sequence[float],
@@ -483,6 +487,10 @@ def _congruence(a: Matrix, cov: Matrix) -> Matrix:
 
 
 @_equation("EQ-MEAS-SIG-121")
+@_scientific_method(
+    "uncertis.sine_fit_frequency_covariance",
+    operation="measurement.dynamics.sine_fit_uncertainty",
+)
 def sine_fit_frequency_covariance(
     times: Sequence[float],
     sine: float,
@@ -583,6 +591,10 @@ def ar1_covariance(n: int, sd: float, rho: float) -> Matrix:
 
 @_equation("EQ-MEAS-SIG-093")
 @_equation("EQ-MEAS-SIG-122")
+@_scientific_method(
+    "uncertis.sine_fit_ar1_clock_effect",
+    operation="measurement.timing.sine_fit_clock_error",
+)
 def sine_fit_ar1_clock_effect(
     times: Sequence[float],
     omega: float,

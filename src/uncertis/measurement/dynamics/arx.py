@@ -255,6 +255,9 @@ def arx_regression(
 
 @_equation("EQ-MEAS-SIG-031")
 @_source("REF-BROCKWELL-DAVIS-2016", where=None, relation="background")
+@_scientific_method(
+    "uncertis.arx_denominator_stable", operation="measurement.dynamics.stability_check"
+)
 def arx_denominator_stable(a: Sequence[float]) -> bool:
     """Return whether ``z^na + a_1 z^(na-1) + .. + a_na`` is Schur stable.
 

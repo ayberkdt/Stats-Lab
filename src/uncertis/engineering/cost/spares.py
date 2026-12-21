@@ -115,6 +115,10 @@ def _survival_at(mean: float, k: int) -> float:
 
 @_equation("EQ-COST-SPARE-001")
 @_source("REF-SHERBROOKE-2004", where=None, relation="background")
+@_scientific_method(
+    "uncertis.protection_level",
+    operation="engineering.reliability.stockout_probability",
+)
 def protection_level(mean: float, spares: int) -> float:
     """Return ``P(D <= s)``, the probability that ``s`` spares suffice.
 
@@ -283,6 +287,9 @@ def spare_plan_cost(
 
 @_equation("EQ-COST-SPARE-003")
 @_source("REF-SHERBROOKE-2004", where=None, relation="background")
+@_scientific_method(
+    "uncertis.optimal_spares", operation="engineering.cost.spare_stock_optimization"
+)
 def optimal_spares(mean: float, unit_cost: float, shortage_cost: float) -> SparePlan:
     """Return the stock minimising ``s c_unit + c_short EBO(s)``.
 

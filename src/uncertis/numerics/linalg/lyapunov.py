@@ -648,6 +648,10 @@ def _semidefinite_defect(matrix: _Rows, exact: bool) -> Number:
         "the continuous-time diffusion used by this function."
     ),
 )
+@_scientific_method(
+    "uncertis.stationary_covariance",
+    operation="numerics.linalg.stationary_covariance_solve",
+)
 def stationary_covariance(
     drift: Sequence[Sequence[float | Fraction]],
     diffusion: Sequence[Sequence[float | Fraction]],

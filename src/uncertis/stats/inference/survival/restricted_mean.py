@@ -76,6 +76,10 @@ class RestrictedMeanComparison:
 @_equation("EQ-SURV-RMST-001")
 @_source("REF-GREENWOOD-1926", where=None, relation="background")
 @_source("REF-KLEIN-MOESCHBERGER-2003", where="Chapter 4", relation="background")
+@_scientific_method(
+    "uncertis.restricted_mean_survival",
+    operation="stats.survival.restricted_mean_estimate",
+)
 def restricted_mean_survival(
     data: SurvivalData, tau: float, *, confidence: float = 0.95
 ) -> RestrictedMeanSurvival:

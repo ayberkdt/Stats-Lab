@@ -1076,6 +1076,9 @@ def _run(
         " item; a matching repeated-readings stopping rule was not located."
     ),
 )
+@_scientific_method(
+    "uncertis.stopping_rule_risks", operation="engineering.risk.retest_stopping_rule"
+)
 def stopping_rule_risks(
     prior_mean: float,
     prior_sd: float,
@@ -1161,6 +1164,10 @@ def stopping_rule_risks(
 
 
 @_equation("EQ-MEAS-CONF-093")
+@_scientific_method(
+    "uncertis.stopping_operating_characteristic",
+    operation="engineering.risk.retest_stopping_rule",
+)
 def stopping_operating_characteristic(
     true_value: float,
     prior_mean: float,

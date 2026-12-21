@@ -164,6 +164,7 @@ def did_two_by_two(
 
 
 @_source("REF-CALLAWAY-SANTANNA-2021", where=None, relation="background")
+@_scientific_method("uncertis.panel_from_long", operation="stats.causal.panel_reshape")
 def panel_from_long(
     units: Sequence[Hashable],
     periods: Sequence[float],

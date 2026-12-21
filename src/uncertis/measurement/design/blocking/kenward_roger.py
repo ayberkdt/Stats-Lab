@@ -327,6 +327,10 @@ def _quadratic_form(matrix: Sequence[Sequence[float]], v: Sequence[float]) -> fl
 @_equation("EQ-LMM-009")
 @_equation("EQ-MEAS-DOE-050")
 @_source("REF-HALEKOH-HOJSGAARD-2014", where="Appendix A.1", relation="background")
+@_scientific_method(
+    "uncertis.analyze_split_plot_kr",
+    operation="measurement.design.split_plot_kr_analysis",
+)
 def analyze_split_plot_kr(
     whole_plot: Sequence[Hashable],
     a_level: Sequence[Hashable],
@@ -567,6 +571,10 @@ def classical_split_plot_anova(
 
 
 @_equation("EQ-MEAS-DOE-053")
+@_scientific_method(
+    "uncertis.extra_period_design",
+    operation="measurement.design.crossover_period_extension",
+)
 def extra_period_design(design: CrossoverDesign) -> CrossoverDesign:
     """Return the design with its last period repeated as an extra period.
 
@@ -588,6 +596,10 @@ def extra_period_design(design: CrossoverDesign) -> CrossoverDesign:
 
 
 @_equation("EQ-MEAS-DOE-053")
+@_scientific_method(
+    "uncertis.complete_permutation_design",
+    operation="measurement.design.crossover_construction",
+)
 def complete_permutation_design(treatments: int) -> CrossoverDesign:
     """Return the design with every order of the treatments once.
 
@@ -817,6 +829,10 @@ class CrossoverCarryoverFit:
 @_equation("EQ-MEAS-DOE-031")
 @_equation("EQ-MEAS-DOE-052")
 @_source("REF-MONTGOMERY-2017", where=None, relation="background")
+@_scientific_method(
+    "uncertis.analyze_crossover_carryover",
+    operation="measurement.design.crossover_carryover_analysis",
+)
 def analyze_crossover_carryover(
     design: CrossoverDesign,
     responses: Sequence[Sequence[float]],

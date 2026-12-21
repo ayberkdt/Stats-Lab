@@ -475,7 +475,20 @@ def one_way_from_summaries(
 
 
 @_equation("EQ-MEAS-MSA-003")
-@_source("REF-JCGM-GUM-5-2026", where="Example 12", relation="background")
+@_source(
+    "REF-JCGM-GUM-5-2026",
+    where="Section 12.2.3, Table 12.2",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Locator read in the archived open-access copy (www.bipm.org). Earlier "
+        "locator: Example 12."
+    ),
+)
+@_scientific_method(
+    "uncertis.one_way_components",
+    operation="measurement.quality_control.variance_components",
+)
 def one_way_components(groups: Sequence[Sequence[float]]) -> OneWayComponents:
     """Balanced one-way ANOVA from the raw observations of each group.
 
@@ -490,7 +503,7 @@ def one_way_components(groups: Sequence[Sequence[float]]) -> OneWayComponents:
         ValueError: If the groups are unbalanced or too small.
 
     References:
-        [EQ-MEAS-MSA-003], [REF-JCGM-GUM-5-2026, Example 12].
+        [EQ-MEAS-MSA-003], [REF-JCGM-GUM-5-2026, Section 12.2.3, Table 12.2].
 
     """
     if len(groups) < 2:

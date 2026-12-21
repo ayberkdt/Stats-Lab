@@ -997,6 +997,9 @@ class ChainInputInverse:
 
 
 @_equation("EQ-MEAS-INST-040")
+@_scientific_method(
+    "uncertis.chain_input_inverse", operation="inverse.chain.input_uncertainty"
+)
 def chain_input_inverse(
     build: InputBuilder,
     inputs: Sequence[UncertainInput],

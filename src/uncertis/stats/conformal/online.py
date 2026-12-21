@@ -39,6 +39,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core._checks import positive_real as _positive
 from uncertis.core.validation import (
@@ -176,6 +177,10 @@ class OnlineQuantileTracker:
         relation="background",
         note="Locator read in the archived arXiv copy.",
     )
+    @_scientific_method(
+        "uncertis.online_quantile_tracker.step_size",
+        operation="stats.conformal.step_schedule",
+    )
     def step_size(self, index: int) -> float:
         """Return ``eta_t = eta t^(-decay)`` for the one-based step ``t``.
 
@@ -206,6 +211,10 @@ class OnlineQuantileTracker:
         review="equation_read",
         relation="background",
         note="Locator read in the archived arXiv copy.",
+    )
+    @_scientific_method(
+        "uncertis.online_quantile_tracker.interval",
+        operation="stats.conformal.prediction_interval",
     )
     def interval(self, prediction: float, scale: float = 1.0) -> PredictionInterval:
         """Return the current interval ``prediction +/- q_t scale``.
@@ -248,6 +257,10 @@ class OnlineQuantileTracker:
         relation="background",
         note="Locator read in the archived arXiv copy.",
     )
+    @_scientific_method(
+        "uncertis.online_quantile_tracker.update_score",
+        operation="stats.conformal.sequential_update",
+    )
     def update_score(self, score: float) -> bool:
         """Record one revealed score and step the threshold.
 
@@ -286,6 +299,10 @@ class OnlineQuantileTracker:
         review="equation_read",
         relation="background",
         note="Locator read in the archived arXiv copy.",
+    )
+    @_scientific_method(
+        "uncertis.online_quantile_tracker.update",
+        operation="stats.conformal.sequential_update",
     )
     def update(self, prediction: float, observation: float, scale: float = 1.0) -> bool:
         """Score a revealed response as ``|y - yhat| / scale`` and step.
@@ -327,6 +344,10 @@ class OnlineQuantileTracker:
         review="locator_checked",
         relation="background",
         note="Locator read in the archived arXiv copy.",
+    )
+    @_scientific_method(
+        "uncertis.online_quantile_tracker.long_run_bound",
+        operation="stats.conformal.miscoverage_bound",
     )
     def long_run_bound(self) -> float:
         """Return ``(b + eta_1) / (eta_T T)``, the bound on ``|mean(err) - alpha|``.
@@ -410,6 +431,10 @@ class OnlineQuantileResult:
     review="equation_read",
     relation="background",
     note="Locator read in the archived arXiv copy.",
+)
+@_scientific_method(
+    "uncertis.online_quantile_intervals",
+    operation="stats.conformal.online_quantile_tracking",
 )
 def online_quantile_intervals(
     predictions: Sequence[object],

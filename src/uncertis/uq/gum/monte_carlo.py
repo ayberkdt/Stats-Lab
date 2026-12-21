@@ -190,7 +190,16 @@ class ArcsineLaw:
         return self.center - self.halfwidth * math.cos(math.pi * p)
 
     @_equation("EQ-MEAS-GUM-011")
-    @_source("REF-JCGM-101-2008", where="Section 6.4", relation="background")
+    @_source(
+        "REF-JCGM-101-2008",
+        where="Section 6.4.6",
+        review="locator_checked",
+        relation="background",
+        note=(
+            "Locator read in the archived open-access copy (www.bipm.org). Earlier "
+            "locator: Section 6.4."
+        ),
+    )
     def sample(
         self, size: int = 1, *, seed: int | RandomStream | None = None
     ) -> tuple[float, ...]:
@@ -204,7 +213,7 @@ class ArcsineLaw:
             The observations.
 
         References:
-            [EQ-MEAS-GUM-011], [REF-JCGM-101-2008, Section 6.4].
+            [EQ-MEAS-GUM-011], [REF-JCGM-101-2008, Section 6.4.6].
 
         """
         generator = resolve_stream(seed).generator()
@@ -271,7 +280,16 @@ class CurvilinearTrapezoid:
 
     @property
     @_equation("EQ-MEAS-GUM-011")
-    @_source("REF-JCGM-101-2008", where="Section 6.4", relation="background")
+    @_source(
+        "REF-JCGM-101-2008",
+        where="Section 6.4.3.3",
+        review="locator_checked",
+        relation="background",
+        note=(
+            "Locator read in the archived open-access copy (www.bipm.org). Earlier "
+            "locator: Section 6.4."
+        ),
+    )
     def variance(self) -> float:
         """Return the variance ``(b - a)^2 / 12 + d^2 / 9`` (JCGM 101 Eq. 4).
 
@@ -279,7 +297,7 @@ class CurvilinearTrapezoid:
             The variance.
 
         References:
-            [EQ-MEAS-GUM-011], [REF-JCGM-101-2008, Section 6.4].
+            [EQ-MEAS-GUM-011], [REF-JCGM-101-2008, Section 6.4.3.3].
 
         """
         return (self.upper - self.lower) ** 2 / 12.0 + self.edge**2 / 9.0
@@ -364,7 +382,16 @@ class CurvilinearTrapezoid:
         return 0.5 * (lo + hi)
 
     @_equation("EQ-MEAS-GUM-011")
-    @_source("REF-JCGM-101-2008", where="Section 6.4", relation="background")
+    @_source(
+        "REF-JCGM-101-2008",
+        where="Section 6.4.3.4",
+        review="locator_checked",
+        relation="background",
+        note=(
+            "Locator read in the archived open-access copy (www.bipm.org). Earlier "
+            "locator: Section 6.4."
+        ),
+    )
     def sample(
         self, size: int = 1, *, seed: int | RandomStream | None = None
     ) -> tuple[float, ...]:
@@ -378,7 +405,7 @@ class CurvilinearTrapezoid:
             The observations.
 
         References:
-            [EQ-MEAS-GUM-011], [REF-JCGM-101-2008, Section 6.4].
+            [EQ-MEAS-GUM-011], [REF-JCGM-101-2008, Section 6.4.3.4].
 
         """
         generator = resolve_stream(seed).generator()
@@ -461,6 +488,7 @@ def scaled_student_t(dof: float, mean: float, standard_deviation: float) -> Stud
         "freedom exceed two."
     ),
 )
+@_scientific_method("uncertis.moments_exist", operation="uq.moments.variance_existence")
 def moments_exist(dof: float) -> bool:
     """Return whether a t law with ``dof`` degrees of freedom has a variance.
 
@@ -489,6 +517,9 @@ def moments_exist(dof: float) -> bool:
         "Section 6.4.9 states moment conditions for individual"
         " distributions. A minimum-over-inputs diagnostic was not located."
     ),
+)
+@_scientific_method(
+    "uncertis.smallest_degrees_of_freedom", operation="uq.moments.degrees_of_freedom"
 )
 def smallest_degrees_of_freedom(laws: Sequence[object]) -> float | None:
     """Return the smallest ``nu`` among input laws that carry one.
@@ -970,6 +1001,9 @@ def propagate_samples(
         "summarize the output."
     ),
 )
+@_scientific_method(
+    "uncertis.monte_carlo_vector", operation="uq.propagation.uncertainty_budget"
+)
 def monte_carlo_vector(
     model: Callable[[Sequence[float]], Any],
     laws: Sequence[Any],
@@ -1299,6 +1333,9 @@ class JointCoverageFactors:
         "trials."
     ),
 )
+@_scientific_method(
+    "uncertis.joint_coverage_factors", operation="uq.coverage.joint_factors"
+)
 def joint_coverage_factors(
     columns: Sequence[Sequence[float]], probability: float = 0.95
 ) -> JointCoverageFactors:
@@ -1441,6 +1478,9 @@ def bivariate_normal_box_probability(halfwidth: float, correlation: float) -> fl
         "coverage; the inversion routine is local."
     ),
 )
+@_scientific_method(
+    "uncertis.bivariate_normal_box_factor", operation="uq.coverage.joint_box_factor"
+)
 def bivariate_normal_box_factor(probability: float, correlation: float) -> float:
     """Return the box half-width ``k`` with the stated bivariate normal coverage.
 
@@ -1504,6 +1544,10 @@ class GaussianSummaryCheck:
         "Gaussian coverage regions are compared with Monte Carlo output under "
         "the validation procedure."
     ),
+)
+@_scientific_method(
+    "uncertis.gaussian_summary_check",
+    operation="uq.coverage.gaussian_region_validation",
 )
 def gaussian_summary_check(
     columns: Sequence[Sequence[float]],
@@ -1713,6 +1757,10 @@ def uniform_sum_cdf(halfwidths: Sequence[float], x: float) -> float:
         "rectangular examples; the general solver is local."
     ),
 )
+@_scientific_method(
+    "uncertis.uniform_sum_quantile",
+    operation="uq.distribution.rectangular_sum_quantile",
+)
 def uniform_sum_quantile(halfwidths: Sequence[float], probability: float) -> float:
     """Return the quantile of a sum of centred rectangular inputs.
 
@@ -1751,6 +1799,7 @@ def uniform_sum_quantile(halfwidths: Sequence[float], probability: float) -> flo
     ),
 )
 @_source("REF-RICE-1945", where=None, relation="background")
+@_scientific_method("uncertis.rice_moments", operation="uq.moments.magnitude_moments")
 def rice_moments(nu: float, sigma: float) -> tuple[float, float]:
     """Return the mean and standard deviation of a Rice-distributed magnitude.
 

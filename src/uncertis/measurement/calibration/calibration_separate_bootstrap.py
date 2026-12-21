@@ -69,6 +69,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis.core import RandomStream, require_finite_real, resolve_stream
 from uncertis.measurement.calibration.calibration_separate_covariance import (
     SeparateCovarianceFit,
@@ -235,6 +236,10 @@ def _moments(thetas: Sequence[Vector]) -> tuple[Vector, Matrix, Vector]:
 
 @_equation("EQ-MEAS-CAL-111")
 @_equation("EQ-MEAS-CAL-115")
+@_scientific_method(
+    "uncertis.separate_covariance_bootstrap",
+    operation="measurement.calibration.feasible_fit_uncertainty",
+)
 def separate_covariance_bootstrap(
     x: Sequence[object],
     readings: Sequence[Sequence[object]],
@@ -352,6 +357,10 @@ def _wald(theta: Vector, truth: Vector, cov: Matrix, radius: float) -> bool:
 
 
 @_equation("EQ-MEAS-CAL-116")
+@_scientific_method(
+    "uncertis.separate_bootstrap_coverage_study",
+    operation="measurement.calibration.bootstrap_coverage_study",
+)
 def separate_bootstrap_coverage_study(
     gain: Sequence[Sequence[float]],
     offset: Sequence[float],

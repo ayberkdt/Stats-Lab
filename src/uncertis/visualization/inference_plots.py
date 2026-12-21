@@ -114,7 +114,13 @@ def plot_chain_traces(
 
 @themed
 @_equation("EQ-STAT-QUANT-001")
-@_source("REF-GELMAN-ETAL-2013", where="Section 2.3", relation="background")
+@_source(
+    "REF-GELMAN-ETAL-2013",
+    where="Section 2.3",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (sites.stat.columbia.edu).",
+)
 @_source("REF-MATPLOTLIB", where=None, relation="background")
 def plot_posterior_marginals(
     draws: Mapping[str, Sequence[float]],

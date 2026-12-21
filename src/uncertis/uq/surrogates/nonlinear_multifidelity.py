@@ -690,7 +690,13 @@ _SCAN = (0.05, 0.15, 0.5)
 
 
 @_equation("EQ-SUR-NARGP-002")
-@_source("REF-RASMUSSEN-WILLIAMS-2006", where="Section 5.4", relation="background")
+@_source(
+    "REF-RASMUSSEN-WILLIAMS-2006",
+    where="Section 5.4",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (gaussianprocess.org).",
+)
 def _fit_best_start(
     inputs: Sequence[Vector],
     values: Vector,

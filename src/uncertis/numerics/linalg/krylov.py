@@ -668,6 +668,7 @@ def _finish(
     ),
 )
 @_source("REF-HESTENES-STIEFEL-1952", where=None, relation="background")
+@_scientific_method("uncertis.cgls", operation="numerics.linalg.least_squares_solve")
 def cgls(
     operator: LinearOperator,
     data: Sequence[float],
@@ -1981,6 +1982,10 @@ def _lanczos_recurrence(
     ),
 )
 @_source("REF-LANCZOS-1950", where=None, relation="background")
+@_scientific_method(
+    "uncertis.lanczos_eigenpairs",
+    operation="numerics.linalg.symmetric_eigenpair_estimate",
+)
 def lanczos_eigenpairs(
     operator: LinearOperator,
     steps: int,
@@ -2222,7 +2227,9 @@ def _orthonormal_columns(columns: list[list[float]]) -> list[list[float]]:
 @_source(
     "REF-HALKO-MARTINSSON-TROPP-2011",
     where="Algorithms 4.4 and 5.1",
+    review="locator_checked",
     relation="background",
+    note="Locator read in the archived arXiv copy.",
 )
 @_scientific_method(
     "uncertis.randomized_svd", operation="numerics.linalg.truncated_svd_approximation"

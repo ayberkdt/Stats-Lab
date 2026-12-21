@@ -54,6 +54,7 @@ from xml.parsers import expat
 from xml.sax.saxutils import escape, quoteattr
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 
 __all__ = [
@@ -425,6 +426,9 @@ def _read_quantity(
 @_equation("EQ-MEAS-TRC-008")
 @_source("REF-HACKEL-2021-DCC", where=None, relation="background")
 @_source("REF-PTB-DCC-MASS-SET", where=None, relation="background")
+@_scientific_method(
+    "uncertis.read_dcc", operation="measurement.traceability.dcc_results_read"
+)
 def read_dcc(source: str | bytes, *, max_bytes: int = _MAX_BYTES) -> DccDocument:
     """Read the numerical results of a certificate from XML text.
 
@@ -497,6 +501,9 @@ def read_dcc(source: str | bytes, *, max_bytes: int = _MAX_BYTES) -> DccDocument
 
 @_equation("EQ-MEAS-TRC-008")
 @_source("REF-PTB-DCC-MASS-SET", where=None, relation="background")
+@_scientific_method(
+    "uncertis.read_dcc_file", operation="measurement.traceability.dcc_results_read"
+)
 def read_dcc_file(path: str | Path, *, max_bytes: int = _MAX_BYTES) -> DccDocument:
     """Read a certificate file with :func:`read_dcc`.
 
@@ -632,6 +639,9 @@ def _name_lines(name: str, pad: str) -> list[str]:
 
 @_equation("EQ-MEAS-TRC-008")
 @_source("REF-PTB-DCC-MASS-SET", where=None, relation="background")
+@_scientific_method(
+    "uncertis.write_dcc", operation="measurement.traceability.dcc_results_write"
+)
 def write_dcc(
     quantities: Sequence[DccQuantity], *, schema_version: str = DCC_SCHEMA_VERSION
 ) -> str:

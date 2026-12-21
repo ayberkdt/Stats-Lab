@@ -362,6 +362,10 @@ class AreaMachSolution:
 
 @_equation("EQ-AERO-LRE-002")
 @_source("REF-SUTTON-BIBLARZ-2017", where=None, relation="background")
+@_scientific_method(
+    "uncertis.exit_mach_from_area_ratio",
+    operation="engineering.propulsion.exit_mach_solve",
+)
 def exit_mach_from_area_ratio(
     gamma: float,
     expansion_ratio: float,
@@ -499,6 +503,10 @@ def exit_pressure_ratio(gamma: float, exit_mach: float) -> float:
 @_equation("EQ-AERO-LRE-002")
 @_equation("EQ-AERO-LRE-003")
 @_source("REF-SUTTON-BIBLARZ-2017", where=None, relation="background")
+@_scientific_method(
+    "uncertis.expansion_ratio_from_pressure_ratio",
+    operation="engineering.propulsion.expansion_ratio_from_pressure",
+)
 def expansion_ratio_from_pressure_ratio(gamma: float, pressure_ratio: float) -> float:
     """Return the area ratio whose exit pressure ratio is ``p_e / p_c``.
 
@@ -627,6 +635,9 @@ def _momentum_coefficient(g: float, ratio: float) -> float:
 
 @_equation("EQ-AERO-LRE-004")
 @_source("REF-SUTTON-BIBLARZ-2017", where=None, relation="background")
+@_scientific_method(
+    "uncertis.thrust_coefficient", operation="engineering.propulsion.nozzle_performance"
+)
 def thrust_coefficient(
     gamma: float,
     expansion_ratio: float,
@@ -1263,6 +1274,9 @@ class PowerBalance:
 
 @_equation("EQ-AERO-LRE-009")
 @_source("REF-SUTTON-BIBLARZ-2017", where=None, relation="background")
+@_scientific_method(
+    "uncertis.power_balance", operation="engineering.propulsion.turbopump_power_balance"
+)
 def power_balance(
     pumps: Sequence[PumpSpec],
     engine_mass_flow: float,
@@ -1424,6 +1438,9 @@ class _EngineForward:
 
 @_equation("EQ-AERO-LRE-010")
 @_source("REF-SUTTON-BIBLARZ-2017", where=None, relation="background")
+@_scientific_method(
+    "uncertis.liquid_engine_model", operation="uq.model.probabilistic_liquid_engine"
+)
 def liquid_engine_model(
     *,
     chamber_pressure: Marginal | float,

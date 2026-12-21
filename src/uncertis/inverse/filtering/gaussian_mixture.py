@@ -327,6 +327,9 @@ def _cached_splitting(count: int, sigma: float) -> UnivariateSplitting:
 @_source("REF-DEMARS-BISHOP-JAH-2013", where=None, relation="background")
 @_source("REF-HUBER-ETAL-2008", where="Table I", relation="background")
 @_source("REF-VITTALDEV-RUSSELL-2016", where=None, relation="background")
+@_scientific_method(
+    "uncertis.univariate_splitting", operation="stats.mixture.equal_variance_splitting"
+)
 def univariate_splitting(
     components: int = 3, *, sigma: float | None = None
 ) -> UnivariateSplitting:
@@ -821,6 +824,10 @@ def _curvature_index(
 @_equation("EQ-FILT-GMPROP-002")
 @_source("REF-DEMARS-BISHOP-JAH-2013", where=None, relation="background")
 @_source("REF-JULIER-UHLMANN-2004", where=None, relation="background")
+@_scientific_method(
+    "uncertis.nonlinearity_index",
+    operation="inverse.filtering.mixture_nonlinearity_measure",
+)
 def nonlinearity_index(
     function: Callable[[Vector], Sequence[float]],
     mean: Iterable[float],
@@ -1060,6 +1067,10 @@ def propagate_gaussian_mixture_procedure(
 @_source("REF-DEMARS-BISHOP-JAH-2013", where=None, relation="background")
 @_source("REF-JULIER-UHLMANN-2004", where=None, relation="background")
 @_source("REF-VITTALDEV-RUSSELL-2016", where=None, relation="background")
+@_scientific_method(
+    "uncertis.propagate_gaussian_mixture",
+    operation="inverse.filtering.mixture_propagation",
+)
 def propagate_gaussian_mixture(
     function: Callable[[Vector], Sequence[float]],
     mean: Iterable[float],

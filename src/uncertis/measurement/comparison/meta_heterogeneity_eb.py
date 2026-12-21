@@ -34,6 +34,7 @@ from dataclasses import dataclass
 from typing import Literal
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
 from uncertis.measurement.comparison.meta_heterogeneity import (
@@ -173,6 +174,9 @@ def _empirical_bayes(
         "sections."
     ),
 )
+@_scientific_method(
+    "uncertis.tau2_hs_eb", operation="stats.inference.heterogeneity_variance"
+)
 def tau2_hs_eb(
     effects: Sequence[float],
     variances: Sequence[float],
@@ -310,6 +314,10 @@ class ProfileLikelihoodInterval:
         "(2007a), and its likelihood-ratio discussion concerns the null test. "
         "No implemented profile-drop interval was located."
     ),
+)
+@_scientific_method(
+    "uncertis.tau2_profile_likelihood_interval",
+    operation="stats.inference.heterogeneity_interval",
 )
 def tau2_profile_likelihood_interval(
     effects: Sequence[float],

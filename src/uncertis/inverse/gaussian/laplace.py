@@ -686,6 +686,10 @@ def _prior_factor_operator(prior_factor: object) -> LinearOperator:
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )
+@_scientific_method(
+    "uncertis.low_rank_laplace_posterior",
+    operation="inverse.laplace.low_rank_posterior",
+)
 def low_rank_laplace_posterior(
     jacobian: LinearOperator,
     *,
@@ -902,6 +906,10 @@ class ImportanceCorrection:
 
 
 @_equation("EQ-INV-LAPPOST-003")
+@_scientific_method(
+    "uncertis.laplace_importance_correction",
+    operation="inverse.laplace.posterior_expectation",
+)
 def laplace_importance_correction(
     forward: Callable[[Vector], Sequence[float]],
     data: Sequence[float],

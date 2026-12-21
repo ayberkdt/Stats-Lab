@@ -40,6 +40,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass, replace
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis.core import require_finite_real
 from uncertis.measurement.estimation.multirate_fusion import (
     AsyncFusion,
@@ -246,6 +247,10 @@ class BiasDriftModel:
 
     @_equation("EQ-MEAS-FUS-014")
     @_equation("EQ-MEAS-FUS-073")
+    @_scientific_method(
+        "uncertis.bias_drift_model.fuse",
+        operation="measurement.estimation.fuse_drifting_bias",
+    )
     def fuse(
         self,
         fast_times: Sequence[float],
@@ -331,6 +336,10 @@ class BiasDriftModel:
         )
 
     @_equation("EQ-MEAS-FUS-073")
+    @_scientific_method(
+        "uncertis.bias_drift_model.simulate",
+        operation="measurement.simulation.simulate_drifting_bias",
+    )
     def simulate(
         self,
         n_fast: int,

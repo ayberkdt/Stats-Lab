@@ -93,6 +93,7 @@ from functools import cache
 from typing import Any
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.numerics.autodiff.forward import AutodiffUnsupportedError
 from uncertis.numerics.autodiff.reverse import (
@@ -319,6 +320,9 @@ def _dot(u: Sequence[Fraction], v: Sequence[Fraction]) -> Fraction:
 
 
 @_source("REF-HAIRER-NORSETT-WANNER-1993", where="Section II.2", relation="background")
+@_scientific_method(
+    "uncertis.order_condition_residuals", operation="numerics.ode.verify_order"
+)
 def order_condition_residuals(
     tableau: ButcherTableau, which: str = "b"
 ) -> list[tuple[int, str, Fraction]]:
@@ -399,6 +403,7 @@ def order_condition_residuals(
 
 
 @_source("REF-HAIRER-NORSETT-WANNER-1993", where="Section II.2", relation="background")
+@_scientific_method("uncertis.verified_order", operation="numerics.ode.verify_order")
 def verified_order(tableau: ButcherTableau, which: str = "b") -> int:
     """Return the largest order ``p <= 5`` whose conditions all hold exactly.
 
@@ -989,6 +994,9 @@ class AdaptiveSolution:
 
 @_equation("EQ-NUM-ODE-001")
 @_source("REF-HAIRER-NORSETT-WANNER-1993", where="Section II.4", relation="background")
+@_scientific_method(
+    "uncertis.adaptive_integrate", operation="numerics.ode.integrate_initial_value"
+)
 def adaptive_integrate(
     rhs: ParametricRhs,
     theta: Sequence[float],
@@ -1530,6 +1538,10 @@ def _real(value: object, name: str) -> float:
         "ODE mesh-freezing rule and its validity are outside these equations."
     ),
 )
+@_scientific_method(
+    "uncertis.frozen_mesh_adjoint",
+    operation="inverse.sensitivity.ode_objective_gradient",
+)
 def frozen_mesh_adjoint(
     rhs: ParametricRhs,
     theta: Sequence[float],
@@ -1808,6 +1820,10 @@ class AdaptiveAdjointResult:
 @_equation("EQ-NUM-ODE-001")
 @_equation("EQ-NUM-ODE-007")
 @_equation("EQ-NUM-ODE-008")
+@_scientific_method(
+    "uncertis.adaptive_adjoint_gradient",
+    operation="inverse.sensitivity.ode_objective_gradient",
+)
 def adaptive_adjoint_gradient(
     rhs: ParametricRhs,
     theta: Sequence[float],
@@ -1943,6 +1959,9 @@ class FrozenAdaptiveGap:
 
 
 @_equation("EQ-NUM-ODE-007")
+@_scientific_method(
+    "uncertis.frozen_vs_adaptive_gap", operation="inverse.sensitivity.gradient_check"
+)
 def frozen_vs_adaptive_gap(
     rhs: ParametricRhs,
     theta: Sequence[float],
@@ -2135,7 +2154,16 @@ class AdaptiveAdjointProvider:
 
     @_equation("EQ-NUM-ODE-007")
     @_equation("EQ-NUM-ODE-008")
-    @_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 3", relation="background")
+    @_source(
+        "REF-GRIEWANK-WALTHER-2008",
+        where="Section 3.2",
+        review="locator_checked",
+        relation="background",
+        note=(
+            "Locator read in the archived copy saved by hand. Earlier locator: "
+            "Chapter 3."
+        ),
+    )
     def value_and_grad(self, x: Sequence[float]) -> GradientResult:
         """Return ``Q(theta)`` and the frozen-mesh ``dQ/dtheta`` for ``theta = x``.
 
@@ -2159,7 +2187,7 @@ class AdaptiveAdjointProvider:
             [EQ-NUM-ODE-007], [EQ-NUM-ODE-008].
 
         References:
-            [REF-GRIEWANK-WALTHER-2008, Chapter 3].
+            [REF-GRIEWANK-WALTHER-2008, Section 3.2].
 
         """
         note = GRADIENT_MEANING

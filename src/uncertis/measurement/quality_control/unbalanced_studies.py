@@ -446,6 +446,10 @@ def _satterthwaite_interval(
     ),
 )
 @_source("REF-SEARLE-CASELLA-MCCULLOCH-1992", where=None, relation="background")
+@_scientific_method(
+    "uncertis.unbalanced_gauge_study",
+    operation="measurement.gauge_study.crossed_reml_components",
+)
 def unbalanced_gauge_study(
     parts: Sequence[Hashable],
     operators: Sequence[Hashable],
@@ -834,6 +838,9 @@ def _range_moments(n: int) -> tuple[float, float]:
 
 @_equation("EQ-MEAS-MSA-007")
 @_source("REF-DAVID-NAGARAJA-2003", where=None, relation="background")
+@_scientific_method(
+    "uncertis.d2_constant", operation="measurement.control_chart.range_constant"
+)
 def d2_constant(n: int) -> float:
     """Return ``d2(n) = E[R] / sigma`` for the range of ``n`` normal values.
 
@@ -1240,6 +1247,9 @@ def _dispersion_panel(
 @_equation("EQ-MEAS-MSA-008")
 @_equation("EQ-MEAS-MSA-009")
 @_source("REF-SHEWHART-1931", where=None, relation="background")
+@_scientific_method(
+    "uncertis.xbar_r_chart", operation="measurement.control_chart.shewhart_limits"
+)
 def xbar_r_chart(
     subgroups: Sequence[Sequence[float]],
     *,
@@ -1301,6 +1311,9 @@ def xbar_r_chart(
 @_equation("EQ-MEAS-MSA-008")
 @_equation("EQ-MEAS-MSA-009")
 @_source("REF-SHEWHART-1931", where=None, relation="background")
+@_scientific_method(
+    "uncertis.xbar_s_chart", operation="measurement.control_chart.shewhart_limits"
+)
 def xbar_s_chart(
     subgroups: Sequence[Sequence[float]],
     *,
@@ -1362,6 +1375,9 @@ def xbar_s_chart(
 @_equation("EQ-MEAS-MSA-008")
 @_equation("EQ-MEAS-MSA-009")
 @_source("REF-SHEWHART-1931", where=None, relation="background")
+@_scientific_method(
+    "uncertis.individuals_chart", operation="measurement.control_chart.shewhart_limits"
+)
 def individuals_chart(
     values: Sequence[float],
     *,
@@ -1729,6 +1745,10 @@ def noninferiority_test(
 @_equation("EQ-MEAS-INT-007")
 @_source("REF-SCHUIRMANN-1987", where=None, relation="background")
 @_source("REF-WELCH-1947", where=None, relation="background")
+@_scientific_method(
+    "uncertis.noninferiority_from_samples",
+    operation="measurement.inference.noninferiority_test",
+)
 def noninferiority_from_samples(
     test: Sequence[float],
     reference: Sequence[float],

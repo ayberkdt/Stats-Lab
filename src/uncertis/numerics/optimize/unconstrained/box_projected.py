@@ -302,6 +302,10 @@ def _restricted_records(
         "function presents its displacement divided by the chosen step."
     ),
 )
+@_scientific_method(
+    "uncertis.projected_gradient_residual",
+    operation="stats.optimization.box_optimality_residual",
+)
 def projected_gradient_residual(
     x: Sequence[float],
     gradient: Sequence[float],
@@ -480,6 +484,10 @@ def box_kkt_report(
         "quadratic objective. The implementation applies the idea to a smooth "
         "objective."
     ),
+)
+@_scientific_method(
+    "uncertis.minimize_box_projected",
+    operation="stats.optimization.box_constrained_minimization",
 )
 def minimize_box_projected(
     function: ScalarFunction,

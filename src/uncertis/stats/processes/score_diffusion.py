@@ -67,7 +67,13 @@ class ForwardSDE(Protocol):
     """
 
     @property
-    @_source("REF-SONG-ETAL-2021", where="Section 3.4", relation="background")
+    @_source(
+        "REF-SONG-ETAL-2021",
+        where="Section 3.4",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived arXiv copy.",
+    )
     def prior_variance(self) -> float:
         """Return the variance of the Gaussian prior that replaces ``p_1``.
 
@@ -88,7 +94,13 @@ class ForwardSDE(Protocol):
         """
         ...
 
-    @_source("REF-SONG-ETAL-2021", where="Equation 5", relation="background")
+    @_source(
+        "REF-SONG-ETAL-2021",
+        where="Equation 5",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived arXiv copy.",
+    )
     def drift(self, x: Sequence[Any], t: float) -> list[Any]:
         """Return ``f(x, t)``.
 
@@ -98,7 +110,13 @@ class ForwardSDE(Protocol):
         """
         ...
 
-    @_source("REF-SONG-ETAL-2021", where="Equation 5", relation="background")
+    @_source(
+        "REF-SONG-ETAL-2021",
+        where="Equation 5",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived arXiv copy.",
+    )
     def diffusion(self, t: float) -> float:
         """Return ``g(t)``.
 
@@ -131,12 +149,18 @@ class ForwardSDE(Protocol):
         ...
 
     @_equation("EQ-PROC-DIFF-006")
-    @_source("REF-SONG-ETAL-2021", where="Appendix G", relation="background")
+    @_source(
+        "REF-SONG-ETAL-2021",
+        where="arXiv:2011.13456, Algorithm 5",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived arXiv copy. Earlier locator: Appendix G.",
+    )
     def corrector_scale(self, t: float, step: float) -> float:
         """Return the factor ``alpha`` of the Langevin corrector step size.
 
         References:
-            [EQ-PROC-DIFF-006], [REF-SONG-ETAL-2021, Appendix G].
+            [EQ-PROC-DIFF-006], [REF-SONG-ETAL-2021, arXiv:2011.13456, Algorithm 5].
 
         """
         ...
@@ -336,7 +360,13 @@ class VariancePreservingSDE:
         return -math.expm1(-self.integrated_beta(t))
 
     @_equation("EQ-PROC-DIFF-006")
-    @_source("REF-SONG-ETAL-2021", where="Appendix G", relation="background")
+    @_source(
+        "REF-SONG-ETAL-2021",
+        where="arXiv:2011.13456, Algorithm 5",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived arXiv copy. Earlier locator: Appendix G.",
+    )
     def corrector_scale(self, t: float, step: float) -> float:
         """Return ``alpha = 1 - beta(t) h`` for the Langevin corrector.
 
@@ -351,7 +381,7 @@ class VariancePreservingSDE:
             ValueError: If ``beta(t) h >= 1`` (too few steps).
 
         References:
-            [EQ-PROC-DIFF-006], [REF-SONG-ETAL-2021, Appendix G].
+            [EQ-PROC-DIFF-006], [REF-SONG-ETAL-2021, arXiv:2011.13456, Algorithm 5].
 
         """
         alpha = 1.0 - self.beta(t) * step
@@ -509,7 +539,13 @@ class VarianceExplodingSDE:
         return self.sigma_min * self.sigma_min * math.expm1(2.0 * ratio * t)
 
     @_equation("EQ-PROC-DIFF-006")
-    @_source("REF-SONG-ETAL-2021", where="Appendix G", relation="background")
+    @_source(
+        "REF-SONG-ETAL-2021",
+        where="arXiv:2011.13456, Algorithm 4",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived arXiv copy. Earlier locator: Appendix G.",
+    )
     def corrector_scale(self, t: float, step: float) -> float:
         """Return ``alpha = 1`` for the VE Langevin corrector.
 
@@ -521,7 +557,7 @@ class VarianceExplodingSDE:
             ``1.0``.
 
         References:
-            [EQ-PROC-DIFF-006], [REF-SONG-ETAL-2021, Appendix G].
+            [EQ-PROC-DIFF-006], [REF-SONG-ETAL-2021, arXiv:2011.13456, Algorithm 4].
 
         """
         return 1.0
@@ -978,7 +1014,13 @@ class TrainedScore:
 
 
 @_equation("EQ-PROC-DIFF-004")
-@_source("REF-HO-JAIN-ABBEEL-2020", where="Equation 14", relation="background")
+@_source(
+    "REF-HO-JAIN-ABBEEL-2020",
+    where="Equation 14",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 @_source(
     "REF-KINGMA-BA-2015",
     where="arXiv:1412.6980, Algorithm 1",
@@ -989,9 +1031,14 @@ class TrainedScore:
 @_source(
     "REF-SONG-ETAL-2021",
     where="Equation 7 and Section 3.3",
+    review="locator_checked",
     relation="background",
+    note="Locator read in the archived arXiv copy.",
 )
 @_source("REF-VINCENT-2011", where=None, relation="background")
+@_scientific_method(
+    "uncertis.train_score_network", operation="stats.processes.score_network_fit"
+)
 def train_score_network(
     sde: ForwardSDE,
     data: Sequence[float | Sequence[float]],
@@ -1180,7 +1227,13 @@ class DiffusionSample:
         )
 
 
-@_source("REF-SONG-ETAL-2021", where="Section 3.3", relation="background")
+@_source(
+    "REF-SONG-ETAL-2021",
+    where="Section 3.3",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def _evaluate_score(score: ScoreFunction, x: Point, t: float, dimension: int) -> Point:
     """Call the score function and validate its output.
 
@@ -1252,7 +1305,13 @@ def _sampler_settings(
     )
 
 
-@_source("REF-SONG-ETAL-2021", where="Section 3.4", relation="background")
+@_source(
+    "REF-SONG-ETAL-2021",
+    where="Section 3.4",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def _prior_points(
     sde: ForwardSDE, count: int, dimension: int, stream: RandomStream
 ) -> list[list[float]]:
@@ -1319,7 +1378,16 @@ def _reverse_step(
 @_equation("EQ-PROC-DIFF-005")
 @_source("REF-ANDERSON-1982", where=None, relation="background")
 @_source("REF-KLOEDEN-PLATEN-1992", where="Section 10.2", relation="background")
-@_source("REF-SONG-ETAL-2021", where="Equation 6", relation="background")
+@_source(
+    "REF-SONG-ETAL-2021",
+    where="Equation 6",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
+@_scientific_method(
+    "uncertis.reverse_sde_sample", operation="stats.processes.score_diffusion_sample"
+)
 def reverse_sde_sample(
     sde: ForwardSDE,
     score: ScoreFunction,
@@ -1545,8 +1613,13 @@ def _ode_step(
 @_source("REF-HAIRER-NORSETT-WANNER-1993", where="Section II.1", relation="background")
 @_source(
     "REF-SONG-ETAL-2021",
-    where="Equation 13 and Section 4.3",
+    where="arXiv:2011.13456, Eq. (13)",
+    review="locator_checked",
     relation="background",
+    note=(
+        "Locator read in the archived arXiv copy. Earlier locator: Equation 13 and "
+        "Section 4.3."
+    ),
 )
 @_scientific_method(
     "uncertis.probability_flow_map",
@@ -1588,7 +1661,7 @@ def probability_flow_map(
         [EQ-PROC-DIFF-007].
 
     References:
-        [REF-SONG-ETAL-2021, Equation 13 and Section 4.3],
+        [REF-SONG-ETAL-2021, arXiv:2011.13456, Eq. (13)],
         [REF-HAIRER-NORSETT-WANNER-1993, Section II.1].
 
     """
@@ -1619,7 +1692,17 @@ def probability_flow_map(
 
 
 @_equation("EQ-PROC-DIFF-007")
-@_source("REF-SONG-ETAL-2021", where="Section 4.3", relation="background")
+@_source(
+    "REF-SONG-ETAL-2021",
+    where="Section 4.3",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
+@_scientific_method(
+    "uncertis.probability_flow_sample",
+    operation="stats.processes.score_diffusion_sample",
+)
 def probability_flow_sample(
     sde: ForwardSDE,
     score: ScoreFunction,

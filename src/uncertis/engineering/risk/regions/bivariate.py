@@ -48,6 +48,7 @@ from functools import cache, cached_property
 from statistics import NormalDist
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
 from uncertis.engineering.risk.conformity.scalar import (
@@ -885,6 +886,9 @@ def _mass(
 
 
 @_equation("EQ-MEAS-CONF-050")
+@_scientific_method(
+    "uncertis.region_probability", operation="engineering.conformity.region_mass"
+)
 def region_probability(
     region: Region,
     mean: Sequence[float],
@@ -1128,6 +1132,9 @@ def _mass_and_complement(
         "conformance probability."
     ),
 )
+@_scientific_method(
+    "uncertis.region_specific_risk", operation="engineering.conformity.specific_risk"
+)
 def region_specific_risk(
     reading: Sequence[float],
     tolerance: Region,
@@ -1329,6 +1336,9 @@ def _joint(
         "acceptance region."
     ),
 )
+@_scientific_method(
+    "uncertis.region_global_risks", operation="engineering.conformity.global_risks"
+)
 def region_global_risks(
     tolerance: Region,
     acceptance: Region,
@@ -1490,6 +1500,9 @@ def _boundary_max(
         "The guide supplies the guarded-acceptance principle for intervals; "
         "boundary optimization over a region is local."
     ),
+)
+@_scientific_method(
+    "uncertis.guard_banded_region", operation="engineering.conformity.guard_band"
 )
 def guard_banded_region(
     tolerance: Region,

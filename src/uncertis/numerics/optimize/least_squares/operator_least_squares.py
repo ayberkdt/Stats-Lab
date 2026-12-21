@@ -75,6 +75,7 @@ from dataclasses import dataclass
 from typing import Literal
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core._checks import bounded_real as _real
 from uncertis.core._checks import integer_at_least as _positive_int
@@ -278,6 +279,9 @@ class OperatorLeastSquaresResult:
 
 @_equation("EQ-LINALG-OP-001")
 @_equation("EQ-OPT-OLM-001")
+@_scientific_method(
+    "uncertis.jacobian_operator", operation="numerics.linalg.wrap_callback_operator"
+)
 def jacobian_operator(
     jvp: JacobianVectorProduct,
     vjp: JacobianTransposeProduct,
@@ -329,6 +333,10 @@ def jacobian_operator(
         "Defines the forward Jacobian product and reverse transposed-Jacobian "
         "product exposed by these callbacks."
     ),
+)
+@_scientific_method(
+    "uncertis.derivative_product_callbacks",
+    operation="numerics.autodiff.derivative_provider",
 )
 def derivative_product_callbacks(
     function: Callable[..., Sequence[object]],
@@ -437,6 +445,10 @@ def _adjoint_mismatch(res: Vector, jv: Vector, grad: Vector, vec: Vector) -> flo
     ),
 )
 @_source("REF-PAIGE-SAUNDERS-1982", where=None, relation="background")
+@_scientific_method(
+    "uncertis.operator_least_squares",
+    operation="numerics.optimization.nonlinear_least_squares",
+)
 def operator_least_squares(
     residual: ResidualFunction,
     jvp: JacobianVectorProduct,

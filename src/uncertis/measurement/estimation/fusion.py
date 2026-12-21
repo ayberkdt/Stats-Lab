@@ -530,6 +530,10 @@ class SimulatedFilterError:
 
 @_equation("EQ-MEAS-FUS-004")
 @_source("REF-BAR-SHALOM-LI-KIRUBARAJAN-2001", where=None, relation="background")
+@_scientific_method(
+    "uncertis.simulate_random_walk_filter",
+    operation="uq.simulation.filter_error_variance",
+)
 def simulate_random_walk_filter(
     q: float,
     r: float,
@@ -652,6 +656,10 @@ def _whiten(jacobian: Matrix, covariance: Matrix | None) -> Matrix:
 
 @_equation("EQ-MEAS-FUS-005")
 @_source("REF-BAR-SHALOM-LI-KIRUBARAJAN-2001", where=None, relation="background")
+@_scientific_method(
+    "uncertis.fusion.fisher_information",
+    operation="measurement.identifiability.information_matrix",
+)
 def fisher_information(
     jacobian: Sequence[Sequence[float]],
     covariance: Sequence[Sequence[float]] | None = None,

@@ -27,6 +27,7 @@ from dataclasses import dataclass, field
 from typing import TypeVar
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis.core.random_streams import derive_seed
 
 __all__ = ["SeedLineage", "run_named_tasks"]
@@ -147,6 +148,9 @@ class SeedLineage:
 
 
 @_equation("EQ-MEAS-OBS-006")
+@_scientific_method(
+    "uncertis.run_named_tasks", operation="workflow.tasks.run_seeded_batch"
+)
 def run_named_tasks(
     lineage: SeedLineage,
     names: Sequence[str],

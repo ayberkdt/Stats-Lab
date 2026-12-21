@@ -434,7 +434,13 @@ class ExtendedKalmanObjective:
     observation_dimension: int
 
     @_equation("EQ-FILT-EKF-002")
-    @_source("REF-SARKKA-2013", where="Chapter 5", relation="background")
+    @_source(
+        "REF-SARKKA-2013",
+        where="Chapter 5",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (users.aalto.fi).",
+    )
     def __post_init__(self) -> None:
         """Validate the dimensions and the callables.
 
@@ -563,7 +569,16 @@ class ExtendedKalmanObjective:
 
     @_equation("EQ-FILT-EKF-001")
     @_equation("EQ-FILT-EKF-002")
-    @_source("REF-SARKKA-2013", where="Chapter 5", relation="background")
+    @_source(
+        "REF-SARKKA-2013",
+        where="Section 5.2",
+        review="locator_checked",
+        relation="background",
+        note=(
+            "Locator read in the archived open-access copy (users.aalto.fi). Earlier "
+            "locator: Chapter 5."
+        ),
+    )
     def _recursion(
         self, theta: Sequence[Scalar], data: tuple[Observation, ...]
     ) -> tuple[Scalar, list[Scalar], list[Column]]:
@@ -585,7 +600,7 @@ class ExtendedKalmanObjective:
             [EQ-FILT-EKF-002], [EQ-FILT-EKF-001].
 
         References:
-            [REF-SARKKA-2013, Chapter 5].
+            [REF-SARKKA-2013, Section 5.2].
 
         """
         n = self.state_dimension
@@ -694,7 +709,13 @@ class ExtendedKalmanObjective:
 
     @_equation("EQ-FILT-EKF-001")
     @_equation("EQ-FILT-EKF-002")
-    @_source("REF-SARKKA-2013", where="Chapter 5", relation="background")
+    @_source(
+        "REF-SARKKA-2013",
+        where="Chapter 5",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (users.aalto.fi).",
+    )
     def log_likelihood(
         self, theta: Sequence[float], observations: Sequence[Observation]
     ) -> float:
@@ -741,8 +762,26 @@ class ExtendedKalmanObjective:
 
     @_equation("EQ-FILT-EKF-002")
     @_equation("EQ-FILT-KF-006")
-    @_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 3", relation="background")
-    @_source("REF-SARKKA-2013", where="Chapter 5", relation="background")
+    @_source(
+        "REF-GRIEWANK-WALTHER-2008",
+        where="Section 3.1",
+        review="locator_checked",
+        relation="background",
+        note=(
+            "Locator read in the archived copy saved by hand. Earlier locator: "
+            "Chapter 3."
+        ),
+    )
+    @_source(
+        "REF-SARKKA-2013",
+        where="Section 12.3.3",
+        review="locator_checked",
+        relation="background",
+        note=(
+            "Locator read in the archived open-access copy (users.aalto.fi). Earlier "
+            "locator: Chapter 5."
+        ),
+    )
     def evaluate(
         self, theta: Sequence[float], observations: Sequence[Observation]
     ) -> ExtendedKalmanScoreResult:
@@ -770,7 +809,7 @@ class ExtendedKalmanObjective:
             [EQ-FILT-EKF-002], [EQ-FILT-KF-006].
 
         References:
-            [REF-SARKKA-2013, Chapter 5], [REF-GRIEWANK-WALTHER-2008, Chapter 3].
+            [REF-SARKKA-2013, Section 12.3.3], [REF-GRIEWANK-WALTHER-2008, Chapter 3].
 
         """
         point = self._theta(theta)
@@ -808,8 +847,23 @@ class ExtendedKalmanObjective:
         )
 
     @_equation("EQ-FILT-EKF-002")
-    @_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 3", relation="background")
-    @_source("REF-SARKKA-2013", where="Chapter 5", relation="background")
+    @_source(
+        "REF-GRIEWANK-WALTHER-2008",
+        where="Chapter 3",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived copy saved by hand.",
+    )
+    @_source(
+        "REF-SARKKA-2013",
+        where="Section 12.3.3",
+        review="locator_checked",
+        relation="background",
+        note=(
+            "Locator read in the archived open-access copy (users.aalto.fi). Earlier "
+            "locator: Chapter 5."
+        ),
+    )
     def score(
         self, theta: Sequence[float], observations: Sequence[Observation]
     ) -> tuple[float, ...]:
@@ -831,7 +885,7 @@ class ExtendedKalmanObjective:
             [EQ-FILT-EKF-002].
 
         References:
-            [REF-SARKKA-2013, Chapter 5], [REF-GRIEWANK-WALTHER-2008, Chapter 3].
+            [REF-SARKKA-2013, Section 12.3.3], [REF-GRIEWANK-WALTHER-2008, Chapter 3].
 
         """
         return self.evaluate(theta, observations).score

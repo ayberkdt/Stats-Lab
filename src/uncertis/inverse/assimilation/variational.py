@@ -19,6 +19,7 @@ from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.numerics.linalg import (
     Matrix,
@@ -79,6 +80,10 @@ class VariationalAnalysis:
         "Gives BFGS with a gradient for minimizing the assimilation cost. The "
         "cost model is separately sourced."
     ),
+)
+@_scientific_method(
+    "uncertis.three_dimensional_variational",
+    operation="inverse.assimilation.variational_analysis",
 )
 def three_dimensional_variational(
     background: Sequence[float],

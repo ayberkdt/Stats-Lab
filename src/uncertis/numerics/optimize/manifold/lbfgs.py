@@ -315,6 +315,9 @@ def _admissible(
         "transport is not covered by those algorithms."
     ),
 )
+@_scientific_method(
+    "uncertis.riemannian_lbfgs", operation="numerics.manifold.riemannian_optimization"
+)
 def riemannian_lbfgs(
     manifold: Manifold,
     objective: Objective,

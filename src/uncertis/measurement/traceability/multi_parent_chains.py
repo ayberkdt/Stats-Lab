@@ -55,6 +55,7 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
 from uncertis.measurement.traceability.traceability import (
@@ -1019,6 +1020,9 @@ def _initial(obs: Sequence[DriftObservation]) -> tuple[float, float, float]:
 
 @_equation("EQ-MEAS-TRC-005")
 @_source("REF-KLEIN-MOESCHBERGER-2003", where=None, relation="background")
+@_scientific_method(
+    "uncertis.fit_linear_drift", operation="measurement.traceability.drift_model_fit"
+)
 def fit_linear_drift(
     observations: Sequence[DriftObservation],
     *,

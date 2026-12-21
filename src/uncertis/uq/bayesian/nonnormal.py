@@ -41,6 +41,7 @@ from dataclasses import dataclass, field
 from statistics import NormalDist, median, stdev
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis.core import (
     RandomStream,
     require_finite_real,
@@ -144,6 +145,7 @@ class ErrorLaw:
 
 
 @_equation("EQ-MEAS-GUM-070")
+@_scientific_method("uncertis.student_t_errors", operation="uq.bayesian.error_law")
 def student_t_errors(df: float) -> ErrorLaw:
     """Return the Student ``t`` error law with ``df`` degrees of freedom.
 
@@ -161,6 +163,7 @@ def student_t_errors(df: float) -> ErrorLaw:
 
 
 @_equation("EQ-MEAS-GUM-070")
+@_scientific_method("uncertis.laplace_errors", operation="uq.bayesian.error_law")
 def laplace_errors() -> ErrorLaw:
     """Return the Laplace error law ``exp(-|e|) / 2``.
 
@@ -246,6 +249,9 @@ def flat_location_prior() -> LocationPrior:
 
 
 @_equation("EQ-MEAS-GUM-070")
+@_scientific_method(
+    "uncertis.normal_location_prior", operation="uq.bayesian.location_prior"
+)
 def normal_location_prior(mean: float, sd: float) -> LocationPrior:
     """Return a normal prior on the location.
 
@@ -1075,6 +1081,9 @@ class LocationPosterior:
 
 @_equation("EQ-MEAS-GUM-070")
 @_equation("EQ-MEAS-GUM-071")
+@_scientific_method(
+    "uncertis.location_posterior", operation="uq.bayesian.measurand_posterior"
+)
 def location_posterior(
     readings: Sequence[float],
     law: ErrorLaw,
@@ -1718,6 +1727,9 @@ def _unknown_window(
 
 
 @_equation("EQ-MEAS-GUM-072")
+@_scientific_method(
+    "uncertis.rectangular_posterior", operation="uq.bayesian.measurand_posterior"
+)
 def rectangular_posterior(
     readings: Sequence[float],
     half_width: float | ScalePrior,

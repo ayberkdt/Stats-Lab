@@ -537,6 +537,9 @@ def policy_evaluation(mdp: FiniteMDP, policy: Policy) -> Vector:
 
 @_equation("EQ-RISK-MDP-002")
 @_source("REF-NORRIS-1997", where=None, relation="background")
+@_scientific_method(
+    "uncertis.action_values", operation="engineering.risk.markov_decision_backup"
+)
 def action_values(mdp: FiniteMDP, values: Iterable[object]) -> Matrix:
     """Return ``Q[s][a] = r_a(s) + gamma sum_s' P_a(s, s') V(s')``.
 
@@ -565,6 +568,9 @@ def action_values(mdp: FiniteMDP, values: Iterable[object]) -> Matrix:
 
 @_equation("EQ-RISK-MDP-002")
 @_source("REF-NORRIS-1997", where=None, relation="background")
+@_scientific_method(
+    "uncertis.greedy_policy", operation="engineering.risk.markov_decision_policy"
+)
 def greedy_policy(mdp: FiniteMDP, values: Iterable[object]) -> tuple[int, ...]:
     """Return ``argmax_a Q[s][a]`` per state for a value function.
 

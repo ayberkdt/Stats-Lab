@@ -218,6 +218,10 @@ class AgeDetection:
         )
 
     @_equation("EQ-MEAS-TRC-090")
+    @_scientific_method(
+        "uncertis.age_detection.probability",
+        operation="measurement.traceability.detection_probability",
+    )
     def probability(self, age: float) -> float:
         """Return the detection probability for a failure of a given age.
 
@@ -310,6 +314,10 @@ def _failure_nodes(
 
 
 @_equation("EQ-MEAS-TRC-090")
+@_scientific_method(
+    "uncertis.aged_checked_cycle",
+    operation="measurement.traceability.checked_replacement_cycle",
+)
 def aged_checked_cycle(
     age: float,
     interval: float,
@@ -447,6 +455,10 @@ def aged_checked_cost_rate(
 
 
 @_equation("EQ-MEAS-TRC-091")
+@_scientific_method(
+    "uncertis.optimal_aged_checked_age",
+    operation="measurement.traceability.optimal_checked_replacement_age",
+)
 def optimal_aged_checked_age(
     interval: float,
     detection: AgeDetection,
@@ -735,6 +747,10 @@ def _piece_increments(
 
 
 @_equation("EQ-MEAS-TRC-092")
+@_scientific_method(
+    "uncertis.piecewise_brownian_loglikelihood",
+    operation="measurement.traceability.oot_drift_loglikelihood",
+)
 def piecewise_brownian_loglikelihood(
     histories: Sequence[DriftHistory],
     breaks: Sequence[float],
@@ -900,6 +916,10 @@ class PiecewiseBrownianFit:
 
 
 @_equation("EQ-MEAS-TRC-093")
+@_scientific_method(
+    "uncertis.fit_piecewise_brownian",
+    operation="measurement.traceability.drift_model_fit",
+)
 def fit_piecewise_brownian(
     histories: Sequence[DriftHistory],
     breaks: Sequence[float],

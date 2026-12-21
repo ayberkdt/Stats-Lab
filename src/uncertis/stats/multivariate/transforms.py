@@ -277,6 +277,10 @@ class TransformedDensity:
     ),
 )
 @_source("REF-MAGNUS-NEUDECKER-2019", where="Chapter 9", relation="background")
+@_scientific_method(
+    "uncertis.transformed_density",
+    operation="stats.multivariate.density_transformation",
+)
 def transformed_density(
     log_pdf: LogDensityFunction,
     inverse_map: VectorMap,

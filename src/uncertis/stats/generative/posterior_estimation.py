@@ -49,6 +49,7 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core._checks import positive_integer
 from uncertis.core.random_streams import RandomStream, resolve_stream
@@ -107,6 +108,9 @@ def finite_vector(values: Sequence[object], name: str, width: int | None) -> Poi
     review="equation_read",
     relation="background",
     note="Locator read in the archived arXiv copy.",
+)
+@_scientific_method(
+    "uncertis.simulate_pairs", operation="stats.inference.simulation_training_pairs"
 )
 def simulate_pairs(
     prior_sampler: PriorSampler,
@@ -407,6 +411,10 @@ class FlowMatchingPosterior:
     review="equation_read",
     relation="background",
     note="Locator read in the archived arXiv copy.",
+)
+@_scientific_method(
+    "uncertis.fit_flow_matching_posterior",
+    operation="stats.inference.flow_matching_posterior",
 )
 def fit_flow_matching_posterior(
     prior_sampler: PriorSampler,

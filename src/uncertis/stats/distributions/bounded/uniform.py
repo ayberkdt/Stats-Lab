@@ -6,6 +6,7 @@ import math
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import (
@@ -195,6 +196,9 @@ class Uniform(ContinuousDistribution):
 
     @_equation("EQ-DIST-UNIF-005")
     @_source("REF-CASELLA-BERGER-2002", where="Chapter 2", relation="background")
+    @_scientific_method(
+        "uncertis.uniform.quantile", operation="stats.distribution.inverse_cdf"
+    )
     def quantile(self, probability: float) -> float:
         """Return the closed-form generalized inverse CDF.
 
@@ -227,6 +231,9 @@ class Uniform(ContinuousDistribution):
 
     @_equation("EQ-DIST-UNIF-006")
     @_source("REF-KLEIN-MOESCHBERGER-2003", where="Chapter 2", relation="background")
+    @_scientific_method(
+        "uncertis.uniform.hazard", operation="stats.survival.failure_rate"
+    )
     def hazard(self, x: float) -> float:
         """Return uniform hazard where survival probability is positive.
 
@@ -257,6 +264,9 @@ class Uniform(ContinuousDistribution):
     @_equation("EQ-DIST-ISF-001")
     @_source("REF-NIST-DLMF", where="Section 7.17", relation="background")
     @_source("REF-PYTHON-STATISTICS", where=None, relation="background")
+    @_scientific_method(
+        "uncertis.uniform.isf", operation="stats.survival.inverse_survival"
+    )
     def isf(self, probability: float) -> float:
         """Return the inverse survival function ``x`` with ``S(x) = q``.
 

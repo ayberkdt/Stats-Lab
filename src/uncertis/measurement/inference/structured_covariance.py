@@ -205,6 +205,10 @@ def _vector(vector: Sequence[float], size: int, name: str) -> Vector:
         "low-rank covariance update."
     ),
 )
+@_scientific_method(
+    "uncertis.diagonal_plus_low_rank",
+    operation="measurement.covariance.structured_covariance",
+)
 def diagonal_plus_low_rank(
     diagonal: Sequence[float],
     factor: Sequence[Sequence[float]],
@@ -629,6 +633,9 @@ def goal_variance(covariance: StructuredCovariance, goal: Sequence[float]) -> fl
 
 @_equation("EQ-MEAS-COV-004")
 @_source("REF-HUTCHINSON-1989", where=None, relation="background")
+@_scientific_method(
+    "uncertis.covariance_trace_estimate", operation="numerics.linalg.trace_estimate"
+)
 def covariance_trace_estimate(
     covariance: StructuredCovariance,
     *,

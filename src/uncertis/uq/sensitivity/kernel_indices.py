@@ -344,6 +344,9 @@ def kernel_sobol_indices(
         "source."
     ),
 )
+@_scientific_method(
+    "uncertis.model_kernel_sobol_indices", operation="uq.sensitivity.sobol_indices"
+)
 def model_kernel_sobol_indices(
     model: ProbabilisticModel,
     quantity: str,

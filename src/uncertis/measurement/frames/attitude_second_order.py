@@ -84,6 +84,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis.core import require_finite_real
 from uncertis.measurement.frames.attitude_interpolation import (
     _MAX_DEGREE,
@@ -790,6 +791,10 @@ def _assemble(
 @_equation("EQ-MEAS-TIME-081")
 @_equation("EQ-MEAS-TIME-110")
 @_equation("EQ-MEAS-TIME-111")
+@_scientific_method(
+    "uncertis.interpolate_attitude_second_order",
+    operation="measurement.attitude.interpolation_uncertainty",
+)
 def interpolate_attitude_second_order(
     samples: SampledAttitude, time: float
 ) -> SecondOrderAttitude:
@@ -834,6 +839,10 @@ def interpolate_attitude_second_order(
 @_equation("EQ-MEAS-TIME-092")
 @_equation("EQ-MEAS-TIME-110")
 @_equation("EQ-MEAS-TIME-112")
+@_scientific_method(
+    "uncertis.squad_attitude_second_order",
+    operation="measurement.attitude.interpolation_uncertainty",
+)
 def squad_attitude_second_order(
     samples: SampledAttitude, time: float
 ) -> SecondOrderAttitude:

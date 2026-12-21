@@ -35,6 +35,7 @@ from collections.abc import Mapping, Sequence
 from types import MappingProxyType
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.engineering.risk.decision.analysis import RiskMatrix
 
@@ -116,6 +117,9 @@ def _severity_score(category: int) -> float:
 @_equation("EQ-RISK-MATRIX-001")
 @_source("REF-COX-2008", where=None, relation="background")
 @_source("REF-MIL-STD-882E-2012", where=None, relation="background")
+@_scientific_method(
+    "uncertis.mil_std_882e_risk_matrix", operation="engineering.risk.hazard_matrix"
+)
 def mil_std_882e_risk_matrix(
     table: Mapping[str, Sequence[str]] | None = None,
 ) -> RiskMatrix:
@@ -156,6 +160,9 @@ def mil_std_882e_risk_matrix(
 
 
 @_source("REF-MIL-STD-882E-2012", where=None, relation="background")
+@_scientific_method(
+    "uncertis.risk_assessment_code", operation="engineering.risk.hazard_classification"
+)
 def risk_assessment_code(severity_category: int, probability_level: str) -> str:
     """Return the RAC string, for example ``"1C"``.
 
@@ -178,6 +185,9 @@ def risk_assessment_code(severity_category: int, probability_level: str) -> str:
 @_equation("EQ-RISK-MATRIX-001")
 @_source("REF-COX-2008", where=None, relation="background")
 @_source("REF-MIL-STD-882E-2012", where=None, relation="background")
+@_scientific_method(
+    "uncertis.hazard_risk_level", operation="engineering.risk.hazard_classification"
+)
 def hazard_risk_level(
     matrix: RiskMatrix, severity_category: int, probability_level: str
 ) -> str:

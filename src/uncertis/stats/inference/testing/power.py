@@ -145,6 +145,9 @@ def _sample_with_variation(values: Iterable[object], name: str) -> tuple[float, 
     ),
 )
 @_source("REF-COHEN-1988", where="Chapter 2", relation="background")
+@_scientific_method(
+    "uncertis.pooled_standard_deviation", operation="stats.inference.pooled_spread"
+)
 def pooled_standard_deviation(
     first: Iterable[object], second: Iterable[object]
 ) -> float:
@@ -322,6 +325,9 @@ def hedges_correction(degrees_of_freedom: float) -> float:
 @_equation("EQ-INF-ES-001")
 @_source("REF-COHEN-1988", where="Chapter 2", relation="background")
 @_source("REF-HEDGES-1981", where=None, relation="background")
+@_scientific_method(
+    "uncertis.hedges_g", operation="stats.inference.standardized_effect_size"
+)
 def hedges_g(
     first: Iterable[object],
     second: Iterable[object] | None = None,
@@ -428,6 +434,9 @@ def _check_power_inputs(
 @_equation("EQ-INF-POWER-001")
 @_source("REF-COHEN-1988", where="Chapter 2", relation="background")
 @_source("REF-LEHMANN-ROMANO-2005", where="Chapter 3", relation="background")
+@_scientific_method(
+    "uncertis.z_test_power", operation="stats.inference.power_calculation"
+)
 def z_test_power(
     effect_size: float,
     sample_size: int,

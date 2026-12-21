@@ -42,6 +42,7 @@ from types import MappingProxyType
 from typing import Any
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.evidence_records import canonical_json, sha256_digest
 from uncertis.core.timescales import TimeScale
@@ -1415,6 +1416,9 @@ class DatasetManifest:
     where="Section 6.2",
     review="locator_checked",
     relation="background",
+)
+@_scientific_method(
+    "uncertis.derived_cache_key", operation="measurement.data.cache_key_derivation"
 )
 def derived_cache_key(
     manifest: DatasetManifest,

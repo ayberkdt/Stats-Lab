@@ -208,6 +208,10 @@ def prism_attraction(
 
 
 @_equation("EQ-INV-APP-GRAV-001")
+@_scientific_method(
+    "uncertis.gravity_kernel_matrix",
+    operation="inverse.gravity.forward_operator_assembly",
+)
 def gravity_kernel_matrix(
     stations: Sequence[float],
     x_edges: Sequence[float],
@@ -359,6 +363,9 @@ def sensitivity_depth_exponent(matrix: Matrix, depth_centers: Sequence[float]) -
 
 @_equation("EQ-INV-APP-GRAV-003")
 @_source("REF-TIKHONOV-1963", where=None, relation="background")
+@_scientific_method(
+    "uncertis.depth_weighted_tikhonov", operation="inverse.linear.regularized_solution"
+)
 def depth_weighted_tikhonov(
     matrix: Matrix,
     data: Sequence[float],
@@ -771,6 +778,10 @@ def _centers(edges: Sequence[float]) -> tuple[float, ...]:
     review="locator_checked",
     relation="background",
     note="Locator read in the archived open-access copy (doi.org).",
+)
+@_scientific_method(
+    "uncertis.gravity_inversion_benchmark",
+    operation="inverse.benchmark.instance_construction",
 )
 def gravity_inversion_benchmark(
     *,

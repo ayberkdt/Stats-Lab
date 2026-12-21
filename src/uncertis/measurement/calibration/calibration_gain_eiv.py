@@ -45,6 +45,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import RandomStream, require_finite_real, resolve_stream
 from uncertis.measurement.calibration.calibration_matrix_gain import (
@@ -745,6 +746,10 @@ def _coefficients(
 
 
 @_equation("EQ-MEAS-CAL-070")
+@_scientific_method(
+    "uncertis.eiv_gain_negative_log_likelihood",
+    operation="measurement.calibration.eiv_gain_likelihood",
+)
 def eiv_gain_negative_log_likelihood(
     gain: Sequence[Sequence[float]],
     offset: Sequence[float],
@@ -785,6 +790,10 @@ def eiv_gain_negative_log_likelihood(
 
 
 @_equation("EQ-MEAS-CAL-071")
+@_scientific_method(
+    "uncertis.eiv_gain_gradient",
+    operation="measurement.calibration.eiv_gain_likelihood",
+)
 def eiv_gain_gradient(
     gain: Sequence[Sequence[float]],
     offset: Sequence[float],
@@ -823,6 +832,10 @@ def eiv_gain_gradient(
 
 
 @_equation("EQ-MEAS-CAL-071")
+@_scientific_method(
+    "uncertis.eiv_gain_observed_information",
+    operation="measurement.calibration.eiv_gain_information",
+)
 def eiv_gain_observed_information(
     gain: Sequence[Sequence[float]],
     offset: Sequence[float],
@@ -861,6 +874,10 @@ def eiv_gain_observed_information(
 
 
 @_equation("EQ-MEAS-CAL-071")
+@_scientific_method(
+    "uncertis.eiv_gain_expected_information",
+    operation="measurement.calibration.eiv_gain_information",
+)
 def eiv_gain_expected_information(
     gain: Sequence[Sequence[float]],
     offset: Sequence[float],
@@ -946,6 +963,10 @@ def _alternate(
 
 @_equation("EQ-MEAS-CAL-070")
 @_equation("EQ-MEAS-CAL-071")
+@_scientific_method(
+    "uncertis.eiv_gain_fit",
+    operation="measurement.calibration.errors_in_variables_gain_estimation",
+)
 def eiv_gain_fit(
     x: Sequence[object],
     y: Sequence[object],
@@ -1081,6 +1102,10 @@ def eiv_gain_fit(
         "code applies, read in the archived open-access copy (www.bipm.org)."
     ),
 )
+@_scientific_method(
+    "uncertis.eiv_gain_inverse_prediction",
+    operation="measurement.calibration.gain_inverse_prediction",
+)
 def eiv_gain_inverse_prediction(
     fit: EivGainFit,
     y_new: Sequence[float],
@@ -1160,6 +1185,10 @@ class EivGainCoverageStudy:
 
 
 @_equation("EQ-MEAS-CAL-073")
+@_scientific_method(
+    "uncertis.eiv_gain_coverage_study",
+    operation="measurement.calibration.inverse_coverage_simulation",
+)
 def eiv_gain_coverage_study(
     gain: Sequence[Sequence[float]],
     offset: Sequence[float],

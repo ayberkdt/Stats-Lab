@@ -6,6 +6,7 @@ import math
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import (
@@ -173,6 +174,9 @@ class Bernoulli(DiscreteDistribution):
 
     @_equation("EQ-DIST-BER-005")
     @_source("REF-CASELLA-BERGER-2002", where="Chapter 2", relation="background")
+    @_scientific_method(
+        "uncertis.bernoulli.quantile", operation="stats.distribution.inverse_cdf"
+    )
     def quantile(self, probability: float) -> float:
         """Return the Bernoulli generalized inverse CDF.
 

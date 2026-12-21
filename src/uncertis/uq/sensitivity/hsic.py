@@ -617,6 +617,9 @@ def _permutation_p_values(
 )
 @_source("REF-GRETTON-ETAL-2008", where=None, relation="background")
 @_source("REF-MARREL-CHABRIDON-2021", where=None, relation="background")
+@_scientific_method(
+    "uncertis.model_hsic_indices", operation="uq.sensitivity.dependence_indices"
+)
 def model_hsic_indices(
     model: ProbabilisticModel,
     quantity: str,

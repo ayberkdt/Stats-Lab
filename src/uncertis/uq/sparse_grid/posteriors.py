@@ -309,6 +309,9 @@ def _check_level(level: int) -> None:
 
 
 @_equation("EQ-MEAS-GUM-084")
+@_scientific_method(
+    "uncertis.sparse_grid_rule", operation="uq.sparse_grid.smolyak_quadrature_rule"
+)
 def sparse_grid_rule(inputs: Sequence[Posterior], level: int) -> SparseGridRule:
     """Build the Smolyak sparse-grid rule of independent input posteriors.
 

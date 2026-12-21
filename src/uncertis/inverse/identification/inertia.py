@@ -290,6 +290,7 @@ def rotational_energy(
 
 @_equation("EQ-INV-INERTIA-009")
 @_source("REF-MARKLEY-CRASSIDIS-2014", where=None, relation="background")
+@_scientific_method("uncertis.angular_momentum", operation="inverse.inertia.momentum")
 def angular_momentum(
     inertia: Sequence[Sequence[float]], rate: Sequence[float]
 ) -> Vector:
@@ -319,6 +320,10 @@ def angular_momentum(
 @_equation("EQ-INV-INERTIA-001")
 @_source("REF-HAIRER-NORSETT-WANNER-1993", where=None, relation="background")
 @_source("REF-MARKLEY-CRASSIDIS-2014", where=None, relation="background")
+@_scientific_method(
+    "uncertis.simulate_rates",
+    operation="engineering.rigid_body.angular_rate_simulation",
+)
 def simulate_rates(
     inertia: Sequence[Sequence[float]],
     torques: Sequence[Sequence[float]],
@@ -433,6 +438,9 @@ class PrincipalAxes:
     ),
 )
 @_source("REF-MARKLEY-CRASSIDIS-2014", where=None, relation="background")
+@_scientific_method(
+    "uncertis.principal_axes", operation="inverse.inertia.principal_decomposition"
+)
 def principal_axes(inertia: Sequence[Sequence[float]]) -> PrincipalAxes:
     """Return the principal moments and axes by symmetric eigen-decomposition.
 
@@ -606,6 +614,9 @@ def inertia_from_theta(theta: Sequence[float]) -> Matrix:
         "Gives the unique positive-diagonal lower factor recovered from the "
         "inertia matrix. The remaining parameter transformation is local."
     ),
+)
+@_scientific_method(
+    "uncertis.theta_from_inertia", operation="engineering.inertia.parameterization"
 )
 def theta_from_inertia(
     inertia: Sequence[Sequence[float]], disturbance: Sequence[float] | None = None
@@ -796,6 +807,9 @@ class InertiaData:
 
 @_equation("EQ-INV-INERTIA-005")
 @_source("REF-MARKLEY-CRASSIDIS-2014", where=None, relation="background")
+@_scientific_method(
+    "uncertis.simulate_inertia_data", operation="inverse.inertia.synthetic_gyro_data"
+)
 def simulate_inertia_data(
     inertia: Sequence[Sequence[float]],
     torques: Sequence[Sequence[float]],
@@ -1412,6 +1426,10 @@ def weak_prior(
     relation="background",
 )
 @_source("REF-TARANTOLA-2005", where=None, relation="background")
+@_scientific_method(
+    "uncertis.inertia.fisher_information",
+    operation="inverse.inertia.information_matrix",
+)
 def fisher_information(problem: InertiaProblem, theta: Sequence[float]) -> Matrix:
     """Return the Gauss-Newton information ``F = J_r' J_r`` of the data only.
 

@@ -162,7 +162,13 @@ def poincare_constant(law: object) -> float | None:
 
 
 @_equation("EQ-AD-DUAL-001")
-@_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 3", relation="background")
+@_source(
+    "REF-GRIEWANK-WALTHER-2008",
+    where="Section 3.1",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived copy saved by hand. Earlier locator: Chapter 3.",
+)
 def _dual_value_and_gradient(
     model: ProbabilisticModel, quantity: str, x: Sequence[float]
 ) -> tuple[float, tuple[float, ...]]:
@@ -173,7 +179,7 @@ def _dual_value_and_gradient(
         TypeError: If the model rejects dual inputs.
 
     References:
-        [EQ-AD-DUAL-001], [REF-GRIEWANK-WALTHER-2008, Chapter 3].
+        [EQ-AD-DUAL-001], [REF-GRIEWANK-WALTHER-2008, Section 3.1].
 
     """
     size = len(x)

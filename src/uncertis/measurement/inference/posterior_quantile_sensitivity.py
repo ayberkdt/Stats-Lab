@@ -98,6 +98,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis.core import require_finite_real
 
 __all__ = [
@@ -353,6 +354,9 @@ def _sorted(
 
 
 @_equation("EQ-MEAS-FUS-151")
+@_scientific_method(
+    "uncertis.quantile_bandwidth", operation="uq.density.bandwidth_rule"
+)
 def quantile_bandwidth(
     points: Sequence[float], weights: Sequence[float] | None = None
 ) -> float:
@@ -386,6 +390,9 @@ def quantile_bandwidth(
 
 
 @_equation("EQ-MEAS-FUS-150")
+@_scientific_method(
+    "uncertis.weighted_quantile", operation="uq.sensitivity.posterior_quantile"
+)
 def weighted_quantile(
     points: Sequence[float], probability: float, weights: Sequence[float] | None = None
 ) -> float:
@@ -421,6 +428,9 @@ def weighted_quantile(
 
 @_equation("EQ-MEAS-FUS-150")
 @_equation("EQ-MEAS-FUS-151")
+@_scientific_method(
+    "uncertis.quantile_sensitivity", operation="uq.sensitivity.posterior_quantile"
+)
 def quantile_sensitivity(
     points: Sequence[float],
     direction: Sequence[float],
@@ -550,6 +560,10 @@ def _sensitivity(
 
 @_equation("EQ-MEAS-FUS-019")
 @_equation("EQ-MEAS-FUS-150")
+@_scientific_method(
+    "uncertis.power_scaling_quantile_sensitivity",
+    operation="uq.sensitivity.posterior_quantile",
+)
 def power_scaling_quantile_sensitivity(
     points: Sequence[float],
     log_prior: Sequence[float],
@@ -599,6 +613,9 @@ def power_scaling_quantile_sensitivity(
 
 
 @_equation("EQ-MEAS-FUS-150")
+@_scientific_method(
+    "uncertis.perturbed_quantile", operation="uq.sensitivity.posterior_quantile"
+)
 def perturbed_quantile(
     points: Sequence[float],
     factor: Sequence[float],

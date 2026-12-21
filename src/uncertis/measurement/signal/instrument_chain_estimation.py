@@ -315,6 +315,9 @@ def _pseudo_inverse(cov: Cov2) -> Cov2:
 
 
 @_equation("EQ-MEAS-INST-030")
+@_scientific_method(
+    "uncertis.aging_smoother", operation="measurement.instrument.state_smoother"
+)
 def aging_smoother(result: AgingFilterResult) -> AgingSmootherResult:
     """Smooth the filtered aging state by the Rauch-Tung-Striebel recursion.
 
@@ -495,6 +498,10 @@ class AgingVarianceFit:
 
 
 @_equation("EQ-MEAS-INST-031")
+@_scientific_method(
+    "uncertis.fit_aging_variances",
+    operation="measurement.instrument.aging_variance_mle",
+)
 def fit_aging_variances(
     times: Sequence[float],
     inputs: Sequence[float],
@@ -825,6 +832,9 @@ class AgingVarianceStudy:
 
 
 @_equation("EQ-MEAS-INST-032")
+@_scientific_method(
+    "uncertis.aging_variance_study", operation="measurement.instrument.variance_study"
+)
 def aging_variance_study(
     times: Sequence[float],
     inputs: Sequence[float],
@@ -1142,6 +1152,10 @@ def _check_codes(
 
 
 @_equation("EQ-MEAS-INST-033")
+@_scientific_method(
+    "uncertis.code_log_likelihood",
+    operation="measurement.instrument.quantized_log_likelihood",
+)
 def code_log_likelihood(
     levels: Sequence[float],
     codes: Sequence[Sequence[int]],
@@ -1270,6 +1284,10 @@ class QuantizedVarianceFit:
 
 
 @_equation("EQ-MEAS-INST-033")
+@_scientific_method(
+    "uncertis.fit_variance_from_codes",
+    operation="measurement.instrument.quantized_variance_mle",
+)
 def fit_variance_from_codes(
     levels: Sequence[float], codes: Sequence[Sequence[int]], step: float
 ) -> QuantizedVarianceFit:
@@ -1436,6 +1454,10 @@ class QuantizationBiasStudy:
 
 
 @_equation("EQ-MEAS-INST-034")
+@_scientific_method(
+    "uncertis.quantization_bias_study",
+    operation="measurement.instrument_chain.rounding_bias_assessment",
+)
 def quantization_bias_study(
     levels: Sequence[float],
     counts: Sequence[int],

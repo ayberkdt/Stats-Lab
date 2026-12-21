@@ -79,6 +79,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core._checks import positive_int as _require_positive_int
 from uncertis.core._dense import hypot_norm as _norm
@@ -312,6 +313,9 @@ def _arnoldi_cycle(
         "Gives Arnoldi residual minimization for general systems and the "
         "restarted GMRES variant."
     ),
+)
+@_scientific_method(
+    "uncertis.gmres", operation="numerics.linalg.nonsymmetric_linear_solve"
 )
 def gmres(
     operator: LinearOperator,

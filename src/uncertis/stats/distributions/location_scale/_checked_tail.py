@@ -425,7 +425,7 @@ class _Arithmetic:
 @_source(
     "REF-NIST-DLMF-ELEMENTARY",
     where="Section 4.24(i), Eq. 4.24.3",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
 )
 @_source("REF-PYTHON-DECIMAL", where=None, relation="background")

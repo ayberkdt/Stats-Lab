@@ -82,12 +82,18 @@ class LangevinResult:
 
 
 @_equation("EQ-AD-REVERSE-001")
-@_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 3", relation="background")
+@_source(
+    "REF-GRIEWANK-WALTHER-2008",
+    where="Section 3.2",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived copy saved by hand. Earlier locator: Chapter 3.",
+)
 def _reverse_value_and_gradient(log_density: LogDensity) -> ValueAndGradient:
     """Return ``x -> (log pi(x), grad log pi(x))`` by reverse mode.
 
     References:
-        [EQ-AD-REVERSE-001], [REF-GRIEWANK-WALTHER-2008, Chapter 3].
+        [EQ-AD-REVERSE-001], [REF-GRIEWANK-WALTHER-2008, Section 3.2].
 
     """
 

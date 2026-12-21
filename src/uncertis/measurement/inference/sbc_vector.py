@@ -271,7 +271,7 @@ def vector_sbc(
 @_source(
     "REF-GELMAN-ETAL-2013",
     where="Section 3.5, Eq. (3.12)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note=(
         "Gives the multivariate Gaussian posterior with known likelihood "
@@ -289,6 +289,10 @@ def vector_sbc(
         "posterior. The multivariate normal example and multiple-testing rule "
         "are local."
     ),
+)
+@_scientific_method(
+    "uncertis.conjugate_mvn_sbc",
+    operation="stats.inference.simulation_based_calibration",
 )
 def conjugate_mvn_sbc(
     *,
@@ -621,6 +625,10 @@ class PowerScalingEstimate:
         "Gives normalized density-ratio weights for changing the target law. "
         "The prior-power ratio and returned sensitivity summaries are local."
     ),
+)
+@_scientific_method(
+    "uncertis.power_scaling_importance",
+    operation="stats.inference.power_scaled_moments",
 )
 def power_scaling_importance(
     draws: Sequence[float],

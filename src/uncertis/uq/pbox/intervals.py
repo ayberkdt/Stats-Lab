@@ -201,6 +201,9 @@ def triangular_law(center: float, halfwidth: float) -> Triangular:
         "spread. No probability-box construction is asserted."
     ),
 )
+@_scientific_method(
+    "uncertis.student_t_law", operation="stats.distribution.scaled_student_t"
+)
 def student_t_law(dof: float, mean: float, standard_deviation: float) -> StudentT:
     """Return the scaled and shifted ``t`` law with a given spread.
 
@@ -237,6 +240,7 @@ def student_t_law(dof: float, mean: float, standard_deviation: float) -> Student
         "and t input laws."
     ),
 )
+@_scientific_method("uncertis.law_moments", operation="uq.pbox.input_moments")
 def law_moments(law: Any) -> tuple[float, float]:
     """Return the mean and variance of an input law.
 
@@ -526,6 +530,9 @@ def _z(difference: float, error: float) -> float:
         "Section 7.9 monitors batch stabilization. The specific z-score"
         " check against known curve moments was not located."
     ),
+)
+@_scientific_method(
+    "uncertis.check_against_moments", operation="uq.pbox.moment_consistency_check"
 )
 def check_against_moments(
     propagation: FunctionalPropagation, moments: LinearCurveMoments
@@ -963,6 +970,7 @@ def _as_interval(value: object, name: str = "x") -> Interval:
 
 
 @_equation("EQ-MEAS-GUM-041")
+@_scientific_method("uncertis.interval_abs", operation="uq.interval.absolute_value")
 def interval_abs(x: Interval | float) -> Interval:
     """Return the exact range of ``|x|``.
 
@@ -1100,6 +1108,7 @@ def _periodic_range(
 
 
 @_equation("EQ-MEAS-GUM-041")
+@_scientific_method("uncertis.interval_sin", operation="uq.interval.elementary_range")
 def interval_sin(x: Interval | float) -> Interval:
     """Return an enclosure of the sine.
 
@@ -1121,6 +1130,7 @@ def interval_sin(x: Interval | float) -> Interval:
 
 
 @_equation("EQ-MEAS-GUM-041")
+@_scientific_method("uncertis.interval_cos", operation="uq.interval.elementary_range")
 def interval_cos(x: Interval | float) -> Interval:
     """Return an enclosure of the cosine.
 
@@ -1211,6 +1221,9 @@ class IntervalEnclosure:
 
 
 @_equation("EQ-MEAS-GUM-041")
+@_scientific_method(
+    "uncertis.natural_extension", operation="uq.interval.range_enclosure"
+)
 def natural_extension(
     f: Callable[[Sequence[Interval]], Interval | float],
     box: Sequence[Interval | tuple[float, float]],
@@ -1245,6 +1258,9 @@ def natural_extension(
 
 
 @_equation("EQ-MEAS-GUM-042")
+@_scientific_method(
+    "uncertis.monotone_range", operation="uq.interval.range_of_monotone_function"
+)
 def monotone_range(
     f: Callable[[Sequence[float]], float],
     box: Sequence[Interval | tuple[float, float]],
@@ -1448,6 +1464,7 @@ def _minimise(
 
 
 @_equation("EQ-MEAS-GUM-042")
+@_scientific_method("uncertis.refine_range", operation="uq.interval.range_enclosure")
 def refine_range(
     f: Callable[[Sequence[Interval]], Interval | float],
     box: Sequence[Interval | tuple[float, float]],
@@ -1789,6 +1806,7 @@ def pbox_from_law(law: Any, n: int) -> PBox:
 
 
 @_equation("EQ-MEAS-GUM-043")
+@_scientific_method("uncertis.pbox_envelope", operation="uq.pbox.family_envelope")
 def pbox_envelope(laws: Sequence[Any], n: int) -> PBox:
     """Discretise the envelope of a finite family of laws.
 
@@ -1893,6 +1911,7 @@ def pbox_condense(box: PBox, cells: int) -> PBox:
 
 
 @_equation("EQ-MEAS-GUM-043")
+@_scientific_method("uncertis.pbox_negate", operation="uq.pbox.negation")
 def pbox_negate(box: PBox) -> PBox:
     """Return the p-box of ``-X``.
 
@@ -2183,6 +2202,9 @@ def _frechet_product(x: PBox, y: PBox, s: float) -> tuple[float, float]:
 
 
 @_equation("EQ-MEAS-GUM-045")
+@_scientific_method(
+    "uncertis.frechet_cdf_bounds", operation="uq.pbox.dependence_free_bounds"
+)
 def frechet_cdf_bounds(
     x: PBox, y: PBox, points: Sequence[float], *, operation: str = "sum"
 ) -> CdfBounds:

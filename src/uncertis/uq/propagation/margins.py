@@ -505,6 +505,7 @@ def _assessment(
 @_source("REF-HELTON-2011", where=None, relation="background")
 @_source("REF-PILCH-TRUCANO-HELTON-2006", where=None, relation="background")
 @_source("REF-WILKS-1941", where=None, relation="background")
+@_scientific_method("uncertis.quantify_margin", operation="uq.margin.assessment")
 def quantify_margin(
     requirement: Requirement,
     estimate: float,
@@ -606,6 +607,7 @@ def quantify_margin(
 @_equation("EQ-PROP-MARGIN-001")
 @_source("REF-FERSON-ET-AL-2003", where=None, relation="background")
 @_source("REF-HELTON-2011", where=None, relation="background")
+@_scientific_method("uncertis.quantify_margin_mixed", operation="uq.margin.assessment")
 def quantify_margin_mixed(
     requirement: Requirement,
     estimate: float,
@@ -1095,6 +1097,9 @@ def contingency_for_confidence(
     ),
 )
 @_source("REF-NASA-SEH-2016", where=None, relation="background")
+@_scientific_method(
+    "uncertis.confidence_of_contingency", operation="uq.margin.compliance_probability"
+)
 def confidence_of_contingency(
     samples: Sequence[float],
     estimate: float,
@@ -1295,7 +1300,13 @@ class PerformanceAssessment:
     confidence: float
     ratio_threshold: float
 
-    @_source("REF-NASA-SEH-2016", where="Section 6.7", relation="background")
+    @_source(
+        "REF-NASA-SEH-2016",
+        where="Section 6.7",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (www.nasa.gov).",
+    )
     def render(self) -> str:
         """Return a plain-text table of the milestones followed by the flags.
 
@@ -1408,7 +1419,13 @@ class TechnicalPerformanceMeasure:
         object.__setattr__(self, "milestones", records)
 
     @_equation("EQ-PROP-MARGIN-001")
-    @_source("REF-NASA-SEH-2016", where="Section 6.7", relation="background")
+    @_source(
+        "REF-NASA-SEH-2016",
+        where="Section 6.7",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (www.nasa.gov).",
+    )
     def margin_history(self) -> tuple[float, ...]:
         """Return the margin ``M`` at each milestone.
 
@@ -1461,7 +1478,13 @@ class TechnicalPerformanceMeasure:
         )
 
     @_equation("EQ-PROP-MARGIN-001")
-    @_source("REF-NASA-SEH-2016", where="Sections 4.2 and 6.7", relation="background")
+    @_source(
+        "REF-NASA-SEH-2016",
+        where="Sections 4.2 and 6.7",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (www.nasa.gov).",
+    )
     def plan_comparison(self) -> tuple[float | None, ...]:
         """Return ``margin - planned_margin`` at each milestone.
 
@@ -1519,7 +1542,13 @@ class TechnicalPerformanceMeasure:
 
     @_equation("EQ-PROP-MARGIN-001")
     @_source("REF-HELTON-2011", where=None, relation="background")
-    @_source("REF-NASA-SEH-2016", where="Sections 4.2 and 6.7", relation="background")
+    @_source(
+        "REF-NASA-SEH-2016",
+        where="Sections 4.2 and 6.7",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (www.nasa.gov).",
+    )
     def assess(
         self,
         *,

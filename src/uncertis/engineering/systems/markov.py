@@ -763,6 +763,9 @@ class MarkovReliabilityModel:
 
 @_equation("EQ-SYS-MKV-001")
 @_source("REF-TRIVEDI-2002", where=None, relation="background")
+@_scientific_method(
+    "uncertis.from_states", operation="engineering.reliability.markov_reliability_model"
+)
 def from_states(
     states: Iterable[State],
     rates: Mapping[tuple[State, State], float] | Sequence[Sequence[float]],
@@ -797,6 +800,10 @@ def from_states(
 @_equation("EQ-SYS-MKV-005")
 @_source("REF-BILLINTON-ALLAN-1992", where=None, relation="background")
 @_source("REF-TRIVEDI-2002", where=None, relation="background")
+@_scientific_method(
+    "uncertis.single_repairable_unit",
+    operation="engineering.reliability.repairable_unit_model",
+)
 def single_repairable_unit(
     failure_rate: float, repair_rate: float
 ) -> MarkovReliabilityModel:
@@ -903,6 +910,10 @@ def repairable_k_out_of_n(
 @_equation("EQ-SYS-MKV-008")
 @_source("REF-BILLINTON-ALLAN-1992", where=None, relation="background")
 @_source("REF-TRIVEDI-2002", where=None, relation="background")
+@_scientific_method(
+    "uncertis.parallel_redundant_pair",
+    operation="engineering.reliability.repairable_redundancy_model",
+)
 def parallel_redundant_pair(
     failure_rate_1: float,
     failure_rate_2: float,

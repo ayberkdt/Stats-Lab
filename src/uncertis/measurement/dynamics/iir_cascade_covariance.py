@@ -169,6 +169,9 @@ def _run_section(b: Sequence[float], a: Sequence[float], x: Sequence[float]) -> 
 
 @_equation("EQ-MEAS-SIG-080")
 @_source("REF-LINK-ELSTER-2009", where=None, relation="background")
+@_scientific_method(
+    "uncertis.cascade_sensitivity", operation="measurement.dynamics.filter_sensitivity"
+)
 def cascade_sensitivity(
     sections: Sequence[SecondOrderSection], x: Sequence[float]
 ) -> tuple[Vector, Matrix]:

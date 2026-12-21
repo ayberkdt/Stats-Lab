@@ -570,6 +570,9 @@ class ReplicateGainFit:
 
 
 @_equation("EQ-MEAS-CAL-090")
+@_scientific_method(
+    "uncertis.replicate_gain_fit", operation="measurement.calibration.gain_fit"
+)
 def replicate_gain_fit(
     x: Sequence[object],
     replicates: Sequence[object],
@@ -1281,6 +1284,10 @@ class ReplicateGainCoverageStudy:
 
 
 @_equation("EQ-MEAS-CAL-093")
+@_scientific_method(
+    "uncertis.replicate_gain_coverage_study",
+    operation="measurement.calibration.gain_coverage_study",
+)
 def replicate_gain_coverage_study(
     gain: Sequence[Sequence[float]],
     offset: Sequence[float],
@@ -1446,6 +1453,10 @@ class PerStandardCoverageStudy:
 
 
 @_equation("EQ-MEAS-CAL-093")
+@_scientific_method(
+    "uncertis.per_standard_coverage_study",
+    operation="measurement.calibration.gain_coverage_study",
+)
 def per_standard_coverage_study(
     gain: Sequence[Sequence[float]],
     offset: Sequence[float],

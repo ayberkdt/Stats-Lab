@@ -242,6 +242,10 @@ def _ray_probability(
 @_equation("EQ-REL-DIR-002")
 @_source("REF-BJERAGER-1988", where=None, relation="background")
 @_source("REF-DITLEVSEN-MADSEN-1996", where=None, relation="background")
+@_scientific_method(
+    "uncertis.directional_simulation",
+    operation="engineering.reliability.failure_probability",
+)
 def directional_simulation(
     limit_state: ModelLimitState,
     directions: int = 100,

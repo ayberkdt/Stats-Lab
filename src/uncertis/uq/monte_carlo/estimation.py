@@ -279,6 +279,9 @@ def estimate_probability(
 @_equation("EQ-STAT-STREAM-007")
 @_source("REF-ROBERT-CASELLA-2004", where="Chapters 3-4", relation="background")
 @_source("REF-WELFORD-1962", where=None, relation="background")
+@_scientific_method(
+    "uncertis.estimate_mean_streaming", operation="uq.mc.streaming_mean_estimate"
+)
 def estimate_mean_streaming(
     source: Iterable[float] | Callable[[], float],
     *,
@@ -431,6 +434,9 @@ def estimate_uniform_integral(
 
 @_equation("EQ-MC-ROOTN-001")
 @_source("REF-ROBERT-CASELLA-2004", where="Chapters 3-4", relation="background")
+@_scientific_method(
+    "uncertis.convergence_trace", operation="uq.mc.convergence_monitoring"
+)
 def convergence_trace(
     values: Iterable[object],
     checkpoints: Iterable[int],

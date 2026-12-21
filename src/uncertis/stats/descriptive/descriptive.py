@@ -187,6 +187,7 @@ def _scaled_moments(
         "count. Finite-input validation and rounding refinements are local."
     ),
 )
+@_scientific_method("uncertis.mean", operation="stats.descriptive.location_estimate")
 def mean(values: Iterable[float]) -> float:
     """Return the arithmetic mean of a non-empty finite sample.
 

@@ -72,6 +72,7 @@ from dataclasses import dataclass
 from typing import cast
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.validation import require_finite_real
 from uncertis.numerics.autodiff._kink_policy import _STRICT_KINKS
@@ -168,6 +169,9 @@ def _real_vector(values: Sequence[float], name: str) -> tuple[float, ...]:
         "Jacobian-vector product."
     ),
 )
+@_scientific_method(
+    "uncertis.jacobian_vector_product", operation="numerics.autodiff.derivative_product"
+)
 def jacobian_vector_product(
     function: Callable[[tuple[Dual, ...]], Sequence[float | Dual]],
     x: Sequence[float],
@@ -234,6 +238,9 @@ def jacobian_vector_product(
         "Gives the reverse weighted-output derivative and accumulation through "
         "the recorded operations."
     ),
+)
+@_scientific_method(
+    "uncertis.value_and_vjp", operation="numerics.autodiff.derivative_product"
 )
 def value_and_vjp(
     function: Callable[[tuple[ReverseVariable, ...]], Sequence[object]],
@@ -307,6 +314,9 @@ def value_and_vjp(
     note="Gives the tangent of a reverse adjoint for a Hessian-vector product.",
 )
 @_source("REF-PEARLMUTTER-1994", where=None, relation="background")
+@_scientific_method(
+    "uncertis.value_and_hvp", operation="numerics.autodiff.derivative_product"
+)
 def value_and_hvp(
     function: Callable[[tuple[ReverseVariable, ...]], object],
     x: Sequence[float],
@@ -373,12 +383,12 @@ def value_and_hvp(
 @_source(
     "REF-GRIEWANK-WALTHER-2008",
     where="Chapter 14",
-    review="pending",
+    review="locator_checked",
     relation="background",
     note=(
-        "The chapter concerns nonsmooth differentiation. No passage was"
-        " accessible that supported raising Python exceptions for both of"
-        " these kinks."
+        "The chapter concerns nonsmooth differentiation. No passage was accessible "
+        "that supported raising Python exceptions for both of these kinks. Locator "
+        "read in the archived copy saved by hand."
     ),
 )
 @contextmanager

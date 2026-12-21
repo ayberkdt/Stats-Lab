@@ -414,6 +414,9 @@ class ChainInverseProblem:
 
 @_equation("EQ-WF-CHAININV-001")
 @_source("REF-KAIPIO-SOMERSALO-2007", where=None, relation="background")
+@_scientific_method(
+    "uncertis.chain_inverse_problem", operation="inverse.chain.bayesian_problem"
+)
 def chain_inverse_problem(
     build: ChainBuilder,
     q: Sequence[float],

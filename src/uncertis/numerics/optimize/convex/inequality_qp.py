@@ -1599,6 +1599,9 @@ def _solution_unique(
         "feasibility handling."
     ),
 )
+@_scientific_method(
+    "uncertis.solve_convex_qp", operation="numerics.optimize.inequality_constrained_qp"
+)
 def solve_convex_qp(
     hessian: Sequence[Sequence[float]],
     linear: Sequence[float],

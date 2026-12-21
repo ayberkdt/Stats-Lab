@@ -114,7 +114,13 @@ def _design(
 
 
 @_equation("EQ-SENS-STOCH-002")
-@_source("REF-IOOSS-RIBATET-MARREL-2009", where="Section 3.2", relation="background")
+@_source(
+    "REF-IOOSS-RIBATET-MARREL-2009",
+    where="Section 3.2",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def _replicate(
     model: StochasticModel,
     point: tuple[float, ...],
@@ -157,7 +163,9 @@ def _replicate(
 @_source(
     "REF-IOOSS-RIBATET-MARREL-2009",
     where="Equations 15, 20, and 21",
+    review="locator_checked",
     relation="background",
+    note="Locator read in the archived arXiv copy.",
 )
 @_source("REF-JANSEN-1999", where=None, relation="background")
 @_source("REF-MARREL-ETAL-2012", where=None, relation="background")

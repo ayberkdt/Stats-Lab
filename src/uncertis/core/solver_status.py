@@ -53,6 +53,7 @@ from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
 from pathlib import Path
 
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 
 __all__ = [
@@ -127,6 +128,7 @@ _VOCABULARY = frozenset(STATUSES)
 
 
 @_source("REF-PYTHON-DATAMODEL", where=None, relation="background")
+@_scientific_method("uncertis.is_status", operation="numerics.solver_status.classify")
 def is_status(name: object) -> bool:
     """Tell whether ``name`` is one of the fourteen statuses.
 
@@ -145,6 +147,7 @@ def is_status(name: object) -> bool:
 
 
 @_source("REF-PYTHON-DATAMODEL", where=None, relation="background")
+@_scientific_method("uncertis.is_success", operation="numerics.solver_status.classify")
 def is_success(status: object) -> bool:
     """Tell whether a status is a success.
 
@@ -164,6 +167,9 @@ def is_success(status: object) -> bool:
 
 
 @_source("REF-PYTHON-DATAMODEL", where=None, relation="background")
+@_scientific_method(
+    "uncertis.is_certified", operation="numerics.solver_status.classify"
+)
 def is_certified(status: object) -> bool:
     """Tell whether a status asserts a proved conclusion.
 
@@ -186,6 +192,9 @@ def is_certified(status: object) -> bool:
 
 
 @_source("REF-PYTHON-DATAMODEL", where=None, relation="background")
+@_scientific_method(
+    "uncertis.map_external_status", operation="numerics.solver_status.map_external_name"
+)
 def map_external_status(name: object, table: Mapping[str, str]) -> str:
     """Translate an external status name into the common vocabulary.
 
@@ -581,6 +590,9 @@ class _Collector(ast.NodeVisitor):
     where="Python 3.12 ast: ast.parse",
     review="locator_checked",
     relation="background",
+)
+@_scientific_method(
+    "uncertis.audit_status_strings", operation="workflow.status.audit_source_literals"
 )
 def audit_status_strings(
     root: str | Path | None = None,

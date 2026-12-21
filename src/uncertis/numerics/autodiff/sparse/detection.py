@@ -560,7 +560,7 @@ class DependencyTracer(_TapeOperand):
     @_source(
         "REF-GRIEWANK-WALTHER-2008",
         where="Section 7.3, Eq. (7.18)",
-        review="locator_checked",
+        review="equation_read",
         relation="background",
         note="Locator read in the archived copy saved by hand.",
     )
@@ -589,7 +589,7 @@ class DependencyTracer(_TapeOperand):
     @_source(
         "REF-GRIEWANK-WALTHER-2008",
         where="Section 7.3, Eq. (7.18)",
-        review="locator_checked",
+        review="equation_read",
         relation="background",
         note="Locator read in the archived copy saved by hand.",
     )
@@ -857,6 +857,10 @@ def _reverse_rows(
         "Gives conservative Hessian pattern propagation through prior patterns "
         "and products of first-order supports."
     ),
+)
+@_scientific_method(
+    "uncertis.hessian_sparsity",
+    operation="numerics.autodiff.hessian_sparsity_detection",
 )
 def hessian_sparsity(
     function: Callable[[tuple[DependencyTracer, ...]], object],

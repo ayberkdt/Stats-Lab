@@ -159,6 +159,10 @@ def _distance(left: Vector, right: Vector, period: float | None) -> float:
 
 @_equation("EQ-DA-LOC-001")
 @_source("REF-GASPARI-COHN-1999", where="Equation 4.10", relation="background")
+@_scientific_method(
+    "uncertis.localization_matrix",
+    operation="inverse.assimilation.covariance_localization",
+)
 def localization_matrix(
     left_coordinates: Sequence[float | Sequence[float]],
     right_coordinates: Sequence[float | Sequence[float]],
@@ -331,6 +335,10 @@ class Localization:
 @_equation("EQ-DA-LOC-002")
 @_source("REF-GASPARI-COHN-1999", where=None, relation="background")
 @_source("REF-HOUTEKAMER-MITCHELL-2001", where=None, relation="background")
+@_scientific_method(
+    "uncertis.localized_ensemble_analysis",
+    operation="inverse.assimilation.ensemble_analysis",
+)
 def localized_ensemble_analysis(
     ensemble: Ensemble,
     observation: Sequence[float],
@@ -414,7 +422,9 @@ def _local_sets(
 @_source(
     "REF-HUNT-KOSTELICH-SZUNYOGH-2007",
     where="Sections 2.3 and 3",
+    review="locator_checked",
     relation="background",
+    note="Locator read in the archived arXiv copy.",
 )
 def _letkf(
     ensemble: Ensemble,
@@ -470,7 +480,12 @@ def _letkf(
 @_source(
     "REF-HUNT-KOSTELICH-SZUNYOGH-2007",
     where="Sections 2.3 and 3",
+    review="locator_checked",
     relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
+@_scientific_method(
+    "uncertis.letkf_analysis", operation="inverse.assimilation.ensemble_update"
 )
 def letkf_analysis(
     ensemble: Ensemble,

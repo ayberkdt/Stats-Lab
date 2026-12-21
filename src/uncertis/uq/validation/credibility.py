@@ -132,7 +132,13 @@ class VerificationEvidence:
 
     @property
     @_equation("EQ-VAL-ASME-002")
-    @_source("REF-JCGM-100-2008", where="Section 4.3.7", relation="background")
+    @_source(
+        "REF-JCGM-100-2008",
+        where="Section 4.3.7",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (www.bipm.org).",
+    )
     def standard_uncertainty(self) -> float:
         """Return ``u_num = bound / sqrt(3)`` (rectangular Type B assumption).
 

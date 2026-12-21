@@ -259,6 +259,9 @@ class PriorPreconditioner(OperatorBase):
 
 @_equation("EQ-LINALG-COVPRE-001")
 @_equation("EQ-LINALG-KRY-011")
+@_scientific_method(
+    "uncertis.prior_preconditioner", operation="numerics.preconditioning.prior_split"
+)
 def prior_preconditioner(prior: object) -> PriorPreconditioner:
     """Return the left prior preconditioner ``P = C`` of a Gauss-Newton Hessian.
 
@@ -438,6 +441,10 @@ class SplitPriorPreconditioning(OperatorBase):
 
 
 @_equation("EQ-LINALG-COVPRE-001")
+@_scientific_method(
+    "uncertis.split_prior_preconditioning",
+    operation="numerics.preconditioning.prior_split",
+)
 def split_prior_preconditioning(
     hessian: LinearOperator, prior: object
 ) -> SplitPriorPreconditioning:
@@ -589,6 +596,10 @@ class PriorPreconditionedMisfit(OperatorBase):
 
 
 @_equation("EQ-LINALG-COVPRE-001")
+@_scientific_method(
+    "uncertis.prior_preconditioned_misfit",
+    operation="numerics.preconditioning.prior_split",
+)
 def prior_preconditioned_misfit(
     jacobian: LinearOperator, noise: object, prior: object
 ) -> PriorPreconditionedMisfit:

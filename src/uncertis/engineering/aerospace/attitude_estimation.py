@@ -267,6 +267,9 @@ def attitude_process_noise(model: GyroStarTrackerModel) -> Matrix:
         "star-tracker matrices are specific to this application."
     ),
 )
+@_scientific_method(
+    "uncertis.attitude_state_space", operation="engineering.attitude.filter_state_space"
+)
 def attitude_state_space(
     model: GyroStarTrackerModel,
     *,
@@ -643,6 +646,10 @@ def _doubling(
         "observation model and its fixed-point solver are separate."
     ),
 )
+@_scientific_method(
+    "uncertis.steady_state_attitude_riccati",
+    operation="engineering.attitude.steady_state_covariance",
+)
 def steady_state_attitude_riccati(
     model: GyroStarTrackerModel,
     *,
@@ -736,6 +743,10 @@ class AttitudeSimulation:
         "filtering model. The random simulator and attitude observation law are "
         "separate."
     ),
+)
+@_scientific_method(
+    "uncertis.simulate_attitude_error",
+    operation="engineering.attitude.error_simulation",
 )
 def simulate_attitude_error(
     model: GyroStarTrackerModel,
@@ -1123,6 +1134,9 @@ def _weighted_fit(
 
 @_equation("EQ-AERO-ATT-005")
 @_equation("EQ-AERO-ATT-006")
+@_scientific_method(
+    "uncertis.fit_allan_noise", operation="measurement.allan.noise_coefficient_fit"
+)
 def fit_allan_noise(
     result: AllanResult, *, min_cluster: int = 1, max_cluster: int | None = None
 ) -> AllanFit:
@@ -1569,6 +1583,9 @@ class GradeSobolResult:
 
 @_equation("EQ-AERO-ATT-009")
 @_source("REF-SOBOL-1993", where=None, relation="background")
+@_scientific_method(
+    "uncertis.knowledge_sobol_ranking", operation="uq.sensitivity.parameter_ranking"
+)
 def knowledge_sobol_ranking(
     grades: SensorGrades, dt: float, *, size: int, seed: int | RandomStream
 ) -> GradeSobolResult:

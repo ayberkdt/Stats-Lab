@@ -234,6 +234,10 @@ def _phi(z: float) -> float:
 @_source("REF-ADES-LU-CLAXTON-2004", where=None, relation="background")
 @_source("REF-HOWARD-1966", where=None, relation="background")
 @_source("REF-RAIFFA-SCHLAIFER-1961", where=None, relation="background")
+@_scientific_method(
+    "uncertis.normal_prior_value_of_information",
+    operation="uq.value_of_information.evpi_evsi",
+)
 def normal_prior_value_of_information(
     prior_mean: float,
     prior_variance: float,
@@ -986,6 +990,10 @@ def optimal_sample_size(
 
 @_equation("EQ-MEAS-VOI-005")
 @_equation("EQ-MEAS-VOI-006")
+@_scientific_method(
+    "uncertis.beta_binomial_optimal_sample_size",
+    operation="uq.value_of_information.optimal_sample_size",
+)
 def beta_binomial_optimal_sample_size(
     prior_a: float,
     prior_b: float,
@@ -1046,6 +1054,10 @@ def beta_binomial_optimal_sample_size(
 
 @_equation("EQ-MEAS-VOI-004")
 @_equation("EQ-MEAS-VOI-006")
+@_scientific_method(
+    "uncertis.lognormal_optimal_sample_size",
+    operation="uq.value_of_information.optimal_sample_size",
+)
 def lognormal_optimal_sample_size(
     log_mean: float,
     log_variance: float,

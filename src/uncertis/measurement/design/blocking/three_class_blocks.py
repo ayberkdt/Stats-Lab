@@ -316,6 +316,9 @@ def rectangular_scheme(m: int, n: int) -> AssociationScheme:
 
 @_equation("EQ-MEAS-DOE-140")
 @_equation("EQ-MEAS-DOE-141")
+@_scientific_method(
+    "uncertis.cubic_scheme", operation="measurement.design.association_scheme"
+)
 def cubic_scheme(s: int) -> AssociationScheme:
     """Return the cubic scheme of the ``s x s x s`` cube.
 

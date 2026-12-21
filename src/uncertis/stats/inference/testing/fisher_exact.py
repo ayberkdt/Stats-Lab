@@ -41,6 +41,7 @@ from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core._checks import clamp_probability
 from uncertis.core.validation import require_non_negative_integer
@@ -506,6 +507,10 @@ def _random_table(
 @_source("REF-FREEMAN-HALTON-1951", where=None, relation="background")
 @_source("REF-MEHTA-PATEL-1983", where=None, relation="background")
 @_source("REF-PHIPSON-SMYTH-2010", where=None, relation="background")
+@_scientific_method(
+    "uncertis.fisher_exact_rxc_test",
+    operation="stats.inference.independence_exact_test",
+)
 def fisher_exact_rxc_test(
     table: Iterable[Iterable[object]],
     *,

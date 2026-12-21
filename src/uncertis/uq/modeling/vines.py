@@ -2471,7 +2471,7 @@ _Selector = Callable[[Sequence[float], Sequence[float], "float | None"], _EdgeCh
 @_source(
     "REF-DISSMANN-BRECHMANN-CZADO-KUROWICKA-2013",
     where="arXiv:1202.2002, Algorithm 3.1",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )

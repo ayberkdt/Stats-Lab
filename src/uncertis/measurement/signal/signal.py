@@ -260,6 +260,9 @@ def dft(x: Sequence[complex], *, method: str = "auto") -> tuple[complex, ...]:
 
 @_equation("EQ-MEAS-SIG-001")
 @_equation("EQ-NUM-FFT-007")
+@_scientific_method(
+    "uncertis.idft", operation="measurement.signal.discrete_fourier_transform"
+)
 def idft(spectrum: Sequence[complex], *, method: str = "auto") -> tuple[complex, ...]:
     """Return the inverse transform ``x_n = (1/N) sum_k X_k e^(+2 pi i k n / N)``.
 
@@ -302,6 +305,9 @@ def idft(spectrum: Sequence[complex], *, method: str = "auto") -> tuple[complex,
 
 @_equation("EQ-MEAS-SIG-001")
 @_equation("EQ-NUM-FFT-006")
+@_scientific_method(
+    "uncertis.signal.rfft", operation="measurement.signal.discrete_fourier_transform"
+)
 def rfft(x: Sequence[float]) -> tuple[complex, ...]:
     """Return the ``N // 2 + 1`` non-negative-frequency bins of a real signal.
 
@@ -378,6 +384,10 @@ def _parseval_scaled(
 
 
 @_equation("EQ-MEAS-SIG-001")
+@_scientific_method(
+    "uncertis.parseval_residual",
+    operation="measurement.signal.energy_conservation_check",
+)
 def parseval_residual(x: Sequence[float]) -> float:
     """Return ``sum |x_n|^2 - (1/N) sum |X_k|^2`` for a real signal.
 
@@ -708,6 +718,9 @@ class ZohFirstOrder:
 
 @_equation("EQ-MEAS-INST-004")
 @_equation("EQ-MEAS-SIG-004")
+@_scientific_method(
+    "uncertis.zoh_first_order", operation="measurement.signal.zoh_discretization"
+)
 def zoh_first_order(tau: float, dt: float) -> ZohFirstOrder:
     """Return the exact zero-order-hold coefficients of ``tau z' + z = x``.
 
@@ -1005,6 +1018,9 @@ def stability_estimate(
 @_equation("EQ-MEAS-SIG-005")
 @_equation("EQ-MEAS-SIG-006")
 @_source("REF-RILEY-2008", where=None, relation="background")
+@_scientific_method(
+    "uncertis.stability_suite", operation="measurement.signal.stability_deviations"
+)
 def stability_suite(y: Sequence[float], tau0: float, m: int) -> dict[str, float]:
     """Return the seven SP 1065 deviations at one averaging factor.
 
@@ -1219,6 +1235,9 @@ def _levinson_forms(
         "maximum-likelihood fitting. The exact likelihood algorithm is outside "
         "this example."
     ),
+)
+@_scientific_method(
+    "uncertis.arma_mean_fit", operation="stats.time_series.mean_uncertainty_fit"
 )
 def arma_mean_fit(
     x: Sequence[float],

@@ -238,6 +238,9 @@ def _acv_moments(
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )
+@_scientific_method(
+    "uncertis.acv_design", operation="uq.mc.approximate_control_variate_design"
+)
 def acv_design(
     covariance: Iterable[Iterable[object]],
     costs: Sequence[float],
@@ -414,6 +417,9 @@ def _acv_round(
     review="equation_read",
     relation="background",
     note="Locator read in the archived arXiv copy.",
+)
+@_scientific_method(
+    "uncertis.acv_allocation", operation="uq.mc.approximate_control_variate_allocation"
 )
 def acv_allocation(
     covariance: Iterable[Iterable[object]],

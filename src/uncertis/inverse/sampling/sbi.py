@@ -311,6 +311,9 @@ class SimulatorContract:
 
 
 @_equation("EQ-INV-SBI-003")
+@_scientific_method(
+    "uncertis.simulate_summary", operation="inverse.simulator.summary_draw"
+)
 def simulate_summary(
     contract: SimulatorContract,
     theta: Vector,
@@ -523,6 +526,9 @@ class SimulationSplits:
 
 
 @_equation("EQ-INV-SBI-003")
+@_scientific_method(
+    "uncertis.make_splits", operation="inverse.simulator.training_splits"
+)
 def make_splits(
     contract: SimulatorContract,
     *,
@@ -797,6 +803,10 @@ class SyntheticLikelihoodGrid:
 
 @_equation("EQ-INV-SBI-002")
 @_source("REF-WOOD-2010", where=None, relation="background")
+@_scientific_method(
+    "uncertis.synthetic_likelihood_grid",
+    operation="inverse.posterior.synthetic_likelihood",
+)
 def synthetic_likelihood_grid(
     contract: SimulatorContract,
     observed_summary: Sequence[float],
@@ -1141,6 +1151,9 @@ class ProposalTrainingRefused(ValueError):
 
 @_equation("EQ-INV-SBI-013")
 @_source("REF-PAPAMAKARIOS-MURRAY-2016", where=None, relation="background")
+@_scientific_method(
+    "uncertis.check_training_policy", operation="inverse.training.policy_validation"
+)
 def check_training_policy(policy: str) -> str:
     """Accept only the prior-simulation training policy.
 
@@ -1343,7 +1356,12 @@ def _train(
 @_source(
     "REF-PAPAMAKARIOS-MURRAY-2016",
     where="Proposition 1, Section 2.3, and Algorithm 2",
+    review="locator_checked",
     relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
+@_scientific_method(
+    "uncertis.train_npe", operation="inverse.model.train_neural_posterior"
 )
 def train_npe(
     contract: SimulatorContract,
@@ -1408,6 +1426,9 @@ def train_npe(
 
 @_equation("EQ-GEN-NRE-001")
 @_source("REF-HERMANS-BEGY-LOUPPE-2020", where=None, relation="background")
+@_scientific_method(
+    "uncertis.train_nre", operation="inverse.model.train_neural_posterior"
+)
 def train_nre(
     contract: SimulatorContract,
     simulations: int,
@@ -1466,6 +1487,9 @@ def train_nre(
 @_equation("EQ-INV-SBI-012")
 @_source("REF-LIPMAN-ETAL-2023", where=None, relation="background")
 @_source("REF-WILDBERGER-ETAL-2023", where=None, relation="background")
+@_scientific_method(
+    "uncertis.train_flow_matching", operation="inverse.model.train_neural_posterior"
+)
 def train_flow_matching(
     contract: SimulatorContract,
     simulations: int,
@@ -1681,6 +1705,9 @@ def run_abc_rejection(
 
 @_equation("EQ-INV-SBI-001")
 @_source("REF-BEAUMONT-CORNUET-MARIN-ROBERT-2009", where=None, relation="background")
+@_scientific_method(
+    "uncertis.run_abc_smc", operation="inverse.sampling.approximate_posterior"
+)
 def run_abc_smc(
     contract: SimulatorContract,
     observed_summary: Sequence[float],
@@ -1891,6 +1918,9 @@ def linear_gaussian_case(
 
 
 @_equation("EQ-INV-SBI-001")
+@_scientific_method(
+    "uncertis.linear_gaussian_contract", operation="inverse.simulator.contract"
+)
 def linear_gaussian_contract(
     case: LinearGaussianCase, summary: str
 ) -> SimulatorContract:
@@ -2075,6 +2105,9 @@ DEFAULT_TOLERANCES: tuple[float, ...] = (1.0, 0.5, 0.25, 0.1)
 @_equation("EQ-INV-SBI-001")
 @_source("REF-BEAUMONT-CORNUET-MARIN-ROBERT-2009", where=None, relation="background")
 @_source("REF-PRITCHARD-ETAL-1999", where=None, relation="background")
+@_scientific_method(
+    "uncertis.abc_tolerance_study", operation="inverse.sampling.approximate_posterior"
+)
 def abc_tolerance_study(
     *,
     tolerances: Sequence[float] = DEFAULT_TOLERANCES,
@@ -2240,6 +2273,9 @@ def bimodal_contract(
 
 @_equation("EQ-INV-SBI-004")
 @_source("REF-TARANTOLA-2005", where=None, relation="background")
+@_scientific_method(
+    "uncertis.bimodal_exact_posterior", operation="inverse.posterior.reference_density"
+)
 def bimodal_exact_posterior(
     y: float,
     *,
@@ -2958,6 +2994,10 @@ def _evaluate_method(
         "its CRPS and mass comparisons."
     ),
 )
+@_scientific_method(
+    "uncertis.run_bimodal_comparison",
+    operation="inverse.benchmark.bimodal_method_comparison",
+)
 def run_bimodal_comparison(config: BimodalConfig | None = None) -> BimodalComparison:
     """Compare exact quadrature, ABC, NPE, NRE, (flow matching) and the prior.
 
@@ -3170,6 +3210,9 @@ class SummaryOODDetector:
     "REF-UNCERTIS-VALIDATION",
     where="docs/references.md#ref-uncertis-validation",
     relation="background",
+)
+@_scientific_method(
+    "uncertis.fit_summary_ood_detector", operation="inverse.detector.fit_threshold"
 )
 def fit_summary_ood_detector(
     summaries: Sequence[Sequence[float]], *, quantile: float = 0.99
@@ -3435,6 +3478,10 @@ def noisy_score_comparison(
 
 @_equation("EQ-INV-SBI-007")
 @_source("REF-BOYD-ETAL-2011", where=None, relation="background")
+@_scientific_method(
+    "uncertis.gaussian_proximal_denoiser",
+    operation="inverse.denoiser.gaussian_proximal_map",
+)
 def gaussian_proximal_denoiser(prior_precision: float) -> Denoiser:
     """Return the exact proximal map of ``g(x) = (mu / 2) |x|^2``.
 
@@ -4228,6 +4275,10 @@ def _observed_orders(
 @_equation("EQ-INV-SBI-010")
 @_source("REF-KLOEDEN-PLATEN-1992", where=None, relation="background")
 @_source("REF-SONG-ETAL-2021", where=None, relation="background")
+@_scientific_method(
+    "uncertis.diffusion_convergence_study",
+    operation="inverse.diffusion.step_convergence",
+)
 def diffusion_convergence_study(
     problem: LinearGaussianDiffusionProblem,
     *,

@@ -94,6 +94,7 @@ from dataclasses import dataclass
 from typing import Any, cast
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core._checks import positive_float as _positive
 from uncertis.core._dense import plain_dot as _dot
@@ -464,7 +465,16 @@ class _Model:
         return self._slope_of(self.rhs(t, list(y), self.theta))
 
     @_equation("EQ-NUM-ODE-004")
-    @_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 3", relation="background")
+    @_source(
+        "REF-GRIEWANK-WALTHER-2008",
+        where="Section 3.1",
+        review="locator_checked",
+        relation="background",
+        note=(
+            "Locator read in the archived copy saved by hand. Earlier locator: "
+            "Chapter 3."
+        ),
+    )
     def stage(self, t: float, y: Sequence[float]) -> tuple[list[float], Matrix, Matrix]:
         """Return ``f``, ``f_x`` (``n x n``) and ``f_theta`` (``n x p``) at ``(t, x)``.
 
@@ -478,7 +488,7 @@ class _Model:
                 real number or a first-order dual of the right length.
 
         References:
-            [EQ-NUM-ODE-004], [REF-GRIEWANK-WALTHER-2008, Chapter 3].
+            [EQ-NUM-ODE-004], [REF-GRIEWANK-WALTHER-2008, Section 3.1].
 
         """
         n, p = self.size, self.parameters
@@ -571,7 +581,13 @@ class _Model:
         return value
 
 
-@_source("REF-GRIEWANK-WALTHER-2008", where="Section 3.1", relation="background")
+@_source(
+    "REF-GRIEWANK-WALTHER-2008",
+    where="Section 3.1",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived copy saved by hand.",
+)
 def _split_dual(item: object, width: int, name: str) -> tuple[float, list[float]]:
     """Read the value and the tangent of a first-order dual (or a constant).
 
@@ -718,6 +734,9 @@ def _prepare(
     ),
 )
 @_source("REF-HAIRER-NORSETT-WANNER-1993", where="Section II.1", relation="background")
+@_scientific_method(
+    "uncertis.rk4_state_sensitivity", operation="numerics.ode.state_sensitivity"
+)
 def rk4_state_sensitivity(
     rhs: ParametricRhs,
     theta: Sequence[float],
@@ -960,6 +979,9 @@ def _screen_step(
     "REF-HAIRER-NORSETT-WANNER-1993",
     where="Sections II.1 and II.6",
     relation="background",
+)
+@_scientific_method(
+    "uncertis.rk4_event_sensitivity", operation="numerics.ode.event_sensitivity"
 )
 def rk4_event_sensitivity(
     rhs: ParametricRhs,

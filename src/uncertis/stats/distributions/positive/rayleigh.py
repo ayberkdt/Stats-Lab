@@ -16,6 +16,7 @@ import math
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import (
@@ -214,6 +215,9 @@ class Rayleigh(ContinuousDistribution):
     @_equation("EQ-DIST-ISF-001")
     @_equation("EQ-DIST-RAYLEIGH-001")
     @_source("REF-JKB-1994", where="Chapter 18", relation="background")
+    @_scientific_method(
+        "uncertis.rayleigh.isf", operation="stats.distribution.quantile"
+    )
     def isf(self, probability: float) -> float:
         """Return ``s sqrt(-2 log q)``.
 

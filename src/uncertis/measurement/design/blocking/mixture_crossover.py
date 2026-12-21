@@ -211,6 +211,10 @@ def to_pseudo_components(
 
 @_equation("EQ-MEAS-DOE-060")
 @_source("REF-CORNELL-2002", where=None, relation="background")
+@_scientific_method(
+    "uncertis.from_pseudo_components",
+    operation="measurement.design.pseudo_component_mapping",
+)
 def from_pseudo_components(
     rows: Sequence[Sequence[float]], lower: Sequence[float]
 ) -> tuple[Row, ...]:
@@ -528,6 +532,9 @@ class BoundedScheffeFit:
 @_equation("EQ-MEAS-DOE-060")
 @_equation("EQ-MEAS-DOE-061")
 @_source("REF-SCHEFFE-1958", where=None, relation="background")
+@_scientific_method(
+    "uncertis.fit_scheffe_bounded", operation="measurement.design.bounded_scheffe_fit"
+)
 def fit_scheffe_bounded(
     rows: Sequence[Sequence[float]],
     response: Sequence[float],
@@ -708,6 +715,10 @@ class BoundedMixtureCandidates:
 
 @_equation("EQ-MEAS-DOE-062")
 @_source("REF-CORNELL-2002", where=None, relation="background")
+@_scientific_method(
+    "uncertis.bounded_mixture_candidates",
+    operation="measurement.design.bounded_mixture_candidate_set",
+)
 def bounded_mixture_candidates(
     lower: Sequence[float | int | Fraction],
     upper: Sequence[float | int | Fraction],
@@ -889,6 +900,10 @@ def graeco_latin_direct_product(
 
 @_equation("EQ-MEAS-DOE-032")
 @_equation("EQ-MEAS-DOE-063")
+@_scientific_method(
+    "uncertis.graeco_latin_square",
+    operation="measurement.design.graeco_latin_construction",
+)
 def graeco_latin_square(order: int) -> tuple[Square, Square]:
     """Return a Graeco-Latin square of an order built from prime-power factors.
 
@@ -1309,6 +1324,10 @@ class RandomSubjectCrossoverFit:
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )
+@_scientific_method(
+    "uncertis.analyze_crossover_random_subjects",
+    operation="measurement.design.crossover_random_subject_analysis",
+)
 def analyze_crossover_random_subjects(
     design: CrossoverDesign,
     responses: Sequence[Sequence[float]],
@@ -1442,6 +1461,10 @@ class FixedSubjectComparison:
 
 @_equation("EQ-MEAS-DOE-052")
 @_equation("EQ-MEAS-DOE-064")
+@_scientific_method(
+    "uncertis.compare_with_fixed_subject_ls",
+    operation="measurement.design.random_subject_comparison",
+)
 def compare_with_fixed_subject_ls(
     design: CrossoverDesign,
     responses: Sequence[Sequence[float]],

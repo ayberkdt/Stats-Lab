@@ -25,6 +25,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import RandomStream, require_finite_real, resolve_stream
 
@@ -164,6 +165,9 @@ def _plan(
 
 
 @_source("REF-MONTGOMERY-2017", where=None, relation="background")
+@_scientific_method(
+    "uncertis.standard_run_order", operation="measurement.design.run_order_plan"
+)
 def standard_run_order(levels: Sequence[float], replicates: int) -> RunPlan:
     """Return the unrandomized plan: all replicates of a level, level by level.
 
@@ -188,6 +192,9 @@ def standard_run_order(levels: Sequence[float], replicates: int) -> RunPlan:
 
 
 @_source("REF-MONTGOMERY-2017", where=None, relation="background")
+@_scientific_method(
+    "uncertis.randomized_run_order", operation="measurement.design.run_order_plan"
+)
 def randomized_run_order(
     levels: Sequence[float], replicates: int, seed: int | RandomStream
 ) -> RunPlan:
@@ -225,6 +232,10 @@ def randomized_run_order(
 
 @_equation("EQ-STAT-007")
 @_source("REF-MONTGOMERY-2017", where=None, relation="background")
+@_scientific_method(
+    "uncertis.order_level_correlation",
+    operation="measurement.design.run_order_confounding",
+)
 def order_level_correlation(plan: RunPlan) -> float:
     """Return the Pearson correlation of run position and level.
 

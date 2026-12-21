@@ -720,6 +720,10 @@ def _fractions(values: Sequence[float]) -> tuple[float, ...]:
 
 @_equation("EQ-MEAS-PLAN-005")
 @_equation("EQ-MEAS-PLAN-012")
+@_scientific_method(
+    "uncertis.group_sequential_operating_characteristics",
+    operation="measurement.design.sequential_operating_characteristics",
+)
 def group_sequential_operating_characteristics(
     efficacy_boundaries: Sequence[float],
     information_fractions: Sequence[float],
@@ -901,6 +905,9 @@ def _spending(
 
 @_equation("EQ-MEAS-PLAN-012")
 @_source("REF-LAN-DEMETS-1983", where=None, relation="background")
+@_scientific_method(
+    "uncertis.futility_boundaries", operation="measurement.design.sequential_boundaries"
+)
 def futility_boundaries(
     information_fractions: Sequence[float],
     *,
@@ -1199,6 +1206,10 @@ class ConfidenceSequence:
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )
+@_scientific_method(
+    "uncertis.normal_mixture_confidence_sequence",
+    operation="stats.inference.confidence_sequence",
+)
 def normal_mixture_confidence_sequence(
     observations: Sequence[float],
     sigma: float,
@@ -1366,6 +1377,10 @@ class ConfidenceSequenceCoverage:
 
 @_equation("EQ-MEAS-PLAN-010")
 @_equation("EQ-MEAS-PLAN-013")
+@_scientific_method(
+    "uncertis.simulate_confidence_sequence_coverage",
+    operation="stats.inference.confidence_sequence_coverage",
+)
 def simulate_confidence_sequence_coverage(
     horizon: int,
     *,
@@ -1520,6 +1535,9 @@ def _check_rate(rate: float) -> float:
 
 @_equation("EQ-MEAS-PLAN-001")
 @_equation("EQ-MEAS-PLAN-014")
+@_scientific_method(
+    "uncertis.anova_power_with_dropout", operation="stats.design.power_with_dropout"
+)
 def anova_power_with_dropout(
     means: Sequence[float],
     n_per_group: int,
@@ -1625,6 +1643,10 @@ def anova_power_with_dropout(
 
 @_equation("EQ-MEAS-PLAN-009")
 @_equation("EQ-MEAS-PLAN-014")
+@_scientific_method(
+    "uncertis.cluster_power_with_dropout",
+    operation="measurement.design.power_under_dropout",
+)
 def cluster_power_with_dropout(
     clusters_per_arm: int,
     replicates: int,

@@ -285,6 +285,9 @@ def _combine(
         "formula to a lot."
     ),
 )
+@_scientific_method(
+    "uncertis.ellipsoid_lot_risks", operation="engineering.conformity.lot_risks"
+)
 def ellipsoid_lot_risks(
     items: Sequence[LotEllipsoidItem],
     *,

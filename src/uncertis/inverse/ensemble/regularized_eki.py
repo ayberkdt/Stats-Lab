@@ -194,7 +194,12 @@ class TikhonovEnsembleResult:
 @_source(
     "REF-IGLESIAS-LAW-STUART-2013",
     where="Section 2, Algorithm 1",
+    review="locator_checked",
     relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
+@_scientific_method(
+    "uncertis.ensemble_kalman_update", operation="inverse.ensemble.kalman_update"
 )
 def ensemble_kalman_update(
     ensemble: Sequence[Sequence[float]],

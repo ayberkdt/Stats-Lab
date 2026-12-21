@@ -46,7 +46,16 @@ from uncertis.visualization.theme import (
 
 @_equation("EQ-KOH-PRED-001")
 @_equation("EQ-VIZ-MIXQ-001")
-@_source("REF-GELMAN-ETAL-2013", where="Section 6.3", relation="background")
+@_source(
+    "REF-GELMAN-ETAL-2013",
+    where="Section 2.3",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Locator read in the archived open-access copy (sites.stat.columbia.edu). "
+        "Earlier locator: Section 6.3."
+    ),
+)
 @_source("REF-NIST-DLMF", where=None, relation="background")
 @_scientific_method(
     "uncertis.gaussian_mixture_interval",
@@ -84,7 +93,7 @@ def gaussian_mixture_interval(
         [EQ-VIZ-MIXQ-001], [EQ-KOH-PRED-001].
 
     References:
-        [REF-GELMAN-ETAL-2013, Section 6.3], [REF-NIST-DLMF].
+        [REF-GELMAN-ETAL-2013, Section 2.3], [REF-NIST-DLMF].
 
     """
     if not means or len(means) != len(variances):

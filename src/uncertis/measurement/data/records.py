@@ -29,6 +29,7 @@ from pathlib import Path
 from typing import Any
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
 from uncertis.core.units import unit as lookup_unit
@@ -169,7 +170,16 @@ class IndicationTable:
 
 
 @_equation("EQ-MEAS-QC-008")
-@_source("REF-JCGM-200-2012", where="entry 4.1", relation="background")
+@_source(
+    "REF-JCGM-200-2012",
+    where="entry 4.1",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (www.bipm.org).",
+)
+@_scientific_method(
+    "uncertis.read_indications_csv", operation="measurement.data.indication_csv_table"
+)
 def read_indications_csv(
     data: str | Path,
     *,
@@ -365,7 +375,16 @@ def _check_row(row: dict[Any, Any], limits: ResourceLimits, line: int) -> None:
             )
 
 
-@_source("REF-JCGM-200-2012", where="entry 4.1", relation="background")
+@_source(
+    "REF-JCGM-200-2012",
+    where="entry 4.1",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (www.bipm.org).",
+)
+@_scientific_method(
+    "uncertis.records_to_csv", operation="measurement.data.indication_csv_serialization"
+)
 def records_to_csv(records: Sequence[IndicationRecord]) -> str:
     """Write records back to CSV text with every column.
 

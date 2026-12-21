@@ -84,6 +84,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core._dense import dot as _dot
 from uncertis.core._dense import unit_vector as _unit
@@ -558,6 +559,10 @@ def _recompute_scores(
     note="Locator read in the archived arXiv copy.",
 )
 @_source("REF-HESTENES-STIEFEL-1952", where=None, relation="background")
+@_scientific_method(
+    "uncertis.greedy_goal_sensor_design",
+    operation="measurement.design.sensor_selection",
+)
 def greedy_goal_sensor_design(
     operator: object,
     noise_variances: Sequence[float],

@@ -546,6 +546,9 @@ def _smoothing_list(
     note="Locator read in the archived open-access copy (purehost.bath.ac.uk).",
 )
 @_source("REF-WOOD-2017", where="Chapters 4 and 6", relation="background")
+@_scientific_method(
+    "uncertis.fit_additive_model", operation="stats.smoothing.additive_model_fit"
+)
 def fit_additive_model(
     data: Mapping[str, Iterable[float]],
     y: Iterable[float],

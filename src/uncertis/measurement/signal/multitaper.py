@@ -301,6 +301,9 @@ def slepian_concentration(taper: Sequence[float], half_bandwidth: float) -> floa
 
 @_equation("EQ-MEAS-SIG-018")
 @_source("REF-PERCIVAL-WALDEN-1993", where=None, relation="background")
+@_scientific_method(
+    "uncertis.slepian_tapers", operation="measurement.signal.spectral_taper_design"
+)
 def slepian_tapers(length: int, nw: float, count: int | None = None) -> SlepianTapers:
     """Return the Slepian tapers as eigenvectors of the Percival-Walden matrix.
 
@@ -735,6 +738,9 @@ class DeviationInterval:
         "The JSTOR article text was unavailable. No source location was "
         "verified for the approximation used to form this deviation interval."
     ),
+)
+@_scientific_method(
+    "uncertis.deviation_interval", operation="measurement.signal.stability_interval"
 )
 def deviation_interval(
     y: Sequence[float],

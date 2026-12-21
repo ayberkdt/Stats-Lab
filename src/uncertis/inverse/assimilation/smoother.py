@@ -32,6 +32,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.inverse.assimilation.enkf import (
@@ -120,6 +121,10 @@ def _relax(
 @_equation("EQ-DA-ENKS-001")
 @_source("REF-EVENSEN-2003", where="Appendix D", relation="background")
 @_source("REF-EVENSEN-VANLEEUWEN-2000", where=None, relation="background")
+@_scientific_method(
+    "uncertis.ensemble_kalman_smoother",
+    operation="inverse.assimilation.ensemble_smoothing",
+)
 def ensemble_kalman_smoother(
     model: AdditiveGaussianModel,
     observations: Sequence[Sequence[float] | None],

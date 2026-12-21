@@ -369,6 +369,10 @@ def _model_table(
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )
+@_scientific_method(
+    "uncertis.inverse_propensity_score",
+    operation="stats.decision.off_policy_evaluation",
+)
 def inverse_propensity_score(
     data: LoggedBanditData,
     target_policy: TargetPolicy,
@@ -650,6 +654,9 @@ def doubly_robust(
 
 
 @_source("REF-DUDIK-LANGFORD-LI-2011", where=None, relation="background")
+@_scientific_method(
+    "uncertis.logged_bandit_data", operation="stats.decision.off_policy_data"
+)
 def logged_bandit_data(
     records: Iterable[tuple[object, int, float, float]], *, n_actions: int
 ) -> LoggedBanditData:

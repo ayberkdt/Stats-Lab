@@ -322,6 +322,9 @@ class Quantizer:
         return self.offset + code * self.step
 
     @_equation("EQ-MEAS-INST-001")
+    @_scientific_method(
+        "uncertis.quantizer.edges", operation="measurement.quantization.code_interval"
+    )
     def edges(self, code: int) -> tuple[float, float]:
         """Return the analog interval that produces ``code``.
 
@@ -492,6 +495,10 @@ class Quantizer:
         return _log_bin_probability(zl, zh)
 
     @_equation("EQ-MEAS-INST-001")
+    @_scientific_method(
+        "uncertis.quantizer.code_probabilities",
+        operation="measurement.quantization.code_distribution",
+    )
     def code_probabilities(self, mu: float, sigma: float) -> dict[int, float]:
         """Return ``P(code = k)`` for a Gaussian analog value.
 
@@ -586,6 +593,10 @@ class Quantizer:
         return math.fsum(terms)
 
     @_equation("EQ-MEAS-INST-002")
+    @_scientific_method(
+        "uncertis.quantizer.reading_moments",
+        operation="measurement.quantization.reading_statistics",
+    )
     def reading_moments(self, mu: float, sigma: float) -> ReadingMoments:
         """Return the mean and variance of one quantized reading.
 
@@ -711,6 +722,10 @@ def _sample_deviation(values: Sequence[float], mean: float) -> float:
 
 
 @_equation("EQ-MEAS-INST-002")
+@_scientific_method(
+    "uncertis.resolution_assessment",
+    operation="measurement.quantization.averaging_assessment",
+)
 def resolution_assessment(
     readings: Sequence[float], step: float, *, min_codes: int = 3
 ) -> ResolutionAssessment:
@@ -971,7 +986,13 @@ class PolynomialResponse:
 
 
 @_equation("EQ-MEAS-INST-003")
-@_source("REF-JCGM-200-2012", where="entry 4.17", relation="background")
+@_source(
+    "REF-JCGM-200-2012",
+    where="entry 4.17",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (www.bipm.org).",
+)
 @_scientific_method(
     "uncertis.dead_band", operation="measurement.signal.dead_band_response"
 )
@@ -1104,6 +1125,10 @@ def rotation_matrix(axis: Sequence[float], angle: float) -> Matrix3:
 
 
 @_equation("EQ-MEAS-INST-003")
+@_scientific_method(
+    "uncertis.small_angle_rotation",
+    operation="measurement.rotation.linearized_rotation",
+)
 def small_angle_rotation(angles: Sequence[float]) -> Matrix3:
     """Return the small-angle approximation ``I + [theta]_x`` of a rotation.
 

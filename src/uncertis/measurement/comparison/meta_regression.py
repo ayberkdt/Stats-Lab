@@ -476,6 +476,9 @@ def _critical(knha: bool, dof: int, level: float) -> float:
         "are local."
     ),
 )
+@_scientific_method(
+    "uncertis.meta_regression", operation="measurement.meta.meta_regression_fit"
+)
 def meta_regression(
     effects: Sequence[float],
     variances: Sequence[float],

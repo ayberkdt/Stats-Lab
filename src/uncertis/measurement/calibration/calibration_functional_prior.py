@@ -558,6 +558,10 @@ class FunctionalPriorStudy:
 
 
 @_equation("EQ-MEAS-CAL-066")
+@_scientific_method(
+    "uncertis.functional_prior_study",
+    operation="measurement.calibration.functional_prior_check",
+)
 def functional_prior_study(
     design: Sequence[float],
     true_x: float,

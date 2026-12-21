@@ -180,6 +180,7 @@ def _lloyd_run(
     relation="background",
     note="Locator read in the archived open-access copy (hal.science).",
 )
+@_scientific_method("uncertis.kmeans", operation="stats.clustering.partition")
 def kmeans(
     data: Iterable[object],
     clusters: int,

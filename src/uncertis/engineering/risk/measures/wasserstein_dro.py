@@ -722,6 +722,10 @@ def worst_case_expectation_wasserstein(
 
 
 @_equation("EQ-RISK-DRO-003")
+@_scientific_method(
+    "uncertis.wasserstein_dual_bound",
+    operation="engineering.risk.worst_case_expectation",
+)
 def wasserstein_dual_bound(
     losses: Iterable[float],
     distances: Sequence[Sequence[float]],
@@ -900,6 +904,10 @@ def ground_distance_matrix(
 
 
 @_equation("EQ-RISK-DRO-003")
+@_scientific_method(
+    "uncertis.worst_case_expectation_wasserstein_points",
+    operation="engineering.risk.worst_case_expectation",
+)
 def worst_case_expectation_wasserstein_points(
     atoms: Iterable[object],
     weights: Iterable[float] | None,
@@ -1076,6 +1084,10 @@ def _check_lipschitz_on_atoms(
 
 
 @_equation("EQ-RISK-DRO-005")
+@_scientific_method(
+    "uncertis.worst_case_expectation_wasserstein_lipschitz",
+    operation="engineering.risk.worst_case_expectation",
+)
 def worst_case_expectation_wasserstein_lipschitz(
     losses: Iterable[float],
     weights: Iterable[float] | None,

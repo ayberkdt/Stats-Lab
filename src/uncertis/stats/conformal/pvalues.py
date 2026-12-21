@@ -38,7 +38,7 @@ from uncertis.stats.inference import adjust_p_values
 @_source(
     "REF-BATES-ETAL-2023",
     where="arXiv:2104.08279, Eq. (3)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )
@@ -155,6 +155,10 @@ class ConformalOutlierResult:
     note="Locator read in the archived arXiv copy.",
 )
 @_source("REF-BENJAMINI-HOCHBERG-1995", where=None, relation="background")
+@_scientific_method(
+    "uncertis.conformal_outlier_detection",
+    operation="stats.conformal.outlier_detection",
+)
 def conformal_outlier_detection(
     calibration_scores: Iterable[float],
     test_scores: Iterable[float],

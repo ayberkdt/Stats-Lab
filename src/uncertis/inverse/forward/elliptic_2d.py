@@ -1224,6 +1224,10 @@ class EllipticDiffusion2D:
         return tuple(self._observe(du))
 
     @_equation("EQ-INV-PDE2-004")
+    @_scientific_method(
+        "uncertis.elliptic_diffusion2_d.vjp",
+        operation="inverse.sensitivity.vector_jacobian_product",
+    )
     def vjp(self, x: Sequence[float], w: Sequence[float]) -> tuple[float, ...]:
         """Apply the transposed Jacobian: one adjoint solve ``K p = H' w``.
 
@@ -1282,6 +1286,10 @@ class EllipticDiffusion2D:
         return tuple(gradient)
 
     @_equation("EQ-INV-PDE2-007")
+    @_scientific_method(
+        "uncertis.elliptic_diffusion2_d.flux_balance",
+        operation="inverse.forward.conservation_check",
+    )
     def flux_balance(self, x: Sequence[float]) -> FluxBalance2D:
         """Measure global conservation of the computed solution.
 
@@ -1325,6 +1333,9 @@ class EllipticDiffusion2D:
     review="locator_checked",
     relation="background",
     note="Locator read in the archived open-access copy (doi.org).",
+)
+@_scientific_method(
+    "uncertis.synthetic_fine_grid_data", operation="inverse.data.synthetic_observations"
 )
 def synthetic_fine_grid_data(
     model: EllipticDiffusion2D,
@@ -1500,6 +1511,10 @@ def explicit_amplification_factors(
 
 @_equation("EQ-INV-PDE2-008")
 @_equation("EQ-INV-PDE2-009")
+@_scientific_method(
+    "uncertis.explicit_stability",
+    operation="numerics.stability.explicit_step_stability",
+)
 def explicit_stability(
     diffusivity: float,
     spacing: float,
@@ -1781,6 +1796,9 @@ class HeatExplicitEuler1D(OperatorBase):
 
 
 @_equation("EQ-INV-PDE2-009")
+@_scientific_method(
+    "uncertis.explicit_mode_growth", operation="numerics.stability.mode_growth"
+)
 def explicit_mode_growth(operator: HeatExplicitEuler1D, mode: int) -> float:
     """Measure the growth of one sine mode over the whole run.
 
@@ -1809,6 +1827,10 @@ def explicit_mode_growth(operator: HeatExplicitEuler1D, mode: int) -> float:
 
 
 @_equation("EQ-INV-PDE2-011")
+@_scientific_method(
+    "uncertis.explicit_heat_inverse_problem",
+    operation="inverse.forward.linear_problem_from_forward_map",
+)
 def explicit_heat_inverse_problem(
     operator: HeatExplicitEuler1D,
     data: Sequence[float],

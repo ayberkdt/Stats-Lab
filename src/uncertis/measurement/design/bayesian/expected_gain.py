@@ -137,6 +137,10 @@ def _half_log_det_identity_plus(gram: Matrix) -> float:
     ),
 )
 @_source("REF-COVER-THOMAS-2006", where="Chapter 8", relation="background")
+@_scientific_method(
+    "uncertis.linear_gaussian_information_gain",
+    operation="measurement.design.information_gain",
+)
 def linear_gaussian_information_gain(
     jacobian: Sequence[Sequence[float]],
     prior_covariance: Sequence[Sequence[float]],
@@ -622,6 +626,9 @@ def _mean_and_error(values: Sequence[float]) -> tuple[float, float]:
     ),
 )
 @_source("REF-TIERNEY-KADANE-1986", where=None, relation="background")
+@_scientific_method(
+    "uncertis.laplace_information_gain", operation="measurement.design.information_gain"
+)
 def laplace_information_gain(
     problem: BayesianDesignProblem,
     design: Sequence[Condition],
@@ -868,6 +875,10 @@ class GreedyDesignResult:
     ),
 )
 @_source("REF-RYAN-2003", where=None, relation="background")
+@_scientific_method(
+    "uncertis.expected_information_gain",
+    operation="measurement.design.information_gain",
+)
 def expected_information_gain(
     problem: BayesianDesignProblem,
     design: Sequence[Condition],

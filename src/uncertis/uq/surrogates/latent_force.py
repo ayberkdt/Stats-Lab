@@ -401,6 +401,9 @@ def lfm_mean(
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )
+@_scientific_method(
+    "uncertis.lfm_force_covariance", operation="uq.surrogate.latent_force_covariance"
+)
 def lfm_force_covariance(
     t: float, t_force: float, decay: float, sensitivity: float, lengthscale: float
 ) -> float:
@@ -452,6 +455,9 @@ def lfm_force_covariance(
     review="locator_checked",
     relation="background",
     note="Locator read in the archived arXiv copy.",
+)
+@_scientific_method(
+    "uncertis.lfm_output_covariance", operation="uq.surrogate.latent_force_covariance"
 )
 def lfm_output_covariance(
     t: float,
@@ -680,7 +686,7 @@ def _parameter_names(count: int) -> tuple[str, ...]:
 @_source(
     "REF-RASMUSSEN-WILLIAMS-2006",
     where="Section 5.4.1, Eqs. (5.8)–(5.9)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
 )
 def _evaluate(
@@ -774,6 +780,10 @@ def _evaluate(
         "respect to its parameters. The latent-force kernel is separately "
         "sourced."
     ),
+)
+@_scientific_method(
+    "uncertis.latent_force_log_likelihood",
+    operation="uq.surrogate.latent_force_marginal_likelihood",
 )
 def latent_force_log_likelihood(
     times: Sequence[Sequence[float]],
@@ -952,7 +962,7 @@ class LatentForceModel:
     @_source(
         "REF-RASMUSSEN-WILLIAMS-2006",
         where="Section 2.2, Algorithm 2.1",
-        review="locator_checked",
+        review="equation_read",
         relation="background",
     )
     def __post_init__(self) -> None:
@@ -1000,7 +1010,7 @@ class LatentForceModel:
     @_source(
         "REF-RASMUSSEN-WILLIAMS-2006",
         where="Section 2.2, Eqs. (2.22)–(2.24)",
-        review="locator_checked",
+        review="equation_read",
         relation="background",
     )
     def predict_outputs(
@@ -1130,6 +1140,9 @@ class LatentForceModel:
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )
+@_scientific_method(
+    "uncertis.latent_force_model", operation="uq.surrogate.latent_force_condition"
+)
 def latent_force_model(
     times: Sequence[Sequence[float]],
     values: Sequence[Sequence[float]],
@@ -1253,6 +1266,9 @@ def _default_start(
         "Gives quasi-Newton optimization used for the log-evidence objective. "
         "The latent-force equations are separately sourced."
     ),
+)
+@_scientific_method(
+    "uncertis.fit_latent_force_model", operation="uq.surrogate.latent_force_fit"
 )
 def fit_latent_force_model(
     times: Sequence[Sequence[float]],
@@ -2083,6 +2099,10 @@ def _check_state_space(
 
 @_equation("EQ-SUR-LFM-007")
 @_source("REF-SARKKA-ALVAREZ-LAWRENCE-2019", where=None, relation="background")
+@_scientific_method(
+    "uncertis.state_space_latent_force_log_likelihood",
+    operation="uq.surrogate.latent_force_marginal_likelihood",
+)
 def state_space_latent_force_log_likelihood(
     channels: Sequence[LatentForceChannel],
     times: Sequence[Sequence[float]],
@@ -2130,6 +2150,10 @@ def state_space_latent_force_log_likelihood(
 
 @_equation("EQ-SUR-LFM-007")
 @_source("REF-SARKKA-ALVAREZ-LAWRENCE-2019", where=None, relation="background")
+@_scientific_method(
+    "uncertis.smooth_latent_force_state_space",
+    operation="uq.surrogate.latent_force_smooth",
+)
 def smooth_latent_force_state_space(
     channels: Sequence[LatentForceChannel],
     times: Sequence[Sequence[float]],
@@ -2217,6 +2241,9 @@ class StateSpaceLatentForceFit:
     ),
 )
 @_source("REF-SARKKA-ALVAREZ-LAWRENCE-2019", where=None, relation="background")
+@_scientific_method(
+    "uncertis.fit_latent_force_state_space", operation="uq.surrogate.latent_force_fit"
+)
 def fit_latent_force_state_space(
     channels: Sequence[LatentForceChannel],
     times: Sequence[Sequence[float]],

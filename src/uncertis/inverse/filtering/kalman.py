@@ -114,7 +114,13 @@ class GaussianState:
     covariance: Matrix
 
     @property
-    @_source("REF-SARKKA-2013", where="Chapter 4", relation="background")
+    @_source(
+        "REF-SARKKA-2013",
+        where="Chapter 4",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (users.aalto.fi).",
+    )
     def variances(self) -> Vector:
         """Return the marginal variances (covariance diagonal).
 
@@ -125,7 +131,13 @@ class GaussianState:
         return tuple(self.covariance[i][i] for i in range(len(self.mean)))
 
     @property
-    @_source("REF-SARKKA-2013", where="Chapter 4", relation="background")
+    @_source(
+        "REF-SARKKA-2013",
+        where="Chapter 4",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (users.aalto.fi).",
+    )
     def standard_deviations(self) -> Vector:
         """Return marginal standard deviations.
 
@@ -205,7 +217,13 @@ class KalmanFilterResult:
     degraded_steps: tuple[int, ...] = ()
 
     @property
-    @_source("REF-SARKKA-2013", where="Chapter 4", relation="background")
+    @_source(
+        "REF-SARKKA-2013",
+        where="Chapter 4",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (users.aalto.fi).",
+    )
     def steps(self) -> int:
         """Return the number of filtered time steps ``T``.
 
@@ -217,7 +235,16 @@ class KalmanFilterResult:
 
     @property
     @_equation("EQ-FILT-KF-004")
-    @_source("REF-SARKKA-2013", where="Chapter 12", relation="background")
+    @_source(
+        "REF-SARKKA-2013",
+        where="Section 4.3, Theorem 4.2",
+        review="locator_checked",
+        relation="background",
+        note=(
+            "Locator read in the archived open-access copy (users.aalto.fi). Earlier "
+            "locator: Chapter 12."
+        ),
+    )
     def log_likelihood(self) -> float:
         """Return ``log p(y_1:T)`` by the innovation (prediction-error) form.
 
@@ -225,13 +252,19 @@ class KalmanFilterResult:
             [EQ-FILT-KF-004].
 
         References:
-            [REF-SARKKA-2013, Chapter 12].
+            [REF-SARKKA-2013, Section 4.3, Theorem 4.2].
 
         """
         return math.fsum(self.log_likelihood_terms)
 
     @property
-    @_source("REF-SARKKA-2013", where="Chapter 4", relation="background")
+    @_source(
+        "REF-SARKKA-2013",
+        where="Chapter 4",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (users.aalto.fi).",
+    )
     def means(self) -> tuple[Vector, ...]:
         """Return filtered means for ``k = 0..T``.
 
@@ -259,7 +292,13 @@ class SmootherResult:
     gains: tuple[Matrix, ...]
 
     @property
-    @_source("REF-SARKKA-2013", where="Chapter 8", relation="background")
+    @_source(
+        "REF-SARKKA-2013",
+        where="Chapter 8",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (users.aalto.fi).",
+    )
     def means(self) -> tuple[Vector, ...]:
         """Return smoothed means for ``k = 0..T``.
 
@@ -406,7 +445,7 @@ def gaussian_log_density(residual: Vector, covariance: Matrix) -> float:
 @_source(
     "REF-SARKKA-2013",
     where="Section 4.3, Theorem 4.2, Eq. (4.21)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note=(
         "Gives the gain as cross-covariance times inverse innovation "
@@ -534,6 +573,9 @@ def linear_gaussian_update(
         "state update."
     ),
 )
+@_scientific_method(
+    "uncertis.kalman_predict", operation="inverse.filtering.gaussian_prediction"
+)
 def kalman_predict(
     model: LinearGaussianStateSpace,
     state: GaussianState,
@@ -586,6 +628,9 @@ def kalman_predict(
     ),
 )
 @_source("REF-SIMON-2006", where="Chapter 5", relation="background")
+@_scientific_method(
+    "uncertis.kalman_update", operation="inverse.filtering.measurement_update"
+)
 def kalman_update(
     model: LinearGaussianStateSpace,
     predicted: GaussianState,
@@ -684,7 +729,16 @@ def _prediction_information(covariance: Matrix) -> tuple[Matrix | None, float]:
 
 
 @_equation("EQ-FILT-KF-002")
-@_source("REF-SARKKA-2013", where="Chapter 4", relation="background")
+@_source(
+    "REF-SARKKA-2013",
+    where="Section 4.3, Eq. (4.21)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Locator read in the archived open-access copy (users.aalto.fi). Earlier "
+        "locator: Chapter 4."
+    ),
+)
 @_source("REF-SIMON-2006", where="Chapter 6", relation="background")
 def _information_update(
     model: LinearGaussianStateSpace,
@@ -716,7 +770,7 @@ def _information_update(
         [EQ-FILT-KF-002].
 
     References:
-        [REF-SIMON-2006, Chapter 6], [REF-SARKKA-2013, Chapter 4].
+        [REF-SIMON-2006, Chapter 6], [REF-SARKKA-2013, Section 4.3, Eq. (4.21)].
 
     """
     observation = model.observation_matrix
@@ -927,7 +981,16 @@ def kalman_filter(
 
 @_equation("EQ-FILT-RTS-001")
 @_source("REF-GOLUB-VANLOAN-2013", where="Section 5.5", relation="background")
-@_source("REF-SARKKA-2013", where="Chapter 8", relation="background")
+@_source(
+    "REF-SARKKA-2013",
+    where="Section 8.2, Theorem 8.2",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Locator read in the archived open-access copy (users.aalto.fi). Earlier "
+        "locator: Chapter 8."
+    ),
+)
 def _range_gain(cross: Matrix, covariance: Matrix, step: int) -> Matrix:
     """Return ``C P^+`` for a singular positive-semidefinite ``P``.
 
@@ -1014,6 +1077,10 @@ def _range_gain(cross: Matrix, covariance: Matrix, step: int) -> Matrix:
         "Gives the smoother gain and the backward conditional mean and "
         "covariance recursion."
     ),
+)
+@_scientific_method(
+    "uncertis.kalman.rts_smoother",
+    operation="inverse.filtering.fixed_interval_smoothing",
 )
 def rts_smoother(result: KalmanFilterResult) -> SmootherResult:
     """Run the Rauch-Tung-Striebel backward pass on a filter result.

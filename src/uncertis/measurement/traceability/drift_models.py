@@ -51,6 +51,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
 from uncertis.measurement.traceability._shared import (
@@ -171,6 +172,9 @@ def _check_tolerance(tolerance: float) -> float:
 @_equation("EQ-MEAS-TRC-002")
 @_equation("EQ-MEAS-TRC-005")
 @_equation("EQ-MEAS-TRC-006")
+@_scientific_method(
+    "uncertis.fitted_drift_risks", operation="measurement.traceability.drift_risk"
+)
 def fitted_drift_risks(
     fit: LinearDriftFit,
     tolerance: float,
@@ -267,6 +271,10 @@ def _warnings(fit: LinearDriftFit) -> tuple[str, ...]:
 @_equation("EQ-MEAS-TRC-003")
 @_equation("EQ-MEAS-TRC-006")
 @_source("REF-ILAC-G24-2022", where=None, relation="background")
+@_scientific_method(
+    "uncertis.recalibration_interval_from_fit",
+    operation="measurement.traceability.recalibration_interval",
+)
 def recalibration_interval_from_fit(
     fit: LinearDriftFit,
     *,
@@ -412,6 +420,10 @@ def _normal_cdf(z: float) -> float:
 
 @_equation("EQ-MEAS-TRC-005")
 @_equation("EQ-MEAS-TRC-007")
+@_scientific_method(
+    "uncertis.holdout_drift_check",
+    operation="measurement.traceability.drift_validation",
+)
 def holdout_drift_check(
     observations: Sequence[DriftObservation],
     *,

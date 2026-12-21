@@ -60,6 +60,10 @@ from uncertis.numerics.linalg import (
     ),
 )
 @_source("REF-SIMON-2006", where="Chapter 13", relation="background")
+@_scientific_method(
+    "uncertis.extended_kalman_filter",
+    operation="inverse.filtering.gaussian_recursive_estimate",
+)
 def extended_kalman_filter(
     model: StateSpaceModel,
     observations: Sequence[Observation],
@@ -164,7 +168,13 @@ class UnscentedWeights:
     beta: float = 2.0
     kappa: float = 0.0
 
-    @_source("REF-SARKKA-2013", where="Chapter 5", relation="background")
+    @_source(
+        "REF-SARKKA-2013",
+        where="Chapter 5",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (users.aalto.fi).",
+    )
     def __post_init__(self) -> None:
         """Validate the scaling parameters.
 
@@ -186,7 +196,16 @@ class UnscentedWeights:
             raise ValueError("alpha must be positive")
 
     @_equation("EQ-FILT-UKF-001")
-    @_source("REF-SARKKA-2013", where="Chapter 5", relation="background")
+    @_source(
+        "REF-SARKKA-2013",
+        where="Section 5.5",
+        review="locator_checked",
+        relation="background",
+        note=(
+            "Locator read in the archived open-access copy (users.aalto.fi). Earlier "
+            "locator: Chapter 5."
+        ),
+    )
     def scaling(self, dimension: int) -> float:
         """Return ``lambda = alpha^2 (n + kappa) - n``.
 
@@ -203,7 +222,7 @@ class UnscentedWeights:
             [EQ-FILT-UKF-001].
 
         References:
-            [REF-SARKKA-2013, Chapter 5].
+            [REF-SARKKA-2013, Section 5.5].
 
         """
         value = self.alpha**2 * (dimension + self.kappa) - dimension
@@ -213,7 +232,16 @@ class UnscentedWeights:
 
     @_equation("EQ-FILT-UKF-001")
     @_source("REF-JULIER-UHLMANN-2004", where=None, relation="background")
-    @_source("REF-SARKKA-2013", where="Chapter 5", relation="background")
+    @_source(
+        "REF-SARKKA-2013",
+        where="Section 5.5",
+        review="locator_checked",
+        relation="background",
+        note=(
+            "Locator read in the archived open-access copy (users.aalto.fi). Earlier "
+            "locator: Chapter 5."
+        ),
+    )
     def weights(self, dimension: int) -> tuple[Vector, Vector]:
         """Return mean weights ``W^m`` and covariance weights ``W^c``.
 
@@ -231,7 +259,7 @@ class UnscentedWeights:
             [EQ-FILT-UKF-001].
 
         References:
-            [REF-SARKKA-2013, Chapter 5], [REF-JULIER-UHLMANN-2004].
+            [REF-SARKKA-2013, Section 5.5], [REF-JULIER-UHLMANN-2004].
 
         """
         lam = self.scaling(dimension)
@@ -367,6 +395,10 @@ def unscented_transform(
         "Gives the additive, non-augmented unscented Kalman filter. Chapter 9 "
         "is for smoothing."
     ),
+)
+@_scientific_method(
+    "uncertis.unscented_kalman_filter",
+    operation="inverse.filtering.gaussian_recursive_estimate",
 )
 def unscented_kalman_filter(
     model: StateSpaceModel,

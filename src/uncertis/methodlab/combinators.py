@@ -176,6 +176,9 @@ class LevelDistribution:
 
 @_equation("EQ-MLAB-RT-001")
 @_source("REF-RHEE-GLYNN-2015", where=None, relation="background")
+@_scientific_method(
+    "uncertis.geometric_levels", operation="uq.estimators.level_distribution"
+)
 def geometric_levels(ratio: float) -> LevelDistribution:
     """Return the geometric level law ``P(N = n) = (1 - ratio) ratio^n``.
 
@@ -288,6 +291,9 @@ def optimal_level_probabilities(
     note="Locator read in the archived arXiv copy.",
 )
 @_source("REF-RHEE-GLYNN-2015", where=None, relation="background")
+@_scientific_method(
+    "uncertis.single_term_estimator", operation="uq.estimators.randomized_truncation"
+)
 def single_term_estimator(
     name: str, difference: LevelSampler, levels: LevelDistribution
 ) -> Estimator:
@@ -350,6 +356,9 @@ def single_term_estimator(
 
 @_equation("EQ-MLAB-RT-002")
 @_source("REF-RHEE-GLYNN-2015", where=None, relation="background")
+@_scientific_method(
+    "uncertis.coupled_sum_estimator", operation="uq.estimators.randomized_truncation"
+)
 def coupled_sum_estimator(
     name: str, difference: LevelSampler, levels: LevelDistribution
 ) -> Estimator:
@@ -470,6 +479,9 @@ class TruncationDesign:
 
 @_equation("EQ-MLAB-RT-003")
 @_source("REF-RHEE-GLYNN-2015", where=None, relation="background")
+@_scientific_method(
+    "uncertis.truncation_design", operation="uq.estimators.truncation_level_design"
+)
 def truncation_design(
     second_moments: Sequence[float],
     costs: Sequence[float],
@@ -566,6 +578,10 @@ def extrapolation_weights(steps: Sequence[float], orders: Sequence[float]) -> Ve
 
 @_equation("EQ-MLAB-RICH-001")
 @_source("REF-ROACHE-1998", where="Chapters 4-5", relation="background")
+@_scientific_method(
+    "uncertis.extrapolated_estimator",
+    operation="uq.estimators.richardson_extrapolation",
+)
 def extrapolated_estimator(
     name: str,
     family: Callable[[float], Estimator],
@@ -794,6 +810,9 @@ def pilot_covariance(
 
 @_equation("EQ-MLAB-BLUE-001")
 @_source("REF-SCHADEN-ULLMANN-2020", where=None, relation="background")
+@_scientific_method(
+    "uncertis.combine_unbiased", operation="uq.estimators.linear_combination"
+)
 def combine_unbiased(
     name: str,
     estimators: Sequence[Estimator],
@@ -875,6 +894,9 @@ def combine_unbiased(
         "local."
     ),
 )
+@_scientific_method(
+    "uncertis.control_variate_estimator", operation="uq.estimators.control_variate"
+)
 def control_variate_estimator(
     name: str,
     target: Estimator,
@@ -955,6 +977,7 @@ def control_variate_estimator(
 @_equation("EQ-MLAB-RT-001")
 @_equation("EQ-MLAB-THIN-001")
 @_source("REF-RHEE-GLYNN-2015", where=None, relation="background")
+@_scientific_method("uncertis.thinned_estimator", operation="uq.estimators.thinning")
 def thinned_estimator(name: str, estimator: Estimator, probability: float) -> Estimator:
     """Derive an estimator that is evaluated only with a given probability.
 
@@ -1069,6 +1092,9 @@ def sum_of_estimators(name: str, estimators: Sequence[Estimator]) -> Estimator:
 
 @_equation("EQ-MLAB-ANTI-001")
 @_source("REF-GLASSERMAN-2003", where="Section 4.2", relation="background")
+@_scientific_method(
+    "uncertis.antithetic_estimator", operation="uq.estimators.antithetic_pair"
+)
 def antithetic_estimator(
     name: str,
     function: Callable[[Sequence[float]], float],
@@ -1129,6 +1155,10 @@ def antithetic_estimator(
 @_equation("EQ-MLAB-JACK-001")
 @_source("REF-EFRON-TIBSHIRANI-1993", where=None, relation="background")
 @_source("REF-QUENOUILLE-1956", where=None, relation="background")
+@_scientific_method(
+    "uncertis.jackknife_bias_corrected",
+    operation="stats.resampling.bias_corrected_statistic",
+)
 def jackknife_bias_corrected(
     statistic: Callable[[Sequence[T]], float],
 ) -> Callable[[Sequence[T]], float]:
@@ -1186,6 +1216,10 @@ def jackknife_bias_corrected(
 
 @_equation("EQ-MLAB-BOOT-001")
 @_source("REF-EFRON-TIBSHIRANI-1993", where="Chapter 10", relation="background")
+@_scientific_method(
+    "uncertis.bootstrap_bias_corrected",
+    operation="stats.resampling.bias_corrected_statistic",
+)
 def bootstrap_bias_corrected(
     statistic: Callable[[Sequence[T]], float],
     *,

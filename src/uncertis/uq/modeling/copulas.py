@@ -871,6 +871,10 @@ class GaussianCopula(Copula):
     @_equation("EQ-MOD-NATAF-001")
     @_source("REF-LEBRUN-DUTFOY-2009", where=None, relation="background")
     @_source("REF-ROSENBLATT-1952", where=None, relation="background")
+    @_scientific_method(
+        "uncertis.gaussian_copula.rosenblatt",
+        operation="uq.copula.dependence_transform",
+    )
     def rosenblatt(self, u: Sequence[float]) -> Vector:
         """Return ``w = Phi(L^-1 Phi^-1(u))``.
 
@@ -895,6 +899,10 @@ class GaussianCopula(Copula):
     @_equation("EQ-MOD-NATAF-001")
     @_source("REF-LEBRUN-DUTFOY-2009", where=None, relation="background")
     @_source("REF-ROSENBLATT-1952", where=None, relation="background")
+    @_scientific_method(
+        "uncertis.gaussian_copula.inverse_rosenblatt",
+        operation="uq.copula.dependence_transform",
+    )
     def inverse_rosenblatt(self, w: Sequence[float]) -> Vector:
         """Return ``u = Phi(L Phi^-1(w))``.
 
@@ -1005,6 +1013,10 @@ class StudentTCopula(Copula):
 
     @_equation("EQ-MOD-COP-T-001")
     @_source("REF-DEMARTA-MCNEIL-2005", where=None, relation="background")
+    @_scientific_method(
+        "uncertis.student_t_copula.log_density",
+        operation="uq.copula.density_evaluation",
+    )
     def log_density(self, u: Sequence[float]) -> float:
         """Return the t-copula log-density.
 
@@ -1066,6 +1078,10 @@ class StudentTCopula(Copula):
     @_equation("EQ-MOD-COP-T-003")
     @_source("REF-DEMARTA-MCNEIL-2005", where=None, relation="background")
     @_source("REF-MCNEIL-FREY-EMBRECHTS-2015", where=None, relation="background")
+    @_scientific_method(
+        "uncertis.student_t_copula.tail_dependence",
+        operation="uq.copula.extremal_dependence",
+    )
     def tail_dependence(self, i: int = 0, j: int = 1) -> tuple[float, float]:
         """Return the symmetric t-copula tail-dependence coefficient twice.
 
@@ -1093,6 +1109,10 @@ class StudentTCopula(Copula):
     @_equation("EQ-MOD-COP-T-002")
     @_source("REF-DEMARTA-MCNEIL-2005", where=None, relation="background")
     @_source("REF-ROSENBLATT-1952", where=None, relation="background")
+    @_scientific_method(
+        "uncertis.student_t_copula.rosenblatt",
+        operation="uq.copula.dependence_transform",
+    )
     def rosenblatt(self, u: Sequence[float]) -> Vector:
         """Return the sequential conditional-t Rosenblatt transform.
 
@@ -1131,6 +1151,10 @@ class StudentTCopula(Copula):
     @_equation("EQ-MOD-COP-T-002")
     @_source("REF-DEMARTA-MCNEIL-2005", where=None, relation="background")
     @_source("REF-ROSENBLATT-1952", where=None, relation="background")
+    @_scientific_method(
+        "uncertis.student_t_copula.inverse_rosenblatt",
+        operation="uq.copula.dependence_transform",
+    )
     def inverse_rosenblatt(self, w: Sequence[float]) -> Vector:
         """Invert the sequential conditional-t transform.
 
@@ -2377,7 +2401,7 @@ def _frobenius(first: Matrix, second: Matrix) -> float:
 @_source(
     "REF-HIGHAM-NCM-2002",
     where="Theorem 3.2, Eq. (3.3)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note=(
         "Locator read in the archived open-access copy "

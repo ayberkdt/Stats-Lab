@@ -24,6 +24,7 @@ from collections.abc import Mapping, Sequence
 from typing import Any
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.stats.information import (
     SinkhornResult,
@@ -167,8 +168,17 @@ def used_cells(matrix: Sequence[Sequence[float]], share: float = 0.005) -> int:
 
 
 @_equation("EQ-OT-W1D-001")
-@_source("REF-PEYRE-CUTURI-2019", where="Section 2.6", relation="background")
+@_source(
+    "REF-PEYRE-CUTURI-2019",
+    where="arXiv:1803.00567, Remark 2.28",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy. Earlier locator: Section 2.6.",
+)
 @_source("REF-VILLANI-2009", where=None, relation="background")
+@_scientific_method(
+    "uncertis.crossing_pairs", operation="stats.transport.count_plan_crossings"
+)
 def crossing_pairs(
     matrix: Sequence[Sequence[float]],
     source_points: Sequence[float],
@@ -194,7 +204,7 @@ def crossing_pairs(
         [EQ-OT-W1D-001].
 
     References:
-        [REF-PEYRE-CUTURI-2019, Section 2.6], [REF-VILLANI-2009].
+        [REF-PEYRE-CUTURI-2019, arXiv:1803.00567, Remark 2.28], [REF-VILLANI-2009].
 
     """
     total = math.fsum(v for row in matrix for v in row)
@@ -216,7 +226,13 @@ def crossing_pairs(
 @_equation("EQ-OT-LP-001")
 @_equation("EQ-OT-W1D-001")
 @_source("REF-MATPLOTLIB", where=None, relation="background")
-@_source("REF-PEYRE-CUTURI-2019", where="Chapter 2", relation="background")
+@_source(
+    "REF-PEYRE-CUTURI-2019",
+    where="arXiv:1803.00567, Remark 2.28",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy. Earlier locator: Chapter 2.",
+)
 @_source("REF-VILLANI-2009", where=None, relation="background")
 def plot_transport_lines(
     plan: PlanLike,
@@ -254,7 +270,7 @@ def plot_transport_lines(
         [EQ-OT-LP-001], [EQ-OT-W1D-001].
 
     References:
-        [REF-PEYRE-CUTURI-2019, Chapter 2], [REF-VILLANI-2009],
+        [REF-PEYRE-CUTURI-2019, arXiv:1803.00567, Remark 2.28], [REF-VILLANI-2009],
         [REF-MATPLOTLIB].
 
     """
@@ -370,7 +386,13 @@ def _stagger(positions: Sequence[float], gap: float) -> list[int]:
 @_equation("EQ-OT-SINK-001")
 @_source("REF-CUTURI-2013", where=None, relation="background")
 @_source("REF-MATPLOTLIB", where=None, relation="background")
-@_source("REF-PEYRE-CUTURI-2019", where="Section 4.1", relation="background")
+@_source(
+    "REF-PEYRE-CUTURI-2019",
+    where="Section 4.1",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def plot_plan_matrices(
     plans: Mapping[str, PlanLike],
     *,
@@ -478,7 +500,13 @@ def plot_plan_matrices(
 @_equation("EQ-OT-SINK-001")
 @_source("REF-CUTURI-2013", where=None, relation="background")
 @_source("REF-MATPLOTLIB", where=None, relation="background")
-@_source("REF-PEYRE-CUTURI-2019", where="Section 4.2", relation="background")
+@_source(
+    "REF-PEYRE-CUTURI-2019",
+    where="Section 4.2",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def plot_sinkhorn_convergence(
     results: Mapping[str, SinkhornResult] | Sequence[SinkhornResult],
     *,
@@ -587,7 +615,13 @@ def plot_sinkhorn_convergence(
 @themed
 @_equation("EQ-OT-W1D-001")
 @_source("REF-MATPLOTLIB", where=None, relation="background")
-@_source("REF-PEYRE-CUTURI-2019", where="Section 2.6", relation="background")
+@_source(
+    "REF-PEYRE-CUTURI-2019",
+    where="arXiv:1803.00567, Remark 2.30",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy. Earlier locator: Section 2.6.",
+)
 @_source("REF-VILLANI-2009", where=None, relation="background")
 def plot_quantile_wasserstein(
     first: Any,
@@ -627,7 +661,7 @@ def plot_quantile_wasserstein(
         [EQ-OT-W1D-001].
 
     References:
-        [REF-PEYRE-CUTURI-2019, Section 2.6], [REF-VILLANI-2009],
+        [REF-PEYRE-CUTURI-2019, arXiv:1803.00567, Remark 2.30], [REF-VILLANI-2009],
         [REF-MATPLOTLIB].
 
     """
@@ -721,7 +755,13 @@ def _normal_pdf(x: float, mean: float, sd: float) -> float:
     note="Locator read in the archived arXiv copy.",
 )
 @_source("REF-MATPLOTLIB", where=None, relation="background")
-@_source("REF-PEYRE-CUTURI-2019", where="Section 9.2", relation="background")
+@_source(
+    "REF-PEYRE-CUTURI-2019",
+    where="arXiv:1803.00567, Section 2.6, Figure 2.14",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy. Earlier locator: Section 9.2.",
+)
 @_source("REF-VILLANI-2009", where=None, relation="background")
 def plot_displacement_interpolation(
     first: tuple[float, float],

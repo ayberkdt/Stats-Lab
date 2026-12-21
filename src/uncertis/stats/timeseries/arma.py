@@ -439,6 +439,10 @@ def arma_state_space(
 @_equation("EQ-TS-SSM-001")
 @_source("REF-BROCKWELL-DAVIS-2016", where="Chapter 3", relation="background")
 @_source("REF-HAMILTON-1994", where="Chapter 3", relation="background")
+@_scientific_method(
+    "uncertis.arma_autocovariance",
+    operation="stats.timeseries.theoretical_autocovariance",
+)
 def arma_autocovariance(
     ar: Sequence[float], ma: Sequence[float], max_lag: int, *, variance: float = 1.0
 ) -> Vector:
@@ -673,6 +677,9 @@ def _concentrated(output: _FilterOutput, n: int) -> tuple[float, float]:
 @_equation("EQ-TS-SSM-001")
 @_source("REF-DURBIN-KOOPMAN-2012", where="Chapter 7", relation="background")
 @_source("REF-HAMILTON-1994", where="Chapters 5 and 13", relation="background")
+@_scientific_method(
+    "uncertis.arma_log_likelihood", operation="stats.timeseries.gaussian_likelihood"
+)
 def arma_log_likelihood(
     series: Iterable[float],
     ar: Sequence[float] = (),
@@ -1409,6 +1416,9 @@ def simulate_arma(
 @_equation("EQ-TS-DIFF-001")
 @_equation("EQ-TS-SIM-001")
 @_source("REF-BOX-JENKINS-2015", where="Chapter 4", relation="background")
+@_scientific_method(
+    "uncertis.simulate_arima", operation="stats.timeseries.arima_simulation"
+)
 def simulate_arima(
     ar: Sequence[float],
     d: int,

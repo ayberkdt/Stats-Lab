@@ -50,6 +50,7 @@ from typing import Any
 
 import uncertis
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.messages import check_locale, html_message, message
 from uncertis.core.random_streams import RandomStream
@@ -852,7 +853,16 @@ def bernoulli_outcomes(probability: float, trials: int, seed: int) -> tuple[int,
 @_equation("EQ-REL-DATA-001")
 @_equation("EQ-VIZ-LIK-001")
 @_source("REF-ATWOOD-NUREG-6823-2003", where=None, relation="background")
-@_source("REF-GELMAN-ETAL-2013", where="Chapter 2", relation="background")
+@_source(
+    "REF-GELMAN-ETAL-2013",
+    where="Section 2.1",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Locator read in the archived open-access copy (sites.stat.columbia.edu). "
+        "Earlier locator: Chapter 2."
+    ),
+)
 @_source(
     "REF-WILSON-1927",
     where="pp. 209–210 (improved probable inference)",
@@ -901,7 +911,7 @@ def bayesian_updating_explainer(
         [EQ-INF-CI-WILSON-001], [EQ-VIZ-LIK-001].
 
     References:
-        [REF-GELMAN-ETAL-2013, Chapter 2], [REF-ATWOOD-NUREG-6823-2003],
+        [REF-GELMAN-ETAL-2013, Section 2.1], [REF-ATWOOD-NUREG-6823-2003],
         [REF-WILSON-1927].
 
     """
@@ -1203,6 +1213,9 @@ def bayesian_updating_explainer(
 @_equation("EQ-RNG-SPLITMIX-001")
 @_source("REF-ROBERT-CASELLA-2004", where="Chapters 3-4", relation="background")
 @_source("REF-STEELE-LEA-FLOOD-2014", where=None, relation="background")
+@_scientific_method(
+    "uncertis.pi_estimate_traces", operation="uq.monte_carlo.running_estimates"
+)
 def pi_estimate_traces(
     *,
     seeds: int = 4,

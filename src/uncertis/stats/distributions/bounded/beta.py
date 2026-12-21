@@ -7,6 +7,7 @@ import sys
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import (
@@ -310,7 +311,13 @@ class Beta(ContinuousDistribution):
 
     @staticmethod
     @_equation("EQ-DIST-BETA-002")
-    @_source("REF-NIST-DLMF-BETA", where="Section 8.17", relation="background")
+    @_source(
+        "REF-NIST-DLMF-BETA",
+        where="Section 8.17",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (dlmf.nist.gov).",
+    )
     def _unit_shape_tail(
         log_base: float, shape: float, fraction_point: float
     ) -> float | None:
@@ -349,7 +356,13 @@ class Beta(ContinuousDistribution):
 
     @_equation("EQ-DIST-INV-001")
     @_source("REF-BRENT-1973", where="Chapter 4", relation="background")
-    @_source("REF-NIST-DLMF-BETA", where="Section 8.17", relation="background")
+    @_source(
+        "REF-NIST-DLMF-BETA",
+        where="Section 8.17",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (dlmf.nist.gov).",
+    )
     def _invert(self, lower: float, upper: float) -> float:
         """Solve the tail equation on the logit coordinate.
 
@@ -413,7 +426,16 @@ class Beta(ContinuousDistribution):
         )
 
     @_equation("EQ-NUM-LOGTAIL-002")
-    @_source("REF-NIST-DLMF-BETA", where="Section 8.17", relation="background")
+    @_source(
+        "REF-NIST-DLMF-BETA",
+        where="Section 8.17(v), Eq. (8.17.22)",
+        review="locator_checked",
+        relation="background",
+        note=(
+            "Locator read in the archived open-access copy (dlmf.nist.gov). Earlier "
+            "locator: Section 8.17."
+        ),
+    )
     def _log_cdf_deep(self, x: float, value: float) -> float:
         """Return ``log I_x(alpha, beta)`` from the log-space continued fraction.
 
@@ -434,7 +456,7 @@ class Beta(ContinuousDistribution):
             [EQ-NUM-LOGTAIL-002].
 
         References:
-            [REF-NIST-DLMF-BETA, Section 8.17].
+            [REF-NIST-DLMF-BETA, Section 8.17(v), Eq. (8.17.22)].
 
         """
         if x <= 0.0:
@@ -446,7 +468,16 @@ class Beta(ContinuousDistribution):
         return safe_log(value) if math.isnan(result) else result
 
     @_equation("EQ-NUM-LOGTAIL-002")
-    @_source("REF-NIST-DLMF-BETA", where="Section 8.17", relation="background")
+    @_source(
+        "REF-NIST-DLMF-BETA",
+        where="Section 8.17(v), Eq. (8.17.22)",
+        review="locator_checked",
+        relation="background",
+        note=(
+            "Locator read in the archived open-access copy (dlmf.nist.gov). Earlier "
+            "locator: Section 8.17."
+        ),
+    )
     def _log_sf_deep(self, x: float, value: float) -> float:
         """Return ``log I_(1-x)(beta, alpha)`` from the log-space continued fraction.
 
@@ -467,7 +498,7 @@ class Beta(ContinuousDistribution):
             [EQ-NUM-LOGTAIL-002].
 
         References:
-            [REF-NIST-DLMF-BETA, Section 8.17].
+            [REF-NIST-DLMF-BETA, Section 8.17(v), Eq. (8.17.22)].
 
         """
         if x >= 1.0:
@@ -480,7 +511,13 @@ class Beta(ContinuousDistribution):
 
     @_equation("EQ-DIST-INV-001")
     @_source("REF-BRENT-1973", where="Chapter 4", relation="background")
-    @_source("REF-NIST-DLMF-BETA", where="Section 8.17", relation="background")
+    @_source(
+        "REF-NIST-DLMF-BETA",
+        where="Section 8.17",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (dlmf.nist.gov).",
+    )
     def quantile(self, probability: float) -> float:
         """Return the beta quantile by tail-aware numerical inversion.
 
@@ -513,7 +550,13 @@ class Beta(ContinuousDistribution):
     @_equation("EQ-DIST-INV-001")
     @_equation("EQ-DIST-ISF-001")
     @_source("REF-BRENT-1973", where="Chapter 4", relation="background")
-    @_source("REF-NIST-DLMF-BETA", where="Section 8.17", relation="background")
+    @_source(
+        "REF-NIST-DLMF-BETA",
+        where="Section 8.17",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (dlmf.nist.gov).",
+    )
     def isf(self, probability: float) -> float:
         """Return the inverse survival function ``x`` with ``S(x) = q``.
 
@@ -600,6 +643,9 @@ class Beta(ContinuousDistribution):
     @_equation("EQ-DIST-GAM-005")
     @_source("REF-DEVROYE-1986", where="Chapter IX", relation="background")
     @_source("REF-MARSAGLIA-TSANG-2000", where=None, relation="background")
+    @_scientific_method(
+        "uncertis.beta.sample", operation="stats.distributions.random_variates"
+    )
     def sample(
         self, size: int = 1, *, seed: int | RandomStream | None = None
     ) -> tuple[float, ...]:

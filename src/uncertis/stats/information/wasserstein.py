@@ -177,6 +177,9 @@ def bures_distance(
         "displacement and covariance Bures distance."
     ),
 )
+@_scientific_method(
+    "uncertis.gaussian_wasserstein", operation="stats.information.wasserstein_distance"
+)
 def gaussian_wasserstein(
     mean0: Iterable[object],
     covariance0: Iterable[Iterable[object]],
@@ -272,6 +275,9 @@ def normal_wasserstein(mu0: float, sigma0: float, mu1: float, sigma1: float) -> 
 )
 @_source("REF-TAKAHASI-MORI-1974", where=None, relation="background")
 @_source("REF-VILLANI-2009", where="Chapter 6", relation="background")
+@_scientific_method(
+    "uncertis.quantile_wasserstein", operation="stats.information.wasserstein_distance"
+)
 def quantile_wasserstein(
     law0: object,
     law1: object,
@@ -436,7 +442,13 @@ class QuantileBarycenter:
     weights: Vector
 
     @_equation("EQ-OT-BARY-001")
-    @_source("REF-PEYRE-CUTURI-2019", where="Section 9.2", relation="background")
+    @_source(
+        "REF-PEYRE-CUTURI-2019",
+        where="arXiv:1803.00567, Section 9.2, Remark 9.6",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived arXiv copy. Earlier locator: Section 9.2.",
+    )
     def quantile(self, probability: float) -> float:
         """Return the barycenter quantile ``sum_k w_k Q_k(u)``.
 
@@ -450,7 +462,7 @@ class QuantileBarycenter:
             [EQ-OT-BARY-001].
 
         References:
-            [REF-PEYRE-CUTURI-2019, Section 9.2].
+            [REF-PEYRE-CUTURI-2019, arXiv:1803.00567, Section 9.2, Remark 9.6].
 
         """
         return math.fsum(
@@ -459,7 +471,13 @@ class QuantileBarycenter:
         )
 
     @_equation("EQ-OT-BARY-001")
-    @_source("REF-PEYRE-CUTURI-2019", where="Section 9.2", relation="background")
+    @_source(
+        "REF-PEYRE-CUTURI-2019",
+        where="arXiv:1803.00567, Section 9.2, Remark 9.6",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived arXiv copy. Earlier locator: Section 9.2.",
+    )
     def isf(self, probability: float) -> float:
         """Return the barycenter upper quantile ``sum_k w_k Q_k(1 - u)``.
 
@@ -475,7 +493,7 @@ class QuantileBarycenter:
             [EQ-OT-BARY-001].
 
         References:
-            [REF-PEYRE-CUTURI-2019, Section 9.2].
+            [REF-PEYRE-CUTURI-2019, arXiv:1803.00567, Section 9.2, Remark 9.6].
 
         """
         terms = []
@@ -491,7 +509,13 @@ class QuantileBarycenter:
 
     @property
     @_equation("EQ-OT-BARY-001")
-    @_source("REF-PEYRE-CUTURI-2019", where="Section 9.2", relation="background")
+    @_source(
+        "REF-PEYRE-CUTURI-2019",
+        where="Section 9.2",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived arXiv copy.",
+    )
     def mean(self) -> float:
         """Return ``sum_k w_k E[X_k]``, since ``E[X] = int_0^1 Q(u) du``.
 
@@ -525,6 +549,9 @@ class QuantileBarycenter:
         "Gives the barycentric map on quantiles and its weighted arithmetic "
         "mean for p equals two."
     ),
+)
+@_scientific_method(
+    "uncertis.quantile_barycenter", operation="stats.information.wasserstein_barycenter"
 )
 def quantile_barycenter(
     laws: Sequence[object], weights: Iterable[object] | None = None
@@ -675,6 +702,9 @@ def _barycenter_map(
     review="locator_checked",
     relation="background",
     note="Locator read in the archived arXiv copy.",
+)
+@_scientific_method(
+    "uncertis.gaussian_barycenter", operation="stats.information.wasserstein_barycenter"
 )
 def gaussian_barycenter(
     means: Sequence[Iterable[object]],

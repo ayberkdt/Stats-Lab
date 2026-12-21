@@ -139,6 +139,7 @@ from dataclasses import dataclass
 from typing import Any, Protocol, cast, runtime_checkable
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.numerics.autodiff.forward import Dual
 from uncertis.numerics.autodiff.oracle import (
@@ -1305,6 +1306,9 @@ def _relative(a: float, b: float, floor: float) -> float:
         "Section 8.1 explains finite differences. No matching two-provider"
         " comparison or tolerance rule was located."
     ),
+)
+@_scientific_method(
+    "uncertis.compare_gradients", operation="numerics.gradient.gradient_agreement"
 )
 def compare_gradients(
     first: GradientProvider,

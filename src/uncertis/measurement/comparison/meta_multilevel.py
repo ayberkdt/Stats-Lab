@@ -44,6 +44,7 @@ from dataclasses import dataclass
 from typing import Literal
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
 from uncertis.numerics.linalg import (
@@ -421,6 +422,10 @@ def _check_components(tau_within2: float, tau_between2: float) -> tuple[float, f
         "by this function."
     ),
 )
+@_scientific_method(
+    "uncertis.three_level_log_likelihood",
+    operation="measurement.meta.random_effects_likelihood",
+)
 def three_level_log_likelihood(
     effects: Sequence[float],
     variances: Sequence[float],
@@ -472,6 +477,9 @@ def three_level_log_likelihood(
 
 
 @_equation("EQ-MEAS-INT-050")
+@_scientific_method(
+    "uncertis.three_level_gls", operation="measurement.meta.pooled_estimate"
+)
 def three_level_gls(
     effects: Sequence[float],
     variances: Sequence[float],
@@ -510,6 +518,9 @@ def three_level_gls(
 
 
 @_equation("EQ-MEAS-INT-050")
+@_scientific_method(
+    "uncertis.three_level_score", operation="measurement.meta.random_effects_likelihood"
+)
 def three_level_score(
     effects: Sequence[float],
     variances: Sequence[float],
@@ -601,6 +612,9 @@ class ThreeLevelFit:
         "Section 6 states the independence restriction. It does not fit the "
         "nested three-level covariance model."
     ),
+)
+@_scientific_method(
+    "uncertis.three_level_fit", operation="measurement.meta.random_effects_fit"
 )
 def three_level_fit(
     effects: Sequence[float],
@@ -980,6 +994,9 @@ def _criterion_mv(
 
 
 @_equation("EQ-MEAS-INT-051")
+@_scientific_method(
+    "uncertis.multivariate_gls", operation="stats.inference.pooled_mean"
+)
 def multivariate_gls(
     effects: Sequence[Sequence[float]],
     within: Sequence[Sequence[Sequence[float]]],
@@ -1026,6 +1043,10 @@ def multivariate_gls(
         "independent outcomes and identifies correlated multivariate analysis "
         "as future work."
     ),
+)
+@_scientific_method(
+    "uncertis.multivariate_log_likelihood",
+    operation="stats.inference.random_effects_loglikelihood",
 )
 def multivariate_log_likelihood(
     effects: Sequence[Sequence[float]],
@@ -1180,6 +1201,10 @@ def _project(t: Matrix) -> Matrix:
 
 
 @_equation("EQ-MEAS-INT-052")
+@_scientific_method(
+    "uncertis.multivariate_between_moment",
+    operation="stats.inference.between_study_covariance",
+)
 def multivariate_between_moment(
     effects: Sequence[Sequence[float]],
     within: Sequence[Sequence[Sequence[float]]],
@@ -1324,6 +1349,9 @@ def _matrix_to_factor(t: Matrix, structure: Structure) -> list[float]:
         "places fitting correlated multivariate effects outside the package "
         "version documented in the paper."
     ),
+)
+@_scientific_method(
+    "uncertis.multivariate_meta", operation="measurement.meta.random_effects_fit"
 )
 def multivariate_meta(
     effects: Sequence[Sequence[float]],

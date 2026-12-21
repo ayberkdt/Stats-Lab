@@ -202,6 +202,10 @@ class IntervalOotRecord:
 
 
 @_equation("EQ-MEAS-TRC-030")
+@_scientific_method(
+    "uncertis.interval_record_from_checks",
+    operation="measurement.traceability.check_record_interval",
+)
 def interval_record_from_checks(
     check_times: Sequence[float], out_of_tolerance: Sequence[bool]
 ) -> IntervalOotRecord:
@@ -374,6 +378,10 @@ def _loglik_grad(
 
 
 @_equation("EQ-MEAS-TRC-030")
+@_scientific_method(
+    "uncertis.interval_weibull_loglikelihood",
+    operation="stats.inference.interval_censored_loglikelihood",
+)
 def interval_weibull_loglikelihood(
     records: Sequence[IntervalOotRecord], eta: float, beta: float
 ) -> float:
@@ -549,6 +557,10 @@ def _hessian(
 
 @_equation("EQ-MEAS-TRC-030")
 @_source("REF-KLEIN-MOESCHBERGER-2003", where=None, relation="background")
+@_scientific_method(
+    "uncertis.fit_interval_weibull",
+    operation="measurement.traceability.interval_censored_fit",
+)
 def fit_interval_weibull(records: Sequence[IntervalOotRecord]) -> IntervalWeibullFit:
     """Fit a Weibull law to interval-censored times to out-of-tolerance.
 
@@ -1092,6 +1104,10 @@ def _solve_time(
 
 @_equation("EQ-MEAS-TRC-003")
 @_equation("EQ-MEAS-TRC-033")
+@_scientific_method(
+    "uncertis.brownian_interval",
+    operation="measurement.traceability.stay_probability_interval",
+)
 def brownian_interval(
     fit: BrownianDriftFit,
     target: float,

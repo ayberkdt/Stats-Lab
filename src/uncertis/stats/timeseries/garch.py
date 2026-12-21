@@ -195,6 +195,9 @@ def _t_constant(shape: float) -> float:
 @_equation("EQ-TS-GARCH-002")
 @_source("REF-BOLLERSLEV-1986", where=None, relation="background")
 @_source("REF-BOLLERSLEV-1987", where=None, relation="background")
+@_scientific_method(
+    "uncertis.garch_log_likelihood", operation="stats.timeseries.garch_likelihood"
+)
 def garch_log_likelihood(
     series: Iterable[float],
     mean: float,
@@ -721,6 +724,7 @@ def _unpack(
 @_source("REF-BOLLERSLEV-1986", where=None, relation="background")
 @_source("REF-BOLLERSLEV-1987", where=None, relation="background")
 @_source("REF-HAMILTON-1994", where="Chapter 21", relation="background")
+@_scientific_method("uncertis.fit_garch", operation="stats.timeseries.garch_estimation")
 def fit_garch(
     series: Iterable[float],
     p: int = 1,

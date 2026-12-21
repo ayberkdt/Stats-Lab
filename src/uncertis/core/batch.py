@@ -30,6 +30,7 @@ from dataclasses import dataclass
 from typing import Any, Generic, TypeVar
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 
 Point = tuple[float, ...]
@@ -93,6 +94,7 @@ class EvaluationRequest:
 
 
 @_equation("EQ-BATCH-001")
+@_scientific_method("uncertis.request", operation="core.batch.evaluation_request")
 def request(
     points: Iterable[Iterable[float]], *, label: str = "model", stage: str = ""
 ) -> EvaluationRequest:
@@ -126,6 +128,7 @@ def request(
 
 
 @_equation("EQ-BATCH-001")
+@_scientific_method("uncertis.scalar_outputs", operation="core.batch.output_coercion")
 def scalar_outputs(values: Iterable[Any], count: int) -> tuple[float, ...]:
     """Coerce one scalar output per requested point to a tuple of floats.
 
@@ -159,6 +162,7 @@ def scalar_outputs(values: Iterable[Any], count: int) -> tuple[float, ...]:
 
 
 @_equation("EQ-BATCH-001")
+@_scientific_method("uncertis.vector_outputs", operation="core.batch.output_coercion")
 def vector_outputs(
     values: Iterable[Iterable[Any]], count: int, *, width: int | None = None
 ) -> tuple[Point, ...]:
@@ -196,6 +200,9 @@ def vector_outputs(
 
 
 @_equation("EQ-BATCH-001")
+@_scientific_method(
+    "uncertis.batch_from_pointwise", operation="core.batch.batch_evaluation"
+)
 def batch_from_pointwise(function: Callable[[Point], Any]) -> BatchModel:
     """Wrap a function of one point as a batch model.
 
@@ -371,6 +378,9 @@ class AskTellSession(Generic[ResultT]):
         relation="background",
         note="Locator read in the archived open-access copy (peps.python.org).",
     )
+    @_scientific_method(
+        "uncertis.ask_tell_session.tell", operation="core.batch.ask_tell_evaluation"
+    )
     def tell(self, values: Iterable[Any]) -> None:
         """Answer the pending request and advance the procedure.
 
@@ -428,6 +438,9 @@ class AskTellSession(Generic[ResultT]):
     review="locator_checked",
     relation="background",
     note="Locator read in the archived open-access copy (peps.python.org).",
+)
+@_scientific_method(
+    "uncertis.run_procedure", operation="core.batch.procedure_execution"
 )
 def run_procedure(
     procedure: Procedure[ResultT],

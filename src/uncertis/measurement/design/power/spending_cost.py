@@ -253,6 +253,10 @@ def _propagate(
 @_equation("EQ-MEAS-PLAN-005")
 @_equation("EQ-MEAS-PLAN-008")
 @_source("REF-LAN-DEMETS-1983", where=None, relation="background")
+@_scientific_method(
+    "uncertis.alpha_spending_boundaries",
+    operation="stats.design.group_sequential_boundaries",
+)
 def alpha_spending_boundaries(
     information_fractions: Sequence[float],
     *,
@@ -556,6 +560,10 @@ def _summarize(
 
 @_equation("EQ-MEAS-PLAN-009")
 @_equation("EQ-MEAS-PLAN-010")
+@_scientific_method(
+    "uncertis.simulate_cluster_treatment_power",
+    operation="measurement.design.simulated_power",
+)
 def simulate_cluster_treatment_power(
     clusters_per_arm: int,
     replicates: int,
@@ -631,6 +639,10 @@ def simulate_cluster_treatment_power(
 
 @_equation("EQ-MEAS-PLAN-009")
 @_equation("EQ-MEAS-PLAN-010")
+@_scientific_method(
+    "uncertis.simulate_variance_component_power",
+    operation="measurement.design.simulated_power",
+)
 def simulate_variance_component_power(
     clusters: int,
     replicates: int,
@@ -700,10 +712,6 @@ def simulate_variance_component_power(
 
 @_equation("EQ-MEAS-PLAN-002")
 @_equation("EQ-MEAS-PLAN-011")
-@_scientific_method(
-    "uncertis.cluster_mean_variance",
-    operation="measurement.design.nested_mean_variance",
-)
 def cluster_mean_variance(
     units: int,
     replicates: int,
@@ -999,6 +1007,10 @@ class CostFrontierPoint:
 
 @_equation("EQ-MEAS-PLAN-002")
 @_equation("EQ-MEAS-PLAN-011")
+@_scientific_method(
+    "uncertis.cost_precision_frontier",
+    operation="measurement.design.cost_optimal_allocation",
+)
 def cost_precision_frontier(
     sigma_between: float,
     sigma_within: float,

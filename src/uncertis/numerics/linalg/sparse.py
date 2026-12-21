@@ -1791,6 +1791,9 @@ def from_dense(
 
 
 @_equation("EQ-LINALG-SPARSE-001")
+@_scientific_method(
+    "uncertis.to_csr", operation="numerics.linalg.convert_sparse_format"
+)
 def to_csr(source: object) -> CSRMatrix:
     """Return ``source`` as a :class:`CSRMatrix`.
 
@@ -1822,6 +1825,9 @@ def to_csr(source: object) -> CSRMatrix:
 
 
 @_equation("EQ-LINALG-SPARSE-001")
+@_scientific_method(
+    "uncertis.to_csc", operation="numerics.linalg.convert_sparse_format"
+)
 def to_csc(source: object) -> CSCMatrix:
     """Return ``source`` as a :class:`CSCMatrix`.
 
@@ -1853,6 +1859,9 @@ def to_csc(source: object) -> CSCMatrix:
 
 
 @_equation("EQ-LINALG-SPARSE-003")
+@_scientific_method(
+    "uncertis.sparse_diagonal", operation="numerics.linalg.extract_diagonal"
+)
 def sparse_diagonal(matrix: CSRMatrix | CSCMatrix) -> Vector:
     """Return the main diagonal of a sparse matrix (length ``min(m, n)``).
 
@@ -1870,6 +1879,9 @@ def sparse_diagonal(matrix: CSRMatrix | CSCMatrix) -> Vector:
 
 
 @_equation("EQ-LINALG-SPARSE-003")
+@_scientific_method(
+    "uncertis.sparse_symmetry_report", operation="numerics.linalg.symmetry_report"
+)
 def sparse_symmetry_report(
     matrix: CSRMatrix | CSCMatrix, *, tolerance: float = 0.0
 ) -> SparseSymmetryReport:
@@ -1890,6 +1902,9 @@ def sparse_symmetry_report(
 
 
 @_equation("EQ-LINALG-SPARSE-001")
+@_scientific_method(
+    "uncertis.sparse_identity", operation="numerics.linalg.build_sparse_matrix"
+)
 def sparse_identity(size: int) -> CSRMatrix:
     """Return the ``n x n`` identity as a CSR matrix with ``n`` stored ones.
 
@@ -1909,6 +1924,9 @@ def sparse_identity(size: int) -> CSRMatrix:
 
 
 @_equation("EQ-LINALG-SPARSE-001")
+@_scientific_method(
+    "uncertis.sparse_from_diagonal", operation="numerics.linalg.build_sparse_matrix"
+)
 def sparse_from_diagonal(
     values: Sequence[float], *, explicit_zeros: ExplicitZeros = "keep"
 ) -> CSRMatrix:

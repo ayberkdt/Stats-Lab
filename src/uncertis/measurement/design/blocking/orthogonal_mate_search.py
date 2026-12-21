@@ -297,6 +297,10 @@ def _normalize(square: Sequence[Sequence[object]]) -> list[list[int]]:
 
 
 @_equation("EQ-MEAS-DOE-120")
+@_scientific_method(
+    "uncertis.enumerate_transversals",
+    operation="measurement.design.transversal_enumeration",
+)
 def enumerate_transversals(
     square: Sequence[Sequence[object]], *, node_budget: int | None = None
 ) -> TransversalEnumeration:
@@ -538,6 +542,9 @@ def find_orthogonal_mate(
 
 
 @_equation("EQ-MEAS-DOE-122")
+@_scientific_method(
+    "uncertis.latin_cycle_switch", operation="measurement.design.latin_square_neighbour"
+)
 def latin_cycle_switch(
     square: Sequence[Sequence[int]], row_a: int, row_b: int, column: int
 ) -> Square:
@@ -771,6 +778,10 @@ ORDER_10_GREEK: Square = (
 
 @_equation("EQ-MEAS-DOE-063")
 @_equation("EQ-MEAS-DOE-121")
+@_scientific_method(
+    "uncertis.graeco_latin_square_search",
+    operation="measurement.design.orthogonal_mate_search",
+)
 def graeco_latin_square_search(
     order: int,
     *,

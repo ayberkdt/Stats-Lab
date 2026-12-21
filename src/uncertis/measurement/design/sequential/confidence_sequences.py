@@ -207,6 +207,9 @@ class EProcess:
 
 @_equation("EQ-MEAS-PLAN-015")
 @_source("REF-RAMDAS-ETAL-2023", where=None, relation="background")
+@_scientific_method(
+    "uncertis.normal_mean_e_process", operation="stats.inference.e_process"
+)
 def normal_mean_e_process(
     observations: Sequence[float],
     *,
@@ -292,6 +295,9 @@ class EProcessTypeIError:
 
 @_equation("EQ-MEAS-PLAN-013")
 @_equation("EQ-MEAS-PLAN-015")
+@_scientific_method(
+    "uncertis.simulate_e_process_type_i_error", operation="stats.inference.e_process"
+)
 def simulate_e_process_type_i_error(
     horizon: int,
     *,
@@ -560,6 +566,9 @@ class MonteCarloAssurance:
 
 @_equation("EQ-MEAS-PLAN-016")
 @_source("REF-OHAGAN-STEVENS-CAMPBELL-2005", where=None, relation="background")
+@_scientific_method(
+    "uncertis.monte_carlo_assurance", operation="stats.design.assurance"
+)
 def monte_carlo_assurance(
     prior: MixtureDesignPrior | StudentTDesignPrior,
     sigma: float,
@@ -771,6 +780,9 @@ def _solve_rule(
 @_equation("EQ-MEAS-PLAN-008")
 @_equation("EQ-MEAS-PLAN-017")
 @_source("REF-LAN-DEMETS-1983", where=None, relation="background")
+@_scientific_method(
+    "uncertis.sequential_plan", operation="stats.design.group_sequential_boundaries"
+)
 def sequential_plan(
     information_fractions: Sequence[float],
     *,
@@ -815,6 +827,9 @@ def sequential_plan(
 
 @_equation("EQ-MEAS-DOE-014")
 @_equation("EQ-MEAS-PLAN-017")
+@_scientific_method(
+    "uncertis.attach_sequential_plan", operation="stats.design.plan_declaration"
+)
 def attach_sequential_plan(
     protocol: ExperimentProtocol, plan: SequentialPlan
 ) -> ExperimentProtocol:
@@ -849,6 +864,9 @@ def attach_sequential_plan(
 
 
 @_equation("EQ-MEAS-PLAN-017")
+@_scientific_method(
+    "uncertis.sequential_plan_of", operation="stats.design.plan_declaration"
+)
 def sequential_plan_of(protocol: ExperimentProtocol) -> SequentialPlan:
     """Read the sequential plan declared in a protocol.
 

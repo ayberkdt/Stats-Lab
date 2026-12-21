@@ -99,7 +99,13 @@ class CovarianceKernel:
     @_equation("EQ-PROC-KER-002")
     @_equation("EQ-PROC-KER-003")
     @_equation("EQ-PROC-KER-004")
-    @_source("REF-RASMUSSEN-WILLIAMS-2006", where="Section 4.2", relation="background")
+    @_source(
+        "REF-RASMUSSEN-WILLIAMS-2006",
+        where="Section 4.2",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (gaussianprocess.org).",
+    )
     def correlation(self, distance: float) -> float:
         """Return the correlation ``rho(r)`` at a non-negative distance.
 
@@ -136,7 +142,13 @@ class CovarianceKernel:
     @_equation("EQ-PROC-KER-002")
     @_equation("EQ-PROC-KER-003")
     @_equation("EQ-PROC-KER-004")
-    @_source("REF-RASMUSSEN-WILLIAMS-2006", where="Section 4.2", relation="background")
+    @_source(
+        "REF-RASMUSSEN-WILLIAMS-2006",
+        where="Section 4.2",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (gaussianprocess.org).",
+    )
     def __call__(self, left: Sequence[float], right: Sequence[float]) -> float:
         """Return ``C(x, y)`` for two points of equal dimension.
 
@@ -494,7 +506,13 @@ class KarhunenLoeveExpansion:
         return math.fsum(self.eigenvalues) / math.fsum(self.spectrum)
 
     @_equation("EQ-PROC-KL-002")
-    @_source("REF-RASMUSSEN-WILLIAMS-2006", where="Section 4.3", relation="background")
+    @_source(
+        "REF-RASMUSSEN-WILLIAMS-2006",
+        where="Section 4.3",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (gaussianprocess.org).",
+    )
     def eigenfunction(self, mode: int) -> Vector:
         """Return the values of eigenfunction ``mode`` at the nodes.
 
@@ -519,7 +537,13 @@ class KarhunenLoeveExpansion:
         return self.eigenvectors[mode]
 
     @_equation("EQ-PROC-KL-005")
-    @_source("REF-RASMUSSEN-WILLIAMS-2006", where="Section 4.3", relation="background")
+    @_source(
+        "REF-RASMUSSEN-WILLIAMS-2006",
+        where="Section 4.3",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (gaussianprocess.org).",
+    )
     def eigenfunction_at(self, mode: int, location: float | Sequence[float]) -> float:
         """Evaluate eigenfunction ``mode`` anywhere by Nystrom interpolation.
 
@@ -842,6 +866,10 @@ def karhunen_loeve(
         "approximation. The implementation uses deterministic quadrature "
         "weights."
     ),
+)
+@_scientific_method(
+    "uncertis.karhunen_loeve_interval",
+    operation="uq.random_field.karhunen_loeve_expansion",
 )
 def karhunen_loeve_interval(
     kernel: CovarianceKernel,

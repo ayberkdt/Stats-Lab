@@ -187,6 +187,10 @@ def capability_conformance_probability(
         "threshold; the general solver is local."
     ),
 )
+@_scientific_method(
+    "uncertis.central_fraction_for_conformance",
+    operation="engineering.conformity.central_interval",
+)
 def central_fraction_for_conformance(
     capability_index: float, probability: float
 ) -> tuple[float, float] | None:
@@ -507,6 +511,10 @@ def global_risks_for_prior_density(
         "This section varies the acceptance limit to achieve a target global "
         "consumer risk."
     ),
+)
+@_scientific_method(
+    "uncertis.acceptance_upper_for_consumer_risk",
+    operation="engineering.conformity.acceptance_limit",
 )
 def acceptance_upper_for_consumer_risk(
     prior_density: Callable[[float], float],
@@ -897,6 +905,9 @@ class TwoSidedRetestValue:
 
 @_equation("EQ-MEAS-CONF-013")
 @_source("REF-RAIFFA-SCHLAIFER-1961", where=None, relation="background")
+@_scientific_method(
+    "uncertis.two_sided_retest_value", operation="engineering.risk.retest_value"
+)
 def two_sided_retest_value(
     prior_mean: float,
     prior_sd: float,
@@ -1269,6 +1280,10 @@ class PairConformance:
         "pair extends that event."
     ),
 )
+@_scientific_method(
+    "uncertis.pair_conformance_probabilities",
+    operation="engineering.conformity.tolerance_coverage_probability",
+)
 def pair_conformance_probabilities(
     posterior: PairPosterior,
     *,
@@ -1344,6 +1359,9 @@ class PairGlobalRisks:
         "The event definitions are reused for a pair; their bivariate "
         "dependence and integration are local."
     ),
+)
+@_scientific_method(
+    "uncertis.pair_global_risks", operation="engineering.conformity.global_risks"
 )
 def pair_global_risks(
     model: PairModel,

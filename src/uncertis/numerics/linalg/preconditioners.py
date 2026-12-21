@@ -61,6 +61,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core._checks import integer_at_least
 from uncertis.numerics.linalg.dense import (
@@ -439,6 +440,9 @@ def _exposed_diagonal(operator: LinearOperator) -> Sequence[float]:
         "through inverse diagonal entries."
     ),
 )
+@_scientific_method(
+    "uncertis.jacobi_preconditioner", operation="numerics.linalg.build_preconditioner"
+)
 def jacobi_preconditioner(
     diagonal: Sequence[float] | None = None,
     *,
@@ -487,6 +491,10 @@ def jacobi_preconditioner(
         "preconditioner, applied here by separate block solves."
     ),
 )
+@_scientific_method(
+    "uncertis.block_jacobi_preconditioner",
+    operation="numerics.linalg.build_preconditioner",
+)
 def block_jacobi_preconditioner(
     blocks: Sequence[Sequence[Sequence[float]]],
     *,
@@ -527,6 +535,9 @@ def block_jacobi_preconditioner(
         "Gives the action of inverse preconditioning; using the identity gives "
         "the unpreconditioned operation. The wrapper is local."
     ),
+)
+@_scientific_method(
+    "uncertis.identity_preconditioner", operation="numerics.linalg.build_preconditioner"
 )
 def identity_preconditioner(size: int) -> IdentityPreconditioner:
     """Build ``P = I`` of order ``size`` with the preconditioner record.

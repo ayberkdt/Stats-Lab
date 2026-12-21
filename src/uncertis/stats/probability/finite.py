@@ -10,6 +10,7 @@ from types import MappingProxyType
 from typing import Generic, TypeVar
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.validation import (
     require_non_negative_finite_real,
@@ -744,6 +745,10 @@ class FiniteProbabilityMeasure(Generic[OutcomeT]):
 
     @_equation("EQ-PROB-008")
     @_source("REF-ROSS-2019", where="Chapter 3", relation="background")
+    @_scientific_method(
+        "uncertis.finite_probability_measure.bayes_probability",
+        operation="stats.inference.event_posterior_probability",
+    )
     def bayes_probability(
         self,
         hypothesis: FiniteEvent[OutcomeT],
@@ -785,6 +790,10 @@ class FiniteProbabilityMeasure(Generic[OutcomeT]):
 
     @_equation("EQ-PROB-009")
     @_source("REF-ROSS-2019", where="Chapter 4", relation="background")
+    @_scientific_method(
+        "uncertis.finite_probability_measure.expectation",
+        operation="stats.expectation.finite_space_average",
+    )
     def expectation(self, value: Callable[[OutcomeT], float]) -> float:
         """Return the expectation of a finite real-valued outcome function.
 

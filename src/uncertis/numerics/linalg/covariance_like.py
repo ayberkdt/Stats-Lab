@@ -38,6 +38,7 @@ from collections.abc import Sequence
 from typing import cast
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.observation_protocols import CovarianceLike
 from uncertis.numerics.linalg.covariance_operators import is_covariance_factor
@@ -364,6 +365,10 @@ class LowRankPlusDiagonalCovariance:
         return self._positive_definite
 
     @_equation("EQ-MEAS-OBS-001")
+    @_scientific_method(
+        "uncertis.low_rank_plus_diagonal_covariance.apply",
+        operation="measurement.covariance.apply_matrix",
+    )
     def apply(self, vector: Sequence[float]) -> Vector:
         """Return ``Sigma v = D v + F (W (F^T v))`` in ``O(n r)``.
 
@@ -403,6 +408,10 @@ class LowRankPlusDiagonalCovariance:
         )
 
     @_equation("EQ-MEAS-OBS-001")
+    @_scientific_method(
+        "uncertis.low_rank_plus_diagonal_covariance.to_dense",
+        operation="measurement.covariance.dense_matrix",
+    )
     def to_dense(self) -> Matrix:
         """Return the full matrix ``D + F W F^T``.
 
@@ -426,6 +435,10 @@ class LowRankPlusDiagonalCovariance:
         return self._dense
 
     @_equation("EQ-MEAS-OBS-002")
+    @_scientific_method(
+        "uncertis.low_rank_plus_diagonal_covariance.solve",
+        operation="measurement.covariance.solve_linear_system",
+    )
     def solve(self, vector: Sequence[float]) -> Vector:
         """Return ``Sigma^-1 v``.
 
@@ -488,6 +501,10 @@ class LowRankPlusDiagonalCovariance:
         )
 
     @_equation("EQ-MEAS-OBS-003")
+    @_scientific_method(
+        "uncertis.low_rank_plus_diagonal_covariance.log_det",
+        operation="measurement.covariance.log_determinant",
+    )
     def log_det(self) -> float:
         """Return ``log det Sigma``.
 
@@ -653,6 +670,9 @@ class CovarianceFactorView:
 
 
 @_equation("EQ-MEAS-OBS-004")
+@_scientific_method(
+    "uncertis.as_covariance_like", operation="numerics.covariance.coerce_covariance"
+)
 def as_covariance_like(value: object) -> CovarianceLike:
     """Return a ``CovarianceLike`` object for ``value``.
 

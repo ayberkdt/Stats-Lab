@@ -197,6 +197,10 @@ def _check_tol(tol: float, max_iter: int) -> None:
 
 
 @_equation("EQ-MEAS-QC-060")
+@_scientific_method(
+    "uncertis.ewma_steady_delay_ar1",
+    operation="measurement.quality_control.steady_state_delay",
+)
 def ewma_steady_delay_ar1(
     smoothing: float,
     width: float,
@@ -261,6 +265,10 @@ def ewma_steady_delay_ar1(
 
 
 @_equation("EQ-MEAS-QC-060")
+@_scientific_method(
+    "uncertis.cusum_steady_delay_ar1",
+    operation="measurement.quality_control.steady_detection_delay",
+)
 def cusum_steady_delay_ar1(
     k: float,
     h: float,
@@ -320,6 +328,10 @@ def cusum_steady_delay_ar1(
 
 @_equation("EQ-MEAS-QC-053")
 @_equation("EQ-MEAS-QC-060")
+@_scientific_method(
+    "uncertis.ewma_residual_steady_delay",
+    operation="measurement.quality_control.steady_state_delay",
+)
 def ewma_residual_steady_delay(
     smoothing: float,
     width: float,
@@ -380,6 +392,10 @@ def ewma_residual_steady_delay(
 
 @_equation("EQ-MEAS-QC-053")
 @_equation("EQ-MEAS-QC-060")
+@_scientific_method(
+    "uncertis.cusum_residual_steady_delay",
+    operation="measurement.quality_control.steady_detection_delay",
+)
 def cusum_residual_steady_delay(
     k: float,
     h: float,
@@ -733,6 +749,10 @@ def _check_target(target_arl: float) -> float:
 
 
 @_equation("EQ-MEAS-QC-062")
+@_scientific_method(
+    "uncertis.ewma_limit_for_arl_ar1",
+    operation="measurement.quality_control.control_limit_design",
+)
 def ewma_limit_for_arl_ar1(
     smoothing: float,
     target_arl: float,
@@ -775,6 +795,10 @@ def ewma_limit_for_arl_ar1(
 
 
 @_equation("EQ-MEAS-QC-062")
+@_scientific_method(
+    "uncertis.cusum_limit_for_arl_ar1",
+    operation="measurement.quality_control.arl_design_limit",
+)
 def cusum_limit_for_arl_ar1(
     k: float,
     target_arl: float,
@@ -1012,6 +1036,10 @@ def _check_levels(levels: tuple[float, ...]) -> tuple[float, ...]:
 
 
 @_equation("EQ-MEAS-QC-062")
+@_scientific_method(
+    "uncertis.ewma_estimated_phi_study",
+    operation="measurement.quality_control.estimated_limit_study",
+)
 def ewma_estimated_phi_study(
     smoothing: float,
     *,
@@ -1203,6 +1231,10 @@ def _correction(
 
 
 @_equation("EQ-MEAS-QC-063")
+@_scientific_method(
+    "uncertis.ewma_limit_correction",
+    operation="measurement.quality_control.limit_correction",
+)
 def ewma_limit_correction(
     smoothing: float,
     *,
@@ -1267,6 +1299,10 @@ def ewma_limit_correction(
 
 
 @_equation("EQ-MEAS-QC-063")
+@_scientific_method(
+    "uncertis.cusum_limit_correction",
+    operation="measurement.quality_control.limit_correction",
+)
 def cusum_limit_correction(
     k: float,
     *,

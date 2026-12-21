@@ -73,6 +73,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
 from uncertis.core._dense import zeros as _zeros
@@ -103,6 +104,9 @@ _MERGE_PER_TOLERANCE = 1e3
 
 
 @_equation("EQ-MEAS-CAL-100")
+@_scientific_method(
+    "uncertis.full_cubic_terms", operation="measurement.calibration.cubic_term_list"
+)
 def full_cubic_terms(q: int) -> tuple[tuple[int, int, int], ...]:
     """Return every product ``x_a x_b x_c`` with ``a <= b <= c``.
 
@@ -515,6 +519,10 @@ def _rank_check(gram: Matrix, tolerance: float) -> float:
 
 
 @_equation("EQ-MEAS-CAL-100")
+@_scientific_method(
+    "uncertis.cubic_gain_fit",
+    operation="measurement.calibration.polynomial_gain_estimation",
+)
 def cubic_gain_fit(
     x: Sequence[object],
     y: Sequence[object],
@@ -1129,6 +1137,10 @@ def _scan_starts(
         "Annex H.3 treats a linear calibration curve. Solving for multiple "
         "roots of a cubic gain model was not located."
     ),
+)
+@_scientific_method(
+    "uncertis.cubic_gain_inverse_prediction",
+    operation="measurement.calibration.polynomial_gain_inverse",
 )
 def cubic_gain_inverse_prediction(
     fit: CubicGainFit,

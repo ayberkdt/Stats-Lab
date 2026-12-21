@@ -1132,6 +1132,10 @@ def _plane_probability(
         "method-specific approximation controls are local."
     ),
 )
+@_scientific_method(
+    "uncertis.collision_probability",
+    operation="engineering.aerospace.conjunction.planar_collision_probability",
+)
 def collision_probability(
     geometry: EncounterGeometry,
     *,
@@ -1341,6 +1345,10 @@ def dilution_analysis(
         " radius and log covariance scale."
     ),
 )
+@_scientific_method(
+    "uncertis.collision_probability_sensitivity",
+    operation="engineering.aerospace.conjunction.planar_pc_sensitivity",
+)
 def collision_probability_sensitivity(
     geometry: EncounterGeometry, *, relative_step: float = 1.0e-3
 ) -> PcSensitivity:
@@ -1423,6 +1431,10 @@ def collision_probability_sensitivity(
         " the probability integral. Neither specifies lognormal uncertainty"
         " in a covariance multiplier or the resulting distribution of Pc."
     ),
+)
+@_scientific_method(
+    "uncertis.pc_under_scale_uncertainty",
+    operation="engineering.aerospace.conjunction.scale_uncertainty_propagation",
 )
 def pc_under_scale_uncertainty(
     geometry: EncounterGeometry,

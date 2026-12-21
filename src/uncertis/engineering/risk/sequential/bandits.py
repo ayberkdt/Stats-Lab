@@ -20,6 +20,7 @@ from dataclasses import dataclass
 from typing import Literal
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import (
@@ -61,7 +62,13 @@ class BanditRun:
     cumulative_regret: tuple[float, ...] | None
 
     @property
-    @_source("REF-RUSSO-ETAL-2018", where="Example 3.1", relation="background")
+    @_source(
+        "REF-RUSSO-ETAL-2018",
+        where="Example 3.1",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived arXiv copy.",
+    )
     def total_reward(self) -> int:
         """Return the number of successes over the run.
 
@@ -73,7 +80,13 @@ class BanditRun:
 
     @property
     @_equation("EQ-RISK-BANDIT-001")
-    @_source("REF-RUSSO-ETAL-2018", where="Chapter 3", relation="background")
+    @_source(
+        "REF-RUSSO-ETAL-2018",
+        where="arXiv:1707.02038, Algorithm 3.1",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived arXiv copy. Earlier locator: Chapter 3.",
+    )
     def posterior_means(self) -> tuple[float, ...]:
         """Return ``alpha_k / (alpha_k + beta_k)`` per action.
 
@@ -88,6 +101,10 @@ class BanditRun:
 
     @_equation("EQ-RISK-BANDIT-002")
     @_source("REF-RUSSO-ETAL-2018", where="Chapter 3", relation="background")
+    @_scientific_method(
+        "uncertis.bandit_run.probability_optimal",
+        operation="stats.decision.probability_action_optimal",
+    )
     def probability_optimal(
         self, draws: int = 4000, *, seed: int | RandomStream | None = None
     ) -> tuple[float, ...]:
@@ -132,7 +149,13 @@ class BanditRun:
         return tuple(win / count for win in wins)
 
 
-@_source("REF-RUSSO-ETAL-2018", where="Example 3.1", relation="background")
+@_source(
+    "REF-RUSSO-ETAL-2018",
+    where="Example 3.1",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def _priors(
     prior: tuple[float, float] | Sequence[tuple[float, float]], arms: int
 ) -> tuple[list[float], list[float]]:
@@ -168,7 +191,13 @@ def _priors(
 @_equation("EQ-RISK-BANDIT-001")
 @_equation("EQ-RISK-BANDIT-002")
 @_equation("EQ-RISK-BANDIT-003")
-@_source("REF-RUSSO-ETAL-2018", where="Algorithms 3.1 and 3.2", relation="background")
+@_source(
+    "REF-RUSSO-ETAL-2018",
+    where="Algorithms 3.1 and 3.2",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 @_source("REF-THOMPSON-1933", where=None, relation="background")
 def bernoulli_bandit(
     environment: Sequence[float] | RewardFunction,

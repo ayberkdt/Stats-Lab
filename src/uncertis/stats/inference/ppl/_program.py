@@ -492,7 +492,13 @@ def _site_bijection(distribution: object, site: str) -> Bijection:
 
 
 @_equation("EQ-DIST-NORM-001")
-@_source("REF-GELMAN-ETAL-2013", where="Chapter 1", relation="background")
+@_source(
+    "REF-GELMAN-ETAL-2013",
+    where="Chapter 1",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (sites.stat.columbia.edu).",
+)
 def _log_density(distribution: Any, value: Any) -> float:
     """Return ``log_pdf`` (continuous) or ``log_pmf`` (discrete) at ``value``.
 
@@ -1754,7 +1760,9 @@ class ModelHandle:
     @_source(
         "REF-STAN-USERS-GUIDE-2-36",
         where='Chapter "Latent Discrete Parameters"',
+        review="locator_checked",
         relation="background",
+        note="Locator read in the archived open-access copy (mc-stan.org).",
     )
     def _discrete_law(
         self, site: str, distribution: object, shape: object
@@ -3402,8 +3410,13 @@ class ModelIR:
     @_equation("EQ-PPL-ENUM-001")
     @_source(
         "REF-STAN-USERS-GUIDE-2-36",
-        where='Section "The benefits of marginalization"',
+        where='Section "Marginalizing out the discrete parameter"',
+        review="locator_checked",
         relation="background",
+        note=(
+            "Locator read in the archived open-access copy (mc-stan.org). Earlier "
+            "locator: Section \"The benefits of marginalization\"."
+        ),
     )
     def _enumerated_terms(
         self, u: Sequence[float]
@@ -3584,10 +3597,13 @@ class ModelIR:
     @_source(
         "REF-STAN-USERS-GUIDE-2-36",
         where=(
-            'Sections "Posterior distribution of the discrete change point" '
-            'and "The mathematics of recovering marginalized parameters"'
+            "Sections \"Posterior distribution of the discrete change point\" and "
+            "\"The "
+            "mathematics of recovering marginalized parameters\""
         ),
+        review="locator_checked",
         relation="background",
+        note="Locator read in the archived open-access copy (mc-stan.org).",
     )
     def recovery_record(
         self, u: Sequence[float]
@@ -3633,10 +3649,13 @@ class ModelIR:
     @_source(
         "REF-STAN-USERS-GUIDE-2-36",
         where=(
-            'Sections "Posterior distribution of the discrete change point" '
-            'and "The mathematics of recovering marginalized parameters"'
+            "Sections \"Posterior distribution of the discrete change point\" and "
+            "\"The "
+            "mathematics of recovering marginalized parameters\""
         ),
+        review="locator_checked",
         relation="background",
+        note="Locator read in the archived open-access copy (mc-stan.org).",
     )
     def discrete_conditional(self, u: Sequence[float]) -> DiscreteConditional:
         """Return the exact conditional law of the discrete sites at ``u``.
@@ -3895,7 +3914,16 @@ class ModelIR:
     @_equation("EQ-AD-DUAL-001")
     @_equation("EQ-AD-REVERSE-001")
     @_equation("EQ-OPT-FD-001")
-    @_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 3", relation="background")
+    @_source(
+        "REF-GRIEWANK-WALTHER-2008",
+        where="Section 3.2",
+        review="locator_checked",
+        relation="background",
+        note=(
+            "Locator read in the archived copy saved by hand. Earlier locator: "
+            "Chapter 3."
+        ),
+    )
     @_source("REF-NOCEDAL-WRIGHT-2006", where="Section 8.1", relation="background")
     def gradient(
         self,
@@ -3936,7 +3964,7 @@ class ModelIR:
 
         References:
             [REF-NOCEDAL-WRIGHT-2006, Section 8.1],
-            [REF-GRIEWANK-WALTHER-2008, Chapter 3].
+            [REF-GRIEWANK-WALTHER-2008, Section 3.2].
 
         """
         point = as_vector(u, name="u")
@@ -3947,7 +3975,16 @@ class ModelIR:
     @_equation("EQ-AD-DUAL-001")
     @_equation("EQ-AD-REVERSE-001")
     @_equation("EQ-OPT-FD-001")
-    @_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 3", relation="background")
+    @_source(
+        "REF-GRIEWANK-WALTHER-2008",
+        where="Section 3.2",
+        review="locator_checked",
+        relation="background",
+        note=(
+            "Locator read in the archived copy saved by hand. Earlier locator: "
+            "Chapter 3."
+        ),
+    )
     def gradient_evaluator(
         self, method: object = "auto", *, relative_step: float = 1e-6
     ) -> GradientEvaluator:
@@ -3974,7 +4011,7 @@ class ModelIR:
             [EQ-OPT-FD-001], [EQ-AD-DUAL-001], [EQ-AD-REVERSE-001].
 
         References:
-            [REF-GRIEWANK-WALTHER-2008, Chapter 3].
+            [REF-GRIEWANK-WALTHER-2008, Section 3.2].
 
         """
 

@@ -30,6 +30,7 @@ from collections.abc import Iterable, Sequence
 from itertools import pairwise
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis.core import require_finite_real
 from uncertis.core._scalar import normal_cdf as _phi
 from uncertis.numerics.linalg.dense import lu_solve_probability_scale
@@ -274,6 +275,9 @@ def _cusum_cell(value: float, width: float, cells: int) -> int:
 
 
 @_equation("EQ-MEAS-QC-012")
+@_scientific_method(
+    "uncertis.cusum_arl", operation="measurement.quality_control.average_run_length"
+)
 def cusum_arl(
     k: float,
     h: float,
@@ -372,6 +376,9 @@ def _interval_point(lo: float, hi: float) -> float:
 
 
 @_equation("EQ-MEAS-QC-012")
+@_scientific_method(
+    "uncertis.ewma_arl", operation="measurement.quality_control.average_run_length"
+)
 def ewma_arl(
     smoothing: float,
     width: float,

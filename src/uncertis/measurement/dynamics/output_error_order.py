@@ -290,6 +290,10 @@ def _pick(
 
 @_equation("EQ-MEAS-SIG-052")
 @_equation("EQ-MEAS-SIG-133")
+@_scientific_method(
+    "uncertis.select_output_error_order",
+    operation="measurement.dynamics.model_order_selection",
+)
 def select_output_error_order(
     y: Sequence[float],
     u: Sequence[float],

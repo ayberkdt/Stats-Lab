@@ -7,6 +7,7 @@ from dataclasses import dataclass
 from fractions import Fraction
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import (
@@ -170,7 +171,16 @@ class Binomial(DiscreteDistribution):
 
     @_equation("EQ-DIST-BIN-002")
     @_equation("EQ-NUM-BETA-001")
-    @_source("REF-NIST-DLMF-BETA", where="Section 8.17", relation="background")
+    @_source(
+        "REF-NIST-DLMF-BETA",
+        where="Section 8.17(i), Eq. (8.17.5)",
+        review="locator_checked",
+        relation="background",
+        note=(
+            "Locator read in the archived open-access copy (dlmf.nist.gov). Earlier "
+            "locator: Section 8.17."
+        ),
+    )
     @_source("REF-ROSS-2019", where="Section 4.3", relation="background")
     def cdf(self, x: float) -> float:
         """Evaluate the binomial cumulative distribution function.
@@ -224,7 +234,16 @@ class Binomial(DiscreteDistribution):
 
     @_equation("EQ-DIST-BIN-002")
     @_equation("EQ-NUM-BETA-001")
-    @_source("REF-NIST-DLMF-BETA", where="Section 8.17", relation="background")
+    @_source(
+        "REF-NIST-DLMF-BETA",
+        where="Section 8.17(i), Eq. (8.17.5)",
+        review="locator_checked",
+        relation="background",
+        note=(
+            "Locator read in the archived open-access copy (dlmf.nist.gov). Earlier "
+            "locator: Section 8.17."
+        ),
+    )
     @_source("REF-ROSS-2019", where="Section 4.3", relation="background")
     def sf(self, x: float) -> float:
         """Evaluate the direct binomial survival probability ``P(X>x)``.
@@ -345,6 +364,9 @@ class Binomial(DiscreteDistribution):
 
     @_equation("EQ-DIST-BIN-005")
     @_source("REF-CASELLA-BERGER-2002", where="Chapter 2", relation="background")
+    @_scientific_method(
+        "uncertis.binomial.quantile", operation="stats.distribution.inverse_cdf"
+    )
     def quantile(self, probability: float) -> float:
         """Return the binomial generalized inverse CDF by binary search.
 

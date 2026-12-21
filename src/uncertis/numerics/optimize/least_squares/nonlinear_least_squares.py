@@ -54,6 +54,9 @@ _CENTRAL_STEP = _EPS ** (1.0 / 3.0)
         "Levenberg-Marquardt."
     ),
 )
+@_scientific_method(
+    "uncertis.least_squares", operation="numerics.optimization.nonlinear_least_squares"
+)
 def least_squares(
     residual: VectorFunction,
     x0: Sequence[float],

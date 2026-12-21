@@ -198,6 +198,9 @@ def _weighted_covariance(points: Sequence[Vector], weights: Sequence[float]) -> 
 
 
 @_source("REF-PRITCHARD-ETAL-1999", where=None, relation="background")
+@_scientific_method(
+    "uncertis.euclidean_distance", operation="stats.inference.summary_distance"
+)
 def euclidean_distance(simulated: Vector, observed: Vector) -> float:
     """Return the Euclidean distance between two summary vectors.
 
@@ -496,6 +499,7 @@ def _log_kernel_mixture(
     note="Locator read in the archived arXiv copy.",
 )
 @_source("REF-PRITCHARD-ETAL-1999", where=None, relation="background")
+@_scientific_method("uncertis.abc_smc", operation="stats.inference.abc_posterior")
 def abc_smc(
     simulator: Simulator,
     prior_sampler: PriorSampler,

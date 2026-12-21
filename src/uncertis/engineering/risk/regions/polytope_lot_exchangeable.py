@@ -84,6 +84,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.engineering.risk.regions.polyhedron import polyhedron_global_risks
 from uncertis.engineering.risk.regions.polytope_lot import (
@@ -236,6 +237,10 @@ def _evaluate(
         "The event definitions carry over; the exchangeable normal lot effect "
         "is a local model."
     ),
+)
+@_scientific_method(
+    "uncertis.polytope_lot_risks_exchangeable",
+    operation="engineering.risk.lot_conformance_risks",
 )
 def polytope_lot_risks_exchangeable(
     items: Sequence[PolytopeLotItem],

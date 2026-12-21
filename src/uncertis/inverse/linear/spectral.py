@@ -394,6 +394,9 @@ def _gsvd_full_rank(
     ),
 )
 @_source("REF-VAN-LOAN-1976", where=None, relation="background")
+@_scientific_method(
+    "uncertis.generalized_svd", operation="inverse.spectral.generalized_decomposition"
+)
 def generalized_svd(
     matrix: Sequence[Sequence[float]],
     penalty: Sequence[Sequence[float]],

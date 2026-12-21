@@ -23,6 +23,7 @@ import math
 from collections.abc import Mapping
 from dataclasses import dataclass, field
 
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.engineering.risk import ConformityResult, NormalValueOfInformation
 from uncertis.measurement import HoldoutCheck, IndicationTable, StraightLineFit
@@ -39,6 +40,9 @@ from uncertis.uq import SourceGraph
         "Advises retaining at most two significant uncertainty digits in "
         "general and rounding the estimate consistently."
     ),
+)
+@_scientific_method(
+    "uncertis.round_to_uncertainty", operation="measurement.report.uncertainty_rounding"
 )
 def round_to_uncertainty(
     value: float, uncertainty: float, *, mode: str = "nearest"
@@ -266,7 +270,13 @@ class CalibrationReport:
         """
         return json.dumps(self.to_dict(), indent=2, sort_keys=True, allow_nan=False)
 
-    @_source("REF-JCGM-100-2008", where="Section 7.2.6", relation="background")
+    @_source(
+        "REF-JCGM-100-2008",
+        where="Section 7.2.6",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (www.bipm.org).",
+    )
     def to_markdown(self) -> str:
         """Return a human-readable Markdown summary.
 
@@ -388,6 +398,9 @@ class CalibrationReport:
         "The guide defines individual conformance concepts; an exact source for "
         "this report assembly and schema was not located."
     ),
+)
+@_scientific_method(
+    "uncertis.calibration_report", operation="measurement.calibration.report"
 )
 def calibration_report(
     title: str,

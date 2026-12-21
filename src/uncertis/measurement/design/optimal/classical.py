@@ -584,6 +584,10 @@ class ExactDesign:
 
     @_equation("EQ-OED-INFO-001")
     @_source("REF-ATKINSON-DONEV-TOBIAS-2007", where=None, relation="background")
+    @_scientific_method(
+        "uncertis.exact_design.as_approximate",
+        operation="measurement.design.exact_to_approximate",
+    )
     def as_approximate(self) -> ApproximateDesign:
         """Return the approximate design with weights ``n_i / n``.
 
@@ -614,6 +618,9 @@ class ExactDesign:
 
 
 @_source("REF-ATKINSON-DONEV-TOBIAS-2007", where=None, relation="background")
+@_scientific_method(
+    "uncertis.polynomial_basis", operation="measurement.design.regression_basis"
+)
 def polynomial_basis(degree: int) -> Basis:
     """Return the univariate polynomial basis ``f(x) = (1, x, ..., x^degree)``.
 
@@ -766,6 +773,9 @@ class LocalLinearization:
 @_equation("EQ-OED-INFO-001")
 @_source("REF-ATKINSON-DONEV-TOBIAS-2007", where=None, relation="background")
 @_source("REF-FEDOROV-1972", where=None, relation="background")
+@_scientific_method(
+    "uncertis.information_matrix", operation="measurement.design.design_information"
+)
 def information_matrix(design: ApproximateDesign, basis: Basis) -> Matrix:
     """Return the normalized information matrix ``M(xi)`` of a design.
 
@@ -812,6 +822,10 @@ def _rows(basis: Basis, points: Sequence[Vector]) -> tuple[Vector, ...]:
     review="equation_read",
     relation="background",
     note="Locator read in the archived open-access copy (www.cambridge.org).",
+)
+@_scientific_method(
+    "uncertis.standardized_variances",
+    operation="measurement.design.prediction_variance",
 )
 def standardized_variances(
     design: ApproximateDesign, basis: Basis, points: Sequence[object]
@@ -1062,6 +1076,9 @@ class EquivalenceCheck:
     review="equation_read",
     relation="background",
     note="Locator read in the archived open-access copy (www.cambridge.org).",
+)
+@_scientific_method(
+    "uncertis.equivalence_check", operation="measurement.design.optimality_certificate"
 )
 def equivalence_check(
     design: ApproximateDesign,

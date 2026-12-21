@@ -71,6 +71,9 @@ DEFAULT_LEVELS: tuple[float, ...] = (0.5, 0.8, 0.9, 0.95)
     relation="background",
     note="Locator read in the archived open-access copy (hal.science).",
 )
+@_scientific_method(
+    "uncertis.pit_values", operation="uq.validation.probability_integral_transform"
+)
 def pit_values(
     distributions: Sequence[CumulativeDistribution], observations: Sequence[float]
 ) -> tuple[float, ...]:
@@ -474,6 +477,9 @@ def pit_coverage(
     where="pp. 209–210 (improved probable inference)",
     review="locator_checked",
     relation="background",
+)
+@_scientific_method(
+    "uncertis.interval_coverage", operation="uq.validation.coverage_assessment"
 )
 def interval_coverage(
     lowers: Sequence[float],

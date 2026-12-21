@@ -379,6 +379,10 @@ class EstimatedBaselineRunLength:
 
 
 @_equation("EQ-MEAS-QC-084")
+@_scientific_method(
+    "uncertis.ewma_arl_estimated_baseline",
+    operation="measurement.quality_control.average_run_length",
+)
 def ewma_arl_estimated_baseline(
     smoothing: float,
     width: float,
@@ -498,6 +502,10 @@ def _width_nodes(
 
 
 @_equation("EQ-MEAS-QC-085")
+@_scientific_method(
+    "uncertis.ewma_exceedance_probability",
+    operation="measurement.quality_control.exceedance_probability",
+)
 def ewma_exceedance_probability(
     smoothing: float,
     width: float,
@@ -712,6 +720,10 @@ class BaselineChartStudy:
 
 
 @_equation("EQ-MEAS-QC-085")
+@_scientific_method(
+    "uncertis.ewma_estimated_baseline_study",
+    operation="measurement.quality_control.baseline_run_length_simulation",
+)
 def ewma_estimated_baseline_study(
     smoothing: float,
     width: float,

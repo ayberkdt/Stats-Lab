@@ -207,6 +207,10 @@ def reiter_df(
 @_equation("EQ-MEAS-QC-030")
 @_equation("EQ-MEAS-QC-040")
 @_source("REF-MITML-0-4-5", where=None, relation="background")
+@_scientific_method(
+    "uncertis.multivariate_wald_d1_reiter",
+    operation="measurement.inference.pooled_wald_test",
+)
 def multivariate_wald_d1_reiter(
     pooled: VectorPooledEstimate,
     complete_data_df: float,
@@ -288,6 +292,10 @@ def observed_data_df(complete_data_df: float, relative_increase: float) -> float
 @_equation("EQ-MEAS-QC-041")
 @_source("REF-BARNARD-RUBIN-1999", where=None, relation="background")
 @_source("REF-MITML-0-4-5", where=None, relation="background")
+@_scientific_method(
+    "uncertis.barnard_rubin_df",
+    operation="measurement.inference.pooled_degrees_of_freedom",
+)
 def barnard_rubin_df(
     m: int, relative_increase: float, complete_data_df: float | None = None
 ) -> float:
@@ -359,6 +367,10 @@ def _mean_vector(rows: Sequence[Sequence[float]], name: str) -> list[float]:
 @_source("REF-MICE-3-20-0", where=None, relation="background")
 @_source("REF-MITML-0-4-5", where=None, relation="background")
 @_source("REF-VAN-BUUREN-2018", where="Section 5.3.3", relation="background")
+@_scientific_method(
+    "uncertis.likelihood_ratio_d3",
+    operation="measurement.inference.pooled_likelihood_ratio_test",
+)
 def likelihood_ratio_d3(
     log_likelihood_full: Callable[[int, Sequence[float]], float],
     log_likelihood_null: Callable[[int, Sequence[float]], float],

@@ -43,6 +43,7 @@ from collections.abc import Callable
 from numbers import Real
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.validation import require_finite_real
 from uncertis.numerics.quadrature.result import (
@@ -329,6 +330,10 @@ def _check_common(
 @_equation("EQ-VAL-QUAD-DE-001")
 @_source("REF-MORI-SUGIHARA-2001", where=None, relation="background")
 @_source("REF-TAKAHASI-MORI-1974", where=None, relation="background")
+@_scientific_method(
+    "uncertis.tanh_sinh_interval",
+    operation="numerics.quadrature.finite_interval_integral",
+)
 def tanh_sinh_interval(
     function: Callable[[float], float],
     lower: float,
@@ -423,6 +428,9 @@ def tanh_sinh_interval(
 @_equation("EQ-NUM-DE-001")
 @_source("REF-MORI-SUGIHARA-2001", where=None, relation="background")
 @_source("REF-TAKAHASI-MORI-1974", where=None, relation="background")
+@_scientific_method(
+    "uncertis.exp_sinh", operation="numerics.quadrature.half_line_integral"
+)
 def exp_sinh(
     function: Callable[[float], float],
     lower: float,
@@ -515,6 +523,9 @@ def exp_sinh(
     review="locator_checked",
     relation="background",
     note="Locator read in the archived open-access copy (www.ems-ph.org).",
+)
+@_scientific_method(
+    "uncertis.sinh_sinh", operation="numerics.quadrature.whole_line_integral"
 )
 def sinh_sinh(
     function: Callable[[float], float],

@@ -166,6 +166,7 @@ class LombScargle:
 @_equation("EQ-MEAS-SIG-009")
 @_source("REF-LOMB-1976", where=None, relation="background")
 @_source("REF-SCARGLE-1982", where=None, relation="background")
+@_scientific_method("uncertis.lomb_scargle", operation="measurement.signal.periodogram")
 def lomb_scargle(
     t: Sequence[float],
     y: Sequence[float],
@@ -712,6 +713,9 @@ def sine_tapers(length: int, count: int) -> tuple[tuple[float, ...], ...]:
 @_equation("EQ-MEAS-SIG-012")
 @_source("REF-PERCIVAL-WALDEN-1993", where=None, relation="background")
 @_source("REF-THOMSON-1982", where=None, relation="background")
+@_scientific_method(
+    "uncertis.multitaper_psd", operation="measurement.signal.power_spectral_density"
+)
 def multitaper_psd(
     x: Sequence[float],
     fs: float,
@@ -775,8 +779,13 @@ def multitaper_psd(
 @_equation("EQ-MEAS-SIG-013")
 @_source(
     "REF-RILEY-2008",
-    where="Equations (44) and (45) and Table 5",
+    where="Table 5",
+    review="locator_checked",
     relation="background",
+    note=(
+        "Locator read in the archived open-access copy (doi.org). Earlier locator: "
+        "Equations (44) and (45) and Table 5."
+    ),
 )
 @_scientific_method(
     "uncertis.allan_edf",
@@ -863,7 +872,9 @@ def allan_edf(n_phase: int, m: int, alpha: int) -> float:
 @_source(
     "REF-RILEY-2008",
     where="Equations (44) and (45) and Table 5",
+    review="locator_checked",
     relation="background",
+    note="Locator read in the archived open-access copy (doi.org).",
 )
 @_scientific_method(
     "uncertis.allan_confidence_interval",
@@ -941,7 +952,16 @@ class NoiseIdentification:
 
 
 @_equation("EQ-MEAS-SIG-014")
-@_source("REF-RILEY-2008", where="Section 5.5", relation="background")
+@_source(
+    "REF-RILEY-2008",
+    where="Section 5.5.6, Figure 21",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Locator read in the archived open-access copy (doi.org). Earlier locator: "
+        "Section 5.5."
+    ),
+)
 @_scientific_method(
     "uncertis.identify_noise_lag1",
     operation="measurement.signal.noise_type_identification",
@@ -1048,6 +1068,10 @@ class AllanInterval:
     review="locator_checked",
     relation="background",
     note="Locator read in the archived open-access copy (doi.org).",
+)
+@_scientific_method(
+    "uncertis.allan_deviation_interval",
+    operation="measurement.allan.deviation_interval",
 )
 def allan_deviation_interval(
     y: Sequence[float],
@@ -1307,6 +1331,10 @@ class SecondOrderSensor:
         return "critical"
 
     @_equation("EQ-MEAS-SIG-015")
+    @_scientific_method(
+        "uncertis.second_order_sensor.overshoot",
+        operation="measurement.dynamics.step_overshoot",
+    )
     def overshoot(self) -> float:
         """Return the fractional step overshoot ``exp(-pi zeta / sqrt(1 - zeta^2))``.
 
@@ -1326,6 +1354,10 @@ class SecondOrderSensor:
         return math.exp(-math.pi * self.zeta / math.sqrt(1.0 - self.zeta**2))
 
     @_equation("EQ-MEAS-SIG-015")
+    @_scientific_method(
+        "uncertis.second_order_sensor.step_response",
+        operation="measurement.dynamics.step_output",
+    )
     def step_response(self, t: float, level: float = 1.0) -> float:
         """Return the response at time ``t`` to a step of height ``level``.
 
@@ -1377,6 +1409,10 @@ class SecondOrderSensor:
         return self.gain * lvl * core
 
     @_equation("EQ-MEAS-SIG-015")
+    @_scientific_method(
+        "uncertis.second_order_sensor.frequency_response",
+        operation="measurement.dynamics.transfer_evaluation",
+    )
     def frequency_response(self, f_hz: float) -> complex:
         """Return ``H(j omega) = K wn^2 / (wn^2 - omega^2 + 2 j zeta wn omega)``.
 
@@ -1405,6 +1441,10 @@ class SecondOrderSensor:
 
     @_equation("EQ-MEAS-SIG-015")
     @_equation("EQ-MEAS-SIG-016")
+    @_scientific_method(
+        "uncertis.second_order_sensor.sinusoid_error",
+        operation="measurement.dynamics.sinusoid_tracking_error",
+    )
     def sinusoid_error(
         self, f_hz: float, amplitude: float = 1.0
     ) -> SinusoidDynamicError:

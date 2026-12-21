@@ -652,6 +652,10 @@ def _cached_basis(
 
 @_equation("EQ-DA-BASIS-001")
 @_source("REF-BERZ-1999", where=None, relation="background")
+@_scientific_method(
+    "uncertis.monomial_basis",
+    operation="numerics.differential_algebra.monomial_enumeration",
+)
 def monomial_basis(
     dimension: int,
     order: int,

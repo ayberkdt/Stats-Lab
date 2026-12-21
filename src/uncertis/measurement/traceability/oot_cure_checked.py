@@ -337,6 +337,10 @@ def _window(
 
 
 @_equation("EQ-MEAS-TRC-060")
+@_scientific_method(
+    "uncertis.covariate_path_hazard",
+    operation="measurement.traceability.time_varying_hazard",
+)
 def covariate_path_hazard(
     path: CovariatePath,
     time: float,
@@ -666,6 +670,10 @@ def _prepare_for_values(
 @_equation("EQ-MEAS-TRC-030")
 @_equation("EQ-MEAS-TRC-060")
 @_equation("EQ-MEAS-TRC-061")
+@_scientific_method(
+    "uncertis.tv_cure_weibull_loglikelihood",
+    operation="measurement.traceability.time_varying_cure_likelihood",
+)
 def tv_cure_weibull_loglikelihood(
     records: Sequence[IntervalOotRecord],
     paths: Sequence[CovariatePath] | None,
@@ -719,6 +727,10 @@ def tv_cure_weibull_loglikelihood(
 
 @_equation("EQ-MEAS-TRC-060")
 @_equation("EQ-MEAS-TRC-061")
+@_scientific_method(
+    "uncertis.tv_cure_weibull_scores",
+    operation="measurement.traceability.time_varying_cure_likelihood",
+)
 def tv_cure_weibull_scores(
     records: Sequence[IntervalOotRecord],
     paths: Sequence[CovariatePath] | None,
@@ -911,6 +923,10 @@ class TimeVaryingCureFit:
 
 @_equation("EQ-MEAS-TRC-060")
 @_equation("EQ-MEAS-TRC-061")
+@_scientific_method(
+    "uncertis.fit_tv_cure_weibull",
+    operation="measurement.traceability.time_varying_cure_fit",
+)
 def fit_tv_cure_weibull(
     records: Sequence[IntervalOotRecord],
     paths: Sequence[CovariatePath] | None = None,
@@ -1157,6 +1173,10 @@ def _mean_min(age: float, eta: float, beta: float) -> float:
 
 
 @_equation("EQ-MEAS-TRC-062")
+@_scientific_method(
+    "uncertis.checked_expected_cycle",
+    operation="measurement.traceability.checked_replacement_cycle",
+)
 def checked_expected_cycle(
     age: float, interval: float, eta: float, beta: float
 ) -> CheckedCycle:
@@ -1341,6 +1361,10 @@ def _golden(
 
 
 @_equation("EQ-MEAS-TRC-063")
+@_scientific_method(
+    "uncertis.optimal_checked_age",
+    operation="measurement.traceability.optimal_checked_replacement_age",
+)
 def optimal_checked_age(
     interval: float,
     eta: float,

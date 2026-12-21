@@ -14,6 +14,7 @@ from collections.abc import Iterable
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import require_non_negative_integer
@@ -203,6 +204,9 @@ class Multinomial:
         "REF-JOHNSON-KOTZ-BALAKRISHNAN-1997",
         where="Chapter 35",
         relation="background",
+    )
+    @_scientific_method(
+        "uncertis.multinomial.log_pmf", operation="stats.pmf.log_evaluation"
     )
     def log_pmf(self, counts: Iterable[int]) -> float:
         """Evaluate the multinomial log-mass of a count vector.
@@ -446,6 +450,9 @@ class DirichletMultinomial:
         where="Sections 5.2 and 5.11",
         relation="background",
     )
+    @_scientific_method(
+        "uncertis.dirichlet_multinomial.log_pmf", operation="stats.pmf.log_evaluation"
+    )
     def log_pmf(self, counts: Iterable[int]) -> float:
         """Evaluate the Dirichlet-multinomial log-mass of a count vector.
 
@@ -561,6 +568,10 @@ class DirichletMultinomial:
     @_equation("EQ-DIST-MULT-004")
     @_source("REF-DEVROYE-1986", where="Chapter XI", relation="background")
     @_source("REF-MOSIMANN-1962", where=None, relation="background")
+    @_scientific_method(
+        "uncertis.dirichlet_multinomial.sample",
+        operation="stats.sampling.draw_reproducible",
+    )
     def sample(
         self, size: int = 1, *, seed: int | RandomStream | None = None
     ) -> tuple[tuple[int, ...], ...]:

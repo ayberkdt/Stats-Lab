@@ -43,6 +43,7 @@ from operator import mul
 from types import MappingProxyType
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import require_finite_real
@@ -1126,6 +1127,10 @@ class SemiMarkovProcess:
     @_equation("EQ-PROC-SMP-004")
     @_source("REF-KEMENY-SNELL-1976", where="Chapter III", relation="background")
     @_source("REF-LIMNIOS-OPRISAN-2001", where="Chapter 5", relation="background")
+    @_scientific_method(
+        "uncertis.semi_markov_process.absorption",
+        operation="stats.process.absorption_analysis",
+    )
     def absorption(self, initial: object) -> SemiMarkovAbsorption:
         """Return exact absorption probabilities and mean times to absorption.
 

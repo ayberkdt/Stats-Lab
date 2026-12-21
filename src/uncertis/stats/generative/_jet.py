@@ -142,12 +142,21 @@ class LaplacianJet(_TapeOperand):
         return LaplacianJet(self.value + constant, self.gradient, self.laplacian)
 
     @_equation("EQ-GEN-EBM-005")
-    @_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 13", relation="background")
+    @_source(
+        "REF-GRIEWANK-WALTHER-2008",
+        where="Section 13.2",
+        review="locator_checked",
+        relation="background",
+        note=(
+            "Locator read in the archived copy saved by hand. Earlier locator: "
+            "Chapter 13."
+        ),
+    )
     def _compose(self, value: Any, first: Any, second: Any) -> LaplacianJet:
         """Return the jet of ``phi(self)`` from ``phi``, ``phi'`` and ``phi''``.
 
         References:
-            [EQ-GEN-EBM-005], [REF-GRIEWANK-WALTHER-2008, Chapter 13].
+            [EQ-GEN-EBM-005], [REF-GRIEWANK-WALTHER-2008, Section 13.2].
 
         """
         gradient = tuple(entry * first for entry in self.gradient)
@@ -244,14 +253,23 @@ class LaplacianJet(_TapeOperand):
         return NotImplemented
 
     @_equation("EQ-GEN-EBM-005")
-    @_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 13", relation="background")
+    @_source(
+        "REF-GRIEWANK-WALTHER-2008",
+        where="Section 13.2",
+        review="locator_checked",
+        relation="background",
+        note=(
+            "Locator read in the archived copy saved by hand. Earlier locator: "
+            "Chapter 13."
+        ),
+    )
     def __mul__(self, other: object) -> LaplacianJet:
         """Return the jet of a product (product rule).
 
         ``Laplacian(uv) = u Laplacian v + v Laplacian u + 2 grad u . grad v``.
 
         References:
-            [EQ-GEN-EBM-005], [REF-GRIEWANK-WALTHER-2008, Chapter 13].
+            [EQ-GEN-EBM-005], [REF-GRIEWANK-WALTHER-2008, Section 13.2].
 
         """
         if isinstance(other, LaplacianJet):
@@ -381,7 +399,16 @@ class LaplacianJet(_TapeOperand):
     # -- elementary functions ------------------------------------------------
 
     @_equation("EQ-GEN-EBM-005")
-    @_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 13", relation="background")
+    @_source(
+        "REF-GRIEWANK-WALTHER-2008",
+        where="Section 13.2",
+        review="locator_checked",
+        relation="background",
+        note=(
+            "Locator read in the archived copy saved by hand. Earlier locator: "
+            "Chapter 13."
+        ),
+    )
     def _admath(self, name: str, arguments: tuple[object, ...]) -> Any:
         """Evaluate ``admath.<name>`` on the jet by the chain rule.
 
@@ -393,7 +420,7 @@ class LaplacianJet(_TapeOperand):
                 positive) or ``log1p`` (not above ``-1``), as for a float.
 
         References:
-            [EQ-GEN-EBM-005], [REF-GRIEWANK-WALTHER-2008, Chapter 13].
+            [EQ-GEN-EBM-005], [REF-GRIEWANK-WALTHER-2008, Section 13.2].
 
         """
         if len(arguments) != 1:

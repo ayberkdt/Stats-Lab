@@ -31,7 +31,13 @@ def _read(name: str) -> Any:
     return json.loads((REGISTERS / name).read_text(encoding="utf-8"))
 
 
+#: Every file this run wrote or found current, so stale method and claim inputs
+#: (a dropped claim, a deleted contract) can be removed afterwards.
+_WRITTEN: set[str] = set()
+
+
 def _write(relative: str, content: str) -> None:
+    _WRITTEN.add(relative)
     destination = OUTPUT / relative
     destination.parent.mkdir(parents=True, exist_ok=True)
     if destination.exists() and destination.read_text(encoding="utf-8") == content:
@@ -153,6 +159,8 @@ def main() -> None:
         if note["kind"] == "method" and note["id"] in contracts:
             note["method_id"] = note["id"]
         _write(f"notes/{note['id']}@{note['rev']}.md", "---\n" + _json(note) + "---\n")
+    _prune("contracts", "*.method.json")
+    _prune("claims", "*.claims.json")
     _write("equations.json", _json(equations))
     _write("attributions.json", _json(attributions))
     _write("relationships.json", _json(relationships))
@@ -166,6 +174,13 @@ def main() -> None:
     content = _json(equation_dependencies(graph, reasons))
     if not dependencies.exists() or dependencies.read_text(encoding="utf-8") != content:
         dependencies.write_text(content, encoding="utf-8", newline="\n")
+
+
+def _prune(folder: str, pattern: str) -> None:
+    """Remove inputs in ``folder`` that no current register entry produced."""
+    for path in (OUTPUT / folder).glob(pattern):
+        if f"{folder}/{path.name}" not in _WRITTEN:
+            path.unlink()
 
 
 if __name__ == "__main__":

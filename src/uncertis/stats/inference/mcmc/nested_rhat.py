@@ -43,6 +43,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.validation import require_finite_real
 
@@ -76,7 +77,13 @@ class NestedRhat:
 
 
 @_equation("EQ-INF-NRHAT-001")
-@_source("REF-MARGOSSIAN-ETAL-2024", where="Eqs. 6-8", relation="background")
+@_source(
+    "REF-MARGOSSIAN-ETAL-2024",
+    where="Eqs. 6-8",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def _sample_variance(values: Sequence[float]) -> float:
     """Return the sample variance with divisor ``n - 1`` (zero for ``n = 1``).
 
@@ -92,7 +99,16 @@ def _sample_variance(values: Sequence[float]) -> float:
 
 
 @_equation("EQ-INF-NRHAT-001")
-@_source("REF-MARGOSSIAN-ETAL-2024", where="Eqs. 6-8", relation="background")
+@_source(
+    "REF-MARGOSSIAN-ETAL-2024",
+    where="Eqs. 6-8",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
+@_scientific_method(
+    "uncertis.nested_rhat", operation="stats.diagnostics.convergence_diagnostic"
+)
 def nested_rhat(superchains: Sequence[Sequence[Sequence[float]]]) -> NestedRhat:
     """Return the nested R-hat of scalar draws grouped into superchains.
 

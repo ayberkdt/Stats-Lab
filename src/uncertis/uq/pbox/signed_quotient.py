@@ -280,6 +280,9 @@ def _frechet_at_zero(
 
 @_equation("EQ-MEAS-GUM-045")
 @_equation("EQ-MEAS-GUM-120")
+@_scientific_method(
+    "uncertis.signed_quotient_cdf_bounds", operation="uq.pbox.quotient_cdf_bounds"
+)
 def signed_quotient_cdf_bounds(x: PBox, y: PBox, points: Sequence[float]) -> CdfBounds:
     """Bound ``P(X / Y <= z)`` for a numerator of any sign, under any dependence.
 

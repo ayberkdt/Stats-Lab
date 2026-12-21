@@ -42,6 +42,7 @@ import random
 from collections.abc import Sequence
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import (
@@ -227,6 +228,9 @@ def _run_slice_chain(
 
 @_equation("EQ-INF-SLICE-001")
 @_source("REF-NEAL-2003", where="Figures 3 and 5", relation="background")
+@_scientific_method(
+    "uncertis.slice_sampler", operation="stats.inference.posterior_sampling"
+)
 def slice_sampler(
     log_density: LogDensity,
     initial: Sequence[float] | Sequence[Sequence[float]],
@@ -325,7 +329,13 @@ def slice_sampler(
 
 
 @_equation("EQ-INF-SLICE-002")
-@_source("REF-MURRAY-ADAMS-MACKAY-2010", where="Figure 2", relation="background")
+@_source(
+    "REF-MURRAY-ADAMS-MACKAY-2010",
+    where="Figure 2",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def _run_elliptical_chain(
     log_likelihood: LogDensity,
     start: Vector,
@@ -392,7 +402,16 @@ def _run_elliptical_chain(
 
 
 @_equation("EQ-INF-SLICE-002")
-@_source("REF-MURRAY-ADAMS-MACKAY-2010", where="Figure 2", relation="background")
+@_source(
+    "REF-MURRAY-ADAMS-MACKAY-2010",
+    where="Figure 2",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
+@_scientific_method(
+    "uncertis.elliptical_slice_sampler", operation="stats.inference.posterior_sampling"
+)
 def elliptical_slice_sampler(
     log_likelihood: LogDensity,
     initial: Sequence[float] | Sequence[Sequence[float]],

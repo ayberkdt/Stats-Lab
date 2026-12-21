@@ -277,6 +277,10 @@ def simex_extrapolate(
 
 @_equation("EQ-MEAS-INT-001")
 @_source("REF-COOK-STEFANSKI-1994", where=None, relation="background")
+@_scientific_method(
+    "uncertis.simex_sensitivity",
+    operation="measurement.interpretation.extrapolation_sensitivity",
+)
 def simex_sensitivity(
     lambdas: Sequence[float],
     estimates: Sequence[float],
@@ -368,6 +372,10 @@ def _ols_slope(x: Sequence[float], y: Sequence[float]) -> float:
 @_equation("EQ-MEAS-INT-001")
 @_source("REF-CARROLL-ET-AL-2006", where=None, relation="background")
 @_source("REF-COOK-STEFANSKI-1994", where=None, relation="background")
+@_scientific_method(
+    "uncertis.simex_slope",
+    operation="measurement.interpretation.errors_in_variables_slope",
+)
 def simex_slope(
     x: Sequence[float],
     y: Sequence[float],
@@ -713,6 +721,10 @@ class SimultaneousBand:
     where="docs/references.md#ref-uncertis-validation",
     relation="background",
 )
+@_scientific_method(
+    "uncertis.simultaneous_constant",
+    operation="measurement.interpretation.simultaneous_band_constant",
+)
 def simultaneous_constant(
     covariance: Sequence[Sequence[float]],
     level: float = 0.95,
@@ -779,6 +791,10 @@ class BandCoverage:
 
 
 @_equation("EQ-MEAS-INT-003")
+@_scientific_method(
+    "uncertis.joint_coverage",
+    operation="measurement.interpretation.simultaneous_band_coverage",
+)
 def joint_coverage(
     covariance: Sequence[Sequence[float]],
     constant: float,
@@ -997,6 +1013,10 @@ class OddsRatioShrinkage:
     ),
 )
 @_source("REF-WOOLF-1955", where=None, relation="background")
+@_scientific_method(
+    "uncertis.sceptical_odds_ratio",
+    operation="measurement.interpretation.odds_ratio_prior_shrinkage",
+)
 def sceptical_odds_ratio(
     treated: tuple[int, int],
     control: tuple[int, int],

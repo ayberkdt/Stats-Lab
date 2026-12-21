@@ -276,6 +276,7 @@ def _matrix_of(rotation_vector: Sequence[float]) -> Matrix:
 
 
 @_equation("EQ-MEAS-TIME-080")
+@_scientific_method("uncertis.slerp", operation="measurement.attitude.interpolation")
 def slerp(first: Quaternion, second: Quaternion, fraction: float) -> Quaternion:
     """Return the spherical linear interpolation of two attitudes.
 
@@ -656,6 +657,10 @@ def interpolate_attitude(samples: SampledAttitude, time: float) -> InterpolatedA
 
 @_equation("EQ-MEAS-TIME-016")
 @_equation("EQ-MEAS-TIME-081")
+@_scientific_method(
+    "uncertis.rotate_interpolated",
+    operation="measurement.attitude.rotate_vector_with_uncertainty",
+)
 def rotate_interpolated(
     samples: SampledAttitude,
     vector: FramedVector,
@@ -1029,6 +1034,10 @@ def _moments_to_second_order(
         "located. Locator read in the archived open-access copy (www.bipm.org)."
     ),
 )
+@_scientific_method(
+    "uncertis.rotate_at_time_second_order",
+    operation="measurement.attitude.rotate_vector_with_uncertainty",
+)
 def rotate_at_time_second_order(
     attitude: AttitudePolynomial, vector: FramedVector, time: float
 ) -> PropagatedPoint:
@@ -1163,6 +1172,10 @@ class ComposedAttitude:
         "Taylor uncertainty propagation is background; quaternion composition "
         "and local second-order terms are separate."
     ),
+)
+@_scientific_method(
+    "uncertis.compose_attitude_uncertainty",
+    operation="measurement.attitude.composition_uncertainty",
 )
 def compose_attitude_uncertainty(
     first: Quaternion,

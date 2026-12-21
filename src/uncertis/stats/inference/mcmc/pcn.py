@@ -49,6 +49,7 @@ import math
 from collections.abc import Sequence
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core._scalar import logistic as _logistic
 from uncertis.core.random_streams import RandomStream, resolve_stream
@@ -87,8 +88,10 @@ def _identity_scaled(dimension: int, variance: float) -> Matrix:
 @_source("REF-ANDRIEU-THOMS-2008", where=None, relation="background")
 @_source(
     "REF-COTTER-ROBERTS-STUART-WHITE-2013",
-    where="Section 5",
+    where="arXiv:1202.0709, Section 4.2",
+    review="locator_checked",
     relation="background",
+    note="Locator read in the archived arXiv copy. Earlier locator: Section 5.",
 )
 def _run_pcn_chain(
     log_likelihood: LogDensity,
@@ -177,6 +180,10 @@ def _run_pcn_chain(
     review="equation_read",
     relation="background",
     note="Locator read in the archived arXiv copy.",
+)
+@_scientific_method(
+    "uncertis.preconditioned_crank_nicolson",
+    operation="stats.inference.posterior_sampling",
 )
 def preconditioned_crank_nicolson(
     log_likelihood: LogDensity,

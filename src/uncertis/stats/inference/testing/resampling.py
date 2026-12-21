@@ -674,6 +674,9 @@ class PermutationTestResult:
 @_equation("EQ-INF-PERM-001")
 @_source("REF-GOOD-2005", where=None, relation="background")
 @_source("REF-PHIPSON-SMYTH-2010", where=None, relation="background")
+@_scientific_method(
+    "uncertis.permutation_test", operation="stats.inference.two_sample_mean_test"
+)
 def permutation_test(
     first: Iterable[object],
     second: Iterable[object],

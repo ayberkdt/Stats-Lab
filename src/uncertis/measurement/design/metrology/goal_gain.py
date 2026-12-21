@@ -394,6 +394,10 @@ def _gain_from(model: _Model, g: Matrix, noise: float) -> tuple[float, Matrix, M
         "parameterization is local."
     ),
 )
+@_scientific_method(
+    "uncertis.linear_target_information_gain",
+    operation="measurement.design.target_information_gain",
+)
 def linear_target_information_gain(
     problem: MeasurementAwareDesignProblem,
     design: Sequence[object] | ExactDesign,
@@ -484,6 +488,10 @@ class GoalGain:
         "Gives the target-oriented predictive utility and local design "
         "background. Linearization at the prior mean is a library choice."
     ),
+)
+@_scientific_method(
+    "uncertis.linearized_goal_gain",
+    operation="measurement.design.target_information_gain",
 )
 def linearized_goal_gain(
     problem: MeasurementAwareDesignProblem,
@@ -598,6 +606,9 @@ def _log_sum_exp(values: Sequence[float]) -> float:
     ),
 )
 @_source("REF-RYAN-2003", where=None, relation="background")
+@_scientific_method(
+    "uncertis.nested_goal_gain", operation="measurement.design.target_information_gain"
+)
 def nested_goal_gain(
     problem: MeasurementAwareDesignProblem,
     design: Sequence[object] | ExactDesign,
@@ -754,6 +765,9 @@ class RankedGoalDesign:
 
 @_equation("EQ-MEAS-DES-117")
 @_source("REF-ATTIA-ALEXANDERIAN-SAIBABA-2018", where=None, relation="background")
+@_scientific_method(
+    "uncertis.rank_goal_designs", operation="measurement.design.goal_design_ranking"
+)
 def rank_goal_designs(
     problem: MeasurementAwareDesignProblem,
     designs: Sequence[Sequence[object] | ExactDesign],

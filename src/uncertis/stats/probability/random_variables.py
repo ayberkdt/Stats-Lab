@@ -9,6 +9,7 @@ from types import MappingProxyType
 from typing import Generic, TypeVar
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.validation import (
     require_finite_complex,
@@ -666,6 +667,10 @@ class FiniteRandomVariable(Generic[OutcomeT, ValueT]):
 
     @_equation("EQ-GF-003")
     @_source("REF-ROSS-2019", where="Section 6.5", relation="background")
+    @_scientific_method(
+        "uncertis.finite_random_variable.characteristic_function",
+        operation="stats.transform.frequency_transform",
+    )
     def characteristic_function(self, t: float) -> complex:
         """Evaluate the characteristic function of a finite real variable.
 

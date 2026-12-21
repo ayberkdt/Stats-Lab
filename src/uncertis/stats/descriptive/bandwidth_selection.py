@@ -260,6 +260,9 @@ def _loo_terms(
 @_equation("EQ-STAT-KDE-004")
 @_source("REF-DUIN-1976", where=None, relation="background")
 @_source("REF-SILVERMAN-1986", where="Section 3.4", relation="background")
+@_scientific_method(
+    "uncertis.kde_loo_log_likelihood", operation="stats.kde.bandwidth_criterion"
+)
 def kde_loo_log_likelihood(
     values: Iterable[float], bandwidth: float, *, leave_one_out: bool = True
 ) -> float:
@@ -363,6 +366,7 @@ def _bcv_terms(squares: Sequence[float], n: int, h: float) -> tuple[float, float
 @_equation("EQ-STAT-KDE-005")
 @_source("REF-BOWMAN-1984", where=None, relation="background")
 @_source("REF-SCOTT-TERRELL-1987", where=None, relation="background")
+@_scientific_method("uncertis.kde_ucv", operation="stats.kde.bandwidth_criterion")
 def kde_ucv(values: Iterable[float], bandwidth: float) -> float:
     """Return the unbiased (least-squares) cross-validation score ``UCV(h)``.
 
@@ -401,6 +405,7 @@ def kde_ucv(values: Iterable[float], bandwidth: float) -> float:
 
 @_equation("EQ-STAT-KDE-005")
 @_source("REF-SCOTT-TERRELL-1987", where=None, relation="background")
+@_scientific_method("uncertis.kde_bcv", operation="stats.kde.bandwidth_criterion")
 def kde_bcv(values: Iterable[float], bandwidth: float) -> float:
     """Return the biased cross-validation score ``BCV(h)``.
 
@@ -549,6 +554,9 @@ def _maximize_log_bandwidth(
 @_source("REF-DUIN-1976", where=None, relation="background")
 @_source("REF-R-CORE-TEAM", where=None, relation="background")
 @_source("REF-SCOTT-TERRELL-1987", where=None, relation="background")
+@_scientific_method(
+    "uncertis.select_kde_bandwidth", operation="stats.kde.bandwidth_selection"
+)
 def select_kde_bandwidth(
     values: Iterable[float],
     *,

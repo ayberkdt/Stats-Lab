@@ -26,6 +26,7 @@ from dataclasses import dataclass
 from typing import Any
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream
 from uncertis.numerics.autodiff.forward import admath
@@ -166,6 +167,10 @@ class MLP:
 
     @_equation("EQ-NN-GLOROT-001")
     @_source("REF-GLOROT-BENGIO-2010", where="Equation 16", relation="background")
+    @_scientific_method(
+        "uncertis.mlp.initial_parameters",
+        operation="numerics.neural_network.parameter_initialization",
+    )
     def initial_parameters(
         self, seed: int | RandomStream, *, output_scale: float = 1.0
     ) -> tuple[float, ...]:

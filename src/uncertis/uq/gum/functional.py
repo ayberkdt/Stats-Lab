@@ -258,6 +258,9 @@ def _grid(grid: Sequence[float]) -> tuple[float, ...]:
         "covariance law."
     ),
 )
+@_scientific_method(
+    "uncertis.propagate_functional_gum", operation="uq.propagation.curve_covariance"
+)
 def propagate_functional_gum(
     curve: Curve,
     x: Sequence[float],
@@ -534,6 +537,9 @@ def simultaneous_band(
         "Supplies the rectangular joint-coverage construction; the grid and "
         "simulation details are local."
     ),
+)
+@_scientific_method(
+    "uncertis.gaussian_band", operation="uq.band.simultaneous_curve_band"
 )
 def gaussian_band(
     propagation: FunctionalPropagation,

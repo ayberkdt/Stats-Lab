@@ -224,6 +224,9 @@ def _encode_rows(
 
 @_equation("EQ-LM-DESIGN-001")
 @_source("REF-MONTGOMERY-PECK-VINING-2021", where="Chapter 8", relation="background")
+@_scientific_method(
+    "uncertis.design_matrix", operation="stats.regression.model_matrix_construction"
+)
 def design_matrix(
     data: Mapping[str, Sequence[object]],
     *,

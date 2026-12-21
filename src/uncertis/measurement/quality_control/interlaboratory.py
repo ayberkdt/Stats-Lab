@@ -769,6 +769,10 @@ def consensus_value(
 
 @_equation("EQ-MEAS-ILC-001")
 @_source("REF-COX-2002", where=None, relation="background")
+@_scientific_method(
+    "uncertis.leave_one_out",
+    operation="measurement.quality_control.consensus_sensitivity",
+)
 def leave_one_out(fit: ConsensusFit) -> tuple[ConsensusFit, ...]:
     """Refit the consensus with each laboratory left out in turn.
 
@@ -1172,6 +1176,10 @@ def _searle_eigenvalues(u2: Sequence[float], tau2: float) -> list[float]:
         "Perturbs reported uncertainties and between-study variance and repeats "
         "the consensus analysis in a simulation."
     ),
+)
+@_scientific_method(
+    "uncertis.consensus_monte_carlo",
+    operation="measurement.quality_control.consensus_uncertainty",
 )
 def consensus_monte_carlo(
     fit: ConsensusFit,

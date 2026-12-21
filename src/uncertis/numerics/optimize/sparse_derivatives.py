@@ -1076,6 +1076,10 @@ def _block(
         "The callable declaration interface is local."
     ),
 )
+@_scientific_method(
+    "uncertis.sparse_derivative_problem",
+    operation="numerics.derivative.sparse_problem_setup",
+)
 def sparse_derivative_problem(
     objective: Callable[[tuple[Any, ...]], Any],
     start: Sequence[float],

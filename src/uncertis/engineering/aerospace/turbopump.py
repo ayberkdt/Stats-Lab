@@ -829,6 +829,10 @@ class _CavitationForward:
 @_equation("EQ-AERO-PUMP-008")
 @_source("REF-BRENNEN-1994", where=None, relation="background")
 @_source("REF-NASA-SP-8052-1971", where=None, relation="background")
+@_scientific_method(
+    "uncertis.turbopump_cavitation_model",
+    operation="engineering.turbopump.npsh_margin_model",
+)
 def turbopump_cavitation_model(
     *,
     tank_pressure: Marginal | float,
@@ -972,6 +976,10 @@ class PumpDesign:
 @_equation("EQ-AERO-PUMP-009")
 @_source("REF-HASOFER-LIND-1974", where=None, relation="background")
 @_source("REF-MELCHERS-BECK-2018", where=None, relation="background")
+@_scientific_method(
+    "uncertis.minimum_tank_pressure_for_probability",
+    operation="engineering.turbopump.tank_pressure_design",
+)
 def minimum_tank_pressure_for_probability(
     *,
     target_probability: float,

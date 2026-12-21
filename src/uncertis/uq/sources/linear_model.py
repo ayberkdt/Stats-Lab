@@ -714,6 +714,10 @@ class LinearSourceModel:
         return tuple(_dot(col, z) for col in self._ht)
 
     @_equation("EQ-MEAS-SRC-024")
+    @_scientific_method(
+        "uncertis.linear_source_model.fisher_information",
+        operation="uq.likelihood.information_matrix",
+    )
     def fisher_information(self) -> Matrix:
         """Return ``H^T R^-1 H``, the Fisher information of the data.
 

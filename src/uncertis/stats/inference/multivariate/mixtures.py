@@ -32,6 +32,7 @@ from dataclasses import dataclass
 from typing import Literal
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import (
@@ -621,6 +622,9 @@ def _kmeans_plus_plus(
 
 @_equation("EQ-GMM-003")
 @_source("REF-ARTHUR-VASSILVITSKII-2007", where=None, relation="background")
+@_scientific_method(
+    "uncertis.kmeans_plus_plus", operation="stats.inference.mixture_center_seeding"
+)
 def kmeans_plus_plus(
     data: Iterable[object],
     components: int,
@@ -896,6 +900,10 @@ def _initial_mixture(
 @_source("REF-BISHOP-2006", where="Section 9.2", relation="background")
 @_source("REF-DEMPSTER-LAIRD-RUBIN-1977", where=None, relation="background")
 @_source("REF-MCLACHLAN-PEEL-2000", where=None, relation="background")
+@_scientific_method(
+    "uncertis.fit_gaussian_mixture",
+    operation="stats.inference.gaussian_mixture_estimation",
+)
 def fit_gaussian_mixture(
     data: Iterable[object],
     components: int,
@@ -1039,6 +1047,10 @@ def fit_gaussian_mixture(
 @_source("REF-AKAIKE-1974", where=None, relation="background")
 @_source("REF-MCLACHLAN-PEEL-2000", where=None, relation="background")
 @_source("REF-SCHWARZ-1978", where=None, relation="background")
+@_scientific_method(
+    "uncertis.select_gaussian_mixture",
+    operation="stats.inference.mixture_order_selection",
+)
 def select_gaussian_mixture(
     data: Iterable[object],
     candidates: Iterable[int] = (1, 2, 3, 4, 5),

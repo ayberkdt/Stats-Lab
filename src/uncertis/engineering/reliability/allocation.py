@@ -725,6 +725,10 @@ def _bounds(
         "scalar reduction exploits the particular series reliability model."
     ),
 )
+@_scientific_method(
+    "uncertis.cost_optimal_series_allocation",
+    operation="engineering.reliability.unit_reliability_allocation",
+)
 def cost_optimal_series_allocation(
     target: float,
     costs: Sequence[CostFunction],
@@ -846,6 +850,10 @@ def cost_optimal_series_allocation(
         "optimization background. System reliability and cost functions are "
         "separately defined."
     ),
+)
+@_scientific_method(
+    "uncertis.cost_optimal_allocation",
+    operation="engineering.reliability.unit_reliability_allocation",
 )
 def cost_optimal_allocation(
     target: float,

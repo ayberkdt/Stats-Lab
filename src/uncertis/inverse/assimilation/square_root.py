@@ -185,7 +185,9 @@ class _Weights:
     @_source(
         "REF-HUNT-KOSTELICH-SZUNYOGH-2007",
         where="Sections 2.3 and 3",
+        review="locator_checked",
         relation="background",
+        note="Locator read in the archived arXiv copy.",
     )
     def apply(self, values: Sequence[float]) -> list[float]:
         """Return ``x_i^a = xbar + sum_k X_k (wbar_k + W_ki)`` for one component.
@@ -283,7 +285,9 @@ def _identity(count: int) -> Matrix:
 @_source(
     "REF-HUNT-KOSTELICH-SZUNYOGH-2007",
     where="Sections 2.3 and 3",
+    review="locator_checked",
     relation="background",
+    note="Locator read in the archived arXiv copy.",
 )
 def _transform_weights(
     whitened: Sequence[Sequence[float]], innovation: Sequence[float], count: int
@@ -400,7 +404,9 @@ def _transform_weights(
 @_source(
     "REF-HUNT-KOSTELICH-SZUNYOGH-2007",
     where="Sections 2.3 and 3",
+    review="locator_checked",
     relation="background",
+    note="Locator read in the archived arXiv copy.",
 )
 def _local_weights(
     anomalies: Sequence[Sequence[float]],
@@ -463,7 +469,9 @@ def _local_weights(
 @_source(
     "REF-HUNT-KOSTELICH-SZUNYOGH-2007",
     where="Sections 2.3 and 3",
+    review="locator_checked",
     relation="background",
+    note="Locator read in the archived arXiv copy.",
 )
 def etkf_analysis(
     ensemble: Ensemble,

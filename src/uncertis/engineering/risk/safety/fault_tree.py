@@ -28,6 +28,7 @@ from dataclasses import dataclass, field
 from types import MappingProxyType
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import require_probability
 from uncertis.core._checks import nonblank_string as _require_name
@@ -581,6 +582,10 @@ class FaultTree:
         where="Eq. (4.63), p. 171",
         review="locator_checked",
         relation="background",
+    )
+    @_scientific_method(
+        "uncertis.fault_tree.min_cut_upper_bound",
+        operation="engineering.risk.top_event_upper_bound",
     )
     def min_cut_upper_bound(
         self, probabilities: Mapping[str, float] | None = None

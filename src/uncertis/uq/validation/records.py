@@ -188,7 +188,16 @@ class ValidationExperiment:
     @property
     @_equation("EQ-VAL-ASME-001")
     @_source("REF-ASME-VV20-2009", where=None, relation="background")
-    @_source("REF-JCGM-100-2008", where="Section 4.2", relation="background")
+    @_source(
+        "REF-JCGM-100-2008",
+        where="Section 4.2.3",
+        review="locator_checked",
+        relation="background",
+        note=(
+            "Locator read in the archived open-access copy (www.bipm.org). Earlier "
+            "locator: Section 4.2."
+        ),
+    )
     def data_standard_uncertainty(self) -> float:
         """Return ``u_D``, the standard uncertainty of the experimental value.
 
@@ -200,7 +209,7 @@ class ValidationExperiment:
             [EQ-VAL-ASME-001].
 
         References:
-            [REF-ASME-VV20-2009], [REF-JCGM-100-2008, Section 4.2].
+            [REF-ASME-VV20-2009], [REF-JCGM-100-2008, Section 4.2.3].
 
         """
         if self.data_uncertainty is not None:

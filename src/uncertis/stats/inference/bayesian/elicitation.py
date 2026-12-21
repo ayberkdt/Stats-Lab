@@ -1186,6 +1186,10 @@ def fit_from_quantiles(
 @_equation("EQ-INF-ELICIT-001")
 @_source("REF-OHAGAN-ETAL-2006", where=None, relation="background")
 @_source("REF-SHELF-OAKLEY-OHAGAN", where=None, relation="background")
+@_scientific_method(
+    "uncertis.compare_elicited_fits",
+    operation="stats.inference.elicited_distribution_fit",
+)
 def compare_elicited_fits(
     probabilities: Sequence[float],
     values: Sequence[float],
@@ -1332,6 +1336,10 @@ def _three_point_values(low: float, mode: float, high: float) -> tuple[float, ..
 @_equation("EQ-DIST-PERT-001")
 @_source("REF-MALCOLM-1959", where=None, relation="background")
 @_source("REF-VOSE-2008", where=None, relation="background")
+@_scientific_method(
+    "uncertis.pert_from_three_points",
+    operation="stats.inference.three_point_law_construction",
+)
 def pert_from_three_points(
     low: float, mode: float, high: float, *, shape: float = 4.0
 ) -> PERT:
@@ -1365,6 +1373,10 @@ def pert_from_three_points(
 
 @_equation("EQ-DIST-TRI-001")
 @_source("REF-KOTZ-VANDORP-2004", where="Chapter 1", relation="background")
+@_scientific_method(
+    "uncertis.triangular_from_three_points",
+    operation="stats.inference.three_point_law_construction",
+)
 def triangular_from_three_points(low: float, mode: float, high: float) -> Triangular:
     """Return the triangular law of a (low, most likely, high) judgement.
 
@@ -1473,6 +1485,9 @@ def _solve_three_point(
 @_source("REF-MALCOLM-1959", where=None, relation="background")
 @_source("REF-OHAGAN-ETAL-2006", where=None, relation="background")
 @_source("REF-VOSE-2008", where=None, relation="background")
+@_scientific_method(
+    "uncertis.pert_from_quantiles", operation="stats.inference.quantile_law_fit"
+)
 def pert_from_quantiles(
     q_low: float,
     mode: float,
@@ -1532,6 +1547,9 @@ def pert_from_quantiles(
 @_equation("EQ-INF-ELICIT-002")
 @_source("REF-KOTZ-VANDORP-2004", where="Chapter 1", relation="background")
 @_source("REF-OHAGAN-ETAL-2006", where=None, relation="background")
+@_scientific_method(
+    "uncertis.triangular_from_quantiles", operation="stats.inference.quantile_law_fit"
+)
 def triangular_from_quantiles(
     q_low: float,
     mode: float,
@@ -1596,6 +1614,9 @@ def triangular_from_quantiles(
         "No weighted linear combination of expert densities with this "
         "normalization was located in the guide."
     ),
+)
+@_scientific_method(
+    "uncertis.linear_opinion_pool", operation="stats.inference.opinion_pool"
 )
 def linear_opinion_pool(
     laws: Sequence[Any], weights: Sequence[float] | None = None
@@ -1867,6 +1888,9 @@ class LogarithmicPool:
         "No normalized weighted geometric aggregation of expert densities was "
         "located in the guide."
     ),
+)
+@_scientific_method(
+    "uncertis.logarithmic_opinion_pool", operation="stats.inference.opinion_pool"
 )
 def logarithmic_opinion_pool(
     laws: Sequence[Any],
@@ -2352,7 +2376,13 @@ class CookeResult:
 
 @_equation("EQ-INF-ELICIT-005")
 @_source("REF-COOKE-1991", where=None, relation="background")
-@_source("REF-HANEA-NANE-2021", where="Section 3.2.1, Eq. 1", relation="background")
+@_source(
+    "REF-HANEA-NANE-2021",
+    where="Section 3.2.1, Eq. 1",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (repository.tudelft.nl).",
+)
 @_scientific_method(
     "uncertis.cooke_bin_probabilities", operation="stats.elicitation.bin_probabilities"
 )
@@ -2426,7 +2456,19 @@ def _check_rows(
     ),
 )
 @_source("REF-COOKE-1991", where=None, relation="background")
-@_source("REF-HANEA-NANE-2021", where="Section 3.2.1", relation="background")
+@_source(
+    "REF-HANEA-NANE-2021",
+    where="Section 3.2.1, Eq. (1)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Locator read in the archived open-access copy (repository.tudelft.nl). "
+        "Earlier locator: Section 3.2.1."
+    ),
+)
+@_scientific_method(
+    "uncertis.cooke_calibration", operation="stats.inference.expert_calibration_score"
+)
 def cooke_calibration(
     quantiles: Sequence[Sequence[float]],
     realizations: Sequence[float],
@@ -2459,7 +2501,7 @@ def cooke_calibration(
         [EQ-INF-ELICIT-005].
 
     References:
-        [REF-COOKE-1991], [REF-HANEA-NANE-2021, Section 3.2.1],
+        [REF-COOKE-1991], [REF-HANEA-NANE-2021, Section 3.2.1, Eq. (1)],
         [REF-CASELLA-BERGER-2002, Section 10.3].
 
     """
@@ -2502,7 +2544,13 @@ def _background(background: str) -> Background:
 
 @_equation("EQ-INF-ELICIT-006")
 @_source("REF-COOKE-1991", where=None, relation="background")
-@_source("REF-HANEA-NANE-2021", where="Section 3.1", relation="background")
+@_source(
+    "REF-HANEA-NANE-2021",
+    where="Section 3.1",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (repository.tudelft.nl).",
+)
 def _fraction(
     background: Background, a: float, b: float, lower: float, upper: float
 ) -> float:
@@ -2522,7 +2570,13 @@ def _fraction(
 
 @_equation("EQ-INF-ELICIT-006")
 @_source("REF-COOKE-1991", where=None, relation="background")
-@_source("REF-HANEA-NANE-2021", where="Section 3.1", relation="background")
+@_source(
+    "REF-HANEA-NANE-2021",
+    where="Section 3.1",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (repository.tudelft.nl).",
+)
 @_scientific_method(
     "uncertis.cooke_intrinsic_ranges", operation="stats.elicitation.intrinsic_range"
 )
@@ -2616,7 +2670,16 @@ def cooke_intrinsic_ranges(
 
 @_equation("EQ-INF-ELICIT-006")
 @_source("REF-COOKE-1991", where=None, relation="background")
-@_source("REF-HANEA-NANE-2021", where="Section 3.1", relation="background")
+@_source(
+    "REF-HANEA-NANE-2021",
+    where="Section 3.2.2, Eq. (2)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Locator read in the archived open-access copy (repository.tudelft.nl). "
+        "Earlier locator: Section 3.1."
+    ),
+)
 def _item_information(
     row: tuple[float, ...],
     bounds: tuple[float, float],
@@ -2649,7 +2712,19 @@ def _item_information(
 
 @_equation("EQ-INF-ELICIT-006")
 @_source("REF-COOKE-1991", where=None, relation="background")
-@_source("REF-HANEA-NANE-2021", where="Section 3.1", relation="background")
+@_source(
+    "REF-HANEA-NANE-2021",
+    where="Section 3.2.2, Eq. (2)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Locator read in the archived open-access copy (repository.tudelft.nl). "
+        "Earlier locator: Section 3.1."
+    ),
+)
+@_scientific_method(
+    "uncertis.cooke_information", operation="stats.inference.expert_information_score"
+)
 def cooke_information(
     quantiles: Sequence[Sequence[float]],
     ranges: Sequence[tuple[float, float]],
@@ -2703,7 +2778,16 @@ def cooke_information(
 
 @_equation("EQ-INF-ELICIT-007")
 @_source("REF-COOKE-1991", where=None, relation="background")
-@_source("REF-HANEA-NANE-2021", where="Sections 3.3, 4 and 4.1", relation="background")
+@_source(
+    "REF-HANEA-NANE-2021",
+    where="Section 3.3, Eq. (3)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Locator read in the archived open-access copy (repository.tudelft.nl). "
+        "Earlier locator: Sections 3.3, 4 and 4.1."
+    ),
+)
 @_scientific_method(
     "uncertis.cooke_weights", operation="stats.elicitation.performance_weights"
 )
@@ -2832,7 +2916,13 @@ def _decision_maker_item(
 
 @_equation("EQ-INF-ELICIT-007")
 @_source("REF-COOKE-1991", where=None, relation="background")
-@_source("REF-HANEA-NANE-2021", where="Sections 3.3, 4 and 4.1", relation="background")
+@_source(
+    "REF-HANEA-NANE-2021",
+    where="Sections 3.3, 4 and 4.1",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (repository.tudelft.nl).",
+)
 def _decision_maker_score(
     weights: Sequence[float],
     expert_rows: Sequence[Sequence[tuple[float, ...]]],
@@ -2884,6 +2974,10 @@ def _decision_maker_score(
         "calibration, information score and global-weight aggregation "
         "procedure."
     ),
+)
+@_scientific_method(
+    "uncertis.cooke_classical_model",
+    operation="stats.inference.weighted_expert_pooling",
 )
 def cooke_classical_model(
     expert_quantiles: Sequence[Sequence[Sequence[float]]],
@@ -3161,7 +3255,13 @@ class _LogUniformBin:
 
 @_equation("EQ-INF-ELICIT-007")
 @_source("REF-COOKE-1991", where=None, relation="background")
-@_source("REF-HANEA-NANE-2021", where="Sections 3.3, 4 and 4.1", relation="background")
+@_source(
+    "REF-HANEA-NANE-2021",
+    where="Sections 3.3, 4 and 4.1",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (repository.tudelft.nl).",
+)
 @_scientific_method(
     "uncertis.cooke_decision_maker_law",
     operation="stats.elicitation.decision_maker_law",

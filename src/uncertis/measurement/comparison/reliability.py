@@ -250,6 +250,10 @@ def _f_quantile(probability: float, d1: float, d2: float) -> float:
 @_equation("EQ-MEAS-REL-002")
 @_source("REF-MCGRAW-WONG-1996", where=None, relation="background")
 @_source("REF-SHROUT-FLEISS-1979", where=None, relation="background")
+@_scientific_method(
+    "uncertis.intraclass_correlations",
+    operation="measurement.reliability.interrater_agreement",
+)
 def intraclass_correlations(
     ratings: Sequence[Sequence[float]], *, level: float = 0.95
 ) -> IntraclassCorrelations:
@@ -466,6 +470,9 @@ def standard_error_of_measurement(sd: float, reliability: float) -> float:
 
 @_equation("EQ-MEAS-REL-003")
 @_source("REF-CRONBACH-1951", where=None, relation="background")
+@_scientific_method(
+    "uncertis.cronbach_alpha", operation="measurement.reliability.internal_consistency"
+)
 def cronbach_alpha(items: Sequence[Sequence[float]]) -> float:
     """Return Cronbach's alpha of a subjects-by-items matrix.
 
@@ -600,6 +607,9 @@ def _disagreement_weights(
 @_equation("EQ-MEAS-REL-004")
 @_source("REF-COHEN-1960", where=None, relation="background")
 @_source("REF-COHEN-1968", where=None, relation="background")
+@_scientific_method(
+    "uncertis.cohen_kappa", operation="measurement.reliability.interrater_agreement"
+)
 def cohen_kappa(
     table: Sequence[Sequence[float]],
     *,
@@ -820,6 +830,10 @@ class KrippendorffAlpha:
 
 @_equation("EQ-MEAS-REL-006")
 @_source("REF-KRIPPENDORFF-2018", where=None, relation="background")
+@_scientific_method(
+    "uncertis.krippendorff_alpha",
+    operation="measurement.reliability.interrater_agreement",
+)
 def krippendorff_alpha(
     data: Sequence[Sequence[Hashable | None]],
     level: Literal["nominal", "ordinal", "interval", "ratio"] = "nominal",
@@ -970,6 +984,10 @@ class GeneralizabilityStudy:
     @_source(
         "REF-CRONBACH-GLESER-NANDA-RAJARATNAM-1972", where=None, relation="background"
     )
+    @_scientific_method(
+        "uncertis.generalizability_study.d_study",
+        operation="measurement.reliability.decision_study",
+    )
     def d_study(self, n_prime: float) -> DStudy:
         """Evaluate the coefficients for ``n_prime`` conditions of the facet.
 
@@ -1003,6 +1021,9 @@ class GeneralizabilityStudy:
         absolute = (sr + se) / n
         if sp + absolute == 0.0:
             raise ValueError("all variance components are zero")
+        if sp + relative == 0.0:
+            # Only the facet variance is positive: Erho^2 is 0/0.
+            raise ValueError("the relative-error coefficient is undefined")
         return DStudy(n, relative, absolute, sp / (sp + relative), sp / (sp + absolute))
 
     @_equation("EQ-MEAS-REL-007")

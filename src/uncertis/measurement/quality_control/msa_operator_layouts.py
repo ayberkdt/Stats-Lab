@@ -360,6 +360,10 @@ def _loglik(cells: _Cells, var: Sequence[float]) -> float:
 
 @_equation("EQ-MEAS-MSA-060")
 @_source("REF-PATTERSON-THOMPSON-1971", where=None, relation="background")
+@_scientific_method(
+    "uncertis.unbalanced_operator_restricted_loglik",
+    operation="stats.likelihood.restricted_loglik",
+)
 def unbalanced_operator_restricted_loglik(
     y: Sequence[Sequence[Sequence[float]]], variances: Sequence[float]
 ) -> float:
@@ -491,6 +495,10 @@ def _score_information(cells: _Cells, var: Sequence[float]) -> tuple[list[float]
 
 @_equation("EQ-MEAS-MSA-061")
 @_source("REF-PATTERSON-THOMPSON-1971", where=None, relation="background")
+@_scientific_method(
+    "uncertis.unbalanced_operator_score_information",
+    operation="stats.likelihood.score_information",
+)
 def unbalanced_operator_score_information(
     y: Sequence[Sequence[Sequence[float]]], variances: Sequence[float]
 ) -> tuple[list[float], list[list[float]]]:
@@ -739,6 +747,10 @@ class UnbalancedOperatorRemlFit:
 @_equation("EQ-MEAS-MSA-060")
 @_equation("EQ-MEAS-MSA-061")
 @_source("REF-PATTERSON-THOMPSON-1971", where=None, relation="background")
+@_scientific_method(
+    "uncertis.fit_unbalanced_operator_reml",
+    operation="measurement.gauge.variance_component_fit",
+)
 def fit_unbalanced_operator_reml(
     y: Sequence[Sequence[Sequence[float]]],
     *,
@@ -1051,6 +1063,10 @@ class UnbalancedOperatorAnova:
 
 @_equation("EQ-MEAS-MSA-062")
 @_source("REF-SEARLE-CASELLA-MCCULLOCH-1992", where=None, relation="background")
+@_scientific_method(
+    "uncertis.unbalanced_operator_anova",
+    operation="measurement.gauge.variance_component_anova",
+)
 def unbalanced_operator_anova(
     y: Sequence[Sequence[Sequence[float]]], *, include_interaction: bool = True
 ) -> UnbalancedOperatorAnova:
@@ -1399,6 +1415,10 @@ def _stage_constants(sizes: Sequence[int]) -> tuple[list[int], list[int]]:
 
 @_equation("EQ-MEAS-MSA-063")
 @_source("REF-SEARLE-CASELLA-MCCULLOCH-1992", where=None, relation="background")
+@_scientific_method(
+    "uncertis.multistage_expected_mean_squares",
+    operation="measurement.gauge.expected_mean_squares",
+)
 def multistage_expected_mean_squares(
     sizes: Sequence[int], variances: Sequence[float]
 ) -> list[float]:
@@ -1640,6 +1660,10 @@ class MultiStageNestedStudy:
 @_equation("EQ-MEAS-MSA-063")
 @_equation("EQ-MEAS-MSA-064")
 @_source("REF-SEARLE-CASELLA-MCCULLOCH-1992", where=None, relation="background")
+@_scientific_method(
+    "uncertis.multistage_nested_study",
+    operation="measurement.gauge.variance_component_anova",
+)
 def multistage_nested_study(
     y: Sequence[Any], *, names: Sequence[str] | None = None
 ) -> MultiStageNestedStudy:

@@ -354,6 +354,9 @@ def convert_scale(
 @_equation("EQ-MEAS-TIME-001")
 @_equation("EQ-MEAS-TIME-002")
 @_equation("EQ-MEAS-TIME-003")
+@_scientific_method(
+    "uncertis.elapsed_converted", operation="measurement.time.elapsed_time"
+)
 def elapsed_converted(
     later: TimeStamp,
     earlier: TimeStamp,
@@ -542,6 +545,9 @@ def _combine(left: FramedVector, right: FramedVector, sign: float) -> FramedVect
 
 
 @_equation("EQ-MEAS-TIME-004")
+@_scientific_method(
+    "uncertis.add_framed", operation="measurement.frames.framed_vector_combination"
+)
 def add_framed(left: FramedVector, right: FramedVector) -> FramedVector:
     """Add two vectors of the same frame and unit, independent errors assumed.
 
@@ -563,6 +569,9 @@ def add_framed(left: FramedVector, right: FramedVector) -> FramedVector:
 
 
 @_equation("EQ-MEAS-TIME-004")
+@_scientific_method(
+    "uncertis.subtract_framed", operation="measurement.frames.framed_vector_combination"
+)
 def subtract_framed(left: FramedVector, right: FramedVector) -> FramedVector:
     """Subtract two vectors of the same frame and unit, independent errors.
 

@@ -297,6 +297,10 @@ def _prepare(
 
 
 @_equation("EQ-MEAS-CAL-050")
+@_scientific_method(
+    "uncertis.eiv_replicate_log_joint",
+    operation="measurement.calibration.eiv_replicate_log_posterior",
+)
 def eiv_replicate_log_joint(
     x_readings: Sequence[Sequence[float]],
     z_readings: Sequence[Sequence[float]],
@@ -474,6 +478,10 @@ def _replicate_law(
 
 @_equation("EQ-MEAS-CAL-032")
 @_equation("EQ-MEAS-CAL-050")
+@_scientific_method(
+    "uncertis.eiv_replicate_full_conditional",
+    operation="measurement.calibration.eiv_replicate_conditional_law",
+)
 def eiv_replicate_full_conditional(
     x_readings: Sequence[Sequence[float]],
     z_readings: Sequence[Sequence[float]],
@@ -890,6 +898,10 @@ class EivReplicateCoverageStudy:
 
 @_equation("EQ-MEAS-CAL-050")
 @_equation("EQ-MEAS-CAL-051")
+@_scientific_method(
+    "uncertis.eiv_replicate_coverage_study",
+    operation="measurement.calibration.eiv_replicate_coverage",
+)
 def eiv_replicate_coverage_study(
     n: int,
     *,
@@ -1040,6 +1052,10 @@ def _nonnegative(u: Sequence[float] | float, n: int, name: str) -> tuple[float, 
 
 @_equation("EQ-MEAS-CAL-052")
 @_equation("EQ-MEAS-CAL-053")
+@_scientific_method(
+    "uncertis.uncertain_reference_log_likelihood",
+    operation="measurement.calibration.line_log_likelihood",
+)
 def uncertain_reference_log_likelihood(
     x: Sequence[float],
     z: Sequence[float],
@@ -1555,6 +1571,10 @@ def _share(count: int, total: int) -> tuple[float, float]:
 @_equation("EQ-MEAS-CAL-052")
 @_equation("EQ-MEAS-CAL-053")
 @_equation("EQ-MEAS-CAL-054")
+@_scientific_method(
+    "uncertis.uncertain_reference_study",
+    operation="measurement.calibration.line_coverage_study",
+)
 def uncertain_reference_study(
     x: Sequence[float],
     *,
@@ -1835,6 +1855,10 @@ class SharedReferenceStudy:
 
 @_equation("EQ-MEAS-CAL-053")
 @_equation("EQ-MEAS-CAL-054")
+@_scientific_method(
+    "uncertis.shared_reference_study",
+    operation="measurement.calibration.consensus_coverage_study",
+)
 def shared_reference_study(
     u: Sequence[float],
     *,

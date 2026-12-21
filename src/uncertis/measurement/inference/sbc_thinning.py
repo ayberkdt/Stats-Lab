@@ -77,7 +77,13 @@ class ThinningRule:
 
 
 @_equation("EQ-MEAS-FUS-042")
-@_source("REF-TALTS-ETAL-2018", where="Section 5.1", relation="background")
+@_source(
+    "REF-TALTS-ETAL-2018",
+    where="Section 5.1",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def _min_quantile_ess(chain: Sequence[float], quantiles: int) -> float:
     """Return the smallest effective sample size of the quantile indicators.
 
@@ -216,6 +222,9 @@ def thin_chain(
         "Gives generation, thinning and truncation by ESS. Deterministic "
         "restart and the library's stride selection are implementation choices."
     ),
+)
+@_scientific_method(
+    "uncertis.thinned_posterior_sampler", operation="stats.sampling.thinned_draws"
 )
 def thinned_posterior_sampler(
     chain_sampler: Callable[[object, RandomStream, int], Sequence[Sequence[float]]],

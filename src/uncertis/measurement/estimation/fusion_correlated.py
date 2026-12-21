@@ -538,6 +538,10 @@ def _loglik(blocks: Sequence[_Block], x: Vector, dof: float, scale: float) -> fl
 
 
 @_equation("EQ-MEAS-FUS-045")
+@_scientific_method(
+    "uncertis.cholesky_t_log_likelihood",
+    operation="measurement.fusion.student_t_location",
+)
 def cholesky_t_log_likelihood(
     measurements: Sequence[Sequence[float]],
     covariances: Sequence[Sequence[Sequence[float]]] | Sequence[Sequence[float]],
@@ -586,6 +590,9 @@ def cholesky_t_log_likelihood(
 @_equation("EQ-MEAS-FUS-045")
 @_source("REF-DEMPSTER-LAIRD-RUBIN-1977", where=None, relation="background")
 @_source("REF-LANGE-LITTLE-TAYLOR-1989", where=None, relation="background")
+@_scientific_method(
+    "uncertis.cholesky_t_fusion", operation="measurement.fusion.student_t_location"
+)
 def cholesky_t_fusion(
     measurements: Sequence[Sequence[float]],
     covariances: Sequence[Sequence[Sequence[float]]] | Sequence[Sequence[float]],
