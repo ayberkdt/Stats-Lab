@@ -760,8 +760,10 @@ def bootstrap_effect(
     """Bootstrap an ATE estimator by resampling whole units with replacement.
 
     Every replicate refits the propensity and outcome models, so the interval
-    reflects their estimation. Positivity warnings inside replicates are
-    suppressed; the original-sample fit still emits them.
+    reflects their estimation. Positivity warnings are suppressed in every
+    fit, the original-sample estimate included, since :func:`bootstrap`
+    computes that estimate through the same wrapper; call the estimator
+    directly to see them.
 
     Args:
         covariates: ``n x k`` covariates.
