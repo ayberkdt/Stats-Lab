@@ -91,8 +91,8 @@ require:
 | pilot | 7 | — | a person: conditions, claims and evidence |
 | drafted | 3,916 | `model_reviewed` | a second model, against the source and the tests |
 
-Every drafted contract has `lifecycle: experimental`. Of the claims, 4,267
-are `independent_numerical_test`, 4,834 `code_test`, 14
+Every drafted contract has `lifecycle: experimental`. Of the claims, 4,263
+are `independent_numerical_test`, 4,848 `code_test`, 4
 `convergence_study` and 1 `formal_proof`.
 
 ### How the drafts were made
