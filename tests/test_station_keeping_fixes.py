@@ -3,12 +3,17 @@
 from __future__ import annotations
 
 import sys
+import unittest
 from pathlib import Path
 
 import pytest
 
-np = pytest.importorskip("numpy")
-pytest.importorskip("scipy")
+# CI collects with unittest, which reports the skip of pytest.importorskip as an error.
+try:
+    import numpy as np
+    import scipy  # noqa: F401
+except ImportError as error:
+    raise unittest.SkipTest(f"needs NumPy and SciPy: {error}") from error
 
 BENCHMARKS = Path(__file__).resolve().parents[1] / "benchmarks"
 

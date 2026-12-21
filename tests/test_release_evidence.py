@@ -1237,6 +1237,8 @@ class ManifestTests(unittest.TestCase):
         for record in self.manifest["benchmark_results"]:
             path = ROOT / record["file"]
             data = json.loads(path.read_text(encoding="utf-8"))
+            if not isinstance(data, dict):  # a bare list of rows records nothing
+                data = {}
             for key in ("python", "platform"):
                 holders = [
                     holder[key]
