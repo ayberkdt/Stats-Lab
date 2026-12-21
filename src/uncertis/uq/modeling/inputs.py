@@ -89,9 +89,9 @@ _UPPER_CLAMP = 1.0 - 2.0**-53
     relation="background",
 )
 def _checked_vector(values: Iterable[object], name: str) -> Vector:
-    """Return.
+    """Return ``values`` as a vector, with a fast path.
 
-    Func:`~uncertis.numerics.linalg.as_vector` of ``values`` with a fast path.
+    The slow path is :func:`~uncertis.numerics.linalg.as_vector`.
 
     A vector whose entries are all exactly of type ``float`` and finite is
     returned as the tuple of its entries, which is what the validator returns

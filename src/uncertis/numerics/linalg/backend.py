@@ -640,9 +640,9 @@ class _PythonCholesky:
     @_equation("EQ-LINALG-003")
     @_source("REF-GOLUB-VANLOAN-2013", where="Section 3.1", relation="background")
     def solve(self, right_hand_side: Vector) -> Vector:
-        """Return ``(L L')^-1 b`` through.
+        """Return ``(L L')^-1 b``.
 
-        Func:`uncertis.numerics.linalg.cholesky_solve`.
+        Delegates to :func:`uncertis.numerics.linalg.cholesky_solve`.
 
         References:
             [EQ-LINALG-002], [EQ-LINALG-003], [REF-GOLUB-VANLOAN-2013, Section 3.1].

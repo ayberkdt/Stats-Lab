@@ -1210,9 +1210,9 @@ def preconditioned_cg(
     assume_spd: bool = False,
     **options: object,
 ) -> KrylovResult:
-    """Run.
+    """Run conjugate gradient with a declared SPD preconditioner ``M``.
 
-    Func:`~uncertis.numerics.linalg.conjugate_gradient` with a declared SPD ``M``.
+    Delegates to :func:`~uncertis.numerics.linalg.conjugate_gradient`.
 
     Args:
         operator: Symmetric positive-definite operator.
