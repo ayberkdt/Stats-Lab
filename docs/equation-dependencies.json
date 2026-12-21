@@ -295,6 +295,26 @@
         "relation": "registry_reference"
       }
     ],
+    "EQ-AERO-AVOID-002": [
+      {
+        "certain": true,
+        "equation": "EQ-AERO-AVOID-001",
+        "register": [
+          "Domain"
+        ],
+        "relation": "registry_reference"
+      }
+    ],
+    "EQ-AERO-AVOID-003": [
+      {
+        "certain": true,
+        "equation": "EQ-AERO-AVOID-001",
+        "register": [
+          "Domain"
+        ],
+        "relation": "registry_reference"
+      }
+    ],
     "EQ-AERO-BUCK-005": [
       {
         "certain": true,
@@ -563,6 +583,35 @@
       {
         "certain": false,
         "equation": "EQ-AERO-ENTRY-001",
+        "register": [
+          "Meaning"
+        ],
+        "relation": "registry_mention"
+      }
+    ],
+    "EQ-AERO-HOVER-001": [
+      {
+        "certain": true,
+        "equation": "EQ-AERO-RELEQ-001",
+        "register": [
+          "Domain"
+        ],
+        "relation": "registry_reference"
+      }
+    ],
+    "EQ-AERO-HOVER-002": [
+      {
+        "certain": true,
+        "equation": "EQ-AERO-HOVER-001",
+        "register": [
+          "Domain",
+          "Meaning"
+        ],
+        "relation": "registry_reference"
+      },
+      {
+        "certain": false,
+        "equation": "EQ-AERO-RELEQ-002",
         "register": [
           "Meaning"
         ],
@@ -966,6 +1015,24 @@
         "relation": "registry_reference"
       }
     ],
+    "EQ-AERO-SKFLOOR-003": [
+      {
+        "certain": true,
+        "equation": "EQ-AERO-CORR-002",
+        "register": [
+          "Source"
+        ],
+        "relation": "registry_reference"
+      },
+      {
+        "certain": true,
+        "equation": "EQ-AERO-SKFLOOR-002",
+        "register": [
+          "Domain"
+        ],
+        "relation": "registry_reference"
+      }
+    ],
     "EQ-AERO-SRM-001": [
       {
         "certain": false,
@@ -1034,6 +1101,36 @@
         "code_witnesses": 1,
         "equation": "EQ-AERO-SRM-006",
         "relation": "uses_result"
+      }
+    ],
+    "EQ-AERO-VHOLD-001": [
+      {
+        "certain": true,
+        "equation": "EQ-AERO-HOVER-001",
+        "register": [
+          "Domain"
+        ],
+        "relation": "registry_reference"
+      }
+    ],
+    "EQ-AERO-VHOLD-002": [
+      {
+        "certain": true,
+        "equation": "EQ-AERO-VHOLD-001",
+        "register": [
+          "Domain"
+        ],
+        "relation": "registry_reference"
+      }
+    ],
+    "EQ-AERO-VTARGET-002": [
+      {
+        "certain": true,
+        "equation": "EQ-AERO-VTARGET-001",
+        "register": [
+          "Domain"
+        ],
+        "relation": "registry_reference"
       }
     ],
     "EQ-AERO-WIND-003": [

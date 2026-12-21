@@ -34422,6 +34422,33 @@ Inputs `theta = (h_b, gamma_b, V_b, s_h, rho_pop, s_T[mat], s_L[mat], s_eps[mat]
 - Code: `engineering.aerospace.station_keeping_floor.scheduled_correction_rate`.
 - Source: derived here from the variance of a linear process; compare [EQ-AERO-CORR-002].
 
+### EQ-AERO-SKBOUND-001 — Bounds of the fuel along a periodic orbit
+
+`(1/P) int_0^inf sum_j max(b L_j(m) - V, 0) dm <= f <= (1/P) int_0^P b s^2 / (sqrt(2 h) C) dt`, `h' = 2 l h - s^2`
+
+- Domain: `dz = l z dt + s dW + c dU` with coefficients of period `P` and a positive integral of `l`; `h` the positive periodic solution; `C(t) = sup_{u >= t} c(u) exp(-int_t^u l)`; `b = 0.92414`, `V = 0.60763`; rules with `E|z_T| / T -> 0`.
+- Meaning: `f` is the least mean velocity change per unit time. `L_j(m)` are the lengths, on the clock `s^2 / (2 h) dt`, of the intervals where `sqrt(2 h) / C > m`; where this holds everywhere the term is `b` times the whole length. The upper bound is attained by corrections to `|z| = b sqrt(2 h)`, each made at the later time of largest effect. The ratio of the bounds is below 2.92.
+- Code: `engineering.aerospace.station_keeping_bounds.orbit_correction_bounds`.
+- Source: derived in ADR-0609; the normal form and the inequalities are proved in Lean (`scaled_mode`, `clock_total`, `dual_ge`, `envelope_lag`, `envelope_bounds`); the steps by Ito's formula and the deferral are written arguments. Not found in the sources read (literature verification incomplete).
+
+### EQ-AERO-SKBOUND-002 — Least fuel for a given accuracy
+
+`f = s sqrt(l) / (2 c D(a))`, `E z^2 = (s^2 / l) (a / (2 D(a)) - 1/2)`, `0 < a <= b`
+
+- Domain: constant `l, s, c > 0`; `D` the Dawson function, `b` the root of `2 b D(b) = 1`; band `a s / sqrt(l)`.
+- Meaning: no rule with the same or a smaller mean square of the deviation needs less than `f`. For small bands `E z^2 = band^2 / 3`.
+- Code: `engineering.aerospace.station_keeping_bounds.accurate_correction_rate`.
+- Source: derived in ADR-0610; the inequalities are proved in Lean (`cost_slope`, `slope_mem`, `outside`, `front`). Compare [REF-ALVAREZ-2018].
+
+### EQ-AERO-SKBOUND-003 — Least fuel for a growing oscillation
+
+`f = (R + 1 / (2 R)) s sqrt(l) / c = 1.56697 s sqrt(l) / c`, `exp(R^2) = 1 + 2 R^2`, radius `R s / sqrt(l) = 1.12091 s / sqrt(l)`
+
+- Domain: `dz = (l + i w) z dt + s dW + c dU` with complex `z`, `U` and `W`, independent parts of `W`; `l, s, c > 0`, any real `w`.
+- Meaning: the least mean velocity change per unit time and the disc to whose edge the deviation is corrected towards zero.
+- Code: `engineering.aerospace.station_keeping_bounds.spiral_correction_rate`.
+- Source: derived in ADR-0610; the inequalities are proved in Lean (`radial_generator`, `slope_le`, `outside_ge`).
+
 ## Observation models and covariance protocols (ADR-0146)
 
 ### EQ-MEAS-OBS-001 — Low-rank-plus-diagonal covariance, product and diagonal

@@ -6939,6 +6939,23 @@
       "title": "Analytic Steady-State Accuracy Solutions for Two Common Spacecraft Attitude Estimators",
       "year": 1978
     },
+    "REF-FARRES-ETAL-2022": {
+      "authors": "Ariadna Farrés, Chen Gao, Josep J. Masdemont, Gerard Gómez, David C. Folta, and Cassandra Webster",
+      "bibliographic_check": {
+        "checked_at": "2026-12-21",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 10033,
+      "identifiers": {
+        "doi": "10.2514/1.G006014",
+        "url": "https://ntrs.nasa.gov/citations/20220005226"
+      },
+      "kind": "article",
+      "open_access": null,
+      "title": "Geometrical analysis of station-keeping strategies about libration point orbits",
+      "year": 2022
+    },
     "REF-FASEL-ETAL-2022": {
       "authors": "Urban Fasel, J. Nathan Kutz, Bingni W. Brunton, and Steven L. Brunton",
       "bibliographic_check": {
@@ -12965,6 +12982,31 @@
       "open_access": "closed",
       "title": "Cross-Entropy-Based Adaptive Importance Sampling Using Gaussian Mixture",
       "year": 2013
+    },
+    "REF-KURTZ-STOCKBRIDGE-2017": {
+      "authors": "Thomas G. Kurtz and Richard H. Stockbridge",
+      "bibliographic_check": {
+        "checked_at": "2026-12-21",
+        "source": "export.arxiv.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 10016,
+      "copy": {
+        "found_by": "bibliography_arxiv",
+        "host": "arxiv.org",
+        "license": null,
+        "provider": "arXiv",
+        "url": "https://arxiv.org/pdf/1707.09209",
+        "version": "preprint"
+      },
+      "file": "pdf/kurtz-stockbridge-2017.pdf",
+      "identifiers": {
+        "arxiv": "1707.09209"
+      },
+      "kind": "article",
+      "open_access": null,
+      "title": "Linear programming formulations of singular stochastic control problems: time-homogeneous problems",
+      "year": 2017
     },
     "REF-KUZNETSOVA-ETAL-2017": {
       "authors": "Alexandra Kuznetsova, Per B. Brockhoff, and Rune H. B. Christensen",
@@ -20997,6 +21039,22 @@
       "open_access": "closed",
       "title": "An Algorithm for Optimal Designs on a Design Space",
       "year": 1978
+    },
+    "REF-SIMO-ETAL-1987": {
+      "authors": "C. Simó, G. Gómez, J. Llibre, R. Martínez, and J. Rodríguez",
+      "bibliographic_check": {
+        "checked_at": "2026-12-21",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 10025,
+      "identifiers": {
+        "doi": "10.1016/0094-5765(87)90175-5"
+      },
+      "kind": "article",
+      "open_access": "closed",
+      "title": "On the optimal station keeping control of halo orbits",
+      "year": 1987
     },
     "REF-SIMON-2006": {
       "authors": "Dan Simon",

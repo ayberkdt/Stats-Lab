@@ -248,6 +248,7 @@
    "NozzleFlowWarning": {"kind": "class", "signature": "unavailable", "stability": "experimental"},
    "NpshBudget": {"kind": "class", "signature": "(pressure_head, column_head, loss_head, vapour_head, npsh_available, flag)", "stability": "experimental"},
    "OperatingPoint": {"kind": "class", "signature": "(threshold, false_alarm_runs, exposure_steps, arl0_estimate, detection_probability, early_alarms, mean_delay_steps, delays)", "stability": "experimental"},
+   "OrbitCorrectionBounds": {"kind": "class", "signature": "(floor, ceiling, band, wait)", "stability": "experimental"},
    "OrbitalElements": {"kind": "class", "signature": "(specific_energy, angular_momentum, semi_major_axis, eccentricity, perigee_radius, apogee_radius, perigee_altitude, apogee_altitude, bound)", "stability": "experimental"},
    "PNPDistribution": {"kind": "class", "signature": "(samples, mean_pnp, mean_pnp_standard_error, std_pnp, pnp_at_mean_inputs, pnp_at_median_inputs, jensen_gap, pnp_at_mean_n, poisson_jensen_gap, level, expected_penetrations_quantile, pnp_lower, requirement, probability_below_requirement, pnp_sorted)", "stability": "experimental"},
    "POINTING_SOURCES": {"kind": "constant", "stability": "experimental", "type": "tuple"},
@@ -308,6 +309,7 @@
    "WindExtremeStudy": {"kind": "class", "signature": "(samples, mean, quantiles, threshold, exceedances, gpd_sigma, gpd_xi, gpd_converged, gpd_probability, gev_block_size, gev_xi, gev_probability, empirical_probability, limit)", "stability": "experimental"},
    "WindLoadHistory": {"kind": "class", "signature": "(times, altitudes, speeds, winds, relative_speeds, angles_of_attack, dynamic_pressures, q_alpha, max_dynamic_pressure, altitude_of_max_q, max_q_alpha, altitude_of_max_q_alpha, time_of_max_q_alpha, evaluated_points)", "stability": "experimental"},
    "WindReliabilityStudy": {"kind": "class", "signature": "(form_probability, form_beta, form_converged, subset_probability, subset_cov_upper, subset_converged, mc_probability, mc_standard_error, mc_samples, evaluations)", "stability": "experimental"},
+   "accurate_correction_rate": {"kind": "function", "signature": "(growth_rate, intensity, *, response, deviation)", "stability": "experimental"},
    "acoustic_mode_guess": {"kind": "function", "signature": "(config, mode)", "stability": "experimental"},
    "adiabatic_wall_temperature": {"kind": "function", "signature": "(gas, mach)", "stability": "experimental"},
    "allan_model_variance": {"kind": "function", "signature": "(sigma_v, sigma_u, dt, cluster_size)", "stability": "experimental"},
@@ -439,6 +441,7 @@
    "one_axis_position_gain": {"kind": "function", "signature": "(force_jacobian, spin, decay_rate)", "stability": "experimental"},
    "operating_characteristic": {"kind": "function", "signature": "(tests, allowed_failures, reliabilities)", "stability": "experimental"},
    "optimal_correction_interval": {"kind": "function", "signature": "(growth_rate, noise)", "stability": "experimental"},
+   "orbit_correction_bounds": {"kind": "function", "signature": "(durations, growth_rates, intensities, responses, *, steps=8)", "stability": "experimental"},
    "orbital_cubature_transform": {"kind": "function", "signature": "(propagate, mean, covariance, *, mu=398600.4418, line_points=15, complement_degree=3)", "stability": "experimental"},
    "orbital_elements": {"kind": "function", "signature": "(altitude, speed, flight_path_angle)", "stability": "experimental"},
    "orbital_lifetime_model": {"kind": "function", "signature": "(thermosphere, deadline_years, *, initial_altitude, drag_coefficient, area_to_mass, attitude_factor=1.0, solar_phase=0.0, solar_amplitude=0.4, density_factor=1.0, solar_mean=1.0, solar_period_years=11.0, noise_sigma=0.0, noise_knots=0, horizon_years=None, reentry_altitude=120000.0, eccentricity=0.0, altitude_fraction=0.05, name='orbital-lifetime', on_failure='raise')", "stability": "experimental"},
@@ -497,6 +500,7 @@
    "sp8007_design_thickness": {"kind": "function", "signature": "(applied_load, youngs_modulus, radius, poisson_ratio=0.33, *, safety_factor=1.0)", "stability": "experimental"},
    "specific_energy": {"kind": "function", "signature": "(altitude, speed)", "stability": "experimental"},
    "sphere_fragment": {"kind": "function", "signature": "(name, material, mass, diameter, *, drag_coefficient=1.0, heating_shape_factor=1.0, count=1)", "stability": "experimental"},
+   "spiral_correction_rate": {"kind": "function", "signature": "(growth_rate, intensity, *, response)", "stability": "experimental"},
    "stage_from_engine": {"kind": "function", "signature": "(performance, *, exit_area, dry_mass, propellant_mass, reference_area, engines=1, coast_after=0.0)", "stability": "experimental"},
    "static_lifetime": {"kind": "function", "signature": "(initial_altitude, ballistic, thermosphere, activity=None, *, reentry_altitude=120000.0, density_factor=1.0)", "stability": "experimental"},
    "station_profile": {"kind": "function", "signature": "(contour, gamma, count=81)", "stability": "experimental"},
@@ -7239,6 +7243,6 @@
    "source_inverse_problem": {"kind": "function", "signature": "(likelihood, graph, data, *, prior_mean, prior_sd, mean_model_id=None, data_transformation_id=None)", "stability": "provisional"}
   }
  },
- "public_names": 7156,
+ "public_names": 7160,
  "schema": 1
 }

@@ -45,6 +45,9 @@ import StatsLabFormal.HoverGain
 import StatsLabFormal.VelocityHold
 import StatsLabFormal.VelocityTargeting
 import StatsLabFormal.StationKeepingFloor
+import StatsLabFormal.StationKeepingOrbit
+import StatsLabFormal.StationKeepingPareto
+import StatsLabFormal.StationKeepingSpiral
 
 #print axioms StatsLab.Cubature.plane21_exact
 #print axioms StatsLab.Cubature.T6.exact
@@ -330,3 +333,27 @@ import StatsLabFormal.StationKeepingFloor
 #print axioms StatsLab.StationKeepingFloor.error_fixed
 #print axioms StatsLab.StationKeepingFloor.measured_fixed
 #print axioms StatsLab.StationKeepingFloor.velocity_of_mode
+#print axioms StatsLab.StationKeepingOrbit.hasDerivAt_size
+#print axioms StatsLab.StationKeepingOrbit.size_period
+#print axioms StatsLab.StationKeepingOrbit.size_pos
+#print axioms StatsLab.StationKeepingOrbit.scaled_mode
+#print axioms StatsLab.StationKeepingOrbit.clock_total
+#print axioms StatsLab.StationKeepingOrbit.edge_unique
+#print axioms StatsLab.StationKeepingOrbit.hasDerivAt_slope_edge
+#print axioms StatsLab.StationKeepingOrbit.dual_ge
+#print axioms StatsLab.StationKeepingOrbit.universal
+#print axioms StatsLab.StationKeepingOrbit.envelope_ge
+#print axioms StatsLab.StationKeepingOrbit.envelope_least
+#print axioms StatsLab.StationKeepingOrbit.envelope_lag
+#print axioms StatsLab.StationKeepingOrbit.envelope_bounds
+#print axioms StatsLab.StationKeepingOrbit.defer
+#print axioms StatsLab.StationKeepingPareto.cost_slope
+#print axioms StatsLab.StationKeepingPareto.slope_mem
+#print axioms StatsLab.StationKeepingPareto.outside
+#print axioms StatsLab.StationKeepingPareto.band_cost
+#print axioms StatsLab.StationKeepingPareto.front
+#print axioms StatsLab.StationKeepingSpiral.exists_root
+#print axioms StatsLab.StationKeepingSpiral.radial_generator
+#print axioms StatsLab.StationKeepingSpiral.slope_le
+#print axioms StatsLab.StationKeepingSpiral.slope_edge
+#print axioms StatsLab.StationKeepingSpiral.outside_ge

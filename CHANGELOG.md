@@ -14,6 +14,20 @@ evaluations of a model it does not own. Each records in its decision record whic
 sources were opened and which were confirmed bibliographically only, with
 the mathematics re-derived.
 
+### Added (bounds of station-keeping fuel, ADR-0609 and ADR-0610)
+
+- `engineering.aerospace.station_keeping_bounds` (experimental): a lower and an upper
+  bound of the mean velocity change that holds a periodic orbit, with the rule of the upper
+  one (`orbit_correction_bounds`); the least fuel for a given accuracy
+  (`accurate_correction_rate`) and for a deviation that turns while it grows
+  (`spiral_correction_rate`). The inequalities are proved in Lean
+  (`formal/StatsLabFormal/StationKeepingOrbit.lean`, `StationKeepingPareto.lean`,
+  `StationKeepingSpiral.lean`).
+- `benchmarks/station_keeping_bounds.py` compares the bounds with an obstacle problem, a
+  linear programme and flights along halo orbits in the three-body problem.
+- `docs/research/certified-fuel-floor/README.md` holds the proofs, the failures and the open
+  questions.
+
 ### Added (least fuel that holds an unstable point, ADR-0608)
 
 - `engineering.aerospace.station_keeping_floor` (experimental): the steady error with

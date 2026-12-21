@@ -10013,6 +10013,33 @@ Read in part (2026-12-21): abstract, introduction and Section 3.2. Conditions un
 which reflection at two boundaries is the best control of a linear diffusion with an
 average cost; the example is a stable process with a piecewise linear running cost.
 
+## REF-KURTZ-STOCKBRIDGE-2017
+
+Thomas G. Kurtz and Richard H. Stockbridge. "Linear programming formulations of singular
+stochastic control problems: time-homogeneous problems." Preprint, 2017.
+[arXiv:1707.09209](https://arxiv.org/abs/1707.09209).
+Read in part (2026-12-21): abstract and introduction. Singular control with a long-term
+average cost is equivalent to a linear programme over occupation measures; the
+coefficients do not depend on time.
+
+## REF-SIMO-ETAL-1987
+
+C. Simó, G. Gómez, J. Llibre, R. Martínez, and J. Rodríguez. "On the optimal station
+keeping control of halo orbits." *Acta Astronautica* 15(6-7), 391-397, 1987. DOI:
+[10.1016/0094-5765(87)90175-5](https://doi.org/10.1016/0094-5765%2887%2990175-5).
+Bibliographic data confirmed; only a description of the abstract was seen (2026-12-21):
+projection and gain functions from the Floquet modes of a halo orbit.
+
+## REF-FARRES-ETAL-2022
+
+Ariadna Farrés, Chen Gao, Josep J. Masdemont, Gerard Gómez, David C. Folta, and Cassandra
+Webster. "Geometrical analysis of station-keeping strategies about libration point orbits."
+*Journal of Guidance, Control, and Dynamics* 45(6), 1108-1125, 2022. DOI:
+[10.2514/1.G006014](https://doi.org/10.2514/1.G006014).
+Read in part (2026-12-21) as [NTRS 20220005226](https://ntrs.nasa.gov/citations/20220005226):
+the search for corrections that cancel the unstable component, and their size along the
+orbit.
+
 ## REF-FARQUHAR-1968
 
 Robert W. Farquhar. "The control and use of libration-point satellites." Stanford

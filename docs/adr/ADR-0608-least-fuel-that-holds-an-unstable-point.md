@@ -35,7 +35,8 @@ Scale so that `l = s = 1`. Let `D` be the Dawson function, `b = 0.924...` the ro
 `2 b D(b) = 1`, and `V` the even function with `V(0) = 0` and slope `V' = 2 b D` in
 `[-b, b]` and `V' = sign` outside. Lean proves `|V'| <= 1` (`slope_abs_le`), and
 `V'' / 2 + z V' = b` inside the band and `> b` outside (`slope_generator`).
-`V'` is continuous, so Ito's formula applies although `V''` jumps at the edges, and
+`V''` is continuous, too: `D'(b) = 0`, so it is zero on both sides of the edges (corrected on
+2026-12-21; the first version said that it jumps there). So Ito's formula applies, and
 the martingale term has mean zero because `V'` is bounded. A correction of size `d`
 lowers `V` by at most `d`, also if it is a jump. Hence
 
@@ -104,11 +105,12 @@ of the Earth and the Moon, velocity in the rotating frame measured once an hour 
 
 ## Not decided here
 
-- Orbits: along a halo orbit the response changes with time. The bound with
+- Orbits (now ADR-0609): along a halo orbit the response changes with time. The bound with
   the largest response holds. The dynamic programme with a response that swings by
   50 % shows that it is not attained: 0.69, 0.88 and 1.05 for periods of 0.5, 2 and 6
   e-folding times against a bound of 0.62.
-- Points with two growing modes or a growing oscillation.
+- Points with two growing modes. For a growing oscillation see ADR-0610.
 - Execution errors, a smallest impulse, errors that are correlated in time. With a fixed
   cost per correction the best rule is no longer reflection.
-- The least fuel for a given largest distance, which includes the oscillations.
+- The least fuel for a given largest distance, which includes the oscillations. For the
+  mean square of the growing part see ADR-0610.

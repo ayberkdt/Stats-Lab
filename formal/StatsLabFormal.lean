@@ -39,3 +39,6 @@ import StatsLabFormal.HoverGain
 import StatsLabFormal.VelocityHold
 import StatsLabFormal.VelocityTargeting
 import StatsLabFormal.StationKeepingFloor
+import StatsLabFormal.StationKeepingOrbit
+import StatsLabFormal.StationKeepingPareto
+import StatsLabFormal.StationKeepingSpiral

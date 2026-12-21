@@ -3,21 +3,21 @@
   "command": "python tools/build_proof_matrix.py --write",
   "sha256_note": "SHA-256 of the Lean file with LF line endings",
   "summary": {
-    "records": 118,
+    "records": 123,
     "by_relation": {
       "same formula evaluated in floating point": 31,
-      "algebraic identity behind the implementation": 48,
+      "algebraic identity behind the implementation": 53,
       "property of the stored constants": 4,
       "bound used in documentation only": 7,
       "no consumer": 28
     },
     "by_gap": {
-      "real arithmetic, not floating point": 115,
+      "real arithmetic, not floating point": 120,
       "approximation or truncation not covered": 16,
       "algorithm convergence not covered": 3,
       "model validity not covered": 27,
       "hypothesis not checked at run time": 8,
-      "statement narrower than the documented claim": 19,
+      "statement narrower than the documented claim": 24,
       "none identified": 2
     },
     "without_independent_test": 37,
@@ -237,6 +237,21 @@
       "sha256": "0e8647470e61fbd9e5d61f883c7b825f2132c9fde1c20783477ef6fee81ea251",
       "lean_has_sorry_or_admit": false,
       "records": 4
+    },
+    "formal/StatsLabFormal/StationKeepingOrbit.lean": {
+      "sha256": "9b10a0f4ba6ad3101e738285cd4958d1a5f289c949ca636baaa25b07f7224d72",
+      "lean_has_sorry_or_admit": false,
+      "records": 3
+    },
+    "formal/StatsLabFormal/StationKeepingPareto.lean": {
+      "sha256": "7b9f6b89b39bcb3cc676e8a5812183f941a13c2569857b4996fed632389f3c54",
+      "lean_has_sorry_or_admit": false,
+      "records": 1
+    },
+    "formal/StatsLabFormal/StationKeepingSpiral.lean": {
+      "sha256": "950ae2a7b22a1714e7a9b2abfc9e24545eb2d6057ebb52af42922f1c65de81f8",
+      "lean_has_sorry_or_admit": false,
+      "records": 1
     },
     "formal/StatsLabFormal/SuccessRun.lean": {
       "sha256": "56040abab0d9217520c25648e18eff16ff0c76c4cf5ae0c4e461ad72c2096fe0",
@@ -4070,6 +4085,229 @@
       "note": null,
       "listed_in_axiom_audit": [
         "StatsLab.StationKeepingFloor.velocity_of_mode"
+      ],
+      "not_in_axiom_audit": []
+    },
+    {
+      "theorem": "StatsLab.StationKeepingOrbit.scaled_mode",
+      "also": [
+        "StatsLab.StationKeepingOrbit.hasDerivAt_size",
+        "StatsLab.StationKeepingOrbit.size_period",
+        "StatsLab.StationKeepingOrbit.size_pos",
+        "StatsLab.StationKeepingOrbit.clock_total"
+      ],
+      "lean_file": "formal/StatsLabFormal/StationKeepingOrbit.lean",
+      "lean_sha256": "9b10a0f4ba6ad3101e738285cd4958d1a5f289c949ca636baaa25b07f7224d72",
+      "lean_has_sorry_or_admit": false,
+      "claim": "In the scaled deviation the growth rate is the noise power, and the scaled period is the growth over one revolution.",
+      "hypotheses": [
+        "continuous coefficients",
+        "positive noise",
+        "positive mean growth"
+      ],
+      "adr": [
+        "ADR-0609"
+      ],
+      "equation": "EQ-AERO-SKBOUND-001",
+      "consumer": {
+        "file": "src/uncertis/engineering/aerospace/station_keeping_bounds.py",
+        "name": "orbit_correction_bounds"
+      },
+      "relation": "algebraic identity behind the implementation",
+      "tests": [
+        {
+          "file": "tests/test_aerospace_station_keeping_bounds.py",
+          "name": "OrbitBoundsTests.test_a_scaled_deviation_changes_nothing"
+        }
+      ],
+      "gap": [
+        "real arithmetic, not floating point",
+        "statement narrower than the documented claim"
+      ],
+      "note": null,
+      "listed_in_axiom_audit": [
+        "StatsLab.StationKeepingOrbit.scaled_mode",
+        "StatsLab.StationKeepingOrbit.hasDerivAt_size",
+        "StatsLab.StationKeepingOrbit.size_period",
+        "StatsLab.StationKeepingOrbit.size_pos",
+        "StatsLab.StationKeepingOrbit.clock_total"
+      ],
+      "not_in_axiom_audit": []
+    },
+    {
+      "theorem": "StatsLab.StationKeepingOrbit.dual_ge",
+      "also": [
+        "StatsLab.StationKeepingOrbit.hasDerivAt_slope_edge",
+        "StatsLab.StationKeepingOrbit.universal"
+      ],
+      "lean_file": "formal/StatsLabFormal/StationKeepingOrbit.lean",
+      "lean_sha256": "9b10a0f4ba6ad3101e738285cd4958d1a5f289c949ca636baaa25b07f7224d72",
+      "lean_has_sorry_or_admit": false,
+      "claim": "The cost function times a price that falls no faster than exp gains at least a constant times the price less a multiple of its fall.",
+      "hypotheses": [
+        "2 beta D(beta) = 1",
+        "w' + w >= 0",
+        "unit growth and noise"
+      ],
+      "adr": [
+        "ADR-0609"
+      ],
+      "equation": "EQ-AERO-SKBOUND-001",
+      "consumer": {
+        "file": "src/uncertis/engineering/aerospace/station_keeping_bounds.py",
+        "name": "orbit_correction_bounds"
+      },
+      "relation": "algebraic identity behind the implementation",
+      "tests": [
+        {
+          "file": "tests/test_aerospace_station_keeping_bounds.py",
+          "name": "OrbitBoundsTests.test_bounds_hold_the_least_cost_of_an_obstacle_problem"
+        }
+      ],
+      "gap": [
+        "real arithmetic, not floating point",
+        "statement narrower than the documented claim"
+      ],
+      "note": "Ito's formula, which turns the inequality into a bound of the fuel, is not in the file.",
+      "listed_in_axiom_audit": [
+        "StatsLab.StationKeepingOrbit.dual_ge",
+        "StatsLab.StationKeepingOrbit.hasDerivAt_slope_edge",
+        "StatsLab.StationKeepingOrbit.universal"
+      ],
+      "not_in_axiom_audit": []
+    },
+    {
+      "theorem": "StatsLab.StationKeepingOrbit.envelope_bounds",
+      "also": [
+        "StatsLab.StationKeepingOrbit.envelope_ge",
+        "StatsLab.StationKeepingOrbit.envelope_least",
+        "StatsLab.StationKeepingOrbit.envelope_lag",
+        "StatsLab.StationKeepingOrbit.defer"
+      ],
+      "lean_file": "formal/StatsLabFormal/StationKeepingOrbit.lean",
+      "lean_sha256": "9b10a0f4ba6ad3101e738285cd4958d1a5f289c949ca636baaa25b07f7224d72",
+      "lean_has_sorry_or_admit": false,
+      "claim": "The best response within reach lies between the largest response and that times exp(-P), and its price falls no faster than exp.",
+      "hypotheses": [
+        "bounded response",
+        "the largest value returns within P"
+      ],
+      "adr": [
+        "ADR-0609"
+      ],
+      "equation": "EQ-AERO-SKBOUND-001",
+      "consumer": {
+        "file": "src/uncertis/engineering/aerospace/station_keeping_bounds.py",
+        "name": "orbit_correction_bounds"
+      },
+      "relation": "algebraic identity behind the implementation",
+      "tests": [
+        {
+          "file": "tests/test_aerospace_station_keeping_bounds.py",
+          "name": "OrbitBoundsTests.test_short_period_needs_the_largest_response_only"
+        }
+      ],
+      "gap": [
+        "real arithmetic, not floating point",
+        "statement narrower than the documented claim"
+      ],
+      "note": null,
+      "listed_in_axiom_audit": [
+        "StatsLab.StationKeepingOrbit.envelope_bounds",
+        "StatsLab.StationKeepingOrbit.envelope_ge",
+        "StatsLab.StationKeepingOrbit.envelope_least",
+        "StatsLab.StationKeepingOrbit.envelope_lag",
+        "StatsLab.StationKeepingOrbit.defer"
+      ],
+      "not_in_axiom_audit": []
+    },
+    {
+      "theorem": "StatsLab.StationKeepingPareto.front",
+      "also": [
+        "StatsLab.StationKeepingPareto.cost_slope",
+        "StatsLab.StationKeepingPareto.slope_mem",
+        "StatsLab.StationKeepingPareto.outside",
+        "StatsLab.StationKeepingPareto.band_cost"
+      ],
+      "lean_file": "formal/StatsLabFormal/StationKeepingPareto.lean",
+      "lean_sha256": "7b9f6b89b39bcb3cc676e8a5812183f941a13c2569857b4996fed632389f3c54",
+      "lean_has_sorry_or_admit": false,
+      "claim": "A rule whose fuel plus weighted mean square is at least that of a band, and whose mean square is not larger, needs no less fuel.",
+      "hypotheses": [
+        "the band is not wider than the one of least fuel",
+        "the weight solves the edge condition"
+      ],
+      "adr": [
+        "ADR-0610"
+      ],
+      "equation": "EQ-AERO-SKBOUND-002",
+      "consumer": {
+        "file": "src/uncertis/engineering/aerospace/station_keeping_bounds.py",
+        "name": "accurate_correction_rate"
+      },
+      "relation": "algebraic identity behind the implementation",
+      "tests": [
+        {
+          "file": "tests/test_aerospace_station_keeping_bounds.py",
+          "name": "AccuracyTests.test_no_other_rule_is_better"
+        }
+      ],
+      "gap": [
+        "real arithmetic, not floating point",
+        "statement narrower than the documented claim"
+      ],
+      "note": "Ito's formula, which turns the inequality into a bound of the fuel, is not in the file.",
+      "listed_in_axiom_audit": [
+        "StatsLab.StationKeepingPareto.front",
+        "StatsLab.StationKeepingPareto.cost_slope",
+        "StatsLab.StationKeepingPareto.slope_mem",
+        "StatsLab.StationKeepingPareto.outside",
+        "StatsLab.StationKeepingPareto.band_cost"
+      ],
+      "not_in_axiom_audit": []
+    },
+    {
+      "theorem": "StatsLab.StationKeepingSpiral.slope_le",
+      "also": [
+        "StatsLab.StationKeepingSpiral.exists_root",
+        "StatsLab.StationKeepingSpiral.radial_generator",
+        "StatsLab.StationKeepingSpiral.slope_edge",
+        "StatsLab.StationKeepingSpiral.outside_ge"
+      ],
+      "lean_file": "formal/StatsLabFormal/StationKeepingSpiral.lean",
+      "lean_sha256": "950ae2a7b22a1714e7a9b2abfc9e24545eb2d6057ebb52af42922f1c65de81f8",
+      "lean_has_sorry_or_admit": false,
+      "claim": "The radial cost function has a slope of at most one inside the disc and a gain of at least the constant everywhere.",
+      "hypotheses": [
+        "exp(R^2) = 1 + 2 R^2",
+        "equal noise and effect in all directions"
+      ],
+      "adr": [
+        "ADR-0610"
+      ],
+      "equation": "EQ-AERO-SKBOUND-003",
+      "consumer": {
+        "file": "src/uncertis/engineering/aerospace/station_keeping_bounds.py",
+        "name": "spiral_correction_rate"
+      },
+      "relation": "algebraic identity behind the implementation",
+      "tests": [
+        {
+          "file": "tests/test_aerospace_station_keeping_bounds.py",
+          "name": "SpiralTests.test_certificate"
+        }
+      ],
+      "gap": [
+        "real arithmetic, not floating point",
+        "statement narrower than the documented claim"
+      ],
+      "note": "Ito's formula, which turns the inequality into a bound of the fuel, is not in the file.",
+      "listed_in_axiom_audit": [
+        "StatsLab.StationKeepingSpiral.slope_le",
+        "StatsLab.StationKeepingSpiral.exists_root",
+        "StatsLab.StationKeepingSpiral.radial_generator",
+        "StatsLab.StationKeepingSpiral.slope_edge",
+        "StatsLab.StationKeepingSpiral.outside_ge"
       ],
       "not_in_axiom_audit": []
     },

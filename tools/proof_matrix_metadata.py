@@ -202,6 +202,10 @@ AVOID_TIME = _c(AVOID, "avoidance_decision_time")
 HOVER = SRC + "engineering/aerospace/hover_gain.py"
 HOVER_BUDGET = _c(HOVER, "hover_gain_budget")
 HOVER_FEEDBACK = _c(HOVER, "hover_feedback")
+SKBOUND = SRC + "engineering/aerospace/station_keeping_bounds.py"
+SKBOUND_ORBIT = _c(SKBOUND, "orbit_correction_bounds")
+SKBOUND_ACCURACY = _c(SKBOUND, "accurate_correction_rate")
+SKBOUND_SPIRAL = _c(SKBOUND, "spiral_correction_rate")
 SKFLOOR = SRC + "engineering/aerospace/station_keeping_floor.py"
 SKFLOOR_ERROR = _c(SKFLOOR, "unstable_deviation_error")
 SKFLOOR_RATE = _c(SKFLOOR, "least_correction_rate")
@@ -436,6 +440,26 @@ T_HOVER_TRACE = _c(
 T_HOVER_DAMPING = _c(
     T + "test_aerospace_hover_gain.py",
     "BudgetTests.test_damping_alone_never_holds_a_vacuum_point",
+)
+T_SKBOUND_SCALE = _c(
+    T + "test_aerospace_station_keeping_bounds.py",
+    "OrbitBoundsTests.test_a_scaled_deviation_changes_nothing",
+)
+T_SKBOUND_LEAST = _c(
+    T + "test_aerospace_station_keeping_bounds.py",
+    "OrbitBoundsTests.test_bounds_hold_the_least_cost_of_an_obstacle_problem",
+)
+T_SKBOUND_SHORT = _c(
+    T + "test_aerospace_station_keeping_bounds.py",
+    "OrbitBoundsTests.test_short_period_needs_the_largest_response_only",
+)
+T_SKBOUND_ACCURACY = _c(
+    T + "test_aerospace_station_keeping_bounds.py",
+    "AccuracyTests.test_no_other_rule_is_better",
+)
+T_SKBOUND_SPIRAL = _c(
+    T + "test_aerospace_station_keeping_bounds.py",
+    "SpiralTests.test_certificate",
 )
 T_SKFLOOR_BEST = _c(
     T + "test_aerospace_station_keeping_floor.py",
@@ -1847,6 +1871,109 @@ RECORDS: list[dict[str, Any]] = [
         [REAL],
         equation="EQ-AERO-SKFLOOR-001",
         tests=[T_SKFLOOR_SENSOR],
+    ),
+    # StationKeepingOrbit, StationKeepingPareto, StationKeepingSpiral ----------------
+    _r(
+        "StatsLab.StationKeepingOrbit.scaled_mode",
+        "StationKeepingOrbit.lean",
+        "In the scaled deviation the growth rate is the noise power, and the scaled "
+        "period is the growth over one revolution.",
+        ["continuous coefficients", "positive noise", "positive mean growth"],
+        [609],
+        SKBOUND_ORBIT,
+        ALGEBRA,
+        [REAL, NARROW],
+        equation="EQ-AERO-SKBOUND-001",
+        tests=[T_SKBOUND_SCALE],
+        also=[
+            "StatsLab.StationKeepingOrbit.hasDerivAt_size",
+            "StatsLab.StationKeepingOrbit.size_period",
+            "StatsLab.StationKeepingOrbit.size_pos",
+            "StatsLab.StationKeepingOrbit.clock_total",
+        ],
+    ),
+    _r(
+        "StatsLab.StationKeepingOrbit.dual_ge",
+        "StationKeepingOrbit.lean",
+        "The cost function times a price that falls no faster than exp gains at least"
+        " a constant times the price less a multiple of its fall.",
+        ["2 beta D(beta) = 1", "w' + w >= 0", "unit growth and noise"],
+        [609],
+        SKBOUND_ORBIT,
+        ALGEBRA,
+        [REAL, NARROW],
+        equation="EQ-AERO-SKBOUND-001",
+        tests=[T_SKBOUND_LEAST],
+        also=[
+            "StatsLab.StationKeepingOrbit.hasDerivAt_slope_edge",
+            "StatsLab.StationKeepingOrbit.universal",
+        ],
+        note="Ito's formula, which turns the inequality into a bound of the fuel, is "
+        "not in the file.",
+    ),
+    _r(
+        "StatsLab.StationKeepingOrbit.envelope_bounds",
+        "StationKeepingOrbit.lean",
+        "The best response within reach lies between the largest response and that "
+        "times exp(-P), and its price falls no faster than exp.",
+        ["bounded response", "the largest value returns within P"],
+        [609],
+        SKBOUND_ORBIT,
+        ALGEBRA,
+        [REAL, NARROW],
+        equation="EQ-AERO-SKBOUND-001",
+        tests=[T_SKBOUND_SHORT],
+        also=[
+            "StatsLab.StationKeepingOrbit.envelope_ge",
+            "StatsLab.StationKeepingOrbit.envelope_least",
+            "StatsLab.StationKeepingOrbit.envelope_lag",
+            "StatsLab.StationKeepingOrbit.defer",
+        ],
+    ),
+    _r(
+        "StatsLab.StationKeepingPareto.front",
+        "StationKeepingPareto.lean",
+        "A rule whose fuel plus weighted mean square is at least that of a band, and "
+        "whose mean square is not larger, needs no less fuel.",
+        [
+            "the band is not wider than the one of least fuel",
+            "the weight solves the edge condition",
+        ],
+        [610],
+        SKBOUND_ACCURACY,
+        ALGEBRA,
+        [REAL, NARROW],
+        equation="EQ-AERO-SKBOUND-002",
+        tests=[T_SKBOUND_ACCURACY],
+        also=[
+            "StatsLab.StationKeepingPareto.cost_slope",
+            "StatsLab.StationKeepingPareto.slope_mem",
+            "StatsLab.StationKeepingPareto.outside",
+            "StatsLab.StationKeepingPareto.band_cost",
+        ],
+        note="Ito's formula, which turns the inequality into a bound of the fuel, is "
+        "not in the file.",
+    ),
+    _r(
+        "StatsLab.StationKeepingSpiral.slope_le",
+        "StationKeepingSpiral.lean",
+        "The radial cost function has a slope of at most one inside the disc and a "
+        "gain of at least the constant everywhere.",
+        ["exp(R^2) = 1 + 2 R^2", "equal noise and effect in all directions"],
+        [610],
+        SKBOUND_SPIRAL,
+        ALGEBRA,
+        [REAL, NARROW],
+        equation="EQ-AERO-SKBOUND-003",
+        tests=[T_SKBOUND_SPIRAL],
+        also=[
+            "StatsLab.StationKeepingSpiral.exists_root",
+            "StatsLab.StationKeepingSpiral.radial_generator",
+            "StatsLab.StationKeepingSpiral.slope_edge",
+            "StatsLab.StationKeepingSpiral.outside_ge",
+        ],
+        note="Ito's formula, which turns the inequality into a bound of the fuel, is "
+        "not in the file.",
     ),
     # VelocityTargeting --------------------------------------------------------------
     _r(

@@ -32,24 +32,24 @@ matrix stale until it is regenerated.
 
 ## Summary
 
-118 rows over 41 Lean files. 37 rows list no independent test (9 of them have a consumer).
+123 rows over 44 Lean files. 37 rows list no independent test (9 of them have a consumer).
 
 | Relation | Rows |
 |---|---|
 | same formula evaluated in floating point | 31 |
-| algebraic identity behind the implementation | 48 |
+| algebraic identity behind the implementation | 53 |
 | property of the stored constants | 4 |
 | bound used in documentation only | 7 |
 | no consumer | 28 |
 
 | Gap | Rows |
 |---|---|
-| real arithmetic, not floating point | 115 |
+| real arithmetic, not floating point | 120 |
 | approximation or truncation not covered | 16 |
 | algorithm convergence not covered | 3 |
 | model validity not covered | 27 |
 | hypothesis not checked at run time | 8 |
-| statement narrower than the documented claim | 19 |
+| statement narrower than the documented claim | 24 |
 | none identified | 2 |
 
 | Lean file | Rows | `sorry` or `admit` outside comments |
@@ -89,6 +89,9 @@ matrix stale until it is regenerated.
 | `SparseRecovery.lean` | 2 | no |
 | `StationKeeping.lean` | 4 | no |
 | `StationKeepingFloor.lean` | 4 | no |
+| `StationKeepingOrbit.lean` | 3 | no |
+| `StationKeepingPareto.lean` | 1 | no |
+| `StationKeepingSpiral.lean` | 1 | no |
 | `SuccessRun.lean` | 4 | no |
 | `TwoBodyConservation.lean` | 5 | no |
 | `VelocityHold.lean` | 4 | no |
@@ -370,6 +373,26 @@ matrix stale until it is regenerated.
 | `StationKeepingFloor.band_ge`<br>`StationKeepingFloor.band_eq`<br>`StationKeepingFloor.dawson_lt`<br>(in axiom audit: 3 of 3)<br>ADR-0608 | Every other band has a larger value of 1 / (2 D(b)). | - b > 0<br>- b is not the best edge | `least_correction_rate`<br>`src/uncertis/engineering/aerospace/station_keeping_floor.py`<br>EQ-AERO-SKFLOOR-002<br>Relation: algebraic identity behind the implementation. | `test_aerospace_station_keeping_floor.py::CorrectionRateTests.test_no_band_beats_the_best_one` | - real arithmetic, not floating point |
 | `StationKeepingFloor.error_fixed`<br>`StationKeepingFloor.measured_fixed`<br>(in axiom audit: 2 of 2)<br>ADR-0608 | The variance equation of the best filter has no positive steady solution but the stated one. | - growth rate and information positive<br>- disturbance not negative | `unstable_deviation_error`<br>`src/uncertis/engineering/aerospace/station_keeping_floor.py`<br>EQ-AERO-SKFLOOR-001<br>Relation: algebraic identity behind the implementation. | `test_aerospace_station_keeping_floor.py::DeviationErrorTests.test_all_noises_satisfy_the_variance_equation` | - real arithmetic, not floating point |
 | `StationKeepingFloor.velocity_of_mode`<br>(in axiom audit: 1 of 1)<br>ADR-0608 | In a mode with a real growth rate the velocity is that rate times position. | - the state matrix has the blocks 0, I, H, G | `unstable_deviation_error`<br>`src/uncertis/engineering/aerospace/station_keeping_floor.py`<br>EQ-AERO-SKFLOOR-001<br>Relation: algebraic identity behind the implementation. | `test_aerospace_station_keeping_floor.py::DeviationErrorTests.test_velocity_counts_as_position_over_the_growth_rate` | - real arithmetic, not floating point |
+
+## StationKeepingOrbit.lean
+
+| Theorem | Claim | Hypotheses | Consumer | Tests | Gaps |
+|---|---|---|---|---|---|
+| `StationKeepingOrbit.scaled_mode`<br>`StationKeepingOrbit.hasDerivAt_size`<br>`StationKeepingOrbit.size_period`<br>`StationKeepingOrbit.size_pos`<br>`StationKeepingOrbit.clock_total`<br>(in axiom audit: 5 of 5)<br>ADR-0609 | In the scaled deviation the growth rate is the noise power, and the scaled period is the growth over one revolution. | - continuous coefficients<br>- positive noise<br>- positive mean growth | `orbit_correction_bounds`<br>`src/uncertis/engineering/aerospace/station_keeping_bounds.py`<br>EQ-AERO-SKBOUND-001<br>Relation: algebraic identity behind the implementation. | `test_aerospace_station_keeping_bounds.py::OrbitBoundsTests.test_a_scaled_deviation_changes_nothing` | - real arithmetic, not floating point<br>- statement narrower than the documented claim |
+| `StationKeepingOrbit.dual_ge`<br>`StationKeepingOrbit.hasDerivAt_slope_edge`<br>`StationKeepingOrbit.universal`<br>(in axiom audit: 3 of 3)<br>ADR-0609 | The cost function times a price that falls no faster than exp gains at least a constant times the price less a multiple of its fall.<br><br>Note: Ito's formula, which turns the inequality into a bound of the fuel, is not in the file. | - 2 beta D(beta) = 1<br>- w' + w >= 0<br>- unit growth and noise | `orbit_correction_bounds`<br>`src/uncertis/engineering/aerospace/station_keeping_bounds.py`<br>EQ-AERO-SKBOUND-001<br>Relation: algebraic identity behind the implementation. | `test_aerospace_station_keeping_bounds.py::OrbitBoundsTests.test_bounds_hold_the_least_cost_of_an_obstacle_problem` | - real arithmetic, not floating point<br>- statement narrower than the documented claim |
+| `StationKeepingOrbit.envelope_bounds`<br>`StationKeepingOrbit.envelope_ge`<br>`StationKeepingOrbit.envelope_least`<br>`StationKeepingOrbit.envelope_lag`<br>`StationKeepingOrbit.defer`<br>(in axiom audit: 5 of 5)<br>ADR-0609 | The best response within reach lies between the largest response and that times exp(-P), and its price falls no faster than exp. | - bounded response<br>- the largest value returns within P | `orbit_correction_bounds`<br>`src/uncertis/engineering/aerospace/station_keeping_bounds.py`<br>EQ-AERO-SKBOUND-001<br>Relation: algebraic identity behind the implementation. | `test_aerospace_station_keeping_bounds.py::OrbitBoundsTests.test_short_period_needs_the_largest_response_only` | - real arithmetic, not floating point<br>- statement narrower than the documented claim |
+
+## StationKeepingPareto.lean
+
+| Theorem | Claim | Hypotheses | Consumer | Tests | Gaps |
+|---|---|---|---|---|---|
+| `StationKeepingPareto.front`<br>`StationKeepingPareto.cost_slope`<br>`StationKeepingPareto.slope_mem`<br>`StationKeepingPareto.outside`<br>`StationKeepingPareto.band_cost`<br>(in axiom audit: 5 of 5)<br>ADR-0610 | A rule whose fuel plus weighted mean square is at least that of a band, and whose mean square is not larger, needs no less fuel.<br><br>Note: Ito's formula, which turns the inequality into a bound of the fuel, is not in the file. | - the band is not wider than the one of least fuel<br>- the weight solves the edge condition | `accurate_correction_rate`<br>`src/uncertis/engineering/aerospace/station_keeping_bounds.py`<br>EQ-AERO-SKBOUND-002<br>Relation: algebraic identity behind the implementation. | `test_aerospace_station_keeping_bounds.py::AccuracyTests.test_no_other_rule_is_better` | - real arithmetic, not floating point<br>- statement narrower than the documented claim |
+
+## StationKeepingSpiral.lean
+
+| Theorem | Claim | Hypotheses | Consumer | Tests | Gaps |
+|---|---|---|---|---|---|
+| `StationKeepingSpiral.slope_le`<br>`StationKeepingSpiral.exists_root`<br>`StationKeepingSpiral.radial_generator`<br>`StationKeepingSpiral.slope_edge`<br>`StationKeepingSpiral.outside_ge`<br>(in axiom audit: 5 of 5)<br>ADR-0610 | The radial cost function has a slope of at most one inside the disc and a gain of at least the constant everywhere.<br><br>Note: Ito's formula, which turns the inequality into a bound of the fuel, is not in the file. | - exp(R^2) = 1 + 2 R^2<br>- equal noise and effect in all directions | `spiral_correction_rate`<br>`src/uncertis/engineering/aerospace/station_keeping_bounds.py`<br>EQ-AERO-SKBOUND-003<br>Relation: algebraic identity behind the implementation. | `test_aerospace_station_keeping_bounds.py::SpiralTests.test_certificate` | - real arithmetic, not floating point<br>- statement narrower than the documented claim |
 
 ## SuccessRun.lean
 

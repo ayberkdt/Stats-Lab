@@ -78,6 +78,8 @@ validated against any specific engine, and their cases are synthetic.
     returning to a point or a path with velocity measurements alone;
 ``station_keeping_floor``
     the least fuel that holds an unstable point with noisy navigation.
+``station_keeping_bounds``
+    bounds of that fuel along an orbit, for a given accuracy and for a spiral.
 
 Main entry points:
     ``liquid_engine_model``, ``solid_motor_model``,
@@ -512,6 +514,12 @@ from uncertis.engineering.aerospace.solid_motor import (
     simulate_solid_motor,
     solid_motor_model,
 )
+from uncertis.engineering.aerospace.station_keeping_bounds import (
+    OrbitCorrectionBounds,
+    accurate_correction_rate,
+    orbit_correction_bounds,
+    spiral_correction_rate,
+)
 from uncertis.engineering.aerospace.station_keeping_floor import (
     CorrectionBand,
     CorrectionSchedule,
@@ -940,6 +948,10 @@ __all__ = [
     "VelocityOnlyHold",
     "CorrectionBand",
     "CorrectionSchedule",
+    "OrbitCorrectionBounds",
+    "accurate_correction_rate",
+    "orbit_correction_bounds",
+    "spiral_correction_rate",
     "UnstableDeviationError",
     "least_correction_rate",
     "scheduled_correction_rate",

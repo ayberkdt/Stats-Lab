@@ -340,6 +340,16 @@ the square root of the time between them.
 - Simulated rules that jump to zero, use unequal edges or remove a fixed share per
   step cost at least 10 % more than the floor.
 
+### Orbits, accuracy, spirals
+
+ADR-0609 extends the floor to periodic orbits: all of them reduce to one function on a
+scaled clock, corrections wait for the best place within reach, and the least fuel lies
+between two numbers that need no optimisation. On the Earth-Moon L2 halo orbit the bounds are
+0.748 and 0.751 m/s a year for the assumed sensor, and a flight in the full equations needs
+0.757 ± 0.010. ADR-0610 gives the least fuel for a prescribed mean square, and for a deviation
+that turns while it grows. Proofs, failures and prior work:
+[Certified fuel floor](../certified-fuel-floor/README.md).
+
 ## 8. Prior work and novelty
 
 Status of the results on equilibria, correction timing, avoidance timing,
@@ -475,24 +485,18 @@ state and no delay.
 
 In the order in which they look promising:
 
-1. **The floor along an orbit.** The effect of an impulse changes along a halo orbit. A
-   dynamic programme for a response that swings by 50 % needs 0.69, 0.88 and 1.05
-   in the units above for periods of 0.5, 2 and 6 e-folding times; the bound with the
-   largest response is 0.62. A slow swing therefore costs more than a constant response
-   of the same mean, a fast one less. A closed form and the best places for corrections
-   on a real orbit are missing.
+1. **The best rule in closed form along an orbit.** ADR-0609 bounds the least fuel from both
+   sides, and [a separate note](../certified-fuel-floor/README.md) has the proofs. Whether the
+   least fuel always rises with the period of the change is open.
 2. **Bounded oscillations at no cost.** Tilting an impulse by a small angle changes the
    fuel in second order and the oscillation in first order. This suggests that the
    floor can be approached with a bounded distance; the experiment agrees, a proof is
    missing.
-3. **Two growing directions.** For a growing oscillation with equal noise `s` and equal
-   effect in both directions the same argument gives a disc instead of a band: radius
-   `1.121 s / sqrt(l)`, least rate `1.567 s sqrt(l) / c`, where `y = 1.2564` solves
-   `exp(y) = 1 + 2 y` and the radius is `s sqrt(y / l)`. A quick simulation agrees within
-   1 %; it is not in the repository yet, and unequal effects are open. L4 beyond the
-   critical mass ratio is the example.
-4. **Fuel against distance.** The least fuel for a prescribed largest or mean distance
-   from the point.
+3. **Spirals with unequal effects.** For equal effects in all directions the least fuel is
+   known (ADR-0610). At L4 beyond the critical mass ratio the effects differ, and neither
+   the disc nor an ellipse is known to be best.
+4. **Fuel against distance.** The front for the growing part is known (ADR-0610). The one for
+   the distance of the ship, with the oscillations, is not.
 5. **Smallest impulse and fixed cost.** Thrusters have a smallest impulse. The best rule
    then jumps from an outer to an inner edge; closed forms may exist.
 6. **Unequal coasts** for the rule of ADR-0607. A search suggests `sqrt(7) / k` as the

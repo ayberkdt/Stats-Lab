@@ -32,6 +32,8 @@ numerical check: `docs/research/formal-verification/README.md`.
 | `StatsLabFormal/VelocityHold.lean` | 0605 | velocity feedback can hold a point exactly when `det (K - H) > 0`, at most at the rate `det (K - H)^(1/6)`, which is attained; smallest position gain otherwise |
 | `StatsLabFormal/VelocityTargeting.lean` | 0607 | stop, coast, throw, coast removes a deviation seen only in the velocity; possible for short coasts exactly when `det H != 0`; least error along one axis for equal coasts |
 | `StatsLabFormal/StationKeepingFloor.lean` | 0608 | Dawson function and its largest value; cost function whose slope is at most one and whose gain is at least the constant everywhere; every other band costs more; steady error of the best filter |
+| `StatsLabFormal/StationKeepingOrbit.lean` | 0609 | one normal form for all periodic orbits with a growing mode; gain of the cost function under a moving price; best effect of a correction within reach and its limits for a short period |
+| `StatsLabFormal/StationKeepingPareto.lean`, `StationKeepingSpiral.lean` | 0610 | least fuel for a given mean square of the deviation; cost function for a growing oscillation, whose best region is a disc |
 | `AxiomAudit.lean` | — | `#print axioms` of the main theorems |
 
 ## Checking

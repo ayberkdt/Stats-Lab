@@ -13,6 +13,26 @@ import pytest
 _ALLOWED_AXIOMS = {"propext", "Classical.choice", "Quot.sound"}
 
 
+def _compile_imports(
+    source: str, formal: Path, tmp_path: Path, environment: dict[str, str]
+) -> None:
+    """Compile the modules of this repository that a source imports, deepest first."""
+    for needed in re.findall(r"^import StatsLabFormal\.(\w+)$", source, re.MULTILINE):
+        local = tmp_path / "StatsLabFormal" / f"{needed}.lean"
+        if local.exists():
+            continue
+        shutil.copyfile(formal / "StatsLabFormal" / f"{needed}.lean", local)
+        _compile_imports(local.read_text("utf-8"), formal, tmp_path, environment)
+        subprocess.run(
+            ["lean", "-o", str(local.with_suffix(".olean")), str(local)],
+            cwd=tmp_path,
+            env=environment,
+            capture_output=True,
+            timeout=600,
+            check=True,
+        )
+
+
 def _audit(tmp_path: Path, module: str, theorems: tuple[str, ...]) -> None:
     """Compile one checked-in module and check the axioms of its theorems.
 
@@ -21,7 +41,8 @@ def _audit(tmp_path: Path, module: str, theorems: tuple[str, ...]) -> None:
         [EQ-AERO-AVOID-002], [EQ-AERO-HOVER-002],
         [EQ-AERO-VHOLD-001], [EQ-AERO-VTARGET-001],
         [EQ-AERO-VTARGET-002], [EQ-AERO-SKFLOOR-001],
-        [EQ-AERO-SKFLOOR-002]. Lean proof audit.
+        [EQ-AERO-SKFLOOR-002], [EQ-AERO-SKBOUND-001],
+        [EQ-AERO-SKBOUND-002], [EQ-AERO-SKBOUND-003]. Lean proof audit.
 
     """
     setting = os.environ.get("MATHLIB_PACKAGES")
@@ -35,14 +56,17 @@ def _audit(tmp_path: Path, module: str, theorems: tuple[str, ...]) -> None:
         pytest.skip("configured Mathlib package has no compiled modules")
     formal = Path(__file__).resolve().parents[2] / "formal"
     source = (formal / "StatsLabFormal" / f"{module}.lean").read_text("utf-8")
+    shutil.copyfile(formal / "lean-toolchain", tmp_path / "lean-toolchain")
+    path = os.pathsep.join([str(tmp_path), *(str(p) for p in libraries if p.is_dir())])
+    environment = {**os.environ, "LEAN_PATH": path}
+    (tmp_path / "StatsLabFormal").mkdir()
+    _compile_imports(source, formal, tmp_path, environment)
     commands = "".join(f"#print axioms {name}\n" for name in theorems)
     (tmp_path / "Audit.lean").write_text(source + "\n" + commands, encoding="utf-8")
-    shutil.copyfile(formal / "lean-toolchain", tmp_path / "lean-toolchain")
-    path = os.pathsep.join(str(p) for p in libraries if p.is_dir())
     process = subprocess.run(
         ["lean", "Audit.lean"],
         cwd=tmp_path,
-        env={**os.environ, "LEAN_PATH": path},
+        env=environment,
         capture_output=True,
         text=True,
         encoding="utf-8",
@@ -163,6 +187,63 @@ def test_station_keeping_floor_kernel_and_axioms(tmp_path: Path) -> None:
         tmp_path,
         "StationKeepingFloor",
         tuple(f"StatsLab.StationKeepingFloor.{name}" for name in names),
+    )
+
+
+def test_station_keeping_orbit_kernel_and_axioms(tmp_path: Path) -> None:
+    """Check the normal form, the moving price and the envelope."""
+    names = (
+        "hasDerivAt_size",
+        "size_period",
+        "size_pos",
+        "scaled_mode",
+        "clock_total",
+        "edge_unique",
+        "hasDerivAt_slope_edge",
+        "dual_ge",
+        "universal",
+        "envelope_ge",
+        "envelope_least",
+        "envelope_lag",
+        "envelope_bounds",
+        "defer",
+    )
+    _audit(
+        tmp_path,
+        "StationKeepingOrbit",
+        tuple(f"StatsLab.StationKeepingOrbit.{name}" for name in names),
+    )
+
+
+def test_station_keeping_pareto_kernel_and_axioms(tmp_path: Path) -> None:
+    """Check the least fuel for a given mean square."""
+    names = (
+        "cost_slope",
+        "slope_mem",
+        "outside",
+        "band_cost",
+        "front",
+    )
+    _audit(
+        tmp_path,
+        "StationKeepingPareto",
+        tuple(f"StatsLab.StationKeepingPareto.{name}" for name in names),
+    )
+
+
+def test_station_keeping_spiral_kernel_and_axioms(tmp_path: Path) -> None:
+    """Check the cost function of a growing oscillation."""
+    names = (
+        "exists_root",
+        "radial_generator",
+        "slope_le",
+        "slope_edge",
+        "outside_ge",
+    )
+    _audit(
+        tmp_path,
+        "StationKeepingSpiral",
+        tuple(f"StatsLab.StationKeepingSpiral.{name}" for name in names),
     )
 
 
