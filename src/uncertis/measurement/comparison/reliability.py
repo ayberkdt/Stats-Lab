@@ -1007,6 +1007,9 @@ class GeneralizabilityStudy:
         absolute = (sr + se) / n
         if sp + absolute == 0.0:
             raise ValueError("all variance components are zero")
+        if sp + relative == 0.0:
+            # Only the facet variance is positive: Erho^2 is 0/0.
+            raise ValueError("the relative-error coefficient is undefined")
         return DStudy(n, relative, absolute, sp / (sp + relative), sp / (sp + absolute))
 
     @_equation("EQ-MEAS-REL-007")
