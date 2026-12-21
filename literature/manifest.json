@@ -377,6 +377,31 @@
       "title": "A Study of the Motion and Aerodynamic Heating of Ballistic Missiles Entering the Earth's Atmosphere at High Supersonic Speeds",
       "year": 1958
     },
+    "REF-ALVAREZ-2018": {
+      "authors": "Luis H. R. Alvarez E",
+      "bibliographic_check": {
+        "checked_at": "2026-12-21",
+        "source": "export.arxiv.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 10007,
+      "copy": {
+        "found_by": "bibliography_arxiv",
+        "host": "arxiv.org",
+        "license": null,
+        "provider": "arXiv",
+        "url": "https://arxiv.org/pdf/1803.03464",
+        "version": "preprint"
+      },
+      "file": "pdf/alvarez-2018.pdf",
+      "identifiers": {
+        "arxiv": "1803.03464"
+      },
+      "kind": "article",
+      "open_access": null,
+      "title": "A class of solvable stationary singular stochastic control problems",
+      "year": 2018
+    },
     "REF-ALVAREZ-ESTEBAN-ETAL-2016": {
       "authors": "Pedro C. Álvarez-Esteban, Eustasio del Barrio, Juan A. Cuesta-Albertos, and Carlos Matrán",
       "bibliographic_check": {
@@ -2784,6 +2809,21 @@
       "title": "Algorithm 659: Implementing Sobol's Quasirandom Sequence Generator",
       "year": 1988
     },
+    "REF-BREAKWELL-1973": {
+      "authors": "John V. Breakwell",
+      "bibliographic_check": {
+        "checked_at": null,
+        "source": null,
+        "status": "unchecked"
+      },
+      "bibliography_line": 10024,
+      "identifiers": {
+        "url": "https://ntrs.nasa.gov/citations/19740009424"
+      },
+      "kind": "article",
+      "title": "Investigation of halo satellite orbit control",
+      "year": 1973
+    },
     "REF-BREDIES-KUNISCH-POCK-2010": {
       "authors": "Kristian Bredies, Karl Kunisch and Thomas Pock",
       "bibliographic_check": {
@@ -3008,6 +3048,21 @@
       "open_access": "closed",
       "title": "Robust Tests for the Equality of Variances",
       "year": 1974
+    },
+    "REF-BROWN-PETERSEN-2014": {
+      "authors": "Jonathan M. Brown and Jeremy D. Petersen",
+      "bibliographic_check": {
+        "checked_at": null,
+        "source": null,
+        "status": "unchecked"
+      },
+      "bibliography_line": 10033,
+      "identifiers": {
+        "url": "https://ntrs.nasa.gov/citations/20140017813"
+      },
+      "kind": "article",
+      "title": "Applying dynamical systems theory to optimize libration point orbit stationkeeping maneuvers for WIND",
+      "year": 2014
     },
     "REF-BRUNTON-PROCTOR-KUTZ-2016": {
       "authors": "Steven L. Brunton, Joshua L. Proctor, and J. Nathan Kutz",
@@ -6852,6 +6907,21 @@
       "open_access": "closed",
       "title": "Variable Selection via Nonconcave Penalized Likelihood and its Oracle Properties",
       "year": 2001
+    },
+    "REF-FARQUHAR-1968": {
+      "authors": "Robert W. Farquhar",
+      "bibliographic_check": {
+        "checked_at": null,
+        "source": null,
+        "status": "unchecked"
+      },
+      "bibliography_line": 10016,
+      "identifiers": {
+        "url": "https://ntrs.nasa.gov/citations/19680021946"
+      },
+      "kind": "article",
+      "title": "The control and use of libration-point satellites",
+      "year": 1968
     },
     "REF-FARRENKOPF-1978": {
       "authors": "R. L. Farrenkopf (as commonly cited; the Crossref record lists no author)",

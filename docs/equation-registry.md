@@ -34395,6 +34395,33 @@ Inputs `theta = (h_b, gamma_b, V_b, s_h, rho_pop, s_T[mat], s_L[mat], s_eps[mat]
 - Code: `engineering.aerospace.velocity_targeting.velocity_only_hold_error`.
 - Source: derived here; the algebra for equal coasts is proved in Lean (`axis_errors`, `error_ge`, `error_eq`); not found in the sources read (literature verification incomplete).
 
+### EQ-AERO-SKFLOOR-001 — Steady knowledge of a growing deviation
+
+`P = (l + sqrt(l^2 + q^2 J)) / J`, `J = 1 / r_x^2 + l^2 / r_v^2`, `s = P sqrt(J)`
+
+- Domain: a deviation that grows like `exp(l t)` with `l > 0` along one real direction; `r_x`, `r_v` the noises of a position and a velocity sensor, each the error times the square root of the time between measurements; `q >= 0` the intensity of a random disturbance.
+- Meaning: `P` is the variance of the error of the best estimate, as a position along the growing direction, and `s` the intensity of the random walk of the estimate. In a growing mode `v = l x` for the velocity in the frame of the deviation, so without a disturbance a velocity sensor gives `sqrt(P) = r_v sqrt(2 / l)` whatever the forces are. For measurements with the error `sigma` after every time `d` that is not short, the error after a measurement is `(sigma / l) sqrt(1 - exp(-2 l d))` for velocity and `sigma sqrt(1 - exp(-2 l d))` for position. If other parts of the deviation are not known, the values are lower bounds.
+- Code: `engineering.aerospace.station_keeping_floor.unstable_deviation_error`.
+- Source: steady solution of the scalar variance equation, standard; the identity `v = l x` and the solution are proved in Lean (`velocity_of_mode`, `error_fixed`, `measured_fixed`).
+
+### EQ-AERO-SKFLOOR-002 — Least fuel that holds an unstable deviation
+
+`f >= beta s sqrt(l) / c`, `2 beta D(beta) = 1`, `beta = 0.92414`; band `a`: `f(a) = s sqrt(l) / (2 c D(a sqrt(l) / s))`
+
+- Domain: `dz = l z dt + s dW + c dU` with `l, s, c > 0`; `U` the velocity change in the direction of the largest effect `c`; `D(x) = exp(-x^2) int_0^x exp(u^2) du` the Dawson function; rules with `E|z_T| / T -> 0`.
+- Meaning: `f` is the mean velocity change per unit time. Only reflection at the band `a = beta s / sqrt(l)` attains the bound among symmetric bands, and there `f = l a / c`. `c` is the length of the velocity part of the left eigenvector whose product with the growing direction of unit position is one; it is `1 / (2 l)` for `x'' = l^2 x`.
+- Code: `engineering.aerospace.station_keeping_floor.least_correction_rate`.
+- Source: derived here; the calculus is proved in Lean (`exists_edge`, `dawson_lt`, `slope_abs_le`, `slope_generator`, `band_ge`), the step by Ito's formula is written out in ADR-0608. Reflection at two barriers as the best control for a class of diffusions is known [REF-ALVAREZ-2018]; the closed form for station keeping was not found in the sources read (literature verification incomplete).
+
+### EQ-AERO-SKFLOOR-003 — Corrections to zero on a schedule
+
+`f(T) = (s / (c T)) sqrt((exp(2 l T) - 1) / (pi l))`, least for `l T = 1 - exp(-2 l T)`
+
+- Domain: as [EQ-AERO-SKFLOOR-002]; the estimate is set to zero after every time `T`.
+- Meaning: the mean absolute value of a normal variable over the interval. The best interval is `0.79681 / l` with `f = 1.40216 s sqrt(l) / c`, 1.517 times the least fuel.
+- Code: `engineering.aerospace.station_keeping_floor.scheduled_correction_rate`.
+- Source: derived here from the variance of a linear process; compare [EQ-AERO-CORR-002].
+
 ## Observation models and covariance protocols (ADR-0146)
 
 ### EQ-MEAS-OBS-001 — Low-rank-plus-diagonal covariance, product and diagonal

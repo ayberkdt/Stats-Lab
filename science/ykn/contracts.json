@@ -420041,5 +420041,567 @@
       },
       "x_review": "model_reviewed"
     }
+  },
+  "uncertis.unstable_deviation_error": {
+    "public_symbol": "uncertis.engineering.aerospace.unstable_deviation_error",
+    "dependency_files": [],
+    "spec": {
+      "revision": 1,
+      "summary": "Returns the steady error of the best estimate of the growing part of a deviation, and the intensity of the random walk of that estimate.",
+      "inputs": [
+        {
+          "name": "growth_rate",
+          "semantic": "orbit.growth_rate",
+          "shape": [],
+          "unit": "1/s"
+        },
+        {
+          "name": "position_noise",
+          "semantic": "orbit.navigation.position_noise",
+          "shape": [],
+          "unit": "m*s^(1/2)"
+        },
+        {
+          "name": "velocity_noise",
+          "semantic": "orbit.navigation.velocity_noise",
+          "shape": [],
+          "unit": "m/s^(1/2)"
+        },
+        {
+          "name": "disturbance",
+          "semantic": "orbit.navigation.deviation_intensity",
+          "shape": [],
+          "unit": "m/s^(1/2)"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "knowledge",
+          "semantic": "orbit.station_keeping.unstable_deviation_error",
+          "shape": []
+        }
+      ],
+      "conditions": [
+        {
+          "checker": "summary.constraint",
+          "constraints": [
+            {
+              "op": ">",
+              "terms": {
+                "growth_rate": 1
+              },
+              "value": 0
+            }
+          ],
+          "description": "The growth rate is finite and positive.",
+          "id": "C.growth_rate_positive",
+          "kind": "executable",
+          "variables": {
+            "growth_rate": {
+              "domain": "real",
+              "quantity": "orbit.growth_rate",
+              "unit": "1/s"
+            }
+          }
+        },
+        {
+          "id": "A.a_sensor_is_given",
+          "description": "position_noise or velocity_noise is given and every given noise is finite and positive, else ValueError.",
+          "kind": "analytic",
+          "checker": null
+        },
+        {
+          "id": "A.disturbance_not_negative",
+          "description": "The disturbance is finite and not negative, else ValueError.",
+          "kind": "analytic",
+          "checker": null
+        },
+        {
+          "id": "A.linear_growth",
+          "description": "One real growing direction with a constant rate; deviations are linear.",
+          "kind": "analytic",
+          "checker": null
+        },
+        {
+          "id": "A.white_errors",
+          "description": "Errors and disturbances are Gaussian and independent in time.",
+          "kind": "analytic",
+          "checker": null
+        }
+      ],
+      "required_claims": [
+        {
+          "claim_id": "uncertis.unstable_deviation_error#filter_with_velocity_measurements",
+          "proposition": "A two-state filter written in the test for one unstable axis with frequent velocity measurements settles at the value to 0.3 percent.",
+          "requirement": {
+            "kind": "independent_numerical_test"
+          }
+        },
+        {
+          "claim_id": "uncertis.unstable_deviation_error#variance_equation",
+          "proposition": "With both sensors and a disturbance the values agree to 10 decimals with the variance equation integrated to rest in the test.",
+          "requirement": {
+            "kind": "independent_numerical_test"
+          }
+        },
+        {
+          "claim_id": "uncertis.unstable_deviation_error#steady_solution",
+          "proposition": "In real arithmetic the variance equation has at most one positive steady solution, the returned one, and in a mode with a real growth rate the velocity is the rate times the position.",
+          "requirement": {
+            "kind": "formal_proof"
+          }
+        },
+        {
+          "claim_id": "uncertis.unstable_deviation_error#invalid_input_refused",
+          "proposition": "No sensor, a zero rate, a zero, subnormal or undefined noise, a negative disturbance or an infinite rate raises ValueError.",
+          "requirement": {
+            "kind": "code_test"
+          }
+        }
+      ],
+      "lifecycle": "experimental",
+      "capabilities": {},
+      "limitations": [
+        "A lower bound if other parts of the deviation are uncertain too.",
+        "The velocity is relative to the frame in which the deviation grows; for a libration point the rotating one."
+      ],
+      "x_notes": [],
+      "x_research": [
+        {
+          "path": "formal/StatsLabFormal/StationKeepingFloor.lean",
+          "locator": "error_fixed",
+          "kind": "formal_source"
+        },
+        {
+          "path": "formal/StatsLabFormal/StationKeepingFloor.lean",
+          "locator": "velocity_of_mode",
+          "kind": "formal_source"
+        }
+      ],
+      "x_condition_basis": {
+        "C.growth_rate_positive": "rate = _positive(growth_rate, \"growth_rate\")",
+        "A.a_sensor_is_given": "if not known:",
+        "A.disturbance_not_negative": "if push < 0.0:"
+      },
+      "x_review": "model_reviewed"
+    }
+  },
+  "uncertis.least_correction_rate": {
+    "public_symbol": "uncertis.engineering.aerospace.least_correction_rate",
+    "dependency_files": [],
+    "spec": {
+      "revision": 1,
+      "summary": "Returns the least mean velocity change per unit time that holds a randomly driven unstable deviation, with the band that attains it, or the cost of a given band.",
+      "inputs": [
+        {
+          "name": "growth_rate",
+          "semantic": "orbit.growth_rate",
+          "shape": [],
+          "unit": "1/s"
+        },
+        {
+          "name": "intensity",
+          "semantic": "orbit.navigation.deviation_intensity",
+          "shape": [],
+          "unit": "m/s^(1/2)"
+        },
+        {
+          "name": "response",
+          "semantic": "orbit.station_keeping.response",
+          "shape": [],
+          "unit": "s"
+        },
+        {
+          "name": "band",
+          "semantic": "orbit.station_keeping.band",
+          "shape": [],
+          "unit": "m"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "correction",
+          "semantic": "orbit.station_keeping.correction_band",
+          "shape": []
+        }
+      ],
+      "conditions": [
+        {
+          "checker": "summary.constraint",
+          "constraints": [
+            {
+              "op": ">",
+              "terms": {
+                "growth_rate": 1
+              },
+              "value": 0
+            }
+          ],
+          "description": "The growth rate is finite and positive.",
+          "id": "C.growth_rate_positive",
+          "kind": "executable",
+          "variables": {
+            "growth_rate": {
+              "domain": "real",
+              "quantity": "orbit.growth_rate",
+              "unit": "1/s"
+            }
+          }
+        },
+        {
+          "checker": "summary.constraint",
+          "constraints": [
+            {
+              "op": ">",
+              "terms": {
+                "intensity": 1
+              },
+              "value": 0
+            }
+          ],
+          "description": "The intensity is finite and positive.",
+          "id": "C.intensity_positive",
+          "kind": "executable",
+          "variables": {
+            "intensity": {
+              "domain": "real",
+              "quantity": "orbit.navigation.deviation_intensity",
+              "unit": "m/s^(1/2)"
+            }
+          }
+        },
+        {
+          "checker": "summary.constraint",
+          "constraints": [
+            {
+              "op": ">",
+              "terms": {
+                "response": 1
+              },
+              "value": 0
+            }
+          ],
+          "description": "The response is finite and positive.",
+          "id": "C.response_positive",
+          "kind": "executable",
+          "variables": {
+            "response": {
+              "domain": "real",
+              "quantity": "orbit.station_keeping.response",
+              "unit": "s"
+            }
+          }
+        },
+        {
+          "checker": "summary.constraint",
+          "constraints": [
+            {
+              "op": ">",
+              "terms": {
+                "band": 1
+              },
+              "value": 0
+            }
+          ],
+          "description": "The band is finite and positive.",
+          "id": "C.band_positive",
+          "kind": "executable",
+          "variables": {
+            "band": {
+              "domain": "real",
+              "quantity": "orbit.station_keeping.band",
+              "unit": "m"
+            }
+          }
+        },
+        {
+          "id": "A.linear_growth",
+          "description": "One real growing direction with a constant rate; deviations are linear.",
+          "kind": "analytic",
+          "checker": null
+        },
+        {
+          "id": "A.white_errors",
+          "description": "Errors and disturbances are Gaussian and independent in time.",
+          "kind": "analytic",
+          "checker": null
+        },
+        {
+          "id": "A.exact_corrections",
+          "description": "Corrections have any size at any time and no execution error.",
+          "kind": "analytic",
+          "checker": null
+        }
+      ],
+      "required_claims": [
+        {
+          "claim_id": "uncertis.least_correction_rate#band_cost",
+          "proposition": "For five band widths the cost agrees with the stationary density at the edges, integrated in the test, to 1e-5.",
+          "requirement": {
+            "kind": "independent_numerical_test"
+          }
+        },
+        {
+          "claim_id": "uncertis.least_correction_rate#other_rules",
+          "proposition": "Three simulated rules, a jump to zero, unequal edges and a fixed share per step, cost at least 10 percent more, and a simulated best band agrees within 0.06.",
+          "requirement": {
+            "kind": "independent_numerical_test"
+          }
+        },
+        {
+          "claim_id": "uncertis.least_correction_rate#best_band",
+          "proposition": "A scan of 400 bands in other units has its least cost at the returned band within the step of the scan.",
+          "requirement": {
+            "kind": "code_test"
+          }
+        },
+        {
+          "claim_id": "uncertis.least_correction_rate#cost_function",
+          "proposition": "In real arithmetic a cost function with slope at most one has a gain of at least the constant for every deviation except the two edges, and any other symmetric band has a larger 1 / (2 D(b)).",
+          "requirement": {
+            "kind": "formal_proof"
+          }
+        },
+        {
+          "claim_id": "uncertis.least_correction_rate#invalid_input_refused",
+          "proposition": "Zero, undefined or subnormal arguments that give no finite positive result raise ValueError.",
+          "requirement": {
+            "kind": "code_test"
+          }
+        }
+      ],
+      "lifecycle": "experimental",
+      "capabilities": {},
+      "limitations": [
+        "The bound covers the growing part only; oscillations about the point need a little more.",
+        "The step from the random process to the cost function by the formula of Ito is not formally proved."
+      ],
+      "x_notes": [],
+      "x_research": [
+        {
+          "path": "formal/StatsLabFormal/StationKeepingFloor.lean",
+          "locator": "exists_edge",
+          "kind": "formal_source"
+        },
+        {
+          "path": "formal/StatsLabFormal/StationKeepingFloor.lean",
+          "locator": "slope_abs_le",
+          "kind": "formal_source"
+        },
+        {
+          "path": "formal/StatsLabFormal/StationKeepingFloor.lean",
+          "locator": "slope_generator",
+          "kind": "formal_source"
+        },
+        {
+          "path": "formal/StatsLabFormal/StationKeepingFloor.lean",
+          "locator": "rate_ge",
+          "kind": "formal_source"
+        },
+        {
+          "path": "formal/StatsLabFormal/StationKeepingFloor.lean",
+          "locator": "band_ge",
+          "kind": "formal_source"
+        }
+      ],
+      "x_condition_basis": {
+        "C.growth_rate_positive": "rate = _positive(growth_rate, \"growth_rate\")",
+        "C.intensity_positive": "walk = _positive(intensity, \"intensity\")",
+        "C.response_positive": "effect = _positive(response, \"response\")",
+        "C.band_positive": "edge = _positive(band, \"band\")"
+      },
+      "x_review": "model_reviewed"
+    }
+  },
+  "uncertis.scheduled_correction_rate": {
+    "public_symbol": "uncertis.engineering.aerospace.scheduled_correction_rate",
+    "dependency_files": [],
+    "spec": {
+      "revision": 1,
+      "summary": "Returns the mean velocity change per unit time of corrections to zero at equal intervals, and the best interval.",
+      "inputs": [
+        {
+          "name": "growth_rate",
+          "semantic": "orbit.growth_rate",
+          "shape": [],
+          "unit": "1/s"
+        },
+        {
+          "name": "intensity",
+          "semantic": "orbit.navigation.deviation_intensity",
+          "shape": [],
+          "unit": "m/s^(1/2)"
+        },
+        {
+          "name": "response",
+          "semantic": "orbit.station_keeping.response",
+          "shape": [],
+          "unit": "s"
+        },
+        {
+          "name": "interval",
+          "semantic": "orbit.station_keeping.interval",
+          "shape": [],
+          "unit": "s"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "schedule",
+          "semantic": "orbit.station_keeping.correction_schedule",
+          "shape": []
+        }
+      ],
+      "conditions": [
+        {
+          "checker": "summary.constraint",
+          "constraints": [
+            {
+              "op": ">",
+              "terms": {
+                "growth_rate": 1
+              },
+              "value": 0
+            }
+          ],
+          "description": "The growth rate is finite and positive.",
+          "id": "C.growth_rate_positive",
+          "kind": "executable",
+          "variables": {
+            "growth_rate": {
+              "domain": "real",
+              "quantity": "orbit.growth_rate",
+              "unit": "1/s"
+            }
+          }
+        },
+        {
+          "checker": "summary.constraint",
+          "constraints": [
+            {
+              "op": ">",
+              "terms": {
+                "intensity": 1
+              },
+              "value": 0
+            }
+          ],
+          "description": "The intensity is finite and positive.",
+          "id": "C.intensity_positive",
+          "kind": "executable",
+          "variables": {
+            "intensity": {
+              "domain": "real",
+              "quantity": "orbit.navigation.deviation_intensity",
+              "unit": "m/s^(1/2)"
+            }
+          }
+        },
+        {
+          "checker": "summary.constraint",
+          "constraints": [
+            {
+              "op": ">",
+              "terms": {
+                "response": 1
+              },
+              "value": 0
+            }
+          ],
+          "description": "The response is finite and positive.",
+          "id": "C.response_positive",
+          "kind": "executable",
+          "variables": {
+            "response": {
+              "domain": "real",
+              "quantity": "orbit.station_keeping.response",
+              "unit": "s"
+            }
+          }
+        },
+        {
+          "checker": "summary.constraint",
+          "constraints": [
+            {
+              "op": ">",
+              "terms": {
+                "interval": 1
+              },
+              "value": 0
+            }
+          ],
+          "description": "The interval is finite and positive.",
+          "id": "C.interval_positive",
+          "kind": "executable",
+          "variables": {
+            "interval": {
+              "domain": "real",
+              "quantity": "orbit.station_keeping.interval",
+              "unit": "s"
+            }
+          }
+        },
+        {
+          "id": "A.interval_in_range",
+          "description": "growth_rate * interval is at most 350, else ValueError.",
+          "kind": "analytic",
+          "checker": null
+        },
+        {
+          "id": "A.linear_growth",
+          "description": "One real growing direction with a constant rate; deviations are linear.",
+          "kind": "analytic",
+          "checker": null
+        },
+        {
+          "id": "A.white_errors",
+          "description": "Errors and disturbances are Gaussian and independent in time.",
+          "kind": "analytic",
+          "checker": null
+        },
+        {
+          "id": "A.exact_corrections",
+          "description": "Corrections have any size at any time and no execution error.",
+          "kind": "analytic",
+          "checker": null
+        }
+      ],
+      "required_claims": [
+        {
+          "claim_id": "uncertis.scheduled_correction_rate#simulated_schedule",
+          "proposition": "For one interval the mean size of 4000 simulated corrections agrees with the rate within 5 percent.",
+          "requirement": {
+            "kind": "independent_numerical_test"
+          }
+        },
+        {
+          "claim_id": "uncertis.scheduled_correction_rate#best_interval",
+          "proposition": "A scan of 300 intervals has its least cost at the returned interval within the step of the scan, 1.517 times the least correction rate.",
+          "requirement": {
+            "kind": "code_test"
+          }
+        },
+        {
+          "claim_id": "uncertis.scheduled_correction_rate#invalid_input_refused",
+          "proposition": "Intervals that are zero, negative, infinite or above 350 e-folding times raise ValueError.",
+          "requirement": {
+            "kind": "code_test"
+          }
+        }
+      ],
+      "lifecycle": "experimental",
+      "capabilities": {},
+      "limitations": [],
+      "x_notes": [],
+      "x_research": [],
+      "x_condition_basis": {
+        "C.growth_rate_positive": "rate = _positive(growth_rate, \"growth_rate\")",
+        "C.intensity_positive": "walk = _positive(intensity, \"intensity\")",
+        "C.response_positive": "effect = _positive(response, \"response\")",
+        "C.interval_positive": "time = _positive(interval, \"interval\")",
+        "A.interval_in_range": "if not 0.0 < angle <= 350.0:"
+      },
+      "x_review": "model_reviewed"
+    }
   }
 }

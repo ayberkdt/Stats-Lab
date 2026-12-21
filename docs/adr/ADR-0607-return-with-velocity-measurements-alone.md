@@ -73,5 +73,6 @@ mistake; the simulation of the three-body problem showed it.
   numerical search along one axis tends to `sqrt(7) / k` with a very short second
   coast and `sinh(k t) = 1` for the first; this is not proved, and short coasts
   need large impulses.
-- Filters that use all velocity measurements, and errors of the impulses.
+- Filters that use all velocity measurements (answered in ADR-0608), and errors of
+  the impulses.
 - Attraction of the Sun and an eccentric orbit of the Moon.

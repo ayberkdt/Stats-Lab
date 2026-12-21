@@ -20,7 +20,8 @@ def _audit(tmp_path: Path, module: str, theorems: tuple[str, ...]) -> None:
         [EQ-AERO-RELEQ-002], [EQ-AERO-CORR-002], [EQ-FILT-REM-002],
         [EQ-AERO-AVOID-002], [EQ-AERO-HOVER-002],
         [EQ-AERO-VHOLD-001], [EQ-AERO-VTARGET-001],
-        [EQ-AERO-VTARGET-002]. Lean proof audit.
+        [EQ-AERO-VTARGET-002], [EQ-AERO-SKFLOOR-001],
+        [EQ-AERO-SKFLOOR-002]. Lean proof audit.
 
     """
     setting = os.environ.get("MATHLIB_PACKAGES")
@@ -140,6 +141,28 @@ def test_velocity_targeting_kernel_and_axioms(tmp_path: Path) -> None:
         tmp_path,
         "VelocityTargeting",
         tuple(f"StatsLab.VelocityTargeting.{name}" for name in names),
+    )
+
+
+def test_station_keeping_floor_kernel_and_axioms(tmp_path: Path) -> None:
+    """Check the least fuel, the best band and the error of the best filter."""
+    names = (
+        "hasDerivAt_dawson",
+        "exists_edge",
+        "dawson_lt",
+        "slope_abs_le",
+        "slope_generator",
+        "rate_ge",
+        "band_eq",
+        "band_ge",
+        "error_fixed",
+        "measured_fixed",
+        "velocity_of_mode",
+    )
+    _audit(
+        tmp_path,
+        "StationKeepingFloor",
+        tuple(f"StatsLab.StationKeepingFloor.{name}" for name in names),
     )
 
 

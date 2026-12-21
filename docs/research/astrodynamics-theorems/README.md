@@ -297,12 +297,53 @@ from L1 ends 20 km away after one cycle of 3 days and 4 m away after two.
 Velocity errors of 1 cm/s leave 5.0 km and cost 21 m/s a year. On a halo orbit with a
 period of 6.57 days errors of 1 mm/s leave at most 2.2 km along the orbit, for
 12 m/s a year. At L3 and L4 `det H` is small and force gradient errors of 1 %
-usually defeat the rule.
+usually defeat the rule. Section 7 treats a filter that uses all measurements.
 
-## 7. Prior work and novelty
+## 7. The least fuel with noisy navigation
+
+Section 2 finds the best interval for corrections that cancel the unstable
+component. Here the rule is free: impulses or thrust, at any time, of any size.
+
+**What can be known.** In a mode that grows like `exp(l t)` the velocity is `l` times
+the position, whatever the forces are, if it is measured in the frame in which the
+deviation grows (for a libration point the rotating one). So the best filter for a
+velocity sensor with noise `r` (error times the square root of the time between
+measurements) leaves the position error `r sqrt(2 / l)` at every such point
+([EQ-AERO-SKFLOOR-001], ADR-0608). Position and velocity sensors are worth the same if
+their errors differ by the factor `l`: 1 km and 7.8 mm/s at the Earth-Moon point L1.
+
+**What it costs.** The estimate performs a random walk of intensity `s` on top of its
+growth. Every rule that keeps it bounded in the mean needs at least
+
+`0.924 s sqrt(l) / c`
+
+of velocity change per unit time, where `c` is the effect of a unit impulse. The number
+is the place where the Dawson function is largest. One rule attains the bound: leave the estimate alone
+below `0.924 s / sqrt(l)` and push it back to this edge, not to zero
+([EQ-AERO-SKFLOOR-002]). Corrections to zero at the best interval, 1.15 doubling times,
+cost 52 % more ([EQ-AERO-SKFLOOR-003]).
+
+The rule of section 2 for a filter that combines all fixes corrects to zero at every
+fix. Its cost does not fall if fixes become more frequent, while the floor falls with
+the square root of the time between them.
+
+### Attempts to refute it
+
+- The full three-body problem of the Earth and the Moon for one year, with velocity
+  measured once an hour with 0.15 m/s (`benchmarks/station_keeping_floor.py`): the best
+  band needs 21.03 ± 0.15 m/s at L1 (floor 20.82) and 12.30 ± 0.12 at L2 (floor 12.28).
+  Bands 0.4 and 2 times as wide need 31 and 74 % more than the floor at L1.
+- The floor covers the growing part only. The impulses drive the oscillations about
+  the point: the root mean square distance is 111 km. Tilting each impulse by 0.1
+  against them lowers this to 61 km for 0.5 % more fuel.
+- A dynamic programme over all rules, not only bands, finds the same 0.924.
+- Simulated rules that jump to zero, use unequal edges or remove a fixed share per
+  step cost at least 10 % more than the floor.
+
+## 8. Prior work and novelty
 
 Status of the results on equilibria, correction timing, avoidance timing,
-hovering and velocity feedback: **potentially novel, literature verification incomplete**. The result
+hovering, velocity feedback and the least fuel: **potentially novel, literature verification incomplete**. The result
 on nonlinear measurements is **known theory** in a new use.
 
 Sum rule.
@@ -381,6 +422,18 @@ Return with velocity measurements.
   alone found none.
 - Christian [REF-CHRISTIAN-2019] proposes a sensor that measures velocity only.
 
+Least fuel.
+
+- Farquhar [REF-FARQUHAR-1968] and Breakwell [REF-BREAKWELL-1973] treat station
+  keeping under measurement noise with quadratic costs. Neither gives a bound on the
+  mean velocity change in the parts read.
+- Reflection at two barriers is the known form of the best control of bounded variation
+  with an average cost [REF-ALVAREZ-2018]; the example there is a stable process
+  with a running cost. The mathematics here is an instance of that theory or close to it.
+- Searches for a floor of station-keeping fuel under navigation errors, and for the
+  unstable process without a running cost, found no closed form.
+- Not read: the dissertation of Ratner (1973), on which the report of Breakwell rests.
+
 Hovering.
 
 - Broschart [REF-BROSCHART-2006] gives stability conditions with the
@@ -390,7 +443,10 @@ Hovering.
 - The energy argument is that of Kelvin, Tait and Chetaev.
 - Not read: the papers of Sawai, Scheeres and Broschart on hovering control.
 
-## 8. Limits
+## 9. Limits
+
+The least fuel assumes one real growing mode with a constant rate, Gaussian white errors
+and exact impulses of any size. Biases and errors that are correlated in time are outside it.
 
 The velocity-only return leaves out errors of the impulses, the Sun and the
 eccentricity of the orbit of the Moon. It uses only the last measurement.
@@ -414,3 +470,30 @@ unknown.
 
 The hovering bound is a sum over three axes. It assumes exact knowledge of the
 state and no delay.
+
+## 10. Open questions
+
+In the order in which they look promising:
+
+1. **The floor along an orbit.** The effect of an impulse changes along a halo orbit. A
+   dynamic programme for a response that swings by 50 % needs 0.69, 0.88 and 1.05
+   in the units above for periods of 0.5, 2 and 6 e-folding times; the bound with the
+   largest response is 0.62. A slow swing therefore costs more than a constant response
+   of the same mean, a fast one less. A closed form and the best places for corrections
+   on a real orbit are missing.
+2. **Bounded oscillations at no cost.** Tilting an impulse by a small angle changes the
+   fuel in second order and the oscillation in first order. This suggests that the
+   floor can be approached with a bounded distance; the experiment agrees, a proof is
+   missing.
+3. **Two growing directions.** For a growing oscillation with equal noise `s` and equal
+   effect in both directions the same argument gives a disc instead of a band: radius
+   `1.121 s / sqrt(l)`, least rate `1.567 s sqrt(l) / c`, where `y = 1.2564` solves
+   `exp(y) = 1 + 2 y` and the radius is `s sqrt(y / l)`. A quick simulation agrees within
+   1 %; it is not in the repository yet, and unequal effects are open. L4 beyond the
+   critical mass ratio is the example.
+4. **Fuel against distance.** The least fuel for a prescribed largest or mean distance
+   from the point.
+5. **Smallest impulse and fixed cost.** Thrusters have a smallest impulse. The best rule
+   then jumps from an outer to an inner edge; closed forms may exist.
+6. **Unequal coasts** for the rule of ADR-0607. A search suggests `sqrt(7) / k` as the
+   least largest error. A filter makes the rule less important.

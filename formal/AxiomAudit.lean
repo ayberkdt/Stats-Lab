@@ -44,6 +44,7 @@ import StatsLabFormal.AvoidanceTiming
 import StatsLabFormal.HoverGain
 import StatsLabFormal.VelocityHold
 import StatsLabFormal.VelocityTargeting
+import StatsLabFormal.StationKeepingFloor
 
 #print axioms StatsLab.Cubature.plane21_exact
 #print axioms StatsLab.Cubature.T6.exact
@@ -318,3 +319,14 @@ import StatsLabFormal.VelocityTargeting
 #print axioms StatsLab.VelocityTargeting.error_ge
 #print axioms StatsLab.VelocityTargeting.error_eq
 #print axioms StatsLab.VelocityTargeting.axis_errors
+#print axioms StatsLab.StationKeepingFloor.hasDerivAt_dawson
+#print axioms StatsLab.StationKeepingFloor.exists_edge
+#print axioms StatsLab.StationKeepingFloor.dawson_lt
+#print axioms StatsLab.StationKeepingFloor.slope_abs_le
+#print axioms StatsLab.StationKeepingFloor.slope_generator
+#print axioms StatsLab.StationKeepingFloor.rate_ge
+#print axioms StatsLab.StationKeepingFloor.band_eq
+#print axioms StatsLab.StationKeepingFloor.band_ge
+#print axioms StatsLab.StationKeepingFloor.error_fixed
+#print axioms StatsLab.StationKeepingFloor.measured_fixed
+#print axioms StatsLab.StationKeepingFloor.velocity_of_mode

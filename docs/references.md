@@ -10004,6 +10004,40 @@ relativistic perturbation of starlight." *Sensors* 19(19), 4064, 2019. DOI:
 Read in part (2026-12-21): the velocity of a spacecraft from stellar aberration; an
 error of 0.1 mas in a star direction corresponds to about 0.15 m/s.
 
+## REF-ALVAREZ-2018
+
+Luis H. R. Alvarez E. "A class of solvable stationary singular stochastic control
+problems." Preprint, 2018.
+[arXiv:1803.03464](https://arxiv.org/abs/1803.03464).
+Read in part (2026-12-21): abstract, introduction and Section 3.2. Conditions under
+which reflection at two boundaries is the best control of a linear diffusion with an
+average cost; the example is a stable process with a piecewise linear running cost.
+
+## REF-FARQUHAR-1968
+
+Robert W. Farquhar. "The control and use of libration-point satellites." Stanford
+University, Department of Aeronautics and Astronautics, 1968.
+[NTRS 19680021946](https://ntrs.nasa.gov/citations/19680021946).
+Read in part (2026-12-21): the section on cost estimates for noise inputs of a
+station-keeping control system with a fixed linear feedback.
+
+## REF-BREAKWELL-1973
+
+John V. Breakwell. "Investigation of halo satellite orbit control." Final report,
+Stanford University, 1973.
+[NTRS 19740009424](https://ntrs.nasa.gov/citations/19740009424).
+Read in part (2026-12-21): feedback that minimises a quadratic mean of
+deviation and control along a halo orbit, and the effect of a Kalman estimator on the
+root mean square control.
+
+## REF-BROWN-PETERSEN-2014
+
+Jonathan M. Brown and Jeremy D. Petersen. "Applying dynamical systems theory to
+optimize libration point orbit stationkeeping maneuvers for WIND." 2014.
+[NTRS 20140017813](https://ntrs.nasa.gov/citations/20140017813).
+Read in part (2026-12-21): from operational experience an error of a manoeuvre doubles
+every 16 days.
+
 ## REF-HAO-2026
 
 Zeping Hao. "A two-trace criterion for gyroscopic stabilization: orthogonal

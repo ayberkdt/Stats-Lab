@@ -183466,5 +183466,226 @@
       "revision": "tests.test_aerospace_velocity_targeting.HoldErrorTests::test_invalid_input_is_refused",
       "x_oracle": "specification"
     }
+  },
+  {
+    "claim_id": "uncertis.unstable_deviation_error#filter_with_velocity_measurements",
+    "kind": "independent_numerical_test",
+    "cases": [
+      "tests.test_aerospace_station_keeping_floor.DeviationErrorTests::test_filter_with_frequent_velocity_measurements"
+    ],
+    "scope": {
+      "fixture": {
+        "set": [
+          "one_unstable_axis"
+        ]
+      }
+    },
+    "oracle": {
+      "kind": "independent_implementation",
+      "revision": "tests.test_aerospace_station_keeping_floor.DeviationErrorTests::test_filter_with_frequent_velocity_measurements"
+    }
+  },
+  {
+    "claim_id": "uncertis.unstable_deviation_error#variance_equation",
+    "kind": "independent_numerical_test",
+    "cases": [
+      "tests.test_aerospace_station_keeping_floor.DeviationErrorTests::test_all_noises_satisfy_the_variance_equation"
+    ],
+    "scope": {
+      "fixture": {
+        "set": [
+          "two_sensors_and_disturbance"
+        ]
+      }
+    },
+    "oracle": {
+      "kind": "independent_implementation",
+      "revision": "tests.test_aerospace_station_keeping_floor.DeviationErrorTests::test_all_noises_satisfy_the_variance_equation"
+    }
+  },
+  {
+    "claim_id": "uncertis.unstable_deviation_error#steady_solution",
+    "kind": "formal_proof",
+    "cases": [
+      "science.ykn.test_space_formal::test_station_keeping_floor_kernel_and_axioms"
+    ],
+    "scope": {
+      "fixture": {
+        "set": [
+          "real_numbers"
+        ]
+      }
+    },
+    "oracle": {
+      "kind": "formal_proof",
+      "revision": "Lean 4.33.1 with repository-pinned Mathlib v4.33.1"
+    }
+  },
+  {
+    "claim_id": "uncertis.unstable_deviation_error#invalid_input_refused",
+    "kind": "code_test",
+    "cases": [
+      "tests.test_aerospace_station_keeping_floor.DeviationErrorTests::test_invalid_input_is_refused"
+    ],
+    "scope": {
+      "fixture": {
+        "set": [
+          "invalid_inputs"
+        ]
+      }
+    },
+    "oracle": {
+      "kind": "none",
+      "revision": "tests.test_aerospace_station_keeping_floor.DeviationErrorTests::test_invalid_input_is_refused",
+      "x_oracle": "specification"
+    }
+  },
+  {
+    "claim_id": "uncertis.least_correction_rate#band_cost",
+    "kind": "independent_numerical_test",
+    "cases": [
+      "tests.test_aerospace_station_keeping_floor.CorrectionRateTests::test_band_cost_by_quadrature"
+    ],
+    "scope": {
+      "fixture": {
+        "set": [
+          "unit_rates"
+        ]
+      }
+    },
+    "oracle": {
+      "kind": "independent_implementation",
+      "revision": "tests.test_aerospace_station_keeping_floor.CorrectionRateTests::test_band_cost_by_quadrature"
+    }
+  },
+  {
+    "claim_id": "uncertis.least_correction_rate#other_rules",
+    "kind": "independent_numerical_test",
+    "cases": [
+      "tests.test_aerospace_station_keeping_floor.CorrectionRateTests::test_other_rules_need_more"
+    ],
+    "scope": {
+      "fixture": {
+        "set": [
+          "unit_rates"
+        ]
+      }
+    },
+    "oracle": {
+      "kind": "independent_implementation",
+      "revision": "tests.test_aerospace_station_keeping_floor.CorrectionRateTests::test_other_rules_need_more"
+    }
+  },
+  {
+    "claim_id": "uncertis.least_correction_rate#best_band",
+    "kind": "code_test",
+    "cases": [
+      "tests.test_aerospace_station_keeping_floor.CorrectionRateTests::test_no_band_beats_the_best_one"
+    ],
+    "scope": {
+      "fixture": {
+        "set": [
+          "scaled_rates"
+        ]
+      }
+    },
+    "oracle": {
+      "kind": "none",
+      "revision": "tests.test_aerospace_station_keeping_floor.CorrectionRateTests::test_no_band_beats_the_best_one",
+      "x_oracle": "specification"
+    }
+  },
+  {
+    "claim_id": "uncertis.least_correction_rate#cost_function",
+    "kind": "formal_proof",
+    "cases": [
+      "science.ykn.test_space_formal::test_station_keeping_floor_kernel_and_axioms"
+    ],
+    "scope": {
+      "fixture": {
+        "set": [
+          "real_numbers"
+        ]
+      }
+    },
+    "oracle": {
+      "kind": "formal_proof",
+      "revision": "Lean 4.33.1 with repository-pinned Mathlib v4.33.1"
+    }
+  },
+  {
+    "claim_id": "uncertis.least_correction_rate#invalid_input_refused",
+    "kind": "code_test",
+    "cases": [
+      "tests.test_aerospace_station_keeping_floor.CorrectionRateTests::test_invalid_rates_are_refused"
+    ],
+    "scope": {
+      "fixture": {
+        "set": [
+          "invalid_inputs"
+        ]
+      }
+    },
+    "oracle": {
+      "kind": "none",
+      "revision": "tests.test_aerospace_station_keeping_floor.CorrectionRateTests::test_invalid_rates_are_refused",
+      "x_oracle": "specification"
+    }
+  },
+  {
+    "claim_id": "uncertis.scheduled_correction_rate#simulated_schedule",
+    "kind": "independent_numerical_test",
+    "cases": [
+      "tests.test_aerospace_station_keeping_floor.ScheduleTests::test_simulated_schedule"
+    ],
+    "scope": {
+      "fixture": {
+        "set": [
+          "one_schedule"
+        ]
+      }
+    },
+    "oracle": {
+      "kind": "independent_implementation",
+      "revision": "tests.test_aerospace_station_keeping_floor.ScheduleTests::test_simulated_schedule"
+    }
+  },
+  {
+    "claim_id": "uncertis.scheduled_correction_rate#best_interval",
+    "kind": "code_test",
+    "cases": [
+      "tests.test_aerospace_station_keeping_floor.ScheduleTests::test_best_interval"
+    ],
+    "scope": {
+      "fixture": {
+        "set": [
+          "scaled_rates"
+        ]
+      }
+    },
+    "oracle": {
+      "kind": "none",
+      "revision": "tests.test_aerospace_station_keeping_floor.ScheduleTests::test_best_interval",
+      "x_oracle": "specification"
+    }
+  },
+  {
+    "claim_id": "uncertis.scheduled_correction_rate#invalid_input_refused",
+    "kind": "code_test",
+    "cases": [
+      "tests.test_aerospace_station_keeping_floor.ScheduleTests::test_invalid_intervals_are_refused"
+    ],
+    "scope": {
+      "fixture": {
+        "set": [
+          "invalid_inputs"
+        ]
+      }
+    },
+    "oracle": {
+      "kind": "none",
+      "revision": "tests.test_aerospace_station_keeping_floor.ScheduleTests::test_invalid_intervals_are_refused",
+      "x_oracle": "specification"
+    }
   }
 ]

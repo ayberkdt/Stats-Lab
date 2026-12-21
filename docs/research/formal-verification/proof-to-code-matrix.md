@@ -32,24 +32,24 @@ matrix stale until it is regenerated.
 
 ## Summary
 
-114 rows over 40 Lean files. 37 rows list no independent test (9 of them have a consumer).
+118 rows over 41 Lean files. 37 rows list no independent test (9 of them have a consumer).
 
 | Relation | Rows |
 |---|---|
 | same formula evaluated in floating point | 31 |
-| algebraic identity behind the implementation | 44 |
+| algebraic identity behind the implementation | 48 |
 | property of the stored constants | 4 |
 | bound used in documentation only | 7 |
 | no consumer | 28 |
 
 | Gap | Rows |
 |---|---|
-| real arithmetic, not floating point | 111 |
+| real arithmetic, not floating point | 115 |
 | approximation or truncation not covered | 16 |
 | algorithm convergence not covered | 3 |
 | model validity not covered | 27 |
 | hypothesis not checked at run time | 8 |
-| statement narrower than the documented claim | 18 |
+| statement narrower than the documented claim | 19 |
 | none identified | 2 |
 
 | Lean file | Rows | `sorry` or `admit` outside comments |
@@ -88,6 +88,7 @@ matrix stale until it is regenerated.
 | `SmaGradient.lean` | 1 | no |
 | `SparseRecovery.lean` | 2 | no |
 | `StationKeeping.lean` | 4 | no |
+| `StationKeepingFloor.lean` | 4 | no |
 | `SuccessRun.lean` | 4 | no |
 | `TwoBodyConservation.lean` | 5 | no |
 | `VelocityHold.lean` | 4 | no |
@@ -360,6 +361,15 @@ matrix stale until it is regenerated.
 | `StationKeeping.cost_min`<br>`StationKeeping.root_exists`<br>`StationKeeping.schedule_floor`<br>`StationKeeping.schedule_floor_attained`<br>(in axiom audit: 4 of 4)<br>ADR-0601 | The root v >= 1/2 of (v - 1) e^(2v) = beta exists and minimises the cost per unit time over all positive intervals. | - -1 <= beta <= 1<br>- no proportional execution error | `optimal_correction_interval`<br>`src/uncertis/engineering/aerospace/correction_timing.py`<br>EQ-AERO-CORR-002<br>Relation: same formula evaluated in floating point. | `test_aerospace_correction_timing.py::OptimalIntervalTests.test_matches_grid_search` | - real arithmetic, not floating point<br>- model validity not covered |
 | `StationKeeping.window`<br>`StationKeeping.one_efold_regret`<br>`StationKeeping.exec_shortens`<br>(in axiom audit: 3 of 3)<br>ADR-0601 | The best interval lies in [0.79, 1.11] e-folding times for every noise mixture, and one e-folding time costs at most 4 % more in the square. | - -1 <= beta <= 1<br>- no proportional execution error | `optimal_correction_interval`<br>`src/uncertis/engineering/aerospace/correction_timing.py`<br>EQ-AERO-CORR-002<br>Relation: algebraic identity behind the implementation. | `test_aerospace_correction_timing.py::OptimalIntervalTests.test_window_and_two_percent_rule` | - real arithmetic, not floating point<br>- model validity not covered |
 | `StationKeeping.filtered_correction`<br>`StationKeeping.filtered_rate_floor`<br>(in axiom audit: 2 of 2)<br>ADR-0601 | With an optimal steady-state filter the mean-square correction is (2 s sinh u)^2, and the rate never falls below 2 s per e-folding time. | - p > 0 is a fixed point of the filter variance<br>- no forcing | `filtered_correction_rate`<br>`src/uncertis/engineering/aerospace/correction_timing.py`<br>EQ-AERO-CORR-003<br>Relation: same formula evaluated in floating point. | `test_aerospace_correction_timing.py::FilteredRateTests.test_matches_iterated_filter_variance` | - real arithmetic, not floating point<br>- model validity not covered |
+
+## StationKeepingFloor.lean
+
+| Theorem | Claim | Hypotheses | Consumer | Tests | Gaps |
+|---|---|---|---|---|---|
+| `StationKeepingFloor.slope_generator`<br>`StationKeepingFloor.exists_edge`<br>`StationKeepingFloor.slope_abs_le`<br>`StationKeepingFloor.rate_ge`<br>(in axiom audit: 4 of 4)<br>ADR-0608 | The gain of the cost function equals the constant inside the best band and exceeds it outside; its slope is at most one in size.<br><br>Note: The step from a random process to the balance in rate_ge uses Ito's formula, which is not in the file. | - beta > 0<br>- 2 beta D(beta) = 1<br>- growth rate and intensity scaled to one | `least_correction_rate`<br>`src/uncertis/engineering/aerospace/station_keeping_floor.py`<br>EQ-AERO-SKFLOOR-002<br>Relation: algebraic identity behind the implementation. | `test_aerospace_station_keeping_floor.py::CorrectionRateTests.test_other_rules_need_more` | - real arithmetic, not floating point<br>- statement narrower than the documented claim |
+| `StationKeepingFloor.band_ge`<br>`StationKeepingFloor.band_eq`<br>`StationKeepingFloor.dawson_lt`<br>(in axiom audit: 3 of 3)<br>ADR-0608 | Every other band has a larger value of 1 / (2 D(b)). | - b > 0<br>- b is not the best edge | `least_correction_rate`<br>`src/uncertis/engineering/aerospace/station_keeping_floor.py`<br>EQ-AERO-SKFLOOR-002<br>Relation: algebraic identity behind the implementation. | `test_aerospace_station_keeping_floor.py::CorrectionRateTests.test_no_band_beats_the_best_one` | - real arithmetic, not floating point |
+| `StationKeepingFloor.error_fixed`<br>`StationKeepingFloor.measured_fixed`<br>(in axiom audit: 2 of 2)<br>ADR-0608 | The variance equation of the best filter has no positive steady solution but the stated one. | - growth rate and information positive<br>- disturbance not negative | `unstable_deviation_error`<br>`src/uncertis/engineering/aerospace/station_keeping_floor.py`<br>EQ-AERO-SKFLOOR-001<br>Relation: algebraic identity behind the implementation. | `test_aerospace_station_keeping_floor.py::DeviationErrorTests.test_all_noises_satisfy_the_variance_equation` | - real arithmetic, not floating point |
+| `StationKeepingFloor.velocity_of_mode`<br>(in axiom audit: 1 of 1)<br>ADR-0608 | In a mode with a real growth rate the velocity is that rate times position. | - the state matrix has the blocks 0, I, H, G | `unstable_deviation_error`<br>`src/uncertis/engineering/aerospace/station_keeping_floor.py`<br>EQ-AERO-SKFLOOR-001<br>Relation: algebraic identity behind the implementation. | `test_aerospace_station_keeping_floor.py::DeviationErrorTests.test_velocity_counts_as_position_over_the_growth_rate` | - real arithmetic, not floating point |
 
 ## SuccessRun.lean
 

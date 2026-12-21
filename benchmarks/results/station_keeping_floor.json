@@ -1,0 +1,209 @@
+{
+  "measurement": {
+    "velocity_error_m_s": 0.15,
+    "hours": 1.0,
+    "runs": 60
+  },
+  "earth_moon": {
+    "L1": {
+      "best_band": {
+        "fuel_m_s_per_year": 21.028,
+        "fuel_standard_error": 0.149,
+        "least_m_s_per_year": 20.82,
+        "band_km": 5.954,
+        "position_error_km": 4.545,
+        "position_error_law_km": 4.556,
+        "distance_km": 111.5,
+        "distance_last_fifth_km": 130.4
+      },
+      "band_times_0.4": {
+        "fuel_m_s_per_year": 27.271,
+        "fuel_standard_error": 0.108,
+        "least_m_s_per_year": 20.82,
+        "band_km": 2.382,
+        "position_error_km": 4.542,
+        "position_error_law_km": 4.556,
+        "distance_km": 87.8,
+        "distance_last_fifth_km": 102.8
+      },
+      "band_times_2": {
+        "fuel_m_s_per_year": 36.188,
+        "fuel_standard_error": 0.248,
+        "least_m_s_per_year": 20.82,
+        "band_km": 11.909,
+        "position_error_km": 4.582,
+        "position_error_law_km": 4.556,
+        "distance_km": 100.7,
+        "distance_last_fifth_km": 121.3
+      },
+      "tilt_0.1": {
+        "fuel_m_s_per_year": 21.126,
+        "fuel_standard_error": 0.149,
+        "least_m_s_per_year": 20.82,
+        "band_km": 5.954,
+        "position_error_km": 4.541,
+        "position_error_law_km": 4.556,
+        "distance_km": 60.7,
+        "distance_last_fifth_km": 63.5
+      },
+      "tilt_0.3": {
+        "fuel_m_s_per_year": 21.938,
+        "fuel_standard_error": 0.155,
+        "least_m_s_per_year": 20.82,
+        "band_km": 5.954,
+        "position_error_km": 4.54,
+        "position_error_law_km": 4.556,
+        "distance_km": 28.6,
+        "distance_last_fifth_km": 27.1
+      },
+      "to_zero_on_schedule": {
+        "fuel_m_s_per_year": 31.085,
+        "fuel_standard_error": 0.167,
+        "least_m_s_per_year": 20.82,
+        "law_of_schedule": 31.589,
+        "band_km": 5.954,
+        "position_error_km": 4.544,
+        "position_error_law_km": 4.556,
+        "distance_km": 120.5,
+        "distance_last_fifth_km": 144.2
+      }
+    },
+    "L2": {
+      "best_band": {
+        "fuel_m_s_per_year": 12.3,
+        "fuel_standard_error": 0.117,
+        "least_m_s_per_year": 12.281,
+        "band_km": 6.94,
+        "position_error_km": 5.324,
+        "position_error_law_km": 5.31,
+        "distance_km": 135.3,
+        "distance_last_fifth_km": 163.9
+      },
+      "band_times_0.4": {
+        "fuel_m_s_per_year": 16.506,
+        "fuel_standard_error": 0.072,
+        "least_m_s_per_year": 12.281,
+        "band_km": 2.776,
+        "position_error_km": 5.321,
+        "position_error_law_km": 5.31,
+        "distance_km": 115.8,
+        "distance_last_fifth_km": 136.5
+      },
+      "band_times_2": {
+        "fuel_m_s_per_year": 21.096,
+        "fuel_standard_error": 0.18,
+        "least_m_s_per_year": 12.281,
+        "band_km": 13.879,
+        "position_error_km": 5.354,
+        "position_error_law_km": 5.31,
+        "distance_km": 121.6,
+        "distance_last_fifth_km": 148.4
+      },
+      "tilt_0.1": {
+        "fuel_m_s_per_year": 12.37,
+        "fuel_standard_error": 0.118,
+        "least_m_s_per_year": 12.281,
+        "band_km": 6.94,
+        "position_error_km": 5.323,
+        "position_error_law_km": 5.31,
+        "distance_km": 87.8,
+        "distance_last_fifth_km": 98.3
+      },
+      "tilt_0.3": {
+        "fuel_m_s_per_year": 12.85,
+        "fuel_standard_error": 0.124,
+        "least_m_s_per_year": 12.281,
+        "band_km": 6.94,
+        "position_error_km": 5.322,
+        "position_error_law_km": 5.31,
+        "distance_km": 46.5,
+        "distance_last_fifth_km": 47.2
+      },
+      "to_zero_on_schedule": {
+        "fuel_m_s_per_year": 18.309,
+        "fuel_standard_error": 0.12,
+        "least_m_s_per_year": 12.281,
+        "law_of_schedule": 18.634,
+        "band_km": 6.94,
+        "position_error_km": 5.322,
+        "position_error_law_km": 5.31,
+        "distance_km": 153.9,
+        "distance_last_fifth_km": 185.6
+      }
+    }
+  },
+  "corrections_at_intervals": [
+    {
+      "interval_times_growth": 0.05,
+      "best_band": 0.8,
+      "best_rate": 0.936,
+      "rate_to_zero": 3.659
+    },
+    {
+      "interval_times_growth": 0.2,
+      "best_band": 0.66,
+      "best_rate": 0.977,
+      "rate_to_zero": 1.978
+    },
+    {
+      "interval_times_growth": 0.5,
+      "best_band": 0.5,
+      "best_rate": 1.072,
+      "rate_to_zero": 1.479
+    },
+    {
+      "interval_times_growth": 0.797,
+      "best_band": 0.38,
+      "best_rate": 1.186,
+      "rate_to_zero": 1.402
+    },
+    {
+      "interval_times_growth": 0.9,
+      "best_band": 0.34,
+      "best_rate": 1.231,
+      "rate_to_zero": 1.409
+    },
+    {
+      "interval_times_growth": 1.5,
+      "best_band": 0.2,
+      "best_rate": 1.58,
+      "rate_to_zero": 1.643
+    }
+  ],
+  "dynamic_programme": [
+    {
+      "period_times_growth": 0.5,
+      "swing": 0.0,
+      "least_rate": 0.924,
+      "bound_with_largest_response": 0.924
+    },
+    {
+      "period_times_growth": 0.5,
+      "swing": 0.5,
+      "least_rate": 0.688,
+      "bound_with_largest_response": 0.616
+    },
+    {
+      "period_times_growth": 2.0,
+      "swing": 0.5,
+      "least_rate": 0.882,
+      "bound_with_largest_response": 0.616
+    },
+    {
+      "period_times_growth": 6.0,
+      "swing": 0.5,
+      "least_rate": 1.045,
+      "bound_with_largest_response": 0.616
+    }
+  ],
+  "sun_earth": {
+    "SEL1": {
+      "doubling_days": 15.91,
+      "best_interval_days": 18.29
+    },
+    "SEL2": {
+      "doubling_days": 16.22,
+      "best_interval_days": 18.64
+    }
+  }
+}

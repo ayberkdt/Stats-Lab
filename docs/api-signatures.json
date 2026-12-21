@@ -176,8 +176,10 @@
    "ConsistencyStudy": {"kind": "class", "signature": "(nees, nis_consistent_fraction, mean_nis, runs, steps, method)", "stability": "experimental"},
    "CoolantProperties": {"kind": "class", "signature": "(specific_heat, conductivity, viscosity, max_wall_temperature, heating_exponent=0.4)", "stability": "experimental"},
    "CoolingSolution": {"kind": "class", "signature": "(x, mach, recovery_temperature, gas_coefficient, heat_flux, gas_wall_temperature, coolant_wall_temperature, coolant_temperature, linear_heat_rate, coolant_coefficient, coolant_reynolds, flow, total_heat_load, coolant_heat_gain, coolant_outlet_temperature, peak_wall_temperature, peak_wall_index, peak_heat_flux, peak_heat_flux_index, max_coolant_wall_temperature, boiling_flag, correlation_valid, throat_index, converged, stop_reason)", "stability": "experimental"},
+   "CorrectionBand": {"kind": "class", "signature": "(band, rate)", "stability": "experimental"},
    "CorrectionInterval": {"kind": "class", "signature": "(interval, efolds, rate, one_efold_excess)", "stability": "experimental"},
    "CorrectionNoise": {"kind": "class", "signature": "(navigation_std, process_density=0.0, execution_std=0.0, execution_error=0.0)", "stability": "experimental"},
+   "CorrectionSchedule": {"kind": "class", "signature": "(interval, rate)", "stability": "experimental"},
    "CumulativeFlux": {"kind": "class", "signature": "(*args, **kwargs)", "stability": "experimental"},
    "CusumResult": {"kind": "class", "signature": "(upper, lower, reference, threshold, alarm_index, alarm_side)", "stability": "experimental"},
    "DEMONSTRATION_MIXTURE_TABLE": {"kind": "constant", "stability": "experimental", "type": "MixtureRatioTable"},
@@ -295,6 +297,7 @@
    "ThicknessDesign": {"kind": "class", "signature": "(thickness, basis, requirement, level, nominal_pnp, achieved_metric, iterations, converged)", "stability": "experimental"},
    "TimeOnTestPlan": {"kind": "class", "signature": "(total_test_time, mission_equivalents, failure_rate)", "stability": "experimental"},
    "TubularGrain": {"kind": "class", "signature": "(inner_radius, outer_radius, length, outer_burning=False)", "stability": "experimental"},
+   "UnstableDeviationError": {"kind": "class", "signature": "(deviation, intensity)", "stability": "experimental"},
    "VapourPressureModel": {"kind": "class", "signature": "(a, b, c, t_min, t_max, label='')", "stability": "experimental"},
    "VehicleSpec": {"kind": "class", "signature": "(stages, payload_mass)", "stability": "experimental"},
    "VehicleUncertainty": {"kind": "class", "signature": "(first_stage, separation_failure, upper_ignition_failure, upper_stage)", "stability": "experimental"},
@@ -414,6 +417,7 @@
    "koiter_knockdown": {"kind": "function", "signature": "(imperfection_ratio, coefficient)", "stability": "experimental"},
    "koiter_knockdown_derivative": {"kind": "function", "signature": "(imperfection_ratio, coefficient)", "stability": "experimental"},
    "launch_event_tree": {"kind": "function", "signature": "(design)", "stability": "experimental"},
+   "least_correction_rate": {"kind": "function", "signature": "(growth_rate, intensity, *, response, band=None)", "stability": "experimental"},
    "limiting_thrust_coefficient": {"kind": "function", "signature": "(gamma)", "stability": "experimental"},
    "line_loss_head": {"kind": "function", "signature": "(*, volumetric_flow, diameter, length, friction_factor, minor_loss_coefficient=0.0)", "stability": "experimental"},
    "liquid_engine_model": {"kind": "function", "signature": "(*, chamber_pressure, mixture_ratio, throat_diameter, expansion_ratio, combustion_efficiency=1.0, ambient_pressure=101325.0, divergence_half_angle=0.0, table=<MixtureRatioTable>, name='liquid-engine', on_failure='raise')", "stability": "experimental"},
@@ -469,6 +473,7 @@
    "rotating_equilibrium_modes": {"kind": "function", "signature": "(force_jacobian, spin)", "stability": "experimental"},
    "rul_calibration": {"kind": "function", "signature": "(pit_values, levels=(0.5, 0.8, 0.9))", "stability": "experimental"},
    "rul_coverage_study": {"kind": "function", "signature": "(spec, *, failure_threshold, observe_steps, horizon_steps, runs, seed=0, draws=200, discrete_correction=True, levels=(0.5, 0.8, 0.9))", "stability": "experimental"},
+   "scheduled_correction_rate": {"kind": "function", "signature": "(growth_rate, intensity, *, response, interval=None)", "stability": "experimental"},
    "semi_major_axis_gradient": {"kind": "function", "signature": "(position, velocity, mu=398600.4418)", "stability": "experimental"},
    "separation_margin": {"kind": "function", "signature": "(exit_pressure, ambient_pressure)", "stability": "experimental"},
    "shell_buckling_model": {"kind": "function", "signature": "(*, youngs_modulus, thickness, radius, imperfection, applied_load, poisson_ratio=0.33, coefficient=None, name='shell-buckling', on_failure='raise')", "stability": "experimental"},
@@ -510,6 +515,7 @@
    "thrust_coefficient": {"kind": "function", "signature": "(gamma, expansion_ratio, chamber_pressure, ambient_pressure, *, divergence=1.0)", "stability": "experimental"},
    "turbine_specific_work": {"kind": "function", "signature": "(*, specific_heat, inlet_temperature, pressure_ratio, gamma, efficiency)", "stability": "experimental"},
    "turbopump_cavitation_model": {"kind": "function", "signature": "(*, tank_pressure, temperature, axial_acceleration, loss_coefficient, suction_specific_speed, pump_speed, density, volumetric_flow, column_height, line_diameter, vapour_model=<VapourPressureModel>, name='turbopump-cavitation', on_failure='raise')", "stability": "experimental"},
+   "unstable_deviation_error": {"kind": "function", "signature": "(growth_rate, *, position_noise=None, velocity_noise=None, disturbance=0.0)", "stability": "experimental"},
    "update_flux_factor": {"kind": "function", "signature": "(prior_shape, prior_rate, counts, baseline_expected)", "stability": "experimental"},
    "vehicle_outcome_probabilities": {"kind": "function", "signature": "(design)", "stability": "experimental"},
    "vehicle_reliability": {"kind": "function", "signature": "(design)", "stability": "experimental"},
@@ -7233,6 +7239,6 @@
    "source_inverse_problem": {"kind": "function", "signature": "(likelihood, graph, data, *, prior_mean, prior_sd, mean_model_id=None, data_transformation_id=None)", "stability": "provisional"}
   }
  },
- "public_names": 7150,
+ "public_names": 7156,
  "schema": 1
 }

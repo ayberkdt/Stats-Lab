@@ -75,7 +75,9 @@ validated against any specific engine, and their cases are synthetic.
 ``velocity_hold``
     holding such a point with velocity feedback, and how fast;
 ``velocity_targeting``
-    returning to a point or a path with velocity measurements alone.
+    returning to a point or a path with velocity measurements alone;
+``station_keeping_floor``
+    the least fuel that holds an unstable point with noisy navigation.
 
 Main entry points:
     ``liquid_engine_model``, ``solid_motor_model``,
@@ -510,6 +512,14 @@ from uncertis.engineering.aerospace.solid_motor import (
     simulate_solid_motor,
     solid_motor_model,
 )
+from uncertis.engineering.aerospace.station_keeping_floor import (
+    CorrectionBand,
+    CorrectionSchedule,
+    UnstableDeviationError,
+    least_correction_rate,
+    scheduled_correction_rate,
+    unstable_deviation_error,
+)
 from uncertis.engineering.aerospace.turbopump import (
     DEMONSTRATION_VAPOUR_MODEL,
     NpshBudget,
@@ -928,6 +938,12 @@ __all__ = [
     "velocity_only_hold_error",
     "VelocityOnlyCorrection",
     "VelocityOnlyHold",
+    "CorrectionBand",
+    "CorrectionSchedule",
+    "UnstableDeviationError",
+    "least_correction_rate",
+    "scheduled_correction_rate",
+    "unstable_deviation_error",
     "density_from_frequencies",
     "frequency_square_sum",
     "remaining_frequency",

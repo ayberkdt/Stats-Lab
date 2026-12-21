@@ -14,6 +14,17 @@ evaluations of a model it does not own. Each records in its decision record whic
 sources were opened and which were confirmed bibliographically only, with
 the mathematics re-derived.
 
+### Added (least fuel that holds an unstable point, ADR-0608)
+
+- `engineering.aerospace.station_keeping_floor` (experimental): the steady error with
+  which the growing part of a deviation can be known (`unstable_deviation_error`), the
+  least mean velocity change of any rule that holds it and the band that attains it
+  (`least_correction_rate`), and the cost of corrections to zero on a schedule
+  (`scheduled_correction_rate`). The calculus is proved in Lean
+  (`formal/StatsLabFormal/StationKeepingFloor.lean`).
+- `benchmarks/station_keeping_floor.py` compares three rules with the bound at the
+  Earth-Moon points L1 and L2.
+
 ### Added (return with velocity measurements alone, ADR-0607)
 
 - `engineering.aerospace.velocity_targeting` (experimental): the impulse between two

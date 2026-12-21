@@ -3,21 +3,21 @@
   "command": "python tools/build_proof_matrix.py --write",
   "sha256_note": "SHA-256 of the Lean file with LF line endings",
   "summary": {
-    "records": 114,
+    "records": 118,
     "by_relation": {
       "same formula evaluated in floating point": 31,
-      "algebraic identity behind the implementation": 44,
+      "algebraic identity behind the implementation": 48,
       "property of the stored constants": 4,
       "bound used in documentation only": 7,
       "no consumer": 28
     },
     "by_gap": {
-      "real arithmetic, not floating point": 111,
+      "real arithmetic, not floating point": 115,
       "approximation or truncation not covered": 16,
       "algorithm convergence not covered": 3,
       "model validity not covered": 27,
       "hypothesis not checked at run time": 8,
-      "statement narrower than the documented claim": 18,
+      "statement narrower than the documented claim": 19,
       "none identified": 2
     },
     "without_independent_test": 37,
@@ -230,6 +230,11 @@
     },
     "formal/StatsLabFormal/StationKeeping.lean": {
       "sha256": "add2859f16787bd298ed71929f33d65d100312313bb8fbd6e884cdb888e0b973",
+      "lean_has_sorry_or_admit": false,
+      "records": 4
+    },
+    "formal/StatsLabFormal/StationKeepingFloor.lean": {
+      "sha256": "0e8647470e61fbd9e5d61f883c7b825f2132c9fde1c20783477ef6fee81ea251",
       "lean_has_sorry_or_admit": false,
       "records": 4
     },
@@ -3909,6 +3914,162 @@
       "listed_in_axiom_audit": [
         "StatsLab.StationKeeping.filtered_correction",
         "StatsLab.StationKeeping.filtered_rate_floor"
+      ],
+      "not_in_axiom_audit": []
+    },
+    {
+      "theorem": "StatsLab.StationKeepingFloor.slope_generator",
+      "also": [
+        "StatsLab.StationKeepingFloor.exists_edge",
+        "StatsLab.StationKeepingFloor.slope_abs_le",
+        "StatsLab.StationKeepingFloor.rate_ge"
+      ],
+      "lean_file": "formal/StatsLabFormal/StationKeepingFloor.lean",
+      "lean_sha256": "0e8647470e61fbd9e5d61f883c7b825f2132c9fde1c20783477ef6fee81ea251",
+      "lean_has_sorry_or_admit": false,
+      "claim": "The gain of the cost function equals the constant inside the best band and exceeds it outside; its slope is at most one in size.",
+      "hypotheses": [
+        "beta > 0",
+        "2 beta D(beta) = 1",
+        "growth rate and intensity scaled to one"
+      ],
+      "adr": [
+        "ADR-0608"
+      ],
+      "equation": "EQ-AERO-SKFLOOR-002",
+      "consumer": {
+        "file": "src/uncertis/engineering/aerospace/station_keeping_floor.py",
+        "name": "least_correction_rate"
+      },
+      "relation": "algebraic identity behind the implementation",
+      "tests": [
+        {
+          "file": "tests/test_aerospace_station_keeping_floor.py",
+          "name": "CorrectionRateTests.test_other_rules_need_more"
+        }
+      ],
+      "gap": [
+        "real arithmetic, not floating point",
+        "statement narrower than the documented claim"
+      ],
+      "note": "The step from a random process to the balance in rate_ge uses Ito's formula, which is not in the file.",
+      "listed_in_axiom_audit": [
+        "StatsLab.StationKeepingFloor.slope_generator",
+        "StatsLab.StationKeepingFloor.exists_edge",
+        "StatsLab.StationKeepingFloor.slope_abs_le",
+        "StatsLab.StationKeepingFloor.rate_ge"
+      ],
+      "not_in_axiom_audit": []
+    },
+    {
+      "theorem": "StatsLab.StationKeepingFloor.band_ge",
+      "also": [
+        "StatsLab.StationKeepingFloor.band_eq",
+        "StatsLab.StationKeepingFloor.dawson_lt"
+      ],
+      "lean_file": "formal/StatsLabFormal/StationKeepingFloor.lean",
+      "lean_sha256": "0e8647470e61fbd9e5d61f883c7b825f2132c9fde1c20783477ef6fee81ea251",
+      "lean_has_sorry_or_admit": false,
+      "claim": "Every other band has a larger value of 1 / (2 D(b)).",
+      "hypotheses": [
+        "b > 0",
+        "b is not the best edge"
+      ],
+      "adr": [
+        "ADR-0608"
+      ],
+      "equation": "EQ-AERO-SKFLOOR-002",
+      "consumer": {
+        "file": "src/uncertis/engineering/aerospace/station_keeping_floor.py",
+        "name": "least_correction_rate"
+      },
+      "relation": "algebraic identity behind the implementation",
+      "tests": [
+        {
+          "file": "tests/test_aerospace_station_keeping_floor.py",
+          "name": "CorrectionRateTests.test_no_band_beats_the_best_one"
+        }
+      ],
+      "gap": [
+        "real arithmetic, not floating point"
+      ],
+      "note": null,
+      "listed_in_axiom_audit": [
+        "StatsLab.StationKeepingFloor.band_ge",
+        "StatsLab.StationKeepingFloor.band_eq",
+        "StatsLab.StationKeepingFloor.dawson_lt"
+      ],
+      "not_in_axiom_audit": []
+    },
+    {
+      "theorem": "StatsLab.StationKeepingFloor.error_fixed",
+      "also": [
+        "StatsLab.StationKeepingFloor.measured_fixed"
+      ],
+      "lean_file": "formal/StatsLabFormal/StationKeepingFloor.lean",
+      "lean_sha256": "0e8647470e61fbd9e5d61f883c7b825f2132c9fde1c20783477ef6fee81ea251",
+      "lean_has_sorry_or_admit": false,
+      "claim": "The variance equation of the best filter has no positive steady solution but the stated one.",
+      "hypotheses": [
+        "growth rate and information positive",
+        "disturbance not negative"
+      ],
+      "adr": [
+        "ADR-0608"
+      ],
+      "equation": "EQ-AERO-SKFLOOR-001",
+      "consumer": {
+        "file": "src/uncertis/engineering/aerospace/station_keeping_floor.py",
+        "name": "unstable_deviation_error"
+      },
+      "relation": "algebraic identity behind the implementation",
+      "tests": [
+        {
+          "file": "tests/test_aerospace_station_keeping_floor.py",
+          "name": "DeviationErrorTests.test_all_noises_satisfy_the_variance_equation"
+        }
+      ],
+      "gap": [
+        "real arithmetic, not floating point"
+      ],
+      "note": null,
+      "listed_in_axiom_audit": [
+        "StatsLab.StationKeepingFloor.error_fixed",
+        "StatsLab.StationKeepingFloor.measured_fixed"
+      ],
+      "not_in_axiom_audit": []
+    },
+    {
+      "theorem": "StatsLab.StationKeepingFloor.velocity_of_mode",
+      "also": [],
+      "lean_file": "formal/StatsLabFormal/StationKeepingFloor.lean",
+      "lean_sha256": "0e8647470e61fbd9e5d61f883c7b825f2132c9fde1c20783477ef6fee81ea251",
+      "lean_has_sorry_or_admit": false,
+      "claim": "In a mode with a real growth rate the velocity is that rate times position.",
+      "hypotheses": [
+        "the state matrix has the blocks 0, I, H, G"
+      ],
+      "adr": [
+        "ADR-0608"
+      ],
+      "equation": "EQ-AERO-SKFLOOR-001",
+      "consumer": {
+        "file": "src/uncertis/engineering/aerospace/station_keeping_floor.py",
+        "name": "unstable_deviation_error"
+      },
+      "relation": "algebraic identity behind the implementation",
+      "tests": [
+        {
+          "file": "tests/test_aerospace_station_keeping_floor.py",
+          "name": "DeviationErrorTests.test_velocity_counts_as_position_over_the_growth_rate"
+        }
+      ],
+      "gap": [
+        "real arithmetic, not floating point"
+      ],
+      "note": null,
+      "listed_in_axiom_audit": [
+        "StatsLab.StationKeepingFloor.velocity_of_mode"
       ],
       "not_in_axiom_audit": []
     },

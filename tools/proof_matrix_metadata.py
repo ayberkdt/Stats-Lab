@@ -202,6 +202,9 @@ AVOID_TIME = _c(AVOID, "avoidance_decision_time")
 HOVER = SRC + "engineering/aerospace/hover_gain.py"
 HOVER_BUDGET = _c(HOVER, "hover_gain_budget")
 HOVER_FEEDBACK = _c(HOVER, "hover_feedback")
+SKFLOOR = SRC + "engineering/aerospace/station_keeping_floor.py"
+SKFLOOR_ERROR = _c(SKFLOOR, "unstable_deviation_error")
+SKFLOOR_RATE = _c(SKFLOOR, "least_correction_rate")
 VTARGET = SRC + "engineering/aerospace/velocity_targeting.py"
 VTARGET_RULE = _c(VTARGET, "velocity_only_correction")
 VTARGET_ERROR = _c(VTARGET, "velocity_only_hold_error")
@@ -433,6 +436,22 @@ T_HOVER_TRACE = _c(
 T_HOVER_DAMPING = _c(
     T + "test_aerospace_hover_gain.py",
     "BudgetTests.test_damping_alone_never_holds_a_vacuum_point",
+)
+T_SKFLOOR_BEST = _c(
+    T + "test_aerospace_station_keeping_floor.py",
+    "CorrectionRateTests.test_no_band_beats_the_best_one",
+)
+T_SKFLOOR_RULES = _c(
+    T + "test_aerospace_station_keeping_floor.py",
+    "CorrectionRateTests.test_other_rules_need_more",
+)
+T_SKFLOOR_ERROR = _c(
+    T + "test_aerospace_station_keeping_floor.py",
+    "DeviationErrorTests.test_all_noises_satisfy_the_variance_equation",
+)
+T_SKFLOOR_SENSOR = _c(
+    T + "test_aerospace_station_keeping_floor.py",
+    "DeviationErrorTests.test_velocity_counts_as_position_over_the_growth_rate",
 )
 T_VTARGET_RULE = _c(
     T + "test_aerospace_velocity_targeting.py",
@@ -1765,6 +1784,69 @@ RECORDS: list[dict[str, Any]] = [
             "StatsLab.HoverGain.energy_antitone",
             "StatsLab.HoverGain.no_passive_capture",
         ],
+    ),
+    # StationKeepingFloor ------------------------------------------------------------
+    _r(
+        "StatsLab.StationKeepingFloor.slope_generator",
+        "StationKeepingFloor.lean",
+        "The gain of the cost function equals the constant inside the best band and "
+        "exceeds it outside; its slope is at most one in size.",
+        ["beta > 0", "2 beta D(beta) = 1", "growth rate and intensity scaled to one"],
+        [608],
+        SKFLOOR_RATE,
+        ALGEBRA,
+        [REAL, NARROW],
+        equation="EQ-AERO-SKFLOOR-002",
+        tests=[T_SKFLOOR_RULES],
+        also=[
+            "StatsLab.StationKeepingFloor.exists_edge",
+            "StatsLab.StationKeepingFloor.slope_abs_le",
+            "StatsLab.StationKeepingFloor.rate_ge",
+        ],
+        note="The step from a random process to the balance in rate_ge uses Ito's "
+        "formula, which is not in the file.",
+    ),
+    _r(
+        "StatsLab.StationKeepingFloor.band_ge",
+        "StationKeepingFloor.lean",
+        "Every other band has a larger value of 1 / (2 D(b)).",
+        ["b > 0", "b is not the best edge"],
+        [608],
+        SKFLOOR_RATE,
+        ALGEBRA,
+        [REAL],
+        equation="EQ-AERO-SKFLOOR-002",
+        tests=[T_SKFLOOR_BEST],
+        also=[
+            "StatsLab.StationKeepingFloor.band_eq",
+            "StatsLab.StationKeepingFloor.dawson_lt",
+        ],
+    ),
+    _r(
+        "StatsLab.StationKeepingFloor.error_fixed",
+        "StationKeepingFloor.lean",
+        "The variance equation of the best filter has no positive steady solution but "
+        "the stated one.",
+        ["growth rate and information positive", "disturbance not negative"],
+        [608],
+        SKFLOOR_ERROR,
+        ALGEBRA,
+        [REAL],
+        equation="EQ-AERO-SKFLOOR-001",
+        tests=[T_SKFLOOR_ERROR],
+        also=["StatsLab.StationKeepingFloor.measured_fixed"],
+    ),
+    _r(
+        "StatsLab.StationKeepingFloor.velocity_of_mode",
+        "StationKeepingFloor.lean",
+        "In a mode with a real growth rate the velocity is that rate times position.",
+        ["the state matrix has the blocks 0, I, H, G"],
+        [608],
+        SKFLOOR_ERROR,
+        ALGEBRA,
+        [REAL],
+        equation="EQ-AERO-SKFLOOR-001",
+        tests=[T_SKFLOOR_SENSOR],
     ),
     # VelocityTargeting --------------------------------------------------------------
     _r(
