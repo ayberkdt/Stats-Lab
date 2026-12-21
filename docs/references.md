@@ -9958,3 +9958,32 @@ University of Michigan, 2006.
 [Full text](https://ccar.colorado.edu/scheeres/scheeres/assets/ThesesAbstracts/broschart_dissertation.pdf).
 Read in part (2026-12-21): the stability conditions of Chapters 3 and 4, stated
 with the eigenvalues of the Hessian of the potential at the hovering point.
+
+## REF-ESA-CDM-2021
+
+Thomas Uriot, Dario Izzo, Jose Martinez-Heras, Francesca Letizia, Jan Siminski
+and Klaus Merz. *Collision Avoidance Challenge dataset.* European Space Agency,
+Zenodo, 2021. DOI:
+[10.5281/zenodo.4463683](https://doi.org/10.5281/zenodo.4463683). CC BY 4.0.
+Read (2026-12-21): the description of the columns and the training table, 162,634
+conjunction messages of 13,154 events from 2015 to 2019. Not part of this
+repository; `benchmarks/real_conjunction_timing.py` reads a local copy.
+
+## REF-UDWADIA-2020
+
+Firdaus E. Udwadia. "Exponential stability of gyroscopically stabilized
+multi-degree-of-freedom unstable potential systems using linear damping."
+*AIAA Journal* 58(10), 2020. DOI:
+[10.2514/1.J059434](https://doi.org/10.2514/1.J059434).
+Read in part (2026-12-21): abstract and the statements of Results 1 to 3. Generic
+systems with an even number of negative eigenvalues of the potential matrix can
+be made exponentially stable by gyroscopic terms and indefinite damping.
+
+## REF-HAO-2026
+
+Zeping Hao. "A two-trace criterion for gyroscopic stabilization: orthogonal
+compression and uniform decay margins." Preprint, 2026.
+[arXiv:2612.08600](https://arxiv.org/abs/2612.08600).
+Read in part (2026-12-21): Sections 1 and 2. For a positive definite stiffness and
+a given symmetric damping, some skew velocity term gives exponential stability
+exactly when two traces are positive.

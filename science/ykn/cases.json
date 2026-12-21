@@ -182955,5 +182955,314 @@
       "revision": "tests.test_aerospace_hover_gain.FeedbackTests::test_invalid_input_is_refused",
       "x_oracle": "specification"
     }
+  },
+  {
+    "claim_id": "uncertis.velocity_hold_limit#random_velocity_gains",
+    "kind": "independent_numerical_test",
+    "cases": [
+      "tests.test_aerospace_velocity_hold.LimitTests::test_no_random_velocity_gain_beats_the_limit"
+    ],
+    "scope": {
+      "fixture": {
+        "set": [
+          "random_vacuum_fields"
+        ]
+      }
+    },
+    "oracle": {
+      "kind": "independent_implementation",
+      "revision": "tests.test_aerospace_velocity_hold.LimitTests::test_no_random_velocity_gain_beats_the_limit"
+    }
+  },
+  {
+    "claim_id": "uncertis.velocity_hold_limit#determinant_bound",
+    "kind": "formal_proof",
+    "cases": [
+      "science.ykn.test_space_formal::test_velocity_hold_kernel_and_axioms"
+    ],
+    "scope": {
+      "fixture": {
+        "set": [
+          "real_square_matrices"
+        ]
+      }
+    },
+    "oracle": {
+      "kind": "formal_proof",
+      "revision": "Lean 4.33.1 with repository-pinned Mathlib v4.33.1"
+    }
+  },
+  {
+    "claim_id": "uncertis.velocity_hold_limit#rotating_sphere",
+    "kind": "independent_numerical_test",
+    "cases": [
+      "tests.test_aerospace_velocity_hold.LimitTests::test_rotating_sphere"
+    ],
+    "scope": {
+      "fixture": {
+        "set": [
+          "rotating_sphere"
+        ]
+      }
+    },
+    "oracle": {
+      "kind": "hand_derivation",
+      "revision": "tests.test_aerospace_velocity_hold.LimitTests::test_rotating_sphere"
+    }
+  },
+  {
+    "claim_id": "uncertis.velocity_hold_limit#triangular_point",
+    "kind": "independent_numerical_test",
+    "cases": [
+      "tests.test_aerospace_velocity_hold.LimitTests::test_libration_points"
+    ],
+    "scope": {
+      "fixture": {
+        "set": [
+          "earth_moon_libration_points"
+        ]
+      }
+    },
+    "oracle": {
+      "kind": "hand_derivation",
+      "revision": "tests.test_aerospace_velocity_hold.LimitTests::test_libration_points"
+    }
+  },
+  {
+    "claim_id": "uncertis.velocity_hold_feedback#requested_rate",
+    "kind": "independent_numerical_test",
+    "cases": [
+      "tests.test_aerospace_velocity_hold.FeedbackTests::test_slowest_mode_has_the_requested_rate"
+    ],
+    "scope": {
+      "fixture": {
+        "set": [
+          "random_vacuum_fields"
+        ]
+      }
+    },
+    "oracle": {
+      "kind": "independent_implementation",
+      "revision": "tests.test_aerospace_velocity_hold.FeedbackTests::test_slowest_mode_has_the_requested_rate"
+    }
+  },
+  {
+    "claim_id": "uncertis.velocity_hold_feedback#three_body_return",
+    "kind": "independent_numerical_test",
+    "cases": [
+      "tests.test_aerospace_velocity_hold.FeedbackTests::test_triangular_point_in_the_three_body_problem"
+    ],
+    "scope": {
+      "fixture": {
+        "set": [
+          "earth_moon_l4"
+        ]
+      }
+    },
+    "oracle": {
+      "kind": "independent_implementation",
+      "revision": "tests.test_aerospace_velocity_hold.FeedbackTests::test_triangular_point_in_the_three_body_problem"
+    }
+  },
+  {
+    "claim_id": "uncertis.velocity_hold_feedback#spectrum_assignment",
+    "kind": "formal_proof",
+    "cases": [
+      "science.ykn.test_space_formal::test_velocity_hold_kernel_and_axioms"
+    ],
+    "scope": {
+      "fixture": {
+        "set": [
+          "regular_symmetric_3x3"
+        ]
+      }
+    },
+    "oracle": {
+      "kind": "formal_proof",
+      "revision": "Lean 4.33.1 with repository-pinned Mathlib v4.33.1"
+    }
+  },
+  {
+    "claim_id": "uncertis.velocity_hold_feedback#invalid_input_refused",
+    "kind": "code_test",
+    "cases": [
+      "tests.test_aerospace_velocity_hold.FeedbackTests::test_invalid_input_is_refused"
+    ],
+    "scope": {
+      "fixture": {
+        "set": [
+          "invalid_inputs"
+        ]
+      }
+    },
+    "oracle": {
+      "kind": "none",
+      "revision": "tests.test_aerospace_velocity_hold.FeedbackTests::test_invalid_input_is_refused",
+      "x_oracle": "specification"
+    }
+  },
+  {
+    "claim_id": "uncertis.velocity_hold_feedback#unequal_scales",
+    "kind": "independent_numerical_test",
+    "cases": [
+      "tests.test_aerospace_velocity_hold.FeedbackTests::test_tiny_and_nearly_equal_eigenvalues"
+    ],
+    "scope": {
+      "fixture": {
+        "set": [
+          "unequal_eigenvalues"
+        ]
+      }
+    },
+    "oracle": {
+      "kind": "independent_implementation",
+      "revision": "tests.test_aerospace_velocity_hold.FeedbackTests::test_tiny_and_nearly_equal_eigenvalues"
+    }
+  },
+  {
+    "claim_id": "uncertis.one_axis_position_gain#smaller_gains_fail",
+    "kind": "independent_numerical_test",
+    "cases": [
+      "tests.test_aerospace_velocity_hold.PositionGainTests::test_smaller_gains_leave_a_growing_mode"
+    ],
+    "scope": {
+      "fixture": {
+        "set": [
+          "random_vacuum_fields"
+        ]
+      }
+    },
+    "oracle": {
+      "kind": "independent_implementation",
+      "revision": "tests.test_aerospace_velocity_hold.PositionGainTests::test_smaller_gains_leave_a_growing_mode"
+    }
+  },
+  {
+    "claim_id": "uncertis.one_axis_position_gain#requested_limit",
+    "kind": "code_test",
+    "cases": [
+      "tests.test_aerospace_velocity_hold.PositionGainTests::test_rate_and_rank"
+    ],
+    "scope": {
+      "fixture": {
+        "set": [
+          "random_vacuum_fields"
+        ]
+      }
+    },
+    "oracle": {
+      "kind": "none",
+      "revision": "tests.test_aerospace_velocity_hold.PositionGainTests::test_rate_and_rank",
+      "x_oracle": "specification"
+    }
+  },
+  {
+    "claim_id": "uncertis.one_axis_position_gain#norm_bound",
+    "kind": "formal_proof",
+    "cases": [
+      "science.ykn.test_space_formal::test_velocity_hold_kernel_and_axioms"
+    ],
+    "scope": {
+      "fixture": {
+        "set": [
+          "real_square_matrices"
+        ]
+      }
+    },
+    "oracle": {
+      "kind": "formal_proof",
+      "revision": "Lean 4.33.1 with repository-pinned Mathlib v4.33.1"
+    }
+  },
+  {
+    "claim_id": "uncertis.one_axis_position_gain#collinear_point",
+    "kind": "independent_numerical_test",
+    "cases": [
+      "tests.test_aerospace_velocity_hold.PositionGainTests::test_collinear_point_in_the_three_body_problem"
+    ],
+    "scope": {
+      "fixture": {
+        "set": [
+          "earth_moon_l1"
+        ]
+      }
+    },
+    "oracle": {
+      "kind": "independent_implementation",
+      "revision": "tests.test_aerospace_velocity_hold.PositionGainTests::test_collinear_point_in_the_three_body_problem"
+    }
+  },
+  {
+    "claim_id": "uncertis.avoidance_residual_risk#normal_law",
+    "kind": "independent_numerical_test",
+    "cases": [
+      "tests.test_aerospace_avoidance_timing.ResidualRiskTests::test_normal_law"
+    ],
+    "scope": {
+      "fixture": {
+        "set": [
+          "three_sigmas"
+        ]
+      }
+    },
+    "oracle": {
+      "kind": "hand_derivation",
+      "revision": "tests.test_aerospace_avoidance_timing.ResidualRiskTests::test_normal_law"
+    }
+  },
+  {
+    "claim_id": "uncertis.avoidance_residual_risk#cauchy_law",
+    "kind": "independent_numerical_test",
+    "cases": [
+      "tests.test_aerospace_avoidance_timing.ResidualRiskTests::test_cauchy_law"
+    ],
+    "scope": {
+      "fixture": {
+        "set": [
+          "one_degree_of_freedom"
+        ]
+      }
+    },
+    "oracle": {
+      "kind": "hand_derivation",
+      "revision": "tests.test_aerospace_avoidance_timing.ResidualRiskTests::test_cauchy_law"
+    }
+  },
+  {
+    "claim_id": "uncertis.avoidance_residual_risk#simulated_decisions",
+    "kind": "independent_numerical_test",
+    "cases": [
+      "tests.test_aerospace_avoidance_timing.ResidualRiskTests::test_simulated_heavy_tails"
+    ],
+    "scope": {
+      "fixture": {
+        "set": [
+          "two_degrees_of_freedom"
+        ]
+      }
+    },
+    "oracle": {
+      "kind": "independent_implementation",
+      "revision": "tests.test_aerospace_avoidance_timing.ResidualRiskTests::test_simulated_heavy_tails"
+    }
+  },
+  {
+    "claim_id": "uncertis.avoidance_residual_risk#invalid_levels_refused",
+    "kind": "code_test",
+    "cases": [
+      "tests.test_aerospace_avoidance_timing.ResidualRiskTests::test_invalid_input_is_refused"
+    ],
+    "scope": {
+      "fixture": {
+        "set": [
+          "invalid_levels"
+        ]
+      }
+    },
+    "oracle": {
+      "kind": "none",
+      "revision": "tests.test_aerospace_avoidance_timing.ResidualRiskTests::test_invalid_input_is_refused",
+      "x_oracle": "specification"
+    }
   }
 ]

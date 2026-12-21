@@ -25,7 +25,9 @@ repeated with an execution error of five percent of each displacement.
 
 Cost and risk are computed by integrating backwards over the distribution of
 the predictions, without random paths. The bootstrap interval is that of the mean
-ratio; the quantiles show the spread over the close approaches. The risks agree
+ratio; the quantiles show the spread over the close approaches. A mean of ratios
+is not the ratio of the means, so the mean ratios of two pairs of policies do
+not divide to that of the third; the geometric means do. The risks agree
 to the ``largest_risk_mismatch`` stored with the result. The adaptive thresholds
 are computed without the execution error.
 
@@ -216,6 +218,9 @@ def main() -> None:
                 quantiles = np.quantile(ratio, (0.05, 0.5, 0.95))
                 block[f"{policy} / {base}"] = {
                     "mean_ratio_and_95_percent_interval": interval(ratio, rng),
+                    "geometric_mean_ratio_and_95_percent_interval": [
+                        round(math.exp(v), 4) for v in interval(np.log(ratio), rng)
+                    ],
                     "quantiles_5_50_95": [round(float(q), 4) for q in quantiles],
                     "share_of_scenarios_costlier": float((ratio > 1.0).mean()),
                 }
@@ -224,6 +229,11 @@ def main() -> None:
             for p, policy in enumerate(POLICIES)
         }
         summary[name] = block
+    adaptive, single = POLICIES.index("adaptive"), POLICIES.index("best_single")
+    ratios = table[:, :, adaptive, 0] / table[:, :, single, 0]
+    summary["paired_change_by_execution_error: adaptive / best_single"] = interval(
+        ratios[:, 1] - ratios[:, 0], rng
+    )
     text = json.dumps(summary, indent=2)
     print(text)
     if options.output is not None:

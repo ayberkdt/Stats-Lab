@@ -26,9 +26,12 @@ time, which often costs less but can cost more.
 
 Without a margin and for a body much smaller than the prediction error, a
 single decision leaves the same fraction of the collision probability at every
-time. Costs at different times are then compared at equal risk. The two rules
-are not at equal risk for equal ``sigmas``; ``benchmarks/avoidance_policies.py``
-tunes them to the same risk.
+time (:func:`avoidance_residual_risk`). The best time needs only the way the
+error grows, but this fraction depends on the law of the error: with the heavy
+tails found in real conjunction messages, three sigmas leave far more than the
+normal law says [EQ-AERO-AVOID-004]. Costs at different times are then compared
+at equal risk. The two rules are not at equal risk for equal ``sigmas``;
+``benchmarks/avoidance_policies.py`` tunes them to the same risk.
 
 Assumptions and validity.
     A single decision restores the full required distance if it is missing.
@@ -44,7 +47,7 @@ Experimental (added in 0.28).
 
 References:
     [EQ-AERO-AVOID-001], [EQ-AERO-AVOID-002], [EQ-AERO-AVOID-003],
-    [REF-FERRARA-ETAL-2025].
+    [EQ-AERO-AVOID-004], [REF-FERRARA-ETAL-2025].
 
 """
 
@@ -60,6 +63,7 @@ from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.engineering.aerospace._shared import real as _real
 from uncertis.numerics.optimize.root_finding import brent_root
+from uncertis.stats.distributions import Normal, StudentT
 
 __all__ = [
     "AvoidanceDecision",
@@ -68,6 +72,7 @@ __all__ = [
     "avoidance_correction",
     "avoidance_decision_time",
     "avoidance_policy",
+    "avoidance_residual_risk",
 ]
 
 
@@ -503,3 +508,47 @@ def avoidance_policy(
         upper=tuple(reversed(upper)),
         correction=total / rate,
     )
+
+
+@_equation("EQ-AERO-AVOID-004")
+@_scientific_method(
+    "uncertis.avoidance_residual_risk",
+    operation="orbit.collision_avoidance.residual_risk",
+)
+def avoidance_residual_risk(
+    sigmas: float, *, freedom: float | None = None, scale: float = 1.0
+) -> float:
+    """Return the fraction of the collision probability left by one decision.
+
+    The predicted miss distance is raised to ``n`` standard deviations if it is
+    smaller. The true miss distance is spread evenly on the scale of the error,
+    and the body is much smaller than it. The error of the prediction, divided
+    by its reported standard deviation, follows a normal or a Student t law.
+
+    Args:
+        sigmas: Number ``n`` of reported standard deviations, positive.
+        freedom: Degrees of freedom of the Student t law, positive; the normal
+            law by default.
+        scale: Scale of the law in reported standard deviations, positive. The
+            Student t law of scale one has a larger or infinite variance.
+
+    Returns:
+        ``2 (n f(n) + 1 - F(n))`` with the density ``f`` and distribution
+        function ``F`` of the scaled error, relative to the probability
+        without a manoeuvre.
+
+    Raises:
+        ValueError: If an argument is not positive and finite.
+
+    Equation:
+        [EQ-AERO-AVOID-004].
+
+    References:
+        [EQ-AERO-AVOID-004].
+
+    """
+    size = _level(sigmas, name="sigmas") / _level(scale, name="scale")
+    if not 0.0 < size < math.inf:
+        raise ValueError("sigmas / scale exceeds the floating-point range")
+    law = Normal() if freedom is None else StudentT(_level(freedom, name="freedom"))
+    return 2.0 * (size * law.pdf(size) + law.sf(size))

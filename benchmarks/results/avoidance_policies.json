@@ -9,6 +9,11 @@
         0.5358,
         0.5698
       ],
+      "geometric_mean_ratio_and_95_percent_interval": [
+        0.4773,
+        0.4606,
+        0.4945
+      ],
       "quantiles_5_50_95": [
         0.1646,
         0.4598,
@@ -19,8 +24,13 @@
     "always_restore / fixed_24h": {
       "mean_ratio_and_95_percent_interval": [
         2.3297,
-        2.2302,
-        2.4369
+        2.225,
+        2.4342
+      ],
+      "geometric_mean_ratio_and_95_percent_interval": [
+        1.9125,
+        1.8436,
+        1.9862
       ],
       "quantiles_5_50_95": [
         0.8932,
@@ -32,8 +42,13 @@
     "adaptive / fixed_24h": {
       "mean_ratio_and_95_percent_interval": [
         0.444,
-        0.4329,
-        0.4549
+        0.4333,
+        0.4551
+      ],
+      "geometric_mean_ratio_and_95_percent_interval": [
+        0.4041,
+        0.3928,
+        0.4155
       ],
       "quantiles_5_50_95": [
         0.1642,
@@ -45,8 +60,13 @@
     "always_restore / best_single": {
       "mean_ratio_and_95_percent_interval": [
         7.5584,
-        6.7337,
-        8.4754
+        6.7594,
+        8.4591
+      ],
+      "geometric_mean_ratio_and_95_percent_interval": [
+        4.0072,
+        3.7659,
+        4.2716
       ],
       "quantiles_5_50_95": [
         0.9255,
@@ -58,8 +78,13 @@
     "adaptive / best_single": {
       "mean_ratio_and_95_percent_interval": [
         0.8535,
-        0.8467,
+        0.8468,
         0.8601
+      ],
+      "geometric_mean_ratio_and_95_percent_interval": [
+        0.8465,
+        0.8398,
+        0.8534
       ],
       "quantiles_5_50_95": [
         0.6944,
@@ -79,8 +104,13 @@
     "best_single / fixed_24h": {
       "mean_ratio_and_95_percent_interval": [
         0.5525,
-        0.5357,
-        0.5689
+        0.5355,
+        0.5698
+      ],
+      "geometric_mean_ratio_and_95_percent_interval": [
+        0.4773,
+        0.4608,
+        0.4949
       ],
       "quantiles_5_50_95": [
         0.1646,
@@ -92,8 +122,13 @@
     "always_restore / fixed_24h": {
       "mean_ratio_and_95_percent_interval": [
         2.3119,
-        2.2125,
-        2.4152
+        2.2044,
+        2.4177
+      ],
+      "geometric_mean_ratio_and_95_percent_interval": [
+        1.898,
+        1.8309,
+        1.9717
       ],
       "quantiles_5_50_95": [
         0.8865,
@@ -105,8 +140,13 @@
     "adaptive / fixed_24h": {
       "mean_ratio_and_95_percent_interval": [
         0.4413,
-        0.4302,
-        0.4519
+        0.4306,
+        0.452
+      ],
+      "geometric_mean_ratio_and_95_percent_interval": [
+        0.402,
+        0.3909,
+        0.4142
       ],
       "quantiles_5_50_95": [
         0.1641,
@@ -118,8 +158,13 @@
     "always_restore / best_single": {
       "mean_ratio_and_95_percent_interval": [
         7.5006,
-        6.7313,
-        8.3633
+        6.701,
+        8.3725
+      ],
+      "geometric_mean_ratio_and_95_percent_interval": [
+        3.9769,
+        3.7393,
+        4.2355
       ],
       "quantiles_5_50_95": [
         0.9186,
@@ -131,8 +176,13 @@
     "adaptive / best_single": {
       "mean_ratio_and_95_percent_interval": [
         0.8494,
-        0.8424,
+        0.8427,
         0.8562
+      ],
+      "geometric_mean_ratio_and_95_percent_interval": [
+        0.8422,
+        0.8354,
+        0.8491
       ],
       "quantiles_5_50_95": [
         0.6888,
@@ -147,5 +197,10 @@
       "always_restore": 1.893,
       "adaptive": 3.283
     }
-  }
+  },
+  "paired_change_by_execution_error: adaptive / best_single": [
+    -0.0041,
+    -0.0042,
+    -0.004
+  ]
 }

@@ -1,0 +1,158 @@
+{
+  "random_fields": {
+    "fields": 600,
+    "with_a_position_gain": 120,
+    "largest_relative_error_of_the_rate": 1.3e-08
+  },
+  "L1": {
+    "eigenvalues_of_h": [
+      -5.148,
+      -4.148,
+      11.295
+    ],
+    "limit_without_position_gain": 0.0,
+    "position_gain_along_the_track": -5.248,
+    "norm_of_the_velocity_gain": 16.36,
+    "starts": {
+      "0.001": {
+        "largest_over_start": 1.27,
+        "returned": true
+      },
+      "0.01": {
+        "largest_over_start": 1.23,
+        "returned": true
+      },
+      "0.03": {
+        "largest_over_start": 1.15,
+        "returned": true
+      }
+    },
+    "share_stable_by_field_error": {
+      "0.001": 1.0,
+      "0.01": 1.0,
+      "0.03": 1.0
+    }
+  },
+  "L2": {
+    "eigenvalues_of_h": [
+      -3.19,
+      -2.19,
+      7.381
+    ],
+    "limit_without_position_gain": 0.0,
+    "position_gain_along_the_track": -4.908,
+    "norm_of_the_velocity_gain": 17.42,
+    "starts": {
+      "0.001": {
+        "largest_over_start": 1.03,
+        "returned": true
+      },
+      "0.01": {
+        "largest_over_start": 1.03,
+        "returned": true
+      },
+      "0.03": {
+        "largest_over_start": 1.05,
+        "returned": true
+      }
+    },
+    "share_stable_by_field_error": {
+      "0.001": 1.0,
+      "0.01": 1.0,
+      "0.03": 1.0
+    }
+  },
+  "L4": {
+    "eigenvalues_of_h": [
+      -1.0,
+      0.027,
+      2.973
+    ],
+    "limit_without_position_gain": 0.658,
+    "position_gain_along_the_track": 0.0,
+    "norm_of_the_velocity_gain": 2.74,
+    "starts": {
+      "0.001": {
+        "largest_over_start": 1.22,
+        "returned": true
+      },
+      "0.01": {
+        "largest_over_start": 1.18,
+        "returned": true
+      },
+      "0.03": {
+        "largest_over_start": 1.1,
+        "returned": true
+      }
+    },
+    "share_stable_by_field_error": {
+      "0.001": 1.0,
+      "0.01": 0.79,
+      "0.03": 0.505
+    }
+  },
+  "L4_limits": {
+    "smallest_eigenvalue": 0.02725,
+    "range_with_the_gradient_of_the_sun": [
+      0.02166,
+      0.03844
+    ],
+    "by_share_of_the_fastest_rate": {
+      "1.0": {
+        "median_relative_loss_of_the_rate_by_field_error": {
+          "1e-06": 0.13,
+          "0.0001": 0.3093,
+          "0.001": 0.4629
+        },
+        "largest_over_start": 1.32,
+        "velocity_change_of_the_return_m_per_s": 24.4,
+        "with_the_sun_largest_distance_km": 3093,
+        "with_the_sun_velocity_change_m_per_s_per_month": 77.3
+      },
+      "0.9": {
+        "median_relative_loss_of_the_rate_by_field_error": {
+          "1e-06": 0.0515,
+          "0.0001": 0.2376,
+          "0.001": 0.4046
+        },
+        "largest_over_start": 1.32,
+        "velocity_change_of_the_return_m_per_s": 24.4,
+        "with_the_sun_largest_distance_km": 3092,
+        "with_the_sun_velocity_change_m_per_s_per_month": 77.4
+      },
+      "0.7": {
+        "median_relative_loss_of_the_rate_by_field_error": {
+          "1e-06": 0.0007,
+          "0.0001": 0.0802,
+          "0.001": 0.262
+        },
+        "largest_over_start": 1.32,
+        "velocity_change_of_the_return_m_per_s": 24.7,
+        "with_the_sun_largest_distance_km": 3069,
+        "with_the_sun_velocity_change_m_per_s_per_month": 78.6
+      },
+      "0.4": {
+        "median_relative_loss_of_the_rate_by_field_error": {
+          "1e-06": 0.0,
+          "0.0001": 0.0057,
+          "0.001": 0.0295
+        },
+        "largest_over_start": 1.18,
+        "velocity_change_of_the_return_m_per_s": 26.0,
+        "with_the_sun_largest_distance_km": 2919,
+        "with_the_sun_velocity_change_m_per_s_per_month": 84.5
+      },
+      "0.2": {
+        "median_relative_loss_of_the_rate_by_field_error": {
+          "1e-06": 0.0,
+          "0.0001": 0.0019,
+          "0.001": 0.0134
+        },
+        "largest_over_start": 1.0,
+        "velocity_change_of_the_return_m_per_s": 28.7,
+        "with_the_sun_largest_distance_km": 2624,
+        "with_the_sun_velocity_change_m_per_s_per_month": 92.3
+      }
+    }
+  }
+}

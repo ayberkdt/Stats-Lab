@@ -86,17 +86,17 @@ the source attaches it to its function. The operation names the shared
 task, so `ykn method find --operation` returns every method that performs
 it.
 
-`contracts.json` holds 3,938 contracts and `cases.json` the 9,167 claims they
+`contracts.json` holds 3,942 contracts and `cases.json` the 9,184 claims they
 require:
 
 | Source | Contracts | `x_review` | Reviewed by |
 |---|---|---|---|
 | pilot | 7 | — | a person: conditions, claims and evidence |
-| drafted | 3,931 | `model_reviewed` | a second model, against the source and the tests |
+| drafted | 3,935 | `model_reviewed` | a second model, against the source and the tests |
 
-Every drafted contract has `lifecycle: experimental`. Of the claims, 4,289
-are `independent_numerical_test`, 4,865 `code_test`, 4
-`convergence_study` and 9 `formal_proof`.
+Every drafted contract has `lifecycle: experimental`. Of the claims, 4,300
+are `independent_numerical_test`, 4,868 `code_test`, 4
+`convergence_study` and 12 `formal_proof`.
 
 ### How the drafts were made
 

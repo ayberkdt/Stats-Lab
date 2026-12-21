@@ -34332,6 +34332,15 @@ Inputs `theta = (h_b, gamma_b, V_b, s_h, rho_pop, s_T[mat], s_L[mat], s_eps[mat]
 - Code: `engineering.aerospace.avoidance_timing.avoidance_policy`, `engineering.aerospace.avoidance_timing.AvoidancePolicy`.
 - Source: dynamic programming, standard; the two-threshold form is a numerical observation. Learned policies for the same problem: [REF-FERRARA-ETAL-2025].
 
+### EQ-AERO-AVOID-004 — Risk left by one avoidance decision
+
+`q(n) = 2 (n f(n) + 1 - F(n))`
+
+- Domain: `f` and `F` are the density and distribution function of the prediction error divided by the reported standard deviation, symmetric about zero; the true miss distance has a constant density on the scale of the error; no margin; a body much smaller than the error; predicted misses below `n` standard deviations are raised to that distance.
+- Meaning: the fraction of the collision probability without a manoeuvre that is left. It does not depend on the time of the decision, whatever the law. A Student t law with `v` degrees of freedom makes it fall like `n^(-v)` only. In the ESA conjunction messages of [REF-ESA-CDM-2021] the changes from 24 hours before closest approach to the last message fit `v = 1.7`.
+- Code: `engineering.aerospace.avoidance_timing.avoidance_residual_risk`.
+- Source: derived here: misses predicted beyond `n` contribute `2 (1 - F(n))` and those moved to `n` contribute `2 n f(n)`.
+
 ### EQ-AERO-HOVER-001 — Controlled motion about a hovering point
 
 `x'' + 2 w x x' = H x - K x - C x'`; `K = H + s^2 I`, `C = 2 s I - 2 [w]x` give `x'' + 2 s x' + s^2 x = 0`
@@ -34349,6 +34358,24 @@ Inputs `theta = (h_b, gamma_b, V_b, s_h, rho_pop, s_T[mat], s_L[mat], s_eps[mat]
 - Meaning: the energy of the error cannot grow, so `K - H` is positive semidefinite; its determinant is the product of the six modes and at least `s^6`; its trace is at least three times the cube root of the determinant; `tr H = 2 |w|^2 - 4 pi G rho` is the sum rule [EQ-AERO-RELEQ-002]. The gains of [EQ-AERO-HOVER-001] attain the bound. With `K = 0` and `w` not zero no point outside the body can be held by damping. The condition on `C` is needed: a `C` that adds energy in one direction can hold a triangular point with `K = 0`.
 - Code: `engineering.aerospace.hover_gain.hover_gain_budget`.
 - Source: derived here and proved in Lean (`stiffness_nonneg`, `trace_ge`, `gain_budget`, `no_passive_capture`); that the determinant is the product of the modes is a hypothesis there. The first step is the classical argument of Kelvin, Tait and Chetaev. The bound was not found in the sources read (literature verification incomplete).
+
+### EQ-AERO-VHOLD-001 — Limit of velocity feedback
+
+`s_max = det(K - H)^(1/6)`; `det(z^2 I + z (C + 2 [w]x) + K - H) = prod (z - z_i)`, `prod z_i = det(K - H)`
+
+- Domain: as [EQ-AERO-HOVER-001] with symmetric `K` and any real `C`.
+- Meaning: if `det(K - H) < 0`, a real growing mode exists for every `C`. If it is positive, no `C` makes all modes decay faster than `s_max` and some `C` gives six modes with that rate. There the modes coincide, so errors decay like `e^(-s_max t)` times a power of `t`; every smaller rate is met without such a factor. Unless `K - H` is a multiple of the identity, `C` can give every real characteristic polynomial with the constant term `det(K - H)`. For a point fixed to a rotating sphere, `det H = (w^2 - k) k (2 w^2 - 2 k - 3 w^2 sin^2 a)` with `k = mu / r^3` and the angle `a` from the spin axis: velocity feedback alone holds points with `1 - 1.5 sin^2 a < k / w^2 < 1`. An error of `H` as large as the smallest eigenvalue of `K - H` in size can make the determinant vanish.
+- Code: `engineering.aerospace.velocity_hold.velocity_hold_limit`, `engineering.aerospace.velocity_hold.velocity_hold_feedback`.
+- Source: derived here and proved in Lean (`growing_mode`, `rate_le`, `assign`, `fastest`, `sphere_det`). That a potential with an odd number of negative eigenvalues cannot be stabilised by velocity terms is classical, and that an even number can be for generic systems is known [REF-UDWADIA-2020]. The rate and the assignment were not found in the sources read (literature verification incomplete).
+
+### EQ-AERO-VHOLD-002 — Position gain that lets velocity feedback work
+
+`K = l (1 + s^6 / |det H|) e e^T`, `H e = l e`, `|l|` the smallest eigenvalue of `H` in size
+
+- Domain: as [EQ-AERO-VHOLD-001] with `det(-H) < 0`.
+- Meaning: `det(K - H) = s^6`, so velocity feedback reaches the rate `s`. Any `K` with `det(K - H) > 0` stretches some direction `v` more than `H` does, so its norm exceeds `|l|`; the gain given approaches that bound as `s` tends to zero. For a given `s` a gain on several axes can have a smaller norm. For `l < 0` it pushes away from the point along `e`.
+- Code: `engineering.aerospace.velocity_hold.one_axis_position_gain`.
+- Source: derived here and proved in Lean (`gain_gt`, `gain_attained`); not found in the sources read (literature verification incomplete).
 
 ## Observation models and covariance protocols (ADR-0146)
 

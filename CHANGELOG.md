@@ -14,6 +14,26 @@ evaluations of a model it does not own. Each records in its decision record whic
 sources were opened and which were confirmed bibliographically only, with
 the mathematics re-derived.
 
+### Added (velocity feedback and real conjunction messages, ADR-0605, ADR-0606)
+
+- `engineering.aerospace.velocity_hold` (experimental): the fastest decay rate that
+  velocity feedback can give near a rotating body, `det(K - H)^(1/6)`
+  (`velocity_hold_limit`), gains for a slower rate (`velocity_hold_feedback`) and
+  a position gain along one axis where velocity feedback alone cannot work
+  (`one_axis_position_gain`). Proved in Lean (`formal/StatsLabFormal/VelocityHold.lean`).
+- `engineering.aerospace.avoidance_residual_risk` (experimental): the fraction of the
+  collision probability left by one avoidance decision, for normal or Student t
+  errors.
+- `benchmarks/velocity_hold.py` holds the Earth-Moon libration points in the full
+  three-body problem and reports the velocity change, the sensitivity and the
+  effect of the Sun.
+- `benchmarks/real_conjunction_timing.py` tests the timing results on 5374 events
+  of the ESA conjunction messages. The reported errors have heavy tails: a single
+  decision needs 5 to 6 reported deviations to leave 2 % of the risk, where the
+  normal law says 3.1.
+- `benchmarks/avoidance_policies.py` also reports geometric means and the paired
+  effect of the execution error.
+
 ### Added (avoidance timing and hovering gain, ADR-0603, ADR-0604)
 
 - `engineering.aerospace.avoidance_timing` (experimental): the expected

@@ -3,21 +3,21 @@
   "command": "python tools/build_proof_matrix.py --write",
   "sha256_note": "SHA-256 of the Lean file with LF line endings",
   "summary": {
-    "records": 107,
+    "records": 111,
     "by_relation": {
       "same formula evaluated in floating point": 31,
-      "algebraic identity behind the implementation": 37,
+      "algebraic identity behind the implementation": 41,
       "property of the stored constants": 4,
       "bound used in documentation only": 7,
       "no consumer": 28
     },
     "by_gap": {
-      "real arithmetic, not floating point": 104,
+      "real arithmetic, not floating point": 108,
       "approximation or truncation not covered": 16,
       "algorithm convergence not covered": 3,
       "model validity not covered": 27,
       "hypothesis not checked at run time": 8,
-      "statement narrower than the documented claim": 16,
+      "statement narrower than the documented claim": 17,
       "none identified": 2
     },
     "without_independent_test": 37,
@@ -242,6 +242,11 @@
       "sha256": "ca920af744bbd1b923c93d127980a4cdc914d4e53ffae1ec732fff02923814a8",
       "lean_has_sorry_or_admit": false,
       "records": 5
+    },
+    "formal/StatsLabFormal/VelocityHold.lean": {
+      "sha256": "3bb05c504150a887d313f871986a4a88d04873d07df4647e3168a389ae189f88",
+      "lean_has_sorry_or_admit": false,
+      "records": 4
     },
     "formal/StatsLabFormal/VirialKepler.lean": {
       "sha256": "1e6283ed2b5b89759185191a57848c323d8d4af0887a9493ff5546b3789d6dc3",
@@ -4298,6 +4303,162 @@
         "StatsLab.TwoBody.ecc_lt_one_iff",
         "StatsLab.TwoBody.sma_eq",
         "StatsLab.TwoBody.escape_iff"
+      ],
+      "not_in_axiom_audit": []
+    },
+    {
+      "theorem": "StatsLab.VelocityHold.rate_le",
+      "also": [
+        "StatsLab.VelocityHold.growing_mode",
+        "StatsLab.VelocityHold.pencil_zero"
+      ],
+      "lean_file": "formal/StatsLabFormal/VelocityHold.lean",
+      "lean_sha256": "3bb05c504150a887d313f871986a4a88d04873d07df4647e3168a389ae189f88",
+      "lean_has_sorry_or_admit": false,
+      "claim": "If the modes are the zeros of det(z^2 + z C + S) and all decay at least at the rate s, then det S is at least s to the number of modes.",
+      "hypotheses": [
+        "S and C are real",
+        "s >= 0"
+      ],
+      "adr": [
+        "ADR-0605"
+      ],
+      "equation": "EQ-AERO-VHOLD-001",
+      "consumer": {
+        "file": "src/uncertis/engineering/aerospace/velocity_hold.py",
+        "name": "velocity_hold_limit"
+      },
+      "relation": "algebraic identity behind the implementation",
+      "tests": [
+        {
+          "file": "tests/test_aerospace_velocity_hold.py",
+          "name": "LimitTests.test_no_random_velocity_gain_beats_the_limit"
+        }
+      ],
+      "gap": [
+        "real arithmetic, not floating point"
+      ],
+      "note": null,
+      "listed_in_axiom_audit": [
+        "StatsLab.VelocityHold.rate_le",
+        "StatsLab.VelocityHold.growing_mode",
+        "StatsLab.VelocityHold.pencil_zero"
+      ],
+      "not_in_axiom_audit": []
+    },
+    {
+      "theorem": "StatsLab.VelocityHold.assign",
+      "also": [
+        "StatsLab.VelocityHold.assign_diagonal",
+        "StatsLab.VelocityHold.fastest"
+      ],
+      "lean_file": "formal/StatsLabFormal/VelocityHold.lean",
+      "lean_sha256": "3bb05c504150a887d313f871986a4a88d04873d07df4647e3168a389ae189f88",
+      "lean_has_sorry_or_admit": false,
+      "claim": "For a symmetric 3 x 3 matrix S that is regular and not a multiple of the identity, some real C gives every monic real sextic with constant term det S as det(z^2 + z C + S).",
+      "hypotheses": [
+        "S is symmetric",
+        "det S != 0",
+        "S is not a multiple of the identity"
+      ],
+      "adr": [
+        "ADR-0605"
+      ],
+      "equation": "EQ-AERO-VHOLD-001",
+      "consumer": {
+        "file": "src/uncertis/engineering/aerospace/velocity_hold.py",
+        "name": "velocity_hold_feedback"
+      },
+      "relation": "algebraic identity behind the implementation",
+      "tests": [
+        {
+          "file": "tests/test_aerospace_velocity_hold.py",
+          "name": "FeedbackTests.test_slowest_mode_has_the_requested_rate"
+        }
+      ],
+      "gap": [
+        "real arithmetic, not floating point",
+        "statement narrower than the documented claim"
+      ],
+      "note": "The code uses the same construction with a free diagonal entry and rescaled axes; that choice is not in Lean.",
+      "listed_in_axiom_audit": [
+        "StatsLab.VelocityHold.assign",
+        "StatsLab.VelocityHold.assign_diagonal",
+        "StatsLab.VelocityHold.fastest"
+      ],
+      "not_in_axiom_audit": []
+    },
+    {
+      "theorem": "StatsLab.VelocityHold.gain_gt",
+      "also": [
+        "StatsLab.VelocityHold.gain_attained"
+      ],
+      "lean_file": "formal/StatsLabFormal/VelocityHold.lean",
+      "lean_sha256": "3bb05c504150a887d313f871986a4a88d04873d07df4647e3168a389ae189f88",
+      "lean_has_sorry_or_admit": false,
+      "claim": "If det(-H) < 0 < det(K - H), some direction is stretched more by K than by H.",
+      "hypotheses": [
+        "H and K are real and square"
+      ],
+      "adr": [
+        "ADR-0605"
+      ],
+      "equation": "EQ-AERO-VHOLD-002",
+      "consumer": {
+        "file": "src/uncertis/engineering/aerospace/velocity_hold.py",
+        "name": "one_axis_position_gain"
+      },
+      "relation": "algebraic identity behind the implementation",
+      "tests": [
+        {
+          "file": "tests/test_aerospace_velocity_hold.py",
+          "name": "PositionGainTests.test_smaller_gains_leave_a_growing_mode"
+        }
+      ],
+      "gap": [
+        "real arithmetic, not floating point"
+      ],
+      "note": "gain_attained gives the determinant for a gain along one eigenvector of H.",
+      "listed_in_axiom_audit": [
+        "StatsLab.VelocityHold.gain_gt",
+        "StatsLab.VelocityHold.gain_attained"
+      ],
+      "not_in_axiom_audit": []
+    },
+    {
+      "theorem": "StatsLab.VelocityHold.sphere_det",
+      "also": [
+        "StatsLab.VelocityHold.trace_sq"
+      ],
+      "lean_file": "formal/StatsLabFormal/VelocityHold.lean",
+      "lean_sha256": "3bb05c504150a887d313f871986a4a88d04873d07df4647e3168a389ae189f88",
+      "lean_has_sorry_or_admit": false,
+      "claim": "Determinant of the effective force Jacobian for a point carried round by a rotating sphere.",
+      "hypotheses": [
+        "s^2 + c^2 = 1"
+      ],
+      "adr": [
+        "ADR-0605"
+      ],
+      "equation": "EQ-AERO-VHOLD-001",
+      "consumer": {
+        "file": "src/uncertis/engineering/aerospace/velocity_hold.py",
+        "name": "velocity_hold_limit"
+      },
+      "relation": "algebraic identity behind the implementation",
+      "tests": [
+        {
+          "file": "tests/test_aerospace_velocity_hold.py",
+          "name": "LimitTests.test_rotating_sphere"
+        }
+      ],
+      "gap": [
+        "real arithmetic, not floating point"
+      ],
+      "note": null,
+      "listed_in_axiom_audit": [
+        "StatsLab.VelocityHold.sphere_det",
+        "StatsLab.VelocityHold.trace_sq"
       ],
       "not_in_axiom_audit": []
     },

@@ -1,7 +1,8 @@
 """Tests for the time of a collision-avoidance decision.
 
 References:
-    [EQ-AERO-AVOID-001], [EQ-AERO-AVOID-002], [EQ-AERO-AVOID-003].
+    [EQ-AERO-AVOID-001], [EQ-AERO-AVOID-002], [EQ-AERO-AVOID-003],
+    [EQ-AERO-AVOID-004].
 
 """
 
@@ -16,6 +17,7 @@ from uncertis.engineering.aerospace import (
     avoidance_correction,
     avoidance_decision_time,
     avoidance_policy,
+    avoidance_residual_risk,
 )
 
 CASES = (
@@ -301,6 +303,52 @@ class PolicyTests(unittest.TestCase):
                 avoidance_policy(times, error, 3.0)
         with self.assertRaises(ValueError):
             avoidance_policy([1.0], error, 3.0, grid=10)
+
+
+class ResidualRiskTests(unittest.TestCase):
+    """The fraction of the collision probability left by one decision."""
+
+    def test_normal_law(self) -> None:
+        """Three sigmas leave ``2 (3 phi(3) + Phi(-3))``."""
+        density = math.exp(-4.5) / math.sqrt(2.0 * math.pi)
+        expected = 2.0 * (3.0 * density + 0.5 * math.erfc(3.0 / math.sqrt(2.0)))
+        self.assertAlmostEqual(avoidance_residual_risk(3.0), expected, places=14)
+
+    def test_cauchy_law(self) -> None:
+        """One degree of freedom has a closed form, also with a scale."""
+        for n in (0.5, 3.0, 40.0):
+            expected = 2.0 / math.pi * (n / (1.0 + n * n) + math.atan(1.0 / n))
+            for scale in (1.0, 0.58):
+                value = avoidance_residual_risk(n * scale, freedom=1.0, scale=scale)
+                self.assertAlmostEqual(value, expected, places=12)
+
+    def test_simulated_heavy_tails(self) -> None:
+        """Hits of a small body counted over uniform misses, at two times."""
+        rng = random.Random(12)
+        n, scale, body = 2.0, 0.7, 0.1
+        for deviation in (1.0, 2.5):
+            width, count, hits = 30.0 * deviation, 300_000, 0
+            for _ in range(count):
+                miss = rng.uniform(-width, width)
+                error = rng.gauss(0.0, 1.0) / math.sqrt(rng.expovariate(1.0))
+                seen = miss + scale * deviation * error
+                if abs(seen) < n * deviation:
+                    miss += math.copysign(n * deviation, seen) - seen
+                hits += abs(miss) < body * deviation
+            left = hits * 30.0 / body / count
+            expected = avoidance_residual_risk(n, freedom=2.0, scale=scale)
+            self.assertAlmostEqual(left / expected, 1.0, delta=0.2)
+
+    def test_invalid_input_is_refused(self) -> None:
+        """Arguments must be positive and finite."""
+        for call in (
+            lambda: avoidance_residual_risk(0.0),
+            lambda: avoidance_residual_risk(3.0, freedom=0.0),
+            lambda: avoidance_residual_risk(3.0, scale=-1.0),
+            lambda: avoidance_residual_risk(math.inf),
+        ):
+            with self.assertRaises(ValueError):
+                call()
 
 
 if __name__ == "__main__":

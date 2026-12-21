@@ -36,3 +36,4 @@ import StatsLabFormal.StationKeeping
 import StatsLabFormal.NonlinearMeasurement
 import StatsLabFormal.AvoidanceTiming
 import StatsLabFormal.HoverGain
+import StatsLabFormal.VelocityHold

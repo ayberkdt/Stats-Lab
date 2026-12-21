@@ -318,6 +318,7 @@
    "avoidance_correction": {"kind": "function", "signature": "(time_left, error, sigmas, margin=0.0, *, displacement_rate=3.0)", "stability": "experimental"},
    "avoidance_decision_time": {"kind": "function", "signature": "(error, sigmas, margin=0.0, *, displacement_rate=3.0)", "stability": "experimental"},
    "avoidance_policy": {"kind": "function", "signature": "(times, error, sigmas, margin=0.0, *, displacement_rate=3.0, grid=400)", "stability": "experimental"},
+   "avoidance_residual_risk": {"kind": "function", "signature": "(sigmas, *, freedom=None, scale=1.0)", "stability": "experimental"},
    "ballistic_coefficient": {"kind": "function", "signature": "(mass, drag_coefficient, area)", "stability": "experimental"},
    "band_coverage": {"kind": "function", "signature": "(truth, altitudes, mean, sd, *, z=1.96, altitude_window=None)", "stability": "experimental"},
    "bartz_base_coefficient": {"kind": "function", "signature": "(*, gas, chamber_pressure, characteristic_velocity, throat_diameter, curvature_radius, area_ratio)", "stability": "experimental"},
@@ -429,6 +430,7 @@
    "npsh_available": {"kind": "function", "signature": "(*, tank_pressure, density, vapour_pressure, column_height, axial_acceleration, loss_head)", "stability": "experimental"},
    "npsh_required_from_suction_specific_speed": {"kind": "function", "signature": "(*, speed, volumetric_flow, s_star)", "stability": "experimental"},
    "npsh_required_from_thoma": {"kind": "function", "signature": "(*, thoma_number, pump_head)", "stability": "experimental"},
+   "one_axis_position_gain": {"kind": "function", "signature": "(force_jacobian, spin, decay_rate)", "stability": "experimental"},
    "operating_characteristic": {"kind": "function", "signature": "(tests, allowed_failures, reliabilities)", "stability": "experimental"},
    "optimal_correction_interval": {"kind": "function", "signature": "(growth_rate, noise)", "stability": "experimental"},
    "orbital_cubature_transform": {"kind": "function", "signature": "(propagate, mean, covariance, *, mu=398600.4418, line_points=15, complement_degree=3)", "stability": "experimental"},
@@ -510,6 +512,8 @@
    "vehicle_outcome_probabilities": {"kind": "function", "signature": "(design)", "stability": "experimental"},
    "vehicle_reliability": {"kind": "function", "signature": "(design)", "stability": "experimental"},
    "vehicle_reliability_distribution": {"kind": "function", "signature": "(uncertainty, *, samples=4000, sobol_samples=500, level=0.9, seed=0)", "stability": "experimental"},
+   "velocity_hold_feedback": {"kind": "function", "signature": "(force_jacobian, spin, decay_rate, position=None)", "stability": "experimental"},
+   "velocity_hold_limit": {"kind": "function", "signature": "(force_jacobian, spin, position=None)", "stability": "experimental"},
    "vertical_burn_closed_form": {"kind": "function", "signature": "(specific_impulse, initial_mass, mass_flow, burn_time, *, gravity=9.80665)", "stability": "experimental"},
    "weibull_demonstration_units": {"kind": "function", "signature": "(reliability, confidence, mission_time, test_time, shape, *, allowed_failures=0)", "stability": "experimental"},
    "weibull_from_mean_cov": {"kind": "function", "signature": "(mean, cov)", "stability": "experimental"},
@@ -7225,6 +7229,6 @@
    "source_inverse_problem": {"kind": "function", "signature": "(likelihood, graph, data, *, prior_mean, prior_sd, mean_model_id=None, data_transformation_id=None)", "stability": "provisional"}
   }
  },
- "public_names": 7142,
+ "public_names": 7146,
  "schema": 1
 }

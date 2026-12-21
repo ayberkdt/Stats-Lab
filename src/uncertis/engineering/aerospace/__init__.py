@@ -71,7 +71,9 @@ validated against any specific engine, and their cases are synthetic.
 ``avoidance_timing``
     the time before a close approach at which to decide on a manoeuvre;
 ``hover_gain``
-    the position gain needed to hover near a rotating body.
+    the position gain needed to hover near a rotating body;
+``velocity_hold``
+    holding such a point with velocity feedback, and how fast.
 
 Main entry points:
     ``liquid_engine_model``, ``solid_motor_model``,
@@ -181,6 +183,7 @@ from uncertis.engineering.aerospace.avoidance_timing import (
     avoidance_correction,
     avoidance_decision_time,
     avoidance_policy,
+    avoidance_residual_risk,
 )
 from uncertis.engineering.aerospace.combustion_instability import (
     ChamberConfig,
@@ -522,6 +525,11 @@ from uncertis.engineering.aerospace.turbopump import (
     suction_specific_speed_dimensional,
     suction_specific_speed_from_dimensional,
     turbopump_cavitation_model,
+)
+from uncertis.engineering.aerospace.velocity_hold import (
+    one_axis_position_gain,
+    velocity_hold_feedback,
+    velocity_hold_limit,
 )
 from uncertis.engineering.aerospace.wind_loads import (
     SYNTHETIC_DEMONSTRATION_WIND,
@@ -902,8 +910,12 @@ __all__ = [
     "avoidance_correction",
     "avoidance_decision_time",
     "avoidance_policy",
+    "avoidance_residual_risk",
     "hover_feedback",
     "hover_gain_budget",
+    "one_axis_position_gain",
+    "velocity_hold_feedback",
+    "velocity_hold_limit",
     "density_from_frequencies",
     "frequency_square_sum",
     "remaining_frequency",

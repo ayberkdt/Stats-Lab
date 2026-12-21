@@ -6635,6 +6635,22 @@
       "title": "Autoregressive Conditional Heteroscedasticity with Estimates of the Variance of United Kingdom Inflation",
       "year": 1982
     },
+    "REF-ESA-CDM-2021": {
+      "authors": "Thomas Uriot, Dario Izzo, Jose Martinez-Heras, Francesca Letizia, Jan Siminski and Klaus Merz",
+      "bibliographic_check": {
+        "checked_at": "2026-12-21",
+        "source": "api.datacite.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 9962,
+      "identifiers": {
+        "doi": "10.5281/zenodo.4463683"
+      },
+      "kind": "book",
+      "open_access": null,
+      "title": "Collision Avoidance Challenge dataset",
+      "year": 2021
+    },
     "REF-ESARY-PROSCHAN-1963": {
       "authors": "J. D. Esary and F. Proschan",
       "bibliographic_check": {
@@ -9061,6 +9077,31 @@
       "open_access": "closed",
       "title": "The Use of the L-Curve in the Regularization of Discrete Ill-Posed Problems",
       "year": 1993
+    },
+    "REF-HAO-2026": {
+      "authors": "Zeping Hao",
+      "bibliographic_check": {
+        "checked_at": "2026-12-21",
+        "source": "export.arxiv.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 9981,
+      "copy": {
+        "found_by": "bibliography_arxiv",
+        "host": "arxiv.org",
+        "license": null,
+        "provider": "arXiv",
+        "url": "https://arxiv.org/pdf/2612.08600",
+        "version": "preprint"
+      },
+      "file": "pdf/hao-2026.pdf",
+      "identifiers": {
+        "arxiv": "2612.08600"
+      },
+      "kind": "article",
+      "open_access": null,
+      "title": "A two-trace criterion for gyroscopic stabilization: orthogonal compression and uniform decay margins",
+      "year": 2026
     },
     "REF-HARRIS-1978": {
       "authors": "F. J. Harris",
@@ -22381,6 +22422,22 @@
       "kind": "book",
       "title": "Exploratory Data Analysis",
       "year": 1977
+    },
+    "REF-UDWADIA-2020": {
+      "authors": "Firdaus E. Udwadia",
+      "bibliographic_check": {
+        "checked_at": "2026-12-21",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 9971,
+      "identifiers": {
+        "doi": "10.2514/1.J059434"
+      },
+      "kind": "article",
+      "open_access": null,
+      "title": "Exponential stability of gyroscopically stabilized multi-degree-of-freedom unstable potential systems using linear damping",
+      "year": 2020
     },
     "REF-UNCERTIS-API": {
       "authors": "Probability and Statistics Library",

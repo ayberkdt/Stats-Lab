@@ -32,24 +32,24 @@ matrix stale until it is regenerated.
 
 ## Summary
 
-107 rows over 38 Lean files. 37 rows list no independent test (9 of them have a consumer).
+111 rows over 39 Lean files. 37 rows list no independent test (9 of them have a consumer).
 
 | Relation | Rows |
 |---|---|
 | same formula evaluated in floating point | 31 |
-| algebraic identity behind the implementation | 37 |
+| algebraic identity behind the implementation | 41 |
 | property of the stored constants | 4 |
 | bound used in documentation only | 7 |
 | no consumer | 28 |
 
 | Gap | Rows |
 |---|---|
-| real arithmetic, not floating point | 104 |
+| real arithmetic, not floating point | 108 |
 | approximation or truncation not covered | 16 |
 | algorithm convergence not covered | 3 |
 | model validity not covered | 27 |
 | hypothesis not checked at run time | 8 |
-| statement narrower than the documented claim | 16 |
+| statement narrower than the documented claim | 17 |
 | none identified | 2 |
 
 | Lean file | Rows | `sorry` or `admit` outside comments |
@@ -90,6 +90,7 @@ matrix stale until it is regenerated.
 | `StationKeeping.lean` | 4 | no |
 | `SuccessRun.lean` | 4 | no |
 | `TwoBodyConservation.lean` | 5 | no |
+| `VelocityHold.lean` | 4 | no |
 | `VirialKepler.lean` | 1 | no |
 | `WishartExcess.lean` | 1 | no |
 
@@ -377,6 +378,15 @@ matrix stale until it is regenerated.
 | `TwoBody.radicand_eq`<br>`TwoBody.radicand_nonneg`<br>`TwoBody.ecc_sq`<br>(in axiom audit: 3 of 3)<br>ADR-0475, ADR-0476 | The radicand 1 + 2 E H^2/mu^2 equals (1 - k cos^2 g)^2 + (k cos g sin g)^2, so it is non-negative and its root is the eccentricity.<br><br>Note: The code evaluates the hypot form; its rounding error is measured by the test against exact rational arithmetic, not proved. | - mu and r are not zero | `orbital_elements`<br>`src/uncertis/engineering/aerospace/ascent.py`<br>EQ-AERO-ASC-005<br>Relation: algebraic identity behind the implementation. | `test_aerospace_ascent.py::OrbitTests.test_eccentricity_accurate_near_circular` | - real arithmetic, not floating point<br>- approximation or truncation not covered |
 | `TwoBody.periapsis_add_apoapsis`<br>`TwoBody.energy_radial`<br>`TwoBody.periapsis_root`<br>`TwoBody.apoapsis_root`<br>`TwoBody.periapsis_le`<br>`TwoBody.le_apoapsis`<br>(in axiom audit: 5 of 6)<br>ADR-0475 | The periapsis and apoapsis radii p/(1 + e) and p/(1 - e) solve the radial energy equation, bound the radius, and sum to -mu/E = 2a.<br><br>Note: Near the escape speed the code decides bound or unbound by the sign of the energy, not by the rounded eccentricity. | - mu > 0<br>- the radius is not zero<br>- non-zero energy and angular momentum for the sum<br>- e < 1 for the apoapsis bound | `orbital_elements`<br>`src/uncertis/engineering/aerospace/ascent.py`<br>EQ-AERO-ASC-005<br>Relation: same formula evaluated in floating point. | `test_aerospace_ascent.py::OrbitTests.test_elliptic_perigee_state`<br>`test_aerospace_ascent.py::OrbitTests.test_circular_state` | - real arithmetic, not floating point<br>- approximation or truncation not covered |
 | `TwoBody.ecc_lt_one_iff`<br>`TwoBody.sma_eq`<br>`TwoBody.escape_iff`<br>(in axiom audit: 3 of 3)<br>ADR-0475 | The semi-major axis is -mu/(2E), the eccentricity is below 1 exactly when the energy is negative, and the escape condition is v^2 >= 2 mu/r. | - mu is not zero<br>- non-zero energy for the axis<br>- non-zero angular momentum for the eccentricity test | `orbital_elements`<br>`src/uncertis/engineering/aerospace/ascent.py`<br>EQ-AERO-ASC-005<br>Relation: same formula evaluated in floating point. | `test_aerospace_ascent.py::OrbitTests.test_unbound_and_degenerate_states`<br>`test_aerospace_ascent.py::OrbitTests.test_circular_state` | - real arithmetic, not floating point<br>- approximation or truncation not covered |
+
+## VelocityHold.lean
+
+| Theorem | Claim | Hypotheses | Consumer | Tests | Gaps |
+|---|---|---|---|---|---|
+| `VelocityHold.rate_le`<br>`VelocityHold.growing_mode`<br>`VelocityHold.pencil_zero`<br>(in axiom audit: 3 of 3)<br>ADR-0605 | If the modes are the zeros of det(z^2 + z C + S) and all decay at least at the rate s, then det S is at least s to the number of modes. | - S and C are real<br>- s >= 0 | `velocity_hold_limit`<br>`src/uncertis/engineering/aerospace/velocity_hold.py`<br>EQ-AERO-VHOLD-001<br>Relation: algebraic identity behind the implementation. | `test_aerospace_velocity_hold.py::LimitTests.test_no_random_velocity_gain_beats_the_limit` | - real arithmetic, not floating point |
+| `VelocityHold.assign`<br>`VelocityHold.assign_diagonal`<br>`VelocityHold.fastest`<br>(in axiom audit: 3 of 3)<br>ADR-0605 | For a symmetric 3 x 3 matrix S that is regular and not a multiple of the identity, some real C gives every monic real sextic with constant term det S as det(z^2 + z C + S).<br><br>Note: The code uses the same construction with a free diagonal entry and rescaled axes; that choice is not in Lean. | - S is symmetric<br>- det S != 0<br>- S is not a multiple of the identity | `velocity_hold_feedback`<br>`src/uncertis/engineering/aerospace/velocity_hold.py`<br>EQ-AERO-VHOLD-001<br>Relation: algebraic identity behind the implementation. | `test_aerospace_velocity_hold.py::FeedbackTests.test_slowest_mode_has_the_requested_rate` | - real arithmetic, not floating point<br>- statement narrower than the documented claim |
+| `VelocityHold.gain_gt`<br>`VelocityHold.gain_attained`<br>(in axiom audit: 2 of 2)<br>ADR-0605 | If det(-H) < 0 < det(K - H), some direction is stretched more by K than by H.<br><br>Note: gain_attained gives the determinant for a gain along one eigenvector of H. | - H and K are real and square | `one_axis_position_gain`<br>`src/uncertis/engineering/aerospace/velocity_hold.py`<br>EQ-AERO-VHOLD-002<br>Relation: algebraic identity behind the implementation. | `test_aerospace_velocity_hold.py::PositionGainTests.test_smaller_gains_leave_a_growing_mode` | - real arithmetic, not floating point |
+| `VelocityHold.sphere_det`<br>`VelocityHold.trace_sq`<br>(in axiom audit: 2 of 2)<br>ADR-0605 | Determinant of the effective force Jacobian for a point carried round by a rotating sphere. | - s^2 + c^2 = 1 | `velocity_hold_limit`<br>`src/uncertis/engineering/aerospace/velocity_hold.py`<br>EQ-AERO-VHOLD-001<br>Relation: algebraic identity behind the implementation. | `test_aerospace_velocity_hold.py::LimitTests.test_rotating_sphere` | - real arithmetic, not floating point |
 
 ## VirialKepler.lean
 

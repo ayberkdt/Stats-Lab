@@ -202,6 +202,10 @@ AVOID_TIME = _c(AVOID, "avoidance_decision_time")
 HOVER = SRC + "engineering/aerospace/hover_gain.py"
 HOVER_BUDGET = _c(HOVER, "hover_gain_budget")
 HOVER_FEEDBACK = _c(HOVER, "hover_feedback")
+VHOLD = SRC + "engineering/aerospace/velocity_hold.py"
+VHOLD_LIMIT = _c(VHOLD, "velocity_hold_limit")
+VHOLD_FEEDBACK = _c(VHOLD, "velocity_hold_feedback")
+VHOLD_POSITION = _c(VHOLD, "one_axis_position_gain")
 RELEQ = SRC + "engineering/aerospace/relative_equilibria.py"
 EQUILIBRIUM_MODES = _c(RELEQ, "rotating_equilibrium_modes")
 FREQUENCY_SUM = _c(RELEQ, "frequency_square_sum")
@@ -426,6 +430,22 @@ T_HOVER_TRACE = _c(
 T_HOVER_DAMPING = _c(
     T + "test_aerospace_hover_gain.py",
     "BudgetTests.test_damping_alone_never_holds_a_vacuum_point",
+)
+T_VHOLD_LIMIT = _c(
+    T + "test_aerospace_velocity_hold.py",
+    "LimitTests.test_no_random_velocity_gain_beats_the_limit",
+)
+T_VHOLD_RATE = _c(
+    T + "test_aerospace_velocity_hold.py",
+    "FeedbackTests.test_slowest_mode_has_the_requested_rate",
+)
+T_VHOLD_POSITION = _c(
+    T + "test_aerospace_velocity_hold.py",
+    "PositionGainTests.test_smaller_gains_leave_a_growing_mode",
+)
+T_VHOLD_SPHERE = _c(
+    T + "test_aerospace_velocity_hold.py",
+    "LimitTests.test_rotating_sphere",
 )
 T_MODES_DET = _c(
     T + "test_aerospace_relative_equilibria.py",
@@ -1730,6 +1750,74 @@ RECORDS: list[dict[str, Any]] = [
             "StatsLab.HoverGain.energy_antitone",
             "StatsLab.HoverGain.no_passive_capture",
         ],
+    ),
+    # VelocityHold -------------------------------------------------------------------
+    _r(
+        "StatsLab.VelocityHold.rate_le",
+        "VelocityHold.lean",
+        "If the modes are the zeros of det(z^2 + z C + S) and all decay at least at "
+        "the rate s, then det S is at least s to the number of modes.",
+        ["S and C are real", "s >= 0"],
+        [605],
+        VHOLD_LIMIT,
+        ALGEBRA,
+        [REAL],
+        equation="EQ-AERO-VHOLD-001",
+        tests=[T_VHOLD_LIMIT],
+        also=[
+            "StatsLab.VelocityHold.growing_mode",
+            "StatsLab.VelocityHold.pencil_zero",
+        ],
+    ),
+    _r(
+        "StatsLab.VelocityHold.assign",
+        "VelocityHold.lean",
+        "For a symmetric 3 x 3 matrix S that is regular and not a multiple of the "
+        "identity, some real C gives every monic real sextic with constant term "
+        "det S as det(z^2 + z C + S).",
+        ["S is symmetric", "det S != 0", "S is not a multiple of the identity"],
+        [605],
+        VHOLD_FEEDBACK,
+        ALGEBRA,
+        [REAL, NARROW],
+        equation="EQ-AERO-VHOLD-001",
+        tests=[T_VHOLD_RATE],
+        also=[
+            "StatsLab.VelocityHold.assign_diagonal",
+            "StatsLab.VelocityHold.fastest",
+        ],
+        note="The code uses the same construction with a free diagonal entry and "
+        "rescaled axes; that choice is not in Lean.",
+    ),
+    _r(
+        "StatsLab.VelocityHold.gain_gt",
+        "VelocityHold.lean",
+        "If det(-H) < 0 < det(K - H), some direction is stretched more by K than "
+        "by H.",
+        ["H and K are real and square"],
+        [605],
+        VHOLD_POSITION,
+        ALGEBRA,
+        [REAL],
+        equation="EQ-AERO-VHOLD-002",
+        tests=[T_VHOLD_POSITION],
+        also=["StatsLab.VelocityHold.gain_attained"],
+        note="gain_attained gives the determinant for a gain along one "
+        "eigenvector of H.",
+    ),
+    _r(
+        "StatsLab.VelocityHold.sphere_det",
+        "VelocityHold.lean",
+        "Determinant of the effective force Jacobian for a point carried round "
+        "by a rotating sphere.",
+        ["s^2 + c^2 = 1"],
+        [605],
+        VHOLD_LIMIT,
+        ALGEBRA,
+        [REAL],
+        equation="EQ-AERO-VHOLD-001",
+        tests=[T_VHOLD_SPHERE],
+        also=["StatsLab.VelocityHold.trace_sq"],
     ),
     # KeplerIteration ---------------------------------------------------------------
     _r(

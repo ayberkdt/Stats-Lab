@@ -15,8 +15,9 @@ point. The body decides only how the gain is shared among the axes. It follows
 that no point outside a rotating body can be made to attract by damping alone:
 a position gain with a trace above ``2 |w|^2`` is needed
 [EQ-AERO-HOVER-002]. A velocity gain that adds energy in some direction is
-outside the statement and can do without. The algebra is proved in Lean
-(``formal/StatsLabFormal/HoverGain.lean``).
+outside the statement and can do without; see
+:mod:`uncertis.engineering.aerospace.velocity_hold`. The algebra is proved in
+Lean (``formal/StatsLabFormal/HoverGain.lean``).
 
 Assumptions and validity.
     Those of the frequency sum rule: constant spin rate and axis, linear

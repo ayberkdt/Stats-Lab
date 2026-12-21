@@ -29,6 +29,7 @@ numerical check: `docs/research/formal-verification/README.md`.
 | `StatsLabFormal/EquilibriumFrequencySum.lean`, `StationKeeping.lean` | 0600, 0601 | squared frequencies at a rotating equilibrium add up to `2ω² + 4πGρ`, bounds at a stable point; best station-keeping interval, its window [0.79, 1.11] e-foldings for every noise mixture, and the 2 % rule (note: `docs/research/astrodynamics-theorems/`) |
 | `StatsLabFormal/NonlinearMeasurement.lean` | 0602 | a measurement with a remainder of mean square `b²` is guaranteed to help iff `b` is below the prior deviation, whatever the noise; the minimax gain and its value |
 | `StatsLabFormal/AvoidanceTiming.lean`, `HoverGain.lean` | 0603, 0604 | best time of a single avoidance manoeuvre, where the required miss distance grows like the square root of the time left; trace of the position gain needed to hover at a decay rate `σ`, at least `tr H + 3σ²` |
+| `StatsLabFormal/VelocityHold.lean` | 0605 | velocity feedback can hold a point exactly when `det (K - H) > 0`, at most at the rate `det (K - H)^(1/6)`, which is attained; smallest position gain otherwise |
 | `AxiomAudit.lean` | — | `#print axioms` of the main theorems |
 
 ## Checking

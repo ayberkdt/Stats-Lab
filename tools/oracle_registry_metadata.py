@@ -73,6 +73,12 @@ UNREGISTERED_DATA_FILES: dict[str, str] = {
     "benchmarks/results/positive_cubature.json": (
         "benchmark record (ADR-0394); no test uses it as an expected value"
     ),
+    "benchmarks/results/real_conjunction_timing.json": (
+        "study record; no test uses it as an expected value"
+    ),
+    "benchmarks/results/velocity_hold.json": (
+        "study record; no test uses it as an expected value"
+    ),
     "benchmarks/results/avoidance_policies.json": (
         "study record; no test uses it as an expected value"
     ),

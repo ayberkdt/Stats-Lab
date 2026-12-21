@@ -36,17 +36,23 @@ are potentially novel; literature verification is incomplete.
 ## Consequences
 
 `benchmarks/avoidance_policies.py` compares four policies on 1000 synthetic
-close approaches, each tuned to leave 1 % of the collision probability. The
-expected velocity change relative to a decision at 24 hours is on average
+close approaches. Each policy is tuned, case by case, to leave 1 % of the
+collision probability that the case has without a manoeuvre; it is not an
+absolute probability of 0.01. The expected velocity change relative to a
+decision at 24 hours is, as the mean of the 1000 ratios,
 
 - 0.55 for the best single time (95 % interval 0.54 to 0.57);
 - 0.44 for the repeated rule (0.43 to 0.45);
 - 2.3 for restoring the full distance at every update (2.2 to 2.4).
 
-The repeated rule costs 0.85 times the best single decision on average (0.847
-to 0.860) and is dearer in 5 % of the cases. An execution error of 5 % changes
-these means by less than 1 %. The numbers depend on the error ranges, which
-were chosen by hand and are not fitted to conjunction messages.
+The mean ratio of the repeated rule to the best single decision is 0.85 (0.847
+to 0.860), and it is dearer in 5 % of the cases. This is not 0.44 / 0.55, since a
+mean of ratios is not the ratio of the means. The geometric means are
+consistent: 0.477, 0.404 and 0.404 / 0.477 = 0.847. An execution error of 5 %
+changes the ratio of the last pair by -0.0041 (95 % interval -0.0042 to -0.0040) on average (paired over the
+cases). The error ranges were chosen by hand.
+
+Real conjunction messages are the subject of ADR-0606.
 
 ## Not decided here
 

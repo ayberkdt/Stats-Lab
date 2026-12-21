@@ -419149,5 +419149,585 @@
       },
       "x_review": "model_reviewed"
     }
+  },
+  "uncertis.velocity_hold_limit": {
+    "public_symbol": "uncertis.engineering.aerospace.velocity_hold_limit",
+    "dependency_files": [],
+    "spec": {
+      "revision": 1,
+      "summary": "Returns the fastest rate at which velocity feedback can make every error at a point fixed to a rotating body decay, or zero if none can.",
+      "inputs": [
+        {
+          "name": "force_jacobian",
+          "semantic": "orbit.equilibrium.force_jacobian",
+          "shape": [
+            3,
+            3
+          ],
+          "unit": "1/s^2"
+        },
+        {
+          "name": "spin",
+          "semantic": "orbit.equilibrium.spin_vector",
+          "shape": [
+            3
+          ],
+          "unit": "rad/s"
+        },
+        {
+          "name": "position",
+          "semantic": "orbit.hovering.position_gain",
+          "shape": [
+            3,
+            3
+          ],
+          "unit": "1/s^2"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "limit",
+          "semantic": "orbit.hovering.velocity_hold_limit",
+          "shape": [],
+          "unit": "1/s"
+        }
+      ],
+      "conditions": [
+        {
+          "id": "A.symmetric_matrices",
+          "description": "The force Jacobian and the position gain are symmetric to 1e-9 of their largest entries, else ValueError.",
+          "kind": "analytic",
+          "checker": null
+        },
+        {
+          "id": "A.linear_motion",
+          "description": "The motion is linearised at the held point, the spin is constant and the feedback acts without delay on the exact state.",
+          "kind": "analytic",
+          "checker": null
+        }
+      ],
+      "required_claims": [
+        {
+          "claim_id": "uncertis.velocity_hold_limit#random_velocity_gains",
+          "proposition": "For 700 random vacuum fields no random velocity gain makes the slowest mode decay faster than the value to 1e-6.",
+          "requirement": {
+            "kind": "independent_numerical_test"
+          }
+        },
+        {
+          "claim_id": "uncertis.velocity_hold_limit#determinant_bound",
+          "proposition": "In real arithmetic, modes that are the zeros of det(z^2 + z C + S) and decay at least at rate s need det S >= s^m, and a negative det S leaves a real growing mode.",
+          "requirement": {
+            "kind": "formal_proof"
+          }
+        },
+        {
+          "claim_id": "uncertis.velocity_hold_limit#rotating_sphere",
+          "proposition": "For 200 random places above a rotating sphere the value agrees with a closed form to 6 decimals and is positive exactly in the stated band.",
+          "requirement": {
+            "kind": "independent_numerical_test"
+          }
+        },
+        {
+          "claim_id": "uncertis.velocity_hold_limit#triangular_point",
+          "proposition": "At the Earth-Moon triangular point the value is (6.75 m (1 - m))^(1/6) to 10 decimals, and at L1 it is zero.",
+          "requirement": {
+            "kind": "independent_numerical_test"
+          }
+        }
+      ],
+      "lifecycle": "experimental",
+      "capabilities": {},
+      "limitations": [
+        "At the limit all modes coincide and react strongly to model errors."
+      ],
+      "x_notes": [],
+      "x_research": [
+        {
+          "path": "formal/StatsLabFormal/VelocityHold.lean",
+          "locator": "growing_mode",
+          "kind": "formal_source"
+        },
+        {
+          "path": "formal/StatsLabFormal/VelocityHold.lean",
+          "locator": "rate_le",
+          "kind": "formal_source"
+        },
+        {
+          "path": "formal/StatsLabFormal/VelocityHold.lean",
+          "locator": "fastest",
+          "kind": "formal_source"
+        },
+        {
+          "path": "formal/StatsLabFormal/VelocityHold.lean",
+          "locator": "sphere_det",
+          "kind": "formal_source"
+        }
+      ],
+      "x_condition_basis": {
+        "A.symmetric_matrices": "_stiffness(force_jacobian, spin, position)"
+      },
+      "x_review": "model_reviewed"
+    }
+  },
+  "uncertis.velocity_hold_feedback": {
+    "public_symbol": "uncertis.engineering.aerospace.velocity_hold_feedback",
+    "dependency_files": [],
+    "spec": {
+      "revision": 1,
+      "summary": "Returns a velocity gain with which every error at a point fixed to a rotating body decays at least at a given rate.",
+      "inputs": [
+        {
+          "name": "force_jacobian",
+          "semantic": "orbit.equilibrium.force_jacobian",
+          "shape": [
+            3,
+            3
+          ],
+          "unit": "1/s^2"
+        },
+        {
+          "name": "spin",
+          "semantic": "orbit.equilibrium.spin_vector",
+          "shape": [
+            3
+          ],
+          "unit": "rad/s"
+        },
+        {
+          "name": "decay_rate",
+          "semantic": "orbit.hovering.decay_rate",
+          "shape": [],
+          "unit": "1/s"
+        },
+        {
+          "name": "position",
+          "semantic": "orbit.hovering.position_gain",
+          "shape": [
+            3,
+            3
+          ],
+          "unit": "1/s^2"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "gains",
+          "semantic": "orbit.hovering.gains",
+          "shape": []
+        }
+      ],
+      "conditions": [
+        {
+          "id": "A.symmetric_matrices",
+          "description": "The force Jacobian and the position gain are symmetric to 1e-9 of their largest entries, else ValueError.",
+          "kind": "analytic",
+          "checker": null
+        },
+        {
+          "checker": "summary.constraint",
+          "constraints": [
+            {
+              "op": ">",
+              "terms": {
+                "decay_rate": 1
+              },
+              "value": 0
+            }
+          ],
+          "description": "The decay rate is finite and positive.",
+          "id": "C.decay_rate_positive",
+          "kind": "executable",
+          "variables": {
+            "decay_rate": {
+              "domain": "real",
+              "quantity": "orbit.hovering.decay_rate",
+              "unit": "1/s"
+            }
+          }
+        },
+        {
+          "id": "A.rate_within_limit",
+          "description": "The decay rate does not exceed velocity_hold_limit, else ValueError.",
+          "kind": "analytic",
+          "checker": null
+        },
+        {
+          "id": "A.resolved_stiffness",
+          "description": "The smallest eigenvalue of the stiffness is at least 1e-10 of the largest, else ValueError.",
+          "kind": "analytic",
+          "checker": null
+        },
+        {
+          "id": "A.linear_motion",
+          "description": "The motion is linearised at the held point, the spin is constant and the feedback acts without delay on the exact state.",
+          "kind": "analytic",
+          "checker": null
+        }
+      ],
+      "required_claims": [
+        {
+          "claim_id": "uncertis.velocity_hold_feedback#requested_rate",
+          "proposition": "For 60 random vacuum fields the slowest mode of the closed-loop matrix assembled in the test decays at the requested rate to 5 digits.",
+          "requirement": {
+            "kind": "independent_numerical_test"
+          }
+        },
+        {
+          "claim_id": "uncertis.velocity_hold_feedback#three_body_return",
+          "proposition": "In the nonlinear Earth-Moon problem velocity feedback alone returns a start 0.01 away from L4 to within 1e-4 after 40 time units.",
+          "requirement": {
+            "kind": "independent_numerical_test"
+          }
+        },
+        {
+          "claim_id": "uncertis.velocity_hold_feedback#spectrum_assignment",
+          "proposition": "In real arithmetic a regular symmetric 3x3 stiffness that is no multiple of the identity admits a velocity matrix for every monic sextic with constant term its determinant.",
+          "requirement": {
+            "kind": "formal_proof"
+          }
+        },
+        {
+          "claim_id": "uncertis.velocity_hold_feedback#invalid_input_refused",
+          "proposition": "Misshapen, asymmetric or infinite matrices, a zero rate or a rate 1 percent above the limit raise ValueError.",
+          "requirement": {
+            "kind": "code_test"
+          }
+        },
+        {
+          "claim_id": "uncertis.velocity_hold_feedback#unequal_scales",
+          "proposition": "For five stiffnesses with eigenvalue ratios down to 3e-7 or nearly equal eigenvalues the rate is met within 5 percent, and ratios below 1e-10 raise ValueError.",
+          "requirement": {
+            "kind": "independent_numerical_test"
+          }
+        }
+      ],
+      "lifecycle": "experimental",
+      "capabilities": {},
+      "limitations": [
+        "The gain is not the smallest possible one.",
+        "An error of the force Jacobian as large as the smallest eigenvalue of the stiffness can defeat it."
+      ],
+      "x_notes": [],
+      "x_research": [
+        {
+          "path": "formal/StatsLabFormal/VelocityHold.lean",
+          "locator": "assign_diagonal",
+          "kind": "formal_source"
+        },
+        {
+          "path": "formal/StatsLabFormal/VelocityHold.lean",
+          "locator": "assign",
+          "kind": "formal_source"
+        },
+        {
+          "path": "formal/StatsLabFormal/VelocityHold.lean",
+          "locator": "fastest",
+          "kind": "formal_source"
+        }
+      ],
+      "x_condition_basis": {
+        "A.symmetric_matrices": "_stiffness(force_jacobian, spin, position)",
+        "C.decay_rate_positive": "if rate <= 0.0:",
+        "A.rate_within_limit": "if rate > limit * (1.0 + 1e-12):",
+        "A.resolved_stiffness": "if min(abs(v) for v in values) < 1e-10 * max(abs(v) for v in values):"
+      },
+      "x_review": "model_reviewed"
+    }
+  },
+  "uncertis.one_axis_position_gain": {
+    "public_symbol": "uncertis.engineering.aerospace.one_axis_position_gain",
+    "dependency_files": [],
+    "spec": {
+      "revision": 1,
+      "summary": "Returns a one-axis position gain with which velocity feedback can hold a point at a given rate, zero if none is needed.",
+      "inputs": [
+        {
+          "name": "force_jacobian",
+          "semantic": "orbit.equilibrium.force_jacobian",
+          "shape": [
+            3,
+            3
+          ],
+          "unit": "1/s^2"
+        },
+        {
+          "name": "spin",
+          "semantic": "orbit.equilibrium.spin_vector",
+          "shape": [
+            3
+          ],
+          "unit": "rad/s"
+        },
+        {
+          "name": "decay_rate",
+          "semantic": "orbit.hovering.decay_rate",
+          "shape": [],
+          "unit": "1/s"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "position",
+          "semantic": "orbit.hovering.position_gain",
+          "shape": [
+            3,
+            3
+          ],
+          "unit": "1/s^2"
+        }
+      ],
+      "conditions": [
+        {
+          "id": "A.symmetric_jacobian",
+          "description": "The force Jacobian is symmetric to 1e-9 of its largest entry, else ValueError.",
+          "kind": "analytic",
+          "checker": null
+        },
+        {
+          "checker": "summary.constraint",
+          "constraints": [
+            {
+              "op": ">",
+              "terms": {
+                "decay_rate": 1
+              },
+              "value": 0
+            }
+          ],
+          "description": "The decay rate is finite and positive.",
+          "id": "C.decay_rate_positive",
+          "kind": "executable",
+          "variables": {
+            "decay_rate": {
+              "domain": "real",
+              "quantity": "orbit.hovering.decay_rate",
+              "unit": "1/s"
+            }
+          }
+        },
+        {
+          "id": "A.regular_jacobian",
+          "description": "The effective force Jacobian is regular, else ValueError.",
+          "kind": "analytic",
+          "checker": null
+        },
+        {
+          "id": "A.linear_motion",
+          "description": "The motion is linearised at the held point, the spin is constant and the feedback acts without delay on the exact state.",
+          "kind": "analytic",
+          "checker": null
+        }
+      ],
+      "required_claims": [
+        {
+          "claim_id": "uncertis.one_axis_position_gain#smaller_gains_fail",
+          "proposition": "For 60 random fields 20 random symmetric gains each, with a Frobenius norm below the bound, leave velocity feedback without any stable rate.",
+          "requirement": {
+            "kind": "independent_numerical_test"
+          }
+        },
+        {
+          "claim_id": "uncertis.one_axis_position_gain#requested_limit",
+          "proposition": "For random fields that need a gain, velocity_hold_limit with the gain equals the requested rate to 6 decimals and the gain has rank one.",
+          "requirement": {
+            "kind": "code_test"
+          }
+        },
+        {
+          "claim_id": "uncertis.one_axis_position_gain#norm_bound",
+          "proposition": "In real arithmetic, if det(-H) < 0 < det(K - H), some direction is stretched more by K than by H.",
+          "requirement": {
+            "kind": "formal_proof"
+          }
+        },
+        {
+          "claim_id": "uncertis.one_axis_position_gain#collinear_point",
+          "proposition": "In the nonlinear Earth-Moon problem the gain, which pushes away along the track, holds L1 together with velocity feedback from a start 0.01 away.",
+          "requirement": {
+            "kind": "independent_numerical_test"
+          }
+        }
+      ],
+      "lifecycle": "experimental",
+      "capabilities": {},
+      "limitations": [
+        "Smallest in the limit of a slow rate; the part above the bound is the margin along the axis."
+      ],
+      "x_notes": [],
+      "x_research": [
+        {
+          "path": "formal/StatsLabFormal/VelocityHold.lean",
+          "locator": "gain_gt",
+          "kind": "formal_source"
+        },
+        {
+          "path": "formal/StatsLabFormal/VelocityHold.lean",
+          "locator": "gain_attained",
+          "kind": "formal_source"
+        }
+      ],
+      "x_condition_basis": {
+        "A.symmetric_jacobian": "_stiffness(force_jacobian, spin, None)",
+        "C.decay_rate_positive": "if rate <= 0.0:",
+        "A.regular_jacobian": "raise ValueError(\"the effective force Jacobian is singular\")"
+      },
+      "x_review": "model_reviewed"
+    }
+  },
+  "uncertis.avoidance_residual_risk": {
+    "public_symbol": "uncertis.engineering.aerospace.avoidance_residual_risk",
+    "dependency_files": [],
+    "spec": {
+      "revision": 1,
+      "summary": "Returns the fraction of the collision probability left by one avoidance decision for a normal or Student t prediction error.",
+      "inputs": [
+        {
+          "name": "sigmas",
+          "semantic": "orbit.collision_avoidance.sigmas",
+          "shape": []
+        },
+        {
+          "name": "freedom",
+          "semantic": "stats.degrees_of_freedom",
+          "shape": []
+        },
+        {
+          "name": "scale",
+          "semantic": "orbit.collision_avoidance.error_scale",
+          "shape": []
+        }
+      ],
+      "outputs": [
+        {
+          "name": "fraction",
+          "semantic": "orbit.collision_avoidance.residual_risk_fraction",
+          "shape": []
+        }
+      ],
+      "conditions": [
+        {
+          "checker": "summary.constraint",
+          "constraints": [
+            {
+              "op": ">",
+              "terms": {
+                "sigmas": 1
+              },
+              "value": 0
+            }
+          ],
+          "description": "The sigmas is finite and positive.",
+          "id": "C.sigmas_positive",
+          "kind": "executable",
+          "variables": {
+            "sigmas": {
+              "domain": "real",
+              "quantity": "orbit.collision_avoidance.sigmas",
+              "unit": "1"
+            }
+          }
+        },
+        {
+          "checker": "summary.constraint",
+          "constraints": [
+            {
+              "op": ">",
+              "terms": {
+                "freedom": 1
+              },
+              "value": 0
+            }
+          ],
+          "description": "The freedom is finite and positive.",
+          "id": "C.freedom_positive",
+          "kind": "executable",
+          "variables": {
+            "freedom": {
+              "domain": "real",
+              "quantity": "stats.degrees_of_freedom",
+              "unit": "1"
+            }
+          }
+        },
+        {
+          "checker": "summary.constraint",
+          "constraints": [
+            {
+              "op": ">",
+              "terms": {
+                "scale": 1
+              },
+              "value": 0
+            }
+          ],
+          "description": "The scale is finite and positive.",
+          "id": "C.scale_positive",
+          "kind": "executable",
+          "variables": {
+            "scale": {
+              "domain": "real",
+              "quantity": "orbit.collision_avoidance.error_scale",
+              "unit": "1"
+            }
+          }
+        },
+        {
+          "id": "A.small_body",
+          "description": "The body is much smaller than the prediction error and no margin is added.",
+          "kind": "analytic",
+          "checker": null
+        },
+        {
+          "id": "A.flat_miss",
+          "description": "The true miss distance has a constant probability density on the scale of the error.",
+          "kind": "analytic",
+          "checker": null
+        }
+      ],
+      "required_claims": [
+        {
+          "claim_id": "uncertis.avoidance_residual_risk#normal_law",
+          "proposition": "At three standard deviations the value equals the closed form of the normal law to 14 decimals.",
+          "requirement": {
+            "kind": "independent_numerical_test"
+          }
+        },
+        {
+          "claim_id": "uncertis.avoidance_residual_risk#cauchy_law",
+          "proposition": "With one degree of freedom the value equals a closed form to 12 decimals for three distances and two scales.",
+          "requirement": {
+            "kind": "independent_numerical_test"
+          }
+        },
+        {
+          "claim_id": "uncertis.avoidance_residual_risk#simulated_decisions",
+          "proposition": "With two degrees of freedom the value agrees within 20 percent with hits counted over 300000 simulated decisions at two error levels.",
+          "requirement": {
+            "kind": "independent_numerical_test"
+          }
+        },
+        {
+          "claim_id": "uncertis.avoidance_residual_risk#invalid_levels_refused",
+          "proposition": "Zero, negative or infinite arguments raise ValueError.",
+          "requirement": {
+            "kind": "code_test"
+          }
+        }
+      ],
+      "lifecycle": "experimental",
+      "capabilities": {},
+      "limitations": [
+        "The law of the error must be known; real conjunction messages show heavy tails."
+      ],
+      "x_notes": [],
+      "x_research": [],
+      "x_condition_basis": {
+        "C.sigmas_positive": "size = _level(sigmas, name=\"sigmas\") / _level(scale, name=\"scale\")",
+        "C.scale_positive": "size = _level(sigmas, name=\"sigmas\") / _level(scale, name=\"scale\")",
+        "C.freedom_positive": "StudentT(_level(freedom, name=\"freedom\"))"
+      },
+      "x_review": "model_reviewed"
+    }
   }
 }

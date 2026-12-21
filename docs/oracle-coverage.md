@@ -99,7 +99,9 @@ Stored JSON files that are not registered as oracles:
 - `benchmarks/results/positive_cubature.json`: benchmark record (ADR-0394); no test uses it as an expected value.
 - `benchmarks/results/qoi_covariance.json`: performance record (times, operator applications and traced memory); no test uses it as an expected value.
 - `benchmarks/results/quick.json`: benchmark record read by tools/build_presentation_data.py for the presentation, not as an expected value of a test.
+- `benchmarks/results/real_conjunction_timing.json`: study record; no test uses it as an expected value.
 - `benchmarks/results/streaming_memory.json`: performance record; no test uses it as an expected value.
+- `benchmarks/results/velocity_hold.json`: study record; no test uses it as an expected value.
 
 ## Mutation checks
 

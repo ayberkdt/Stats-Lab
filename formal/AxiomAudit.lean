@@ -42,6 +42,7 @@ import StatsLabFormal.StationKeeping
 import StatsLabFormal.NonlinearMeasurement
 import StatsLabFormal.AvoidanceTiming
 import StatsLabFormal.HoverGain
+import StatsLabFormal.VelocityHold
 
 #print axioms StatsLab.Cubature.plane21_exact
 #print axioms StatsLab.Cubature.T6.exact
@@ -299,3 +300,13 @@ import StatsLabFormal.HoverGain
 #print axioms StatsLab.HoverGain.gain_budget
 #print axioms StatsLab.HoverGain.budget_attained
 #print axioms StatsLab.HoverGain.no_passive_capture
+#print axioms StatsLab.VelocityHold.pencil_zero
+#print axioms StatsLab.VelocityHold.growing_mode
+#print axioms StatsLab.VelocityHold.rate_le
+#print axioms StatsLab.VelocityHold.assign_diagonal
+#print axioms StatsLab.VelocityHold.assign
+#print axioms StatsLab.VelocityHold.fastest
+#print axioms StatsLab.VelocityHold.gain_gt
+#print axioms StatsLab.VelocityHold.gain_attained
+#print axioms StatsLab.VelocityHold.trace_sq
+#print axioms StatsLab.VelocityHold.sphere_det
