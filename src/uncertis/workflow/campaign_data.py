@@ -58,6 +58,7 @@ from pathlib import Path
 from typing import Any
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.evidence_records import canonical_json
 from uncertis.measurement import (
@@ -1002,6 +1003,9 @@ def _real_data_claim(
     relation="background",
 )
 @_source("REF-W3C-PROV-2013", where=None, relation="background")
+@_scientific_method(
+    "uncertis.campaign_data_report", operation="workflow.campaign.data_report"
+)
 def campaign_data_report(
     campaign: Any, *, claim: str = "as_recorded"
 ) -> dict[str, Any]:
@@ -1089,6 +1093,10 @@ def campaign_data_report(
     where="docs/references.md#ref-uncertis-reporting",
     relation="background",
 )
+@_scientific_method(
+    "uncertis.campaign_data_report_json",
+    operation="workflow.campaign.data_report_rendering",
+)
 def campaign_data_report_json(report: Mapping[str, Any]) -> str:
     """Return a report as deterministic JSON text (sorted keys, indent 2).
 
@@ -1111,6 +1119,10 @@ def campaign_data_report_json(report: Mapping[str, Any]) -> str:
     relation="background",
 )
 @_source("REF-W3C-PROV-2013", where=None, relation="background")
+@_scientific_method(
+    "uncertis.campaign_data_report_markdown",
+    operation="workflow.campaign.data_report_rendering",
+)
 def campaign_data_report_markdown(report: Mapping[str, Any]) -> str:
     """Render a short Markdown text from a data report.
 

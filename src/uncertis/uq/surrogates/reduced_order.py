@@ -502,6 +502,10 @@ class FeatureDictionary:
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )
+@_scientific_method(
+    "uncertis.polynomial_dictionary",
+    operation="uq.surrogate.feature_library_construction",
+)
 def polynomial_dictionary(
     dimension: int, degree: int, *, include_constant: bool = True
 ) -> FeatureDictionary:
@@ -548,6 +552,9 @@ def polynomial_dictionary(
     review="locator_checked",
     relation="background",
     note="Locator read in the archived arXiv copy.",
+)
+@_scientific_method(
+    "uncertis.rbf_dictionary", operation="uq.surrogate.feature_library_construction"
 )
 def rbf_dictionary(
     centers: Sequence[Sequence[float]],
@@ -840,6 +847,9 @@ def _complex_solve(matrix: list[list[complex]], rhs: list[complex]) -> list[comp
     ),
 )
 @_source("REF-WILKINSON-1965", where=None, relation="background")
+@_scientific_method(
+    "uncertis.eigen_general", operation="numerics.linear_algebra.eigen_decomposition"
+)
 def eigen_general(
     matrix: Sequence[Sequence[float]],
 ) -> tuple[ComplexVector, tuple[ComplexVector, ...]]:
@@ -1249,6 +1259,9 @@ class PODBasis:
     ),
 )
 @_source("REF-SIROVICH-1987", where=None, relation="background")
+@_scientific_method(
+    "uncertis.fit_pod", operation="uq.surrogate.reduced_basis_construction"
+)
 def fit_pod(
     snapshots: Sequence[Sequence[float]],
     *,
@@ -1560,6 +1573,9 @@ def _axpy(x: Vector, y: Vector, a: float) -> Vector:
 @_equation("EQ-SUR-ROM-003")
 @_source("REF-PEHERSTORFER-WILLCOX-2016", where=None, relation="background")
 @_source("REF-SIROVICH-1987", where=None, relation="background")
+@_scientific_method(
+    "uncertis.galerkin_reduced_model", operation="uq.surrogate.galerkin_projection"
+)
 def galerkin_reduced_model(
     basis: PODBasis,
     *,
@@ -1792,6 +1808,10 @@ def _optional_rows(
 )
 @_source("REF-PEHERSTORFER-WILLCOX-2016", where=None, relation="background")
 @_source("REF-TIKHONOV-1963", where=None, relation="background")
+@_scientific_method(
+    "uncertis.fit_operator_inference",
+    operation="uq.surrogate.reduced_operator_regression",
+)
 def fit_operator_inference(
     basis: PODBasis,
     snapshots: Sequence[Sequence[float]],
@@ -3227,6 +3247,9 @@ def _prepare_sindy(
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )
+@_scientific_method(
+    "uncertis.fit_sindy", operation="uq.surrogate.sparse_dynamics_identification"
+)
 def fit_sindy(
     states: Sequence[Sequence[float]],
     derivatives: Sequence[Sequence[float]],
@@ -3402,6 +3425,10 @@ class EnsembleSINDyResult:
     review="locator_checked",
     relation="background",
     note="Locator read in the archived arXiv copy.",
+)
+@_scientific_method(
+    "uncertis.fit_ensemble_sindy",
+    operation="uq.surrogate.sparse_dynamics_identification",
 )
 def fit_ensemble_sindy(
     states: Sequence[Sequence[float]],

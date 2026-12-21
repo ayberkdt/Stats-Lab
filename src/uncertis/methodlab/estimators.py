@@ -28,6 +28,7 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import (
@@ -389,6 +390,9 @@ def _log_work_normalized_variance_error(draws: Sequence[Draw]) -> float:
 
 @_equation("EQ-MLAB-MCSE-001")
 @_source("REF-MORRIS-WHITE-CROWTHER-2019", where="Table 6", relation="background")
+@_scientific_method(
+    "uncertis.summarize", operation="stats.simulation.replicate_summary"
+)
 def summarize(
     estimator: Estimator, replicates: int, seed: int | RandomStream
 ) -> ReplicateSummary:
@@ -459,6 +463,7 @@ def estimator_from_function(
 @_equation("EQ-MC-MEAN-001")
 @_equation("EQ-MLAB-WNV-001")
 @_source("REF-GLASSERMAN-2003", where="Section 1.1.3", relation="background")
+@_scientific_method("uncertis.sample_mean", operation="uq.estimators.averaged_draws")
 def sample_mean(estimator: Estimator, size: int) -> Estimator:
     """Derive the mean of ``size`` independent draws of an estimator.
 

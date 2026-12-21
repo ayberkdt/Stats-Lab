@@ -39,6 +39,7 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core._checks import nonempty_text as _text
 from uncertis.core.observation_protocols import CovarianceLike
@@ -110,6 +111,9 @@ _SYMMETRY_TOLERANCE = 1e-12
 
 
 @_equation("EQ-MEAS-OBS-005")
+@_scientific_method(
+    "uncertis.canonical_json", operation="core.serialization.canonical_text"
+)
 def canonical_json(value: Any) -> str:
     """Return the canonical JSON text of plain data.
 
@@ -147,6 +151,7 @@ def canonical_json(value: Any) -> str:
     review="locator_checked",
     relation="background",
 )
+@_scientific_method("uncertis.sha256_digest", operation="core.evidence.text_digest")
 def sha256_digest(text: str) -> str:
     """Return ``"sha256:<hex>"`` of UTF-8 text.
 

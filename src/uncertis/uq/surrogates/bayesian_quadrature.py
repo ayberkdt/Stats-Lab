@@ -343,6 +343,10 @@ class BayesianQuadratureResult:
         "The product-measure kernel integrals are supplied locally."
     ),
 )
+@_scientific_method(
+    "uncertis.bayesian_quadrature",
+    operation="uq.surrogates.gaussian_process_integration",
+)
 def bayesian_quadrature(
     points: Sequence[Sequence[float]],
     values: Sequence[float],

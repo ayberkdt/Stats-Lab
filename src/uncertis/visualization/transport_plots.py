@@ -24,6 +24,7 @@ from collections.abc import Mapping, Sequence
 from typing import Any
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.stats.information import (
     SinkhornResult,
@@ -175,6 +176,9 @@ def used_cells(matrix: Sequence[Sequence[float]], share: float = 0.005) -> int:
     note="Locator read in the archived arXiv copy. Earlier locator: Section 2.6.",
 )
 @_source("REF-VILLANI-2009", where=None, relation="background")
+@_scientific_method(
+    "uncertis.crossing_pairs", operation="stats.transport.count_plan_crossings"
+)
 def crossing_pairs(
     matrix: Sequence[Sequence[float]],
     source_points: Sequence[float],

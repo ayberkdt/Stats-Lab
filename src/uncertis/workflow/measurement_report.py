@@ -23,6 +23,7 @@ import math
 from collections.abc import Mapping
 from dataclasses import dataclass, field
 
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.engineering.risk import ConformityResult, NormalValueOfInformation
 from uncertis.measurement import HoldoutCheck, IndicationTable, StraightLineFit
@@ -39,6 +40,9 @@ from uncertis.uq import SourceGraph
         "Advises retaining at most two significant uncertainty digits in "
         "general and rounding the estimate consistently."
     ),
+)
+@_scientific_method(
+    "uncertis.round_to_uncertainty", operation="measurement.report.uncertainty_rounding"
 )
 def round_to_uncertainty(
     value: float, uncertainty: float, *, mode: str = "nearest"
@@ -394,6 +398,9 @@ class CalibrationReport:
         "The guide defines individual conformance concepts; an exact source for "
         "this report assembly and schema was not located."
     ),
+)
+@_scientific_method(
+    "uncertis.calibration_report", operation="measurement.calibration.report"
 )
 def calibration_report(
     title: str,

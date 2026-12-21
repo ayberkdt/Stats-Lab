@@ -273,6 +273,10 @@ def quadratic_sum_importance(
 )
 @_source("REF-FORNBERG-1988", where=None, relation="background")
 @_source("REF-SALTELLI-2008", where="Chapter 1", relation="background")
+@_scientific_method(
+    "uncertis.taylor_importance_factors",
+    operation="uq.sensitivity.local_importance_factors",
+)
 def taylor_importance_factors(
     model: ProbabilisticModel,
     quantity: str,

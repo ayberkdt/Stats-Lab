@@ -480,6 +480,9 @@ UNIT_REGISTRY: Mapping[str, Unit] = {
 
 
 @_source("REF-BIPM-SI-2019", where=None, relation="background")
+@_scientific_method(
+    "uncertis.unit", operation="measurement.units.lookup_registered_unit"
+)
 def unit(symbol: str) -> Unit:
     """Return a registered unit by its exact symbol.
 
@@ -542,6 +545,9 @@ def _resolve(value: Unit | str) -> Unit:
     review="locator_checked",
     relation="background",
     note="Locator read in the archived open-access copy (www.bipm.org).",
+)
+@_scientific_method(
+    "uncertis.check_compatible", operation="measurement.units.check_unit_compatibility"
 )
 def check_compatible(source: Unit | str, target: Unit | str) -> tuple[Unit, Unit]:
     """Require that two units measure the same kind of quantity.
@@ -610,6 +616,9 @@ def conversion_map(source: Unit | str, target: Unit | str) -> tuple[float, float
     where="9th edition, version 4.01, Section 2.3.1 (kelvin and Celsius temperature)",
     review="locator_checked",
     relation="background",
+)
+@_scientific_method(
+    "uncertis.convert_value", operation="measurement.units.convert_between_units"
 )
 def convert_value(value: float, source: Unit | str, target: Unit | str) -> float:
     """Convert a value between compatible units.
@@ -765,6 +774,9 @@ class QuantityValue:
     review="locator_checked",
     relation="background",
 )
+@_scientific_method(
+    "uncertis.difference_unit", operation="measurement.units.difference_unit_of"
+)
 def difference_unit(source: Unit | str) -> Unit:
     """Return the unit of a difference of two values of ``source``.
 
@@ -799,6 +811,9 @@ def difference_unit(source: Unit | str) -> Unit:
     review="locator_checked",
     relation="background",
 )
+@_scientific_method(
+    "uncertis.quantity_difference", operation="measurement.units.quantity_arithmetic"
+)
 def quantity_difference(first: QuantityValue, second: QuantityValue) -> QuantityValue:
     """Return ``first - second`` in the difference unit of ``first``.
 
@@ -824,6 +839,9 @@ def quantity_difference(first: QuantityValue, second: QuantityValue) -> Quantity
 
 @_source("REF-BIPM-SI-2019", where=None, relation="background")
 @_source("REF-JCGM-200-2012", where="entry 1.2", relation="background")
+@_scientific_method(
+    "uncertis.quantity_sum", operation="measurement.units.quantity_arithmetic"
+)
 def quantity_sum(first: QuantityValue, second: QuantityValue) -> QuantityValue:
     """Return ``first + second`` for two quantities of one additive kind.
 
@@ -980,6 +998,9 @@ def _factor(token: str) -> tuple[float, Dimension, Unit | None]:
 
 @_equation("EQ-MEAS-UNIT-003")
 @_source("REF-BIPM-SI-PREFIXES", where=None, relation="background")
+@_scientific_method(
+    "uncertis.parse_unit", operation="measurement.units.parse_unit_expression"
+)
 def parse_unit(text: str, *, kind: str | None = None) -> Unit:
     """Parse a restricted, unambiguous unit expression.
 

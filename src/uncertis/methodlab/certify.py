@@ -264,6 +264,9 @@ def _wald(
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )
+@_scientific_method(
+    "uncertis.check_unbiasedness", operation="uq.certification.unbiasedness_check"
+)
 def check_unbiasedness(
     estimator: Estimator,
     truth: float,
@@ -534,6 +537,9 @@ IntervalProcedure = Callable[[RandomStream], tuple[float, float]]
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )
+@_scientific_method(
+    "uncertis.check_coverage", operation="uq.certification.coverage_check"
+)
 def check_coverage(
     name: str,
     procedure: IntervalProcedure,
@@ -723,6 +729,9 @@ def check_convergence_rate(
 @_equation("EQ-MLAB-MCSE-002")
 @_equation("EQ-MLAB-WNV-001")
 @_source("REF-GLASSERMAN-2003", where="Section 1.1.3", relation="background")
+@_scientific_method(
+    "uncertis.check_efficiency_gain", operation="uq.certification.efficiency_gain_check"
+)
 def check_efficiency_gain(
     candidate: Estimator,
     baseline: Estimator,
@@ -1014,6 +1023,9 @@ class MethodCard:
     "REF-UNCERTIS-REPORTING",
     where="docs/references.md#ref-uncertis-reporting",
     relation="background",
+)
+@_scientific_method(
+    "uncertis.method_card", operation="uq.certification.evidence_summary"
 )
 def method_card(
     estimator: Estimator,

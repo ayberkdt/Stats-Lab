@@ -115,6 +115,10 @@ class EfficiencyRanking:
 @_equation("EQ-MLAB-MCSE-002")
 @_equation("EQ-MLAB-WNV-001")
 @_source("REF-GLASSERMAN-2003", where="Section 1.1.3", relation="background")
+@_scientific_method(
+    "uncertis.rank_by_efficiency",
+    operation="stats.simulation.rank_estimators_by_efficiency",
+)
 def rank_by_efficiency(
     candidates: Sequence[Estimator],
     *,
@@ -338,6 +342,10 @@ class SequentialComparison:
         "Uses the sequential test threshold and a capital process on bounded "
         "paired losses."
     ),
+)
+@_scientific_method(
+    "uncertis.compare_sequentially",
+    operation="stats.inference.sequential_paired_comparison",
 )
 def compare_sequentially(
     candidate: Pull,

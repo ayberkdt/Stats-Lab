@@ -207,6 +207,7 @@ def pbox_monotone(
 
 
 @_equation("EQ-MEAS-GUM-050")
+@_scientific_method("uncertis.pbox_quotient", operation="uq.pbox.quotient_bounds")
 def pbox_quotient(x: PBox, y: PBox, *, cells: int | None = None) -> PBox:
     """Bound ``X / Y`` for independent ``X >= 0`` and ``Y > 0``.
 
@@ -517,6 +518,9 @@ def dependency_bounds(
 
 @_equation("EQ-MEAS-GUM-051")
 @_equation("EQ-MEAS-GUM-053")
+@_scientific_method(
+    "uncertis.quotient_dependency_bounds", operation="uq.pbox.quotient_cdf_bounds"
+)
 def quotient_dependency_bounds(
     x: PBox,
     y: PBox,
@@ -561,6 +565,9 @@ def quotient_dependency_bounds(
 
 @_equation("EQ-MEAS-GUM-051")
 @_equation("EQ-MEAS-GUM-053")
+@_scientific_method(
+    "uncertis.product_dependency_bounds", operation="uq.pbox.product_cdf_bounds"
+)
 def product_dependency_bounds(
     x: PBox,
     y: PBox,

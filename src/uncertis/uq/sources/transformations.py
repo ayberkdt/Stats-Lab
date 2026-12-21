@@ -36,6 +36,7 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
 
@@ -445,6 +446,9 @@ def _diag(values: Sequence[float]) -> Matrix:
         "The publication supplies measurement models and propagation rules; "
         "this software registry is a local API design."
     ),
+)
+@_scientific_method(
+    "uncertis.default_transformations", operation="uq.sources.builtin_transformations"
 )
 def default_transformations() -> TransformationRegistry:
     """Return a new registry holding the built-in catalogue (derived here).

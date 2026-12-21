@@ -40,6 +40,7 @@ from operator import mul
 from typing import Any
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core._checks import positive_integer as _positive_int
 from uncertis.core.random_streams import RandomStream, resolve_stream
@@ -898,6 +899,9 @@ def _validated_data(
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )
+@_scientific_method(
+    "uncertis.fit_deep_ensemble", operation="uq.surrogates.train_deep_ensemble"
+)
 def fit_deep_ensemble(
     points: Sequence[Sequence[float]],
     values: Sequence[float],
@@ -1132,6 +1136,9 @@ def fit_deep_ensemble(
     review="locator_checked",
     relation="background",
     note="Locator read in the archived arXiv copy.",
+)
+@_scientific_method(
+    "uncertis.fit_deep_ensemble_to_model", operation="uq.surrogates.train_deep_ensemble"
 )
 def fit_deep_ensemble_to_model(
     model: ProbabilisticModel,

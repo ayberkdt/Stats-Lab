@@ -1156,6 +1156,9 @@ def _validate_common(kernel: str, nugget: float, restarts: int) -> float:
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )
+@_scientific_method(
+    "uncertis.fit_universal_kriging", operation="uq.surrogate.kriging_fit"
+)
 def fit_universal_kriging(
     points: Sequence[Sequence[float]],
     values: Sequence[float],
@@ -1654,6 +1657,7 @@ def pc_kriging_from_samples(
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )
+@_scientific_method("uncertis.fit_pc_kriging", operation="uq.surrogate.kriging_fit")
 def fit_pc_kriging(
     model: ProbabilisticModel
     | tuple[JointInput, Sequence[Sequence[float]], Sequence[float]],

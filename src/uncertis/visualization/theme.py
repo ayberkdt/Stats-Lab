@@ -29,6 +29,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, ParamSpec, TypeVar
 
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 
 _P = ParamSpec("_P")
@@ -1070,6 +1071,9 @@ def band(
 
 
 @_source("REF-FRITSCH-CARLSON-1980", where=None, relation="background")
+@_scientific_method(
+    "uncertis.monotone_cubic", operation="numerics.interpolation.monotone_curve"
+)
 def monotone_cubic(
     x: Sequence[float], y: Sequence[float], *, samples: int = 16
 ) -> tuple[list[float], list[float]]:

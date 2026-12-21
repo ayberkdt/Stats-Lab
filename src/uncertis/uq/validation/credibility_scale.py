@@ -1347,6 +1347,9 @@ class TargetProfile:
     where="docs/references.md#ref-uncertis-validation",
     relation="background",
 )
+@_scientific_method(
+    "uncertis.uniform_profile", operation="uq.validation.requirement_profile"
+)
 def uniform_profile(
     scale: CredibilityScale, level: int, *, name: str, basis: str = ""
 ) -> TargetProfile:
@@ -1532,6 +1535,9 @@ def level_gaps(
     relation="background",
     note="Locator read in the archived open-access copy (standards.nasa.gov).",
 )
+@_scientific_method(
+    "uncertis.is_sufficient", operation="uq.validation.credibility_sufficiency"
+)
 def is_sufficient(assessment: CredibilityAssessment, profile: TargetProfile) -> bool:
     """Return whether every constrained factor meets its required level.
 
@@ -1551,6 +1557,9 @@ def is_sufficient(assessment: CredibilityAssessment, profile: TargetProfile) -> 
 
 @_equation("EQ-VAL-CRED-005")
 @_source("REF-OBERKAMPF-PILCH-TRUCANO-2007", where="Section 5.1", relation="background")
+@_scientific_method(
+    "uncertis.improvement_plan", operation="uq.validation.credibility_improvement"
+)
 def improvement_plan(
     assessment: CredibilityAssessment, profile: TargetProfile
 ) -> tuple[ImprovementStep, ...]:
@@ -1828,6 +1837,9 @@ class EvidenceSuggestion:
     "REF-UNCERTIS-VALIDATION",
     where="docs/references.md#ref-uncertis-validation",
     relation="background",
+)
+@_scientific_method(
+    "uncertis.suggest_record_evidence", operation="uq.validation.evidence_mapping"
 )
 def suggest_record_evidence(
     record: CredibilityRecord, scale: CredibilityScale
@@ -2151,6 +2163,10 @@ _STD_SECTIONS: Final = (
     note="Locator read in the archived open-access copy (standards.nasa.gov).",
 )
 @_source("REF-NASA-STD-7009B-2024", where="Appendix E", relation="background")
+@_scientific_method(
+    "uncertis.nasa_std_7009b_scale",
+    operation="uq.validation.credibility_scale_definition",
+)
 def nasa_std_7009b_scale() -> CredibilityScale:
     """Return the credibility scale of NASA-STD-7009B (approved 2024-03-05).
 
@@ -2373,6 +2389,9 @@ def nasa_std_7009b_scale() -> CredibilityScale:
     where="Section 5.2; Table 1; Table 3",
     relation="background",
 )
+@_scientific_method(
+    "uncertis.pcmm_scale", operation="uq.validation.credibility_scale_definition"
+)
 def pcmm_scale() -> CredibilityScale:
     """Return the Predictive Capability Maturity Model scale (SAND2007-5948).
 
@@ -2542,6 +2561,10 @@ def pcmm_scale() -> CredibilityScale:
     review="locator_checked",
     relation="background",
     note="Locator read in the archived open-access copy (ntrs.nasa.gov).",
+)
+@_scientific_method(
+    "uncertis.nasa_cas_2008_scale",
+    operation="uq.validation.credibility_scale_definition",
 )
 def nasa_cas_2008_scale() -> CredibilityScale:
     """Return the eight-factor credibility scale of the 2008 NASA M&S standard.

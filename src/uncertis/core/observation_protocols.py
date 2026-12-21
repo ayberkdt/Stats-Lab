@@ -50,6 +50,7 @@ from __future__ import annotations
 from collections.abc import Iterable, Sequence
 from typing import Any, Protocol, runtime_checkable
 
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 
 
@@ -411,6 +412,9 @@ _OBSERVATION_PROTOCOLS: tuple[tuple[str, type], ...] = (
         "software capability query has no identified passage."
     ),
 )
+@_scientific_method(
+    "uncertis.covariance_capabilities", operation="core.protocols.capability_flags"
+)
 def covariance_capabilities(value: object) -> dict[str, bool]:
     """Report which covariance capabilities ``value`` has.
 
@@ -443,6 +447,9 @@ def covariance_capabilities(value: object) -> dict[str, bool]:
         "The guide describes measurement models; no matching software "
         "capability query was located."
     ),
+)
+@_scientific_method(
+    "uncertis.observation_capabilities", operation="core.protocols.capability_flags"
 )
 def observation_capabilities(value: object) -> dict[str, bool]:
     """Report which observation-model capabilities ``value`` has.

@@ -2233,6 +2233,9 @@ class KernelGaussianProcess:
         "underlying GP fit."
     ),
 )
+@_scientific_method(
+    "uncertis.fit_kernel_gp", operation="uq.surrogate.gaussian_process_fit"
+)
 def fit_kernel_gp(
     points: Sequence[Sequence[float]],
     values: Sequence[float],
@@ -2493,6 +2496,10 @@ class DerivativeKernelBlocks:
     ),
 )
 @_source("REF-SOLAK-ETAL-2002", where=None, relation="background")
+@_scientific_method(
+    "uncertis.derivative_kernel_blocks",
+    operation="uq.surrogates.derivative_kernel_covariance",
+)
 def derivative_kernel_blocks(
     kernel: str,
     x: Sequence[float],
@@ -2899,6 +2906,9 @@ class DerivativeGaussianProcess:
     ),
 )
 @_source("REF-SOLAK-ETAL-2002", where=None, relation="background")
+@_scientific_method(
+    "uncertis.fit_derivative_gp", operation="uq.surrogate.gaussian_process_fit"
+)
 def fit_derivative_gp(
     points: Sequence[Sequence[float]],
     values: Sequence[float],
@@ -3473,6 +3483,9 @@ class SparseGaussianProcess:
 @_source("REF-QUINONERO-CANDELA-RASMUSSEN-2005", where=None, relation="background")
 @_source("REF-SNELSON-GHAHRAMANI-2006", where=None, relation="background")
 @_source("REF-TITSIAS-2009", where=None, relation="background")
+@_scientific_method(
+    "uncertis.fit_sparse_gp", operation="uq.surrogate.gaussian_process_fit"
+)
 def fit_sparse_gp(
     points: Sequence[Sequence[float]],
     values: Sequence[float],
@@ -4406,6 +4419,9 @@ class MultiOutputGaussianProcess:
         "marginal-likelihood objective. The ICM parameter optimizer is local."
     ),
 )
+@_scientific_method(
+    "uncertis.fit_multi_output_gp", operation="uq.surrogate.gaussian_process_fit"
+)
 def fit_multi_output_gp(
     inputs: Sequence[Sequence[Sequence[float]]],
     values: Sequence[Sequence[float]],
@@ -4796,6 +4812,9 @@ def _se_derivative(order: int, delta: float, scale: float, variance: float) -> f
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )
+@_scientific_method(
+    "uncertis.operator_covariances", operation="uq.surrogate.linear_operator_covariance"
+)
 def operator_covariances(
     operator: LinearDifferentialOperator,
     delta: float,
@@ -5090,6 +5109,9 @@ def _operator_matrix(
     review="equation_read",
     relation="background",
     note="Locator read in the archived arXiv copy.",
+)
+@_scientific_method(
+    "uncertis.fit_operator_gp", operation="uq.surrogate.gaussian_process_fit"
 )
 def fit_operator_gp(
     operator: LinearDifferentialOperator,

@@ -676,6 +676,9 @@ def _block_diagonal(blocks: Sequence[_Mat]) -> _Mat:
         "construction was located in the cited edition."
     ),
 )
+@_scientific_method(
+    "uncertis.sum_kernel", operation="uq.surrogate.state_space_kernel_composition"
+)
 def sum_kernel(*kernels: StateSpaceKernel) -> StateSpaceKernel:
     """Return the sum of kernels: independent states side by side.
 
@@ -751,6 +754,9 @@ def sum_kernel(*kernels: StateSpaceKernel) -> StateSpaceKernel:
         "Gaussian filtering in the cited book does not derive the Kronecker-sum "
         "dynamics realizing the product of stationary kernels."
     ),
+)
+@_scientific_method(
+    "uncertis.product_kernel", operation="uq.surrogate.state_space_kernel_composition"
 )
 def product_kernel(*kernels: StateSpaceKernel) -> StateSpaceKernel:
     """Return the product of kernels: the Kronecker product of the states.
@@ -1096,6 +1102,10 @@ def _run_filter(
         "supplied state-space model."
     ),
 )
+@_scientific_method(
+    "uncertis.state_space_gp_log_likelihood",
+    operation="stats.inference.gaussian_process_log_likelihood",
+)
 def state_space_gp_log_likelihood(
     kernel: StateSpaceKernel,
     times: Sequence[float],
@@ -1165,6 +1175,10 @@ def state_space_gp_log_likelihood(
         "equations. The implemented dual-number differentiation has separate "
         "attribution."
     ),
+)
+@_scientific_method(
+    "uncertis.state_space_gp_log_likelihood_gradient",
+    operation="stats.inference.gaussian_process_log_likelihood",
 )
 def state_space_gp_log_likelihood_gradient(
     kernel: StateSpaceKernel,
@@ -1577,6 +1591,10 @@ def semiseparable_gp_covariance(
         "by semiseparable factorization. The factorization is separately "
         "sourced."
     ),
+)
+@_scientific_method(
+    "uncertis.semiseparable_gp_log_likelihood",
+    operation="stats.inference.gaussian_process_log_likelihood",
 )
 def semiseparable_gp_log_likelihood(
     kernel: StateSpaceKernel,

@@ -709,6 +709,9 @@ def _safe_fit(method: Method[D], data: D) -> MethodOutput | None:
 @_equation("EQ-MLAB-ADEMP-006")
 @_source("REF-MORRIS-WHITE-CROWTHER-2019", where="Table 6", relation="background")
 @_source("REF-PAWEL-KOOK-REEVE-2024", where=None, relation="background")
+@_scientific_method(
+    "uncertis.run_simulation_study", operation="stats.simulation.run_study"
+)
 def run_simulation_study(
     protocol: StudyProtocol,
     mechanisms: Sequence[DataGeneratingMechanism[D]],

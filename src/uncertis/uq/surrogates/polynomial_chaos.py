@@ -59,6 +59,9 @@ _dot: Callable[[Sequence[float], Sequence[float]], float] = getattr(
 @_equation("EQ-SUR-PCE-004")
 @_source("REF-BLATMAN-SUDRET-2011", where=None, relation="background")
 @_source("REF-SUDRET-2008", where=None, relation="background")
+@_scientific_method(
+    "uncertis.multi_indices", operation="uq.surrogate.multi_index_truncation"
+)
 def multi_indices(
     dimension: int, degree: int, *, q_norm: float = 1.0
 ) -> tuple[MultiIndex, ...]:
@@ -676,6 +679,10 @@ def _check_basis(inputs: JointInput, basis: str) -> None:
     ),
 )
 @_source("REF-SUDRET-2008", where=None, relation="background")
+@_scientific_method(
+    "uncertis.polynomial_chaos_from_samples",
+    operation="uq.surrogate.polynomial_chaos_regression",
+)
 def polynomial_chaos_from_samples(
     inputs: JointInput,
     points: Sequence[Sequence[float]],
@@ -891,6 +898,10 @@ def _least_squares_errors(
 @_equation("EQ-SUR-PCE-005")
 @_source("REF-BLATMAN-SUDRET-2011", where=None, relation="background")
 @_source("REF-SUDRET-2008", where=None, relation="background")
+@_scientific_method(
+    "uncertis.fit_polynomial_chaos",
+    operation="uq.surrogate.polynomial_chaos_regression",
+)
 def fit_polynomial_chaos(
     model: ProbabilisticModel,
     quantity: str | None = None,

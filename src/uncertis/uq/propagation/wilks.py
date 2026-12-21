@@ -401,6 +401,9 @@ def _finite_sorted(values: Sequence[float]) -> list[float]:
     ),
 )
 @_source("REF-WILKS-1941", where=None, relation="background")
+@_scientific_method(
+    "uncertis.wilks_bound", operation="uq.tolerance.distribution_free_bound"
+)
 def wilks_bound(
     values: Sequence[float],
     probability: float,
@@ -458,6 +461,10 @@ def wilks_bound(
 @_equation("EQ-PROP-WILKS-003")
 @_source("REF-DAVID-NAGARAJA-2003", where="Section 7.2", relation="background")
 @_source("REF-WILKS-1942", where=None, relation="background")
+@_scientific_method(
+    "uncertis.wilks_tolerance_interval",
+    operation="uq.tolerance.distribution_free_interval",
+)
 def wilks_tolerance_interval(
     values: Sequence[float], coverage: float, confidence: float
 ) -> WilksToleranceInterval:

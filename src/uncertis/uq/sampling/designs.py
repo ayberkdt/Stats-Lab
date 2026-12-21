@@ -188,6 +188,7 @@ def _open_unit_row(row: list[float]) -> tuple[float, ...]:
 
 @_equation("EQ-MC-MEAN-001")
 @_source("REF-ROBERT-CASELLA-2004", where="Chapter 3", relation="background")
+@_scientific_method("uncertis.monte_carlo_design", operation="uq.sampling.unit_design")
 def monte_carlo_design(
     size: int, dimension: int, *, seed: int | RandomStream | None = None
 ) -> SamplingDesign:
@@ -965,6 +966,9 @@ def iman_conover(
         "Defines star discrepancy as a supremum over anchored boxes, so "
         "restricting evaluation to a finite grid gives a lower bound."
     ),
+)
+@_scientific_method(
+    "uncertis.star_discrepancy_bound", operation="uq.sampling.design_discrepancy"
 )
 def star_discrepancy_bound(design: SamplingDesign, *, grid: int = 16) -> float:
     """Return a grid-based lower bound on the star discrepancy of a design.

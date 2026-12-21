@@ -219,6 +219,9 @@ def legible_colour(
     relation="background",
     note="Locator read in the archived open-access copy (www.w3.org).",
 )
+@_scientific_method(
+    "uncertis.palette_contrast", operation="visualization.palette.contrast_check"
+)
 def palette_contrast(palette: ChartPalette) -> dict[str, float]:
     """Return the contrast of every text and mark token against the canvas.
 

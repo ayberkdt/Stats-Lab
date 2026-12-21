@@ -892,6 +892,10 @@ class BayesFactorResult:
 
 
 @_source("REF-KASS-RAFTERY-1995", where="Section 3.2", relation="background")
+@_scientific_method(
+    "uncertis.interpret_log_bayes_factor",
+    operation="uq.validation.evidence_interpretation",
+)
 def interpret_log_bayes_factor(log_bayes_factor: float) -> str:
     """Map ``log B`` to the Kass-Raftery evidence scale on ``2 log B``.
 
@@ -957,6 +961,10 @@ def silverman_bandwidth(samples: Sequence[float]) -> float:
 @_source("REF-KASS-RAFTERY-1995", where=None, relation="background")
 @_source("REF-REBBA-MAHADEVAN-2008", where=None, relation="background")
 @_source("REF-SILVERMAN-1986", where="Section 3.4.2", relation="background")
+@_scientific_method(
+    "uncertis.validation_bayes_factor",
+    operation="uq.validation.model_evidence_comparison",
+)
 def validation_bayes_factor(
     predictions: Sequence[float],
     observations: Sequence[float],

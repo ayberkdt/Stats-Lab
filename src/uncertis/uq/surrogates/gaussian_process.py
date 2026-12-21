@@ -1675,6 +1675,9 @@ def _condition_number(
         "and derivatives."
     ),
 )
+@_scientific_method(
+    "uncertis.fit_gaussian_process", operation="uq.surrogates.train_gaussian_process"
+)
 def fit_gaussian_process(
     points: Sequence[Sequence[float]],
     values: Sequence[float],
@@ -2077,6 +2080,10 @@ def fit_gaussian_process(
         "Supports the model-output GP fit. The training design drawn from the "
         "input law is local to this wrapper."
     ),
+)
+@_scientific_method(
+    "uncertis.fit_gaussian_process_to_model",
+    operation="uq.surrogates.train_gaussian_process",
 )
 def fit_gaussian_process_to_model(
     model: ProbabilisticModel,

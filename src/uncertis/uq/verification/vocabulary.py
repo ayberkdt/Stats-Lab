@@ -10,6 +10,7 @@ from types import MappingProxyType
 from typing import Literal, Protocol, overload, runtime_checkable
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core._checks import nonblank_string as _require_non_empty_text
 from uncertis.core.validation import require_finite_real
@@ -205,6 +206,9 @@ def evaluate_model(  # noqa: D418 - the documentation contract needs one
 
 @_equation("EQ-UQ-001")
 @_source("REF-SMITH-UQ-2024", where="Chapters 1-3", relation="background")
+@_scientific_method(
+    "uncertis.evaluate_model", operation="uq.verification.model_evaluation"
+)
 def evaluate_model(
     model: ForwardModel,
     parameters: Mapping[str, object],

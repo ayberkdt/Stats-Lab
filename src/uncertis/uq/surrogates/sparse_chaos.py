@@ -383,6 +383,9 @@ class _LeastAngle:
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )
+@_scientific_method(
+    "uncertis.least_angle_regression", operation="uq.surrogate.sparse_regression_path"
+)
 def least_angle_regression(
     matrix: Sequence[Sequence[float]],
     response: Sequence[float],
@@ -922,6 +925,10 @@ def sparse_polynomial_chaos_from_samples(
 @_source("REF-BLATMAN-SUDRET-2011", where=None, relation="background")
 @_source(
     "REF-EFRON-HASTIE-JOHNSTONE-TIBSHIRANI-2004", where=None, relation="background"
+)
+@_scientific_method(
+    "uncertis.fit_sparse_polynomial_chaos",
+    operation="uq.surrogate.sparse_polynomial_chaos_regression",
 )
 def fit_sparse_polynomial_chaos(
     model: ProbabilisticModel,

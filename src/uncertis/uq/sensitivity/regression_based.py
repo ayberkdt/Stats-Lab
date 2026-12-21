@@ -564,6 +564,10 @@ def model_sample(
 @_equation("EQ-SENS-SRC-001")
 @_source("REF-HELTON-ETAL-2006", where=None, relation="background")
 @_source("REF-SALTELLI-2008", where="Chapter 1", relation="background")
+@_scientific_method(
+    "uncertis.model_regression_sensitivity",
+    operation="uq.sensitivity.regression_indices",
+)
 def model_regression_sensitivity(
     model: ProbabilisticModel,
     quantity: str,

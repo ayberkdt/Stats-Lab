@@ -524,6 +524,9 @@ def active_subspace_from_gradients(
     ),
 )
 @_source("REF-LIU-DERKIUREGHIAN-1986", where=None, relation="background")
+@_scientific_method(
+    "uncertis.active_subspace", operation="uq.sensitivity.dominant_gradient_directions"
+)
 def active_subspace(
     model: ProbabilisticModel,
     quantity: str,

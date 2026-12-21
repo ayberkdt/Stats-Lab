@@ -20,6 +20,7 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import (
@@ -55,6 +56,9 @@ from uncertis.uq.validation.scoring import crps_ensemble
 
 @_equation("EQ-UQ-001")
 @_source("REF-SMITH-UQ-2024", where="Chapters 3-4", relation="background")
+@_scientific_method(
+    "uncertis.predict_at_conditions", operation="uq.validation.conditioned_prediction"
+)
 def predict_at_conditions(
     model: ProbabilisticModel,
     quantity: str,
@@ -339,6 +343,9 @@ class ValidationAssessment:
 @_source("REF-KASS-RAFTERY-1995", where=None, relation="background")
 @_source("REF-OBERKAMPF-ROY-2025", where="Part IV", relation="background")
 @_source("REF-REBBA-MAHADEVAN-2008", where=None, relation="background")
+@_scientific_method(
+    "uncertis.assess_predictions", operation="uq.validation.predictive_assessment"
+)
 def assess_predictions(
     quantity: str,
     experiments: Sequence[ValidationExperiment],
@@ -554,6 +561,9 @@ def assess_predictions(
     review="locator_checked",
     relation="background",
     note="Locator read in the archived copy saved by hand.",
+)
+@_scientific_method(
+    "uncertis.assess_validation", operation="uq.validation.model_assessment"
 )
 def assess_validation(
     model: ProbabilisticModel,

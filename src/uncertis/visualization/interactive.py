@@ -50,6 +50,7 @@ from typing import Any
 
 import uncertis
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.messages import check_locale, html_message, message
 from uncertis.core.random_streams import RandomStream
@@ -1212,6 +1213,9 @@ def bayesian_updating_explainer(
 @_equation("EQ-RNG-SPLITMIX-001")
 @_source("REF-ROBERT-CASELLA-2004", where="Chapters 3-4", relation="background")
 @_source("REF-STEELE-LEA-FLOOD-2014", where=None, relation="background")
+@_scientific_method(
+    "uncertis.pi_estimate_traces", operation="uq.monte_carlo.running_estimates"
+)
 def pi_estimate_traces(
     *,
     seeds: int = 4,

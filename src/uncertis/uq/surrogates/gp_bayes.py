@@ -1121,6 +1121,9 @@ def _require_start_in_box(
         "The chosen slice sampler is outside this attribution."
     ),
 )
+@_scientific_method(
+    "uncertis.fit_bayesian_gp", operation="uq.surrogate.bayesian_gp_fit"
+)
 def fit_bayesian_gp(
     points: Sequence[Sequence[float]],
     values: Sequence[float],
@@ -1498,6 +1501,9 @@ def _error_flags(label: str, errors: Sequence[float]) -> list[str]:
         "joint distribution before conditioning."
     ),
 )
+@_scientific_method(
+    "uncertis.gp_predictive_moments", operation="uq.surrogate.gp_predict_moments"
+)
 def gp_predictive_moments(
     gp: GaussianProcessRegression,
     points: Sequence[Sequence[float]],
@@ -1558,6 +1564,9 @@ def gp_predictive_moments(
 @_equation("EQ-SUR-GPB-004")
 @_equation("EQ-SUR-GPB-005")
 @_source("REF-BASTOS-OHAGAN-2009", where=None, relation="background")
+@_scientific_method(
+    "uncertis.validate_gp_emulator", operation="uq.surrogate.emulator_validation"
+)
 def validate_gp_emulator(
     gp: GaussianProcessRegression,
     points: Sequence[Sequence[float]],
@@ -1776,6 +1785,9 @@ def _latin_hypercube(
         "posterior draws and emulator uncertainty intervals are outside the "
         "article."
     ),
+)
+@_scientific_method(
+    "uncertis.gp_sobol_posterior", operation="uq.sensitivity.sobol_indices"
 )
 def gp_sobol_posterior(
     gp: GaussianProcessRegression,
@@ -2311,6 +2323,10 @@ class LaplaceGPClassifier:
         "implementation selects a logistic response."
     ),
 )
+@_scientific_method(
+    "uncertis.fit_laplace_gp_classifier",
+    operation="uq.surrogate.gaussian_process_classifier_fit",
+)
 def fit_laplace_gp_classifier(
     points: Sequence[Sequence[float]],
     labels: Sequence[int],
@@ -2595,6 +2611,10 @@ def _student_t_log_likelihood(
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )
+@_scientific_method(
+    "uncertis.student_t_process_log_marginal_likelihood",
+    operation="uq.surrogate.process_marginal_likelihood",
+)
 def student_t_process_log_marginal_likelihood(
     points: Sequence[Sequence[float]],
     targets: Sequence[float],
@@ -2831,6 +2851,9 @@ class StudentTProcessRegression:
 @_equation("EQ-SUR-GPB-009")
 @_equation("EQ-SUR-GPB-010")
 @_source("REF-SHAH-WILSON-GHAHRAMANI-2014", where=None, relation="background")
+@_scientific_method(
+    "uncertis.fit_student_t_process", operation="uq.surrogate.student_t_process_fit"
+)
 def fit_student_t_process(
     points: Sequence[Sequence[float]],
     values: Sequence[float],
@@ -3263,6 +3286,7 @@ class _WarpObjective:
 @_equation("EQ-SUR-GPB-012")
 @_source("REF-BOX-COX-1964", where=None, relation="background")
 @_source("REF-SNELSON-RASMUSSEN-GHAHRAMANI-2004", where=None, relation="background")
+@_scientific_method("uncertis.fit_warped_gp", operation="uq.surrogate.warped_gp_fit")
 def fit_warped_gp(
     points: Sequence[Sequence[float]],
     values: Sequence[float],

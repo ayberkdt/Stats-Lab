@@ -30,6 +30,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 from typing import Any
 
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core._messages_en import MESSAGES as _ENGLISH
 from uncertis.core._messages_tr import MESSAGES as _TURKISH
@@ -69,6 +70,9 @@ SUPPORTED_LOCALES: tuple[str, ...] = tuple(_CATALOGUES)
 
 
 @_source("REF-UNICODE-TR35", where=None, relation="background")
+@_scientific_method(
+    "uncertis.check_locale", operation="core.messages.locale_validation"
+)
 def check_locale(locale: object) -> str:
     """Return a supported locale code or raise.
 
@@ -122,6 +126,9 @@ def catalogue(locale: str = DEFAULT_LOCALE) -> Mapping[str, Entry]:
     relation="background",
     note="Locator read in the archived open-access copy (www.unicode.org).",
 )
+@_scientific_method(
+    "uncertis.plural_category", operation="core.messages.plural_form_selection"
+)
 def plural_category(count: float, locale: str = DEFAULT_LOCALE) -> str:
     """Return the CLDR plural category of a count.
 
@@ -155,6 +162,9 @@ def plural_category(count: float, locale: str = DEFAULT_LOCALE) -> str:
     note="Locator read in the archived open-access copy (docs.python.org).",
 )
 @_source("REF-UNICODE-CLDR", where=None, relation="background")
+@_scientific_method(
+    "uncertis.format_number", operation="core.messages.localized_number_text"
+)
 def format_number(value: float, spec: str = "", locale: str = DEFAULT_LOCALE) -> str:
     """Format a number with a format specification and localized separators.
 
@@ -269,6 +279,7 @@ def _template(key: str, locale: str, fields: Mapping[str, object]) -> str:
     note="Locator read in the archived open-access copy (docs.python.org).",
 )
 @_source("REF-UNICODE-CLDR", where=None, relation="background")
+@_scientific_method("uncertis.message", operation="core.messages.catalogue_sentence")
 def message(key: str, locale: str = DEFAULT_LOCALE, /, **fields: object) -> str:
     """Return one catalogue sentence with its fields filled in.
 
@@ -318,6 +329,9 @@ def message_or(key: str, default: str, locale: str = DEFAULT_LOCALE) -> str:
 
 @_source("REF-UNICODE-CLDR", where=None, relation="background")
 @_source("REF-WHATWG-HTML", where=None, relation="background")
+@_scientific_method(
+    "uncertis.html_message", operation="core.messages.escaped_html_text"
+)
 def html_message(key: str, locale: str = DEFAULT_LOCALE, /, **fields: object) -> str:
     """Return a catalogue sentence as HTML text: literal parts and fields escaped.
 
@@ -355,6 +369,9 @@ def html_message(key: str, locale: str = DEFAULT_LOCALE, /, **fields: object) ->
     review="locator_checked",
     relation="background",
     note="Locator read in the archived open-access copy (docs.python.org).",
+)
+@_scientific_method(
+    "uncertis.placeholders", operation="core.messages.placeholder_inventory"
 )
 def placeholders(template: str) -> frozenset[str]:
     """Return the placeholder names of a format string with their specs.

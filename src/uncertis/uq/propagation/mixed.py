@@ -31,6 +31,7 @@ from dataclasses import dataclass, replace
 from types import MappingProxyType
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import (
@@ -378,6 +379,9 @@ def _statistics_of(
     review="locator_checked",
     relation="background",
     note="Locator read in the archived copy saved by hand.",
+)
+@_scientific_method(
+    "uncertis.nested_propagation", operation="uq.propagation.nested_bounds"
 )
 def nested_propagation(
     model: ProbabilisticModel,

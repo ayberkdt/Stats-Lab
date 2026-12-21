@@ -70,6 +70,7 @@ from statistics import NormalDist
 from typing import Any
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core._scalar import zero_failure_size
 from uncertis.core.evidence_records import canonical_json, sha256_digest
@@ -579,6 +580,9 @@ def _mean_size(spec: Mapping[str, Any]) -> int:
 @_equation("EQ-INF-CI-CP-002")
 @_equation("EQ-INF-CI-NMEAN-001")
 @_equation("EQ-INF-CI-ZERO-001")
+@_scientific_method(
+    "uncertis.evaluate_sample_size_rule", operation="stats.inference.sample_size_rule"
+)
 def evaluate_sample_size_rule(rule: Mapping[str, Any]) -> int:
     """Return the sample size a computable rule determines.
 
@@ -1186,6 +1190,9 @@ def _short(value: object, limit: int = 160) -> str:
 
 
 @_equation("EQ-MEAS-OBS-005")
+@_scientific_method(
+    "uncertis.validate_campaign_report", operation="core.reporting.report_schema_check"
+)
 def validate_campaign_report(doc: object) -> tuple[str, ...]:
     """Check a report document against the schema and list the problems.
 
@@ -1313,6 +1320,10 @@ class PreregistrationCheck:
     relation="background",
     note="Locator read in the archived open-access copy (nvlpubs.nist.gov).",
 )
+@_scientific_method(
+    "uncertis.check_preregistration",
+    operation="core.campaign_report.preregistration_check",
+)
 def check_preregistration(
     report: CampaignReport, record: Preregistration | None
 ) -> PreregistrationCheck:
@@ -1434,6 +1445,10 @@ _STORED_SECTIONS = tuple(
     review="locator_checked",
     relation="background",
 )
+@_scientific_method(
+    "uncertis.campaign_report_from_stored",
+    operation="core.campaign_report.report_construction",
+)
 def campaign_report_from_stored(
     stored: Mapping[str, Any],
     *,
@@ -1535,6 +1550,10 @@ def campaign_report_from_stored(
 
 
 @_equation("EQ-MEAS-OBS-005")
+@_scientific_method(
+    "uncertis.load_stored_campaign_report",
+    operation="core.reporting.stored_result_report",
+)
 def load_stored_campaign_report(
     path: str | Path,
     *,

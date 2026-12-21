@@ -505,6 +505,7 @@ def _assessment(
 @_source("REF-HELTON-2011", where=None, relation="background")
 @_source("REF-PILCH-TRUCANO-HELTON-2006", where=None, relation="background")
 @_source("REF-WILKS-1941", where=None, relation="background")
+@_scientific_method("uncertis.quantify_margin", operation="uq.margin.assessment")
 def quantify_margin(
     requirement: Requirement,
     estimate: float,
@@ -606,6 +607,7 @@ def quantify_margin(
 @_equation("EQ-PROP-MARGIN-001")
 @_source("REF-FERSON-ET-AL-2003", where=None, relation="background")
 @_source("REF-HELTON-2011", where=None, relation="background")
+@_scientific_method("uncertis.quantify_margin_mixed", operation="uq.margin.assessment")
 def quantify_margin_mixed(
     requirement: Requirement,
     estimate: float,
@@ -1095,6 +1097,9 @@ def contingency_for_confidence(
     ),
 )
 @_source("REF-NASA-SEH-2016", where=None, relation="background")
+@_scientific_method(
+    "uncertis.confidence_of_contingency", operation="uq.margin.compliance_probability"
+)
 def confidence_of_contingency(
     samples: Sequence[float],
     estimate: float,

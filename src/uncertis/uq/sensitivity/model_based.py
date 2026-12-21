@@ -745,6 +745,9 @@ def sobol_analysis_all(
     ),
 )
 @_source("REF-SOBOL-ETAL-2007", where=None, relation="background")
+@_scientific_method(
+    "uncertis.sobol_analysis", operation="uq.sensitivity.variance_based_indices"
+)
 def sobol_analysis(
     model: ProbabilisticModel,
     quantity: str,

@@ -60,6 +60,7 @@ from dataclasses import dataclass
 from typing import Any, TypeVar
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.evidence_records import canonical_json, sha256_digest
 
@@ -194,6 +195,7 @@ def _rss_posix_peak() -> RssSnapshot | None:
 
 
 @_source("REF-PYTHON-DATAMODEL", where=None, relation="background")
+@_scientific_method("uncertis.rss_snapshot", operation="core.resources.resident_memory")
 def rss_snapshot() -> RssSnapshot:
     """Return the resident memory of this process, with the method used.
 
@@ -326,6 +328,9 @@ def _median(values: tuple[float, ...]) -> float:
 
 
 @_source("REF-PYTHON-DATAMODEL", where=None, relation="background")
+@_scientific_method(
+    "uncertis.measure_resources", operation="core.resources.resource_measurement"
+)
 def measure_resources(
     func: Callable[[], _T],
     *,

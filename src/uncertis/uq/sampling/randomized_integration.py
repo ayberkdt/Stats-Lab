@@ -440,6 +440,9 @@ def _median_result(
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )
+@_scientific_method(
+    "uncertis.rqmc_median", operation="uq.sampling.randomized_integration"
+)
 def rqmc_median(
     function: Integrand,
     dimension: int,
@@ -525,6 +528,9 @@ def rqmc_median(
     review="locator_checked",
     relation="background",
     note="Locator read in the archived arXiv copy.",
+)
+@_scientific_method(
+    "uncertis.median_random_lattice", operation="uq.sampling.randomized_integration"
 )
 def median_random_lattice(
     function: Integrand,

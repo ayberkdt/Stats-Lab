@@ -241,6 +241,9 @@ def _softmax(values: Sequence[float]) -> tuple[float, ...]:
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )
+@_scientific_method(
+    "uncertis.stacking_weights", operation="uq.validation.model_weighting"
+)
 def stacking_weights(
     log_densities: Sequence[Sequence[object]],
     *,
@@ -330,6 +333,9 @@ def stacking_weights(
     review="locator_checked",
     relation="background",
     note="Locator read in the archived arXiv copy.",
+)
+@_scientific_method(
+    "uncertis.pseudo_bma_weights", operation="uq.validation.model_weighting"
 )
 def pseudo_bma_weights(
     log_densities: Sequence[Sequence[object]],

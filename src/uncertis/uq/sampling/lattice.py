@@ -259,6 +259,9 @@ def rank1_lattice(
 
 @_equation("EQ-SAMP-LATTICE-002")
 @_source("REF-CRANLEY-PATTERSON-1976", where=None, relation="background")
+@_scientific_method(
+    "uncertis.lattice_squared_error", operation="uq.sampling.lattice_generating_vector"
+)
 def lattice_squared_error(
     size: int,
     generating_vector: Sequence[int],
@@ -432,6 +435,9 @@ def _cbc(
 @_equation("EQ-SAMP-LATTICE-002")
 @_equation("EQ-SAMP-LATTICE-003")
 @_source("REF-L-ECUYER-2018", where=None, relation="background")
+@_scientific_method(
+    "uncertis.cbc_generating_vector", operation="uq.sampling.lattice_generating_vector"
+)
 def cbc_generating_vector(
     size: int, dimension: int, *, weights: Sequence[float] | None = None
 ) -> LatticeRule:
@@ -521,6 +527,10 @@ def korobov_vector(size: int, dimension: int, multiplier: int) -> tuple[int, ...
 @_equation("EQ-SAMP-LATTICE-002")
 @_equation("EQ-SAMP-LATTICE-004")
 @_source("REF-L-ECUYER-2018", where=None, relation="background")
+@_scientific_method(
+    "uncertis.korobov_generating_vector",
+    operation="uq.sampling.lattice_generating_vector",
+)
 def korobov_generating_vector(
     size: int, dimension: int, *, weights: Sequence[float] | None = None
 ) -> LatticeRule:

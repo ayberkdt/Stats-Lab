@@ -497,6 +497,9 @@ def stochastic_kriging_from_summaries(
 @_equation("EQ-SUR-SK-001")
 @_equation("EQ-SUR-SK-003")
 @_source("REF-ANKENMAN-NELSON-STAUM-2010", where=None, relation="background")
+@_scientific_method(
+    "uncertis.fit_stochastic_kriging", operation="uq.surrogate.metamodel_fit"
+)
 def fit_stochastic_kriging(
     points: Sequence[Sequence[float]],
     replicates: Sequence[Sequence[float]],

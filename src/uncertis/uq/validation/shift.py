@@ -167,6 +167,9 @@ def _pooled_median(values: Sequence[float]) -> float:
 
 @_equation("EQ-VAL-SHIFT-ENERGY-001")
 @_source("REF-SZEKELY-RIZZO-2013", where=None, relation="background")
+@_scientific_method(
+    "uncertis.energy_distance", operation="uq.validation.two_sample_distance"
+)
 def energy_distance(
     first: Sequence[float] | Sequence[Sequence[float]],
     second: Sequence[float] | Sequence[Sequence[float]],
@@ -339,6 +342,9 @@ def _pair_sums(
 @_equation("EQ-VAL-SHIFT-PERM-001")
 @_source("REF-PHIPSON-SMYTH-2010", where=None, relation="background")
 @_source("REF-SZEKELY-RIZZO-2013", where=None, relation="background")
+@_scientific_method(
+    "uncertis.energy_distance_test", operation="uq.validation.two_sample_test"
+)
 def energy_distance_test(
     first: Sequence[float] | Sequence[Sequence[float]],
     second: Sequence[float] | Sequence[Sequence[float]],
@@ -543,6 +549,9 @@ def _bandwidth(
 
 @_equation("EQ-VAL-SHIFT-MMD-001")
 @_source("REF-GRETTON-ETAL-2012", where=None, relation="background")
+@_scientific_method(
+    "uncertis.mmd_squared", operation="uq.validation.two_sample_distance"
+)
 def mmd_squared(
     first: Sequence[float] | Sequence[Sequence[float]],
     second: Sequence[float] | Sequence[Sequence[float]],
@@ -593,6 +602,7 @@ def mmd_squared(
 @_equation("EQ-VAL-SHIFT-PERM-001")
 @_source("REF-GRETTON-ETAL-2012", where=None, relation="background")
 @_source("REF-PHIPSON-SMYTH-2010", where=None, relation="background")
+@_scientific_method("uncertis.mmd_test", operation="uq.validation.two_sample_test")
 def mmd_test(
     first: Sequence[float] | Sequence[Sequence[float]],
     second: Sequence[float] | Sequence[Sequence[float]],
@@ -771,6 +781,10 @@ class WassersteinEstimate:
 @_equation("EQ-VAL-SHIFT-W-002")
 @_source("REF-PANARETOS-ZEMEL-2019", where=None, relation="background")
 @_source("REF-TAKAHASI-MORI-1974", where=None, relation="background")
+@_scientific_method(
+    "uncertis.distribution_wasserstein_distance",
+    operation="uq.validation.distribution_distance",
+)
 def distribution_wasserstein_distance(
     first: QuantileFunction,
     second: QuantileFunction,

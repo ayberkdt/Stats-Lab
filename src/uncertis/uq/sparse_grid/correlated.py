@@ -210,6 +210,9 @@ def _recurrence(order: int, shape: float, x: float) -> tuple[float, float, float
 
 @_equation("EQ-LINALG-005")
 @_equation("EQ-MEAS-GUM-091")
+@_scientific_method(
+    "uncertis.gauss_laguerre_rule", operation="uq.sparse_grid.gauss_quadrature_rule"
+)
 def gauss_laguerre_rule(
     order: int, shape: float
 ) -> tuple[tuple[float, ...], tuple[float, ...]]:
@@ -571,6 +574,10 @@ def _output(
 
 @_equation("EQ-MEAS-GUM-085")
 @_equation("EQ-MEAS-GUM-093")
+@_scientific_method(
+    "uncertis.propagate_mixed_sparse_grid",
+    operation="uq.sparse_grid.propagate_independent_posteriors",
+)
 def propagate_mixed_sparse_grid(
     model: Callable[..., float], inputs: Sequence[ExtendedPosterior], level: int = 3
 ) -> SparseGridOutput:
@@ -705,6 +712,10 @@ def correlated_sparse_grid_rule(
 
 @_equation("EQ-MEAS-GUM-085")
 @_equation("EQ-MEAS-GUM-090")
+@_scientific_method(
+    "uncertis.propagate_correlated_sparse_grid",
+    operation="uq.sparse_grid.propagate_correlated_posteriors",
+)
 def propagate_correlated_sparse_grid(
     model: Callable[..., float],
     joint: GaussianJointPosterior,

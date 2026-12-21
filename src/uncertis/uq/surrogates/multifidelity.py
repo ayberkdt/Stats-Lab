@@ -72,6 +72,10 @@ _LOG_BOX = 25.0
         "uses a fixed constant mean."
     ),
 )
+@_scientific_method(
+    "uncertis.gaussian_process_from_hyperparameters",
+    operation="uq.surrogate.gp_condition",
+)
 def gaussian_process_from_hyperparameters(
     points: Sequence[Sequence[float]],
     values: Sequence[float],

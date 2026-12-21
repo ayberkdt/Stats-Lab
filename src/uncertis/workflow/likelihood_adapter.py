@@ -69,6 +69,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.measurement import (
     CrossChannelNoiseStage,
@@ -1029,6 +1030,9 @@ class CoverageStudy:
 
 @_equation("EQ-WF-CHAININV-004")
 @_source("REF-KAIPIO-SOMERSALO-2007", where=None, relation="background")
+@_scientific_method(
+    "uncertis.coverage_study", operation="inverse.chain.interval_coverage"
+)
 def coverage_study(
     adapter: LikelihoodAdapter,
     *,

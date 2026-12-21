@@ -62,6 +62,9 @@ from uncertis.visualization.theme import (
         "Earlier locator: Chapter 5."
     ),
 )
+@_scientific_method(
+    "uncertis.theta_intervals", operation="stats.inference.credible_interval"
+)
 def theta_intervals(
     posterior: HierarchicalNormalPosterior, probability: float = 0.95
 ) -> tuple[tuple[float, float], ...]:
