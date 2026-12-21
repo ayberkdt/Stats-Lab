@@ -1015,6 +1015,26 @@
         "relation": "registry_reference"
       }
     ],
+    "EQ-AERO-SKCERT-001": [
+      {
+        "certain": true,
+        "equation": "EQ-AERO-SKBOUND-001",
+        "register": [
+          "Domain"
+        ],
+        "relation": "registry_reference"
+      }
+    ],
+    "EQ-AERO-SKCERT-002": [
+      {
+        "certain": true,
+        "equation": "EQ-AERO-SKCERT-001",
+        "register": [
+          "Domain"
+        ],
+        "relation": "registry_reference"
+      }
+    ],
     "EQ-AERO-SKFLOOR-003": [
       {
         "certain": true,
@@ -1031,6 +1051,16 @@
           "Domain"
         ],
         "relation": "registry_reference"
+      }
+    ],
+    "EQ-AERO-SKIMP-001": [
+      {
+        "certain": false,
+        "equation": "EQ-AERO-SKFLOOR-002",
+        "register": [
+          "Meaning"
+        ],
+        "relation": "registry_mention"
       }
     ],
     "EQ-AERO-SRM-001": [

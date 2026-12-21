@@ -21,6 +21,7 @@ from __future__ import annotations
 
 import argparse
 import json
+from collections.abc import Callable
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
@@ -516,25 +517,31 @@ def orbit_case(name: str) -> dict:
 # 4. The full equations ----------------------------------------------------------------
 
 
-def flight(job: tuple[str, str, float]) -> dict:
+def flight(
+    job: tuple[str, str, float],
+    change: Callable[..., tuple[np.ndarray, np.ndarray]] | None = None,
+) -> dict:
     """Fly one rule in the full equations with a filter for all six coordinates.
 
     Once in a revolution, at the start of the orbit, each ship sets its clock to the
     estimated time of crossing the plane y = 0. It follows the orbit, not a timetable.
     ``size`` multiplies all errors and disturbances; the linear laws multiply with it. A
     ship farther than a tenth of the unit of length from its place is lost and is no
-    longer corrected.
+    longer corrected. ``change`` may turn the corrections into
+    others and into those that the engine makes.
     """
     name, rule, size = job
     o = study(name)
     length, speed, day = o["scale"]
     s, gains, var, noise, kick = knowledge(o, *(size * v for v in SENSOR))
     n, ratio = len(s), o["ratio"]
-    kind = "free" if rule == "free" else "neutral"
+    kind = "free" if rule.startswith("free") else "neutral"
     aim = o[kind]
     c = np.linalg.norm(aim, axis=1)
     law = orbit_correction_bounds(list(o["d"]), [o["rate"]] * n, list(s), list(c))
     act, edge = ~np.array(law.wait), np.array(law.band)
+    if rule == "free, all times":
+        act = np.ones(n, bool)
     if rule == "constant band":
         mean = np.sqrt((s**2 * o["d"]).sum() / o["period"])
         act = np.ones(n, bool)
@@ -594,10 +601,13 @@ def flight(job: tuple[str, str, float]) -> dict:
             if act[j]:
                 m = est @ o["p"][j]
                 u = ((np.clip(m, -edge[j], edge[j]) - m) / c[j] ** 2)[:, None] * aim[j]
-                y[:, 3:] += u
+                made = u
+                if change is not None:
+                    u, made = change(est, j, u)
+                y[:, 3:] += made
                 est[:, 3:] += u
                 if rev >= revs // 4:
-                    used = np.linalg.norm(u, axis=1)
+                    used = np.linalg.norm(made, axis=1)
                     fuel += used
                     count += int((used > 0).sum())
             total += (y[:, :3] ** 2).sum(1).mean() * d

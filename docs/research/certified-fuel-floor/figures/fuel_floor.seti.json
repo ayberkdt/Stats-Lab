@@ -1,0 +1,137 @@
+{
+ "_aciklama": "datawiz figür seti: bütün figürler bu sözleşmeyle üretilir. Elle düzenlenebilir; renk/birim değiştirirsen bütün figürleri yeniden üret.",
+ "surum": 1,
+ "dergi": "genel",
+ "hedef": "genel-cift",
+ "ortam": "makale",
+ "palet": "okabe-ito",
+ "koyu": false,
+ "etiket_bicimi": "parantez",
+ "cift_kodlama": true,
+ "ondalik_ayirici": ".",
+ "varliklar": {
+  "Band with side part, each hour": {
+   "renk": "#0072b2",
+   "baglam": false,
+   "isaret": "o",
+   "cizgi": "-",
+   "sira": 0
+  },
+  "LQR, each hour": {
+   "renk": "#d55e00",
+   "baglam": false,
+   "isaret": "s",
+   "cizgi": "--",
+   "sira": 1
+  },
+  "LQR, 8 per revolution": {
+   "renk": "#009e73",
+   "baglam": false,
+   "isaret": "^",
+   "cizgi": "-.",
+   "sira": 2
+  },
+  "Target point, 8 per revolution": {
+   "renk": "#cc79a7",
+   "baglam": false,
+   "isaret": "D",
+   "cizgi": ":",
+   "sira": 3
+  },
+  "Earth-Moon L2 halo": {
+   "renk": "#e69f00",
+   "baglam": false,
+   "isaret": "v",
+   "cizgi": [
+    0,
+    [
+     5,
+     1
+    ]
+   ],
+   "sira": 4
+  },
+  "Sun-Earth L2 halo": {
+   "renk": "#919191",
+   "baglam": true,
+   "isaret": null,
+   "cizgi": "-",
+   "sira": 5
+  },
+  "Cut to the best band": {
+   "renk": "#56b4e9",
+   "baglam": false,
+   "isaret": "P",
+   "cizgi": [
+    0,
+    [
+     3,
+     1,
+     1,
+     1,
+     1,
+     1
+    ]
+   ],
+   "sira": 6
+  },
+  "Correction to zero": {
+   "renk": "#919191",
+   "baglam": true,
+   "isaret": null,
+   "cizgi": "-",
+   "sira": 7
+  }
+ },
+ "nicelikler": {
+  "error": {
+   "etiket": "Position error, RMS",
+   "birim": "km",
+   "eksen": "x",
+   "sinir": null,
+   "olcek": "log",
+   "bicim": null
+  },
+  "fuel": {
+   "etiket": "Fuel",
+   "birim": "m/s per year",
+   "eksen": "y",
+   "sinir": null,
+   "olcek": "log",
+   "bicim": null
+  },
+  "impulse": {
+   "etiket": "Smallest impulse",
+   "birim": "mm/s",
+   "eksen": "x",
+   "sinir": null,
+   "olcek": null,
+   "bicim": null
+  },
+  "gap": {
+   "etiket": "Growth times between chances",
+   "birim": null,
+   "eksen": "x",
+   "sinir": null,
+   "olcek": null,
+   "bicim": null
+  },
+  "ratio": {
+   "etiket": "Cost relative to the least",
+   "birim": null,
+   "eksen": "y",
+   "sinir": [
+    0.9,
+    2.6
+   ],
+   "olcek": null,
+   "bicim": null
+  }
+ },
+ "siralar": {},
+ "haritalar": {},
+ "figurler": {
+  "fuel_accuracy": "fuel_accuracy.dw.json",
+  "operational_limits": "operational_limits.dw.json"
+ }
+}

@@ -42,7 +42,8 @@ def _audit(tmp_path: Path, module: str, theorems: tuple[str, ...]) -> None:
         [EQ-AERO-VHOLD-001], [EQ-AERO-VTARGET-001],
         [EQ-AERO-VTARGET-002], [EQ-AERO-SKFLOOR-001],
         [EQ-AERO-SKFLOOR-002], [EQ-AERO-SKBOUND-001],
-        [EQ-AERO-SKBOUND-002], [EQ-AERO-SKBOUND-003]. Lean proof audit.
+        [EQ-AERO-SKBOUND-002], [EQ-AERO-SKBOUND-003],
+        [EQ-AERO-SKCERT-001], [EQ-AERO-SKIMP-001]. Lean proof audit.
 
     """
     setting = os.environ.get("MATHLIB_PACKAGES")
@@ -244,6 +245,52 @@ def test_station_keeping_spiral_kernel_and_axioms(tmp_path: Path) -> None:
         tmp_path,
         "StationKeepingSpiral",
         tuple(f"StatsLab.StationKeepingSpiral.{name}" for name in names),
+    )
+
+
+def test_station_keeping_certificate_kernel_and_axioms(tmp_path: Path) -> None:
+    """Check the steps of the certificates."""
+    names = (
+        "push_le",
+        "floor_of_balance",
+        "ceiling_of_balance",
+        "long_run",
+        "final_price",
+        "bernstein_two",
+        "bernstein_three",
+        "interval_gain",
+        "wait_same",
+        "wait_error",
+        "noise_convex",
+        "two_modes",
+        "two_modes_across",
+    )
+    _audit(
+        tmp_path,
+        "StationKeepingCertificate",
+        tuple(f"StatsLab.StationKeepingCertificate.{name}" for name in names),
+    )
+
+
+def test_station_keeping_impulse_kernel_and_axioms(tmp_path: Path) -> None:
+    """Check the rules with a smallest impulse or a fixed cost."""
+    names = (
+        "continuous_dawson",
+        "dawson_mono",
+        "dawson_anti",
+        "integral_nonpos_of",
+        "level",
+        "most_above",
+        "window_least",
+        "fixed_least",
+        "trial_gain",
+        "outer_gain",
+        "share",
+    )
+    _audit(
+        tmp_path,
+        "StationKeepingImpulse",
+        tuple(f"StatsLab.StationKeepingImpulse.{name}" for name in names),
     )
 
 

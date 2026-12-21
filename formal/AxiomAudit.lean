@@ -48,6 +48,8 @@ import StatsLabFormal.StationKeepingFloor
 import StatsLabFormal.StationKeepingOrbit
 import StatsLabFormal.StationKeepingPareto
 import StatsLabFormal.StationKeepingSpiral
+import StatsLabFormal.StationKeepingCertificate
+import StatsLabFormal.StationKeepingImpulse
 
 #print axioms StatsLab.Cubature.plane21_exact
 #print axioms StatsLab.Cubature.T6.exact
@@ -357,3 +359,27 @@ import StatsLabFormal.StationKeepingSpiral
 #print axioms StatsLab.StationKeepingSpiral.slope_le
 #print axioms StatsLab.StationKeepingSpiral.slope_edge
 #print axioms StatsLab.StationKeepingSpiral.outside_ge
+#print axioms StatsLab.StationKeepingCertificate.push_le
+#print axioms StatsLab.StationKeepingCertificate.floor_of_balance
+#print axioms StatsLab.StationKeepingCertificate.ceiling_of_balance
+#print axioms StatsLab.StationKeepingCertificate.long_run
+#print axioms StatsLab.StationKeepingCertificate.final_price
+#print axioms StatsLab.StationKeepingCertificate.bernstein_two
+#print axioms StatsLab.StationKeepingCertificate.bernstein_three
+#print axioms StatsLab.StationKeepingCertificate.interval_gain
+#print axioms StatsLab.StationKeepingCertificate.wait_same
+#print axioms StatsLab.StationKeepingCertificate.wait_error
+#print axioms StatsLab.StationKeepingCertificate.noise_convex
+#print axioms StatsLab.StationKeepingCertificate.two_modes
+#print axioms StatsLab.StationKeepingCertificate.two_modes_across
+#print axioms StatsLab.StationKeepingImpulse.continuous_dawson
+#print axioms StatsLab.StationKeepingImpulse.dawson_mono
+#print axioms StatsLab.StationKeepingImpulse.dawson_anti
+#print axioms StatsLab.StationKeepingImpulse.integral_nonpos_of
+#print axioms StatsLab.StationKeepingImpulse.level
+#print axioms StatsLab.StationKeepingImpulse.most_above
+#print axioms StatsLab.StationKeepingImpulse.window_least
+#print axioms StatsLab.StationKeepingImpulse.fixed_least
+#print axioms StatsLab.StationKeepingImpulse.trial_gain
+#print axioms StatsLab.StationKeepingImpulse.outer_gain
+#print axioms StatsLab.StationKeepingImpulse.share

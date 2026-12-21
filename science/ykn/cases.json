@@ -183945,5 +183945,470 @@
       "kind": "independent_implementation",
       "revision": "tests.test_aerospace_station_keeping_bounds.OrbitBoundsTests::test_parts_in_which_the_deviation_shrinks"
     }
+  },
+  {
+    "claim_id": "uncertis.enclose_scaled_orbit#constant_orbit",
+    "kind": "code_test",
+    "cases": [
+      "tests.test_aerospace_station_keeping_certificate.EnclosureTests::test_constant_coefficients"
+    ],
+    "scope": {
+      "fixture": {
+        "set": [
+          "constant_orbit"
+        ]
+      }
+    },
+    "oracle": {
+      "kind": "none",
+      "revision": "tests.test_aerospace_station_keeping_certificate.EnclosureTests::test_constant_coefficients"
+    },
+    "x_oracle": "specification"
+  },
+  {
+    "claim_id": "uncertis.enclose_scaled_orbit#wider_input",
+    "kind": "code_test",
+    "cases": [
+      "tests.test_aerospace_station_keeping_certificate.EnclosureTests::test_wider_coefficients_give_wider_enclosures"
+    ],
+    "scope": {
+      "fixture": {
+        "set": [
+          "interval_coefficients"
+        ]
+      }
+    },
+    "oracle": {
+      "kind": "none",
+      "revision": "tests.test_aerospace_station_keeping_certificate.EnclosureTests::test_wider_coefficients_give_wider_enclosures"
+    },
+    "x_oracle": "specification"
+  },
+  {
+    "claim_id": "uncertis.enclose_scaled_orbit#invalid_input_refused",
+    "kind": "code_test",
+    "cases": [
+      "tests.test_aerospace_station_keeping_certificate.EnclosureTests::test_arguments_outside_the_range"
+    ],
+    "scope": {
+      "fixture": {
+        "set": [
+          "invalid_inputs"
+        ]
+      }
+    },
+    "oracle": {
+      "kind": "none",
+      "revision": "tests.test_aerospace_station_keeping_certificate.EnclosureTests::test_arguments_outside_the_range"
+    },
+    "x_oracle": "specification"
+  },
+  {
+    "claim_id": "uncertis.certified_fuel_floor#below_known_value",
+    "kind": "independent_numerical_test",
+    "cases": [
+      "tests.test_aerospace_station_keeping_certificate.CertificateTests::test_bounds_enclose_the_known_least_fuel"
+    ],
+    "scope": {
+      "fixture": {
+        "set": [
+          "constant_orbit"
+        ]
+      }
+    },
+    "oracle": {
+      "kind": "hand_derivation",
+      "revision": "tests.test_aerospace_station_keeping_certificate.CertificateTests::test_bounds_enclose_the_known_least_fuel"
+    }
+  },
+  {
+    "claim_id": "uncertis.certified_fuel_floor#mutations",
+    "kind": "code_test",
+    "cases": [
+      "tests.test_aerospace_station_keeping_certificate.CertificateTests::test_mutated_proposals_never_beat_the_known_value"
+    ],
+    "scope": {
+      "fixture": {
+        "set": [
+          "constant_orbit_mutations"
+        ]
+      }
+    },
+    "oracle": {
+      "kind": "none",
+      "revision": "tests.test_aerospace_station_keeping_certificate.CertificateTests::test_mutated_proposals_never_beat_the_known_value"
+    },
+    "x_oracle": "specification"
+  },
+  {
+    "claim_id": "uncertis.certified_fuel_floor#price_checked",
+    "kind": "code_test",
+    "cases": [
+      "tests.test_aerospace_station_keeping_certificate.CertificateTests::test_slope_above_the_price_is_refused"
+    ],
+    "scope": {
+      "fixture": {
+        "set": [
+          "slope_above_price"
+        ]
+      }
+    },
+    "oracle": {
+      "kind": "none",
+      "revision": "tests.test_aerospace_station_keeping_certificate.CertificateTests::test_slope_above_the_price_is_refused"
+    },
+    "x_oracle": "specification"
+  },
+  {
+    "claim_id": "uncertis.certified_fuel_floor#tail_checked",
+    "kind": "code_test",
+    "cases": [
+      "tests.test_aerospace_station_keeping_certificate.CertificateTests::test_a_falling_tail_is_refused"
+    ],
+    "scope": {
+      "fixture": {
+        "set": [
+          "falling_tail"
+        ]
+      }
+    },
+    "oracle": {
+      "kind": "none",
+      "revision": "tests.test_aerospace_station_keeping_certificate.CertificateTests::test_a_falling_tail_is_refused"
+    },
+    "x_oracle": "specification"
+  },
+  {
+    "claim_id": "uncertis.certified_fuel_floor#between_times",
+    "kind": "code_test",
+    "cases": [
+      "tests.test_aerospace_station_keeping_certificate.CertificateTests::test_a_peak_between_two_times_is_seen"
+    ],
+    "scope": {
+      "fixture": {
+        "set": [
+          "peak_in_time"
+        ]
+      }
+    },
+    "oracle": {
+      "kind": "none",
+      "revision": "tests.test_aerospace_station_keeping_certificate.CertificateTests::test_a_peak_between_two_times_is_seen"
+    },
+    "x_oracle": "specification"
+  },
+  {
+    "claim_id": "uncertis.certified_fuel_floor#inequalities",
+    "kind": "formal_proof",
+    "cases": [
+      "science.ykn.test_space_formal::test_station_keeping_certificate_kernel_and_axioms"
+    ],
+    "scope": {
+      "fixture": {
+        "set": [
+          "real_numbers"
+        ]
+      }
+    },
+    "oracle": {
+      "kind": "formal_proof",
+      "revision": "Lean 4.33.1 with repository-pinned Mathlib v4.33.1"
+    }
+  },
+  {
+    "claim_id": "uncertis.certified_fuel_floor#invalid_input_refused",
+    "kind": "code_test",
+    "cases": [
+      "tests.test_aerospace_station_keeping_certificate.CertificateTests::test_shapes"
+    ],
+    "scope": {
+      "fixture": {
+        "set": [
+          "invalid_inputs"
+        ]
+      }
+    },
+    "oracle": {
+      "kind": "none",
+      "revision": "tests.test_aerospace_station_keeping_certificate.CertificateTests::test_shapes"
+    },
+    "x_oracle": "specification"
+  },
+  {
+    "claim_id": "uncertis.certified_fuel_ceiling#above_known_value",
+    "kind": "independent_numerical_test",
+    "cases": [
+      "tests.test_aerospace_station_keeping_certificate.CertificateTests::test_bounds_enclose_the_known_least_fuel"
+    ],
+    "scope": {
+      "fixture": {
+        "set": [
+          "constant_orbit"
+        ]
+      }
+    },
+    "oracle": {
+      "kind": "hand_derivation",
+      "revision": "tests.test_aerospace_station_keeping_certificate.CertificateTests::test_bounds_enclose_the_known_least_fuel"
+    }
+  },
+  {
+    "claim_id": "uncertis.certified_fuel_ceiling#edge_checked",
+    "kind": "code_test",
+    "cases": [
+      "tests.test_aerospace_station_keeping_certificate.CertificateTests::test_edge_below_the_price_is_refused"
+    ],
+    "scope": {
+      "fixture": {
+        "set": [
+          "edge_below_price"
+        ]
+      }
+    },
+    "oracle": {
+      "kind": "none",
+      "revision": "tests.test_aerospace_station_keeping_certificate.CertificateTests::test_edge_below_the_price_is_refused"
+    },
+    "x_oracle": "specification"
+  },
+  {
+    "claim_id": "uncertis.certified_fuel_ceiling#invalid_band_refused",
+    "kind": "code_test",
+    "cases": [
+      "tests.test_aerospace_station_keeping_certificate.CertificateTests::test_shapes"
+    ],
+    "scope": {
+      "fixture": {
+        "set": [
+          "invalid_bands"
+        ]
+      }
+    },
+    "oracle": {
+      "kind": "none",
+      "revision": "tests.test_aerospace_station_keeping_certificate.CertificateTests::test_shapes"
+    },
+    "x_oracle": "specification"
+  },
+  {
+    "claim_id": "uncertis.certified_fuel_ceiling#jump_checked",
+    "kind": "code_test",
+    "cases": [
+      "tests.test_aerospace_station_keeping_certificate.CertificateTests::test_shrinking_band_needs_the_price_at_the_jump"
+    ],
+    "scope": {
+      "fixture": {
+        "set": [
+          "shrinking_band"
+        ]
+      }
+    },
+    "oracle": {
+      "kind": "none",
+      "revision": "tests.test_aerospace_station_keeping_certificate.CertificateTests::test_shrinking_band_needs_the_price_at_the_jump"
+    },
+    "x_oracle": "specification"
+  },
+  {
+    "claim_id": "uncertis.certified_fuel_ceiling#inequalities",
+    "kind": "formal_proof",
+    "cases": [
+      "science.ykn.test_space_formal::test_station_keeping_certificate_kernel_and_axioms"
+    ],
+    "scope": {
+      "fixture": {
+        "set": [
+          "real_numbers"
+        ]
+      }
+    },
+    "oracle": {
+      "kind": "formal_proof",
+      "revision": "Lean 4.33.1 with repository-pinned Mathlib v4.33.1"
+    }
+  },
+  {
+    "claim_id": "uncertis.finite_time_fuel_floor#simulated_missions",
+    "kind": "independent_numerical_test",
+    "cases": [
+      "tests.test_aerospace_station_keeping_certificate.FiniteTimeTests::test_simulated_missions_stay_above"
+    ],
+    "scope": {
+      "fixture": {
+        "set": [
+          "constant_orbit"
+        ]
+      }
+    },
+    "oracle": {
+      "kind": "independent_implementation",
+      "revision": "tests.test_aerospace_station_keeping_certificate.FiniteTimeTests::test_simulated_missions_stay_above"
+    }
+  },
+  {
+    "claim_id": "uncertis.finite_time_fuel_floor#void_bound",
+    "kind": "code_test",
+    "cases": [
+      "tests.test_aerospace_station_keeping_certificate.FiniteTimeTests::test_short_missions_have_no_floor"
+    ],
+    "scope": {
+      "fixture": {
+        "set": [
+          "short_mission"
+        ]
+      }
+    },
+    "oracle": {
+      "kind": "none",
+      "revision": "tests.test_aerospace_station_keeping_certificate.FiniteTimeTests::test_short_missions_have_no_floor"
+    },
+    "x_oracle": "specification"
+  },
+  {
+    "claim_id": "uncertis.finite_time_fuel_floor#final_price",
+    "kind": "formal_proof",
+    "cases": [
+      "science.ykn.test_space_formal::test_station_keeping_certificate_kernel_and_axioms"
+    ],
+    "scope": {
+      "fixture": {
+        "set": [
+          "real_numbers"
+        ]
+      }
+    },
+    "oracle": {
+      "kind": "formal_proof",
+      "revision": "Lean 4.33.1 with repository-pinned Mathlib v4.33.1"
+    }
+  },
+  {
+    "claim_id": "uncertis.finite_time_fuel_floor#invalid_input_refused",
+    "kind": "code_test",
+    "cases": [
+      "tests.test_aerospace_station_keeping_certificate.FiniteTimeTests::test_arguments"
+    ],
+    "scope": {
+      "fixture": {
+        "set": [
+          "invalid_inputs"
+        ]
+      }
+    },
+    "oracle": {
+      "kind": "none",
+      "revision": "tests.test_aerospace_station_keeping_certificate.FiniteTimeTests::test_arguments"
+    },
+    "x_oracle": "specification"
+  },
+  {
+    "claim_id": "uncertis.limited_correction_rate#dynamic_programme",
+    "kind": "independent_numerical_test",
+    "cases": [
+      "tests.test_aerospace_station_keeping_impulses.LimitedCorrectionTests::test_dynamic_programme_over_all_rules"
+    ],
+    "scope": {
+      "fixture": {
+        "set": [
+          "five_limits"
+        ]
+      }
+    },
+    "oracle": {
+      "kind": "independent_implementation",
+      "revision": "tests.test_aerospace_station_keeping_impulses.LimitedCorrectionTests::test_dynamic_programme_over_all_rules"
+    }
+  },
+  {
+    "claim_id": "uncertis.limited_correction_rate#simulation",
+    "kind": "independent_numerical_test",
+    "cases": [
+      "tests.test_aerospace_station_keeping_impulses.LimitedCorrectionTests::test_simulation"
+    ],
+    "scope": {
+      "fixture": {
+        "set": [
+          "unit_impulse"
+        ]
+      }
+    },
+    "oracle": {
+      "kind": "independent_implementation",
+      "revision": "tests.test_aerospace_station_keeping_impulses.LimitedCorrectionTests::test_simulation"
+    }
+  },
+  {
+    "claim_id": "uncertis.limited_correction_rate#no_limit",
+    "kind": "code_test",
+    "cases": [
+      "tests.test_aerospace_station_keeping_impulses.LimitedCorrectionTests::test_without_limits_it_is_the_band_of_least_fuel"
+    ],
+    "scope": {
+      "fixture": {
+        "set": [
+          "no_limit"
+        ]
+      }
+    },
+    "oracle": {
+      "kind": "none",
+      "revision": "tests.test_aerospace_station_keeping_impulses.LimitedCorrectionTests::test_without_limits_it_is_the_band_of_least_fuel"
+    },
+    "x_oracle": "specification"
+  },
+  {
+    "claim_id": "uncertis.limited_correction_rate#small_limits",
+    "kind": "independent_numerical_test",
+    "cases": [
+      "tests.test_aerospace_station_keeping_impulses.LimitedCorrectionTests::test_small_limits"
+    ],
+    "scope": {
+      "fixture": {
+        "set": [
+          "small_limits"
+        ]
+      }
+    },
+    "oracle": {
+      "kind": "hand_derivation",
+      "revision": "tests.test_aerospace_station_keeping_impulses.LimitedCorrectionTests::test_small_limits"
+    }
+  },
+  {
+    "claim_id": "uncertis.limited_correction_rate#inequalities",
+    "kind": "formal_proof",
+    "cases": [
+      "science.ykn.test_space_formal::test_station_keeping_impulse_kernel_and_axioms"
+    ],
+    "scope": {
+      "fixture": {
+        "set": [
+          "real_numbers"
+        ]
+      }
+    },
+    "oracle": {
+      "kind": "formal_proof",
+      "revision": "Lean 4.33.1 with repository-pinned Mathlib v4.33.1"
+    }
+  },
+  {
+    "claim_id": "uncertis.limited_correction_rate#invalid_input_refused",
+    "kind": "code_test",
+    "cases": [
+      "tests.test_aerospace_station_keeping_impulses.LimitedCorrectionTests::test_arguments"
+    ],
+    "scope": {
+      "fixture": {
+        "set": [
+          "invalid_inputs"
+        ]
+      }
+    },
+    "oracle": {
+      "kind": "none",
+      "revision": "tests.test_aerospace_station_keeping_impulses.LimitedCorrectionTests::test_arguments"
+    },
+    "x_oracle": "specification"
   }
 ]

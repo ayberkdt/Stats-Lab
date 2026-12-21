@@ -14,6 +14,20 @@ evaluations of a model it does not own. Each records in its decision record whic
 sources were opened and which were confirmed bibliographically only, with
 the mathematics re-derived.
 
+### Added (checked certificates and large impulses, ADR-0611)
+
+- `engineering.aerospace.station_keeping_certificate` (experimental): checks proposed lower
+  and upper bounds of the fuel along a periodic orbit in rational arithmetic
+  (`enclose_scaled_orbit`, `certified_fuel_floor`, `certified_fuel_ceiling`) and gives the
+  bound for a finite mission (`finite_time_fuel_floor`). For twelve cases on six orbits the
+  bounds differ by 0.5 to 4.1 %.
+- `engineering.aerospace.station_keeping_impulses.limited_correction_rate` (experimental):
+  the best rule with a smallest impulse or a fixed cost of each correction.
+- Lean proofs of the algebra (`StationKeepingCertificate.lean`, `StationKeepingImpulse.lean`).
+- `docs/research/certified-fuel-floor/`: proofs, audits of assumptions and literature, a
+  comparison with regulators and target points, and a report on what a journal paper still
+  lacks.
+
 ### Added (bounds of station-keeping fuel, ADR-0609 and ADR-0610)
 
 - `engineering.aerospace.station_keeping_bounds` (experimental): a lower and an upper

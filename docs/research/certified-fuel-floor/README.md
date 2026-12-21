@@ -29,12 +29,13 @@ each theorem says what the claim says.
 Proved on paper, below: the use of Ito's formula, the deferral, the best price, the upper
 bound, the limits for fast and slow change.
 
-Certified by numbers: the lower bounds of the linear programme, up to rounding.
+Certified by numbers: lower and upper bounds for given coefficients, checked in rational arithmetic
+(stage 8).
 
 Numerical evidence only: the least fuel from the obstacle problem, all flights.
 
 Open conjecture: the least fuel does not fall if the same shape of `g` is stretched to a longer
-period. Twelve random shapes at five periods gave no counterexample.
+period. Seventy-two random shapes gave no counterexample (OPEN_CONJECTURES.md).
 
 Refuted: near the Moon, corrections in the best direction halve the fuel. They lose the ship.
 
@@ -275,12 +276,22 @@ halo orbits.
 
 ## Stage 8: operational limits
 
-Not started. A smallest impulse, a fixed cost per correction, a largest thrust, errors of
-execution, delays, correlated noise and an ephemeris model are open. With a fixed cost
-reflection is not the best rule; the problem becomes one of impulse control.
+ADR-0611 replaces the quick bounds by checked certificates, solves the problem with a smallest
+impulse or a fixed cost for constant coefficients, and compares the rules with regulators, target
+points and a simple predictive controller. The documents:
 
-Of the comparison methods of the plan, target points, a linear quadratic regulator and model
-predictive control were not run. Steps in time were not refined for the flights.
+- [Proofs](PERIODIC_CONTROL_PROOFS.md) and [audit of results and assumptions](THEOREM_ASSUMPTION_AUDIT.md)
+- [Literature and novelty](LITERATURE_AND_NOVELTY_AUDIT.md)
+- [Certification protocol](CERTIFICATION_PROTOCOL.md)
+- [Operational limits](OPERATIONAL_CONTROL_THEORY.md)
+- [All six coordinates](FULL_STATE_TRACKING_ANALYSIS.md),
+  [comparison with other rules](BASELINE_COMPARISON_REPORT.md) and
+  [Monte Carlo runs](MONTE_CARLO_VALIDATION.md)
+- [Where the results fail](FAILURE_REGIMES.md) and [open questions](OPEN_CONJECTURES.md)
+- [Readiness for a journal paper](JGCD_READINESS_REPORT.md): not ready
+
+A largest thrust, delays, correlated noise, an ephemeris model and a refinement of the time step
+of the flights are open.
 
 ## A growing oscillation
 
@@ -292,4 +303,6 @@ bound.
 ## Reproduce
 
 `PYTHONPATH=src python benchmarks/station_keeping_bounds.py --output FILE` takes about a
-minute on six cores. Seeds are fixed. Lean: `formal/check.sh`.
+minute on six cores. Seeds are fixed. `station_keeping_certificates.py` takes three minutes on
+five processes, `station_keeping_impulses.py` and `station_keeping_baselines.py` have the runs of
+stage 8, and `figures/make_figures.py` the figures. Lean: `formal/check.sh`.

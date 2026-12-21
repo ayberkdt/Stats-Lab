@@ -76,6 +76,15 @@ UNREGISTERED_DATA_FILES: dict[str, str] = {
     "benchmarks/results/real_conjunction_timing.json": (
         "study record; no test uses it as an expected value"
     ),
+    "benchmarks/results/station_keeping_baselines.json": (
+        "study record; no test uses it as an expected value"
+    ),
+    "benchmarks/results/station_keeping_certificates.json": (
+        "study record; no test uses it as an expected value"
+    ),
+    "benchmarks/results/station_keeping_impulses.json": (
+        "study record; no test uses it as an expected value"
+    ),
     "benchmarks/results/station_keeping_bounds.json": (
         "study record; no test uses it as an expected value"
     ),

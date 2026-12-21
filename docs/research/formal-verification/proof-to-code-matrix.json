@@ -3,21 +3,21 @@
   "command": "python tools/build_proof_matrix.py --write",
   "sha256_note": "SHA-256 of the Lean file with LF line endings",
   "summary": {
-    "records": 123,
+    "records": 128,
     "by_relation": {
       "same formula evaluated in floating point": 31,
-      "algebraic identity behind the implementation": 53,
+      "algebraic identity behind the implementation": 58,
       "property of the stored constants": 4,
       "bound used in documentation only": 7,
       "no consumer": 28
     },
     "by_gap": {
-      "real arithmetic, not floating point": 120,
+      "real arithmetic, not floating point": 125,
       "approximation or truncation not covered": 16,
       "algorithm convergence not covered": 3,
       "model validity not covered": 27,
       "hypothesis not checked at run time": 8,
-      "statement narrower than the documented claim": 24,
+      "statement narrower than the documented claim": 29,
       "none identified": 2
     },
     "without_independent_test": 37,
@@ -233,10 +233,20 @@
       "lean_has_sorry_or_admit": false,
       "records": 4
     },
+    "formal/StatsLabFormal/StationKeepingCertificate.lean": {
+      "sha256": "f03b524a444a1d6a715d63c098f176d2c52e89ed6014713820d8cc18902bbbce",
+      "lean_has_sorry_or_admit": false,
+      "records": 3
+    },
     "formal/StatsLabFormal/StationKeepingFloor.lean": {
       "sha256": "0e8647470e61fbd9e5d61f883c7b825f2132c9fde1c20783477ef6fee81ea251",
       "lean_has_sorry_or_admit": false,
       "records": 4
+    },
+    "formal/StatsLabFormal/StationKeepingImpulse.lean": {
+      "sha256": "cf86b7e380a9da238ae6ad9519da0fc67d2623f512afdc320958ef6843a55407",
+      "lean_has_sorry_or_admit": false,
+      "records": 2
     },
     "formal/StatsLabFormal/StationKeepingOrbit.lean": {
       "sha256": "9b10a0f4ba6ad3101e738285cd4958d1a5f289c949ca636baaa25b07f7224d72",
@@ -3933,6 +3943,134 @@
       "not_in_axiom_audit": []
     },
     {
+      "theorem": "StatsLab.StationKeepingCertificate.long_run",
+      "also": [
+        "StatsLab.StationKeepingCertificate.push_le",
+        "StatsLab.StationKeepingCertificate.floor_of_balance",
+        "StatsLab.StationKeepingCertificate.ceiling_of_balance"
+      ],
+      "lean_file": "formal/StatsLabFormal/StationKeepingCertificate.lean",
+      "lean_sha256": "f03b524a444a1d6a715d63c098f176d2c52e89ed6014713820d8cc18902bbbce",
+      "lean_has_sorry_or_admit": false,
+      "claim": "If fuel and final cost together are at least a rate times the duration, and the final cost grows slower than time, the fuel per time is at least the rate in the limit.",
+      "hypotheses": [
+        "the final cost over time tends to zero"
+      ],
+      "adr": [
+        "ADR-0611"
+      ],
+      "equation": "EQ-AERO-SKCERT-001",
+      "consumer": {
+        "file": "src/uncertis/engineering/aerospace/station_keeping_certificate.py",
+        "name": "certified_fuel_floor"
+      },
+      "relation": "algebraic identity behind the implementation",
+      "tests": [
+        {
+          "file": "tests/test_aerospace_station_keeping_certificate.py",
+          "name": "CertificateTests.test_bounds_enclose_the_known_least_fuel"
+        }
+      ],
+      "gap": [
+        "real arithmetic, not floating point",
+        "statement narrower than the documented claim"
+      ],
+      "note": "Ito's formula, which turns the inequality into a bound of the fuel, is not in the file.",
+      "listed_in_axiom_audit": [
+        "StatsLab.StationKeepingCertificate.long_run",
+        "StatsLab.StationKeepingCertificate.push_le",
+        "StatsLab.StationKeepingCertificate.floor_of_balance",
+        "StatsLab.StationKeepingCertificate.ceiling_of_balance"
+      ],
+      "not_in_axiom_audit": []
+    },
+    {
+      "theorem": "StatsLab.StationKeepingCertificate.bernstein_three",
+      "also": [
+        "StatsLab.StationKeepingCertificate.bernstein_two",
+        "StatsLab.StationKeepingCertificate.interval_gain"
+      ],
+      "lean_file": "formal/StatsLabFormal/StationKeepingCertificate.lean",
+      "lean_sha256": "f03b524a444a1d6a715d63c098f176d2c52e89ed6014713820d8cc18902bbbce",
+      "lean_has_sorry_or_admit": false,
+      "claim": "A cubic in Bernstein form is at least its smallest coefficient on the unit interval.",
+      "hypotheses": [
+        "the place lies between zero and one"
+      ],
+      "adr": [
+        "ADR-0611"
+      ],
+      "equation": "EQ-AERO-SKCERT-001",
+      "consumer": {
+        "file": "src/uncertis/engineering/aerospace/station_keeping_certificate.py",
+        "name": "certified_fuel_floor"
+      },
+      "relation": "algebraic identity behind the implementation",
+      "tests": [
+        {
+          "file": "tests/test_aerospace_station_keeping_certificate.py",
+          "name": "CertificateTests.test_a_peak_between_two_times_is_seen"
+        }
+      ],
+      "gap": [
+        "real arithmetic, not floating point",
+        "statement narrower than the documented claim"
+      ],
+      "note": null,
+      "listed_in_axiom_audit": [
+        "StatsLab.StationKeepingCertificate.bernstein_three",
+        "StatsLab.StationKeepingCertificate.bernstein_two",
+        "StatsLab.StationKeepingCertificate.interval_gain"
+      ],
+      "not_in_axiom_audit": []
+    },
+    {
+      "theorem": "StatsLab.StationKeepingCertificate.final_price",
+      "also": [
+        "StatsLab.StationKeepingCertificate.wait_same",
+        "StatsLab.StationKeepingCertificate.wait_error",
+        "StatsLab.StationKeepingCertificate.noise_convex",
+        "StatsLab.StationKeepingCertificate.two_modes",
+        "StatsLab.StationKeepingCertificate.two_modes_across"
+      ],
+      "lean_file": "formal/StatsLabFormal/StationKeepingCertificate.lean",
+      "lean_sha256": "f03b524a444a1d6a715d63c098f176d2c52e89ed6014713820d8cc18902bbbce",
+      "lean_has_sorry_or_admit": false,
+      "claim": "A cost function whose slope is at most the price is at most the price times the size of the deviation.",
+      "hypotheses": [
+        "the slope is bounded by the price"
+      ],
+      "adr": [
+        "ADR-0611"
+      ],
+      "equation": "EQ-AERO-SKCERT-002",
+      "consumer": {
+        "file": "src/uncertis/engineering/aerospace/station_keeping_certificate.py",
+        "name": "finite_time_fuel_floor"
+      },
+      "relation": "algebraic identity behind the implementation",
+      "tests": [
+        {
+          "file": "tests/test_aerospace_station_keeping_certificate.py",
+          "name": "FiniteTimeTests.test_simulated_missions_stay_above"
+        }
+      ],
+      "gap": [
+        "real arithmetic, not floating point",
+        "statement narrower than the documented claim"
+      ],
+      "note": "Ito's formula, which turns the inequality into a bound of the fuel, is not in the file.",
+      "listed_in_axiom_audit": [
+        "StatsLab.StationKeepingCertificate.final_price",
+        "StatsLab.StationKeepingCertificate.wait_same",
+        "StatsLab.StationKeepingCertificate.wait_error",
+        "StatsLab.StationKeepingCertificate.noise_convex",
+        "StatsLab.StationKeepingCertificate.two_modes",
+        "StatsLab.StationKeepingCertificate.two_modes_across"
+      ],
+      "not_in_axiom_audit": []
+    },
+    {
       "theorem": "StatsLab.StationKeepingFloor.slope_generator",
       "also": [
         "StatsLab.StationKeepingFloor.exists_edge",
@@ -4085,6 +4223,99 @@
       "note": null,
       "listed_in_axiom_audit": [
         "StatsLab.StationKeepingFloor.velocity_of_mode"
+      ],
+      "not_in_axiom_audit": []
+    },
+    {
+      "theorem": "StatsLab.StationKeepingImpulse.window_least",
+      "also": [
+        "StatsLab.StationKeepingImpulse.continuous_dawson",
+        "StatsLab.StationKeepingImpulse.dawson_mono",
+        "StatsLab.StationKeepingImpulse.dawson_anti",
+        "StatsLab.StationKeepingImpulse.integral_nonpos_of",
+        "StatsLab.StationKeepingImpulse.level",
+        "StatsLab.StationKeepingImpulse.most_above",
+        "StatsLab.StationKeepingImpulse.trial_gain",
+        "StatsLab.StationKeepingImpulse.outer_gain"
+      ],
+      "lean_file": "formal/StatsLabFormal/StationKeepingImpulse.lean",
+      "lean_sha256": "cf86b7e380a9da238ae6ad9519da0fc67d2623f512afdc320958ef6843a55407",
+      "lean_has_sorry_or_admit": false,
+      "claim": "Among windows at least as wide as the smallest impulse the one with equal Dawson values at both ends has the most gain.",
+      "hypotheses": [
+        "2 beta D(beta) = 1",
+        "D(a) = D(a + m)",
+        "the correction is at least m"
+      ],
+      "adr": [
+        "ADR-0611"
+      ],
+      "equation": "EQ-AERO-SKIMP-001",
+      "consumer": {
+        "file": "src/uncertis/engineering/aerospace/station_keeping_impulses.py",
+        "name": "limited_correction_rate"
+      },
+      "relation": "algebraic identity behind the implementation",
+      "tests": [
+        {
+          "file": "tests/test_aerospace_station_keeping_impulses.py",
+          "name": "LimitedCorrectionTests.test_other_windows_cost_more"
+        }
+      ],
+      "gap": [
+        "real arithmetic, not floating point",
+        "statement narrower than the documented claim"
+      ],
+      "note": "Ito's formula, which turns the inequality into a bound of the fuel, is not in the file.",
+      "listed_in_axiom_audit": [
+        "StatsLab.StationKeepingImpulse.window_least",
+        "StatsLab.StationKeepingImpulse.continuous_dawson",
+        "StatsLab.StationKeepingImpulse.dawson_mono",
+        "StatsLab.StationKeepingImpulse.dawson_anti",
+        "StatsLab.StationKeepingImpulse.integral_nonpos_of",
+        "StatsLab.StationKeepingImpulse.level",
+        "StatsLab.StationKeepingImpulse.most_above",
+        "StatsLab.StationKeepingImpulse.trial_gain",
+        "StatsLab.StationKeepingImpulse.outer_gain"
+      ],
+      "not_in_axiom_audit": []
+    },
+    {
+      "theorem": "StatsLab.StationKeepingImpulse.fixed_least",
+      "also": [
+        "StatsLab.StationKeepingImpulse.share"
+      ],
+      "lean_file": "formal/StatsLabFormal/StationKeepingImpulse.lean",
+      "lean_sha256": "cf86b7e380a9da238ae6ad9519da0fc67d2623f512afdc320958ef6843a55407",
+      "lean_has_sorry_or_admit": false,
+      "claim": "With a fixed cost no jump lowers the cost function by more than it costs if the window has equal Dawson values at both ends.",
+      "hypotheses": [
+        "2 beta D(beta) = 1",
+        "the area above the level pays the fixed cost"
+      ],
+      "adr": [
+        "ADR-0611"
+      ],
+      "equation": "EQ-AERO-SKIMP-001",
+      "consumer": {
+        "file": "src/uncertis/engineering/aerospace/station_keeping_impulses.py",
+        "name": "limited_correction_rate"
+      },
+      "relation": "algebraic identity behind the implementation",
+      "tests": [
+        {
+          "file": "tests/test_aerospace_station_keeping_impulses.py",
+          "name": "LimitedCorrectionTests.test_dynamic_programme_over_all_rules"
+        }
+      ],
+      "gap": [
+        "real arithmetic, not floating point",
+        "statement narrower than the documented claim"
+      ],
+      "note": "Ito's formula, which turns the inequality into a bound of the fuel, is not in the file.",
+      "listed_in_axiom_audit": [
+        "StatsLab.StationKeepingImpulse.fixed_least",
+        "StatsLab.StationKeepingImpulse.share"
       ],
       "not_in_axiom_audit": []
     },

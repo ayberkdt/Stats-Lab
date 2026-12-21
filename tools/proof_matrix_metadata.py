@@ -206,6 +206,13 @@ SKBOUND = SRC + "engineering/aerospace/station_keeping_bounds.py"
 SKBOUND_ORBIT = _c(SKBOUND, "orbit_correction_bounds")
 SKBOUND_ACCURACY = _c(SKBOUND, "accurate_correction_rate")
 SKBOUND_SPIRAL = _c(SKBOUND, "spiral_correction_rate")
+SKCERT = SRC + "engineering/aerospace/station_keeping_certificate.py"
+SKCERT_FLOOR = _c(SKCERT, "certified_fuel_floor")
+SKCERT_FINITE = _c(SKCERT, "finite_time_fuel_floor")
+SKIMP_RULE = _c(
+    SRC + "engineering/aerospace/station_keeping_impulses.py",
+    "limited_correction_rate",
+)
 SKFLOOR = SRC + "engineering/aerospace/station_keeping_floor.py"
 SKFLOOR_ERROR = _c(SKFLOOR, "unstable_deviation_error")
 SKFLOOR_RATE = _c(SKFLOOR, "least_correction_rate")
@@ -460,6 +467,26 @@ T_SKBOUND_ACCURACY = _c(
 T_SKBOUND_SPIRAL = _c(
     T + "test_aerospace_station_keeping_bounds.py",
     "SpiralTests.test_certificate",
+)
+T_SKCERT_KNOWN = _c(
+    T + "test_aerospace_station_keeping_certificate.py",
+    "CertificateTests.test_bounds_enclose_the_known_least_fuel",
+)
+T_SKCERT_PEAK = _c(
+    T + "test_aerospace_station_keeping_certificate.py",
+    "CertificateTests.test_a_peak_between_two_times_is_seen",
+)
+T_SKCERT_FINITE = _c(
+    T + "test_aerospace_station_keeping_certificate.py",
+    "FiniteTimeTests.test_simulated_missions_stay_above",
+)
+T_SKIMP_WINDOW = _c(
+    T + "test_aerospace_station_keeping_impulses.py",
+    "LimitedCorrectionTests.test_other_windows_cost_more",
+)
+T_SKIMP_PROGRAMME = _c(
+    T + "test_aerospace_station_keeping_impulses.py",
+    "LimitedCorrectionTests.test_dynamic_programme_over_all_rules",
 )
 T_SKFLOOR_BEST = _c(
     T + "test_aerospace_station_keeping_floor.py",
@@ -1971,6 +1998,123 @@ RECORDS: list[dict[str, Any]] = [
             "StatsLab.StationKeepingSpiral.radial_generator",
             "StatsLab.StationKeepingSpiral.slope_edge",
             "StatsLab.StationKeepingSpiral.outside_ge",
+        ],
+        note="Ito's formula, which turns the inequality into a bound of the fuel, is "
+        "not in the file.",
+    ),
+    # StationKeepingCertificate, StationKeepingImpulse --------------------------------
+    _r(
+        "StatsLab.StationKeepingCertificate.long_run",
+        "StationKeepingCertificate.lean",
+        "If fuel and final cost together are at least a rate times the "
+        "duration, and the final cost grows slower than time, the fuel per "
+        "time is at least the rate in the limit.",
+        [
+            "the final cost over time tends to zero",
+        ],
+        [611],
+        SKCERT_FLOOR,
+        ALGEBRA,
+        [REAL, NARROW],
+        equation="EQ-AERO-SKCERT-001",
+        tests=[T_SKCERT_KNOWN],
+        also=[
+            "StatsLab.StationKeepingCertificate.push_le",
+            "StatsLab.StationKeepingCertificate.floor_of_balance",
+            "StatsLab.StationKeepingCertificate.ceiling_of_balance",
+        ],
+        note="Ito's formula, which turns the inequality into a bound of the fuel, is "
+        "not in the file.",
+    ),
+    _r(
+        "StatsLab.StationKeepingCertificate.bernstein_three",
+        "StationKeepingCertificate.lean",
+        "A cubic in Bernstein form is at least its smallest coefficient on "
+        "the unit interval.",
+        [
+            "the place lies between zero and one",
+        ],
+        [611],
+        SKCERT_FLOOR,
+        ALGEBRA,
+        [REAL, NARROW],
+        equation="EQ-AERO-SKCERT-001",
+        tests=[T_SKCERT_PEAK],
+        also=[
+            "StatsLab.StationKeepingCertificate.bernstein_two",
+            "StatsLab.StationKeepingCertificate.interval_gain",
+        ],
+    ),
+    _r(
+        "StatsLab.StationKeepingCertificate.final_price",
+        "StationKeepingCertificate.lean",
+        "A cost function whose slope is at most the price is at most the "
+        "price times the size of the deviation.",
+        [
+            "the slope is bounded by the price",
+        ],
+        [611],
+        SKCERT_FINITE,
+        ALGEBRA,
+        [REAL, NARROW],
+        equation="EQ-AERO-SKCERT-002",
+        tests=[T_SKCERT_FINITE],
+        also=[
+            "StatsLab.StationKeepingCertificate.wait_same",
+            "StatsLab.StationKeepingCertificate.wait_error",
+            "StatsLab.StationKeepingCertificate.noise_convex",
+            "StatsLab.StationKeepingCertificate.two_modes",
+            "StatsLab.StationKeepingCertificate.two_modes_across",
+        ],
+        note="Ito's formula, which turns the inequality into a bound of the fuel, is "
+        "not in the file.",
+    ),
+    _r(
+        "StatsLab.StationKeepingImpulse.window_least",
+        "StationKeepingImpulse.lean",
+        "Among windows at least as wide as the smallest impulse the one with "
+        "equal Dawson values at both ends has the most gain.",
+        [
+            "2 beta D(beta) = 1",
+            "D(a) = D(a + m)",
+            "the correction is at least m",
+        ],
+        [611],
+        SKIMP_RULE,
+        ALGEBRA,
+        [REAL, NARROW],
+        equation="EQ-AERO-SKIMP-001",
+        tests=[T_SKIMP_WINDOW],
+        also=[
+            "StatsLab.StationKeepingImpulse.continuous_dawson",
+            "StatsLab.StationKeepingImpulse.dawson_mono",
+            "StatsLab.StationKeepingImpulse.dawson_anti",
+            "StatsLab.StationKeepingImpulse.integral_nonpos_of",
+            "StatsLab.StationKeepingImpulse.level",
+            "StatsLab.StationKeepingImpulse.most_above",
+            "StatsLab.StationKeepingImpulse.trial_gain",
+            "StatsLab.StationKeepingImpulse.outer_gain",
+        ],
+        note="Ito's formula, which turns the inequality into a bound of the fuel, is "
+        "not in the file.",
+    ),
+    _r(
+        "StatsLab.StationKeepingImpulse.fixed_least",
+        "StationKeepingImpulse.lean",
+        "With a fixed cost no jump lowers the cost function by more than it "
+        "costs if the window has equal Dawson values at both ends.",
+        [
+            "2 beta D(beta) = 1",
+            "the area above the level pays the fixed cost",
+        ],
+        [611],
+        SKIMP_RULE,
+        ALGEBRA,
+        [REAL, NARROW],
+        equation="EQ-AERO-SKIMP-001",
+        tests=[T_SKIMP_PROGRAMME],
+        also=[
+            "StatsLab.StationKeepingImpulse.share",
         ],
         note="Ito's formula, which turns the inequality into a bound of the fuel, is "
         "not in the file.",

@@ -79,7 +79,11 @@ validated against any specific engine, and their cases are synthetic.
 ``station_keeping_floor``
     the least fuel that holds an unstable point with noisy navigation.
 ``station_keeping_bounds``
-    bounds of that fuel along an orbit, for a given accuracy and for a spiral.
+    bounds of that fuel along an orbit, for a given accuracy and for a spiral;
+``station_keeping_certificate``
+    checked bounds along an orbit that cover all errors of computation;
+``station_keeping_impulses``
+    the least fuel if impulses have a smallest size or a fixed cost.
 
 Main entry points:
     ``liquid_engine_model``, ``solid_motor_model``,
@@ -520,6 +524,13 @@ from uncertis.engineering.aerospace.station_keeping_bounds import (
     orbit_correction_bounds,
     spiral_correction_rate,
 )
+from uncertis.engineering.aerospace.station_keeping_certificate import (
+    ScaledOrbit,
+    certified_fuel_ceiling,
+    certified_fuel_floor,
+    enclose_scaled_orbit,
+    finite_time_fuel_floor,
+)
 from uncertis.engineering.aerospace.station_keeping_floor import (
     CorrectionBand,
     CorrectionSchedule,
@@ -527,6 +538,10 @@ from uncertis.engineering.aerospace.station_keeping_floor import (
     least_correction_rate,
     scheduled_correction_rate,
     unstable_deviation_error,
+)
+from uncertis.engineering.aerospace.station_keeping_impulses import (
+    ImpulseRule,
+    limited_correction_rate,
 )
 from uncertis.engineering.aerospace.turbopump import (
     DEMONSTRATION_VAPOUR_MODEL,
@@ -949,6 +964,13 @@ __all__ = [
     "CorrectionBand",
     "CorrectionSchedule",
     "OrbitCorrectionBounds",
+    "ScaledOrbit",
+    "certified_fuel_ceiling",
+    "certified_fuel_floor",
+    "enclose_scaled_orbit",
+    "finite_time_fuel_floor",
+    "ImpulseRule",
+    "limited_correction_rate",
     "accurate_correction_rate",
     "orbit_correction_bounds",
     "spiral_correction_rate",

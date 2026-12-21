@@ -34449,6 +34449,33 @@ Inputs `theta = (h_b, gamma_b, V_b, s_h, rho_pop, s_T[mat], s_L[mat], s_eps[mat]
 - Code: `engineering.aerospace.station_keeping_bounds.spiral_correction_rate`.
 - Source: derived in ADR-0610; the inequalities are proved in Lean (`radial_generator`, `slope_le`, `outside_ge`).
 
+### EQ-AERO-SKCERT-001 — Checked bounds of the fuel along a periodic orbit
+
+`F(T, x) = int_0^|x| q(T, y) dy`; floor: `|q| <= p` and `F_T + a x q + (r / 2) q_x >= rho(T)` give `f >= (1 / P) int rho dT`; ceiling: the reverse inequality inside a band and `q >= p` where the rule corrects
+
+- Domain: `T` the clock of [EQ-AERO-SKBOUND-001] with the length `P` in time of a period, `x` the scaled deviation, `p = sqrt(2 h) / C` its price; drift `a` and noise `r` between given ends, one for exact coefficients; `F` even in `x` and periodic in `T`; rules with `E|z_T| / T -> 0`.
+- Meaning: `q` is piecewise quadratic in `T` and `x`, so the inequalities are signs of polynomials, checked by their Bernstein coefficients in rational arithmetic. The search for `q` need not be trusted.
+- Code: `engineering.aerospace.station_keeping_certificate.certified_fuel_floor`, `certified_fuel_ceiling`, `enclose_scaled_orbit`.
+- Source: derived in ADR-0611; the algebra is proved in Lean (`push_le`, `floor_of_balance`, `ceiling_of_balance`, `long_run`, `bernstein_two`, `bernstein_three`, `interval_gain`), the step by Ito's formula is a written argument. A dual feasible point of the linear programme of singular control [REF-KURTZ-STOCKBRIDGE-2017], here for periodic coefficients.
+
+### EQ-AERO-SKCERT-002 — Least fuel of a mission of finite length
+
+`E U >= n P f - p_0 E|x_end|`
+
+- Domain: `n` periods from a start without deviation, `f` a floor of [EQ-AERO-SKCERT-001], `p_0` the price at the start of the period, `x_end` the scaled deviation at the end.
+- Meaning: a rule can save at most the velocity change that would remove what it leaves.
+- Code: `engineering.aerospace.station_keeping_certificate.finite_time_fuel_floor`.
+- Source: derived in ADR-0611; Lean (`floor_of_balance`, `final_price`).
+
+### EQ-AERO-SKIMP-001 — Best corrections with a smallest size or a fixed cost
+
+`J = (B - a + k) / (2 int_a^B D(x) dx)`, `D(a) = D(B)`; smallest impulse `m`: `B - a = m`, `k = 0`; fixed cost `k`: `J = 1 / (2 D(a))`
+
+- Domain: constant coefficients in scaled units, `D` the Dawson function, impulses `m / u` and costs `k / u` in units of `u = s / (sqrt(l) c)`, cost per growth time `1 / l`; with both limits the wider of the two windows.
+- Meaning: wait for the trigger `B`, correct to the target `a > 0`. The denominator is the mean time between corrections. For small limits the cost exceeds the floor of [EQ-AERO-SKFLOOR-002] by the factors `1 + m^2 / 12` and `1 + (3 k / 4)^(2/3)`.
+- Code: `engineering.aerospace.station_keeping_impulses.limited_correction_rate`.
+- Source: derived in ADR-0611; the inequalities are proved in Lean (`level`, `most_above`, `window_least`, `fixed_least`, `outer_gain`). Trigger and target are the known form of the best impulse control with a fixed cost; the window for a smallest impulse was not found in the sources read (literature verification incomplete).
+
 ## Observation models and covariance protocols (ADR-0146)
 
 ### EQ-MEAS-OBS-001 — Low-rank-plus-diagonal covariance, product and diagonal

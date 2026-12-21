@@ -32,24 +32,24 @@ matrix stale until it is regenerated.
 
 ## Summary
 
-123 rows over 44 Lean files. 37 rows list no independent test (9 of them have a consumer).
+128 rows over 46 Lean files. 37 rows list no independent test (9 of them have a consumer).
 
 | Relation | Rows |
 |---|---|
 | same formula evaluated in floating point | 31 |
-| algebraic identity behind the implementation | 53 |
+| algebraic identity behind the implementation | 58 |
 | property of the stored constants | 4 |
 | bound used in documentation only | 7 |
 | no consumer | 28 |
 
 | Gap | Rows |
 |---|---|
-| real arithmetic, not floating point | 120 |
+| real arithmetic, not floating point | 125 |
 | approximation or truncation not covered | 16 |
 | algorithm convergence not covered | 3 |
 | model validity not covered | 27 |
 | hypothesis not checked at run time | 8 |
-| statement narrower than the documented claim | 24 |
+| statement narrower than the documented claim | 29 |
 | none identified | 2 |
 
 | Lean file | Rows | `sorry` or `admit` outside comments |
@@ -88,7 +88,9 @@ matrix stale until it is regenerated.
 | `SmaGradient.lean` | 1 | no |
 | `SparseRecovery.lean` | 2 | no |
 | `StationKeeping.lean` | 4 | no |
+| `StationKeepingCertificate.lean` | 3 | no |
 | `StationKeepingFloor.lean` | 4 | no |
+| `StationKeepingImpulse.lean` | 2 | no |
 | `StationKeepingOrbit.lean` | 3 | no |
 | `StationKeepingPareto.lean` | 1 | no |
 | `StationKeepingSpiral.lean` | 1 | no |
@@ -365,6 +367,14 @@ matrix stale until it is regenerated.
 | `StationKeeping.window`<br>`StationKeeping.one_efold_regret`<br>`StationKeeping.exec_shortens`<br>(in axiom audit: 3 of 3)<br>ADR-0601 | The best interval lies in [0.79, 1.11] e-folding times for every noise mixture, and one e-folding time costs at most 4 % more in the square. | - -1 <= beta <= 1<br>- no proportional execution error | `optimal_correction_interval`<br>`src/uncertis/engineering/aerospace/correction_timing.py`<br>EQ-AERO-CORR-002<br>Relation: algebraic identity behind the implementation. | `test_aerospace_correction_timing.py::OptimalIntervalTests.test_window_and_two_percent_rule` | - real arithmetic, not floating point<br>- model validity not covered |
 | `StationKeeping.filtered_correction`<br>`StationKeeping.filtered_rate_floor`<br>(in axiom audit: 2 of 2)<br>ADR-0601 | With an optimal steady-state filter the mean-square correction is (2 s sinh u)^2, and the rate never falls below 2 s per e-folding time. | - p > 0 is a fixed point of the filter variance<br>- no forcing | `filtered_correction_rate`<br>`src/uncertis/engineering/aerospace/correction_timing.py`<br>EQ-AERO-CORR-003<br>Relation: same formula evaluated in floating point. | `test_aerospace_correction_timing.py::FilteredRateTests.test_matches_iterated_filter_variance` | - real arithmetic, not floating point<br>- model validity not covered |
 
+## StationKeepingCertificate.lean
+
+| Theorem | Claim | Hypotheses | Consumer | Tests | Gaps |
+|---|---|---|---|---|---|
+| `StationKeepingCertificate.long_run`<br>`StationKeepingCertificate.push_le`<br>`StationKeepingCertificate.floor_of_balance`<br>`StationKeepingCertificate.ceiling_of_balance`<br>(in axiom audit: 4 of 4)<br>ADR-0611 | If fuel and final cost together are at least a rate times the duration, and the final cost grows slower than time, the fuel per time is at least the rate in the limit.<br><br>Note: Ito's formula, which turns the inequality into a bound of the fuel, is not in the file. | - the final cost over time tends to zero | `certified_fuel_floor`<br>`src/uncertis/engineering/aerospace/station_keeping_certificate.py`<br>EQ-AERO-SKCERT-001<br>Relation: algebraic identity behind the implementation. | `test_aerospace_station_keeping_certificate.py::CertificateTests.test_bounds_enclose_the_known_least_fuel` | - real arithmetic, not floating point<br>- statement narrower than the documented claim |
+| `StationKeepingCertificate.bernstein_three`<br>`StationKeepingCertificate.bernstein_two`<br>`StationKeepingCertificate.interval_gain`<br>(in axiom audit: 3 of 3)<br>ADR-0611 | A cubic in Bernstein form is at least its smallest coefficient on the unit interval. | - the place lies between zero and one | `certified_fuel_floor`<br>`src/uncertis/engineering/aerospace/station_keeping_certificate.py`<br>EQ-AERO-SKCERT-001<br>Relation: algebraic identity behind the implementation. | `test_aerospace_station_keeping_certificate.py::CertificateTests.test_a_peak_between_two_times_is_seen` | - real arithmetic, not floating point<br>- statement narrower than the documented claim |
+| `StationKeepingCertificate.final_price`<br>`StationKeepingCertificate.wait_same`<br>`StationKeepingCertificate.wait_error`<br>`StationKeepingCertificate.noise_convex`<br>`StationKeepingCertificate.two_modes`<br>`StationKeepingCertificate.two_modes_across`<br>(in axiom audit: 6 of 6)<br>ADR-0611 | A cost function whose slope is at most the price is at most the price times the size of the deviation.<br><br>Note: Ito's formula, which turns the inequality into a bound of the fuel, is not in the file. | - the slope is bounded by the price | `finite_time_fuel_floor`<br>`src/uncertis/engineering/aerospace/station_keeping_certificate.py`<br>EQ-AERO-SKCERT-002<br>Relation: algebraic identity behind the implementation. | `test_aerospace_station_keeping_certificate.py::FiniteTimeTests.test_simulated_missions_stay_above` | - real arithmetic, not floating point<br>- statement narrower than the documented claim |
+
 ## StationKeepingFloor.lean
 
 | Theorem | Claim | Hypotheses | Consumer | Tests | Gaps |
@@ -373,6 +383,13 @@ matrix stale until it is regenerated.
 | `StationKeepingFloor.band_ge`<br>`StationKeepingFloor.band_eq`<br>`StationKeepingFloor.dawson_lt`<br>(in axiom audit: 3 of 3)<br>ADR-0608 | Every other band has a larger value of 1 / (2 D(b)). | - b > 0<br>- b is not the best edge | `least_correction_rate`<br>`src/uncertis/engineering/aerospace/station_keeping_floor.py`<br>EQ-AERO-SKFLOOR-002<br>Relation: algebraic identity behind the implementation. | `test_aerospace_station_keeping_floor.py::CorrectionRateTests.test_no_band_beats_the_best_one` | - real arithmetic, not floating point |
 | `StationKeepingFloor.error_fixed`<br>`StationKeepingFloor.measured_fixed`<br>(in axiom audit: 2 of 2)<br>ADR-0608 | The variance equation of the best filter has no positive steady solution but the stated one. | - growth rate and information positive<br>- disturbance not negative | `unstable_deviation_error`<br>`src/uncertis/engineering/aerospace/station_keeping_floor.py`<br>EQ-AERO-SKFLOOR-001<br>Relation: algebraic identity behind the implementation. | `test_aerospace_station_keeping_floor.py::DeviationErrorTests.test_all_noises_satisfy_the_variance_equation` | - real arithmetic, not floating point |
 | `StationKeepingFloor.velocity_of_mode`<br>(in axiom audit: 1 of 1)<br>ADR-0608 | In a mode with a real growth rate the velocity is that rate times position. | - the state matrix has the blocks 0, I, H, G | `unstable_deviation_error`<br>`src/uncertis/engineering/aerospace/station_keeping_floor.py`<br>EQ-AERO-SKFLOOR-001<br>Relation: algebraic identity behind the implementation. | `test_aerospace_station_keeping_floor.py::DeviationErrorTests.test_velocity_counts_as_position_over_the_growth_rate` | - real arithmetic, not floating point |
+
+## StationKeepingImpulse.lean
+
+| Theorem | Claim | Hypotheses | Consumer | Tests | Gaps |
+|---|---|---|---|---|---|
+| `StationKeepingImpulse.window_least`<br>`StationKeepingImpulse.continuous_dawson`<br>`StationKeepingImpulse.dawson_mono`<br>`StationKeepingImpulse.dawson_anti`<br>`StationKeepingImpulse.integral_nonpos_of`<br>`StationKeepingImpulse.level`<br>`StationKeepingImpulse.most_above`<br>`StationKeepingImpulse.trial_gain`<br>`StationKeepingImpulse.outer_gain`<br>(in axiom audit: 9 of 9)<br>ADR-0611 | Among windows at least as wide as the smallest impulse the one with equal Dawson values at both ends has the most gain.<br><br>Note: Ito's formula, which turns the inequality into a bound of the fuel, is not in the file. | - 2 beta D(beta) = 1<br>- D(a) = D(a + m)<br>- the correction is at least m | `limited_correction_rate`<br>`src/uncertis/engineering/aerospace/station_keeping_impulses.py`<br>EQ-AERO-SKIMP-001<br>Relation: algebraic identity behind the implementation. | `test_aerospace_station_keeping_impulses.py::LimitedCorrectionTests.test_other_windows_cost_more` | - real arithmetic, not floating point<br>- statement narrower than the documented claim |
+| `StationKeepingImpulse.fixed_least`<br>`StationKeepingImpulse.share`<br>(in axiom audit: 2 of 2)<br>ADR-0611 | With a fixed cost no jump lowers the cost function by more than it costs if the window has equal Dawson values at both ends.<br><br>Note: Ito's formula, which turns the inequality into a bound of the fuel, is not in the file. | - 2 beta D(beta) = 1<br>- the area above the level pays the fixed cost | `limited_correction_rate`<br>`src/uncertis/engineering/aerospace/station_keeping_impulses.py`<br>EQ-AERO-SKIMP-001<br>Relation: algebraic identity behind the implementation. | `test_aerospace_station_keeping_impulses.py::LimitedCorrectionTests.test_dynamic_programme_over_all_rules` | - real arithmetic, not floating point<br>- statement narrower than the documented claim |
 
 ## StationKeepingOrbit.lean
 

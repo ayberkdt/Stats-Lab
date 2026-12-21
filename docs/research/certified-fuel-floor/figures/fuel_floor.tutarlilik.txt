@@ -1,0 +1,3 @@
+set tutarlılığı (2 figür): 0 HATA · 1 UYARI · 0 BİLGİ · SET TUTARLI
+  [UYARI] cizim-alani-hizasi genel-cift: çizim alanının sol kenarı figürden figüre 8.1 pt oynuyor — fuel_accuracy 10.6 mm, operational_limits 7.8 mm
+          → alt alta duran figürlerde eksenler aynı hizada olsun: S.kenar(*S.kenar_oner()) ile sabit kenar, sonra figürleri yeniden üret  [06 T15: Wilke2019Ch21 §21.2 (paneller hizalı) — figürler arasına genişletme datawiz-secimi]
