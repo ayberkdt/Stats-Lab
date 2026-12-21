@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import sys
 from pathlib import Path
 from typing import Any
@@ -263,3 +264,15 @@ def test_missing_contract_is_reported(repo: FakeRepo) -> None:
     )
     assert missing == ["uncertis.unknown"]
     assert data["stamps"] == {}
+
+
+def test_registered_oracles_have_the_keys_that_the_recorder_accepts() -> None:
+    """A further key in ``oracle`` makes the evidence plugin refuse the test."""
+    path = Path(__file__).with_name("cases.json")
+    allowed = {"kind", "revision", "shared_dependencies"}
+    extra = [
+        record["claim_id"]
+        for record in json.loads(path.read_text("utf-8"))
+        if set(record["oracle"]) - allowed
+    ]
+    assert extra == []

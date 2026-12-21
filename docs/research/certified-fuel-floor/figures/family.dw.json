@@ -1,0 +1,168 @@
+{
+ "surum": 1,
+ "ad": "family",
+ "boyut_pt": [
+  510.2,
+  280.6
+ ],
+ "metin_kutusu_pt": [
+  4.5,
+  4.5,
+  504.0,
+  276.6
+ ],
+ "hedef": "genel-cift",
+ "ortam": "makale",
+ "boyut_mm": [
+  180.0,
+  99.0
+ ],
+ "yazi_tipleri": [
+  "Source Sans 3"
+ ],
+ "punto": {
+  "tik": [
+   8.1
+  ],
+  "eksen_adi": [
+   9.0
+  ],
+  "baslik": [],
+  "lejant": [],
+  "panel": [],
+  "metin": [
+   9.0
+  ]
+ },
+ "punto_tepe": {
+  "tik": 8.1,
+  "eksen_adi": 9.0,
+  "metin": 9.0
+ },
+ "panel_harfleri": [],
+ "eksenler": [
+  {
+   "konum_pt": [
+    17.8,
+    28.1,
+    505.7,
+    261.3
+   ],
+   "baslik": "",
+   "seriler": [
+    {
+     "etiket": "LQ rule, daily",
+     "tur": "cizgi",
+     "renk": "#919191",
+     "isaret": null,
+     "cizgi": "-",
+     "kalinlik": 1.2,
+     "isaret_boyu": null
+    },
+    {
+     "etiket": "floor of the growing mode",
+     "tur": "cizgi",
+     "renk": "#595959",
+     "isaret": "o",
+     "cizgi": "-",
+     "kalinlik": 1.2,
+     "isaret_boyu": 2.5
+    }
+   ],
+   "eksen_turu": "rectilinear",
+   "sabit_oran": false,
+   "x": {
+    "ham": "Closest approach to the Moon (km)",
+    "nicelik": "Closest approach to the Moon",
+    "birim": "km",
+    "bicim": "parantez",
+    "anahtar": "closestapproachtothemoon",
+    "harf": "karisik",
+    "olcek": "log",
+    "tarih": false,
+    "ters": false,
+    "sinir": [
+     2021.122757911701,
+     54127.5456500655
+    ],
+    "gorunur": true,
+    "kategorik": false,
+    "kategoriler": [],
+    "ondaliklar": [
+     0
+    ],
+    "ondalik_isareti": null,
+    "tikler": [
+     "5000",
+     "10000",
+     "20000",
+     "50000"
+    ],
+    "eksi": null,
+    "e_gosterimi": false,
+    "ofset": "",
+    "etiket_pt": [
+     195.9,
+     4.5,
+     327.6,
+     12.8
+    ]
+   },
+   "y": {
+    "ham": "Fuel (m/s per year)",
+    "nicelik": "Fuel",
+    "birim": "m/s per year",
+    "bicim": "parantez",
+    "anahtar": "fuel",
+    "harf": "tek",
+    "olcek": "log",
+    "tarih": false,
+    "ters": false,
+    "sinir": [
+     0.07148686706301925,
+     1.5257720255564617
+    ],
+    "gorunur": true,
+    "kategorik": false,
+    "kategoriler": [],
+    "ondaliklar": [
+     0,
+     1
+    ],
+    "ondalik_isareti": ".",
+    "tikler": [
+     "0.1",
+     "0.2",
+     "0.5",
+     "1"
+    ],
+    "eksi": null,
+    "e_gosterimi": false,
+    "ofset": "",
+    "etiket_pt": [
+     17.8,
+     268.3,
+     88.0,
+     276.6
+    ]
+   },
+   "lejant": [],
+   "dogrudan_etiket": [
+    "floor of the growing mode"
+   ],
+   "izgara": {
+    "x": true,
+    "y": true
+   },
+   "cerceve": [
+    "bottom",
+    "left"
+   ],
+   "alan": false,
+   "cerceve_kalinlik": 0.6,
+   "tik_yonu": 3,
+   "haritalar": []
+  }
+ ],
+ "renk_cubuklari": []
+}

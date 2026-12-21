@@ -32,28 +32,29 @@ matrix stale until it is regenerated.
 
 ## Summary
 
-91 rows over 33 Lean files. 36 rows list no independent test (9 of them have a consumer).
+132 rows over 47 Lean files. 37 rows list no independent test (9 of them have a consumer).
 
 | Relation | Rows |
 |---|---|
-| same formula evaluated in floating point | 25 |
-| algebraic identity behind the implementation | 28 |
+| same formula evaluated in floating point | 31 |
+| algebraic identity behind the implementation | 62 |
 | property of the stored constants | 4 |
 | bound used in documentation only | 7 |
-| no consumer | 27 |
+| no consumer | 28 |
 
 | Gap | Rows |
 |---|---|
-| real arithmetic, not floating point | 88 |
+| real arithmetic, not floating point | 129 |
 | approximation or truncation not covered | 16 |
 | algorithm convergence not covered | 3 |
-| model validity not covered | 22 |
+| model validity not covered | 27 |
 | hypothesis not checked at run time | 8 |
-| statement narrower than the documented claim | 12 |
+| statement narrower than the documented claim | 33 |
 | none identified | 2 |
 
 | Lean file | Rows | `sorry` or `admit` outside comments |
 |---|---|---|
+| `AvoidanceTiming.lean` | 3 | no |
 | `BettingConfidenceSequence.lean` | 3 | no |
 | `ChebotarevUncertainty.lean` | 4 | no |
 | `CubaturePlane.lean` | 4 | no |
@@ -61,14 +62,17 @@ matrix stale until it is regenerated.
 | `DiscMaximum.lean` | 2 | no |
 | `EValuesAndPPI.lean` | 4 | no |
 | `EntryBallistic.lean` | 4 | no |
+| `EquilibriumFrequencySum.lean` | 3 | no |
 | `GaussianLimitState.lean` | 5 | no |
 | `GaussianMoments.lean` | 4 | no |
 | `GumPropagation.lean` | 5 | no |
+| `HoverGain.lean` | 3 | no |
 | `ImportanceSampling.lean` | 3 | no |
 | `KalmanScalarRiccati.lean` | 3 | no |
 | `KalmanUpdate.lean` | 3 | no |
 | `KeplerIteration.lean` | 3 | no |
 | `MaterialsBounds.lean` | 2 | no |
+| `NonlinearMeasurement.lean` | 3 | no |
 | `OrbitMeanMotion.lean` | 3 | no |
 | `PositiveRuleD2.lean` | 1 | no |
 | `PositiveRuleD3.lean` | 1 | no |
@@ -83,10 +87,28 @@ matrix stale until it is regenerated.
 | `SamplingTrig.lean` | 2 | no |
 | `SmaGradient.lean` | 1 | no |
 | `SparseRecovery.lean` | 2 | no |
+| `StationKeeping.lean` | 4 | no |
+| `StationKeepingCertificate.lean` | 3 | no |
+| `StationKeepingFixes.lean` | 4 | no |
+| `StationKeepingFloor.lean` | 4 | no |
+| `StationKeepingImpulse.lean` | 2 | no |
+| `StationKeepingOrbit.lean` | 3 | no |
+| `StationKeepingPareto.lean` | 1 | no |
+| `StationKeepingSpiral.lean` | 1 | no |
 | `SuccessRun.lean` | 4 | no |
 | `TwoBodyConservation.lean` | 5 | no |
+| `VelocityHold.lean` | 4 | no |
+| `VelocityTargeting.lean` | 3 | no |
 | `VirialKepler.lean` | 1 | no |
 | `WishartExcess.lean` | 1 | no |
+
+## AvoidanceTiming.lean
+
+| Theorem | Claim | Hypotheses | Consumer | Tests | Gaps |
+|---|---|---|---|---|---|
+| `AvoidanceTiming.shortfall`<br>(in axiom audit: 1 of 1)<br>ADR-0603 | The missing distance D - \|x\|, integrated over \|x\| < D, is D^2.<br><br>Note: The code divides it by the displacement rate and the time left. | - D >= 0 | `avoidance_correction`<br>`src/uncertis/engineering/aerospace/avoidance_timing.py`<br>EQ-AERO-AVOID-001<br>Relation: algebraic identity behind the implementation. | `test_aerospace_avoidance_timing.py::ExpectedCorrectionTests.test_monte_carlo_of_a_uniform_miss_distance` | - real arithmetic, not floating point |
+| `AvoidanceTiming.best_time`<br>`AvoidanceTiming.std_tangent`<br>`AvoidanceTiming.best_time_margin`<br>`AvoidanceTiming.best_time_no_margin`<br>`AvoidanceTiming.best_time_tracking`<br>(in axiom audit: 5 of 5)<br>ADR-0603 | If the required distance lies above its tangent at t and the slope there is D / (2 t), no other time has a smaller expected cost D^2 / t.<br><br>Note: best_time_margin is the condition the code solves. The root search is not in Lean. | - t > 0<br>- D(t) >= 0<br>- D lies above its tangent at t | `avoidance_decision_time`<br>`src/uncertis/engineering/aerospace/avoidance_timing.py`<br>EQ-AERO-AVOID-002<br>Relation: algebraic identity behind the implementation. | `test_aerospace_avoidance_timing.py::DecisionTimeTests.test_no_time_on_a_grid_costs_less` | - real arithmetic, not floating point<br>- statement narrower than the documented claim |
+| `AvoidanceTiming.mistiming`<br>(in axiom audit: 1 of 1)<br>ADR-0603 | Acting at y times the best time costs (y + 1/y) / 2 times the minimum when the error grows in proportion to the time left. | - no margin<br>- no forcing | `avoidance_correction`<br>`src/uncertis/engineering/aerospace/avoidance_timing.py`<br>EQ-AERO-AVOID-002<br>Relation: algebraic identity behind the implementation. | `test_aerospace_avoidance_timing.py::DecisionTimeTests.test_wrong_time_costs_the_stated_factor` | - real arithmetic, not floating point |
 
 ## BettingConfidenceSequence.lean
 
@@ -147,6 +169,14 @@ matrix stale until it is regenerated.
 | `Entry.peakAltitude_sub`<br>(in axiom audit: 1 of 1)<br>ADR-0396 | Changing the ballistic coefficient from beta1 to beta2 moves the peak-deceleration altitude by H log(beta1/beta2).<br><br>Note: The listed test checks that the peak load does not depend on beta; no test found checks the altitude shift directly. | - H, s, rho0, beta1, beta2 positive | `AllenEggersEntry.peak_deceleration_altitude`<br>`src/uncertis/engineering/aerospace/entry.py`<br>EQ-AERO-ENTRY-004<br>Relation: same formula evaluated in floating point. | `test_aerospace_entry.py::ModelIdentityTests.test_peak_load_is_independent_of_the_ballistic_coefficient` | - real arithmetic, not floating point<br>- model validity not covered |
 | `Entry.heatFlux_peak`<br>`Entry.heatFlux_le`<br>`Entry.sqrt_mul_exp_le`<br>(in axiom audit: 2 of 3)<br>ADR-0396 | The Sutton-Graves heat flux is at most k V_E^3 e^(-1/2) sqrt(beta s/(3 H Rn)), attained H log 3 above the deceleration peak. | - k >= 0, Rn > 0, V_E >= 0 for the bound; rho0 > 0 for attainment<br>- H, beta, s positive | `AllenEggersEntry.peak_heat_flux`<br>`src/uncertis/engineering/aerospace/entry.py`<br>EQ-AERO-ENTRY-005<br>Relation: same formula evaluated in floating point. | `test_aerospace_entry.py::AllenEggersTests.test_peak_identities`<br>`test_aerospace_entry.py::AllenEggersTests.test_peaks_are_maxima_on_a_scan` | - real arithmetic, not floating point<br>- model validity not covered |
 
+## EquilibriumFrequencySum.lean
+
+| Theorem | Claim | Hypotheses | Consumer | Tests | Gaps |
+|---|---|---|---|---|---|
+| `EquilibriumFrequency.det_pencil`<br>`EquilibriumFrequency.trace_effective`<br>`EquilibriumFrequency.trace_cross_sq`<br>(in axiom audit: 3 of 3)<br>ADR-0600 | The characteristic determinant at a rotating equilibrium is a cubic in lambda^2 with the coefficients the code evaluates. | - H is symmetric<br>- the spin vector is constant | `rotating_equilibrium_modes`<br>`src/uncertis/engineering/aerospace/relative_equilibria.py`<br>EQ-AERO-RELEQ-001<br>Relation: same formula evaluated in floating point. | `test_aerospace_relative_equilibria.py::ModeTests.test_random_fields_solve_the_characteristic_equation` | - real arithmetic, not floating point |
+| `EquilibriumFrequency.freq_sq_sum`<br>`EquilibriumFrequency.freq_sq_sum_vacuum`<br>`EquilibriumFrequency.trace_companion_sq`<br>(in axiom audit: 3 of 3)<br>ADR-0600 | The three squared frequencies, real or complex, add up to 2 \|w\|^2 minus the trace of the force Jacobian.<br><br>Note: Poisson's equation, which turns the trace into the density, is not part of the Lean statement. | - the characteristic cubic factors into the three roots | `frequency_square_sum`<br>`src/uncertis/engineering/aerospace/relative_equilibria.py`<br>EQ-AERO-RELEQ-002<br>Relation: same formula evaluated in floating point. | `test_aerospace_relative_equilibria.py::SumRuleTests.test_bennu_published_periods_obey_the_sum_rule` | - real arithmetic, not floating point<br>- model validity not covered |
+| `EquilibriumFrequency.det_bound`<br>`EquilibriumFrequency.freq_sq_lt`<br>`EquilibriumFrequency.middle_bound`<br>(in axiom audit: 3 of 3)<br>ADR-0600 | At a stable equilibrium each squared frequency is below the sum S, their product is at most (S/3)^3 and their pair sum at most S^2/3. | - the three squared frequencies are positive | none<br>EQ-AERO-RELEQ-002<br>Relation: no consumer. | none | - real arithmetic, not floating point |
+
 ## GaussianLimitState.lean
 
 | Theorem | Claim | Hypotheses | Consumer | Tests | Gaps |
@@ -175,6 +205,14 @@ matrix stale until it is regenerated.
 | `Gum.variance_linear_uncorrelated`<br>`Gum.variance_linear_indep`<br>(in axiom audit: 2 of 2)<br>ADR-0474 | For uncorrelated (or independent) inputs the combined variance is the sum of c_i^2 u_i^2.<br><br>Note: The module trusts the caller that the inputs are uncorrelated and says so in its documentation. | - inputs square integrable<br>- pairwise zero covariance (or pairwise independence) | `UncertaintyBudget.root_sum_square`<br>`src/uncertis/uq/gum/budget.py`<br>EQ-UQ-BUDGET-004<br>Relation: same formula evaluated in floating point. | `test_uncertainty_budget.py::LawOfPropagationTests.test_linear_model_independent` | - real arithmetic, not floating point<br>- hypothesis not checked at run time |
 | `Gum.sqrt_variance_linear_le`<br>`Gum.covariance_sq_le`<br>`Gum.sqrt_variance_linear_full`<br>(in axiom audit: 3 of 3)<br>ADR-0474 | The combined standard uncertainty is at most the linear sum of \|c_i\| u_i, with equality when all correlations are one. | - inputs square integrable<br>- equality: cov(X_i, X_j) = u_i u_j for all pairs | `UncertaintyBudget.worst_case_sum`<br>`src/uncertis/uq/gum/budget.py`<br>EQ-UQ-BUDGET-004<br>Relation: same formula evaluated in floating point. | `test_uncertainty_budget.py::CombinationRuleTests.test_link_budget_hand_values` | - real arithmetic, not floating point |
 | `Gum.variance_mean_uncorrelated`<br>(in axiom audit: 1 of 1)<br>ADR-0474 | The mean of n uncorrelated variables with common variance sigma^2 has variance sigma^2/n.<br><br>Note: The decision record names Monte Carlo standard errors; which function relies on it was not identified. | - n > 0<br>- pairwise zero covariance<br>- common variance | none<br>Relation: no consumer. | none | - real arithmetic, not floating point |
+
+## HoverGain.lean
+
+| Theorem | Claim | Hypotheses | Consumer | Tests | Gaps |
+|---|---|---|---|---|---|
+| `HoverGain.gain_budget`<br>`HoverGain.trace_ge`<br>`HoverGain.three_mean`<br>`HoverGain.det_companion`<br>(in axiom audit: 4 of 4)<br>ADR-0604 | If K - H is positive semidefinite and the six modes, whose product is its determinant, decay at least at the rate s, then tr K >= tr H + 3 s^2.<br><br>Note: tr H = 2 w^2 - 4 pi G rho is Poisson's equation, used by the code. That the determinant is the product of the modes is a hypothesis. | - K - H is positive semidefinite<br>- s >= 0 | `hover_gain_budget`<br>`src/uncertis/engineering/aerospace/hover_gain.py`<br>EQ-AERO-HOVER-002<br>Relation: algebraic identity behind the implementation. | `test_aerospace_hover_gain.py::BudgetTests.test_no_random_dissipative_feedback_beats_the_budget` | - real arithmetic, not floating point<br>- statement narrower than the documented claim |
+| `HoverGain.budget_attained`<br>(in axiom audit: 1 of 1)<br>ADR-0604 | K = H + s^2 I has the trace tr H + 3 s^2. | - none | `hover_feedback`<br>`src/uncertis/engineering/aerospace/hover_gain.py`<br>EQ-AERO-HOVER-001<br>Relation: algebraic identity behind the implementation. | `test_aerospace_hover_gain.py::FeedbackTests.test_trace_equals_the_budget_for_every_field` | - real arithmetic, not floating point |
+| `HoverGain.stiffness_nonneg`<br>`HoverGain.energy_antitone`<br>`HoverGain.no_passive_capture`<br>(in axiom audit: 3 of 3)<br>ADR-0604 | With a dissipative velocity gain, a motion released from rest at x that dies out forces x . (K - H) x >= 0. | - K - H is symmetric<br>- v . C v >= 0 for every v | `hover_gain_budget`<br>`src/uncertis/engineering/aerospace/hover_gain.py`<br>EQ-AERO-HOVER-002<br>Relation: algebraic identity behind the implementation. | `test_aerospace_hover_gain.py::BudgetTests.test_damping_alone_never_holds_a_vacuum_point` | - real arithmetic, not floating point |
 
 ## ImportanceSampling.lean
 
@@ -214,6 +252,14 @@ matrix stale until it is regenerated.
 |---|---|---|---|---|---|
 | `Materials.reuss_le_voigt`<br>`Materials.two_phase_gap`<br>`Materials.bounds_of_interval`<br>(in axiom audit: 3 of 3)<br>ADR-0396 | The Reuss average (harmonic) of positive phase moduli is at most the Voigt average (arithmetic), and interval moduli give interval bounds.<br><br>Note: Hill's theorem (the effective modulus lies between the two) is cited, not proved; no library function found by name search. | - volume fractions are non-negative and sum to 1<br>- moduli are positive | none<br>Relation: no consumer. | none | - real arithmetic, not floating point |
 | `Materials.survival_series`<br>`Materials.survival_scale`<br>`Materials.survival_strengthQuantile`<br>`Materials.strengthQuantile_ratio`<br>(in axiom audit: 4 of 4)<br>ADR-0396 | Under a Weibull survival law per volume, n volumes in series multiply survival, the strength scales with (V0/V)^(1/m), and the quantile ratio is (V2/V1)^(1/m).<br><br>Note: The weakest-link law itself is the hypothesis, not a result. | - survival of one volume is exp(-(V/V0)(sigma/sigma0)^m)<br>- V0, sigma0, m and the volumes are positive | none<br>Relation: no consumer. | none | - real arithmetic, not floating point<br>- model validity not covered |
+
+## NonlinearMeasurement.lean
+
+| Theorem | Claim | Hypotheses | Consumer | Tests | Gaps |
+|---|---|---|---|---|---|
+| `NonlinearMeasurement.gain_optimal`<br>`NonlinearMeasurement.worst_ge`<br>`NonlinearMeasurement.worst_gain`<br>`NonlinearMeasurement.gain_clipped`<br>`NonlinearMeasurement.inflated_noise`<br>(in axiom audit: 5 of 5)<br>ADR-0602 | For a remainder of mean square below the prior variance the closed-form gain, limited to one, has the smallest worst-case error of all gains. | - 0 <= b < p<br>- R > 0 | `remainder_robust_gain`<br>`src/uncertis/inverse/filtering/remainder_robust.py`<br>EQ-FILT-REM-002<br>Relation: same formula evaluated in floating point. | `test_filtering_remainder_robust.py::GainTests.test_no_gain_on_a_grid_is_better` | - real arithmetic, not floating point |
+| `NonlinearMeasurement.no_gain_helps`<br>`NonlinearMeasurement.improves`<br>`NonlinearMeasurement.second_moment_le`<br>`NonlinearMeasurement.second_moment_attained`<br>(in axiom audit: 4 of 4)<br>ADR-0602 | If the remainder may be as large as the prior error, no gain guarantees an improvement; if it is smaller, some gain does, for every noise variance. | - R >= 0<br>- finite ensembles for the attained worst case | `remainder_robust_gain`<br>`src/uncertis/inverse/filtering/remainder_robust.py`<br>EQ-FILT-REM-001<br>Relation: algebraic identity behind the implementation. | `test_filtering_remainder_robust.py::GainTests.test_no_gain_on_a_grid_is_better` | - real arithmetic, not floating point |
+| `NonlinearMeasurement.split_bound`<br>(in axiom audit: 1 of 1)<br>ADR-0602 | (a - c)^2 is at most (1 + s) a^2 + (1 + 1/s) c^2 for every s > 0.<br><br>Note: The average over the error and the matrix form are not in Lean. | - s > 0 | `remainder_robust_update`<br>`src/uncertis/inverse/filtering/remainder_robust.py`<br>EQ-FILT-REM-003<br>Relation: algebraic identity behind the implementation. | `test_filtering_remainder_robust.py::UpdateTests.test_bound_holds_in_every_direction_for_adversarial_remainders` | - real arithmetic, not floating point<br>- statement narrower than the documented claim |
 
 ## OrbitMeanMotion.lean
 
@@ -313,6 +359,68 @@ matrix stale until it is regenerated.
 | `Sparse.uncertainty`<br>`Sparse.uncertainty_sum`<br>`Sparse.dft_isometry`<br>`Sparse.donoho_stark`<br>(in axiom audit: 4 of 4)<br>ADR-0396 | For a norm-preserving matrix with entries bounded by mu, a non-zero vector and its image cannot both be sparse (product bound, then sum bound).<br><br>Note: Donoho-Stark for the unitary DFT is the special case mu = 1/sqrt(N). | - U preserves the Euclidean norm<br>- entries of U have modulus at most mu<br>- the vector is not zero | none<br>Relation: no consumer. | none | - real arithmetic, not floating point |
 | `Sparse.sparse_unique`<br>`Sparse.kernel_eq_zero_of_coherence`<br>`Sparse.sparse_unique_of_coherence`<br>(in axiom audit: 3 of 3)<br>ADR-0396 | If the kernel of A has no non-zero vector of at most 2k entries, two k-sparse vectors with the same image are equal; mutual coherence gives such a kernel condition. | - unit-norm columns for the coherence form<br>- off-diagonal inner products of columns bounded by mu<br>- (2k - 1) mu < 1 | none<br>Relation: no consumer. | none | - real arithmetic, not floating point |
 
+## StationKeeping.lean
+
+| Theorem | Claim | Hypotheses | Consumer | Tests | Gaps |
+|---|---|---|---|---|---|
+| `StationKeeping.exec_fixed_point`<br>`StationKeeping.exec_diverges`<br>`StationKeeping.mix_ratio`<br>(in axiom audit: 3 of 3)<br>ADR-0601 | The steady mean-square correction with a proportional execution error is s (1 + E) / (1 - h^2 E), and it diverges when h^2 E is at least one. | - navigation noise only<br>- h^2 E < 1 for the steady state | `correction_rate`<br>`src/uncertis/engineering/aerospace/correction_timing.py`<br>EQ-AERO-CORR-001<br>Relation: same formula evaluated in floating point. | `test_aerospace_correction_timing.py::CorrectionRateTests.test_matches_simulation` | - real arithmetic, not floating point<br>- model validity not covered<br>- statement narrower than the documented claim |
+| `StationKeeping.cost_min`<br>`StationKeeping.root_exists`<br>`StationKeeping.schedule_floor`<br>`StationKeeping.schedule_floor_attained`<br>(in axiom audit: 4 of 4)<br>ADR-0601 | The root v >= 1/2 of (v - 1) e^(2v) = beta exists and minimises the cost per unit time over all positive intervals. | - -1 <= beta <= 1<br>- no proportional execution error | `optimal_correction_interval`<br>`src/uncertis/engineering/aerospace/correction_timing.py`<br>EQ-AERO-CORR-002<br>Relation: same formula evaluated in floating point. | `test_aerospace_correction_timing.py::OptimalIntervalTests.test_matches_grid_search` | - real arithmetic, not floating point<br>- model validity not covered |
+| `StationKeeping.window`<br>`StationKeeping.one_efold_regret`<br>`StationKeeping.exec_shortens`<br>(in axiom audit: 3 of 3)<br>ADR-0601 | The best interval lies in [0.79, 1.11] e-folding times for every noise mixture, and one e-folding time costs at most 4 % more in the square. | - -1 <= beta <= 1<br>- no proportional execution error | `optimal_correction_interval`<br>`src/uncertis/engineering/aerospace/correction_timing.py`<br>EQ-AERO-CORR-002<br>Relation: algebraic identity behind the implementation. | `test_aerospace_correction_timing.py::OptimalIntervalTests.test_window_and_two_percent_rule` | - real arithmetic, not floating point<br>- model validity not covered |
+| `StationKeeping.filtered_correction`<br>`StationKeeping.filtered_rate_floor`<br>(in axiom audit: 2 of 2)<br>ADR-0601 | With an optimal steady-state filter the mean-square correction is (2 s sinh u)^2, and the rate never falls below 2 s per e-folding time. | - p > 0 is a fixed point of the filter variance<br>- no forcing | `filtered_correction_rate`<br>`src/uncertis/engineering/aerospace/correction_timing.py`<br>EQ-AERO-CORR-003<br>Relation: same formula evaluated in floating point. | `test_aerospace_correction_timing.py::FilteredRateTests.test_matches_iterated_filter_variance` | - real arithmetic, not floating point<br>- model validity not covered |
+
+## StationKeepingCertificate.lean
+
+| Theorem | Claim | Hypotheses | Consumer | Tests | Gaps |
+|---|---|---|---|---|---|
+| `StationKeepingCertificate.long_run`<br>`StationKeepingCertificate.push_le`<br>`StationKeepingCertificate.floor_of_balance`<br>`StationKeepingCertificate.ceiling_of_balance`<br>(in axiom audit: 4 of 4)<br>ADR-0611 | If fuel and final cost together are at least a rate times the duration, and the final cost grows slower than time, the fuel per time is at least the rate in the limit.<br><br>Note: Ito's formula, which turns the inequality into a bound of the fuel, is not in the file. | - the final cost over time tends to zero | `certified_fuel_floor`<br>`src/uncertis/engineering/aerospace/station_keeping_certificate.py`<br>EQ-AERO-SKCERT-001<br>Relation: algebraic identity behind the implementation. | `test_aerospace_station_keeping_certificate.py::CertificateTests.test_bounds_enclose_the_known_least_fuel` | - real arithmetic, not floating point<br>- statement narrower than the documented claim |
+| `StationKeepingCertificate.bernstein_three`<br>`StationKeepingCertificate.bernstein_two`<br>`StationKeepingCertificate.interval_gain`<br>(in axiom audit: 3 of 3)<br>ADR-0611 | A cubic in Bernstein form is at least its smallest coefficient on the unit interval. | - the place lies between zero and one | `certified_fuel_floor`<br>`src/uncertis/engineering/aerospace/station_keeping_certificate.py`<br>EQ-AERO-SKCERT-001<br>Relation: algebraic identity behind the implementation. | `test_aerospace_station_keeping_certificate.py::CertificateTests.test_a_peak_between_two_times_is_seen` | - real arithmetic, not floating point<br>- statement narrower than the documented claim |
+| `StationKeepingCertificate.final_price`<br>`StationKeepingCertificate.wait_same`<br>`StationKeepingCertificate.wait_error`<br>`StationKeepingCertificate.noise_convex`<br>`StationKeepingCertificate.two_modes`<br>`StationKeepingCertificate.two_modes_across`<br>(in axiom audit: 6 of 6)<br>ADR-0611 | A cost function whose slope is at most the price is at most the price times the size of the deviation.<br><br>Note: Ito's formula, which turns the inequality into a bound of the fuel, is not in the file. | - the slope is bounded by the price | `finite_time_fuel_floor`<br>`src/uncertis/engineering/aerospace/station_keeping_certificate.py`<br>EQ-AERO-SKCERT-002<br>Relation: algebraic identity behind the implementation. | `test_aerospace_station_keeping_certificate.py::FiniteTimeTests.test_simulated_missions_stay_above` | - real arithmetic, not floating point<br>- statement narrower than the documented claim |
+
+## StationKeepingFixes.lean
+
+| Theorem | Claim | Hypotheses | Consumer | Tests | Gaps |
+|---|---|---|---|---|---|
+| `StationKeepingFixes.floor_with_cost`<br>`StationKeepingFixes.mean_after_fix`<br>`StationKeepingFixes.floor`<br>`StationKeepingFixes.accuracy_floor`<br>(in axiom audit: 4 of 4)<br>ADR-0612 | The mean charge of every rule that sees only the past is at least the sum of the gains of a trial function less its mean at the end.<br><br>Note: The program checks the two inequalities in double precision on whole cells, and by ball arithmetic for one orbit without limits. | - the innovation is independent of the state after the correction<br>- a correction lowers the trial function by at most its charge<br>- the trial function gains at least the rate between two fixes | `checked`<br>`benchmarks/station_keeping_periodic_impulses.py`<br>EQ-AERO-SKFIX-001<br>Relation: algebraic identity behind the implementation. | `test_station_keeping_fixes.py::test_floor_recursion_and_flight_agree` | - real arithmetic, not floating point<br>- statement narrower than the documented claim |
+| `StationKeepingFixes.ceiling`<br>`StationKeepingFixes.beyond`<br>`StationKeepingFixes.rise_right`<br>`StationKeepingFixes.rise_left`<br>`StationKeepingFixes.size_is_not_enough`<br>(in axiom audit: 5 of 5)<br>ADR-0612 | A rule that keeps the state in a set where the trial function gains at most the rate, and pays at most what it lowers it by, needs at most the sum. | - the innovation is independent of the state after the correction<br>- the rule lowers the trial function by at least its fuel | `check`<br>`benchmarks/station_keeping_verified_orbit.py`<br>EQ-AERO-SKFIX-001<br>Relation: algebraic identity behind the implementation. | `test_station_keeping_fixes.py::test_two_recursions_agree` | - real arithmetic, not floating point<br>- statement narrower than the documented claim |
+| `StationKeepingFixes.dual_floor`<br>`StationKeepingFixes.dual_step`<br>(in axiom audit: 2 of 2)<br>ADR-0612 | A price process with a velocity part of size at most one bounds the fuel plus a price of the squared position error of every rule from below.<br><br>Note: The property of the conditional mean is a hypothesis. The mean of the bound is estimated by simulation. | - the price process knows only the past<br>- its velocity part has a size of at most one<br>- the difference to the conditional mean is a price of the position | `Floor.step`<br>`benchmarks/station_keeping_frontier.py`<br>EQ-AERO-SKFIX-001<br>Relation: algebraic identity behind the implementation. | `test_station_keeping_fixes.py::test_dual_price_bounds_a_known_rule` | - real arithmetic, not floating point<br>- statement narrower than the documented claim |
+| `StationKeepingFixes.centre_step`<br>`StationKeepingFixes.mean_size`<br>(in axiom audit: 2 of 2)<br>ADR-0612 | If the corrections across point inwards and the fuel to come has a positive mean whatever the state is, the mean size of the neutral coordinates stays bounded in the mean over time.<br><br>Note: It does not cover the shift along the orbit and the energy, which form a Jordan block. | - the free motion keeps the norm<br>- the correction across points inwards with a given effect<br>- the conditional mean of the fuel is at least m | `rule`<br>`benchmarks/station_keeping_fair.py`<br>EQ-AERO-SKFIX-001<br>Relation: algebraic identity behind the implementation. | `test_station_keeping_fixes.py::test_part_across_keeps_neutral_coordinates_bounded` | - real arithmetic, not floating point<br>- statement narrower than the documented claim |
+
+## StationKeepingFloor.lean
+
+| Theorem | Claim | Hypotheses | Consumer | Tests | Gaps |
+|---|---|---|---|---|---|
+| `StationKeepingFloor.slope_generator`<br>`StationKeepingFloor.exists_edge`<br>`StationKeepingFloor.slope_abs_le`<br>`StationKeepingFloor.rate_ge`<br>(in axiom audit: 4 of 4)<br>ADR-0608 | The gain of the cost function equals the constant inside the best band and exceeds it outside; its slope is at most one in size.<br><br>Note: The step from a random process to the balance in rate_ge uses Ito's formula, which is not in the file. | - beta > 0<br>- 2 beta D(beta) = 1<br>- growth rate and intensity scaled to one | `least_correction_rate`<br>`src/uncertis/engineering/aerospace/station_keeping_floor.py`<br>EQ-AERO-SKFLOOR-002<br>Relation: algebraic identity behind the implementation. | `test_aerospace_station_keeping_floor.py::CorrectionRateTests.test_other_rules_need_more` | - real arithmetic, not floating point<br>- statement narrower than the documented claim |
+| `StationKeepingFloor.band_ge`<br>`StationKeepingFloor.band_eq`<br>`StationKeepingFloor.dawson_lt`<br>(in axiom audit: 3 of 3)<br>ADR-0608 | Every other band has a larger value of 1 / (2 D(b)). | - b > 0<br>- b is not the best edge | `least_correction_rate`<br>`src/uncertis/engineering/aerospace/station_keeping_floor.py`<br>EQ-AERO-SKFLOOR-002<br>Relation: algebraic identity behind the implementation. | `test_aerospace_station_keeping_floor.py::CorrectionRateTests.test_no_band_beats_the_best_one` | - real arithmetic, not floating point |
+| `StationKeepingFloor.error_fixed`<br>`StationKeepingFloor.measured_fixed`<br>(in axiom audit: 2 of 2)<br>ADR-0608 | The variance equation of the best filter has no positive steady solution but the stated one. | - growth rate and information positive<br>- disturbance not negative | `unstable_deviation_error`<br>`src/uncertis/engineering/aerospace/station_keeping_floor.py`<br>EQ-AERO-SKFLOOR-001<br>Relation: algebraic identity behind the implementation. | `test_aerospace_station_keeping_floor.py::DeviationErrorTests.test_all_noises_satisfy_the_variance_equation` | - real arithmetic, not floating point |
+| `StationKeepingFloor.velocity_of_mode`<br>(in axiom audit: 1 of 1)<br>ADR-0608 | In a mode with a real growth rate the velocity is that rate times position. | - the state matrix has the blocks 0, I, H, G | `unstable_deviation_error`<br>`src/uncertis/engineering/aerospace/station_keeping_floor.py`<br>EQ-AERO-SKFLOOR-001<br>Relation: algebraic identity behind the implementation. | `test_aerospace_station_keeping_floor.py::DeviationErrorTests.test_velocity_counts_as_position_over_the_growth_rate` | - real arithmetic, not floating point |
+
+## StationKeepingImpulse.lean
+
+| Theorem | Claim | Hypotheses | Consumer | Tests | Gaps |
+|---|---|---|---|---|---|
+| `StationKeepingImpulse.window_least`<br>`StationKeepingImpulse.continuous_dawson`<br>`StationKeepingImpulse.dawson_mono`<br>`StationKeepingImpulse.dawson_anti`<br>`StationKeepingImpulse.integral_nonpos_of`<br>`StationKeepingImpulse.level`<br>`StationKeepingImpulse.most_above`<br>`StationKeepingImpulse.trial_gain`<br>`StationKeepingImpulse.outer_gain`<br>(in axiom audit: 9 of 9)<br>ADR-0611 | Among windows at least as wide as the smallest impulse the one with equal Dawson values at both ends has the most gain.<br><br>Note: Ito's formula, which turns the inequality into a bound of the fuel, is not in the file. | - 2 beta D(beta) = 1<br>- D(a) = D(a + m)<br>- the correction is at least m | `limited_correction_rate`<br>`src/uncertis/engineering/aerospace/station_keeping_impulses.py`<br>EQ-AERO-SKIMP-001<br>Relation: algebraic identity behind the implementation. | `test_aerospace_station_keeping_impulses.py::LimitedCorrectionTests.test_other_windows_cost_more` | - real arithmetic, not floating point<br>- statement narrower than the documented claim |
+| `StationKeepingImpulse.fixed_least`<br>`StationKeepingImpulse.share`<br>(in axiom audit: 2 of 2)<br>ADR-0611 | With a fixed cost no jump lowers the cost function by more than it costs if the window has equal Dawson values at both ends.<br><br>Note: Ito's formula, which turns the inequality into a bound of the fuel, is not in the file. | - 2 beta D(beta) = 1<br>- the area above the level pays the fixed cost | `limited_correction_rate`<br>`src/uncertis/engineering/aerospace/station_keeping_impulses.py`<br>EQ-AERO-SKIMP-001<br>Relation: algebraic identity behind the implementation. | `test_aerospace_station_keeping_impulses.py::LimitedCorrectionTests.test_dynamic_programme_over_all_rules` | - real arithmetic, not floating point<br>- statement narrower than the documented claim |
+
+## StationKeepingOrbit.lean
+
+| Theorem | Claim | Hypotheses | Consumer | Tests | Gaps |
+|---|---|---|---|---|---|
+| `StationKeepingOrbit.scaled_mode`<br>`StationKeepingOrbit.hasDerivAt_size`<br>`StationKeepingOrbit.size_period`<br>`StationKeepingOrbit.size_pos`<br>`StationKeepingOrbit.clock_total`<br>(in axiom audit: 5 of 5)<br>ADR-0609 | In the scaled deviation the growth rate is the noise power, and the scaled period is the growth over one revolution. | - continuous coefficients<br>- positive noise<br>- positive mean growth | `orbit_correction_bounds`<br>`src/uncertis/engineering/aerospace/station_keeping_bounds.py`<br>EQ-AERO-SKBOUND-001<br>Relation: algebraic identity behind the implementation. | `test_aerospace_station_keeping_bounds.py::OrbitBoundsTests.test_a_scaled_deviation_changes_nothing` | - real arithmetic, not floating point<br>- statement narrower than the documented claim |
+| `StationKeepingOrbit.dual_ge`<br>`StationKeepingOrbit.hasDerivAt_slope_edge`<br>`StationKeepingOrbit.universal`<br>(in axiom audit: 3 of 3)<br>ADR-0609 | The cost function times a price that falls no faster than exp gains at least a constant times the price less a multiple of its fall.<br><br>Note: Ito's formula, which turns the inequality into a bound of the fuel, is not in the file. | - 2 beta D(beta) = 1<br>- w' + w >= 0<br>- unit growth and noise | `orbit_correction_bounds`<br>`src/uncertis/engineering/aerospace/station_keeping_bounds.py`<br>EQ-AERO-SKBOUND-001<br>Relation: algebraic identity behind the implementation. | `test_aerospace_station_keeping_bounds.py::OrbitBoundsTests.test_bounds_hold_the_least_cost_of_an_obstacle_problem` | - real arithmetic, not floating point<br>- statement narrower than the documented claim |
+| `StationKeepingOrbit.envelope_bounds`<br>`StationKeepingOrbit.envelope_ge`<br>`StationKeepingOrbit.envelope_least`<br>`StationKeepingOrbit.envelope_lag`<br>`StationKeepingOrbit.defer`<br>(in axiom audit: 5 of 5)<br>ADR-0609 | The best response within reach lies between the largest response and that times exp(-P), and its price falls no faster than exp. | - bounded response<br>- the largest value returns within P | `orbit_correction_bounds`<br>`src/uncertis/engineering/aerospace/station_keeping_bounds.py`<br>EQ-AERO-SKBOUND-001<br>Relation: algebraic identity behind the implementation. | `test_aerospace_station_keeping_bounds.py::OrbitBoundsTests.test_short_period_needs_the_largest_response_only` | - real arithmetic, not floating point<br>- statement narrower than the documented claim |
+
+## StationKeepingPareto.lean
+
+| Theorem | Claim | Hypotheses | Consumer | Tests | Gaps |
+|---|---|---|---|---|---|
+| `StationKeepingPareto.front`<br>`StationKeepingPareto.cost_slope`<br>`StationKeepingPareto.slope_mem`<br>`StationKeepingPareto.outside`<br>`StationKeepingPareto.band_cost`<br>(in axiom audit: 5 of 5)<br>ADR-0610 | A rule whose fuel plus weighted mean square is at least that of a band, and whose mean square is not larger, needs no less fuel.<br><br>Note: Ito's formula, which turns the inequality into a bound of the fuel, is not in the file. | - the band is not wider than the one of least fuel<br>- the weight solves the edge condition | `accurate_correction_rate`<br>`src/uncertis/engineering/aerospace/station_keeping_bounds.py`<br>EQ-AERO-SKBOUND-002<br>Relation: algebraic identity behind the implementation. | `test_aerospace_station_keeping_bounds.py::AccuracyTests.test_no_other_rule_is_better` | - real arithmetic, not floating point<br>- statement narrower than the documented claim |
+
+## StationKeepingSpiral.lean
+
+| Theorem | Claim | Hypotheses | Consumer | Tests | Gaps |
+|---|---|---|---|---|---|
+| `StationKeepingSpiral.slope_le`<br>`StationKeepingSpiral.exists_root`<br>`StationKeepingSpiral.radial_generator`<br>`StationKeepingSpiral.slope_edge`<br>`StationKeepingSpiral.outside_ge`<br>(in axiom audit: 5 of 5)<br>ADR-0610 | The radial cost function has a slope of at most one inside the disc and a gain of at least the constant everywhere.<br><br>Note: Ito's formula, which turns the inequality into a bound of the fuel, is not in the file. | - exp(R^2) = 1 + 2 R^2<br>- equal noise and effect in all directions | `spiral_correction_rate`<br>`src/uncertis/engineering/aerospace/station_keeping_bounds.py`<br>EQ-AERO-SKBOUND-003<br>Relation: algebraic identity behind the implementation. | `test_aerospace_station_keeping_bounds.py::SpiralTests.test_certificate` | - real arithmetic, not floating point<br>- statement narrower than the documented claim |
+
 ## SuccessRun.lean
 
 | Theorem | Claim | Hypotheses | Consumer | Tests | Gaps |
@@ -331,6 +439,23 @@ matrix stale until it is regenerated.
 | `TwoBody.radicand_eq`<br>`TwoBody.radicand_nonneg`<br>`TwoBody.ecc_sq`<br>(in axiom audit: 3 of 3)<br>ADR-0475, ADR-0476 | The radicand 1 + 2 E H^2/mu^2 equals (1 - k cos^2 g)^2 + (k cos g sin g)^2, so it is non-negative and its root is the eccentricity.<br><br>Note: The code evaluates the hypot form; its rounding error is measured by the test against exact rational arithmetic, not proved. | - mu and r are not zero | `orbital_elements`<br>`src/uncertis/engineering/aerospace/ascent.py`<br>EQ-AERO-ASC-005<br>Relation: algebraic identity behind the implementation. | `test_aerospace_ascent.py::OrbitTests.test_eccentricity_accurate_near_circular` | - real arithmetic, not floating point<br>- approximation or truncation not covered |
 | `TwoBody.periapsis_add_apoapsis`<br>`TwoBody.energy_radial`<br>`TwoBody.periapsis_root`<br>`TwoBody.apoapsis_root`<br>`TwoBody.periapsis_le`<br>`TwoBody.le_apoapsis`<br>(in axiom audit: 5 of 6)<br>ADR-0475 | The periapsis and apoapsis radii p/(1 + e) and p/(1 - e) solve the radial energy equation, bound the radius, and sum to -mu/E = 2a.<br><br>Note: Near the escape speed the code decides bound or unbound by the sign of the energy, not by the rounded eccentricity. | - mu > 0<br>- the radius is not zero<br>- non-zero energy and angular momentum for the sum<br>- e < 1 for the apoapsis bound | `orbital_elements`<br>`src/uncertis/engineering/aerospace/ascent.py`<br>EQ-AERO-ASC-005<br>Relation: same formula evaluated in floating point. | `test_aerospace_ascent.py::OrbitTests.test_elliptic_perigee_state`<br>`test_aerospace_ascent.py::OrbitTests.test_circular_state` | - real arithmetic, not floating point<br>- approximation or truncation not covered |
 | `TwoBody.ecc_lt_one_iff`<br>`TwoBody.sma_eq`<br>`TwoBody.escape_iff`<br>(in axiom audit: 3 of 3)<br>ADR-0475 | The semi-major axis is -mu/(2E), the eccentricity is below 1 exactly when the energy is negative, and the escape condition is v^2 >= 2 mu/r. | - mu is not zero<br>- non-zero energy for the axis<br>- non-zero angular momentum for the eccentricity test | `orbital_elements`<br>`src/uncertis/engineering/aerospace/ascent.py`<br>EQ-AERO-ASC-005<br>Relation: same formula evaluated in floating point. | `test_aerospace_ascent.py::OrbitTests.test_unbound_and_degenerate_states`<br>`test_aerospace_ascent.py::OrbitTests.test_circular_state` | - real arithmetic, not floating point<br>- approximation or truncation not covered |
+
+## VelocityHold.lean
+
+| Theorem | Claim | Hypotheses | Consumer | Tests | Gaps |
+|---|---|---|---|---|---|
+| `VelocityHold.rate_le`<br>`VelocityHold.growing_mode`<br>`VelocityHold.pencil_zero`<br>(in axiom audit: 3 of 3)<br>ADR-0605 | If the modes are the zeros of det(z^2 + z C + S) and all decay at least at the rate s, then det S is at least s to the number of modes. | - S and C are real<br>- s >= 0 | `velocity_hold_limit`<br>`src/uncertis/engineering/aerospace/velocity_hold.py`<br>EQ-AERO-VHOLD-001<br>Relation: algebraic identity behind the implementation. | `test_aerospace_velocity_hold.py::LimitTests.test_no_random_velocity_gain_beats_the_limit` | - real arithmetic, not floating point |
+| `VelocityHold.assign`<br>`VelocityHold.assign_diagonal`<br>`VelocityHold.fastest`<br>(in axiom audit: 3 of 3)<br>ADR-0605 | For a symmetric 3 x 3 matrix S that is regular and not a multiple of the identity, some real C gives every monic real sextic with constant term det S as det(z^2 + z C + S).<br><br>Note: The code uses the same construction with a free diagonal entry and rescaled axes; that choice is not in Lean. | - S is symmetric<br>- det S != 0<br>- S is not a multiple of the identity | `velocity_hold_feedback`<br>`src/uncertis/engineering/aerospace/velocity_hold.py`<br>EQ-AERO-VHOLD-001<br>Relation: algebraic identity behind the implementation. | `test_aerospace_velocity_hold.py::FeedbackTests.test_slowest_mode_has_the_requested_rate` | - real arithmetic, not floating point<br>- statement narrower than the documented claim |
+| `VelocityHold.gain_gt`<br>`VelocityHold.gain_attained`<br>(in axiom audit: 2 of 2)<br>ADR-0605 | If det(-H) < 0 < det(K - H), some direction is stretched more by K than by H.<br><br>Note: gain_attained gives the determinant for a gain along one eigenvector of H. | - H and K are real and square | `one_axis_position_gain`<br>`src/uncertis/engineering/aerospace/velocity_hold.py`<br>EQ-AERO-VHOLD-002<br>Relation: algebraic identity behind the implementation. | `test_aerospace_velocity_hold.py::PositionGainTests.test_smaller_gains_leave_a_growing_mode` | - real arithmetic, not floating point |
+| `VelocityHold.sphere_det`<br>`VelocityHold.trace_sq`<br>(in axiom audit: 2 of 2)<br>ADR-0605 | Determinant of the effective force Jacobian for a point carried round by a rotating sphere. | - s^2 + c^2 = 1 | `velocity_hold_limit`<br>`src/uncertis/engineering/aerospace/velocity_hold.py`<br>EQ-AERO-VHOLD-001<br>Relation: algebraic identity behind the implementation. | `test_aerospace_velocity_hold.py::LimitTests.test_rotating_sphere` | - real arithmetic, not floating point |
+
+## VelocityTargeting.lean
+
+| Theorem | Claim | Hypotheses | Consumer | Tests | Gaps |
+|---|---|---|---|---|---|
+| `VelocityTargeting.two_coasts`<br>(in axiom audit: 1 of 1)<br>ADR-0607 | After a coast from rest the impulse matrix makes the next coast end at zero position deviation. | - det C_1 != 0<br>- det B_2 != 0<br>- zero velocity deviation at the start | `velocity_only_correction`<br>`src/uncertis/engineering/aerospace/velocity_targeting.py`<br>EQ-AERO-VTARGET-001<br>Relation: algebraic identity behind the implementation. | `test_aerospace_velocity_targeting.py::CorrectionTests.test_random_fields_with_and_without_a_constant_gain` | - real arithmetic, not floating point |
+| `VelocityTargeting.holdable_iff`<br>`VelocityTargeting.coast_invertible`<br>`VelocityTargeting.constant_deviation`<br>(in axiom audit: 3 of 3)<br>ADR-0607 | The rule exists after all short coasts exactly when det H is not zero.<br><br>Note: The second hypothesis follows from constant_deviation and the uniqueness of solutions, which is not in the file. | - B and C are zero at time zero with derivatives I and H<br>- H x = 0 implies C(t) x = 0 | `velocity_only_correction`<br>`src/uncertis/engineering/aerospace/velocity_targeting.py`<br>EQ-AERO-VTARGET-001<br>Relation: algebraic identity behind the implementation. | `test_aerospace_velocity_targeting.py::CorrectionTests.test_unseen_deviation_is_refused` | - real arithmetic, not floating point<br>- statement narrower than the documented claim |
+| `VelocityTargeting.error_ge`<br>`VelocityTargeting.error_eq`<br>`VelocityTargeting.axis_errors`<br>(in axiom audit: 3 of 3)<br>ADR-0607 | The mean square position error of the rule with equal coasts along one unstable axis is at least (5 + 4 sqrt 2) / k^2 times that of the velocity. | - k > 0<br>- s = sinh(k t) > 0 | `velocity_only_hold_error`<br>`src/uncertis/engineering/aerospace/velocity_targeting.py`<br>EQ-AERO-VTARGET-002<br>Relation: algebraic identity behind the implementation. | `test_aerospace_velocity_targeting.py::HoldErrorTests.test_no_coast_time_beats_the_best_one` | - real arithmetic, not floating point |
 
 ## VirialKepler.lean
 

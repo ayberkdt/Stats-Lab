@@ -1,0 +1,59 @@
+# independent LQG flight for L2 halo, 24h chances, 1 mm/s smallest impulse, engine errors
+import numpy as np, pickle, sys, time
+from scipy.integrate import solve_ivp
+sys.path.insert(0,"D:/Temp/claude/s/393512285694/scratchpad/audit")
+from indep1 import rhs
+A="D:/Temp/claude/s/393512285694/scratchpad/audit/"
+q,T=pickle.load(open(A+"orbit_l2.pkl","rb"))
+L,V,DAY,YEAR=384400.0,1024.5,4.342479844,365.25
+N=356
+s0=np.r_[q[0],0,0.014,0,q[1],0]
+ts=np.linspace(0,T,N+1)
+sol=solve_ivp(rhs,(0,T),np.r_[s0,np.eye(6).ravel()],method="DOP853",rtol=1e-13,atol=1e-14,t_eval=ts)
+Phi=sol.y[6:].T.reshape(-1,6,6)
+D=np.diag([L]*3+[V]*3); Di=np.linalg.inv(D)
+S=[D@(Phi[k+1]@np.linalg.inv(Phi[k]))@Di for k in range(N)]     # km, m/s
+dt_h=T*DAY*24/N
+R=np.diag([1.0]*3+[0.01]*3)**2
+Qk=np.diag([0]*3+[(1e-7*3600)**2*dt_h]*3)
+P=R.copy(); Kg=[None]*N
+for it in range(10):
+    for k in range(N):
+        Pm=S[k]@P@S[k].T+Qk; K=Pm@np.linalg.inv(Pm+R)
+        P=(np.eye(6)-K)@Pm@(np.eye(6)-K).T+K@R@K.T; P=(P+P.T)/2; Kg[k]=K
+Pafter=P
+weight=float(sys.argv[1]); smallest=float(sys.argv[2])*1e-3; every=int(sys.argv[3])
+cnt=max(1,round(N/every)); chances=np.zeros(N,bool); chances[np.round(np.arange(cnt)*N/cnt).astype(int)%N]=True
+# LQ backward riccati
+Wr=weight*1e4
+C=np.zeros((6,6)); gain=np.zeros((N,3,6))
+for sweep in range(40):
+    for k in range(N-1,-1,-1):
+        C=S[k].T@C@S[k]; C[:3,:3]+=np.eye(3)
+        if chances[k]:
+            g=np.linalg.solve(C[3:,3:]+Wr*np.eye(3),C[3:,:]); gain[k]=g
+            C=C-C[:,3:]@g
+        C=(C+C.T)/2
+ships=int(sys.argv[4]); seed=int(sys.argv[5])
+rng=np.random.default_rng(seed)
+revs=int(np.ceil(2*YEAR/(T*DAY))); first=revs//4
+true=rng.standard_normal((ships,6))@np.linalg.cholesky(Pafter).T
+seen=np.zeros((ships,6)); fuel=np.zeros(ships); sq=0.0; nc=0
+fa=(0.001/3,0.005,np.radians(0.5)/3); kick=np.sqrt(Qk[3,3])
+for rev in range(revs):
+    for k in range(N):
+        if chances[k]:
+            u=-seen@gain[k].T
+            u[np.linalg.norm(u,axis=1)<smallest]=0.0
+            on=(np.linalg.norm(u,axis=1)>0)[:,None]
+            made=u*(1+fa[1]*rng.standard_normal((ships,1)))+on*fa[0]*rng.standard_normal((ships,3))+np.cross(u,fa[2]*rng.standard_normal((ships,3)))
+            seen[:,3:]+=u; true[:,3:]+=made
+            if rev>=first: fuel+=np.linalg.norm(made,axis=1); nc+=int(on.sum())
+        if rev>=first: sq+=(true[:,:3]**2).sum()
+        true=true@S[k].T; seen=seen@S[k].T
+        true[:,3:]+=kick*rng.standard_normal((ships,3))
+        look=true+rng.standard_normal((ships,6))*np.sqrt(np.diag(R))
+        seen+= (look-seen)@(Kg[k].T)
+counted=(revs-first)*T*DAY/YEAR
+f=fuel/counted
+print("fuel",f.mean(),"+-",f.std(ddof=1)/np.sqrt(ships),"rms",np.sqrt(sq/ships/((revs-first)*N)),"corr/yr",nc/ships/counted)

@@ -1,0 +1,352 @@
+{
+ "surum": 1,
+ "ad": "fuel_accuracy",
+ "boyut_pt": [
+  510.2,
+  244.9
+ ],
+ "metin_kutusu_pt": [
+  4.5,
+  4.5,
+  490.0,
+  240.1
+ ],
+ "hedef": "genel-cift",
+ "ortam": "makale",
+ "boyut_mm": [
+  180.0,
+  86.4
+ ],
+ "yazi_tipleri": [
+  "Source Sans 3"
+ ],
+ "punto": {
+  "tik": [
+   8.1
+  ],
+  "eksen_adi": [
+   9.0
+  ],
+  "baslik": [
+   9.0
+  ],
+  "lejant": [],
+  "panel": [
+   10.0
+  ],
+  "metin": [
+   8.1,
+   9.0
+  ]
+ },
+ "punto_tepe": {
+  "tik": 8.1,
+  "eksen_adi": 9.0,
+  "baslik": 9.0,
+  "panel": 10.0,
+  "metin": 8.1
+ },
+ "panel_harfleri": [
+  {
+   "harf": "a",
+   "bicim": "({})",
+   "buyuk": false,
+   "kalin": false,
+   "italik": false,
+   "punto": 10.0,
+   "ic": false
+  },
+  {
+   "harf": "b",
+   "bicim": "({})",
+   "buyuk": false,
+   "kalin": false,
+   "italik": false,
+   "punto": 10.0,
+   "ic": false
+  }
+ ],
+ "eksenler": [
+  {
+   "konum_pt": [
+    30.1,
+    33.5,
+    250.6,
+    202.7
+   ],
+   "baslik": "Earth-Moon L2 halo",
+   "seriler": [
+    {
+     "etiket": "Band with side part, each step",
+     "tur": "cizgi",
+     "renk": "#0072b2",
+     "isaret": "o",
+     "cizgi": "-",
+     "kalinlik": 1.2,
+     "isaret_boyu": 4.0
+    },
+    {
+     "etiket": "LQR, each step",
+     "tur": "cizgi",
+     "renk": "#d55e00",
+     "isaret": "Path(array([[-1.  , -0.68],\n       [-1.  , -1.  ],\n       [-0.68, -1.  ],\n       [ 0.68, -1.  ],\n       [ 1.  , -1.  ],\n       [ 1.  , -0.68],\n       [ 1.  ,  0.68],\n       [ 1.  ,  1.  ],\n       [ 0.68,  1.  ],\n       [-0.68,  1.  ],\n       [-1.  ,  1.  ],\n       [-1.  ,  0.68],\n       [-1.  , -0.68]]), array([ 1,  3,  3,  2,  3,  3,  2,  3,  3,  2,  3,  3, 79], dtype=uint8))",
+     "cizgi": "--",
+     "kalinlik": 1.2,
+     "isaret_boyu": 3.59
+    },
+    {
+     "etiket": "LQR, 8 per revolution",
+     "tur": "cizgi",
+     "renk": "#009e73",
+     "isaret": "Path(array([[ 1.55884573e-01,  7.30000000e-01],\n       [ 1.75185684e-16,  1.00000000e+00],\n       [-1.55884573e-01,  7.30000000e-01],\n       [-7.10140831e-01, -2.30000000e-01],\n       [-8.66025404e-01, -5.00000000e-01],\n       [-5.54256258e-01, -5.00000000e-01],\n       [ 5.54256258e-01, -5.00000000e-01],\n       [ 8.66025404e-01, -5.00000000e-01],\n       [ 7.10140831e-01, -2.30000000e-01],\n       [ 1.55884573e-01,  7.30000000e-01]]), array([ 1,  3,  3,  2,  3,  3,  2,  3,  3, 79], dtype=uint8))",
+     "cizgi": "-.",
+     "kalinlik": 1.2,
+     "isaret_boyu": 6.38
+    },
+    {
+     "etiket": "Target point, 8 per revolution",
+     "tur": "cizgi",
+     "renk": "#cc79a7",
+     "isaret": "Path(array([[-0.126, -1.075],\n       [ 0.   , -1.25 ],\n       [ 0.126, -1.075],\n       [ 0.774, -0.175],\n       [ 0.9  ,  0.   ],\n       [ 0.774,  0.175],\n       [ 0.126,  1.075],\n       [ 0.   ,  1.25 ],\n       [-0.126,  1.075],\n       [-0.774,  0.175],\n       [-0.9  ,  0.   ],\n       [-0.774, -0.175],\n       [-0.126, -1.075]]), array([ 1,  3,  3,  2,  3,  3,  2,  3,  3,  2,  3,  3, 79], dtype=uint8))",
+     "cizgi": ":",
+     "kalinlik": 1.2,
+     "isaret_boyu": 5.97
+    }
+   ],
+   "eksen_turu": "rectilinear",
+   "sabit_oran": false,
+   "x": {
+    "ham": "Position error, RMS (km)",
+    "nicelik": "Position error, RMS",
+    "birim": "km",
+    "bicim": "parantez",
+    "anahtar": "positionerror,rms",
+    "harf": "cumle",
+    "olcek": "log",
+    "tarih": false,
+    "ters": false,
+    "sinir": [
+     0.3556406328302348,
+     20.22302061988757
+    ],
+    "gorunur": true,
+    "kategorik": false,
+    "kategoriler": [],
+    "ondaliklar": [
+     0
+    ],
+    "ondalik_isareti": null,
+    "tikler": [
+     "1",
+     "10"
+    ],
+    "eksi": null,
+    "e_gosterimi": false,
+    "ofset": "",
+    "etiket_pt": [
+     94.7,
+     4.5,
+     186.0,
+     12.7
+    ]
+   },
+   "y": {
+    "ham": "Fuel (m/s per year)",
+    "nicelik": "Fuel",
+    "birim": "m/s per year",
+    "bicim": "parantez",
+    "anahtar": "fuel",
+    "harf": "tek",
+    "olcek": "log",
+    "tarih": false,
+    "ters": false,
+    "sinir": [
+     0.6918000529086494,
+     3.9969876128822435
+    ],
+    "gorunur": true,
+    "kategorik": false,
+    "kategoriler": [],
+    "ondaliklar": [
+     0,
+     1
+    ],
+    "ondalik_isareti": ".",
+    "tikler": [
+     "0.7",
+     "1",
+     "1.5",
+     "2",
+     "3"
+    ],
+    "eksi": null,
+    "e_gosterimi": false,
+    "ofset": "",
+    "etiket_pt": [
+     4.5,
+     83.0,
+     12.8,
+     153.2
+    ]
+   },
+   "lejant": [],
+   "dogrudan_etiket": [],
+   "izgara": {
+    "x": true,
+    "y": true
+   },
+   "cerceve": [
+    "bottom",
+    "left"
+   ],
+   "alan": false,
+   "cerceve_kalinlik": 0.6,
+   "tik_yonu": 3,
+   "haritalar": []
+  },
+  {
+   "konum_pt": [
+    285.2,
+    33.5,
+    505.7,
+    202.7
+   ],
+   "baslik": "Earth-Moon L2, near the Moon",
+   "seriler": [
+    {
+     "etiket": "Band with side part, each step",
+     "tur": "cizgi",
+     "renk": "#0072b2",
+     "isaret": "o",
+     "cizgi": "-",
+     "kalinlik": 1.2,
+     "isaret_boyu": 4.0
+    },
+    {
+     "etiket": "LQR, each step",
+     "tur": "cizgi",
+     "renk": "#d55e00",
+     "isaret": "Path(array([[-1.  , -0.68],\n       [-1.  , -1.  ],\n       [-0.68, -1.  ],\n       [ 0.68, -1.  ],\n       [ 1.  , -1.  ],\n       [ 1.  , -0.68],\n       [ 1.  ,  0.68],\n       [ 1.  ,  1.  ],\n       [ 0.68,  1.  ],\n       [-0.68,  1.  ],\n       [-1.  ,  1.  ],\n       [-1.  ,  0.68],\n       [-1.  , -0.68]]), array([ 1,  3,  3,  2,  3,  3,  2,  3,  3,  2,  3,  3, 79], dtype=uint8))",
+     "cizgi": "--",
+     "kalinlik": 1.2,
+     "isaret_boyu": 3.59
+    },
+    {
+     "etiket": "LQR, 8 per revolution",
+     "tur": "cizgi",
+     "renk": "#009e73",
+     "isaret": "Path(array([[ 1.55884573e-01,  7.30000000e-01],\n       [ 1.75185684e-16,  1.00000000e+00],\n       [-1.55884573e-01,  7.30000000e-01],\n       [-7.10140831e-01, -2.30000000e-01],\n       [-8.66025404e-01, -5.00000000e-01],\n       [-5.54256258e-01, -5.00000000e-01],\n       [ 5.54256258e-01, -5.00000000e-01],\n       [ 8.66025404e-01, -5.00000000e-01],\n       [ 7.10140831e-01, -2.30000000e-01],\n       [ 1.55884573e-01,  7.30000000e-01]]), array([ 1,  3,  3,  2,  3,  3,  2,  3,  3, 79], dtype=uint8))",
+     "cizgi": "-.",
+     "kalinlik": 1.2,
+     "isaret_boyu": 6.38
+    },
+    {
+     "etiket": "Target point, 8 per revolution",
+     "tur": "cizgi",
+     "renk": "#cc79a7",
+     "isaret": "Path(array([[-0.126, -1.075],\n       [ 0.   , -1.25 ],\n       [ 0.126, -1.075],\n       [ 0.774, -0.175],\n       [ 0.9  ,  0.   ],\n       [ 0.774,  0.175],\n       [ 0.126,  1.075],\n       [ 0.   ,  1.25 ],\n       [-0.126,  1.075],\n       [-0.774,  0.175],\n       [-0.9  ,  0.   ],\n       [-0.774, -0.175],\n       [-0.126, -1.075]]), array([ 1,  3,  3,  2,  3,  3,  2,  3,  3,  2,  3,  3, 79], dtype=uint8))",
+     "cizgi": ":",
+     "kalinlik": 1.2,
+     "isaret_boyu": 5.97
+    }
+   ],
+   "eksen_turu": "rectilinear",
+   "sabit_oran": false,
+   "x": {
+    "ham": "Position error, RMS (km)",
+    "nicelik": "Position error, RMS",
+    "birim": "km",
+    "bicim": "parantez",
+    "anahtar": "positionerror,rms",
+    "harf": "cumle",
+    "olcek": "log",
+    "tarih": false,
+    "ters": false,
+    "sinir": [
+     0.3812322178403762,
+     2690.823732826373
+    ],
+    "gorunur": true,
+    "kategorik": true,
+    "kategoriler": [
+     "1",
+     "10",
+     "100",
+     "1 000"
+    ],
+    "ondaliklar": [
+     0
+    ],
+    "ondalik_isareti": null,
+    "tikler": [
+     "1",
+     "10",
+     "100",
+     "1 000"
+    ],
+    "eksi": null,
+    "e_gosterimi": false,
+    "ofset": "",
+    "etiket_pt": [
+     349.8,
+     4.5,
+     441.1,
+     12.7
+    ]
+   },
+   "y": {
+    "ham": "Fuel (m/s per year)",
+    "nicelik": "Fuel",
+    "birim": "m/s per year",
+    "bicim": "parantez",
+    "anahtar": "fuel",
+    "harf": "tek",
+    "olcek": "log",
+    "tarih": false,
+    "ters": false,
+    "sinir": [
+     0.11644556658228866,
+     4.467198106776532
+    ],
+    "gorunur": true,
+    "kategorik": false,
+    "kategoriler": [],
+    "ondaliklar": [
+     0,
+     1
+    ],
+    "ondalik_isareti": ".",
+    "tikler": [
+     "0.2",
+     "0.5",
+     "1",
+     "2"
+    ],
+    "eksi": null,
+    "e_gosterimi": false,
+    "ofset": "",
+    "etiket_pt": [
+     259.6,
+     83.0,
+     267.9,
+     153.2
+    ]
+   },
+   "lejant": [],
+   "dogrudan_etiket": [],
+   "izgara": {
+    "x": true,
+    "y": true
+   },
+   "cerceve": [
+    "bottom",
+    "left"
+   ],
+   "alan": false,
+   "cerceve_kalinlik": 0.6,
+   "tik_yonu": 3,
+   "haritalar": []
+  }
+ ],
+ "renk_cubuklari": []
+}

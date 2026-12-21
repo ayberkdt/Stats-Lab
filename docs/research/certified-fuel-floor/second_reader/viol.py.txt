@@ -1,0 +1,19 @@
+import pickle, numpy as np
+A="D:/Temp/claude/s/393512285694/scratchpad/audit/"
+o,act,law=pickle.load(open(A+"l1_96_10.pkl","rb"))
+k=95; c=o["effect"][k]; small=law["small"]
+x=law["x"][k]; f=law["f"][k]; g=law["g"][k]; go=law["go"][k]
+def F(m): a=np.abs(m); return np.interp(a,x,f)+law["slope"][k]*np.maximum(a-x[-1],0)
+xs=np.linspace(0,x[-1],2001); zs=np.linspace(-x[-1],x[-1],4001)
+best=(-1,0,0)
+for xx in xs:
+    ok=np.abs(xx-zs)>=c*small
+    v=F(xx)-F(zs)-np.abs(xx-zs)/c
+    v[~ok]=-1
+    i=v.argmax()
+    if v[i]>best[0]: best=(v[i],xx,zs[i])
+print(best,"c*small",c*small,"x_end",x[-1])
+xx,zz=best[1],best[2]
+i=np.searchsorted(x,abs(xx)); print("x in go region?",go[min(i,len(x)-1)], " z in go?", go[min(np.searchsorted(x,abs(zz)),len(x)-1)])
+print("F(x),G(x),F(z),G(z)",F(xx),np.interp(abs(xx),x,g),F(zz),np.interp(abs(zz),x,g))
+print("first trigger", x[np.flatnonzero(go)[0]], "slope G near trigger", (g[np.flatnonzero(go)[0]]-g[np.flatnonzero(go)[0]-1])/(x[1]-x[0]), "1/c",1/c)

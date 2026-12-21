@@ -31,3 +31,17 @@ import StatsLabFormal.RigidBodyEuler
 import StatsLabFormal.KeplerIteration
 import StatsLabFormal.SmaGradient
 import StatsLabFormal.VirialKepler
+import StatsLabFormal.EquilibriumFrequencySum
+import StatsLabFormal.StationKeeping
+import StatsLabFormal.NonlinearMeasurement
+import StatsLabFormal.AvoidanceTiming
+import StatsLabFormal.HoverGain
+import StatsLabFormal.VelocityHold
+import StatsLabFormal.VelocityTargeting
+import StatsLabFormal.StationKeepingFloor
+import StatsLabFormal.StationKeepingOrbit
+import StatsLabFormal.StationKeepingPareto
+import StatsLabFormal.StationKeepingSpiral
+import StatsLabFormal.StationKeepingCertificate
+import StatsLabFormal.StationKeepingImpulse
+import StatsLabFormal.StationKeepingFixes

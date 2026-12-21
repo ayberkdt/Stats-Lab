@@ -1,0 +1,306 @@
+{
+ "programme": [
+  {
+   "smallest": 0.0,
+   "fixed_cost": 0.1,
+   "step_0.08": 1.1034889495300184,
+   "step_0.04": 1.0991751679712494,
+   "extrapolated": 1.0948613864124803,
+   "formula": 1.0940040779261526
+  },
+  {
+   "smallest": 0.0,
+   "fixed_cost": 0.3,
+   "step_0.08": 1.2965317387490258,
+   "step_0.04": 1.2928631718828452,
+   "extrapolated": 1.2891946050166645,
+   "formula": 1.2889508696728282
+  },
+  {
+   "smallest": 0.0,
+   "fixed_cost": 1.0,
+   "step_0.08": 1.790766272394099,
+   "step_0.04": 1.7914604966027319,
+   "extrapolated": 1.7921547208113648,
+   "formula": 1.791023032335657
+  },
+  {
+   "smallest": 0.4,
+   "fixed_cost": 0.0,
+   "step_0.08": 0.9478741542662551,
+   "step_0.04": 0.9424319253936659,
+   "extrapolated": 0.9369896965210768,
+   "formula": 0.9364200094205781
+  },
+  {
+   "smallest": 0.8,
+   "fixed_cost": 0.0,
+   "step_0.08": 0.9820844021330377,
+   "step_0.04": 0.9777325569115598,
+   "extrapolated": 0.9733807116900819,
+   "formula": 0.9727285075802978
+  }
+ ],
+ "regular_times": [
+  {
+   "growth_times_between_chances": 0.02,
+   "band": 0.8419094752746777,
+   "cost": 0.9287769302279897,
+   "cost_to_zero": 5.698787785189821
+  },
+  {
+   "growth_times_between_chances": 0.05,
+   "band": 0.7936093800988481,
+   "cost": 0.9363074551162568,
+   "cost_to_zero": 3.6593410861795417
+  },
+  {
+   "growth_times_between_chances": 0.1,
+   "band": 0.73899383201703,
+   "cost": 0.9492588125821888,
+   "cost_to_zero": 2.6547068906141216
+  },
+  {
+   "growth_times_between_chances": 0.2,
+   "band": 0.6609485532083514,
+   "cost": 0.9768397751440169,
+   "cost_to_zero": 1.9783368237522776
+  },
+  {
+   "growth_times_between_chances": 0.4,
+   "band": 0.5478302900229484,
+   "cost": 1.0383776760645427,
+   "cost_to_zero": 1.5614532362954683
+  },
+  {
+   "growth_times_between_chances": 0.6,
+   "band": 0.45776336258750416,
+   "cost": 1.1080871621571085,
+   "cost_to_zero": 1.432282709532581
+  },
+  {
+   "growth_times_between_chances": 0.8,
+   "band": 0.38138352413911447,
+   "cost": 1.1871270026634946,
+   "cost_to_zero": 1.4021686891929914
+  },
+  {
+   "growth_times_between_chances": 1.0,
+   "band": 0.3163776921758843,
+   "cost": 1.278097847660569,
+   "cost_to_zero": 1.4260784409254874
+  },
+  {
+   "growth_times_between_chances": 1.5,
+   "band": 0.19547138342168696,
+   "cost": 1.5795457047078763,
+   "cost_to_zero": 1.643183236658029
+  },
+  {
+   "growth_times_between_chances": 2.0,
+   "band": 0.11942079381016765,
+   "cost": 2.0356368694623885,
+   "cost_to_zero": 2.0652373372515735
+  },
+  {
+   "growth_times_between_chances": 3.0,
+   "band": 0.04409658533610636,
+   "cost": 3.765324797467638,
+   "cost_to_zero": 3.7726657750743002
+  }
+ ],
+ "orbits": [
+  {
+   "orbit": "Earth-Moon L2, near the Moon",
+   "growth_time_days": 8.37562412875372,
+   "unit_mm_s": 5.751912950210837,
+   "limits": [
+    {
+     "smallest_mm_s": 0.0,
+     "fuel_m_s_year": 0.23180488761356366,
+     "corrections_per_year": null
+    },
+    {
+     "smallest_mm_s": 1.0,
+     "fuel_m_s_year": 0.23238840130990362,
+     "corrections_per_year": 232.38840130990357
+    },
+    {
+     "smallest_mm_s": 3.0,
+     "fuel_m_s_year": 0.2370296965670637,
+     "corrections_per_year": 79.0098988556879
+    },
+    {
+     "smallest_mm_s": 10.0,
+     "fuel_m_s_year": 0.2853856713984413,
+     "corrections_per_year": 28.538567139844126
+    },
+    {
+     "smallest_mm_s": 30.0,
+     "fuel_m_s_year": 0.496802974262434,
+     "corrections_per_year": 16.560099142081135
+    }
+   ]
+  },
+  {
+   "orbit": "Earth-Moon L2 halo",
+   "growth_time_days": 2.0923278495472455,
+   "unit_mm_s": 4.649804111940494,
+   "limits": [
+    {
+     "smallest_mm_s": 0.0,
+     "fuel_m_s_year": 0.7501228326112185,
+     "corrections_per_year": null
+    },
+    {
+     "smallest_mm_s": 1.0,
+     "fuel_m_s_year": 0.753011344509609,
+     "corrections_per_year": 753.0113445096091
+    },
+    {
+     "smallest_mm_s": 3.0,
+     "fuel_m_s_year": 0.7759114882785214,
+     "corrections_per_year": 258.6371627595071
+    },
+    {
+     "smallest_mm_s": 10.0,
+     "fuel_m_s_year": 1.0008961879112914,
+     "corrections_per_year": 100.08961879112913
+    },
+    {
+     "smallest_mm_s": 30.0,
+     "fuel_m_s_year": 1.8400569659838848,
+     "corrections_per_year": 61.33523219946283
+    }
+   ]
+  },
+  {
+   "orbit": "Earth-Moon L1 halo",
+   "growth_time_days": 1.5501951387748965,
+   "unit_mm_s": 5.0879419201846385,
+   "limits": [
+    {
+     "smallest_mm_s": 0.0,
+     "fuel_m_s_year": 1.1078558054807333,
+     "corrections_per_year": null
+    },
+    {
+     "smallest_mm_s": 1.0,
+     "fuel_m_s_year": 1.111419312905476,
+     "corrections_per_year": 1111.419312905476
+    },
+    {
+     "smallest_mm_s": 3.0,
+     "fuel_m_s_year": 1.139715461551097,
+     "corrections_per_year": 379.90515385036576
+    },
+    {
+     "smallest_mm_s": 10.0,
+     "fuel_m_s_year": 1.4256844542153742,
+     "corrections_per_year": 142.56844542153746
+    },
+    {
+     "smallest_mm_s": 30.0,
+     "fuel_m_s_year": 2.5647155212718338,
+     "corrections_per_year": 85.49051737572778
+    }
+   ]
+  },
+  {
+   "orbit": "Earth-Moon L1, in the plane",
+   "growth_time_days": 1.5335249266684536,
+   "unit_mm_s": 5.112816986927629,
+   "limits": [
+    {
+     "smallest_mm_s": 0.0,
+     "fuel_m_s_year": 1.1253739844752715,
+     "corrections_per_year": null
+    },
+    {
+     "smallest_mm_s": 1.0,
+     "fuel_m_s_year": 1.128958730723897,
+     "corrections_per_year": 1128.9587307238976
+    },
+    {
+     "smallest_mm_s": 3.0,
+     "fuel_m_s_year": 1.157425712270701,
+     "corrections_per_year": 385.80857075690034
+    },
+    {
+     "smallest_mm_s": 10.0,
+     "fuel_m_s_year": 1.4455184912982741,
+     "corrections_per_year": 144.5518491298274
+    },
+    {
+     "smallest_mm_s": 30.0,
+     "fuel_m_s_year": 2.597192016957708,
+     "corrections_per_year": 86.57306723192359
+    }
+   ]
+  },
+  {
+   "orbit": "Sun-Earth L2 halo",
+   "growth_time_days": 25.292207679690822,
+   "unit_mm_s": 9.165916167238318,
+   "limits": [
+    {
+     "smallest_mm_s": 0.0,
+     "fuel_m_s_year": 0.12232538885059045,
+     "corrections_per_year": null
+    },
+    {
+     "smallest_mm_s": 1.0,
+     "fuel_m_s_year": 0.12244669401823763,
+     "corrections_per_year": 122.44669401823766
+    },
+    {
+     "smallest_mm_s": 3.0,
+     "fuel_m_s_year": 0.1234150015131259,
+     "corrections_per_year": 41.13833383770863
+    },
+    {
+     "smallest_mm_s": 10.0,
+     "fuel_m_s_year": 0.1341174827433159,
+     "corrections_per_year": 13.411748274331588
+    },
+    {
+     "smallest_mm_s": 30.0,
+     "fuel_m_s_year": 0.19992398349137203,
+     "corrections_per_year": 6.6641327830457335
+    }
+   ]
+  },
+  {
+   "orbit": "Sun-Earth L1 halo",
+   "growth_time_days": 23.845704918176853,
+   "unit_mm_s": 8.918488216735096,
+   "limits": [
+    {
+     "smallest_mm_s": 0.0,
+     "fuel_m_s_year": 0.12624335882777166,
+     "corrections_per_year": null
+    },
+    {
+     "smallest_mm_s": 1.0,
+     "fuel_m_s_year": 0.12637559023938996,
+     "corrections_per_year": 126.37559023938995
+    },
+    {
+     "smallest_mm_s": 3.0,
+     "fuel_m_s_year": 0.1274309820174315,
+     "corrections_per_year": 42.476994005810496
+    },
+    {
+     "smallest_mm_s": 10.0,
+     "fuel_m_s_year": 0.13907399168635964,
+     "corrections_per_year": 13.907399168635962
+    },
+    {
+     "smallest_mm_s": 30.0,
+     "fuel_m_s_year": 0.20940196690719745,
+     "corrections_per_year": 6.980065563573247
+    }
+   ]
+  }
+ ]
+}

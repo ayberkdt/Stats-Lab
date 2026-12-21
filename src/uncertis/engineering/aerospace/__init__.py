@@ -62,7 +62,28 @@ validated against any specific engine, and their cases are synthetic.
     the probability of collision on the encounter plane;
 ``orbit_uncertainty``
     the semi-major-axis gradient and a directional positive cubature for
-    propagating orbit uncertainty.
+    propagating orbit uncertainty;
+``relative_equilibria``
+    linear modes at the equilibria of a rotating gravity field and the sum
+    rule of their frequencies;
+``correction_timing``
+    the interval between station-keeping manoeuvres of least cost;
+``avoidance_timing``
+    the time before a close approach at which to decide on a manoeuvre;
+``hover_gain``
+    the position gain needed to hover near a rotating body;
+``velocity_hold``
+    holding such a point with velocity feedback, and how fast;
+``velocity_targeting``
+    returning to a point or a path with velocity measurements alone;
+``station_keeping_floor``
+    the least fuel that holds an unstable point with noisy navigation.
+``station_keeping_bounds``
+    bounds of that fuel along an orbit, for a given accuracy and for a spiral;
+``station_keeping_certificate``
+    checked bounds along an orbit that cover all errors of computation;
+``station_keeping_impulses``
+    the least fuel if impulses have a smallest size or a fixed cost.
 
 Main entry points:
     ``liquid_engine_model``, ``solid_motor_model``,
@@ -165,6 +186,15 @@ from uncertis.engineering.aerospace.attitude_estimation import (
     steady_state_attitude_closed_form,
     steady_state_attitude_riccati,
 )
+from uncertis.engineering.aerospace.avoidance_timing import (
+    AvoidanceDecision,
+    AvoidancePolicy,
+    PredictionError,
+    avoidance_correction,
+    avoidance_decision_time,
+    avoidance_policy,
+    avoidance_residual_risk,
+)
 from uncertis.engineering.aerospace.combustion_instability import (
     ChamberConfig,
     EigenvalueSensitivities,
@@ -200,6 +230,13 @@ from uncertis.engineering.aerospace.conjunction import (
     monte_carlo_collision_probability,
     pc_under_scale_uncertainty,
     plane_encounter,
+)
+from uncertis.engineering.aerospace.correction_timing import (
+    CorrectionInterval,
+    CorrectionNoise,
+    correction_rate,
+    filtered_correction_rate,
+    optimal_correction_interval,
 )
 from uncertis.engineering.aerospace.debris_risk import (
     CumulativeFlux,
@@ -323,6 +360,11 @@ from uncertis.engineering.aerospace.health_monitoring import (
     wiener_first_passage_cdf,
     wiener_first_passage_quantile,
 )
+from uncertis.engineering.aerospace.hover_gain import (
+    HoverGains,
+    hover_feedback,
+    hover_gain_budget,
+)
 from uncertis.engineering.aerospace.liquid_engine import (
     DEMONSTRATION_MIXTURE_TABLE,
     SUMMERFIELD_RATIO,
@@ -429,6 +471,14 @@ from uncertis.engineering.aerospace.reentry_casualty import (
     simulate_fragment,
     sphere_fragment,
 )
+from uncertis.engineering.aerospace.relative_equilibria import (
+    GRAVITATIONAL_CONSTANT,
+    EquilibriumModes,
+    density_from_frequencies,
+    frequency_square_sum,
+    remaining_frequency,
+    rotating_equilibrium_modes,
+)
 from uncertis.engineering.aerospace.shell_buckling import (
     SP8007_COEFFICIENT,
     SP8007_MAX_RADIUS_TO_THICKNESS,
@@ -468,6 +518,31 @@ from uncertis.engineering.aerospace.solid_motor import (
     simulate_solid_motor,
     solid_motor_model,
 )
+from uncertis.engineering.aerospace.station_keeping_bounds import (
+    OrbitCorrectionBounds,
+    accurate_correction_rate,
+    orbit_correction_bounds,
+    spiral_correction_rate,
+)
+from uncertis.engineering.aerospace.station_keeping_certificate import (
+    ScaledOrbit,
+    certified_fuel_ceiling,
+    certified_fuel_floor,
+    enclose_scaled_orbit,
+    finite_time_fuel_floor,
+)
+from uncertis.engineering.aerospace.station_keeping_floor import (
+    CorrectionBand,
+    CorrectionSchedule,
+    UnstableDeviationError,
+    least_correction_rate,
+    scheduled_correction_rate,
+    unstable_deviation_error,
+)
+from uncertis.engineering.aerospace.station_keeping_impulses import (
+    ImpulseRule,
+    limited_correction_rate,
+)
 from uncertis.engineering.aerospace.turbopump import (
     DEMONSTRATION_VAPOUR_MODEL,
     NpshBudget,
@@ -485,6 +560,17 @@ from uncertis.engineering.aerospace.turbopump import (
     suction_specific_speed_dimensional,
     suction_specific_speed_from_dimensional,
     turbopump_cavitation_model,
+)
+from uncertis.engineering.aerospace.velocity_hold import (
+    one_axis_position_gain,
+    velocity_hold_feedback,
+    velocity_hold_limit,
+)
+from uncertis.engineering.aerospace.velocity_targeting import (
+    VelocityOnlyCorrection,
+    VelocityOnlyHold,
+    velocity_only_correction,
+    velocity_only_hold_error,
 )
 from uncertis.engineering.aerospace.wind_loads import (
     SYNTHETIC_DEMONSTRATION_WIND,
@@ -851,4 +937,49 @@ __all__ = [
     "vehicle_reliability",
     "vehicle_reliability_distribution",
     "weibull_demonstration_units",
+    "CorrectionInterval",
+    "CorrectionNoise",
+    "correction_rate",
+    "filtered_correction_rate",
+    "optimal_correction_interval",
+    "GRAVITATIONAL_CONSTANT",
+    "EquilibriumModes",
+    "AvoidanceDecision",
+    "AvoidancePolicy",
+    "HoverGains",
+    "PredictionError",
+    "avoidance_correction",
+    "avoidance_decision_time",
+    "avoidance_policy",
+    "avoidance_residual_risk",
+    "hover_feedback",
+    "hover_gain_budget",
+    "one_axis_position_gain",
+    "velocity_hold_feedback",
+    "velocity_hold_limit",
+    "velocity_only_correction",
+    "velocity_only_hold_error",
+    "VelocityOnlyCorrection",
+    "VelocityOnlyHold",
+    "CorrectionBand",
+    "CorrectionSchedule",
+    "OrbitCorrectionBounds",
+    "ScaledOrbit",
+    "certified_fuel_ceiling",
+    "certified_fuel_floor",
+    "enclose_scaled_orbit",
+    "finite_time_fuel_floor",
+    "ImpulseRule",
+    "limited_correction_rate",
+    "accurate_correction_rate",
+    "orbit_correction_bounds",
+    "spiral_correction_rate",
+    "UnstableDeviationError",
+    "least_correction_rate",
+    "scheduled_correction_rate",
+    "unstable_deviation_error",
+    "density_from_frequencies",
+    "frequency_square_sum",
+    "remaining_frequency",
+    "rotating_equilibrium_modes",
 ]

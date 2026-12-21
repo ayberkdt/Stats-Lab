@@ -9861,3 +9861,215 @@ preprint (Australian National University technical report TR-CS-95-07), not
 of the published article, and in part only: the two definitions and the
 norms each minimizes. Its theorems on the clustering of the preconditioned
 spectrum are not restated in this library; iteration counts are measured.
+
+## REF-RENAULT-SCHEERES-2002
+
+C. A. Renault and D. J. Scheeres. "Optimal placement of statistical maneuvers
+in an unstable orbital environment." AIAA/AAS Astrodynamics Specialist
+Conference and Exhibit, Monterey, California, 5-8 August 2002. Open copy:
+University of Michigan Deep Blue repository. Related journal article: "Statistical
+analysis of control maneuvers in unstable orbital environments," *Journal of
+Guidance, Control, and Dynamics* 26(5), 758-769, 2003, DOI:
+[10.2514/2.5110](https://doi.org/10.2514/2.5110).
+Read as a text extraction of the conference paper (2026-12-21), in part: the
+abstract, the choice of the cost per unit time, the numerical optima and the
+conclusions. The journal article was not read. Cited for the numerical
+finding that a manoeuvre spacing near the characteristic time of the unstable
+eigenvalue is optimal; the paper ignores execution errors.
+
+## REF-SCHEERES-ETAL-2019-BENNU
+
+D. J. Scheeres et al. "The dynamic geophysical environment of (101955) Bennu
+based on OSIRIS-REx measurements." *Nature Astronomy* 3, 352-361, 2019. Open
+manuscript: [PMC7323631](https://pmc.ncbi.nlm.nih.gov/articles/PMC7323631/).
+Cited for the three periods of the stable equilibrium point, 5.8, 8.6 and
+3.9 hours, read in the open manuscript (2026-12-21).
+
+## REF-LAURETTA-ETAL-2019
+
+D. S. Lauretta et al. "The unexpected surface of asteroid (101955) Bennu."
+*Nature* 568, 55-60, 2019. Open manuscript:
+[PMC6557581](https://pmc.ncbi.nlm.nih.gov/articles/PMC6557581/).
+Cited for the sidereal rotation period of Bennu, 4.296056 +- 0.000002 h.
+
+## REF-ZANETTI-DEMARS-BISHOP-2010
+
+Renato Zanetti, Kyle J. DeMars and Robert H. Bishop. "Underweighting
+nonlinear measurements." *Journal of Guidance, Control, and Dynamics* 33(5),
+1670-1675, 2010. DOI: [10.2514/1.50596](https://doi.org/10.2514/1.50596).
+Read in part as a text extraction of the authors' manuscript (2026-12-21):
+the second-order terms of the update for a Gaussian prior error and the choice
+of the underweighting factor. Cited for those terms and for the practice of
+inflating the residual covariance.
+
+## REF-CROS-ETAL-2023
+
+Colin Cros, Pierre-Olivier Amblard, Christophe Prieur and Jean-François Da
+Rocha. "Optimality of split covariance intersection fusion." Preprint, 2023.
+[arXiv:2307.14741](https://arxiv.org/abs/2307.14741).
+Read in part (2026-12-21): the abstract, the problem statement and Theorem 2,
+which states that split covariance intersection gives the optimal
+conservative bound for two estimates with an uncorrelated component.
+
+## REF-IGATA-2025
+
+Takahisa Igata. "Extended mass and spheroidal deformation effects on epicyclic
+frequencies and periapsis shift in quasi-circular orbits." *Monthly Notices of
+the Royal Astronomical Society* 540(3), 2566-2577, 2025. DOI:
+[10.1093/mnras/staf844](https://doi.org/10.1093/mnras/staf844).
+Read in part in the preprint [arXiv:2503.13334](https://arxiv.org/abs/2503.13334)
+(2026-12-21): Eq. (33), the relation of the epicyclic frequencies, the orbital
+frequency and the density for a static axisymmetric field.
+
+## REF-BOLLIMPALLI-2022
+
+D. A. Bollimpalli. "Epicyclic frequencies of spheroidal stars with non-uniform
+density." *Monthly Notices of the Royal Astronomical Society* 515(4),
+6164-6171, 2022. DOI:
+[10.1093/mnras/stac2153](https://doi.org/10.1093/mnras/stac2153).
+Read in part in the preprint [arXiv:2207.14170](https://arxiv.org/abs/2207.14170)
+(2026-12-21): Eq. (20), the same relation in vacuum.
+
+## REF-FERRARA-ETAL-2025
+
+Francesca Ferrara, Lander W. Schillinger Arana, Florian Dörfler and Sarah H.
+Q. Li. "A Markov decision process framework for early maneuver decisions in
+satellite collision avoidance." Preprint, 2025.
+[arXiv:2508.05876](https://arxiv.org/abs/2508.05876).
+Read in part (2026-12-21): Section 1 and the model. Cited for the trade between
+a better prediction and a cheaper early manoeuvre, for the common practice of
+deciding 24 hours before closest approach and for learned policies.
+
+## REF-WANG-XU-2015
+
+Yue Wang and Shijie Xu. "Body-fixed orbit-attitude hovering control over an
+asteroid using non-canonical Hamiltonian structure." *Acta Astronautica* 117,
+450-468, 2015. DOI:
+[10.1016/j.actaastro.2015.09.006](https://doi.org/10.1016/j.actaastro.2015.09.006).
+Read in part in the preprint [arXiv:1408.5557](https://arxiv.org/abs/1408.5557)
+(2026-12-21): the abstract and the conditions on the gains. It proves stability
+for sufficiently large feedback gains and energy dissipation.
+
+## REF-BROSCHART-2006
+
+Stephen B. Broschart. *Close proximity spacecraft maneuvers near irregularly
+shaped small bodies: hovering, translation, and descent.* PhD dissertation,
+University of Michigan, 2006.
+[Full text](https://ccar.colorado.edu/scheeres/scheeres/assets/ThesesAbstracts/broschart_dissertation.pdf).
+Read in part (2026-12-21): the stability conditions of Chapters 3 and 4, stated
+with the eigenvalues of the Hessian of the potential at the hovering point.
+
+## REF-ESA-CDM-2021
+
+Thomas Uriot, Dario Izzo, Jose Martinez-Heras, Francesca Letizia, Jan Siminski
+and Klaus Merz. *Collision Avoidance Challenge dataset.* European Space Agency,
+Zenodo, 2021. DOI:
+[10.5281/zenodo.4463683](https://doi.org/10.5281/zenodo.4463683). CC BY 4.0.
+Read (2026-12-21): the description of the columns and the training table, 162,634
+conjunction messages of 13,154 events from 2015 to 2019. Not part of this
+repository; `benchmarks/real_conjunction_timing.py` reads a local copy.
+
+## REF-UDWADIA-2020
+
+Firdaus E. Udwadia. "Exponential stability of gyroscopically stabilized
+multi-degree-of-freedom unstable potential systems using linear damping."
+*AIAA Journal* 58(10), 2020. DOI:
+[10.2514/1.J059434](https://doi.org/10.2514/1.J059434).
+Read in part (2026-12-21): abstract and the statements of Results 1 to 3. Generic
+systems with an even number of negative eigenvalues of the potential matrix can
+be made exponentially stable by gyroscopic terms and indefinite damping.
+
+## REF-FREITAS-LANCASTER-1999
+
+Pedro Freitas and Peter Lancaster. "On the optimal value of the spectral abscissa for a
+system of linear oscillators." *SIAM Journal on Matrix Analysis and Applications*
+21(1), 195-208, 1999. DOI:
+[10.1137/S0895479897331850](https://doi.org/10.1137/S0895479897331850).
+Abstract only (2026-12-21): for symmetric matrices the best rate of decay over
+all symmetric damping matrices is found and shown to be attained.
+
+## REF-CHAMMAS-LEONDES-1979
+
+A. B. Chammas and C. T. Leondes. "Pole assignment by piecewise constant output
+feedback." *International Journal of Control* 29(1), 1979. DOI:
+[10.1080/00207177908922677](https://doi.org/10.1080/00207177908922677).
+Abstract only (2026-12-21): necessary and sufficient conditions for pole
+assignment by a periodic piecewise constant output feedback.
+
+## REF-CHRISTIAN-2019
+
+John A. Christian. "StarNAV: Autonomous optical navigation of a spacecraft by the
+relativistic perturbation of starlight." *Sensors* 19(19), 4064, 2019. DOI:
+[10.3390/s19194064](https://doi.org/10.3390/s19194064).
+Read in part (2026-12-21): the velocity of a spacecraft from stellar aberration; an
+error of 0.1 mas in a star direction corresponds to about 0.15 m/s.
+
+## REF-ALVAREZ-2018
+
+Luis H. R. Alvarez E. "A class of solvable stationary singular stochastic control
+problems." Preprint, 2018.
+[arXiv:1803.03464](https://arxiv.org/abs/1803.03464).
+Read in part (2026-12-21): abstract, introduction and Section 3.2. Conditions under
+which reflection at two boundaries is the best control of a linear diffusion with an
+average cost; the example is a stable process with a piecewise linear running cost.
+
+## REF-KURTZ-STOCKBRIDGE-2017
+
+Thomas G. Kurtz and Richard H. Stockbridge. "Linear programming formulations of singular
+stochastic control problems: time-homogeneous problems." Preprint, 2017.
+[arXiv:1707.09209](https://arxiv.org/abs/1707.09209).
+Read in part (2026-12-21): abstract and introduction. Singular control with a long-term
+average cost is equivalent to a linear programme over occupation measures; the
+coefficients do not depend on time.
+
+## REF-SIMO-ETAL-1987
+
+C. Simó, G. Gómez, J. Llibre, R. Martínez, and J. Rodríguez. "On the optimal station
+keeping control of halo orbits." *Acta Astronautica* 15(6-7), 391-397, 1987. DOI:
+[10.1016/0094-5765(87)90175-5](https://doi.org/10.1016/0094-5765%2887%2990175-5).
+Bibliographic data confirmed; only a description of the abstract was seen (2026-12-21):
+projection and gain functions from the Floquet modes of a halo orbit.
+
+## REF-FARRES-ETAL-2022
+
+Ariadna Farrés, Chen Gao, Josep J. Masdemont, Gerard Gómez, David C. Folta, and Cassandra
+Webster. "Geometrical analysis of station-keeping strategies about libration point orbits."
+*Journal of Guidance, Control, and Dynamics* 45(6), 1108-1125, 2022. DOI:
+[10.2514/1.G006014](https://doi.org/10.2514/1.G006014).
+Read in part (2026-12-21) as [NTRS 20220005226](https://ntrs.nasa.gov/citations/20220005226):
+the search for corrections that cancel the unstable component, and their size along the
+orbit.
+
+## REF-FARQUHAR-1968
+
+Robert W. Farquhar. "The control and use of libration-point satellites." Stanford
+University, Department of Aeronautics and Astronautics, 1968.
+[NTRS 19680021946](https://ntrs.nasa.gov/citations/19680021946).
+Read in part (2026-12-21): the section on cost estimates for noise inputs of a
+station-keeping control system with a fixed linear feedback.
+
+## REF-BREAKWELL-1973
+
+John V. Breakwell. "Investigation of halo satellite orbit control." Final report,
+Stanford University, 1973.
+[NTRS 19740009424](https://ntrs.nasa.gov/citations/19740009424).
+Read in part (2026-12-21): feedback that minimises a quadratic mean of
+deviation and control along a halo orbit, and the effect of a Kalman estimator on the
+root mean square control.
+
+## REF-BROWN-PETERSEN-2014
+
+Jonathan M. Brown and Jeremy D. Petersen. "Applying dynamical systems theory to
+optimize libration point orbit stationkeeping maneuvers for WIND." 2014.
+[NTRS 20140017813](https://ntrs.nasa.gov/citations/20140017813).
+Read in part (2026-12-21): from operational experience an error of a manoeuvre doubles
+every 16 days.
+
+## REF-HAO-2026
+
+Zeping Hao. "A two-trace criterion for gyroscopic stabilization: orthogonal
+compression and uniform decay margins." Preprint, 2026.
+[arXiv:2612.08600](https://arxiv.org/abs/2612.08600).
+Read in part (2026-12-21): Sections 1 and 2. For a positive definite stiffness and
+a given symmetric damping, some skew velocity term gives exponential stability
+exactly when two traces are positive.

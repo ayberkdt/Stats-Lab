@@ -1,0 +1,638 @@
+{
+ "scaled": [
+  {
+   "period_efolds": 12.0,
+   "largest_response_bound": 0.6160925820030613,
+   "floor": 0.9997833559574146,
+   "certified": 1.0602060511320455,
+   "least": 1.0613049160063035,
+   "ceiling": 1.0671036541955967
+  },
+  {
+   "period_efolds": 6.0,
+   "largest_response_bound": 0.6160925820030613,
+   "floor": 0.9356148926904737,
+   "certified": 1.0345106835130498,
+   "least": 1.0451574737490144,
+   "ceiling": 1.0670825530479018
+  },
+  {
+   "period_efolds": 4.0,
+   "largest_response_bound": 0.6160925820030613,
+   "floor": 0.8765886827947426,
+   "certified": 1.0011208069558164,
+   "least": 1.017018156553887,
+   "ceiling": 1.0670142099920588
+  },
+  {
+   "period_efolds": 2.0,
+   "largest_response_bound": 0.6160925820030613,
+   "floor": 0.7263519542691513,
+   "certified": 0.8640115220213581,
+   "least": 0.8785309463650944,
+   "ceiling": 0.975135225731518
+  },
+  {
+   "period_efolds": 1.0,
+   "largest_response_bound": 0.6160925820030613,
+   "floor": 0.6287137644840818,
+   "certified": 0.744871310049938,
+   "least": 0.7546435527991118,
+   "ceiling": 0.8288845098205188
+  },
+  {
+   "period_efolds": 0.5,
+   "largest_response_bound": 0.6160925820030613,
+   "floor": 0.6160928353610422,
+   "certified": 0.6764522089280288,
+   "least": 0.6886821199970277,
+   "ceiling": 0.7330243296691289
+  },
+  {
+   "period_efolds": 0.25,
+   "largest_response_bound": 0.6160925820030613,
+   "floor": 0.6160928353610802,
+   "certified": 0.6413223705172233,
+   "least": 0.6533933257407046,
+   "ceiling": 0.6786486384634228
+  }
+ ],
+ "shrinking": [
+  {
+   "durations": [
+    2.0,
+    2.0
+   ],
+   "growth_rates": [
+    -1.5,
+    3.0
+   ],
+   "responses": [
+    1.0,
+    0.1
+   ],
+   "least": 1.581634402097376,
+   "floor_1_8_64_cells": [
+    0.576351564835173,
+    1.0465410234660235,
+    1.3016101301281355
+   ],
+   "ceiling_1_8_64_cells": [
+    6.725241151808271,
+    2.5183401908444876,
+    2.188100215670955
+   ]
+  },
+  {
+   "durations": [
+    3.0,
+    1.0
+   ],
+   "growth_rates": [
+    -1.0,
+    5.0
+   ],
+   "responses": [
+    1.0,
+    0.05
+   ],
+   "least": 0.48072143282818697,
+   "floor_1_8_64_cells": [
+    0.2897262224252628,
+    0.3383175080915326,
+    0.3729150872885232
+   ],
+   "ceiling_1_8_64_cells": [
+    1.1419522114322462,
+    0.8528657375249492,
+    0.7154955992487048
+   ]
+  },
+  {
+   "durations": [
+    2.0,
+    2.0
+   ],
+   "growth_rates": [
+    -2.0,
+    3.5
+   ],
+   "responses": [
+    1.0,
+    0.2
+   ],
+   "least": 1.1591133246552414,
+   "floor_1_8_64_cells": [
+    0.5208985161185818,
+    0.8693685429770143,
+    1.0157534655425895
+   ],
+   "ceiling_1_8_64_cells": [
+    6.316663281694142,
+    1.5169194088126383,
+    1.3897550255799762
+   ]
+  }
+ ],
+ "small": [
+  {
+   "case": "accuracy",
+   "value": 0.1,
+   "band": 0.17251987822895598,
+   "law": 2.956181080322609,
+   "simulated": 2.9451130680769215,
+   "simulated_rms": 0.09929834830814864
+  },
+  {
+   "case": "accuracy",
+   "value": 0.3,
+   "band": 0.5025848628828642,
+   "law": 1.17393109815468,
+   "simulated": 1.174283548200048,
+   "simulated_rms": 0.29992036085937623
+  },
+  {
+   "case": "accuracy",
+   "value": 0.5,
+   "band": 0.7976153250571572,
+   "law": 0.9403028959432983,
+   "simulated": 0.9469359524012102,
+   "simulated_rms": 0.5012190338813863
+  },
+  {
+   "case": "spiral",
+   "value": 0.0,
+   "band": 1.120906422778534,
+   "law": 1.5669739890260233,
+   "simulated": 1.5714013963963158,
+   "simulated_rms": 0.8686832485879147
+  },
+  {
+   "case": "spiral",
+   "value": 2.06,
+   "band": 1.120906422778534,
+   "law": 1.5669739890260233,
+   "simulated": 1.5665716534155667,
+   "simulated_rms": 0.8699517385175017
+  }
+ ],
+ "orbits": [
+  {
+   "orbit": "Earth-Moon L2, near the Moon",
+   "period_days": 6.56223724070688,
+   "closure": 1.8555053327151683e-12,
+   "unstable_multipliers": 1,
+   "multiplier": -2.18910399900845,
+   "growth_per_period": 0.7834923272378665,
+   "free": {
+    "response_ratio": 3.0322896831728796,
+    "best_place_day": 3.2787005499561634,
+    "floor_m_s_year": 0.09434213765191825,
+    "least_m_s_year": 0.11844573126638414,
+    "ceiling_m_s_year": 0.13754443249216108,
+    "wait_share": 0.9766306815403673
+   },
+   "neutral": {
+    "response_ratio": 10.104952983300002,
+    "best_place_day": 5.70609314851466,
+    "floor_m_s_year": 0.2567734549602365,
+    "least_m_s_year": 0.284826059941798,
+    "ceiling_m_s_year": 0.2955236780784543,
+    "wait_share": 0.2723011618711831
+   }
+  },
+  {
+   "orbit": "Earth-Moon L2 halo",
+   "period_days": 14.824914256046997,
+   "closure": 1.0927114595105092e-10,
+   "unstable_multipliers": 1,
+   "multiplier": 1194.3635165608928,
+   "growth_per_period": 7.085368700347286,
+   "free": {
+    "response_ratio": 1.262020612218713,
+    "best_place_day": 6.139004855050978,
+    "floor_m_s_year": 0.7476335920326623,
+    "least_m_s_year": 0.7509755829422705,
+    "ceiling_m_s_year": 0.7511077787650341,
+    "wait_share": 0.0
+   },
+   "neutral": {
+    "response_ratio": 4.526104743523337,
+    "best_place_day": 5.030461816696922,
+    "floor_m_s_year": 0.900095036172736,
+    "least_m_s_year": 1.0020585200811132,
+    "ceiling_m_s_year": 1.0436640069493759,
+    "wait_share": 0.20615112954127118
+   }
+  },
+  {
+   "orbit": "Earth-Moon L1 halo",
+   "period_days": 11.926071869294764,
+   "closure": 1.265254949422978e-10,
+   "unstable_multipliers": 1,
+   "multiplier": 2193.538700482929,
+   "growth_per_period": 7.693271363707035,
+   "free": {
+    "response_ratio": 1.1238294474194686,
+    "best_place_day": 4.551968962785043,
+    "floor_m_s_year": 1.1040019580530702,
+    "least_m_s_year": 1.108175129833723,
+    "ceiling_m_s_year": 1.1083179718753622,
+    "wait_share": 0.0
+   },
+   "neutral": {
+    "response_ratio": 1.695903376511682,
+    "best_place_day": 3.988170771911864,
+    "floor_m_s_year": 1.2272994923364051,
+    "least_m_s_year": 1.2975965214487428,
+    "ceiling_m_s_year": 1.3061400979011086,
+    "wait_share": 0.0
+   }
+  },
+  {
+   "orbit": "Earth-Moon L1, in the plane",
+   "period_days": 11.911040763042761,
+   "closure": 9.755001233874294e-11,
+   "unstable_multipliers": 1,
+   "multiplier": 2361.61160130676,
+   "growth_per_period": 7.767099546871543,
+   "free": {
+    "response_ratio": 1.115242717495468,
+    "best_place_day": 4.460055021633891,
+    "floor_m_s_year": 1.12144748015019,
+    "least_m_s_year": 1.1256492981349044,
+    "ceiling_m_s_year": 1.1257940928160048,
+    "wait_share": 0.0
+   },
+   "neutral": {
+    "response_ratio": 87.52288391254389,
+    "best_place_day": 4.006719692345301,
+    "floor_m_s_year": 1.272768233703838,
+    "least_m_s_year": 1.387702855558422,
+    "ceiling_m_s_year": 1.4334347620336945,
+    "wait_share": 0.17735760679485812
+   }
+  },
+  {
+   "orbit": "Sun-Earth L2 halo",
+   "period_days": 179.58291817665577,
+   "closure": 2.061144167126404e-11,
+   "unstable_multipliers": 1,
+   "multiplier": 1212.362163048273,
+   "growth_per_period": 7.100325936389394,
+   "free": {
+    "response_ratio": 1.2401856834201717,
+    "best_place_day": 164.5471267428808,
+    "floor_m_s_year": 0.12112631217748687,
+    "least_m_s_year": 0.1222609668951213,
+    "ceiling_m_s_year": 0.12227766770100196,
+    "wait_share": 0.0
+   },
+   "neutral": {
+    "response_ratio": 1.7727275199217547,
+    "best_place_day": 148.32197969419255,
+    "floor_m_s_year": 0.13731388457144744,
+    "least_m_s_year": 0.14477422391761965,
+    "ceiling_m_s_year": 0.14544478894767549,
+    "wait_share": 0.0
+   }
+  },
+  {
+   "orbit": "Sun-Earth L1 halo",
+   "period_days": 177.86693373478334,
+   "closure": 3.3975304503369025e-11,
+   "unstable_multipliers": 1,
+   "multiplier": 1735.5442908239572,
+   "growth_per_period": 7.459076355474013,
+   "free": {
+    "response_ratio": 1.1759695754307928,
+    "best_place_day": 70.1473239518579,
+    "floor_m_s_year": 0.1253634242914099,
+    "least_m_s_year": 0.12620381147118906,
+    "ceiling_m_s_year": 0.12621889112254084,
+    "wait_share": 0.0
+   },
+   "neutral": {
+    "response_ratio": 3.1600824642560164,
+    "best_place_day": 60.25210216547911,
+    "floor_m_s_year": 0.14535388469547889,
+    "least_m_s_year": 0.15933075560198884,
+    "ceiling_m_s_year": 0.16440123489628478,
+    "wait_share": 0.16795719270156725
+   }
+  }
+ ],
+ "sensor_km_m_s_m_s2": [
+  1.0,
+  0.01,
+  1e-07
+ ],
+ "flights": [
+  {
+   "orbit": "Earth-Moon L2 halo",
+   "rule": "bounds",
+   "size": 1.0,
+   "revolutions": 25,
+   "lost": 0,
+   "fuel_over_size_m_s_year": 1.0332786970617185,
+   "standard_error": 0.013998582336514331,
+   "p95_m_s_year": 1.225243968599952,
+   "corrections_per_year": 1181.7933577742021,
+   "law_floor": 0.900095036172736,
+   "law_ceiling": 1.0436640069493759,
+   "rms_km_first_and_last_rev": [
+    1.9498351759063897,
+    15.667716870314202
+   ]
+  },
+  {
+   "orbit": "Earth-Moon L2 halo",
+   "rule": "constant band",
+   "size": 1.0,
+   "revolutions": 25,
+   "lost": 0,
+   "fuel_over_size_m_s_year": 1.1474538246602946,
+   "standard_error": 0.016003645816617805,
+   "p95_m_s_year": 1.3694530728867385,
+   "corrections_per_year": 1380.676974560507,
+   "law_floor": 0.900095036172736,
+   "law_ceiling": 1.0436640069493759,
+   "rms_km_first_and_last_rev": [
+    2.1898628614377382,
+    19.011037074710263
+   ]
+  },
+  {
+   "orbit": "Earth-Moon L2 halo",
+   "rule": "zero, schedule",
+   "size": 1.0,
+   "revolutions": 25,
+   "lost": 0,
+   "fuel_over_size_m_s_year": 1.8474946861054085,
+   "standard_error": 0.022151327557744016,
+   "p95_m_s_year": 2.0767000460395066,
+   "corrections_per_year": 221.73821333631994,
+   "law_floor": 0.900095036172736,
+   "law_ceiling": 1.0436640069493759,
+   "rms_km_first_and_last_rev": [
+    3.492148607024614,
+    29.754895909944103
+   ]
+  },
+  {
+   "orbit": "Earth-Moon L2 halo",
+   "rule": "free",
+   "size": 1.0,
+   "revolutions": 25,
+   "lost": 0,
+   "fuel_over_size_m_s_year": 0.7566997301167658,
+   "standard_error": 0.009663470058037247,
+   "p95_m_s_year": 0.8838193125352153,
+   "corrections_per_year": 1374.874176287524,
+   "law_floor": 0.7476335920326623,
+   "law_ceiling": 0.7511077787650341,
+   "rms_km_first_and_last_rev": [
+    1.9326960449399506,
+    19.3502237759711
+   ]
+  },
+  {
+   "orbit": "Earth-Moon L1 halo",
+   "rule": "bounds",
+   "size": 1.0,
+   "revolutions": 31,
+   "lost": 0,
+   "fuel_over_size_m_s_year": 1.3231409756374857,
+   "standard_error": 0.01578097769902934,
+   "p95_m_s_year": 1.5099458773948888,
+   "corrections_per_year": 1789.2068410167824,
+   "law_floor": 1.2272994923364051,
+   "law_ceiling": 1.3061400979011086,
+   "rms_km_first_and_last_rev": [
+    1.368073431268181,
+    7.270030194087786
+   ]
+  },
+  {
+   "orbit": "Earth-Moon L1 halo",
+   "rule": "constant band",
+   "size": 1.0,
+   "revolutions": 31,
+   "lost": 0,
+   "fuel_over_size_m_s_year": 1.3202104690145169,
+   "standard_error": 0.0154187774289501,
+   "p95_m_s_year": 1.5012537784473525,
+   "corrections_per_year": 1788.4092842978355,
+   "law_floor": 1.2272994923364051,
+   "law_ceiling": 1.3061400979011086,
+   "rms_km_first_and_last_rev": [
+    1.3628731644365022,
+    7.2881600483657625
+   ]
+  },
+  {
+   "orbit": "Earth-Moon L1 halo",
+   "rule": "zero, schedule",
+   "size": 1.0,
+   "revolutions": 31,
+   "lost": 0,
+   "fuel_over_size_m_s_year": 1.9608038779970849,
+   "standard_error": 0.015620329834571504,
+   "p95_m_s_year": 2.1047567726710894,
+   "corrections_per_year": 306.2617800756207,
+   "law_floor": 1.2272994923364051,
+   "law_ceiling": 1.3061400979011086,
+   "rms_km_first_and_last_rev": [
+    1.4145065097693297,
+    7.914318682233793
+   ]
+  },
+  {
+   "orbit": "Earth-Moon L1 halo",
+   "rule": "free",
+   "size": 1.0,
+   "revolutions": 31,
+   "lost": 0,
+   "fuel_over_size_m_s_year": 1.1237892512605465,
+   "standard_error": 0.013168784946564833,
+   "p95_m_s_year": 1.275141104244069,
+   "corrections_per_year": 1789.1430364792666,
+   "law_floor": 1.1040019580530702,
+   "law_ceiling": 1.1083179718753622,
+   "rms_km_first_and_last_rev": [
+    1.3849795749964908,
+    12.188495225982301
+   ]
+  },
+  {
+   "orbit": "Earth-Moon L2, near the Moon",
+   "rule": "bounds",
+   "size": 0.03,
+   "revolutions": 56,
+   "lost": 0,
+   "fuel_over_size_m_s_year": 0.29230189528596967,
+   "standard_error": 0.0074254863632566,
+   "p95_m_s_year": 0.36672488288076804,
+   "corrections_per_year": 679.0774620385804,
+   "law_floor": 0.2567734549602357,
+   "law_ceiling": 0.2955236780784517,
+   "rms_km_first_and_last_rev": [
+    0.05473487609441406,
+    1.230124487640262
+   ]
+  },
+  {
+   "orbit": "Earth-Moon L2, near the Moon",
+   "rule": "bounds",
+   "size": 1.0,
+   "revolutions": 56,
+   "lost": 0,
+   "fuel_over_size_m_s_year": 2.291477941024344,
+   "standard_error": 0.33534619467337273,
+   "p95_m_s_year": 6.278343811580229,
+   "corrections_per_year": 1699.9962302836338,
+   "law_floor": 0.2567734549602365,
+   "law_ceiling": 0.2955236780784543,
+   "rms_km_first_and_last_rev": [
+    1.8245103390607966,
+    37.57823980869227
+   ]
+  },
+  {
+   "orbit": "Earth-Moon L2, near the Moon",
+   "rule": "constant band",
+   "size": 0.03,
+   "revolutions": 56,
+   "lost": 0,
+   "fuel_over_size_m_s_year": 0.46108553521613493,
+   "standard_error": 0.014089535155552972,
+   "p95_m_s_year": 0.6145612069686321,
+   "corrections_per_year": 1074.0270851523005,
+   "law_floor": 0.2567734549602357,
+   "law_ceiling": 0.2955236780784517,
+   "rms_km_first_and_last_rev": [
+    0.05354085467295078,
+    1.245635870161532
+   ]
+  },
+  {
+   "orbit": "Earth-Moon L2, near the Moon",
+   "rule": "constant band",
+   "size": 1.0,
+   "revolutions": 56,
+   "lost": 34,
+   "fuel_over_size_m_s_year": null,
+   "standard_error": 97.89106002711694,
+   "p95_m_s_year": 1398.7239615527837,
+   "corrections_per_year": 2083.184498124695,
+   "law_floor": 0.2567734549602365,
+   "law_ceiling": 0.2955236780784543,
+   "rms_km_first_and_last_rev": [
+    1.7848048556259983,
+    18.13815148607361
+   ]
+  },
+  {
+   "orbit": "Earth-Moon L2, near the Moon",
+   "rule": "zero, best",
+   "size": 0.03,
+   "revolutions": 56,
+   "lost": 0,
+   "fuel_over_size_m_s_year": 0.4031574377187463,
+   "standard_error": 0.008258194373218036,
+   "p95_m_s_year": 0.4715456168519491,
+   "corrections_per_year": 55.65937143117604,
+   "law_floor": 0.2567734549602357,
+   "law_ceiling": 0.2955236780784517,
+   "rms_km_first_and_last_rev": [
+    0.05645702986552364,
+    1.4677316427682585
+   ]
+  },
+  {
+   "orbit": "Earth-Moon L2, near the Moon",
+   "rule": "zero, best",
+   "size": 1.0,
+   "revolutions": 56,
+   "lost": 39,
+   "fuel_over_size_m_s_year": null,
+   "standard_error": 8.916866181315605,
+   "p95_m_s_year": 257.75812336025325,
+   "corrections_per_year": 28.72421132787478,
+   "law_floor": 0.2567734549602365,
+   "law_ceiling": 0.2955236780784543,
+   "rms_km_first_and_last_rev": [
+    1.8819030933658816,
+    725.8600667329054
+   ]
+  },
+  {
+   "orbit": "Earth-Moon L2, near the Moon",
+   "rule": "zero, start",
+   "size": 0.03,
+   "revolutions": 56,
+   "lost": 0,
+   "fuel_over_size_m_s_year": 0.4182826251490987,
+   "standard_error": 0.008742996795631636,
+   "p95_m_s_year": 0.5076215529881355,
+   "corrections_per_year": 55.65937143117604,
+   "law_floor": 0.2567734549602357,
+   "law_ceiling": 0.2955236780784517,
+   "rms_km_first_and_last_rev": [
+    0.05693982942572154,
+    1.3940893991072452
+   ]
+  },
+  {
+   "orbit": "Earth-Moon L2, near the Moon",
+   "rule": "zero, start",
+   "size": 1.0,
+   "revolutions": 56,
+   "lost": 25,
+   "fuel_over_size_m_s_year": null,
+   "standard_error": 16.753650177159898,
+   "p95_m_s_year": 310.4845345800996,
+   "corrections_per_year": 45.952112008953065,
+   "law_floor": 0.2567734549602365,
+   "law_ceiling": 0.2955236780784543,
+   "rms_km_first_and_last_rev": [
+    1.8979929149872146,
+    3398.854314636761
+   ]
+  },
+  {
+   "orbit": "Earth-Moon L2, near the Moon",
+   "rule": "free",
+   "size": 0.03,
+   "revolutions": 56,
+   "lost": 13,
+   "fuel_over_size_m_s_year": null,
+   "standard_error": 496.05238626373654,
+   "p95_m_s_year": 7617.050161848065,
+   "corrections_per_year": 676.9902356099115,
+   "law_floor": 0.09434213765192442,
+   "law_ceiling": 0.13754443249216708,
+   "rms_km_first_and_last_rev": [
+    0.05735856372597016,
+    4264.595644456584
+   ]
+  },
+  {
+   "orbit": "Earth-Moon L2, near the Moon",
+   "rule": "free",
+   "size": 1.0,
+   "revolutions": 56,
+   "lost": 40,
+   "fuel_over_size_m_s_year": null,
+   "standard_error": 15.150887743110246,
+   "p95_m_s_year": 232.70097188905532,
+   "corrections_per_year": 130.7995228632637,
+   "law_floor": 0.09434213765191825,
+   "law_ceiling": 0.13754443249216108,
+   "rms_km_first_and_last_rev": [
+    1.9120496221217482,
+    0.0
+   ]
+  }
+ ]
+}

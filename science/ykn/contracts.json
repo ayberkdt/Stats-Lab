@@ -416686,5 +416686,5330 @@
       },
       "x_review": "model_reviewed"
     }
+  },
+  "uncertis.rotating_equilibrium_modes": {
+    "public_symbol": "uncertis.engineering.aerospace.rotating_equilibrium_modes",
+    "dependency_files": [],
+    "spec": {
+      "revision": 1,
+      "summary": "Returns the three squared linear frequencies, the linear stability verdict and the required frequency sum at an equilibrium of a rotating gravity field.",
+      "inputs": [
+        {
+          "name": "force_jacobian",
+          "semantic": "orbit.equilibrium.force_jacobian",
+          "shape": [
+            3,
+            3
+          ],
+          "unit": "1/s^2"
+        },
+        {
+          "name": "spin",
+          "semantic": "orbit.equilibrium.spin_vector",
+          "shape": [
+            3
+          ],
+          "unit": "rad/s"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "modes",
+          "semantic": "orbit.equilibrium.modes",
+          "shape": []
+        }
+      ],
+      "conditions": [
+        {
+          "id": "A.symmetric_jacobian",
+          "description": "The force Jacobian is symmetric to 1e-9 of its largest entry, else ValueError.",
+          "kind": "analytic",
+          "checker": null
+        },
+        {
+          "id": "A.linear_motion",
+          "description": "The motion is linearised at the equilibrium and the spin is constant.",
+          "kind": "analytic",
+          "checker": null
+        },
+        {
+          "id": "A.nonzero_spin",
+          "description": "The squared spin rate is positive and finite in floating point, else ValueError.",
+          "kind": "analytic",
+          "checker": null
+        },
+        {
+          "id": "A.jacobian_scale",
+          "description": "The largest entry of the force Jacobian is below 1e50 times the squared spin rate, else ValueError.",
+          "kind": "analytic",
+          "checker": null
+        }
+      ],
+      "required_claims": [
+        {
+          "claim_id": "uncertis.rotating_equilibrium_modes#triangular_point",
+          "proposition": "At the triangular libration point with mass ratios 0.0001, 0.01215 and 0.038 the squared frequencies match the classical closed form to 11 decimals and the point is stable.",
+          "requirement": {
+            "kind": "independent_numerical_test"
+          }
+        },
+        {
+          "claim_id": "uncertis.rotating_equilibrium_modes#characteristic_equation",
+          "proposition": "On 200 random vacuum fields with a random spin axis the characteristic determinant at every returned mode is below 1e-9 of the cube of the scale.",
+          "requirement": {
+            "kind": "independent_numerical_test"
+          }
+        },
+        {
+          "claim_id": "uncertis.rotating_equilibrium_modes#characteristic_cubic",
+          "proposition": "In real arithmetic the characteristic determinant is the documented cubic in the squared exponent for every symmetric matrix and spin vector.",
+          "requirement": {
+            "kind": "formal_proof"
+          }
+        },
+        {
+          "claim_id": "uncertis.rotating_equilibrium_modes#invalid_input_refused",
+          "proposition": "An asymmetric or misshapen Jacobian, a zero spin or a two-entry spin raises ValueError.",
+          "requirement": {
+            "kind": "code_test"
+          }
+        }
+      ],
+      "lifecycle": "experimental",
+      "capabilities": {},
+      "limitations": [
+        "A repeated squared frequency is reported as not stable.",
+        "Linear stability only."
+      ],
+      "x_notes": [],
+      "x_research": [
+        {
+          "path": "formal/StatsLabFormal/EquilibriumFrequencySum.lean",
+          "locator": "det_pencil",
+          "kind": "formal_source"
+        }
+      ],
+      "x_condition_basis": {
+        "A.symmetric_jacobian": "if abs(rows[i][j] - rows[j][i]) > 1e-9 * largest:",
+        "A.nonzero_spin": "if not 0.0 < rate2 < math.inf:",
+        "A.jacobian_scale": "if largest / rate2 >= 1e50:"
+      },
+      "x_review": "model_reviewed"
+    }
+  },
+  "uncertis.equilibrium_frequency_square_sum": {
+    "public_symbol": "uncertis.engineering.aerospace.frequency_square_sum",
+    "dependency_files": [],
+    "spec": {
+      "revision": 1,
+      "summary": "Returns the sum of the three squared frequencies at a rotating equilibrium, 2 w^2 + 4 pi G rho.",
+      "inputs": [
+        {
+          "name": "spin_rate",
+          "semantic": "orbit.equilibrium.spin_rate",
+          "shape": [],
+          "unit": "rad/s"
+        },
+        {
+          "name": "density",
+          "semantic": "matter.mass_density",
+          "shape": [],
+          "unit": "kg/m^3"
+        },
+        {
+          "name": "gravitational_constant",
+          "semantic": "physics.gravitational_constant",
+          "shape": [],
+          "unit": "m^3/(kg s^2)"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "square_sum",
+          "semantic": "orbit.equilibrium.frequency_square_sum",
+          "shape": [],
+          "unit": "1/s^2"
+        }
+      ],
+      "conditions": [
+        {
+          "checker": "summary.constraint",
+          "constraints": [
+            {
+              "op": ">",
+              "terms": {
+                "spin_rate": 1
+              },
+              "value": 0
+            }
+          ],
+          "description": "The spin rate is finite and positive.",
+          "id": "C.spin_rate_positive",
+          "kind": "executable",
+          "variables": {
+            "spin_rate": {
+              "domain": "real",
+              "quantity": "orbit.equilibrium.spin_rate",
+              "unit": "rad/s"
+            }
+          }
+        },
+        {
+          "checker": "summary.constraint",
+          "constraints": [
+            {
+              "op": ">=",
+              "terms": {
+                "density": 1
+              },
+              "value": 0
+            }
+          ],
+          "description": "The density is finite and non-negative.",
+          "id": "C.density_non_negative",
+          "kind": "executable",
+          "variables": {
+            "density": {
+              "domain": "real",
+              "quantity": "matter.mass_density",
+              "unit": "kg/m^3"
+            }
+          }
+        },
+        {
+          "checker": "summary.constraint",
+          "constraints": [
+            {
+              "op": ">",
+              "terms": {
+                "gravitational_constant": 1
+              },
+              "value": 0
+            }
+          ],
+          "description": "The gravitational constant is finite and positive.",
+          "id": "C.gravitational_constant_positive",
+          "kind": "executable",
+          "variables": {
+            "gravitational_constant": {
+              "domain": "real",
+              "quantity": "physics.gravitational_constant",
+              "unit": "m^3/(kg s^2)"
+            }
+          }
+        },
+        {
+          "id": "A.linear_motion",
+          "description": "The motion is linearised at the equilibrium and the spin is constant.",
+          "kind": "analytic",
+          "checker": null
+        },
+        {
+          "id": "A.gravity_only",
+          "description": "The position-dependent force is the gravity of the stated density.",
+          "kind": "analytic",
+          "checker": null
+        }
+      ],
+      "required_claims": [
+        {
+          "claim_id": "uncertis.equilibrium_frequency_square_sum#bennu_published_periods",
+          "proposition": "The published periods 5.8, 8.6 and 3.9 h of the stable point of Bennu agree with the sum for the 4.296056 h spin within the rounding of the periods.",
+          "requirement": {
+            "kind": "independent_numerical_test"
+          }
+        },
+        {
+          "claim_id": "uncertis.equilibrium_frequency_square_sum#sum_rule",
+          "proposition": "In real arithmetic the three roots, real or complex, of the characteristic cubic give squared frequencies that add up to twice the squared spin minus the trace of the force Jacobian.",
+          "requirement": {
+            "kind": "formal_proof"
+          }
+        },
+        {
+          "claim_id": "uncertis.equilibrium_frequency_square_sum#invalid_levels_refused",
+          "proposition": "A zero spin rate or a negative density raises ValueError.",
+          "requirement": {
+            "kind": "code_test"
+          }
+        }
+      ],
+      "lifecycle": "experimental",
+      "capabilities": {},
+      "limitations": [
+        "The rule tests consistency; a wrong field that satisfies the Laplace equation also satisfies it."
+      ],
+      "x_notes": [],
+      "x_research": [
+        {
+          "path": "formal/StatsLabFormal/EquilibriumFrequencySum.lean",
+          "locator": "freq_sq_sum",
+          "kind": "formal_source"
+        },
+        {
+          "path": "formal/StatsLabFormal/EquilibriumFrequencySum.lean",
+          "locator": "freq_sq_sum_vacuum",
+          "kind": "formal_source"
+        }
+      ],
+      "x_condition_basis": {
+        "C.spin_rate_positive": "if rate <= 0.0 or constant <= 0.0:",
+        "C.gravitational_constant_positive": "if rate <= 0.0 or constant <= 0.0:",
+        "C.density_non_negative": "if rho < 0.0:"
+      },
+      "x_review": "model_reviewed"
+    }
+  },
+  "uncertis.remaining_equilibrium_frequency": {
+    "public_symbol": "uncertis.engineering.aerospace.remaining_frequency",
+    "dependency_files": [],
+    "spec": {
+      "revision": 1,
+      "summary": "Returns the third frequency at a vacuum rotating equilibrium from two others; an imaginary value is a growth rate.",
+      "inputs": [
+        {
+          "name": "spin_rate",
+          "semantic": "orbit.equilibrium.spin_rate",
+          "shape": [],
+          "unit": "rad/s"
+        },
+        {
+          "name": "first",
+          "semantic": "orbit.equilibrium.frequency",
+          "shape": [],
+          "unit": "rad/s"
+        },
+        {
+          "name": "second",
+          "semantic": "orbit.equilibrium.frequency",
+          "shape": [],
+          "unit": "rad/s"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "frequency",
+          "semantic": "orbit.equilibrium.frequency",
+          "shape": [],
+          "unit": "rad/s"
+        }
+      ],
+      "conditions": [
+        {
+          "checker": "summary.constraint",
+          "constraints": [
+            {
+              "op": ">",
+              "terms": {
+                "spin_rate": 1
+              },
+              "value": 0
+            }
+          ],
+          "description": "The spin rate is finite and positive.",
+          "id": "C.spin_rate_positive",
+          "kind": "executable",
+          "variables": {
+            "spin_rate": {
+              "domain": "real",
+              "quantity": "orbit.equilibrium.spin_rate",
+              "unit": "rad/s"
+            }
+          }
+        },
+        {
+          "checker": "summary.constraint",
+          "constraints": [
+            {
+              "op": ">=",
+              "terms": {
+                "first": 1
+              },
+              "value": 0
+            }
+          ],
+          "description": "The first frequency is finite and non-negative.",
+          "id": "C.first_non_negative",
+          "kind": "executable",
+          "variables": {
+            "first": {
+              "domain": "real",
+              "quantity": "orbit.equilibrium.frequency",
+              "unit": "rad/s"
+            }
+          }
+        },
+        {
+          "checker": "summary.constraint",
+          "constraints": [
+            {
+              "op": ">=",
+              "terms": {
+                "second": 1
+              },
+              "value": 0
+            }
+          ],
+          "description": "The second frequency is finite and non-negative.",
+          "id": "C.second_non_negative",
+          "kind": "executable",
+          "variables": {
+            "second": {
+              "domain": "real",
+              "quantity": "orbit.equilibrium.frequency",
+              "unit": "rad/s"
+            }
+          }
+        },
+        {
+          "id": "A.linear_motion",
+          "description": "The motion is linearised at the equilibrium and the spin is constant.",
+          "kind": "analytic",
+          "checker": null
+        },
+        {
+          "id": "A.vacuum",
+          "description": "The equilibrium lies outside the mass.",
+          "kind": "analytic",
+          "checker": null
+        }
+      ],
+      "required_claims": [
+        {
+          "claim_id": "uncertis.remaining_equilibrium_frequency#collinear_growth_rate",
+          "proposition": "At a collinear point with vertical constant 4 the result is purely imaginary and its square matches the closed-form growth rate to 12 decimals.",
+          "requirement": {
+            "kind": "independent_numerical_test"
+          }
+        },
+        {
+          "claim_id": "uncertis.remaining_equilibrium_frequency#bennu_third_period",
+          "proposition": "The two published in-plane periods of the stable point of Bennu give a third period within 0.05 h of the published 3.9 h.",
+          "requirement": {
+            "kind": "independent_numerical_test"
+          }
+        }
+      ],
+      "lifecycle": "experimental",
+      "capabilities": {},
+      "limitations": [],
+      "x_notes": [],
+      "x_research": [
+        {
+          "path": "formal/StatsLabFormal/EquilibriumFrequencySum.lean",
+          "locator": "freq_sq_sum_vacuum",
+          "kind": "formal_source"
+        }
+      ],
+      "x_condition_basis": {
+        "C.spin_rate_positive": "frequency_square_sum(spin_rate)",
+        "C.first_non_negative": "if f1 < 0.0 or f2 < 0.0:",
+        "C.second_non_negative": "if f1 < 0.0 or f2 < 0.0:"
+      },
+      "x_review": "model_reviewed"
+    }
+  },
+  "uncertis.density_from_equilibrium_frequencies": {
+    "public_symbol": "uncertis.engineering.aerospace.density_from_frequencies",
+    "dependency_files": [],
+    "spec": {
+      "revision": 1,
+      "summary": "Returns the local mass density implied by three frequencies measured at a rotating equilibrium; the value is not clipped at zero.",
+      "inputs": [
+        {
+          "name": "spin_rate",
+          "semantic": "orbit.equilibrium.spin_rate",
+          "shape": [],
+          "unit": "rad/s"
+        },
+        {
+          "name": "frequencies",
+          "semantic": "orbit.equilibrium.frequencies",
+          "shape": [
+            3
+          ],
+          "unit": "rad/s"
+        },
+        {
+          "name": "gravitational_constant",
+          "semantic": "physics.gravitational_constant",
+          "shape": [],
+          "unit": "m^3/(kg s^2)"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "density",
+          "semantic": "matter.mass_density",
+          "shape": [],
+          "unit": "kg/m^3"
+        }
+      ],
+      "conditions": [
+        {
+          "checker": "summary.constraint",
+          "constraints": [
+            {
+              "op": ">",
+              "terms": {
+                "spin_rate": 1
+              },
+              "value": 0
+            }
+          ],
+          "description": "The spin rate is finite and positive.",
+          "id": "C.spin_rate_positive",
+          "kind": "executable",
+          "variables": {
+            "spin_rate": {
+              "domain": "real",
+              "quantity": "orbit.equilibrium.spin_rate",
+              "unit": "rad/s"
+            }
+          }
+        },
+        {
+          "checker": "summary.constraint",
+          "constraints": [
+            {
+              "op": ">",
+              "terms": {
+                "gravitational_constant": 1
+              },
+              "value": 0
+            }
+          ],
+          "description": "The gravitational constant is finite and positive.",
+          "id": "C.gravitational_constant_positive",
+          "kind": "executable",
+          "variables": {
+            "gravitational_constant": {
+              "domain": "real",
+              "quantity": "physics.gravitational_constant",
+              "unit": "m^3/(kg s^2)"
+            }
+          }
+        },
+        {
+          "id": "A.three_frequencies",
+          "description": "Exactly three non-negative frequencies are given, else ValueError.",
+          "kind": "analytic",
+          "checker": null
+        },
+        {
+          "id": "A.linear_motion",
+          "description": "The motion is linearised at the equilibrium and the spin is constant.",
+          "kind": "analytic",
+          "checker": null
+        },
+        {
+          "id": "A.gravity_only",
+          "description": "The position-dependent force is the gravity of the stated density.",
+          "kind": "analytic",
+          "checker": null
+        }
+      ],
+      "required_claims": [
+        {
+          "claim_id": "uncertis.density_from_equilibrium_frequencies#uniform_sphere",
+          "proposition": "At the centre of a uniform sphere of density 1190 kg/m^3 spinning at 1e-4 rad/s the closed-form frequencies return the density to 10 decimals.",
+          "requirement": {
+            "kind": "independent_numerical_test"
+          }
+        },
+        {
+          "claim_id": "uncertis.density_from_equilibrium_frequencies#invalid_frequencies_refused",
+          "proposition": "Two frequencies or a negative frequency raise ValueError.",
+          "requirement": {
+            "kind": "code_test"
+          }
+        }
+      ],
+      "lifecycle": "experimental",
+      "capabilities": {},
+      "limitations": [],
+      "x_notes": [],
+      "x_research": [
+        {
+          "path": "formal/StatsLabFormal/EquilibriumFrequencySum.lean",
+          "locator": "freq_sq_sum",
+          "kind": "formal_source"
+        }
+      ],
+      "x_condition_basis": {
+        "C.spin_rate_positive": "frequency_square_sum(spin_rate",
+        "C.gravitational_constant_positive": "vacuum = frequency_square_sum(spin_rate, gravitational_constant=constant)",
+        "A.three_frequencies": "if min(values) < 0.0:"
+      },
+      "x_review": "model_reviewed"
+    }
+  },
+  "uncertis.orbit_correction_rate": {
+    "public_symbol": "uncertis.engineering.aerospace.correction_rate",
+    "dependency_files": [],
+    "spec": {
+      "revision": 1,
+      "summary": "Returns the steady root-mean-square correction per unit time along an unstable direction corrected at a fixed interval.",
+      "inputs": [
+        {
+          "name": "interval",
+          "semantic": "orbit.station_keeping.interval",
+          "shape": []
+        },
+        {
+          "name": "growth_rate",
+          "semantic": "orbit.station_keeping.growth_rate",
+          "shape": []
+        },
+        {
+          "name": "noise",
+          "semantic": "orbit.station_keeping.noise",
+          "shape": []
+        }
+      ],
+      "outputs": [
+        {
+          "name": "rate",
+          "semantic": "orbit.station_keeping.cost_rate",
+          "shape": []
+        }
+      ],
+      "conditions": [
+        {
+          "checker": "summary.constraint",
+          "constraints": [
+            {
+              "op": ">",
+              "terms": {
+                "interval": 1
+              },
+              "value": 0
+            }
+          ],
+          "description": "The interval is finite and positive, in any consistent time unit.",
+          "id": "C.interval_positive",
+          "kind": "executable",
+          "variables": {
+            "interval": {
+              "domain": "real",
+              "quantity": "orbit.station_keeping.interval",
+              "unit": "1"
+            }
+          }
+        },
+        {
+          "checker": "summary.constraint",
+          "constraints": [
+            {
+              "op": ">",
+              "terms": {
+                "growth_rate": 1
+              },
+              "value": 0
+            }
+          ],
+          "description": "The growth rate is finite and positive, in any consistent time unit.",
+          "id": "C.growth_rate_positive",
+          "kind": "executable",
+          "variables": {
+            "growth_rate": {
+              "domain": "real",
+              "quantity": "orbit.station_keeping.growth_rate",
+              "unit": "1"
+            }
+          }
+        },
+        {
+          "id": "A.unstable_mode_only",
+          "description": "One direction with a constant growth rate is corrected; the manoeuvre cancels the measured error along it.",
+          "kind": "analytic",
+          "checker": null
+        },
+        {
+          "id": "A.independent_fixes",
+          "description": "Each manoeuvre uses a new navigation fix that is independent of earlier ones.",
+          "kind": "analytic",
+          "checker": null
+        },
+        {
+          "id": "A.noise_levels",
+          "description": "CorrectionNoise accepts only finite non-negative levels with a proportional error below one and a positive additive level.",
+          "kind": "analytic",
+          "checker": null
+        },
+        {
+          "id": "A.noise_scale",
+          "description": "The sum of the squared noise levels is positive and finite in floating point, else ValueError.",
+          "kind": "analytic",
+          "checker": null
+        },
+        {
+          "id": "A.steady_state",
+          "description": "The mean square of the error has reached its steady state.",
+          "kind": "analytic",
+          "checker": null
+        }
+      ],
+      "required_claims": [
+        {
+          "claim_id": "uncertis.orbit_correction_rate#monte_carlo",
+          "proposition": "At growth rate 1 and intervals of 0.8 to 1.2, for navigation noise alone, forcing alone, navigation with forcing and a fixed error, and navigation with a 10 percent proportional error, the rate agrees within 2 percent with 80000 simulated manoeuvres each.",
+          "requirement": {
+            "kind": "independent_numerical_test"
+          }
+        },
+        {
+          "claim_id": "uncertis.orbit_correction_rate#units_scale_out",
+          "proposition": "Rescaling the time unit and the coordinate unit rescales the rate to 12 decimals.",
+          "requirement": {
+            "kind": "code_test"
+          }
+        },
+        {
+          "claim_id": "uncertis.orbit_correction_rate#unbounded_cost",
+          "proposition": "With a 20 percent proportional error the rate is finite just below the limiting interval and infinite just above it.",
+          "requirement": {
+            "kind": "code_test"
+          }
+        }
+      ],
+      "lifecycle": "experimental",
+      "capabilities": {},
+      "limitations": [
+        "Cost along the unstable direction, not propellant."
+      ],
+      "x_notes": [],
+      "x_research": [
+        {
+          "path": "formal/StatsLabFormal/StationKeeping.lean",
+          "locator": "exec_fixed_point",
+          "kind": "formal_source"
+        },
+        {
+          "path": "formal/StatsLabFormal/StationKeeping.lean",
+          "locator": "exec_diverges",
+          "kind": "formal_source"
+        },
+        {
+          "path": "formal/StatsLabFormal/StationKeeping.lean",
+          "locator": "mix_ratio",
+          "kind": "formal_source"
+        }
+      ],
+      "x_condition_basis": {
+        "C.interval_positive": "if time <= 0.0:",
+        "C.growth_rate_positive": "u = _growth(growth_rate) * time",
+        "A.noise_scale": "fix, forcing, fixed = _levels(noise, growth_rate)"
+      },
+      "x_review": "model_reviewed"
+    }
+  },
+  "uncertis.optimal_correction_interval": {
+    "public_symbol": "uncertis.engineering.aerospace.optimal_correction_interval",
+    "dependency_files": [],
+    "spec": {
+      "revision": 1,
+      "summary": "Returns the interval between manoeuvres of least correction cost per unit time and the excess cost of one manoeuvre per e-folding time.",
+      "inputs": [
+        {
+          "name": "growth_rate",
+          "semantic": "orbit.station_keeping.growth_rate",
+          "shape": []
+        },
+        {
+          "name": "noise",
+          "semantic": "orbit.station_keeping.noise",
+          "shape": []
+        }
+      ],
+      "outputs": [
+        {
+          "name": "best",
+          "semantic": "orbit.station_keeping.optimal_interval",
+          "shape": []
+        }
+      ],
+      "conditions": [
+        {
+          "checker": "summary.constraint",
+          "constraints": [
+            {
+              "op": ">",
+              "terms": {
+                "growth_rate": 1
+              },
+              "value": 0
+            }
+          ],
+          "description": "The growth rate is finite and positive, in any consistent time unit.",
+          "id": "C.growth_rate_positive",
+          "kind": "executable",
+          "variables": {
+            "growth_rate": {
+              "domain": "real",
+              "quantity": "orbit.station_keeping.growth_rate",
+              "unit": "1"
+            }
+          }
+        },
+        {
+          "id": "A.unstable_mode_only",
+          "description": "One direction with a constant growth rate is corrected; the manoeuvre cancels the measured error along it.",
+          "kind": "analytic",
+          "checker": null
+        },
+        {
+          "id": "A.independent_fixes",
+          "description": "Each manoeuvre uses a new navigation fix that is independent of earlier ones.",
+          "kind": "analytic",
+          "checker": null
+        },
+        {
+          "id": "A.noise_levels",
+          "description": "CorrectionNoise accepts only finite non-negative levels with a proportional error below one and a positive additive level.",
+          "kind": "analytic",
+          "checker": null
+        },
+        {
+          "id": "A.noise_scale",
+          "description": "The sum of the squared noise levels is positive and finite in floating point, else ValueError.",
+          "kind": "analytic",
+          "checker": null
+        },
+        {
+          "id": "A.steady_state",
+          "description": "The mean square of the error has reached its steady state.",
+          "kind": "analytic",
+          "checker": null
+        }
+      ],
+      "required_claims": [
+        {
+          "claim_id": "uncertis.optimal_correction_interval#grid_search",
+          "proposition": "For five noise sets no interval on a grid of step 0.001 up to 3 e-folding times costs less, and the grid minimiser is within 0.002.",
+          "requirement": {
+            "kind": "independent_numerical_test"
+          }
+        },
+        {
+          "claim_id": "uncertis.optimal_correction_interval#navigation_only_fixed_point",
+          "proposition": "With navigation noise alone the interval in e-folding times is the fixed point of 1 + exp(-2 u) to 12 decimals for three noise levels and growth rates.",
+          "requirement": {
+            "kind": "independent_numerical_test"
+          }
+        },
+        {
+          "claim_id": "uncertis.optimal_correction_interval#window_and_regret",
+          "proposition": "In real arithmetic without proportional error the best interval lies between 0.79 and 1.11 e-folding times, and one e-folding time costs at most 4 percent more in the square.",
+          "requirement": {
+            "kind": "formal_proof"
+          }
+        },
+        {
+          "claim_id": "uncertis.optimal_correction_interval#execution_error_shortens",
+          "proposition": "For three forcing levels the best interval decreases strictly as the proportional execution error grows from 0 to 0.95.",
+          "requirement": {
+            "kind": "code_test"
+          }
+        }
+      ],
+      "lifecycle": "experimental",
+      "capabilities": {},
+      "limitations": [
+        "The window does not cover controllers that also target a position."
+      ],
+      "x_notes": [],
+      "x_research": [
+        {
+          "path": "formal/StatsLabFormal/StationKeeping.lean",
+          "locator": "cost_min",
+          "kind": "formal_source"
+        },
+        {
+          "path": "formal/StatsLabFormal/StationKeeping.lean",
+          "locator": "window",
+          "kind": "formal_source"
+        },
+        {
+          "path": "formal/StatsLabFormal/StationKeeping.lean",
+          "locator": "one_efold_regret",
+          "kind": "formal_source"
+        },
+        {
+          "path": "formal/StatsLabFormal/StationKeeping.lean",
+          "locator": "exec_shortens",
+          "kind": "formal_source"
+        }
+      ],
+      "x_condition_basis": {
+        "C.growth_rate_positive": "rate = _growth(growth_rate)",
+        "A.noise_scale": "fix, forcing, fixed = _levels(noise, rate)"
+      },
+      "x_review": "model_reviewed"
+    }
+  },
+  "uncertis.filtered_orbit_correction_rate": {
+    "public_symbol": "uncertis.engineering.aerospace.filtered_correction_rate",
+    "dependency_files": [],
+    "spec": {
+      "revision": 1,
+      "summary": "Returns the correction per unit time along an unstable direction when an optimal steady-state filter combines all navigation fixes.",
+      "inputs": [
+        {
+          "name": "interval",
+          "semantic": "orbit.station_keeping.interval",
+          "shape": []
+        },
+        {
+          "name": "growth_rate",
+          "semantic": "orbit.station_keeping.growth_rate",
+          "shape": []
+        },
+        {
+          "name": "navigation_std",
+          "semantic": "orbit.station_keeping.navigation_std",
+          "shape": []
+        }
+      ],
+      "outputs": [
+        {
+          "name": "rate",
+          "semantic": "orbit.station_keeping.cost_rate",
+          "shape": []
+        }
+      ],
+      "conditions": [
+        {
+          "checker": "summary.constraint",
+          "constraints": [
+            {
+              "op": ">",
+              "terms": {
+                "interval": 1
+              },
+              "value": 0
+            }
+          ],
+          "description": "The interval is finite and positive, in any consistent time unit.",
+          "id": "C.interval_positive",
+          "kind": "executable",
+          "variables": {
+            "interval": {
+              "domain": "real",
+              "quantity": "orbit.station_keeping.interval",
+              "unit": "1"
+            }
+          }
+        },
+        {
+          "checker": "summary.constraint",
+          "constraints": [
+            {
+              "op": ">",
+              "terms": {
+                "growth_rate": 1
+              },
+              "value": 0
+            }
+          ],
+          "description": "The growth rate is finite and positive, in any consistent time unit.",
+          "id": "C.growth_rate_positive",
+          "kind": "executable",
+          "variables": {
+            "growth_rate": {
+              "domain": "real",
+              "quantity": "orbit.station_keeping.growth_rate",
+              "unit": "1"
+            }
+          }
+        },
+        {
+          "checker": "summary.constraint",
+          "constraints": [
+            {
+              "op": ">=",
+              "terms": {
+                "navigation_std": 1
+              },
+              "value": 0
+            }
+          ],
+          "description": "The navigation standard deviation is finite and non-negative.",
+          "id": "C.navigation_std_non_negative",
+          "kind": "executable",
+          "variables": {
+            "navigation_std": {
+              "domain": "real",
+              "quantity": "orbit.station_keeping.navigation_std",
+              "unit": "1"
+            }
+          }
+        },
+        {
+          "id": "A.unstable_mode_only",
+          "description": "One direction with a constant growth rate is corrected; the manoeuvre cancels the measured error along it.",
+          "kind": "analytic",
+          "checker": null
+        },
+        {
+          "id": "A.no_forcing",
+          "description": "There is no random forcing and no execution error.",
+          "kind": "analytic",
+          "checker": null
+        },
+        {
+          "id": "A.steady_state",
+          "description": "The mean square of the error has reached its steady state.",
+          "kind": "analytic",
+          "checker": null
+        },
+        {
+          "id": "A.one_fix_per_manoeuvre",
+          "description": "One independent navigation fix arrives at each manoeuvre and the filter is optimal.",
+          "kind": "analytic",
+          "checker": null
+        }
+      ],
+      "required_claims": [
+        {
+          "claim_id": "uncertis.filtered_orbit_correction_rate#iterated_variance",
+          "proposition": "For intervals of 0.1, 0.7 and 1.6 e-folding times the rate matches the variance recursion of the filter iterated 500 times to 10 decimals.",
+          "requirement": {
+            "kind": "independent_numerical_test"
+          }
+        },
+        {
+          "claim_id": "uncertis.filtered_orbit_correction_rate#filter_law",
+          "proposition": "In real arithmetic, for positive noise, a filter variance at its steady value and the correction it implies give the squared correction (2 s sinh u)^2 and a rate not below 2 s per e-folding time.",
+          "requirement": {
+            "kind": "formal_proof"
+          }
+        }
+      ],
+      "lifecycle": "experimental",
+      "capabilities": {},
+      "limitations": [],
+      "x_notes": [],
+      "x_research": [
+        {
+          "path": "formal/StatsLabFormal/StationKeeping.lean",
+          "locator": "filtered_correction",
+          "kind": "formal_source"
+        },
+        {
+          "path": "formal/StatsLabFormal/StationKeeping.lean",
+          "locator": "filtered_rate_floor",
+          "kind": "formal_source"
+        }
+      ],
+      "x_condition_basis": {
+        "C.interval_positive": "if time <= 0.0:",
+        "C.growth_rate_positive": "u = _growth(growth_rate) * time",
+        "C.navigation_std_non_negative": "if sigma < 0.0:"
+      },
+      "x_review": "model_reviewed"
+    }
+  },
+  "uncertis.remainder_robust_gain": {
+    "public_symbol": "uncertis.inverse.filtering.remainder_robust_gain",
+    "dependency_files": [],
+    "spec": {
+      "revision": 1,
+      "summary": "Returns the gain of smallest guaranteed error for a scalar measurement whose neglected nonlinear part has a bounded mean square.",
+      "inputs": [
+        {
+          "name": "prior_variance",
+          "semantic": "filtering.update.measured_variance",
+          "shape": []
+        },
+        {
+          "name": "noise_variance",
+          "semantic": "filtering.update.noise_variance",
+          "shape": []
+        },
+        {
+          "name": "remainder_mean_square",
+          "semantic": "filtering.update.remainder_mean_square",
+          "shape": []
+        }
+      ],
+      "outputs": [
+        {
+          "name": "choice",
+          "semantic": "filtering.update.robust_gain",
+          "shape": []
+        }
+      ],
+      "conditions": [
+        {
+          "checker": "summary.constraint",
+          "constraints": [
+            {
+              "op": ">",
+              "terms": {
+                "prior_variance": 1
+              },
+              "value": 0
+            }
+          ],
+          "description": "The prior variance is finite and positive.",
+          "id": "C.prior_variance_positive",
+          "kind": "executable",
+          "variables": {
+            "prior_variance": {
+              "domain": "real",
+              "quantity": "filtering.update.measured_variance",
+              "unit": "1"
+            }
+          }
+        },
+        {
+          "checker": "summary.constraint",
+          "constraints": [
+            {
+              "op": ">=",
+              "terms": {
+                "noise_variance": 1
+              },
+              "value": 0
+            }
+          ],
+          "description": "The noise variance is finite and non-negative.",
+          "id": "C.noise_variance_non_negative",
+          "kind": "executable",
+          "variables": {
+            "noise_variance": {
+              "domain": "real",
+              "quantity": "filtering.update.noise_variance",
+              "unit": "1"
+            }
+          }
+        },
+        {
+          "checker": "summary.constraint",
+          "constraints": [
+            {
+              "op": ">=",
+              "terms": {
+                "remainder_mean_square": 1
+              },
+              "value": 0
+            }
+          ],
+          "description": "The bound on the remainder is finite and non-negative.",
+          "id": "C.remainder_mean_square_non_negative",
+          "kind": "executable",
+          "variables": {
+            "remainder_mean_square": {
+              "domain": "real",
+              "quantity": "filtering.update.remainder_mean_square",
+              "unit": "1"
+            }
+          }
+        },
+        {
+          "id": "A.remainder_bound",
+          "description": "The bound holds for the mean square of the neglected nonlinear part, its mean included; its dependence on the state error is free.",
+          "kind": "analytic",
+          "checker": null
+        },
+        {
+          "id": "A.independent_noise",
+          "description": "The noise is independent of the state error and of the remainder.",
+          "kind": "analytic",
+          "checker": null
+        }
+      ],
+      "required_claims": [
+        {
+          "claim_id": "uncertis.remainder_robust_gain#grid_minimum",
+          "proposition": "For 100 random parameter sets the gain attains the minimum of the worst-case error over a grid of 2001 gains from -1 to 3.",
+          "requirement": {
+            "kind": "independent_numerical_test"
+          }
+        },
+        {
+          "claim_id": "uncertis.remainder_robust_gain#minimax_law",
+          "proposition": "In real arithmetic with positive noise, for a remainder below the prior error the gain minimises the closed-form worst-case error over all gains; for one at or above it no gain is below the prior.",
+          "requirement": {
+            "kind": "formal_proof"
+          }
+        },
+        {
+          "claim_id": "uncertis.remainder_robust_gain#threshold_free_of_noise",
+          "proposition": "For four noise variances from 0 to 1000 the measurement is usable 5 percent below the prior variance and refused at it.",
+          "requirement": {
+            "kind": "code_test"
+          }
+        },
+        {
+          "claim_id": "uncertis.remainder_robust_gain#invalid_levels_refused",
+          "proposition": "A zero prior variance or a negative noise or remainder raises ValueError.",
+          "requirement": {
+            "kind": "code_test"
+          }
+        }
+      ],
+      "lifecycle": "experimental",
+      "capabilities": {},
+      "limitations": [
+        "A worst case; smaller errors are usual."
+      ],
+      "x_notes": [],
+      "x_research": [
+        {
+          "path": "formal/StatsLabFormal/NonlinearMeasurement.lean",
+          "locator": "gain_optimal",
+          "kind": "formal_source"
+        },
+        {
+          "path": "formal/StatsLabFormal/NonlinearMeasurement.lean",
+          "locator": "gain_clipped",
+          "kind": "formal_source"
+        },
+        {
+          "path": "formal/StatsLabFormal/NonlinearMeasurement.lean",
+          "locator": "no_gain_helps",
+          "kind": "formal_source"
+        },
+        {
+          "path": "formal/StatsLabFormal/NonlinearMeasurement.lean",
+          "locator": "improves",
+          "kind": "formal_source"
+        },
+        {
+          "path": "formal/StatsLabFormal/NonlinearMeasurement.lean",
+          "locator": "second_moment_le",
+          "kind": "formal_source"
+        }
+      ],
+      "x_condition_basis": {
+        "C.prior_variance_positive": "if q == 0.0:",
+        "C.noise_variance_non_negative": "_non_negative(noise_variance, name=\"noise_variance\")",
+        "C.remainder_mean_square_non_negative": "_non_negative(remainder_mean_square, name=\"remainder_mean_square\")"
+      },
+      "x_review": "model_reviewed"
+    }
+  },
+  "uncertis.gaussian_remainder_bound": {
+    "public_symbol": "uncertis.inverse.filtering.gaussian_remainder_bound",
+    "dependency_files": [],
+    "spec": {
+      "revision": 1,
+      "summary": "Returns a bound on the mean square of the second-order remainder of a measurement for a Gaussian state error.",
+      "inputs": [
+        {
+          "name": "curvature",
+          "semantic": "filtering.update.curvature",
+          "shape": []
+        },
+        {
+          "name": "covariance",
+          "semantic": "filtering.state_covariance",
+          "shape": [
+            "n",
+            "n"
+          ]
+        }
+      ],
+      "outputs": [
+        {
+          "name": "bound",
+          "semantic": "filtering.update.remainder_mean_square",
+          "shape": []
+        }
+      ],
+      "conditions": [
+        {
+          "checker": "summary.constraint",
+          "constraints": [
+            {
+              "op": ">=",
+              "terms": {
+                "curvature": 1
+              },
+              "value": 0
+            }
+          ],
+          "description": "The curvature is finite and non-negative.",
+          "id": "C.curvature_non_negative",
+          "kind": "executable",
+          "variables": {
+            "curvature": {
+              "domain": "real",
+              "quantity": "filtering.update.curvature",
+              "unit": "1"
+            }
+          }
+        },
+        {
+          "id": "A.curvature_bound",
+          "description": "The curvature bounds the spectral norm of the Hessian wherever the error can reach.",
+          "kind": "analytic",
+          "checker": null
+        },
+        {
+          "id": "A.gaussian_error",
+          "description": "The state error is Gaussian with mean zero and the given covariance.",
+          "kind": "analytic",
+          "checker": null
+        },
+        {
+          "id": "A.square_covariance",
+          "description": "The covariance is a non-empty square matrix, else ValueError.",
+          "kind": "analytic",
+          "checker": null
+        },
+        {
+          "id": "A.symmetric_covariance",
+          "description": "The covariance is symmetric to 1e-9 of its largest entry, else ValueError.",
+          "kind": "analytic",
+          "checker": null
+        },
+        {
+          "id": "A.non_negative_diagonal",
+          "description": "The diagonal of the covariance is non-negative, else ValueError.",
+          "kind": "analytic",
+          "checker": null
+        }
+      ],
+      "required_claims": [
+        {
+          "claim_id": "uncertis.gaussian_remainder_bound#monte_carlo",
+          "proposition": "For curvature 0.3 and covariance diag(1, 4) the bound agrees within 5 percent with the simulated mean square of the remainder L |e|^2 / 2, which attains it.",
+          "requirement": {
+            "kind": "independent_numerical_test"
+          }
+        }
+      ],
+      "lifecycle": "experimental",
+      "capabilities": {},
+      "limitations": [
+        "For a range the curvature is unbounded near zero range; choose the smallest range that matters."
+      ],
+      "x_notes": [],
+      "x_research": [],
+      "x_condition_basis": {
+        "C.curvature_non_negative": "_non_negative(curvature, name=\"curvature\")",
+        "A.square_covariance": "p = _covariance(covariance)",
+        "A.symmetric_covariance": "p = _covariance(covariance)",
+        "A.non_negative_diagonal": "p = _covariance(covariance)"
+      },
+      "x_review": "model_reviewed"
+    }
+  },
+  "uncertis.remainder_robust_update": {
+    "public_symbol": "uncertis.inverse.filtering.remainder_robust_update",
+    "dependency_files": [],
+    "spec": {
+      "revision": 1,
+      "summary": "Updates a state from one nonlinear scalar measurement and returns a covariance bound, or refuses the measurement when no improvement is guaranteed.",
+      "inputs": [
+        {
+          "name": "mean",
+          "semantic": "filtering.state_mean",
+          "shape": [
+            "n"
+          ]
+        },
+        {
+          "name": "covariance",
+          "semantic": "filtering.state_covariance",
+          "shape": [
+            "n",
+            "n"
+          ]
+        },
+        {
+          "name": "sensitivity",
+          "semantic": "filtering.update.sensitivity",
+          "shape": [
+            "n"
+          ]
+        },
+        {
+          "name": "innovation",
+          "semantic": "filtering.update.innovation",
+          "shape": []
+        },
+        {
+          "name": "noise_variance",
+          "semantic": "filtering.update.noise_variance",
+          "shape": []
+        },
+        {
+          "name": "remainder_mean_square",
+          "semantic": "filtering.update.remainder_mean_square",
+          "shape": []
+        }
+      ],
+      "outputs": [
+        {
+          "name": "update",
+          "semantic": "filtering.update.robust_state",
+          "shape": []
+        }
+      ],
+      "conditions": [
+        {
+          "checker": "summary.constraint",
+          "constraints": [
+            {
+              "op": ">=",
+              "terms": {
+                "noise_variance": 1
+              },
+              "value": 0
+            }
+          ],
+          "description": "The noise variance is finite and non-negative.",
+          "id": "C.noise_variance_non_negative",
+          "kind": "executable",
+          "variables": {
+            "noise_variance": {
+              "domain": "real",
+              "quantity": "filtering.update.noise_variance",
+              "unit": "1"
+            }
+          }
+        },
+        {
+          "checker": "summary.constraint",
+          "constraints": [
+            {
+              "op": ">=",
+              "terms": {
+                "remainder_mean_square": 1
+              },
+              "value": 0
+            }
+          ],
+          "description": "The bound on the remainder is finite and non-negative.",
+          "id": "C.remainder_mean_square_non_negative",
+          "kind": "executable",
+          "variables": {
+            "remainder_mean_square": {
+              "domain": "real",
+              "quantity": "filtering.update.remainder_mean_square",
+              "unit": "1"
+            }
+          }
+        },
+        {
+          "id": "A.positive_measured_variance",
+          "description": "The measured direction has a positive prior variance, else ValueError.",
+          "kind": "analytic",
+          "checker": null
+        },
+        {
+          "id": "A.remainder_bound",
+          "description": "The bound holds for the mean square of the neglected nonlinear part, its mean included; its dependence on the state error is free.",
+          "kind": "analytic",
+          "checker": null
+        },
+        {
+          "id": "A.independent_noise",
+          "description": "The noise is independent of the state error and of the remainder.",
+          "kind": "analytic",
+          "checker": null
+        },
+        {
+          "id": "A.prior_bound",
+          "description": "The prior covariance is the second moment of the prior error or a bound of it.",
+          "kind": "analytic",
+          "checker": null
+        },
+        {
+          "id": "A.square_covariance",
+          "description": "The covariance is square and matches the state, else ValueError.",
+          "kind": "analytic",
+          "checker": null
+        },
+        {
+          "id": "A.symmetric_covariance",
+          "description": "The covariance is symmetric to 1e-9 of its largest entry, else ValueError.",
+          "kind": "analytic",
+          "checker": null
+        },
+        {
+          "id": "A.matching_sensitivity",
+          "description": "The sensitivity has one entry for each state, else ValueError.",
+          "kind": "analytic",
+          "checker": null
+        },
+        {
+          "id": "A.non_negative_diagonal",
+          "description": "The diagonal of the covariance is non-negative, else ValueError.",
+          "kind": "analytic",
+          "checker": null
+        }
+      ],
+      "required_claims": [
+        {
+          "claim_id": "uncertis.remainder_robust_update#range_simulation",
+          "proposition": "For a simulated range of 1000 with cross-range deviations 20 and 50 the true radial error stays within 3 percent of the bound while the ordinary update exceeds its claimed variance tenfold.",
+          "requirement": {
+            "kind": "independent_numerical_test"
+          }
+        },
+        {
+          "claim_id": "uncertis.remainder_robust_update#scalar_law",
+          "proposition": "For 200 random one-state cases the gain matches the scalar minimax gain to 6 decimals and the relative variance bound to 9 decimals, with the same refusals.",
+          "requirement": {
+            "kind": "code_test"
+          }
+        },
+        {
+          "claim_id": "uncertis.remainder_robust_update#least_determinant",
+          "proposition": "For a two-state example with 12 noise and remainder pairs no split on a grid of 999 has a smaller determinant, and the determinant is below the prior one.",
+          "requirement": {
+            "kind": "independent_numerical_test"
+          }
+        },
+        {
+          "claim_id": "uncertis.remainder_robust_update#adversarial_remainders",
+          "proposition": "For 300 random states of one to three components and ten remainders each, linear in the error and of the allowed size, the true variance stays below the bound in random directions.",
+          "requirement": {
+            "kind": "independent_numerical_test"
+          }
+        },
+        {
+          "claim_id": "uncertis.remainder_robust_update#kalman_limit",
+          "proposition": "With a zero remainder a two-component example returns the textbook Kalman update to 14 decimals.",
+          "requirement": {
+            "kind": "independent_numerical_test"
+          }
+        },
+        {
+          "claim_id": "uncertis.remainder_robust_update#invalid_input_refused",
+          "proposition": "Mismatched shapes, an asymmetric covariance or an unobserved direction raise ValueError.",
+          "requirement": {
+            "kind": "code_test"
+          }
+        }
+      ],
+      "lifecycle": "experimental",
+      "capabilities": {},
+      "limitations": [
+        "The variance of a direction that is not measured may grow.",
+        "With n states a measurement is refused when n times the remainder bound reaches its prior variance."
+      ],
+      "x_notes": [],
+      "x_research": [
+        {
+          "path": "formal/StatsLabFormal/NonlinearMeasurement.lean",
+          "locator": "split_bound",
+          "kind": "formal_source"
+        }
+      ],
+      "x_condition_basis": {
+        "C.noise_variance_non_negative": "noise = _non_negative(noise_variance, name=\"noise_variance\")",
+        "C.remainder_mean_square_non_negative": "b = _non_negative(remainder_mean_square, name=\"remainder_mean_square\")",
+        "A.positive_measured_variance": "if q <= 0.0:",
+        "A.square_covariance": "p = _covariance(covariance, n)",
+        "A.symmetric_covariance": "p = _covariance(covariance, n)",
+        "A.matching_sensitivity": "if len(h) != n:",
+        "A.non_negative_diagonal": "p = _covariance(covariance, n)"
+      },
+      "x_review": "model_reviewed"
+    }
+  },
+  "uncertis.avoidance_correction": {
+    "public_symbol": "uncertis.engineering.aerospace.avoidance_correction",
+    "dependency_files": [],
+    "spec": {
+      "revision": 1,
+      "summary": "Returns the expected collision-avoidance manoeuvre of one decision per unit density of the predicted miss distance.",
+      "inputs": [
+        {
+          "name": "time_left",
+          "semantic": "orbit.collision_avoidance.time_left",
+          "shape": []
+        },
+        {
+          "name": "error",
+          "semantic": "orbit.collision_avoidance.prediction_error",
+          "shape": []
+        },
+        {
+          "name": "sigmas",
+          "semantic": "orbit.collision_avoidance.sigmas",
+          "shape": []
+        },
+        {
+          "name": "margin",
+          "semantic": "orbit.collision_avoidance.margin",
+          "shape": []
+        },
+        {
+          "name": "displacement_rate",
+          "semantic": "orbit.collision_avoidance.displacement_rate",
+          "shape": []
+        }
+      ],
+      "outputs": [
+        {
+          "name": "correction",
+          "semantic": "orbit.collision_avoidance.expected_correction",
+          "shape": []
+        }
+      ],
+      "conditions": [
+        {
+          "checker": "summary.constraint",
+          "constraints": [
+            {
+              "op": ">",
+              "terms": {
+                "time_left": 1
+              },
+              "value": 0
+            }
+          ],
+          "description": "The time left is finite and positive.",
+          "id": "C.time_left_positive",
+          "kind": "executable",
+          "variables": {
+            "time_left": {
+              "domain": "real",
+              "quantity": "orbit.collision_avoidance.time_left",
+              "unit": "1"
+            }
+          }
+        },
+        {
+          "checker": "summary.constraint",
+          "constraints": [
+            {
+              "op": ">",
+              "terms": {
+                "sigmas": 1
+              },
+              "value": 0
+            }
+          ],
+          "description": "The sigmas is finite and positive.",
+          "id": "C.sigmas_positive",
+          "kind": "executable",
+          "variables": {
+            "sigmas": {
+              "domain": "real",
+              "quantity": "orbit.collision_avoidance.sigmas",
+              "unit": "1"
+            }
+          }
+        },
+        {
+          "checker": "summary.constraint",
+          "constraints": [
+            {
+              "op": ">=",
+              "terms": {
+                "margin": 1
+              },
+              "value": 0
+            }
+          ],
+          "description": "The margin is finite and non-negative.",
+          "id": "C.margin_non_negative",
+          "kind": "executable",
+          "variables": {
+            "margin": {
+              "domain": "real",
+              "quantity": "orbit.collision_avoidance.margin",
+              "unit": "1"
+            }
+          }
+        },
+        {
+          "checker": "summary.constraint",
+          "constraints": [
+            {
+              "op": ">",
+              "terms": {
+                "displacement_rate": 1
+              },
+              "value": 0
+            }
+          ],
+          "description": "The displacement rate is finite and positive.",
+          "id": "C.displacement_rate_positive",
+          "kind": "executable",
+          "variables": {
+            "displacement_rate": {
+              "domain": "real",
+              "quantity": "orbit.collision_avoidance.displacement_rate",
+              "unit": "1"
+            }
+          }
+        },
+        {
+          "id": "A.error_model",
+          "description": "PredictionError accepts only finite non-negative levels of which one grows, and an integer exponent from 2 to 16.",
+          "kind": "analytic",
+          "checker": null
+        },
+        {
+          "id": "A.flat_miss",
+          "description": "The predicted miss distance has a constant probability density up to the required distance.",
+          "kind": "analytic",
+          "checker": null
+        },
+        {
+          "id": "A.linear_displacement",
+          "description": "A manoeuvre moves the crossing by the displacement rate times the time left times its size.",
+          "kind": "analytic",
+          "checker": null
+        }
+      ],
+      "required_claims": [
+        {
+          "claim_id": "uncertis.avoidance_correction#monte_carlo",
+          "proposition": "For one error model with drift and forcing and a margin of 2 the value agrees within 1 percent with the mean shortfall of 200000 uniform miss distances.",
+          "requirement": {
+            "kind": "independent_numerical_test"
+          }
+        },
+        {
+          "claim_id": "uncertis.avoidance_correction#shortfall_integral",
+          "proposition": "In real arithmetic the integral of D - |x| over |x| < D is D squared for D >= 0.",
+          "requirement": {
+            "kind": "formal_proof"
+          }
+        },
+        {
+          "claim_id": "uncertis.avoidance_correction#displacement_rate_three",
+          "proposition": "An integration of the relative motion about a circular orbit gives the default displacement rate 3 after 1, 1.5 and 3 revolutions to 8 decimals.",
+          "requirement": {
+            "kind": "independent_numerical_test"
+          }
+        }
+      ],
+      "lifecycle": "experimental",
+      "capabilities": {},
+      "limitations": [
+        "Execution error and the return to the original orbit are left out."
+      ],
+      "x_notes": [],
+      "x_research": [
+        {
+          "path": "formal/StatsLabFormal/AvoidanceTiming.lean",
+          "locator": "shortfall",
+          "kind": "formal_source"
+        }
+      ],
+      "x_condition_basis": {
+        "C.sigmas_positive": "_level(sigmas, name=\"sigmas\")",
+        "C.margin_non_negative": "_margin(margin)",
+        "C.time_left_positive": "t = _level(time_left, name=\"time_left\")",
+        "C.displacement_rate_positive": "rate = _level(displacement_rate, name=\"displacement_rate\")"
+      },
+      "x_review": "model_reviewed"
+    }
+  },
+  "uncertis.avoidance_decision_time": {
+    "public_symbol": "uncertis.engineering.aerospace.avoidance_decision_time",
+    "dependency_files": [],
+    "spec": {
+      "revision": 1,
+      "summary": "Returns the time before closest approach at which a single avoidance decision has the smallest expected manoeuvre.",
+      "inputs": [
+        {
+          "name": "error",
+          "semantic": "orbit.collision_avoidance.prediction_error",
+          "shape": []
+        },
+        {
+          "name": "sigmas",
+          "semantic": "orbit.collision_avoidance.sigmas",
+          "shape": []
+        },
+        {
+          "name": "margin",
+          "semantic": "orbit.collision_avoidance.margin",
+          "shape": []
+        },
+        {
+          "name": "displacement_rate",
+          "semantic": "orbit.collision_avoidance.displacement_rate",
+          "shape": []
+        }
+      ],
+      "outputs": [
+        {
+          "name": "decision",
+          "semantic": "orbit.collision_avoidance.decision",
+          "shape": []
+        }
+      ],
+      "conditions": [
+        {
+          "checker": "summary.constraint",
+          "constraints": [
+            {
+              "op": ">",
+              "terms": {
+                "sigmas": 1
+              },
+              "value": 0
+            }
+          ],
+          "description": "The sigmas is finite and positive.",
+          "id": "C.sigmas_positive",
+          "kind": "executable",
+          "variables": {
+            "sigmas": {
+              "domain": "real",
+              "quantity": "orbit.collision_avoidance.sigmas",
+              "unit": "1"
+            }
+          }
+        },
+        {
+          "checker": "summary.constraint",
+          "constraints": [
+            {
+              "op": ">=",
+              "terms": {
+                "margin": 1
+              },
+              "value": 0
+            }
+          ],
+          "description": "The margin is finite and non-negative.",
+          "id": "C.margin_non_negative",
+          "kind": "executable",
+          "variables": {
+            "margin": {
+              "domain": "real",
+              "quantity": "orbit.collision_avoidance.margin",
+              "unit": "1"
+            }
+          }
+        },
+        {
+          "checker": "summary.constraint",
+          "constraints": [
+            {
+              "op": ">",
+              "terms": {
+                "displacement_rate": 1
+              },
+              "value": 0
+            }
+          ],
+          "description": "The displacement rate is finite and positive.",
+          "id": "C.displacement_rate_positive",
+          "kind": "executable",
+          "variables": {
+            "displacement_rate": {
+              "domain": "real",
+              "quantity": "orbit.collision_avoidance.displacement_rate",
+              "unit": "1"
+            }
+          }
+        },
+        {
+          "id": "A.error_model",
+          "description": "PredictionError accepts only finite non-negative levels of which one grows, and an integer exponent from 2 to 16.",
+          "kind": "analytic",
+          "checker": null
+        },
+        {
+          "id": "A.fixed_distance",
+          "description": "The fixed error or the margin is positive, else ValueError.",
+          "kind": "analytic",
+          "checker": null
+        },
+        {
+          "id": "A.flat_miss",
+          "description": "The predicted miss distance has a constant probability density up to the required distance.",
+          "kind": "analytic",
+          "checker": null
+        },
+        {
+          "id": "A.linear_displacement",
+          "description": "A manoeuvre moves the crossing by the displacement rate times the time left times its size.",
+          "kind": "analytic",
+          "checker": null
+        }
+      ],
+      "required_claims": [
+        {
+          "claim_id": "uncertis.avoidance_decision_time#grid_search",
+          "proposition": "For five error models the minimum of the cost over 4001 times spaced by 0.2 percent is at the returned time.",
+          "requirement": {
+            "kind": "code_test"
+          }
+        },
+        {
+          "claim_id": "uncertis.avoidance_decision_time#closed_forms",
+          "proposition": "With drift alone the time is the fixed error over the drift rate for three scales, and with cubic forcing alone it matches the cube-root formula, to 12 decimals.",
+          "requirement": {
+            "kind": "independent_numerical_test"
+          }
+        },
+        {
+          "claim_id": "uncertis.avoidance_decision_time#best_time_law",
+          "proposition": "In real arithmetic, for the variance a + b t^2 + c t^m with m >= 2 and a margin, no time costs less than one that solves the documented condition.",
+          "requirement": {
+            "kind": "formal_proof"
+          }
+        },
+        {
+          "claim_id": "uncertis.avoidance_decision_time#equal_risk",
+          "proposition": "Without a margin and for a body of 0.001 a three-sigma decision leaves the closed-form fraction of the collision probability at three times, to 5 digits.",
+          "requirement": {
+            "kind": "independent_numerical_test"
+          }
+        },
+        {
+          "claim_id": "uncertis.avoidance_decision_time#invalid_levels_refused",
+          "proposition": "Zero sigmas, a negative margin or a zero fixed distance raise ValueError.",
+          "requirement": {
+            "kind": "code_test"
+          }
+        }
+      ],
+      "lifecycle": "experimental",
+      "capabilities": {},
+      "limitations": [
+        "A policy that decides again after each prediction can cost less."
+      ],
+      "x_notes": [],
+      "x_research": [
+        {
+          "path": "formal/StatsLabFormal/AvoidanceTiming.lean",
+          "locator": "best_time",
+          "kind": "formal_source"
+        },
+        {
+          "path": "formal/StatsLabFormal/AvoidanceTiming.lean",
+          "locator": "best_time_no_margin",
+          "kind": "formal_source"
+        },
+        {
+          "path": "formal/StatsLabFormal/AvoidanceTiming.lean",
+          "locator": "best_time_margin",
+          "kind": "formal_source"
+        },
+        {
+          "path": "formal/StatsLabFormal/AvoidanceTiming.lean",
+          "locator": "best_time_tracking",
+          "kind": "formal_source"
+        },
+        {
+          "path": "formal/StatsLabFormal/AvoidanceTiming.lean",
+          "locator": "mistiming",
+          "kind": "formal_source"
+        }
+      ],
+      "x_condition_basis": {
+        "C.sigmas_positive": "n = _level(sigmas, name=\"sigmas\")",
+        "C.margin_non_negative": "extra = _margin(margin) / n",
+        "C.displacement_rate_positive": "best, error, n, margin, displacement_rate=displacement_rate",
+        "A.fixed_distance": "if size == 0.0:"
+      },
+      "x_review": "model_reviewed"
+    }
+  },
+  "uncertis.avoidance_policy": {
+    "public_symbol": "uncertis.engineering.aerospace.avoidance_policy",
+    "dependency_files": [],
+    "spec": {
+      "revision": 1,
+      "summary": "Returns two thresholds of the miss distance for avoidance decisions repeated at given times and the expected total manoeuvre.",
+      "inputs": [
+        {
+          "name": "times",
+          "semantic": "orbit.collision_avoidance.time_left",
+          "shape": [
+            "n"
+          ]
+        },
+        {
+          "name": "error",
+          "semantic": "orbit.collision_avoidance.prediction_error",
+          "shape": []
+        },
+        {
+          "name": "sigmas",
+          "semantic": "orbit.collision_avoidance.sigmas",
+          "shape": []
+        },
+        {
+          "name": "margin",
+          "semantic": "orbit.collision_avoidance.margin",
+          "shape": []
+        },
+        {
+          "name": "displacement_rate",
+          "semantic": "orbit.collision_avoidance.displacement_rate",
+          "shape": []
+        },
+        {
+          "name": "grid",
+          "semantic": "numerics.grid_size",
+          "shape": []
+        }
+      ],
+      "outputs": [
+        {
+          "name": "policy",
+          "semantic": "orbit.collision_avoidance.policy",
+          "shape": []
+        }
+      ],
+      "conditions": [
+        {
+          "id": "A.decreasing_times",
+          "description": "The times are positive and strictly decreasing, else ValueError.",
+          "kind": "analytic",
+          "checker": null
+        },
+        {
+          "checker": "summary.constraint",
+          "constraints": [
+            {
+              "op": ">",
+              "terms": {
+                "sigmas": 1
+              },
+              "value": 0
+            }
+          ],
+          "description": "The sigmas is finite and positive.",
+          "id": "C.sigmas_positive",
+          "kind": "executable",
+          "variables": {
+            "sigmas": {
+              "domain": "real",
+              "quantity": "orbit.collision_avoidance.sigmas",
+              "unit": "1"
+            }
+          }
+        },
+        {
+          "checker": "summary.constraint",
+          "constraints": [
+            {
+              "op": ">=",
+              "terms": {
+                "margin": 1
+              },
+              "value": 0
+            }
+          ],
+          "description": "The margin is finite and non-negative.",
+          "id": "C.margin_non_negative",
+          "kind": "executable",
+          "variables": {
+            "margin": {
+              "domain": "real",
+              "quantity": "orbit.collision_avoidance.margin",
+              "unit": "1"
+            }
+          }
+        },
+        {
+          "checker": "summary.constraint",
+          "constraints": [
+            {
+              "op": ">",
+              "terms": {
+                "displacement_rate": 1
+              },
+              "value": 0
+            }
+          ],
+          "description": "The displacement rate is finite and positive.",
+          "id": "C.displacement_rate_positive",
+          "kind": "executable",
+          "variables": {
+            "displacement_rate": {
+              "domain": "real",
+              "quantity": "orbit.collision_avoidance.displacement_rate",
+              "unit": "1"
+            }
+          }
+        },
+        {
+          "id": "A.error_model",
+          "description": "PredictionError accepts only finite non-negative levels of which one grows, and an integer exponent from 2 to 16.",
+          "kind": "analytic",
+          "checker": null
+        },
+        {
+          "id": "A.gaussian_steps",
+          "description": "Successive predictions differ by independent Gaussian steps whose variances are the differences of the error variance.",
+          "kind": "analytic",
+          "checker": null
+        },
+        {
+          "id": "A.grid_size",
+          "description": "The grid is an integer of at least 50, else TypeError or ValueError.",
+          "kind": "analytic",
+          "checker": null
+        },
+        {
+          "id": "A.flat_miss",
+          "description": "The predicted miss distance has a constant probability density up to the required distance.",
+          "kind": "analytic",
+          "checker": null
+        },
+        {
+          "id": "A.linear_displacement",
+          "description": "A manoeuvre moves the crossing by the displacement rate times the time left times its size.",
+          "kind": "analytic",
+          "checker": null
+        }
+      ],
+      "required_claims": [
+        {
+          "claim_id": "uncertis.avoidance_policy#simulated_cost",
+          "proposition": "For three error models with 24 decisions the stated cost lies within four standard errors plus 0.3 percent of 60000 simulated encounters, which all end at or beyond the required distance.",
+          "requirement": {
+            "kind": "independent_numerical_test"
+          }
+        },
+        {
+          "claim_id": "uncertis.avoidance_policy#sparse_times",
+          "proposition": "For three pairs of times, from 1.05 and 1 to 4 and 0.12, the stated cost agrees within 0.2 percent with a direct numerical integration of the two-stage problem.",
+          "requirement": {
+            "kind": "independent_numerical_test"
+          }
+        },
+        {
+          "claim_id": "uncertis.avoidance_policy#one_decision_limit",
+          "proposition": "With one decision time the cost equals the closed form of a single decision to 5 digits for five error models.",
+          "requirement": {
+            "kind": "independent_numerical_test"
+          }
+        },
+        {
+          "claim_id": "uncertis.avoidance_policy#can_cost_more",
+          "proposition": "For an error model with quartic forcing the policy costs over 5 percent more than the best single decision at the same number of sigmas.",
+          "requirement": {
+            "kind": "code_test"
+          }
+        },
+        {
+          "claim_id": "uncertis.avoidance_policy#invalid_schedule_refused",
+          "proposition": "An empty, constant or increasing schedule, a zero time or a grid of 10 raises ValueError.",
+          "requirement": {
+            "kind": "code_test"
+          }
+        }
+      ],
+      "lifecycle": "experimental",
+      "capabilities": {},
+      "limitations": [
+        "The required distance is imposed at the last time only.",
+        "That the best rule has two thresholds is a numerical observation."
+      ],
+      "x_notes": [],
+      "x_research": [],
+      "x_condition_basis": {
+        "C.sigmas_positive": "_level(sigmas, name=\"sigmas\")",
+        "C.margin_non_negative": "_margin(margin)",
+        "C.displacement_rate_positive": "rate = _level(displacement_rate, name=\"displacement_rate\")",
+        "A.decreasing_times": "raise ValueError(\"times must be a strictly decreasing sequence\")",
+        "A.grid_size": "if grid < 50:"
+      },
+      "x_review": "model_reviewed"
+    }
+  },
+  "uncertis.hover_gain_budget": {
+    "public_symbol": "uncertis.engineering.aerospace.hover_gain_budget",
+    "dependency_files": [],
+    "spec": {
+      "revision": 1,
+      "summary": "Returns the smallest trace of a symmetric position gain that holds a point fixed to a rotating body with a given decay rate.",
+      "inputs": [
+        {
+          "name": "spin_rate",
+          "semantic": "orbit.equilibrium.spin_rate",
+          "shape": [],
+          "unit": "rad/s"
+        },
+        {
+          "name": "decay_rate",
+          "semantic": "orbit.hovering.decay_rate",
+          "shape": [],
+          "unit": "1/s"
+        },
+        {
+          "name": "density",
+          "semantic": "matter.mass_density",
+          "shape": [],
+          "unit": "kg/m^3"
+        },
+        {
+          "name": "gravitational_constant",
+          "semantic": "physics.gravitational_constant",
+          "shape": [],
+          "unit": "m^3/(kg s^2)"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "trace",
+          "semantic": "orbit.hovering.position_gain_trace",
+          "shape": [],
+          "unit": "1/s^2"
+        }
+      ],
+      "conditions": [
+        {
+          "checker": "summary.constraint",
+          "constraints": [
+            {
+              "op": ">=",
+              "terms": {
+                "spin_rate": 1
+              },
+              "value": 0
+            }
+          ],
+          "description": "The spin rate is finite and non-negative.",
+          "id": "C.spin_rate_non_negative",
+          "kind": "executable",
+          "variables": {
+            "spin_rate": {
+              "domain": "real",
+              "quantity": "orbit.equilibrium.spin_rate",
+              "unit": "rad/s"
+            }
+          }
+        },
+        {
+          "checker": "summary.constraint",
+          "constraints": [
+            {
+              "op": ">=",
+              "terms": {
+                "decay_rate": 1
+              },
+              "value": 0
+            }
+          ],
+          "description": "The decay rate is finite and non-negative.",
+          "id": "C.decay_rate_non_negative",
+          "kind": "executable",
+          "variables": {
+            "decay_rate": {
+              "domain": "real",
+              "quantity": "orbit.hovering.decay_rate",
+              "unit": "1/s"
+            }
+          }
+        },
+        {
+          "checker": "summary.constraint",
+          "constraints": [
+            {
+              "op": ">=",
+              "terms": {
+                "density": 1
+              },
+              "value": 0
+            }
+          ],
+          "description": "The density is finite and non-negative.",
+          "id": "C.density_non_negative",
+          "kind": "executable",
+          "variables": {
+            "density": {
+              "domain": "real",
+              "quantity": "matter.mass_density",
+              "unit": "kg/m^3"
+            }
+          }
+        },
+        {
+          "checker": "summary.constraint",
+          "constraints": [
+            {
+              "op": ">",
+              "terms": {
+                "gravitational_constant": 1
+              },
+              "value": 0
+            }
+          ],
+          "description": "The gravitational constant is finite and positive.",
+          "id": "C.gravitational_constant_positive",
+          "kind": "executable",
+          "variables": {
+            "gravitational_constant": {
+              "domain": "real",
+              "quantity": "physics.gravitational_constant",
+              "unit": "m^3/(kg s^2)"
+            }
+          }
+        },
+        {
+          "id": "A.linear_motion",
+          "description": "The motion is linearised at the hovering point, the spin is constant and the feedback acts without delay on the exact state.",
+          "kind": "analytic",
+          "checker": null
+        },
+        {
+          "id": "A.dissipative_damping",
+          "description": "The velocity gain takes energy out: v C v is non-negative for every v.",
+          "kind": "analytic",
+          "checker": null
+        }
+      ],
+      "required_claims": [
+        {
+          "claim_id": "uncertis.hover_gain_budget#random_feedback",
+          "proposition": "For 300 stable closed loops with random vacuum fields, spins, symmetric position gains and positive semidefinite velocity gains the gain trace is not below the value at the measured decay rate.",
+          "requirement": {
+            "kind": "independent_numerical_test"
+          }
+        },
+        {
+          "claim_id": "uncertis.hover_gain_budget#gain_budget",
+          "proposition": "In real arithmetic, if K - H is positive semidefinite and its determinant is the product of six modes that decay at least at rate s, the trace of K is at least the trace of H plus 3 s^2.",
+          "requirement": {
+            "kind": "formal_proof"
+          }
+        },
+        {
+          "claim_id": "uncertis.hover_gain_budget#damping_alone_fails",
+          "proposition": "At a linearly stable triangular point, damping of 0.001, 0.1 or 10 without a position gain gives a growing mode.",
+          "requirement": {
+            "kind": "independent_numerical_test"
+          }
+        },
+        {
+          "claim_id": "uncertis.hover_gain_budget#invalid_levels_refused",
+          "proposition": "A negative spin rate, decay rate or density raises ValueError.",
+          "requirement": {
+            "kind": "code_test"
+          }
+        }
+      ],
+      "lifecycle": "experimental",
+      "capabilities": {},
+      "limitations": [
+        "A bound on the sum over three axes, not on each axis."
+      ],
+      "x_notes": [],
+      "x_research": [
+        {
+          "path": "formal/StatsLabFormal/HoverGain.lean",
+          "locator": "stiffness_nonneg",
+          "kind": "formal_source"
+        },
+        {
+          "path": "formal/StatsLabFormal/HoverGain.lean",
+          "locator": "det_companion",
+          "kind": "formal_source"
+        },
+        {
+          "path": "formal/StatsLabFormal/HoverGain.lean",
+          "locator": "trace_ge",
+          "kind": "formal_source"
+        },
+        {
+          "path": "formal/StatsLabFormal/HoverGain.lean",
+          "locator": "gain_budget",
+          "kind": "formal_source"
+        },
+        {
+          "path": "formal/StatsLabFormal/HoverGain.lean",
+          "locator": "no_passive_capture",
+          "kind": "formal_source"
+        }
+      ],
+      "x_condition_basis": {
+        "C.spin_rate_non_negative": "if spin < 0.0 or rho < 0.0:",
+        "C.density_non_negative": "if spin < 0.0 or rho < 0.0:",
+        "C.decay_rate_non_negative": "decay = _decay(decay_rate)",
+        "C.gravitational_constant_positive": "if constant <= 0.0:"
+      },
+      "x_review": "model_reviewed"
+    }
+  },
+  "uncertis.hover_feedback": {
+    "public_symbol": "uncertis.engineering.aerospace.hover_feedback",
+    "dependency_files": [],
+    "spec": {
+      "revision": 1,
+      "summary": "Returns position and velocity gains that make every error at a hovering point critically damped with a given decay rate.",
+      "inputs": [
+        {
+          "name": "force_jacobian",
+          "semantic": "orbit.equilibrium.force_jacobian",
+          "shape": [
+            3,
+            3
+          ],
+          "unit": "1/s^2"
+        },
+        {
+          "name": "spin",
+          "semantic": "orbit.equilibrium.spin_vector",
+          "shape": [
+            3
+          ],
+          "unit": "rad/s"
+        },
+        {
+          "name": "decay_rate",
+          "semantic": "orbit.hovering.decay_rate",
+          "shape": [],
+          "unit": "1/s"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "gains",
+          "semantic": "orbit.hovering.gains",
+          "shape": []
+        }
+      ],
+      "conditions": [
+        {
+          "id": "A.symmetric_jacobian",
+          "description": "The force Jacobian is symmetric to 1e-9 of its largest entry, else ValueError.",
+          "kind": "analytic",
+          "checker": null
+        },
+        {
+          "checker": "summary.constraint",
+          "constraints": [
+            {
+              "op": ">",
+              "terms": {
+                "decay_rate": 1
+              },
+              "value": 0
+            }
+          ],
+          "description": "The decay rate is finite and positive.",
+          "id": "C.decay_rate_positive",
+          "kind": "executable",
+          "variables": {
+            "decay_rate": {
+              "domain": "real",
+              "quantity": "orbit.hovering.decay_rate",
+              "unit": "1/s"
+            }
+          }
+        },
+        {
+          "id": "A.linear_motion",
+          "description": "The motion is linearised at the hovering point, the spin is constant and the feedback acts without delay on the exact state.",
+          "kind": "analytic",
+          "checker": null
+        }
+      ],
+      "required_claims": [
+        {
+          "claim_id": "uncertis.hover_feedback#critically_damped",
+          "proposition": "For 50 random vacuum fields and spins the closed-loop matrix assembled in the test has stiffness s^2 and damping 2 s times the identity to 10 decimals.",
+          "requirement": {
+            "kind": "independent_numerical_test"
+          }
+        },
+        {
+          "claim_id": "uncertis.hover_feedback#trace_attains_budget",
+          "proposition": "For 100 random vacuum fields the trace of the position gain equals hover_gain_budget within 1e-11 of the scale.",
+          "requirement": {
+            "kind": "code_test"
+          }
+        },
+        {
+          "claim_id": "uncertis.hover_feedback#invalid_input_refused",
+          "proposition": "A misshapen or asymmetric Jacobian, a two-entry spin or a zero decay rate raises ValueError.",
+          "requirement": {
+            "kind": "code_test"
+          }
+        }
+      ],
+      "lifecycle": "experimental",
+      "capabilities": {},
+      "limitations": [
+        "The smallest trace, not the smallest thrust."
+      ],
+      "x_notes": [],
+      "x_research": [
+        {
+          "path": "formal/StatsLabFormal/HoverGain.lean",
+          "locator": "budget_attained",
+          "kind": "formal_source"
+        }
+      ],
+      "x_condition_basis": {
+        "A.symmetric_jacobian": "if abs(g[i][j] - g[j][i]) > 1e-9 * largest:",
+        "C.decay_rate_positive": "if s == 0.0:"
+      },
+      "x_review": "model_reviewed"
+    }
+  },
+  "uncertis.velocity_hold_limit": {
+    "public_symbol": "uncertis.engineering.aerospace.velocity_hold_limit",
+    "dependency_files": [],
+    "spec": {
+      "revision": 1,
+      "summary": "Returns the fastest rate at which velocity feedback can make every error at a point fixed to a rotating body decay, or zero if none can.",
+      "inputs": [
+        {
+          "name": "force_jacobian",
+          "semantic": "orbit.equilibrium.force_jacobian",
+          "shape": [
+            3,
+            3
+          ],
+          "unit": "1/s^2"
+        },
+        {
+          "name": "spin",
+          "semantic": "orbit.equilibrium.spin_vector",
+          "shape": [
+            3
+          ],
+          "unit": "rad/s"
+        },
+        {
+          "name": "position",
+          "semantic": "orbit.hovering.position_gain",
+          "shape": [
+            3,
+            3
+          ],
+          "unit": "1/s^2"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "limit",
+          "semantic": "orbit.hovering.velocity_hold_limit",
+          "shape": [],
+          "unit": "1/s"
+        }
+      ],
+      "conditions": [
+        {
+          "id": "A.symmetric_matrices",
+          "description": "The force Jacobian and the position gain are symmetric to 1e-9 of their largest entries, else ValueError.",
+          "kind": "analytic",
+          "checker": null
+        },
+        {
+          "id": "A.linear_motion",
+          "description": "The motion is linearised at the held point, the spin is constant and the feedback acts without delay on the exact state.",
+          "kind": "analytic",
+          "checker": null
+        }
+      ],
+      "required_claims": [
+        {
+          "claim_id": "uncertis.velocity_hold_limit#random_velocity_gains",
+          "proposition": "For 700 random vacuum fields no random velocity gain makes the slowest mode decay faster than the value to 1e-6.",
+          "requirement": {
+            "kind": "independent_numerical_test"
+          }
+        },
+        {
+          "claim_id": "uncertis.velocity_hold_limit#determinant_bound",
+          "proposition": "In real arithmetic, modes that are the zeros of det(z^2 + z C + S) and decay at least at rate s need det S >= s^m, and a negative det S leaves a real growing mode.",
+          "requirement": {
+            "kind": "formal_proof"
+          }
+        },
+        {
+          "claim_id": "uncertis.velocity_hold_limit#rotating_sphere",
+          "proposition": "For 200 random places above a rotating sphere the value agrees with a closed form to 6 decimals and is positive exactly in the stated band.",
+          "requirement": {
+            "kind": "independent_numerical_test"
+          }
+        },
+        {
+          "claim_id": "uncertis.velocity_hold_limit#triangular_point",
+          "proposition": "At the Earth-Moon triangular point the value is (6.75 m (1 - m))^(1/6) to 10 decimals, and at L1 it is zero.",
+          "requirement": {
+            "kind": "independent_numerical_test"
+          }
+        }
+      ],
+      "lifecycle": "experimental",
+      "capabilities": {},
+      "limitations": [
+        "At the limit all modes coincide and react strongly to model errors."
+      ],
+      "x_notes": [],
+      "x_research": [
+        {
+          "path": "formal/StatsLabFormal/VelocityHold.lean",
+          "locator": "growing_mode",
+          "kind": "formal_source"
+        },
+        {
+          "path": "formal/StatsLabFormal/VelocityHold.lean",
+          "locator": "rate_le",
+          "kind": "formal_source"
+        },
+        {
+          "path": "formal/StatsLabFormal/VelocityHold.lean",
+          "locator": "fastest",
+          "kind": "formal_source"
+        },
+        {
+          "path": "formal/StatsLabFormal/VelocityHold.lean",
+          "locator": "sphere_det",
+          "kind": "formal_source"
+        }
+      ],
+      "x_condition_basis": {
+        "A.symmetric_matrices": "_stiffness(force_jacobian, spin, position)"
+      },
+      "x_review": "model_reviewed"
+    }
+  },
+  "uncertis.velocity_hold_feedback": {
+    "public_symbol": "uncertis.engineering.aerospace.velocity_hold_feedback",
+    "dependency_files": [],
+    "spec": {
+      "revision": 1,
+      "summary": "Returns a velocity gain with which every error at a point fixed to a rotating body decays at least at a given rate.",
+      "inputs": [
+        {
+          "name": "force_jacobian",
+          "semantic": "orbit.equilibrium.force_jacobian",
+          "shape": [
+            3,
+            3
+          ],
+          "unit": "1/s^2"
+        },
+        {
+          "name": "spin",
+          "semantic": "orbit.equilibrium.spin_vector",
+          "shape": [
+            3
+          ],
+          "unit": "rad/s"
+        },
+        {
+          "name": "decay_rate",
+          "semantic": "orbit.hovering.decay_rate",
+          "shape": [],
+          "unit": "1/s"
+        },
+        {
+          "name": "position",
+          "semantic": "orbit.hovering.position_gain",
+          "shape": [
+            3,
+            3
+          ],
+          "unit": "1/s^2"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "gains",
+          "semantic": "orbit.hovering.gains",
+          "shape": []
+        }
+      ],
+      "conditions": [
+        {
+          "id": "A.symmetric_matrices",
+          "description": "The force Jacobian and the position gain are symmetric to 1e-9 of their largest entries, else ValueError.",
+          "kind": "analytic",
+          "checker": null
+        },
+        {
+          "checker": "summary.constraint",
+          "constraints": [
+            {
+              "op": ">",
+              "terms": {
+                "decay_rate": 1
+              },
+              "value": 0
+            }
+          ],
+          "description": "The decay rate is finite and positive.",
+          "id": "C.decay_rate_positive",
+          "kind": "executable",
+          "variables": {
+            "decay_rate": {
+              "domain": "real",
+              "quantity": "orbit.hovering.decay_rate",
+              "unit": "1/s"
+            }
+          }
+        },
+        {
+          "id": "A.rate_within_limit",
+          "description": "The decay rate does not exceed velocity_hold_limit, else ValueError.",
+          "kind": "analytic",
+          "checker": null
+        },
+        {
+          "id": "A.resolved_stiffness",
+          "description": "The smallest eigenvalue of the stiffness is at least 1e-10 of the largest, else ValueError.",
+          "kind": "analytic",
+          "checker": null
+        },
+        {
+          "id": "A.linear_motion",
+          "description": "The motion is linearised at the held point, the spin is constant and the feedback acts without delay on the exact state.",
+          "kind": "analytic",
+          "checker": null
+        }
+      ],
+      "required_claims": [
+        {
+          "claim_id": "uncertis.velocity_hold_feedback#requested_rate",
+          "proposition": "For 60 random vacuum fields the slowest mode of the closed-loop matrix assembled in the test decays at the requested rate to 5 digits.",
+          "requirement": {
+            "kind": "independent_numerical_test"
+          }
+        },
+        {
+          "claim_id": "uncertis.velocity_hold_feedback#three_body_return",
+          "proposition": "In the nonlinear Earth-Moon problem velocity feedback alone returns a start 0.01 away from L4 to within 1e-4 after 40 time units.",
+          "requirement": {
+            "kind": "independent_numerical_test"
+          }
+        },
+        {
+          "claim_id": "uncertis.velocity_hold_feedback#spectrum_assignment",
+          "proposition": "In real arithmetic a regular symmetric 3x3 stiffness that is no multiple of the identity admits a velocity matrix for every monic sextic with constant term its determinant.",
+          "requirement": {
+            "kind": "formal_proof"
+          }
+        },
+        {
+          "claim_id": "uncertis.velocity_hold_feedback#invalid_input_refused",
+          "proposition": "Misshapen, asymmetric or infinite matrices, a zero rate or a rate 1 percent above the limit raise ValueError.",
+          "requirement": {
+            "kind": "code_test"
+          }
+        },
+        {
+          "claim_id": "uncertis.velocity_hold_feedback#unequal_scales",
+          "proposition": "For five stiffnesses with eigenvalue ratios down to 3e-7 or nearly equal eigenvalues the rate is met within 5 percent, and ratios below 1e-10 raise ValueError.",
+          "requirement": {
+            "kind": "independent_numerical_test"
+          }
+        }
+      ],
+      "lifecycle": "experimental",
+      "capabilities": {},
+      "limitations": [
+        "The gain is not the smallest possible one.",
+        "An error of the force Jacobian as large as the smallest eigenvalue of the stiffness can defeat it."
+      ],
+      "x_notes": [],
+      "x_research": [
+        {
+          "path": "formal/StatsLabFormal/VelocityHold.lean",
+          "locator": "assign_diagonal",
+          "kind": "formal_source"
+        },
+        {
+          "path": "formal/StatsLabFormal/VelocityHold.lean",
+          "locator": "assign",
+          "kind": "formal_source"
+        },
+        {
+          "path": "formal/StatsLabFormal/VelocityHold.lean",
+          "locator": "fastest",
+          "kind": "formal_source"
+        }
+      ],
+      "x_condition_basis": {
+        "A.symmetric_matrices": "_stiffness(force_jacobian, spin, position)",
+        "C.decay_rate_positive": "if rate <= 0.0:",
+        "A.rate_within_limit": "if rate > limit * (1.0 + 1e-12):",
+        "A.resolved_stiffness": "if min(abs(v) for v in values) < 1e-10 * max(abs(v) for v in values):"
+      },
+      "x_review": "model_reviewed"
+    }
+  },
+  "uncertis.one_axis_position_gain": {
+    "public_symbol": "uncertis.engineering.aerospace.one_axis_position_gain",
+    "dependency_files": [],
+    "spec": {
+      "revision": 1,
+      "summary": "Returns a one-axis position gain with which velocity feedback can hold a point at a given rate, zero if none is needed.",
+      "inputs": [
+        {
+          "name": "force_jacobian",
+          "semantic": "orbit.equilibrium.force_jacobian",
+          "shape": [
+            3,
+            3
+          ],
+          "unit": "1/s^2"
+        },
+        {
+          "name": "spin",
+          "semantic": "orbit.equilibrium.spin_vector",
+          "shape": [
+            3
+          ],
+          "unit": "rad/s"
+        },
+        {
+          "name": "decay_rate",
+          "semantic": "orbit.hovering.decay_rate",
+          "shape": [],
+          "unit": "1/s"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "position",
+          "semantic": "orbit.hovering.position_gain",
+          "shape": [
+            3,
+            3
+          ],
+          "unit": "1/s^2"
+        }
+      ],
+      "conditions": [
+        {
+          "id": "A.symmetric_jacobian",
+          "description": "The force Jacobian is symmetric to 1e-9 of its largest entry, else ValueError.",
+          "kind": "analytic",
+          "checker": null
+        },
+        {
+          "checker": "summary.constraint",
+          "constraints": [
+            {
+              "op": ">",
+              "terms": {
+                "decay_rate": 1
+              },
+              "value": 0
+            }
+          ],
+          "description": "The decay rate is finite and positive.",
+          "id": "C.decay_rate_positive",
+          "kind": "executable",
+          "variables": {
+            "decay_rate": {
+              "domain": "real",
+              "quantity": "orbit.hovering.decay_rate",
+              "unit": "1/s"
+            }
+          }
+        },
+        {
+          "id": "A.regular_jacobian",
+          "description": "The effective force Jacobian is regular, else ValueError.",
+          "kind": "analytic",
+          "checker": null
+        },
+        {
+          "id": "A.linear_motion",
+          "description": "The motion is linearised at the held point, the spin is constant and the feedback acts without delay on the exact state.",
+          "kind": "analytic",
+          "checker": null
+        }
+      ],
+      "required_claims": [
+        {
+          "claim_id": "uncertis.one_axis_position_gain#smaller_gains_fail",
+          "proposition": "For 60 random fields 20 random symmetric gains each, with a Frobenius norm below the bound, leave velocity feedback without any stable rate.",
+          "requirement": {
+            "kind": "independent_numerical_test"
+          }
+        },
+        {
+          "claim_id": "uncertis.one_axis_position_gain#requested_limit",
+          "proposition": "For random fields that need a gain, velocity_hold_limit with the gain equals the requested rate to 6 decimals and the gain has rank one.",
+          "requirement": {
+            "kind": "code_test"
+          }
+        },
+        {
+          "claim_id": "uncertis.one_axis_position_gain#norm_bound",
+          "proposition": "In real arithmetic, if det(-H) < 0 < det(K - H), some direction is stretched more by K than by H.",
+          "requirement": {
+            "kind": "formal_proof"
+          }
+        },
+        {
+          "claim_id": "uncertis.one_axis_position_gain#collinear_point",
+          "proposition": "In the nonlinear Earth-Moon problem the gain, which pushes away along the track, holds L1 together with velocity feedback from a start 0.01 away.",
+          "requirement": {
+            "kind": "independent_numerical_test"
+          }
+        }
+      ],
+      "lifecycle": "experimental",
+      "capabilities": {},
+      "limitations": [
+        "Smallest in the limit of a slow rate; the part above the bound is the margin along the axis."
+      ],
+      "x_notes": [],
+      "x_research": [
+        {
+          "path": "formal/StatsLabFormal/VelocityHold.lean",
+          "locator": "gain_gt",
+          "kind": "formal_source"
+        },
+        {
+          "path": "formal/StatsLabFormal/VelocityHold.lean",
+          "locator": "gain_attained",
+          "kind": "formal_source"
+        }
+      ],
+      "x_condition_basis": {
+        "A.symmetric_jacobian": "_stiffness(force_jacobian, spin, None)",
+        "C.decay_rate_positive": "if rate <= 0.0:",
+        "A.regular_jacobian": "raise ValueError(\"the effective force Jacobian is singular\")"
+      },
+      "x_review": "model_reviewed"
+    }
+  },
+  "uncertis.avoidance_residual_risk": {
+    "public_symbol": "uncertis.engineering.aerospace.avoidance_residual_risk",
+    "dependency_files": [],
+    "spec": {
+      "revision": 1,
+      "summary": "Returns the fraction of the collision probability left by one avoidance decision for a normal or Student t prediction error.",
+      "inputs": [
+        {
+          "name": "sigmas",
+          "semantic": "orbit.collision_avoidance.sigmas",
+          "shape": []
+        },
+        {
+          "name": "freedom",
+          "semantic": "stats.degrees_of_freedom",
+          "shape": []
+        },
+        {
+          "name": "scale",
+          "semantic": "orbit.collision_avoidance.error_scale",
+          "shape": []
+        }
+      ],
+      "outputs": [
+        {
+          "name": "fraction",
+          "semantic": "orbit.collision_avoidance.residual_risk_fraction",
+          "shape": []
+        }
+      ],
+      "conditions": [
+        {
+          "checker": "summary.constraint",
+          "constraints": [
+            {
+              "op": ">",
+              "terms": {
+                "sigmas": 1
+              },
+              "value": 0
+            }
+          ],
+          "description": "The sigmas is finite and positive.",
+          "id": "C.sigmas_positive",
+          "kind": "executable",
+          "variables": {
+            "sigmas": {
+              "domain": "real",
+              "quantity": "orbit.collision_avoidance.sigmas",
+              "unit": "1"
+            }
+          }
+        },
+        {
+          "checker": "summary.constraint",
+          "constraints": [
+            {
+              "op": ">",
+              "terms": {
+                "freedom": 1
+              },
+              "value": 0
+            }
+          ],
+          "description": "The freedom is finite and positive.",
+          "id": "C.freedom_positive",
+          "kind": "executable",
+          "variables": {
+            "freedom": {
+              "domain": "real",
+              "quantity": "stats.degrees_of_freedom",
+              "unit": "1"
+            }
+          }
+        },
+        {
+          "checker": "summary.constraint",
+          "constraints": [
+            {
+              "op": ">",
+              "terms": {
+                "scale": 1
+              },
+              "value": 0
+            }
+          ],
+          "description": "The scale is finite and positive.",
+          "id": "C.scale_positive",
+          "kind": "executable",
+          "variables": {
+            "scale": {
+              "domain": "real",
+              "quantity": "orbit.collision_avoidance.error_scale",
+              "unit": "1"
+            }
+          }
+        },
+        {
+          "id": "A.small_body",
+          "description": "The body is much smaller than the prediction error and no margin is added.",
+          "kind": "analytic",
+          "checker": null
+        },
+        {
+          "id": "A.flat_miss",
+          "description": "The true miss distance has a constant probability density on the scale of the error.",
+          "kind": "analytic",
+          "checker": null
+        }
+      ],
+      "required_claims": [
+        {
+          "claim_id": "uncertis.avoidance_residual_risk#normal_law",
+          "proposition": "At three standard deviations the value equals the closed form of the normal law to 14 decimals.",
+          "requirement": {
+            "kind": "independent_numerical_test"
+          }
+        },
+        {
+          "claim_id": "uncertis.avoidance_residual_risk#cauchy_law",
+          "proposition": "With one degree of freedom the value equals a closed form to 12 decimals for three distances and two scales.",
+          "requirement": {
+            "kind": "independent_numerical_test"
+          }
+        },
+        {
+          "claim_id": "uncertis.avoidance_residual_risk#simulated_decisions",
+          "proposition": "With two degrees of freedom the value agrees within 20 percent with hits counted over 300000 simulated decisions at two error levels.",
+          "requirement": {
+            "kind": "independent_numerical_test"
+          }
+        },
+        {
+          "claim_id": "uncertis.avoidance_residual_risk#invalid_levels_refused",
+          "proposition": "Zero, negative or infinite arguments raise ValueError.",
+          "requirement": {
+            "kind": "code_test"
+          }
+        }
+      ],
+      "lifecycle": "experimental",
+      "capabilities": {},
+      "limitations": [
+        "The law of the error must be known; real conjunction messages show heavy tails."
+      ],
+      "x_notes": [],
+      "x_research": [],
+      "x_condition_basis": {
+        "C.sigmas_positive": "size = _level(sigmas, name=\"sigmas\") / _level(scale, name=\"scale\")",
+        "C.scale_positive": "size = _level(sigmas, name=\"sigmas\") / _level(scale, name=\"scale\")",
+        "C.freedom_positive": "StudentT(_level(freedom, name=\"freedom\"))"
+      },
+      "x_review": "model_reviewed"
+    }
+  },
+  "uncertis.velocity_only_correction": {
+    "public_symbol": "uncertis.engineering.aerospace.velocity_only_correction",
+    "dependency_files": [],
+    "spec": {
+      "revision": 1,
+      "summary": "Returns the impulse between two coasts that removes a position deviation seen only in the velocity, with the effect of the measurement errors.",
+      "inputs": [
+        {
+          "name": "first",
+          "semantic": "orbit.hovering.first_transition",
+          "shape": [
+            6,
+            6
+          ]
+        },
+        {
+          "name": "second",
+          "semantic": "orbit.hovering.second_transition",
+          "shape": [
+            6,
+            6
+          ]
+        }
+      ],
+      "outputs": [
+        {
+          "name": "correction",
+          "semantic": "orbit.hovering.velocity_only_correction",
+          "shape": []
+        }
+      ],
+      "conditions": [
+        {
+          "id": "A.velocity_shows_position",
+          "description": "The velocity block of the first coast is regular: its largest entry times that of its inverse is below 1e10, else ValueError.",
+          "kind": "analytic",
+          "checker": null
+        },
+        {
+          "id": "A.throw_reaches_position",
+          "description": "The position block of the second coast per velocity is regular in the same sense, else ValueError.",
+          "kind": "analytic",
+          "checker": null
+        },
+        {
+          "id": "A.linear_deviation",
+          "description": "Deviations are linear, the impulses are exact and the velocity deviation is zero at the start of the cycle.",
+          "kind": "analytic",
+          "checker": null
+        }
+      ],
+      "required_claims": [
+        {
+          "claim_id": "uncertis.velocity_only_correction#random_fields",
+          "proposition": "For random symmetric force Jacobians and spins one cycle integrated in the test leaves a position below 1e-6 from a start of order one, also where velocity_hold_limit is zero.",
+          "requirement": {
+            "kind": "independent_numerical_test"
+          }
+        },
+        {
+          "claim_id": "uncertis.velocity_only_correction#error_matrices",
+          "proposition": "The two error matrices equal the deviation of an integrated cycle with given measurement errors to 7 decimals at L1.",
+          "requirement": {
+            "kind": "independent_numerical_test"
+          }
+        },
+        {
+          "claim_id": "uncertis.velocity_only_correction#three_body_return",
+          "proposition": "In the nonlinear Earth-Moon problem a start about 1000 km from L1 falls below 3 percent, 1e-4 and 1e-8 of the start after one, two and three cycles.",
+          "requirement": {
+            "kind": "independent_numerical_test"
+          }
+        },
+        {
+          "claim_id": "uncertis.velocity_only_correction#exact_return_and_condition",
+          "proposition": "In real arithmetic the rule ends at zero position, and for short coasts it exists exactly when the force Jacobian is regular.",
+          "requirement": {
+            "kind": "formal_proof"
+          }
+        },
+        {
+          "claim_id": "uncertis.velocity_only_correction#unseen_deviation_refused",
+          "proposition": "A free motion, whose velocity does not depend on the position, and a second coast of length zero raise ValueError.",
+          "requirement": {
+            "kind": "code_test"
+          }
+        },
+        {
+          "claim_id": "uncertis.velocity_only_correction#invalid_input_refused",
+          "proposition": "Misshapen or infinite matrices raise ValueError.",
+          "requirement": {
+            "kind": "code_test"
+          }
+        }
+      ],
+      "lifecycle": "experimental",
+      "capabilities": {},
+      "limitations": [
+        "Only the last measurement is used; a filter over all measurements can do better."
+      ],
+      "x_notes": [],
+      "x_research": [
+        {
+          "path": "formal/StatsLabFormal/VelocityTargeting.lean",
+          "locator": "constant_deviation",
+          "kind": "formal_source"
+        },
+        {
+          "path": "formal/StatsLabFormal/VelocityTargeting.lean",
+          "locator": "two_coasts",
+          "kind": "formal_source"
+        },
+        {
+          "path": "formal/StatsLabFormal/VelocityTargeting.lean",
+          "locator": "coast_invertible",
+          "kind": "formal_source"
+        },
+        {
+          "path": "formal/StatsLabFormal/VelocityTargeting.lean",
+          "locator": "holdable_iff",
+          "kind": "formal_source"
+        }
+      ],
+      "x_condition_basis": {
+        "A.velocity_shows_position": "seen = _inverse(c1, \"the velocity block of the first coast\")",
+        "A.throw_reaches_position": "reach = _inverse(b2, \"the position block of the second coast\")"
+      },
+      "x_review": "model_reviewed"
+    }
+  },
+  "uncertis.velocity_only_hold_error": {
+    "public_symbol": "uncertis.engineering.aerospace.velocity_only_hold_error",
+    "dependency_files": [],
+    "spec": {
+      "revision": 1,
+      "summary": "Returns the position error of the repeated two-coast rule along one unstable axis, and the coast with the least error.",
+      "inputs": [
+        {
+          "name": "growth_rate",
+          "semantic": "orbit.growth_rate",
+          "shape": [],
+          "unit": "1/s"
+        },
+        {
+          "name": "velocity_deviation",
+          "semantic": "orbit.hovering.velocity_deviation",
+          "shape": [],
+          "unit": "m/s"
+        },
+        {
+          "name": "coast_time",
+          "semantic": "orbit.hovering.coast_time",
+          "shape": [],
+          "unit": "s"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "hold",
+          "semantic": "orbit.hovering.velocity_only_hold",
+          "shape": []
+        }
+      ],
+      "conditions": [
+        {
+          "checker": "summary.constraint",
+          "constraints": [
+            {
+              "op": ">",
+              "terms": {
+                "growth_rate": 1
+              },
+              "value": 0
+            }
+          ],
+          "description": "The growth rate is finite and positive.",
+          "id": "C.growth_rate_positive",
+          "kind": "executable",
+          "variables": {
+            "growth_rate": {
+              "domain": "real",
+              "quantity": "orbit.growth_rate",
+              "unit": "1/s"
+            }
+          }
+        },
+        {
+          "checker": "summary.constraint",
+          "constraints": [
+            {
+              "op": ">=",
+              "terms": {
+                "velocity_deviation": 1
+              },
+              "value": 0
+            }
+          ],
+          "description": "The velocity deviation is finite and non-negative.",
+          "id": "C.velocity_deviation_non_negative",
+          "kind": "executable",
+          "variables": {
+            "velocity_deviation": {
+              "domain": "real",
+              "quantity": "orbit.hovering.velocity_deviation",
+              "unit": "m/s"
+            }
+          }
+        },
+        {
+          "checker": "summary.constraint",
+          "constraints": [
+            {
+              "op": ">",
+              "terms": {
+                "coast_time": 1
+              },
+              "value": 0
+            }
+          ],
+          "description": "The coast time is finite and positive.",
+          "id": "C.coast_time_positive",
+          "kind": "executable",
+          "variables": {
+            "coast_time": {
+              "domain": "real",
+              "quantity": "orbit.hovering.coast_time",
+              "unit": "s"
+            }
+          }
+        },
+        {
+          "id": "A.independent_errors",
+          "description": "The measurement errors are independent with one standard deviation, and the impulses are exact.",
+          "kind": "analytic",
+          "checker": null
+        },
+        {
+          "id": "A.coast_in_range",
+          "description": "The two coasts are equal and growth_rate * coast_time is at most 350, else ValueError.",
+          "kind": "analytic",
+          "checker": null
+        }
+      ],
+      "required_claims": [
+        {
+          "claim_id": "uncertis.velocity_only_hold_error#matrix_rule",
+          "proposition": "For three pairs of rate and coast time the value equals the one from the error matrices of velocity_only_correction to 9 digits.",
+          "requirement": {
+            "kind": "code_test"
+          }
+        },
+        {
+          "claim_id": "uncertis.velocity_only_hold_error#simulated_hold",
+          "proposition": "Over 60000 simulated cycles with random errors the standard deviation agrees with the default value within 1.5 percent.",
+          "requirement": {
+            "kind": "independent_numerical_test"
+          }
+        },
+        {
+          "claim_id": "uncertis.velocity_only_hold_error#best_coast",
+          "proposition": "No coast time on a grid from 0.05 to 20 times the default gives a smaller value, and the default equals sqrt(5 + 4 sqrt 2) s / k.",
+          "requirement": {
+            "kind": "independent_numerical_test"
+          }
+        },
+        {
+          "claim_id": "uncertis.velocity_only_hold_error#least_error",
+          "proposition": "In real arithmetic the mean square error for equal coasts is at least (5 + 4 sqrt 2) / k^2 times that of the velocity, with equality at sinh(k t)^2 = 1 / sqrt 2.",
+          "requirement": {
+            "kind": "formal_proof"
+          }
+        },
+        {
+          "claim_id": "uncertis.velocity_only_hold_error#invalid_input_refused",
+          "proposition": "Rates, errors or coast times outside their range raise ValueError.",
+          "requirement": {
+            "kind": "code_test"
+          }
+        }
+      ],
+      "lifecycle": "experimental",
+      "capabilities": {},
+      "limitations": [
+        "The bound holds for this rule and not for every estimator."
+      ],
+      "x_notes": [],
+      "x_research": [
+        {
+          "path": "formal/StatsLabFormal/VelocityTargeting.lean",
+          "locator": "axis_errors",
+          "kind": "formal_source"
+        },
+        {
+          "path": "formal/StatsLabFormal/VelocityTargeting.lean",
+          "locator": "error_ge",
+          "kind": "formal_source"
+        },
+        {
+          "path": "formal/StatsLabFormal/VelocityTargeting.lean",
+          "locator": "error_eq",
+          "kind": "formal_source"
+        }
+      ],
+      "x_condition_basis": {
+        "C.growth_rate_positive": "if rate <= 0.0:",
+        "C.coast_time_positive": "if time <= 0.0:",
+        "C.velocity_deviation_non_negative": "if error < 0.0:",
+        "A.coast_in_range": "if not 0.0 < angle <= 350.0:"
+      },
+      "x_review": "model_reviewed"
+    }
+  },
+  "uncertis.unstable_deviation_error": {
+    "public_symbol": "uncertis.engineering.aerospace.unstable_deviation_error",
+    "dependency_files": [],
+    "spec": {
+      "revision": 1,
+      "summary": "Returns the steady error of the best estimate of the growing part of a deviation, and the intensity of the random walk of that estimate.",
+      "inputs": [
+        {
+          "name": "growth_rate",
+          "semantic": "orbit.growth_rate",
+          "shape": [],
+          "unit": "1/s"
+        },
+        {
+          "name": "position_noise",
+          "semantic": "orbit.navigation.position_noise",
+          "shape": [],
+          "unit": "m*s^(1/2)"
+        },
+        {
+          "name": "velocity_noise",
+          "semantic": "orbit.navigation.velocity_noise",
+          "shape": [],
+          "unit": "m/s^(1/2)"
+        },
+        {
+          "name": "disturbance",
+          "semantic": "orbit.navigation.deviation_intensity",
+          "shape": [],
+          "unit": "m/s^(1/2)"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "knowledge",
+          "semantic": "orbit.station_keeping.unstable_deviation_error",
+          "shape": []
+        }
+      ],
+      "conditions": [
+        {
+          "checker": "summary.constraint",
+          "constraints": [
+            {
+              "op": ">",
+              "terms": {
+                "growth_rate": 1
+              },
+              "value": 0
+            }
+          ],
+          "description": "The growth rate is finite and positive.",
+          "id": "C.growth_rate_positive",
+          "kind": "executable",
+          "variables": {
+            "growth_rate": {
+              "domain": "real",
+              "quantity": "orbit.growth_rate",
+              "unit": "1/s"
+            }
+          }
+        },
+        {
+          "id": "A.a_sensor_is_given",
+          "description": "position_noise or velocity_noise is given and every given noise is finite and positive, else ValueError.",
+          "kind": "analytic",
+          "checker": null
+        },
+        {
+          "id": "A.disturbance_not_negative",
+          "description": "The disturbance is finite and not negative, else ValueError.",
+          "kind": "analytic",
+          "checker": null
+        },
+        {
+          "id": "A.linear_growth",
+          "description": "One real growing direction with a constant rate; deviations are linear.",
+          "kind": "analytic",
+          "checker": null
+        },
+        {
+          "id": "A.white_errors",
+          "description": "Errors and disturbances are Gaussian and independent in time.",
+          "kind": "analytic",
+          "checker": null
+        }
+      ],
+      "required_claims": [
+        {
+          "claim_id": "uncertis.unstable_deviation_error#filter_with_velocity_measurements",
+          "proposition": "A two-state filter written in the test for one unstable axis with frequent velocity measurements settles at the value to 0.3 percent.",
+          "requirement": {
+            "kind": "independent_numerical_test"
+          }
+        },
+        {
+          "claim_id": "uncertis.unstable_deviation_error#variance_equation",
+          "proposition": "With both sensors and a disturbance the values agree to 10 decimals with the variance equation integrated to rest in the test.",
+          "requirement": {
+            "kind": "independent_numerical_test"
+          }
+        },
+        {
+          "claim_id": "uncertis.unstable_deviation_error#steady_solution",
+          "proposition": "In real arithmetic the variance equation has at most one positive steady solution, the returned one, and in a mode with a real growth rate the velocity is the rate times the position.",
+          "requirement": {
+            "kind": "formal_proof"
+          }
+        },
+        {
+          "claim_id": "uncertis.unstable_deviation_error#invalid_input_refused",
+          "proposition": "No sensor, a zero rate, a zero, subnormal or undefined noise, a negative disturbance or an infinite rate raises ValueError.",
+          "requirement": {
+            "kind": "code_test"
+          }
+        }
+      ],
+      "lifecycle": "experimental",
+      "capabilities": {},
+      "limitations": [
+        "A lower bound if other parts of the deviation are uncertain too.",
+        "The velocity is relative to the frame in which the deviation grows; for a libration point the rotating one."
+      ],
+      "x_notes": [],
+      "x_research": [
+        {
+          "path": "formal/StatsLabFormal/StationKeepingFloor.lean",
+          "locator": "error_fixed",
+          "kind": "formal_source"
+        },
+        {
+          "path": "formal/StatsLabFormal/StationKeepingFloor.lean",
+          "locator": "velocity_of_mode",
+          "kind": "formal_source"
+        }
+      ],
+      "x_condition_basis": {
+        "C.growth_rate_positive": "rate = _positive(growth_rate, \"growth_rate\")",
+        "A.a_sensor_is_given": "if not known:",
+        "A.disturbance_not_negative": "if push < 0.0:"
+      },
+      "x_review": "model_reviewed"
+    }
+  },
+  "uncertis.least_correction_rate": {
+    "public_symbol": "uncertis.engineering.aerospace.least_correction_rate",
+    "dependency_files": [],
+    "spec": {
+      "revision": 1,
+      "summary": "Returns the least mean velocity change per unit time that holds a randomly driven unstable deviation, with the band that attains it, or the cost of a given band.",
+      "inputs": [
+        {
+          "name": "growth_rate",
+          "semantic": "orbit.growth_rate",
+          "shape": [],
+          "unit": "1/s"
+        },
+        {
+          "name": "intensity",
+          "semantic": "orbit.navigation.deviation_intensity",
+          "shape": [],
+          "unit": "m/s^(1/2)"
+        },
+        {
+          "name": "response",
+          "semantic": "orbit.station_keeping.response",
+          "shape": [],
+          "unit": "s"
+        },
+        {
+          "name": "band",
+          "semantic": "orbit.station_keeping.band",
+          "shape": [],
+          "unit": "m"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "correction",
+          "semantic": "orbit.station_keeping.correction_band",
+          "shape": []
+        }
+      ],
+      "conditions": [
+        {
+          "checker": "summary.constraint",
+          "constraints": [
+            {
+              "op": ">",
+              "terms": {
+                "growth_rate": 1
+              },
+              "value": 0
+            }
+          ],
+          "description": "The growth rate is finite and positive.",
+          "id": "C.growth_rate_positive",
+          "kind": "executable",
+          "variables": {
+            "growth_rate": {
+              "domain": "real",
+              "quantity": "orbit.growth_rate",
+              "unit": "1/s"
+            }
+          }
+        },
+        {
+          "checker": "summary.constraint",
+          "constraints": [
+            {
+              "op": ">",
+              "terms": {
+                "intensity": 1
+              },
+              "value": 0
+            }
+          ],
+          "description": "The intensity is finite and positive.",
+          "id": "C.intensity_positive",
+          "kind": "executable",
+          "variables": {
+            "intensity": {
+              "domain": "real",
+              "quantity": "orbit.navigation.deviation_intensity",
+              "unit": "m/s^(1/2)"
+            }
+          }
+        },
+        {
+          "checker": "summary.constraint",
+          "constraints": [
+            {
+              "op": ">",
+              "terms": {
+                "response": 1
+              },
+              "value": 0
+            }
+          ],
+          "description": "The response is finite and positive.",
+          "id": "C.response_positive",
+          "kind": "executable",
+          "variables": {
+            "response": {
+              "domain": "real",
+              "quantity": "orbit.station_keeping.response",
+              "unit": "s"
+            }
+          }
+        },
+        {
+          "checker": "summary.constraint",
+          "constraints": [
+            {
+              "op": ">",
+              "terms": {
+                "band": 1
+              },
+              "value": 0
+            }
+          ],
+          "description": "The band is finite and positive.",
+          "id": "C.band_positive",
+          "kind": "executable",
+          "variables": {
+            "band": {
+              "domain": "real",
+              "quantity": "orbit.station_keeping.band",
+              "unit": "m"
+            }
+          }
+        },
+        {
+          "id": "A.linear_growth",
+          "description": "One real growing direction with a constant rate; deviations are linear.",
+          "kind": "analytic",
+          "checker": null
+        },
+        {
+          "id": "A.white_errors",
+          "description": "Errors and disturbances are Gaussian and independent in time.",
+          "kind": "analytic",
+          "checker": null
+        },
+        {
+          "id": "A.exact_corrections",
+          "description": "Corrections have any size at any time and no execution error.",
+          "kind": "analytic",
+          "checker": null
+        }
+      ],
+      "required_claims": [
+        {
+          "claim_id": "uncertis.least_correction_rate#band_cost",
+          "proposition": "For five band widths the cost agrees with the stationary density at the edges, integrated in the test, to 1e-5.",
+          "requirement": {
+            "kind": "independent_numerical_test"
+          }
+        },
+        {
+          "claim_id": "uncertis.least_correction_rate#other_rules",
+          "proposition": "Three simulated rules, a jump to zero, unequal edges and a fixed share per step, cost at least 10 percent more, and a simulated best band agrees within 0.06.",
+          "requirement": {
+            "kind": "independent_numerical_test"
+          }
+        },
+        {
+          "claim_id": "uncertis.least_correction_rate#best_band",
+          "proposition": "A scan of 400 bands in other units has its least cost at the returned band within the step of the scan.",
+          "requirement": {
+            "kind": "code_test"
+          }
+        },
+        {
+          "claim_id": "uncertis.least_correction_rate#cost_function",
+          "proposition": "In real arithmetic a cost function with slope at most one has a gain of at least the constant for every deviation except the two edges, and any other symmetric band has a larger 1 / (2 D(b)).",
+          "requirement": {
+            "kind": "formal_proof"
+          }
+        },
+        {
+          "claim_id": "uncertis.least_correction_rate#invalid_input_refused",
+          "proposition": "Zero, undefined or subnormal arguments that give no finite positive result raise ValueError.",
+          "requirement": {
+            "kind": "code_test"
+          }
+        }
+      ],
+      "lifecycle": "experimental",
+      "capabilities": {},
+      "limitations": [
+        "The bound covers the growing part only; oscillations about the point need a little more.",
+        "The step from the random process to the cost function by the formula of Ito is not formally proved."
+      ],
+      "x_notes": [],
+      "x_research": [
+        {
+          "path": "formal/StatsLabFormal/StationKeepingFloor.lean",
+          "locator": "exists_edge",
+          "kind": "formal_source"
+        },
+        {
+          "path": "formal/StatsLabFormal/StationKeepingFloor.lean",
+          "locator": "slope_abs_le",
+          "kind": "formal_source"
+        },
+        {
+          "path": "formal/StatsLabFormal/StationKeepingFloor.lean",
+          "locator": "slope_generator",
+          "kind": "formal_source"
+        },
+        {
+          "path": "formal/StatsLabFormal/StationKeepingFloor.lean",
+          "locator": "rate_ge",
+          "kind": "formal_source"
+        },
+        {
+          "path": "formal/StatsLabFormal/StationKeepingFloor.lean",
+          "locator": "band_ge",
+          "kind": "formal_source"
+        }
+      ],
+      "x_condition_basis": {
+        "C.growth_rate_positive": "rate = _positive(growth_rate, \"growth_rate\")",
+        "C.intensity_positive": "walk = _positive(intensity, \"intensity\")",
+        "C.response_positive": "effect = _positive(response, \"response\")",
+        "C.band_positive": "edge = _positive(band, \"band\")"
+      },
+      "x_review": "model_reviewed"
+    }
+  },
+  "uncertis.scheduled_correction_rate": {
+    "public_symbol": "uncertis.engineering.aerospace.scheduled_correction_rate",
+    "dependency_files": [],
+    "spec": {
+      "revision": 1,
+      "summary": "Returns the mean velocity change per unit time of corrections to zero at equal intervals, and the best interval.",
+      "inputs": [
+        {
+          "name": "growth_rate",
+          "semantic": "orbit.growth_rate",
+          "shape": [],
+          "unit": "1/s"
+        },
+        {
+          "name": "intensity",
+          "semantic": "orbit.navigation.deviation_intensity",
+          "shape": [],
+          "unit": "m/s^(1/2)"
+        },
+        {
+          "name": "response",
+          "semantic": "orbit.station_keeping.response",
+          "shape": [],
+          "unit": "s"
+        },
+        {
+          "name": "interval",
+          "semantic": "orbit.station_keeping.interval",
+          "shape": [],
+          "unit": "s"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "schedule",
+          "semantic": "orbit.station_keeping.correction_schedule",
+          "shape": []
+        }
+      ],
+      "conditions": [
+        {
+          "checker": "summary.constraint",
+          "constraints": [
+            {
+              "op": ">",
+              "terms": {
+                "growth_rate": 1
+              },
+              "value": 0
+            }
+          ],
+          "description": "The growth rate is finite and positive.",
+          "id": "C.growth_rate_positive",
+          "kind": "executable",
+          "variables": {
+            "growth_rate": {
+              "domain": "real",
+              "quantity": "orbit.growth_rate",
+              "unit": "1/s"
+            }
+          }
+        },
+        {
+          "checker": "summary.constraint",
+          "constraints": [
+            {
+              "op": ">",
+              "terms": {
+                "intensity": 1
+              },
+              "value": 0
+            }
+          ],
+          "description": "The intensity is finite and positive.",
+          "id": "C.intensity_positive",
+          "kind": "executable",
+          "variables": {
+            "intensity": {
+              "domain": "real",
+              "quantity": "orbit.navigation.deviation_intensity",
+              "unit": "m/s^(1/2)"
+            }
+          }
+        },
+        {
+          "checker": "summary.constraint",
+          "constraints": [
+            {
+              "op": ">",
+              "terms": {
+                "response": 1
+              },
+              "value": 0
+            }
+          ],
+          "description": "The response is finite and positive.",
+          "id": "C.response_positive",
+          "kind": "executable",
+          "variables": {
+            "response": {
+              "domain": "real",
+              "quantity": "orbit.station_keeping.response",
+              "unit": "s"
+            }
+          }
+        },
+        {
+          "checker": "summary.constraint",
+          "constraints": [
+            {
+              "op": ">",
+              "terms": {
+                "interval": 1
+              },
+              "value": 0
+            }
+          ],
+          "description": "The interval is finite and positive.",
+          "id": "C.interval_positive",
+          "kind": "executable",
+          "variables": {
+            "interval": {
+              "domain": "real",
+              "quantity": "orbit.station_keeping.interval",
+              "unit": "s"
+            }
+          }
+        },
+        {
+          "id": "A.interval_in_range",
+          "description": "growth_rate * interval is at most 350, else ValueError.",
+          "kind": "analytic",
+          "checker": null
+        },
+        {
+          "id": "A.linear_growth",
+          "description": "One real growing direction with a constant rate; deviations are linear.",
+          "kind": "analytic",
+          "checker": null
+        },
+        {
+          "id": "A.white_errors",
+          "description": "Errors and disturbances are Gaussian and independent in time.",
+          "kind": "analytic",
+          "checker": null
+        },
+        {
+          "id": "A.exact_corrections",
+          "description": "Corrections have any size at any time and no execution error.",
+          "kind": "analytic",
+          "checker": null
+        }
+      ],
+      "required_claims": [
+        {
+          "claim_id": "uncertis.scheduled_correction_rate#simulated_schedule",
+          "proposition": "For one interval the mean size of 4000 simulated corrections agrees with the rate within 5 percent.",
+          "requirement": {
+            "kind": "independent_numerical_test"
+          }
+        },
+        {
+          "claim_id": "uncertis.scheduled_correction_rate#best_interval",
+          "proposition": "A scan of 300 intervals has its least cost at the returned interval within the step of the scan, 1.517 times the least correction rate.",
+          "requirement": {
+            "kind": "code_test"
+          }
+        },
+        {
+          "claim_id": "uncertis.scheduled_correction_rate#invalid_input_refused",
+          "proposition": "Intervals that are zero, negative, infinite or above 350 e-folding times raise ValueError.",
+          "requirement": {
+            "kind": "code_test"
+          }
+        }
+      ],
+      "lifecycle": "experimental",
+      "capabilities": {},
+      "limitations": [],
+      "x_notes": [],
+      "x_research": [],
+      "x_condition_basis": {
+        "C.growth_rate_positive": "rate = _positive(growth_rate, \"growth_rate\")",
+        "C.intensity_positive": "walk = _positive(intensity, \"intensity\")",
+        "C.response_positive": "effect = _positive(response, \"response\")",
+        "C.interval_positive": "time = _positive(interval, \"interval\")",
+        "A.interval_in_range": "if not 0.0 < angle <= 350.0:"
+      },
+      "x_review": "model_reviewed"
+    }
+  },
+  "uncertis.orbit_correction_bounds": {
+    "public_symbol": "uncertis.engineering.aerospace.orbit_correction_bounds",
+    "dependency_files": [],
+    "spec": {
+      "revision": 1,
+      "summary": "Returns a lower and an upper bound of the least mean velocity change that holds a periodic orbit with one growing mode, and the rule of the upper bound.",
+      "inputs": [
+        {
+          "name": "durations",
+          "semantic": "orbit.station_keeping.part_duration",
+          "shape": [
+            "n"
+          ],
+          "unit": "s"
+        },
+        {
+          "name": "growth_rates",
+          "semantic": "orbit.growth_rate",
+          "shape": [
+            "n"
+          ],
+          "unit": "1/s"
+        },
+        {
+          "name": "intensities",
+          "semantic": "orbit.navigation.deviation_intensity",
+          "shape": [
+            "n"
+          ],
+          "unit": "m/s^(1/2)"
+        },
+        {
+          "name": "responses",
+          "semantic": "orbit.station_keeping.response",
+          "shape": [
+            "n"
+          ],
+          "unit": "s"
+        },
+        {
+          "name": "steps",
+          "semantic": "numerics.cell_count",
+          "shape": []
+        }
+      ],
+      "outputs": [
+        {
+          "name": "bounds",
+          "semantic": "orbit.station_keeping.orbit_correction_bounds",
+          "shape": []
+        }
+      ],
+      "conditions": [
+        {
+          "id": "A.sequences_valid",
+          "description": "The four sequences have one length of at least one and finite entries; durations are positive, intensities and responses not negative and not all zero, else ValueError.",
+          "kind": "analytic",
+          "checker": null
+        },
+        {
+          "id": "A.positive_mean_growth",
+          "description": "The growth over the period is positive and at most 300, and at most 300 in size in each part, else ValueError.",
+          "kind": "analytic",
+          "checker": null
+        },
+        {
+          "id": "A.steps_positive",
+          "description": "steps is an integer of at least one, else ValueError.",
+          "kind": "analytic",
+          "checker": null
+        },
+        {
+          "id": "A.linear_growth",
+          "description": "One real growing direction with a constant rate; deviations are linear.",
+          "kind": "analytic",
+          "checker": null
+        },
+        {
+          "id": "A.white_errors",
+          "description": "Errors and disturbances are Gaussian and independent in time.",
+          "kind": "analytic",
+          "checker": null
+        },
+        {
+          "id": "A.exact_corrections",
+          "description": "Corrections have any size at any time and no execution error.",
+          "kind": "analytic",
+          "checker": null
+        }
+      ],
+      "required_claims": [
+        {
+          "claim_id": "uncertis.orbit_correction_bounds#contains_least_cost",
+          "proposition": "For one response shape at periods of 0.5, 2, 6 and 12 e-folding times the least costs of the finite-difference obstacle solver in the benchmark, stored to four digits, lie between the bounds.",
+          "requirement": {
+            "kind": "independent_numerical_test"
+          }
+        },
+        {
+          "claim_id": "uncertis.orbit_correction_bounds#shrinking_parts",
+          "proposition": "For three two-part orbits with a part in which the deviation shrinks, the least costs of the obstacle solver in the benchmark, stored to three decimals, lie between the bounds for 1 to 256 cells, and the lower bound does not fall with more cells.",
+          "requirement": {
+            "kind": "independent_numerical_test"
+          }
+        },
+        {
+          "claim_id": "uncertis.orbit_correction_bounds#rule_by_simulation",
+          "proposition": "For one orbit and one seed, a simulated reflection at the returned band, with the usual shift of the edge for steps in time, paid at the price of the best later correction, costs the upper bound within 5 percent.",
+          "requirement": {
+            "kind": "independent_numerical_test"
+          }
+        },
+        {
+          "claim_id": "uncertis.orbit_correction_bounds#constant_coefficients",
+          "proposition": "For one two-part orbit with equal coefficients both bounds equal the least correction rate to 12 decimals, and no part waits.",
+          "requirement": {
+            "kind": "code_test"
+          }
+        },
+        {
+          "claim_id": "uncertis.orbit_correction_bounds#ordering_and_invariance",
+          "proposition": "For 12 random orbits the bounds are ordered with a ratio below 2.98, 32 cells are not looser than 8, and multiplying the scale of the mode by 7 or starting 7 parts later changes nothing to 9 decimals.",
+          "requirement": {
+            "kind": "code_test"
+          }
+        },
+        {
+          "claim_id": "uncertis.orbit_correction_bounds#inequalities",
+          "proposition": "In real arithmetic the scaled deviation has unit growth on its clock, the cost function with a price that falls no faster than exp has the stated gain, and the best response within reach has the stated limits if the largest response returns within a period. The cells of the code are not covered.",
+          "requirement": {
+            "kind": "formal_proof"
+          }
+        },
+        {
+          "claim_id": "uncertis.orbit_correction_bounds#invalid_input_refused",
+          "proposition": "Empty or unequal sequences, a zero duration, no growth, negative or all-zero values and a bad number of cells raise ValueError.",
+          "requirement": {
+            "kind": "code_test"
+          }
+        }
+      ],
+      "lifecycle": "experimental",
+      "capabilities": {},
+      "limitations": [
+        "Coefficients are constant in each part.",
+        "The other modes, among them the energy and the phase of the orbit, are not covered.",
+        "The step from the random process to the inequalities by the formula of Ito is not formally proved.",
+        "With few cells per part the bounds can be far apart."
+      ],
+      "x_notes": [],
+      "x_research": [
+        {
+          "path": "formal/StatsLabFormal/StationKeepingOrbit.lean",
+          "locator": "scaled_mode",
+          "kind": "formal_source"
+        },
+        {
+          "path": "formal/StatsLabFormal/StationKeepingOrbit.lean",
+          "locator": "clock_total",
+          "kind": "formal_source"
+        },
+        {
+          "path": "formal/StatsLabFormal/StationKeepingOrbit.lean",
+          "locator": "dual_ge",
+          "kind": "formal_source"
+        },
+        {
+          "path": "formal/StatsLabFormal/StationKeepingOrbit.lean",
+          "locator": "envelope_lag",
+          "kind": "formal_source"
+        },
+        {
+          "path": "formal/StatsLabFormal/StationKeepingOrbit.lean",
+          "locator": "envelope_bounds",
+          "kind": "formal_source"
+        }
+      ],
+      "x_condition_basis": {
+        "A.sequences_valid": "if n == 0 or not n == len(growth_rates) == len(intensities) == len(responses):",
+        "A.positive_mean_growth": "if growth <= 0.0:",
+        "A.steps_positive": "if isinstance(steps, bool) or not isinstance(steps, int) or steps < 1:"
+      },
+      "x_review": "model_reviewed"
+    }
+  },
+  "uncertis.accurate_correction_rate": {
+    "public_symbol": "uncertis.engineering.aerospace.accurate_correction_rate",
+    "dependency_files": [],
+    "spec": {
+      "revision": 1,
+      "summary": "Returns the least mean velocity change per unit time among rules whose estimated deviation has at most a given root mean square, and its band.",
+      "inputs": [
+        {
+          "name": "growth_rate",
+          "semantic": "orbit.growth_rate",
+          "shape": [],
+          "unit": "1/s"
+        },
+        {
+          "name": "intensity",
+          "semantic": "orbit.navigation.deviation_intensity",
+          "shape": [],
+          "unit": "m/s^(1/2)"
+        },
+        {
+          "name": "response",
+          "semantic": "orbit.station_keeping.response",
+          "shape": [],
+          "unit": "s"
+        },
+        {
+          "name": "deviation",
+          "semantic": "orbit.station_keeping.deviation_limit",
+          "shape": [],
+          "unit": "m"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "correction",
+          "semantic": "orbit.station_keeping.correction_band",
+          "shape": []
+        }
+      ],
+      "conditions": [
+        {
+          "checker": "summary.constraint",
+          "constraints": [
+            {
+              "op": ">",
+              "terms": {
+                "growth_rate": 1
+              },
+              "value": 0
+            }
+          ],
+          "description": "The growth rate is finite and positive.",
+          "id": "C.growth_rate_positive",
+          "kind": "executable",
+          "variables": {
+            "growth_rate": {
+              "domain": "real",
+              "quantity": "orbit.growth_rate",
+              "unit": "1/s"
+            }
+          }
+        },
+        {
+          "checker": "summary.constraint",
+          "constraints": [
+            {
+              "op": ">",
+              "terms": {
+                "intensity": 1
+              },
+              "value": 0
+            }
+          ],
+          "description": "The intensity is finite and positive.",
+          "id": "C.intensity_positive",
+          "kind": "executable",
+          "variables": {
+            "intensity": {
+              "domain": "real",
+              "quantity": "orbit.navigation.deviation_intensity",
+              "unit": "m/s^(1/2)"
+            }
+          }
+        },
+        {
+          "checker": "summary.constraint",
+          "constraints": [
+            {
+              "op": ">",
+              "terms": {
+                "response": 1
+              },
+              "value": 0
+            }
+          ],
+          "description": "The response is finite and positive.",
+          "id": "C.response_positive",
+          "kind": "executable",
+          "variables": {
+            "response": {
+              "domain": "real",
+              "quantity": "orbit.station_keeping.response",
+              "unit": "s"
+            }
+          }
+        },
+        {
+          "checker": "summary.constraint",
+          "constraints": [
+            {
+              "op": ">",
+              "terms": {
+                "deviation": 1
+              },
+              "value": 0
+            }
+          ],
+          "description": "The deviation is finite and positive.",
+          "id": "C.deviation_positive",
+          "kind": "executable",
+          "variables": {
+            "deviation": {
+              "domain": "real",
+              "quantity": "orbit.station_keeping.deviation_limit",
+              "unit": "m"
+            }
+          }
+        },
+        {
+          "id": "A.linear_growth",
+          "description": "One real growing direction with a constant rate; deviations are linear.",
+          "kind": "analytic",
+          "checker": null
+        },
+        {
+          "id": "A.white_errors",
+          "description": "Errors and disturbances are Gaussian and independent in time.",
+          "kind": "analytic",
+          "checker": null
+        },
+        {
+          "id": "A.exact_corrections",
+          "description": "Corrections have any size at any time and no execution error.",
+          "kind": "analytic",
+          "checker": null
+        }
+      ],
+      "required_claims": [
+        {
+          "claim_id": "uncertis.accurate_correction_rate#stationary_density",
+          "proposition": "For one set of rates and three limits the mean square and the cost agree with the stationary density integrated in the test to 5 decimals.",
+          "requirement": {
+            "kind": "independent_numerical_test"
+          }
+        },
+        {
+          "claim_id": "uncertis.accurate_correction_rate#certificate",
+          "proposition": "For unit rates and three limits a cost function integrated in the test has a slope between zero and 1 + 1e-6 inside the band and reaches one at its edge to 5 decimals.",
+          "requirement": {
+            "kind": "code_test"
+          }
+        },
+        {
+          "claim_id": "uncertis.accurate_correction_rate#limits",
+          "proposition": "A limit of 0.6 at unit rates gives the least correction rate, and a limit of 1e-5 a cost that goes with its inverse to 8 decimals.",
+          "requirement": {
+            "kind": "code_test"
+          }
+        },
+        {
+          "claim_id": "uncertis.accurate_correction_rate#cost_function",
+          "proposition": "In real arithmetic the cost function of a band that meets the edge condition has a slope between zero and one in the band and the stated gain inside and outside, so a rule with no larger mean square needs no less fuel if its costs obey the balance, which is a hypothesis.",
+          "requirement": {
+            "kind": "formal_proof"
+          }
+        }
+      ],
+      "lifecycle": "experimental",
+      "capabilities": {},
+      "limitations": [
+        "The limit is for the estimate of the growing part; the error of the estimate and other modes add to it.",
+        "The step from the random process to the inequalities by the formula of Ito is not formally proved."
+      ],
+      "x_notes": [],
+      "x_research": [
+        {
+          "path": "formal/StatsLabFormal/StationKeepingPareto.lean",
+          "locator": "cost_slope",
+          "kind": "formal_source"
+        },
+        {
+          "path": "formal/StatsLabFormal/StationKeepingPareto.lean",
+          "locator": "slope_mem",
+          "kind": "formal_source"
+        },
+        {
+          "path": "formal/StatsLabFormal/StationKeepingPareto.lean",
+          "locator": "outside",
+          "kind": "formal_source"
+        },
+        {
+          "path": "formal/StatsLabFormal/StationKeepingPareto.lean",
+          "locator": "front",
+          "kind": "formal_source"
+        }
+      ],
+      "x_condition_basis": {
+        "C.growth_rate_positive": "rate = _positive(growth_rate, \"growth_rate\")",
+        "C.intensity_positive": "walk = _positive(intensity, \"intensity\")",
+        "C.response_positive": "effect = _positive(response, \"response\")",
+        "C.deviation_positive": "wanted = _positive(deviation, \"deviation\") / walk * root"
+      },
+      "x_review": "model_reviewed"
+    }
+  },
+  "uncertis.spiral_correction_rate": {
+    "public_symbol": "uncertis.engineering.aerospace.spiral_correction_rate",
+    "dependency_files": [],
+    "spec": {
+      "revision": 1,
+      "summary": "Returns the least mean velocity change per unit time that holds a randomly driven growing oscillation, and the radius of the disc that attains it.",
+      "inputs": [
+        {
+          "name": "growth_rate",
+          "semantic": "orbit.growth_rate",
+          "shape": [],
+          "unit": "1/s"
+        },
+        {
+          "name": "intensity",
+          "semantic": "orbit.navigation.deviation_intensity",
+          "shape": [],
+          "unit": "m/s^(1/2)"
+        },
+        {
+          "name": "response",
+          "semantic": "orbit.station_keeping.response",
+          "shape": [],
+          "unit": "s"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "correction",
+          "semantic": "orbit.station_keeping.correction_band",
+          "shape": []
+        }
+      ],
+      "conditions": [
+        {
+          "checker": "summary.constraint",
+          "constraints": [
+            {
+              "op": ">",
+              "terms": {
+                "growth_rate": 1
+              },
+              "value": 0
+            }
+          ],
+          "description": "The growth rate is finite and positive.",
+          "id": "C.growth_rate_positive",
+          "kind": "executable",
+          "variables": {
+            "growth_rate": {
+              "domain": "real",
+              "quantity": "orbit.growth_rate",
+              "unit": "1/s"
+            }
+          }
+        },
+        {
+          "checker": "summary.constraint",
+          "constraints": [
+            {
+              "op": ">",
+              "terms": {
+                "intensity": 1
+              },
+              "value": 0
+            }
+          ],
+          "description": "The intensity is finite and positive.",
+          "id": "C.intensity_positive",
+          "kind": "executable",
+          "variables": {
+            "intensity": {
+              "domain": "real",
+              "quantity": "orbit.navigation.deviation_intensity",
+              "unit": "m/s^(1/2)"
+            }
+          }
+        },
+        {
+          "checker": "summary.constraint",
+          "constraints": [
+            {
+              "op": ">",
+              "terms": {
+                "response": 1
+              },
+              "value": 0
+            }
+          ],
+          "description": "The response is finite and positive.",
+          "id": "C.response_positive",
+          "kind": "executable",
+          "variables": {
+            "response": {
+              "domain": "real",
+              "quantity": "orbit.station_keeping.response",
+              "unit": "s"
+            }
+          }
+        },
+        {
+          "id": "A.linear_spiral",
+          "description": "The deviation is one complex mode with constant growth; noise and effect are equal in all directions.",
+          "kind": "analytic",
+          "checker": null
+        },
+        {
+          "id": "A.white_errors",
+          "description": "Errors and disturbances are Gaussian and independent in time.",
+          "kind": "analytic",
+          "checker": null
+        },
+        {
+          "id": "A.exact_corrections",
+          "description": "Corrections have any size at any time and no execution error.",
+          "kind": "analytic",
+          "checker": null
+        }
+      ],
+      "required_claims": [
+        {
+          "claim_id": "uncertis.spiral_correction_rate#certificate",
+          "proposition": "For unit rates, on a grid of 399 distances, the slope of the cost function is at most 1 + 1e-12 and its gain outside the disc exceeds the cost.",
+          "requirement": {
+            "kind": "code_test"
+          }
+        },
+        {
+          "claim_id": "uncertis.spiral_correction_rate#stationary_flow",
+          "proposition": "For one set of rates the returned rate equals the flow at the edge from the stationary density of the reflected deviation to 12 decimals.",
+          "requirement": {
+            "kind": "independent_numerical_test"
+          }
+        },
+        {
+          "claim_id": "uncertis.spiral_correction_rate#cost_function",
+          "proposition": "In real arithmetic the radial slope has a constant gain and is at most one, and the gain outside the disc is not smaller.",
+          "requirement": {
+            "kind": "formal_proof"
+          }
+        }
+      ],
+      "lifecycle": "experimental",
+      "capabilities": {},
+      "limitations": [
+        "A lower bound only if the effect depends on the direction.",
+        "The step from the random process to the inequalities by the formula of Ito is not formally proved."
+      ],
+      "x_notes": [],
+      "x_research": [
+        {
+          "path": "formal/StatsLabFormal/StationKeepingSpiral.lean",
+          "locator": "exists_root",
+          "kind": "formal_source"
+        },
+        {
+          "path": "formal/StatsLabFormal/StationKeepingSpiral.lean",
+          "locator": "radial_generator",
+          "kind": "formal_source"
+        },
+        {
+          "path": "formal/StatsLabFormal/StationKeepingSpiral.lean",
+          "locator": "slope_le",
+          "kind": "formal_source"
+        },
+        {
+          "path": "formal/StatsLabFormal/StationKeepingSpiral.lean",
+          "locator": "outside_ge",
+          "kind": "formal_source"
+        }
+      ],
+      "x_condition_basis": {
+        "C.growth_rate_positive": "rate = _positive(growth_rate, \"growth_rate\")",
+        "C.intensity_positive": "walk = _positive(intensity, \"intensity\")",
+        "C.response_positive": "effect = _positive(response, \"response\")"
+      },
+      "x_review": "model_reviewed"
+    }
+  },
+  "uncertis.enclose_scaled_orbit": {
+    "public_symbol": "uncertis.engineering.aerospace.enclose_scaled_orbit",
+    "dependency_files": [],
+    "spec": {
+      "revision": 1,
+      "summary": "Returns an enclosure of a periodic orbit with one growing mode on the clock on which each deviation grows at the unit rate, with the price of a correction.",
+      "inputs": [
+        {
+          "name": "durations",
+          "semantic": "orbit.station_keeping.part_duration",
+          "shape": [
+            "n"
+          ],
+          "unit": "s"
+        },
+        {
+          "name": "growth_rates",
+          "semantic": "orbit.growth_rate",
+          "shape": [
+            "n"
+          ],
+          "unit": "1/s"
+        },
+        {
+          "name": "intensities",
+          "semantic": "orbit.navigation.deviation_intensity",
+          "shape": [
+            "n"
+          ],
+          "unit": "m/s^(1/2)"
+        },
+        {
+          "name": "responses",
+          "semantic": "orbit.station_keeping.response",
+          "shape": [
+            "n"
+          ],
+          "unit": "s"
+        },
+        {
+          "name": "steps",
+          "semantic": "numerics.cell_count",
+          "shape": []
+        }
+      ],
+      "outputs": [
+        {
+          "name": "orbit",
+          "semantic": "orbit.station_keeping.scaled_orbit",
+          "shape": []
+        }
+      ],
+      "conditions": [
+        {
+          "id": "A.sequences_valid",
+          "description": "The four sequences have one length of at least one; durations are positive, intensities and responses not negative and not all zero, else ValueError.",
+          "kind": "analytic",
+          "checker": null
+        },
+        {
+          "id": "A.positive_mean_growth",
+          "description": "The growth over the period is positive and at most 300, and at most 300 in size in each part, else ValueError.",
+          "kind": "analytic",
+          "checker": null
+        },
+        {
+          "id": "A.steps_positive",
+          "description": "steps is an integer of at least one, else ValueError.",
+          "kind": "analytic",
+          "checker": null
+        },
+        {
+          "id": "A.supported_range",
+          "description": "Positive durations, intensities and responses lie between 1e-100 and 1e100 and are positive somewhere; where the intensity is zero the growth rate is one number, else ValueError.",
+          "kind": "analytic",
+          "checker": null
+        },
+        {
+          "id": "A.libm_accuracy",
+          "description": "The exp and log of the platform are correct within four units in the last place.",
+          "kind": "analytic",
+          "checker": null
+        }
+      ],
+      "required_claims": [
+        {
+          "claim_id": "uncertis.enclose_scaled_orbit#constant_orbit",
+          "proposition": "For constant coefficients the enclosures hold the clock and the known price of the best later correction.",
+          "requirement": {
+            "kind": "code_test"
+          }
+        },
+        {
+          "claim_id": "uncertis.enclose_scaled_orbit#wider_input",
+          "proposition": "Intervals for the coefficients give enclosures of the prices that contain those of exact coefficients, and enclosures of drift and noise that contain one.",
+          "requirement": {
+            "kind": "code_test"
+          }
+        },
+        {
+          "claim_id": "uncertis.enclose_scaled_orbit#invalid_input_refused",
+          "proposition": "Empty or unequal sequences, no growth, reversed intervals and values outside the range raise ValueError.",
+          "requirement": {
+            "kind": "code_test"
+          }
+        }
+      ],
+      "lifecycle": "experimental",
+      "capabilities": {},
+      "limitations": [
+        "Coefficients are constant in each part or lie in one interval there.",
+        "The integration of the orbit that gives the coefficients is not enclosed."
+      ],
+      "x_notes": [],
+      "x_research": [
+        {
+          "path": "formal/StatsLabFormal/StationKeepingOrbit.lean",
+          "locator": "scaled_mode",
+          "kind": "formal_source"
+        },
+        {
+          "path": "formal/StatsLabFormal/StationKeepingOrbit.lean",
+          "locator": "clock_total",
+          "kind": "formal_source"
+        },
+        {
+          "path": "formal/StatsLabFormal/StationKeepingOrbit.lean",
+          "locator": "envelope_bounds",
+          "kind": "formal_source"
+        }
+      ],
+      "x_condition_basis": {
+        "A.sequences_valid": "if n == 0 or not n == len(growth_rates) == len(intensities) == len(responses):",
+        "A.positive_mean_growth": "if least.lo <= 0.0:",
+        "A.steps_positive": "if isinstance(steps, bool) or not isinstance(steps, int) or steps < 1:",
+        "A.supported_range": "if any(0.0 < v.hi < 1e-100 or v.hi > 1e100 for v in (*d, *s, *c)):"
+      },
+      "x_review": "model_reviewed"
+    }
+  },
+  "uncertis.certified_fuel_floor": {
+    "public_symbol": "uncertis.engineering.aerospace.certified_fuel_floor",
+    "dependency_files": [],
+    "spec": {
+      "revision": 1,
+      "summary": "Checks a proposed cost function in rational arithmetic and returns a lower bound of the mean velocity change of every rule that holds the orbit.",
+      "inputs": [
+        {
+          "name": "orbit",
+          "semantic": "orbit.station_keeping.scaled_orbit",
+          "shape": []
+        },
+        {
+          "name": "starts",
+          "semantic": "numerics.cell_index",
+          "shape": [
+            "k"
+          ]
+        },
+        {
+          "name": "knots",
+          "semantic": "orbit.station_keeping.scaled_deviation",
+          "shape": [
+            "m"
+          ]
+        },
+        {
+          "name": "slopes",
+          "semantic": "orbit.station_keeping.proposal_slope",
+          "shape": [
+            "2k",
+            "2m-1"
+          ]
+        }
+      ],
+      "outputs": [
+        {
+          "name": "floor",
+          "semantic": "orbit.station_keeping.cost_rate",
+          "shape": []
+        }
+      ],
+      "conditions": [
+        {
+          "id": "A.proposal_shape",
+          "description": "The proposal has increasing knots from zero, two rows per cell, a slope of zero at zero and increasing first cells from zero on, else ValueError.",
+          "kind": "analytic",
+          "checker": null
+        },
+        {
+          "id": "A.tail_gain",
+          "description": "The gain does not fall beyond the last knot, else ValueError.",
+          "kind": "analytic",
+          "checker": null
+        },
+        {
+          "id": "A.linear_growth",
+          "description": "One real growing direction with a constant rate; deviations are linear.",
+          "kind": "analytic",
+          "checker": null
+        },
+        {
+          "id": "A.white_errors",
+          "description": "Errors and disturbances are Gaussian and independent in time.",
+          "kind": "analytic",
+          "checker": null
+        },
+        {
+          "id": "A.exact_corrections",
+          "description": "Corrections have any size at any time and no execution error.",
+          "kind": "analytic",
+          "checker": null
+        },
+        {
+          "id": "A.libm_accuracy",
+          "description": "The exp and log of the platform are correct within four units in the last place.",
+          "kind": "analytic",
+          "checker": null
+        }
+      ],
+      "required_claims": [
+        {
+          "claim_id": "uncertis.certified_fuel_floor#below_known_value",
+          "proposition": "For constant coefficients an accepted proposal gives a floor below the known least fuel and within 4 percent of it.",
+          "requirement": {
+            "kind": "independent_numerical_test"
+          }
+        },
+        {
+          "claim_id": "uncertis.certified_fuel_floor#mutations",
+          "proposition": "Of 60 randomly changed proposals each accepted one gives a floor below the known least fuel.",
+          "requirement": {
+            "kind": "code_test"
+          }
+        },
+        {
+          "claim_id": "uncertis.certified_fuel_floor#price_checked",
+          "proposition": "A slope above the price by one millionth is refused.",
+          "requirement": {
+            "kind": "code_test"
+          }
+        },
+        {
+          "claim_id": "uncertis.certified_fuel_floor#tail_checked",
+          "proposition": "A proposal whose gain falls beyond the last knot is refused.",
+          "requirement": {
+            "kind": "code_test"
+          }
+        },
+        {
+          "claim_id": "uncertis.certified_fuel_floor#between_times",
+          "proposition": "A slope above the price between two times of the proposal is refused.",
+          "requirement": {
+            "kind": "code_test"
+          }
+        },
+        {
+          "claim_id": "uncertis.certified_fuel_floor#inequalities",
+          "proposition": "In real arithmetic a slope within the price, a gain of at least a rate and a final cost that grows slower than time give that rate as a bound; the least Bernstein coefficient bounds a polynomial of degree two or three from below on its cell.",
+          "requirement": {
+            "kind": "formal_proof"
+          }
+        },
+        {
+          "claim_id": "uncertis.certified_fuel_floor#invalid_input_refused",
+          "proposition": "Proposals of the wrong shape raise ValueError.",
+          "requirement": {
+            "kind": "code_test"
+          }
+        }
+      ],
+      "lifecycle": "experimental",
+      "capabilities": {},
+      "limitations": [
+        "Only for coefficients within the enclosure; errors of the model and of the computed orbit are not covered.",
+        "The step from the random process to the inequalities by the formula of Ito is not formally proved."
+      ],
+      "x_notes": [],
+      "x_research": [
+        {
+          "path": "formal/StatsLabFormal/StationKeepingCertificate.lean",
+          "locator": "push_le",
+          "kind": "formal_source"
+        },
+        {
+          "path": "formal/StatsLabFormal/StationKeepingCertificate.lean",
+          "locator": "floor_of_balance",
+          "kind": "formal_source"
+        },
+        {
+          "path": "formal/StatsLabFormal/StationKeepingCertificate.lean",
+          "locator": "long_run",
+          "kind": "formal_source"
+        },
+        {
+          "path": "formal/StatsLabFormal/StationKeepingCertificate.lean",
+          "locator": "bernstein_two",
+          "kind": "formal_source"
+        },
+        {
+          "path": "formal/StatsLabFormal/StationKeepingCertificate.lean",
+          "locator": "bernstein_three",
+          "kind": "formal_source"
+        },
+        {
+          "path": "formal/StatsLabFormal/StationKeepingCertificate.lean",
+          "locator": "interval_gain",
+          "kind": "formal_source"
+        }
+      ],
+      "x_condition_basis": {
+        "A.proposal_shape": "x = _knots(knots, slopes)",
+        "A.tail_gain": "if rise < 0:"
+      },
+      "x_review": "model_reviewed"
+    }
+  },
+  "uncertis.certified_fuel_ceiling": {
+    "public_symbol": "uncertis.engineering.aerospace.certified_fuel_ceiling",
+    "dependency_files": [],
+    "spec": {
+      "revision": 1,
+      "summary": "Checks a proposed cost function in rational arithmetic and returns an upper bound of the mean velocity change of a rule with a given band.",
+      "inputs": [
+        {
+          "name": "orbit",
+          "semantic": "orbit.station_keeping.scaled_orbit",
+          "shape": []
+        },
+        {
+          "name": "starts",
+          "semantic": "numerics.cell_index",
+          "shape": [
+            "k"
+          ]
+        },
+        {
+          "name": "knots",
+          "semantic": "orbit.station_keeping.scaled_deviation",
+          "shape": [
+            "m"
+          ]
+        },
+        {
+          "name": "slopes",
+          "semantic": "orbit.station_keeping.proposal_slope",
+          "shape": [
+            "2k",
+            "2m-1"
+          ]
+        },
+        {
+          "name": "band",
+          "semantic": "numerics.cell_index",
+          "shape": [
+            "k"
+          ]
+        }
+      ],
+      "outputs": [
+        {
+          "name": "ceiling",
+          "semantic": "orbit.station_keeping.cost_rate",
+          "shape": []
+        }
+      ],
+      "conditions": [
+        {
+          "id": "A.proposal_shape",
+          "description": "The proposal has increasing knots from zero, two rows per cell, a slope of zero at zero and increasing first cells from zero on, else ValueError.",
+          "kind": "analytic",
+          "checker": null
+        },
+        {
+          "id": "A.band_valid",
+          "description": "band holds the number of a knot after the first for each cell, else ValueError.",
+          "kind": "analytic",
+          "checker": null
+        },
+        {
+          "id": "A.linear_growth",
+          "description": "One real growing direction with a constant rate; deviations are linear.",
+          "kind": "analytic",
+          "checker": null
+        },
+        {
+          "id": "A.white_errors",
+          "description": "Errors and disturbances are Gaussian and independent in time.",
+          "kind": "analytic",
+          "checker": null
+        },
+        {
+          "id": "A.exact_corrections",
+          "description": "Corrections have any size at any time and no execution error.",
+          "kind": "analytic",
+          "checker": null
+        },
+        {
+          "id": "A.libm_accuracy",
+          "description": "The exp and log of the platform are correct within four units in the last place.",
+          "kind": "analytic",
+          "checker": null
+        }
+      ],
+      "required_claims": [
+        {
+          "claim_id": "uncertis.certified_fuel_ceiling#above_known_value",
+          "proposition": "For constant coefficients the ceiling lies above the known least fuel and within 4 percent of it.",
+          "requirement": {
+            "kind": "independent_numerical_test"
+          }
+        },
+        {
+          "claim_id": "uncertis.certified_fuel_ceiling#edge_checked",
+          "proposition": "A slope below the price at the edge of the band is refused.",
+          "requirement": {
+            "kind": "code_test"
+          }
+        },
+        {
+          "claim_id": "uncertis.certified_fuel_ceiling#invalid_band_refused",
+          "proposition": "A band of the wrong length, at zero, beyond the last knot or of a wrong type raises ValueError.",
+          "requirement": {
+            "kind": "code_test"
+          }
+        },
+        {
+          "claim_id": "uncertis.certified_fuel_ceiling#jump_checked",
+          "proposition": "If the band shrinks, a slope below the price between the two edges is refused.",
+          "requirement": {
+            "kind": "code_test"
+          }
+        },
+        {
+          "claim_id": "uncertis.certified_fuel_ceiling#inequalities",
+          "proposition": "In real arithmetic a gain of at most a rate times the time and corrections that lower the cost function by at least their fuel bound the fuel over a finite time by the rate times the time and the change of the cost.",
+          "requirement": {
+            "kind": "formal_proof"
+          }
+        }
+      ],
+      "lifecycle": "experimental",
+      "capabilities": {},
+      "limitations": [
+        "The rule lets the deviation wait for the best later time, so it holds without a limit of the deviation only.",
+        "The step from the random process to the inequalities by the formula of Ito is not formally proved."
+      ],
+      "x_notes": [],
+      "x_research": [
+        {
+          "path": "formal/StatsLabFormal/StationKeepingCertificate.lean",
+          "locator": "ceiling_of_balance",
+          "kind": "formal_source"
+        },
+        {
+          "path": "formal/StatsLabFormal/StationKeepingCertificate.lean",
+          "locator": "wait_same",
+          "kind": "formal_source"
+        },
+        {
+          "path": "formal/StatsLabFormal/StationKeepingCertificate.lean",
+          "locator": "bernstein_two",
+          "kind": "formal_source"
+        },
+        {
+          "path": "formal/StatsLabFormal/StationKeepingCertificate.lean",
+          "locator": "bernstein_three",
+          "kind": "formal_source"
+        }
+      ],
+      "x_condition_basis": {
+        "A.proposal_shape": "x = _knots(knots, slopes)",
+        "A.band_valid": "if len(band) != len(cells) or any("
+      },
+      "x_review": "model_reviewed"
+    }
+  },
+  "uncertis.finite_time_fuel_floor": {
+    "public_symbol": "uncertis.engineering.aerospace.finite_time_fuel_floor",
+    "dependency_files": [],
+    "spec": {
+      "revision": 1,
+      "summary": "Returns a lower bound of the mean velocity change of a mission of whole revolutions from the long-run bound and the mean deviation left at the end.",
+      "inputs": [
+        {
+          "name": "orbit",
+          "semantic": "orbit.station_keeping.scaled_orbit",
+          "shape": []
+        },
+        {
+          "name": "floor",
+          "semantic": "orbit.station_keeping.cost_rate",
+          "shape": []
+        },
+        {
+          "name": "revolutions",
+          "semantic": "numerics.count",
+          "shape": []
+        },
+        {
+          "name": "deviation",
+          "semantic": "orbit.station_keeping.scaled_deviation",
+          "shape": []
+        }
+      ],
+      "outputs": [
+        {
+          "name": "velocity",
+          "semantic": "orbit.station_keeping.mission_velocity",
+          "shape": []
+        }
+      ],
+      "conditions": [
+        {
+          "id": "A.revolutions_positive",
+          "description": "revolutions is an integer of at least one, else ValueError.",
+          "kind": "analytic",
+          "checker": null
+        },
+        {
+          "id": "A.values_non_negative",
+          "description": "floor and deviation are finite and not negative, else ValueError.",
+          "kind": "analytic",
+          "checker": null
+        },
+        {
+          "id": "A.valid_floor",
+          "description": "floor is a certified floor for the same orbit, and the mission starts without a deviation.",
+          "kind": "analytic",
+          "checker": null
+        },
+        {
+          "id": "A.linear_growth",
+          "description": "One real growing direction with a constant rate; deviations are linear.",
+          "kind": "analytic",
+          "checker": null
+        },
+        {
+          "id": "A.white_errors",
+          "description": "Errors and disturbances are Gaussian and independent in time.",
+          "kind": "analytic",
+          "checker": null
+        },
+        {
+          "id": "A.exact_corrections",
+          "description": "Corrections have any size at any time and no execution error.",
+          "kind": "analytic",
+          "checker": null
+        }
+      ],
+      "required_claims": [
+        {
+          "claim_id": "uncertis.finite_time_fuel_floor#simulated_missions",
+          "proposition": "In 1000 simulated missions of five growth times with the best band the mean velocity change exceeds the bound for the mean deviation left.",
+          "requirement": {
+            "kind": "independent_numerical_test"
+          }
+        },
+        {
+          "claim_id": "uncertis.finite_time_fuel_floor#void_bound",
+          "proposition": "If the deviation left is worth more than the fuel, the bound is zero.",
+          "requirement": {
+            "kind": "code_test"
+          }
+        },
+        {
+          "claim_id": "uncertis.finite_time_fuel_floor#final_price",
+          "proposition": "In real arithmetic a cost function that vanishes at zero with a slope within the price is at most the price times the deviation.",
+          "requirement": {
+            "kind": "formal_proof"
+          }
+        },
+        {
+          "claim_id": "uncertis.finite_time_fuel_floor#invalid_input_refused",
+          "proposition": "A negative floor or deviation and a mission without a revolution raise ValueError.",
+          "requirement": {
+            "kind": "code_test"
+          }
+        }
+      ],
+      "lifecycle": "experimental",
+      "capabilities": {},
+      "limitations": [
+        "The step from the random process to the inequalities by the formula of Ito is not formally proved."
+      ],
+      "x_notes": [],
+      "x_research": [
+        {
+          "path": "formal/StatsLabFormal/StationKeepingCertificate.lean",
+          "locator": "floor_of_balance",
+          "kind": "formal_source"
+        },
+        {
+          "path": "formal/StatsLabFormal/StationKeepingCertificate.lean",
+          "locator": "final_price",
+          "kind": "formal_source"
+        }
+      ],
+      "x_condition_basis": {
+        "A.revolutions_positive": "if revolutions < 1:",
+        "A.values_non_negative": "if left < 0 or rate < 0:"
+      },
+      "x_review": "model_reviewed"
+    }
+  },
+  "uncertis.limited_correction_rate": {
+    "public_symbol": "uncertis.engineering.aerospace.limited_correction_rate",
+    "dependency_files": [],
+    "spec": {
+      "revision": 1,
+      "summary": "Returns the trigger, target and least mean cost of corrections that hold an unstable deviation when each has a smallest size or a fixed cost.",
+      "inputs": [
+        {
+          "name": "growth_rate",
+          "semantic": "orbit.growth_rate",
+          "shape": [],
+          "unit": "1/s"
+        },
+        {
+          "name": "intensity",
+          "semantic": "orbit.navigation.deviation_intensity",
+          "shape": [],
+          "unit": "m/s^(1/2)"
+        },
+        {
+          "name": "response",
+          "semantic": "orbit.station_keeping.response",
+          "shape": [],
+          "unit": "s"
+        },
+        {
+          "name": "smallest",
+          "semantic": "orbit.station_keeping.smallest_impulse",
+          "shape": [],
+          "unit": "m/s"
+        },
+        {
+          "name": "fixed_cost",
+          "semantic": "orbit.station_keeping.fixed_cost",
+          "shape": [],
+          "unit": "m/s"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "rule",
+          "semantic": "orbit.station_keeping.impulse_rule",
+          "shape": []
+        }
+      ],
+      "conditions": [
+        {
+          "checker": "summary.constraint",
+          "constraints": [
+            {
+              "op": ">",
+              "terms": {
+                "growth_rate": 1
+              },
+              "value": 0
+            }
+          ],
+          "description": "The growth rate is finite and positive.",
+          "id": "C.growth_rate_positive",
+          "kind": "executable",
+          "variables": {
+            "growth_rate": {
+              "domain": "real",
+              "quantity": "orbit.growth_rate",
+              "unit": "1/s"
+            }
+          }
+        },
+        {
+          "checker": "summary.constraint",
+          "constraints": [
+            {
+              "op": ">",
+              "terms": {
+                "intensity": 1
+              },
+              "value": 0
+            }
+          ],
+          "description": "The intensity is finite and positive.",
+          "id": "C.intensity_positive",
+          "kind": "executable",
+          "variables": {
+            "intensity": {
+              "domain": "real",
+              "quantity": "orbit.navigation.deviation_intensity",
+              "unit": "m/s^(1/2)"
+            }
+          }
+        },
+        {
+          "checker": "summary.constraint",
+          "constraints": [
+            {
+              "op": ">",
+              "terms": {
+                "response": 1
+              },
+              "value": 0
+            }
+          ],
+          "description": "The response is finite and positive.",
+          "id": "C.response_positive",
+          "kind": "executable",
+          "variables": {
+            "response": {
+              "domain": "real",
+              "quantity": "orbit.station_keeping.response",
+              "unit": "s"
+            }
+          }
+        },
+        {
+          "id": "A.limits_in_range",
+          "description": "smallest and fixed_cost are zero or more and at most a million times the unit of velocity change, else ValueError.",
+          "kind": "analytic",
+          "checker": null
+        },
+        {
+          "id": "A.linear_growth",
+          "description": "One real growing direction with a constant rate; deviations are linear.",
+          "kind": "analytic",
+          "checker": null
+        },
+        {
+          "id": "A.white_errors",
+          "description": "Errors and disturbances are Gaussian and independent in time.",
+          "kind": "analytic",
+          "checker": null
+        },
+        {
+          "id": "A.exact_impulses",
+          "description": "Corrections are possible at any time and have no execution error.",
+          "kind": "analytic",
+          "checker": null
+        }
+      ],
+      "required_claims": [
+        {
+          "claim_id": "uncertis.limited_correction_rate#dynamic_programme",
+          "proposition": "For five limits the cost agrees with a dynamic programme that allows every jump, extrapolated in its step, within 0.15 percent.",
+          "requirement": {
+            "kind": "independent_numerical_test"
+          }
+        },
+        {
+          "claim_id": "uncertis.limited_correction_rate#simulation",
+          "proposition": "For a smallest impulse of one unit and no fixed cost a simulation with the returned trigger and target gives the cost and the number of corrections within 4 percent.",
+          "requirement": {
+            "kind": "independent_numerical_test"
+          }
+        },
+        {
+          "claim_id": "uncertis.limited_correction_rate#no_limit",
+          "proposition": "Without limits the rule is the known band of least fuel to 13 decimals.",
+          "requirement": {
+            "kind": "code_test"
+          }
+        },
+        {
+          "claim_id": "uncertis.limited_correction_rate#small_limits",
+          "proposition": "The excess of the cost over the floor is m^2/12 within 0.3 percent for two small impulses m and (3k/4)^(2/3) within 1 percent for two small fixed costs k, in scaled units.",
+          "requirement": {
+            "kind": "independent_numerical_test"
+          }
+        },
+        {
+          "claim_id": "uncertis.limited_correction_rate#inequalities",
+          "proposition": "In real arithmetic the window with equal Dawson values at both ends has the largest gain among allowed jumps, and the gain beyond the trigger is large enough.",
+          "requirement": {
+            "kind": "formal_proof"
+          }
+        },
+        {
+          "claim_id": "uncertis.limited_correction_rate#invalid_input_refused",
+          "proposition": "Negative or infinite limits and invalid rates raise ValueError.",
+          "requirement": {
+            "kind": "code_test"
+          }
+        }
+      ],
+      "lifecycle": "experimental",
+      "capabilities": {},
+      "limitations": [
+        "Constant coefficients; along an orbit the result is an estimate.",
+        "The step from the random process to the inequalities by the formula of Ito is not formally proved."
+      ],
+      "x_notes": [],
+      "x_research": [
+        {
+          "path": "formal/StatsLabFormal/StationKeepingImpulse.lean",
+          "locator": "level",
+          "kind": "formal_source"
+        },
+        {
+          "path": "formal/StatsLabFormal/StationKeepingImpulse.lean",
+          "locator": "most_above",
+          "kind": "formal_source"
+        },
+        {
+          "path": "formal/StatsLabFormal/StationKeepingImpulse.lean",
+          "locator": "window_least",
+          "kind": "formal_source"
+        },
+        {
+          "path": "formal/StatsLabFormal/StationKeepingImpulse.lean",
+          "locator": "fixed_least",
+          "kind": "formal_source"
+        },
+        {
+          "path": "formal/StatsLabFormal/StationKeepingImpulse.lean",
+          "locator": "outer_gain",
+          "kind": "formal_source"
+        }
+      ],
+      "x_condition_basis": {
+        "C.growth_rate_positive": "rate = _positive(growth_rate, \"growth_rate\")",
+        "C.intensity_positive": "walk = _positive(intensity, \"intensity\")",
+        "C.response_positive": "effect = _positive(response, \"response\")",
+        "A.limits_in_range": "if size < 0.0 or work < 0.0:"
+      },
+      "x_review": "model_reviewed"
+    }
   }
 }

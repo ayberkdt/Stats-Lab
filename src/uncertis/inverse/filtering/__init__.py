@@ -55,6 +55,9 @@ Main entry points:
     and covariance.
     ``propagate_gaussian_mixture``: push a split Gaussian through a nonlinear
     map with the unscented transform and return the output mixture.
+    ``remainder_robust_update``: a scalar measurement update whose covariance
+    bound allows for the neglected nonlinear part of the measurement, and
+    which refuses a measurement that cannot be guaranteed to help.
     ``simulate``: seeded true trajectory and observations.
     ``lorenz63``, ``lorenz96``: chaotic test systems as nonlinear models
     whose transition is classical Runge-Kutta over one assimilation
@@ -197,6 +200,13 @@ from uncertis.inverse.filtering.particle_smoothing import (
     ParticleSmootherResult,
     ffbs_particle_smoother,
 )
+from uncertis.inverse.filtering.remainder_robust import (
+    RemainderRobustGain,
+    RemainderRobustUpdate,
+    gaussian_remainder_bound,
+    remainder_robust_gain,
+    remainder_robust_update,
+)
 from uncertis.inverse.filtering.state_space import (
     LinearGaussianStateSpace,
     NonlinearStateSpace,
@@ -300,4 +310,9 @@ __all__ = [
     "unscented_kalman_filter",
     "unscented_transform",
     "unscented_update",
+    "RemainderRobustGain",
+    "RemainderRobustUpdate",
+    "gaussian_remainder_bound",
+    "remainder_robust_gain",
+    "remainder_robust_update",
 ]

@@ -1,0 +1,16 @@
+import numpy as np, copy
+import station_keeping_periodic_impulses as P
+from station_keeping_hours import hourly
+o=hourly("Earth-Moon L2 halo"); act=P.allowed(o,24)
+law=P.solve(o,act,3e-3,0.0,160); base=P.checked(o,law); print("base",base)
+true_fuel=law["fuel"]
+for name,fn in {
+ "scale f x1.3":lambda l:[l.__setitem__("f",l["f"]*1.3)],
+ "scale f x0.7":lambda l:[l.__setitem__("f",l["f"]*0.7)],
+ "tail slope x2":lambda l:[l.__setitem__("slope",l["slope"]*2)],
+ "tail slope x0.5":lambda l:[l.__setitem__("slope",l["slope"]*0.5)],
+ "f bump at a mid grid (k chance) +20%":lambda l:[l["f"][int(np.flatnonzero(act)[3])].__setitem__(slice(60,70),l["f"][int(np.flatnonzero(act)[3])][60:70]*1.2)],
+ "f dip -20% mid grid":lambda l:[l["f"][int(np.flatnonzero(act)[3])].__setitem__(slice(60,70),l["f"][int(np.flatnonzero(act)[3])][60:70]*0.8)],
+}.items():
+    l=copy.deepcopy(law); fn(l)
+    r=P.checked(o,l); print(f"{name:40s} floor {r['floor']:.4f} excess {r['largest_excess']:.3e}  (valid floors must be <= true fuel {true_fuel:.4f}) {'!! ABOVE' if r['floor']>true_fuel*1.0005 else ''}")

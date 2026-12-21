@@ -24445,6 +24445,33 @@ transform of `N(m_i, C_i)`.
   `inverse.filtering.gaussian_mixture._curvature_index`.
 - Source: [REF-JULIER-UHLMANN-2004], [REF-DEMARS-BISHOP-JAH-2013].
 
+### EQ-FILT-REM-001 — When a nonlinear measurement is guaranteed to help
+
+`sup E (z - g (z + r + v))^2 = (|1 - g| sqrt(q) + |g| sqrt(b))^2 + g^2 R`; it is below `q` for some `g` if and only if `b < q`
+
+- Domain: scalar measurement; `z` is the linear part of its prior error with `E z^2 = q`; `v` independent noise of variance `R`; the remainder `r` has `E r^2 <= b` and may depend on `z` in any way. The supremum is over such remainders.
+- Meaning: the noise variance is absent from the condition. For a state vector the same holds for the total mean-square error with `q = h P h'`: a small gain along `h` helps when `b < q`, and the remainder `-sqrt(b) K'e / sqrt(K'P K)` defeats any gain `K` when `b >= q` (checked numerically, not in Lean).
+- Code: `inverse.filtering.remainder_robust.remainder_robust_gain`.
+- Source: derived here and proved in Lean (`second_moment_le`, `second_moment_attained`, `no_gain_helps`, `improves`). This is the scalar case of the optimality of split covariance intersection [REF-CROS-ETAL-2023].
+
+### EQ-FILT-REM-002 — Gain of smallest guaranteed error
+
+`g = min(1, (1 - c) / ((1 - c)^2 + R / q))`, `c = sqrt(b / q) < 1`; guaranteed error `q R / (q (1 - c)^2 + R)`, or `b + R` when `g = 1`
+
+- Domain: as [EQ-FILT-REM-001] with `b < q`; for `b >= q` the gain is zero.
+- Meaning: the guaranteed error is that of a Kalman update whose noise variance is `R / (1 - c)^2`. This is the inflation that underweighting rules choose by experience. `b = 0` gives the Kalman gain.
+- Code: `inverse.filtering.remainder_robust.remainder_robust_gain`, `inverse.filtering.remainder_robust.RemainderRobustGain`.
+- Source: derived here and proved in Lean (`gain_optimal`, `gain_clipped`, `inflated_noise`) for `R > 0`. It equals the optimum of split covariance intersection [REF-CROS-ETAL-2023] for one state: minimising `1 / (w / q + (1 - w) / (b + R (1 - w)))` over `w` gives the same expression.
+
+### EQ-FILT-REM-003 — State update with a covariance bound
+
+`P+^-1 = (1 - x) P^-1 + h' h x / (b + R x)`, `K = P h' / (q + (1 - x) (b / x + R))`, `q = h P h'`; `x` in `(0, 1]` minimises `det P+` (`x = 1` only for one state); Gaussian prior: `b = L^2 ((tr P)^2 + 2 tr P^2) / 4`
+
+- Domain: as [EQ-FILT-REM-001]; `L` bounds the spectral norm of the Hessian of the measurement; `P` in the formula for `b` is the covariance of the components on which the measurement is nonlinear.
+- Meaning: split covariance intersection of the prior and the measurement, with the remainder as the part of unknown correlation. `P+` bounds the second moment of the updated error in every direction. The log-determinant is convex in `x` and falls at `x = 0` if and only if `n b < q`, with `n` the number of states; otherwise the prior is returned. The determinant makes the choice independent of the units of the state.
+- Code: `inverse.filtering.remainder_robust.remainder_robust_update`, `inverse.filtering.remainder_robust.gaussian_remainder_bound`, `inverse.filtering.remainder_robust.RemainderRobustUpdate`.
+- Source: [REF-CROS-ETAL-2023] for the family of bounds and its optimality; the inequality behind it is `split_bound` in Lean; the fourth moment of a Gaussian vector is standard. The second-order terms of the update are treated in [REF-ZANETTI-DEMARS-BISHOP-2010].
+
 ### EQ-UQ-BUDGET-010 — Adaptive Monte Carlo procedure and its stopping rule
 
 Run batches of `M = max(ceil(100 / (1 - p)), 10^4)` trials; batch `r` gives
@@ -34232,6 +34259,231 @@ Inputs `theta = (h_b, gamma_b, V_b, s_h, rho_pop, s_T[mat], s_L[mat], s_eps[mat]
 - Meaning: the mean anomaly drifts as `M = M0 + n(a) t`, `n(a) = sqrt(mu / a^3)`, so after many revolutions the state depends strongly on the initial semi-major axis, and the first-order secular nonlinearity is along the whitened direction `u`. The rule of [EQ-MEAS-FUS-156] with this `u` resolves the drift along one direction and treats the other five coarsely. Measured (LEO `a = 7000 km`, `e = 0.01`, `i = 50 deg`, initial standard deviations 1 km and 1 m/s per axis, J2, RK4 with 400 steps per period, 100 periods; error of the mean in units of the reference standard deviations): 1.7e-8 with 150 points (`m = 15`, complement degree 3), against 7.0e-5 for the fully symmetric degree-nine rule (429 points) and 2.9e-4 for the positive degree-seven rule (137 points); with 3 km and 3 m/s over 100 periods, 1.6e-7 with 310 points (`m = 31`) against 6.7e-2 for degree nine. The reference (`m = 61` and `m = 91` with a degree-seven complement) agreed to 1.2e-11 or better and, with 2e4 Monte Carlo samples, within 0.8 to 1.6 sampling standard errors (`benchmarks/results/orbital_directional_cubature.json`). Below about 0.1 rad of drift the rule is not better: at 20 periods with 1 km and 1 m/s the positive degree-seven rule has 4.3e-9 and the directional rule with 150 points 1.1e-8. Warning: the Cartesian mean of a long-propagated orbit distribution lies off the orbit, so these moments must not be fed into a Gaussian 2-D collision-probability formula; in two-body tests with drift up to 0.75 rad that combination underestimated the probability of collision by factors of 3.4 to 370, while the linearized (state-transition-matrix) covariance about the nominal trajectory agreed with Monte Carlo within 3.1% (1e6 samples, within 1.4 standard errors). Use the propagated moments for filtering, covariance realism and moment summaries; compute the probability of collision from the nominal-trajectory linearization or by Monte Carlo.
 - Code: `engineering.aerospace.orbit_uncertainty.semi_major_axis_gradient`, `engineering.aerospace.orbit_uncertainty.orbital_cubature_transform`.
 - Source: derived here; the use of the semi-major-axis gradient as a quadrature direction was not found in the sources read (literature verification incomplete); positive-weight rules for orbit propagation: [REF-ADURTHI-2018].
+
+### EQ-AERO-RELEQ-001 — Modes at an equilibrium of a rotating gravity field
+
+`x'' + 2 w x x' = H x`, `H = G + |w|^2 I - w w'`; with `s = lambda^2`: `s^3 + (4 |w|^2 - tr H) s^2 + (e2(H) - 4 w'H w) s - det H = 0`
+
+- Domain: constant spin vector `w != 0` in any direction, symmetric Jacobian `G` of a force per unit mass that depends on position only, motion linearised at the equilibrium.
+- Meaning: the squared frequencies are `f^2 = -s`. The point is linearly stable when the three values are real and positive; the code also asks for distinct values, because a repeated one may give linear growth. The determinant is expanded in Lean (`StatsLab.EquilibriumFrequency.det_pencil`).
+- Code: `engineering.aerospace.relative_equilibria.rotating_equilibrium_modes`, `engineering.aerospace.relative_equilibria.EquilibriumModes`.
+- Source: derived here; the linearisation is classical.
+
+### EQ-AERO-RELEQ-002 — Sum rule of the frequencies at a rotating equilibrium
+
+`f1^2 + f2^2 + f3^2 = 2 |w|^2 - tr G = 2 |w|^2 + 4 pi G_N rho`
+
+- Domain: as [EQ-AERO-RELEQ-001], with `G` the Jacobian of the gravity of the density `rho`; `rho = 0` outside the mass. An unstable direction with growth rate `g` enters as `-g^2` and a complex quadruplet `+-g +- i h` as `2 (h^2 - g^2)`.
+- Meaning: the sum depends on the spin rate and the local density only, not on the shape of the body, the place of the point or the spin axis. Frequencies are angular, `2 pi / period`; with `1 / period` the rule reads `2 / P^2 + G_N rho / pi` for the spin period `P`. In vacuum a stable equilibrium has every frequency below `sqrt(2) |w|`, a value approached only when another frequency tends to zero, and `-det H <= 8 |w|^6 / 27`. Periods that a gravity model of Bennu gives for its stable point (5.8, 8.6 and 3.9 h) with the spin period 4.296056 h give a sum 1.006 times the rule; rounding of the periods to 0.1 h allows 0.984 to 1.028. For `N` bodies in relative equilibrium the `3 N` squared frequencies add up to `2 N |w|^2` (`trace_companion_sq`; checked on 295 configurations).
+- Code: `engineering.aerospace.relative_equilibria.frequency_square_sum`, `engineering.aerospace.relative_equilibria.remaining_frequency`, `engineering.aerospace.relative_equilibria.density_from_frequencies`.
+- Source: derived here; the algebra is proved in Lean (`det_pencil`, `freq_sq_sum`), with the trace `-4 pi G_N rho` of `G` as a hypothesis from physics. It extends the known relation for circular orbits about an axisymmetric body, where the third frequency is zero [REF-IGATA-2025], [REF-BOLLIMPALLI-2022]. No statement for a body of any shape was found (literature verification incomplete). Published periods: [REF-SCHEERES-ETAL-2019-BENNU]; spin period: [REF-LAURETTA-ETAL-2019].
+
+### EQ-AERO-CORR-001 — Steady cost of correcting an unstable direction
+
+`V^2 = (a E + b) / (1 - h^2 E)`, `E = e^(2 L T)`, `a = s^2 + q / (2 L) + f^2`, `b = s^2 - q / (2 L)`; cost per unit time `V / T`
+
+- Domain: one direction `x' = L x + noise`, `L > 0`; a manoeuvre every `T` cancels the measured value; independent fixes of standard deviation `s`, forcing of spectral density `q`, execution error of fixed part `f` and proportional part `h`; steady state exists only for `h^2 E < 1`.
+- Meaning: after a manoeuvre the variance is `s^2 + f^2 + h^2 V^2`; it grows by `E`, forcing adds `q (E - 1) / (2 L)` and the next fix adds `s^2`. `V` is the commanded correction; the executed one is larger by `sqrt(1 + h^2)`, which does not move the optimum.
+- Code: `engineering.aerospace.correction_timing.correction_rate`, `engineering.aerospace.correction_timing.CorrectionNoise`.
+- Source: derived here. The criterion, cost per unit time, is that of [REF-RENAULT-SCHEERES-2002].
+
+### EQ-AERO-CORR-002 — Interval of least correction cost
+
+`u E (a + h^2 b) = (a E + b) (1 - h^2 E)`, `u = L T`; for `h = 0`: `u = 1 + (b / a) e^(-2 u)`
+
+- Domain: as [EQ-AERO-CORR-001]. The residual divided by `a E` is negative before its only positive root and positive after it.
+- Meaning: for `h = 0`, `|b| <= a` puts the root between 0.79 and 1.11 for every noise mixture, and `u = 1` costs at most 2 % more than the root. Navigation noise alone gives `u = 1 + W(2 e^-2) / 2 = 1.10886`, forcing alone 0.79681. A proportional error only shortens the interval. If the growth rate varies along the orbit, let `u` be its integral between manoeuvres: for navigation noise and a fixed execution error, constant in the coordinate of the unstable mode, no schedule costs less than one manoeuvre per optimal `u` (`schedule_floor`). Measured on the full three-body equations about a Sun-Earth L2 halo orbit (e-folding time 25.3 days): up to one common factor the simulated and predicted costs agree within 1 % from 0.5 to 2.5 e-folding times, and within 3.2 % with a proportional error of 5 % (`benchmarks/results/halo_correction_interval.json`).
+- Code: `engineering.aerospace.correction_timing.optimal_correction_interval`, `engineering.aerospace.correction_timing.CorrectionInterval`.
+- Source: derived here and proved in Lean (`cost_min`, `window`, `one_efold_regret`, `schedule_floor`, `exec_shortens`). [REF-RENAULT-SCHEERES-2002] found numerically that a spacing near the characteristic time is optimal, for a controller that targets position; its interval is 1.35 e-folding times and lies outside the window. No closed form and no bound over noise mixtures was found (literature verification incomplete).
+
+### EQ-AERO-CORR-003 — Correction cost with a filter that combines all fixes
+
+`V = 2 s sinh(L T)`, `V / T >= 2 s L`
+
+- Domain: `x' = L x` without forcing; one independent fix of standard deviation `s` per manoeuvre; optimal filter in steady state.
+- Meaning: the steady posterior variance is `p = s^2 (1 - e^(-2 u))` and the correction has variance `(e^(2 u) - 1) p`. The rate increases with `T`, so there is no best interval; `2 s L` is its limit for short intervals.
+- Code: `engineering.aerospace.correction_timing.filtered_correction_rate`.
+- Source: derived here and proved in Lean (`filtered_correction`, `filtered_rate_floor`).
+
+### EQ-AERO-AVOID-001 — Expected manoeuvre of one avoidance decision
+
+`E dv = q D(t)^2 / (k t)`, `D(t) = n s(t) + R`, `s(t)^2 = a^2 + b^2 t^2 + c t^m`
+
+- Domain: `t > 0` is the time left before closest approach; the predicted miss distance along the track has the constant density `q` for sizes up to `D`; a manoeuvre `dv` moves the crossing by `k t dv` and restores the missing distance `D - |x|` when `|x| < D`.
+- Meaning: the integral of `D - |x|` over `|x| < D` is `D^2`. In a nearly circular orbit `k = 3` for a tangential manoeuvre; after `N` revolutions the periodic term changes the displacement by at most `0.22 / N` of it.
+- Code: `engineering.aerospace.avoidance_timing.avoidance_correction`, `engineering.aerospace.avoidance_timing.PredictionError`.
+- Source: derived here; the integral is proved in Lean (`shortfall`). That waiting improves the prediction and raises the cost is standard [REF-FERRARA-ETAL-2025].
+
+### EQ-AERO-AVOID-002 — Best time of a single avoidance decision
+
+`t D'(t) / D(t) = 1 / 2`; `n (b^2 t^2 + (m - 1) c t^m - a^2) = R s(t)`
+
+- Domain: as [EQ-AERO-AVOID-001] with `D` convex, `m >= 2`, `a + R > 0` and `b + c > 0`.
+- Meaning: decide when the required distance grows like the square root of the time left. The time does not depend on `q` or `k`. Drift alone and `R = 0` give `t = a / b`, and acting at `y` times that costs `(y + 1/y) / 2` times the minimum. If the variance is `r / (T - t)` from steady tracking alone and `R = 0`, `t = T / 2`. For `R = 0` and a body much smaller than `s`, the fraction `2 (n phi(n) + Phi(-n))` of the collision probability is left at every time, so the comparison of times is at equal risk.
+- Code: `engineering.aerospace.avoidance_timing.avoidance_decision_time`, `engineering.aerospace.avoidance_timing.AvoidanceDecision`.
+- Source: derived here and proved in Lean (`best_time` for a `D` above its tangent, `best_time_margin` for the `D` given here, `best_time_no_margin`, `best_time_tracking`, `mistiming`); not found in the sources read (literature verification incomplete).
+
+### EQ-AERO-AVOID-003 — Avoidance decisions repeated after each prediction
+
+`V_i(x) = min over |y| >= |x| of (|y| - |x|) / (k t_i) + E V_(i+1)(y + e_i)`, `Var e_i = s(t_i)^2 - s(t_(i+1))^2`, `V_N(x) = max(D(t_N) - |x|, 0) / (k t_N)`
+
+- Domain: decision times `t_1 > ... > t_N > 0`; `s` as in [EQ-AERO-AVOID-001]; Gaussian changes of the prediction, independent of earlier ones; the required distance is imposed at `t_N` only.
+- Meaning: the minimiser found has two thresholds at each time: act for `lower <= |x| < upper` and move to `upper`. The expected total manoeuvre is `q` times the integral of `V_1`.
+- Code: `engineering.aerospace.avoidance_timing.avoidance_policy`, `engineering.aerospace.avoidance_timing.AvoidancePolicy`.
+- Source: dynamic programming, standard; the two-threshold form is a numerical observation. Learned policies for the same problem: [REF-FERRARA-ETAL-2025].
+
+### EQ-AERO-AVOID-004 — Risk left by one avoidance decision
+
+`q(n) = 2 (n f(n) + 1 - F(n))`
+
+- Domain: `f` and `F` are the density and distribution function of the prediction error divided by the reported standard deviation, symmetric about zero; the true miss distance has a constant density on the scale of the error; no margin; a body much smaller than the error; predicted misses below `n` standard deviations are raised to that distance.
+- Meaning: the fraction of the collision probability without a manoeuvre that is left. It does not depend on the time of the decision, whatever the law. A Student t law with `v` degrees of freedom makes it fall like `n^(-v)` only. In the ESA conjunction messages of [REF-ESA-CDM-2021] the changes from 24 hours before closest approach to the last message fit `v = 1.7`.
+- Code: `engineering.aerospace.avoidance_timing.avoidance_residual_risk`.
+- Source: derived here: misses predicted beyond `n` contribute `2 (1 - F(n))` and those moved to `n` contribute `2 n f(n)`.
+
+### EQ-AERO-HOVER-001 — Controlled motion about a hovering point
+
+`x'' + 2 w x x' = H x - K x - C x'`; `K = H + s^2 I`, `C = 2 s I - 2 [w]x` give `x'' + 2 s x' + s^2 x = 0`
+
+- Domain: `H = G + |w|^2 I - w w^T` as in [EQ-AERO-RELEQ-001]; small errors `x` in the frame that rotates at the constant rate `w`; exact state, continuous thrust.
+- Meaning: the gains cancel gravity gradient and Coriolis term and leave a critically damped motion with decay rate `s`.
+- Code: `engineering.aerospace.hover_gain.hover_feedback`, `engineering.aerospace.hover_gain.HoverGains`.
+- Source: feedback linearisation, standard.
+
+### EQ-AERO-HOVER-002 — Smallest position gain for a decay rate
+
+`tr K >= 2 |w|^2 - 4 pi G rho + 3 s^2`
+
+- Domain: as [EQ-AERO-HOVER-001] with a symmetric `K`, `v . C v >= 0` for every `v`, and every solution decaying at least as fast as `e^(-s t)`.
+- Meaning: the energy of the error cannot grow, so `K - H` is positive semidefinite; its determinant is the product of the six modes and at least `s^6`; its trace is at least three times the cube root of the determinant; `tr H = 2 |w|^2 - 4 pi G rho` is the sum rule [EQ-AERO-RELEQ-002]. The gains of [EQ-AERO-HOVER-001] attain the bound. With `K = 0` and `w` not zero no point outside the body can be held by damping. The condition on `C` is needed: a `C` that adds energy in one direction can hold a triangular point with `K = 0`.
+- Code: `engineering.aerospace.hover_gain.hover_gain_budget`.
+- Source: derived here and proved in Lean (`stiffness_nonneg`, `trace_ge`, `gain_budget`, `no_passive_capture`); that the determinant is the product of the modes is a hypothesis there. The first step is the classical argument of Kelvin, Tait and Chetaev. The bound was not found in the sources read (literature verification incomplete).
+
+### EQ-AERO-VHOLD-001 — Limit of velocity feedback
+
+`s_max = det(K - H)^(1/6)`; `det(z^2 I + z (C + 2 [w]x) + K - H) = prod (z - z_i)`, `prod z_i = det(K - H)`
+
+- Domain: as [EQ-AERO-HOVER-001] with symmetric `K` and any real `C`.
+- Meaning: if `det(K - H) < 0`, a real growing mode exists for every `C`. If it is positive, no `C` makes all modes decay faster than `s_max` and some `C` gives six modes with that rate. There the modes coincide, so errors decay like `e^(-s_max t)` times a power of `t`; every smaller rate is met without such a factor. Unless `K - H` is a multiple of the identity, `C` can give every real characteristic polynomial with the constant term `det(K - H)`. For a point fixed to a rotating sphere, `det H = (w^2 - k) k (2 w^2 - 2 k - 3 w^2 sin^2 a)` with `k = mu / r^3` and the angle `a` from the spin axis: velocity feedback alone holds points with `1 - 1.5 sin^2 a < k / w^2 < 1`. An error of `H` as large as the smallest eigenvalue of `K - H` in size can make the determinant vanish.
+- Code: `engineering.aerospace.velocity_hold.velocity_hold_limit`, `engineering.aerospace.velocity_hold.velocity_hold_feedback`.
+- Source: derived here and proved in Lean (`growing_mode`, `rate_le`, `assign`, `fastest`, `sphere_det`). That a potential with an odd number of negative eigenvalues cannot be stabilised by velocity terms is classical, and that an even number can be for generic systems is known [REF-UDWADIA-2020]. For symmetric matrices the best rate of decay over all symmetric damping matrices, and that it is attained, is due to [REF-FREITAS-LANCASTER-1999]; only its abstract was read. The assignment of all modes was not found in the sources read (literature verification incomplete).
+
+### EQ-AERO-VHOLD-002 — Position gain that lets velocity feedback work
+
+`K = l (1 + s^6 / |det H|) e e^T`, `H e = l e`, `|l|` the smallest eigenvalue of `H` in size
+
+- Domain: as [EQ-AERO-VHOLD-001] with `det(-H) < 0`.
+- Meaning: `det(K - H) = s^6`, so velocity feedback reaches the rate `s`. Any `K` with `det(K - H) > 0` stretches some direction `v` more than `H` does, so its norm exceeds `|l|`; the gain given approaches that bound as `s` tends to zero. For a given `s` a gain on several axes can have a smaller norm. For `l < 0` it pushes away from the point along `e`.
+- Code: `engineering.aerospace.velocity_hold.one_axis_position_gain`.
+- Source: derived here and proved in Lean (`gain_gt`, `gain_attained`); not found in the sources read (literature verification incomplete).
+
+### EQ-AERO-VTARGET-001 — Return with velocity measurements alone
+
+`E = -B_2^-1 A_2 A_1 C_1^-1`; `v -> E v` after the first coast, `v -> 0` after the second
+
+- Domain: deviations with `[x; v]` mapped by `[A_i, B_i; C_i, D_i]` over coast `i`; `C_1` and `B_2` regular; `v = 0` at the start.
+- Meaning: the velocity `C_1 x` after the first coast determines `x`, and the impulse makes the second coast end at `x = 0`. For `x'' = H x + G x' + u` the blocks are regular for every short coast if `det H != 0`. If `H x = 0` for some `x != 0`, a spacecraft at rest there shows no velocity deviation and no feedback on velocity moves it. With errors `e_0` at the stop before the cycle and `e_1` at the throw the position at the end is `B_2 (E - I) e_1 - (A_2 B_1 + B_2 E D_1) e_0`.
+- Code: `engineering.aerospace.velocity_targeting.velocity_only_correction`.
+- Source: derived here; the algebra and the condition are proved in Lean, the effect of the errors is not (`constant_deviation`, `two_coasts`, `coast_invertible`, `holdable_iff`). That periodic feedback on an output can place the poles of a linear system is known [REF-CHAMMAS-LEONDES-1979]. The rule and the condition on `H` for the hold of a point were not found in the sources read (literature verification incomplete).
+
+### EQ-AERO-VTARGET-002 — Position error of a hold on velocity along one axis
+
+`sigma_x = (sigma_v / k) sqrt(cosh(2 k t)^2 + cosh(k t)^2) / sinh(k t) >= (sigma_v / k) sqrt(5 + 4 sqrt(2))`
+
+- Domain: `x'' = k^2 x` with `k > 0`, the rule of [EQ-AERO-VTARGET-001] with two equal coasts of length `t`, independent measurement errors with standard deviation `sigma_v`.
+- Meaning: the position at the end of each cycle. The bound, about `3.264 sigma_v / k`, belongs to `sinh(k t)^2 = 1 / sqrt(2)`. It holds for equal coasts and this rule, not for every estimator. For unequal coasts `t_1`, `t_2` the variance at the end of the cycle is `(sigma_v / k)^2 ((c_1 c_2 / s_1 + s_2)^2 + c_2^2 / s_1^2)` with `c_i = cosh(k t_i)`, `s_i = sinh(k t_i)`; it tends to `(sigma_v / k)^2` for a long first and a short second coast, while the error during the first coast grows.
+- Code: `engineering.aerospace.velocity_targeting.velocity_only_hold_error`.
+- Source: derived here; the algebra for equal coasts is proved in Lean (`axis_errors`, `error_ge`, `error_eq`); not found in the sources read (literature verification incomplete).
+
+### EQ-AERO-SKFLOOR-001 — Steady knowledge of a growing deviation
+
+`P = (l + sqrt(l^2 + q^2 J)) / J`, `J = 1 / r_x^2 + l^2 / r_v^2`, `s = P sqrt(J)`
+
+- Domain: a deviation that grows like `exp(l t)` with `l > 0` along one real direction; `r_x`, `r_v` the noises of a position and a velocity sensor, each the error times the square root of the time between measurements; `q >= 0` the intensity of a random disturbance.
+- Meaning: `P` is the variance of the error of the best estimate, as a position along the growing direction, and `s` the intensity of the random walk of the estimate. In a growing mode `v = l x` for the velocity in the frame of the deviation, so without a disturbance a velocity sensor gives `sqrt(P) = r_v sqrt(2 / l)` whatever the forces are. For measurements with the error `sigma` after every time `d` that is not short, the error after a measurement is `(sigma / l) sqrt(1 - exp(-2 l d))` for velocity and `sigma sqrt(1 - exp(-2 l d))` for position. If other parts of the deviation are not known, the values are lower bounds.
+- Code: `engineering.aerospace.station_keeping_floor.unstable_deviation_error`.
+- Source: steady solution of the scalar variance equation, standard; the identity `v = l x` and the solution are proved in Lean (`velocity_of_mode`, `error_fixed`, `measured_fixed`).
+
+### EQ-AERO-SKFLOOR-002 — Least fuel that holds an unstable deviation
+
+`f >= beta s sqrt(l) / c`, `2 beta D(beta) = 1`, `beta = 0.92414`; band `a`: `f(a) = s sqrt(l) / (2 c D(a sqrt(l) / s))`
+
+- Domain: `dz = l z dt + s dW + c dU` with `l, s, c > 0`; `U` the velocity change in the direction of the largest effect `c`; `D(x) = exp(-x^2) int_0^x exp(u^2) du` the Dawson function; rules with `E|z_T| / T -> 0`.
+- Meaning: `f` is the mean velocity change per unit time. Only reflection at the band `a = beta s / sqrt(l)` attains the bound among symmetric bands, and there `f = l a / c`. `c` is the length of the velocity part of the left eigenvector whose product with the growing direction of unit position is one; it is `1 / (2 l)` for `x'' = l^2 x`.
+- Code: `engineering.aerospace.station_keeping_floor.least_correction_rate`.
+- Source: derived here; the calculus is proved in Lean (`exists_edge`, `dawson_lt`, `slope_abs_le`, `slope_generator`, `band_ge`), the step by Ito's formula is written out in ADR-0608. Reflection at two barriers as the best control for a class of diffusions is known [REF-ALVAREZ-2018]; the closed form for station keeping was not found in the sources read (literature verification incomplete).
+
+### EQ-AERO-SKFLOOR-003 — Corrections to zero on a schedule
+
+`f(T) = (s / (c T)) sqrt((exp(2 l T) - 1) / (pi l))`, least for `l T = 1 - exp(-2 l T)`
+
+- Domain: as [EQ-AERO-SKFLOOR-002]; the estimate is set to zero after every time `T`.
+- Meaning: the mean absolute value of a normal variable over the interval. The best interval is `0.79681 / l` with `f = 1.40216 s sqrt(l) / c`, 1.517 times the least fuel.
+- Code: `engineering.aerospace.station_keeping_floor.scheduled_correction_rate`.
+- Source: derived here from the variance of a linear process; compare [EQ-AERO-CORR-002].
+
+### EQ-AERO-SKBOUND-001 — Bounds of the fuel along a periodic orbit
+
+`(1/P) int_0^inf sum_j max(b L_j(m) - V, 0) dm <= f <= (1/P) int_0^P b s^2 / (sqrt(2 h) C) dt`, `h' = 2 l h - s^2`
+
+- Domain: `dz = l z dt + s dW + c dU` with coefficients of period `P` and a positive integral of `l`; `h` the positive periodic solution; `C(t) = sup_{u >= t} c(u) exp(-int_t^u l)`; `b = 0.92414`, `V = 0.60763`; rules with `E|z_T| / T -> 0`.
+- Meaning: `f` is the least mean velocity change per unit time. `L_j(m)` are the lengths, on the clock `s^2 / (2 h) dt`, of the intervals where `sqrt(2 h) / C > m`; where this holds everywhere the term is `b` times the whole length. The upper bound is attained by corrections to `|z| = b sqrt(2 h)`, each made at the later time of largest effect. The ratio of the bounds is below 2.92.
+- Code: `engineering.aerospace.station_keeping_bounds.orbit_correction_bounds`.
+- Source: derived in ADR-0609; the normal form and the inequalities are proved in Lean (`scaled_mode`, `clock_total`, `dual_ge`, `envelope_lag`, `envelope_bounds`); the steps by Ito's formula and the deferral are written arguments. Not found in the sources read (literature verification incomplete).
+
+### EQ-AERO-SKBOUND-002 — Least fuel for a given accuracy
+
+`f = s sqrt(l) / (2 c D(a))`, `E z^2 = (s^2 / l) (a / (2 D(a)) - 1/2)`, `0 < a <= b`
+
+- Domain: constant `l, s, c > 0`; `D` the Dawson function, `b` the root of `2 b D(b) = 1`; band `a s / sqrt(l)`.
+- Meaning: no rule with the same or a smaller mean square of the deviation needs less than `f`. For small bands `E z^2 = band^2 / 3`.
+- Code: `engineering.aerospace.station_keeping_bounds.accurate_correction_rate`.
+- Source: derived in ADR-0610; the inequalities are proved in Lean (`cost_slope`, `slope_mem`, `outside`, `front`). Compare [REF-ALVAREZ-2018].
+
+### EQ-AERO-SKBOUND-003 — Least fuel for a growing oscillation
+
+`f = (R + 1 / (2 R)) s sqrt(l) / c = 1.56697 s sqrt(l) / c`, `exp(R^2) = 1 + 2 R^2`, radius `R s / sqrt(l) = 1.12091 s / sqrt(l)`
+
+- Domain: `dz = (l + i w) z dt + s dW + c dU` with complex `z`, `U` and `W`, independent parts of `W`; `l, s, c > 0`, any real `w`.
+- Meaning: the least mean velocity change per unit time and the disc to whose edge the deviation is corrected towards zero.
+- Code: `engineering.aerospace.station_keeping_bounds.spiral_correction_rate`.
+- Source: derived in ADR-0610; the inequalities are proved in Lean (`radial_generator`, `slope_le`, `outside_ge`).
+
+### EQ-AERO-SKCERT-001 — Checked bounds of the fuel along a periodic orbit
+
+`F(T, x) = int_0^|x| q(T, y) dy`; floor: `|q| <= p` and `F_T + a x q + (r / 2) q_x >= rho(T)` give `f >= (1 / P) int rho dT`; ceiling: the reverse inequality inside a band and `q >= p` where the rule corrects
+
+- Domain: `T` the clock of [EQ-AERO-SKBOUND-001] with the length `P` in time of a period, `x` the scaled deviation, `p = sqrt(2 h) / C` its price; drift `a` and noise `r` between given ends, one for exact coefficients; `F` even in `x` and periodic in `T`; rules with `E|z_T| / T -> 0`.
+- Meaning: `q` is piecewise quadratic in `T` and `x`, so the inequalities are signs of polynomials, checked by their Bernstein coefficients in rational arithmetic. The search for `q` need not be trusted.
+- Code: `engineering.aerospace.station_keeping_certificate.certified_fuel_floor`, `certified_fuel_ceiling`, `enclose_scaled_orbit`.
+- Source: derived in ADR-0611; the algebra is proved in Lean (`push_le`, `floor_of_balance`, `ceiling_of_balance`, `long_run`, `bernstein_two`, `bernstein_three`, `interval_gain`), the step by Ito's formula is a written argument. A dual feasible point of the linear programme of singular control [REF-KURTZ-STOCKBRIDGE-2017], here for periodic coefficients.
+
+### EQ-AERO-SKCERT-002 — Least fuel of a mission of finite length
+
+`E U >= n P f - p_0 E|x_end|`
+
+- Domain: `n` periods from a start without deviation, `f` a floor of [EQ-AERO-SKCERT-001], `p_0` the price at the start of the period, `x_end` the scaled deviation at the end.
+- Meaning: a rule can save at most the velocity change that would remove what it leaves.
+- Code: `engineering.aerospace.station_keeping_certificate.finite_time_fuel_floor`.
+- Source: derived in ADR-0611; Lean (`floor_of_balance`, `final_price`).
+
+### EQ-AERO-SKIMP-001 — Best corrections with a smallest size or a fixed cost
+
+`J = (B - a + k) / (2 int_a^B D(x) dx)`, `D(a) = D(B)`; smallest impulse `m`: `B - a = m`, `k = 0`; fixed cost `k`: `J = 1 / (2 D(a))`
+
+- Domain: constant coefficients in scaled units, `D` the Dawson function, impulses `m / u` and costs `k / u` in units of `u = s / (sqrt(l) c)`, cost per growth time `1 / l`; with both limits the wider of the two windows.
+- Meaning: wait for the trigger `B`, correct to the target `a > 0`. The denominator is the mean time between corrections. For small limits the cost exceeds the floor of [EQ-AERO-SKFLOOR-002] by the factors `1 + m^2 / 12` and `1 + (3 k / 4)^(2/3)`.
+- Code: `engineering.aerospace.station_keeping_impulses.limited_correction_rate`.
+- Source: derived in ADR-0611; the inequalities are proved in Lean (`level`, `most_above`, `window_least`, `fixed_least`, `outer_gain`). Trigger and target are the known form of the best impulse control with a fixed cost; the window for a smallest impulse was not found in the sources read (literature verification incomplete).
+
+### EQ-AERO-SKFIX-001 — Fuel bounds for corrections after fixes at given times
+
+Scalar floor: `|F_k(m) - F_k(m + c_k u)| <= |u|` and `E F_(k+1)(m + e_k) >= F_k(m) + r_k` give `sum E|u_k| >= sum r_k + F_0 - E F_n`. All coordinates: `sum (E|u_k| + a E|q-part|^2) >= sum (E<p_(k+1), e_k> - E|q_k|^2 / (4 a)) + E<p_0, x_0> - E<p_n, x_n>`
+
+- Domain: linear motion, `x_(k+1) = A_k (x_k + (0, u_k)) + e_k`, `e_k` the innovation of the filter, independent of the past; `m = <l, x>` with `l` the left solution of the growing mode, multiplied by `lambda` after each revolution; `F_(k+N)(lambda m) = F_k(m)`. In the second bound `q-part` is the position after the correction, `a > 0`, `p_k` any process that knows the past with a velocity part of size at most one, and `p_k = A_k' E[p_(k+1) | past] + (q_k, 0)`.
+- Meaning: with a price `|u| + K` and corrections of at least a given size the first bound is the periodic quasi-variational inequality of impulse control; the reversed inequalities inside a band give a ceiling. The second gives the least fuel at an RMS position error `eps` as `rho(a) - a (eps^2 - nu)`, `nu` the mean square of the navigation error.
+- Code: `benchmarks/station_keeping_verified_orbit.py::check`, `benchmarks/station_keeping_periodic_impulses.py::checked`, `benchmarks/station_keeping_frontier.py::Floor`.
+- Source: derived in ADR-0612; the whole stochastic argument is in Lean (`floor_with_cost`, `ceiling`, `dual_floor`), the conditional mean in `dual_floor` being a hypothesis. The dual bound is of the kind of the information relaxations and martingale duals of stochastic control; its use for station keeping was not found in the sources read (literature verification incomplete).
 
 ## Observation models and covariance protocols (ADR-0146)
 

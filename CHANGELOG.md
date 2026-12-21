@@ -14,6 +14,152 @@ evaluations of a model it does not own. Each records in its decision record whic
 sources were opened and which were confirmed bibliographically only, with
 the mathematics re-derived.
 
+### Added (fuel bounds with fixes and all coordinates, ADR-0612)
+
+- `benchmarks/station_keeping_verified_orbit.py`: bounds of the station-keeping fuel of one
+  Earth-Moon halo orbit from the equations of motion on, in ball arithmetic: 0.746938 to
+  0.749340 m/s per year.
+- `benchmarks/station_keeping_periodic_impulses.py`: the periodic problem with a smallest
+  impulse, a fixed cost and given times, with a checked lower bound.
+- `benchmarks/station_keeping_frontier.py`: a lower bound of the fuel at a given accuracy of
+  all six coordinates, and a rule close to it.
+- A comparison of nine rules under equal conditions, a study of the L2 family down to the
+  near-rectilinear orbits, and flights in an ephemeris model.
+- Lean proofs of the stochastic argument (`StationKeepingFixes.lean`).
+
+### Fixed (station-keeping study)
+
+- The written proof of the fuel ceiling lacked the signs of the slope at the edges of the band.
+- The earlier comparison called corrections at every 1/300 of a revolution hourly.
+- The floors with a smallest impulse limited the part along the growing mode; the engine limits
+  the size of the vector. With tilted impulses the floors at 10 and 30 mm/s fall by up to 7 %.
+- The check of those floors allowed two corrections at one fix; it was weak on the L1 halo.
+
+### Added (checked certificates and large impulses, ADR-0611)
+
+- `engineering.aerospace.station_keeping_certificate` (experimental): checks proposed lower
+  and upper bounds of the fuel along a periodic orbit in rational arithmetic
+  (`enclose_scaled_orbit`, `certified_fuel_floor`, `certified_fuel_ceiling`) and gives the
+  bound for a finite mission (`finite_time_fuel_floor`). For twelve cases on six orbits the
+  bounds differ by 0.5 to 4.1 %.
+- `engineering.aerospace.station_keeping_impulses.limited_correction_rate` (experimental):
+  the best rule with a smallest impulse or a fixed cost of each correction.
+- Lean proofs of the algebra (`StationKeepingCertificate.lean`, `StationKeepingImpulse.lean`).
+- `docs/research/certified-fuel-floor/`: proofs, audits of assumptions and literature, a
+  comparison with regulators and target points, and a report on what a journal paper still
+  lacks.
+
+### Added (bounds of station-keeping fuel, ADR-0609 and ADR-0610)
+
+- `engineering.aerospace.station_keeping_bounds` (experimental): a lower and an upper
+  bound of the mean velocity change that holds a periodic orbit, with the rule of the upper
+  one (`orbit_correction_bounds`); the least fuel for a given accuracy
+  (`accurate_correction_rate`) and for a deviation that turns while it grows
+  (`spiral_correction_rate`). The inequalities are proved in Lean
+  (`formal/StatsLabFormal/StationKeepingOrbit.lean`, `StationKeepingPareto.lean`,
+  `StationKeepingSpiral.lean`).
+- `benchmarks/station_keeping_bounds.py` compares the bounds with an obstacle problem, a
+  linear programme and flights along halo orbits in the three-body problem.
+- `docs/research/certified-fuel-floor/README.md` holds the proofs, the failures and the open
+  questions.
+
+### Added (least fuel that holds an unstable point, ADR-0608)
+
+- `engineering.aerospace.station_keeping_floor` (experimental): the steady error with
+  which the growing part of a deviation can be known (`unstable_deviation_error`), the
+  least mean velocity change of any rule that holds it and the band that attains it
+  (`least_correction_rate`), and the cost of corrections to zero on a schedule
+  (`scheduled_correction_rate`). The calculus is proved in Lean
+  (`formal/StatsLabFormal/StationKeepingFloor.lean`).
+- `benchmarks/station_keeping_floor.py` compares three rules with the bound at the
+  Earth-Moon points L1 and L2.
+
+### Added (return with velocity measurements alone, ADR-0607)
+
+- `engineering.aerospace.velocity_targeting` (experimental): the impulse between two
+  coasts that removes a position deviation seen only in the velocity
+  (`velocity_only_correction`), and the least position error of the rule with equal
+  coasts along one unstable axis (`velocity_only_hold_error`). It holds points that no
+  constant velocity gain can hold. Proved in Lean
+  (`formal/StatsLabFormal/VelocityTargeting.lean`).
+- `benchmarks/velocity_targeting.py` holds the Earth-Moon libration points and a
+  halo orbit with velocity measurements alone.
+
+### Added (velocity feedback and real conjunction messages, ADR-0605, ADR-0606)
+
+- `engineering.aerospace.velocity_hold` (experimental): the fastest decay rate that
+  velocity feedback can give near a rotating body, `det(K - H)^(1/6)`
+  (`velocity_hold_limit`), gains for a slower rate (`velocity_hold_feedback`) and
+  a position gain along one axis where velocity feedback alone cannot work
+  (`one_axis_position_gain`). Proved in Lean (`formal/StatsLabFormal/VelocityHold.lean`).
+- `engineering.aerospace.avoidance_residual_risk` (experimental): the fraction of the
+  collision probability left by one avoidance decision, for normal or Student t
+  errors.
+- `benchmarks/velocity_hold.py` holds the Earth-Moon libration points in the full
+  three-body problem and reports the velocity change, the sensitivity and the
+  effect of the Sun.
+- `benchmarks/real_conjunction_timing.py` tests the timing results on 5374 events
+  of the ESA conjunction messages. The reported errors have heavy tails: a single
+  decision needs 5 to 6 reported deviations to leave 2 % of the risk, where the
+  normal law says 3.1.
+- `benchmarks/avoidance_policies.py` also reports geometric means and the paired
+  effect of the execution error.
+
+### Added (avoidance timing and hovering gain, ADR-0603, ADR-0604)
+
+- `engineering.aerospace.avoidance_timing` (experimental): the expected
+  collision-avoidance manoeuvre of one decision (`avoidance_correction`), the
+  time left at which it is smallest (`avoidance_decision_time`) and the cheapest
+  rule for decisions repeated after each prediction (`avoidance_policy`). The
+  best single time is where the required miss distance grows like the square
+  root of the time left. `benchmarks/avoidance_policies.py` compares four
+  policies at equal residual risk on 1000 synthetic close approaches.
+- `engineering.aerospace.hover_gain` (experimental): the smallest trace of the
+  position gain that holds a point fixed to a rotating body with a given decay
+  rate (`hover_gain_budget`), `2 w^2 + 3 s^2` outside the body whatever its
+  shape, and gains that attain it (`hover_feedback`).
+- Both results are proved in Lean (`formal/StatsLabFormal/AvoidanceTiming.lean`,
+  `HoverGain.lean`).
+
+### Fixed (frequency sum rule, ADR-0600)
+
+- The documentation now states that the rule is for angular frequencies, and
+  that its axisymmetric case is known.
+
+### Added (measurement updates with a nonlinear remainder, ADR-0602)
+
+- `inverse.filtering.remainder_robust` (experimental): `remainder_robust_gain`
+  gives the gain of smallest guaranteed error when only the mean square of the
+  neglected nonlinear part of a scalar measurement is bounded. The measurement
+  can be guaranteed to help if and only if that bound is below the prior
+  variance of the measured quantity, whatever the noise.
+  `remainder_robust_update` applies split covariance intersection to a state
+  and returns a covariance bound, or refuses the measurement; `gaussian_remainder_bound` computes the
+  bound from the curvature. The scalar statements are proved in Lean
+  (`formal/StatsLabFormal/NonlinearMeasurement.lean`).
+
+### Added (rotating equilibria and correction timing, ADR-0600, ADR-0601)
+
+- `engineering.aerospace.relative_equilibria` (experimental): linear modes at
+  an equilibrium of a uniformly rotating gravity field
+  (`rotating_equilibrium_modes`), and the rule that the three squared
+  frequencies add up to twice the squared spin rate plus `4 pi G rho`
+  (`frequency_square_sum`), used for the third frequency from two others
+  (`remaining_frequency`) and for the local density
+  (`density_from_frequencies`).
+- `engineering.aerospace.correction_timing` (experimental): the steady cost
+  of cancelling an unstable direction (`correction_rate`), the interval of
+  least cost (`optimal_correction_interval`) and the cost with a filter that
+  combines all fixes (`filtered_correction_rate`). Without proportional
+  execution error the best interval is between 0.79 and 1.11 e-folding times
+  for every noise mixture, and one manoeuvre per e-folding time costs at most
+  2 % more than the best. With a growth rate that varies along the orbit, the
+  cheapest schedule spaces manoeuvres by equal accumulated growth.
+- Both sets of statements are proved in Lean
+  (`formal/StatsLabFormal/EquilibriumFrequencySum.lean`,
+  `StationKeeping.lean`). `benchmarks/halo_correction_interval.py` checks the
+  cost on the full three-body equations about a Sun-Earth L2 halo orbit.
+
 ### Added (polynomial flow maps and moments of polynomial maps, ADR-0561)
 
 - `numerics.differential_algebra` (experimental): `flow_expansion` runs

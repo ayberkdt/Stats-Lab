@@ -1,0 +1,11 @@
+figür denetimi: 0 HATA · 1 UYARI · 4 BİLGİ · TESLİM EDİLEBİLİR
+  [UYARI] kontrast           eksen 1: 1 işaret rengi zemine (#ffffff) karşı düşük kontrastlı; en kötü #56b4e9 2.31:1 (< 3.0:1)
+          → koyu ton (dw.renk.koyu_ton), zemine ≥ 3:1 kenar (edgecolors=…, path_effects) ya da doğrudan etiket  [WCAG22 SC 1.4.11 (grafik nesneleri 3:1); HATA eşiği 1.5:1 datawiz-secimi (zeminden ayırt edilemeyen işaret); kenar (edgecolor/path_effects) ya da doğrudan etiket varsa 3:1 şartı sağlanmış sayılır]
+  [BİLGİ] birim              eksen 0: y etiketi birim içermiyor: 'Cost relative to the least'
+          → birimsizse sorun yok; değilse '(birim)' ekle  [APSStyleGuide (nicelik (birim)); NatureFigGuide; Wilke2019 W6]
+  [BİLGİ] birim              eksen 1: x etiketi birim içermiyor: 'Growth times between chances'
+          → birimsizse sorun yok; değilse '(birim)' ekle  [APSStyleGuide (nicelik (birim)); NatureFigGuide; Wilke2019 W6]
+  [BİLGİ] birim              eksen 1: y etiketi birim içermiyor: 'Cost relative to the least'
+          → birimsizse sorun yok; değilse '(birim)' ekle  [APSStyleGuide (nicelik (birim)); NatureFigGuide; Wilke2019 W6]
+  [BİLGİ] banking-45         eksen 1: çizim alanı y/g = 0.73; 45° için ≈ 2.09
+          → eğim karşılaştırması amaçsa oranı yaklaştır (ax.set_box_aspect)  [ClevelandMcGillMcGill1988 (VS); Kosara2013b; TalbotGerthHanrahan2011 — başlangıç sezgisi]

@@ -82,6 +82,7 @@ In the Types column `*` marks an optional tag.
 
 Stored JSON files that are not registered as oracles:
 
+- `benchmarks/results/avoidance_policies.json`: study record; no test uses it as an expected value.
 - `benchmarks/results/batch_gaussian.json`: performance record; no test uses it as an expected value.
 - `benchmarks/results/case_b1_inverse_diffusion.json`: benchmark record (ADR-0433); the test checks its structure and internal consistency, not values as expected results.
 - `benchmarks/results/case_b2_elastic_bar.json`: study record; the test recomputes it from its own rows and uses exact rational oracles, not this file, as expected values.
@@ -90,6 +91,7 @@ Stored JSON files that are not registered as oracles:
 - `benchmarks/results/dense_perf.json`: performance record; no test uses it as an expected value.
 - `benchmarks/results/fourier_structured.json`: performance record (ADR-0511 to ADR-0513); no test uses it as an expected value.
 - `benchmarks/results/fourier_structured_crossovers.json`: performance record (ADR-0511 to ADR-0513); no test uses it as an expected value.
+- `benchmarks/results/halo_correction_interval.json`: study record; no test uses it as an expected value.
 - `benchmarks/results/measurement-full-newer.json`: benchmark record; no test uses it as an expected value.
 - `benchmarks/results/measurement-full.json`: benchmark record; no test uses it as an expected value.
 - `benchmarks/results/measurement-quick.json`: benchmark record; no test uses it as an expected value.
@@ -97,7 +99,25 @@ Stored JSON files that are not registered as oracles:
 - `benchmarks/results/positive_cubature.json`: benchmark record (ADR-0394); no test uses it as an expected value.
 - `benchmarks/results/qoi_covariance.json`: performance record (times, operator applications and traced memory); no test uses it as an expected value.
 - `benchmarks/results/quick.json`: benchmark record read by tools/build_presentation_data.py for the presentation, not as an expected value of a test.
+- `benchmarks/results/real_conjunction_timing.json`: study record; no test uses it as an expected value.
+- `benchmarks/results/station_keeping_accuracy_L1.json`: study record; no test uses it as an expected value.
+- `benchmarks/results/station_keeping_accuracy_L2.json`: study record; no test uses it as an expected value.
+- `benchmarks/results/station_keeping_accuracy_near.json`: study record; no test uses it as an expected value.
+- `benchmarks/results/station_keeping_baselines.json`: study record; no test uses it as an expected value.
+- `benchmarks/results/station_keeping_bounds.json`: study record; no test uses it as an expected value.
+- `benchmarks/results/station_keeping_certificates.json`: study record; no test uses it as an expected value.
+- `benchmarks/results/station_keeping_convergence.json`: study record; no test uses it as an expected value.
+- `benchmarks/results/station_keeping_ephemeris.json`: study record; no test uses it as an expected value.
+- `benchmarks/results/station_keeping_ephemeris_epochs.json`: study record; no test uses it as an expected value.
+- `benchmarks/results/station_keeping_fair.json`: study record; no test uses it as an expected value.
+- `benchmarks/results/station_keeping_family.json`: study record; no test uses it as an expected value.
+- `benchmarks/results/station_keeping_floor.json`: study record; no test uses it as an expected value.
+- `benchmarks/results/station_keeping_impulses.json`: study record; no test uses it as an expected value.
+- `benchmarks/results/station_keeping_periodic_impulses.json`: study record; no test uses it as an expected value.
+- `benchmarks/results/station_keeping_verified_orbit.json`: study record; no test uses it as an expected value.
 - `benchmarks/results/streaming_memory.json`: performance record; no test uses it as an expected value.
+- `benchmarks/results/velocity_hold.json`: study record; no test uses it as an expected value.
+- `benchmarks/results/velocity_targeting.json`: study record; no test uses it as an expected value.
 
 ## Mutation checks
 
@@ -225,7 +245,7 @@ Stored data files of the catalogue:
 | FX-06-KRIPPENDORFF | `secondary_example` | - | 1 | 4 | `literal_match` |
 | FX-06-CCC-BIAS | `closed_form` | - | 2 | 2 | `literal_match` |
 | FX-06-PT-CONSENSUS | `cross_route` | - | 7 | 29 | `literal_match` |
-| FX-06-GTHEORY | `closed_form` | - | 1 | 8 | `literal_match` |
+| FX-06-GTHEORY | `closed_form` | - | 1 | 9 | `literal_match` |
 | FX-07-FRAC-2-4-1 | `closed_form` | - | 2 | 4 | `no_literal_match` |
 | FX-07-PB12 | `closed_form` | - | 4 | 8 | `literal_match` |
 | FX-07-DSD-6 | `closed_form` | - | 2 | 2 | `no_literal_match` |

@@ -1,0 +1,221 @@
+{
+ "fixes": [
+  {
+   "hours_between_fixes": 0.5,
+   "same_information": 0.7500084538986447,
+   "same_error": 0.6417549234731618
+  },
+  {
+   "hours_between_fixes": 1.0,
+   "same_information": 0.7473189469902881,
+   "same_error": 0.7473189469902881
+  },
+  {
+   "hours_between_fixes": 2.0,
+   "same_information": 0.7415381592109472,
+   "same_error": 0.8943921130620026
+  },
+  {
+   "hours_between_fixes": 4.0,
+   "same_information": 0.7303790700584429,
+   "same_error": 1.0960341022535212
+  }
+ ],
+ "cells": [
+  {
+   "cells": 80,
+   "smallest_mm_s": 1.0,
+   "floor": 0.8506743927612812,
+   "recursion": 0.8600383543906538
+  },
+  {
+   "cells": 80,
+   "smallest_mm_s": 10.0,
+   "floor": 1.0812148763718379,
+   "recursion": 1.109931329775458
+  },
+  {
+   "cells": 160,
+   "smallest_mm_s": 1.0,
+   "floor": 0.8553595287126016,
+   "recursion": 0.8577457821601248
+  },
+  {
+   "cells": 160,
+   "smallest_mm_s": 10.0,
+   "floor": 1.0995811075653292,
+   "recursion": 1.1068263879491627
+  },
+  {
+   "cells": 320,
+   "smallest_mm_s": 1.0,
+   "floor": 0.8565739755234598,
+   "recursion": 0.857170878792705
+  },
+  {
+   "cells": 320,
+   "smallest_mm_s": 10.0,
+   "floor": 1.104230265482391,
+   "recursion": 1.1060560477098091
+  }
+ ],
+ "ephemeris": [
+  {
+   "steps_per_hour": 1,
+   "error_after_a_day_km": 9.086265328865364e-06
+  },
+  {
+   "steps_per_hour": 3,
+   "error_after_a_day_km": 1.120902136466658e-07
+  },
+  {
+   "steps_per_hour": 6,
+   "error_after_a_day_km": 7.018180676195161e-09
+  },
+  {
+   "steps_per_hour": 12,
+   "error_after_a_day_km": 4.2005660431055175e-10
+  }
+ ],
+ "multiplier": {
+  "float": 1194.3635165608925,
+  "enclosed": 1194.3635161306916,
+  "ratio_less_one": 3.601927645036085e-10
+ },
+ "knots": {
+  "80": 0.7460991250037177,
+  "160": 0.7473189469902881,
+  "320": 0.7476196294249353
+ },
+ "centre": [
+  {
+   "orbit": "Earth-Moon L2 halo",
+   "least_at_the_best_chance": 138.70756591646256,
+   "least_in_the_mean": 105.50238063774046
+  },
+  {
+   "orbit": "Earth-Moon L1 halo",
+   "least_at_the_best_chance": 162.08314141072344,
+   "least_in_the_mean": 125.36807695019998
+  },
+  {
+   "orbit": "Earth-Moon L2, near the Moon",
+   "least_at_the_best_chance": 154.40786917916512,
+   "least_in_the_mean": 106.19792035125259
+  }
+ ],
+ "across": [
+  {
+   "weight": 1.0,
+   "share": 0.0,
+   "fuel_m_s_year": 0.8758104527427409,
+   "rms_km": 46.341318647638985,
+   "rms_km_last_part": 72.62367898109768
+  },
+  {
+   "weight": 1.0,
+   "share": 0.2,
+   "fuel_m_s_year": 0.8937287837491648,
+   "rms_km": 61.84758605205907,
+   "rms_km_last_part": 109.44760725374377
+  },
+  {
+   "weight": 1.0,
+   "share": 0.4,
+   "fuel_m_s_year": 0.942974504742152,
+   "rms_km": 49.22264968285038,
+   "rms_km_last_part": 92.19971962007637
+  },
+  {
+   "weight": 1.0,
+   "share": 0.8,
+   "fuel_m_s_year": 1.114659329684619,
+   "rms_km": 6.748652290651571,
+   "rms_km_last_part": 10.009229209199463
+  },
+  {
+   "weight": 100.0,
+   "share": 0.0,
+   "fuel_m_s_year": 0.8758104527427409,
+   "rms_km": 46.341318647638985,
+   "rms_km_last_part": 72.62367898109768
+  },
+  {
+   "weight": 100.0,
+   "share": 0.2,
+   "fuel_m_s_year": 0.8935425022777732,
+   "rms_km": 33.014818986562226,
+   "rms_km_last_part": 56.782958567883114
+  },
+  {
+   "weight": 100.0,
+   "share": 0.4,
+   "fuel_m_s_year": 0.942373711229009,
+   "rms_km": 7.702998068216879,
+   "rms_km_last_part": 12.5175936186385
+  },
+  {
+   "weight": 100.0,
+   "share": 0.8,
+   "fuel_m_s_year": 1.099653788487075,
+   "rms_km": 1.9017845816554795,
+   "rms_km_last_part": 1.9708510229264318
+  },
+  {
+   "weight": 10000.0,
+   "share": 0.0,
+   "fuel_m_s_year": 0.8758104527427409,
+   "rms_km": 46.341318647638985,
+   "rms_km_last_part": 72.62367898109768
+  },
+  {
+   "weight": 10000.0,
+   "share": 0.2,
+   "fuel_m_s_year": 0.893547573715781,
+   "rms_km": 13.290044405535607,
+   "rms_km_last_part": 19.885132340331253
+  },
+  {
+   "weight": 10000.0,
+   "share": 0.4,
+   "fuel_m_s_year": 0.9420505809675602,
+   "rms_km": 3.6991764749576035,
+   "rms_km_last_part": 4.149487351287024
+  },
+  {
+   "weight": 10000.0,
+   "share": 0.8,
+   "fuel_m_s_year": 1.0965105578804357,
+   "rms_km": 1.7916142440286102,
+   "rms_km_last_part": 1.808787102171865
+  },
+  {
+   "weight": 1000000.0,
+   "share": 0.0,
+   "fuel_m_s_year": 0.8758104527427409,
+   "rms_km": 46.341318647638985,
+   "rms_km_last_part": 72.62367898109768
+  },
+  {
+   "weight": 1000000.0,
+   "share": 0.2,
+   "fuel_m_s_year": 0.8934920404939732,
+   "rms_km": 9.285935063688072,
+   "rms_km_last_part": 11.75788235688677
+  },
+  {
+   "weight": 1000000.0,
+   "share": 0.4,
+   "fuel_m_s_year": 0.941963144982884,
+   "rms_km": 3.6132136652217306,
+   "rms_km_last_part": 3.678554023556774
+  },
+  {
+   "weight": 1000000.0,
+   "share": 0.8,
+   "fuel_m_s_year": 1.0985928265483784,
+   "rms_km": 1.9516665884025888,
+   "rms_km_last_part": 1.9484816422157945
+  }
+ ]
+}

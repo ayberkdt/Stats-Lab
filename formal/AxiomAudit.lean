@@ -37,6 +37,19 @@ import StatsLabFormal.RigidBodyEuler
 import StatsLabFormal.KeplerIteration
 import StatsLabFormal.SmaGradient
 import StatsLabFormal.VirialKepler
+import StatsLabFormal.EquilibriumFrequencySum
+import StatsLabFormal.StationKeeping
+import StatsLabFormal.NonlinearMeasurement
+import StatsLabFormal.AvoidanceTiming
+import StatsLabFormal.HoverGain
+import StatsLabFormal.VelocityHold
+import StatsLabFormal.VelocityTargeting
+import StatsLabFormal.StationKeepingFloor
+import StatsLabFormal.StationKeepingOrbit
+import StatsLabFormal.StationKeepingPareto
+import StatsLabFormal.StationKeepingSpiral
+import StatsLabFormal.StationKeepingCertificate
+import StatsLabFormal.StationKeepingImpulse
 
 #print axioms StatsLab.Cubature.plane21_exact
 #print axioms StatsLab.Cubature.T6.exact
@@ -248,3 +261,138 @@ import StatsLabFormal.VirialKepler
 #print axioms StatsLab.Virial.virial_integral
 #print axioms StatsLab.Virial.virial_average_le
 #print axioms StatsLab.Virial.virial_periodic
+#print axioms StatsLab.EquilibriumFrequency.det_pencil
+#print axioms StatsLab.EquilibriumFrequency.trace_effective
+#print axioms StatsLab.EquilibriumFrequency.freq_sq_sum
+#print axioms StatsLab.EquilibriumFrequency.freq_sq_sum_vacuum
+#print axioms StatsLab.EquilibriumFrequency.freq_sq_lt
+#print axioms StatsLab.EquilibriumFrequency.det_bound
+#print axioms StatsLab.EquilibriumFrequency.middle_bound
+#print axioms StatsLab.EquilibriumFrequency.trace_companion_sq
+#print axioms StatsLab.EquilibriumFrequency.trace_cross_sq
+#print axioms StatsLab.StationKeeping.mix_ratio
+#print axioms StatsLab.StationKeeping.cost_min
+#print axioms StatsLab.StationKeeping.root_exists
+#print axioms StatsLab.StationKeeping.window
+#print axioms StatsLab.StationKeeping.one_efold_regret
+#print axioms StatsLab.StationKeeping.schedule_floor
+#print axioms StatsLab.StationKeeping.schedule_floor_attained
+#print axioms StatsLab.StationKeeping.exec_shortens
+#print axioms StatsLab.StationKeeping.exec_fixed_point
+#print axioms StatsLab.StationKeeping.exec_diverges
+#print axioms StatsLab.StationKeeping.filtered_correction
+#print axioms StatsLab.StationKeeping.filtered_rate_floor
+#print axioms StatsLab.NonlinearMeasurement.second_moment_le
+#print axioms StatsLab.NonlinearMeasurement.second_moment_attained
+#print axioms StatsLab.NonlinearMeasurement.no_gain_helps
+#print axioms StatsLab.NonlinearMeasurement.worst_ge
+#print axioms StatsLab.NonlinearMeasurement.worst_gain
+#print axioms StatsLab.NonlinearMeasurement.gain_optimal
+#print axioms StatsLab.NonlinearMeasurement.gain_clipped
+#print axioms StatsLab.NonlinearMeasurement.improves
+#print axioms StatsLab.NonlinearMeasurement.split_bound
+#print axioms StatsLab.NonlinearMeasurement.inflated_noise
+#print axioms StatsLab.AvoidanceTiming.shortfall
+#print axioms StatsLab.AvoidanceTiming.best_time
+#print axioms StatsLab.AvoidanceTiming.best_time_no_margin
+#print axioms StatsLab.AvoidanceTiming.std_tangent
+#print axioms StatsLab.AvoidanceTiming.best_time_margin
+#print axioms StatsLab.AvoidanceTiming.best_time_tracking
+#print axioms StatsLab.AvoidanceTiming.mistiming
+#print axioms StatsLab.HoverGain.energy_antitone
+#print axioms StatsLab.HoverGain.stiffness_nonneg
+#print axioms StatsLab.HoverGain.det_companion
+#print axioms StatsLab.HoverGain.three_mean
+#print axioms StatsLab.HoverGain.trace_ge
+#print axioms StatsLab.HoverGain.gain_budget
+#print axioms StatsLab.HoverGain.budget_attained
+#print axioms StatsLab.HoverGain.no_passive_capture
+#print axioms StatsLab.VelocityHold.pencil_zero
+#print axioms StatsLab.VelocityHold.growing_mode
+#print axioms StatsLab.VelocityHold.rate_le
+#print axioms StatsLab.VelocityHold.assign_diagonal
+#print axioms StatsLab.VelocityHold.assign
+#print axioms StatsLab.VelocityHold.fastest
+#print axioms StatsLab.VelocityHold.gain_gt
+#print axioms StatsLab.VelocityHold.gain_attained
+#print axioms StatsLab.VelocityHold.trace_sq
+#print axioms StatsLab.VelocityHold.sphere_det
+#print axioms StatsLab.VelocityTargeting.constant_deviation
+#print axioms StatsLab.VelocityTargeting.two_coasts
+#print axioms StatsLab.VelocityTargeting.coast_invertible
+#print axioms StatsLab.VelocityTargeting.holdable_iff
+#print axioms StatsLab.VelocityTargeting.error_ge
+#print axioms StatsLab.VelocityTargeting.error_eq
+#print axioms StatsLab.VelocityTargeting.axis_errors
+#print axioms StatsLab.StationKeepingFloor.hasDerivAt_dawson
+#print axioms StatsLab.StationKeepingFloor.exists_edge
+#print axioms StatsLab.StationKeepingFloor.dawson_lt
+#print axioms StatsLab.StationKeepingFloor.slope_abs_le
+#print axioms StatsLab.StationKeepingFloor.slope_generator
+#print axioms StatsLab.StationKeepingFloor.rate_ge
+#print axioms StatsLab.StationKeepingFloor.band_eq
+#print axioms StatsLab.StationKeepingFloor.band_ge
+#print axioms StatsLab.StationKeepingFloor.error_fixed
+#print axioms StatsLab.StationKeepingFloor.measured_fixed
+#print axioms StatsLab.StationKeepingFloor.velocity_of_mode
+#print axioms StatsLab.StationKeepingOrbit.hasDerivAt_size
+#print axioms StatsLab.StationKeepingOrbit.size_period
+#print axioms StatsLab.StationKeepingOrbit.size_pos
+#print axioms StatsLab.StationKeepingOrbit.scaled_mode
+#print axioms StatsLab.StationKeepingOrbit.clock_total
+#print axioms StatsLab.StationKeepingOrbit.edge_unique
+#print axioms StatsLab.StationKeepingOrbit.hasDerivAt_slope_edge
+#print axioms StatsLab.StationKeepingOrbit.dual_ge
+#print axioms StatsLab.StationKeepingOrbit.universal
+#print axioms StatsLab.StationKeepingOrbit.envelope_ge
+#print axioms StatsLab.StationKeepingOrbit.envelope_least
+#print axioms StatsLab.StationKeepingOrbit.envelope_lag
+#print axioms StatsLab.StationKeepingOrbit.envelope_bounds
+#print axioms StatsLab.StationKeepingOrbit.defer
+#print axioms StatsLab.StationKeepingPareto.cost_slope
+#print axioms StatsLab.StationKeepingPareto.slope_mem
+#print axioms StatsLab.StationKeepingPareto.outside
+#print axioms StatsLab.StationKeepingPareto.band_cost
+#print axioms StatsLab.StationKeepingPareto.front
+#print axioms StatsLab.StationKeepingSpiral.exists_root
+#print axioms StatsLab.StationKeepingSpiral.radial_generator
+#print axioms StatsLab.StationKeepingSpiral.slope_le
+#print axioms StatsLab.StationKeepingSpiral.slope_edge
+#print axioms StatsLab.StationKeepingSpiral.outside_ge
+#print axioms StatsLab.StationKeepingCertificate.push_le
+#print axioms StatsLab.StationKeepingCertificate.floor_of_balance
+#print axioms StatsLab.StationKeepingCertificate.ceiling_of_balance
+#print axioms StatsLab.StationKeepingCertificate.long_run
+#print axioms StatsLab.StationKeepingCertificate.final_price
+#print axioms StatsLab.StationKeepingCertificate.bernstein_two
+#print axioms StatsLab.StationKeepingCertificate.bernstein_three
+#print axioms StatsLab.StationKeepingCertificate.interval_gain
+#print axioms StatsLab.StationKeepingCertificate.wait_same
+#print axioms StatsLab.StationKeepingCertificate.wait_error
+#print axioms StatsLab.StationKeepingCertificate.noise_convex
+#print axioms StatsLab.StationKeepingCertificate.two_modes
+#print axioms StatsLab.StationKeepingCertificate.two_modes_across
+#print axioms StatsLab.StationKeepingImpulse.continuous_dawson
+#print axioms StatsLab.StationKeepingImpulse.dawson_mono
+#print axioms StatsLab.StationKeepingImpulse.dawson_anti
+#print axioms StatsLab.StationKeepingImpulse.integral_nonpos_of
+#print axioms StatsLab.StationKeepingImpulse.level
+#print axioms StatsLab.StationKeepingImpulse.most_above
+#print axioms StatsLab.StationKeepingImpulse.window_least
+#print axioms StatsLab.StationKeepingImpulse.fixed_least
+#print axioms StatsLab.StationKeepingImpulse.trial_gain
+#print axioms StatsLab.StationKeepingImpulse.outer_gain
+#print axioms StatsLab.StationKeepingImpulse.share
+#print axioms StatsLab.StationKeepingFixes.mean_after_fix
+#print axioms StatsLab.StationKeepingFixes.floor_with_cost
+#print axioms StatsLab.StationKeepingFixes.floor
+#print axioms StatsLab.StationKeepingFixes.accuracy_floor
+#print axioms StatsLab.StationKeepingFixes.ceiling
+#print axioms StatsLab.StationKeepingFixes.beyond
+#print axioms StatsLab.StationKeepingFixes.rise_right
+#print axioms StatsLab.StationKeepingFixes.rise_left
+#print axioms StatsLab.StationKeepingFixes.size_is_not_enough
+#print axioms StatsLab.StationKeepingFixes.dual_step
+#print axioms StatsLab.StationKeepingFixes.dual_floor
+#print axioms StatsLab.StationKeepingFixes.centre_step
+#print axioms StatsLab.StationKeepingFixes.mean_size

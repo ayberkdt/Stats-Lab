@@ -1,0 +1,82 @@
+{
+ "days": 400.0,
+ "gap_km_by_turn": [
+  525.9118009134927,
+  224.59637456102064,
+  7.3512620149267605,
+  0.0455555879016174,
+  1.2509553926065564e-07,
+  7.275957614183426e-11
+ ],
+ "largest_move_from_the_halo_km": 7161.1324093067005,
+ "mean_growth_per_day": 0.4785206846532408,
+ "innovation_mm_s_per_root_day": 3.185912055841242,
+ "least": {
+  "1 h, 0.0 mm/s": 0.7416490257234283,
+  "24 h, 0.0 mm/s": 0.8512916672352376,
+  "24 h, 1.0 mm/s": 0.8519368894039219,
+  "24 h, 10.0 mm/s": 1.1037807113600862
+ },
+ "flights": [
+  {
+   "rule": "impulse rule and side part",
+   "value": 0.4,
+   "ships": 100,
+   "seed": 5,
+   "smallest_mm_s": 1.0,
+   "hours_between_chances": 24,
+   "lost": 0,
+   "fuel_m_s_year": 1.0063164724216498,
+   "standard_error": 0.010898664729953076,
+   "p95": 1.1703647096915282,
+   "rms_km": 3.3916397331244594,
+   "corrections_per_year": 232.12711764705884,
+   "local_linear_least_m_s_year": 0.8519368894039219
+  },
+  {
+   "rule": "impulse rule and side part",
+   "value": 0.8,
+   "ships": 100,
+   "seed": 5,
+   "smallest_mm_s": 1.0,
+   "hours_between_chances": 24,
+   "lost": 0,
+   "fuel_m_s_year": 1.1723580659493258,
+   "standard_error": 0.012579508773281112,
+   "p95": 1.3644246161304396,
+   "rms_km": 1.906972885570937,
+   "corrections_per_year": 232.2560294117647,
+   "local_linear_least_m_s_year": 0.8519368894039219
+  },
+  {
+   "rule": "linear quadratic",
+   "value": 10000.0,
+   "ships": 100,
+   "seed": 5,
+   "smallest_mm_s": 1.0,
+   "hours_between_chances": 24,
+   "lost": 0,
+   "fuel_m_s_year": 1.0944071726853184,
+   "standard_error": 0.011468371999526581,
+   "p95": 1.2864079694505028,
+   "rms_km": 2.293134648391156,
+   "corrections_per_year": 317.49893382352946,
+   "local_linear_least_m_s_year": 0.8519368894039219
+  },
+  {
+   "rule": "linear quadratic",
+   "value": 1000000.0,
+   "ships": 100,
+   "seed": 5,
+   "smallest_mm_s": 1.0,
+   "hours_between_chances": 24,
+   "lost": 0,
+   "fuel_m_s_year": 1.023169278787519,
+   "standard_error": 0.012223343469881976,
+   "p95": 1.223236078746577,
+   "rms_km": 7.029529903962724,
+   "corrections_per_year": 289.5787941176471,
+   "local_linear_least_m_s_year": 0.8519368894039219
+  }
+ ]
+}

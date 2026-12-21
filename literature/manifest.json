@@ -377,6 +377,31 @@
       "title": "A Study of the Motion and Aerodynamic Heating of Ballistic Missiles Entering the Earth's Atmosphere at High Supersonic Speeds",
       "year": 1958
     },
+    "REF-ALVAREZ-2018": {
+      "authors": "Luis H. R. Alvarez E",
+      "bibliographic_check": {
+        "checked_at": "2026-12-21",
+        "source": "export.arxiv.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 10007,
+      "copy": {
+        "found_by": "bibliography_arxiv",
+        "host": "arxiv.org",
+        "license": null,
+        "provider": "arXiv",
+        "url": "https://arxiv.org/pdf/1803.03464",
+        "version": "preprint"
+      },
+      "file": "pdf/alvarez-2018.pdf",
+      "identifiers": {
+        "arxiv": "1803.03464"
+      },
+      "kind": "article",
+      "open_access": null,
+      "title": "A class of solvable stationary singular stochastic control problems",
+      "year": 2018
+    },
     "REF-ALVAREZ-ESTEBAN-ETAL-2016": {
       "authors": "Pedro C. Álvarez-Esteban, Eustasio del Barrio, Juan A. Cuesta-Albertos, and Carlos Matrán",
       "bibliographic_check": {
@@ -2467,6 +2492,32 @@
       "title": "A Conditionally Heteroskedastic Time Series Model for Speculative Prices and Rates of Return",
       "year": 1987
     },
+    "REF-BOLLIMPALLI-2022": {
+      "authors": "D. A. Bollimpalli",
+      "bibliographic_check": {
+        "checked_at": "2026-12-21",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 9924,
+      "copy": {
+        "found_by": "bibliography_arxiv",
+        "host": "arxiv.org",
+        "license": null,
+        "provider": "arXiv",
+        "url": "https://arxiv.org/pdf/2207.14170",
+        "version": "preprint"
+      },
+      "file": "pdf/bollimpalli-2022.pdf",
+      "identifiers": {
+        "arxiv": "2207.14170",
+        "doi": "10.1093/mnras/stac2153"
+      },
+      "kind": "article",
+      "open_access": "hybrid",
+      "title": "Epicyclic frequencies of spheroidal stars with non-uniform density",
+      "year": 2022
+    },
     "REF-BONNEEL-ETAL-2015": {
       "authors": "Nicolas Bonneel, Julien Rabin, Gabriel Peyré, and Hanspeter Pfister",
       "bibliographic_check": {
@@ -2758,6 +2809,21 @@
       "title": "Algorithm 659: Implementing Sobol's Quasirandom Sequence Generator",
       "year": 1988
     },
+    "REF-BREAKWELL-1973": {
+      "authors": "John V. Breakwell",
+      "bibliographic_check": {
+        "checked_at": null,
+        "source": null,
+        "status": "unchecked"
+      },
+      "bibliography_line": 10024,
+      "identifiers": {
+        "url": "https://ntrs.nasa.gov/citations/19740009424"
+      },
+      "kind": "article",
+      "title": "Investigation of halo satellite orbit control",
+      "year": 1973
+    },
     "REF-BREDIES-KUNISCH-POCK-2010": {
       "authors": "Kristian Bredies, Karl Kunisch and Thomas Pock",
       "bibliographic_check": {
@@ -2908,6 +2974,21 @@
       "title": "An Approach to the Probability Distribution of Cusum Run Length",
       "year": 1972
     },
+    "REF-BROSCHART-2006": {
+      "authors": "Stephen B. Broschart",
+      "bibliographic_check": {
+        "checked_at": null,
+        "source": null,
+        "status": "unchecked"
+      },
+      "bibliography_line": 9953,
+      "identifiers": {
+        "url": "https://ccar.colorado.edu/scheeres/scheeres/assets/ThesesAbstracts/broschart_dissertation.pdf"
+      },
+      "kind": "book",
+      "title": "Close proximity spacecraft maneuvers near irregularly shaped small bodies: hovering, translation, and descent",
+      "year": 2006
+    },
     "REF-BROWN-1910": {
       "authors": "W. Brown",
       "bibliographic_check": {
@@ -2967,6 +3048,21 @@
       "open_access": "closed",
       "title": "Robust Tests for the Equality of Variances",
       "year": 1974
+    },
+    "REF-BROWN-PETERSEN-2014": {
+      "authors": "Jonathan M. Brown and Jeremy D. Petersen",
+      "bibliographic_check": {
+        "checked_at": null,
+        "source": null,
+        "status": "unchecked"
+      },
+      "bibliography_line": 10033,
+      "identifiers": {
+        "url": "https://ntrs.nasa.gov/citations/20140017813"
+      },
+      "kind": "article",
+      "title": "Applying dynamical systems theory to optimize libration point orbit stationkeeping maneuvers for WIND",
+      "year": 2014
     },
     "REF-BRUNTON-PROCTOR-KUTZ-2016": {
       "authors": "Steven L. Brunton, Joshua L. Proctor, and J. Nathan Kutz",
@@ -3676,6 +3772,22 @@
       "title": "An Introduction to Continuous Optimization for Imaging",
       "year": 2016
     },
+    "REF-CHAMMAS-LEONDES-1979": {
+      "authors": "A. B. Chammas and C. T. Leondes",
+      "bibliographic_check": {
+        "checked_at": "2026-12-21",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 9991,
+      "identifiers": {
+        "doi": "10.1080/00207177908922677"
+      },
+      "kind": "article",
+      "open_access": "closed",
+      "title": "Pole assignment by piecewise constant output feedback",
+      "year": 1979
+    },
     "REF-CHAN-1988": {
       "authors": "Tony F. Chan",
       "bibliographic_check": {
@@ -4076,6 +4188,31 @@
       "open_access": "closed",
       "title": "Markov Chain Monte Carlo Using an Approximation",
       "year": 2005
+    },
+    "REF-CHRISTIAN-2019": {
+      "authors": "John A. Christian",
+      "bibliographic_check": {
+        "checked_at": "2026-12-21",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 9999,
+      "copy": {
+        "found_by": "semantic_scholar",
+        "host": "www.mdpi.com",
+        "license": "CCBY",
+        "provider": "www.mdpi.com",
+        "url": "https://www.mdpi.com/1424-8220/19/19/4064/pdf?version=1569215277",
+        "version": "gold"
+      },
+      "file": "pdf/christian-2019.pdf",
+      "identifiers": {
+        "doi": "10.3390/s19194064"
+      },
+      "kind": "article",
+      "open_access": "gold",
+      "title": "StarNAV: Autonomous optical navigation of a spacecraft by the relativistic perturbation of starlight",
+      "year": 2019
     },
     "REF-CHRISTIANSEN-1993": {
       "authors": "Eric L. Christiansen",
@@ -4880,6 +5017,31 @@
       "kind": "book",
       "title": "The Dependability of Behavioral Measurements: Theory of Generalizability for Scores and Profiles",
       "year": 1972
+    },
+    "REF-CROS-ETAL-2023": {
+      "authors": "Colin Cros, Pierre-Olivier Amblard, Christophe Prieur and Jean-François Da Rocha",
+      "bibliographic_check": {
+        "checked_at": "2026-12-21",
+        "source": "export.arxiv.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 9905,
+      "copy": {
+        "found_by": "bibliography_arxiv",
+        "host": "arxiv.org",
+        "license": null,
+        "provider": "arXiv",
+        "url": "https://arxiv.org/pdf/2307.14741",
+        "version": "preprint"
+      },
+      "file": "pdf/cros-etal-2023.pdf",
+      "identifiers": {
+        "arxiv": "2307.14741"
+      },
+      "kind": "article",
+      "open_access": null,
+      "title": "Optimality of split covariance intersection fusion",
+      "year": 2023
     },
     "REF-CROW-1974": {
       "authors": "Larry H. Crow",
@@ -6569,6 +6731,22 @@
       "title": "Autoregressive Conditional Heteroscedasticity with Estimates of the Variance of United Kingdom Inflation",
       "year": 1982
     },
+    "REF-ESA-CDM-2021": {
+      "authors": "Thomas Uriot, Dario Izzo, Jose Martinez-Heras, Francesca Letizia, Jan Siminski and Klaus Merz",
+      "bibliographic_check": {
+        "checked_at": "2026-12-21",
+        "source": "api.datacite.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 9962,
+      "identifiers": {
+        "doi": "10.5281/zenodo.4463683"
+      },
+      "kind": "book",
+      "open_access": null,
+      "title": "Collision Avoidance Challenge dataset",
+      "year": 2021
+    },
     "REF-ESARY-PROSCHAN-1963": {
       "authors": "J. D. Esary and F. Proschan",
       "bibliographic_check": {
@@ -6730,6 +6908,21 @@
       "title": "Variable Selection via Nonconcave Penalized Likelihood and its Oracle Properties",
       "year": 2001
     },
+    "REF-FARQUHAR-1968": {
+      "authors": "Robert W. Farquhar",
+      "bibliographic_check": {
+        "checked_at": null,
+        "source": null,
+        "status": "unchecked"
+      },
+      "bibliography_line": 10016,
+      "identifiers": {
+        "url": "https://ntrs.nasa.gov/citations/19680021946"
+      },
+      "kind": "article",
+      "title": "The control and use of libration-point satellites",
+      "year": 1968
+    },
     "REF-FARRENKOPF-1978": {
       "authors": "R. L. Farrenkopf (as commonly cited; the Crossref record lists no author)",
       "bibliographic_check": {
@@ -6745,6 +6938,23 @@
       "open_access": "closed",
       "title": "Analytic Steady-State Accuracy Solutions for Two Common Spacecraft Attitude Estimators",
       "year": 1978
+    },
+    "REF-FARRES-ETAL-2022": {
+      "authors": "Ariadna Farrés, Chen Gao, Josep J. Masdemont, Gerard Gómez, David C. Folta, and Cassandra Webster",
+      "bibliographic_check": {
+        "checked_at": "2026-12-21",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 10033,
+      "identifiers": {
+        "doi": "10.2514/1.G006014",
+        "url": "https://ntrs.nasa.gov/citations/20220005226"
+      },
+      "kind": "article",
+      "open_access": null,
+      "title": "Geometrical analysis of station-keeping strategies about libration point orbits",
+      "year": 2022
     },
     "REF-FASEL-ETAL-2022": {
       "authors": "Urban Fasel, J. Nathan Kutz, Bingni W. Brunton, and Steven L. Brunton",
@@ -6786,6 +6996,31 @@
       "kind": "book",
       "title": "Theory of Optimal Experiments",
       "year": 1972
+    },
+    "REF-FERRARA-ETAL-2025": {
+      "authors": "Francesca Ferrara, Lander W. Schillinger Arana, Florian Dörfler and Sarah H. Q. Li",
+      "bibliographic_check": {
+        "checked_at": "2026-12-21",
+        "source": "export.arxiv.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 9933,
+      "copy": {
+        "found_by": "bibliography_arxiv",
+        "host": "arxiv.org",
+        "license": null,
+        "provider": "arXiv",
+        "url": "https://arxiv.org/pdf/2508.05876",
+        "version": "preprint"
+      },
+      "file": "pdf/ferrara-etal-2025.pdf",
+      "identifiers": {
+        "arxiv": "2508.05876"
+      },
+      "kind": "article",
+      "open_access": null,
+      "title": "A Markov decision process framework for early maneuver decisions in satellite collision avoidance",
+      "year": 2025
     },
     "REF-FERRO-2014": {
       "authors": "Christopher A. T. Ferro",
@@ -7136,6 +7371,22 @@
       "open_access": "closed",
       "title": "Note on an Exact Treatment of Contingency, Goodness of Fit and Other Problems of Significance",
       "year": 1951
+    },
+    "REF-FREITAS-LANCASTER-1999": {
+      "authors": "Pedro Freitas and Peter Lancaster",
+      "bibliographic_check": {
+        "checked_at": "2026-12-21",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 9982,
+      "identifiers": {
+        "doi": "10.1137/S0895479897331850"
+      },
+      "kind": "article",
+      "open_access": "closed",
+      "title": "On the optimal value of the spectral abscissa for a system of linear oscillators",
+      "year": 1999
     },
     "REF-FRIEDMAN-1937": {
       "authors": "Milton Friedman",
@@ -8971,6 +9222,31 @@
       "title": "The Use of the L-Curve in the Regularization of Discrete Ill-Posed Problems",
       "year": 1993
     },
+    "REF-HAO-2026": {
+      "authors": "Zeping Hao",
+      "bibliographic_check": {
+        "checked_at": "2026-12-21",
+        "source": "export.arxiv.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 9981,
+      "copy": {
+        "found_by": "bibliography_arxiv",
+        "host": "arxiv.org",
+        "license": null,
+        "provider": "arXiv",
+        "url": "https://arxiv.org/pdf/2612.08600",
+        "version": "preprint"
+      },
+      "file": "pdf/hao-2026.pdf",
+      "identifiers": {
+        "arxiv": "2612.08600"
+      },
+      "kind": "article",
+      "open_access": null,
+      "title": "A two-trace criterion for gyroscopic stabilization: orthogonal compression and uniform decay margins",
+      "year": 2026
+    },
     "REF-HARRIS-1978": {
       "authors": "F. J. Harris",
       "bibliographic_check": {
@@ -10477,6 +10753,32 @@
       "kind": "book",
       "title": "IERS Bulletin A",
       "year": 2026
+    },
+    "REF-IGATA-2025": {
+      "authors": "Takahisa Igata",
+      "bibliographic_check": {
+        "checked_at": "2026-12-21",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 9914,
+      "copy": {
+        "found_by": "bibliography_arxiv",
+        "host": "arxiv.org",
+        "license": null,
+        "provider": "arXiv",
+        "url": "https://arxiv.org/pdf/2503.13334",
+        "version": "preprint"
+      },
+      "file": "pdf/igata-2025.pdf",
+      "identifiers": {
+        "arxiv": "2503.13334",
+        "doi": "10.1093/mnras/staf844"
+      },
+      "kind": "article",
+      "open_access": "gold",
+      "title": "Extended mass and spheroidal deformation effects on epicyclic frequencies and periapsis shift in quasi-circular orbits",
+      "year": 2025
     },
     "REF-IGLESIAS-2016": {
       "authors": "Marco A. Iglesias",
@@ -12681,6 +12983,31 @@
       "title": "Cross-Entropy-Based Adaptive Importance Sampling Using Gaussian Mixture",
       "year": 2013
     },
+    "REF-KURTZ-STOCKBRIDGE-2017": {
+      "authors": "Thomas G. Kurtz and Richard H. Stockbridge",
+      "bibliographic_check": {
+        "checked_at": "2026-12-21",
+        "source": "export.arxiv.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 10016,
+      "copy": {
+        "found_by": "bibliography_arxiv",
+        "host": "arxiv.org",
+        "license": null,
+        "provider": "arXiv",
+        "url": "https://arxiv.org/pdf/1707.09209",
+        "version": "preprint"
+      },
+      "file": "pdf/kurtz-stockbridge-2017.pdf",
+      "identifiers": {
+        "arxiv": "1707.09209"
+      },
+      "kind": "article",
+      "open_access": null,
+      "title": "Linear programming formulations of singular stochastic control problems: time-homogeneous problems",
+      "year": 2017
+    },
     "REF-KUZNETSOVA-ETAL-2017": {
       "authors": "Alexandra Kuznetsova, Per B. Brockhoff, and Rune H. B. Christensen",
       "bibliographic_check": {
@@ -12957,6 +13284,21 @@
       "open_access": "green",
       "title": "LAPACK Users' Guide",
       "year": 1999
+    },
+    "REF-LAURETTA-ETAL-2019": {
+      "authors": "D. S. Lauretta et al",
+      "bibliographic_check": {
+        "checked_at": null,
+        "source": null,
+        "status": "unchecked"
+      },
+      "bibliography_line": 9888,
+      "identifiers": {
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6557581/"
+      },
+      "kind": "article",
+      "title": "The unexpected surface of asteroid (101955) Bennu",
+      "year": 2019
     },
     "REF-LAURIE-1997": {
       "authors": "Dirk P. Laurie",
@@ -18875,6 +19217,22 @@
       "title": "Smoothing by Spline Functions",
       "year": 1967
     },
+    "REF-RENAULT-SCHEERES-2002": {
+      "authors": "C. A. Renault and D. J. Scheeres",
+      "bibliographic_check": {
+        "checked_at": "2026-12-21",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 9865,
+      "identifiers": {
+        "doi": "10.2514/2.5110"
+      },
+      "kind": "article",
+      "open_access": "closed",
+      "title": "Optimal placement of statistical maneuvers in an unstable orbital environment",
+      "year": 2002
+    },
     "REF-REZENDE-MOHAMED-2015": {
       "authors": "Danilo Jimenez Rezende and Shakir Mohamed",
       "bibliographic_check": {
@@ -20007,6 +20365,21 @@
       "title": "Accuracy of the discrete Fourier transform and the fast Fourier transform",
       "year": 1996
     },
+    "REF-SCHEERES-ETAL-2019-BENNU": {
+      "authors": "D. J. Scheeres et al",
+      "bibliographic_check": {
+        "checked_at": null,
+        "source": null,
+        "status": "unchecked"
+      },
+      "bibliography_line": 9880,
+      "identifiers": {
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7323631/"
+      },
+      "kind": "article",
+      "title": "The dynamic geophysical environment of (101955) Bennu based on OSIRIS-REx measurements",
+      "year": 2019
+    },
     "REF-SCHEFFE-1958": {
       "authors": "H. Scheffe",
       "bibliographic_check": {
@@ -20666,6 +21039,22 @@
       "open_access": "closed",
       "title": "An Algorithm for Optimal Designs on a Design Space",
       "year": 1978
+    },
+    "REF-SIMO-ETAL-1987": {
+      "authors": "C. Simó, G. Gómez, J. Llibre, R. Martínez, and J. Rodríguez",
+      "bibliographic_check": {
+        "checked_at": "2026-12-21",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 10025,
+      "identifiers": {
+        "doi": "10.1016/0094-5765(87)90175-5"
+      },
+      "kind": "article",
+      "open_access": "closed",
+      "title": "On the optimal station keeping control of halo orbits",
+      "year": 1987
     },
     "REF-SIMON-2006": {
       "authors": "Dan Simon",
@@ -22219,6 +22608,22 @@
       "title": "Exploratory Data Analysis",
       "year": 1977
     },
+    "REF-UDWADIA-2020": {
+      "authors": "Firdaus E. Udwadia",
+      "bibliographic_check": {
+        "checked_at": "2026-12-21",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 9971,
+      "identifiers": {
+        "doi": "10.2514/1.J059434"
+      },
+      "kind": "article",
+      "open_access": null,
+      "title": "Exponential stability of gyroscopically stabilized multi-degree-of-freedom unstable potential systems using linear damping",
+      "year": 2020
+    },
     "REF-UNCERTIS-API": {
       "authors": "Probability and Statistics Library",
       "bibliographic_check": {
@@ -23173,6 +23578,32 @@
       "title": "Anytime-valid t-tests and confidence sequences for Gaussian means with unknown variance",
       "year": 2024
     },
+    "REF-WANG-XU-2015": {
+      "authors": "Yue Wang and Shijie Xu",
+      "bibliographic_check": {
+        "checked_at": "2026-12-21",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 9943,
+      "copy": {
+        "found_by": "bibliography_arxiv",
+        "host": "arxiv.org",
+        "license": null,
+        "provider": "arXiv",
+        "url": "https://arxiv.org/pdf/1408.5557",
+        "version": "preprint"
+      },
+      "file": "pdf/wang-xu-2015.pdf",
+      "identifiers": {
+        "arxiv": "1408.5557",
+        "doi": "10.1016/j.actaastro.2015.09.006"
+      },
+      "kind": "article",
+      "open_access": "closed",
+      "title": "Body-fixed orbit-attitude hovering control over an asteroid using non-canonical Hamiltonian structure",
+      "year": 2015
+    },
     "REF-WASSERMAN-2004": {
       "authors": "Larry Wasserman",
       "bibliographic_check": {
@@ -24065,6 +24496,22 @@
       "kind": "article",
       "title": "Normal Tolerance Interval Procedures in the tolerance Package",
       "year": 2016
+    },
+    "REF-ZANETTI-DEMARS-BISHOP-2010": {
+      "authors": "Renato Zanetti, Kyle J. DeMars and Robert H. Bishop",
+      "bibliographic_check": {
+        "checked_at": "2026-12-21",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 9895,
+      "identifiers": {
+        "doi": "10.2514/1.50596"
+      },
+      "kind": "article",
+      "open_access": "closed",
+      "title": "Underweighting nonlinear measurements",
+      "year": 2010
     },
     "REF-ZANETTI-ETAL-PREPRINT": {
       "authors": "Renato Zanetti, Kyle J. DeMars, Derek Tuggle, Kristen Michaelson, and Maaninee Gupta",

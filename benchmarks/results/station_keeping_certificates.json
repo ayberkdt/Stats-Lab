@@ -1,0 +1,225 @@
+{
+ "scaled": [
+  {
+   "period_efolds": 0.25,
+   "quick_floor": 0.6160939895469701,
+   "quick_ceiling": 0.6786162206286938,
+   "least": 0.6533654741697028,
+   "floor": 0.6513502627428691,
+   "ceiling": 0.6549406944781783,
+   "gap": 0.005512290300137002
+  },
+  {
+   "period_efolds": 0.5,
+   "quick_floor": 0.6160939895470436,
+   "quick_ceiling": 0.7329591731748634,
+   "least": 0.6887136469980172,
+   "floor": 0.6853408186182489,
+   "ceiling": 0.6908441393391777,
+   "gap": 0.008030049533638284
+  },
+  {
+   "period_efolds": 1.0,
+   "quick_floor": 0.6287071460275429,
+   "quick_ceiling": 0.828753918672723,
+   "least": 0.7548358765233362,
+   "floor": 0.7497499673073893,
+   "ceiling": 0.7594798735225912,
+   "gap": 0.012977534697527604
+  },
+  {
+   "period_efolds": 2.0,
+   "quick_floor": 0.7263145678384865,
+   "quick_ceiling": 0.9748910594082146,
+   "least": 0.8791897068645558,
+   "floor": 0.8696196090898789,
+   "ceiling": 0.8887511389692787,
+   "gap": 0.02199988325863811
+  },
+  {
+   "period_efolds": 6.0,
+   "quick_floor": 0.9356219997423457,
+   "quick_ceiling": 1.066919113285257,
+   "least": 1.0474843187224794,
+   "floor": 1.0338811974036772,
+   "ceiling": 1.0583808589952088,
+   "gap": 0.023696786103718726
+  },
+  {
+   "period_efolds": 12.0,
+   "quick_floor": 0.9998933191462216,
+   "quick_ceiling": 1.0670374815933221,
+   "least": 1.0668733257419412,
+   "floor": 1.049529704064157,
+   "ceiling": 1.0797651354385893,
+   "gap": 0.028808552304284474
+  }
+ ],
+ "orbits": [
+  {
+   "orbit": "Earth-Moon L2, near the Moon",
+   "corrections": "free",
+   "spread": 0.0,
+   "quick_floor": 0.09434213765191825,
+   "quick_ceiling": 0.13754443249216108,
+   "least": 0.11837458899499476,
+   "floor": 0.11705701435925459,
+   "ceiling": 0.11982940435784276,
+   "gap": 0.02368409969931018
+  },
+  {
+   "orbit": "Earth-Moon L2, near the Moon",
+   "corrections": "neutral",
+   "spread": 0.0,
+   "quick_floor": 0.2567734549602365,
+   "quick_ceiling": 0.2955236780784543,
+   "least": 0.2847749275087844,
+   "floor": 0.28349257389771404,
+   "ceiling": 0.28580808197634816,
+   "gap": 0.008167790947037457
+  },
+  {
+   "orbit": "Earth-Moon L2 halo",
+   "corrections": "free",
+   "spread": 0.0,
+   "quick_floor": 0.7476335920326623,
+   "quick_ceiling": 0.7511077787650341,
+   "least": 0.7533508855240348,
+   "floor": 0.749133220658654,
+   "ceiling": 0.7527665584226609,
+   "gap": 0.004850055589328273
+  },
+  {
+   "orbit": "Earth-Moon L2 halo",
+   "corrections": "neutral",
+   "spread": 0.0,
+   "quick_floor": 0.900095036172736,
+   "quick_ceiling": 1.0436640069493759,
+   "least": 1.0030290368629589,
+   "floor": 0.9818641097209344,
+   "ceiling": 1.021808954105977,
+   "gap": 0.04068266065494108
+  },
+  {
+   "orbit": "Earth-Moon L1 halo",
+   "corrections": "free",
+   "spread": 0.0,
+   "quick_floor": 1.1040019580530702,
+   "quick_ceiling": 1.1083179718753622,
+   "least": 1.1120279816713994,
+   "floor": 1.1059181347926226,
+   "ceiling": 1.1125363217509192,
+   "gap": 0.0059843371313714755
+  },
+  {
+   "orbit": "Earth-Moon L1 halo",
+   "corrections": "neutral",
+   "spread": 0.0,
+   "quick_floor": 1.2272994923364051,
+   "quick_ceiling": 1.3061400979011086,
+   "least": 1.301186639476201,
+   "floor": 1.2849879584067518,
+   "ceiling": 1.3119312313742613,
+   "gap": 0.020967724087403994
+  },
+  {
+   "orbit": "Earth-Moon L1, in the plane",
+   "corrections": "free",
+   "spread": 0.0,
+   "quick_floor": 1.12144748015019,
+   "quick_ceiling": 1.1257940928160048,
+   "least": 1.1296041251608613,
+   "floor": 1.123370280957455,
+   "ceiling": 1.1300448794884725,
+   "gap": 0.005941583682745
+  },
+  {
+   "orbit": "Earth-Moon L1, in the plane",
+   "corrections": "neutral",
+   "spread": 0.0,
+   "quick_floor": 1.272768233703838,
+   "quick_ceiling": 1.4334347620336945,
+   "least": 1.3893981856303654,
+   "floor": 1.3598032544807979,
+   "ceiling": 1.4122260504594593,
+   "gap": 0.03855175063445304
+  },
+  {
+   "orbit": "Sun-Earth L2 halo",
+   "corrections": "free",
+   "spread": 0.0,
+   "quick_floor": 0.12112631217748687,
+   "quick_ceiling": 0.12227766770100196,
+   "least": 0.12263611477585647,
+   "floor": 0.12193098085833919,
+   "ceiling": 0.12298694530345512,
+   "gap": 0.008660345694608829
+  },
+  {
+   "orbit": "Sun-Earth L2 halo",
+   "corrections": "neutral",
+   "spread": 0.0,
+   "quick_floor": 0.13731388457144744,
+   "quick_ceiling": 0.14544478894767549,
+   "least": 0.14517710360066402,
+   "floor": 0.1436251015915019,
+   "ceiling": 0.14624658629490053,
+   "gap": 0.018252273971263167
+  },
+  {
+   "orbit": "Sun-Earth L1 halo",
+   "corrections": "free",
+   "spread": 0.0,
+   "quick_floor": 0.1253634242914099,
+   "quick_ceiling": 0.12621889112254084,
+   "least": 0.12661943037866671,
+   "floor": 0.1259028237406233,
+   "ceiling": 0.1268581502321003,
+   "gap": 0.007587808304006627
+  },
+  {
+   "orbit": "Sun-Earth L1 halo",
+   "corrections": "neutral",
+   "spread": 0.0,
+   "quick_floor": 0.14535388469547889,
+   "quick_ceiling": 0.16440123489628478,
+   "least": 0.159507808043614,
+   "floor": 0.15640916863747958,
+   "ceiling": 0.16199183668549577,
+   "gap": 0.035692716076993536
+  },
+  {
+   "orbit": "Earth-Moon L2 halo",
+   "corrections": "neutral",
+   "spread": 1e-06,
+   "quick_floor": 0.900095036172736,
+   "quick_ceiling": 1.0436640069493759,
+   "least": 1.0030290369657247,
+   "floor": 0.9818602072462203,
+   "ceiling": 1.021812217523365,
+   "gap": 0.0406901206325454
+  },
+  {
+   "orbit": "Earth-Moon L2 halo",
+   "corrections": "neutral",
+   "spread": 0.0001,
+   "quick_floor": 0.900095036172736,
+   "quick_ceiling": 1.0436640069493759,
+   "least": 1.0030290567233373,
+   "floor": 0.9815221411577644,
+   "ceiling": 1.0221346264014413,
+   "gap": 0.041377044429962595
+  },
+  {
+   "orbit": "Earth-Moon L2 halo",
+   "corrections": "neutral",
+   "spread": 0.001,
+   "quick_floor": 0.900095036172736,
+   "quick_ceiling": 1.0436640069493759,
+   "least": 1.003030141443074,
+   "floor": 0.9782377430685976,
+   "ceiling": 1.0250810883782275,
+   "gap": 0.047885440570600624
+  }
+ ]
+}

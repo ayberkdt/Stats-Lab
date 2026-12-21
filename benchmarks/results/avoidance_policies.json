@@ -1,0 +1,206 @@
+{
+  "scenarios": 1000,
+  "residual_risk_fraction": 0.01,
+  "largest_risk_mismatch": 0.012656102751733456,
+  "no_execution_error": {
+    "best_single / fixed_24h": {
+      "mean_ratio_and_95_percent_interval": [
+        0.5525,
+        0.5358,
+        0.5698
+      ],
+      "geometric_mean_ratio_and_95_percent_interval": [
+        0.4773,
+        0.4606,
+        0.4945
+      ],
+      "quantiles_5_50_95": [
+        0.1646,
+        0.4598,
+        1.0
+      ],
+      "share_of_scenarios_costlier": 0.0
+    },
+    "always_restore / fixed_24h": {
+      "mean_ratio_and_95_percent_interval": [
+        2.3297,
+        2.225,
+        2.4342
+      ],
+      "geometric_mean_ratio_and_95_percent_interval": [
+        1.9125,
+        1.8436,
+        1.9862
+      ],
+      "quantiles_5_50_95": [
+        0.8932,
+        1.6161,
+        6.7077
+      ],
+      "share_of_scenarios_costlier": 0.925
+    },
+    "adaptive / fixed_24h": {
+      "mean_ratio_and_95_percent_interval": [
+        0.444,
+        0.4333,
+        0.4551
+      ],
+      "geometric_mean_ratio_and_95_percent_interval": [
+        0.4041,
+        0.3928,
+        0.4155
+      ],
+      "quantiles_5_50_95": [
+        0.1642,
+        0.4003,
+        0.73
+      ],
+      "share_of_scenarios_costlier": 0.0
+    },
+    "always_restore / best_single": {
+      "mean_ratio_and_95_percent_interval": [
+        7.5584,
+        6.7594,
+        8.4591
+      ],
+      "geometric_mean_ratio_and_95_percent_interval": [
+        4.0072,
+        3.7659,
+        4.2716
+      ],
+      "quantiles_5_50_95": [
+        0.9255,
+        3.4835,
+        24.3988
+      ],
+      "share_of_scenarios_costlier": 0.928
+    },
+    "adaptive / best_single": {
+      "mean_ratio_and_95_percent_interval": [
+        0.8535,
+        0.8468,
+        0.8601
+      ],
+      "geometric_mean_ratio_and_95_percent_interval": [
+        0.8465,
+        0.8398,
+        0.8534
+      ],
+      "quantiles_5_50_95": [
+        0.6944,
+        0.8584,
+        1.0
+      ],
+      "share_of_scenarios_costlier": 0.051
+    },
+    "median_sigmas": {
+      "fixed_24h": 3.369,
+      "best_single": 3.37,
+      "always_restore": 1.893,
+      "adaptive": 3.277
+    }
+  },
+  "execution_error_5_percent": {
+    "best_single / fixed_24h": {
+      "mean_ratio_and_95_percent_interval": [
+        0.5525,
+        0.5355,
+        0.5698
+      ],
+      "geometric_mean_ratio_and_95_percent_interval": [
+        0.4773,
+        0.4608,
+        0.4949
+      ],
+      "quantiles_5_50_95": [
+        0.1646,
+        0.4598,
+        1.0
+      ],
+      "share_of_scenarios_costlier": 0.0
+    },
+    "always_restore / fixed_24h": {
+      "mean_ratio_and_95_percent_interval": [
+        2.3119,
+        2.2044,
+        2.4177
+      ],
+      "geometric_mean_ratio_and_95_percent_interval": [
+        1.898,
+        1.8309,
+        1.9717
+      ],
+      "quantiles_5_50_95": [
+        0.8865,
+        1.6039,
+        6.6555
+      ],
+      "share_of_scenarios_costlier": 0.924
+    },
+    "adaptive / fixed_24h": {
+      "mean_ratio_and_95_percent_interval": [
+        0.4413,
+        0.4306,
+        0.452
+      ],
+      "geometric_mean_ratio_and_95_percent_interval": [
+        0.402,
+        0.3909,
+        0.4142
+      ],
+      "quantiles_5_50_95": [
+        0.1641,
+        0.3979,
+        0.7241
+      ],
+      "share_of_scenarios_costlier": 0.0
+    },
+    "always_restore / best_single": {
+      "mean_ratio_and_95_percent_interval": [
+        7.5006,
+        6.701,
+        8.3725
+      ],
+      "geometric_mean_ratio_and_95_percent_interval": [
+        3.9769,
+        3.7393,
+        4.2355
+      ],
+      "quantiles_5_50_95": [
+        0.9186,
+        3.4575,
+        24.2103
+      ],
+      "share_of_scenarios_costlier": 0.928
+    },
+    "adaptive / best_single": {
+      "mean_ratio_and_95_percent_interval": [
+        0.8494,
+        0.8427,
+        0.8562
+      ],
+      "geometric_mean_ratio_and_95_percent_interval": [
+        0.8422,
+        0.8354,
+        0.8491
+      ],
+      "quantiles_5_50_95": [
+        0.6888,
+        0.8537,
+        1.0
+      ],
+      "share_of_scenarios_costlier": 0.03
+    },
+    "median_sigmas": {
+      "fixed_24h": 3.383,
+      "best_single": 3.385,
+      "always_restore": 1.893,
+      "adaptive": 3.283
+    }
+  },
+  "paired_change_by_execution_error: adaptive / best_single": [
+    -0.0041,
+    -0.0042,
+    -0.004
+  ]
+}

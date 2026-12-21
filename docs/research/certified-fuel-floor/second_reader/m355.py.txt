@@ -1,0 +1,10 @@
+import numpy as np
+import station_keeping_bounds as study
+import station_keeping_hours as H
+name="Earth-Moon L2 halo"
+(ratio,*scale),*_=study.ORBITS[name]; start,period=study.closed(name)
+for hours,const in ((1.0,False),(1.0022,False),(1.0022,True)):
+    n0=round(period*scale[2]*24/hours); real=period*scale[2]*24/n0
+    pu=1e-7/np.sqrt(real) if const else 1e-7
+    o=H.build(ratio,tuple(scale),start,period,hours,(1.0,0.01,pu))
+    print("n",o["n"],"real h",real,"const0.36" if const else "scaled", "least fuel",H.least_fuel(o)["fuel"],flush=True)

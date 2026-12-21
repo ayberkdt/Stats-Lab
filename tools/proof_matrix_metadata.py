@@ -193,6 +193,43 @@ COAST = _c(ASCENT, "coast_arc")
 SMA_GRADIENT = _c(
     SRC + "engineering/aerospace/orbit_uncertainty.py", "semi_major_axis_gradient"
 )
+REMAINDER = SRC + "inverse/filtering/remainder_robust.py"
+ROBUST_GAIN = _c(REMAINDER, "remainder_robust_gain")
+ROBUST_UPDATE = _c(REMAINDER, "remainder_robust_update")
+AVOID = SRC + "engineering/aerospace/avoidance_timing.py"
+AVOID_CORRECTION = _c(AVOID, "avoidance_correction")
+AVOID_TIME = _c(AVOID, "avoidance_decision_time")
+HOVER = SRC + "engineering/aerospace/hover_gain.py"
+HOVER_BUDGET = _c(HOVER, "hover_gain_budget")
+HOVER_FEEDBACK = _c(HOVER, "hover_feedback")
+SKBOUND = SRC + "engineering/aerospace/station_keeping_bounds.py"
+SKBOUND_ORBIT = _c(SKBOUND, "orbit_correction_bounds")
+SKBOUND_ACCURACY = _c(SKBOUND, "accurate_correction_rate")
+SKBOUND_SPIRAL = _c(SKBOUND, "spiral_correction_rate")
+SKCERT = SRC + "engineering/aerospace/station_keeping_certificate.py"
+SKCERT_FLOOR = _c(SKCERT, "certified_fuel_floor")
+SKCERT_FINITE = _c(SKCERT, "finite_time_fuel_floor")
+SKIMP_RULE = _c(
+    SRC + "engineering/aerospace/station_keeping_impulses.py",
+    "limited_correction_rate",
+)
+SKFLOOR = SRC + "engineering/aerospace/station_keeping_floor.py"
+SKFLOOR_ERROR = _c(SKFLOOR, "unstable_deviation_error")
+SKFLOOR_RATE = _c(SKFLOOR, "least_correction_rate")
+VTARGET = SRC + "engineering/aerospace/velocity_targeting.py"
+VTARGET_RULE = _c(VTARGET, "velocity_only_correction")
+VTARGET_ERROR = _c(VTARGET, "velocity_only_hold_error")
+VHOLD = SRC + "engineering/aerospace/velocity_hold.py"
+VHOLD_LIMIT = _c(VHOLD, "velocity_hold_limit")
+VHOLD_FEEDBACK = _c(VHOLD, "velocity_hold_feedback")
+VHOLD_POSITION = _c(VHOLD, "one_axis_position_gain")
+RELEQ = SRC + "engineering/aerospace/relative_equilibria.py"
+EQUILIBRIUM_MODES = _c(RELEQ, "rotating_equilibrium_modes")
+FREQUENCY_SUM = _c(RELEQ, "frequency_square_sum")
+CORR = SRC + "engineering/aerospace/correction_timing.py"
+CORRECTION_RATE = _c(CORR, "correction_rate")
+OPTIMAL_INTERVAL = _c(CORR, "optimal_correction_interval")
+FILTERED_RATE = _c(CORR, "filtered_correction_rate")
 INERTIA = SRC + "inverse/identification/inertia.py"
 SIMULATE_RATES = _c(INERTIA, "simulate_rates")
 ENTRY = SRC + "engineering/aerospace/entry.py"
@@ -378,6 +415,155 @@ T_ELEMENTS_CIRCULAR = _c(
 )
 T_ELEMENTS_UNBOUND = _c(
     T + "test_aerospace_ascent.py", "OrbitTests.test_unbound_and_degenerate_states"
+)
+T_ROBUST_GRID = _c(
+    T + "test_filtering_remainder_robust.py",
+    "GainTests.test_no_gain_on_a_grid_is_better",
+)
+T_ROBUST_ADVERSARY = _c(
+    T + "test_filtering_remainder_robust.py",
+    "UpdateTests.test_bound_holds_in_every_direction_for_adversarial_remainders",
+)
+T_AVOID_MC = _c(
+    T + "test_aerospace_avoidance_timing.py",
+    "ExpectedCorrectionTests.test_monte_carlo_of_a_uniform_miss_distance",
+)
+T_AVOID_GRID = _c(
+    T + "test_aerospace_avoidance_timing.py",
+    "DecisionTimeTests.test_no_time_on_a_grid_costs_less",
+)
+T_AVOID_WRONG = _c(
+    T + "test_aerospace_avoidance_timing.py",
+    "DecisionTimeTests.test_wrong_time_costs_the_stated_factor",
+)
+T_HOVER_RANDOM = _c(
+    T + "test_aerospace_hover_gain.py",
+    "BudgetTests.test_no_random_dissipative_feedback_beats_the_budget",
+)
+T_HOVER_TRACE = _c(
+    T + "test_aerospace_hover_gain.py",
+    "FeedbackTests.test_trace_equals_the_budget_for_every_field",
+)
+T_HOVER_DAMPING = _c(
+    T + "test_aerospace_hover_gain.py",
+    "BudgetTests.test_damping_alone_never_holds_a_vacuum_point",
+)
+T_SKBOUND_SCALE = _c(
+    T + "test_aerospace_station_keeping_bounds.py",
+    "OrbitBoundsTests.test_a_scaled_deviation_changes_nothing",
+)
+T_SKBOUND_LEAST = _c(
+    T + "test_aerospace_station_keeping_bounds.py",
+    "OrbitBoundsTests.test_bounds_hold_the_least_cost_of_an_obstacle_problem",
+)
+T_SKBOUND_SHORT = _c(
+    T + "test_aerospace_station_keeping_bounds.py",
+    "OrbitBoundsTests.test_short_period_needs_the_largest_response_only",
+)
+T_SKBOUND_ACCURACY = _c(
+    T + "test_aerospace_station_keeping_bounds.py",
+    "AccuracyTests.test_no_other_rule_is_better",
+)
+T_SKBOUND_SPIRAL = _c(
+    T + "test_aerospace_station_keeping_bounds.py",
+    "SpiralTests.test_certificate",
+)
+SKFIX_CHECKED = _c("benchmarks/station_keeping_periodic_impulses.py", "checked")
+SKFIX_CHECK = _c("benchmarks/station_keeping_verified_orbit.py", "check")
+SKFIX_FLOOR = _c("benchmarks/station_keeping_frontier.py", "Floor.step")
+SKFIX_ACROSS = _c("benchmarks/station_keeping_fair.py", "rule")
+T_SKFIX = T + "test_station_keeping_fixes.py"
+T_SKFIX_FLIGHT = _c(T_SKFIX, "test_floor_recursion_and_flight_agree")
+T_SKFIX_TWO = _c(T_SKFIX, "test_two_recursions_agree")
+T_SKFIX_DUAL = _c(T_SKFIX, "test_dual_price_bounds_a_known_rule")
+T_SKFIX_ACROSS = _c(T_SKFIX, "test_part_across_keeps_neutral_coordinates_bounded")
+T_SKCERT_KNOWN = _c(
+    T + "test_aerospace_station_keeping_certificate.py",
+    "CertificateTests.test_bounds_enclose_the_known_least_fuel",
+)
+T_SKCERT_PEAK = _c(
+    T + "test_aerospace_station_keeping_certificate.py",
+    "CertificateTests.test_a_peak_between_two_times_is_seen",
+)
+T_SKCERT_FINITE = _c(
+    T + "test_aerospace_station_keeping_certificate.py",
+    "FiniteTimeTests.test_simulated_missions_stay_above",
+)
+T_SKIMP_WINDOW = _c(
+    T + "test_aerospace_station_keeping_impulses.py",
+    "LimitedCorrectionTests.test_other_windows_cost_more",
+)
+T_SKIMP_PROGRAMME = _c(
+    T + "test_aerospace_station_keeping_impulses.py",
+    "LimitedCorrectionTests.test_dynamic_programme_over_all_rules",
+)
+T_SKFLOOR_BEST = _c(
+    T + "test_aerospace_station_keeping_floor.py",
+    "CorrectionRateTests.test_no_band_beats_the_best_one",
+)
+T_SKFLOOR_RULES = _c(
+    T + "test_aerospace_station_keeping_floor.py",
+    "CorrectionRateTests.test_other_rules_need_more",
+)
+T_SKFLOOR_ERROR = _c(
+    T + "test_aerospace_station_keeping_floor.py",
+    "DeviationErrorTests.test_all_noises_satisfy_the_variance_equation",
+)
+T_SKFLOOR_SENSOR = _c(
+    T + "test_aerospace_station_keeping_floor.py",
+    "DeviationErrorTests.test_velocity_counts_as_position_over_the_growth_rate",
+)
+T_VTARGET_RULE = _c(
+    T + "test_aerospace_velocity_targeting.py",
+    "CorrectionTests.test_random_fields_with_and_without_a_constant_gain",
+)
+T_VTARGET_UNSEEN = _c(
+    T + "test_aerospace_velocity_targeting.py",
+    "CorrectionTests.test_unseen_deviation_is_refused",
+)
+T_VTARGET_BEST = _c(
+    T + "test_aerospace_velocity_targeting.py",
+    "HoldErrorTests.test_no_coast_time_beats_the_best_one",
+)
+T_VHOLD_LIMIT = _c(
+    T + "test_aerospace_velocity_hold.py",
+    "LimitTests.test_no_random_velocity_gain_beats_the_limit",
+)
+T_VHOLD_RATE = _c(
+    T + "test_aerospace_velocity_hold.py",
+    "FeedbackTests.test_slowest_mode_has_the_requested_rate",
+)
+T_VHOLD_POSITION = _c(
+    T + "test_aerospace_velocity_hold.py",
+    "PositionGainTests.test_smaller_gains_leave_a_growing_mode",
+)
+T_VHOLD_SPHERE = _c(
+    T + "test_aerospace_velocity_hold.py",
+    "LimitTests.test_rotating_sphere",
+)
+T_MODES_DET = _c(
+    T + "test_aerospace_relative_equilibria.py",
+    "ModeTests.test_random_fields_solve_the_characteristic_equation",
+)
+T_BENNU = _c(
+    T + "test_aerospace_relative_equilibria.py",
+    "SumRuleTests.test_bennu_published_periods_obey_the_sum_rule",
+)
+T_CORR_MC = _c(
+    T + "test_aerospace_correction_timing.py",
+    "CorrectionRateTests.test_matches_simulation",
+)
+T_CORR_GRID = _c(
+    T + "test_aerospace_correction_timing.py",
+    "OptimalIntervalTests.test_matches_grid_search",
+)
+T_CORR_WINDOW = _c(
+    T + "test_aerospace_correction_timing.py",
+    "OptimalIntervalTests.test_window_and_two_percent_rule",
+)
+T_CORR_FILTER = _c(
+    T + "test_aerospace_correction_timing.py",
+    "FilteredRateTests.test_matches_iterated_filter_variance",
 )
 T_SMA_FD = _c(
     T + "test_aerospace_orbit_uncertainty.py",
@@ -1389,6 +1575,772 @@ RECORDS: list[dict[str, Any]] = [
         equation="EQ-AERO-ORBUQ-001",
         tests=[T_SMA_FD, T_SMA_CIRCULAR],
         also=["StatsLab.Orbit.hasDerivAt_sma_velocity"],
+    ),
+    # EquilibriumFrequencySum --------------------------------------------------------
+    _r(
+        "StatsLab.EquilibriumFrequency.det_pencil",
+        "EquilibriumFrequencySum.lean",
+        "The characteristic determinant at a rotating equilibrium is a cubic in "
+        "lambda^2 with the coefficients the code evaluates.",
+        ["H is symmetric", "the spin vector is constant"],
+        [600],
+        EQUILIBRIUM_MODES,
+        SAME,
+        [REAL],
+        equation="EQ-AERO-RELEQ-001",
+        tests=[T_MODES_DET],
+        also=[
+            "StatsLab.EquilibriumFrequency.trace_effective",
+            "StatsLab.EquilibriumFrequency.trace_cross_sq",
+        ],
+    ),
+    _r(
+        "StatsLab.EquilibriumFrequency.freq_sq_sum",
+        "EquilibriumFrequencySum.lean",
+        "The three squared frequencies, real or complex, add up to 2 |w|^2 minus "
+        "the trace of the force Jacobian.",
+        ["the characteristic cubic factors into the three roots"],
+        [600],
+        FREQUENCY_SUM,
+        SAME,
+        [REAL, MODEL],
+        equation="EQ-AERO-RELEQ-002",
+        tests=[T_BENNU],
+        also=[
+            "StatsLab.EquilibriumFrequency.freq_sq_sum_vacuum",
+            "StatsLab.EquilibriumFrequency.trace_companion_sq",
+        ],
+        note="Poisson's equation, which turns the trace into the density, is not "
+        "part of the Lean statement.",
+    ),
+    _r(
+        "StatsLab.EquilibriumFrequency.det_bound",
+        "EquilibriumFrequencySum.lean",
+        "At a stable equilibrium each squared frequency is below the sum S, their "
+        "product is at most (S/3)^3 and their pair sum at most S^2/3.",
+        ["the three squared frequencies are positive"],
+        [600],
+        None,
+        NO_CONSUMER,
+        [REAL],
+        equation="EQ-AERO-RELEQ-002",
+        also=[
+            "StatsLab.EquilibriumFrequency.freq_sq_lt",
+            "StatsLab.EquilibriumFrequency.middle_bound",
+        ],
+    ),
+    # StationKeeping -----------------------------------------------------------------
+    _r(
+        "StatsLab.StationKeeping.exec_fixed_point",
+        "StationKeeping.lean",
+        "The steady mean-square correction with a proportional execution error is "
+        "s (1 + E) / (1 - h^2 E), and it diverges when h^2 E is at least one.",
+        ["navigation noise only", "h^2 E < 1 for the steady state"],
+        [601],
+        CORRECTION_RATE,
+        SAME,
+        [REAL, MODEL, NARROW],
+        equation="EQ-AERO-CORR-001",
+        tests=[T_CORR_MC],
+        also=[
+            "StatsLab.StationKeeping.exec_diverges",
+            "StatsLab.StationKeeping.mix_ratio",
+        ],
+    ),
+    _r(
+        "StatsLab.StationKeeping.cost_min",
+        "StationKeeping.lean",
+        "The root v >= 1/2 of (v - 1) e^(2v) = beta exists and minimises the cost "
+        "per unit time over all positive intervals.",
+        ["-1 <= beta <= 1", "no proportional execution error"],
+        [601],
+        OPTIMAL_INTERVAL,
+        SAME,
+        [REAL, MODEL],
+        equation="EQ-AERO-CORR-002",
+        tests=[T_CORR_GRID],
+        also=[
+            "StatsLab.StationKeeping.root_exists",
+            "StatsLab.StationKeeping.schedule_floor",
+            "StatsLab.StationKeeping.schedule_floor_attained",
+        ],
+    ),
+    _r(
+        "StatsLab.StationKeeping.window",
+        "StationKeeping.lean",
+        "The best interval lies in [0.79, 1.11] e-folding times for every noise "
+        "mixture, and one e-folding time costs at most 4 % more in the square.",
+        ["-1 <= beta <= 1", "no proportional execution error"],
+        [601],
+        OPTIMAL_INTERVAL,
+        ALGEBRA,
+        [REAL, MODEL],
+        equation="EQ-AERO-CORR-002",
+        tests=[T_CORR_WINDOW],
+        also=[
+            "StatsLab.StationKeeping.one_efold_regret",
+            "StatsLab.StationKeeping.exec_shortens",
+        ],
+    ),
+    _r(
+        "StatsLab.StationKeeping.filtered_correction",
+        "StationKeeping.lean",
+        "With an optimal steady-state filter the mean-square correction is "
+        "(2 s sinh u)^2, and the rate never falls below 2 s per e-folding time.",
+        ["p > 0 is a fixed point of the filter variance", "no forcing"],
+        [601],
+        FILTERED_RATE,
+        SAME,
+        [REAL, MODEL],
+        equation="EQ-AERO-CORR-003",
+        tests=[T_CORR_FILTER],
+        also=["StatsLab.StationKeeping.filtered_rate_floor"],
+    ),
+    # NonlinearMeasurement -----------------------------------------------------------
+    _r(
+        "StatsLab.NonlinearMeasurement.gain_optimal",
+        "NonlinearMeasurement.lean",
+        "For a remainder of mean square below the prior variance the closed-form "
+        "gain, limited to one, has the smallest worst-case error of all gains.",
+        ["0 <= b < p", "R > 0"],
+        [602],
+        ROBUST_GAIN,
+        SAME,
+        [REAL],
+        equation="EQ-FILT-REM-002",
+        tests=[T_ROBUST_GRID],
+        also=[
+            "StatsLab.NonlinearMeasurement.worst_ge",
+            "StatsLab.NonlinearMeasurement.worst_gain",
+            "StatsLab.NonlinearMeasurement.gain_clipped",
+            "StatsLab.NonlinearMeasurement.inflated_noise",
+        ],
+    ),
+    _r(
+        "StatsLab.NonlinearMeasurement.no_gain_helps",
+        "NonlinearMeasurement.lean",
+        "If the remainder may be as large as the prior error, no gain guarantees an "
+        "improvement; if it is smaller, some gain does, for every noise variance.",
+        ["R >= 0", "finite ensembles for the attained worst case"],
+        [602],
+        ROBUST_GAIN,
+        ALGEBRA,
+        [REAL],
+        equation="EQ-FILT-REM-001",
+        tests=[T_ROBUST_GRID],
+        also=[
+            "StatsLab.NonlinearMeasurement.improves",
+            "StatsLab.NonlinearMeasurement.second_moment_le",
+            "StatsLab.NonlinearMeasurement.second_moment_attained",
+        ],
+    ),
+    _r(
+        "StatsLab.NonlinearMeasurement.split_bound",
+        "NonlinearMeasurement.lean",
+        "(a - c)^2 is at most (1 + s) a^2 + (1 + 1/s) c^2 for every s > 0.",
+        ["s > 0"],
+        [602],
+        ROBUST_UPDATE,
+        ALGEBRA,
+        [REAL, NARROW],
+        equation="EQ-FILT-REM-003",
+        tests=[T_ROBUST_ADVERSARY],
+        note="The average over the error and the matrix form are not in Lean.",
+    ),
+    # AvoidanceTiming ----------------------------------------------------------------
+    _r(
+        "StatsLab.AvoidanceTiming.shortfall",
+        "AvoidanceTiming.lean",
+        "The missing distance D - |x|, integrated over |x| < D, is D^2.",
+        ["D >= 0"],
+        [603],
+        AVOID_CORRECTION,
+        ALGEBRA,
+        [REAL],
+        equation="EQ-AERO-AVOID-001",
+        tests=[T_AVOID_MC],
+        note="The code divides it by the displacement rate and the time left.",
+    ),
+    _r(
+        "StatsLab.AvoidanceTiming.best_time",
+        "AvoidanceTiming.lean",
+        "If the required distance lies above its tangent at t and the slope there "
+        "is D / (2 t), no other time has a smaller expected cost D^2 / t.",
+        ["t > 0", "D(t) >= 0", "D lies above its tangent at t"],
+        [603],
+        AVOID_TIME,
+        ALGEBRA,
+        [REAL, NARROW],
+        equation="EQ-AERO-AVOID-002",
+        tests=[T_AVOID_GRID],
+        also=[
+            "StatsLab.AvoidanceTiming.std_tangent",
+            "StatsLab.AvoidanceTiming.best_time_margin",
+            "StatsLab.AvoidanceTiming.best_time_no_margin",
+            "StatsLab.AvoidanceTiming.best_time_tracking",
+        ],
+        note="best_time_margin is the condition the code solves. The root search "
+        "is not in Lean.",
+    ),
+    _r(
+        "StatsLab.AvoidanceTiming.mistiming",
+        "AvoidanceTiming.lean",
+        "Acting at y times the best time costs (y + 1/y) / 2 times the minimum "
+        "when the error grows in proportion to the time left.",
+        ["no margin", "no forcing"],
+        [603],
+        AVOID_CORRECTION,
+        ALGEBRA,
+        [REAL],
+        equation="EQ-AERO-AVOID-002",
+        tests=[T_AVOID_WRONG],
+    ),
+    # HoverGain ----------------------------------------------------------------------
+    _r(
+        "StatsLab.HoverGain.gain_budget",
+        "HoverGain.lean",
+        "If K - H is positive semidefinite and the six modes, whose product is its "
+        "determinant, decay at least at the rate s, then tr K >= tr H + 3 s^2.",
+        ["K - H is positive semidefinite", "s >= 0"],
+        [604],
+        HOVER_BUDGET,
+        ALGEBRA,
+        [REAL, NARROW],
+        equation="EQ-AERO-HOVER-002",
+        tests=[T_HOVER_RANDOM],
+        also=[
+            "StatsLab.HoverGain.trace_ge",
+            "StatsLab.HoverGain.three_mean",
+            "StatsLab.HoverGain.det_companion",
+        ],
+        note="tr H = 2 w^2 - 4 pi G rho is Poisson's equation, used by the code. "
+        "That the determinant is the product of the modes is a hypothesis.",
+    ),
+    _r(
+        "StatsLab.HoverGain.budget_attained",
+        "HoverGain.lean",
+        "K = H + s^2 I has the trace tr H + 3 s^2.",
+        ["none"],
+        [604],
+        HOVER_FEEDBACK,
+        ALGEBRA,
+        [REAL],
+        equation="EQ-AERO-HOVER-001",
+        tests=[T_HOVER_TRACE],
+    ),
+    _r(
+        "StatsLab.HoverGain.stiffness_nonneg",
+        "HoverGain.lean",
+        "With a dissipative velocity gain, a motion released from rest at x that "
+        "dies out forces x . (K - H) x >= 0.",
+        ["K - H is symmetric", "v . C v >= 0 for every v"],
+        [604],
+        HOVER_BUDGET,
+        ALGEBRA,
+        [REAL],
+        equation="EQ-AERO-HOVER-002",
+        tests=[T_HOVER_DAMPING],
+        also=[
+            "StatsLab.HoverGain.energy_antitone",
+            "StatsLab.HoverGain.no_passive_capture",
+        ],
+    ),
+    # StationKeepingFloor ------------------------------------------------------------
+    _r(
+        "StatsLab.StationKeepingFloor.slope_generator",
+        "StationKeepingFloor.lean",
+        "The gain of the cost function equals the constant inside the best band and "
+        "exceeds it outside; its slope is at most one in size.",
+        ["beta > 0", "2 beta D(beta) = 1", "growth rate and intensity scaled to one"],
+        [608],
+        SKFLOOR_RATE,
+        ALGEBRA,
+        [REAL, NARROW],
+        equation="EQ-AERO-SKFLOOR-002",
+        tests=[T_SKFLOOR_RULES],
+        also=[
+            "StatsLab.StationKeepingFloor.exists_edge",
+            "StatsLab.StationKeepingFloor.slope_abs_le",
+            "StatsLab.StationKeepingFloor.rate_ge",
+        ],
+        note="The step from a random process to the balance in rate_ge uses Ito's "
+        "formula, which is not in the file.",
+    ),
+    _r(
+        "StatsLab.StationKeepingFloor.band_ge",
+        "StationKeepingFloor.lean",
+        "Every other band has a larger value of 1 / (2 D(b)).",
+        ["b > 0", "b is not the best edge"],
+        [608],
+        SKFLOOR_RATE,
+        ALGEBRA,
+        [REAL],
+        equation="EQ-AERO-SKFLOOR-002",
+        tests=[T_SKFLOOR_BEST],
+        also=[
+            "StatsLab.StationKeepingFloor.band_eq",
+            "StatsLab.StationKeepingFloor.dawson_lt",
+        ],
+    ),
+    _r(
+        "StatsLab.StationKeepingFloor.error_fixed",
+        "StationKeepingFloor.lean",
+        "The variance equation of the best filter has no positive steady solution but "
+        "the stated one.",
+        ["growth rate and information positive", "disturbance not negative"],
+        [608],
+        SKFLOOR_ERROR,
+        ALGEBRA,
+        [REAL],
+        equation="EQ-AERO-SKFLOOR-001",
+        tests=[T_SKFLOOR_ERROR],
+        also=["StatsLab.StationKeepingFloor.measured_fixed"],
+    ),
+    _r(
+        "StatsLab.StationKeepingFloor.velocity_of_mode",
+        "StationKeepingFloor.lean",
+        "In a mode with a real growth rate the velocity is that rate times position.",
+        ["the state matrix has the blocks 0, I, H, G"],
+        [608],
+        SKFLOOR_ERROR,
+        ALGEBRA,
+        [REAL],
+        equation="EQ-AERO-SKFLOOR-001",
+        tests=[T_SKFLOOR_SENSOR],
+    ),
+    # StationKeepingOrbit, StationKeepingPareto, StationKeepingSpiral ----------------
+    _r(
+        "StatsLab.StationKeepingOrbit.scaled_mode",
+        "StationKeepingOrbit.lean",
+        "In the scaled deviation the growth rate is the noise power, and the scaled "
+        "period is the growth over one revolution.",
+        ["continuous coefficients", "positive noise", "positive mean growth"],
+        [609],
+        SKBOUND_ORBIT,
+        ALGEBRA,
+        [REAL, NARROW],
+        equation="EQ-AERO-SKBOUND-001",
+        tests=[T_SKBOUND_SCALE],
+        also=[
+            "StatsLab.StationKeepingOrbit.hasDerivAt_size",
+            "StatsLab.StationKeepingOrbit.size_period",
+            "StatsLab.StationKeepingOrbit.size_pos",
+            "StatsLab.StationKeepingOrbit.clock_total",
+        ],
+    ),
+    _r(
+        "StatsLab.StationKeepingOrbit.dual_ge",
+        "StationKeepingOrbit.lean",
+        "The cost function times a price that falls no faster than exp gains at least"
+        " a constant times the price less a multiple of its fall.",
+        ["2 beta D(beta) = 1", "w' + w >= 0", "unit growth and noise"],
+        [609],
+        SKBOUND_ORBIT,
+        ALGEBRA,
+        [REAL, NARROW],
+        equation="EQ-AERO-SKBOUND-001",
+        tests=[T_SKBOUND_LEAST],
+        also=[
+            "StatsLab.StationKeepingOrbit.hasDerivAt_slope_edge",
+            "StatsLab.StationKeepingOrbit.universal",
+        ],
+        note="Ito's formula, which turns the inequality into a bound of the fuel, is "
+        "not in the file.",
+    ),
+    _r(
+        "StatsLab.StationKeepingOrbit.envelope_bounds",
+        "StationKeepingOrbit.lean",
+        "The best response within reach lies between the largest response and that "
+        "times exp(-P), and its price falls no faster than exp.",
+        ["bounded response", "the largest value returns within P"],
+        [609],
+        SKBOUND_ORBIT,
+        ALGEBRA,
+        [REAL, NARROW],
+        equation="EQ-AERO-SKBOUND-001",
+        tests=[T_SKBOUND_SHORT],
+        also=[
+            "StatsLab.StationKeepingOrbit.envelope_ge",
+            "StatsLab.StationKeepingOrbit.envelope_least",
+            "StatsLab.StationKeepingOrbit.envelope_lag",
+            "StatsLab.StationKeepingOrbit.defer",
+        ],
+    ),
+    _r(
+        "StatsLab.StationKeepingPareto.front",
+        "StationKeepingPareto.lean",
+        "A rule whose fuel plus weighted mean square is at least that of a band, and "
+        "whose mean square is not larger, needs no less fuel.",
+        [
+            "the band is not wider than the one of least fuel",
+            "the weight solves the edge condition",
+        ],
+        [610],
+        SKBOUND_ACCURACY,
+        ALGEBRA,
+        [REAL, NARROW],
+        equation="EQ-AERO-SKBOUND-002",
+        tests=[T_SKBOUND_ACCURACY],
+        also=[
+            "StatsLab.StationKeepingPareto.cost_slope",
+            "StatsLab.StationKeepingPareto.slope_mem",
+            "StatsLab.StationKeepingPareto.outside",
+            "StatsLab.StationKeepingPareto.band_cost",
+        ],
+        note="Ito's formula, which turns the inequality into a bound of the fuel, is "
+        "not in the file.",
+    ),
+    _r(
+        "StatsLab.StationKeepingSpiral.slope_le",
+        "StationKeepingSpiral.lean",
+        "The radial cost function has a slope of at most one inside the disc and a "
+        "gain of at least the constant everywhere.",
+        ["exp(R^2) = 1 + 2 R^2", "equal noise and effect in all directions"],
+        [610],
+        SKBOUND_SPIRAL,
+        ALGEBRA,
+        [REAL, NARROW],
+        equation="EQ-AERO-SKBOUND-003",
+        tests=[T_SKBOUND_SPIRAL],
+        also=[
+            "StatsLab.StationKeepingSpiral.exists_root",
+            "StatsLab.StationKeepingSpiral.radial_generator",
+            "StatsLab.StationKeepingSpiral.slope_edge",
+            "StatsLab.StationKeepingSpiral.outside_ge",
+        ],
+        note="Ito's formula, which turns the inequality into a bound of the fuel, is "
+        "not in the file.",
+    ),
+    # StationKeepingFixes -------------------------------------------------------------
+    _r(
+        "StatsLab.StationKeepingFixes.floor_with_cost",
+        "StationKeepingFixes.lean",
+        "The mean charge of every rule that sees only the past is at least "
+        "the sum of the gains of a trial function less its mean at the end.",
+        [
+            "the innovation is independent of the state after the correction",
+            "a correction lowers the trial function by at most its charge",
+            "the trial function gains at least the rate between two fixes",
+        ],
+        [612],
+        SKFIX_CHECKED,
+        ALGEBRA,
+        [REAL, NARROW],
+        equation="EQ-AERO-SKFIX-001",
+        tests=[T_SKFIX_FLIGHT],
+        also=[
+            "StatsLab.StationKeepingFixes.mean_after_fix",
+            "StatsLab.StationKeepingFixes.floor",
+            "StatsLab.StationKeepingFixes.accuracy_floor",
+        ],
+        note="The program checks the two inequalities in double precision on "
+        "whole cells, and by ball arithmetic for one orbit without limits.",
+    ),
+    _r(
+        "StatsLab.StationKeepingFixes.ceiling",
+        "StationKeepingFixes.lean",
+        "A rule that keeps the state in a set where the trial function "
+        "gains at most the rate, and pays at most what it lowers it by, "
+        "needs at most the sum.",
+        [
+            "the innovation is independent of the state after the correction",
+            "the rule lowers the trial function by at least its fuel",
+        ],
+        [612],
+        SKFIX_CHECK,
+        ALGEBRA,
+        [REAL, NARROW],
+        equation="EQ-AERO-SKFIX-001",
+        tests=[T_SKFIX_TWO],
+        also=[
+            "StatsLab.StationKeepingFixes.beyond",
+            "StatsLab.StationKeepingFixes.rise_right",
+            "StatsLab.StationKeepingFixes.rise_left",
+            "StatsLab.StationKeepingFixes.size_is_not_enough",
+        ],
+    ),
+    _r(
+        "StatsLab.StationKeepingFixes.dual_floor",
+        "StationKeepingFixes.lean",
+        "A price process with a velocity part of size at most one bounds "
+        "the fuel plus a price of the squared position error of every rule "
+        "from below.",
+        [
+            "the price process knows only the past",
+            "its velocity part has a size of at most one",
+            "the difference to the conditional mean is a price of the position",
+        ],
+        [612],
+        SKFIX_FLOOR,
+        ALGEBRA,
+        [REAL, NARROW],
+        equation="EQ-AERO-SKFIX-001",
+        tests=[T_SKFIX_DUAL],
+        also=[
+            "StatsLab.StationKeepingFixes.dual_step",
+        ],
+        note="The property of the conditional mean is a hypothesis. The mean of "
+        "the bound is estimated by simulation.",
+    ),
+    _r(
+        "StatsLab.StationKeepingFixes.centre_step",
+        "StationKeepingFixes.lean",
+        "If the corrections across point inwards and the fuel to come has a "
+        "positive mean whatever the state is, the mean size of the neutral "
+        "coordinates stays bounded in the mean over time.",
+        [
+            "the free motion keeps the norm",
+            "the correction across points inwards with a given effect",
+            "the conditional mean of the fuel is at least m",
+        ],
+        [612],
+        SKFIX_ACROSS,
+        ALGEBRA,
+        [REAL, NARROW],
+        equation="EQ-AERO-SKFIX-001",
+        tests=[T_SKFIX_ACROSS],
+        also=[
+            "StatsLab.StationKeepingFixes.mean_size",
+        ],
+        note="It does not cover the shift along the orbit and the energy, which "
+        "form a Jordan block.",
+    ),
+    # StationKeepingCertificate, StationKeepingImpulse --------------------------------
+    _r(
+        "StatsLab.StationKeepingCertificate.long_run",
+        "StationKeepingCertificate.lean",
+        "If fuel and final cost together are at least a rate times the "
+        "duration, and the final cost grows slower than time, the fuel per "
+        "time is at least the rate in the limit.",
+        [
+            "the final cost over time tends to zero",
+        ],
+        [611],
+        SKCERT_FLOOR,
+        ALGEBRA,
+        [REAL, NARROW],
+        equation="EQ-AERO-SKCERT-001",
+        tests=[T_SKCERT_KNOWN],
+        also=[
+            "StatsLab.StationKeepingCertificate.push_le",
+            "StatsLab.StationKeepingCertificate.floor_of_balance",
+            "StatsLab.StationKeepingCertificate.ceiling_of_balance",
+        ],
+        note="Ito's formula, which turns the inequality into a bound of the fuel, is "
+        "not in the file.",
+    ),
+    _r(
+        "StatsLab.StationKeepingCertificate.bernstein_three",
+        "StationKeepingCertificate.lean",
+        "A cubic in Bernstein form is at least its smallest coefficient on "
+        "the unit interval.",
+        [
+            "the place lies between zero and one",
+        ],
+        [611],
+        SKCERT_FLOOR,
+        ALGEBRA,
+        [REAL, NARROW],
+        equation="EQ-AERO-SKCERT-001",
+        tests=[T_SKCERT_PEAK],
+        also=[
+            "StatsLab.StationKeepingCertificate.bernstein_two",
+            "StatsLab.StationKeepingCertificate.interval_gain",
+        ],
+    ),
+    _r(
+        "StatsLab.StationKeepingCertificate.final_price",
+        "StationKeepingCertificate.lean",
+        "A cost function whose slope is at most the price is at most the "
+        "price times the size of the deviation.",
+        [
+            "the slope is bounded by the price",
+        ],
+        [611],
+        SKCERT_FINITE,
+        ALGEBRA,
+        [REAL, NARROW],
+        equation="EQ-AERO-SKCERT-002",
+        tests=[T_SKCERT_FINITE],
+        also=[
+            "StatsLab.StationKeepingCertificate.wait_same",
+            "StatsLab.StationKeepingCertificate.wait_error",
+            "StatsLab.StationKeepingCertificate.noise_convex",
+            "StatsLab.StationKeepingCertificate.two_modes",
+            "StatsLab.StationKeepingCertificate.two_modes_across",
+        ],
+        note="Ito's formula, which turns the inequality into a bound of the fuel, is "
+        "not in the file.",
+    ),
+    _r(
+        "StatsLab.StationKeepingImpulse.window_least",
+        "StationKeepingImpulse.lean",
+        "Among windows at least as wide as the smallest impulse the one with "
+        "equal Dawson values at both ends has the most gain.",
+        [
+            "2 beta D(beta) = 1",
+            "D(a) = D(a + m)",
+            "the correction is at least m",
+        ],
+        [611],
+        SKIMP_RULE,
+        ALGEBRA,
+        [REAL, NARROW],
+        equation="EQ-AERO-SKIMP-001",
+        tests=[T_SKIMP_WINDOW],
+        also=[
+            "StatsLab.StationKeepingImpulse.continuous_dawson",
+            "StatsLab.StationKeepingImpulse.dawson_mono",
+            "StatsLab.StationKeepingImpulse.dawson_anti",
+            "StatsLab.StationKeepingImpulse.integral_nonpos_of",
+            "StatsLab.StationKeepingImpulse.level",
+            "StatsLab.StationKeepingImpulse.most_above",
+            "StatsLab.StationKeepingImpulse.trial_gain",
+            "StatsLab.StationKeepingImpulse.outer_gain",
+        ],
+        note="Ito's formula, which turns the inequality into a bound of the fuel, is "
+        "not in the file.",
+    ),
+    _r(
+        "StatsLab.StationKeepingImpulse.fixed_least",
+        "StationKeepingImpulse.lean",
+        "With a fixed cost no jump lowers the cost function by more than it "
+        "costs if the window has equal Dawson values at both ends.",
+        [
+            "2 beta D(beta) = 1",
+            "the area above the level pays the fixed cost",
+        ],
+        [611],
+        SKIMP_RULE,
+        ALGEBRA,
+        [REAL, NARROW],
+        equation="EQ-AERO-SKIMP-001",
+        tests=[T_SKIMP_PROGRAMME],
+        also=[
+            "StatsLab.StationKeepingImpulse.share",
+        ],
+        note="Ito's formula, which turns the inequality into a bound of the fuel, is "
+        "not in the file.",
+    ),
+    # VelocityTargeting --------------------------------------------------------------
+    _r(
+        "StatsLab.VelocityTargeting.two_coasts",
+        "VelocityTargeting.lean",
+        "After a coast from rest the impulse matrix makes the next coast end at zero "
+        "position deviation.",
+        ["det C_1 != 0", "det B_2 != 0", "zero velocity deviation at the start"],
+        [607],
+        VTARGET_RULE,
+        ALGEBRA,
+        [REAL],
+        equation="EQ-AERO-VTARGET-001",
+        tests=[T_VTARGET_RULE],
+    ),
+    _r(
+        "StatsLab.VelocityTargeting.holdable_iff",
+        "VelocityTargeting.lean",
+        "The rule exists after all short coasts exactly when det H is not zero.",
+        [
+            "B and C are zero at time zero with derivatives I and H",
+            "H x = 0 implies C(t) x = 0",
+        ],
+        [607],
+        VTARGET_RULE,
+        ALGEBRA,
+        [REAL, NARROW],
+        equation="EQ-AERO-VTARGET-001",
+        tests=[T_VTARGET_UNSEEN],
+        also=[
+            "StatsLab.VelocityTargeting.coast_invertible",
+            "StatsLab.VelocityTargeting.constant_deviation",
+        ],
+        note="The second hypothesis follows from constant_deviation and the "
+        "uniqueness of solutions, which is not in the file.",
+    ),
+    _r(
+        "StatsLab.VelocityTargeting.error_ge",
+        "VelocityTargeting.lean",
+        "The mean square position error of the rule with equal coasts along one "
+        "unstable axis is at least (5 + 4 sqrt 2) / k^2 times that of the velocity.",
+        ["k > 0", "s = sinh(k t) > 0"],
+        [607],
+        VTARGET_ERROR,
+        ALGEBRA,
+        [REAL],
+        equation="EQ-AERO-VTARGET-002",
+        tests=[T_VTARGET_BEST],
+        also=[
+            "StatsLab.VelocityTargeting.error_eq",
+            "StatsLab.VelocityTargeting.axis_errors",
+        ],
+    ),
+    # VelocityHold -------------------------------------------------------------------
+    _r(
+        "StatsLab.VelocityHold.rate_le",
+        "VelocityHold.lean",
+        "If the modes are the zeros of det(z^2 + z C + S) and all decay at least at "
+        "the rate s, then det S is at least s to the number of modes.",
+        ["S and C are real", "s >= 0"],
+        [605],
+        VHOLD_LIMIT,
+        ALGEBRA,
+        [REAL],
+        equation="EQ-AERO-VHOLD-001",
+        tests=[T_VHOLD_LIMIT],
+        also=[
+            "StatsLab.VelocityHold.growing_mode",
+            "StatsLab.VelocityHold.pencil_zero",
+        ],
+    ),
+    _r(
+        "StatsLab.VelocityHold.assign",
+        "VelocityHold.lean",
+        "For a symmetric 3 x 3 matrix S that is regular and not a multiple of the "
+        "identity, some real C gives every monic real sextic with constant term "
+        "det S as det(z^2 + z C + S).",
+        ["S is symmetric", "det S != 0", "S is not a multiple of the identity"],
+        [605],
+        VHOLD_FEEDBACK,
+        ALGEBRA,
+        [REAL, NARROW],
+        equation="EQ-AERO-VHOLD-001",
+        tests=[T_VHOLD_RATE],
+        also=[
+            "StatsLab.VelocityHold.assign_diagonal",
+            "StatsLab.VelocityHold.fastest",
+        ],
+        note="The code uses the same construction with a free diagonal entry and "
+        "rescaled axes; that choice is not in Lean.",
+    ),
+    _r(
+        "StatsLab.VelocityHold.gain_gt",
+        "VelocityHold.lean",
+        "If det(-H) < 0 < det(K - H), some direction is stretched more by K than "
+        "by H.",
+        ["H and K are real and square"],
+        [605],
+        VHOLD_POSITION,
+        ALGEBRA,
+        [REAL],
+        equation="EQ-AERO-VHOLD-002",
+        tests=[T_VHOLD_POSITION],
+        also=["StatsLab.VelocityHold.gain_attained"],
+        note="gain_attained gives the determinant for a gain along one "
+        "eigenvector of H.",
+    ),
+    _r(
+        "StatsLab.VelocityHold.sphere_det",
+        "VelocityHold.lean",
+        "Determinant of the effective force Jacobian for a point carried round "
+        "by a rotating sphere.",
+        ["s^2 + c^2 = 1"],
+        [605],
+        VHOLD_LIMIT,
+        ALGEBRA,
+        [REAL],
+        equation="EQ-AERO-VHOLD-001",
+        tests=[T_VHOLD_SPHERE],
+        also=["StatsLab.VelocityHold.trace_sq"],
     ),
     # KeplerIteration ---------------------------------------------------------------
     _r(

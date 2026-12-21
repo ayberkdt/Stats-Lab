@@ -73,6 +73,66 @@ UNREGISTERED_DATA_FILES: dict[str, str] = {
     "benchmarks/results/positive_cubature.json": (
         "benchmark record (ADR-0394); no test uses it as an expected value"
     ),
+    "benchmarks/results/real_conjunction_timing.json": (
+        "study record; no test uses it as an expected value"
+    ),
+    "benchmarks/results/station_keeping_verified_orbit.json": (
+        "study record; no test uses it as an expected value"
+    ),
+    "benchmarks/results/station_keeping_periodic_impulses.json": (
+        "study record; no test uses it as an expected value"
+    ),
+    "benchmarks/results/station_keeping_accuracy_L1.json": (
+        "study record; no test uses it as an expected value"
+    ),
+    "benchmarks/results/station_keeping_accuracy_L2.json": (
+        "study record; no test uses it as an expected value"
+    ),
+    "benchmarks/results/station_keeping_accuracy_near.json": (
+        "study record; no test uses it as an expected value"
+    ),
+    "benchmarks/results/station_keeping_fair.json": (
+        "study record; no test uses it as an expected value"
+    ),
+    "benchmarks/results/station_keeping_family.json": (
+        "study record; no test uses it as an expected value"
+    ),
+    "benchmarks/results/station_keeping_ephemeris.json": (
+        "study record; no test uses it as an expected value"
+    ),
+    "benchmarks/results/station_keeping_ephemeris_epochs.json": (
+        "study record; no test uses it as an expected value"
+    ),
+    "benchmarks/results/station_keeping_convergence.json": (
+        "study record; no test uses it as an expected value"
+    ),
+    "benchmarks/results/station_keeping_baselines.json": (
+        "study record; no test uses it as an expected value"
+    ),
+    "benchmarks/results/station_keeping_certificates.json": (
+        "study record; no test uses it as an expected value"
+    ),
+    "benchmarks/results/station_keeping_impulses.json": (
+        "study record; no test uses it as an expected value"
+    ),
+    "benchmarks/results/station_keeping_bounds.json": (
+        "study record; no test uses it as an expected value"
+    ),
+    "benchmarks/results/station_keeping_floor.json": (
+        "study record; no test uses it as an expected value"
+    ),
+    "benchmarks/results/velocity_targeting.json": (
+        "study record; no test uses it as an expected value"
+    ),
+    "benchmarks/results/velocity_hold.json": (
+        "study record; no test uses it as an expected value"
+    ),
+    "benchmarks/results/avoidance_policies.json": (
+        "study record; no test uses it as an expected value"
+    ),
+    "benchmarks/results/halo_correction_interval.json": (
+        "study record; no test uses it as an expected value"
+    ),
     "benchmarks/results/orbital_directional_cubature.json": (
         "benchmark record (ADR-0395); no test uses it as an expected value"
     ),
