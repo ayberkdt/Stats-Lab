@@ -67,7 +67,11 @@ validated against any specific engine, and their cases are synthetic.
     linear modes at the equilibria of a rotating gravity field and the sum
     rule of their frequencies;
 ``correction_timing``
-    the interval between station-keeping manoeuvres of least cost.
+    the interval between station-keeping manoeuvres of least cost;
+``avoidance_timing``
+    the time before a close approach at which to decide on a manoeuvre;
+``hover_gain``
+    the position gain needed to hover near a rotating body.
 
 Main entry points:
     ``liquid_engine_model``, ``solid_motor_model``,
@@ -169,6 +173,14 @@ from uncertis.engineering.aerospace.attitude_estimation import (
     simulate_gyro_rate,
     steady_state_attitude_closed_form,
     steady_state_attitude_riccati,
+)
+from uncertis.engineering.aerospace.avoidance_timing import (
+    AvoidanceDecision,
+    AvoidancePolicy,
+    PredictionError,
+    avoidance_correction,
+    avoidance_decision_time,
+    avoidance_policy,
 )
 from uncertis.engineering.aerospace.combustion_instability import (
     ChamberConfig,
@@ -334,6 +346,11 @@ from uncertis.engineering.aerospace.health_monitoring import (
     simulate_plant,
     wiener_first_passage_cdf,
     wiener_first_passage_quantile,
+)
+from uncertis.engineering.aerospace.hover_gain import (
+    HoverGains,
+    hover_feedback,
+    hover_gain_budget,
 )
 from uncertis.engineering.aerospace.liquid_engine import (
     DEMONSTRATION_MIXTURE_TABLE,
@@ -878,6 +895,15 @@ __all__ = [
     "optimal_correction_interval",
     "GRAVITATIONAL_CONSTANT",
     "EquilibriumModes",
+    "AvoidanceDecision",
+    "AvoidancePolicy",
+    "HoverGains",
+    "PredictionError",
+    "avoidance_correction",
+    "avoidance_decision_time",
+    "avoidance_policy",
+    "hover_feedback",
+    "hover_gain_budget",
     "density_from_frequencies",
     "frequency_square_sum",
     "remaining_frequency",

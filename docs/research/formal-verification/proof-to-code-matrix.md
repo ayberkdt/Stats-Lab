@@ -32,28 +32,29 @@ matrix stale until it is regenerated.
 
 ## Summary
 
-101 rows over 36 Lean files. 37 rows list no independent test (9 of them have a consumer).
+107 rows over 38 Lean files. 37 rows list no independent test (9 of them have a consumer).
 
 | Relation | Rows |
 |---|---|
 | same formula evaluated in floating point | 31 |
-| algebraic identity behind the implementation | 31 |
+| algebraic identity behind the implementation | 37 |
 | property of the stored constants | 4 |
 | bound used in documentation only | 7 |
 | no consumer | 28 |
 
 | Gap | Rows |
 |---|---|
-| real arithmetic, not floating point | 98 |
+| real arithmetic, not floating point | 104 |
 | approximation or truncation not covered | 16 |
 | algorithm convergence not covered | 3 |
 | model validity not covered | 27 |
 | hypothesis not checked at run time | 8 |
-| statement narrower than the documented claim | 14 |
+| statement narrower than the documented claim | 16 |
 | none identified | 2 |
 
 | Lean file | Rows | `sorry` or `admit` outside comments |
 |---|---|---|
+| `AvoidanceTiming.lean` | 3 | no |
 | `BettingConfidenceSequence.lean` | 3 | no |
 | `ChebotarevUncertainty.lean` | 4 | no |
 | `CubaturePlane.lean` | 4 | no |
@@ -65,6 +66,7 @@ matrix stale until it is regenerated.
 | `GaussianLimitState.lean` | 5 | no |
 | `GaussianMoments.lean` | 4 | no |
 | `GumPropagation.lean` | 5 | no |
+| `HoverGain.lean` | 3 | no |
 | `ImportanceSampling.lean` | 3 | no |
 | `KalmanScalarRiccati.lean` | 3 | no |
 | `KalmanUpdate.lean` | 3 | no |
@@ -90,6 +92,14 @@ matrix stale until it is regenerated.
 | `TwoBodyConservation.lean` | 5 | no |
 | `VirialKepler.lean` | 1 | no |
 | `WishartExcess.lean` | 1 | no |
+
+## AvoidanceTiming.lean
+
+| Theorem | Claim | Hypotheses | Consumer | Tests | Gaps |
+|---|---|---|---|---|---|
+| `AvoidanceTiming.shortfall`<br>(in axiom audit: 1 of 1)<br>ADR-0603 | The missing distance D - \|x\|, integrated over \|x\| < D, is D^2.<br><br>Note: The code divides it by the displacement rate and the time left. | - D >= 0 | `avoidance_correction`<br>`src/uncertis/engineering/aerospace/avoidance_timing.py`<br>EQ-AERO-AVOID-001<br>Relation: algebraic identity behind the implementation. | `test_aerospace_avoidance_timing.py::ExpectedCorrectionTests.test_monte_carlo_of_a_uniform_miss_distance` | - real arithmetic, not floating point |
+| `AvoidanceTiming.best_time`<br>`AvoidanceTiming.std_tangent`<br>`AvoidanceTiming.best_time_margin`<br>`AvoidanceTiming.best_time_no_margin`<br>`AvoidanceTiming.best_time_tracking`<br>(in axiom audit: 5 of 5)<br>ADR-0603 | If the required distance lies above its tangent at t and the slope there is D / (2 t), no other time has a smaller expected cost D^2 / t.<br><br>Note: best_time_margin is the condition the code solves. The root search is not in Lean. | - t > 0<br>- D(t) >= 0<br>- D lies above its tangent at t | `avoidance_decision_time`<br>`src/uncertis/engineering/aerospace/avoidance_timing.py`<br>EQ-AERO-AVOID-002<br>Relation: algebraic identity behind the implementation. | `test_aerospace_avoidance_timing.py::DecisionTimeTests.test_no_time_on_a_grid_costs_less` | - real arithmetic, not floating point<br>- statement narrower than the documented claim |
+| `AvoidanceTiming.mistiming`<br>(in axiom audit: 1 of 1)<br>ADR-0603 | Acting at y times the best time costs (y + 1/y) / 2 times the minimum when the error grows in proportion to the time left. | - no margin<br>- no forcing | `avoidance_correction`<br>`src/uncertis/engineering/aerospace/avoidance_timing.py`<br>EQ-AERO-AVOID-002<br>Relation: algebraic identity behind the implementation. | `test_aerospace_avoidance_timing.py::DecisionTimeTests.test_wrong_time_costs_the_stated_factor` | - real arithmetic, not floating point |
 
 ## BettingConfidenceSequence.lean
 
@@ -186,6 +196,14 @@ matrix stale until it is regenerated.
 | `Gum.variance_linear_uncorrelated`<br>`Gum.variance_linear_indep`<br>(in axiom audit: 2 of 2)<br>ADR-0474 | For uncorrelated (or independent) inputs the combined variance is the sum of c_i^2 u_i^2.<br><br>Note: The module trusts the caller that the inputs are uncorrelated and says so in its documentation. | - inputs square integrable<br>- pairwise zero covariance (or pairwise independence) | `UncertaintyBudget.root_sum_square`<br>`src/uncertis/uq/gum/budget.py`<br>EQ-UQ-BUDGET-004<br>Relation: same formula evaluated in floating point. | `test_uncertainty_budget.py::LawOfPropagationTests.test_linear_model_independent` | - real arithmetic, not floating point<br>- hypothesis not checked at run time |
 | `Gum.sqrt_variance_linear_le`<br>`Gum.covariance_sq_le`<br>`Gum.sqrt_variance_linear_full`<br>(in axiom audit: 3 of 3)<br>ADR-0474 | The combined standard uncertainty is at most the linear sum of \|c_i\| u_i, with equality when all correlations are one. | - inputs square integrable<br>- equality: cov(X_i, X_j) = u_i u_j for all pairs | `UncertaintyBudget.worst_case_sum`<br>`src/uncertis/uq/gum/budget.py`<br>EQ-UQ-BUDGET-004<br>Relation: same formula evaluated in floating point. | `test_uncertainty_budget.py::CombinationRuleTests.test_link_budget_hand_values` | - real arithmetic, not floating point |
 | `Gum.variance_mean_uncorrelated`<br>(in axiom audit: 1 of 1)<br>ADR-0474 | The mean of n uncorrelated variables with common variance sigma^2 has variance sigma^2/n.<br><br>Note: The decision record names Monte Carlo standard errors; which function relies on it was not identified. | - n > 0<br>- pairwise zero covariance<br>- common variance | none<br>Relation: no consumer. | none | - real arithmetic, not floating point |
+
+## HoverGain.lean
+
+| Theorem | Claim | Hypotheses | Consumer | Tests | Gaps |
+|---|---|---|---|---|---|
+| `HoverGain.gain_budget`<br>`HoverGain.trace_ge`<br>`HoverGain.three_mean`<br>`HoverGain.det_companion`<br>(in axiom audit: 4 of 4)<br>ADR-0604 | If K - H is positive semidefinite and the six modes, whose product is its determinant, decay at least at the rate s, then tr K >= tr H + 3 s^2.<br><br>Note: tr H = 2 w^2 - 4 pi G rho is Poisson's equation, used by the code. That the determinant is the product of the modes is a hypothesis. | - K - H is positive semidefinite<br>- s >= 0 | `hover_gain_budget`<br>`src/uncertis/engineering/aerospace/hover_gain.py`<br>EQ-AERO-HOVER-002<br>Relation: algebraic identity behind the implementation. | `test_aerospace_hover_gain.py::BudgetTests.test_no_random_dissipative_feedback_beats_the_budget` | - real arithmetic, not floating point<br>- statement narrower than the documented claim |
+| `HoverGain.budget_attained`<br>(in axiom audit: 1 of 1)<br>ADR-0604 | K = H + s^2 I has the trace tr H + 3 s^2. | - none | `hover_feedback`<br>`src/uncertis/engineering/aerospace/hover_gain.py`<br>EQ-AERO-HOVER-001<br>Relation: algebraic identity behind the implementation. | `test_aerospace_hover_gain.py::FeedbackTests.test_trace_equals_the_budget_for_every_field` | - real arithmetic, not floating point |
+| `HoverGain.stiffness_nonneg`<br>`HoverGain.energy_antitone`<br>`HoverGain.no_passive_capture`<br>(in axiom audit: 3 of 3)<br>ADR-0604 | With a dissipative velocity gain, a motion released from rest at x that dies out forces x . (K - H) x >= 0. | - K - H is symmetric<br>- v . C v >= 0 for every v | `hover_gain_budget`<br>`src/uncertis/engineering/aerospace/hover_gain.py`<br>EQ-AERO-HOVER-002<br>Relation: algebraic identity behind the implementation. | `test_aerospace_hover_gain.py::BudgetTests.test_damping_alone_never_holds_a_vacuum_point` | - real arithmetic, not floating point |
 
 ## ImportanceSampling.lean
 

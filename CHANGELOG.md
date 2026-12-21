@@ -14,6 +14,27 @@ evaluations of a model it does not own. Each records in its decision record whic
 sources were opened and which were confirmed bibliographically only, with
 the mathematics re-derived.
 
+### Added (avoidance timing and hovering gain, ADR-0603, ADR-0604)
+
+- `engineering.aerospace.avoidance_timing` (experimental): the expected
+  collision-avoidance manoeuvre of one decision (`avoidance_correction`), the
+  time left at which it is smallest (`avoidance_decision_time`) and the cheapest
+  rule for decisions repeated after each prediction (`avoidance_policy`). The
+  best single time is where the required miss distance grows like the square
+  root of the time left. `benchmarks/avoidance_policies.py` compares four
+  policies at equal residual risk on 1000 synthetic close approaches.
+- `engineering.aerospace.hover_gain` (experimental): the smallest trace of the
+  position gain that holds a point fixed to a rotating body with a given decay
+  rate (`hover_gain_budget`), `2 w^2 + 3 s^2` outside the body whatever its
+  shape, and gains that attain it (`hover_feedback`).
+- Both results are proved in Lean (`formal/StatsLabFormal/AvoidanceTiming.lean`,
+  `HoverGain.lean`).
+
+### Fixed (frequency sum rule, ADR-0600)
+
+- The documentation now states that the rule is for angular frequencies, and
+  that its axisymmetric case is known.
+
 ### Added (measurement updates with a nonlinear remainder, ADR-0602)
 
 - `inverse.filtering.remainder_robust` (experimental): `remainder_robust_gain`

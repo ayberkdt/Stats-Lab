@@ -16,14 +16,21 @@ The sum does not depend on the shape of the body, on the position of the
 point or on the direction of the spin axis. Outside the mass it is
 ``2 |w|^2``. It gives the third frequency from two others, a test of computed
 or published frequencies that needs no gravity model, and the local density
-from three measured frequencies.
+from three measured frequencies. For an axisymmetric body and a circular orbit
+the rule is the known relation between the epicyclic frequencies
+[REF-IGATA-2025], [REF-BOLLIMPALLI-2022].
+
+All frequencies are angular, ``2 pi`` divided by the period. With ordinary
+frequencies ``1 / period`` the density term is ``G_N rho / pi``.
 
 Assumptions and validity.
-    Constant spin, point-like test particle, motion linearised at the
-    equilibrium, and a force per unit mass that depends on position only. The
-    sum rule also needs the force to be the gravity of the density ``rho``.
-    Solar radiation pressure that is uniform in space does not change the
-    sum. A stable verdict is linear: it is not a proof of nonlinear stability.
+    Constant spin rate and spin axis, no damping, a point-like test particle,
+    motion linearised at the equilibrium, and a force per unit mass that depends
+    only on the position in the rotating frame. A tumbling body and an eccentric
+    binary are excluded. The sum rule also needs the force to be the gravity of
+    the density ``rho``. A force that is uniform in the rotating frame, such as a
+    constant thrust, does not change the sum. A stable verdict is linear: it is
+    not a proof of nonlinear stability.
 
 Units are free but must be consistent; densities use SI unless another
 gravitational constant is given.
@@ -31,7 +38,8 @@ gravitational constant is given.
 Experimental (added in 0.28).
 
 References:
-    [EQ-AERO-RELEQ-001], [EQ-AERO-RELEQ-002], [REF-SCHEERES-ETAL-2019-BENNU].
+    [EQ-AERO-RELEQ-001], [EQ-AERO-RELEQ-002], [REF-SCHEERES-ETAL-2019-BENNU],
+    [REF-IGATA-2025], [REF-BOLLIMPALLI-2022].
 
 """
 
@@ -270,7 +278,8 @@ def remaining_frequency(spin_rate: float, first: float, second: float) -> comple
 
     Args:
         spin_rate: Spin rate of the field, positive.
-        first: A frequency at the point, in the unit of ``spin_rate``.
+        first: An angular frequency at the point, in the unit of
+            ``spin_rate``.
         second: Another frequency at the point.
 
     Returns:
@@ -310,7 +319,8 @@ def density_from_frequencies(
 
     Args:
         spin_rate: Spin rate of the field, rad/s, positive.
-        frequencies: The three frequencies at the point, rad/s.
+        frequencies: The three angular frequencies at the point, rad/s, of a
+            body that moves under gravity alone.
         gravitational_constant: Constant of gravitation in matching units.
 
     Returns:

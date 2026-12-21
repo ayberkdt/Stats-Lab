@@ -28,6 +28,7 @@ numerical check: `docs/research/formal-verification/README.md`.
 | `StatsLabFormal/RocketEquation.lean`, `TwoBodyConservation.lean`, `RigidBodyEuler.lean`, `KeplerIteration.lean`, `SmaGradient.lean`, `VirialKepler.lean` | 0475 | Tsiolkovsky, vertical burn, staging bound and infinite-stage limit, Oberth; two-body conservation laws, Laplace–Runge–Lenz identities, planar elements; Cartesian semi-major-axis gradient; Kepler fixed-point and Newton error bounds, Newton from `E₀ = M` for `e < √3 − 1`; virial identity; Euler's rigid-body invariants and the intermediate-axis separatrix (check: `scripts/check_orbital_mechanics.py`) |
 | `StatsLabFormal/EquilibriumFrequencySum.lean`, `StationKeeping.lean` | 0600, 0601 | squared frequencies at a rotating equilibrium add up to `2ω² + 4πGρ`, bounds at a stable point; best station-keeping interval, its window [0.79, 1.11] e-foldings for every noise mixture, and the 2 % rule (note: `docs/research/astrodynamics-theorems/`) |
 | `StatsLabFormal/NonlinearMeasurement.lean` | 0602 | a measurement with a remainder of mean square `b²` is guaranteed to help iff `b` is below the prior deviation, whatever the noise; the minimax gain and its value |
+| `StatsLabFormal/AvoidanceTiming.lean`, `HoverGain.lean` | 0603, 0604 | best time of a single avoidance manoeuvre, where the required miss distance grows like the square root of the time left; trace of the position gain needed to hover at a decay rate `σ`, at least `tr H + 3σ²` |
 | `AxiomAudit.lean` | — | `#print axioms` of the main theorems |
 
 ## Checking

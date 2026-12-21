@@ -182588,5 +182588,372 @@
       "kind": "independent_implementation",
       "revision": "tests.test_filtering_remainder_robust.UpdateTests::test_no_split_on_a_grid_has_a_smaller_determinant"
     }
+  },
+  {
+    "claim_id": "uncertis.avoidance_correction#monte_carlo",
+    "kind": "independent_numerical_test",
+    "cases": [
+      "tests.test_aerospace_avoidance_timing.ExpectedCorrectionTests::test_monte_carlo_of_a_uniform_miss_distance"
+    ],
+    "scope": {
+      "fixture": {
+        "set": [
+          "one_error_model"
+        ]
+      }
+    },
+    "oracle": {
+      "kind": "independent_implementation",
+      "revision": "tests.test_aerospace_avoidance_timing.ExpectedCorrectionTests::test_monte_carlo_of_a_uniform_miss_distance"
+    }
+  },
+  {
+    "claim_id": "uncertis.avoidance_correction#shortfall_integral",
+    "kind": "formal_proof",
+    "cases": [
+      "science.ykn.test_space_formal::test_avoidance_timing_kernel_and_axioms"
+    ],
+    "scope": {
+      "fixture": {
+        "set": [
+          "non_negative_distances"
+        ]
+      }
+    },
+    "oracle": {
+      "kind": "formal_proof",
+      "revision": "Lean 4.33.1 with repository-pinned Mathlib v4.33.1"
+    }
+  },
+  {
+    "claim_id": "uncertis.avoidance_correction#displacement_rate_three",
+    "kind": "independent_numerical_test",
+    "cases": [
+      "tests.test_aerospace_avoidance_timing.ExpectedCorrectionTests::test_displacement_rate_of_a_circular_orbit"
+    ],
+    "scope": {
+      "fixture": {
+        "set": [
+          "whole_and_half_revolutions"
+        ]
+      }
+    },
+    "oracle": {
+      "kind": "independent_implementation",
+      "revision": "tests.test_aerospace_avoidance_timing.ExpectedCorrectionTests::test_displacement_rate_of_a_circular_orbit"
+    }
+  },
+  {
+    "claim_id": "uncertis.avoidance_decision_time#grid_search",
+    "kind": "code_test",
+    "cases": [
+      "tests.test_aerospace_avoidance_timing.DecisionTimeTests::test_no_time_on_a_grid_costs_less"
+    ],
+    "scope": {
+      "fixture": {
+        "set": [
+          "five_error_models"
+        ]
+      }
+    },
+    "oracle": {
+      "kind": "none",
+      "revision": "tests.test_aerospace_avoidance_timing.DecisionTimeTests::test_no_time_on_a_grid_costs_less",
+      "x_oracle": "specification"
+    }
+  },
+  {
+    "claim_id": "uncertis.avoidance_decision_time#closed_forms",
+    "kind": "independent_numerical_test",
+    "cases": [
+      "tests.test_aerospace_avoidance_timing.DecisionTimeTests::test_closed_forms"
+    ],
+    "scope": {
+      "fixture": {
+        "set": [
+          "drift_only_and_forcing_only"
+        ]
+      }
+    },
+    "oracle": {
+      "kind": "hand_derivation",
+      "revision": "tests.test_aerospace_avoidance_timing.DecisionTimeTests::test_closed_forms"
+    }
+  },
+  {
+    "claim_id": "uncertis.avoidance_decision_time#best_time_law",
+    "kind": "formal_proof",
+    "cases": [
+      "science.ykn.test_space_formal::test_avoidance_timing_kernel_and_axioms"
+    ],
+    "scope": {
+      "fixture": {
+        "set": [
+          "error_model_with_margin"
+        ]
+      }
+    },
+    "oracle": {
+      "kind": "formal_proof",
+      "revision": "Lean 4.33.1 with repository-pinned Mathlib v4.33.1"
+    }
+  },
+  {
+    "claim_id": "uncertis.avoidance_decision_time#equal_risk",
+    "kind": "independent_numerical_test",
+    "cases": [
+      "tests.test_aerospace_avoidance_timing.DecisionTimeTests::test_residual_risk_does_not_depend_on_the_time"
+    ],
+    "scope": {
+      "fixture": {
+        "set": [
+          "three_times_small_body"
+        ]
+      }
+    },
+    "oracle": {
+      "kind": "hand_derivation",
+      "revision": "tests.test_aerospace_avoidance_timing.DecisionTimeTests::test_residual_risk_does_not_depend_on_the_time"
+    }
+  },
+  {
+    "claim_id": "uncertis.avoidance_decision_time#invalid_levels_refused",
+    "kind": "code_test",
+    "cases": [
+      "tests.test_aerospace_avoidance_timing.DecisionTimeTests::test_invalid_input_is_refused"
+    ],
+    "scope": {
+      "fixture": {
+        "set": [
+          "invalid_levels"
+        ]
+      }
+    },
+    "oracle": {
+      "kind": "none",
+      "revision": "tests.test_aerospace_avoidance_timing.DecisionTimeTests::test_invalid_input_is_refused",
+      "x_oracle": "specification"
+    }
+  },
+  {
+    "claim_id": "uncertis.avoidance_policy#simulated_cost",
+    "kind": "independent_numerical_test",
+    "cases": [
+      "tests.test_aerospace_avoidance_timing.PolicyTests::test_simulated_policy_has_the_stated_cost"
+    ],
+    "scope": {
+      "fixture": {
+        "set": [
+          "three_error_models"
+        ]
+      }
+    },
+    "oracle": {
+      "kind": "independent_implementation",
+      "revision": "tests.test_aerospace_avoidance_timing.PolicyTests::test_simulated_policy_has_the_stated_cost"
+    }
+  },
+  {
+    "claim_id": "uncertis.avoidance_policy#sparse_times",
+    "kind": "independent_numerical_test",
+    "cases": [
+      "tests.test_aerospace_avoidance_timing.PolicyTests::test_sparse_schedules_match_direct_integration"
+    ],
+    "scope": {
+      "fixture": {
+        "set": [
+          "three_pairs_of_times"
+        ]
+      }
+    },
+    "oracle": {
+      "kind": "independent_implementation",
+      "revision": "tests.test_aerospace_avoidance_timing.PolicyTests::test_sparse_schedules_match_direct_integration"
+    }
+  },
+  {
+    "claim_id": "uncertis.avoidance_policy#one_decision_limit",
+    "kind": "independent_numerical_test",
+    "cases": [
+      "tests.test_aerospace_avoidance_timing.PolicyTests::test_one_time_is_the_single_decision"
+    ],
+    "scope": {
+      "fixture": {
+        "set": [
+          "single_decision"
+        ]
+      }
+    },
+    "oracle": {
+      "kind": "hand_derivation",
+      "revision": "tests.test_aerospace_avoidance_timing.PolicyTests::test_one_time_is_the_single_decision"
+    }
+  },
+  {
+    "claim_id": "uncertis.avoidance_policy#can_cost_more",
+    "kind": "code_test",
+    "cases": [
+      "tests.test_aerospace_avoidance_timing.PolicyTests::test_repeated_decisions_can_cost_more_than_one"
+    ],
+    "scope": {
+      "fixture": {
+        "set": [
+          "quartic_forcing"
+        ]
+      }
+    },
+    "oracle": {
+      "kind": "none",
+      "revision": "tests.test_aerospace_avoidance_timing.PolicyTests::test_repeated_decisions_can_cost_more_than_one",
+      "x_oracle": "specification"
+    }
+  },
+  {
+    "claim_id": "uncertis.avoidance_policy#invalid_schedule_refused",
+    "kind": "code_test",
+    "cases": [
+      "tests.test_aerospace_avoidance_timing.PolicyTests::test_invalid_schedule_is_refused"
+    ],
+    "scope": {
+      "fixture": {
+        "set": [
+          "invalid_schedules"
+        ]
+      }
+    },
+    "oracle": {
+      "kind": "none",
+      "revision": "tests.test_aerospace_avoidance_timing.PolicyTests::test_invalid_schedule_is_refused",
+      "x_oracle": "specification"
+    }
+  },
+  {
+    "claim_id": "uncertis.hover_gain_budget#random_feedback",
+    "kind": "independent_numerical_test",
+    "cases": [
+      "tests.test_aerospace_hover_gain.BudgetTests::test_no_random_dissipative_feedback_beats_the_budget"
+    ],
+    "scope": {
+      "fixture": {
+        "set": [
+          "random_vacuum_closed_loops"
+        ]
+      }
+    },
+    "oracle": {
+      "kind": "independent_implementation",
+      "revision": "tests.test_aerospace_hover_gain.BudgetTests::test_no_random_dissipative_feedback_beats_the_budget"
+    }
+  },
+  {
+    "claim_id": "uncertis.hover_gain_budget#gain_budget",
+    "kind": "formal_proof",
+    "cases": [
+      "science.ykn.test_space_formal::test_hover_gain_kernel_and_axioms"
+    ],
+    "scope": {
+      "fixture": {
+        "set": [
+          "real_3x3_matrices"
+        ]
+      }
+    },
+    "oracle": {
+      "kind": "formal_proof",
+      "revision": "Lean 4.33.1 with repository-pinned Mathlib v4.33.1"
+    }
+  },
+  {
+    "claim_id": "uncertis.hover_gain_budget#damping_alone_fails",
+    "kind": "independent_numerical_test",
+    "cases": [
+      "tests.test_aerospace_hover_gain.BudgetTests::test_damping_alone_never_holds_a_vacuum_point"
+    ],
+    "scope": {
+      "fixture": {
+        "set": [
+          "triangular_point_three_dampings"
+        ]
+      }
+    },
+    "oracle": {
+      "kind": "independent_implementation",
+      "revision": "tests.test_aerospace_hover_gain.BudgetTests::test_damping_alone_never_holds_a_vacuum_point"
+    }
+  },
+  {
+    "claim_id": "uncertis.hover_gain_budget#invalid_levels_refused",
+    "kind": "code_test",
+    "cases": [
+      "tests.test_aerospace_hover_gain.BudgetTests::test_values_and_limits"
+    ],
+    "scope": {
+      "fixture": {
+        "set": [
+          "invalid_levels"
+        ]
+      }
+    },
+    "oracle": {
+      "kind": "none",
+      "revision": "tests.test_aerospace_hover_gain.BudgetTests::test_values_and_limits",
+      "x_oracle": "specification"
+    }
+  },
+  {
+    "claim_id": "uncertis.hover_feedback#critically_damped",
+    "kind": "independent_numerical_test",
+    "cases": [
+      "tests.test_aerospace_hover_gain.FeedbackTests::test_closed_loop_is_critically_damped"
+    ],
+    "scope": {
+      "fixture": {
+        "set": [
+          "random_vacuum_fields"
+        ]
+      }
+    },
+    "oracle": {
+      "kind": "independent_implementation",
+      "revision": "tests.test_aerospace_hover_gain.FeedbackTests::test_closed_loop_is_critically_damped"
+    }
+  },
+  {
+    "claim_id": "uncertis.hover_feedback#trace_attains_budget",
+    "kind": "code_test",
+    "cases": [
+      "tests.test_aerospace_hover_gain.FeedbackTests::test_trace_equals_the_budget_for_every_field"
+    ],
+    "scope": {
+      "fixture": {
+        "set": [
+          "random_vacuum_fields"
+        ]
+      }
+    },
+    "oracle": {
+      "kind": "none",
+      "revision": "tests.test_aerospace_hover_gain.FeedbackTests::test_trace_equals_the_budget_for_every_field",
+      "x_oracle": "specification"
+    }
+  },
+  {
+    "claim_id": "uncertis.hover_feedback#invalid_input_refused",
+    "kind": "code_test",
+    "cases": [
+      "tests.test_aerospace_hover_gain.FeedbackTests::test_invalid_input_is_refused"
+    ],
+    "scope": {
+      "fixture": {
+        "set": [
+          "invalid_inputs"
+        ]
+      }
+    },
+    "oracle": {
+      "kind": "none",
+      "revision": "tests.test_aerospace_hover_gain.FeedbackTests::test_invalid_input_is_refused",
+      "x_oracle": "specification"
+    }
   }
 ]

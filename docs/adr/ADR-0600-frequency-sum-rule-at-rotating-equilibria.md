@@ -28,16 +28,18 @@ eigenvalues only and cannot tell a harmless repetition from linear growth.
 
 ## Status of the result
 
-Potentially novel for general rotating equilibria; literature verification
-incomplete. The special case of nearly circular orbits in an axisymmetric
-field is classical, and the rule is the gravitational counterpart of the
-Brown-Gabrielse theorem for Penning traps. The searches made and the papers
+An extension of a known relation. For circular orbits about an axisymmetric
+body, `w_r^2 + w_z^2 = 2 W^2 + 4 pi G_N rho` is in the literature
+[REF-IGATA-2025], [REF-BOLLIMPALLI-2022]; the rule for a body of any shape
+is potentially novel, with literature verification incomplete. The proof is
+short, so a textbook may contain it. The Brown-Gabrielse theorem for Penning
+traps is a counterpart. The searches made and the papers
 opened are listed in `docs/research/astrodynamics-theorems/README.md`.
 
 ## Consequences
 
-- A set of published frequencies can be tested with the spin rate alone.
-  The periods given for Bennu's stable point pass.
+- A set of computed frequencies can be tested with the spin rate alone.
+  The periods that a gravity model gives for Bennu's stable point pass.
 - The density use needs frequencies measured inside the mass. With periods
   like those at Bennu, independent errors of 1 % in the three frequencies
   give a density error of about 5 kg/m^3.

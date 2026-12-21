@@ -418213,5 +418213,941 @@
       },
       "x_review": "model_reviewed"
     }
+  },
+  "uncertis.avoidance_correction": {
+    "public_symbol": "uncertis.engineering.aerospace.avoidance_correction",
+    "dependency_files": [],
+    "spec": {
+      "revision": 1,
+      "summary": "Returns the expected collision-avoidance manoeuvre of one decision per unit density of the predicted miss distance.",
+      "inputs": [
+        {
+          "name": "time_left",
+          "semantic": "orbit.collision_avoidance.time_left",
+          "shape": []
+        },
+        {
+          "name": "error",
+          "semantic": "orbit.collision_avoidance.prediction_error",
+          "shape": []
+        },
+        {
+          "name": "sigmas",
+          "semantic": "orbit.collision_avoidance.sigmas",
+          "shape": []
+        },
+        {
+          "name": "margin",
+          "semantic": "orbit.collision_avoidance.margin",
+          "shape": []
+        },
+        {
+          "name": "displacement_rate",
+          "semantic": "orbit.collision_avoidance.displacement_rate",
+          "shape": []
+        }
+      ],
+      "outputs": [
+        {
+          "name": "correction",
+          "semantic": "orbit.collision_avoidance.expected_correction",
+          "shape": []
+        }
+      ],
+      "conditions": [
+        {
+          "checker": "summary.constraint",
+          "constraints": [
+            {
+              "op": ">",
+              "terms": {
+                "time_left": 1
+              },
+              "value": 0
+            }
+          ],
+          "description": "The time left is finite and positive.",
+          "id": "C.time_left_positive",
+          "kind": "executable",
+          "variables": {
+            "time_left": {
+              "domain": "real",
+              "quantity": "orbit.collision_avoidance.time_left",
+              "unit": "1"
+            }
+          }
+        },
+        {
+          "checker": "summary.constraint",
+          "constraints": [
+            {
+              "op": ">",
+              "terms": {
+                "sigmas": 1
+              },
+              "value": 0
+            }
+          ],
+          "description": "The sigmas is finite and positive.",
+          "id": "C.sigmas_positive",
+          "kind": "executable",
+          "variables": {
+            "sigmas": {
+              "domain": "real",
+              "quantity": "orbit.collision_avoidance.sigmas",
+              "unit": "1"
+            }
+          }
+        },
+        {
+          "checker": "summary.constraint",
+          "constraints": [
+            {
+              "op": ">=",
+              "terms": {
+                "margin": 1
+              },
+              "value": 0
+            }
+          ],
+          "description": "The margin is finite and non-negative.",
+          "id": "C.margin_non_negative",
+          "kind": "executable",
+          "variables": {
+            "margin": {
+              "domain": "real",
+              "quantity": "orbit.collision_avoidance.margin",
+              "unit": "1"
+            }
+          }
+        },
+        {
+          "checker": "summary.constraint",
+          "constraints": [
+            {
+              "op": ">",
+              "terms": {
+                "displacement_rate": 1
+              },
+              "value": 0
+            }
+          ],
+          "description": "The displacement rate is finite and positive.",
+          "id": "C.displacement_rate_positive",
+          "kind": "executable",
+          "variables": {
+            "displacement_rate": {
+              "domain": "real",
+              "quantity": "orbit.collision_avoidance.displacement_rate",
+              "unit": "1"
+            }
+          }
+        },
+        {
+          "id": "A.error_model",
+          "description": "PredictionError accepts only finite non-negative levels of which one grows, and an integer exponent from 2 to 16.",
+          "kind": "analytic",
+          "checker": null
+        },
+        {
+          "id": "A.flat_miss",
+          "description": "The predicted miss distance has a constant probability density up to the required distance.",
+          "kind": "analytic",
+          "checker": null
+        },
+        {
+          "id": "A.linear_displacement",
+          "description": "A manoeuvre moves the crossing by the displacement rate times the time left times its size.",
+          "kind": "analytic",
+          "checker": null
+        }
+      ],
+      "required_claims": [
+        {
+          "claim_id": "uncertis.avoidance_correction#monte_carlo",
+          "proposition": "For one error model with drift and forcing and a margin of 2 the value agrees within 1 percent with the mean shortfall of 200000 uniform miss distances.",
+          "requirement": {
+            "kind": "independent_numerical_test"
+          }
+        },
+        {
+          "claim_id": "uncertis.avoidance_correction#shortfall_integral",
+          "proposition": "In real arithmetic the integral of D - |x| over |x| < D is D squared for D >= 0.",
+          "requirement": {
+            "kind": "formal_proof"
+          }
+        },
+        {
+          "claim_id": "uncertis.avoidance_correction#displacement_rate_three",
+          "proposition": "An integration of the relative motion about a circular orbit gives the default displacement rate 3 after 1, 1.5 and 3 revolutions to 8 decimals.",
+          "requirement": {
+            "kind": "independent_numerical_test"
+          }
+        }
+      ],
+      "lifecycle": "experimental",
+      "capabilities": {},
+      "limitations": [
+        "Execution error and the return to the original orbit are left out."
+      ],
+      "x_notes": [],
+      "x_research": [
+        {
+          "path": "formal/StatsLabFormal/AvoidanceTiming.lean",
+          "locator": "shortfall",
+          "kind": "formal_source"
+        }
+      ],
+      "x_condition_basis": {
+        "C.sigmas_positive": "_level(sigmas, name=\"sigmas\")",
+        "C.margin_non_negative": "_margin(margin)",
+        "C.time_left_positive": "t = _level(time_left, name=\"time_left\")",
+        "C.displacement_rate_positive": "rate = _level(displacement_rate, name=\"displacement_rate\")"
+      },
+      "x_review": "model_reviewed"
+    }
+  },
+  "uncertis.avoidance_decision_time": {
+    "public_symbol": "uncertis.engineering.aerospace.avoidance_decision_time",
+    "dependency_files": [],
+    "spec": {
+      "revision": 1,
+      "summary": "Returns the time before closest approach at which a single avoidance decision has the smallest expected manoeuvre.",
+      "inputs": [
+        {
+          "name": "error",
+          "semantic": "orbit.collision_avoidance.prediction_error",
+          "shape": []
+        },
+        {
+          "name": "sigmas",
+          "semantic": "orbit.collision_avoidance.sigmas",
+          "shape": []
+        },
+        {
+          "name": "margin",
+          "semantic": "orbit.collision_avoidance.margin",
+          "shape": []
+        },
+        {
+          "name": "displacement_rate",
+          "semantic": "orbit.collision_avoidance.displacement_rate",
+          "shape": []
+        }
+      ],
+      "outputs": [
+        {
+          "name": "decision",
+          "semantic": "orbit.collision_avoidance.decision",
+          "shape": []
+        }
+      ],
+      "conditions": [
+        {
+          "checker": "summary.constraint",
+          "constraints": [
+            {
+              "op": ">",
+              "terms": {
+                "sigmas": 1
+              },
+              "value": 0
+            }
+          ],
+          "description": "The sigmas is finite and positive.",
+          "id": "C.sigmas_positive",
+          "kind": "executable",
+          "variables": {
+            "sigmas": {
+              "domain": "real",
+              "quantity": "orbit.collision_avoidance.sigmas",
+              "unit": "1"
+            }
+          }
+        },
+        {
+          "checker": "summary.constraint",
+          "constraints": [
+            {
+              "op": ">=",
+              "terms": {
+                "margin": 1
+              },
+              "value": 0
+            }
+          ],
+          "description": "The margin is finite and non-negative.",
+          "id": "C.margin_non_negative",
+          "kind": "executable",
+          "variables": {
+            "margin": {
+              "domain": "real",
+              "quantity": "orbit.collision_avoidance.margin",
+              "unit": "1"
+            }
+          }
+        },
+        {
+          "checker": "summary.constraint",
+          "constraints": [
+            {
+              "op": ">",
+              "terms": {
+                "displacement_rate": 1
+              },
+              "value": 0
+            }
+          ],
+          "description": "The displacement rate is finite and positive.",
+          "id": "C.displacement_rate_positive",
+          "kind": "executable",
+          "variables": {
+            "displacement_rate": {
+              "domain": "real",
+              "quantity": "orbit.collision_avoidance.displacement_rate",
+              "unit": "1"
+            }
+          }
+        },
+        {
+          "id": "A.error_model",
+          "description": "PredictionError accepts only finite non-negative levels of which one grows, and an integer exponent from 2 to 16.",
+          "kind": "analytic",
+          "checker": null
+        },
+        {
+          "id": "A.fixed_distance",
+          "description": "The fixed error or the margin is positive, else ValueError.",
+          "kind": "analytic",
+          "checker": null
+        },
+        {
+          "id": "A.flat_miss",
+          "description": "The predicted miss distance has a constant probability density up to the required distance.",
+          "kind": "analytic",
+          "checker": null
+        },
+        {
+          "id": "A.linear_displacement",
+          "description": "A manoeuvre moves the crossing by the displacement rate times the time left times its size.",
+          "kind": "analytic",
+          "checker": null
+        }
+      ],
+      "required_claims": [
+        {
+          "claim_id": "uncertis.avoidance_decision_time#grid_search",
+          "proposition": "For five error models the minimum of the cost over 4001 times spaced by 0.2 percent is at the returned time.",
+          "requirement": {
+            "kind": "code_test"
+          }
+        },
+        {
+          "claim_id": "uncertis.avoidance_decision_time#closed_forms",
+          "proposition": "With drift alone the time is the fixed error over the drift rate for three scales, and with cubic forcing alone it matches the cube-root formula, to 12 decimals.",
+          "requirement": {
+            "kind": "independent_numerical_test"
+          }
+        },
+        {
+          "claim_id": "uncertis.avoidance_decision_time#best_time_law",
+          "proposition": "In real arithmetic, for the variance a + b t^2 + c t^m with m >= 2 and a margin, no time costs less than one that solves the documented condition.",
+          "requirement": {
+            "kind": "formal_proof"
+          }
+        },
+        {
+          "claim_id": "uncertis.avoidance_decision_time#equal_risk",
+          "proposition": "Without a margin and for a body of 0.001 a three-sigma decision leaves the closed-form fraction of the collision probability at three times, to 5 digits.",
+          "requirement": {
+            "kind": "independent_numerical_test"
+          }
+        },
+        {
+          "claim_id": "uncertis.avoidance_decision_time#invalid_levels_refused",
+          "proposition": "Zero sigmas, a negative margin or a zero fixed distance raise ValueError.",
+          "requirement": {
+            "kind": "code_test"
+          }
+        }
+      ],
+      "lifecycle": "experimental",
+      "capabilities": {},
+      "limitations": [
+        "A policy that decides again after each prediction can cost less."
+      ],
+      "x_notes": [],
+      "x_research": [
+        {
+          "path": "formal/StatsLabFormal/AvoidanceTiming.lean",
+          "locator": "best_time",
+          "kind": "formal_source"
+        },
+        {
+          "path": "formal/StatsLabFormal/AvoidanceTiming.lean",
+          "locator": "best_time_no_margin",
+          "kind": "formal_source"
+        },
+        {
+          "path": "formal/StatsLabFormal/AvoidanceTiming.lean",
+          "locator": "best_time_margin",
+          "kind": "formal_source"
+        },
+        {
+          "path": "formal/StatsLabFormal/AvoidanceTiming.lean",
+          "locator": "best_time_tracking",
+          "kind": "formal_source"
+        },
+        {
+          "path": "formal/StatsLabFormal/AvoidanceTiming.lean",
+          "locator": "mistiming",
+          "kind": "formal_source"
+        }
+      ],
+      "x_condition_basis": {
+        "C.sigmas_positive": "n = _level(sigmas, name=\"sigmas\")",
+        "C.margin_non_negative": "extra = _margin(margin) / n",
+        "C.displacement_rate_positive": "best, error, n, margin, displacement_rate=displacement_rate",
+        "A.fixed_distance": "if size == 0.0:"
+      },
+      "x_review": "model_reviewed"
+    }
+  },
+  "uncertis.avoidance_policy": {
+    "public_symbol": "uncertis.engineering.aerospace.avoidance_policy",
+    "dependency_files": [],
+    "spec": {
+      "revision": 1,
+      "summary": "Returns two thresholds of the miss distance for avoidance decisions repeated at given times and the expected total manoeuvre.",
+      "inputs": [
+        {
+          "name": "times",
+          "semantic": "orbit.collision_avoidance.time_left",
+          "shape": [
+            "n"
+          ]
+        },
+        {
+          "name": "error",
+          "semantic": "orbit.collision_avoidance.prediction_error",
+          "shape": []
+        },
+        {
+          "name": "sigmas",
+          "semantic": "orbit.collision_avoidance.sigmas",
+          "shape": []
+        },
+        {
+          "name": "margin",
+          "semantic": "orbit.collision_avoidance.margin",
+          "shape": []
+        },
+        {
+          "name": "displacement_rate",
+          "semantic": "orbit.collision_avoidance.displacement_rate",
+          "shape": []
+        },
+        {
+          "name": "grid",
+          "semantic": "numerics.grid_size",
+          "shape": []
+        }
+      ],
+      "outputs": [
+        {
+          "name": "policy",
+          "semantic": "orbit.collision_avoidance.policy",
+          "shape": []
+        }
+      ],
+      "conditions": [
+        {
+          "id": "A.decreasing_times",
+          "description": "The times are positive and strictly decreasing, else ValueError.",
+          "kind": "analytic",
+          "checker": null
+        },
+        {
+          "checker": "summary.constraint",
+          "constraints": [
+            {
+              "op": ">",
+              "terms": {
+                "sigmas": 1
+              },
+              "value": 0
+            }
+          ],
+          "description": "The sigmas is finite and positive.",
+          "id": "C.sigmas_positive",
+          "kind": "executable",
+          "variables": {
+            "sigmas": {
+              "domain": "real",
+              "quantity": "orbit.collision_avoidance.sigmas",
+              "unit": "1"
+            }
+          }
+        },
+        {
+          "checker": "summary.constraint",
+          "constraints": [
+            {
+              "op": ">=",
+              "terms": {
+                "margin": 1
+              },
+              "value": 0
+            }
+          ],
+          "description": "The margin is finite and non-negative.",
+          "id": "C.margin_non_negative",
+          "kind": "executable",
+          "variables": {
+            "margin": {
+              "domain": "real",
+              "quantity": "orbit.collision_avoidance.margin",
+              "unit": "1"
+            }
+          }
+        },
+        {
+          "checker": "summary.constraint",
+          "constraints": [
+            {
+              "op": ">",
+              "terms": {
+                "displacement_rate": 1
+              },
+              "value": 0
+            }
+          ],
+          "description": "The displacement rate is finite and positive.",
+          "id": "C.displacement_rate_positive",
+          "kind": "executable",
+          "variables": {
+            "displacement_rate": {
+              "domain": "real",
+              "quantity": "orbit.collision_avoidance.displacement_rate",
+              "unit": "1"
+            }
+          }
+        },
+        {
+          "id": "A.error_model",
+          "description": "PredictionError accepts only finite non-negative levels of which one grows, and an integer exponent from 2 to 16.",
+          "kind": "analytic",
+          "checker": null
+        },
+        {
+          "id": "A.gaussian_steps",
+          "description": "Successive predictions differ by independent Gaussian steps whose variances are the differences of the error variance.",
+          "kind": "analytic",
+          "checker": null
+        },
+        {
+          "id": "A.grid_size",
+          "description": "The grid is an integer of at least 50, else TypeError or ValueError.",
+          "kind": "analytic",
+          "checker": null
+        },
+        {
+          "id": "A.flat_miss",
+          "description": "The predicted miss distance has a constant probability density up to the required distance.",
+          "kind": "analytic",
+          "checker": null
+        },
+        {
+          "id": "A.linear_displacement",
+          "description": "A manoeuvre moves the crossing by the displacement rate times the time left times its size.",
+          "kind": "analytic",
+          "checker": null
+        }
+      ],
+      "required_claims": [
+        {
+          "claim_id": "uncertis.avoidance_policy#simulated_cost",
+          "proposition": "For three error models with 24 decisions the stated cost lies within four standard errors plus 0.3 percent of 60000 simulated encounters, which all end at or beyond the required distance.",
+          "requirement": {
+            "kind": "independent_numerical_test"
+          }
+        },
+        {
+          "claim_id": "uncertis.avoidance_policy#sparse_times",
+          "proposition": "For three pairs of times, from 1.05 and 1 to 4 and 0.12, the stated cost agrees within 0.2 percent with a direct numerical integration of the two-stage problem.",
+          "requirement": {
+            "kind": "independent_numerical_test"
+          }
+        },
+        {
+          "claim_id": "uncertis.avoidance_policy#one_decision_limit",
+          "proposition": "With one decision time the cost equals the closed form of a single decision to 5 digits for five error models.",
+          "requirement": {
+            "kind": "independent_numerical_test"
+          }
+        },
+        {
+          "claim_id": "uncertis.avoidance_policy#can_cost_more",
+          "proposition": "For an error model with quartic forcing the policy costs over 5 percent more than the best single decision at the same number of sigmas.",
+          "requirement": {
+            "kind": "code_test"
+          }
+        },
+        {
+          "claim_id": "uncertis.avoidance_policy#invalid_schedule_refused",
+          "proposition": "An empty, constant or increasing schedule, a zero time or a grid of 10 raises ValueError.",
+          "requirement": {
+            "kind": "code_test"
+          }
+        }
+      ],
+      "lifecycle": "experimental",
+      "capabilities": {},
+      "limitations": [
+        "The required distance is imposed at the last time only.",
+        "That the best rule has two thresholds is a numerical observation."
+      ],
+      "x_notes": [],
+      "x_research": [],
+      "x_condition_basis": {
+        "C.sigmas_positive": "_level(sigmas, name=\"sigmas\")",
+        "C.margin_non_negative": "_margin(margin)",
+        "C.displacement_rate_positive": "rate = _level(displacement_rate, name=\"displacement_rate\")",
+        "A.decreasing_times": "raise ValueError(\"times must be a strictly decreasing sequence\")",
+        "A.grid_size": "if grid < 50:"
+      },
+      "x_review": "model_reviewed"
+    }
+  },
+  "uncertis.hover_gain_budget": {
+    "public_symbol": "uncertis.engineering.aerospace.hover_gain_budget",
+    "dependency_files": [],
+    "spec": {
+      "revision": 1,
+      "summary": "Returns the smallest trace of a symmetric position gain that holds a point fixed to a rotating body with a given decay rate.",
+      "inputs": [
+        {
+          "name": "spin_rate",
+          "semantic": "orbit.equilibrium.spin_rate",
+          "shape": [],
+          "unit": "rad/s"
+        },
+        {
+          "name": "decay_rate",
+          "semantic": "orbit.hovering.decay_rate",
+          "shape": [],
+          "unit": "1/s"
+        },
+        {
+          "name": "density",
+          "semantic": "matter.mass_density",
+          "shape": [],
+          "unit": "kg/m^3"
+        },
+        {
+          "name": "gravitational_constant",
+          "semantic": "physics.gravitational_constant",
+          "shape": [],
+          "unit": "m^3/(kg s^2)"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "trace",
+          "semantic": "orbit.hovering.position_gain_trace",
+          "shape": [],
+          "unit": "1/s^2"
+        }
+      ],
+      "conditions": [
+        {
+          "checker": "summary.constraint",
+          "constraints": [
+            {
+              "op": ">=",
+              "terms": {
+                "spin_rate": 1
+              },
+              "value": 0
+            }
+          ],
+          "description": "The spin rate is finite and non-negative.",
+          "id": "C.spin_rate_non_negative",
+          "kind": "executable",
+          "variables": {
+            "spin_rate": {
+              "domain": "real",
+              "quantity": "orbit.equilibrium.spin_rate",
+              "unit": "rad/s"
+            }
+          }
+        },
+        {
+          "checker": "summary.constraint",
+          "constraints": [
+            {
+              "op": ">=",
+              "terms": {
+                "decay_rate": 1
+              },
+              "value": 0
+            }
+          ],
+          "description": "The decay rate is finite and non-negative.",
+          "id": "C.decay_rate_non_negative",
+          "kind": "executable",
+          "variables": {
+            "decay_rate": {
+              "domain": "real",
+              "quantity": "orbit.hovering.decay_rate",
+              "unit": "1/s"
+            }
+          }
+        },
+        {
+          "checker": "summary.constraint",
+          "constraints": [
+            {
+              "op": ">=",
+              "terms": {
+                "density": 1
+              },
+              "value": 0
+            }
+          ],
+          "description": "The density is finite and non-negative.",
+          "id": "C.density_non_negative",
+          "kind": "executable",
+          "variables": {
+            "density": {
+              "domain": "real",
+              "quantity": "matter.mass_density",
+              "unit": "kg/m^3"
+            }
+          }
+        },
+        {
+          "checker": "summary.constraint",
+          "constraints": [
+            {
+              "op": ">",
+              "terms": {
+                "gravitational_constant": 1
+              },
+              "value": 0
+            }
+          ],
+          "description": "The gravitational constant is finite and positive.",
+          "id": "C.gravitational_constant_positive",
+          "kind": "executable",
+          "variables": {
+            "gravitational_constant": {
+              "domain": "real",
+              "quantity": "physics.gravitational_constant",
+              "unit": "m^3/(kg s^2)"
+            }
+          }
+        },
+        {
+          "id": "A.linear_motion",
+          "description": "The motion is linearised at the hovering point, the spin is constant and the feedback acts without delay on the exact state.",
+          "kind": "analytic",
+          "checker": null
+        },
+        {
+          "id": "A.dissipative_damping",
+          "description": "The velocity gain takes energy out: v C v is non-negative for every v.",
+          "kind": "analytic",
+          "checker": null
+        }
+      ],
+      "required_claims": [
+        {
+          "claim_id": "uncertis.hover_gain_budget#random_feedback",
+          "proposition": "For 300 stable closed loops with random vacuum fields, spins, symmetric position gains and positive semidefinite velocity gains the gain trace is not below the value at the measured decay rate.",
+          "requirement": {
+            "kind": "independent_numerical_test"
+          }
+        },
+        {
+          "claim_id": "uncertis.hover_gain_budget#gain_budget",
+          "proposition": "In real arithmetic, if K - H is positive semidefinite and its determinant is the product of six modes that decay at least at rate s, the trace of K is at least the trace of H plus 3 s^2.",
+          "requirement": {
+            "kind": "formal_proof"
+          }
+        },
+        {
+          "claim_id": "uncertis.hover_gain_budget#damping_alone_fails",
+          "proposition": "At a linearly stable triangular point, damping of 0.001, 0.1 or 10 without a position gain gives a growing mode.",
+          "requirement": {
+            "kind": "independent_numerical_test"
+          }
+        },
+        {
+          "claim_id": "uncertis.hover_gain_budget#invalid_levels_refused",
+          "proposition": "A negative spin rate, decay rate or density raises ValueError.",
+          "requirement": {
+            "kind": "code_test"
+          }
+        }
+      ],
+      "lifecycle": "experimental",
+      "capabilities": {},
+      "limitations": [
+        "A bound on the sum over three axes, not on each axis."
+      ],
+      "x_notes": [],
+      "x_research": [
+        {
+          "path": "formal/StatsLabFormal/HoverGain.lean",
+          "locator": "stiffness_nonneg",
+          "kind": "formal_source"
+        },
+        {
+          "path": "formal/StatsLabFormal/HoverGain.lean",
+          "locator": "det_companion",
+          "kind": "formal_source"
+        },
+        {
+          "path": "formal/StatsLabFormal/HoverGain.lean",
+          "locator": "trace_ge",
+          "kind": "formal_source"
+        },
+        {
+          "path": "formal/StatsLabFormal/HoverGain.lean",
+          "locator": "gain_budget",
+          "kind": "formal_source"
+        },
+        {
+          "path": "formal/StatsLabFormal/HoverGain.lean",
+          "locator": "no_passive_capture",
+          "kind": "formal_source"
+        }
+      ],
+      "x_condition_basis": {
+        "C.spin_rate_non_negative": "if spin < 0.0 or rho < 0.0:",
+        "C.density_non_negative": "if spin < 0.0 or rho < 0.0:",
+        "C.decay_rate_non_negative": "decay = _decay(decay_rate)",
+        "C.gravitational_constant_positive": "if constant <= 0.0:"
+      },
+      "x_review": "model_reviewed"
+    }
+  },
+  "uncertis.hover_feedback": {
+    "public_symbol": "uncertis.engineering.aerospace.hover_feedback",
+    "dependency_files": [],
+    "spec": {
+      "revision": 1,
+      "summary": "Returns position and velocity gains that make every error at a hovering point critically damped with a given decay rate.",
+      "inputs": [
+        {
+          "name": "force_jacobian",
+          "semantic": "orbit.equilibrium.force_jacobian",
+          "shape": [
+            3,
+            3
+          ],
+          "unit": "1/s^2"
+        },
+        {
+          "name": "spin",
+          "semantic": "orbit.equilibrium.spin_vector",
+          "shape": [
+            3
+          ],
+          "unit": "rad/s"
+        },
+        {
+          "name": "decay_rate",
+          "semantic": "orbit.hovering.decay_rate",
+          "shape": [],
+          "unit": "1/s"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "gains",
+          "semantic": "orbit.hovering.gains",
+          "shape": []
+        }
+      ],
+      "conditions": [
+        {
+          "id": "A.symmetric_jacobian",
+          "description": "The force Jacobian is symmetric to 1e-9 of its largest entry, else ValueError.",
+          "kind": "analytic",
+          "checker": null
+        },
+        {
+          "checker": "summary.constraint",
+          "constraints": [
+            {
+              "op": ">",
+              "terms": {
+                "decay_rate": 1
+              },
+              "value": 0
+            }
+          ],
+          "description": "The decay rate is finite and positive.",
+          "id": "C.decay_rate_positive",
+          "kind": "executable",
+          "variables": {
+            "decay_rate": {
+              "domain": "real",
+              "quantity": "orbit.hovering.decay_rate",
+              "unit": "1/s"
+            }
+          }
+        },
+        {
+          "id": "A.linear_motion",
+          "description": "The motion is linearised at the hovering point, the spin is constant and the feedback acts without delay on the exact state.",
+          "kind": "analytic",
+          "checker": null
+        }
+      ],
+      "required_claims": [
+        {
+          "claim_id": "uncertis.hover_feedback#critically_damped",
+          "proposition": "For 50 random vacuum fields and spins the closed-loop matrix assembled in the test has stiffness s^2 and damping 2 s times the identity to 10 decimals.",
+          "requirement": {
+            "kind": "independent_numerical_test"
+          }
+        },
+        {
+          "claim_id": "uncertis.hover_feedback#trace_attains_budget",
+          "proposition": "For 100 random vacuum fields the trace of the position gain equals hover_gain_budget within 1e-11 of the scale.",
+          "requirement": {
+            "kind": "code_test"
+          }
+        },
+        {
+          "claim_id": "uncertis.hover_feedback#invalid_input_refused",
+          "proposition": "A misshapen or asymmetric Jacobian, a two-entry spin or a zero decay rate raises ValueError.",
+          "requirement": {
+            "kind": "code_test"
+          }
+        }
+      ],
+      "lifecycle": "experimental",
+      "capabilities": {},
+      "limitations": [
+        "The smallest trace, not the smallest thrust."
+      ],
+      "x_notes": [],
+      "x_research": [
+        {
+          "path": "formal/StatsLabFormal/HoverGain.lean",
+          "locator": "budget_attained",
+          "kind": "formal_source"
+        }
+      ],
+      "x_condition_basis": {
+        "A.symmetric_jacobian": "if abs(g[i][j] - g[j][i]) > 1e-9 * largest:",
+        "C.decay_rate_positive": "if s == 0.0:"
+      },
+      "x_review": "model_reviewed"
+    }
   }
 }

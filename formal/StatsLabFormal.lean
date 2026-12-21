@@ -34,3 +34,5 @@ import StatsLabFormal.VirialKepler
 import StatsLabFormal.EquilibriumFrequencySum
 import StatsLabFormal.StationKeeping
 import StatsLabFormal.NonlinearMeasurement
+import StatsLabFormal.AvoidanceTiming
+import StatsLabFormal.HoverGain

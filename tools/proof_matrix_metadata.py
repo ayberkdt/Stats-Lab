@@ -196,6 +196,12 @@ SMA_GRADIENT = _c(
 REMAINDER = SRC + "inverse/filtering/remainder_robust.py"
 ROBUST_GAIN = _c(REMAINDER, "remainder_robust_gain")
 ROBUST_UPDATE = _c(REMAINDER, "remainder_robust_update")
+AVOID = SRC + "engineering/aerospace/avoidance_timing.py"
+AVOID_CORRECTION = _c(AVOID, "avoidance_correction")
+AVOID_TIME = _c(AVOID, "avoidance_decision_time")
+HOVER = SRC + "engineering/aerospace/hover_gain.py"
+HOVER_BUDGET = _c(HOVER, "hover_gain_budget")
+HOVER_FEEDBACK = _c(HOVER, "hover_feedback")
 RELEQ = SRC + "engineering/aerospace/relative_equilibria.py"
 EQUILIBRIUM_MODES = _c(RELEQ, "rotating_equilibrium_modes")
 FREQUENCY_SUM = _c(RELEQ, "frequency_square_sum")
@@ -396,6 +402,30 @@ T_ROBUST_GRID = _c(
 T_ROBUST_ADVERSARY = _c(
     T + "test_filtering_remainder_robust.py",
     "UpdateTests.test_bound_holds_in_every_direction_for_adversarial_remainders",
+)
+T_AVOID_MC = _c(
+    T + "test_aerospace_avoidance_timing.py",
+    "ExpectedCorrectionTests.test_monte_carlo_of_a_uniform_miss_distance",
+)
+T_AVOID_GRID = _c(
+    T + "test_aerospace_avoidance_timing.py",
+    "DecisionTimeTests.test_no_time_on_a_grid_costs_less",
+)
+T_AVOID_WRONG = _c(
+    T + "test_aerospace_avoidance_timing.py",
+    "DecisionTimeTests.test_wrong_time_costs_the_stated_factor",
+)
+T_HOVER_RANDOM = _c(
+    T + "test_aerospace_hover_gain.py",
+    "BudgetTests.test_no_random_dissipative_feedback_beats_the_budget",
+)
+T_HOVER_TRACE = _c(
+    T + "test_aerospace_hover_gain.py",
+    "FeedbackTests.test_trace_equals_the_budget_for_every_field",
+)
+T_HOVER_DAMPING = _c(
+    T + "test_aerospace_hover_gain.py",
+    "BudgetTests.test_damping_alone_never_holds_a_vacuum_point",
 )
 T_MODES_DET = _c(
     T + "test_aerospace_relative_equilibria.py",
@@ -1602,6 +1632,104 @@ RECORDS: list[dict[str, Any]] = [
         equation="EQ-FILT-REM-003",
         tests=[T_ROBUST_ADVERSARY],
         note="The average over the error and the matrix form are not in Lean.",
+    ),
+    # AvoidanceTiming ----------------------------------------------------------------
+    _r(
+        "StatsLab.AvoidanceTiming.shortfall",
+        "AvoidanceTiming.lean",
+        "The missing distance D - |x|, integrated over |x| < D, is D^2.",
+        ["D >= 0"],
+        [603],
+        AVOID_CORRECTION,
+        ALGEBRA,
+        [REAL],
+        equation="EQ-AERO-AVOID-001",
+        tests=[T_AVOID_MC],
+        note="The code divides it by the displacement rate and the time left.",
+    ),
+    _r(
+        "StatsLab.AvoidanceTiming.best_time",
+        "AvoidanceTiming.lean",
+        "If the required distance lies above its tangent at t and the slope there "
+        "is D / (2 t), no other time has a smaller expected cost D^2 / t.",
+        ["t > 0", "D(t) >= 0", "D lies above its tangent at t"],
+        [603],
+        AVOID_TIME,
+        ALGEBRA,
+        [REAL, NARROW],
+        equation="EQ-AERO-AVOID-002",
+        tests=[T_AVOID_GRID],
+        also=[
+            "StatsLab.AvoidanceTiming.std_tangent",
+            "StatsLab.AvoidanceTiming.best_time_margin",
+            "StatsLab.AvoidanceTiming.best_time_no_margin",
+            "StatsLab.AvoidanceTiming.best_time_tracking",
+        ],
+        note="best_time_margin is the condition the code solves. The root search "
+        "is not in Lean.",
+    ),
+    _r(
+        "StatsLab.AvoidanceTiming.mistiming",
+        "AvoidanceTiming.lean",
+        "Acting at y times the best time costs (y + 1/y) / 2 times the minimum "
+        "when the error grows in proportion to the time left.",
+        ["no margin", "no forcing"],
+        [603],
+        AVOID_CORRECTION,
+        ALGEBRA,
+        [REAL],
+        equation="EQ-AERO-AVOID-002",
+        tests=[T_AVOID_WRONG],
+    ),
+    # HoverGain ----------------------------------------------------------------------
+    _r(
+        "StatsLab.HoverGain.gain_budget",
+        "HoverGain.lean",
+        "If K - H is positive semidefinite and the six modes, whose product is its "
+        "determinant, decay at least at the rate s, then tr K >= tr H + 3 s^2.",
+        ["K - H is positive semidefinite", "s >= 0"],
+        [604],
+        HOVER_BUDGET,
+        ALGEBRA,
+        [REAL, NARROW],
+        equation="EQ-AERO-HOVER-002",
+        tests=[T_HOVER_RANDOM],
+        also=[
+            "StatsLab.HoverGain.trace_ge",
+            "StatsLab.HoverGain.three_mean",
+            "StatsLab.HoverGain.det_companion",
+        ],
+        note="tr H = 2 w^2 - 4 pi G rho is Poisson's equation, used by the code. "
+        "That the determinant is the product of the modes is a hypothesis.",
+    ),
+    _r(
+        "StatsLab.HoverGain.budget_attained",
+        "HoverGain.lean",
+        "K = H + s^2 I has the trace tr H + 3 s^2.",
+        ["none"],
+        [604],
+        HOVER_FEEDBACK,
+        ALGEBRA,
+        [REAL],
+        equation="EQ-AERO-HOVER-001",
+        tests=[T_HOVER_TRACE],
+    ),
+    _r(
+        "StatsLab.HoverGain.stiffness_nonneg",
+        "HoverGain.lean",
+        "With a dissipative velocity gain, a motion released from rest at x that "
+        "dies out forces x . (K - H) x >= 0.",
+        ["K - H is symmetric", "v . C v >= 0 for every v"],
+        [604],
+        HOVER_BUDGET,
+        ALGEBRA,
+        [REAL],
+        equation="EQ-AERO-HOVER-002",
+        tests=[T_HOVER_DAMPING],
+        also=[
+            "StatsLab.HoverGain.energy_antitone",
+            "StatsLab.HoverGain.no_passive_capture",
+        ],
     ),
     # KeplerIteration ---------------------------------------------------------------
     _r(

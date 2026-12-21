@@ -40,6 +40,8 @@ import StatsLabFormal.VirialKepler
 import StatsLabFormal.EquilibriumFrequencySum
 import StatsLabFormal.StationKeeping
 import StatsLabFormal.NonlinearMeasurement
+import StatsLabFormal.AvoidanceTiming
+import StatsLabFormal.HoverGain
 
 #print axioms StatsLab.Cubature.plane21_exact
 #print axioms StatsLab.Cubature.T6.exact
@@ -282,3 +284,18 @@ import StatsLabFormal.NonlinearMeasurement
 #print axioms StatsLab.NonlinearMeasurement.improves
 #print axioms StatsLab.NonlinearMeasurement.split_bound
 #print axioms StatsLab.NonlinearMeasurement.inflated_noise
+#print axioms StatsLab.AvoidanceTiming.shortfall
+#print axioms StatsLab.AvoidanceTiming.best_time
+#print axioms StatsLab.AvoidanceTiming.best_time_no_margin
+#print axioms StatsLab.AvoidanceTiming.std_tangent
+#print axioms StatsLab.AvoidanceTiming.best_time_margin
+#print axioms StatsLab.AvoidanceTiming.best_time_tracking
+#print axioms StatsLab.AvoidanceTiming.mistiming
+#print axioms StatsLab.HoverGain.energy_antitone
+#print axioms StatsLab.HoverGain.stiffness_nonneg
+#print axioms StatsLab.HoverGain.det_companion
+#print axioms StatsLab.HoverGain.three_mean
+#print axioms StatsLab.HoverGain.trace_ge
+#print axioms StatsLab.HoverGain.gain_budget
+#print axioms StatsLab.HoverGain.budget_attained
+#print axioms StatsLab.HoverGain.no_passive_capture

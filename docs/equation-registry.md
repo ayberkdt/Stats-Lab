@@ -34274,9 +34274,9 @@ Inputs `theta = (h_b, gamma_b, V_b, s_h, rho_pop, s_T[mat], s_L[mat], s_eps[mat]
 `f1^2 + f2^2 + f3^2 = 2 |w|^2 - tr G = 2 |w|^2 + 4 pi G_N rho`
 
 - Domain: as [EQ-AERO-RELEQ-001], with `G` the Jacobian of the gravity of the density `rho`; `rho = 0` outside the mass. An unstable direction with growth rate `g` enters as `-g^2` and a complex quadruplet `+-g +- i h` as `2 (h^2 - g^2)`.
-- Meaning: the sum depends on the spin rate and the local density only, not on the shape of the body, the place of the point or the spin axis. In vacuum a stable equilibrium has every frequency below `sqrt(2) |w|` and `-det H <= 8 |w|^6 / 27`. Published periods of the stable point of Bennu (5.8, 8.6 and 3.9 h) with the spin period 4.296056 h give a sum 1.006 times the rule; rounding of the periods to 0.1 h allows 0.984 to 1.028. For `N` bodies in relative equilibrium the `3 N` squared frequencies add up to `2 N |w|^2` (`trace_companion_sq`; checked on 295 configurations).
+- Meaning: the sum depends on the spin rate and the local density only, not on the shape of the body, the place of the point or the spin axis. Frequencies are angular, `2 pi / period`; with `1 / period` the rule reads `2 / P^2 + G_N rho / pi` for the spin period `P`. In vacuum a stable equilibrium has every frequency below `sqrt(2) |w|`, a value approached only when another frequency tends to zero, and `-det H <= 8 |w|^6 / 27`. Periods that a gravity model of Bennu gives for its stable point (5.8, 8.6 and 3.9 h) with the spin period 4.296056 h give a sum 1.006 times the rule; rounding of the periods to 0.1 h allows 0.984 to 1.028. For `N` bodies in relative equilibrium the `3 N` squared frequencies add up to `2 N |w|^2` (`trace_companion_sq`; checked on 295 configurations).
 - Code: `engineering.aerospace.relative_equilibria.frequency_square_sum`, `engineering.aerospace.relative_equilibria.remaining_frequency`, `engineering.aerospace.relative_equilibria.density_from_frequencies`.
-- Source: derived here and proved in Lean (`freq_sq_sum`). The special case of nearly circular orbits in an axisymmetric field is classical in galactic dynamics. No statement for general rotating equilibria was found (literature verification incomplete). Published periods: [REF-SCHEERES-ETAL-2019-BENNU]; spin period: [REF-LAURETTA-ETAL-2019].
+- Source: derived here; the algebra is proved in Lean (`det_pencil`, `freq_sq_sum`), with the trace `-4 pi G_N rho` of `G` as a hypothesis from physics. It extends the known relation for circular orbits about an axisymmetric body, where the third frequency is zero [REF-IGATA-2025], [REF-BOLLIMPALLI-2022]. No statement for a body of any shape was found (literature verification incomplete). Published periods: [REF-SCHEERES-ETAL-2019-BENNU]; spin period: [REF-LAURETTA-ETAL-2019].
 
 ### EQ-AERO-CORR-001 — Steady cost of correcting an unstable direction
 
@@ -34304,6 +34304,51 @@ Inputs `theta = (h_b, gamma_b, V_b, s_h, rho_pop, s_T[mat], s_L[mat], s_eps[mat]
 - Meaning: the steady posterior variance is `p = s^2 (1 - e^(-2 u))` and the correction has variance `(e^(2 u) - 1) p`. The rate increases with `T`, so there is no best interval; `2 s L` is its limit for short intervals.
 - Code: `engineering.aerospace.correction_timing.filtered_correction_rate`.
 - Source: derived here and proved in Lean (`filtered_correction`, `filtered_rate_floor`).
+
+### EQ-AERO-AVOID-001 — Expected manoeuvre of one avoidance decision
+
+`E dv = q D(t)^2 / (k t)`, `D(t) = n s(t) + R`, `s(t)^2 = a^2 + b^2 t^2 + c t^m`
+
+- Domain: `t > 0` is the time left before closest approach; the predicted miss distance along the track has the constant density `q` for sizes up to `D`; a manoeuvre `dv` moves the crossing by `k t dv` and restores the missing distance `D - |x|` when `|x| < D`.
+- Meaning: the integral of `D - |x|` over `|x| < D` is `D^2`. In a nearly circular orbit `k = 3` for a tangential manoeuvre; after `N` revolutions the periodic term changes the displacement by at most `0.22 / N` of it.
+- Code: `engineering.aerospace.avoidance_timing.avoidance_correction`, `engineering.aerospace.avoidance_timing.PredictionError`.
+- Source: derived here; the integral is proved in Lean (`shortfall`). That waiting improves the prediction and raises the cost is standard [REF-FERRARA-ETAL-2025].
+
+### EQ-AERO-AVOID-002 — Best time of a single avoidance decision
+
+`t D'(t) / D(t) = 1 / 2`; `n (b^2 t^2 + (m - 1) c t^m - a^2) = R s(t)`
+
+- Domain: as [EQ-AERO-AVOID-001] with `D` convex, `m >= 2`, `a + R > 0` and `b + c > 0`.
+- Meaning: decide when the required distance grows like the square root of the time left. The time does not depend on `q` or `k`. Drift alone and `R = 0` give `t = a / b`, and acting at `y` times that costs `(y + 1/y) / 2` times the minimum. If the variance is `r / (T - t)` from steady tracking alone and `R = 0`, `t = T / 2`. For `R = 0` and a body much smaller than `s`, the fraction `2 (n phi(n) + Phi(-n))` of the collision probability is left at every time, so the comparison of times is at equal risk.
+- Code: `engineering.aerospace.avoidance_timing.avoidance_decision_time`, `engineering.aerospace.avoidance_timing.AvoidanceDecision`.
+- Source: derived here and proved in Lean (`best_time` for a `D` above its tangent, `best_time_margin` for the `D` given here, `best_time_no_margin`, `best_time_tracking`, `mistiming`); not found in the sources read (literature verification incomplete).
+
+### EQ-AERO-AVOID-003 — Avoidance decisions repeated after each prediction
+
+`V_i(x) = min over |y| >= |x| of (|y| - |x|) / (k t_i) + E V_(i+1)(y + e_i)`, `Var e_i = s(t_i)^2 - s(t_(i+1))^2`, `V_N(x) = max(D(t_N) - |x|, 0) / (k t_N)`
+
+- Domain: decision times `t_1 > ... > t_N > 0`; `s` as in [EQ-AERO-AVOID-001]; Gaussian changes of the prediction, independent of earlier ones; the required distance is imposed at `t_N` only.
+- Meaning: the minimiser found has two thresholds at each time: act for `lower <= |x| < upper` and move to `upper`. The expected total manoeuvre is `q` times the integral of `V_1`.
+- Code: `engineering.aerospace.avoidance_timing.avoidance_policy`, `engineering.aerospace.avoidance_timing.AvoidancePolicy`.
+- Source: dynamic programming, standard; the two-threshold form is a numerical observation. Learned policies for the same problem: [REF-FERRARA-ETAL-2025].
+
+### EQ-AERO-HOVER-001 — Controlled motion about a hovering point
+
+`x'' + 2 w x x' = H x - K x - C x'`; `K = H + s^2 I`, `C = 2 s I - 2 [w]x` give `x'' + 2 s x' + s^2 x = 0`
+
+- Domain: `H = G + |w|^2 I - w w^T` as in [EQ-AERO-RELEQ-001]; small errors `x` in the frame that rotates at the constant rate `w`; exact state, continuous thrust.
+- Meaning: the gains cancel gravity gradient and Coriolis term and leave a critically damped motion with decay rate `s`.
+- Code: `engineering.aerospace.hover_gain.hover_feedback`, `engineering.aerospace.hover_gain.HoverGains`.
+- Source: feedback linearisation, standard.
+
+### EQ-AERO-HOVER-002 — Smallest position gain for a decay rate
+
+`tr K >= 2 |w|^2 - 4 pi G rho + 3 s^2`
+
+- Domain: as [EQ-AERO-HOVER-001] with a symmetric `K`, `v . C v >= 0` for every `v`, and every solution decaying at least as fast as `e^(-s t)`.
+- Meaning: the energy of the error cannot grow, so `K - H` is positive semidefinite; its determinant is the product of the six modes and at least `s^6`; its trace is at least three times the cube root of the determinant; `tr H = 2 |w|^2 - 4 pi G rho` is the sum rule [EQ-AERO-RELEQ-002]. The gains of [EQ-AERO-HOVER-001] attain the bound. With `K = 0` and `w` not zero no point outside the body can be held by damping. The condition on `C` is needed: a `C` that adds energy in one direction can hold a triangular point with `K = 0`.
+- Code: `engineering.aerospace.hover_gain.hover_gain_budget`.
+- Source: derived here and proved in Lean (`stiffness_nonneg`, `trace_ge`, `gain_budget`, `no_passive_capture`); that the determinant is the product of the modes is a hypothesis there. The first step is the classical argument of Kelvin, Tait and Chetaev. The bound was not found in the sources read (literature verification incomplete).
 
 ## Observation models and covariance protocols (ADR-0146)
 

@@ -17,7 +17,8 @@ def _audit(tmp_path: Path, module: str, theorems: tuple[str, ...]) -> None:
     """Compile one checked-in module and check the axioms of its theorems.
 
     References:
-        [EQ-AERO-RELEQ-002], [EQ-AERO-CORR-002], [EQ-FILT-REM-002]. Lean proof audit.
+        [EQ-AERO-RELEQ-002], [EQ-AERO-CORR-002], [EQ-FILT-REM-002],
+        [EQ-AERO-AVOID-002], [EQ-AERO-HOVER-002]. Lean proof audit.
 
     """
     setting = os.environ.get("MATHLIB_PACKAGES")
@@ -84,6 +85,41 @@ def test_nonlinear_measurement_kernel_and_axioms(tmp_path: Path) -> None:
         tmp_path,
         "NonlinearMeasurement",
         tuple(f"StatsLab.NonlinearMeasurement.{name}" for name in names),
+    )
+
+
+def test_avoidance_timing_kernel_and_axioms(tmp_path: Path) -> None:
+    """Check the expected shortfall and the best single decision time."""
+    names = (
+        "shortfall",
+        "best_time",
+        "best_time_no_margin",
+        "best_time_margin",
+        "best_time_tracking",
+        "mistiming",
+    )
+    _audit(
+        tmp_path,
+        "AvoidanceTiming",
+        tuple(f"StatsLab.AvoidanceTiming.{name}" for name in names),
+    )
+
+
+def test_hover_gain_kernel_and_axioms(tmp_path: Path) -> None:
+    """Check the stiffness condition and the gain budget."""
+    names = (
+        "energy_antitone",
+        "stiffness_nonneg",
+        "det_companion",
+        "trace_ge",
+        "gain_budget",
+        "budget_attained",
+        "no_passive_capture",
+    )
+    _audit(
+        tmp_path,
+        "HoverGain",
+        tuple(f"StatsLab.HoverGain.{name}" for name in names),
     )
 
 

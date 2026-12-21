@@ -1,0 +1,151 @@
+{
+  "scenarios": 1000,
+  "residual_risk_fraction": 0.01,
+  "largest_risk_mismatch": 0.012656102751733456,
+  "no_execution_error": {
+    "best_single / fixed_24h": {
+      "mean_ratio_and_95_percent_interval": [
+        0.5525,
+        0.5358,
+        0.5698
+      ],
+      "quantiles_5_50_95": [
+        0.1646,
+        0.4598,
+        1.0
+      ],
+      "share_of_scenarios_costlier": 0.0
+    },
+    "always_restore / fixed_24h": {
+      "mean_ratio_and_95_percent_interval": [
+        2.3297,
+        2.2302,
+        2.4369
+      ],
+      "quantiles_5_50_95": [
+        0.8932,
+        1.6161,
+        6.7077
+      ],
+      "share_of_scenarios_costlier": 0.925
+    },
+    "adaptive / fixed_24h": {
+      "mean_ratio_and_95_percent_interval": [
+        0.444,
+        0.4329,
+        0.4549
+      ],
+      "quantiles_5_50_95": [
+        0.1642,
+        0.4003,
+        0.73
+      ],
+      "share_of_scenarios_costlier": 0.0
+    },
+    "always_restore / best_single": {
+      "mean_ratio_and_95_percent_interval": [
+        7.5584,
+        6.7337,
+        8.4754
+      ],
+      "quantiles_5_50_95": [
+        0.9255,
+        3.4835,
+        24.3988
+      ],
+      "share_of_scenarios_costlier": 0.928
+    },
+    "adaptive / best_single": {
+      "mean_ratio_and_95_percent_interval": [
+        0.8535,
+        0.8467,
+        0.8601
+      ],
+      "quantiles_5_50_95": [
+        0.6944,
+        0.8584,
+        1.0
+      ],
+      "share_of_scenarios_costlier": 0.051
+    },
+    "median_sigmas": {
+      "fixed_24h": 3.369,
+      "best_single": 3.37,
+      "always_restore": 1.893,
+      "adaptive": 3.277
+    }
+  },
+  "execution_error_5_percent": {
+    "best_single / fixed_24h": {
+      "mean_ratio_and_95_percent_interval": [
+        0.5525,
+        0.5357,
+        0.5689
+      ],
+      "quantiles_5_50_95": [
+        0.1646,
+        0.4598,
+        1.0
+      ],
+      "share_of_scenarios_costlier": 0.0
+    },
+    "always_restore / fixed_24h": {
+      "mean_ratio_and_95_percent_interval": [
+        2.3119,
+        2.2125,
+        2.4152
+      ],
+      "quantiles_5_50_95": [
+        0.8865,
+        1.6039,
+        6.6555
+      ],
+      "share_of_scenarios_costlier": 0.924
+    },
+    "adaptive / fixed_24h": {
+      "mean_ratio_and_95_percent_interval": [
+        0.4413,
+        0.4302,
+        0.4519
+      ],
+      "quantiles_5_50_95": [
+        0.1641,
+        0.3979,
+        0.7241
+      ],
+      "share_of_scenarios_costlier": 0.0
+    },
+    "always_restore / best_single": {
+      "mean_ratio_and_95_percent_interval": [
+        7.5006,
+        6.7313,
+        8.3633
+      ],
+      "quantiles_5_50_95": [
+        0.9186,
+        3.4575,
+        24.2103
+      ],
+      "share_of_scenarios_costlier": 0.928
+    },
+    "adaptive / best_single": {
+      "mean_ratio_and_95_percent_interval": [
+        0.8494,
+        0.8424,
+        0.8562
+      ],
+      "quantiles_5_50_95": [
+        0.6888,
+        0.8537,
+        1.0
+      ],
+      "share_of_scenarios_costlier": 0.03
+    },
+    "median_sigmas": {
+      "fixed_24h": 3.383,
+      "best_single": 3.385,
+      "always_restore": 1.893,
+      "adaptive": 3.283
+    }
+  }
+}

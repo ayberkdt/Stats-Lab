@@ -2467,6 +2467,32 @@
       "title": "A Conditionally Heteroskedastic Time Series Model for Speculative Prices and Rates of Return",
       "year": 1987
     },
+    "REF-BOLLIMPALLI-2022": {
+      "authors": "D. A. Bollimpalli",
+      "bibliographic_check": {
+        "checked_at": "2026-12-21",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 9924,
+      "copy": {
+        "found_by": "bibliography_arxiv",
+        "host": "arxiv.org",
+        "license": null,
+        "provider": "arXiv",
+        "url": "https://arxiv.org/pdf/2207.14170",
+        "version": "preprint"
+      },
+      "file": "pdf/bollimpalli-2022.pdf",
+      "identifiers": {
+        "arxiv": "2207.14170",
+        "doi": "10.1093/mnras/stac2153"
+      },
+      "kind": "article",
+      "open_access": "hybrid",
+      "title": "Epicyclic frequencies of spheroidal stars with non-uniform density",
+      "year": 2022
+    },
     "REF-BONNEEL-ETAL-2015": {
       "authors": "Nicolas Bonneel, Julien Rabin, Gabriel Peyré, and Hanspeter Pfister",
       "bibliographic_check": {
@@ -2907,6 +2933,21 @@
       "open_access": "closed",
       "title": "An Approach to the Probability Distribution of Cusum Run Length",
       "year": 1972
+    },
+    "REF-BROSCHART-2006": {
+      "authors": "Stephen B. Broschart",
+      "bibliographic_check": {
+        "checked_at": null,
+        "source": null,
+        "status": "unchecked"
+      },
+      "bibliography_line": 9953,
+      "identifiers": {
+        "url": "https://ccar.colorado.edu/scheeres/scheeres/assets/ThesesAbstracts/broschart_dissertation.pdf"
+      },
+      "kind": "book",
+      "title": "Close proximity spacecraft maneuvers near irregularly shaped small bodies: hovering, translation, and descent",
+      "year": 2006
     },
     "REF-BROWN-1910": {
       "authors": "W. Brown",
@@ -6812,6 +6853,31 @@
       "title": "Theory of Optimal Experiments",
       "year": 1972
     },
+    "REF-FERRARA-ETAL-2025": {
+      "authors": "Francesca Ferrara, Lander W. Schillinger Arana, Florian Dörfler and Sarah H. Q. Li",
+      "bibliographic_check": {
+        "checked_at": "2026-12-21",
+        "source": "export.arxiv.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 9933,
+      "copy": {
+        "found_by": "bibliography_arxiv",
+        "host": "arxiv.org",
+        "license": null,
+        "provider": "arXiv",
+        "url": "https://arxiv.org/pdf/2508.05876",
+        "version": "preprint"
+      },
+      "file": "pdf/ferrara-etal-2025.pdf",
+      "identifiers": {
+        "arxiv": "2508.05876"
+      },
+      "kind": "article",
+      "open_access": null,
+      "title": "A Markov decision process framework for early maneuver decisions in satellite collision avoidance",
+      "year": 2025
+    },
     "REF-FERRO-2014": {
       "authors": "Christopher A. T. Ferro",
       "bibliographic_check": {
@@ -10502,6 +10568,32 @@
       "kind": "book",
       "title": "IERS Bulletin A",
       "year": 2026
+    },
+    "REF-IGATA-2025": {
+      "authors": "Takahisa Igata",
+      "bibliographic_check": {
+        "checked_at": "2026-12-21",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 9914,
+      "copy": {
+        "found_by": "bibliography_arxiv",
+        "host": "arxiv.org",
+        "license": null,
+        "provider": "arXiv",
+        "url": "https://arxiv.org/pdf/2503.13334",
+        "version": "preprint"
+      },
+      "file": "pdf/igata-2025.pdf",
+      "identifiers": {
+        "arxiv": "2503.13334",
+        "doi": "10.1093/mnras/staf844"
+      },
+      "kind": "article",
+      "open_access": "gold",
+      "title": "Extended mass and spheroidal deformation effects on epicyclic frequencies and periapsis shift in quasi-circular orbits",
+      "year": 2025
     },
     "REF-IGLESIAS-2016": {
       "authors": "Marco A. Iglesias",
@@ -23243,6 +23335,32 @@
       "sha256": "9f2c5cac84d67dbec97bf9ef90b820cd62d48aab3215ba17baf17e38cc389791",
       "title": "Anytime-valid t-tests and confidence sequences for Gaussian means with unknown variance",
       "year": 2024
+    },
+    "REF-WANG-XU-2015": {
+      "authors": "Yue Wang and Shijie Xu",
+      "bibliographic_check": {
+        "checked_at": "2026-12-21",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 9943,
+      "copy": {
+        "found_by": "bibliography_arxiv",
+        "host": "arxiv.org",
+        "license": null,
+        "provider": "arXiv",
+        "url": "https://arxiv.org/pdf/1408.5557",
+        "version": "preprint"
+      },
+      "file": "pdf/wang-xu-2015.pdf",
+      "identifiers": {
+        "arxiv": "1408.5557",
+        "doi": "10.1016/j.actaastro.2015.09.006"
+      },
+      "kind": "article",
+      "open_access": "closed",
+      "title": "Body-fixed orbit-attitude hovering control over an asteroid using non-canonical Hamiltonian structure",
+      "year": 2015
     },
     "REF-WASSERMAN-2004": {
       "authors": "Larry Wasserman",

@@ -158,6 +158,8 @@
    "AscentResult": {"kind": "class", "signature": "(status, stop_reason, time, downrange_angle, altitude, speed, flight_path_angle, mass, elements, insertion_success, thrust_delta_v, gravity_loss, drag_loss, max_dynamic_pressure, steps, trajectory)", "stability": "experimental"},
    "AtmosphereState": {"kind": "class", "signature": "(altitude, temperature, pressure, density, speed_of_sound, extended)", "stability": "experimental"},
    "AttitudeSimulation": {"kind": "class", "signature": "(truth, measurements)", "stability": "experimental"},
+   "AvoidanceDecision": {"kind": "class", "signature": "(time_left, required_distance, correction)", "stability": "experimental"},
+   "AvoidancePolicy": {"kind": "class", "signature": "(times, lower, upper, correction)", "stability": "experimental"},
    "BARTZ_COEFFICIENT": {"kind": "constant", "stability": "experimental", "type": "float"},
    "BatchReconstruction": {"kind": "class", "signature": "(nodes, node_values, log_ballistic_offset, covariance, prior_log_ballistic_sd, prior_log_density_sd, converged, stop_reason, iterations, objective, whitened_residual_rms, data_count, correlation_length, spline_matrix)", "stability": "experimental"},
    "BatesGrain": {"kind": "class", "signature": "(outer_diameter, core_diameter, segment_length, segments=1)", "stability": "experimental"},
@@ -225,6 +227,7 @@
    "HealthAssessment": {"kind": "class", "signature": "(filter, innovations, cusum, glr, rul)", "stability": "experimental"},
    "HeatShield": {"kind": "class", "signature": "(ablator_density, heat_of_ablation, recession_safety_factor, thermal_diffusivity, surface_temperature, bondline_temperature, initial_temperature, design_thickness)", "stability": "experimental"},
    "HeatShieldSizing": {"kind": "class", "signature": "(recession, insulation_thickness, required_thickness, margin, heating_time)", "stability": "experimental"},
+   "HoverGains": {"kind": "class", "signature": "(position, velocity)", "stability": "experimental"},
    "IdentifiabilityReport": {"kind": "class", "signature": "(altitude, prior_log_ballistic_sd, prior_log_density_sd, log_ballistic_sd, log_density_sd, ratio_sd, correlation)", "stability": "experimental"},
    "ImpactEnvironment": {"kind": "class", "signature": "(angles, velocities, weights, projectile_density)", "stability": "experimental"},
    "InsertionWindow": {"kind": "class", "signature": "(min_perigee, apogee_min, apogee_max)", "stability": "experimental"},
@@ -257,6 +260,7 @@
    "PowerLawFlux": {"kind": "class", "signature": "(reference_flux, reference_diameter, exponent, maximum_diameter=None)", "stability": "experimental"},
    "PowerLifetime": {"kind": "class", "signature": "(years, survived)", "stability": "experimental"},
    "PowerReliabilityEstimate": {"kind": "class", "signature": "(probability, method, standard_error, converged, evaluations)", "stability": "experimental"},
+   "PredictionError": {"kind": "class", "signature": "(fixed_std, drift_rate, forcing=0.0, exponent=3)", "stability": "experimental"},
    "PumpDesign": {"kind": "class", "signature": "(tank_pressure, probability, reliability_index, target_probability, iterations, converged)", "stability": "experimental"},
    "PumpSpec": {"kind": "class", "signature": "(mass_flow, density, pressure_rise, efficiency)", "stability": "experimental"},
    "QuadraturePNP": {"kind": "class", "signature": "(mean_pnp, std_pnp, pnp_at_mean_inputs, pnp_at_median_inputs, jensen_gap, pnp_at_mean_n, poisson_jensen_gap, order)", "stability": "experimental"},
@@ -311,6 +315,9 @@
    "atmosphere": {"kind": "function", "signature": "(altitude)", "stability": "experimental"},
    "attitude_process_noise": {"kind": "function", "signature": "(model)", "stability": "experimental"},
    "attitude_state_space": {"kind": "function", "signature": "(model, *, initial_std=(0.001, 1e-05))", "stability": "experimental"},
+   "avoidance_correction": {"kind": "function", "signature": "(time_left, error, sigmas, margin=0.0, *, displacement_rate=3.0)", "stability": "experimental"},
+   "avoidance_decision_time": {"kind": "function", "signature": "(error, sigmas, margin=0.0, *, displacement_rate=3.0)", "stability": "experimental"},
+   "avoidance_policy": {"kind": "function", "signature": "(times, error, sigmas, margin=0.0, *, displacement_rate=3.0, grid=400)", "stability": "experimental"},
    "ballistic_coefficient": {"kind": "function", "signature": "(mass, drag_coefficient, area)", "stability": "experimental"},
    "band_coverage": {"kind": "function", "signature": "(truth, altitudes, mean, sd, *, z=1.96, altitude_window=None)", "stability": "experimental"},
    "bartz_base_coefficient": {"kind": "function", "signature": "(*, gas, chamber_pressure, characteristic_velocity, throat_diameter, curvature_radius, area_ratio)", "stability": "experimental"},
@@ -391,6 +398,8 @@
    "grade_requirement_probability": {"kind": "function", "signature": "(grades, dt, *, control_jitter, thermal_elastic, tracker_alignment, requirement_3sigma, size, seed)", "stability": "experimental"},
    "heat_shield_sizing": {"kind": "function", "signature": "(shield, heat_load, peak_heat_flux, *, heat_of_ablation=None)", "stability": "experimental"},
    "heritage_prior": {"kind": "function", "signature": "(successes, failures, *, weight=1.0, base=None)", "stability": "experimental"},
+   "hover_feedback": {"kind": "function", "signature": "(force_jacobian, spin, decay_rate)", "stability": "experimental"},
+   "hover_gain_budget": {"kind": "function", "signature": "(spin_rate, decay_rate, density=0.0, *, gravitational_constant=6.6743e-11)", "stability": "experimental"},
    "ideal_rocket_performance": {"kind": "function", "signature": "(*, gamma, molecular_weight, chamber_temperature, chamber_pressure, throat_area, expansion_ratio, ambient_pressure=0.0, combustion_efficiency=1.0, divergence_half_angle=0.0)", "stability": "experimental"},
    "ideal_thrust_coefficient": {"kind": "function", "signature": "(gamma, expansion_ratio, chamber_pressure, ambient_pressure=0.0)", "stability": "experimental"},
    "instability_probability": {"kind": "function", "signature": "(model, *, mc_samples=2000, pce_degree=3, pce_size=None, surrogate_samples=20000, confidence=0.95, run_form=True, seed=0)", "stability": "experimental"},
@@ -7216,6 +7225,6 @@
    "source_inverse_problem": {"kind": "function", "signature": "(likelihood, graph, data, *, prior_mean, prior_sd, mean_model_id=None, data_transformation_id=None)", "stability": "provisional"}
   }
  },
- "public_names": 7133,
+ "public_names": 7142,
  "schema": 1
 }

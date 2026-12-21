@@ -9910,3 +9910,51 @@ Rocha. "Optimality of split covariance intersection fusion." Preprint, 2023.
 Read in part (2026-12-21): the abstract, the problem statement and Theorem 2,
 which states that split covariance intersection gives the optimal
 conservative bound for two estimates with an uncorrelated component.
+
+## REF-IGATA-2025
+
+Takahisa Igata. "Extended mass and spheroidal deformation effects on epicyclic
+frequencies and periapsis shift in quasi-circular orbits." *Monthly Notices of
+the Royal Astronomical Society* 540(3), 2566-2577, 2025. DOI:
+[10.1093/mnras/staf844](https://doi.org/10.1093/mnras/staf844).
+Read in part in the preprint [arXiv:2503.13334](https://arxiv.org/abs/2503.13334)
+(2026-12-21): Eq. (33), the relation of the epicyclic frequencies, the orbital
+frequency and the density for a static axisymmetric field.
+
+## REF-BOLLIMPALLI-2022
+
+D. A. Bollimpalli. "Epicyclic frequencies of spheroidal stars with non-uniform
+density." *Monthly Notices of the Royal Astronomical Society* 515(4),
+6164-6171, 2022. DOI:
+[10.1093/mnras/stac2153](https://doi.org/10.1093/mnras/stac2153).
+Read in part in the preprint [arXiv:2207.14170](https://arxiv.org/abs/2207.14170)
+(2026-12-21): Eq. (20), the same relation in vacuum.
+
+## REF-FERRARA-ETAL-2025
+
+Francesca Ferrara, Lander W. Schillinger Arana, Florian Dörfler and Sarah H.
+Q. Li. "A Markov decision process framework for early maneuver decisions in
+satellite collision avoidance." Preprint, 2025.
+[arXiv:2508.05876](https://arxiv.org/abs/2508.05876).
+Read in part (2026-12-21): Section 1 and the model. Cited for the trade between
+a better prediction and a cheaper early manoeuvre, for the common practice of
+deciding 24 hours before closest approach and for learned policies.
+
+## REF-WANG-XU-2015
+
+Yue Wang and Shijie Xu. "Body-fixed orbit-attitude hovering control over an
+asteroid using non-canonical Hamiltonian structure." *Acta Astronautica* 117,
+450-468, 2015. DOI:
+[10.1016/j.actaastro.2015.09.006](https://doi.org/10.1016/j.actaastro.2015.09.006).
+Read in part in the preprint [arXiv:1408.5557](https://arxiv.org/abs/1408.5557)
+(2026-12-21): the abstract and the conditions on the gains. It proves stability
+for sufficiently large feedback gains and energy dissipation.
+
+## REF-BROSCHART-2006
+
+Stephen B. Broschart. *Close proximity spacecraft maneuvers near irregularly
+shaped small bodies: hovering, translation, and descent.* PhD dissertation,
+University of Michigan, 2006.
+[Full text](https://ccar.colorado.edu/scheeres/scheeres/assets/ThesesAbstracts/broschart_dissertation.pdf).
+Read in part (2026-12-21): the stability conditions of Chapters 3 and 4, stated
+with the eigenvalues of the Hessian of the potential at the hovering point.
