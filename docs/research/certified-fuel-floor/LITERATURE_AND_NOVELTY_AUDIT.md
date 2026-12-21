@@ -15,6 +15,7 @@ taken as proof that it does not exist. Gate 1 therefore stays at "partially pass
 | Gustafson and Scheeres, JGCD 2009 (full) | Same | Same | Same | Same | Same; also a best split of position and velocity error | Same as the two works above | Floor over all rules |
 | Renault and Scheeres, 2002 (full) | Placing of statistical corrections | Unstable, constant | Velocity change per time | Impulses at fixed intervals | Numerical best interval near the growth time | Same cost, one family of rules | Floor over all rules; 1.52 as the price of a schedule |
 | Renault and Scheeres, JGCD 2003 (full) | Same, later version | Hill and restricted problem at L1 and L2 | Mean velocity change per time, in closed form | Return to the point, stable manifold, linear quadratic regulator | Best spacing near `1/λ`; the regulator is the cheapest; an upper bound for it | Same cost, three families of rules; contains no earlier floor | Floor over all rules; periodic orbits |
+| Scheeres 2003, book chapter (full) | Navigation near unstable orbits | Linear; one unstable degree of freedom worked out | Mean velocity change per time | Return to the path; removal of the growing part every `T` | Best interval `T = 1/λ` without process noise; an upper bound of a correction's mean | Source of the rule of thumb | Floor over all rules |
 | Simo et al. 1987 (full) | Halo station keeping | Floquet modes | Size of the correction | Removal of the unstable mode above a threshold | Gain functions along the orbit; corrections should not wait where growth over gain increases | Same coordinate, response, band and deterministic deferral | Floor; the stochastic deferral |
 | Howell and Pernicka 1993 (full) | Target points | Sun-Earth L1 halo and Lissajous | Weighted sum of squares | One correction to two targets | Simulated costs with random errors | Baseline | - |
 | Farres et al. 2022 (part) | Direction and size along the orbit | Halo | Size of one correction | Single corrections | Geometry of the response | Same `c(t)` | Random problem over time |
@@ -58,8 +59,9 @@ Zervos [2008.05576](https://arxiv.org/abs/2008.05576), Christensen, Thomsen and 
    floor over all rules and the rotation are not covered there.
 6. *Difference to Gustafson and Scheeres?* They minimise a quadratic energy in a class of
    linear feedbacks with updates at fixed intervals. Here it is the velocity change over all
-   adapted rules. Their rule of thumb, one update per growth time, costs 1.54 times the floor here
-   and the best schedule 1.52 times.
+   adapted rules. The rule of thumb, one correction per growth time (Scheeres 2003, eq. 115),
+   costs 1.54 times the floor here and the best schedule 1.52 times; see FINAL_NOVELTY_AUDIT.md
+   for the computation and the difference between process noise and an error of estimate.
 
 ## What may be claimed
 

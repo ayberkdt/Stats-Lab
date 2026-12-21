@@ -21,6 +21,7 @@ found" is not a proof that something does not exist.
 | Simó, Gómez, Llibre, Martínez and Rodríguez 1987, 10.1016/0094-5765(87)90175-5 | Read in full, 22 December 2026 | Contains the deterministic form of the deferral and a rule with a threshold. See below |
 | Breakwell, Kamel and Ratner 1974, 10.1007/bf01586864 | Read in full, 22 December 2026 | Periodic linear quadratic control with a filter, as in Breakwell 1973; no bound on the velocity change |
 | Scheeres, Han and Hou 2001; Dunham and Roberts 2001; Serban et al. 2002; Brown and Petersen 2014 | Read in full or skimmed, 22 December 2026 | Orbit uncertainty near a halo orbit; a review of flown station keeping; optimal correction of a transfer; least single correction along the stable direction. None bounds the fuel of a policy |
+| Scheeres 2003, "Navigation of spacecraft in unstable orbital environments", *Libration Point Orbits and Applications*, pp. 399-438, 10.1142/9789812704849_0018 | Read in full, 22 December 2026 | The rule of one correction per growth time, derived for one unstable degree of freedom; an upper bound on the mean correction; no bound over rules. See below |
 | Hsiao and Scheeres, AAS 02-189 (2002), "The dynamics of formation flight about a stable trajectory" | Skimmed in full, 22 December 2026 | A halo orbit made stable by continuous feedback, and the relative motion of a formation about it. Renault and Scheeres 2003 cite it for the local time-invariant approximation of the transition matrix. No bound on fuel |
 | Scheeres 2012, *Orbital Motion in Strongly Perturbed Environments*, 10.1007/978-3-642-03256-1 | Contents searched; chapter 11 (controlled hovering) read, 22 December 2026 | Hovering at an asteroid with a dead band, deterministic. The book leaves out "the statistical control to stabilize the hovering point" (p. 258) and gives no bound on fuel. It is not the chapter of 2003 |
 | Karatzas 1983; Taksar 1985; Menaldi, Robin and Taksar 1992; Menaldi and Robin 2013; Weerasinghe 2007; Jack and Zervos 2006 | Settings and assumptions read, 22 December 2026 (Taksar from the scanned first pages) | Ergodic singular and impulse control. Their assumptions exclude the unstable drift treated here. See below |
@@ -52,6 +53,24 @@ the regulator is the cheapest. For the Earth-Moon points with 10 km and 1 cm/s o
 about 3 m/s per month (p. 758). Halo orbits are left to later work (p. 768). A lower bound over all
 rules, a deferral of corrections and a rule with a threshold do not appear. The conference version
 has the same content.
+
+### Scheeres 2003: one correction per growth time
+
+Section 2.4 designs two corrections that return to the nominal path and bounds the mean size of a
+correction `|Ψ δx|` from above by `√2 Γ(N/2 + 1/2) / Γ(N/2) ‖Ψ R⁻¹‖₂` (eqs. 56 and 100). Section 4.3.2
+treats `x'' = λ² x` with an error of the state estimate and no process noise. A correction every
+`T` that removes the growing part costs `e^(λT) |λ δr + δv|` (eq. 108), its mean is
+`√(2/π) e^(λT) √(λ² σ_r² + σ_v²)` (eq. 109), and the rate `e^x / x` with `x = λT` is least at
+`T = 1/λ` (eq. 115). This is the source of the rule of thumb compared below; Gustafson and Scheeres
+2009 cite it. The bound of the chapter is from above, for given corrections. A lower bound over
+all rules, a deferral and a band do not appear.
+
+The comparison in LITERATURE_AND_NOVELTY_AUDIT.md uses the same rule with process noise instead
+of an error of estimate: `dx = x dt + dW`, the deviation set to zero every `T`. Its mean fuel per
+time is `√(2/π) √((e^(2T) - 1) / 2) / T`. Against the floor `1 / (2 D(b)) = 0.924139`, with
+`2 b D(b) = 1`, this is 1.5431 at `T = 1` and 1.5173 at the best `T = 0.797` (computed on
+22 December 2026 with `scipy.special.dawsn`). With process noise the best interval is therefore
+shorter than one growth time; with an error of estimate it is one growth time.
 
 ### Simó et al. 1987: deferral and threshold
 
@@ -123,8 +142,6 @@ No result is called a discovery. The label "potentially novel" stands until a sp
 not found in anything read. The two papers in which it was most likely to be found, Renault and
 Scheeres 2003 and Gustafson and Scheeres 2009, were read on 22 December 2026 and do not contain it.
 The sources of the dual and of ergodic singular control were read on the same day as far as their
-settings and main statements; their assumptions exclude the unstable drift. The gate stays
-partially passed: no specialist has read the proofs, and Weerasinghe 2002 and the chapter of
-Scheeres 2003 in *Libration Point Orbits and Applications* (10.1142/9789812704849_0018) are unread.
-Gustafson and Scheeres 2009 cite that chapter for the result that in one unstable degree of freedom
-the best interval of impulsive corrections equals the growth time.
+settings and main statements; their assumptions exclude the unstable drift. The chapter of
+Scheeres 2003 was read too; it gives the rule of one correction per growth time and no floor. The
+gate stays partially passed: no specialist has read the proofs, and Weerasinghe 2002 is unread.

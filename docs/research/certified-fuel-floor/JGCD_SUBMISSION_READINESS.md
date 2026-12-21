@@ -10,7 +10,7 @@ proofs. The two closed papers were read on 22 December 2026 and contain no earli
 
 | Gate | Status | What is shown | What is missing |
 | --- | --- | --- | --- |
-| A Literature and mathematics | **Partially passed** | 14 results classified ([FINAL_NOVELTY_AUDIT.md](FINAL_NOVELTY_AUDIT.md)); proofs reviewed, two wrong signs and one gap corrected ([RIGOROUS_THEOREM_REVIEW.md](RIGOROUS_THEOREM_REVIEW.md)); the stochastic argument for corrections after fixes is in Lean Weerasinghe 2002 and the chapter of Scheeres 2003 are unread. No specialist in singular control has read the proofs in continuous time |
+| A Literature and mathematics | **Partially passed** | 14 results classified ([FINAL_NOVELTY_AUDIT.md](FINAL_NOVELTY_AUDIT.md)); proofs reviewed, two wrong signs and one gap corrected ([RIGOROUS_THEOREM_REVIEW.md](RIGOROUS_THEOREM_REVIEW.md)); the stochastic argument for corrections after fixes is in Lean Weerasinghe 2002 is unread. No specialist in singular control has read the proofs in continuous time |
 | B Certification from the equations of motion on | **Passed** for the one orbit asked for | L2 halo, least fuel of the growing mode in [0.746938, 0.749340] m/s per year, all steps in ball arithmetic, no assumption on the platform's `exp` and `log` ([VERIFIED_ORBIT_CERTIFICATION.md](VERIFIED_ORBIT_CERTIFICATION.md)) | Other orbits; a second verified library |
 | C Floor for a required accuracy | **Partially passed** | Theorem in Lean; bounds from both sides for L1 and L2 at 0.5 to 10 km ([FULL_STATE_FUEL_ACCURACY_FRONTIER.md](FULL_STATE_FUEL_ACCURACY_FRONTIER.md)) | The floor with accuracy is statistical, not certified. No useful floor near the Moon. Boundedness of the drift along the orbit is not proved |
 | D Periodic impulse control | **Partially passed** | Lower bound on the whole line and flown rule for smallest impulse, fixed cost and given times; both limits recovered ([PERIODIC_IMPULSE_CONTROL.md](PERIODIC_IMPULSE_CONTROL.md)) | Double precision, not ball arithmetic. No largest impulse |
@@ -46,9 +46,9 @@ larger levers are navigation, the smallest impulse and the number of chances.
 
 ## Before a submission, in this order
 
-1. Read Weerasinghe 2002 and the chapter of Scheeres 2003 (10.1142/9789812704849_0018). The other
-   sources were read on 22 December 2026 (FINAL_NOVELTY_AUDIT.md); the deferral now cites
-   Simó et al. 1987.
+1. Read Weerasinghe 2002 (10.1239/aap/1019160953). The other sources, among them the chapter of
+   Scheeres 2003, were read on 22 December 2026 (FINAL_NOVELTY_AUDIT.md); the deferral now cites
+   Simó et al. 1987 and the rule of one correction per growth time Scheeres 2003.
 2. A specialist in singular or impulse control reads PERIODIC_CONTROL_PROOFS.md.
 3. A deterministic bound for the dual floor, or its presentation as a statistical bound.
 4. A near-rectilinear orbit in the ephemeris model, with the full equations and 1000 ships.
