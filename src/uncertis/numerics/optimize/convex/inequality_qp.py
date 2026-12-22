@@ -43,7 +43,16 @@ Method (a primal active-set method, [REF-NOCEDAL-WRIGHT-2006, Section 16.5]):
    length ``alpha`` (ties: lowest index), which joins ``W``. At a stationary
    point the multipliers of ``W`` are inspected: all ``nu >= -tol`` ends the
    run, otherwise the most negative one leaves ``W`` (ties: lowest index).
-5. Degeneracy: when the working set of a stalled run repeats (a state
+5. When the point that ends the run does not meet the residuals row by row, a
+   blocking row depends on the working set (impossible without rounding), or the
+   default iteration limit is reached, the iteration is continued in exact
+   rational arithmetic from its working set, for at most 40 unknowns plus
+   working rows. Floating point resolves a component only to a few ulps of the
+   largest one, which decides the working set wrongly next to a variable that
+   is many decades larger. The answer is the correctly rounded exact optimum of
+   the stored data. A larger problem ends with ``stop_reason =
+   "residual_above_tolerance"``.
+6. Degeneracy: when the working set of a stalled run repeats (a state
    ``(x, W)`` that returns without progress is a cycle), the method switches to
    Bland's rule [REF-BLAND-1977] (release the lowest index with a negative
    multiplier, block at the lowest index). Its finiteness is a classical
@@ -107,6 +116,7 @@ from uncertis._scimeta import source as _source
 from uncertis.core._dense import dot as _dot
 from uncertis.core._dense import infinity_norm as _inf
 from uncertis.numerics._shared import matrix_norm_inf as _row_norm
+from uncertis.numerics.linalg._rational import project_on_null_space, rational_rows
 from uncertis.numerics.linalg.dense import (
     Matrix,
     Vector,
@@ -119,6 +129,10 @@ from uncertis.numerics.linalg.dense import (
 )
 from uncertis.numerics.linalg.kkt import analyze_equality_constraints
 from uncertis.numerics.linalg.qr import householder_qr
+from uncertis.numerics.optimize.convex._exact_active_set import (
+    exact_feasible_point,
+    refine,
+)
 from uncertis.numerics.optimize.convex.equality_qp import solve_equality_qp
 
 __all__ = [
@@ -134,6 +148,9 @@ __all__ = [
 
 _EPS = 2.0**-52
 _TIE = 1e-12
+# Largest number of variables and active rows for the exact refinement, which
+# solves one rational system of that order per iteration (about one second).
+_EXACT_SIZE = 40
 
 
 # ---------------------------------------------------------------------------
@@ -171,95 +188,6 @@ def _rmatvec(
 # ---------------------------------------------------------------------------
 # exact (Fraction) checks
 # ---------------------------------------------------------------------------
-
-
-@_source("REF-NOCEDAL-WRIGHT-2006", where=None, relation="background")
-def _frac_rows(rows: Sequence[Sequence[float | Fraction]]) -> list[list[Fraction]]:
-    """Return the exact rational copy of a float (or rational) matrix.
-
-    References:
-        [REF-NOCEDAL-WRIGHT-2006]. No mathematical equation is evaluated.
-
-    """
-    return [[Fraction(v) for v in row] for row in rows]
-
-
-@_source("REF-NOCEDAL-WRIGHT-2006", where=None, relation="background")
-def _frac_independent(rows: list[list[Fraction]]) -> list[int]:
-    """Return the indices of a maximal linearly independent subset of rows.
-
-    Exact Gaussian elimination in rational arithmetic, rows taken in order.
-
-    References:
-        [REF-NOCEDAL-WRIGHT-2006]. No named equation is evaluated.
-
-    """
-    basis: list[tuple[int, list[Fraction]]] = []  # (pivot column, reduced row)
-    chosen: list[int] = []
-    for index, row in enumerate(rows):
-        work = list(row)
-        for pivot, base in basis:
-            if work[pivot] != 0:
-                factor = work[pivot] / base[pivot]
-                work = [w - factor * b for w, b in zip(work, base, strict=True)]
-        pivot_col = next((j for j, w in enumerate(work) if w != 0), None)
-        if pivot_col is not None:
-            basis.append((pivot_col, work))
-            chosen.append(index)
-    return chosen
-
-
-@_source("REF-NOCEDAL-WRIGHT-2006", where=None, relation="background")
-def _frac_solve(a: list[list[Fraction]], b: list[Fraction]) -> list[Fraction]:
-    """Solve the nonsingular rational system ``a x = b`` exactly.
-
-    References:
-        [REF-NOCEDAL-WRIGHT-2006]. No named equation is evaluated.
-
-    """
-    size = len(a)
-    aug = [list(a[i]) + [b[i]] for i in range(size)]
-    for col in range(size):
-        pivot = next(r for r in range(col, size) if aug[r][col] != 0)
-        aug[col], aug[pivot] = aug[pivot], aug[col]
-        for r in range(size):
-            if r != col and aug[r][col] != 0:
-                factor = aug[r][col] / aug[col][col]
-                aug[r] = [u - factor * w for u, w in zip(aug[r], aug[col], strict=True)]
-    return [aug[i][size] / aug[i][i] for i in range(size)]
-
-
-@_source("REF-GOLUB-VANLOAN-2013", where=None, relation="background")
-def _project_on_null_space(
-    rows: list[list[Fraction]], vector: list[Fraction]
-) -> list[Fraction]:
-    """Return the exact orthogonal projection of ``v`` on ``{y : rows y = 0}``.
-
-    The projection is ``v - M'(M M')^-1 M v`` for an independent subset ``M``
-    of the rows, evaluated in rational arithmetic, so ``M y = 0`` holds
-    exactly for the result.
-
-    References:
-        [REF-GOLUB-VANLOAN-2013]. No named equation is evaluated.
-
-    """
-    keep = _frac_independent(rows)
-    if not keep:
-        return list(vector)
-    m = [rows[i] for i in keep]
-    gram = [
-        [sum((u * w for u, w in zip(ri, rj, strict=True)), Fraction(0)) for rj in m]
-        for ri in m
-    ]
-    rhs = [
-        sum((u * w for u, w in zip(ri, vector, strict=True)), Fraction(0)) for ri in m
-    ]
-    coefficients = _frac_solve(gram, rhs)
-    return [
-        vector[j]
-        - sum((c * ri[j] for c, ri in zip(coefficients, m, strict=True)), Fraction(0))
-        for j in range(len(vector))
-    ]
 
 
 @dataclass(frozen=True, slots=True)
@@ -504,7 +432,7 @@ def _farkas_exact(
             continue
         values = [Fraction(y_eq[i]) for i in sup_e] + [Fraction(y_in[i]) for i in sup_i]
         columns = [[Fraction(row[j]) for row in stacked] for j in range(n)]
-        projected = _project_on_null_space(columns, values)
+        projected = project_on_null_space(columns, values)
         full_e = [Fraction(0)] * len(ae)
         full_i = [Fraction(0)] * len(ai)
         for k, i in enumerate(sup_e):
@@ -582,13 +510,13 @@ def _recession_exact(
         for row in ai
         if abs(_dot(row, unit)) <= 1e-9 * max(_inf(row), 1e-300) * len(unit)
     ]
-    rows = _frac_rows(h) + _frac_rows(ae) + _frac_rows(tight)
-    projected = _project_on_null_space(rows, [Fraction(v) for v in unit])
+    rows = rational_rows(h) + rational_rows(ae) + rational_rows(tight)
+    projected = project_on_null_space(rows, [Fraction(v) for v in unit])
     if not verify_recession_direction(h, q, ae or None, ai or None, projected):
         return None
-    he = _frac_rows(h)
-    ae_x = _frac_rows(ae)
-    ai_x = _frac_rows(ai)
+    he = rational_rows(h)
+    ae_x = rational_rows(ae)
+    ai_x = rational_rows(ai)
 
     def times(row: list[Fraction]) -> Fraction:
         """Return the exact product of one row with the projected direction.
@@ -621,13 +549,12 @@ class InequalityKKTResidual:
 
     The scales are ``max`` of the natural magnitudes of the terms (at least
     one when all vanish), so a tolerance is meaningful across units
-    [EQ-OPT-QP-002]. The three scaled residuals of the stationarity and of
-    the two kinds of rows are taken row by row: each row is divided by the
-    size of its own terms, after a rounding allowance of eight ulps of the
-    largest scale of the problem, so that a variable or a row of small
-    numbers is not judged against a large one. An error in a component of
-    ``x`` below that allowance (about ``8 eps max(||x||, ||q|| / ||H||)``)
-    is not resolved.
+    [EQ-OPT-QP-002]. The scaled residuals of the stationarity, of the two kinds
+    of rows and of complementarity are taken row by row: each row is divided by
+    the size of its own terms and by nothing else, so that a variable or a row
+    of small numbers is not judged against a large one. There is no allowance
+    for the rounding of the largest scale; :func:`solve_convex_qp` refines the
+    solution in exact arithmetic when a row needs it.
 
     Attributes:
         stationarity: ``||H x + q + A_eq'lambda + A_in'nu||``.
@@ -642,21 +569,18 @@ class InequalityKKTResidual:
         dual_scale: ``||nu||``.
         complementarity_scale: ``max_i |nu_i| max(|g_i| |x|, |g_i x|,
             |b_i|)`` (``||nu|| * inequality_scale`` when that vanishes).
-            The complementarity products subtract ``|nu_i|`` times the
-            rounding floor ``8 eps max(||x||, length)`` before dividing.
-        scaled_stationarity: Largest row value of ``max(0, |r_i| - 8 eps
-            stationarity_scale) / t_i``, where ``r_i`` is row ``i`` of the
-            stationarity vector and ``t_i = max(sum_j |H_ij x_j|, |q_i|,
-            sum_k |A_eq,ki lambda_k|, sum_k |A_in,ki nu_k|)`` is the size of
-            its own terms (``stationarity_scale`` when they vanish).
-        scaled_equality: Largest row value of ``max(0, |A_eq x - b_eq|_i -
-            8 eps (max(||x||, length) + equality_scale)) / max(sum_j
-            |A_eq,ij x_j|, |b_eq,i|)``.
-        scaled_inequality: Largest row value of ``max(0, (A_in x - b_in)_i -
-            8 eps (max(||x||, length) + inequality_scale)) / max(sum_j
-            |A_in,ij x_j|, |b_in,i|)``.
+        scaled_stationarity: Largest row value of ``|r_i| / t_i``, where
+            ``r_i`` is row ``i`` of the stationarity vector and ``t_i =
+            max(sum_j |H_ij x_j|, |q_i|, sum_k |A_eq,ki lambda_k|, sum_k
+            |A_in,ki nu_k|)`` is the size of its own terms
+            (``stationarity_scale`` when they vanish).
+        scaled_equality: Largest row value of ``|A_eq x - b_eq|_i /
+            max(sum_j |A_eq,ij x_j|, |b_eq,i|)``.
+        scaled_inequality: Largest row value of ``max(0, (A_in x - b_in)_i) /
+            max(sum_j |A_in,ij x_j|, |b_in,i|)``.
         scaled_dual_sign: ``dual_sign_violation / dual_scale``.
-        scaled_complementarity: ``complementarity / complementarity_scale``.
+        scaled_complementarity: Largest ``|(A_in x - b_in)_i| / max(sum_j
+            |A_in,ij x_j|, |b_in,i|)`` over the rows with ``nu_i != 0``.
         objective: ``1/2 x'Hx + q'x``.
         lagrangian: ``objective + lambda'(A_eq x - b_eq) + nu'(A_in x - b_in)``.
 
@@ -759,12 +683,8 @@ def _kkt(
         )
         or 1.0
     )
-    # The primal scales are those of the row data alone. The reference length
-    # (which contains ``||q|| / ||H||`` and so grows with the linear term)
-    # enters only as the rounding floor of the primal residuals: a point
-    # reached by steps of that length carries an absolute error of a few
-    # ulps of it, and a residual below that floor is rounding, not violation.
-    floor = 8.0 * _EPS * max(x_norm, length)
+    # The primal scales are those of the row data alone; the reference length
+    # (which contains ``||q|| / ||H||``) only replaces a scale of zero.
     e_scale = max(e_norm * x_norm, _inf(ex), _inf(be)) or e_norm * length or 1.0
     g_scale = max(g_norm * x_norm, _inf(gx), _inf(bg)) or g_norm * length or 1.0
     d_scale = nu_norm or 1.0
@@ -781,14 +701,17 @@ def _kkt(
     )
     c_scale = max((abs(v) * t for v, t in zip(nu, row_terms, strict=True)), default=0.0)
     c_scale = c_scale or (nu_norm * g_scale) or 1.0
-    comp_excess = max(
-        (max(0.0, abs(v * s) - abs(v) * floor) for v, s in zip(nu, slack, strict=True)),
+    row_complementarity = max(
+        (
+            abs(slack_value) / terms
+            for v, slack_value, terms in zip(nu, slack, row_terms, strict=True)
+            if v != 0.0 and terms > 0.0
+        ),
         default=0.0,
     )
-    # Each row is judged against the size of its own terms, after the
-    # rounding of the whole problem (a few ulps of the largest scale) is
-    # taken off: a row of small numbers cannot hide behind a large one.
-    s_floor = 8.0 * _EPS * s_scale
+    # Each row is judged against the size of its own terms, so that a row of
+    # small numbers cannot hide behind a large one. The rounded solution of
+    # the exact problem passes with a few ulps in every row.
     row_stationarity = 0.0
     for i, value in enumerate(stationarity_vector):
         terms = (
@@ -800,18 +723,14 @@ def _kkt(
             )
             or s_scale
         )
-        row_stationarity = max(row_stationarity, max(0.0, abs(value) - s_floor) / terms)
-    e_floor = floor + 8.0 * _EPS * e_scale
+        row_stationarity = max(row_stationarity, abs(value) / terms)
     row_equality = 0.0
     for row, value, bv in zip(e, eq_residual, be, strict=True):
         terms = max(sum(abs(a * b) for a, b in zip(row, x, strict=True)), abs(bv))
-        row_equality = max(
-            row_equality, max(0.0, abs(value) - e_floor) / (terms or e_scale)
-        )
-    g_floor = floor + 8.0 * _EPS * g_scale
+        row_equality = max(row_equality, abs(value) / (terms or e_scale))
     row_inequality = max(
         (
-            max(0.0, s - g_floor) / (terms or g_scale)
+            max(0.0, s) / (terms or g_scale)
             for s, terms in zip(slack, row_terms, strict=True)
         ),
         default=0.0,
@@ -833,7 +752,7 @@ def _kkt(
         scaled_equality=row_equality,
         scaled_inequality=row_inequality,
         scaled_dual_sign=dual_sign / d_scale,
-        scaled_complementarity=comp_excess / c_scale,
+        scaled_complementarity=row_complementarity,
         objective=objective,
         lagrangian=lagrangian,
     )
@@ -1417,66 +1336,6 @@ def _independent_rows(rows: Sequence[Vector]) -> bool:
     return not householder_qr(transpose(tuple(rows))).rank_deficient
 
 
-@_source("REF-NOCEDAL-WRIGHT-2006", where=None, relation="background")
-def _exact_feasible_point(
-    ae: Matrix,
-    be: Vector,
-    ai: Matrix,
-    bi: Vector,
-    x: Vector,
-    near: Sequence[int],
-) -> tuple[Fraction, ...] | None:
-    """Return a point that satisfies all constraints EXACTLY, near ``x``.
-
-    ``x`` is converted exactly and projected (in rational arithmetic) on the
-    affine set of the equality rows together with the inequality rows in
-    ``near`` (those active within the tolerance), then on the equality rows
-    alone; the first projection that satisfies every row of the stored data
-    exactly is returned, otherwise ``None``.
-
-    References:
-        [REF-NOCEDAL-WRIGHT-2006]. No named equation is evaluated.
-
-    """
-    point = [Fraction(v) for v in x]
-    eq_rows = _frac_rows(ae)
-    eq_rhs = [Fraction(v) for v in be]
-    in_rows = _frac_rows(ai)
-    in_rhs = [Fraction(v) for v in bi]
-
-    def product(row: list[Fraction], vector: list[Fraction]) -> Fraction:
-        """Return the exact inner product.
-
-        References:
-            [REF-NOCEDAL-WRIGHT-2006]. No named equation is evaluated.
-
-        """
-        return sum((u * w for u, w in zip(row, vector, strict=True)), Fraction(0))
-
-    for chosen in (list(near), []):
-        rows = eq_rows + [in_rows[i] for i in chosen]
-        rhs = eq_rhs + [in_rhs[i] for i in chosen]
-        keep = _frac_independent(rows) if rows else []
-        candidate = point
-        if keep:
-            m = [rows[i] for i in keep]
-            gram = [[product(a, b) for b in m] for a in m]
-            residual = [product(m[k], point) - rhs[i] for k, i in enumerate(keep)]
-            weights = _frac_solve(gram, residual)
-            candidate = [
-                point[j]
-                - sum((w * m[k][j] for k, w in enumerate(weights)), Fraction(0))
-                for j in range(len(point))
-            ]
-        if all(
-            product(r, candidate) == b for r, b in zip(rows, rhs, strict=True)
-        ) and all(
-            product(r, candidate) <= b for r, b in zip(in_rows, in_rhs, strict=True)
-        ):
-            return tuple(candidate)
-    return None
-
-
 @_source("REF-GOLUB-VANLOAN-2013", where=None, relation="background")
 def _least_norm_correction(rows: Matrix, rhs: Vector, x: Vector) -> Vector | None:
     """Return the point nearest to ``x`` with ``rows z = rhs``, or ``None``.
@@ -1583,6 +1442,23 @@ def _solution_unique(
         if all(v <= 1e-9 for v in signs) or all(v >= -1e-9 for v in signs):
             return False
     return None
+
+
+@_source("REF-NOCEDAL-WRIGHT-2006", where=None, relation="background")
+def _rounded(value: Fraction) -> float:
+    """Return the nearest double, infinite beyond the range.
+
+    A multiplier of nearly parallel rows can be out of range although the
+    problem is not; an answer with an infinite entry is not accepted.
+
+    References:
+        [REF-NOCEDAL-WRIGHT-2006]. No mathematical equation is evaluated.
+
+    """
+    try:
+        return float(value)
+    except OverflowError:
+        return math.inf if value > 0 else -math.inf
 
 
 @_equation("EQ-OPT-QP-001")
@@ -1922,7 +1798,7 @@ def solve_convex_qp(
             default=-1.0,
         )
 
-    ai_exact = _frac_rows(ai0)
+    ai_exact = rational_rows(ai0)
     bi_exact = [Fraction(v) for v in bi0]
 
     def exactly_inside(x: Vector) -> bool:
@@ -1975,7 +1851,7 @@ def solve_convex_qp(
             for k, i in enumerate(live_in):
                 y_i[i] = nu_p[k] / s_in[i]
             cert = _farkas_exact(ae0, be0, ai0, bi0, y_e, y_i, "phase_one")
-            accepted = phase_value <= cfg.feasibility_tolerance * max(
+            within = phase_value <= cfg.feasibility_tolerance * max(
                 cfg.length, _inf(outcome.x[:-1])
             )
             if cert is not None:
@@ -1987,7 +1863,7 @@ def solve_convex_qp(
                     phase_value=phase_value,
                     solves=solves,
                 )
-            if not accepted:
+            if not within:
                 return empty(
                     "suspected_infeasible",
                     "phase_one_certificate_not_verified",
@@ -2031,6 +1907,58 @@ def solve_convex_qp(
             current.append(g_rows[k])
     outcome = _run(h, q, e_rows, g_rows, g_rhs, x_start, work0, cfg)
     solves += outcome.solves
+
+    def acceptable(x: Vector, lam: Vector, nu: Vector) -> bool:
+        """Return whether every KKT row holds within the tolerance.
+
+        References:
+            [EQ-OPT-QP-002].
+
+        """
+        residual = _kkt(
+            h, q, e_rows, e_rhs, g_rows, g_rhs, x, lam, nu, cfg.length
+        ).max_scaled
+        return residual <= cfg.tolerance
+
+    accepted = outcome.status == "optimal" and acceptable(
+        outcome.x, outcome.lam, outcome.nu
+    )
+    if (
+        outcome.status == "optimal"
+        or outcome.reason == "dependent_blocking_row"
+        or (outcome.status == "max_iterations" and max_iterations is None)
+    ):
+        if not accepted and n + len(outcome.working) <= _EXACT_SIZE:
+            # Rounding of a large variable can hide the error of a small one.
+            # The iteration is continued on the stored data in exact arithmetic.
+            exact = refine(
+                h,
+                q,
+                tuple(ae0[i] for i in kept_eq),
+                tuple(be0[i] for i in kept_eq),
+                ai0,
+                bi0,
+                outcome.x,
+                [live_in[k] for k in outcome.working],
+                limit,
+            )
+            if exact is not None:
+                x_exact = tuple(_rounded(v) for v in exact.x)
+                lam_exact = tuple(
+                    _rounded(v) * s_eq[i]
+                    for v, i in zip(exact.equality_multipliers, kept_eq, strict=True)
+                )
+                nu_exact = tuple(
+                    _rounded(exact.inequality_multipliers[i]) * s_in[i] for i in live_in
+                )
+                accepted = all(
+                    math.isfinite(v) for v in (*x_exact, *lam_exact, *nu_exact)
+                ) and acceptable(x_exact, lam_exact, nu_exact)
+                if accepted:
+                    outcome.status = "optimal"
+                    outcome.x, outcome.lam, outcome.nu = x_exact, lam_exact, nu_exact
+                    outcome.working = tuple(live_in.index(i) for i in exact.working)
+                    outcome.iterations += exact.iterations
 
     def original_index(k: int) -> int:
         """Map a live inequality position to the original row index.
@@ -2185,22 +2113,9 @@ def solve_convex_qp(
         )
 
     if outcome.status == "optimal":
-        scaled_check = _kkt(
-            h,
-            q,
-            e_rows,
-            e_rhs,
-            g_rows,
-            g_rhs,
-            outcome.x,
-            outcome.lam,
-            outcome.nu,
-            cfg.length,
-        )
-        ok = scaled_check.max_scaled <= cfg.tolerance
         return finish(
-            "converged" if ok else "stagnation",
-            "kkt_residual" if ok else "residual_above_tolerance",
+            "converged" if accepted else "stagnation",
+            "kkt_residual" if accepted else "residual_above_tolerance",
             x=outcome.x,
             lam=outcome.lam,
             nu=outcome.nu,
@@ -2216,7 +2131,7 @@ def solve_convex_qp(
                 for k in range(len(g_rows))
                 if abs(g_rhs[k] - _dot(g_rows[k], outcome.x)) <= ftol(k, outcome.x)
             ]
-            base = _exact_feasible_point(ae0, be0, ai0, bi0, outcome.x, near)
+            base = exact_feasible_point(ae0, be0, ai0, bi0, outcome.x, near)
         if certificate_r is not None and base is not None:
             return finish(
                 "unbounded_certified",

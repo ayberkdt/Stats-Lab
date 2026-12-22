@@ -190,30 +190,21 @@ class SeparableBoxWithMixedScales(unittest.TestCase):
     sizes in one problem.
     """
 
-    def check(self, h: list[float], q: list[float], u: list[float]) -> bool:
-        """Assert a converged answer is the closed form; return ``converged``.
+    def check(self, h: list[float], q: list[float], u: list[float]) -> None:
+        """Assert that the answer converges to the closed form in every component.
 
-        The allowance of a component is ``1e-6`` relative plus the rounding of
-        the whole problem: 32 ulps of the largest length ``L = max(|x|, |q| /
-        |H|, |u|)``, or of ``max(|H| L, |q|) / h_i`` for a free variable.
+        Before ADR-0616 an error below the rounding of the largest component
+        was accepted; no such allowance is left.
         """
         n = len(q)
         hessian = [[h[i] if i == j else 0.0 for j in range(n)] for i in range(n)]
         rows = [[1.0 if i == j else 0.0 for j in range(n)] for i in range(n)]
         r = solve_convex_qp(hessian, q, None, None, rows, u)
-        if not r.converged:
-            self.assertNotEqual(r.status, "converged")
-            return False
+        self.assertEqual(r.status, "converged", r.stop_reason)
         exact = [min(-q[i] / h[i], u[i]) for i in range(n)]
-        q_norm = max(abs(v) for v in q)
-        length = max(max(abs(v) for v in r.x), q_norm / max(h), max(abs(v) for v in u))
-        gradient_scale = max(max(h) * length, q_norm)
         for i in range(n):
-            allowance = 1e-6 * abs(exact[i]) + 32.0 * EPS * max(
-                length, gradient_scale / h[i]
-            )
+            allowance = 1e-8 * abs(exact[i])
             self.assertLessEqual(abs(r.x[i] - exact[i]), allowance, (i, r.x, exact))
-        return True
 
     def test_small_variable_beside_a_large_one_is_not_left_at_its_start(self) -> None:
         """The second variable ends on its bound although ``q_1`` is ``1e10``."""
@@ -246,13 +237,11 @@ class SeparableBoxWithMixedScales(unittest.TestCase):
             ],
         )
 
-    def test_seeded_problems_up_to_nine_and_thirteen_decades(self) -> None:
-        """No converged answer is wrong, and most problems still converge."""
-        for decades, least in ((9, 0.9), (13, 0.75)):
+    def test_seeded_problems_up_to_twenty_decades(self) -> None:
+        """Every problem converges to its closed form."""
+        for decades in (3, 6, 9, 13, 20):
             rng = random.Random(20261206 + decades)
-            converged = 0
-            total = 150
-            for case in range(total):
+            for case in range(150):
                 n = rng.randint(1, 4)
                 h = [_decimal(rng, -3, 3) for _ in range(n)]
                 q = [
@@ -261,8 +250,7 @@ class SeparableBoxWithMixedScales(unittest.TestCase):
                 ]
                 u = [rng.choice((-1.0, 1.0)) * _decimal(rng, -3, 3) for _ in range(n)]
                 with self.subTest(decades=decades, case=case):
-                    converged += self.check(h, q, u)
-            self.assertGreaterEqual(converged, least * total)
+                    self.check(h, q, u)
 
 
 class RowJustInsideTheStart(unittest.TestCase):
