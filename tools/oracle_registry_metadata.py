@@ -76,6 +76,9 @@ UNREGISTERED_DATA_FILES: dict[str, str] = {
     "benchmarks/results/real_conjunction_timing.json": (
         "study record; no test uses it as an expected value"
     ),
+    "benchmarks/results/station_keeping_adaptive_tracking.json": (
+        "study record; no test uses it as an expected value"
+    ),
     "benchmarks/results/station_keeping_verified_orbit.json": (
         "study record; no test uses it as an expected value"
     ),
@@ -95,6 +98,9 @@ UNREGISTERED_DATA_FILES: dict[str, str] = {
         "study record; no test uses it as an expected value"
     ),
     "benchmarks/results/station_keeping_family.json": (
+        "study record; no test uses it as an expected value"
+    ),
+    "benchmarks/results/station_keeping_family_line.json": (
         "study record; no test uses it as an expected value"
     ),
     "benchmarks/results/station_keeping_ephemeris.json": (
@@ -139,10 +145,19 @@ UNREGISTERED_DATA_FILES: dict[str, str] = {
     "benchmarks/results/station_keeping_orbit_table.json": (
         "study record; no test uses it as an expected value"
     ),
+    "benchmarks/results/station_keeping_changing_growth.json": (
+        "study record; no test uses it as an expected value"
+    ),
+    "benchmarks/results/station_keeping_coloured_noise.json": (
+        "study record; no test uses it as an expected value"
+    ),
     "benchmarks/results/station_keeping_missed_burn.json": (
         "study record; no test uses it as an expected value"
     ),
     "benchmarks/results/station_keeping_phase.json": (
+        "study record; no test uses it as an expected value"
+    ),
+    "benchmarks/results/station_keeping_phase_setting.json": (
         "study record; no test uses it as an expected value"
     ),
     "benchmarks/results/station_keeping_published_checks.json": (
@@ -179,6 +194,9 @@ UNREGISTERED_DATA_FILES: dict[str, str] = {
         "study record; no test uses it as an expected value"
     ),
     "benchmarks/results/station_keeping_wait_a_turn.json": (
+        "study record; no test uses it as an expected value"
+    ),
+    "benchmarks/results/station_keeping_without_covariance.json": (
         "study record; no test uses it as an expected value"
     ),
     "benchmarks/results/velocity_targeting.json": (

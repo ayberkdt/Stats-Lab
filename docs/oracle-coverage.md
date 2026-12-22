@@ -103,9 +103,12 @@ Stored JSON files that are not registered as oracles:
 - `benchmarks/results/station_keeping_accuracy_L1.json`: study record; no test uses it as an expected value.
 - `benchmarks/results/station_keeping_accuracy_L2.json`: study record; no test uses it as an expected value.
 - `benchmarks/results/station_keeping_accuracy_near.json`: study record; no test uses it as an expected value.
+- `benchmarks/results/station_keeping_adaptive_tracking.json`: study record; no test uses it as an expected value.
 - `benchmarks/results/station_keeping_baselines.json`: study record; no test uses it as an expected value.
 - `benchmarks/results/station_keeping_bounds.json`: study record; no test uses it as an expected value.
 - `benchmarks/results/station_keeping_certificates.json`: study record; no test uses it as an expected value.
+- `benchmarks/results/station_keeping_changing_growth.json`: study record; no test uses it as an expected value.
+- `benchmarks/results/station_keeping_coloured_noise.json`: study record; no test uses it as an expected value.
 - `benchmarks/results/station_keeping_convergence.json`: study record; no test uses it as an expected value.
 - `benchmarks/results/station_keeping_dear_side.json`: study record; no test uses it as an expected value.
 - `benchmarks/results/station_keeping_dear_side_flight.json`: study record; no test uses it as an expected value.
@@ -114,6 +117,7 @@ Stored JSON files that are not registered as oracles:
 - `benchmarks/results/station_keeping_error_budget.json`: study record; no test uses it as an expected value.
 - `benchmarks/results/station_keeping_fair.json`: study record; no test uses it as an expected value.
 - `benchmarks/results/station_keeping_family.json`: study record; no test uses it as an expected value.
+- `benchmarks/results/station_keeping_family_line.json`: study record; no test uses it as an expected value.
 - `benchmarks/results/station_keeping_floor.json`: study record; no test uses it as an expected value.
 - `benchmarks/results/station_keeping_impulses.json`: study record; no test uses it as an expected value.
 - `benchmarks/results/station_keeping_joint_floor.json`: study record; no test uses it as an expected value.
@@ -124,6 +128,7 @@ Stored JSON files that are not registered as oracles:
 - `benchmarks/results/station_keeping_orbit_table.json`: study record; no test uses it as an expected value.
 - `benchmarks/results/station_keeping_periodic_impulses.json`: study record; no test uses it as an expected value.
 - `benchmarks/results/station_keeping_phase.json`: study record; no test uses it as an expected value.
+- `benchmarks/results/station_keeping_phase_setting.json`: study record; no test uses it as an expected value.
 - `benchmarks/results/station_keeping_published_checks.json`: study record; no test uses it as an expected value.
 - `benchmarks/results/station_keeping_published_replay.json`: study record; no test uses it as an expected value.
 - `benchmarks/results/station_keeping_radio_year.json`: study record; no test uses it as an expected value.
@@ -135,6 +140,7 @@ Stored JSON files that are not registered as oracles:
 - `benchmarks/results/station_keeping_vertical.json`: study record; no test uses it as an expected value.
 - `benchmarks/results/station_keeping_vertical_ephemeris.json`: study record; no test uses it as an expected value.
 - `benchmarks/results/station_keeping_wait_a_turn.json`: study record; no test uses it as an expected value.
+- `benchmarks/results/station_keeping_without_covariance.json`: study record; no test uses it as an expected value.
 - `benchmarks/results/streaming_memory.json`: performance record; no test uses it as an expected value.
 - `benchmarks/results/velocity_hold.json`: study record; no test uses it as an expected value.
 - `benchmarks/results/velocity_targeting.json`: study record; no test uses it as an expected value.

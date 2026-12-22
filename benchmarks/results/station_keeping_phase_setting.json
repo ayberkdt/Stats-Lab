@@ -1,0 +1,438 @@
+{
+ "line_over_flown_sideways_in_burning_turns": [
+  0.86165478704776,
+  1.0880054991863104
+ ],
+ "simulated_over_flown_phase": [
+  0.9063119045731173,
+  1.1453392917799758
+ ],
+ "simulated_over_flown_extra_fuel": [
+  0.9166527415945779,
+  1.252838425540702
+ ],
+ "burn_26_h_pushes_moved": [
+  {
+   "pushes_h": [
+    -3.15,
+    0,
+    3.15
+   ],
+   "sigma_p_h": 0.019422772453709446,
+   "over_now": 1.0
+  },
+  {
+   "pushes_h": [
+    0,
+    3,
+    6
+   ],
+   "sigma_p_h": 0.018816319294356145,
+   "over_now": 0.9687761795696949
+  },
+  {
+   "pushes_h": [
+    3,
+    6,
+    9
+   ],
+   "sigma_p_h": 0.012141050460953227,
+   "over_now": 0.6250935848571132
+  },
+  {
+   "pushes_h": [
+    6,
+    9,
+    12
+   ],
+   "sigma_p_h": 0.010130549065788466,
+   "over_now": 0.5215809993106154
+  }
+ ],
+ "rows": [
+  {
+   "burn_hours": 16,
+   "sideways": "always",
+   "N": 20,
+   "sigma_p_h": 0.02008631297218841,
+   "phase_h": {
+    "flown": 0.8137021709538425,
+    "line": 1.0682495586474254,
+    "simulated": 0.908083963327177
+   },
+   "extra_fuel_m_s_year": {
+    "flown": 0.06796583384162169,
+    "simulated": 0.08515020826069827
+   },
+   "N_from_the_flown_error": 16.681118367746507
+  },
+  {
+   "burn_hours": 16,
+   "sideways": "always",
+   "N": 10,
+   "sigma_p_h": 0.02008631297218841,
+   "phase_h": {
+    "flown": 0.29240393148140054,
+    "line": 0.37768325345956544,
+    "simulated": 0.33177460473317855
+   },
+   "extra_fuel_m_s_year": {
+    "flown": 0.12046954368681162,
+    "simulated": 0.1452034233841284
+   },
+   "N_from_the_flown_error": 8.431476864634309
+  },
+  {
+   "burn_hours": 16,
+   "sideways": "always",
+   "N": 5,
+   "sigma_p_h": 0.02008631297218841,
+   "phase_h": {
+    "flown": 0.09992859107933105,
+    "line": 0.13353119483092818,
+    "simulated": 0.10226015923457307
+   },
+   "extra_fuel_m_s_year": {
+    "flown": 0.2070400009367913,
+    "simulated": 0.24078051299107817
+   },
+   "N_from_the_flown_error": 4.121367642909371
+  },
+  {
+   "burn_hours": 16,
+   "sideways": "only",
+   "N": 20,
+   "sigma_p_h": 0.02008631297218841,
+   "phase_h": {
+    "flown": 0.9839505093583713,
+    "line": 1.0682495586474254,
+    "simulated": 1.0945664178498489
+   },
+   "extra_fuel_m_s_year": {
+    "flown": 0.048134392055932174,
+    "simulated": 0.05755913496997238
+   },
+   "N_from_the_flown_error": 18.93347588663617
+  },
+  {
+   "burn_hours": 16,
+   "sideways": "only",
+   "N": 10,
+   "sigma_p_h": 0.02008631297218841,
+   "phase_h": {
+    "flown": 0.3705325547551882,
+    "line": 0.37768325345956544,
+    "simulated": 0.4243854938447324
+   },
+   "extra_fuel_m_s_year": {
+    "flown": 0.09099147241680028,
+    "simulated": 0.1091345769776166
+   },
+   "N_from_the_flown_error": 9.873377938955423
+  },
+  {
+   "burn_hours": 16,
+   "sideways": "only",
+   "N": 5,
+   "sigma_p_h": 0.02008631297218841,
+   "phase_h": {
+    "flown": 0.1262681585499513,
+    "line": 0.13353119483092818,
+    "simulated": 0.13838218139309044
+   },
+   "extra_fuel_m_s_year": {
+    "flown": 0.16631688462718552,
+    "simulated": 0.1951737101143848
+   },
+   "N_from_the_flown_error": 4.8170084952722565
+  },
+  {
+   "burn_hours": 26,
+   "sideways": "always",
+   "N": 20,
+   "sigma_p_h": 0.019422772453709446,
+   "phase_h": {
+    "flown": 0.8182407994831208,
+    "line": 1.032960510478591,
+    "simulated": 0.8748086606293031
+   },
+   "extra_fuel_m_s_year": {
+    "flown": 0.0860639474782009,
+    "simulated": 0.10256797489518346
+   },
+   "N_from_the_flown_error": 17.12228034237633
+  },
+  {
+   "burn_hours": 26,
+   "sideways": "always",
+   "N": 10,
+   "sigma_p_h": 0.019422772453709446,
+   "phase_h": {
+    "flown": 0.28300326946162535,
+    "line": 0.36520669082866475,
+    "simulated": 0.3176493795790656
+   },
+   "extra_fuel_m_s_year": {
+    "flown": 0.14938023686942603,
+    "simulated": 0.17418976736662425
+   },
+   "N_from_the_flown_error": 8.436619936384023
+  },
+  {
+   "burn_hours": 26,
+   "sideways": "always",
+   "N": 5,
+   "sigma_p_h": 0.019422772453709446,
+   "phase_h": {
+    "flown": 0.09306066495230952,
+    "line": 0.12912006380982388,
+    "simulated": 0.09604070042935069
+   },
+   "extra_fuel_m_s_year": {
+    "flown": 0.25128362395319437,
+    "simulated": 0.2864518393776234
+   },
+   "N_from_the_flown_error": 4.019311051944108
+  },
+  {
+   "burn_hours": 26,
+   "sideways": "only",
+   "N": 20,
+   "sigma_p_h": 0.019422772453709446,
+   "phase_h": {
+    "flown": 0.982181713064284,
+    "line": 1.032960510478591,
+    "simulated": 1.0555258070603206
+   },
+   "extra_fuel_m_s_year": {
+    "flown": 0.06066487727715664,
+    "simulated": 0.07171389081903469
+   },
+   "N_from_the_flown_error": 19.33906229048968
+  },
+  {
+   "burn_hours": 26,
+   "sideways": "only",
+   "N": 10,
+   "sigma_p_h": 0.019422772453709446,
+   "phase_h": {
+    "flown": 0.35757924778795075,
+    "line": 0.36520669082866475,
+    "simulated": 0.40750538862812563
+   },
+   "extra_fuel_m_s_year": {
+    "flown": 0.11437971644661538,
+    "simulated": 0.13424681378492365
+   },
+   "N_from_the_flown_error": 9.860275602159687
+  },
+  {
+   "burn_hours": 26,
+   "sideways": "only",
+   "N": 5,
+   "sigma_p_h": 0.019422772453709446,
+   "phase_h": {
+    "flown": 0.11867592940144996,
+    "line": 0.12912006380982388,
+    "simulated": 0.1311436752847981
+   },
+   "extra_fuel_m_s_year": {
+    "flown": 0.20638764258239095,
+    "simulated": 0.2364232434251656
+   },
+   "N_from_the_flown_error": 4.726604644311917
+  },
+  {
+   "burn_hours": 44,
+   "sideways": "always",
+   "N": 20,
+   "sigma_p_h": 0.019091297039031504,
+   "phase_h": {
+    "flown": 0.8647653610261955,
+    "line": 1.0153316671003927,
+    "simulated": 0.8585795990827564
+   },
+   "extra_fuel_m_s_year": {
+    "flown": 0.15247232225301688,
+    "simulated": 0.16352081899923454
+   },
+   "N_from_the_flown_error": 17.970364993901402
+  },
+  {
+   "burn_hours": 44,
+   "sideways": "always",
+   "N": 10,
+   "sigma_p_h": 0.019091297039031504,
+   "phase_h": {
+    "flown": 0.2957143356532315,
+    "line": 0.35897395348006494,
+    "simulated": 0.3107351987112999
+   },
+   "extra_fuel_m_s_year": {
+    "flown": 0.26331538497639406,
+    "simulated": 0.27595672693461315
+   },
+   "N_from_the_flown_error": 8.787654233635289
+  },
+  {
+   "burn_hours": 44,
+   "sideways": "always",
+   "N": 5,
+   "sigma_p_h": 0.019091297039031504,
+   "phase_h": {
+    "flown": 0.09528885696334453,
+    "line": 0.12691645838754909,
+    "simulated": 0.09296642186116864
+   },
+   "extra_fuel_m_s_year": {
+    "flown": 0.4359466752430651,
+    "simulated": 0.44885473174786006
+   },
+   "N_from_the_flown_error": 4.130343008255554
+  },
+  {
+   "burn_hours": 44,
+   "sideways": "only",
+   "N": 20,
+   "sigma_p_h": 0.019091297039031504,
+   "phase_h": {
+    "flown": 1.0409665485603778,
+    "line": 1.0153316671003927,
+    "simulated": 1.0365278983147412
+   },
+   "extra_fuel_m_s_year": {
+    "flown": 0.11378786168254107,
+    "simulated": 0.12184922785200286
+   },
+   "N_from_the_flown_error": 20.335236317489862
+  },
+  {
+   "burn_hours": 44,
+   "sideways": "only",
+   "N": 10,
+   "sigma_p_h": 0.019091297039031504,
+   "phase_h": {
+    "flown": 0.38037551808979403,
+    "line": 0.35897395348006494,
+    "simulated": 0.3992604101628115
+   },
+   "extra_fuel_m_s_year": {
+    "flown": 0.2115727098623328,
+    "simulated": 0.22286892700713223
+   },
+   "N_from_the_flown_error": 10.393609899727243
+  },
+  {
+   "burn_hours": 44,
+   "sideways": "only",
+   "N": 5,
+   "sigma_p_h": 0.019091297039031504,
+   "phase_h": {
+    "flown": 0.12266156559122689,
+    "line": 0.12691645838754909,
+    "simulated": 0.12757433514866834
+   },
+   "extra_fuel_m_s_year": {
+    "flown": 0.37379509639652986,
+    "simulated": 0.38301222285536385
+   },
+   "N_from_the_flown_error": 4.8876156149518355
+  },
+  {
+   "burn_hours": 78,
+   "sideways": "always",
+   "N": 20,
+   "sigma_p_h": 0.018448215084767305,
+   "phase_h": {
+    "flown": 0.9150573733134189,
+    "line": 0.9811306659127662,
+    "simulated": 0.8293273908013586
+   },
+   "extra_fuel_m_s_year": {
+    "flown": 0.4505674815454833,
+    "simulated": 0.41972091415201385
+   },
+   "N_from_the_flown_error": 19.091687283943976
+  },
+  {
+   "burn_hours": 78,
+   "sideways": "always",
+   "N": 10,
+   "sigma_p_h": 0.018448215084767305,
+   "phase_h": {
+    "flown": 0.30615418952158757,
+    "line": 0.34688207354849493,
+    "simulated": 0.2997230162906386
+   },
+   "extra_fuel_m_s_year": {
+    "flown": 0.7520953612704039,
+    "simulated": 0.6946509728134086
+   },
+   "N_from_the_flown_error": 9.201081979160914
+  },
+  {
+   "burn_hours": 78,
+   "sideways": "always",
+   "N": 5,
+   "sigma_p_h": 0.018448215084767305,
+   "phase_h": {
+    "flown": 0.0940980107350318,
+    "line": 0.12264133323909578,
+    "simulated": 0.08926204138036033
+   },
+   "extra_fuel_m_s_year": {
+    "flown": 1.1978880249096204,
+    "simulated": 1.1030503852316682
+   },
+   "N_from_the_flown_error": 4.190498831172042
+  },
+  {
+   "burn_hours": 78,
+   "sideways": "only",
+   "N": 20,
+   "sigma_p_h": 0.018448215084767305,
+   "phase_h": {
+    "flown": 1.1012284640556536,
+    "line": 0.9811306659127662,
+    "simulated": 1.0014729359260717
+   },
+   "extra_fuel_m_s_year": {
+    "flown": 0.37237553323963024,
+    "simulated": 0.34220663052873357
+   },
+   "N_from_the_flown_error": 21.6004955399501
+  },
+  {
+   "burn_hours": 78,
+   "sideways": "only",
+   "N": 10,
+   "sigma_p_h": 0.018448215084767305,
+   "phase_h": {
+    "flown": 0.402576622056494,
+    "line": 0.34688207354849493,
+    "simulated": 0.38537415328164665
+   },
+   "extra_fuel_m_s_year": {
+    "flown": 0.6479368317942694,
+    "simulated": 0.5977292314430304
+   },
+   "N_from_the_flown_error": 11.04361174384102
+  },
+  {
+   "burn_hours": 78,
+   "sideways": "only",
+   "N": 5,
+   "sigma_p_h": 0.018448215084767305,
+   "phase_h": {
+    "flown": 0.1289390522294315,
+    "line": 0.12264133323909578,
+    "simulated": 0.12275132883649378
+   },
+   "extra_fuel_m_s_year": {
+    "flown": 1.0721760960112365,
+    "simulated": 0.9828131578808713
+   },
+   "N_from_the_flown_error": 5.1697365420787245
+  }
+ ]
+}

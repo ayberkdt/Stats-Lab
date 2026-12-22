@@ -444,5 +444,128 @@
    "burn_hours_after_perilune": 110,
    "fuel_m_s_year": 0.4064530060245289
   }
+ ],
+ "chances": [
+  {
+   "burns_hours_after_perilune": [
+    -78
+   ],
+   "passes_begin": [
+    -86
+   ],
+   "fuel_m_s_year": 0.3709957273030216
+  },
+  {
+   "burns_hours_after_perilune": [
+    26
+   ],
+   "passes_begin": [
+    18
+   ],
+   "fuel_m_s_year": 0.33431408795480294
+  },
+  {
+   "burns_hours_after_perilune": [
+    26
+   ],
+   "passes_begin": [
+    18,
+    -86
+   ],
+   "fuel_m_s_year": 0.32806138047712696
+  },
+  {
+   "burns_hours_after_perilune": [
+    26
+   ],
+   "passes_begin": [
+    18,
+    -86,
+    -18
+   ],
+   "fuel_m_s_year": 0.32339185314249713
+  },
+  {
+   "burns_hours_after_perilune": [
+    -78
+   ],
+   "passes_begin": [
+    18,
+    -18,
+    -86
+   ],
+   "fuel_m_s_year": 0.3641360930380512
+  },
+  {
+   "burns_hours_after_perilune": [
+    26,
+    -78
+   ],
+   "passes_begin": [
+    18,
+    -86
+   ],
+   "fuel_m_s_year": 0.32110869720065605
+  },
+  {
+   "burns_hours_after_perilune": [
+    26,
+    -78
+   ],
+   "passes_begin": [
+    18
+   ],
+   "fuel_m_s_year": 0.33516976332496123
+  },
+  {
+   "burns_hours_after_perilune": [
+    -10,
+    26
+   ],
+   "passes_begin": [
+    -18,
+    18
+   ],
+   "fuel_m_s_year": 0.3309835699058386
+  },
+  {
+   "burns_hours_after_perilune": [
+    -10,
+    14
+   ],
+   "passes_begin": [
+    -18,
+    6
+   ],
+   "fuel_m_s_year": 0.3186258606652502
+  },
+  {
+   "burns_hours_after_perilune": [
+    26,
+    -78,
+    -10
+   ],
+   "passes_begin": [
+    18,
+    -86,
+    -18
+   ],
+   "fuel_m_s_year": 0.31851105896382464
+  },
+  {
+   "burns_hours_after_perilune": [
+    26,
+    60,
+    -78,
+    -40,
+    -10
+   ],
+   "passes_begin": [
+    18,
+    -86,
+    -18
+   ],
+   "fuel_m_s_year": 0.31967162610206173
+  }
  ]
 }

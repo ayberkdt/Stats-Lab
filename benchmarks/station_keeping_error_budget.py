@@ -1,6 +1,7 @@
 r"""Which error costs how much fuel on the near-Moon orbit, and when to push and burn.
 
-Linear model of ``station_keeping_radio_year`` with one burn chance a turn. Three parts.
+Linear model of ``station_keeping_radio_year`` with one burn chance a turn unless
+said otherwise. Four parts.
 
 ``shares``: the elasticity ``d ln(fuel) / d ln(size)`` of each source of error, by
 central differences. At a fixed place of the burn the squared fuel is a sum of
@@ -12,6 +13,8 @@ prediction for halves is stored next to the full recomputation.
 
 ``cutoff``: the fuel against the hour of the burn if the last pass of eight hours ends
 some hours before the burn.
+
+``chances``: the fuel with one to five burn chances a turn and one to three passes.
 
 The sizes of the errors are those of ``station_keeping_radio_year``. Whether the wheels
 can hold their momentum until a later desaturation is not treated.
@@ -43,6 +46,20 @@ from station_keeping_radio_year import (
 
 DESATURATION = 3.33e-3 / 3**0.5  # m/s for each axis
 EXECUTION = 0.47e-3 / 3**0.5
+# Burn chances and starts of the passes in hours from perilune.
+PLANS = (
+    ((-78,), (-86,)),
+    ((26,), (18,)),
+    ((26,), (18, -86)),
+    ((26,), (18, -86, -18)),
+    ((-78,), (18, -18, -86)),
+    ((26, -78), (18, -86)),
+    ((26, -78), (18,)),
+    ((-10, 26), (-18, 18)),
+    ((-10, 14), (-18, 6)),
+    ((26, -78, -10), (18, -86, -18)),
+    ((26, 60, -78, -40, -10), (18, -86, -18)),
+)
 SOURCES = ("perilune", "last", "burn", "sun", "range_rate", "ranging", "bias")
 STEP = 1.1
 
@@ -146,8 +163,32 @@ def cutoff_case(case: tuple[int, int]) -> dict:
     }
 
 
+def chances_case(plan: tuple[tuple[int, ...], tuple[int, ...]]) -> dict:
+    """Return the fuel with burn chances and passes at hours from perilune.
+
+    Every chance has its own burn error; the last desaturation is 9 h before the first.
+    """
+    burns, passes = plan
+    o = orbit()
+    n, low = o["n"], o["perilune"]
+    chance = [(low + h) % n for h in burns]
+    m = model(execution=0.0, when=(low - 3, low, low + 3, chance[0] - 9))
+    in_turn = np.arange(n * TURNS) % n
+    axes = [3, 4, 5]
+    for step in chance:
+        at = np.flatnonzero(in_turn == step)[:, None]
+        m["Q"][at, axes, axes] += (EXECUTION / o["speed"]) ** 2
+    starts = [(low + h) % n for h in passes]
+    added = filtered(m, np.array([schedule(starts)]))["added"][0]
+    return {
+        "burns_hours_after_perilune": list(burns),
+        "passes_begin": list(passes),
+        "fuel_m_s_year": float(recursion(added, np.isin(in_turn, chance))),
+    }
+
+
 def main() -> None:
-    """Compute the three parts and store them."""
+    """Compute the four parts and store them."""
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--output", type=Path)
     parser.add_argument("--workers", type=int, default=3)
@@ -166,6 +207,7 @@ def main() -> None:
             "shares": list(pool.map(share_case, names)),
             "pushes": list(pool.map(push_case, groups)),
             "cutoff": list(pool.map(cutoff_case, grid)),
+            "chances": list(pool.map(chances_case, PLANS)),
         }
     print(json.dumps(result, indent=1))
     if args.output:

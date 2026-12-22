@@ -15,6 +15,10 @@ asked burn follows ``a' = growth (a - u) + sqrt(growth^2 - 1) Z``.
 * ``published``: AAS 18-388, Table 6, skips one, two or three burns once a year and
   burns all of the asked burn otherwise. If a burn is a share ``c`` of the yearly fuel,
   the extra fuel is ``c (sqrt(1 + growth^2 + ... + growth^(2 k)) - k - 1)``.
+* ``flight``: the near-Moon orbit in the full three-body equations with the errors of
+  ``station_keeping_shortened_flight``, one gap in each 14 turns, 240 ships for 56
+  turns. Extra fuel of a gap against ships without gaps on the same noise, and the
+  number of ``gap`` in cm/s.
 
 Usage::
 
@@ -27,11 +31,14 @@ from __future__ import annotations
 
 import argparse
 import json
+from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 import numpy as np
 from scipy.stats import norm
+from station_keeping_radio_year import FLOWN, apolune, orbit, target, to
 from station_keeping_rule import OVERSHOOT, reach
+from station_keeping_shortened_flight import SEEDS, SHIPS, forward, spread
 
 GROWTHS = (1.2, 1.5, 2.19, 3.0, 5.0)
 CHANCES = (0.0, 0.02, 0.05, 0.1, 0.2)
@@ -39,6 +46,9 @@ GAPS = (1, 2, 3)
 PUBLISHED = (1.84, 1.84, 1.92, 2.04)  # m/s a year with 0 to 3 burns skipped
 BURNS = 56  # chances a year
 GATEWAY = 2.19
+EVERY = 14  # turns from one gap to the next in the flight
+# Chances left out and whether the burn before is prepared.
+KINDS = ((0, False), *((k, ready) for k in GAPS for ready in (False, True)))
 
 
 def place(x: float) -> float:
@@ -181,15 +191,90 @@ def published() -> list[dict]:
     return out
 
 
+def fly(job: tuple[int, float]) -> list[list[float]]:
+    """Return the fuel in cm/s of all ships, one list for each of ``KINDS``."""
+    seed, sigma = job
+    o = orbit()
+    cm_s, x = o["cm_s"], np.log(abs(o["grow"]))
+    rng = np.random.default_rng(seed)
+    start = apolune()
+    whole = to(start, "apo", 1)[1][0]
+    half = to(start, "peri", 1)[1][0]
+    wait = 0.02 * whole
+    n = len(KINDS)
+    skipped = np.repeat([k for k, _ in KINDS], SHIPS)
+    ready = np.repeat([r for _, r in KINDS], SHIPS)
+    usual = place(x)
+    before = np.array([place((k + 1) * x) for k in skipped])
+    z = np.repeat(start, n * SHIPS, 1)
+    fuel = np.zeros(n * SHIPS)
+
+    def noise(size: float) -> np.ndarray:
+        """Return the same normal vectors for all kinds."""
+        return size * np.tile(rng.standard_normal((3, SHIPS)), (1, n))
+
+    for turn in range(FLOWN):
+        # The chance before the gap is number 6 of each 14.
+        now = turn % EVERY - 6
+        t = np.where((now == 0) & ready, before, usual) * sigma / cm_s
+        burn = target(z, 6)[0]
+        size = np.linalg.norm(burn, axis=0)
+        kept = np.maximum(size - t, 0) * ~((now > 0) & (now <= skipped))
+        burn = burn * kept / np.maximum(size, 1e-30)
+        fuel += kept
+        z[3:] += burn * (1 + noise(0.005)[0])
+        z[3:] += (kept > 0) * noise(0.142 / 3 / cm_s) + kept * noise(np.pi / 540)
+        z[:3] += noise(0.5 / o["length"])
+        z[3:] += noise(0.8 / 3 / cm_s)
+        z = forward(z, half - wait)
+        for h in (wait, wait, 0.0):
+            z[3:] += noise(1 / 3 / cm_s)
+            z = forward(z, h) if h else z
+        z = to(z, "apo", 1)[0]
+        z[3:] += noise(1 / 3 / cm_s)
+    fuel[~np.isfinite(z).all(0)] = np.nan
+    return (fuel * cm_s).reshape(n, SHIPS).tolist()
+
+
+def flight(workers: int) -> list[dict]:
+    """Return the extra fuel of a gap in flight beside that of the line."""
+    grow = abs(orbit()["grow"])
+    sigma = spread() / np.sqrt(grow**2 - 1)
+    with ProcessPoolExecutor(workers) as pool:
+        flown = list(pool.map(fly, [(seed, sigma) for seed in SEEDS]))
+    fuel = np.concatenate([np.array(f) for f in flown], axis=1)
+    gaps = FLOWN // EVERY
+    out = []
+    for (k, ready), row in zip(KINDS, fuel, strict=True):
+        extra = (row - fuel[0]) / gaps
+        good = np.isfinite(extra)
+        found = {
+            "skipped": k,
+            "prepared": ready,
+            "fuel_cm_s": float(row[good].mean()),
+            "extra_a_gap_cm_s": float(extra[good].mean()),
+            "standard_error": float(extra[good].std() / good.sum() ** 0.5),
+            "lost": int((~good).sum()),
+        }
+        if k:
+            line = gap(grow, k)["prepared" if ready else "usual"]
+            found["line_cm_s"] = float(line * sigma)
+        out.append(found)
+        print(json.dumps(found), flush=True)
+    return out
+
+
 def main() -> None:
     """Compute all parts and store the numbers."""
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--output", type=Path)
+    parser.add_argument("--workers", type=int, default=4)
     args = parser.parse_args()
     out = {
         "random": [r for growth in GROWTHS for r in random_misses(growth)],
         "gap": [gap(growth, k) for growth in GROWTHS[:4] for k in GAPS],
         "published": published(),
+        "flight": flight(args.workers),
     }
     print(json.dumps(out["gap"], indent=1), json.dumps(out["published"], indent=1))
     if args.output:

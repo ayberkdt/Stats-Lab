@@ -61,6 +61,29 @@ def test_the_root_is_the_place_and_the_fuel_of_the_limit(ratio: float) -> None:
     assert reach(ratio) / ratio == pytest.approx(found["dear_burns_begin_at"], abs=1e-5)
 
 
+@pytest.mark.parametrize("ratio", [1.0, 2.0, 3.0, 10.0])
+def test_the_limit_agrees_with_the_published_cost_of_two_barriers(
+    ratio: float,
+) -> None:
+    """The mean cost of two reflecting barriers has its minimum at the two places.
+
+    Alvarez (2018), Lemma 2.1, for the drift ``x`` and unit noise, where ``sigma`` is
+    ``1 / sqrt(2)``: the density between the barriers is that of the speed measure.
+    """
+    from scipy.optimize import minimize
+    from scipy.special import erfi
+    from station_keeping_rule import reach
+
+    def cost(v: np.ndarray) -> float:
+        up = np.exp(v[0] ** 2) + ratio * np.exp(v[1] ** 2)
+        return float(up / (np.sqrt(np.pi) * (erfi(v[0]) + erfi(v[1]))))
+
+    found = minimize(cost, [1.0, 0.5], method="BFGS", options={"gtol": 1e-9})
+    place = reach(ratio) / np.sqrt(2)
+    assert found.fun == pytest.approx(place, abs=1e-9)
+    assert found.x == pytest.approx([place, place / ratio], abs=1e-5)
+
+
 @pytest.mark.parametrize("grow", [1.03, 1.5, 4.0, 8.0])
 @pytest.mark.parametrize("ratio", [1.0, 3.0, 10.0])
 def test_the_places_without_a_fit_are_nearly_the_best(
