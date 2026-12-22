@@ -46,7 +46,75 @@
     "floor": 0.712134445912588,
     "published_over_this": 1.0278957915902447
    }
-  }
+  },
+  "by_burn_phase": [
+   {
+    "phase": 0.0,
+    "published": 0.3548,
+    "burn to zero": 0.3588717361854604,
+    "published_over_this": 0.9886540627892852
+   },
+   {
+    "phase": 0.1,
+    "published": 0.3529,
+    "burn to zero": 0.3566656386099645,
+    "published_over_this": 0.989442104306318
+   },
+   {
+    "phase": 0.2,
+    "published": 0.3522,
+    "burn to zero": 0.355771571431432,
+    "published_over_this": 0.989961054456763
+   },
+   {
+    "phase": 0.3,
+    "published": 0.3557,
+    "burn to zero": 0.35940049328619067,
+    "published_over_this": 0.9897037056005265
+   },
+   {
+    "phase": 0.4,
+    "published": 0.3962,
+    "burn to zero": 0.40089516518704366,
+    "published_over_this": 0.9882882968048441
+   },
+   {
+    "phase": 0.45,
+    "published": 0.5765,
+    "burn to zero": 0.584366849466813,
+    "published_over_this": 0.986537823844746
+   },
+   {
+    "phase": 0.55,
+    "published": 0.5653,
+    "burn to zero": 0.5693510194462408,
+    "published_over_this": 0.9928848472947658
+   },
+   {
+    "phase": 0.6,
+    "published": 0.3997,
+    "burn to zero": 0.40376314753129416,
+    "published_over_this": 0.9899368043959998
+   },
+   {
+    "phase": 0.7,
+    "published": 0.3671,
+    "burn to zero": 0.3714936238163214,
+    "published_over_this": 0.9881730841805948
+   },
+   {
+    "phase": 0.8,
+    "published": 0.361,
+    "burn to zero": 0.36548841667998333,
+    "published_over_this": 0.9877194010120618
+   },
+   {
+    "phase": 0.9,
+    "published": 0.3575,
+    "burn to zero": 0.36179721061100295,
+    "published_over_this": 0.9881225988344525
+   }
+  ]
  },
  "desaturations": {
   "square_of_price_30_over_330": 0.9254348948003985,

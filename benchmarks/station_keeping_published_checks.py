@@ -8,10 +8,12 @@ noise is ``C s / sqrt(lambda^2 - 1)`` with ``C`` of ``station_keeping_one_line``
 
 ``halokeeping``: Monte Carlo and linear results of the independent package
 HaloKeeping.jl (H. Alshammari, github.com/OrbitAR7/HaloKeeping.jl, file
-``results/summary.md`` at commits 9e6b38c, 7c8830e and a42bd63, December 2026). Its orbit has the same period
-and perilune (6.5624 days, 3249.3 km). Its burn is computed from the true state and the
-ship is then moved by the navigation error; one sigma a third of the sizes, for each
-axis; desaturations at the phases 0.48, 0.50, 0.52 and 0.98 of the turn.
+``results/summary.md`` at commits 9e6b38c, 7c8830e and a42bd63, December 2026). Its
+orbit has the same period and perilune (6.5624 days, 3249.3 km). Its burn is computed
+from the true state and the ship is then moved by the navigation error; one sigma a
+third of the sizes, for each axis; desaturations at the phases 0.48, 0.50, 0.52 and
+0.98 of the turn. ``by_burn_phase``: navigation error of 1 km and 1 cm/s only, with the
+burn at eleven places of the turn.
 
 ``desaturations``: arXiv 2502.05013v2 (Shimane, Ho, Di Cairano, Weiss), Tables III and
 IV: one, two or three desaturations a turn near the true anomalies 0, then 330 and 0,
@@ -45,6 +47,21 @@ HALO = {
     "four desaturations 1 cm/s": 0.7542,
     "gateway, all errors, crossing": 0.8324,
     "gateway, all errors, best tuned linear rule": 0.732,
+}
+# Navigation errors of 1 km and 1 cm/s only, crossing rule, burn at this phase after
+# apolune ("x-axis crossing against tuned LQ by burn phase", linear).
+BY_PHASE = {
+    0.0: 0.3548,
+    0.1: 0.3529,
+    0.2: 0.3522,
+    0.3: 0.3557,
+    0.4: 0.3962,
+    0.45: 0.5765,
+    0.55: 0.5653,
+    0.6: 0.3997,
+    0.7: 0.3671,
+    0.8: 0.3610,
+    0.9: 0.3575,
 }
 SHIMANE = {"SKMPC": (109.96, 153.48, 186.83), "XAC": (111.94, 135.76, 155.29)}
 
@@ -97,9 +114,20 @@ def prices() -> dict:
         "anomaly": np.degrees(np.arctan2(moon @ two, moon @ one)) % 360,
         # Relative to a velocity change at the start of the turn (apolune).
         "speed": np.linalg.norm(row[:, 3:], axis=1) / np.linalg.norm(first[3:]),
+        "place_over_speed": np.linalg.norm(row[:, :3], axis=1)
+        / np.linalg.norm(row[:, 3:], axis=1),
         "perilune_km": float(distance[low] * o["length"]),
         "closure": float(np.linalg.norm(y[:6, -1] - o["states"][0])),
     }
+
+
+def by_phase(p: dict, phase: float) -> float:
+    """Return the yearly cost of 1 km and 1 cm/s if each turn burns at this phase."""
+    o = orbit()
+    ratio = np.interp(phase, p["phase"], p["place_over_speed"])
+    per_km = ratio * o["speed"] / o["length"] * 100
+    size = abs(o["grow"]) * np.hypot(1, per_km) / 3
+    return (2 / np.pi) ** 0.5 * size * TURNS_PER_YEAR / 100
 
 
 def halokeeping(p: dict) -> dict:
@@ -141,6 +169,16 @@ def halokeeping(p: dict) -> dict:
         "push_prices_at_the_next_burn": [float(v) for v in push],
         "position_price_cm_s_per_km": float(per_km),
         "cases": out,
+        "by_burn_phase": [
+            {
+                "phase": phase,
+                "published": value,
+                "burn to zero": float(cost),
+                "published_over_this": float(value / cost),
+            }
+            for phase, value in BY_PHASE.items()
+            for cost in [by_phase(p, phase)]
+        ],
     }
 
 

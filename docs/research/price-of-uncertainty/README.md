@@ -143,13 +143,18 @@ lost all 24 ships there, so its number is not tested; the fixed-gain linear filt
 | DE440 model, L2 halo, chance every 24 h | 0.844 | 0.841 +- 0.020 | 1.183 |
 | Same over 400 days | 0.851 | 0.848 +- 0.008 | 1.187 |
 | DE440 model, L2 halo, chance every 48 h | 1.012 | 1.012 +- 0.026 | 1.165 |
+| DE440 model, **9:2 near-Moon orbit**, Gateway errors, burn each apolune, 120 ships | 0.662 | 0.657 +- 0.009 | 0.787 +- 0.007 |
 
-| DE440 model, **9:2 near-Moon orbit**, Gateway errors, burn each apolune, seed 1 | 0.662 | 0.665 +- 0.017 | 0.778 +- 0.014 |
-| Same, seed 2 | 0.662 | 0.659 +- 0.015 | 0.805 +- 0.011 |
-
-The near-Moon orbit was built in the DE440 model by multiple shooting (65 turns, gaps below 1e-6 km, perilune 3202 to 3542 km). Its
+The near-Moon orbit was built in the DE440 model by multiple shooting (`benchmarks/station_keeping_near_moon_ephemeris.py`; 65 turns, gaps
+below 1e-6 km, perilune 3202 to 3542 km). Its
 growth changes from turn to turn, 0.51 to 1.00 e-folds with mean 0.76; each turn uses its own cut. The prices of the pushes, 2.41, 3.99 and
-1.93, are those of the three-body orbit (2.41, 4.07, 1.93). A tuned share of 0.8 needed 0.699 and 0.711. The law for burning everything is 0.800.
+1.93, are those of the three-body orbit (2.41, 4.07, 1.93). A constant share of 0.8 needed 0.699 +- 0.008. The law for burning everything is 0.800. The errors are given
+in the frame that does not turn, see "The frame of the velocity error".
+
+**Is the cut of each turn good enough when the growth changes?** Yes. With the 55 turns of this orbit the least fuel by dynamic programming
+is 0.6769 m/s a year. The formula with the growth and the forecast error of each turn gives 0.6770, one constant cut from the mean growth 0.6835 (1 % more),
+burning everything 0.8037. With growths drawn at random between 0.1 and 1.5 or 0.3 and 2.0 e-folds and variances that vary by a factor
+of 15, far harsher than any orbit here, the formula lies 0.5 % and 0.2 % above the least fuel and the best constant cut 13 % and 9 %. (Linear, probe script.)
 
 All in m/s a year, 24 to 40 ships for 56 turns (radio) or about a year (DE440), none lost. The law has no fitted constant.
 The targeter aims six crossings ahead; with four, part of the neutral motion enters the burn and the fuel rose by up to 8 %.
@@ -182,6 +187,11 @@ equations with the Gateway set (240 ships, 56 turns, `benchmarks/station_keeping
 The law is taken for 56 burns that start at zero deviation, which lowers it by 1.8 % (all) and 2.1 % (shortened). The 99 % fuel falls from
 1.03 to 0.87. So the shortened burn saves 17 % against the full one and 5 % against a tuned constant share, without tuning. The package
 has errors of sunlight and insertion that are left out here; they are 0.1 % of its budget.
+
+The same package gives the cost of burning everything at eleven places of the turn (navigation error of 1 km and 1 cm/s only), from
+0.352 at phase 0.2 to 0.577 at phase 0.45, near perilune. `sqrt(2/pi) s` with the prices of this orbit gives all eleven: published / predicted
+lies between 0.987 and 0.993.
+
 Its own budget gives the desaturations 83 % of the squared burns, and
 moving the last push before the last pass saved 5.2 % there (0.804 to 0.762), against 6.3 % here.
 
@@ -190,13 +200,36 @@ the price list of the orbit is right, the first two costs fix the third: 184.8 p
 predictive controller, 154.6 against 155.3 for its crossing targeter. *Assumption:* the cases are 0, then 330 and 0, then
 330, 0 and 30 degrees, read from the layout of its Table I.
 
-**Published Monte Carlo** (AAS 18-388, Table 2 and 3; 56 burns a year). Flown here with its errors in the
-three-body problem: burn to zero 2.21 +- 0.04 against the published 1.95 m/s, skipped 1.4 against 1.6; threshold 3 cm/s
-2.01 +- 0.04 against 1.84, skipped 25.0 against 25.7. With the earlier fixes blended in 1.63, and with the burn shortened
-as well 1.42 (law 1.40).
-*Assumption:* the error vectors of the table have a normal size in a random direction. Read per axis, the floor
-would be 2.4 and above the published mean. *Caution:* that study draws an independent error at each burn, so most
-of the gain (2.21 to 1.63) is from blending, which a real filter already does. The shortening alone gives 13 %.
+**Published Monte Carlo** (AAS 18-388, Table 2 and 3; 56 burns a year; `benchmarks/station_keeping_published_replay.py`, 120 ships in the
+three-body problem, m/s a year):
+
+| Rule | published | velocity error in the frame that does not turn | in the turning frame |
+|---|---:|---:|---:|
+| burn all above 0.15 cm/s | 1.95 (1.6 skipped) | 1.966 +- 0.024 (1.6) | 2.159 +- 0.024 (1.5) |
+| burn all above 3 cm/s | 1.84 (25.7) | 1.791 +- 0.026 (27.5) | 1.964 +- 0.027 (25.7) |
+| earlier fixes blended in, burn all | | 1.469 +- 0.018 | 1.604 +- 0.018 |
+| same, shortened | | **1.301 +- 0.019** (law 1.298) | 1.400 +- 0.020 (law 1.400) |
+
+*Assumptions:* the error vectors of the table have a normal size in a random direction (read per axis, the floor would be above the
+published mean). The study does not say in which frame the velocity error is given. The turning frame was tried first here and the other one only after the first
+column differed by 11 %, so the agreement is not a blind prediction. *Caution:* that study draws an independent
+error at each burn, so most of the gain is from blending, which a real filter already does. The shortening alone gives 11 to 13 %.
+
+**The frame of the velocity error.** An independent error of place and velocity is not the same thing in two frames that turn against
+each other, since the velocities differ by `w x r`. At the apolune of the near-Moon orbit one kilometre costs 0.476 cm/s if the
+velocity error is given in the turning frame and 0.222 cm/s if it is given in the frame that does not turn. For 10 km and 10 cm/s
+the least fuel changes by 7 %. HaloKeeping.jl uses the turning frame and the numbers above fit with that. A study should name the frame; a filter
+covariance carries the correlation and has no such ambiguity.
+
+**A prediction within the reading of the table.** NTRS 20220019129 reports 0.73 m/s for 56 burns (one target, smallest burn 3 cm/s). The linear model, computed from its error
+table, gives 0.737 (frame that does not turn) or 0.745 (turning) if the three desaturations lie 3 h before, at and 3 h after perilune, and
+0.83 to 0.85 if they lie within 20 minutes. The study says that the three are centred around perilune and names no hours; three hours
+is the spacing of HaloKeeping.jl.
+
+**Not reproduced.** arXiv 2512.01182, Table 6: for burns that aim at the edge of a tolerance of 10, 20 and 30 m/s its cost rises, 1.06, 1.50 and 1.94 m/s
+a year. Flown here in the DE440 model with its navigation error (5 km, 3 cm/s, random direction) the same rule needs 0.40, 0.47 and 0.56, and burning
+everything 0.59 against its 0.83. The trend agrees and follows from the model: a cut far above `t sigma_M` lets the deviation sit
+at the edge and grow, and that costs in proportion to the tolerance. The level does not agree. The paper does not state frame, axes or the independence of the errors.
 
 ## Why
 

@@ -1,0 +1,82 @@
+{
+ "ships": 120,
+ "turns": 56,
+ "frames": {
+  "turning": {
+   "place_price_cm_s_per_km": 0.47578411994603986,
+   "law_least_m_s_year": 1.4000794800544683,
+   "rules": {
+    "any": {
+     "mean_m_s_year": 2.1594222329470134,
+     "standard_error": 0.024058256992910212,
+     "skipped": 1.4916666666666667,
+     "lost": 0,
+     "published": [
+      1.95,
+      1.6
+     ]
+    },
+    "3 cm/s": {
+     "mean_m_s_year": 1.964480637173609,
+     "standard_error": 0.026904149678602662,
+     "skipped": 25.675,
+     "lost": 0,
+     "published": [
+      1.84,
+      25.7
+     ]
+    },
+    "blended": {
+     "mean_m_s_year": 1.6043102876868325,
+     "standard_error": 0.018324108858186177,
+     "skipped": 1.975,
+     "lost": 0
+    },
+    "shortened": {
+     "mean_m_s_year": 1.4002830467884748,
+     "standard_error": 0.02001011656219822,
+     "skipped": 11.475,
+     "lost": 0
+    }
+   }
+  },
+  "not turning": {
+   "place_price_cm_s_per_km": 0.221608386310381,
+   "law_least_m_s_year": 1.2980582755054146,
+   "rules": {
+    "any": {
+     "mean_m_s_year": 1.9664500310121478,
+     "standard_error": 0.023922231758837478,
+     "skipped": 1.65,
+     "lost": 0,
+     "published": [
+      1.95,
+      1.6
+     ]
+    },
+    "3 cm/s": {
+     "mean_m_s_year": 1.7907000254131522,
+     "standard_error": 0.025937677923346027,
+     "skipped": 27.491666666666667,
+     "lost": 0,
+     "published": [
+      1.84,
+      25.7
+     ]
+    },
+    "blended": {
+     "mean_m_s_year": 1.4690133757322499,
+     "standard_error": 0.018195591980372596,
+     "skipped": 2.1666666666666665,
+     "lost": 0
+    },
+    "shortened": {
+     "mean_m_s_year": 1.3005848134107552,
+     "standard_error": 0.019391572141718456,
+     "skipped": 11.916666666666666,
+     "lost": 0
+    }
+   }
+  }
+ }
+}
