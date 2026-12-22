@@ -1,0 +1,482 @@
+{
+ "K": 1.3069297277192808,
+ "orbit_check": {
+  "closure_km": 0.1467971342671325,
+  "period_days": 6.562247038647824,
+  "mean_burn_cm_s": 2.532711024879317,
+  "correlation_with_linear_forecast": 0.999987752721422,
+  "slope_on_linear_forecast": 0.9989385775799828
+ },
+ "flights": [
+  {
+   "rule": "zero",
+   "desaturation_factor": 1.0,
+   "seed": 1,
+   "ships": 30,
+   "fuel_m_s_year": 0.43108022124473855,
+   "standard_error": 0.007581837345454709,
+   "p05_p95": [
+    0.36737480830802904,
+    0.5060407064827104
+   ],
+   "linear_law_m_s_year": 0.3718660130862453,
+   "turns_without_burn": 2.2666666666666675,
+   "lost": 0,
+   "speed_error_cm_s": 0.4673514176145941,
+   "speed_error_of_the_filter_cm_s": 0.48123524762784353,
+   "sigma_forecast_cm_s": 0.5109055523627475,
+   "sigma_used_cm_s": null,
+   "lowest_elevation_deg": 3.9451689326186203,
+   "share_of_hours_below_10_deg": 0.05555555555555555
+  },
+  {
+   "rule": "skip",
+   "desaturation_factor": 1.0,
+   "seed": 1,
+   "ships": 30,
+   "fuel_m_s_year": 0.4107315333412575,
+   "standard_error": 0.008180773375044614,
+   "p05_p95": [
+    0.3345401452393427,
+    0.4772425975787825
+   ],
+   "linear_law_m_s_year": 0.3718660130862453,
+   "turns_without_burn": 20.633333333333336,
+   "lost": 0,
+   "speed_error_cm_s": 0.4657684202088502,
+   "speed_error_of_the_filter_cm_s": 0.48123524762784353,
+   "sigma_forecast_cm_s": 0.5109055523627475,
+   "sigma_used_cm_s": null,
+   "lowest_elevation_deg": 3.9451689326186203,
+   "share_of_hours_below_10_deg": 0.05555555555555555
+  },
+  {
+   "rule": "cov",
+   "desaturation_factor": 1.0,
+   "seed": 1,
+   "ships": 30,
+   "fuel_m_s_year": 0.3543020524392061,
+   "standard_error": 0.007389522375035306,
+   "p05_p95": [
+    0.2977839709607881,
+    0.420747268716537
+   ],
+   "linear_law_m_s_year": 0.3718660130862453,
+   "turns_without_burn": 12.166666666666659,
+   "lost": 0,
+   "speed_error_cm_s": 0.4653373996127769,
+   "speed_error_of_the_filter_cm_s": 0.48123524762784353,
+   "sigma_forecast_cm_s": 0.5109055523627475,
+   "sigma_used_cm_s": 0.5109885024917764,
+   "lowest_elevation_deg": 3.9451689326186203,
+   "share_of_hours_below_10_deg": 0.05555555555555555
+  },
+  {
+   "rule": "seen",
+   "desaturation_factor": 1.0,
+   "seed": 1,
+   "ships": 30,
+   "fuel_m_s_year": 0.34906950822814503,
+   "standard_error": 0.00802118608690941,
+   "p05_p95": [
+    0.2953700636620065,
+    0.4236929152070294
+   ],
+   "linear_law_m_s_year": 0.3718660130862453,
+   "turns_without_burn": 13.266666666666657,
+   "lost": 0,
+   "speed_error_cm_s": 0.465706985917424,
+   "speed_error_of_the_filter_cm_s": 0.48123524762784353,
+   "sigma_forecast_cm_s": 0.5109055523627475,
+   "sigma_used_cm_s": 0.5306160538500287,
+   "lowest_elevation_deg": 3.9451689326186203,
+   "share_of_hours_below_10_deg": 0.05555555555555555
+  },
+  {
+   "rule": "zero",
+   "desaturation_factor": 3.0,
+   "seed": 1,
+   "ships": 30,
+   "fuel_m_s_year": 1.237891404007423,
+   "standard_error": 0.021645834321260625,
+   "p05_p95": [
+    1.050518635785809,
+    1.4142997418414651
+   ],
+   "linear_law_m_s_year": 1.073669019552596,
+   "turns_without_burn": 1.5333333333333345,
+   "lost": 0,
+   "speed_error_cm_s": 0.9270440092340598,
+   "speed_error_of_the_filter_cm_s": 0.952075003396855,
+   "sigma_forecast_cm_s": 1.4751105080476048,
+   "sigma_used_cm_s": null,
+   "lowest_elevation_deg": 3.9451689326186203,
+   "share_of_hours_below_10_deg": 0.05555555555555555
+  },
+  {
+   "rule": "cov",
+   "desaturation_factor": 3.0,
+   "seed": 1,
+   "ships": 30,
+   "fuel_m_s_year": 1.0232234615663378,
+   "standard_error": 0.023083845261104147,
+   "p05_p95": [
+    0.8442636379786992,
+    1.2075601402961507
+   ],
+   "linear_law_m_s_year": 1.073669019552596,
+   "turns_without_burn": 11.566666666666663,
+   "lost": 0,
+   "speed_error_cm_s": 0.9263695409320839,
+   "speed_error_of_the_filter_cm_s": 0.952075003396855,
+   "sigma_forecast_cm_s": 1.4751105080476048,
+   "sigma_used_cm_s": 1.4747864790428842,
+   "lowest_elevation_deg": 3.9451689326186203,
+   "share_of_hours_below_10_deg": 0.05555555555555555
+  }
+ ],
+ "published": [
+  {
+   "rule": "raw",
+   "threshold_cm_s": 0.15,
+   "seed": 1,
+   "ships": 60,
+   "fuel_m_s_year": 2.214530217421396,
+   "standard_error": 0.03729263126926201,
+   "p05_p95": [
+    1.718279315678059,
+    2.5646305791150796
+   ],
+   "skipped_of_56": 1.3666666666666674,
+   "lost": 0,
+   "perilune_radius_km": [
+    3247.8847055038127,
+    3253.804096366028
+   ],
+   "last_period_days": 6.563337374783912
+  },
+  {
+   "rule": "raw",
+   "threshold_cm_s": 3.0,
+   "seed": 1,
+   "ships": 60,
+   "fuel_m_s_year": 2.006429451197767,
+   "standard_error": 0.03946104298728382,
+   "p05_p95": [
+    1.5586874941739752,
+    2.429490846386785
+   ],
+   "skipped_of_56": 25.049999999999994,
+   "lost": 0,
+   "perilune_radius_km": [
+    3247.810772365864,
+    3254.65823664767
+   ],
+   "last_period_days": 6.563503481483481
+  },
+  {
+   "rule": "short",
+   "threshold_cm_s": 0.15,
+   "seed": 1,
+   "ships": 60,
+   "fuel_m_s_year": 1.4177474330619788,
+   "standard_error": 0.027152990642748776,
+   "p05_p95": [
+    1.0640729252917007,
+    1.728597706049807
+   ],
+   "skipped_of_56": 10.633333333333333,
+   "lost": 0,
+   "perilune_radius_km": [
+    3248.2569335228823,
+    3251.974446072501
+   ],
+   "last_period_days": 6.563048968715749
+  },
+  {
+   "rule": "zero",
+   "threshold_cm_s": 0.15,
+   "seed": 1,
+   "ships": 60,
+   "fuel_m_s_year": 1.6305244845746423,
+   "standard_error": 0.02663576895499146,
+   "p05_p95": [
+    1.2879757590207586,
+    1.9362946746966987
+   ],
+   "skipped_of_56": 2.033333333333334,
+   "lost": 0,
+   "perilune_radius_km": [
+    3248.272467122602,
+    3252.343365125871
+   ],
+   "last_period_days": 6.5631840830492045
+  }
+ ],
+ "schedules": [
+  {
+   "schedule": "3 even",
+   "speed_error_at_apolune_cm_s": 0.36027600910705265,
+   "forecast_error_at_apolune_cm_s": 0.15477473978820433,
+   "least_fuel_any_time": 0.20412221673556538,
+   "least_fuel_apolune_only": 0.4018332662027514,
+   "lowest_elevation_deg": 7.4036192981626865,
+   "share_of_hours_below_10_deg": 0.037037037037037035
+  },
+  {
+   "schedule": "3 even shifted",
+   "speed_error_at_apolune_cm_s": 0.3686974853620919,
+   "forecast_error_at_apolune_cm_s": 0.07137974951090081,
+   "least_fuel_any_time": 0.20398495726910945,
+   "least_fuel_apolune_only": 0.38842155061657574,
+   "lowest_elevation_deg": 6.8784636591930655,
+   "share_of_hours_below_10_deg": 0.032407407407407406
+  },
+  {
+   "schedule": "around perilune",
+   "speed_error_at_apolune_cm_s": 0.5403662425769504,
+   "forecast_error_at_apolune_cm_s": 0.18176939955744623,
+   "least_fuel_any_time": 0.1999093873325026,
+   "least_fuel_apolune_only": 0.40744759363274263,
+   "lowest_elevation_deg": 8.097004920459622,
+   "share_of_hours_below_10_deg": 0.027777777777777776
+  },
+  {
+   "schedule": "right after perilune",
+   "speed_error_at_apolune_cm_s": 0.434735046054623,
+   "forecast_error_at_apolune_cm_s": 0.13359576977394222,
+   "least_fuel_any_time": 0.22662205981455913,
+   "least_fuel_apolune_only": 0.3973437129497371,
+   "lowest_elevation_deg": 6.758644418000107,
+   "share_of_hours_below_10_deg": 0.023148148148148147
+  },
+  {
+   "schedule": "before apolune",
+   "speed_error_at_apolune_cm_s": 0.40761917389259167,
+   "forecast_error_at_apolune_cm_s": 0.07116567911834064,
+   "least_fuel_any_time": 0.22081615535175744,
+   "least_fuel_apolune_only": 0.3871640347746786,
+   "lowest_elevation_deg": 3.9451689326186203,
+   "share_of_hours_below_10_deg": 0.046296296296296294
+  },
+  {
+   "schedule": "after apolune",
+   "speed_error_at_apolune_cm_s": 0.47786313773182154,
+   "forecast_error_at_apolune_cm_s": 0.9501474619707951,
+   "least_fuel_any_time": 0.20505522012380425,
+   "least_fuel_apolune_only": 0.787048303415133,
+   "lowest_elevation_deg": 2.4239343706749388,
+   "share_of_hours_below_10_deg": 0.05092592592592592
+  },
+  {
+   "schedule": "peri, +1d, before apo",
+   "speed_error_at_apolune_cm_s": 0.3487367148004635,
+   "forecast_error_at_apolune_cm_s": 0.04724208896186,
+   "least_fuel_any_time": 0.1997464698668257,
+   "least_fuel_apolune_only": 0.3859094337321788,
+   "lowest_elevation_deg": 3.9451689326186203,
+   "share_of_hours_below_10_deg": 0.032407407407407406
+  },
+  {
+   "schedule": "continuous",
+   "speed_error_at_apolune_cm_s": 0.27980217738062385,
+   "forecast_error_at_apolune_cm_s": 0.03351513800558268,
+   "least_fuel_any_time": 0.19188516638896097,
+   "least_fuel_apolune_only": 0.3783849297422269,
+   "lowest_elevation_deg": 1.858100602602768,
+   "share_of_hours_below_10_deg": 0.035385704175513094
+  },
+  {
+   "schedule": "one 8 h pass before apolune",
+   "speed_error_at_apolune_cm_s": 0.5800409849162713,
+   "forecast_error_at_apolune_cm_s": 0.12336691436435435,
+   "least_fuel_any_time": 0.22590011734151813,
+   "least_fuel_apolune_only": 0.3960779080982196,
+   "lowest_elevation_deg": 3.9451689326186203,
+   "share_of_hours_below_10_deg": 0.05555555555555555
+  },
+  {
+   "schedule": "4 h before apolune",
+   "speed_error_at_apolune_cm_s": 0.7242098356978628,
+   "forecast_error_at_apolune_cm_s": 0.3116132905177465,
+   "least_fuel_any_time": 0.25594015561251837,
+   "least_fuel_apolune_only": 0.4487480689533394,
+   "lowest_elevation_deg": 12.012185802650693,
+   "share_of_hours_below_10_deg": 0.0
+  },
+  {
+   "schedule": "4 h at +2 h",
+   "speed_error_at_apolune_cm_s": 2.5681231142181407,
+   "forecast_error_at_apolune_cm_s": 1.0354797578900667,
+   "least_fuel_any_time": 0.22031897533469377,
+   "least_fuel_apolune_only": 0.8456340474660355,
+   "lowest_elevation_deg": 8.671083935765605,
+   "share_of_hours_below_10_deg": 0.08333333333333333
+  },
+  {
+   "schedule": "2 h before apolune",
+   "speed_error_at_apolune_cm_s": 0.8370750166657296,
+   "forecast_error_at_apolune_cm_s": 0.49020787843484337,
+   "least_fuel_any_time": 0.2997637184559308,
+   "least_fuel_apolune_only": 0.5255853247312472,
+   "lowest_elevation_deg": 16.26927740701364,
+   "share_of_hours_below_10_deg": 0.0
+  },
+  {
+   "schedule": "8 h before apo every 3 turns",
+   "speed_error_at_apolune_cm_s": 4.117665487289263,
+   "forecast_error_at_apolune_cm_s": 1.44791520908694,
+   "least_fuel_any_time": 0.5299249118436405,
+   "least_fuel_apolune_only": 0.9291343138828307,
+   "lowest_elevation_deg": 3.9451689326186203,
+   "share_of_hours_below_10_deg": 0.125
+  }
+ ],
+ "sensitivities": {
+  "no desaturation, no execution error": [
+   {
+    "schedule": "3 even",
+    "speed_error_at_apolune_cm_s": 0.03649339011453438,
+    "forecast_error_at_apolune_cm_s": 0.09091703643242202,
+    "least_fuel_any_time": 0.03408624277078205,
+    "least_fuel_apolune_only": 0.0977080811284296,
+    "lowest_elevation_deg": 7.4036192981626865,
+    "share_of_hours_below_10_deg": 0.037037037037037035
+   },
+   {
+    "schedule": "one before apolune",
+    "speed_error_at_apolune_cm_s": 0.07854086364027764,
+    "forecast_error_at_apolune_cm_s": 0.05220267068616054,
+    "least_fuel_any_time": 0.044424767016654064,
+    "least_fuel_apolune_only": 0.07789136630285941,
+    "lowest_elevation_deg": 3.9451689326186203,
+    "share_of_hours_below_10_deg": 0.05555555555555555
+   },
+   {
+    "schedule": "continuous",
+    "speed_error_at_apolune_cm_s": 0.010340630017008084,
+    "forecast_error_at_apolune_cm_s": 0.022840601459288942,
+    "least_fuel_any_time": 0.02991237974381534,
+    "least_fuel_apolune_only": 0.068110880052289,
+    "lowest_elevation_deg": 1.858100602602768,
+    "share_of_hours_below_10_deg": 0.035385704175513094
+   }
+  ],
+  "no solar error": [
+   {
+    "schedule": "3 even",
+    "speed_error_at_apolune_cm_s": 0.3151128533253973,
+    "forecast_error_at_apolune_cm_s": 0.08024788429403372,
+    "least_fuel_any_time": 0.20012706243735112,
+    "least_fuel_apolune_only": 0.38299575122226637,
+    "lowest_elevation_deg": 7.4036192981626865,
+    "share_of_hours_below_10_deg": 0.037037037037037035
+   },
+   {
+    "schedule": "one before apolune",
+    "speed_error_at_apolune_cm_s": 0.5259469450701009,
+    "forecast_error_at_apolune_cm_s": 0.091304676164471,
+    "least_fuel_any_time": 0.219499812047155,
+    "least_fuel_apolune_only": 0.38485604791499134,
+    "lowest_elevation_deg": 3.9451689326186203,
+    "share_of_hours_below_10_deg": 0.05555555555555555
+   },
+   {
+    "schedule": "continuous",
+    "speed_error_at_apolune_cm_s": 0.2761365164736284,
+    "forecast_error_at_apolune_cm_s": 0.0070719071931888595,
+    "least_fuel_any_time": 0.19001617404172846,
+    "least_fuel_apolune_only": 0.3746207262094325,
+    "lowest_elevation_deg": 1.858100602602768,
+    "share_of_hours_below_10_deg": 0.035385704175513094
+   }
+  ],
+  "10x worse radio": [
+   {
+    "schedule": "3 even",
+    "speed_error_at_apolune_cm_s": 0.505308905414717,
+    "forecast_error_at_apolune_cm_s": 0.34803025039334623,
+    "least_fuel_any_time": 0.21320715153519937,
+    "least_fuel_apolune_only": 0.4612784404344918,
+    "lowest_elevation_deg": 7.4036192981626865,
+    "share_of_hours_below_10_deg": 0.037037037037037035
+   },
+   {
+    "schedule": "one before apolune",
+    "speed_error_at_apolune_cm_s": 0.7639988400084822,
+    "forecast_error_at_apolune_cm_s": 0.3610192522749648,
+    "least_fuel_any_time": 0.2663449200987385,
+    "least_fuel_apolune_only": 0.4669910756434436,
+    "lowest_elevation_deg": 3.9451689326186203,
+    "share_of_hours_below_10_deg": 0.05555555555555555
+   },
+   {
+    "schedule": "continuous",
+    "speed_error_at_apolune_cm_s": 0.3457821037050215,
+    "forecast_error_at_apolune_cm_s": 0.0875087283235166,
+    "least_fuel_any_time": 0.19692735939286396,
+    "least_fuel_apolune_only": 0.38298964973790234,
+    "lowest_elevation_deg": 1.858100602602768,
+    "share_of_hours_below_10_deg": 0.035385704175513094
+   }
+  ],
+  "desaturation 1 cm/s": [
+   {
+    "schedule": "3 even",
+    "speed_error_at_apolune_cm_s": 0.8950707286390516,
+    "forecast_error_at_apolune_cm_s": 0.16959544402456916,
+    "least_fuel_any_time": 0.6017345372353541,
+    "least_fuel_apolune_only": 1.1440284291042022,
+    "lowest_elevation_deg": 7.4036192981626865,
+    "share_of_hours_below_10_deg": 0.037037037037037035
+   },
+   {
+    "schedule": "one before apolune",
+    "speed_error_at_apolune_cm_s": 1.4313402588938606,
+    "forecast_error_at_apolune_cm_s": 0.20499872129430102,
+    "least_fuel_any_time": 0.655361013970337,
+    "least_fuel_apolune_only": 1.149065447673373,
+    "lowest_elevation_deg": 3.9451689326186203,
+    "share_of_hours_below_10_deg": 0.05555555555555555
+   },
+   {
+    "schedule": "continuous",
+    "speed_error_at_apolune_cm_s": 0.8195995586043753,
+    "forecast_error_at_apolune_cm_s": 0.0346292669595098,
+    "least_fuel_any_time": 0.5400189255048728,
+    "least_fuel_apolune_only": 1.1223383840482837,
+    "lowest_elevation_deg": 1.858100602602768,
+    "share_of_hours_below_10_deg": 0.035385704175513094
+   }
+  ],
+  "solar push x3": [
+   {
+    "schedule": "3 even",
+    "speed_error_at_apolune_cm_s": 0.4286199074115171,
+    "forecast_error_at_apolune_cm_s": 0.3191250953250487,
+    "least_fuel_any_time": 0.2269459367455863,
+    "least_fuel_apolune_only": 0.49602658481314293,
+    "lowest_elevation_deg": 7.4036192981626865,
+    "share_of_hours_below_10_deg": 0.037037037037037035
+   },
+   {
+    "schedule": "one before apolune",
+    "speed_error_at_apolune_cm_s": 0.6323913267500337,
+    "forecast_error_at_apolune_cm_s": 0.16163687005311828,
+    "least_fuel_any_time": 0.25564252762437256,
+    "least_fuel_apolune_only": 0.4482262282729378,
+    "lowest_elevation_deg": 3.9451689326186203,
+    "share_of_hours_below_10_deg": 0.05555555555555555
+   },
+   {
+    "schedule": "continuous",
+    "speed_error_at_apolune_cm_s": 0.28311205578671844,
+    "forecast_error_at_apolune_cm_s": 0.06472710974789672,
+    "least_fuel_any_time": 0.21084272243011168,
+    "least_fuel_apolune_only": 0.4251831150623234,
+    "lowest_elevation_deg": 1.858100602602768,
+    "share_of_hours_below_10_deg": 0.035385704175513094
+   }
+  ]
+ }
+}

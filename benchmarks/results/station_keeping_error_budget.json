@@ -1,0 +1,448 @@
+{
+ "shares": [
+  {
+   "plan": "apolune, last push after the burn",
+   "fuel_m_s_year": 0.3960779080560632,
+   "shares": {
+    "perilune": 0.7704895056540626,
+    "last": 0.16341335880417754,
+    "burn": 0.0032641661842175928,
+    "sun": 0.04253034963995859,
+    "range_rate": 0.01004051998561346,
+    "ranging": 0.006349359224706423,
+    "bias": 0.004052033499762568
+   },
+   "sum_of_shares": 1.0001392929924988,
+   "halved": {
+    "perilune": {
+     "recomputed": 0.2560297120626377,
+     "predicted": 0.2573387607102702
+    },
+    "last": {
+     "recomputed": 0.3705353873685356,
+     "predicted": 0.37101317255257016
+    },
+    "sun": {
+     "recomputed": 0.3888726516847057,
+     "predicted": 0.3897097142505257
+    }
+   }
+  },
+  {
+   "plan": "apolune, last push before the pass",
+   "fuel_m_s_year": 0.3709957273030216,
+   "shares": {
+    "perilune": 0.8745288364185954,
+    "last": 0.050518885805295496,
+    "burn": 0.00489847890379473,
+    "sun": 0.048179162184307615,
+    "range_rate": 0.010099633239221834,
+    "ranging": 0.00714247490771974,
+    "bias": 0.004593793250970302
+   },
+   "sum_of_shares": 0.9999612647099051,
+   "halved": {
+    "perilune": {
+     "recomputed": 0.21660457559536203,
+     "predicted": 0.21762729930107114
+    },
+    "last": {
+     "recomputed": 0.36363575009220817,
+     "predicted": 0.3638995016857518
+    },
+    "sun": {
+     "recomputed": 0.3637600648680319,
+     "predicted": 0.3642312084213353
+    }
+   }
+  },
+  {
+   "plan": "26 h after perilune, last push before the pass",
+   "fuel_m_s_year": 0.33431408795480294,
+   "shares": {
+    "perilune": 0.7693522888515751,
+    "last": 0.06247437303604449,
+    "burn": 0.006068411189246931,
+    "sun": 0.1032019945806165,
+    "range_rate": 0.031071562867981857,
+    "ranging": 0.010662656884851773,
+    "bias": 0.01716550346577386
+   },
+   "sum_of_shares": 0.9999967908760905,
+   "halved": {
+    "perilune": {
+     "recomputed": 0.2159873994872934,
+     "predicted": 0.21742904760584766
+    },
+    "last": {
+     "recomputed": 0.3257892816057742,
+     "predicted": 0.32638785297156625
+    },
+    "sun": {
+     "recomputed": 0.3190981281751383,
+     "predicted": 0.3211153388153754
+    },
+    "range_rate": {
+     "recomputed": 0.3268799406300159,
+     "predicted": 0.3303957525371952
+    }
+   }
+  },
+  {
+   "plan": "apolune, continuous, last push after the burn",
+   "fuel_m_s_year": 0.3783849297422269,
+   "shares": {
+    "perilune": 0.8003421683589939,
+    "last": 0.16308971161626704,
+    "burn": 0.0032572308558737376,
+    "sun": 0.031401288261460776,
+    "range_rate": 0.0011766990107332177,
+    "ranging": 0.0004480064399795616,
+    "bias": 0.0004867539210366029
+   },
+   "sum_of_shares": 1.0002018584643448,
+   "halved": {
+    "perilune": {
+     "recomputed": 0.23937988655637576,
+     "predicted": 0.23923486266955604
+    },
+    "last": {
+     "recomputed": 0.3545829136432695,
+     "predicted": 0.3544888700573028
+    },
+    "sun": {
+     "recomputed": 0.3744026236076613,
+     "predicted": 0.37390271705242356
+    }
+   }
+  }
+ ],
+ "pushes": [
+  {
+   "hours_from_perilune": [
+    -3,
+    0,
+    3
+   ],
+   "fuel_m_s_year": 0.3709957273030216
+  },
+  {
+   "hours_from_perilune": [
+    0,
+    3,
+    6
+   ],
+   "fuel_m_s_year": 0.33965273564761056
+  },
+  {
+   "hours_from_perilune": [
+    3,
+    6,
+    9
+   ],
+   "fuel_m_s_year": 0.24268262935177556
+  },
+  {
+   "hours_from_perilune": [
+    6,
+    9,
+    12
+   ],
+   "fuel_m_s_year": 0.22391082387643252
+  },
+  {
+   "hours_from_perilune": [
+    12,
+    24,
+    36
+   ],
+   "fuel_m_s_year": 0.20664614946692453
+  },
+  {
+   "hours_from_perilune": [],
+   "fuel_m_s_year": 0.12171940970589415
+  }
+ ],
+ "cutoff": [
+  {
+   "cutoff_h": 0,
+   "burn_hours_after_perilune": 14,
+   "fuel_m_s_year": 0.3403375095600575
+  },
+  {
+   "cutoff_h": 0,
+   "burn_hours_after_perilune": 20,
+   "fuel_m_s_year": 0.3226933979527835
+  },
+  {
+   "cutoff_h": 0,
+   "burn_hours_after_perilune": 26,
+   "fuel_m_s_year": 0.33431408795480294
+  },
+  {
+   "cutoff_h": 0,
+   "burn_hours_after_perilune": 32,
+   "fuel_m_s_year": 0.3493627586573029
+  },
+  {
+   "cutoff_h": 0,
+   "burn_hours_after_perilune": 36,
+   "fuel_m_s_year": 0.33379367788141906
+  },
+  {
+   "cutoff_h": 0,
+   "burn_hours_after_perilune": 40,
+   "fuel_m_s_year": 0.3435937941626428
+  },
+  {
+   "cutoff_h": 0,
+   "burn_hours_after_perilune": 44,
+   "fuel_m_s_year": 0.3405282341266332
+  },
+  {
+   "cutoff_h": 0,
+   "burn_hours_after_perilune": 48,
+   "fuel_m_s_year": 0.3555731453240467
+  },
+  {
+   "cutoff_h": 0,
+   "burn_hours_after_perilune": 54,
+   "fuel_m_s_year": 0.3501354329850955
+  },
+  {
+   "cutoff_h": 0,
+   "burn_hours_after_perilune": 62,
+   "fuel_m_s_year": 0.35813520266873294
+  },
+  {
+   "cutoff_h": 0,
+   "burn_hours_after_perilune": 70,
+   "fuel_m_s_year": 0.3640254863958148
+  },
+  {
+   "cutoff_h": 0,
+   "burn_hours_after_perilune": 78,
+   "fuel_m_s_year": 0.3711030804414599
+  },
+  {
+   "cutoff_h": 0,
+   "burn_hours_after_perilune": 90,
+   "fuel_m_s_year": 0.38429460768915186
+  },
+  {
+   "cutoff_h": 0,
+   "burn_hours_after_perilune": 110,
+   "fuel_m_s_year": 0.4019939779744035
+  },
+  {
+   "cutoff_h": 6,
+   "burn_hours_after_perilune": 14,
+   "fuel_m_s_year": 0.4097357829488163
+  },
+  {
+   "cutoff_h": 6,
+   "burn_hours_after_perilune": 20,
+   "fuel_m_s_year": 0.3564289776983451
+  },
+  {
+   "cutoff_h": 6,
+   "burn_hours_after_perilune": 26,
+   "fuel_m_s_year": 0.3318340874118433
+  },
+  {
+   "cutoff_h": 6,
+   "burn_hours_after_perilune": 32,
+   "fuel_m_s_year": 0.3419029641890461
+  },
+  {
+   "cutoff_h": 6,
+   "burn_hours_after_perilune": 36,
+   "fuel_m_s_year": 0.3365756963906642
+  },
+  {
+   "cutoff_h": 6,
+   "burn_hours_after_perilune": 40,
+   "fuel_m_s_year": 0.34540802736158044
+  },
+  {
+   "cutoff_h": 6,
+   "burn_hours_after_perilune": 44,
+   "fuel_m_s_year": 0.34308726299053965
+  },
+  {
+   "cutoff_h": 6,
+   "burn_hours_after_perilune": 48,
+   "fuel_m_s_year": 0.355346821903705
+  },
+  {
+   "cutoff_h": 6,
+   "burn_hours_after_perilune": 54,
+   "fuel_m_s_year": 0.3624176387172589
+  },
+  {
+   "cutoff_h": 6,
+   "burn_hours_after_perilune": 62,
+   "fuel_m_s_year": 0.36708609356667465
+  },
+  {
+   "cutoff_h": 6,
+   "burn_hours_after_perilune": 70,
+   "fuel_m_s_year": 0.3696264587022443
+  },
+  {
+   "cutoff_h": 6,
+   "burn_hours_after_perilune": 78,
+   "fuel_m_s_year": 0.3757919396127187
+  },
+  {
+   "cutoff_h": 6,
+   "burn_hours_after_perilune": 90,
+   "fuel_m_s_year": 0.38866962740948363
+  },
+  {
+   "cutoff_h": 6,
+   "burn_hours_after_perilune": 110,
+   "fuel_m_s_year": 0.40263793722346813
+  },
+  {
+   "cutoff_h": 12,
+   "burn_hours_after_perilune": 14,
+   "fuel_m_s_year": 0.6166418765879856
+  },
+  {
+   "cutoff_h": 12,
+   "burn_hours_after_perilune": 20,
+   "fuel_m_s_year": 0.4291326119741002
+  },
+  {
+   "cutoff_h": 12,
+   "burn_hours_after_perilune": 26,
+   "fuel_m_s_year": 0.3666348783234914
+  },
+  {
+   "cutoff_h": 12,
+   "burn_hours_after_perilune": 32,
+   "fuel_m_s_year": 0.33936131265463665
+  },
+  {
+   "cutoff_h": 12,
+   "burn_hours_after_perilune": 36,
+   "fuel_m_s_year": 0.3709832387083954
+  },
+  {
+   "cutoff_h": 12,
+   "burn_hours_after_perilune": 40,
+   "fuel_m_s_year": 0.340600289164769
+  },
+  {
+   "cutoff_h": 12,
+   "burn_hours_after_perilune": 44,
+   "fuel_m_s_year": 0.3636717446058787
+  },
+  {
+   "cutoff_h": 12,
+   "burn_hours_after_perilune": 48,
+   "fuel_m_s_year": 0.3471940743005323
+  },
+  {
+   "cutoff_h": 12,
+   "burn_hours_after_perilune": 54,
+   "fuel_m_s_year": 0.3622235149348358
+  },
+  {
+   "cutoff_h": 12,
+   "burn_hours_after_perilune": 62,
+   "fuel_m_s_year": 0.37219690277993545
+  },
+  {
+   "cutoff_h": 12,
+   "burn_hours_after_perilune": 70,
+   "fuel_m_s_year": 0.3802636803296396
+  },
+  {
+   "cutoff_h": 12,
+   "burn_hours_after_perilune": 78,
+   "fuel_m_s_year": 0.3858593242139354
+  },
+  {
+   "cutoff_h": 12,
+   "burn_hours_after_perilune": 90,
+   "fuel_m_s_year": 0.38458188860635256
+  },
+  {
+   "cutoff_h": 12,
+   "burn_hours_after_perilune": 110,
+   "fuel_m_s_year": 0.40919837881894167
+  },
+  {
+   "cutoff_h": 24,
+   "burn_hours_after_perilune": 14,
+   "fuel_m_s_year": 0.6400381046175617
+  },
+  {
+   "cutoff_h": 24,
+   "burn_hours_after_perilune": 20,
+   "fuel_m_s_year": 0.6663723219016383
+  },
+  {
+   "cutoff_h": 24,
+   "burn_hours_after_perilune": 26,
+   "fuel_m_s_year": 0.6640430953992642
+  },
+  {
+   "cutoff_h": 24,
+   "burn_hours_after_perilune": 32,
+   "fuel_m_s_year": 0.4515620809622514
+  },
+  {
+   "cutoff_h": 24,
+   "burn_hours_after_perilune": 36,
+   "fuel_m_s_year": 0.3678227121309137
+  },
+  {
+   "cutoff_h": 24,
+   "burn_hours_after_perilune": 40,
+   "fuel_m_s_year": 0.39576753373249973
+  },
+  {
+   "cutoff_h": 24,
+   "burn_hours_after_perilune": 44,
+   "fuel_m_s_year": 0.3533113158579178
+  },
+  {
+   "cutoff_h": 24,
+   "burn_hours_after_perilune": 48,
+   "fuel_m_s_year": 0.38594678094563833
+  },
+  {
+   "cutoff_h": 24,
+   "burn_hours_after_perilune": 54,
+   "fuel_m_s_year": 0.35686924305253814
+  },
+  {
+   "cutoff_h": 24,
+   "burn_hours_after_perilune": 62,
+   "fuel_m_s_year": 0.36329816997195225
+  },
+  {
+   "cutoff_h": 24,
+   "burn_hours_after_perilune": 70,
+   "fuel_m_s_year": 0.3753171859814212
+  },
+  {
+   "cutoff_h": 24,
+   "burn_hours_after_perilune": 78,
+   "fuel_m_s_year": 0.37707242016573345
+  },
+  {
+   "cutoff_h": 24,
+   "burn_hours_after_perilune": 90,
+   "fuel_m_s_year": 0.3998793661414479
+  },
+  {
+   "cutoff_h": 24,
+   "burn_hours_after_perilune": 110,
+   "fuel_m_s_year": 0.4064530060245289
+  }
+ ]
+}

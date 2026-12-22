@@ -1,0 +1,138 @@
+[
+ {
+  "chance_hours": 24,
+  "seed": 1,
+  "revs": 9,
+  "days": 133.0,
+  "side": 0.1,
+  "e_folds_per_chance": [
+   0.40779666012473115,
+   0.6667751799999593
+  ],
+  "mean_sigma_cm_s": 0.3216598081996026,
+  "one_line_m_s_year": 0.8438587347621351,
+  "recursion_m_s_year": 0.8448245493002972,
+  "flights": [
+   {
+    "rule": "shortened",
+    "fuel_m_s_year": 0.8407094381441744,
+    "standard_error": 0.02042585333303494,
+    "lost": 0,
+    "ships": 40,
+    "rms_km": 5.406715136970152,
+    "over_one_line": 0.9962679812529897
+   },
+   {
+    "rule": "to zero",
+    "fuel_m_s_year": 1.1824973230411158,
+    "standard_error": 0.01810758287255815,
+    "lost": 0,
+    "ships": 40,
+    "rms_km": 3.642039654028011,
+    "over_one_line": 1.401297722390034
+   }
+  ]
+ },
+ {
+  "chance_hours": 24,
+  "seed": 1,
+  "revs": 9,
+  "days": 133.0,
+  "side": 0.0,
+  "e_folds_per_chance": [
+   0.40779666012473115,
+   0.6667751799999593
+  ],
+  "mean_sigma_cm_s": 0.3216598081996026,
+  "one_line_m_s_year": 0.8438587347621351,
+  "recursion_m_s_year": 0.8448245493002972,
+  "flights": [
+   {
+    "rule": "shortened",
+    "fuel_m_s_year": 0.8365490388791447,
+    "standard_error": 0.02031860673738931,
+    "lost": 0,
+    "ships": 40,
+    "rms_km": 6.686540501653263,
+    "over_one_line": 0.9913377730396417
+   },
+   {
+    "rule": "to zero",
+    "fuel_m_s_year": 1.1766261291983344,
+    "standard_error": 0.018017864353148748,
+    "lost": 0,
+    "ships": 40,
+    "rms_km": 5.31386431680226,
+    "over_one_line": 1.3943401670541444
+   }
+  ]
+ },
+ {
+  "chance_hours": 48,
+  "seed": 1,
+  "revs": 9,
+  "days": 133.0,
+  "side": 0.1,
+  "e_folds_per_chance": [
+   0.6667751799999593,
+   1.145583944666825
+  ],
+  "mean_sigma_cm_s": 0.3216763043466308,
+  "one_line_m_s_year": 1.0115212963488287,
+  "recursion_m_s_year": 0.9994922788064855,
+  "flights": [
+   {
+    "rule": "shortened",
+    "fuel_m_s_year": 1.012268756839289,
+    "standard_error": 0.026114546881748406,
+    "lost": 0,
+    "ships": 40,
+    "rms_km": 6.239656181303341,
+    "over_one_line": 1.0007389468646466
+   },
+   {
+    "rule": "to zero",
+    "fuel_m_s_year": 1.164679206060057,
+    "standard_error": 0.024403842690678475,
+    "lost": 0,
+    "ships": 40,
+    "rms_km": 5.241323484034818,
+    "over_one_line": 1.1514134307048844
+   }
+  ]
+ },
+ {
+  "chance_hours": 24,
+  "seed": 1,
+  "revs": 27,
+  "days": 400.0,
+  "side": 0.0,
+  "e_folds_per_chance": [
+   0.3024394123438867,
+   0.6044106120677952
+  ],
+  "mean_sigma_cm_s": 0.3220713109868782,
+  "one_line_m_s_year": 0.8505110920645561,
+  "recursion_m_s_year": 0.8512916672352376,
+  "flights": [
+   {
+    "rule": "shortened",
+    "fuel_m_s_year": 0.8481930482740012,
+    "standard_error": 0.008277222192377727,
+    "lost": 0,
+    "ships": 40,
+    "rms_km": 17.104331897465443,
+    "over_one_line": 0.9972745284427414
+   },
+   {
+    "rule": "to zero",
+    "fuel_m_s_year": 1.1868987225571024,
+    "standard_error": 0.008986540967652546,
+    "lost": 0,
+    "ships": 40,
+    "rms_km": 14.220870020999975,
+    "over_one_line": 1.3955123379707945
+   }
+  ]
+ }
+]
