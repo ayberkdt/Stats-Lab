@@ -14,6 +14,15 @@ evaluations of a model it does not own. Each records in its decision record whic
 sources were opened and which were confirmed bibliographically only, with
 the mathematics re-derived.
 
+### Fixed (reliability comparisons, ADR-0613)
+
+- `compare_reliability_methods` and `UQStudy.reliability` keep the methods that need no
+  design point when the FORM search fails. Before, the four-branch benchmark, whose gradient
+  is zero at the origin, raised an error and gave no estimate. The lost rows are listed with
+  the reason in the new field `MethodComparison.failures`.
+- `compare_reliability_methods`, `UQStudy.reliability` and `UQStudy.form` accept `start`, the
+  starting point of the FORM search.
+
 ### Added (fuel bounds with fixes and all coordinates, ADR-0612)
 
 - `benchmarks/station_keeping_verified_orbit.py`: bounds of the station-keeping fuel of one

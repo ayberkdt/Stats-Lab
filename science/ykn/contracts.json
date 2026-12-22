@@ -30960,6 +30960,13 @@
           ]
         },
         {
+          "name": "start",
+          "semantic": "engineering.reliability.standard_normal_start",
+          "shape": [
+            "d"
+          ]
+        },
+        {
           "name": "monte_carlo_samples",
           "semantic": "engineering.reliability.monte_carlo_samples",
           "shape": []
@@ -31012,6 +31019,13 @@
         }
       ],
       "required_claims": [
+        {
+          "claim_id": "uncertis.compare_reliability_methods#failed_search_keeps_sampling_rows",
+          "proposition": "For the four-branch series system with k = 6, whose gradient vanishes at the origin, the default methods with 20,000 Monte Carlo samples and seed 3 return the rows Subset and MC.",
+          "requirement": {
+            "kind": "code_test"
+          }
+        },
         {
           "claim_id": "uncertis.compare_reliability_methods#form_row_closed_form",
           "proposition": "For the lognormal margin with rho 0.0 and mu_r 0.9, the FORM row probability equals Phi(-beta) for the closed-form beta in the test to 10 decimal places.",
