@@ -110,8 +110,8 @@ AAS 24-151 closes the data 24 h before the burn. One 8 h pass a turn, last push 
 
 **Rule: begin the last pass about 12 h after perilune and burn as soon as the data can be used.** The pass must see what the
 pushes near perilune did; a burn before that costs up to twice as much. Early is good because the deviation is still
-small, but only after the look. In the full equations the best burn for 24 h gave 0.364 +- 0.011 (law 0.354). The bad plan of that row
-lost all 24 ships there, so its number is not tested; the fixed-gain linear filter of the flights may be part of the cause.
+small, but only after the look. With a true extended filter in the full equations the best burn for 24 h gave 0.364 +- 0.010 (law 0.354) and
+the bad plan of that row 0.655 +- 0.016 (law 0.666), no ship lost.
 
 ## Findings
 
@@ -158,6 +158,24 @@ of 15, far harsher than any orbit here, the formula lies 0.5 % and 0.2 % above t
 
 All in m/s a year, 24 to 40 ships for 56 turns (radio) or about a year (DE440), none lost. The law has no fitted constant.
 The targeter aims six crossings ahead; with four, part of the neutral motion enters the burn and the fuel rose by up to 8 %.
+
+**With a true extended filter** (`benchmarks/station_keeping_true_filter.py`): every ship carries its own covariance along its own estimate, range and
+range-rate are not linearised, the station is chosen by the ship's own clock. 30 ships, 56 turns, m/s a year, none lost:
+
+| Burn, data | law | flight |
+|---|---:|---:|
+| apolune, pass ends at the burn, two seeds | 0.372 | 0.371 +- 0.010, 0.377 +- 0.009 |
+| same, all of the asked burn | | 0.438 +- 0.010 |
+| 26 h after perilune, pass ends at the burn, two seeds | 0.335 | 0.337 +- 0.008, 0.339 +- 0.007 |
+| 44 h after perilune, data end 24 h before | 0.354 | 0.364 +- 0.010 |
+| 26 h after perilune, data end 24 h before | 0.666 | 0.655 +- 0.016 |
+
+The filters are consistent (median NEES of 7 states 6.3 to 6.5, expected 6.35; NIS 1.41 to 1.44, expected 1.39; 1.55 for the pass across perilune in the
+last row). The cut uses the forecast error of the linear filter along the reference, the same for all ships. With the older filter of fixed
+gains the last plan had lost all 24 ships; that was a fault of the filter and not of the law.
+
+*Hours.* The model has hourly steps, and perilune lies in the middle of one. Pushes named -3, 0 and +3 h act at -2.5, +0.5 and +3.5 h,
+and a burn named 26 h is made 25.6 h after perilune.
 
 **Published numbers predicted without a fit** (`benchmarks/station_keeping_published_checks.py`). The independent
 package HaloKeeping.jl (H. Alshammari, December 2026) uses the same orbit. Its numbers against the growing mode alone:
@@ -278,8 +296,8 @@ tracking. On 120 random plans the line agrees with the full recursion within 0.1
   below 10 degrees.
 - The flights lie between -5 % and +5 % of the law. A separate port of the radio flight (30 ships) gave 0.354 +- 0.007 for the
   first line; the mean of the four seeds flown is 0.371 against 0.372.
-- The measurements in the radio flights are linear in the deviation from the reference; the filter is not
-  an extended one. Pointing errors and the 30 % mass error of the source are left out.
+- Range and range-rate have no light time, no averaging within the hour and no elevation mask. Pointing errors and the 30 % mass error
+  of the source are left out.
 - Muralidharan, Weiss and Kalabic (MERL TR2020-006, read in part) report 0.05 to 0.13 m/s a year for near-Moon orbits and
   0.35 to 0.45 for halos with a perilune of 24,300 to 51,117 km. The trend is that of the family here; the noise differs,
   so it is no test.
