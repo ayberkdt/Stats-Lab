@@ -36,6 +36,20 @@ For a crossing targeter this is a *tolerance*: let the target velocity miss by `
 standard deviation. Tolerances of this kind are in use: search summaries of Thompson, Bolliger, Re and Davis
 (AIAA 2022-2275, full text **not read**) speak of 0.45, 2 and 5 m/s. What is offered here is the value.
 
+### What the steps give together
+
+Near-Moon orbit, radio filter, one 8 h pass that ends at the burn, flown in the full three-body equations (24 ships, 56 turns, m/s a year):
+
+| Step added | flown | law |
+|---|---:|---:|
+| burn at apolune, all of the asked burn | 0.447 +- 0.006 | |
+| shorten the burn | 0.372 +- 0.007 | 0.372 |
+| burn 26 h after perilune instead of at apolune | 0.332 +- 0.009 | 0.335 |
+| wheel desaturations 6 to 12 h after perilune instead of around it | 0.220 +- 0.005 | 0.219 |
+
+The first two steps cost nothing but software. The third needs the data at once (see the cutoff table), the fourth wheels that hold the
+momentum through perilune.
+
 ### Without a covariance
 
 Only the asked burns are needed. `d_k = M_k - lambda (M_before + burn_before)` with signs along the burn direction.
