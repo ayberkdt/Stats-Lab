@@ -166,12 +166,12 @@ the bad plan of that row 0.655 +- 0.016 (law 0.666), no ship lost.
 Beyond two e-folds no rule helps; only more chances do. If every fix is as good as before, more chances are always better. If the tracking effort is fixed, so that the error of one fix grows with the root of their number, the best distance is
 1.2 e-folds with the shortened burn (1.4 with all of it) and flat: 0.8 to 1.5 costs at most 5 % more. That about one characteristic time is best is **known** (Renault and Scheeres; Scheeres; Gustafson and Scheeres).
 
-*A published case where this matters* (`benchmarks/station_keeping_vertical.py`). Phung and Shimane (arXiv 2610.10803, October 2026) hold Earth-Moon vertical orbits with two chances a revolution, 2.9 to 3.1 e-folds apart, each with an independent error of 10 km and
+*A published case where this matters* (`benchmarks/station_keeping_vertical.py`). Phung and Shimane (arXiv 2610.10803, October 2026) hold eight Earth-Moon vertical orbits, seven of them with two chances a revolution, 2.9 to 3.1 e-folds apart (L1 1011 with four), each with an independent error of 10 km and
 10 cm/s (three sigma). Flown here in the three-body equations with a linear quadratic regulator of one weight for all orbits; median fuel in m/s a year / median of the largest deviation:
 
-| orbit | published, 2 chances | flown, 2 | 4 | 8 | 4, same information | 8, same information |
+| orbit | published | flown, 2 | 4 | 8 | 4, same information | 8, same information |
 |---|---:|---:|---:|---:|---:|---:|
-| L1 1011, 24.7 d | 375.7 / 22360 km | 32.2 / 1588 km (20 of 60 lost) | 11.2 | 8.6 / 127 km | 15.8 | 17.2 |
+| L1 1011, 24.7 d | 375.7 / 22360 km (**4 chances**) | 32.2 / 1588 km (20 of 60 lost) | 11.2 | 8.6 / 127 km | 15.8 | 17.2 |
 | L1 1036, 23.5 d | 28.5 / 984 km | 26.9 / 1234 km | 11.4 | 8.9 / 123 km | 16.2 | 17.8 |
 | L1 1072, 21.1 d | 31.2 / 5801 km | 27.2 / 1207 km | 12.4 | 9.7 / 108 km | 17.6 | 19.4 |
 | L1 1113, 17.8 d | 35.5 / 865 km | 34.5 / 1273 km | 15.0 | 11.5 / 91 km | 21.3 | 23.0 |
@@ -180,9 +180,27 @@ Beyond two e-folds no rule helps; only more chances do. If every fix is as good 
 | L2 1036, 24.5 d | 29.0 / 1127 km | 28.0 / 1165 km | 11.0 | 8.6 / 116 km | 15.6 | 17.1 |
 | L2 1072, 22.2 d | 26.4 / 1077 km | 25.5 / 1122 km | 11.3 | 8.9 / 106 km | 15.9 | 17.9 |
 
-- The stability indices of the orbits agree with the catalogue to 0.02 %. For the six orbits whose reference needs no fuel the flight with two chances lies 2 to 6 % below the published fuel. The weight was chosen among three on L2 1036, the published fuel was not used for the others. Sunlight, attitude errors
+- The stability indices of the orbits agree with the catalogue to 0.02 %. For the six orbits whose reference needs no fuel (L1 1011 needs 328 m/s and L1 1072 7.9 m/s in 5.5 years) the flight with two chances lies 2 to 6 % below the published fuel. The weight was chosen among three on L2 1036, the published fuel was not used for the others. Sunlight, attitude errors
   and the ephemeris are left out here; the study finds that they add little.
-- Four chances a revolution instead of two save about 60 %, and still about 40 % if all fixes of a revolution together may tell no more than the two did (its errors are then larger by the root of two). The deviations fall as well.
+- Four chances a revolution instead of two save about 60 % in the three-body model, and still about 40 % if all fixes of a revolution together may tell no more than the two did (its errors are then larger by the root of two). The deviations fall as well.
+- **Against it at first sight:** the only published flight with four chances, L1 1011, is by far the dearest (375.7 m/s a year, 11.2 here). Its reference path in the ephemeris model is not ballistic and the study names the height of the orbit, which varies there, as a reason; the
+  three-body model here has neither. Hence the next check.
+- **The same in the DE440 model** (`benchmarks/station_keeping_vertical_ephemeris.py`: Earth, Sun, Jupiter, oblateness of the Moon, sunlight; two years, 60 ships, same regulator and weight), m/s a year:
+
+  | orbit | published | 2 | 4 | 8 | 4, same information | 8, same information |
+  |---|---:|---:|---:|---:|---:|---:|
+  | L1 1011 | 375.7 (4 chances) | 26.4 | 10.4 | 8.3 | 14.7 | 16.6 |
+  | L1 1036 | 28.5 | 25.5 | 10.6 | 8.5 | 15.0 | 17.0 |
+  | L1 1072 | 31.2 | 25.6 | 11.6 | 9.2 | 16.4 | 18.4 |
+  | L1 1113 | 35.5 | 31.8 | 13.7 | 10.8 | 19.4 | 21.7 |
+  | L2 977 | 31.8 | 29.7 | 10.7 | 8.2 | 15.1 | 16.5 |
+  | L2 1011 | 30.6 | 29.7 | 10.8 | 8.3 | 15.3 | 16.7 |
+  | L2 1036 | 29.0 | 27.4 | 10.8 | 8.4 | 15.2 | 16.8 |
+  | L2 1072 | 26.4 | 25.1 | 10.7 | 8.5 | 15.2 | 17.1 |
+
+  No ship was lost. Four chances save 55 to 64 % against two, and 36 to 49 % at the same information; the median of the largest deviation falls from about 1000 km to 180-250 km. With two chances the six ballistic orbits lie 3 to 11 % below the published fuel (attitude and sunlight errors are left out, and
+  the ships start on the reference). The shooting may move to a neighbour in the family: the heights are 1.02 to 1.18 times those of the three-body orbit. In this way L1 1011 too has a reference without fuel, for the 34 revolutions that were computed; the study asks for 5.5 years and
+  keeps the turning points and the crossings of the path in boxes. Its price is therefore that of this path; whether a cheap path of 5.5 years exists inside the boxes was not tested here.
 - *Not claimed:* that tracking and crews allow a burn every 3 to 6 days, or that an error of 10 km and 10 cm/s is independent from fix to fix that often.
 - **Here the shortened burn does not help.** Such large errors also push the parts that do not grow, and these need burns too. With eight chances the rule lowers the part of the burns along the growing direction (5.96 against 6.92 m/s a year in one test, L1 1036), but the sum is
   not lower than with the regulator alone (0 to 8 % higher). A regulator with a low weight came within 8 % of the law for the growing part (8.06 against 7.52). So the rule is for orbits on which only the growing part has to be held, such as with a crossing targeter on halo and near-Moon orbits.
@@ -290,7 +308,9 @@ How far should the aim be shifted? The answer depends on the sign of the multipl
   aims 2.6 to 4 `sigma_M` away where 0.68 is enough (numbers of the one-coordinate estimate in `station_keeping_dear_side.py`). The planning budget of 2014 was 2.43 m/s a year. The operators have since lowered their
   coefficient of the light pressure (slides of 2024, NTRS 20240004205), which goes in this direction. In practice the attitude plan of the next week is known, which lowers all columns. So this is **no statement about the fuel of the telescope**.
 - *Not tested:* the real pointing limits, orbit and attitude plan.
-  Singular control with unequal costs is a known field (for example "A class of solvable stationary singular stochastic control problems", arXiv 1803.03464, not read); a formula for this unstable case was not found in one search.
+- **The two places in the limit are known in substance.** Lemma 2.1 of Alvarez (arXiv 1803.03464, read 22 December 2026) gives the mean cost of any two reflecting barriers for a general drift and general prices, and its first-order conditions
+  `C(a, b) = c(b) + q_d mu(b) = c(a) - q_u mu(a)`. Without a running cost and with `mu(x) = l x` they say that the two barriers stand as `1 : r` and that the least fuel is `R sigma_M` per e-fold. Minimising that formula gives the same `R` and `R/r` to 8 digits for `r` = 1, 2, 3 and 10.
+  What does not follow from there: that these barriers beat every other rule (Theorem 2.3 there needs `c + q_d mu` to have a lowest point, which fails without a running cost; the proof is below), the shift `d` for burns at separate times, and the use for burn directions.
 
 **Negative multiplier: a deviation changes sides every turn** (the near-Moon orbit, `-2.19`; `benchmarks/station_keeping_wait_a_turn.py`)
 
@@ -323,7 +343,7 @@ How far should the aim be shifted? The answer depends on the sign of the multipl
 | D.3 | Multiplier negative and `r >= |lambda|`: no burn to the dear side is ever needed. One-sided thrust costs 34 % on the Gateway orbit. | derived, exact for one growing coordinate; exact exchange checked; flown | New short proposition, near-Moon orbits only | Neutral |
 | D.4 | Smallest burn `m` up to `2.6 s`: burn from `t sigma_M + 0.6 m` on, at least `m`; within 2 % of the least fuel. | half of `m` derived to first order, 0.6 numerical | Extends the part on smallest impulses | Neutral |
 | D.5 | The phase is held by two numbers with one setting `N`, best a day after perilune; published schemes reproduced within 11 %, 11 to 18 % saved at nearly equal phase. | numerical, flown; places and scheme known before | Practical section | Strong |
-| D.6 | Chances must lie within about one e-fold. On eight vertical orbits a study of October 2026 with chances three e-folds apart needs about 2.5 times the fuel of four chances a revolution, 1.7 times at equal information. | numerical, flown; the principle known | An example of what the law is good for | Strong |
+| D.6 | Chances must lie within about one e-fold. On vertical orbits a study of October 2026 with chances three e-folds apart needs about 2.5 times the fuel of four chances a revolution, 1.7 times at equal information. | numerical, flown in the three-body and the DE440 model; the one published flight with four chances follows a dear path; the principle known | An example of what the law is good for | Strong |
 
 ## Search for counterexamples
 

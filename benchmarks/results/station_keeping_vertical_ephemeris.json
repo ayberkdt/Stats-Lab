@@ -1,0 +1,470 @@
+{
+ "ships": 60,
+ "years": 2.0,
+ "orbits": [
+  {
+   "point": 1,
+   "number": 1011,
+   "published_m_s_year": 375.657,
+   "gap_km": 2.1827872842550278e-10,
+   "passes": 16,
+   "moved_km": [
+    15364.323589275364,
+    37992.33126030296
+   ],
+   "heights": [
+    1.0670526694536453,
+    1.102924175001783
+   ],
+   "revolutions": 29,
+   "flights": [
+    {
+     "chances": 2,
+     "same_information": false,
+     "m_s_year": 26.414984137179577,
+     "standard_error": 0.28586071468534685,
+     "largest_deviation_km": 1042.1889497752395,
+     "lost": 0
+    },
+    {
+     "chances": 4,
+     "same_information": false,
+     "m_s_year": 10.388710269109222,
+     "standard_error": 0.09312198152798332,
+     "largest_deviation_km": 245.2826636533739,
+     "lost": 0
+    },
+    {
+     "chances": 8,
+     "same_information": false,
+     "m_s_year": 8.287317737442265,
+     "standard_error": 0.05447758964487772,
+     "largest_deviation_km": 112.61214080115698,
+     "lost": 0
+    },
+    {
+     "chances": 4,
+     "same_information": true,
+     "m_s_year": 14.693335588899332,
+     "standard_error": 0.13174943407229767,
+     "largest_deviation_km": 346.8764272232884,
+     "lost": 0
+    },
+    {
+     "chances": 8,
+     "same_information": true,
+     "m_s_year": 16.57518478889048,
+     "standard_error": 0.10894017602714667,
+     "largest_deviation_km": 225.31881011466817,
+     "lost": 0
+    }
+   ]
+  },
+  {
+   "point": 1,
+   "number": 1036,
+   "published_m_s_year": 28.505,
+   "gap_km": 1.2850831510036187e-08,
+   "passes": 13,
+   "moved_km": [
+    10413.518211956134,
+    31435.99271644082
+   ],
+   "heights": [
+    1.0465557469700904,
+    1.0791805525463531
+   ],
+   "revolutions": 31,
+   "flights": [
+    {
+     "chances": 2,
+     "same_information": false,
+     "m_s_year": 25.485706404829212,
+     "standard_error": 0.3717247222816685,
+     "largest_deviation_km": 1037.9925824411887,
+     "lost": 0
+    },
+    {
+     "chances": 4,
+     "same_information": false,
+     "m_s_year": 10.626969183065349,
+     "standard_error": 0.09833769272620867,
+     "largest_deviation_km": 241.21583277786186,
+     "lost": 0
+    },
+    {
+     "chances": 8,
+     "same_information": false,
+     "m_s_year": 8.496718382776637,
+     "standard_error": 0.0464637939724934,
+     "largest_deviation_km": 110.06904475293604,
+     "lost": 0
+    },
+    {
+     "chances": 4,
+     "same_information": true,
+     "m_s_year": 15.02817958761597,
+     "standard_error": 0.1390483908734794,
+     "largest_deviation_km": 341.2054577384433,
+     "lost": 0
+    },
+    {
+     "chances": 8,
+     "same_information": true,
+     "m_s_year": 16.993305273469893,
+     "standard_error": 0.09292454529659426,
+     "largest_deviation_km": 220.06328109643493,
+     "lost": 0
+    }
+   ]
+  },
+  {
+   "point": 1,
+   "number": 1072,
+   "published_m_s_year": 31.185,
+   "gap_km": 1.3688994382476949e-06,
+   "passes": 11,
+   "moved_km": [
+    6462.4439141201665,
+    23874.565596912573
+   ],
+   "heights": [
+    1.025789994663675,
+    1.0573286469249112
+   ],
+   "revolutions": 34,
+   "flights": [
+    {
+     "chances": 2,
+     "same_information": false,
+     "m_s_year": 25.5984810335045,
+     "standard_error": 0.2704419194070998,
+     "largest_deviation_km": 974.6122809645531,
+     "lost": 0
+    },
+    {
+     "chances": 4,
+     "same_information": false,
+     "m_s_year": 11.588265442006863,
+     "standard_error": 0.10452146104069863,
+     "largest_deviation_km": 219.39644443962825,
+     "lost": 0
+    },
+    {
+     "chances": 8,
+     "same_information": false,
+     "m_s_year": 9.20413333918782,
+     "standard_error": 0.05873336926811351,
+     "largest_deviation_km": 99.47715091690034,
+     "lost": 0
+    },
+    {
+     "chances": 4,
+     "same_information": true,
+     "m_s_year": 16.389747370016586,
+     "standard_error": 0.14783342711301792,
+     "largest_deviation_km": 310.18436609267803,
+     "lost": 0
+    },
+    {
+     "chances": 8,
+     "same_information": true,
+     "m_s_year": 18.40979433870303,
+     "standard_error": 0.1174565891110569,
+     "largest_deviation_km": 199.00816326875758,
+     "lost": 0
+    }
+   ]
+  },
+  {
+   "point": 1,
+   "number": 1113,
+   "published_m_s_year": 35.527,
+   "gap_km": 2.248201624865942e-10,
+   "passes": 11,
+   "moved_km": [
+    4948.018992575626,
+    18269.798461262762
+   ],
+   "heights": [
+    1.0187902280090626,
+    1.0554020482998465
+   ],
+   "revolutions": 41,
+   "flights": [
+    {
+     "chances": 2,
+     "same_information": false,
+     "m_s_year": 31.843930325554958,
+     "standard_error": 0.3506566533449377,
+     "largest_deviation_km": 1005.3096644189629,
+     "lost": 0
+    },
+    {
+     "chances": 4,
+     "same_information": false,
+     "m_s_year": 13.686376892492353,
+     "standard_error": 0.11761152385881983,
+     "largest_deviation_km": 183.86113906848277,
+     "lost": 0
+    },
+    {
+     "chances": 8,
+     "same_information": false,
+     "m_s_year": 10.849356689797181,
+     "standard_error": 0.051268781522091904,
+     "largest_deviation_km": 83.39490112008473,
+     "lost": 0
+    },
+    {
+     "chances": 4,
+     "same_information": true,
+     "m_s_year": 19.356599305798536,
+     "standard_error": 0.16631294120617718,
+     "largest_deviation_km": 260.09445855422223,
+     "lost": 0
+    },
+    {
+     "chances": 8,
+     "same_information": true,
+     "m_s_year": 21.697776650166446,
+     "standard_error": 0.10253616791166324,
+     "largest_deviation_km": 166.88909238227012,
+     "lost": 0
+    }
+   ]
+  },
+  {
+   "point": 2,
+   "number": 977,
+   "published_m_s_year": 31.796,
+   "gap_km": 2.0710285753011703e-07,
+   "passes": 25,
+   "moved_km": [
+    35572.86112840707,
+    71453.30204844181
+   ],
+   "heights": [
+    1.144117100110891,
+    1.1796142218152725
+   ],
+   "revolutions": 27,
+   "flights": [
+    {
+     "chances": 2,
+     "same_information": false,
+     "m_s_year": 29.734877868380693,
+     "standard_error": 0.40275481658041123,
+     "largest_deviation_km": 1045.4547450761456,
+     "lost": 0
+    },
+    {
+     "chances": 4,
+     "same_information": false,
+     "m_s_year": 10.70477136964349,
+     "standard_error": 0.08853741437298675,
+     "largest_deviation_km": 249.1931092240613,
+     "lost": 0
+    },
+    {
+     "chances": 8,
+     "same_information": false,
+     "m_s_year": 8.249254602339027,
+     "standard_error": 0.0463628280045026,
+     "largest_deviation_km": 107.81436020388769,
+     "lost": 0
+    },
+    {
+     "chances": 4,
+     "same_information": true,
+     "m_s_year": 15.138035702796104,
+     "standard_error": 0.12527925915568064,
+     "largest_deviation_km": 352.4876646671943,
+     "lost": 0
+    },
+    {
+     "chances": 8,
+     "same_information": true,
+     "m_s_year": 16.498761411264795,
+     "standard_error": 0.09267770291309146,
+     "largest_deviation_km": 215.66619338071445,
+     "lost": 0
+    }
+   ]
+  },
+  {
+   "point": 2,
+   "number": 1011,
+   "published_m_s_year": 30.565,
+   "gap_km": 2.5673907444456745e-10,
+   "passes": 18,
+   "moved_km": [
+    22063.2737063863,
+    46958.480863050936
+   ],
+   "heights": [
+    1.0969053914111704,
+    1.1285123916562114
+   ],
+   "revolutions": 28,
+   "flights": [
+    {
+     "chances": 2,
+     "same_information": false,
+     "m_s_year": 29.735395453558265,
+     "standard_error": 0.36431165473050825,
+     "largest_deviation_km": 1066.879398412566,
+     "lost": 0
+    },
+    {
+     "chances": 4,
+     "same_information": false,
+     "m_s_year": 10.801136764258706,
+     "standard_error": 0.0966829249194296,
+     "largest_deviation_km": 243.20274004070814,
+     "lost": 0
+    },
+    {
+     "chances": 8,
+     "same_information": false,
+     "m_s_year": 8.33427944620769,
+     "standard_error": 0.04555523775932695,
+     "largest_deviation_km": 107.50644396410166,
+     "lost": 0
+    },
+    {
+     "chances": 4,
+     "same_information": true,
+     "m_s_year": 15.276530578448458,
+     "standard_error": 0.13675376026781486,
+     "largest_deviation_km": 343.66464957648174,
+     "lost": 0
+    },
+    {
+     "chances": 8,
+     "same_information": true,
+     "m_s_year": 16.669198463173295,
+     "standard_error": 0.09112319753852743,
+     "largest_deviation_km": 214.92528991919528,
+     "lost": 0
+    }
+   ]
+  },
+  {
+   "point": 2,
+   "number": 1036,
+   "published_m_s_year": 28.987,
+   "gap_km": 1.2953492445344494e-07,
+   "passes": 15,
+   "moved_km": [
+    14957.431636891753,
+    35664.206173153856
+   ],
+   "heights": [
+    1.0679349923528916,
+    1.098864711240882
+   ],
+   "revolutions": 29,
+   "flights": [
+    {
+     "chances": 2,
+     "same_information": false,
+     "m_s_year": 27.372163410352627,
+     "standard_error": 0.3502670325903478,
+     "largest_deviation_km": 1013.6728617792859,
+     "lost": 0
+    },
+    {
+     "chances": 4,
+     "same_information": false,
+     "m_s_year": 10.756441425310513,
+     "standard_error": 0.09145865883485957,
+     "largest_deviation_km": 226.6477967029418,
+     "lost": 0
+    },
+    {
+     "chances": 8,
+     "same_information": false,
+     "m_s_year": 8.391047725915138,
+     "standard_error": 0.04703270099466635,
+     "largest_deviation_km": 102.87538692215689,
+     "lost": 0
+    },
+    {
+     "chances": 4,
+     "same_information": true,
+     "m_s_year": 15.21104581696783,
+     "standard_error": 0.12933150830177936,
+     "largest_deviation_km": 320.3928504248024,
+     "lost": 0
+    },
+    {
+     "chances": 8,
+     "same_information": true,
+     "m_s_year": 16.781862290691308,
+     "standard_error": 0.09406998982438222,
+     "largest_deviation_km": 205.75184826716452,
+     "lost": 0
+    }
+   ]
+  },
+  {
+   "point": 2,
+   "number": 1072,
+   "published_m_s_year": 26.386,
+   "gap_km": 6.977293742771451e-07,
+   "passes": 12,
+   "moved_km": [
+    8578.694547928244,
+    26453.07632509374
+   ],
+   "heights": [
+    1.028634443857914,
+    1.0659592285526405
+   ],
+   "revolutions": 32,
+   "flights": [
+    {
+     "chances": 2,
+     "same_information": false,
+     "m_s_year": 25.099115912574153,
+     "standard_error": 0.32786232901468965,
+     "largest_deviation_km": 943.5420119534712,
+     "lost": 0
+    },
+    {
+     "chances": 4,
+     "same_information": false,
+     "m_s_year": 10.71740944467697,
+     "standard_error": 0.10172273991206222,
+     "largest_deviation_km": 214.25890526104223,
+     "lost": 0
+    },
+    {
+     "chances": 8,
+     "same_information": false,
+     "m_s_year": 8.545449159373733,
+     "standard_error": 0.05258977996507427,
+     "largest_deviation_km": 94.0713477871079,
+     "lost": 0
+    },
+    {
+     "chances": 4,
+     "same_information": true,
+     "m_s_year": 15.156320060412781,
+     "standard_error": 0.1438472801952355,
+     "largest_deviation_km": 302.98515746153555,
+     "lost": 0
+    },
+    {
+     "chances": 8,
+     "same_information": true,
+     "m_s_year": 17.089772394657164,
+     "standard_error": 0.10518298371426756,
+     "largest_deviation_km": 188.2576646104657,
+     "lost": 0
+    }
+   ]
+  }
+ ]
+}

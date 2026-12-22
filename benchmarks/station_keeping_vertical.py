@@ -1,7 +1,8 @@
 r"""Published station keeping on eight vertical orbits, and burns at shorter distances.
 
 Phung and Shimane (arXiv 2610.10803, October 2026) hold Earth-Moon vertical orbits with
-a predictive control that has two chances a revolution. A deviation grows about 20 times
+a predictive control that has two chances a revolution (four on L1 1011, whose reference
+path is not ballistic). A deviation grows about 20 times
 from one chance to the next, three e-folds. The orbits are computed here from their
 periods alone; the stability index of the catalogue is a check.
 

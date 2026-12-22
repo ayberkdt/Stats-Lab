@@ -10008,9 +10008,11 @@ error of 0.1 mas in a star direction corresponds to about 0.15 m/s.
 Luis H. R. Alvarez E. "A class of solvable stationary singular stochastic control
 problems." Preprint, 2018.
 [arXiv:1803.03464](https://arxiv.org/abs/1803.03464).
-Read in part (2026-12-21): abstract, introduction and Section 3.2. Conditions under
-which reflection at two boundaries is the best control of a linear diffusion with an
-average cost; the example is a stable process with a piecewise linear running cost.
+Read in part (2026-12-21, 2026-12-22): abstract, introduction, Lemma 2.1, the start of
+Theorem 2.3 and Section 3.2. Conditions under which reflection at two boundaries is the
+best control of a linear diffusion with an average cost; the example is a stable process
+with a piecewise linear running cost. Lemma 2.1 gives the cost of any two barriers and
+its first-order conditions for unequal prices and a general drift.
 
 ## REF-KURTZ-STOCKBRIDGE-2017
 

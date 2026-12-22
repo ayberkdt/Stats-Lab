@@ -132,6 +132,7 @@ Stored JSON files that are not registered as oracles:
 - `benchmarks/results/station_keeping_true_filter.json`: study record; no test uses it as an expected value.
 - `benchmarks/results/station_keeping_verified_orbit.json`: study record; no test uses it as an expected value.
 - `benchmarks/results/station_keeping_vertical.json`: study record; no test uses it as an expected value.
+- `benchmarks/results/station_keeping_vertical_ephemeris.json`: study record; no test uses it as an expected value.
 - `benchmarks/results/station_keeping_wait_a_turn.json`: study record; no test uses it as an expected value.
 - `benchmarks/results/streaming_memory.json`: performance record; no test uses it as an expected value.
 - `benchmarks/results/velocity_hold.json`: study record; no test uses it as an expected value.
