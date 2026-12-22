@@ -48,7 +48,7 @@ SEEDS = (1, 2, 3, 4)
 SMALLEST = 0.15  # cm/s
 
 
-def forward(z: np.ndarray, time: float) -> np.ndarray:
+def forward(z: np.ndarray, time: float | np.ndarray) -> np.ndarray:
     """Carry all ships forward by the same time."""
     left = np.full(z.shape[1], time)
     while left.max() > 1e-13:

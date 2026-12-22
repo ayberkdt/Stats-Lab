@@ -107,6 +107,8 @@ Stored JSON files that are not registered as oracles:
 - `benchmarks/results/station_keeping_bounds.json`: study record; no test uses it as an expected value.
 - `benchmarks/results/station_keeping_certificates.json`: study record; no test uses it as an expected value.
 - `benchmarks/results/station_keeping_convergence.json`: study record; no test uses it as an expected value.
+- `benchmarks/results/station_keeping_dear_side.json`: study record; no test uses it as an expected value.
+- `benchmarks/results/station_keeping_dear_side_flight.json`: study record; no test uses it as an expected value.
 - `benchmarks/results/station_keeping_ephemeris.json`: study record; no test uses it as an expected value.
 - `benchmarks/results/station_keeping_ephemeris_epochs.json`: study record; no test uses it as an expected value.
 - `benchmarks/results/station_keeping_error_budget.json`: study record; no test uses it as an expected value.
@@ -125,8 +127,11 @@ Stored JSON files that are not registered as oracles:
 - `benchmarks/results/station_keeping_published_replay.json`: study record; no test uses it as an expected value.
 - `benchmarks/results/station_keeping_radio_year.json`: study record; no test uses it as an expected value.
 - `benchmarks/results/station_keeping_shortened_flight.json`: study record; no test uses it as an expected value.
+- `benchmarks/results/station_keeping_smallest_burn.json`: study record; no test uses it as an expected value.
+- `benchmarks/results/station_keeping_smallest_burn_flight.json`: study record; no test uses it as an expected value.
 - `benchmarks/results/station_keeping_true_filter.json`: study record; no test uses it as an expected value.
 - `benchmarks/results/station_keeping_verified_orbit.json`: study record; no test uses it as an expected value.
+- `benchmarks/results/station_keeping_wait_a_turn.json`: study record; no test uses it as an expected value.
 - `benchmarks/results/streaming_memory.json`: performance record; no test uses it as an expected value.
 - `benchmarks/results/velocity_hold.json`: study record; no test uses it as an expected value.
 - `benchmarks/results/velocity_targeting.json`: study record; no test uses it as an expected value.
