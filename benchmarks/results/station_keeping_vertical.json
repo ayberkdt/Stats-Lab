@@ -1,0 +1,774 @@
+{
+ "ships": 60,
+ "years": 5,
+ "orbits": [
+  {
+   "point": 1,
+   "number": 1011,
+   "period_days": 24.664,
+   "index_published": 176.463,
+   "index": 176.4593328462499,
+   "published_m_s_year": 375.657,
+   "published_deviation_km": 22359.8,
+   "least_two_chances_m_s_year": 16.455292816734044,
+   "flights": [
+    {
+     "chances": 2,
+     "rule": false,
+     "same_information": false,
+     "days_between": 12.33200000000029,
+     "growth": [
+      18.786054193022537,
+      18.786054193688653
+     ],
+     "m_s_year": 32.19768845616209,
+     "standard_error": 6.162626320628234e+25,
+     "largest_deviation_km": 1587.6130399236183,
+     "lost": 20
+    },
+    {
+     "chances": 4,
+     "rule": false,
+     "same_information": false,
+     "days_between": 6.166000000000145,
+     "growth": [
+      2.677738862168309,
+      7.015640866795269
+     ],
+     "m_s_year": 11.19830534533202,
+     "standard_error": 0.06480563692749038,
+     "largest_deviation_km": 286.6600883938876,
+     "lost": 0
+    },
+    {
+     "chances": 8,
+     "rule": false,
+     "same_information": false,
+     "days_between": 3.0830000000000726,
+     "growth": [
+      1.4097675287821678,
+      2.8053818542869715
+     ],
+     "m_s_year": 8.61785968237401,
+     "standard_error": 0.030572545508834443,
+     "largest_deviation_km": 127.33390358408099,
+     "lost": 0
+    },
+    {
+     "chances": 8,
+     "rule": true,
+     "same_information": false,
+     "days_between": 3.0830000000000726,
+     "growth": [
+      1.4097675287821678,
+      2.8053818542869715
+     ],
+     "m_s_year": 8.865879355081045,
+     "standard_error": 0.03906668700248229,
+     "largest_deviation_km": 175.53290437382645,
+     "lost": 0
+    },
+    {
+     "chances": 4,
+     "rule": false,
+     "same_information": true,
+     "days_between": 6.166000000000145,
+     "growth": [
+      2.677738862168309,
+      7.015640866795269
+     ],
+     "m_s_year": 15.837608543106876,
+     "standard_error": 0.09161914668195222,
+     "largest_deviation_km": 405.46657311708935,
+     "lost": 0
+    },
+    {
+     "chances": 8,
+     "rule": false,
+     "same_information": true,
+     "days_between": 3.0830000000000726,
+     "growth": [
+      1.4097675287821678,
+      2.8053818542869715
+     ],
+     "m_s_year": 17.23538665444685,
+     "standard_error": 0.061143166044684845,
+     "largest_deviation_km": 254.50433844006696,
+     "lost": 0
+    }
+   ]
+  },
+  {
+   "point": 1,
+   "number": 1036,
+   "period_days": 23.517,
+   "index_published": 169.6,
+   "index": 169.59925517005095,
+   "published_m_s_year": 28.505,
+   "published_deviation_km": 984.4,
+   "least_two_chances_m_s_year": 16.913639568312025,
+   "flights": [
+    {
+     "chances": 2,
+     "rule": false,
+     "same_information": false,
+     "days_between": 11.75850000000009,
+     "growth": [
+      18.4172626137656,
+      18.417262613978178
+     ],
+     "m_s_year": 26.88500992811101,
+     "standard_error": 0.23979009165827575,
+     "largest_deviation_km": 1234.2395006136464,
+     "lost": 0
+    },
+    {
+     "chances": 4,
+     "rule": false,
+     "same_information": false,
+     "days_between": 5.879250000000045,
+     "growth": [
+      2.462542631900445,
+      7.478961937478638
+     ],
+     "m_s_year": 11.422016567468942,
+     "standard_error": 0.06497516957111246,
+     "largest_deviation_km": 268.6382249527949,
+     "lost": 0
+    },
+    {
+     "chances": 8,
+     "rule": false,
+     "same_information": false,
+     "days_between": 2.9396250000000226,
+     "growth": [
+      1.3536632830403759,
+      3.079894070732549
+     ],
+     "m_s_year": 8.888801620964703,
+     "standard_error": 0.032840708047000636,
+     "largest_deviation_km": 122.94268388364435,
+     "lost": 0
+    },
+    {
+     "chances": 8,
+     "rule": true,
+     "same_information": false,
+     "days_between": 2.9396250000000226,
+     "growth": [
+      1.3536632830403759,
+      3.079894070732549
+     ],
+     "m_s_year": 9.170270012535697,
+     "standard_error": 0.03849673632598164,
+     "largest_deviation_km": 165.74325221281356,
+     "lost": 0
+    },
+    {
+     "chances": 4,
+     "rule": false,
+     "same_information": true,
+     "days_between": 5.879250000000045,
+     "growth": [
+      2.462542631900445,
+      7.478961937478638
+     ],
+     "m_s_year": 16.15567780069438,
+     "standard_error": 0.09186199990698707,
+     "largest_deviation_km": 379.96428880160494,
+     "lost": 0
+    },
+    {
+     "chances": 8,
+     "rule": false,
+     "same_information": true,
+     "days_between": 2.9396250000000226,
+     "growth": [
+      1.3536632830403759,
+      3.079894070732549
+     ],
+     "m_s_year": 17.7778949464937,
+     "standard_error": 0.06567923993543937,
+     "largest_deviation_km": 245.92035293723393,
+     "lost": 0
+    }
+   ]
+  },
+  {
+   "point": 1,
+   "number": 1072,
+   "period_days": 21.109,
+   "index_published": 177.6,
+   "index": 177.60213764498042,
+   "published_m_s_year": 31.185,
+   "published_deviation_km": 5801.0,
+   "least_two_chances_m_s_year": 19.26812358959549,
+   "flights": [
+    {
+     "chances": 2,
+     "rule": false,
+     "same_information": false,
+     "days_between": 10.554500000000003,
+     "growth": [
+      18.84678911606004,
+      18.846789116111943
+     ],
+     "m_s_year": 27.158506661172513,
+     "standard_error": 0.22644006778945927,
+     "largest_deviation_km": 1206.739316033593,
+     "lost": 0
+    },
+    {
+     "chances": 4,
+     "rule": false,
+     "same_information": false,
+     "days_between": 5.277250000000001,
+     "growth": [
+      2.2698585482587808,
+      8.303067664921219
+     ],
+     "m_s_year": 12.440809064111065,
+     "standard_error": 0.06911416567163882,
+     "largest_deviation_km": 235.14742495383007,
+     "lost": 0
+    },
+    {
+     "chances": 8,
+     "rule": false,
+     "same_information": false,
+     "days_between": 2.6386250000000007,
+     "growth": [
+      1.345284013452479,
+      3.5789815219251184
+     ],
+     "m_s_year": 9.709187362208878,
+     "standard_error": 0.034137351661180204,
+     "largest_deviation_km": 108.18821547441284,
+     "lost": 0
+    },
+    {
+     "chances": 8,
+     "rule": true,
+     "same_information": false,
+     "days_between": 2.6386250000000007,
+     "growth": [
+      1.345284013452479,
+      3.5789815219251184
+     ],
+     "m_s_year": 10.131150962086723,
+     "standard_error": 0.03690803109497022,
+     "largest_deviation_km": 146.474873726015,
+     "lost": 0
+    },
+    {
+     "chances": 4,
+     "rule": false,
+     "same_information": true,
+     "days_between": 5.277250000000001,
+     "growth": [
+      2.2698585482587808,
+      8.303067664921219
+     ],
+     "m_s_year": 17.59354222940302,
+     "standard_error": 0.09773341000637427,
+     "largest_deviation_km": 332.39688056456146,
+     "lost": 0
+    },
+    {
+     "chances": 8,
+     "rule": false,
+     "same_information": true,
+     "days_between": 2.6386250000000007,
+     "growth": [
+      1.345284013452479,
+      3.5789815219251184
+     ],
+     "m_s_year": 19.41808555248517,
+     "standard_error": 0.06826987778866271,
+     "largest_deviation_km": 216.44595244370467,
+     "lost": 0
+    }
+   ]
+  },
+  {
+   "point": 1,
+   "number": 1113,
+   "period_days": 17.814,
+   "index_published": 263.734,
+   "index": 263.7330818549087,
+   "published_m_s_year": 35.527,
+   "published_deviation_km": 864.6,
+   "least_two_chances_m_s_year": 28.15119379604339,
+   "flights": [
+    {
+     "chances": 2,
+     "rule": false,
+     "same_information": false,
+     "days_between": 8.906999999999503,
+     "growth": [
+      22.966590252878717,
+      22.966590253016882
+     ],
+     "m_s_year": 34.48584232577247,
+     "standard_error": 0.24713815118293378,
+     "largest_deviation_km": 1273.2756267789696,
+     "lost": 0
+    },
+    {
+     "chances": 4,
+     "rule": false,
+     "same_information": false,
+     "days_between": 4.453499999999751,
+     "growth": [
+      2.9732310541817673,
+      7.724455259085519
+     ],
+     "m_s_year": 15.034625187176989,
+     "standard_error": 0.07276733689894126,
+     "largest_deviation_km": 207.52718348594675,
+     "lost": 0
+    },
+    {
+     "chances": 8,
+     "rule": false,
+     "same_information": false,
+     "days_between": 2.2267499999998757,
+     "growth": [
+      1.6775336682204145,
+      3.417686814622827
+     ],
+     "m_s_year": 11.52232555673634,
+     "standard_error": 0.03855702334266367,
+     "largest_deviation_km": 91.10603539414086,
+     "lost": 0
+    },
+    {
+     "chances": 8,
+     "rule": true,
+     "same_information": false,
+     "days_between": 2.2267499999998757,
+     "growth": [
+      1.6775336682204145,
+      3.417686814622827
+     ],
+     "m_s_year": 11.515017421447393,
+     "standard_error": 0.04092454844194237,
+     "largest_deviation_km": 110.18277824854577,
+     "lost": 0
+    },
+    {
+     "chances": 4,
+     "rule": false,
+     "same_information": true,
+     "days_between": 4.453499999999751,
+     "growth": [
+      2.9732310541817673,
+      7.724455259085519
+     ],
+     "m_s_year": 21.26187316401723,
+     "standard_error": 0.10290745487430222,
+     "largest_deviation_km": 293.32580599304816,
+     "lost": 0
+    },
+    {
+     "chances": 8,
+     "rule": false,
+     "same_information": true,
+     "days_between": 2.2267499999998757,
+     "growth": [
+      1.6775336682204145,
+      3.417686814622827
+     ],
+     "m_s_year": 23.044682394583347,
+     "standard_error": 0.07710327037038481,
+     "largest_deviation_km": 182.2434816473803,
+     "lost": 0
+    }
+   ]
+  },
+  {
+   "point": 2,
+   "number": 977,
+   "period_days": 26.221,
+   "index_published": 232.332,
+   "index": 232.32944220602226,
+   "published_m_s_year": 31.796,
+   "published_deviation_km": 1333.9,
+   "least_two_chances_m_s_year": 17.76096680911284,
+   "flights": [
+    {
+     "chances": 2,
+     "rule": false,
+     "same_information": false,
+     "days_between": 13.110499999999409,
+     "growth": [
+      21.555897853479514,
+      21.5558978542239
+     ],
+     "m_s_year": 31.143591835627063,
+     "standard_error": 0.25883113111133754,
+     "largest_deviation_km": 1231.6175277712446,
+     "lost": 0
+    },
+    {
+     "chances": 4,
+     "rule": false,
+     "same_information": false,
+     "days_between": 6.555249999999704,
+     "growth": [
+      3.0596830975101685,
+      7.045140678605346
+     ],
+     "m_s_year": 11.073554349815215,
+     "standard_error": 0.06919519638113385,
+     "largest_deviation_km": 286.78998920312665,
+     "lost": 0
+    },
+    {
+     "chances": 8,
+     "rule": false,
+     "same_information": false,
+     "days_between": 3.277624999999852,
+     "growth": [
+      1.4579180893666746,
+      2.83968030444921
+     ],
+     "m_s_year": 8.459234185467656,
+     "standard_error": 0.027902720721384416,
+     "largest_deviation_km": 123.29921113921117,
+     "lost": 0
+    },
+    {
+     "chances": 8,
+     "rule": true,
+     "same_information": false,
+     "days_between": 3.277624999999852,
+     "growth": [
+      1.4579180893666746,
+      2.83968030444921
+     ],
+     "m_s_year": 9.15527501754137,
+     "standard_error": 0.042656455178913796,
+     "largest_deviation_km": 207.64907872453546,
+     "lost": 0
+    },
+    {
+     "chances": 4,
+     "rule": false,
+     "same_information": true,
+     "days_between": 6.555249999999704,
+     "growth": [
+      3.0596830975101685,
+      7.045140678605346
+     ],
+     "m_s_year": 15.660781666691605,
+     "standard_error": 0.09784929304894473,
+     "largest_deviation_km": 405.55533715313203,
+     "lost": 0
+    },
+    {
+     "chances": 8,
+     "rule": false,
+     "same_information": true,
+     "days_between": 3.277624999999852,
+     "growth": [
+      1.4579180893666746,
+      2.83968030444921
+     ],
+     "m_s_year": 16.918559524412352,
+     "standard_error": 0.05580976724139745,
+     "largest_deviation_km": 246.61251495227603,
+     "lost": 0
+    }
+   ]
+  },
+  {
+   "point": 2,
+   "number": 1011,
+   "period_days": 25.436,
+   "index_published": 211.665,
+   "index": 211.67817693232686,
+   "published_m_s_year": 30.565,
+   "published_deviation_km": 1190.6,
+   "least_two_chances_m_s_year": 17.49829929612006,
+   "flights": [
+    {
+     "chances": 2,
+     "rule": false,
+     "same_information": false,
+     "days_between": 12.718000000001686,
+     "growth": [
+      20.575567835767384,
+      20.575567836298728
+     ],
+     "m_s_year": 29.767667324210898,
+     "standard_error": 0.2511571334506999,
+     "largest_deviation_km": 1205.4785853211229,
+     "lost": 0
+    },
+    {
+     "chances": 4,
+     "rule": false,
+     "same_information": false,
+     "days_between": 6.359000000000843,
+     "growth": [
+      2.874570235832499,
+      7.157789216529294
+     ],
+     "m_s_year": 11.031174265031447,
+     "standard_error": 0.06913145418553401,
+     "largest_deviation_km": 273.6994108154653,
+     "lost": 0
+    },
+    {
+     "chances": 8,
+     "rule": false,
+     "same_information": false,
+     "days_between": 3.1795000000004214,
+     "growth": [
+      1.4099040061284736,
+      2.733575602463851
+     ],
+     "m_s_year": 8.502954452840228,
+     "standard_error": 0.02821819762107296,
+     "largest_deviation_km": 118.51075510713872,
+     "lost": 0
+    },
+    {
+     "chances": 8,
+     "rule": true,
+     "same_information": false,
+     "days_between": 3.1795000000004214,
+     "growth": [
+      1.4099040061284736,
+      2.733575602463851
+     ],
+     "m_s_year": 9.163836664727167,
+     "standard_error": 0.04005182518255899,
+     "largest_deviation_km": 194.0341490412145,
+     "lost": 0
+    },
+    {
+     "chances": 4,
+     "rule": false,
+     "same_information": true,
+     "days_between": 6.359000000000843,
+     "growth": [
+      2.874570235832499,
+      7.157789216529294
+     ],
+     "m_s_year": 15.600300924705868,
+     "standard_error": 0.09776074915532668,
+     "largest_deviation_km": 387.2223494094796,
+     "lost": 0
+    },
+    {
+     "chances": 8,
+     "rule": false,
+     "same_information": true,
+     "days_between": 3.1795000000004214,
+     "growth": [
+      1.4099040061284736,
+      2.733575602463851
+     ],
+     "m_s_year": 17.005630405836968,
+     "standard_error": 0.05644029554485786,
+     "largest_deviation_km": 237.0354788159836,
+     "lost": 0
+    }
+   ]
+  },
+  {
+   "point": 2,
+   "number": 1036,
+   "period_days": 24.501,
+   "index_published": 188.426,
+   "index": 188.42968036335893,
+   "published_m_s_year": 28.987,
+   "published_deviation_km": 1127.2,
+   "least_two_chances_m_s_year": 17.130675706713827,
+   "flights": [
+    {
+     "chances": 2,
+     "rule": false,
+     "same_information": false,
+     "days_between": 12.250500000003731,
+     "growth": [
+      19.412797510352114,
+      19.412797511398797
+     ],
+     "m_s_year": 28.01553482736611,
+     "standard_error": 0.2341531057794484,
+     "largest_deviation_km": 1164.661278486038,
+     "lost": 0
+    },
+    {
+     "chances": 4,
+     "rule": false,
+     "same_information": false,
+     "days_between": 6.1252500000018655,
+     "growth": [
+      2.7026312308807445,
+      7.182925028423612
+     ],
+     "m_s_year": 11.049016910446744,
+     "standard_error": 0.06822702610049719,
+     "largest_deviation_km": 262.8260259985848,
+     "lost": 0
+    },
+    {
+     "chances": 8,
+     "rule": false,
+     "same_information": false,
+     "days_between": 3.0626250000009327,
+     "growth": [
+      1.378520014796197,
+      2.7542160105546984
+     ],
+     "m_s_year": 8.565476158749444,
+     "standard_error": 0.027801762954649763,
+     "largest_deviation_km": 116.14578982263221,
+     "lost": 0
+    },
+    {
+     "chances": 8,
+     "rule": true,
+     "same_information": false,
+     "days_between": 3.0626250000009327,
+     "growth": [
+      1.378520014796197,
+      2.7542160105546984
+     ],
+     "m_s_year": 9.179653131231607,
+     "standard_error": 0.03803299526292079,
+     "largest_deviation_km": 180.46782093974284,
+     "lost": 0
+    },
+    {
+     "chances": 4,
+     "rule": false,
+     "same_information": true,
+     "days_between": 6.1252500000018655,
+     "growth": [
+      2.7026312308807445,
+      7.182925028423612
+     ],
+     "m_s_year": 15.626561474371922,
+     "standard_error": 0.09647267864648568,
+     "largest_deviation_km": 371.631199301589,
+     "lost": 0
+    },
+    {
+     "chances": 8,
+     "rule": false,
+     "same_information": true,
+     "days_between": 3.0626250000009327,
+     "growth": [
+      1.378520014796197,
+      2.7542160105546984
+     ],
+     "m_s_year": 17.1309446176787,
+     "standard_error": 0.05560439111515539,
+     "largest_deviation_km": 232.27782494240822,
+     "lost": 0
+    }
+   ]
+  },
+  {
+   "point": 2,
+   "number": 1072,
+   "period_days": 22.195,
+   "index_published": 154.993,
+   "index": 154.99250891194558,
+   "published_m_s_year": 26.386,
+   "published_deviation_km": 1077.1,
+   "least_two_chances_m_s_year": 17.083373189017077,
+   "flights": [
+    {
+     "chances": 2,
+     "rule": false,
+     "same_information": false,
+     "days_between": 11.09750000001565,
+     "growth": [
+      17.606299767816083,
+      17.606299785636786
+     ],
+     "m_s_year": 25.48699020692507,
+     "standard_error": 0.20906583341249563,
+     "largest_deviation_km": 1122.020899902302,
+     "lost": 0
+    },
+    {
+     "chances": 4,
+     "rule": false,
+     "same_information": false,
+     "days_between": 5.548750000007825,
+     "growth": [
+      2.5705659868286523,
+      6.849191917860641
+     ],
+     "m_s_year": 11.25916480634322,
+     "standard_error": 0.0655435077644461,
+     "largest_deviation_km": 245.8908582248328,
+     "lost": 0
+    },
+    {
+     "chances": 8,
+     "rule": false,
+     "same_information": false,
+     "days_between": 2.7743750000039125,
+     "growth": [
+      1.440508669154122,
+      2.916849898608665
+     ],
+     "m_s_year": 8.92672029413001,
+     "standard_error": 0.029232971329847535,
+     "largest_deviation_km": 105.96667099791281,
+     "lost": 0
+    },
+    {
+     "chances": 8,
+     "rule": true,
+     "same_information": false,
+     "days_between": 2.7743750000039125,
+     "growth": [
+      1.440508669154122,
+      2.916849898608665
+     ],
+     "m_s_year": 9.25243046469486,
+     "standard_error": 0.03912662285795323,
+     "largest_deviation_km": 153.61023810056196,
+     "lost": 0
+    },
+    {
+     "chances": 4,
+     "rule": false,
+     "same_information": true,
+     "days_between": 5.548750000007825,
+     "growth": [
+      2.5705659868286523,
+      6.849191917860641
+     ],
+     "m_s_year": 15.924089611383405,
+     "standard_error": 0.09269221270111604,
+     "largest_deviation_km": 347.67594384813395,
+     "lost": 0
+    },
+    {
+     "chances": 8,
+     "rule": false,
+     "same_information": true,
+     "days_between": 2.7743750000039125,
+     "growth": [
+      1.440508669154122,
+      2.916849898608665
+     ],
+     "m_s_year": 17.85284933290261,
+     "standard_error": 0.058465526686508056,
+     "largest_deviation_km": 211.93135412384393,
+     "lost": 0
+    }
+   ]
+  }
+ ]
+}

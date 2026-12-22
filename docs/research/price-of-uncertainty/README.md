@@ -73,6 +73,8 @@ for growths from 1.1 to 4.5 that is as good there; some scripts still use it or 
 | the same or no thrust to one side at all, `lambda < 0` | skip every burn that points the wrong way and wait a turn (if `r >= abs(lambda)`) |
 | no thrust to one side at all, `lambda > 0` | stop each burn `z sigma_M` before the target; the loss a turn is about the normal tail beyond `z` |
 | the time of the passage must hold | add the sideways burn of the two numbers `phi` and `p`; burn a day after perilune |
+| chances more than an e-fold apart | add chances; no rule for the size makes up for it |
+| parts that do not grow must be held closely as well | a linear quadratic regulator with a low weight; the shortened burn does not add to it |
 | free choice of the place | the cheapest place depends on how old the data are, see the cutoff table |
 
 ### What the steps give together
@@ -151,6 +153,39 @@ AAS 24-151 closes the data 24 h before the burn. One 8 h pass a turn, last push 
 pushes near perilune did; a burn before that costs up to twice as much. Early is good because the deviation is still
 small, but only after the look. With a true extended filter in the full equations the best burn for 24 h gave 0.364 +- 0.010 (law 0.354) and
 the bad plan of that row 0.655 +- 0.016 (law 0.666), no ship lost.
+
+### How far apart the burns may be
+
+**At least one chance to burn per e-fold.** Fuel per e-fold in units of `sigma_M`, `x` e-folds between two chances:
+
+| `x` | 0.4 | 0.8 | 1.5 | 2 | 2.5 | 3 |
+|---|---:|---:|---:|---:|---:|---:|
+| shortened burn | 1.47 | 1.68 | 2.23 | 2.88 | 3.85 | 5.33 |
+| all of the burn | 2.21 | 1.98 | 2.32 | 2.92 | 3.87 | 5.34 |
+
+Beyond two e-folds no rule helps; only more chances do. If every fix is as good as before, more chances are always better. If the tracking effort is fixed, so that the error of one fix grows with the root of their number, the best distance is
+1.2 e-folds with the shortened burn (1.4 with all of it) and flat: 0.8 to 1.5 costs at most 5 % more. That about one characteristic time is best is **known** (Renault and Scheeres; Scheeres; Gustafson and Scheeres).
+
+*A published case where this matters* (`benchmarks/station_keeping_vertical.py`). Phung and Shimane (arXiv 2610.10803, October 2026) hold Earth-Moon vertical orbits with two chances a revolution, 2.9 to 3.1 e-folds apart, each with an independent error of 10 km and
+10 cm/s (three sigma). Flown here in the three-body equations with a linear quadratic regulator of one weight for all orbits; median fuel in m/s a year / median of the largest deviation:
+
+| orbit | published, 2 chances | flown, 2 | 4 | 8 | 4, same information | 8, same information |
+|---|---:|---:|---:|---:|---:|---:|
+| L1 1011, 24.7 d | 375.7 / 22360 km | 32.2 / 1588 km (20 of 60 lost) | 11.2 | 8.6 / 127 km | 15.8 | 17.2 |
+| L1 1036, 23.5 d | 28.5 / 984 km | 26.9 / 1234 km | 11.4 | 8.9 / 123 km | 16.2 | 17.8 |
+| L1 1072, 21.1 d | 31.2 / 5801 km | 27.2 / 1207 km | 12.4 | 9.7 / 108 km | 17.6 | 19.4 |
+| L1 1113, 17.8 d | 35.5 / 865 km | 34.5 / 1273 km | 15.0 | 11.5 / 91 km | 21.3 | 23.0 |
+| L2 977, 26.2 d | 31.8 / 1334 km | 31.1 / 1232 km | 11.1 | 8.5 / 123 km | 15.7 | 16.9 |
+| L2 1011, 25.4 d | 30.6 / 1191 km | 29.8 / 1205 km | 11.0 | 8.5 / 119 km | 15.6 | 17.0 |
+| L2 1036, 24.5 d | 29.0 / 1127 km | 28.0 / 1165 km | 11.0 | 8.6 / 116 km | 15.6 | 17.1 |
+| L2 1072, 22.2 d | 26.4 / 1077 km | 25.5 / 1122 km | 11.3 | 8.9 / 106 km | 15.9 | 17.9 |
+
+- The stability indices of the orbits agree with the catalogue to 0.02 %. For the six orbits whose reference needs no fuel the flight with two chances lies 2 to 6 % below the published fuel. The weight was chosen among three on L2 1036, the published fuel was not used for the others. Sunlight, attitude errors
+  and the ephemeris are left out here; the study finds that they add little.
+- Four chances a revolution instead of two save about 60 %, and still about 40 % if all fixes of a revolution together may tell no more than the two did (its errors are then larger by the root of two). The deviations fall as well.
+- *Not claimed:* that tracking and crews allow a burn every 3 to 6 days, or that an error of 10 km and 10 cm/s is independent from fix to fix that often.
+- **Here the shortened burn does not help.** Such large errors also push the parts that do not grow, and these need burns too. With eight chances the rule lowers the part of the burns along the growing direction (5.96 against 6.92 m/s a year in one test, L1 1036), but the sum is
+  not lower than with the regulator alone (0 to 8 % higher). A regulator with a low weight came within 8 % of the law for the growing part (8.06 against 7.52). So the rule is for orbits on which only the growing part has to be held, such as with a crossing targeter on halo and near-Moon orbits.
 
 ### When a burn may not be small
 
@@ -288,6 +323,7 @@ How far should the aim be shifted? The answer depends on the sign of the multipl
 | D.3 | Multiplier negative and `r >= |lambda|`: no burn to the dear side is ever needed. One-sided thrust costs 34 % on the Gateway orbit. | derived, exact for one growing coordinate; exact exchange checked; flown | New short proposition, near-Moon orbits only | Neutral |
 | D.4 | Smallest burn `m` up to `2.6 s`: burn from `t sigma_M + 0.6 m` on, at least `m`; within 2 % of the least fuel. | half of `m` derived to first order, 0.6 numerical | Extends the part on smallest impulses | Neutral |
 | D.5 | The phase is held by two numbers with one setting `N`, best a day after perilune; published schemes reproduced within 11 %, 11 to 18 % saved at nearly equal phase. | numerical, flown; places and scheme known before | Practical section | Strong |
+| D.6 | Chances must lie within about one e-fold. On eight vertical orbits a study of October 2026 with chances three e-folds apart needs about 2.5 times the fuel of four chances a revolution, 1.7 times at equal information. | numerical, flown; the principle known | An example of what the law is good for | Strong |
 
 ## Search for counterexamples
 

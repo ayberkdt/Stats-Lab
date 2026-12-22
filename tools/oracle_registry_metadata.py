@@ -169,6 +169,9 @@ UNREGISTERED_DATA_FILES: dict[str, str] = {
     "benchmarks/results/station_keeping_smallest_burn_flight.json": (
         "study record; no test uses it as an expected value"
     ),
+    "benchmarks/results/station_keeping_vertical.json": (
+        "study record; no test uses it as an expected value"
+    ),
     "benchmarks/results/station_keeping_wait_a_turn.json": (
         "study record; no test uses it as an expected value"
     ),
