@@ -510,6 +510,26 @@ class ManifestTests(unittest.TestCase):
         keys = set(TOOL.read_bibliography())  # type: ignore[attr-defined]
         self.assertEqual(set(self.manifest["references"]), keys)
 
+    def test_manifest_repeats_what_the_bibliography_says(self) -> None:
+        """An edited entry needs ``resolve --only KEY``, or its check is stale."""
+        entries = TOOL.read_bibliography()  # type: ignore[attr-defined]
+        stale = [
+            (key, field)
+            for key, entry in entries.items()
+            for field in ("title", "authors", "year", "kind", "identifiers")
+            if self.manifest["references"][key][field] != entry[field]
+        ]
+        self.assertEqual(stale, [])
+
+    def test_no_doi_belongs_to_two_entries(self) -> None:
+        """A related work named in a note must not lend its DOI to the entry."""
+        owners: dict[str, list[str]] = {}
+        for key, record in self.manifest["references"].items():
+            if "doi" in record["identifiers"]:
+                doi = record["identifiers"]["doi"].casefold()
+                owners.setdefault(doi, []).append(key)
+        self.assertEqual([keys for keys in owners.values() if len(keys) > 1], [])
+
     def test_archive_records_are_well_formed(self) -> None:
         """Every archived file has a plain name, a size and a SHA-256 digest."""
         statuses = {"unchecked", "confirmed", "conflict", "unresolved", "unavailable"}

@@ -280,6 +280,7 @@ DOI: [10.1007/978-0-387-21736-9](https://doi.org/10.1007/978-0-387-21736-9).
 Paul Bratley and Bennett L. Fox. "Algorithm 659: Implementing Sobol's
 Quasirandom Sequence Generator." *ACM Transactions on Mathematical Software*
 14(1), 88-100, 1988.
+DOI: [10.1145/42288.214372](https://doi.org/10.1145/42288.214372).
 
 ## REF-BRENT-1973
 
@@ -356,6 +357,7 @@ DOI: [10.1016/0266-8920(86)90033-0](https://doi.org/10.1016/0266-8920(86)90033-0
 Makoto Matsumoto and Takuji Nishimura. "Mersenne Twister: A
 623-Dimensionally Equidistributed Uniform Pseudo-Random Number Generator."
 *ACM Transactions on Modeling and Computer Simulation* 8(1), 3-30, 1998.
+DOI: [10.1145/272991.272995](https://doi.org/10.1145/272991.272995).
 
 ## REF-MCKAY-BECKMAN-CONOVER-1979
 
@@ -402,6 +404,7 @@ DOI: [10.1016/0041-5553(67)90144-9](https://doi.org/10.1016/0041-5553(67)90144-9
 Guy L. Steele Jr., Doug Lea, and Christine H. Flood. "Fast Splittable
 Pseudorandom Number Generators." In *Proceedings of OOPSLA 2014*, ACM SIGPLAN
 Notices 49(10), 453-472, 2014.
+DOI: [10.1145/2660193.2660195](https://doi.org/10.1145/2660193.2660195).
 
 ## REF-SUDRET-2007
 
@@ -518,6 +521,7 @@ DOI: [10.21314/jor.2000.038](https://doi.org/10.21314/jor.2000.038).
 R. Tyrrell Rockafellar and Stanislav Uryasev. "Conditional Value-at-Risk for
 General Loss Distributions." *Journal of Banking & Finance* 26(7), 1443-1471,
 2002.
+DOI: [10.1016/S0378-4266(02)00271-6](https://doi.org/10.1016/S0378-4266(02)00271-6).
 
 ## REF-SHINOZUKA-ETAL-2000
 
@@ -691,6 +695,7 @@ DOI: [10.1080/01621459.1986.10478240](https://doi.org/10.1080/01621459.1986.1047
 Kenneth L. Lange, Roderick J. A. Little, and Jeremy M. G. Taylor. "Robust
 Statistical Modeling Using the t Distribution." *Journal of the American
 Statistical Association* 84(408), 881-896, 1989.
+DOI: [10.1080/01621459.1989.10478852](https://doi.org/10.1080/01621459.1989.10478852).
 
 ## REF-MURPHY-2012
 
@@ -991,6 +996,7 @@ DOI: [10.1002/wcc.535](https://doi.org/10.1002/wcc.535).
 Dongbin Xiu and George Em Karniadakis. "The Wiener-Askey Polynomial Chaos for
 Stochastic Differential Equations." *SIAM Journal on Scientific Computing*
 24(2), 619-644, 2002.
+DOI: [10.1137/S1064827501387826](https://doi.org/10.1137/S1064827501387826).
 
 ## REF-SUDRET-2008
 
@@ -1175,8 +1181,9 @@ Alan Agresti. *Categorical Data Analysis*. 3rd edition. Wiley, 2013.
 
 ## REF-COCHRAN-1954
 
-William G. Cochran. "Some Methods for Strengthening the Common chi-squared
+William G. Cochran. "Some Methods for Strengthening the Common χ2
 Tests." *Biometrics* 10(4), 417-451, 1954.
+DOI: [10.2307/3001616](https://doi.org/10.2307/3001616).
 
 ## REF-CLOPPER-PEARSON-1934
 
@@ -1212,6 +1219,7 @@ edition. Lawrence Erlbaum Associates, 1988.
 Larry V. Hedges. "Distribution Theory for Glass's Estimator of Effect Size
 and Related Estimators." *Journal of Educational Statistics* 6(2), 107-128,
 1981.
+DOI: [10.3102/10769986006002107](https://doi.org/10.3102/10769986006002107).
 
 ## REF-JOHNSON-KOTZ-BALAKRISHNAN-1995
 
@@ -1334,6 +1342,7 @@ DOI: [10.1615/int.j.uncertaintyquantification.2019028372](https://doi.org/10.161
 
 Hirotugu Akaike. "A New Look at the Statistical Model Identification." *IEEE
 Transactions on Automatic Control* 19(6), 716-723, 1974.
+DOI: [10.1109/TAC.1974.1100705](https://doi.org/10.1109/TAC.1974.1100705).
 
 ## REF-SCHWARZ-1978
 
@@ -1456,6 +1465,7 @@ Matthew Kay, Tara Kola, Jessica R. Hullman, and Sean A. Munson. "When
 (ish) is My Bus? User-centered Visualizations of Uncertainty in Everyday,
 Mobile Predictive Systems." In *Proceedings of the 2016 CHI Conference on
 Human Factors in Computing Systems*, 5092-5103, 2016.
+DOI: [10.1145/2858036.2858558](https://doi.org/10.1145/2858036.2858558).
 
 ## REF-SPIEGELHALTER-PEARSON-SHORT-2011
 
@@ -2382,6 +2392,7 @@ works were not read.
 
 John Barnard and Donald B. Rubin. "Small-Sample Degrees of Freedom with
 Multiple Imputation." *Biometrika* 86(4), 948-955, 1999.
+DOI: [10.1093/biomet/86.4.948](https://doi.org/10.1093/biomet/86.4.948).
 
 ## REF-TANNER-WONG-1987
 
@@ -2828,6 +2839,7 @@ DOI: [10.1080/01621459.1976.10480344](https://doi.org/10.1080/01621459.1976.1048
 
 Stefano Demarta and Alexander J. McNeil. "The t Copula and Related Copulas."
 *International Statistical Review* 73(1), 111-129, 2005.
+DOI: [10.1111/j.1751-5823.2005.tb00254.x](https://doi.org/10.1111/j.1751-5823.2005.tb00254.x).
 
 ## REF-FERSON-ET-AL-2003
 
@@ -6271,7 +6283,9 @@ DOI: [10.1137/070702928](https://doi.org/10.1137/070702928).
 
 W. G. Howe. "Two-Sided Tolerance Limits for Normal Populations - Some
 Improvements." *Journal of the American Statistical Association* 64(326),
-610-620, 1969. The closed-form approximation of the two-sided normal tolerance
+610-620, 1969.
+DOI: [10.1080/01621459.1969.10500999](https://doi.org/10.1080/01621459.1969.10500999).
+The closed-form approximation of the two-sided normal tolerance
 factor, `k = z_((1+p)/2) sqrt(nu (1 + 1/n) / chi2_(1-gamma; nu))`. The formula
 was confirmed in this form, with a worked value (2.217 for N = 43, p = 0.90,
 confidence 0.99), on the NIST/SEMATECH page cited in
@@ -6462,12 +6476,13 @@ properties are derived and checked numerically in the tests.
 ## REF-CLEMEN-WINKLER-1999
 
 Robert T. Clemen and Robert L. Winkler. "Combining Probability Distributions
-from Experts in Risk Analysis." *Risk Analysis* 19(2), 187-203, 1999. Cited
-for the use of mathematical aggregation of expert distributions in risk
+from Experts in Risk Analysis." *Risk Analysis* 19(2), 187-203, 1999.
+DOI: [10.1111/j.1539-6924.1999.tb00399.x](https://doi.org/10.1111/j.1539-6924.1999.tb00399.x).
+Cited for the use of mathematical aggregation of expert distributions in risk
 analysis and the practical choice between equal and performance-based
 weights. Confirmed bibliographically only (volume, issue and pages agree
-across several bibliographic databases; the DOI was not verified); the text
-was not read.
+across several bibliographic databases and with the Crossref record of the
+DOI, 2026-12-22); the text was not read.
 
 ## REF-SHELF-OAKLEY-OHAGAN
 
@@ -9307,10 +9322,13 @@ adjustable because conventions differ. No ISBN, DOI or page is recorded.
 
 J. P. T. Higgins, S. G. Thompson and D. J. Spiegelhalter. "A re-evaluation
 of random-effects meta-analysis." *Journal of the Royal Statistical Society,
-Series A* 172(1), 2009. Cited for the prediction interval of the effect in a
-new study, `mu +- t_(k-2) sqrt(tau^2 + u(mu)^2)`; the paper was not read
-here and is not in the measurement-roadmap reference ledger, so the DOI,
-pages and the form of the interval are recalled and not verified.
+Series A* 172(1), 137-159, 2009.
+DOI: [10.1111/j.1467-985X.2008.00552.x](https://doi.org/10.1111/j.1467-985X.2008.00552.x).
+Cited for the prediction interval of the effect in a new study,
+`mu +- t_(k-2) sqrt(tau^2 + u(mu)^2)`. Title, authors, volume, issue and pages
+agree with the Crossref record of the DOI (2026-12-22); the paper was not read
+here and is not in the measurement-roadmap reference ledger, so the form of the
+interval is recalled and not verified.
 
 ## REF-STRONG-OAKLEY-BRENNAN-2014
 
@@ -9866,13 +9884,10 @@ spectrum are not restated in this library; iteration counts are measured.
 
 C. A. Renault and D. J. Scheeres. "Optimal placement of statistical maneuvers
 in an unstable orbital environment." AIAA/AAS Astrodynamics Specialist
-Conference and Exhibit, Monterey, California, 5-8 August 2002. Open copy:
-University of Michigan Deep Blue repository. Related journal article: "Statistical
-analysis of control maneuvers in unstable orbital environments," *Journal of
-Guidance, Control, and Dynamics* 26(5), 758-769, 2003, DOI:
-[10.2514/2.5110](https://doi.org/10.2514/2.5110).
-Conference paper DOI: [10.2514/6.2002-4725](https://doi.org/10.2514/6.2002-4725).
-Read in full (2026-12-22), the journal article too ([REF-RENAULT-SCHEERES-2003]).
+Conference and Exhibit, Monterey, California, 5-8 August 2002.
+DOI: [10.2514/6.2002-4725](https://doi.org/10.2514/6.2002-4725). Open copy:
+University of Michigan Deep Blue repository. The related journal article is
+[REF-RENAULT-SCHEERES-2003]. Read in full (2026-12-22), the journal article too.
 Cited for the numerical finding that a manoeuvre spacing near the characteristic
 time of the unstable eigenvalue is optimal; the paper ignores execution errors.
 

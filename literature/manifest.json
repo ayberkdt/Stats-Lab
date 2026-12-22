@@ -246,12 +246,14 @@
     "REF-AKAIKE-1974": {
       "authors": "Hirotugu Akaike",
       "bibliographic_check": {
-        "checked_at": null,
-        "source": null,
-        "status": "unchecked"
+        "checked_at": "2026-12-22",
+        "source": "api.crossref.org",
+        "status": "confirmed"
       },
-      "bibliography_line": 1329,
-      "identifiers": {},
+      "bibliography_line": 1341,
+      "identifiers": {
+        "doi": "10.1109/TAC.1974.1100705"
+      },
       "kind": "article",
       "title": "A New Look at the Statistical Model Identification",
       "year": 1974
@@ -1508,12 +1510,14 @@
     "REF-BARNARD-RUBIN-1999": {
       "authors": "John Barnard and Donald B. Rubin",
       "bibliographic_check": {
-        "checked_at": null,
-        "source": null,
-        "status": "unchecked"
+        "checked_at": "2026-12-22",
+        "source": "api.crossref.org",
+        "status": "confirmed"
       },
-      "bibliography_line": 2377,
-      "identifiers": {},
+      "bibliography_line": 2391,
+      "identifiers": {
+        "doi": "10.1093/biomet/86.4.948"
+      },
       "kind": "article",
       "title": "Small-Sample Degrees of Freedom with Multiple Imputation",
       "year": 1999
@@ -2837,12 +2841,14 @@
     "REF-BRATLEY-FOX-1988": {
       "authors": "Paul Bratley and Bennett L. Fox",
       "bibliographic_check": {
-        "checked_at": null,
-        "source": null,
-        "status": "unchecked"
+        "checked_at": "2026-12-22",
+        "source": "api.crossref.org",
+        "status": "confirmed"
       },
-      "bibliography_line": 277,
-      "identifiers": {},
+      "bibliography_line": 278,
+      "identifiers": {
+        "doi": "10.1145/42288.214372"
+      },
       "kind": "article",
       "title": "Algorithm 659: Implementing Sobol's Quasirandom Sequence Generator",
       "year": 1988
@@ -4459,16 +4465,16 @@
     "REF-CLEMEN-WINKLER-1999": {
       "authors": "Robert T. Clemen and Robert L. Winkler",
       "bibliographic_check": {
-        "checked_at": null,
-        "source": null,
-        "status": "unchecked"
+        "checked_at": "2026-12-22",
+        "source": "api.crossref.org",
+        "status": "confirmed"
       },
-      "bibliography_line": 6456,
-      "identifiers": {},
+      "bibliography_line": 6476,
+      "identifiers": {
+        "doi": "10.1111/j.1539-6924.1999.tb00399.x"
+      },
       "kind": "article",
       "open_access": "closed",
-      "suggested_by": "crossref title, year and first author",
-      "suggested_doi": "10.1111/j.1539-6924.1999.tb00399.x",
       "title": "Combining Probability Distributions from Experts in Risk Analysis",
       "year": 1999
     },
@@ -4523,14 +4529,16 @@
     "REF-COCHRAN-1954": {
       "authors": "William G. Cochran",
       "bibliographic_check": {
-        "checked_at": null,
-        "source": null,
-        "status": "unchecked"
+        "checked_at": "2026-12-22",
+        "source": "api.crossref.org",
+        "status": "confirmed"
       },
-      "bibliography_line": 1172,
-      "identifiers": {},
+      "bibliography_line": 1182,
+      "identifiers": {
+        "doi": "10.2307/3001616"
+      },
       "kind": "article",
-      "title": "Some Methods for Strengthening the Common chi-squared Tests",
+      "title": "Some Methods for Strengthening the Common χ2 Tests",
       "year": 1954
     },
     "REF-COHEN-1960": {
@@ -5758,8 +5766,10 @@
         "source": null,
         "status": "unchecked"
       },
-      "bibliography_line": 2823,
-      "identifiers": {},
+      "bibliography_line": 2838,
+      "identifiers": {
+        "doi": "10.1111/j.1751-5823.2005.tb00254.x"
+      },
       "kind": "article",
       "title": "The t Copula and Related Copulas",
       "year": 2005
@@ -9506,12 +9516,14 @@
     "REF-HEDGES-1981": {
       "authors": "Larry V. Hedges",
       "bibliographic_check": {
-        "checked_at": null,
-        "source": null,
-        "status": "unchecked"
+        "checked_at": "2026-12-22",
+        "source": "api.crossref.org",
+        "status": "confirmed"
       },
-      "bibliography_line": 1206,
-      "identifiers": {},
+      "bibliography_line": 1217,
+      "identifiers": {
+        "doi": "10.3102/10769986006002107"
+      },
       "kind": "article",
       "title": "Distribution Theory for Glass's Estimator of Effect Size and Related Estimators",
       "year": 1981
@@ -9786,11 +9798,11 @@
     "REF-HIGGINS-THOMPSON-SPIEGELHALTER-2009": {
       "authors": "J. P. T. Higgins, S. G. Thompson and D. J. Spiegelhalter",
       "bibliographic_check": {
-        "checked_at": null,
-        "source": null,
-        "status": "unchecked"
+        "checked_at": "2026-12-22",
+        "source": "api.crossref.org",
+        "status": "confirmed"
       },
-      "bibliography_line": 9300,
+      "bibliography_line": 9322,
       "copy": {
         "found_by": "semantic_scholar",
         "host": "pmc.ncbi.nlm.nih.gov",
@@ -9804,11 +9816,11 @@
       ],
       "fetch_error": "response is not a PDF",
       "file": "pdf/higgins-thompson-spiegelhalter-2009.pdf",
-      "identifiers": {},
+      "identifiers": {
+        "doi": "10.1111/j.1467-985X.2008.00552.x"
+      },
       "kind": "article",
       "open_access": "green",
-      "suggested_by": "crossref title, year and first author",
-      "suggested_doi": "10.1111/j.1467-985x.2008.00552.x",
       "title": "A re-evaluation of random-effects meta-analysis",
       "year": 2009
     },
@@ -10556,12 +10568,14 @@
     "REF-HOWE-1969": {
       "authors": "W. G. Howe",
       "bibliographic_check": {
-        "checked_at": null,
-        "source": null,
-        "status": "unchecked"
+        "checked_at": "2026-12-22",
+        "source": "api.crossref.org",
+        "status": "confirmed"
       },
-      "bibliography_line": 6264,
-      "identifiers": {},
+      "bibliography_line": 6282,
+      "identifiers": {
+        "doi": "10.1080/01621459.1969.10500999"
+      },
       "kind": "article",
       "title": "Two-Sided Tolerance Limits for Normal Populations - Some Improvements",
       "year": 1969
@@ -12216,12 +12230,14 @@
     "REF-KAY-ETAL-2016": {
       "authors": "Matthew Kay, Tara Kola, Jessica R. Hullman, and Sean A. Munson",
       "bibliographic_check": {
-        "checked_at": null,
-        "source": null,
-        "status": "unchecked"
+        "checked_at": "2026-12-22",
+        "source": "api.crossref.org",
+        "status": "confirmed"
       },
-      "bibliography_line": 1449,
-      "identifiers": {},
+      "bibliography_line": 1462,
+      "identifiers": {
+        "doi": "10.1145/2858036.2858558"
+      },
       "kind": "article",
       "title": "When (ish) is My Bus? User-centered Visualizations of Uncertainty in Everyday, Mobile Predictive Systems",
       "year": 2016
@@ -13466,12 +13482,14 @@
     "REF-LANGE-LITTLE-TAYLOR-1989": {
       "authors": "Kenneth L. Lange, Roderick J. A. Little, and Jeremy M. G. Taylor",
       "bibliographic_check": {
-        "checked_at": null,
-        "source": null,
-        "status": "unchecked"
+        "checked_at": "2026-12-22",
+        "source": "api.crossref.org",
+        "status": "confirmed"
       },
-      "bibliography_line": 688,
-      "identifiers": {},
+      "bibliography_line": 693,
+      "identifiers": {
+        "doi": "10.1080/01621459.1989.10478852"
+      },
       "kind": "article",
       "title": "Robust Statistical Modeling Using the t Distribution",
       "year": 1989
@@ -15274,12 +15292,14 @@
     "REF-MATSUMOTO-NISHIMURA-1998": {
       "authors": "Makoto Matsumoto and Takuji Nishimura",
       "bibliographic_check": {
-        "checked_at": null,
-        "source": null,
-        "status": "unchecked"
+        "checked_at": "2026-12-22",
+        "source": "api.crossref.org",
+        "status": "confirmed"
       },
-      "bibliography_line": 353,
-      "identifiers": {},
+      "bibliography_line": 355,
+      "identifiers": {
+        "doi": "10.1145/272991.272995"
+      },
       "kind": "article",
       "title": "Mersenne Twister: A 623-Dimensionally Equidistributed Uniform Pseudo-Random Number Generator",
       "year": 1998
@@ -19481,9 +19501,9 @@
         "source": "api.crossref.org",
         "status": "confirmed"
       },
-      "bibliography_line": 9865,
+      "bibliography_line": 9883,
       "identifiers": {
-        "doi": "10.2514/2.5110"
+        "doi": "10.2514/6.2002-4725"
       },
       "kind": "article",
       "open_access": "closed",
@@ -19794,12 +19814,14 @@
     "REF-ROCKAFELLAR-URYASEV-2002": {
       "authors": "R. Tyrrell Rockafellar and Stanislav Uryasev",
       "bibliographic_check": {
-        "checked_at": null,
-        "source": null,
-        "status": "unchecked"
+        "checked_at": "2026-12-22",
+        "source": "api.crossref.org",
+        "status": "confirmed"
       },
-      "bibliography_line": 515,
-      "identifiers": {},
+      "bibliography_line": 519,
+      "identifiers": {
+        "doi": "10.1016/S0378-4266(02)00271-6"
+      },
       "kind": "article",
       "title": "Conditional Value-at-Risk for General Loss Distributions",
       "year": 2002
@@ -21969,12 +21991,14 @@
     "REF-STEELE-LEA-FLOOD-2014": {
       "authors": "Guy L. Steele Jr., Doug Lea, and Christine H. Flood",
       "bibliographic_check": {
-        "checked_at": null,
-        "source": null,
-        "status": "unchecked"
+        "checked_at": "2026-12-22",
+        "source": "api.crossref.org",
+        "status": "confirmed"
       },
-      "bibliography_line": 399,
-      "identifiers": {},
+      "bibliography_line": 402,
+      "identifiers": {
+        "doi": "10.1145/2660193.2660195"
+      },
       "kind": "article",
       "title": "Fast Splittable Pseudorandom Number Generators",
       "year": 2014
@@ -24806,12 +24830,14 @@
     "REF-XIU-KARNIADAKIS-2002": {
       "authors": "Dongbin Xiu and George Em Karniadakis",
       "bibliographic_check": {
-        "checked_at": null,
-        "source": null,
-        "status": "unchecked"
+        "checked_at": "2026-12-22",
+        "source": "api.crossref.org",
+        "status": "confirmed"
       },
-      "bibliography_line": 986,
-      "identifiers": {},
+      "bibliography_line": 994,
+      "identifiers": {
+        "doi": "10.1137/S1064827501387826"
+      },
       "kind": "article",
       "title": "The Wiener-Askey Polynomial Chaos for Stochastic Differential Equations",
       "year": 2002
