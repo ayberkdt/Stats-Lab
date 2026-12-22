@@ -507,7 +507,7 @@ def estimate_conditional_expectation(
         [EQ-MC-COND-001].
 
     References:
-        [REF-OWEN-2013, Section 8.1], [REF-ROBERT-CASELLA-2004, Chapter 4].
+        [REF-OWEN-2013, Section 8.7, Eq. (8.24)], [REF-ROBERT-CASELLA-2004, Chapter 4].
 
     """
     return estimate_mean(conditional_expectations, confidence=confidence)
@@ -841,7 +841,7 @@ def compare_efficiency(
         [EQ-MC-EFF-001].
 
     References:
-        [REF-OWEN-2013, Chapter 2].
+        [REF-OWEN-2013, Section 8.1, Eq. (8.1)].
 
     """
     baseline_error = require_non_negative_finite_real(

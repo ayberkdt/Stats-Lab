@@ -1357,12 +1357,14 @@ class ResultCombination:
 )
 @_source(
     "REF-POSSOLO-2015",
-    where="Example E11, pp. 46-47",
-    review="equation_read",
+    where="Example E12, p. 47",
+    review="pending",
     relation="background",
     note=(
         "Compares the average and inverse-variance weighted average and gives a "
-        "Welch-Satterthwaite coverage factor."
+        "Welch-Satterthwaite coverage factor. The label was E11 (Microwave Step "
+        "Attenuator, p. 44); the table of contents places these methods under E12 "
+        "(Tin Standard Solution). The passage has to be read again at the new label."
     ),
 )
 @_scientific_method(
@@ -1397,7 +1399,7 @@ def combine_results(
         [EQ-MEAS-ILC-006].
 
     References:
-        [REF-POSSOLO-2015, Example E12], [REF-JCGM-100-2008, Annex G.4].
+        [REF-POSSOLO-2015, Example E12, p. 47], [REF-JCGM-100-2008, Annex G.4].
 
     """
     xs, us = _checked(x, u)

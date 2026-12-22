@@ -181,7 +181,7 @@ def identity(size: int) -> Matrix:
         ValueError: If ``size`` is not positive.
 
     References:
-        [REF-GOLUB-VANLOAN-2013, Chapter 1]. No equation is evaluated.
+        [REF-GOLUB-VANLOAN-2013, Section 2.1, p. 64]. No equation is evaluated.
 
     """
     if isinstance(size, bool) or not isinstance(size, int) or size < 1:

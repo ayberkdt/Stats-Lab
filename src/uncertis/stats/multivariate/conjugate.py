@@ -170,7 +170,7 @@ def dirichlet_posterior(prior: Dirichlet, counts: Iterable[int]) -> DirichletPos
 
     References:
         [REF-GELMAN-ETAL-2013, Section 3.4], [REF-MURPHY-2012, Section 3.4],
-        [REF-NIST-DLMF-GAMMA, Section 5.11].
+        [REF-NIST-DLMF-GAMMA, Section 5.2(i), Eq. (5.2.1)].
 
     """
     if not isinstance(prior, Dirichlet):

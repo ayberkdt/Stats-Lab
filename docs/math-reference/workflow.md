@@ -211,7 +211,7 @@ stage work `w = n_G + n_J + n_Jt` (calls of `G(x)`, `J v`, `J' w`); study work
   `workflow.inverse_study.InverseStageRecord`.
 - Source: [REF-KAIPIO-SOMERSALO-2007], [REF-STEELE-LEA-FLOOD-2014].
   - [REF-KAIPIO-SOMERSALO-2007](../references.md#ref-kaipio-somersalo-2007): Jari Kaipio and Erkki Somersalo. "Statistical Inverse Problems: Discretization, Model Reduction and Inverse Crimes." *Journal of Computational and Applied Mathematics* 198(2), 493-504, 2007. Simulating data with the same discretization that inverts them (the inverse crime) hides the discretization and truncation error and makes reconstructions look better than they are; the approximation error should be modelled or the data generated with a finer model. DOI: [10.1016/j.cam.2005.09.027](https://doi.org/10.1016/j.cam.2005.09.027).
-  - [REF-STEELE-LEA-FLOOD-2014](../references.md#ref-steele-lea-flood-2014): Guy L. Steele Jr., Doug Lea, and Christine H. Flood. "Fast Splittable Pseudorandom Number Generators." In *Proceedings of OOPSLA 2014*, ACM SIGPLAN Notices 49(10), 453-472, 2014.
+  - [REF-STEELE-LEA-FLOOD-2014](../references.md#ref-steele-lea-flood-2014): Guy L. Steele Jr., Doug Lea, and Christine H. Flood. "Fast Splittable Pseudorandom Number Generators." In *Proceedings of OOPSLA 2014*, ACM SIGPLAN Notices 49(10), 453-472, 2014. DOI: [10.1145/2660193.2660195](https://doi.org/10.1145/2660193.2660195).
 - Used by:
   - [EQ-WF-CHAININV-001](workflow.md#eq-wf-chaininv-001--measurement-chain-as-the-forward-model-and-likelihood-of-an-inverse-study) Measurement chain as the forward model and likelihood of an inverse study (register Source)
 - Registry: [EQ-WF-INVSTUDY-002](../equation-registry.md#eq-wf-invstudy-002--child-streams-and-work-ledger-of-a-study)

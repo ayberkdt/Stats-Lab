@@ -123,7 +123,7 @@ def diagnose_linear_identifiability(
 
     References:
         [REF-TARANTOLA-2005, Chapter 3],
-        [REF-GOLUB-VANLOAN-2013, Section 8.1].
+        [REF-GOLUB-VANLOAN-2013, Section 2.4, pp. 76-80; Section 5.5, p. 288].
 
     """
     values = coerce_finite_sample(predictors, name="predictors")
@@ -203,8 +203,8 @@ def calibrate_linear_gaussian(
         [EQ-REG-OLS-001], [EQ-BAYES-LIN-POST-001].
 
     References:
-        [REF-GELMAN-ETAL-2013, Section 3.3],
-        [REF-MONTGOMERY-PECK-VINING-2021, Chapters 1-2].
+        [REF-GELMAN-ETAL-2013, Section 14.2, classical regression; Section 14.8, Eq.
+        (14.24)], [REF-MONTGOMERY-PECK-VINING-2021, Chapters 1-2].
 
     """
     x_values = coerce_finite_sample(predictors, name="predictors")

@@ -773,7 +773,7 @@ On a common sample of `T = n - M` observations, for `m = 0..M`:
 - Source: [REF-LUTKEPOHL-2005, Chapter 4], [REF-AKAIKE-1974],
   [REF-SCHWARZ-1978], [REF-HANNAN-QUINN-1979].
   - [REF-LUTKEPOHL-2005](../references.md#ref-lutkepohl-2005): Helmut Lütkepohl. *New Introduction to Multiple Time Series Analysis*. Springer, Berlin, Heidelberg, 2005. ISBN 978-3-540-40172-8. Vector autoregressions: stability, moving-average representation, impulse responses, forecast-error variance decomposition (Chapter 2), least-squares estimation and Granger-causality tests (Chapter 3), and order selection (Chapter 4). DOI: [10.1007/978-3-540-27752-1](https://doi.org/10.1007/978-3-540-27752-1).
-  - [REF-AKAIKE-1974](../references.md#ref-akaike-1974): Hirotugu Akaike. "A New Look at the Statistical Model Identification." *IEEE Transactions on Automatic Control* 19(6), 716-723, 1974.
+  - [REF-AKAIKE-1974](../references.md#ref-akaike-1974): Hirotugu Akaike. "A New Look at the Statistical Model Identification." *IEEE Transactions on Automatic Control* 19(6), 716-723, 1974. DOI: [10.1109/TAC.1974.1100705](https://doi.org/10.1109/TAC.1974.1100705).
   - [REF-SCHWARZ-1978](../references.md#ref-schwarz-1978): Gideon Schwarz. "Estimating the Dimension of a Model." *The Annals of Statistics* 6(2), 461-464, 1978. DOI: [10.1214/aos/1176344136](https://doi.org/10.1214/aos/1176344136).
   - [REF-HANNAN-QUINN-1979](../references.md#ref-hannan-quinn-1979): E. J. Hannan and B. G. Quinn. "The Determination of the Order of an Autoregression." *Journal of the Royal Statistical Society, Series B* 41(2), 190-195, 1979. The `2 log log T` penalty. DOI: [10.1111/j.2517-6161.1979.tb01072.x](https://doi.org/10.1111/j.2517-6161.1979.tb01072.x).
 - Builds on:

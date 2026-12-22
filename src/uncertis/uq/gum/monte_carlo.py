@@ -1575,7 +1575,7 @@ def gaussian_summary_check(
         ValueError: If the columns are ragged or the covariance is singular.
 
     References:
-        [EQ-MEAS-GUM-009], [REF-JCGM-102-2011, Section 9.3].
+        [EQ-MEAS-GUM-009], [REF-JCGM-102-2011, Sections 6.5.2.3 and 8; Section 9.3].
 
     """
     p = _checked_probability(probability)
@@ -1820,7 +1820,8 @@ def rice_moments(nu: float, sigma: float) -> tuple[float, float]:
         ValueError: If an argument is out of range.
 
     References:
-        [EQ-MEAS-GUM-012], [REF-RICE-1945], [REF-JCGM-102-2011, Section 9.3].
+        [EQ-MEAS-GUM-012], [REF-RICE-1945], [REF-JCGM-102-2011, Annex C.2.4, Eq. (C.2),
+        Note 1; Section 9.3].
 
     """
     v = require_finite_real(nu, name="nu")

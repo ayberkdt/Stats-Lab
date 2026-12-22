@@ -281,8 +281,8 @@ def cubature7_kalman_filter(
         [EQ-MEAS-FUS-100].
 
     References:
-        [EQ-MEAS-FUS-100]; [REF-SARKKA-2012-BOOKLET, Algorithm 3.27, pp.
-        77-78] with the degree-seven rule.
+        [EQ-MEAS-FUS-100]; [REF-SARKKA-2012-BOOKLET, Section 3.3.2, Algorithm 3.21;
+        Algorithm 3.27, pp. 77-78] with the degree-seven rule.
 
     """
     model = _validate(
@@ -347,9 +347,9 @@ def cubature7_rts_smoother(
         [EQ-MEAS-FUS-101].
 
     References:
-        [EQ-MEAS-FUS-101]; [REF-SARKKA-2012-BOOKLET, Algorithm 3.27 (pp.
-        77-78) and Algorithm 4.8, Equations (4.40)-(4.43), pp. 106-107] with
-        the degree-seven rule.
+        [EQ-MEAS-FUS-101]; [REF-SARKKA-2012-BOOKLET, Section 4.3.1, Algorithm 4.5;
+        Algorithm 3.27 (pp. 77-78) and Algorithm 4.8, Equations (4.40)-(4.43), pp.
+        106-107] with the degree-seven rule.
 
     """
     model = _validate(

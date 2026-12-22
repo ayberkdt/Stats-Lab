@@ -2361,8 +2361,8 @@ def laplace_approximation(
 
     References:
         [REF-TIERNEY-KADANE-1986], [REF-GELMAN-ETAL-2013, Section 4.1],
-        [REF-NOCEDAL-WRIGHT-2006, Chapter 6], [REF-GRIEWANK-WALTHER-2008,
-        Chapters 3 and 13].
+        [REF-NOCEDAL-WRIGHT-2006, Section 2.1, Theorem 2.1; Chapter 6],
+        [REF-GRIEWANK-WALTHER-2008, Section 5.3, Table 5.6].
 
     """
     checked = _checked_log_density(log_density)

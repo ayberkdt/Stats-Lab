@@ -1296,7 +1296,7 @@ def fit_pod(
 
     References:
         [REF-SIROVICH-1987], [REF-ECKART-YOUNG-1936],
-        [REF-GOLUB-VANLOAN-2013, Section 8.6].
+        [REF-GOLUB-VANLOAN-2013, Section 2.4, Theorem 2.4.8].
 
     """
     data = _snapshot_matrix(snapshots, "snapshots")
@@ -2365,7 +2365,7 @@ def fit_dmd(
 
     References:
         [REF-SCHMID-2010], [REF-TU-ETAL-2014, arXiv:1312.0041, Algorithm 2],
-        [REF-GOLUB-VANLOAN-2013, Section 8.6].
+        [REF-GOLUB-VANLOAN-2013, Section 2.4, Theorem 2.4.8; Section 5.5].
 
     """
     data = _snapshot_matrix(snapshots, "snapshots", minimum=3)

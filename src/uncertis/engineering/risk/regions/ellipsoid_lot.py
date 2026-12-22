@@ -489,8 +489,8 @@ def ellipsoid_lot_guard_band(
             not converge.
 
     References:
-        [EQ-MEAS-CONF-111], [EQ-MEAS-CONF-110], [REF-JCGM-106-2012,
-        Section 9.5.3].
+        [EQ-MEAS-CONF-111], [EQ-MEAS-CONF-110], [REF-JCGM-106-2012, Sections 8.3.2 and
+        9.5.4].
 
     """
     target = float(target_consumer_risk)

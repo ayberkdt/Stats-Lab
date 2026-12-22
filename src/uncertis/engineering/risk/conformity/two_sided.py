@@ -333,7 +333,7 @@ def inspection_outcomes(
             undefined.
 
     References:
-        [EQ-MEAS-CONF-011], [REF-JCGM-106-2012, Section 9.5.3].
+        [EQ-MEAS-CONF-011], [REF-JCGM-106-2012, Sections 9.3.2 and 9.5.2.1].
 
     """
     r = global_conformity_risks(
@@ -1309,7 +1309,7 @@ def pair_conformance_probabilities(
         ValueError: If no limit is given or a limit pair is reversed.
 
     References:
-        [EQ-MEAS-CONF-014], [REF-JCGM-106-2012, Section 7.4].
+        [EQ-MEAS-CONF-014], [REF-JCGM-106-2012, Section 7.1.1, Eq. (4)].
 
     """
     if lower is None and upper is None:

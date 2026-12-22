@@ -269,7 +269,8 @@ def decide_conformity(
         ValueError: If the thresholds are invalid or the limits are.
 
     References:
-        [EQ-MEAS-CONF-001], [REF-JCGM-106-2012, entry 3.3.12].
+        [EQ-MEAS-CONF-001], [REF-JCGM-106-2012, Sections 7.1 and 8.3.2-8.3.3; entry
+        3.3.12].
 
     """
     acc = require_probability(accept_threshold, name="accept_threshold")

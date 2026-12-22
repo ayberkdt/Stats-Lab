@@ -309,7 +309,7 @@ particles.
 - Meaning: exact conjugate posterior mean and covariance for linear parameters.
 - Code: `stats.inference.condition_linear_gaussian` and
   `inverse.calibrate_linear_gaussian`.
-- Source: [REF-GELMAN-ETAL-2013, Section 3.3] and
+- Source: [REF-GELMAN-ETAL-2013, Section 14.8] and
   [REF-BISHOP-2006, Section 3.3].
   - [REF-GELMAN-ETAL-2013](../references.md#ref-gelman-etal-2013): Andrew Gelman, John B. Carlin, Hal S. Stern, David B. Dunson, Aki Vehtari, and Donald B. Rubin. *Bayesian Data Analysis*. 3rd edition. CRC Press, 2013. ISBN 978-1-4398-4095-5. The authors' PDF for non-commercial use: <https://sites.stat.columbia.edu/gelman/book/BDA3.pdf>.
   - [REF-BISHOP-2006](../references.md#ref-bishop-2006): Christopher M. Bishop. *Pattern Recognition and Machine Learning*. Springer, 2006. ISBN 978-0-387-31073-2.
@@ -506,7 +506,7 @@ posterior reweights `w_i` by the evidence of `f_i`).
   `stats.inference.LogarithmicPool`.
 - Source: [REF-GENEST-ZIDEK-1986], [REF-CLEMEN-WINKLER-1999].
   - [REF-GENEST-ZIDEK-1986](../references.md#ref-genest-zidek-1986): Christian Genest and James V. Zidek. "Combining Probability Distributions: A Critique and an Annotated Bibliography." *Statistical Science* 1(1), 114-135, 1986. [doi:10.1214/ss/1177013825](https://doi.org/10.1214/ss/1177013825). Cited for the taxonomy of opinion pools (linear and logarithmic pools) and the properties that distinguish them (marginalisation, external Bayesianity). Confirmed bibliographically only (publication details checked against the journal's open-access listing); the text was not read, and the properties are derived and checked numerically in the tests.
-  - [REF-CLEMEN-WINKLER-1999](../references.md#ref-clemen-winkler-1999): Robert T. Clemen and Robert L. Winkler. "Combining Probability Distributions from Experts in Risk Analysis." *Risk Analysis* 19(2), 187-203, 1999. Cited for the use of mathematical aggregation of expert distributions in risk analysis and the practical choice between equal and performance-based weights. Confirmed bibliographically only (volume, issue and pages agree across several bibliographic databases; the DOI was not verified); the text was not read.
+  - [REF-CLEMEN-WINKLER-1999](../references.md#ref-clemen-winkler-1999): Robert T. Clemen and Robert L. Winkler. "Combining Probability Distributions from Experts in Risk Analysis." *Risk Analysis* 19(2), 187-203, 1999. DOI: [10.1111/j.1539-6924.1999.tb00399.x](https://doi.org/10.1111/j.1539-6924.1999.tb00399.x). Cited for the use of mathematical aggregation of expert distributions in risk analysis and the practical choice between equal and performance-based weights. Confirmed bibliographically only (volume, issue and pages agree across several bibliographic databases and with the Crossref record of the DOI, 2026-12-22); the text was not read.
 - Registry: [EQ-INF-ELICIT-003](../equation-registry.md#eq-inf-elicit-003--linear-and-logarithmic-opinion-pools)
 
 ### EQ-INF-ELICIT-004 — Quantile averaging (Vincentization)
@@ -520,7 +520,7 @@ posterior reweights `w_i` by the evidence of `f_i`).
   closed and averages scales, not variances.
 - Code: `stats.inference.quantile_average`, `stats.inference.VincentizedLaw`.
 - Source: [REF-CLEMEN-WINKLER-1999], [REF-GENEST-ZIDEK-1986].
-  - [REF-CLEMEN-WINKLER-1999](../references.md#ref-clemen-winkler-1999): Robert T. Clemen and Robert L. Winkler. "Combining Probability Distributions from Experts in Risk Analysis." *Risk Analysis* 19(2), 187-203, 1999. Cited for the use of mathematical aggregation of expert distributions in risk analysis and the practical choice between equal and performance-based weights. Confirmed bibliographically only (volume, issue and pages agree across several bibliographic databases; the DOI was not verified); the text was not read.
+  - [REF-CLEMEN-WINKLER-1999](../references.md#ref-clemen-winkler-1999): Robert T. Clemen and Robert L. Winkler. "Combining Probability Distributions from Experts in Risk Analysis." *Risk Analysis* 19(2), 187-203, 1999. DOI: [10.1111/j.1539-6924.1999.tb00399.x](https://doi.org/10.1111/j.1539-6924.1999.tb00399.x). Cited for the use of mathematical aggregation of expert distributions in risk analysis and the practical choice between equal and performance-based weights. Confirmed bibliographically only (volume, issue and pages agree across several bibliographic databases and with the Crossref record of the DOI, 2026-12-22); the text was not read.
   - [REF-GENEST-ZIDEK-1986](../references.md#ref-genest-zidek-1986): Christian Genest and James V. Zidek. "Combining Probability Distributions: A Critique and an Annotated Bibliography." *Statistical Science* 1(1), 114-135, 1986. [doi:10.1214/ss/1177013825](https://doi.org/10.1214/ss/1177013825). Cited for the taxonomy of opinion pools (linear and logarithmic pools) and the properties that distinguish them (marginalisation, external Bayesianity). Confirmed bibliographically only (publication details checked against the journal's open-access listing); the text was not read, and the properties are derived and checked numerically in the tests.
 - Registry: [EQ-INF-ELICIT-004](../equation-registry.md#eq-inf-elicit-004--quantile-averaging-vincentization)
 
@@ -1116,7 +1116,7 @@ the negative log-likelihood in `u` at the estimate and diagonal Jacobian
   only differences between models fitted to the same data are meaningful.
 - Code: `stats.inference.information_criteria`, `stats.inference.FitResult`.
 - Source: [REF-AKAIKE-1974] and [REF-BURNHAM-ANDERSON-2002, Chapter 2].
-  - [REF-AKAIKE-1974](../references.md#ref-akaike-1974): Hirotugu Akaike. "A New Look at the Statistical Model Identification." *IEEE Transactions on Automatic Control* 19(6), 716-723, 1974.
+  - [REF-AKAIKE-1974](../references.md#ref-akaike-1974): Hirotugu Akaike. "A New Look at the Statistical Model Identification." *IEEE Transactions on Automatic Control* 19(6), 716-723, 1974. DOI: [10.1109/TAC.1974.1100705](https://doi.org/10.1109/TAC.1974.1100705).
   - [REF-BURNHAM-ANDERSON-2002](../references.md#ref-burnham-anderson-2002): Kenneth P. Burnham and David R. Anderson. *Model Selection and Multimodel Inference: A Practical Information-Theoretic Approach*. 2nd edition. Springer, 2002.
 - Used by:
   - [EQ-TS-SE-001](stats.timeseries.md#eq-ts-se-001--observed-information-standard-errors) Observed-information standard errors (code `stats.timeseries.arma.fit_arima` via `stats.inference.estimation.fitting.information_criteria`)
@@ -2856,7 +2856,7 @@ of freedom.
   complete-data value when the fraction of missing information is small.
 - Code: `stats.inference.pool_estimates`.
 - Source: [REF-BARNARD-RUBIN-1999].
-  - [REF-BARNARD-RUBIN-1999](../references.md#ref-barnard-rubin-1999): John Barnard and Donald B. Rubin. "Small-Sample Degrees of Freedom with Multiple Imputation." *Biometrika* 86(4), 948-955, 1999.
+  - [REF-BARNARD-RUBIN-1999](../references.md#ref-barnard-rubin-1999): John Barnard and Donald B. Rubin. "Small-Sample Degrees of Freedom with Multiple Imputation." *Biometrika* 86(4), 948-955, 1999. DOI: [10.1093/biomet/86.4.948](https://doi.org/10.1093/biomet/86.4.948).
 - Registry: [EQ-MISS-008](../equation-registry.md#eq-miss-008--barnard-rubin-small-sample-degrees-of-freedom)
 
 ### EQ-MISS-009 — Biased baselines: listwise deletion and mean imputation
@@ -2946,7 +2946,7 @@ nearest chosen center.
 - Source: [REF-MCLACHLAN-PEEL-2000], [REF-SCHWARZ-1978], [REF-AKAIKE-1974].
   - [REF-MCLACHLAN-PEEL-2000](../references.md#ref-mclachlan-peel-2000): Geoffrey McLachlan and David Peel. *Finite Mixture Models*. Wiley, 2000. ISBN 978-0-471-00626-8.
   - [REF-SCHWARZ-1978](../references.md#ref-schwarz-1978): Gideon Schwarz. "Estimating the Dimension of a Model." *The Annals of Statistics* 6(2), 461-464, 1978. DOI: [10.1214/aos/1176344136](https://doi.org/10.1214/aos/1176344136).
-  - [REF-AKAIKE-1974](../references.md#ref-akaike-1974): Hirotugu Akaike. "A New Look at the Statistical Model Identification." *IEEE Transactions on Automatic Control* 19(6), 716-723, 1974.
+  - [REF-AKAIKE-1974](../references.md#ref-akaike-1974): Hirotugu Akaike. "A New Look at the Statistical Model Identification." *IEEE Transactions on Automatic Control* 19(6), 716-723, 1974. DOI: [10.1109/TAC.1974.1100705](https://doi.org/10.1109/TAC.1974.1100705).
 - See also:
   - [EQ-INF-IC-001](stats.inference.md#eq-inf-ic-001--akaike-information-criterion) Akaike information criterion (register Meaning)
   - [EQ-INF-IC-003](stats.inference.md#eq-inf-ic-003--bayesian-schwarz-information-criterion) Bayesian (Schwarz) information criterion (register Meaning)
@@ -3753,7 +3753,7 @@ Poisson `sum w_i [y_i log mu_i - mu_i - log y_i!]`; Gaussian
 - Meaning: likelihood-based comparison of models for the same response.
 - Code: `stats.inference.fit_glm`.
 - Source: [REF-AKAIKE-1974], [REF-MCCULLAGH-NELDER-1989, Chapter 2].
-  - [REF-AKAIKE-1974](../references.md#ref-akaike-1974): Hirotugu Akaike. "A New Look at the Statistical Model Identification." *IEEE Transactions on Automatic Control* 19(6), 716-723, 1974.
+  - [REF-AKAIKE-1974](../references.md#ref-akaike-1974): Hirotugu Akaike. "A New Look at the Statistical Model Identification." *IEEE Transactions on Automatic Control* 19(6), 716-723, 1974. DOI: [10.1109/TAC.1974.1100705](https://doi.org/10.1109/TAC.1974.1100705).
   - [REF-MCCULLAGH-NELDER-1989](../references.md#ref-mccullagh-nelder-1989): P. McCullagh and J. A. Nelder. *Generalized Linear Models*. 2nd edition. Chapman and Hall, 1989.
 - Builds on:
   - [EQ-GLM-FAM-001](stats.inference.md#eq-glm-fam-001--glm-families-links-and-variance-functions) GLM families, links, and variance functions (register Domain)
@@ -4034,7 +4034,7 @@ parameters.
   response, consistent with the Gaussian GLM.
 - Code: `stats.inference.fit_linear_model`.
 - Source: [REF-AKAIKE-1974], [REF-SCHWARZ-1978].
-  - [REF-AKAIKE-1974](../references.md#ref-akaike-1974): Hirotugu Akaike. "A New Look at the Statistical Model Identification." *IEEE Transactions on Automatic Control* 19(6), 716-723, 1974.
+  - [REF-AKAIKE-1974](../references.md#ref-akaike-1974): Hirotugu Akaike. "A New Look at the Statistical Model Identification." *IEEE Transactions on Automatic Control* 19(6), 716-723, 1974. DOI: [10.1109/TAC.1974.1100705](https://doi.org/10.1109/TAC.1974.1100705).
   - [REF-SCHWARZ-1978](../references.md#ref-schwarz-1978): Gideon Schwarz. "Estimating the Dimension of a Model." *The Annals of Statistics* 6(2), 461-464, 1978. DOI: [10.1214/aos/1176344136](https://doi.org/10.1214/aos/1176344136).
 - Builds on:
   - [EQ-LINALG-009](numerics.linalg.md#eq-linalg-009--householder-qr-factorization-and-least-squares) Householder QR factorization and least squares (code `stats.inference.regression.linear_models.fit_linear_model` via `numerics.linalg.qr.HouseholderQR.gram_inverse`)
@@ -6545,7 +6545,7 @@ parameters; Cohen's `w = sqrt(X^2/n)`.
 - Code: `stats.inference.chi_square_goodness_of_fit`.
 - Source: [REF-AGRESTI-2013, Chapter 1] and [REF-COCHRAN-1954].
   - [REF-AGRESTI-2013](../references.md#ref-agresti-2013): Alan Agresti. *Categorical Data Analysis*. 3rd edition. Wiley, 2013.
-  - [REF-COCHRAN-1954](../references.md#ref-cochran-1954): William G. Cochran. "Some Methods for Strengthening the Common chi-squared Tests." *Biometrics* 10(4), 417-451, 1954.
+  - [REF-COCHRAN-1954](../references.md#ref-cochran-1954): William G. Cochran. "Some Methods for Strengthening the Common χ2 Tests." *Biometrics* 10(4), 417-451, 1954. DOI: [10.2307/3001616](https://doi.org/10.2307/3001616).
 - Builds on:
   - [EQ-INF-DIST-CHI2-001](stats.inference.md#eq-inf-dist-chi2-001--chi-square-upper-tail) Chi-square upper tail (code `stats.inference.testing.parametric.chi_square_goodness_of_fit` via `stats.inference.testing.sampling_distributions.chi_square_sf`)
 - Used by:
@@ -6563,7 +6563,7 @@ parameters; Cohen's `w = sqrt(X^2/n)`.
 - Code: `stats.inference.chi_square_independence_test`.
 - Source: [REF-AGRESTI-2013, Chapter 3] and [REF-COCHRAN-1954].
   - [REF-AGRESTI-2013](../references.md#ref-agresti-2013): Alan Agresti. *Categorical Data Analysis*. 3rd edition. Wiley, 2013.
-  - [REF-COCHRAN-1954](../references.md#ref-cochran-1954): William G. Cochran. "Some Methods for Strengthening the Common chi-squared Tests." *Biometrics* 10(4), 417-451, 1954.
+  - [REF-COCHRAN-1954](../references.md#ref-cochran-1954): William G. Cochran. "Some Methods for Strengthening the Common χ2 Tests." *Biometrics* 10(4), 417-451, 1954. DOI: [10.2307/3001616](https://doi.org/10.2307/3001616).
 - Builds on:
   - [EQ-INF-DIST-CHI2-001](stats.inference.md#eq-inf-dist-chi2-001--chi-square-upper-tail) Chi-square upper tail (code `stats.inference.testing.parametric.chi_square_independence_test` via `stats.inference.testing.sampling_distributions.chi_square_sf`)
 - Registry: [EQ-INF-CHI2-IND-001](../equation-registry.md#eq-inf-chi2-ind-001--pearson-independence-statistic-yates-cramers-v)
@@ -6656,7 +6656,7 @@ sample), `d_bar/s_d` (paired); `g = J(m) d`,
   `stats.inference.hedges_correction`.
 - Source: [REF-COHEN-1988, Chapter 2] and [REF-HEDGES-1981].
   - [REF-COHEN-1988](../references.md#ref-cohen-1988): Jacob Cohen. *Statistical Power Analysis for the Behavioral Sciences*. 2nd edition. Lawrence Erlbaum Associates, 1988.
-  - [REF-HEDGES-1981](../references.md#ref-hedges-1981): Larry V. Hedges. "Distribution Theory for Glass's Estimator of Effect Size and Related Estimators." *Journal of Educational Statistics* 6(2), 107-128, 1981.
+  - [REF-HEDGES-1981](../references.md#ref-hedges-1981): Larry V. Hedges. "Distribution Theory for Glass's Estimator of Effect Size and Related Estimators." *Journal of Educational Statistics* 6(2), 107-128, 1981. DOI: [10.3102/10769986006002107](https://doi.org/10.3102/10769986006002107).
 - Registry: [EQ-INF-ES-001](../equation-registry.md#eq-inf-es-001--cohens-d-and-hedges-g)
 
 ### EQ-INF-POWER-001 — Power of z tests

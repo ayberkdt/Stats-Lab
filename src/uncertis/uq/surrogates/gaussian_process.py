@@ -811,7 +811,7 @@ def _dense_likelihood(
         [EQ-SUR-GP-004], [EQ-LINALG-006], [EQ-LINALG-011].
 
     References:
-        [REF-RASMUSSEN-WILLIAMS-2006, Section 5.4].
+        [REF-RASMUSSEN-WILLIAMS-2006, Chapter 2, Eq. (2.30) and Algorithm 2.1].
 
     """
     count = len(y)

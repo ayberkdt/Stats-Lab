@@ -207,7 +207,7 @@ samples `U = T_nu(L Z / sqrt(W / nu))`, `Z ~ N(0, I)`, `W ~ chi^2_nu`.
 - Meaning: elliptical copula with symmetric tail dependence.
 - Code: `uq.modeling.StudentTCopula.log_density`, `uq.modeling.StudentTCopula.sample`.
 - Source: [REF-DEMARTA-MCNEIL-2005], [REF-MCNEIL-FREY-EMBRECHTS-2015].
-  - [REF-DEMARTA-MCNEIL-2005](../references.md#ref-demarta-mcneil-2005): Stefano Demarta and Alexander J. McNeil. "The t Copula and Related Copulas." *International Statistical Review* 73(1), 111-129, 2005.
+  - [REF-DEMARTA-MCNEIL-2005](../references.md#ref-demarta-mcneil-2005): Stefano Demarta and Alexander J. McNeil. "The t Copula and Related Copulas." *International Statistical Review* 73(1), 111-129, 2005. DOI: [10.1111/j.1751-5823.2005.tb00254.x](https://doi.org/10.1111/j.1751-5823.2005.tb00254.x).
   - [REF-MCNEIL-FREY-EMBRECHTS-2015](../references.md#ref-mcneil-frey-embrechts-2015): Alexander J. McNeil, Rüdiger Frey, and Paul Embrechts. *Quantitative Risk Management: Concepts, Techniques and Tools*. Revised edition. Princeton University Press, 2015.
 - Used by:
   - [EQ-MOD-COP-T-002](uq.modeling.md#eq-mod-cop-t-002--sequential-conditionals-of-the-multivariate-t) Sequential conditionals of the multivariate t (register Domain)
@@ -226,7 +226,7 @@ With `x = L y`, `q_k = sum_{j<k} y_j^2`:
 - Code: `uq.modeling.StudentTCopula.rosenblatt`,
   `uq.modeling.StudentTCopula.inverse_rosenblatt`.
 - Source: [REF-DEMARTA-MCNEIL-2005], [REF-ROSENBLATT-1952].
-  - [REF-DEMARTA-MCNEIL-2005](../references.md#ref-demarta-mcneil-2005): Stefano Demarta and Alexander J. McNeil. "The t Copula and Related Copulas." *International Statistical Review* 73(1), 111-129, 2005.
+  - [REF-DEMARTA-MCNEIL-2005](../references.md#ref-demarta-mcneil-2005): Stefano Demarta and Alexander J. McNeil. "The t Copula and Related Copulas." *International Statistical Review* 73(1), 111-129, 2005. DOI: [10.1111/j.1751-5823.2005.tb00254.x](https://doi.org/10.1111/j.1751-5823.2005.tb00254.x).
   - [REF-ROSENBLATT-1952](../references.md#ref-rosenblatt-1952): Murray Rosenblatt. "Remarks on a Multivariate Transformation." *The Annals of Mathematical Statistics* 23(3), 470-472, 1952. DOI: [10.1214/aoms/1177729394](https://doi.org/10.1214/aoms/1177729394).
 - Builds on:
   - [EQ-MOD-COP-T-001](uq.modeling.md#eq-mod-cop-t-001--student-t-copula-density-and-stochastic-representation) Student-t copula density and stochastic representation (register Domain)
@@ -240,7 +240,7 @@ With `x = L y`, `q_k = sum_{j<k} y_j^2`:
 - Meaning: positive for every finite `nu` even when `rho = 0`.
 - Code: `uq.modeling.StudentTCopula.tail_dependence`.
 - Source: [REF-DEMARTA-MCNEIL-2005].
-  - [REF-DEMARTA-MCNEIL-2005](../references.md#ref-demarta-mcneil-2005): Stefano Demarta and Alexander J. McNeil. "The t Copula and Related Copulas." *International Statistical Review* 73(1), 111-129, 2005.
+  - [REF-DEMARTA-MCNEIL-2005](../references.md#ref-demarta-mcneil-2005): Stefano Demarta and Alexander J. McNeil. "The t Copula and Related Copulas." *International Statistical Review* 73(1), 111-129, 2005. DOI: [10.1111/j.1751-5823.2005.tb00254.x](https://doi.org/10.1111/j.1751-5823.2005.tb00254.x).
 - Registry: [EQ-MOD-COP-T-003](../equation-registry.md#eq-mod-cop-t-003--t-copula-tail-dependence)
 
 ### EQ-MOD-COP-ARCH-001 — Archimedean copula, density
@@ -501,7 +501,7 @@ use the average pairwise sample tau.
   `uq.modeling.fit_copula`.
 - Source: [REF-MCNEIL-FREY-EMBRECHTS-2015], [REF-DEMARTA-MCNEIL-2005].
   - [REF-MCNEIL-FREY-EMBRECHTS-2015](../references.md#ref-mcneil-frey-embrechts-2015): Alexander J. McNeil, Rüdiger Frey, and Paul Embrechts. *Quantitative Risk Management: Concepts, Techniques and Tools*. Revised edition. Princeton University Press, 2015.
-  - [REF-DEMARTA-MCNEIL-2005](../references.md#ref-demarta-mcneil-2005): Stefano Demarta and Alexander J. McNeil. "The t Copula and Related Copulas." *International Statistical Review* 73(1), 111-129, 2005.
+  - [REF-DEMARTA-MCNEIL-2005](../references.md#ref-demarta-mcneil-2005): Stefano Demarta and Alexander J. McNeil. "The t Copula and Related Copulas." *International Statistical Review* 73(1), 111-129, 2005. DOI: [10.1111/j.1751-5823.2005.tb00254.x](https://doi.org/10.1111/j.1751-5823.2005.tb00254.x).
 - Builds on:
   - [EQ-LINALG-001](numerics.linalg.md#eq-linalg-001--cholesky-factorization) Cholesky factorization (code `uq.modeling.inputs.JointInput._from_rank_targets` via `uq.modeling.inputs.JointInput.__post_init__`)
 - Registry: [EQ-MOD-COPULA-FIT-005](../equation-registry.md#eq-mod-copula-fit-005--kendalls-tau-to-elliptical-latent-correlation)
@@ -841,7 +841,7 @@ totals are `l = sum_e l_e`, `AIC = 2 k - 2 l`, `BIC = k log n - 2 l` with
   [REF-SCHWARZ-1978].
   - [REF-AAS-CZADO-FRIGESSI-BAKKEN-2009](../references.md#ref-aas-czado-frigessi-bakken-2009): Kjersti Aas, Claudia Czado, Arnoldo Frigessi, and Henrik Bakken. "Pair-Copula Constructions of Multiple Dependence." *Insurance: Mathematics and Economics* 44(2), 182-198, 2009. DOI: [10.1016/j.insmatheco.2007.02.001](https://doi.org/10.1016/j.insmatheco.2007.02.001).
   - [REF-DISSMANN-BRECHMANN-CZADO-KUROWICKA-2013](../references.md#ref-dissmann-brechmann-czado-kurowicka-2013): J. Dißmann, E. C. Brechmann, C. Czado, and D. Kurowicka. "Selecting and Estimating Regular Vine Copulae and Application to Financial Returns." *Computational Statistics & Data Analysis* 59, 52-69, 2013. DOI: [10.1016/j.csda.2012.08.010](https://doi.org/10.1016/j.csda.2012.08.010).
-  - [REF-AKAIKE-1974](../references.md#ref-akaike-1974): Hirotugu Akaike. "A New Look at the Statistical Model Identification." *IEEE Transactions on Automatic Control* 19(6), 716-723, 1974.
+  - [REF-AKAIKE-1974](../references.md#ref-akaike-1974): Hirotugu Akaike. "A New Look at the Statistical Model Identification." *IEEE Transactions on Automatic Control* 19(6), 716-723, 1974. DOI: [10.1109/TAC.1974.1100705](https://doi.org/10.1109/TAC.1974.1100705).
   - [REF-SCHWARZ-1978](../references.md#ref-schwarz-1978): Gideon Schwarz. "Estimating the Dimension of a Model." *The Annals of Statistics* 6(2), 461-464, 1978. DOI: [10.1214/aos/1176344136](https://doi.org/10.1214/aos/1176344136).
 - Builds on:
   - [EQ-MOD-VINE-008](uq.modeling.md#eq-mod-vine-008--vine-structure-from-absolute-kendalls-tau) Vine structure from absolute Kendall's tau (code `uq.modeling.vines.fit_vine_copula` via `uq.modeling.vines._fit_c_vine`)

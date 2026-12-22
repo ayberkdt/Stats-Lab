@@ -293,7 +293,8 @@ class ControlFunctionalWeightsResult:
             ValueError: If a field lies outside its domain.
 
         References:
-            [EQ-MC-STEIN-005], [REF-OATES-GIROLAMI-CHOPIN-2017, Section 2.3.4].
+            [EQ-MC-STEIN-005], [REF-OATES-GIROLAMI-CHOPIN-2017, arXiv:1410.2392, Section
+            2.3.2, Remark 5].
 
         """
         require_finite_real(self.estimate, name="estimate")
@@ -1624,7 +1625,7 @@ def _cross_validated_scale(
 
     References:
         [REF-OATES-GIROLAMI-CHOPIN-2017, Section 2.3.4],
-        [REF-GARREAU-JITKRITTUM-KANAGAWA-2017, Section 2.2].
+        [REF-GARREAU-JITKRITTUM-KANAGAWA-2017, arXiv:1707.07269, Section 1].
 
     """
     if candidates is None:

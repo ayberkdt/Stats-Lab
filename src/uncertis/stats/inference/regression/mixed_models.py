@@ -173,7 +173,8 @@ class RandomEffectTerm:
             Columns per level.
 
         References:
-            [REF-BATES-ETAL-2015, Section 2.1]. No equation is evaluated.
+            [REF-BATES-ETAL-2015, arXiv:1406.5823, Section 2.3]. No equation is
+            evaluated.
 
         """
         return len(self.column_names)
@@ -193,7 +194,8 @@ class RandomEffectTerm:
             Distinct levels.
 
         References:
-            [REF-BATES-ETAL-2015, Section 2.1]. No equation is evaluated.
+            [REF-BATES-ETAL-2015, arXiv:1406.5823, Section 2.3]. No equation is
+            evaluated.
 
         """
         return len(self.levels)
@@ -916,7 +918,8 @@ def _run_optimizer(
     """Run one BFGS or Nelder-Mead minimization.
 
     References:
-        [REF-NOCEDAL-WRIGHT-2006, Chapter 6], [REF-BATES-ETAL-2015, Section 3.4].
+        [REF-NOCEDAL-WRIGHT-2006, Chapter 6], [REF-BATES-ETAL-2015, arXiv:1406.5823,
+        Section 4].
 
     """
     if optimizer == "bfgs":

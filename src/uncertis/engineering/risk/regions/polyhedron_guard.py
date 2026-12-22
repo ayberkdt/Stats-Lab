@@ -590,7 +590,7 @@ def polyhedron_guard_band(
 
     References:
         [EQ-MEAS-CONF-101], [EQ-MEAS-CONF-100], [EQ-MEAS-CONF-082],
-        [REF-JCGM-106-2012, Section 9.5.3].
+        [REF-JCGM-106-2012, Sections 8.3.2 and 9.5.4].
 
     """
     _check_mode(mode)
@@ -814,7 +814,7 @@ def polyhedron_specific_guard_band(
 
     References:
         [EQ-MEAS-CONF-102], [EQ-MEAS-CONF-081], [EQ-MEAS-CONF-100],
-        [REF-JCGM-106-2012, Section 9.5].
+        [REF-JCGM-106-2012, Sections 7.1.1, 8.3.2 and 9.3.2].
 
     """
     _check_mode(mode)

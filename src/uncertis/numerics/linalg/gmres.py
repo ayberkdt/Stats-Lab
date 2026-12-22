@@ -403,7 +403,7 @@ def gmres(
             input or an operator output is not finite.
 
     References:
-        [EQ-LINALG-GMRES-001], [REF-GOLUB-VANLOAN-2013, Chapter 10].
+        [EQ-LINALG-GMRES-001], [REF-GOLUB-VANLOAN-2013, Section 11.4.3, pp. 642-646].
 
     """
     if not isinstance(flexible, bool) or not isinstance(reorthogonalize, bool):

@@ -1033,7 +1033,7 @@ def gls_line(
 
     References:
         [EQ-MEAS-CAL-016], [REF-YORK-EVENSEN-MARTINEZ-DELGADO-2004],
-        [REF-GOLUB-VANLOAN-2013, Section 5.2].
+        [REF-GOLUB-VANLOAN-2013, Section 6.1, pp. 304-309].
 
     """
     xs = tuple(require_finite_real(v, name="x") for v in x)
@@ -1236,7 +1236,8 @@ def correlated_standards_study(
         ValueError: If an input is invalid.
 
     References:
-        [EQ-MEAS-CAL-016], [EQ-MEAS-CAL-004], [REF-JCGM-100-2008, Section H.3].
+        [EQ-MEAS-CAL-016], [EQ-MEAS-CAL-004], [REF-JCGM-100-2008, Sections 5.2.2 and
+        5.2.4, Eq. (16); Section H.3].
 
     """
     n = len(x)

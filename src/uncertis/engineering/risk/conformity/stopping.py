@@ -1225,7 +1225,7 @@ def specific_risks_skew_normal(
             reading has numerically zero density under the model.
 
     References:
-        [EQ-MEAS-CONF-034], [REF-JCGM-106-2012, Section 7.4].
+        [EQ-MEAS-CONF-034], [REF-JCGM-106-2012, Sections 7.1.1 and 9.3.2, Eq. (4)].
 
     """
     y = require_finite_real(reading, name="reading")

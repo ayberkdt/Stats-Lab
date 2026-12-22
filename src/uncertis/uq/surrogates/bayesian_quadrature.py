@@ -404,7 +404,7 @@ def bayesian_quadrature(
         [EQ-SUR-BQ-001], [EQ-SUR-BQ-002], [EQ-SUR-BQ-003].
 
     References:
-        [REF-OHAGAN-1991], [REF-RASMUSSEN-WILLIAMS-2006, Chapter 2].
+        [REF-OHAGAN-1991], [REF-RASMUSSEN-WILLIAMS-2006, Section 9.8, p. 194].
 
     """
     x = tuple(as_vector(point, name="point") for point in points)

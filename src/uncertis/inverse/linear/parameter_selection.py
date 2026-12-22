@@ -837,7 +837,7 @@ def selection_rule_study(
             truth, or an invalid grid or ``tau``.
 
     References:
-        [EQ-INV-SEL-001], [EQ-INV-SEL-004], [REF-HANSEN-2008, Section 5.1],
+        [EQ-INV-SEL-001], [EQ-INV-SEL-004], [REF-HANSEN-2008, Section 3.4, pp. 42-43],
         [REF-VOGEL-2002].
 
     """

@@ -1043,7 +1043,7 @@ def prior_whitened_information(
 
     References:
         [EQ-INV-LG-009], [REF-SPANTINI-ETAL-2015, arXiv:1407.3463, Eq. (2.3)],
-        [REF-GOLUB-VANLOAN-2013, Section 8.6].
+        [REF-GOLUB-VANLOAN-2013, Section 2.4, pp. 76-80].
 
     """
     forward = require_operator(operator, name="operator")

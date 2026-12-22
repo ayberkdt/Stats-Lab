@@ -1184,8 +1184,8 @@ def gaussian_conditional_reference(
             covariance is not positive definite.
 
     References:
-        [EQ-INV-BENCH3-006], [REF-RASMUSSEN-WILLIAMS-2006, Section 2.2],
-        [REF-KAIPIO-SOMERSALO-2007, Section 3, Eq. (11)].
+        [EQ-INV-BENCH3-006], [REF-RASMUSSEN-WILLIAMS-2006, Appendix A.2, Eqs.
+        (A.5)-(A.6)], [REF-KAIPIO-SOMERSALO-2007, Section 3, Eq. (11)].
 
     """
     h = _matrix_rows(design, "design")
@@ -2158,7 +2158,7 @@ def functional_analysis(
 
     References:
         [EQ-INV-BENCH3-009], [REF-HANSEN-2008, Section 2.4],
-        [REF-GOLUB-VANLOAN-2013, Section 8.6].
+        [REF-GOLUB-VANLOAN-2013, Section 2.4, Theorem 2.4.8; Section 5.5].
 
     """
     thr = _real_positive(threshold, "threshold")

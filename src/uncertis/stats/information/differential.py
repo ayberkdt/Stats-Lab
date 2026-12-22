@@ -607,8 +607,8 @@ def kl_multivariate_normal(
         [EQ-INFO-KLG-002], [EQ-LINALG-005], [EQ-NUM-STIRLING-001].
 
     References:
-        [REF-COVER-THOMAS-2006, Section 8.5], [REF-GOLUB-VANLOAN-2013,
-        Section 8.5], [REF-DIDONATO-MORRIS-1992].
+        [REF-COVER-THOMAS-2006, Section 8.5], [REF-GOLUB-VANLOAN-2013, Section 4.2,
+        Theorem 4.2.7; Section 3.1], [REF-DIDONATO-MORRIS-1992].
 
     """
     factor = unit_factor(unit)

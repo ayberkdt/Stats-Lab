@@ -721,7 +721,8 @@ def regularized_factorization(
             is not unique) or too large.
 
     References:
-        [EQ-INV-LIN-001], [EQ-INV-LIN-007], [REF-GOLUB-VANLOAN-2013, Section 5.3].
+        [EQ-INV-LIN-001], [EQ-INV-LIN-007], [REF-GOLUB-VANLOAN-2013, Section 6.1.5, Eq.
+        (6.1.20); Section 5.2, Algorithm 5.2.1].
 
     """
     if not isinstance(problem, LinearInverseProblem):

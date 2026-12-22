@@ -1623,8 +1623,8 @@ def ellipsoid_guard_band(
             no bracket is found.
 
     References:
-        [EQ-MEAS-CONF-071], [EQ-MEAS-CONF-070], [REF-JCGM-106-2012,
-        Section 9.5.3].
+        [EQ-MEAS-CONF-071], [EQ-MEAS-CONF-070], [REF-JCGM-106-2012, Sections 8.3.2 and
+        9.5.4].
 
     """
     target = float(target_consumer_risk)
