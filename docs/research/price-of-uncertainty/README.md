@@ -75,6 +75,8 @@ for growths from 1.1 to 4.5 that is as good there; some scripts still use it or 
 | the time of the passage must hold | add the sideways burn of the two numbers `phi` and `p`; burn a day after perilune |
 | chances more than an e-fold apart | add chances; no rule for the size makes up for it |
 | parts that do not grow must be held closely as well | a linear quadratic regulator with a low weight; the shortened burn does not add to it |
+| a planned gap of `k` chances | before the gap use the growth up to the next chance, `lambda^(k + 1)` |
+| chances fail at random, more than one in twenty | use `ln(lambda) (1 + p)/(1 - p)` in the place of `ln(lambda)`; below that change nothing |
 | free choice of the place | the cheapest place depends on how old the data are, see the cutoff table |
 
 ### What the steps give together
@@ -204,6 +206,36 @@ Beyond two e-folds no rule helps; only more chances do. If every fix is as good 
 - *Not claimed:* that tracking and crews allow a burn every 3 to 6 days, or that an error of 10 km and 10 cm/s is independent from fix to fix that often.
 - **Here the shortened burn does not help.** Such large errors also push the parts that do not grow, and these need burns too. With eight chances the rule lowers the part of the burns along the growing direction (5.96 against 6.92 m/s a year in one test, L1 1036), but the sum is
   not lower than with the regulator alone (0 to 8 % higher). A regulator with a low weight came within 8 % of the law for the growing part (8.06 against 7.52). So the rule is for orbits on which only the growing part has to be held, such as with a crossing targeter on halo and near-Moon orbits.
+
+### When a burn is missed
+
+(`benchmarks/station_keeping_missed_burn.py`; one growing coordinate, **numerical** unless said otherwise)
+
+- **A planned gap.** Before `k` chances without a burn, burn down to `t sigma_M` with the growth up to the next chance, `t = 1.307 - 0.824 sqrt((k + 1) ln lambda)`, or to zero if that is negative; afterwards as usual. For growths of 1.2 to 3 and gaps of 1 to 3
+  the extra fuel of the gap is within 0.5 % of the least. Without the preparation the gap costs 9 to 27 % more. Extra fuel of one gap in `sigma_M`:
+
+  | growth | 1 chance left out | 2 | 3 |
+  |---:|---:|---:|---:|
+  | 1.2 | 0.03 | 0.08 | 0.18 |
+  | 1.5 | 0.17 | 0.59 | 1.43 |
+  | 2.19 | 0.99 | 4.4 | 13 |
+  | 3 | 2.9 | 15 | 56 |
+
+  So one long gap costs far more than several short ones: about a factor `lambda` more for each further turn.
+- *Against a published table, nothing fitted.* AAS 18-388, Table 6, leaves out one, two or three burns of a year on the near-Moon orbit and burns all of the asked burn otherwise. The extra fuel is 0, 0.08 and 0.20 m/s there (100 runs each) and 0.01, 0.08 and 0.26 by the formula
+  `c (sqrt(1 + lambda^2 + ... + lambda^(2k)) - k - 1)` with `c` the published mean burn and `lambda = 2.19` (**derived** for one growing coordinate and independent errors).
+- **Chances that fail at random**, each with probability `p`, unknown beforehand. Up to `p = 0.05` leave the rule as it is: at most 0.3 % above the least for growths up to 5. For `p = 0.2` it is 2 % above; with `ln(lambda) (1 + p)/(1 - p)` in the place of `ln(lambda)` 0.03 %
+  for growths up to 3. Fuel against no failures:
+
+  | growth | `p = 0.02` | 0.05 | 0.1 | 0.2 |
+  |---:|---:|---:|---:|---:|
+  | 1.5 | 1.01 | 1.02 | 1.04 | 1.10 |
+  | 2.19 | 1.02 | 1.05 | 1.11 | 1.30 |
+  | 3 | 1.03 | 1.09 | 1.21 | 1.61 |
+
+  The mean fuel is finite only if `p lambda < 1` (**derived**: the deviation left after a failed chance has grown by `lambda`, and `j` failures in a row have the probability `p^j`).
+- *Known.* Shrivastava and Oguri (arXiv 2610.12906, October 2026, read in part) design feedback for missed thrust as a Markov jump system on the 9:2 orbit with guarantees and find that long outages matter more than frequent ones. The factor `lambda` a turn is the reason. A place of the burn before a gap was
+  not found in two searches.
 
 ### When a burn may not be small
 
@@ -344,6 +376,7 @@ How far should the aim be shifted? The answer depends on the sign of the multipl
 | D.4 | Smallest burn `m` up to `2.6 s`: burn from `t sigma_M + 0.6 m` on, at least `m`; within 2 % of the least fuel. | half of `m` derived to first order, 0.6 numerical | Extends the part on smallest impulses | Neutral |
 | D.5 | The phase is held by two numbers with one setting `N`, best a day after perilune; published schemes reproduced within 11 %, 11 to 18 % saved at nearly equal phase. | numerical, flown; places and scheme known before | Practical section | Strong |
 | D.6 | Chances must lie within about one e-fold. On vertical orbits a study of October 2026 with chances three e-folds apart needs about 2.5 times the fuel of four chances a revolution, 1.7 times at equal information. | numerical, flown in the three-body and the DE440 model; the one published flight with four chances follows a dear path; the principle known | An example of what the law is good for | Strong |
+| D.7 | Before a planned gap of `k` chances the growth up to the next chance belongs into the rule; failures at random below 5 % change nothing. A published table of skipped burns follows from one formula. | numerical (12 gaps, 25 cases at random); formula derived; one published table | Practical section | Neutral |
 
 ## Search for counterexamples
 

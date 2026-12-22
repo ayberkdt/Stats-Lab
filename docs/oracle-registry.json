@@ -2133,6 +2133,7 @@
     "benchmarks/results/station_keeping_one_line.json": "study record; no test uses it as an expected value",
     "benchmarks/results/station_keeping_one_line_ephemeris.json": "study record; no test uses it as an expected value",
     "benchmarks/results/station_keeping_orbit_table.json": "study record; no test uses it as an expected value",
+    "benchmarks/results/station_keeping_missed_burn.json": "study record; no test uses it as an expected value",
     "benchmarks/results/station_keeping_phase.json": "study record; no test uses it as an expected value",
     "benchmarks/results/station_keeping_published_checks.json": "study record; no test uses it as an expected value",
     "benchmarks/results/station_keeping_published_replay.json": "study record; no test uses it as an expected value",

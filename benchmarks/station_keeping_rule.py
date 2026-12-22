@@ -45,7 +45,9 @@ def places(growth: float, dear: float = 1.0) -> tuple[float, float]:
     """Return in ``sigma`` how far from the target burns to either side stop.
 
     The first is for the cheap side, the second for the dear one. A negative second
-    place means that burns to the dear side go beyond the target.
+    place means that burns to the dear side go beyond the target. ``growth`` is that
+    up to the next chance: before a planned gap of ``k`` chances take
+    ``growth ** (k + 1)``. If that is above 8 and both sides cost the same, burn all.
     """
     if not 1 < growth <= 8:
         raise ValueError("growth must lie above 1 and not above 8")
