@@ -34,8 +34,8 @@ piece (with tangent lines below the exponentials), so they hold between grid poi
 The linear programme works in floating point. Its solution is then taken as a set of
 exact rational numbers and every inequality is **tested again in rational arithmetic**,
 with rational lower bounds of the exponentials (``exact``). The bound ``rho`` reported
-as exact is thus free of rounding; the argument in this text has not been reviewed. Only the
-``kappa`` inside ``exact`` counts, and only if ``holds`` is true.
+as exact is thus free of rounding; the argument in this text has not been reviewed.
+Only the ``kappa`` inside ``exact`` counts, and only if ``holds`` is true.
 
 Usage::
 
