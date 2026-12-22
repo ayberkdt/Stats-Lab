@@ -149,8 +149,19 @@ package HaloKeeping.jl (H. Alshammari, December 2026) uses the same orbit. Its n
 | navigation 1 km and 1 cm/s | 0.312 | 0.302 | 1.03 |
 | all errors of the Gateway set | 0.732 | 0.712 | 1.03 |
 
-So none of its controllers lies below the floor, and the best one is 3 % above. (The first burn of that year is probably free, 1 of
-56, which would explain most of the 2 %; not verified.) Its own budget gives the desaturations 83 % of the squared burns, and
+So none of its controllers lies below the floor, and the best one is 3 % above. The shortened burn, flown here in the full
+equations with the Gateway set (240 ships, 56 turns, `benchmarks/station_keeping_shortened_flight.py`):
+
+| Rule | flown here | law | published there |
+|---|---:|---:|---:|
+| all of it | 0.844 +- 0.006 | 0.832 | 0.829 |
+| 0.8 of it | 0.739 +- 0.006 | | 0.732 (best tuned rule) |
+| shortened, cut computed beforehand | **0.700 +- 0.006** | 0.698 | |
+
+The law is taken for 56 burns that start at zero deviation, which lowers it by 1.8 % (all) and 2.1 % (shortened). The 99 % fuel falls from
+1.03 to 0.87. So the shortened burn saves 17 % against the full one and 5 % against a tuned constant share, without tuning. The package
+has errors of sunlight and insertion that are left out here; they are 0.1 % of its budget.
+Its own budget gives the desaturations 83 % of the squared burns, and
 moving the last push before the last pass saved 5.2 % there (0.804 to 0.762), against 6.3 % here.
 
 arXiv 2502.05013 gives the cost with one, two and three desaturations near perilune. If the squares of the fuels add and
