@@ -181,6 +181,24 @@
    "parameterize_manifold": {"kind": "function", "signature": "(function, equilibrium, *, stable, order=12, count=None, tolerance=1e-12)", "stability": "experimental"},
    "trace_curve": {"kind": "function", "signature": "(problem, start, *, direction=None, step=0.05, max_step=0.5, min_step=1e-08, max_points=200, tests=None, stop=None, accepted=None, scale=None, branch_points=True, tolerance=1e-11, max_iterations=12)", "stability": "experimental"}
   },
+  "uncertis.dynamics.geometric": {
+   "BirkhoffNormalForm": {"kind": "class", "signature": "(center, frequencies, coefficients, degree, _dual, _integrals)", "stability": "experimental"},
+   "HamiltonianSystem": {"kind": "class", "signature": "(hamiltonian, degrees)", "stability": "experimental"},
+   "PhaseTrajectory": {"kind": "class", "signature": "(times, coordinates, momenta, energies)", "stability": "experimental"},
+   "RigidBody": {"kind": "class", "signature": "(inertia)", "stability": "experimental"},
+   "RigidBodyTrajectory": {"kind": "class", "signature": "(times, attitudes, momenta, energies)", "stability": "experimental"},
+   "SYMPLECTIC_METHODS": {"kind": "constant", "stability": "experimental", "type": "dict"},
+   "VariationalIntegrator": {"kind": "class", "signature": "(lagrangian, dimension, step, *, rule='midpoint', constraints=None, force=None)", "stability": "experimental"},
+   "VariationalTrajectory": {"kind": "class", "signature": "(times, positions, momenta, multipliers=())", "stability": "experimental"},
+   "birkhoff_normal_form": {"kind": "function", "signature": "(system, center, *, degree=4, resonance_tolerance=1e-06)", "stability": "experimental"},
+   "integrate_gauss": {"kind": "function", "signature": "(rhs, initial, *, step, count, stages=3, start=0.0, every=1, tolerance=1e-15, max_iterations=100)", "stability": "experimental"},
+   "integrate_on_group": {"kind": "function", "signature": "(generator, initial, *, step, count, start=0.0, every=1)", "stability": "experimental"},
+   "integrate_symplectic": {"kind": "function", "signature": "(system, coordinates, momenta, *, step, count, method='suzuki4', every=1)", "stability": "experimental"},
+   "magnus_propagator": {"kind": "function", "signature": "(matrix, start, stop, *, steps, order=6)", "stability": "experimental"},
+   "modified_hamiltonian": {"kind": "function", "signature": "(system, *, step, method='verlet', order=4)", "stability": "experimental"},
+   "rotation_exponential": {"kind": "function", "signature": "(vector)", "stability": "experimental"},
+   "rotation_logarithm": {"kind": "function", "signature": "(rotation)", "stability": "experimental"}
+  },
   "uncertis.engineering.aerospace": {
    "AllanFit": {"kind": "class", "signature": "(sigma_v, sigma_u, sigma_v_error, sigma_u_error, converged, stop_reason, residual_rms)", "stability": "experimental"},
    "AllanResult": {"kind": "class", "signature": "(cluster_sizes, taus, variances, deviations, terms, samples, dt)", "stability": "experimental"},
@@ -7328,6 +7346,6 @@
    "source_inverse_problem": {"kind": "function", "signature": "(likelihood, graph, data, *, prior_mean, prior_sd, mean_model_id=None, data_transformation_id=None)", "stability": "provisional"}
   }
  },
- "public_names": 7241,
+ "public_names": 7257,
  "schema": 1
 }

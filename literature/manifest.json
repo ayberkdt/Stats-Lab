@@ -2451,6 +2451,21 @@
       "title": "Agreement between methods of measurement with multiple observations per individual",
       "year": 2007
     },
+    "REF-BLANES-ETAL-2009": {
+      "authors": "S. Blanes, F. Casas, J. A. Oteo, and J. Ros",
+      "bibliographic_check": {
+        "checked_at": "2026-12-23",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 10458,
+      "identifiers": {
+        "doi": "10.1016/j.physrep.2008.11.001"
+      },
+      "kind": "article",
+      "title": "The Magnus expansion and some of its applications",
+      "year": 2009
+    },
     "REF-BLANK-TARQUIN-2012": {
       "authors": "Leland Blank and Anthony Tarquin",
       "bibliographic_check": {
@@ -9135,6 +9150,21 @@
       "title": "The fundamental architecture of the DCC",
       "year": 2021
     },
+    "REF-HAIRER-LUBICH-WANNER-2006": {
+      "authors": "Ernst Hairer, Christian Lubich, and Gerhard Wanner",
+      "bibliographic_check": {
+        "checked_at": "2026-12-23",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 10464,
+      "identifiers": {
+        "doi": "10.1007/3-540-30666-8"
+      },
+      "kind": "book",
+      "title": "Geometric Numerical Integration: Structure-Preserving Algorithms for Ordinary Differential Equations",
+      "year": 2006
+    },
     "REF-HAIRER-NORSETT-WANNER-1993": {
       "authors": "Ernst Hairer, Syvert P. Nørsett, and Gerhard Wanner",
       "bibliographic_check": {
@@ -11367,6 +11397,21 @@
       "sha256": "a17c9794a21f7972c4b9428ed09f8e3a27fef9d2be8f770e2884c4ad0a7d3b07",
       "title": "Global Sensitivity Analysis of Stochastic Computer Models with Joint Metamodels",
       "year": 2009
+    },
+    "REF-ISERLES-ETAL-2000": {
+      "authors": "Arieh Iserles, Hans Z. Munthe-Kaas, Syvert P. Nørsett, and Antonella Zanna",
+      "bibliographic_check": {
+        "checked_at": "2026-12-23",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 10470,
+      "identifiers": {
+        "doi": "10.1017/S0962492900002154"
+      },
+      "kind": "article",
+      "title": "Lie-group methods",
+      "year": 2000
     },
     "REF-ISHIGAMI-HOMMA-1990": {
       "authors": "T. Ishigami and T. Homma",
@@ -15424,6 +15469,21 @@
       "open_access": "gold",
       "title": "Evaluating Kolmogorov's Distribution",
       "year": 2003
+    },
+    "REF-MARSDEN-WEST-2001": {
+      "authors": "J. E. Marsden and M. West",
+      "bibliographic_check": {
+        "checked_at": "2026-12-23",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 10476,
+      "identifiers": {
+        "doi": "10.1017/S096249290100006X"
+      },
+      "kind": "article",
+      "title": "Discrete mechanics and variational integrators",
+      "year": 2001
     },
     "REF-MARSHALL-OLKIN-1988": {
       "authors": "Albert W. Marshall and Ingram Olkin",
@@ -25323,6 +25383,21 @@
       "open_access": "closed",
       "title": "Unified equations for the slope, intercept, and standard errors of the best straight line",
       "year": 2004
+    },
+    "REF-YOSHIDA-1990": {
+      "authors": "Haruo Yoshida",
+      "bibliographic_check": {
+        "checked_at": "2026-12-23",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 10482,
+      "identifiers": {
+        "doi": "10.1016/0375-9601(90)90092-3"
+      },
+      "kind": "article",
+      "title": "Construction of higher order symplectic integrators",
+      "year": 1990
     },
     "REF-YOUNG-2016": {
       "authors": "Derek S. Young",

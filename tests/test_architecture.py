@@ -17,6 +17,7 @@ LAYER = {
     "uncertis.numerics.optimize": 1,
     "uncertis.uq.sampling": 1,
     "uncertis.dynamics": 1,
+    "uncertis.dynamics.geometric": 1,
     "uncertis.stats.probability": 1,
     "uncertis.stats.descriptive": 1,
     "uncertis.stats.distributions": 1,

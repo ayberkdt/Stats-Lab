@@ -63,6 +63,7 @@ DOCSTRING_SECTIONS = ("Main entry points:", "Assumptions:", "Common pitfalls:")
 PACKAGE_GUIDES: dict[str, str] = {
     "core": "foundations/probabilistic-modeling.md",
     "dynamics": "foundations/nonlinear-dynamics.md",
+    "dynamics.geometric": "foundations/geometric-integration.md",
     "engineering.aerospace": "foundations/aerospace-propulsion-uq.md",
     "engineering.cost": "foundations/cost-analysis.md",
     "engineering.reliability": "foundations/advanced-reliability.md",

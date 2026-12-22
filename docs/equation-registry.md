@@ -44787,3 +44787,91 @@ At a collinear point with `c = (1 - mu)/r1^3 + mu/r2^3` the planar oscillation h
 - Meaning: both families follow from the equations alone. The direction of the second branch is the z-axis; its sign selects the northern or southern family.
 - Code: `engineering.aerospace.ThreeBodyProblem.lyapunov_family`, `engineering.aerospace.ThreeBodyProblem.halo_family`.
 - Source: [REF-HOWELL-PERNICKA-1993], [REF-RICHARDSON-1980] (not consulted for this record). Checked by an integration with 20 digits that does not use the package.
+
+## Applied mathematics: geometric integration (ADR-0621)
+
+The methods of this section are standard. The sources are the usual references
+and were not consulted for these records; the formulas are derived in ADR-0621 or
+follow in a few lines from the statement, and every routine is checked against
+exact laws or closed forms.
+
+### EQ-GEO-SYM-001 — Symplectic compositions for separable Hamiltonians
+
+`q' = H_p`, `p' = -H_q` with `H = T(p) + V(q)`. The Verlet step is `S_h = exp(h V/2) exp(h T) exp(h V/2)`: half a kick `p - (h/2) V_q`, a drift `q + h T_p`, half a kick. `S_(w_1 h) ... S_(w_s h)` with `w_i = w_(s+1-i)`, `sum w_i = 1` and vanishing sums of the odd powers up to the order (plus mixed conditions from order six) has order 4, 6 or 8. From a symmetric method of the even order `r` three steps with `w_1 = 1/(2 - 2^(1/(r+1)))` give the order `r + 2`.
+
+- Domain: `H_p` independent of `q` and `H_q` of `p`, which is read from the recorded program; a constant step below the stability limit.
+- Meaning: a product of exact flows of `T` and `V`, hence symplectic; the energy error is bounded for a time that grows exponentially with `1/h` when `H` is analytic.
+- Code: `dynamics.geometric.integrate_symplectic`, `dynamics.geometric.HamiltonianSystem`, `dynamics.geometric.SYMPLECTIC_METHODS`.
+- Source: [REF-HAIRER-LUBICH-WANNER-2006], [REF-YOSHIDA-1990]. The tabulated weights of orders six and eight are checked numerically: the odd power sums vanish to rounding and the observed orders are 6 and 8.
+
+### EQ-GEO-SYM-002 — Gauss methods
+
+`Y_i = y + h sum_j a_ij f(t + c_j h, Y_j)`, `y+ = y + h sum_i b_i f(t + c_i h, Y_i)`, with the Gauss-Legendre nodes `c` for one, two or three stages. The coefficients satisfy `b_i a_ij + b_j a_ji = b_i b_j`.
+
+- Domain: any smooth equation; the fixed-point iteration for the stages needs `h` times the Lipschitz constant below about one.
+- Meaning: order `2 s`, symmetric, symplectic for every Hamiltonian, and exact for quadratic invariants, because of the condition on the coefficients.
+- Code: `dynamics.geometric.integrate_gauss`.
+- Source: [REF-HAIRER-LUBICH-WANNER-2006].
+
+### EQ-GEO-VAR-001 — Discrete Euler-Lagrange equations
+
+With `L_d(q_0, q_1) = h L((q_0 + q_1)/2, (q_1 - q_0)/h)` or the mean of `h L` at both ends, stationarity of `sum_k L_d(q_k, q_(k+1))` gives `D_2 L_d(q_(k-1), q_k) + D_1 L_d(q_k, q_(k+1)) = 0`. With `p_k = -D_1 L_d(q_k, q_(k+1))`, `p_(k+1) = D_2 L_d(q_k, q_(k+1))` this is a map `(q_k, p_k) -> (q_(k+1), p_(k+1))`.
+
+- Domain: `D_1 D_2 L_d` is regular, which holds for a regular mass matrix and a small step.
+- Meaning: the map is symplectic with the generating function `L_d`; a symmetry of `L_d` gives an exact invariant. Both rules have order two.
+- Code: `dynamics.geometric.VariationalIntegrator`.
+- Source: [REF-MARSDEN-WEST-2001].
+
+### EQ-GEO-VAR-002 — Constraints and forces in the discrete principle
+
+For `g(q) = 0` and a force `F`: `p_k + D_1 L_d(q_k, q_(k+1)) + (h/2) F_(k+1/2) = G(q_k)' l_k`, `g(q_(k+1)) = 0`, `p_(k+1) = D_2 L_d(q_k, q_(k+1)) + (h/2) F_(k+1/2)`, with `G = g_q` and `F` at the mid position and the difference velocity.
+
+- Domain: `G` has full rank on the motion; the initial position satisfies the constraint.
+- Meaning: the constraint holds at every grid point; `l_k` is the impulse of the constraint force. The velocity constraint is not imposed at the grid points.
+- Code: `dynamics.geometric.VariationalIntegrator`.
+- Source: [REF-MARSDEN-WEST-2001].
+
+### EQ-GEO-LIE-001 — Runge-Kutta methods on a matrix group
+
+For `Y' = A(t, Y) Y` with `Y = exp(W) Y_0`: `W' = A - [W, A]/2 + [W, [W, A]]/12 - ...`. A classical method for `W` with the brackets that order four needs: `k_1 = h A(Y_0)`, `k_2 = h A(exp(k_1/2) Y_0)`, `k_3 = h A(exp(k_2/2 - [k_1, k_2]/8) Y_0)`, `k_4 = h A(exp(k_3) Y_0)`, `Y_1 = exp((k_1 + 2 k_2 + 2 k_3 + k_4 - [k_1, k_4]/2)/6) Y_0`.
+
+- Domain: `A` in the Lie algebra of the group.
+- Meaning: every factor is an exponential, so the solution stays on the group to rounding.
+- Code: `dynamics.geometric.integrate_on_group`.
+- Source: [REF-ISERLES-ETAL-2000]. The observed order is 4.
+
+### EQ-GEO-LIE-002 — Rotations and the rigid body
+
+`exp([v]) = I + (sin a / a) [v] + ((1 - cos a)/a^2) [v]^2`, `a = |v|`; the inverse takes the axis from the antisymmetric part, and near half a turn from `(R + R')/2 = cos a I + (1 - cos a) n n'`. A rigid body has `R' = R [w]`, `m' = m x w + t`, `w_i = m_i/I_i` with the body momentum `m`. The flow of `m_i^2/(2 I_i)` alone is a rotation about axis `i` by the angle `h m_i/I_i`; the symmetric product over the axes 1, 2, 3, 2, 1 is the basic step.
+
+- Domain: principal axes; moments that satisfy the triangle inequality.
+- Meaning: each factor keeps `R m`, the momentum in space, and `|m|`, exactly; the energy error is bounded.
+- Code: `dynamics.geometric.rotation_exponential`, `dynamics.geometric.rotation_logarithm`, `dynamics.geometric.RigidBody`.
+- Source: [REF-HAIRER-LUBICH-WANNER-2006].
+
+### EQ-GEO-MAG-001 — Magnus integrators for linear equations
+
+`Y' = A(t) Y`, `Y(h) = exp(W) Y(0)`, `W = int A - (1/2) int int_(s<t) [A(s), A(t)] + ...`. Order four: `W = h (A_1 + A_2)/2 - (sqrt(3)/12) h^2 [A_1, A_2]` at the two Gauss nodes. Order six at three nodes with `a_1 = h A_2`, `a_2 = (sqrt(15)/3) h (A_3 - A_1)`, `a_3 = (10/3) h (A_3 - 2 A_2 + A_1)`: `C_1 = [a_1, a_2]`, `C_2 = -[a_1, 2 a_3 + C_1]/60`, `W = a_1 + a_3/12 + [-20 a_1 - a_3 + C_1, a_2 + C_2]/240`.
+
+- Domain: the series converges for `int |A| < pi` over a step.
+- Meaning: unitary, symplectic or volume-preserving propagators for equations with these structures, at the cost of two or three evaluations and one exponential.
+- Code: `dynamics.geometric.magnus_propagator`.
+- Source: [REF-BLANES-ETAL-2009]. The observed orders are 4 and 6.
+
+### EQ-GEO-BEA-001 — Modified Hamiltonian of a composition
+
+`exp(h L_H~) = S_h`, `L_F g = {g, F}`, `{f, g} = sum_i (f_(q_i) g_(p_i) - f_(p_i) g_(q_i))`. With the logarithm `log S_h = sum_w c_w w` in words `w` of the letters `T` and `V`: `H~ = sum_n (h^(n-1)/n) sum_(|w| = n) c_w {w_1, {w_2, ... {w_(n-1), w_n}}}`. For Verlet `H~ = H + h^2 ({T, {T, V}}/12 - {V, {V, T}}/24) + O(h^4)`.
+
+- Domain: a symmetric composition, for which only odd `n` occur; `H` has `n - 1` more derivatives than are evaluated.
+- Meaning: the method is the exact flow of `H~` up to the truncation. The sum over words with nested brackets is the map of Dynkin, which returns a Lie polynomial unchanged up to the factor `n`; the even number of brackets removes the sign of the correspondence between commutators and Poisson brackets.
+- Code: `dynamics.geometric.modified_hamiltonian`.
+- Source: [REF-HAIRER-LUBICH-WANNER-2006]. Checked with the closed form for the oscillator and by the order with which the modified energy is kept.
+
+### EQ-GEO-NF-001 — Birkhoff normal form
+
+At an equilibrium with the simple imaginary eigenvalues `+- i w_k` a canonical basis from the eigenvectors gives `H_2 = sum_k w_k (x_k^2 + y_k^2)/2 = sum_k i w_k xi_k eta_k`. For `n = 3, ..., N` the generator `G_n` with the coefficients `-h_(ab)/(i w . (b - a))` for the terms `xi^a eta^b`, `a != b`, of degree `n` removes them by `H <- exp({., G_n}) H`. What remains is `K(I) = H_0 + sum_k w_k I_k + ...`, `I_k = i xi_k eta_k = (x_k^2 + y_k^2)/2`. The integrals in the original coordinates are `exp(-{., G_3}) ... exp(-{., G_N}) I_k`.
+
+- Domain: no resonance `k . w = 0` with integer `k` of size at most `N` and a nonzero coefficient; `H` analytic at the equilibrium.
+- Meaning: `dK/dI` gives the frequencies as functions of the amplitude; the integrals vary by terms of degree `N + 1`.
+- Code: `dynamics.geometric.birkhoff_normal_form`, `dynamics.geometric.BirkhoffNormalForm`.
+- Source: [REF-HAIRER-LUBICH-WANNER-2006]. Checked with the pendulum (arithmetic-geometric mean) and with the closed quartic coefficients at the triangular points of the three-body problem, including the mass ratio 0.0109136677 at which the determinant of Arnold vanishes.

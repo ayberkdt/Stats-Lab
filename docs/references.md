@@ -10454,3 +10454,33 @@ aperiodic flows." *Physica D: Nonlinear Phenomena* 212(3-4), 271-304, 2005. DOI:
 Victor Szebehely. *Theory of Orbits: The Restricted Problem of Three Bodies*. Academic
 Press, 1967. DOI:
 [10.1016/B978-0-12-395732-0.X5001-6](https://doi.org/10.1016/B978-0-12-395732-0.X5001-6).
+
+## REF-BLANES-ETAL-2009
+
+S. Blanes, F. Casas, J. A. Oteo, and J. Ros. "The Magnus expansion and some of its
+applications." *Physics Reports* 470(5-6), 151-238, 2009. DOI:
+[10.1016/j.physrep.2008.11.001](https://doi.org/10.1016/j.physrep.2008.11.001).
+
+## REF-HAIRER-LUBICH-WANNER-2006
+
+Ernst Hairer, Christian Lubich, and Gerhard Wanner. *Geometric Numerical Integration:
+Structure-Preserving Algorithms for Ordinary Differential Equations*. 2nd edition.
+Springer, 2006. DOI: [10.1007/3-540-30666-8](https://doi.org/10.1007/3-540-30666-8).
+
+## REF-ISERLES-ETAL-2000
+
+Arieh Iserles, Hans Z. Munthe-Kaas, Syvert P. Nørsett, and Antonella Zanna. "Lie-group
+methods." *Acta Numerica* 9, 215-365, 2000. DOI:
+[10.1017/S0962492900002154](https://doi.org/10.1017/S0962492900002154).
+
+## REF-MARSDEN-WEST-2001
+
+J. E. Marsden and M. West. "Discrete mechanics and variational integrators." *Acta
+Numerica* 10, 357-514, 2001. DOI:
+[10.1017/S096249290100006X](https://doi.org/10.1017/S096249290100006X).
+
+## REF-YOSHIDA-1990
+
+Haruo Yoshida. "Construction of higher order symplectic integrators." *Physics Letters
+A* 150(5-7), 262-268, 1990. DOI:
+[10.1016/0375-9601(90)90092-3](https://doi.org/10.1016/0375-9601(90)90092-3).
