@@ -35,6 +35,7 @@ from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.numerics import AutodiffUnsupportedError, Dual
+from uncertis.numerics.autodiff.forward import _differentiation, _seeds
 from uncertis.numerics.optimize import central_gradient
 from uncertis.stats.distributions import Normal, Uniform
 from uncertis.uq.modeling import ProbabilisticModel
@@ -183,17 +184,17 @@ def _dual_value_and_gradient(
 
     """
     size = len(x)
-    values: dict[str, object] = {
-        name: Dual(value, tuple(1.0 if j == i else 0.0 for j in range(size)))
-        for i, (name, value) in enumerate(zip(model.inputs.names, x, strict=True))
-    }
+    seeds = _seeds(tuple(x))
+    order = seeds[0].order
+    values: dict[str, object] = dict(zip(model.inputs.names, seeds, strict=True))
     values.update(model.fixed)
-    outputs = model.model(values)  # type: ignore[arg-type]
+    with _differentiation(order):
+        outputs = model.model(values)  # type: ignore[arg-type]
     if not isinstance(outputs, Mapping) or quantity not in outputs:
         raise ValueError(f"model output is missing QoI {quantity!r}")
     output = outputs[quantity]
     if isinstance(output, Dual):
-        if output.order != 1 or len(output.tangent) != size:
+        if output.order != order or len(output.tangent) != size:
             raise AutodiffUnsupportedError("model returned a Dual of unexpected shape")
         value = float(output.value)
         gradient = tuple(float(t) for t in output.tangent)

@@ -76,7 +76,14 @@ from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.validation import require_finite_real
 from uncertis.numerics.autodiff._kink_policy import _STRICT_KINKS
-from uncertis.numerics.autodiff.forward import Dual, _first_order, _new, _point, _primal
+from uncertis.numerics.autodiff.forward import (
+    Dual,
+    _differentiation,
+    _directional_seeds,
+    _first_order,
+    _point,
+    _primal,
+)
 from uncertis.numerics.autodiff.reverse import (
     ReverseVariable,
     hessian_vector_product,
@@ -212,11 +219,12 @@ def jacobian_vector_product(
     vector = _point(direction, "direction")
     if len(vector) != len(point):
         raise ValueError("direction must have the same length as x")
-    seeds = tuple(_new(a, (v,), 1) for a, v in zip(point, vector, strict=True))
-    outputs = function(seeds)
+    seeds = _directional_seeds(point, [(v,) for v in vector])
+    with _differentiation(seeds[0].order):
+        outputs = function(seeds)
     if isinstance(outputs, str | bytes) or not isinstance(outputs, Sequence):
         raise TypeError("function must return a sequence")
-    pairs = [_first_order(item, 1) for item in outputs]
+    pairs = [_first_order(item, 1, seeds[0].order) for item in outputs]
     return DerivativeProduct(
         kind="jvp",
         method="forward mode, one dual tangent",

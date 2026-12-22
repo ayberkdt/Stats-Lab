@@ -24,6 +24,7 @@ from uncertis._scimeta import source as _source
 from uncertis.core._checks import positive_real as _require_positive
 from uncertis.core.validation import require_finite_real
 from uncertis.numerics import AutodiffUnsupportedError, Dual
+from uncertis.numerics.autodiff.forward import _differentiation, _seeds
 from uncertis.numerics.linalg import (
     Matrix,
     Vector,
@@ -477,17 +478,17 @@ def _dual_standard_gradient(
         )
     x = inputs.from_standard_normal(point)
     size = len(x)
-    values: dict[str, object] = {
-        name: Dual(value, tuple(1.0 if j == i else 0.0 for j in range(size)))
-        for i, (name, value) in enumerate(zip(inputs.names, x, strict=True))
-    }
+    seeds = _seeds(tuple(x))
+    order = seeds[0].order
+    values: dict[str, object] = dict(zip(inputs.names, seeds, strict=True))
     values.update(model.fixed)
-    outputs = model.model(values)  # type: ignore[arg-type]
+    with _differentiation(order):
+        outputs = model.model(values)  # type: ignore[arg-type]
     if not isinstance(outputs, Mapping) or limit_state.quantity not in outputs:
         raise ValueError(f"model output is missing QoI {limit_state.quantity!r}")
     output = outputs[limit_state.quantity]
     if isinstance(output, Dual):
-        if output.order != 1 or len(output.tangent) != size:
+        if output.order != order or len(output.tangent) != size:
             raise AutodiffUnsupportedError("model returned a Dual of unexpected shape")
         y = float(output.value)
         grad_x = tuple(float(t) for t in output.tangent)

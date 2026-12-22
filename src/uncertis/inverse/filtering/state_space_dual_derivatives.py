@@ -76,7 +76,7 @@ def _seeds(theta: Sequence[float], count: int) -> list[Dual]:
     if len(values) != count:
         raise ValueError(f"theta must have length {count}")
     return [
-        Dual(v, tuple(1.0 if j == i else 0.0 for j in range(count)))
+        Dual(v, tuple(1.0 if j == i else 0.0 for j in range(count)), order=1)
         for i, v in enumerate(values)
     ]
 

@@ -103,7 +103,11 @@ from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core._checks import positive_float as _positive
 from uncertis.core._dense import plain_dot as _dot
-from uncertis.numerics.autodiff.forward import AutodiffUnsupportedError, Dual
+from uncertis.numerics.autodiff.forward import (
+    AutodiffUnsupportedError,
+    _differentiation,
+    _seeds,
+)
 from uncertis.numerics.autodiff.reverse import vector_jacobian_product
 from uncertis.numerics.ode.adjoint import (
     StateCost,
@@ -535,16 +539,12 @@ def _reset_derivatives(
     """
     n, p = len(state), len(theta)
     width = 1 + n + p
-    seed_t = Dual(time, [1.0 if j == 0 else 0.0 for j in range(width)])
-    xs = [
-        Dual(state[i], [1.0 if j == 1 + i else 0.0 for j in range(width)])
-        for i in range(n)
-    ]
-    ths = [
-        Dual(theta[j], [1.0 if k == 1 + n + j else 0.0 for k in range(width)])
-        for j in range(p)
-    ]
-    output = reset(cast(float, seed_t), xs, ths)
+    seeds = _seeds((time, *state, *theta))
+    order = seeds[0].order
+    with _differentiation(order):
+        output = reset(
+            cast(float, seeds[0]), list(seeds[1 : 1 + n]), list(seeds[1 + n :])
+        )
     if len(output) != n:
         raise ValueError(f"reset(t, x, theta) has length {len(output)}, expected {n}")
     values: list[float] = []
@@ -552,7 +552,7 @@ def _reset_derivatives(
     r_x: Matrix = []
     r_theta: Matrix = []
     for item in output:
-        value, tangent = _split_dual(item, width, "reset(t, x, theta)")
+        value, tangent = _split_dual(item, width, order, "reset(t, x, theta)")
         values.append(value)
         r_t.append(tangent[0])
         r_x.append(tangent[1 : 1 + n])

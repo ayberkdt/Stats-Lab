@@ -12389,7 +12389,9 @@ continuous-time Markov chain).
 `f(a + b.eps) = f(a) + f'(a) b.eps` with `eps_i eps_j = 0`; for binary
 operations `(a + b eps)(c + d eps) = ac + (bc + ad) eps` and
 `(a + b eps)/(c + d eps) = a/c + (b - (a/c) d)/c eps`. Seeding `x_i + e_i eps`
-gives `f(x) + grad f(x) . eps` from one evaluation (vector-tangent mode).
+gives `f(x) + grad f(x) . eps` from one evaluation (vector-tangent mode). Every
+call has its own `eps`: a dual of an enclosing call is a constant for the inner
+one, so `x d/dy (x + y)` is `x` (ADR-0617).
 
 - Domain: functions composed of `+ - * / **` and elementary functions that
   are differentiable at the evaluation point; at kinks (`abs(0)`,

@@ -98,7 +98,7 @@ from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core._checks import positive_float as _positive
 from uncertis.core._dense import plain_dot as _dot
-from uncertis.numerics.autodiff.forward import Dual
+from uncertis.numerics.autodiff.forward import Dual, _differentiation, _seeds
 from uncertis.numerics.ode._shared import is_real as _is_real
 from uncertis.numerics.ode.fixed_step import (
     UnresolvedEventError as UnresolvedEventError,
@@ -501,22 +501,19 @@ class _Model:
             )
             return f, a, b
         width = n + p
-        xs = [
-            Dual(y[i], [1.0 if j == i else 0.0 for j in range(width)]) for i in range(n)
-        ]
-        ths = [
-            Dual(self.theta[j], [1.0 if k == n + j else 0.0 for k in range(width)])
-            for j in range(p)
-        ]
+        seeds = _seeds((*y, *self.theta))
         self.rhs_calls += 1
-        output = self.rhs(t, xs, ths)
+        with _differentiation(seeds[0].order):
+            output = self.rhs(t, list(seeds[:n]), list(seeds[n:]))
         if len(output) != n:
             raise ValueError(f"f(t, x, theta) has length {len(output)}, expected {n}")
         f = []
         a = []
         b = []
         for item in output:
-            value, tangent = _split_dual(item, width, "f(t, x, theta)")
+            value, tangent = _split_dual(
+                item, width, seeds[0].order, "f(t, x, theta)"
+            )
             f.append(value)
             a.append(tangent[:n])
             b.append(tangent[n:])
@@ -551,18 +548,13 @@ class _Model:
                 _vector(g_theta, p, "event_gradient dg/dtheta"),
             )
         width = 1 + n + p
-        seed_t = Dual(t, [1.0 if j == 0 else 0.0 for j in range(width)])
-        xs = [
-            Dual(y[i], [1.0 if j == 1 + i else 0.0 for j in range(width)])
-            for i in range(n)
-        ]
-        ths = [
-            Dual(self.theta[j], [1.0 if k == 1 + n + j else 0.0 for k in range(width)])
-            for j in range(p)
-        ]
-        value, tangent = _split_dual(
-            self.event(cast(float, seed_t), xs, ths), width, "event"
-        )
+        seeds = _seeds((t, *y, *self.theta))
+        order = seeds[0].order
+        with _differentiation(order):
+            output = self.event(
+                cast(float, seeds[0]), list(seeds[1 : 1 + n]), list(seeds[1 + n :])
+            )
+        value, tangent = _split_dual(output, width, order, "event")
         return value, tangent[0], tangent[1 : 1 + n], tangent[1 + n :]
 
     @_equation("EQ-NUM-ODE-005")
@@ -588,12 +580,15 @@ class _Model:
     relation="background",
     note="Locator read in the archived copy saved by hand.",
 )
-def _split_dual(item: object, width: int, name: str) -> tuple[float, list[float]]:
+def _split_dual(
+    item: object, width: int, order: int, name: str
+) -> tuple[float, list[float]]:
     """Read the value and the tangent of a first-order dual (or a constant).
 
     Args:
         item: Output of a forward-mode evaluation.
         width: Number of seeded directions.
+        order: Order of the seeds.
         name: Name used in the error message.
 
     Returns:
@@ -608,7 +603,7 @@ def _split_dual(item: object, width: int, name: str) -> tuple[float, list[float]
 
     """
     if isinstance(item, Dual):
-        if item.order != 1 or len(item.tangent) != width:
+        if item.order != order or len(item.tangent) != width:
             raise ValueError(f"{name} returned a dual of an unexpected shape")
         value = float(cast(float, item.value))
         tangent = [float(cast(float, entry)) for entry in item.tangent]

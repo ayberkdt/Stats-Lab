@@ -44,7 +44,13 @@ from typing import cast
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
-from uncertis.numerics.autodiff.forward import Dual, _first_order, _new, _point
+from uncertis.numerics.autodiff.forward import (
+    Dual,
+    _differentiation,
+    _directional_seeds,
+    _first_order,
+    _point,
+)
 from uncertis.numerics.autodiff.reverse import _second_order, _vector_outputs
 from uncertis.numerics.autodiff.sparse.coloring import (
     Coloring,
@@ -681,10 +687,14 @@ def sparse_jacobian(
     reverse_product: list[tuple[float, ...]] = []
     if plan.forward_directions:
         seeds = seed_matrix(plan.column_colors, plan.forward_directions)
-        inputs = tuple(_new(value, seeds[j], 1) for j, value in enumerate(point))
-        outputs = _sequence(function(inputs), rows)
+        inputs = _directional_seeds(point, seeds)
+        with _differentiation(inputs[0].order):
+            outputs = _sequence(function(inputs), rows)
         evaluations += 1
-        pairs = [_first_order(item, plan.forward_directions) for item in outputs]
+        pairs = [
+            _first_order(item, plan.forward_directions, inputs[0].order)
+            for item in outputs
+        ]
         values = tuple(value for value, _ in pairs)
         forward_product = [tangent for _, tangent in pairs]
     if plan.reverse_sweeps:
@@ -781,11 +791,12 @@ def _probe(
 
     """
     direction = _probe_direction(len(point))
-    inputs = tuple(_new(value, (direction[j],), 1) for j, value in enumerate(point))
-    outputs = _sequence(function(inputs), matrix.shape[0])
+    inputs = _directional_seeds(point, [(v,) for v in direction])
+    with _differentiation(inputs[0].order):
+        outputs = _sequence(function(inputs), matrix.shape[0])
     pointers, indices, data = matrix.indptr, matrix.indices, matrix.data
     for i, item in enumerate(outputs):
-        exact = _first_order(item, 1)[1][0]
+        exact = _first_order(item, 1, inputs[0].order)[1][0]
         terms = [
             data[k] * direction[indices[k]] for k in range(pointers[i], pointers[i + 1])
         ]
@@ -1082,10 +1093,11 @@ def sparse_hessian(
         coloring = acyclic_coloring(graph, order=order)
     width = max(coloring.count, 1)
     seeds = seed_matrix(coloring.colors, width)
-    inputs = tuple(_new(value, seeds[i], 1) for i, value in enumerate(point))
-    value, adjoints = _second_order(
-        cast("Callable[[tuple[object, ...]], float]", function), inputs, size
-    )
+    inputs = _directional_seeds(point, seeds)
+    with _differentiation(inputs[0].order):
+        value, adjoints = _second_order(
+            cast("Callable[[tuple[object, ...]], float]", function), inputs, size
+        )
     gradient: list[float] = []
     compressed: list[tuple[float, ...]] = []
     for adjoint in adjoints:

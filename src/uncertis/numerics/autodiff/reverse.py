@@ -77,7 +77,9 @@ from uncertis.numerics.autodiff.forward import (
     _atan2_slopes,
     _cos,
     _cosh,
+    _differentiation,
     _digamma,
+    _directional_seeds,
     _erf,
     _erfc,
     _exp,
@@ -89,7 +91,6 @@ from uncertis.numerics.autodiff.forward import (
     _log1p,
     _log2,
     _log10,
-    _new,
     _point,
     _primal,
     _real_pow,
@@ -2015,7 +2016,9 @@ def reverse_value_gradient_and_hessian(
     """
     point = _point(x)
     size = len(point)
-    value, adjoints = _second_order(function, _seeds(point), size)
+    inputs = _seeds(point)
+    with _differentiation(inputs[0].order):
+        value, adjoints = _second_order(function, inputs, size)
     zero_row = (0.0,) * size
     rows: list[tuple[float, ...]] = []
     grad: list[float] = []
@@ -2123,8 +2126,9 @@ def hessian_vector_product(
     vector = _point(direction, "direction")
     if len(vector) != len(point):
         raise ValueError("direction must have the same length as x")
-    inputs = [_new(value, (v,), 1) for value, v in zip(point, vector, strict=True)]
-    _, adjoints = _second_order(function, inputs, len(point))
+    inputs = _directional_seeds(point, [(v,) for v in vector])
+    with _differentiation(inputs[0].order):
+        _, adjoints = _second_order(function, inputs, len(point))
     return tuple(
         cast(float, adjoint.tangent[0]) if isinstance(adjoint, Dual) else 0.0
         for adjoint in adjoints

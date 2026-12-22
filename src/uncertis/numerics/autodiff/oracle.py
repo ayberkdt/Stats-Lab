@@ -37,6 +37,7 @@ from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import source as _source
 from uncertis.numerics.autodiff.forward import (
     AutodiffUnsupportedError,
+    _differentiation,
     _first_order,
     _seeds,
 )
@@ -188,7 +189,10 @@ class GradientEvaluator:
             if not math.isfinite(value):
                 return value, None
             return value, _input_adjoints(tape, index, len(x))
-        value, grad = _first_order(self._function(_seeds(x)), len(x))
+        seeds = _seeds(x)
+        with _differentiation(seeds[0].order):
+            output = self._function(seeds)
+        value, grad = _first_order(output, len(x), seeds[0].order)
         if not math.isfinite(value):
             return value, None
         return value, grad
