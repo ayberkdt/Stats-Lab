@@ -130,6 +130,13 @@ lost all 24 ships there, so its number is not tested; the fixed-gain linear filt
 | Same over 400 days | 0.851 | 0.848 +- 0.008 | 1.187 |
 | DE440 model, L2 halo, chance every 48 h | 1.012 | 1.012 +- 0.026 | 1.165 |
 
+| DE440 model, **9:2 near-Moon orbit**, Gateway errors, burn each apolune, seed 1 | 0.662 | 0.665 +- 0.017 | 0.778 +- 0.014 |
+| Same, seed 2 | 0.662 | 0.659 +- 0.015 | 0.805 +- 0.011 |
+
+The near-Moon orbit was built in the DE440 model by multiple shooting (65 turns, gaps below 1e-6 km, perilune 3202 to 3542 km). Its
+growth changes from turn to turn, 0.51 to 1.00 e-folds with mean 0.76; each turn uses its own cut. The prices of the pushes, 2.41, 3.99 and
+1.93, are those of the three-body orbit (2.41, 4.07, 1.93). A tuned share of 0.8 needed 0.699 and 0.711. The law for burning everything is 0.800.
+
 All in m/s a year, 24 to 40 ships for 56 turns (radio) or about a year (DE440), none lost. The law has no fitted constant.
 The targeter aims six crossings ahead; with four, part of the neutral motion enters the burn and the fuel rose by up to 8 %.
 
