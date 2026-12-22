@@ -81,7 +81,7 @@ class FORMSensitivityTests(unittest.TestCase):
         # exact for a linear limit state of normals.
         _, exact = linear_truth(r, mean, std)
         for got, want in zip(result.dprobability, exact, strict=True):
-            self.assertAlmostEqual(got, want, 7)
+            self.assertAlmostEqual(got / want, 1.0, places=7)
         self.assertAlmostEqual(result.probability, cdf(-beta), 12)
         self.assertAlmostEqual(math.fsum(a * a for a in result.alpha), 1.0, 12)
 

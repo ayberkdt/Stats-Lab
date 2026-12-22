@@ -107,8 +107,8 @@ class ProcessNoiseTests(unittest.TestCase):
         ss = attitude_state_space(model, initial_std=(1e-3, 1e-5))
         self.assertEqual(ss.transition_matrix, ((1.0, -0.1), (0.0, 1.0)))
         self.assertEqual(ss.observation_matrix, ((1.0, 0.0),))
-        self.assertAlmostEqual(ss.observation_covariance[0][0], 4e-8)
-        self.assertAlmostEqual(ss.initial_covariance[1][1], 1e-10)
+        self.assertAlmostEqual(ss.observation_covariance[0][0] / 4e-8, 1.0, places=12)
+        self.assertAlmostEqual(ss.initial_covariance[1][1] / 1e-10, 1.0, places=12)
 
 
 class SteadyStateClosedFormTests(unittest.TestCase):
