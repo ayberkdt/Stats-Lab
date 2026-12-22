@@ -115,7 +115,8 @@ No. Operations skip small burns, so the fair rival is the **best threshold**: bu
 | 3 | 0 | -1.3 % | **-7.3 %** | 0.1 % |
 | 5 | 0 | -0.2 % | **-2.9 %** | 0.0 % |
 
-"No threshold" means every burn that is allowed, that is all above `m`. In flight, near-Moon orbit: the threshold alone saves 5 %, the rule 11 % more than the best threshold (15 % against no threshold; 9 % with late pushes and the burn at 26 h). **The number to quote is that against the best threshold.**
+"No threshold" means every burn that is allowed, that is all above `m`. In flight, near-Moon orbit: the threshold alone saves 5 %, the rule 11 % more than the best threshold (15 % against no threshold; 9 % with late pushes and the burn at 26 h). In the DE440 model (Gateway errors, 120 ships, 55 turns, same noise): all burns 0.787, best threshold of each turn 0.746 +- 0.009, rule 0.657 +- 0.009 m/s a year, that is 12.0 % less than the best threshold.
+**The number to quote is that against the best threshold.** No other rule for the size of the burn can do much better in this model of one coordinate: the least fuel over all rules lies within 0.1 % of the rule if burns may have any size.
 
 ### Without a covariance
 
@@ -454,7 +455,7 @@ How far should the aim be shifted? The answer depends on the sign of the multipl
 | D.6 | Chances must lie within about one e-fold. On vertical orbits a study of October 2026 with chances three e-folds apart needs about 2.5 times the fuel of four chances a revolution, 1.7 times at equal information. | numerical, flown in the three-body and the DE440 model; the one published flight with four chances follows a dear path; the principle known | An example of what the law is good for | Strong |
 | D.7 | Before a planned gap of `k` chances the growth up to the next chance belongs into the rule; failures at random below 5 % change nothing. A published table of skipped burns follows from one formula. | numerical (12 gaps, 25 cases at random); formula derived; one published table; flown | Practical section | Neutral |
 | D.8 | The setting of the phase control follows from the allowed error, `N = (1.68 d e / sigma_p)^(2/3)`, and `sigma_p` from speed times push. | derived for large `N`; 0.86 to 1.09 of 12 flights, 0.5 to 1.24 of 12 others with a smallest burn; an estimate, not a bound | Replaces a tuned weight | Good |
-| D.9 | Against the best tuned threshold the rule saves 12 % on the near-Moon orbit (9 to 11 % flown), 7 to 10 % with a smallest burn of one to three spreads. It needs one growing part and nothing else held closely; vertical orbits break both. | numerical | The number for a fair comparison, and the condition of use | Strong |
+| D.9 | Against the best tuned threshold the rule saves 12 % on the near-Moon orbit (9 to 12 % flown, the last in the DE440 model), 7 to 10 % with a smallest burn of one to three spreads. It needs one growing part and nothing else held closely; vertical orbits break both. | numerical | The number for a fair comparison, and the condition of use | Strong |
 | D.10 | With a smallest burn either part, the growing one or the phase, may start a burn: 0 to 6 % more fuel, 26 to 45 % smaller largest time error at the same `N`. Same model and errors as AAS 26-789: 7 to 8 % less fuel than the present scheme with an exact aim, 22 % less than with its tolerance. | numerical, flown in the three-body problem; separate triggers are known (MERL) | Practical section or a paper of its own | Neutral |
 
 ## Search for counterexamples

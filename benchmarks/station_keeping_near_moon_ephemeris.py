@@ -21,9 +21,10 @@ after, and at the burn), execution 0.5 % (one sigma), 1 degree and 1.42 mm/s. Bu
 below 0.15 cm/s are not made. The burn is computed from the true state and the ship is
 then moved by the navigation error.
 
-Three rules fly on the same noise: ``zero`` burns all of the asked burn, ``shortened``
+Four rules fly on the same noise: ``zero`` burns all of the asked burn, ``shortened``
 burns ``|M| - t sigma`` with the cut computed beforehand from the prices of the errors,
-``partial`` burns 0.8 of it.
+``partial`` burns 0.8 of it, and ``threshold`` burns all of it if it is larger than the
+best threshold for the growth of the turn, from ``station_keeping_trigger.json``.
 
 Left out: errors of sunlight and of insertion, a navigation filter, and errors of the
 model of the forces.
@@ -67,7 +68,8 @@ TABLEAU, WEIGHTS = dop.A[:STAGES, :STAGES], dop.B
 NODES = dop.C[:STAGES]
 STEP = 0.25 / np.sqrt(MOON)
 LONGEST = 5 * 3600.0
-RULES = ("zero", "shortened", "partial")
+RULES = ("zero", "shortened", "partial", "threshold")
+TRIGGERS = Path(__file__).parent / "results" / "station_keeping_trigger.json"
 PART = 0.8
 PASSES = {3: 1, HORIZON: 4}  # passes of the targeter for each horizon
 SMALLEST = 0.15  # cm/s
@@ -341,6 +343,14 @@ def prices(sky: Sky, ref: dict, flown: int) -> dict:
 # The law -----------------------------------------------------------------------------
 
 
+def thresholds(x: np.ndarray) -> np.ndarray:
+    """Return the best threshold in units of ``sigma`` for ``x`` e-folds a turn."""
+    rows = json.loads(TRIGGERS.read_text(encoding="utf-8"))["trigger"]
+    rows = [r for r in rows if not r["smallest_over_spread"]]
+    known = np.log([r["growth"] for r in rows])
+    return np.interp(x, known, [r["best_trigger"] for r in rows])
+
+
 def law(price: dict, flown: int) -> dict:
     """Return the cuts in cm/s and the fuel of the one-line law in cm/s.
 
@@ -366,6 +376,7 @@ def law(price: dict, flown: int) -> dict:
         "a": a,
         "s2": s2,
         "cut": found[:, 1] * sigma,
+        "threshold": thresholds(x) * sigma,
         "least": found[:, 0] * sigma,
         "to_zero": (2 / np.pi) ** 0.5 * np.sqrt(s2[: flown - 1]),
     }
@@ -434,8 +445,8 @@ def target(sky: Sky, t: np.ndarray, z: np.ndarray, goals: dict) -> tuple:
 
 
 def fly(job: tuple) -> dict:
-    """Fly the ships of one seed, the three rules on the same noise."""
-    kernel, ref, cuts, seed, ships, flown = job
+    """Fly the ships of one seed, all rules on the same noise."""
+    kernel, ref, cuts, least, seed, ships, flown = job
     begun = time.time()
     sky = Sky(kernel, TURNS * PERIOD / DAY + 30, EPOCH)
     low, high = ref["low"], ref["high"]
@@ -449,7 +460,7 @@ def fly(job: tuple) -> dict:
     slopes = []
 
     def noise(size: float, width: int = 3) -> np.ndarray:
-        """Return the same normal numbers for the three rules."""
+        """Return the same normal numbers for all rules."""
         return np.tile(size * rng.standard_normal((ships, width)), (len(RULES), 1))
 
     for k in range(flown):
@@ -459,7 +470,9 @@ def fly(job: tuple) -> dict:
         slopes.append(slope * 1e3 / 1e5)
         size = np.linalg.norm(burn, axis=1) * 1e5
         short = np.maximum(size - cuts[k], 0) / np.maximum(size, 1e-30)
-        factor = np.choose(rule, [np.ones(count), short, np.full(count, PART)])
+        factor = np.choose(
+            rule, [np.ones(count), short, np.full(count, PART), size > least[k]]
+        )
         burn = burn * factor[:, None]
         burn[np.linalg.norm(burn, axis=1) < SMALLEST * 1e-5] = 0
         burn[~np.isfinite(burn)] = 0
@@ -577,7 +590,7 @@ def main() -> None:
     print(f"reference and law {time.time() - begun:.0f} s", flush=True)
     small = {"low": ref["low"], "high": high}
     jobs = [
-        (args.kernel, small, plan["cut"], seed, args.ships, flown)
+        (args.kernel, small, plan["cut"], plan["threshold"], seed, args.ships, flown)
         for seed in args.seeds
     ]
     with ProcessPoolExecutor(min(args.workers, len(jobs))) as pool:

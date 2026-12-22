@@ -9,8 +9,9 @@ periods alone; the stability index of the catalogue is a check.
 Every chance has one estimate with an error of 10 km and 10 cm/s (three sigma, each
 component: the high errors of Table 2 there). That they are independent from chance to
 chance is a reading of this file; the study says so only of the components. Burns have
-errors of 3 % (three sigma) and 0.03 cm/s. Sunlight, attitude errors and the ephemeris are left out;
-the study finds 27.98 m/s a year without the first two and 28.21 with them.
+errors of 3 % (three sigma) and 0.03 cm/s. Sunlight, attitude errors and the ephemeris
+are left out; the study finds 27.98 m/s a year without the first two and 28.21 with
+them.
 
 The one weight was taken from three (0.001, 0.1 and 10) on the orbit L2 1036 with two
 chances, where the first loses ships and the last needs 34 m/s a year.
