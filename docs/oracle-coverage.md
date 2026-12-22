@@ -132,13 +132,17 @@ Stored JSON files that are not registered as oracles:
 - `benchmarks/results/station_keeping_published_checks.json`: study record; no test uses it as an expected value.
 - `benchmarks/results/station_keeping_published_replay.json`: study record; no test uses it as an expected value.
 - `benchmarks/results/station_keeping_radio_year.json`: study record; no test uses it as an expected value.
+- `benchmarks/results/station_keeping_rule_checks.json`: study record; no test uses it as an expected value.
 - `benchmarks/results/station_keeping_shortened_flight.json`: study record; no test uses it as an expected value.
 - `benchmarks/results/station_keeping_smallest_burn.json`: study record; no test uses it as an expected value.
 - `benchmarks/results/station_keeping_smallest_burn_flight.json`: study record; no test uses it as an expected value.
+- `benchmarks/results/station_keeping_trigger.json`: study record; no test uses it as an expected value.
 - `benchmarks/results/station_keeping_true_filter.json`: study record; no test uses it as an expected value.
+- `benchmarks/results/station_keeping_two_burn_flight.json`: study record; no test uses it as an expected value.
 - `benchmarks/results/station_keeping_verified_orbit.json`: study record; no test uses it as an expected value.
 - `benchmarks/results/station_keeping_vertical.json`: study record; no test uses it as an expected value.
 - `benchmarks/results/station_keeping_vertical_ephemeris.json`: study record; no test uses it as an expected value.
+- `benchmarks/results/station_keeping_vertical_reason.json`: study record; no test uses it as an expected value.
 - `benchmarks/results/station_keeping_wait_a_turn.json`: study record; no test uses it as an expected value.
 - `benchmarks/results/station_keeping_without_covariance.json`: study record; no test uses it as an expected value.
 - `benchmarks/results/streaming_memory.json`: performance record; no test uses it as an expected value.

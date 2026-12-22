@@ -160,6 +160,9 @@ UNREGISTERED_DATA_FILES: dict[str, str] = {
     "benchmarks/results/station_keeping_phase_setting.json": (
         "study record; no test uses it as an expected value"
     ),
+    "benchmarks/results/station_keeping_rule_checks.json": (
+        "study record; no test uses it as an expected value"
+    ),
     "benchmarks/results/station_keeping_published_checks.json": (
         "study record; no test uses it as an expected value"
     ),
@@ -187,10 +190,19 @@ UNREGISTERED_DATA_FILES: dict[str, str] = {
     "benchmarks/results/station_keeping_smallest_burn_flight.json": (
         "study record; no test uses it as an expected value"
     ),
+    "benchmarks/results/station_keeping_trigger.json": (
+        "study record; no test uses it as an expected value"
+    ),
+    "benchmarks/results/station_keeping_two_burn_flight.json": (
+        "study record; no test uses it as an expected value"
+    ),
     "benchmarks/results/station_keeping_vertical.json": (
         "study record; no test uses it as an expected value"
     ),
     "benchmarks/results/station_keeping_vertical_ephemeris.json": (
+        "study record; no test uses it as an expected value"
+    ),
+    "benchmarks/results/station_keeping_vertical_reason.json": (
         "study record; no test uses it as an expected value"
     ),
     "benchmarks/results/station_keeping_wait_a_turn.json": (

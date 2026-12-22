@@ -100,3 +100,13 @@ def observed_sigma(asked: np.ndarray, made: np.ndarray, growth: float) -> float:
     asked, made = np.asarray(asked, float), np.asarray(made, float)
     change = asked[1:] - growth * (asked[:-1] - made[:-1])
     return float(np.sqrt(np.mean(change**2) / (growth**2 - 1)))
+
+
+def setting(allowed: float, sigma_p: float, burning: float = 1.0) -> float:
+    """Return the number of turns ``N`` for an allowed phase error (rms, same unit).
+
+    ``sigma_p`` is the unforeseen change of the period in a turn (rms), ``burning`` the
+    share of the turns that have a burn. Ask each turn for the change of the period
+    ``-(sqrt(2) / N) p - phi / N^2``; see ``station_keeping_phase_setting``.
+    """
+    return float((8**0.25 * burning * allowed / sigma_p) ** (2 / 3))

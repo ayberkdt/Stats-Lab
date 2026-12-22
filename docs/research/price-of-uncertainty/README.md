@@ -13,9 +13,11 @@ At each chance to correct, ask the usual targeter for its burn, then shorten it.
 2. `sigma_M` is the standard deviation of that number: the error of the orbit solution **and** all
    disturbances still to come, each carried to the burn. Without a covariance, take the root mean square
    `d` of the changes `M_now - lambda * (M_before + burn_before)`; then `sigma_M = d / sqrt(lambda^2 - 1)`.
+   **Do not take the covariance at the burn alone.** On the near-Moon orbit it gives 0.12 cm/s, with the disturbances to come it is 0.51. A cut from the smaller number keeps less than half of the gain (fuel +10.5 % over the least instead of +0.05 %; burning all +18.8 %).
 3. `lambda` is the growth of a deviation from one chance to the next, `x = ln(lambda)`.
 4. Burn `|M| - t * sigma_M` in the direction asked for; if that is negative, do not burn.
-   **`t = 1.307 - 0.824 sqrt(ln lambda)`**, which costs at most 0.07 % more than the best cut for `lambda` from 1.01 to 8.
+   **`t = 1.307 - 0.824 sqrt(ln lambda)`**, which costs at most 0.07 % more than the best cut for `lambda` from 1.01 to 8. It is negative from `lambda = 12.4` on; take zero then, burn all.
+   With that the excess is at most 0.51 % for every growth computed up to 50 (worst at 12.4, `benchmarks/station_keeping_trigger.py`).
 5. Mean fuel per chance: `C * sigma_M`, `C = 1.3069 * x * exp(0.2586 x + 0.0673 x^2)` (within 0.35 % for
    `x` from 0.02 to 2).
 
@@ -44,6 +46,7 @@ As functions (`benchmarks/station_keeping_rule.py`), for the Gateway orbit with 
 places(2.19)                       # 0.577: stop each burn 0.577 sigma before the target
 burn([1.8, 0.2, -0.9], 0.5, 2.19)  # asked 1.8, 0.2, -0.9 cm/s; made 1.51, 0, -0.61
 yearly_fuel(0.5, 2.19, 55.7)       # 36.4 cm/s a year
+setting(0.35, 0.0194, 0.75)        # 8.0: turns N that leave at most about 0.35 h of phase error
 ```
 
 ### Where the numbers come from
@@ -72,26 +75,47 @@ for growths from 1.1 to 4.5 that is as good there; some scripts still use it or 
 | burns to one side cost `r` times as much, `lambda > 0` | burn down to `R - d` on the cheap side, to `R/r - d` on the dear one, `d = 0.824 sqrt(ln lambda)`, times `sigma_M` |
 | the same or no thrust to one side at all, `lambda < 0` | skip every burn that points the wrong way and wait a turn (if `r >= abs(lambda)`) |
 | no thrust to one side at all, `lambda > 0` | stop each burn `z sigma_M` before the target; the loss a turn is about the normal tail beyond `z` |
-| the time of the passage must hold | add the sideways burn of the two numbers `phi` and `p` with `N = (1.68 e / sigma_p)^(2/3)`; burn 16 to 26 h after perilune |
+| the time of the passage must hold and no burn may be smaller than `m` | as in the next line, and burn also if the sideways part alone reaches `m` |
+| the time of the passage must hold | add the sideways burn of the two numbers `phi` and `p` with `N = (1.68 d e / sigma_p)^(2/3)`; burn 16 to 26 h after perilune |
 | chances more than an e-fold apart | add chances; no rule for the size makes up for it |
-| parts that do not grow must be held closely as well | a linear quadratic regulator with a low weight; the shortened burn does not add to it |
+| two growing parts, or parts that do not grow must be held closely as well | a linear quadratic regulator with a low weight; the shortened burn does not add to it |
 | a planned gap of `k` chances | before the gap use the growth up to the next chance, `lambda^(k + 1)` |
 | chances fail at random, more than one in twenty | use `ln(lambda) (1 + p)/(1 - p)` in the place of `ln(lambda)`; below that change nothing |
 | free choice of the place | the cheapest place depends on how old the data are, see the cutoff table |
 
 ### What the steps give together
 
-Near-Moon orbit, radio filter, one 8 h pass that ends at the burn, flown in the full three-body equations (24 ships, 56 turns, m/s a year):
+Near-Moon orbit, a true extended filter in every ship, one 8 h pass that ends at the burn, full three-body equations (30 ships a seed, 56 turns, m/s a year; `benchmarks/station_keeping_true_filter.py`):
 
-| Step added | flown | law |
+| Step added | flown, seeds 1 and 2 | law |
 |---|---:|---:|
-| burn at apolune, all of the asked burn | 0.447 +- 0.006 | |
-| shorten the burn | 0.372 +- 0.007 | 0.372 |
-| burn 26 h after perilune instead of at apolune | 0.332 +- 0.009 | 0.335 |
-| wheel desaturations 6 to 12 h after perilune instead of around it | 0.220 +- 0.005 | 0.219 |
+| burn at apolune, all of the asked burn | 0.438, 0.442 | |
+| burn all of it, but only above the best threshold (1.11 `sigma_M`) | 0.415, 0.423 | |
+| shorten the burn instead | 0.371, 0.377 | 0.372 |
+| burn 26 h after perilune instead of at apolune | 0.337, 0.339 | 0.335 |
+| wheel desaturations 6 to 12 h after perilune instead of around it | 0.226, 0.223 | 0.219 |
+| (the last line with the best threshold / with all of the burn) | 0.248 / 0.266 | |
 
-The first two steps cost nothing but software. The third needs the data at once (see the cutoff table), the fourth wheels that hold the
+Standard errors are 0.004 to 0.010. The first steps cost nothing but software. Burning at 26 h needs the data at once (see the cutoff table), the last step wheels that hold the
 momentum through perilune.
+
+### Is it only the trigger?
+
+No. Operations skip small burns, so the fair rival is the **best threshold**: burn everything above `b`, nothing below, `b` tuned for each case. Mean fuel in one growing coordinate, without random numbers (`benchmarks/station_keeping_trigger.py`);
+`m` is the smallest burn, `s` the spread of the asked burn after a full correction:
+
+| growth | `m / s` | best threshold against no threshold | **rule against best threshold** | rule against the least fuel |
+|---:|---:|---:|---:|---:|
+| 1.2 | 0 | -40 % | **-21 %** | 0.0 % |
+| 1.5 | 0 | -19 % | **-18 %** | 0.0 % |
+| 2.19 | 0 | -4.6 % | **-11.7 %** | 0.0 % |
+| 2.19 | 1 | 0 | **-8.5 %** | +0.1 % |
+| 2.19 | 2 | 0 | **-9.6 %** | +0.3 % |
+| 2.19 | 3 | 0 | **-6.6 %** | +3.1 % |
+| 3 | 0 | -1.3 % | **-7.3 %** | 0.1 % |
+| 5 | 0 | -0.2 % | **-2.9 %** | 0.0 % |
+
+"No threshold" means every burn that is allowed, that is all above `m`. In flight, near-Moon orbit: the threshold alone saves 5 %, the rule 11 % more than the best threshold (15 % against no threshold; 9 % with late pushes and the burn at 26 h). **The number to quote is that against the best threshold.**
 
 ### Without a covariance
 
@@ -168,8 +192,8 @@ the bad plan of that row 0.655 +- 0.016 (law 0.666), no ship lost.
 Beyond two e-folds no rule helps; only more chances do. If every fix is as good as before, more chances are always better. If the tracking effort is fixed, so that the error of one fix grows with the root of their number, the best distance is
 1.2 e-folds with the shortened burn (1.4 with all of it) and flat: 0.8 to 1.5 costs at most 5 % more. That about one characteristic time is best is **known** (Renault and Scheeres; Scheeres; Gustafson and Scheeres).
 
-*A published case where this matters* (`benchmarks/station_keeping_vertical.py`). Phung and Shimane (arXiv 2610.10803, October 2026) hold eight Earth-Moon vertical orbits, seven of them with two chances a revolution, 2.9 to 3.1 e-folds apart (L1 1011 with four), each with an independent error of 10 km and
-10 cm/s (three sigma). Flown here in the three-body equations with a linear quadratic regulator of one weight for all orbits; median fuel in m/s a year / median of the largest deviation:
+*A published case where this matters* (`benchmarks/station_keeping_vertical.py`). Phung and Shimane (arXiv 2610.10803, October 2026) hold eight Earth-Moon vertical orbits, seven of them with two chances a revolution, 2.9 to 3.1 e-folds apart (L1 1011 with four), each with an error of 10 km and
+10 cm/s (three sigma, its case of high errors; that they are independent from chance to chance is assumed here, the study says it only of the components). Flown here in the three-body equations with a linear quadratic regulator of one weight for all orbits; median fuel in m/s a year / median of the largest deviation:
 
 | orbit | published | flown, 2 | 4 | 8 | 4, same information | 8, same information |
 |---|---:|---:|---:|---:|---:|---:|
@@ -204,15 +228,20 @@ Beyond two e-folds no rule helps; only more chances do. If every fix is as good 
   the ships start on the reference). The shooting may move to a neighbour in the family: the heights are 1.02 to 1.18 times those of the three-body orbit. In this way L1 1011 too has a reference without fuel, for the 34 revolutions that were computed; the study asks for 5.5 years and
   keeps the turning points and the crossings of the path in boxes. Its price is therefore that of this path; whether a cheap path of 5.5 years exists inside the boxes was not tested here.
 - *Not claimed:* that tracking and crews allow a burn every 3 to 6 days, or that an error of 10 km and 10 cm/s is independent from fix to fix that often.
-- **Here the shortened burn does not help.** Such large errors also push the parts that do not grow, and these need burns too. With eight chances the rule lowers the part of the burns along the growing direction (5.96 against 6.92 m/s a year in one test, L1 1036), but the sum is
-  not lower than with the regulator alone (0 to 8 % higher). A regulator with a low weight came within 8 % of the law for the growing part (8.06 against 7.52). So the rule is for orbits on which only the growing part has to be held, such as with a crossing targeter on halo and near-Moon orbits.
+- **Here the shortened burn does not help, and the reasons are known** (`benchmarks/station_keeping_vertical_reason.py`, linear maps, so no question of nonlinearity):
+  1. With two chances a revolution the growth from one to the next is 18 to 23. There even the best cut saves less than 0.3 % (see the first section).
+  2. Seven of the eight orbits have **two** growing parts, multipliers a revolution 310 to 465 and 3.3 to 13.9. The rule is for one. If only the first is held, the ships are gone after three revolutions.
+  3. The eighth, L1 1113, has one growing part. There the rule does what it says: with eight chances the fuel for that part falls from 13.2 to 8.9 m/s a year, below the 11.4 of the regulator. But the parts that neither grow nor fall then walk at random, 20000 km (rms) after about 55 revolutions. Once a regulator holds them, its burns cost more than the cut saves.
+
+  So the rule needs: **one growing part, and nothing else that must be held closely**. Check the multipliers first. On the near-Moon orbit the multipliers are -2.19, -0.46 and four of size one: one growing part.
+  The parts of size one drift there too, but its errors are far smaller; no ship was lost in 400 turns with the phase held ("Holding the phase").
 
 ### When a burn is missed
 
 (`benchmarks/station_keeping_missed_burn.py`; one growing coordinate, **numerical** unless said otherwise)
 
 - **A planned gap.** Before `k` chances without a burn, burn down to `t sigma_M` with the growth up to the next chance, `t = 1.307 - 0.824 sqrt((k + 1) ln lambda)`, or to zero if that is negative; afterwards as usual. For growths of 1.2 to 3 and gaps of 1 to 3
-  the extra fuel of the gap is within 0.5 % of the least. Without the preparation the gap costs 9 to 27 % more. Extra fuel of one gap in `sigma_M`:
+  the extra fuel of the gap is within 1 % of the least over all rules, also those that change earlier or later burns (worst 0.95 % at a growth of 1.2; an independent program). Without the preparation the gap costs 9 to 29 % more. Extra fuel of one gap in `sigma_M`:
 
   | growth | 1 chance left out | 2 | 3 |
   |---:|---:|---:|---:|
@@ -232,16 +261,16 @@ Beyond two e-folds no rule helps; only more chances do. If every fix is as good 
   | 2 | 5.00 +- 0.18 / 4.96 | 4.14 +- 0.18 / 4.27 |
   | 3 | 14.8 +- 0.4 / 14.8 | 12.8 +- 0.4 / 12.8 |
 
-- **Chances that fail at random**, each with probability `p`, unknown beforehand. Up to `p = 0.05` leave the rule as it is: at most 0.3 % above the least for growths up to 5. For `p = 0.2` it is 2 % above; with `ln(lambda) (1 + p)/(1 - p)` in the place of `ln(lambda)` 0.03 %
+- **Chances that fail at random**, each with probability `p`, unknown beforehand. Up to `p = 0.05` leave the rule as it is: at most 0.31 % above the least for growths up to 5. For `p = 0.2` it is 1.7 % above at a growth of 2.19 and 2.7 % at 3; with `ln(lambda) (1 + p)/(1 - p)` in the place of `ln(lambda)` at most 0.1 %
   for growths up to 3. Fuel against no failures:
 
   | growth | `p = 0.02` | 0.05 | 0.1 | 0.2 |
   |---:|---:|---:|---:|---:|
   | 1.5 | 1.01 | 1.02 | 1.04 | 1.09 |
-  | 2.19 | 1.02 | 1.05 | 1.11 | 1.30 |
-  | 3 | 1.03 | 1.09 | 1.21 | 1.61 |
+  | 2.19 | 1.02 | 1.05 | 1.11 | 1.31 |
+  | 3 | 1.03 | 1.09 | 1.22 | 1.77 |
 
-  The mean fuel is finite only if `p lambda < 1` (**derived**: the deviation left after a failed chance has grown by `lambda`, and `j` failures in a row have the probability `p^j`).
+  (An earlier version had 1.61 for the last number: the grid ended too early for such rare large deviations. An independent program found it.) The mean fuel is finite only if `p lambda < 1` (**derived**: the deviation left after a failed chance has grown by `lambda`, and `j` failures in a row have the probability `p^j`).
 - *Known.* Shrivastava and Oguri (arXiv 2610.12906, October 2026, read in part) design feedback for missed thrust as a Markov jump system on the 9:2 orbit with guarantees and find that long outages matter more than frequent ones. The factor `lambda` a turn is the reason. A place of the burn before a gap was
   not found in two searches.
 
@@ -286,16 +315,18 @@ A sideways burn changes the energy in proportion to the speed, and the ship is s
 
 **How to choose `N`** (`benchmarks/station_keeping_phase_setting.py`). Let `sigma_p` be the change of the period in one turn that nobody foresaw (rms, hours) and `e` the phase error that is allowed (rms, hours):
 
-`N = (1.68 e / sigma_p)^(2/3)`, because the loop leaves the error `sigma_p N^(3/2) / 8^(1/4)`.
+`N = (1.68 d e / sigma_p)^(2/3)`, `d` the share of the turns that have a burn, because the loop leaves the error `sigma_p N^(3/2) / (8^(1/4) d)`.
 
 `sigma_p` needs no flight. A push changes the period in proportion to **its size times the speed at that moment**, so `sigma_p = kappa sqrt(sum (speed x push)^2)` with one constant `kappa` of the orbit; an error of the position enters in the same way.
 Here `sigma_p` is 0.018 to 0.020 h, nearly all of it from the pushes at perilune, where the ship is fastest. They are the dear ones for the phase as they are for the fuel.
 
-- *Status.* The formula is **derived** for large `N` and a burn in every turn (elementary: two integrators with a damping of 0.7). Against the 12 flights with the sideways part only in burning turns, nothing fitted: the predicted error is 0.86 to 1.09 times the flown one, for `N` from 5 to 20
+- *Status.* The formula is **derived** for large `N` (elementary: two integrators with a damping of 0.7; if only the share `d` of the turns corrects, damping and spring are both `d` times weaker). Against the 12 flights with the sideways part only in burning turns (`d` about 0.75), nothing fitted: with `d = 1` the predicted error is 0.86 to 1.09 times the flown one, for `N` from 5 to 20
   and all four places of the burn. A simulation of two coordinates also gives the extra fuel, 0.92 to 1.25 times the flown one.
 - *Half of `N`* cost 1.65 to 1.9 times the extra fuel in these flights and left a third of the error; so half of the error costs about 1.5 times the extra fuel.
 - *Later pushes help twice.* By the formula the pushes at 6, 9 and 12 h after perilune instead of around it leave 0.52 of `sigma_p`, hence half of the phase error at the same `N`; the fuel falls by 40 % (see the price list above). The phase part was not flown.
-- *Not for a large smallest burn.* If more than half of the turns pass without a burn, the error is several times larger; in flights with the errors of AAS 26-789 and a smallest burn of 3 cm/s it was.
+- *It is an estimate, not a bound.* If the idle turns are independent, the exact error is 0.65 to 1.21 times the formula for `N` from 4 to 20 and `d` from 0.35 to 1, and the ratio goes to one for large `N`. It fails if idle turns come in long runs (50 on, 50 off: 9 times
+  at `N = 4`, 3 times at `N = 10`) or if burns are left out just when the phase error is large: then there is no settled error at all. Both came from a search for counterexamples by a second model.
+- *With a smallest burn* many turns pass without a burn. In a simulation of two coordinates with `d` from 0.36 to 0.80 and `N` from 4 to 10 the error was 0.78 to 0.95 of the formula; without `d` it was up to 2.6 times as large as predicted.
 
 **What is known.** Davis, Khoury and Howell (NTRS 20200000733) and Davis et al. (NTRS 20220010495) hold the phase by aiming at a share `W` of the time error
 `H` turns ahead, find by trial that burns at apolune are dear and those at true anomalies of 160 degrees (26 h after perilune) and 200 degrees are good, that 160 degrees is best if the data end less than 20 h before the burn, and tune
@@ -321,6 +352,30 @@ agree for `W = 2/H`. For `H = 6.5` that is 0.31. *Limits of this remark:* it hol
 Standard errors are up to 0.011. `N` was chosen so that the phase errors come close (4 at 200 degrees, 5 at 26 h); the published numbers `W` and `H` were not retuned. The phase errors of a row are not equal: at 1 cm/s and in the second row the turned burn holds the phase a little looser, which is part of its saving. The largest phase error
 was 1.2 h with the turned burn and 0.7 h with the published rule. The place of the burn (26 h, data to the burn) saves more than the rule.
 
+**Against the newest published scheme** (`benchmarks/station_keeping_two_burn_flight.py`). Sanaga, Park, Girard and Howell (AAS 26-789, 2026) fly 192 ships for 400 turns with a smallest burn of 3 cm/s and report the total fuel and the mean over the ships of the largest time error at perilune.
+The same errors, turns and measures here, but in the three-body problem and without the error of insertion. m/s in 400 turns / minutes; no ship was lost:
+
+| | true anomaly 200 degrees | 160 degrees |
+|---|---:|---:|
+| published, present scheme | 8.72 / 51 | |
+| published, their two burns, sixth perilune | 8.59 / 20 | |
+| present scheme flown here, exact aim | 8.49 / 28 | 6.02 / 24 |
+| **present scheme flown here, with its tolerance** | **9.06 / 51** | |
+| turned burn, two numbers, `N = 6` | 6.83 / 67 | 5.22 / 50 |
+| the same, `N = 4` | 7.40 / 41 | 5.48 / 31 |
+| the same, `N = 3` | 8.05 / 30 | 5.80 / 23 |
+| **either part may start a burn**, `N = 8` | 6.74 / 67 | 5.12 / 61 |
+| the same, `N = 6` | 7.11 / 41 | 5.23 / 37 |
+| the same, `N = 4` | **7.87 / 22** | **5.53 / 19** |
+
+- *Either part may start a burn:* burn also if the sideways part alone reaches the smallest burn. For 0 to 6 % more fuel at the same `N` the largest time error falls by 26 to 45 %. So with a smallest burn use `a >= t sigma_M + 0.6 m` **or** `sideways part >= m`.
+- *The published time error is that of its tolerance.* The targeter there stops once the time at the seventh perilune is within 15 minutes of its aim, and the aim takes away 0.3 of the error; so nothing happens until the error is 15 / 0.3 = 50 minutes. With this, nothing tuned, the flight gives 51.3 minutes against 51.2 published, and 9.06 m/s
+  against 8.72 (+4 %); with an exact aim it was 28 minutes.
+- *In the same model:* against the present scheme with its tolerance the rule with `N = 6` needs 22 % less fuel and holds the time better (41 against 51 minutes). Against the exact aim, which is the fairer rival, `N = 4` needs 7 to 8 % less at a time error that is a fifth smaller.
+- *The formula for `N` here.* A loop with the same `sigma_p` and share of burning turns, idle turns at random, predicts the largest error in 400 turns: flown over predicted is 0.68 to 1.24 for the turned burn and 0.50 to 0.98 if either part may start a burn. So take `N` from the formula as a first value and fly it.
+- *Not claimed:* that it beats their two burns. The models differ and their scheme was not flown here.
+- *Known:* that the time may start a burn of its own. Shimane, Ho and Weiss (MERL TR2024-109 and TR2026-004) use separate triggers for the velocity and the time of perilune. A formula for the setting was not found in the parts read.
+
 ### When one side is dear
 
 The Webb telescope cannot push well toward the Sun: such a burn needs three times the size (Petersen, NTRS 20190028877, "200 % increase"). Its burns are
@@ -344,7 +399,7 @@ How far should the aim be shifted? The answer depends on the sign of the multipl
 - *Only one side possible* (**derived** for the size, **numerical** for the loss): stop every burn `z sigma_M` before the target. The fuel is `z (lambda - 1) sigma_M` a turn and
   the chance to lose the ship in a turn 0.7 to 1.4 times the normal tail beyond `z` (`z` from 3 to 5, growths 1.1 to 4; the fuel is within 6 %, for growths from 1.5 within 2.2 %). All noise
   still to come, carried back to now, has the standard deviation `sigma_M`: that is why the same number appears again.
-- *With a smallest burn as well* (`benchmarks/station_keeping_rule.py` as one function): for `r` up to 3 and `m` up to `s` within 3.2 % of the least fuel; beyond that not good enough to
+- *With a smallest burn as well* (`benchmarks/station_keeping_rule.py` as one function, checked in `benchmarks/station_keeping_rule_checks.py`): for `r` up to 3, `m` up to `s` and growths up to 4 within 2.8 % of the least fuel; beyond that not good enough to
   recommend it (12 % at `2.6 s`, 37 % for `r = 6`).
 - *Flown* on a halo orbit at the Sun-Earth L2 point in the full three-body equations with sunlight (`benchmarks/station_keeping_dear_side_flight.py`; 180 days, multiplier 1423, 200 ships, 98 burns
   21 days apart, nothing tuned). Areas of 105 to 163 square metres and the velocity and burn errors from Dichmann et al. 2014; **assumed:** 6200 kg, 2 km of position error, and an area that is unknown at the burn, uniform between its limits
@@ -398,6 +453,9 @@ How far should the aim be shifted? The answer depends on the sign of the multipl
 | D.5 | The phase is held by two numbers with one setting `N`, cheapest 16 to 26 h after perilune; three published schemes reproduced within 11 % (two rows of a fourth study missed by 21 to 23 %), 11 to 18 % saved at a similar phase error (up to twice as large in one row). | numerical, flown; places and scheme known before | Practical section | Strong |
 | D.6 | Chances must lie within about one e-fold. On vertical orbits a study of October 2026 with chances three e-folds apart needs about 2.5 times the fuel of four chances a revolution, 1.7 times at equal information. | numerical, flown in the three-body and the DE440 model; the one published flight with four chances follows a dear path; the principle known | An example of what the law is good for | Strong |
 | D.7 | Before a planned gap of `k` chances the growth up to the next chance belongs into the rule; failures at random below 5 % change nothing. A published table of skipped burns follows from one formula. | numerical (12 gaps, 25 cases at random); formula derived; one published table; flown | Practical section | Neutral |
+| D.8 | The setting of the phase control follows from the allowed error, `N = (1.68 d e / sigma_p)^(2/3)`, and `sigma_p` from speed times push. | derived for large `N`; 0.86 to 1.09 of 12 flights, 0.5 to 1.24 of 12 others with a smallest burn; an estimate, not a bound | Replaces a tuned weight | Good |
+| D.9 | Against the best tuned threshold the rule saves 12 % on the near-Moon orbit (9 to 11 % flown), 7 to 10 % with a smallest burn of one to three spreads. It needs one growing part and nothing else held closely; vertical orbits break both. | numerical | The number for a fair comparison, and the condition of use | Strong |
+| D.10 | With a smallest burn either part, the growing one or the phase, may start a burn: 0 to 6 % more fuel, 26 to 45 % smaller largest time error at the same `N`. Same model and errors as AAS 26-789: 7 to 8 % less fuel than the present scheme with an exact aim, 22 % less than with its tolerance. | numerical, flown in the three-body problem; separate triggers are known (MERL) | Practical section or a paper of its own | Neutral |
 
 ## Search for counterexamples
 
@@ -411,6 +469,9 @@ scenario trees, exact arithmetic for the exchange). This is a numerical attack, 
   `r = 2.2` a ban of dear burns costs 10 % more; so the condition is on the largest growth.
 - *One side, rule `1 - ln|lambda|`:* worst excess 0.23 %; at a growth of 8 it is 0.7 %.
 - *Smallest burn:* worst excess 1.94 % at `m = 2.6 s` and growths near 2.3. The limit on `m` is needed: 3.4 % at `3 s`, 5 % at `3.5 s`.
+- *A later round on the planned gap, the random misses and the setting of the phase* **refuted four numbers as first written**: "within 0.5 %" for the gap (0.95 %), "9 to 27 %" (29 %), "0.03 %" and "2 %" for `p = 0.2` (0.1 % and up to 2.7 %), and "the formula errs on the safe side" for the phase. The text above has the corrected ones.
+- *Does the flight leak the truth into the burn?* `tests/test_station_keeping_no_leak.py` moves the true ships after the last data: state estimate, burn and fuel stay the same to the last bit, while the same move of the estimate changes them. The forecast error comes from a filter along the reference and
+  never sees a flown state; it includes the disturbances to come. The median squared error of the filter over its covariance is 6.3 to 6.6 (6.35 expected). This is no line-by-line review by a person.
 
 ## Checks outside the linear model
 
@@ -604,7 +665,8 @@ tracking. On 120 random plans the line agrees with the full recursion within 0.1
 
 These came from probe scripts outside the repository; a reader cannot rerun them from here. They need a script before they go into a paper:
 
-- the radio flights with fixed gains in the first table of "Checks outside the linear model" (the flights with the true extended filter are stored);
+- the radio flights with fixed gains (0.447, 0.372, 0.332, 0.220) in the first table of "Checks outside the linear model" (the flights with the true extended filter are stored);
+- the last remark under "Against the newest published scheme" (flown over predicted largest time error);
 - the two studies marked "not reproduced", "Two more published costs", and the single tests 5.96 / 6.92 and 8.06 / 7.52 on L1 1036;
 
 A.1, the slope of A.3 and the 1.676 of even passes are stored in `station_keeping_coloured_noise.json`.
@@ -613,7 +675,7 @@ the plans of C.1b in `station_keeping_error_budget.json` under `chances`.
 
 ## Limits
 
-- One growing mode. Several modes and pointing limits that change along the orbit are not covered.
+- One growing mode, and it is the only part held closely (the vertical orbits show what happens otherwise). Several modes and pointing limits that change along the orbit are not covered.
 - Known forces cost fuel that the law does not count. The published budget of the Webb telescope is of this kind:
   its spread over 10.5 years (3.4 %) is half of what uncertainty alone would give (7 %). It is not a test of the law.
 - Missed chances (see also "When a burn is missed"): 10 % missed cost 4 % at a growth of 1.5, 11 % at 2.2, 15 % at 2.5. If the missed share times

@@ -17,8 +17,10 @@ to the line stands a simulation of the growing part and the phase as one coordin
 each,
 with the pushes in their true order; it also gives the extra fuel. Nothing is fitted.
 
-Not covered: a smallest burn that leaves many turns without a burn. The flights of
-``station_keeping_two_burn_flight`` (58 % of the turns idle) have larger errors.
+If only the share ``d`` of the turns has a burn, damping and spring are both ``d`` times
+weaker and the error is ``1 / d`` times larger, so ``N = (1.68 d e / sigma_p)^(2/3)``.
+``idle_turns`` tests this with a smallest burn in the simulation of two coordinates, and
+shows what it gives if the sideways part alone may start a burn (``either``).
 
 Usage::
 
@@ -36,15 +38,56 @@ from pathlib import Path
 import numpy as np
 from station_keeping_phase import cut_of_burn, jacobi
 from station_keeping_radio_year import FLOWN, TURNS_PER_YEAR, apolune, orbit, to
+from station_keeping_rule import setting
 from station_keeping_shortened_flight import forward
+from station_keeping_smallest_burn_flight import turned_burn
 
 FLIGHTS = Path(__file__).parent / "results" / "station_keeping_phase.json"
 SHIPS = 20000
 
 
-def setting(allowed: float, sigma_p: float) -> float:
-    """Return the number of turns ``N`` for an allowed phase error (rms, same unit)."""
-    return float((8**0.25 * allowed / sigma_p) ** (2 / 3))
+def idle_turns(smallest: float, turns_n: int, either: bool) -> dict:
+    """Return error and fuel of a turn with a smallest burn in cm/s.
+
+    The numbers are those of a burn 26 h after perilune with the errors of
+    ``station_keeping_two_burn_flight``: spread of the asked burn 1.08 cm/s after a full
+    correction, cut 0.32 cm/s, 0.00781 h a turn for 1 cm/s sideways.
+    """
+    spread, cut, response, early, late = 1.08, 0.32, 0.00781, 0.0151, 0.0028
+    grow, turns, warm = 2.189, 160, 60
+    rng = np.random.default_rng(3)
+    left, phase, period, fuel, square = np.zeros((5, SHIPS))
+    burning = 0.0
+    for turn in range(turns):
+        asked = grow * left + spread * rng.standard_normal(SHIPS)
+        size = np.abs(asked)
+        go, effect, _ = turned_burn(size, smallest, cut)
+        side = (2**0.5 / turns_n * period + phase / turns_n**2) / response
+        extra = either & ~go & (np.abs(side) >= smallest)
+        effect = np.where(extra, np.maximum(size - cut, 0), effect * go)
+        go = go | extra
+        side = side * go
+        fuel += np.maximum(np.hypot(effect, side), smallest) * go
+        left = np.sign(asked) * (size - effect)
+        burning += float(go.mean())
+        period += late * rng.standard_normal(SHIPS) - side * response
+        phase = phase + period
+        period = period + early * rng.standard_normal(SHIPS)
+        if turn >= warm:
+            square += phase**2
+    share = burning / turns
+    line = np.hypot(early, late) * turns_n**1.5 / 8**0.25
+    error = float(np.sqrt(square.mean() / (turns - warm)))
+    return {
+        "smallest_burn_cm_s": smallest,
+        "N": turns_n,
+        "phase_may_start_a_burn": either,
+        "share_of_turns_with_a_burn": share,
+        "phase_h": error,
+        "phase_over_line": error / line,
+        "phase_over_line_with_the_share": error / line * share,
+        "fuel_cm_s_a_turn": float(fuel.mean() / turns),
+    }
 
 
 def gradient(z: np.ndarray) -> np.ndarray:
@@ -184,6 +227,12 @@ def main() -> None:
         ],
     }
     out["burn_26_h_pushes_moved"] = moved
+    out["idle_turns"] = [
+        idle_turns(smallest, n, either)
+        for smallest in (0.01, 1.0, 2.0, 3.0)
+        for n in (4, 6, 10)
+        for either in (False, True)
+    ]
     print(json.dumps(out, indent=1))
     if args.output:
         text = json.dumps(out | {"rows": rows}, indent=1)

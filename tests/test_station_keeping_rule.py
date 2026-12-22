@@ -128,6 +128,20 @@ def test_the_error_is_recovered_from_the_asked_burns(grow: float) -> None:
     assert observed_sigma(asked, made, grow) == pytest.approx(sigma, rel=0.04)
 
 
+@pytest.mark.parametrize("allowed", [0.1, 0.4, 1.0])
+def test_the_setting_leaves_the_allowed_phase_error(allowed: float) -> None:
+    """The settled error of the loop in turns is within 1 % of the allowed one."""
+    from scipy.linalg import solve_discrete_lyapunov
+    from station_keeping_rule import setting
+
+    sigma = 0.0194
+    n = setting(allowed, sigma)
+    keep, pull = 1 - 2**0.5 / n, 1 / n**2
+    loop = np.array([[1 - pull, keep], [-pull, keep]])
+    settled = solve_discrete_lyapunov(loop, sigma**2 * np.ones((2, 2)))
+    assert np.sqrt(settled[0, 0]) == pytest.approx(allowed, rel=0.01)
+
+
 def test_values_outside_the_range_are_refused() -> None:
     """The functions refuse what was not tested."""
     from station_keeping_rule import burn

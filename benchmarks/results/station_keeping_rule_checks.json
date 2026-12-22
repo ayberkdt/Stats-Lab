@@ -1,0 +1,742 @@
+{
+ "worst_excess": {
+  "dear up to 1.0, smallest burn up to 0.0 s": 0.000510187728246958,
+  "dear up to 1.0, smallest burn up to 0.5 s": 0.003016259959971457,
+  "dear up to 1.0, smallest burn up to 1.0 s": 0.0032299247305711543,
+  "dear up to 1.0, smallest burn up to 2.0 s": 0.003301590268731669,
+  "dear up to 1.0, smallest burn up to 2.6 s": 0.01719523079389984,
+  "dear up to 3.0, smallest burn up to 0.0 s": 0.000510187728246958,
+  "dear up to 3.0, smallest burn up to 0.5 s": 0.004020584787332915,
+  "dear up to 3.0, smallest burn up to 1.0 s": 0.027462008715392727,
+  "dear up to 3.0, smallest burn up to 2.0 s": 0.097131107582759,
+  "dear up to 3.0, smallest burn up to 2.6 s": 0.12226236829051929,
+  "dear up to 6.0, smallest burn up to 0.0 s": 0.0009289256287392522,
+  "dear up to 6.0, smallest burn up to 0.5 s": 0.004441011910426118,
+  "dear up to 6.0, smallest burn up to 1.0 s": 0.05580978291033034,
+  "dear up to 6.0, smallest burn up to 2.0 s": 0.2878071296863265,
+  "dear up to 6.0, smallest burn up to 2.6 s": 0.3689460467057144
+ },
+ "growth_4_dear_3_smallest_1_least_with_half_the_step": 1.5068490809025685,
+ "rows": [
+  {
+   "growth": 1.3,
+   "dear": 1.0,
+   "smallest_over_s": 0.0,
+   "least_fuel": 0.4445461986790367,
+   "excess": 0.000136573768798387,
+   "law_over_least": 0.9983737034011312
+  },
+  {
+   "growth": 1.3,
+   "dear": 1.0,
+   "smallest_over_s": 0.5,
+   "least_fuel": 0.44571657307071927,
+   "excess": 0.00044708040419561
+  },
+  {
+   "growth": 1.3,
+   "dear": 1.0,
+   "smallest_over_s": 1.0,
+   "least_fuel": 0.45260139047251946,
+   "excess": 0.0007503205370362753
+  },
+  {
+   "growth": 1.3,
+   "dear": 1.0,
+   "smallest_over_s": 2.0,
+   "least_fuel": 0.48711117679331567,
+   "excess": 0.0008362102590693254
+  },
+  {
+   "growth": 1.3,
+   "dear": 1.0,
+   "smallest_over_s": 2.6,
+   "least_fuel": 0.5173345483497325,
+   "excess": 0.001011793204207967
+  },
+  {
+   "growth": 1.3,
+   "dear": 2.0,
+   "smallest_over_s": 0.0,
+   "least_fuel": 0.6033006147351614,
+   "excess": -8.574688328388813e-05,
+   "law_over_least": 0.9977251630378863
+  },
+  {
+   "growth": 1.3,
+   "dear": 2.0,
+   "smallest_over_s": 0.5,
+   "least_fuel": 0.6048286913703156,
+   "excess": 7.200621515179861e-05
+  },
+  {
+   "growth": 1.3,
+   "dear": 2.0,
+   "smallest_over_s": 1.0,
+   "least_fuel": 0.6139666506253441,
+   "excess": 0.00019143156315082344
+  },
+  {
+   "growth": 1.3,
+   "dear": 2.0,
+   "smallest_over_s": 2.0,
+   "least_fuel": 0.6599981034219389,
+   "excess": 0.00136718466490926
+  },
+  {
+   "growth": 1.3,
+   "dear": 2.0,
+   "smallest_over_s": 2.6,
+   "least_fuel": 0.7000323498271637,
+   "excess": 0.004154516824401933
+  },
+  {
+   "growth": 1.3,
+   "dear": 3.0,
+   "smallest_over_s": 0.0,
+   "least_fuel": 0.6958175914404012,
+   "excess": -0.00042879540057150223,
+   "law_over_least": 0.9968324087447871
+  },
+  {
+   "growth": 1.3,
+   "dear": 3.0,
+   "smallest_over_s": 0.5,
+   "least_fuel": 0.6974964161433134,
+   "excess": -0.0001589219672630815
+  },
+  {
+   "growth": 1.3,
+   "dear": 3.0,
+   "smallest_over_s": 1.0,
+   "least_fuel": 0.7076958064867678,
+   "excess": -3.392258460210851e-05
+  },
+  {
+   "growth": 1.3,
+   "dear": 3.0,
+   "smallest_over_s": 2.0,
+   "least_fuel": 0.7595686124545568,
+   "excess": 0.0023407273167896925
+  },
+  {
+   "growth": 1.3,
+   "dear": 3.0,
+   "smallest_over_s": 2.6,
+   "least_fuel": 0.8042667578889606,
+   "excess": 0.007433324025056365
+  },
+  {
+   "growth": 1.3,
+   "dear": 6.0,
+   "smallest_over_s": 0.0,
+   "least_fuel": 0.8437329062326862,
+   "excess": -0.0006580341816044832,
+   "law_over_least": 0.9948681320073369
+  },
+  {
+   "growth": 1.3,
+   "dear": 6.0,
+   "smallest_over_s": 0.5,
+   "least_fuel": 0.8455615519325732,
+   "excess": -0.00034243141015743994
+  },
+  {
+   "growth": 1.3,
+   "dear": 6.0,
+   "smallest_over_s": 1.0,
+   "least_fuel": 0.8569820434261528,
+   "excess": 0.00014968277217852766
+  },
+  {
+   "growth": 1.3,
+   "dear": 6.0,
+   "smallest_over_s": 2.0,
+   "least_fuel": 0.9166698789469401,
+   "excess": 0.0042970573447767
+  },
+  {
+   "growth": 1.3,
+   "dear": 6.0,
+   "smallest_over_s": 2.6,
+   "least_fuel": 0.9673156380942036,
+   "excess": 0.014885506101377954
+  },
+  {
+   "growth": 1.5,
+   "dear": 1.0,
+   "smallest_over_s": 0.0,
+   "least_fuel": 0.5335277487209487,
+   "excess": 0.0001495181829185288,
+   "law_over_least": 0.9975531595857812
+  },
+  {
+   "growth": 1.5,
+   "dear": 1.0,
+   "smallest_over_s": 0.5,
+   "least_fuel": 0.5360454660913856,
+   "excess": 0.0006057856865018252
+  },
+  {
+   "growth": 1.5,
+   "dear": 1.0,
+   "smallest_over_s": 1.0,
+   "least_fuel": 0.5506806103741446,
+   "excess": 0.0010774314311472466
+  },
+  {
+   "growth": 1.5,
+   "dear": 1.0,
+   "smallest_over_s": 2.0,
+   "least_fuel": 0.6204962304117699,
+   "excess": 0.0007741820294546731
+  },
+  {
+   "growth": 1.5,
+   "dear": 1.0,
+   "smallest_over_s": 2.6,
+   "least_fuel": 0.6779689435604332,
+   "excess": 0.004026110682036732
+  },
+  {
+   "growth": 1.5,
+   "dear": 2.0,
+   "smallest_over_s": 0.0,
+   "least_fuel": 0.7244895568865148,
+   "excess": -0.00011658938002989672,
+   "law_over_least": 0.9963125241755465
+  },
+  {
+   "growth": 1.5,
+   "dear": 2.0,
+   "smallest_over_s": 0.5,
+   "least_fuel": 0.7278013566670332,
+   "excess": 0.00018808684527638064
+  },
+  {
+   "growth": 1.5,
+   "dear": 2.0,
+   "smallest_over_s": 1.0,
+   "least_fuel": 0.7470222693361331,
+   "excess": 0.0006993384846940565
+  },
+  {
+   "growth": 1.5,
+   "dear": 2.0,
+   "smallest_over_s": 2.0,
+   "least_fuel": 0.8394922069695733,
+   "excess": 0.003581645316243387
+  },
+  {
+   "growth": 1.5,
+   "dear": 2.0,
+   "smallest_over_s": 2.6,
+   "least_fuel": 0.9150789555879388,
+   "excess": 0.011210786441639309
+  },
+  {
+   "growth": 1.5,
+   "dear": 3.0,
+   "smallest_over_s": 0.0,
+   "least_fuel": 0.8362643340182905,
+   "excess": -0.00021478103504002366,
+   "law_over_least": 0.9946195805235266
+  },
+  {
+   "growth": 1.5,
+   "dear": 3.0,
+   "smallest_over_s": 0.5,
+   "least_fuel": 0.8398384815874513,
+   "excess": 0.00028538751255791084
+  },
+  {
+   "growth": 1.5,
+   "dear": 3.0,
+   "smallest_over_s": 1.0,
+   "least_fuel": 0.8610928949415947,
+   "excess": 0.0004537477519106492
+  },
+  {
+   "growth": 1.5,
+   "dear": 3.0,
+   "smallest_over_s": 2.0,
+   "least_fuel": 0.9643486803205047,
+   "excess": 0.0063179807096733764
+  },
+  {
+   "growth": 1.5,
+   "dear": 3.0,
+   "smallest_over_s": 2.6,
+   "least_fuel": 1.0480085042977731,
+   "excess": 0.020695993454208583
+  },
+  {
+   "growth": 1.5,
+   "dear": 6.0,
+   "smallest_over_s": 0.0,
+   "least_fuel": 1.0158625908524987,
+   "excess": -0.00049351038428469,
+   "law_over_least": 0.9908743019667333
+  },
+  {
+   "growth": 1.5,
+   "dear": 6.0,
+   "smallest_over_s": 0.5,
+   "least_fuel": 1.0196834191960003,
+   "excess": -0.00025487381511413165
+  },
+  {
+   "growth": 1.5,
+   "dear": 6.0,
+   "smallest_over_s": 1.0,
+   "least_fuel": 1.0428497850673615,
+   "excess": 0.0009253835524647425
+  },
+  {
+   "growth": 1.5,
+   "dear": 6.0,
+   "smallest_over_s": 2.0,
+   "least_fuel": 1.1594096819532982,
+   "excess": 0.01595656075389673
+  },
+  {
+   "growth": 1.5,
+   "dear": 6.0,
+   "smallest_over_s": 2.6,
+   "least_fuel": 1.2527030209329584,
+   "excess": 0.04276544891646661
+  },
+  {
+   "growth": 2.189,
+   "dear": 1.0,
+   "smallest_over_s": 0.0,
+   "least_fuel": 0.6715759873023689,
+   "excess": 0.0004252108053375281,
+   "law_over_least": 0.9992510179661596
+  },
+  {
+   "growth": 2.189,
+   "dear": 1.0,
+   "smallest_over_s": 0.5,
+   "least_fuel": 0.6813345131876274,
+   "excess": 0.0015312578039630154
+  },
+  {
+   "growth": 2.189,
+   "dear": 1.0,
+   "smallest_over_s": 1.0,
+   "least_fuel": 0.7335730328448049,
+   "excess": 0.0013899357003535062
+  },
+  {
+   "growth": 2.189,
+   "dear": 1.0,
+   "smallest_over_s": 2.0,
+   "least_fuel": 0.9429082580732475,
+   "excess": 0.003101223967102218
+  },
+  {
+   "growth": 2.189,
+   "dear": 1.0,
+   "smallest_over_s": 2.6,
+   "least_fuel": 1.0877875097336922,
+   "excess": 0.01698145580621535
+  },
+  {
+   "growth": 2.189,
+   "dear": 2.0,
+   "smallest_over_s": 0.0,
+   "least_fuel": 0.9138248565613878,
+   "excess": 0.00021884329788934842,
+   "law_over_least": 0.9959589772929522
+  },
+  {
+   "growth": 2.189,
+   "dear": 2.0,
+   "smallest_over_s": 0.5,
+   "least_fuel": 0.9263055541231623,
+   "excess": 0.0014069425852945017
+  },
+  {
+   "growth": 2.189,
+   "dear": 2.0,
+   "smallest_over_s": 1.0,
+   "least_fuel": 0.9941483163886571,
+   "excess": 0.0021656854837623918
+  },
+  {
+   "growth": 2.189,
+   "dear": 2.0,
+   "smallest_over_s": 2.0,
+   "least_fuel": 1.2690598193605684,
+   "excess": 0.016468726897709285
+  },
+  {
+   "growth": 2.189,
+   "dear": 2.0,
+   "smallest_over_s": 2.6,
+   "least_fuel": 1.4593972840072054,
+   "excess": 0.04274967552373976
+  },
+  {
+   "growth": 2.189,
+   "dear": 3.0,
+   "smallest_over_s": 0.0,
+   "least_fuel": 1.0576777807558768,
+   "excess": 0.0002524062440805164,
+   "law_over_least": 0.9915711827131256
+  },
+  {
+   "growth": 2.189,
+   "dear": 3.0,
+   "smallest_over_s": 0.5,
+   "least_fuel": 1.071222265936094,
+   "excess": 0.0011223029528617534
+  },
+  {
+   "growth": 2.189,
+   "dear": 3.0,
+   "smallest_over_s": 1.0,
+   "least_fuel": 1.1445885314286732,
+   "excess": 0.003915806484088735
+  },
+  {
+   "growth": 2.189,
+   "dear": 3.0,
+   "smallest_over_s": 2.0,
+   "least_fuel": 1.4479579627434584,
+   "excess": 0.03656114990633941
+  },
+  {
+   "growth": 2.189,
+   "dear": 3.0,
+   "smallest_over_s": 2.6,
+   "least_fuel": 1.6586232505333687,
+   "excess": 0.0796614143837564
+  },
+  {
+   "growth": 2.189,
+   "dear": 6.0,
+   "smallest_over_s": 0.0,
+   "least_fuel": 1.2924467305611405,
+   "excess": 9.055742565355906e-05,
+   "law_over_least": 0.9820137727594875
+  },
+  {
+   "growth": 2.189,
+   "dear": 6.0,
+   "smallest_over_s": 0.5,
+   "least_fuel": 1.30643087917878,
+   "excess": 0.0006610295968487723
+  },
+  {
+   "growth": 2.189,
+   "dear": 6.0,
+   "smallest_over_s": 1.0,
+   "least_fuel": 1.3829165017784013,
+   "excess": 0.005978742162271011
+  },
+  {
+   "growth": 2.189,
+   "dear": 6.0,
+   "smallest_over_s": 2.0,
+   "least_fuel": 1.7166985406494863,
+   "excess": 0.08264479742932718
+  },
+  {
+   "growth": 2.189,
+   "dear": 6.0,
+   "smallest_over_s": 2.6,
+   "least_fuel": 1.9532642321784457,
+   "excess": 0.175779242626938
+  },
+  {
+   "growth": 2.6,
+   "dear": 1.0,
+   "smallest_over_s": 0.0,
+   "least_fuel": 0.70765657717543,
+   "excess": 0.000510187728246958,
+   "law_over_least": 1.0010405993986087
+  },
+  {
+   "growth": 2.6,
+   "dear": 1.0,
+   "smallest_over_s": 0.5,
+   "least_fuel": 0.7230099724035901,
+   "excess": 0.002182991409146462
+  },
+  {
+   "growth": 2.6,
+   "dear": 1.0,
+   "smallest_over_s": 1.0,
+   "least_fuel": 0.8026824616087402,
+   "excess": 0.0020025027743773016
+  },
+  {
+   "growth": 2.6,
+   "dear": 1.0,
+   "smallest_over_s": 2.0,
+   "least_fuel": 1.0956030367216887,
+   "excess": 0.003301590268731669
+  },
+  {
+   "growth": 2.6,
+   "dear": 1.0,
+   "smallest_over_s": 2.6,
+   "least_fuel": 1.2871062455938338,
+   "excess": 0.01719523079389984
+  },
+  {
+   "growth": 2.6,
+   "dear": 2.0,
+   "smallest_over_s": 0.0,
+   "least_fuel": 0.9637846170565394,
+   "excess": 0.0004457765073795361,
+   "law_over_least": 0.9968479217145451
+  },
+  {
+   "growth": 2.6,
+   "dear": 2.0,
+   "smallest_over_s": 0.5,
+   "least_fuel": 0.9836300626531311,
+   "excess": 0.0019397714221356388
+  },
+  {
+   "growth": 2.6,
+   "dear": 2.0,
+   "smallest_over_s": 1.0,
+   "least_fuel": 1.0864963675735608,
+   "excess": 0.0039519059702213255
+  },
+  {
+   "growth": 2.6,
+   "dear": 2.0,
+   "smallest_over_s": 2.0,
+   "least_fuel": 1.4708897778845587,
+   "excess": 0.024885526825192628
+  },
+  {
+   "growth": 2.6,
+   "dear": 2.0,
+   "smallest_over_s": 2.6,
+   "least_fuel": 1.7219057489185567,
+   "excess": 0.052601448762645386
+  },
+  {
+   "growth": 2.6,
+   "dear": 3.0,
+   "smallest_over_s": 0.0,
+   "least_fuel": 1.1168253530963732,
+   "excess": 0.0004590970908608938,
+   "law_over_least": 0.9912803421316155
+  },
+  {
+   "growth": 2.6,
+   "dear": 3.0,
+   "smallest_over_s": 0.5,
+   "least_fuel": 1.1380269612448637,
+   "excess": 0.001969744751661784
+  },
+  {
+   "growth": 2.6,
+   "dear": 3.0,
+   "smallest_over_s": 1.0,
+   "least_fuel": 1.2489425336735143,
+   "excess": 0.006883970381906357
+  },
+  {
+   "growth": 2.6,
+   "dear": 3.0,
+   "smallest_over_s": 2.0,
+   "least_fuel": 1.6727865345617337,
+   "excess": 0.0558707003183585
+  },
+  {
+   "growth": 2.6,
+   "dear": 3.0,
+   "smallest_over_s": 2.6,
+   "least_fuel": 1.951017264799939,
+   "excess": 0.10640113193738765
+  },
+  {
+   "growth": 2.6,
+   "dear": 6.0,
+   "smallest_over_s": 0.0,
+   "least_fuel": 1.3684516342425128,
+   "excess": 0.00043637277786601203,
+   "law_over_least": 0.9790508730558103
+  },
+  {
+   "growth": 2.6,
+   "dear": 6.0,
+   "smallest_over_s": 0.5,
+   "least_fuel": 1.3904113595781824,
+   "excess": 0.0013973690201882771
+  },
+  {
+   "growth": 2.6,
+   "dear": 6.0,
+   "smallest_over_s": 1.0,
+   "least_fuel": 1.5041037339048193,
+   "excess": 0.012581011544767096
+  },
+  {
+   "growth": 2.6,
+   "dear": 6.0,
+   "smallest_over_s": 2.0,
+   "least_fuel": 1.9687639241131722,
+   "excess": 0.13501052406469416
+  },
+  {
+   "growth": 2.6,
+   "dear": 6.0,
+   "smallest_over_s": 2.6,
+   "least_fuel": 2.2863925168891015,
+   "excess": 0.250517454193101
+  },
+  {
+   "growth": 4.0,
+   "dear": 1.0,
+   "smallest_over_s": 0.0,
+   "least_fuel": 0.7593095361870961,
+   "excess": 0.0002175254219218825,
+   "law_over_least": 1.0034752881841784
+  },
+  {
+   "growth": 4.0,
+   "dear": 1.0,
+   "smallest_over_s": 0.5,
+   "least_fuel": 0.8006916300248301,
+   "excess": 0.003016259959971457
+  },
+  {
+   "growth": 4.0,
+   "dear": 1.0,
+   "smallest_over_s": 1.0,
+   "least_fuel": 0.9826894179422041,
+   "excess": 0.0032299247305711543
+  },
+  {
+   "growth": 4.0,
+   "dear": 1.0,
+   "smallest_over_s": 2.0,
+   "least_fuel": 1.524989705533288,
+   "excess": 0.00028615276494070585
+  },
+  {
+   "growth": 4.0,
+   "dear": 1.0,
+   "smallest_over_s": 2.6,
+   "least_fuel": 1.8348982732215533,
+   "excess": 0.003097281043544342
+  },
+  {
+   "growth": 4.0,
+   "dear": 2.0,
+   "smallest_over_s": 0.0,
+   "least_fuel": 1.035798089994345,
+   "excess": 0.00040955942585685357,
+   "law_over_least": 0.9976658100497757
+  },
+  {
+   "growth": 4.0,
+   "dear": 2.0,
+   "smallest_over_s": 0.5,
+   "least_fuel": 1.0884776560035867,
+   "excess": 0.0035008473722615285
+  },
+  {
+   "growth": 4.0,
+   "dear": 2.0,
+   "smallest_over_s": 1.0,
+   "least_fuel": 1.3217769851021444,
+   "excess": 0.013807582643337257
+  },
+  {
+   "growth": 4.0,
+   "dear": 2.0,
+   "smallest_over_s": 2.0,
+   "least_fuel": 2.046670932609146,
+   "excess": 0.03668451610166934
+  },
+  {
+   "growth": 4.0,
+   "dear": 2.0,
+   "smallest_over_s": 2.6,
+   "least_fuel": 2.4663098707278035,
+   "excess": 0.04672280334887957
+  },
+  {
+   "growth": 4.0,
+   "dear": 3.0,
+   "smallest_over_s": 0.0,
+   "least_fuel": 1.2040289207942227,
+   "excess": 5.848729791657625e-05,
+   "law_over_least": 0.9889996466584757
+  },
+  {
+   "growth": 4.0,
+   "dear": 3.0,
+   "smallest_over_s": 0.5,
+   "least_fuel": 1.2589936933267558,
+   "excess": 0.004020584787332915
+  },
+  {
+   "growth": 4.0,
+   "dear": 3.0,
+   "smallest_over_s": 1.0,
+   "least_fuel": 1.5069657574640702,
+   "excess": 0.027462008715392727
+  },
+  {
+   "growth": 4.0,
+   "dear": 3.0,
+   "smallest_over_s": 2.0,
+   "least_fuel": 2.317425904657865,
+   "excess": 0.097131107582759
+  },
+  {
+   "growth": 4.0,
+   "dear": 3.0,
+   "smallest_over_s": 2.6,
+   "least_fuel": 2.796830091581201,
+   "excess": 0.12226236829051929
+  },
+  {
+   "growth": 4.0,
+   "dear": 6.0,
+   "smallest_over_s": 0.0,
+   "least_fuel": 1.4830413852411848,
+   "excess": 0.0009289256287392522,
+   "law_over_least": 0.9717011980259466
+  },
+  {
+   "growth": 4.0,
+   "dear": 6.0,
+   "smallest_over_s": 0.5,
+   "least_fuel": 1.5394248797009327,
+   "excess": 0.004441011910426118
+  },
+  {
+   "growth": 4.0,
+   "dear": 6.0,
+   "smallest_over_s": 1.0,
+   "least_fuel": 1.7847843816845983,
+   "excess": 0.05580978291033034
+  },
+  {
+   "growth": 4.0,
+   "dear": 6.0,
+   "smallest_over_s": 2.0,
+   "least_fuel": 2.6694901501509696,
+   "excess": 0.2878071296863265
+  },
+  {
+   "growth": 4.0,
+   "dear": 6.0,
+   "smallest_over_s": 2.6,
+   "least_fuel": 3.269314480597078,
+   "excess": 0.3689460467057144
+  }
+ ]
+}

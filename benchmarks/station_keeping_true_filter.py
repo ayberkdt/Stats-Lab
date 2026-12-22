@@ -8,9 +8,11 @@ estimate, not linearised. One pass of eight hours a turn goes to the station tha
 the estimated ship highest at the ship's own clock. One burn a turn is made a given
 number of hours after the estimated apolune, from the estimate alone. Desaturations are
 given at the ends of the hourly steps that begin 3 hours before perilune, at it and
-3 hours after, and at the start of the pass.
+3 hours after, and at the start of the pass. A job may move the three by some hours.
 
-Two rules: ``zero`` burns the whole asked burn, ``cov`` burns ``|M| - t sigma``. Here
+Three rules: ``zero`` burns the whole asked burn, ``trigger`` burns all of it if it is
+larger than ``TRIGGER`` times ``sigma``, the best such threshold for this growth from
+``station_keeping_trigger``, and ``cov`` burns ``|M| - t sigma``. Here
 ``sigma`` is the forecast error of the linear filter along the reference, the same for
 all ships, and ``t`` is the best cut of ``station_keeping_one_line``. The law is the
 least fuel that goes with ``sigma``.
@@ -61,13 +63,22 @@ from station_keeping_radio_year import (
 SHIPS = 30
 # Rule, step of the burn after apolune, first step of the pass, seed.
 JOBS = (
-    ("cov", 0, 149, 1),
-    ("cov", 0, 149, 2),
-    ("zero", 0, 149, 1),
-    ("cov", 104, 96, 1),
-    ("cov", 104, 96, 2),
-    ("cov", 104, 72, 1),
-    ("cov", 122, 90, 1),
+    # rule, step of the burn, start of the pass, seed, steps the pushes are moved
+    ("cov", 0, 149, 1, 0),
+    ("cov", 0, 149, 2, 0),
+    ("zero", 0, 149, 1, 0),
+    ("cov", 104, 96, 1, 0),
+    ("cov", 104, 96, 2, 0),
+    ("cov", 104, 72, 1, 0),
+    ("cov", 122, 90, 1, 0),
+    ("cov", 0, 149, 1, 9),
+    ("cov", 104, 96, 1, 9),
+    ("cov", 104, 96, 2, 9),
+    ("zero", 104, 96, 1, 9),
+    ("zero", 0, 149, 2, 0),
+    ("trigger", 0, 149, 1, 0),
+    ("trigger", 0, 149, 2, 0),
+    ("trigger", 104, 96, 1, 9),
 )
 EARTH_RADIUS = 6378.0  # km
 LEAN = 0.4091  # lean of the axis of the Earth
@@ -80,6 +91,7 @@ DESATURATION = 3.33e-3 / 3**0.5  # m/s per axis
 EXECUTION = 0.47e-3 / 3**0.5  # m/s per axis
 SHARE = 0.005  # error of a burn relative to its size
 SMALLEST = 0.03  # cm/s
+TRIGGER = 1.11  # sigma
 SLOPE_STEP = 1e-7
 
 
@@ -192,15 +204,16 @@ def forecast(bst: int, start: int, when: tuple[int, ...]) -> tuple:
     return np.array(out), price
 
 
-def fly(job: tuple[str, int, int, int, int, int]) -> dict:
+def fly(job: tuple[str, int, int, int, int, int, int]) -> dict:
     """Fly all ships of one job and return its numbers."""
-    rule, bst, start, seed, ships, turns = job
+    rule, bst, start, seed, moved, ships, turns = job
     o = orbit()
     n, mu, speed, length = o["n"], o["mu"], o["speed"], o["length"]
     cm_s, dt = o["cm_s"], o["dt"]
     unit = o["day"] * 86400  # seconds in the unit of time
     peri = o["perilune"]
-    when = (peri - 3, peri, peri + 3, (start - 1) % n)
+    pushes = tuple(peri + moved + h for h in (-3, 0, 3))
+    when = (*pushes, (start - 1) % n)
     desaturation, execution = DESATURATION / speed, EXECUTION / speed
     sigma, price = forecast(bst, start, when)
     factor, cut = best_cut(np.log(abs(o["grow"])))
@@ -248,6 +261,8 @@ def fly(job: tuple[str, int, int, int, int, int]) -> dict:
                 speed_errors.append(np.sqrt(np.nanmean(square)) * cm_s)
                 band = cut * sigma[r] * (rule != "zero")
                 size = np.maximum(abs(deviation) - band, 0)
+                if rule == "trigger":
+                    size = abs(deviation) * (abs(deviation) > TRIGGER * sigma[r])
                 burn = -np.sign(deviation) * size
                 made = np.isfinite(burn) & (abs(burn) * cm_s > SMALLEST)
                 burn = np.where(made, burn, 0.0)
@@ -358,6 +373,7 @@ def fly(job: tuple[str, int, int, int, int, int]) -> dict:
         "rule": rule,
         "burn_step_after_apolune": bst,
         "pass_start_step": start,
+        "pushes_moved_steps": moved,
         "seed": seed,
         "ships": ships,
         "burn_hours_after_perilune": float((bst - peri) % n * hours),

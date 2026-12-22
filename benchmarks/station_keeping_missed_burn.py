@@ -8,7 +8,7 @@ asked burn follows ``a' = growth (a - u) + sqrt(growth^2 - 1) Z``.
   the usual place ``t = 1.307 - 0.824 sqrt(ln growth)`` and of the same formula with
   ``ln(growth) (1 + p) / (1 - p)``. The factor is ``E N^2 / E N`` for the number ``N``
   of turns from one working chance to the next. The mean fuel is finite only for
-  ``p growth < 1``.
+  ``p growth < 1``; other cases are stored as ``null``.
 * ``gap``: ``k`` chances in a row are left out once. The extra fuel against no gap, for
   the usual places, for the places with the growth up to the next chance before the gap,
   and the least. A burn after the gap is shortened as usual.
@@ -57,7 +57,11 @@ def place(x: float) -> float:
 
 
 class Line:
-    """The coordinate on a grid, fine near zero and geometric outside."""
+    """The coordinate on a grid, fine near zero and geometric outside.
+
+    Beyond the grid the cost to go is a straight line. Its slope is one if the next
+    chance works, and ``(1 - p) / (1 - p growth)`` if each fails with probability ``p``.
+    """
 
     def __init__(self, growth: float) -> None:
         """Build the grid and the chances to move from cell to cell in one turn."""
@@ -65,9 +69,22 @@ class Line:
         self.c = np.r_[-half[:0:-1], half]
         self.zero = len(half) - 1
         edges = (self.c[1:] + self.c[:-1]) / 2
-        below = norm.cdf((edges - growth * self.c[:, None]) / np.sqrt(growth**2 - 1))
+        s = np.sqrt(growth**2 - 1)
+        below = norm.cdf((edges - growth * self.c[:, None]) / s)
         n = len(self.c)
+        self.growth = growth
+        # The mean distance beyond either end after one turn.
+        far = (growth * np.abs(self.c)[:, None] * [1, -1] - half[-1]) / s
+        self.beyond = s * (norm.pdf(far) + far * norm.cdf(far)).sum(1)
         self.move = np.diff(np.c_[np.zeros(n), below, np.ones(n)], axis=1)
+
+    def turn(self, v: np.ndarray, slope: float = 1.0) -> np.ndarray:
+        """Return the mean of ``v`` after one turn, ``slope`` is that at the ends."""
+        return self.move @ v + slope * self.beyond
+
+    def slope(self, p: float) -> float:
+        """Return the slope of the cost to go far out."""
+        return (1 - p) / (1 - p * self.growth)
 
     def least(self, after: np.ndarray, limit: float = 4.0) -> tuple:
         """Return the least of burn plus ``after`` and the place that reaches it."""
@@ -93,7 +110,9 @@ class Line:
         a[:n, :n] = np.eye(n) - (1 - p) * move - p * self.move
         a[:n, n] = 1
         a[n, self.zero] = 1
-        found = np.linalg.solve(a, np.r_[(1 - p) * fuel, 0])
+        # The rest after a burn is small, so only failed chances lead beyond the grid.
+        known = (1 - p) * fuel + p * self.slope(p) * self.beyond
+        found = np.linalg.solve(a, np.r_[known, 0])
         return float(found[-1]), found[:-1]
 
 
@@ -102,7 +121,7 @@ def least_mean(line: Line, p: float) -> tuple[float, float, np.ndarray]:
     v = np.abs(line.c)
     near = v < 8
     for _ in range(20000):
-        w = line.move @ v
+        w = line.turn(v, line.slope(p))
         w = (w + w[::-1]) / 2
         best, t = line.least(w)
         new = (1 - p) * best + p * w
@@ -119,6 +138,10 @@ def random_misses(growth: float) -> list[dict]:
     """Return the least fuel and the excess of both places for each ``p``."""
     line, x, out = Line(growth), np.log(growth), []
     for p in CHANCES:
+        if p * growth >= 1:
+            keys = ("least", "price", "best_place", "usual_excess", "wide_excess")
+            out.append({"growth": growth, "missed": p} | dict.fromkeys(keys))
+            continue
         g, t, _ = least_mean(line, p)
         usual, wide = place(x), place(x * (1 + p) / (1 - p))
         out.append(
@@ -152,8 +175,8 @@ def gap(growth: float, k: int) -> dict:
     )[0]
 
     def skip(v: np.ndarray) -> np.ndarray:
-        for _ in range(k + 1):
-            v = line.move @ v
+        for j in range(k + 1):
+            v = line.turn(v, growth**j)
         return v
 
     def with_place(t: float) -> float:

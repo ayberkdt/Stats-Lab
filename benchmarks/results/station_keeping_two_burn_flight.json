@@ -1,0 +1,174 @@
+{
+ "ships": 192,
+ "turns": 400,
+ "published_fuel_m_s_and_largest_time_error_min": {
+  "present scheme, 200 degrees": [
+   8.72,
+   51.22
+  ],
+  "two burns, 200 degrees, sixth perilune": [
+   8.59,
+   19.87
+  ],
+  "two burns, 200 degrees, seventh perilune": [
+   8.77,
+   22.12
+  ],
+  "two burns, 200 degrees, fifth perilune, 2 minutes": [
+   9.64,
+   10.42
+  ]
+ },
+ "cases": [
+  {
+   "hours_after_perilune": 131.1,
+   "rule": "study",
+   "phase_control": 0.3,
+   "fuel_m_s": 8.48586181432073,
+   "standard_error": 0.03493439556560288,
+   "largest_time_error_min": 28.15350554892861,
+   "turns_without_burn": 0.5341276041666667,
+   "lost": 0
+  },
+  {
+   "hours_after_perilune": 131.1,
+   "rule": "turned",
+   "phase_control": 6.0,
+   "fuel_m_s": 6.826620715376457,
+   "standard_error": 0.029042112405056112,
+   "largest_time_error_min": 66.57468694127637,
+   "turns_without_burn": 0.5834895833333333,
+   "lost": 0
+  },
+  {
+   "hours_after_perilune": 131.1,
+   "rule": "turned",
+   "phase_control": 4.0,
+   "fuel_m_s": 7.3998362476863875,
+   "standard_error": 0.032647180615029456,
+   "largest_time_error_min": 41.12830159907156,
+   "turns_without_burn": 0.5820052083333334,
+   "lost": 0
+  },
+  {
+   "hours_after_perilune": 131.1,
+   "rule": "turned",
+   "phase_control": 3.0,
+   "fuel_m_s": 8.05339782996473,
+   "standard_error": 0.03519865147851406,
+   "largest_time_error_min": 30.15745507314703,
+   "turns_without_burn": 0.5802604166666666,
+   "lost": 0
+  },
+  {
+   "hours_after_perilune": 26.4,
+   "rule": "study",
+   "phase_control": 0.3,
+   "fuel_m_s": 6.02431365231503,
+   "standard_error": 0.020062763291490184,
+   "largest_time_error_min": 24.240868845961767,
+   "turns_without_burn": 0.6541145833333334,
+   "lost": 0
+  },
+  {
+   "hours_after_perilune": 26.4,
+   "rule": "turned",
+   "phase_control": 6.0,
+   "fuel_m_s": 5.223210335297908,
+   "standard_error": 0.016392873731883126,
+   "largest_time_error_min": 49.97003018569254,
+   "turns_without_burn": 0.6304817708333333,
+   "lost": 0
+  },
+  {
+   "hours_after_perilune": 26.4,
+   "rule": "turned",
+   "phase_control": 4.0,
+   "fuel_m_s": 5.47813759960012,
+   "standard_error": 0.01724315697260289,
+   "largest_time_error_min": 31.282358373266888,
+   "turns_without_burn": 0.6299479166666667,
+   "lost": 0
+  },
+  {
+   "hours_after_perilune": 26.4,
+   "rule": "turned",
+   "phase_control": 3.0,
+   "fuel_m_s": 5.801549500436312,
+   "standard_error": 0.01957968426671028,
+   "largest_time_error_min": 22.707033208312208,
+   "turns_without_burn": 0.6311979166666667,
+   "lost": 0
+  },
+  {
+   "hours_after_perilune": 131.1,
+   "rule": "either",
+   "phase_control": 8.0,
+   "fuel_m_s": 6.744092747809803,
+   "standard_error": 0.02995450986624656,
+   "largest_time_error_min": 67.07592329891315,
+   "turns_without_burn": 0.54828125,
+   "lost": 0
+  },
+  {
+   "hours_after_perilune": 131.1,
+   "rule": "either",
+   "phase_control": 6.0,
+   "fuel_m_s": 7.111307099734088,
+   "standard_error": 0.029013337651000868,
+   "largest_time_error_min": 41.3351698478723,
+   "turns_without_burn": 0.5336848958333333,
+   "lost": 0
+  },
+  {
+   "hours_after_perilune": 131.1,
+   "rule": "either",
+   "phase_control": 4.0,
+   "fuel_m_s": 7.866896320636705,
+   "standard_error": 0.0349192463479887,
+   "largest_time_error_min": 22.477873073589024,
+   "turns_without_burn": 0.506875,
+   "lost": 0
+  },
+  {
+   "hours_after_perilune": 26.4,
+   "rule": "either",
+   "phase_control": 8.0,
+   "fuel_m_s": 5.122864845258344,
+   "standard_error": 0.018296660615960015,
+   "largest_time_error_min": 60.53040643034009,
+   "turns_without_burn": 0.6255729166666667,
+   "lost": 0
+  },
+  {
+   "hours_after_perilune": 26.4,
+   "rule": "either",
+   "phase_control": 6.0,
+   "fuel_m_s": 5.228460006874322,
+   "standard_error": 0.015929169854319022,
+   "largest_time_error_min": 37.06082616965795,
+   "turns_without_burn": 0.6215885416666667,
+   "lost": 0
+  },
+  {
+   "hours_after_perilune": 26.4,
+   "rule": "either",
+   "phase_control": 4.0,
+   "fuel_m_s": 5.534928462898925,
+   "standard_error": 0.017115565781833365,
+   "largest_time_error_min": 18.998939467723,
+   "turns_without_burn": 0.6084114583333333,
+   "lost": 0
+  },
+  {
+   "hours_after_perilune": 131.1,
+   "rule": "tolerant",
+   "phase_control": 0.3,
+   "fuel_m_s": 9.063148342963034,
+   "standard_error": 0.05086301182374572,
+   "largest_time_error_min": 51.257202074642606,
+   "turns_without_burn": 0.6018229166666667,
+   "lost": 0
+  }
+ ]
+}

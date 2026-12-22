@@ -1,0 +1,230 @@
+{
+ "multipliers": [
+  {
+   "point": 1,
+   "number": 1011,
+   "sizes": [
+    352.9158321400499,
+    8.765678329694207,
+    1.000017506361746,
+    0.9999824939438343,
+    0.11408130236916425,
+    0.0028335368066476057
+   ]
+  },
+  {
+   "point": 1,
+   "number": 1036,
+   "sizes": [
+    339.1955621824891,
+    6.4503319891397295,
+    1.0000126899789912,
+    0.9999873101818363,
+    0.1550307800723082,
+    0.0029481517787836482
+   ]
+  },
+  {
+   "point": 1,
+   "number": 1072,
+   "sizes": [
+    355.2014599845047,
+    3.2998850021928567,
+    1.0000097220437583,
+    0.9999902780502398,
+    0.30304086334345864,
+    0.0028153037435123037
+   ]
+  },
+  {
+   "point": 1,
+   "number": 1113,
+   "sizes": [
+    527.464267845238,
+    1.0000095181328597,
+    0.99999999999839,
+    0.99999999999839,
+    0.9999904819588892,
+    0.001895863020371103
+   ]
+  },
+  {
+   "point": 2,
+   "number": 977,
+   "sizes": [
+    464.65673228414937,
+    13.885723622418531,
+    1.0000061065624273,
+    0.9999938934749282,
+    0.07201641248170638,
+    0.002152126355898338
+   ]
+  },
+  {
+   "point": 2,
+   "number": 1011,
+   "sizes": [
+    423.353991780468,
+    10.88859412191484,
+    1.000006481566936,
+    0.9999935184759114,
+    0.09183922082138143,
+    0.00236208945566119
+   ]
+  },
+  {
+   "point": 2,
+   "number": 1036,
+   "sizes": [
+    376.85670719500087,
+    8.094223752858575,
+    1.0000100556114564,
+    0.9999899444890514,
+    0.12354489207763694,
+    0.002653528465609949
+   ]
+  },
+  {
+   "point": 2,
+   "number": 1072,
+   "sizes": [
+    309.98179193345794,
+    3.746689370820532,
+    1.0000000000006117,
+    1.0000000000006117,
+    0.2669022972075247,
+    0.0032259959327256885
+   ]
+  }
+ ],
+ "linear": [
+  {
+   "number": 1036,
+   "chances": 2,
+   "rule": "regulator",
+   "revolutions_within_20000_km_rms": 62,
+   "fuel_m_s_year": 26.441215911027985,
+   "deviation_km_rms_at_the_end": 499.24873611669244
+  },
+  {
+   "number": 1036,
+   "chances": 2,
+   "rule": "regulator, growing part shortened",
+   "revolutions_within_20000_km_rms": 62,
+   "fuel_m_s_year": 27.812167752162626,
+   "deviation_km_rms_at_the_end": 656.6037437885597
+  },
+  {
+   "number": 1036,
+   "chances": 2,
+   "rule": "growing part only, whole",
+   "revolutions_within_20000_km_rms": 2,
+   "fuel_m_s_year": null,
+   "deviation_km_rms_at_the_end": null
+  },
+  {
+   "number": 1036,
+   "chances": 2,
+   "rule": "growing part only, shortened",
+   "revolutions_within_20000_km_rms": 2,
+   "fuel_m_s_year": null,
+   "deviation_km_rms_at_the_end": null
+  },
+  {
+   "number": 1036,
+   "chances": 8,
+   "rule": "regulator",
+   "revolutions_within_20000_km_rms": 62,
+   "fuel_m_s_year": 8.920349510474669,
+   "deviation_km_rms_at_the_end": 24.020582712368054
+  },
+  {
+   "number": 1036,
+   "chances": 8,
+   "rule": "regulator, growing part shortened",
+   "revolutions_within_20000_km_rms": 62,
+   "fuel_m_s_year": 9.207284009739459,
+   "deviation_km_rms_at_the_end": 28.710341211169364
+  },
+  {
+   "number": 1036,
+   "chances": 8,
+   "rule": "growing part only, whole",
+   "revolutions_within_20000_km_rms": 3,
+   "fuel_m_s_year": null,
+   "deviation_km_rms_at_the_end": null
+  },
+  {
+   "number": 1036,
+   "chances": 8,
+   "rule": "growing part only, shortened",
+   "revolutions_within_20000_km_rms": 3,
+   "fuel_m_s_year": null,
+   "deviation_km_rms_at_the_end": null
+  },
+  {
+   "number": 1113,
+   "chances": 2,
+   "rule": "regulator",
+   "revolutions_within_20000_km_rms": 62,
+   "fuel_m_s_year": 33.83524701341924,
+   "deviation_km_rms_at_the_end": 455.5920374142369
+  },
+  {
+   "number": 1113,
+   "chances": 2,
+   "rule": "regulator, growing part shortened",
+   "revolutions_within_20000_km_rms": 62,
+   "fuel_m_s_year": 34.27689230611015,
+   "deviation_km_rms_at_the_end": 575.3401752842927
+  },
+  {
+   "number": 1113,
+   "chances": 2,
+   "rule": "growing part only, whole",
+   "revolutions_within_20000_km_rms": 33,
+   "fuel_m_s_year": 27.90062537966755,
+   "deviation_km_rms_at_the_end": 27662.609616688915
+  },
+  {
+   "number": 1113,
+   "chances": 2,
+   "rule": "growing part only, shortened",
+   "revolutions_within_20000_km_rms": 33,
+   "fuel_m_s_year": 27.90062537966755,
+   "deviation_km_rms_at_the_end": 27662.609616688915
+  },
+  {
+   "number": 1113,
+   "chances": 8,
+   "rule": "regulator",
+   "revolutions_within_20000_km_rms": 62,
+   "fuel_m_s_year": 11.421957859445506,
+   "deviation_km_rms_at_the_end": 19.057633660691593
+  },
+  {
+   "number": 1113,
+   "chances": 8,
+   "rule": "regulator, growing part shortened",
+   "revolutions_within_20000_km_rms": 62,
+   "fuel_m_s_year": 11.426732364158154,
+   "deviation_km_rms_at_the_end": 22.781735261191997
+  },
+  {
+   "number": 1113,
+   "chances": 8,
+   "rule": "growing part only, whole",
+   "revolutions_within_20000_km_rms": 57,
+   "fuel_m_s_year": 13.21121740149416,
+   "deviation_km_rms_at_the_end": 22280.85283644285
+  },
+  {
+   "number": 1113,
+   "chances": 8,
+   "rule": "growing part only, shortened",
+   "revolutions_within_20000_km_rms": 54,
+   "fuel_m_s_year": 8.90480429995466,
+   "deviation_km_rms_at_the_end": 24441.74674449252
+  }
+ ]
+}
