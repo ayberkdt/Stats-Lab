@@ -138,11 +138,11 @@ a new public function needs a docstring, an equation record, and a citation.
 
 | Check | Scale | Enforced by |
 |---|---|---|
-| Tests | 17,000+ test cases, run in CI on Python 3.11 to 3.13 with lint and strict type checks | [`tests/`](https://github.com/ayberkdt/Stats-Lab/tree/main/tests), [CI workflow](https://github.com/ayberkdt/Stats-Lab/blob/main/.github/workflows/ci.yml) |
+| Tests | 20,900+ test cases, run in CI on Python 3.11 to 3.13 with lint and strict type checks | [`tests/`](https://github.com/ayberkdt/Stats-Lab/tree/main/tests), [CI workflow](https://github.com/ayberkdt/Stats-Lab/blob/main/.github/workflows/ci.yml) |
 | Equations | 3,499 entries in the [equation registry](https://github.com/ayberkdt/Stats-Lab/blob/main/docs/equation-registry.md), each with symbols, assumptions, and a code location | every docstring cites an `EQ-` or `REF-` key that must exist |
-| Sources | 1,250+ primary sources in the [bibliography](https://github.com/ayberkdt/Stats-Lab/blob/main/docs/references.md), each cited at least once | no unused or unknown reference key |
-| Method contracts | 3,955 [YKN contracts](https://github.com/ayberkdt/Stats-Lab/blob/main/science/ykn/README.md#method-contracts) stating what a method computes, the input checks it makes and the test assertions that support each claim; 7 reviewed by hand, 3,945 drafted and reviewed by models | [`tests/test_ykn_contracts.py`](https://github.com/ayberkdt/Stats-Lab/blob/main/tests/test_ykn_contracts.py) keeps every quoted source and test line in step with the code |
-| Decisions | 400+ decision records in [`docs/adr/`](https://github.com/ayberkdt/Stats-Lab/tree/main/docs/adr), each with its verification evidence | [contribution contract](https://github.com/ayberkdt/Stats-Lab/blob/main/CONTRIBUTING.md) |
+| Sources | 1,270+ primary sources in the [bibliography](https://github.com/ayberkdt/Stats-Lab/blob/main/docs/references.md), each cited at least once | no unused or unknown reference key |
+| Method contracts | 3,955 [YKN contracts](https://github.com/ayberkdt/Stats-Lab/blob/main/science/ykn/README.md#method-contracts) stating what a method computes, the input checks it makes and the test assertions that support each claim; 7 reviewed by hand, 3,948 drafted and reviewed by models | [`tests/test_ykn_contracts.py`](https://github.com/ayberkdt/Stats-Lab/blob/main/tests/test_ykn_contracts.py) keeps every quoted source and test line in step with the code |
+| Decisions | 490+ decision records in [`docs/adr/`](https://github.com/ayberkdt/Stats-Lab/tree/main/docs/adr), each with its verification evidence | [contribution contract](https://github.com/ayberkdt/Stats-Lab/blob/main/CONTRIBUTING.md) |
 | Documentation | 60+ Markdown files whose Python examples run, with quoted values compared | [`tests/test_documentation_examples.py`](https://github.com/ayberkdt/Stats-Lab/blob/main/tests/test_documentation_examples.py) |
 | Properties | 80+ property-based and metamorphic tests, drawing random valid parameters for every distribution family | [`tests/_properties.py`](https://github.com/ayberkdt/Stats-Lab/blob/main/tests/_properties.py) |
 | Figures | text of at least 9 pt inside the canvas; WCAG AA contrast of 4.5:1 for text and 3:1 for marks; 120 guide figures in two palettes, all passed through the datawiz audit, with captions that quote the numbers of the build | [canvas](https://github.com/ayberkdt/Stats-Lab/blob/main/tests/test_figure_canvas.py), [contrast](https://github.com/ayberkdt/Stats-Lab/blob/main/tests/test_visualization_accessibility.py), and [guide-figure](https://github.com/ayberkdt/Stats-Lab/blob/main/tests/test_guide_figures.py) tests |
@@ -161,8 +161,8 @@ verdict, never "validated".
 
 ### Machine-checked proofs in Lean 4
 
-Some claims are proved, not only tested. [`formal/`](https://github.com/ayberkdt/Stats-Lab/tree/main/formal) holds 25
-Lean 4 files with more than 300 theorems and lemmas, checked against Mathlib
+Some claims are proved, not only tested. [`formal/`](https://github.com/ayberkdt/Stats-Lab/tree/main/formal) holds 47
+Lean 4 files with more than 630 theorems and lemmas, checked against Mathlib
 v4.33.1 with no `sorry`; `AxiomAudit.lean` prints the axioms the main
 theorems rest on. They cover the degree-9 cubature rules for Gaussian
 integrals (exactness, positive weights, the minimal number of nodes), the

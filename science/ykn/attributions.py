@@ -16,6 +16,11 @@ CITATION = re.compile(r"\[((?:EQ|REF)-[A-Z0-9-]+)(?:,\s+([^\[\]]+))?\]")
 REFERENCE_HEADING = re.compile(r"(?m)^## (REF-[A-Z0-9-]+)[ \t]*$")
 DECORATORS = {"equation", "infrastructure", "scientific_method", "source"}
 Definition = ast.FunctionDef | ast.AsyncFunctionDef
+#: Review states of a locator that was found in a copy of the work.
+CHECKED = frozenset({"locator_checked", "equation_read", "mapping_reviewed"})
+_PAGES = re.compile(r"\bpp?\.\s*[\d\s,\u2013-]+")
+_ARXIV = re.compile(r"arXiv:\S+|\barXiv v\d+")
+_NUMBER = re.compile(r"\b(?:[A-Z]\.)?\d+(?:\.\d+)*")
 
 
 def documented_citations(text: str) -> dict[str, list[str | None]]:
@@ -28,6 +33,65 @@ def documented_citations(text: str) -> dict[str, list[str | None]]:
         if locator not in locations:
             locations.append(locator)
     return citations
+
+
+def locator_numbers(locator: str) -> set[str]:
+    """Return the chapter, section, equation and theorem numbers of a locator.
+
+    Page numbers and arXiv identifiers are left out: they count something else.
+    """
+    return set(_NUMBER.findall(_PAGES.sub(" ", _ARXIV.sub(" ", locator))))
+
+
+def locators_agree(written: str, checked: str) -> bool:
+    """Return whether two locators of one work can name the same place.
+
+    They agree when one number of each is equal to, or a subdivision of, a
+    number of the other (``Chapter 2`` and ``Section 2.4``). A locator without
+    any number, such as a title, cannot be compared and counts as agreeing.
+    """
+    left, right = locator_numbers(written), locator_numbers(checked)
+    if not left or not right:
+        return True
+    return any(
+        a == b or a.startswith(b + ".") or b.startswith(a + ".")
+        for a in left
+        for b in right
+    )
+
+
+def contradicting_locators(
+    definitions: dict[str, list[dict[str, Any]]],
+) -> list[dict[str, str]]:
+    """List docstring locators that no checked declaration of the work supports.
+
+    A docstring is what ``help()`` shows, and ``@source`` holds the locator that
+    was looked up in the work. When a review moves the latter and the former
+    stays, readers are sent to the wrong section.
+    """
+    found = []
+    for symbol, records in sorted(definitions.items()):
+        for record in records:
+            checked: dict[str, list[str]] = {}
+            for declaration in record["declarations"]:
+                kwargs = declaration["kwargs"]
+                if declaration["decorator"] == "source" and (
+                    kwargs.get("review") in CHECKED
+                ):
+                    key = declaration["args"][0]
+                    checked.setdefault(key, []).append(kwargs["where"])
+            for key, places in checked.items():
+                for written in record["documented_citations"].get(key, ()):
+                    if written and not any(locators_agree(written, p) for p in places):
+                        found.append(
+                            {
+                                "symbol": symbol,
+                                "reference": key,
+                                "docstring": written,
+                                "checked": "; ".join(places),
+                            }
+                        )
+    return found
 
 
 def decorator_aliases(tree: ast.Module) -> dict[str, str]:

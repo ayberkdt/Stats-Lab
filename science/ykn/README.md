@@ -11,8 +11,9 @@ does not import it.
 ## Setup
 
 - Python 3.12, run from the Uncertis checkout.
-- YKN revision `6c53daa7a50185def7aa41f9a5f274db0b68d3cb` with the equation
-  catalog, evidence dependency and memory patches.
+- YKN revision `b19c44a47b2f1d49196a88f35f77980b3e53ba6d`, without patches. The
+  blind evaluation below was run with an older, patched revision and was not
+  repeated.
 - `PYTHONPATH` holding the YKN checkout, Uncertis and its `src` directory:
 
   ```powershell
@@ -29,6 +30,7 @@ does not import it.
 # 1. Render the registers into YKN inputs and build the catalog
 python -X utf8 -B science/ykn/prepare.py
 python -X utf8 -B -m ykn catalog build --json
+python -X utf8 -B -m ykn check --offline
 
 # 2. Run the claim tests and record evidence
 python -X utf8 -B -m pytest -q tests/test_measurement_directional_cubature.py tests/test_measurement_positive_cubature.py tests/test_aerospace_orbit_uncertainty.py science/ykn/test_orbital_reference.py science/ykn/test_sma_formal.py -p science.ykn.pytest_claims -p ykn.evidence.pytest_plugin --ykn-evidence
@@ -62,12 +64,14 @@ which is gitignored.
 | `trust.py` | grades how far an equation is supported, and what it rests on |
 | `review_stamps.json` | one review stamp per contract |
 | `review_queue.py` | lists what needs a review and records stamps |
+| `reading_queue.py` | ranks the cited works by what reading them would settle |
 
 `prepare.py` writes these files under `.science/uncertis-pilot/`:
 
 | Generated file | Content |
 |---|---|
 | `contracts/*.method.json`, `claims/*.claims.json` | one sidecar per contract and per claim |
+| `references.json` | the bibliography as YKN references, from `literature/manifest.json` |
 | `notes/*.md` | research notes |
 | `equations.json` | equation locations |
 | `attributions.json` | citations of every function definition under `src/uncertis` |
@@ -86,7 +90,7 @@ the source attaches it to its function. The operation names the shared
 task, so `ykn method find --operation` returns every method that performs
 it.
 
-`contracts.json` holds 3,955 contracts and `cases.json` the 9,246 claims they
+`contracts.json` holds 3,955 contracts and `cases.json` the 9,247 claims they
 require:
 
 | Source | Contracts | `x_review` | Reviewed by |
@@ -95,7 +99,7 @@ require:
 | drafted | 3,948 | `model_reviewed` | a second model, against the source and the tests |
 
 Every drafted contract has `lifecycle: experimental`. Of the claims, 4,321
-are `independent_numerical_test`, 4,898 `code_test`, 4
+are `independent_numerical_test`, 4,899 `code_test`, 4
 `convergence_study` and 23 `formal_proof`. The audit does not count a passing Lean test until
 a person has confirmed that the theorem says what the claim says; none of the 23 has that yet.
 
@@ -191,7 +195,8 @@ read. The fingerprint has one digest each for the function's source, the
 summary with the limitations, the conditions, and every claim's wording and
 tests. Each digest is taken over the syntax tree. Layout, comments and
 citation decorators such as `@source(review=...)` therefore leave it
-unchanged.
+unchanged. The digest does not use `ast.dump`, whose text depends on the
+Python version; stamps made on 3.12 hold on 3.11 and 3.13 (ADR-0614).
 
 The queue lists a contract only for what is new since its stamp:
 
@@ -265,6 +270,24 @@ of recorded facts, not probabilities, and each grade lists the records
 behind it. The `tests` grade reads the evidence recorded locally, so run
 the claim tests first.
 
+### Reading queue
+
+```powershell
+python -X utf8 -B science/ykn/reading_queue.py --limit 20
+python -X utf8 -B science/ykn/reading_queue.py --readable
+python -X utf8 -B science/ykn/reading_queue.py --json
+```
+
+`trust.py` grades one equation; this query ranks the works that would settle
+the most. An equation waits for a work while its best source link is `none` or
+`pending`. `reach` counts the waiting equations of a work and every equation
+that certainly rests on one of them. `--readable` keeps the works with a known
+open or archived copy. On 22 December 2026, 2,627 of 3,499 equations waited,
+and 569 of them name no external work.
+
+The rank says where reading pays, not what the reading will find. Only a
+checked locator or equation changes `review`.
+
 ### Limits of the encoding
 
 The drafts labelled each claim's reference in finer terms than YKN's oracle
@@ -309,6 +332,12 @@ checked. No state tests the code:
 
 Numerical correctness rests on the tests, oracles and benchmarks.
 
+A docstring is what `help()` shows, so its locator has to agree with the one
+that was looked up. `test_attributions.py` fails when a docstring names a part
+of a work that no checked `@source` of the same function names (ADR-0614).
+Correct whichever of the two is wrong: a checked declaration can carry a wrong
+label too.
+
 Model readers can set `locator_checked` and `equation_read` only through a
 checker. The checker must find the reader's quote and equation label on the
 cited page of the archived text. An independent reader audits a sample of
@@ -320,6 +349,21 @@ equation appear in that equation's `source_citations`. `prepare.py` reports
 definitions without a citation and IDs without a registry entry. Paired
 property accessors share a qualified name, so the native scanner reports
 them as `unsupported`.
+
+### Bibliography in YKN
+
+`prepare.py` turns every entry of `docs/references.md` into a YKN reference and
+every `@source` of a method into a citation of its contract. `ykn check
+--offline` then finds a missing work, a repeated DOI and a link without a
+locator. An entry without a title of its own, such as a source file, keeps its
+description as the title.
+
+```powershell
+python -X utf8 -B -m ykn export --format bibtex --all-references --output <new directory>
+```
+
+After editing an entry, run `python tools/literature.py resolve --only <key>`.
+`tests/test_literature_archive.py` fails while the manifest is out of step.
 
 ## Equation roles and call chains
 

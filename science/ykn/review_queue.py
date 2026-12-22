@@ -207,6 +207,30 @@ def _is_metadata(decorator: ast.expr) -> bool:
     return name in METADATA_DECORATORS
 
 
+def canonical_dump(node: object) -> str:
+    """Return the text of a syntax tree, equal on every supported Python.
+
+    ``ast.dump`` cannot be stored: since Python 3.13 it leaves empty lists out,
+    and before 3.12 definitions have no ``type_params``. Both changed every
+    digest, so a stamp made on one version reported the whole register as
+    changed on another. The format written here is that of ``ast.dump`` on
+    Python 3.12, on which the recorded stamps were made.
+    """
+    if isinstance(node, list):
+        return f"[{', '.join(canonical_dump(item) for item in node)}]"
+    if not isinstance(node, ast.AST):
+        return repr(node)
+    fields = []
+    for name in node._fields:
+        value = getattr(node, name, None)
+        if value is None and getattr(type(node), name, ...) is None:
+            continue  # an optional field that is absent
+        fields.append(f"{name}={canonical_dump(value)}")
+    if isinstance(node, _DEFINITIONS) and "type_params" not in node._fields:
+        fields.append("type_params=[]")
+    return f"{type(node).__name__}({', '.join(fields)})"
+
+
 def node_digest(read: Reader, path: str, qualname: str) -> str | None:
     """Digest the syntax tree of a definition; ``None`` when it is absent.
 
@@ -223,7 +247,7 @@ def node_digest(read: Reader, path: str, qualname: str) -> str | None:
         kept = [d for d in node.decorator_list if not _is_metadata(d)]
         node = copy.copy(node)
         node.decorator_list = kept
-    return digest(ast.dump(node))
+    return digest(canonical_dump(node))
 
 
 @dataclass(frozen=True)
