@@ -62,6 +62,7 @@ DOCSTRING_SECTIONS = ("Main entry points:", "Assumptions:", "Common pitfalls:")
 # docstring names the same file on its ``Guide:`` line.
 PACKAGE_GUIDES: dict[str, str] = {
     "core": "foundations/probabilistic-modeling.md",
+    "dynamics": "foundations/nonlinear-dynamics.md",
     "engineering.aerospace": "foundations/aerospace-propulsion-uq.md",
     "engineering.cost": "foundations/cost-analysis.md",
     "engineering.reliability": "foundations/advanced-reliability.md",

@@ -820,6 +820,7 @@ def _exponential_enclosure(
     return tuple(tuple(v + spread for v in row) for row in total), norm.hi
 
 
+@_equation("EQ-VER-ZON-001")
 @_equation("EQ-VER-ZON-002")
 @_source("REF-GIRARD-2005", where=None, relation="background")
 def linear_reachable_sets(

@@ -70,6 +70,7 @@ PACKAGE_STABILITY: Mapping[str, Stability] = MappingProxyType(
         "measurement": "experimental",
         "numerics.transforms": "experimental",
         "numerics.verified": "experimental",
+        "dynamics": "experimental",
     }
 )
 
@@ -147,6 +148,7 @@ MODULE_STABILITY: Mapping[str, Stability] = MappingProxyType(
         "numerics.autodiff.recurrences": "experimental",
         "numerics.linalg.nonsymmetric": "experimental",
         "numerics.ode.taylor_series": "experimental",
+        "numerics.ode.ensemble": "experimental",
         "numerics.differential_algebra.monomials": "experimental",
         "numerics.differential_algebra.series": "experimental",
         "numerics.differential_algebra.maps": "experimental",

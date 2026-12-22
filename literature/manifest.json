@@ -379,6 +379,21 @@
       "title": "A Study of the Motion and Aerodynamic Heating of Ballistic Missiles Entering the Earth's Atmosphere at High Supersonic Speeds",
       "year": 1958
     },
+    "REF-ALLGOWER-GEORG-2003": {
+      "authors": "Eugene L. Allgower and Kurt Georg",
+      "bibliographic_check": {
+        "checked_at": "2026-12-23",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 10375,
+      "identifiers": {
+        "doi": "10.1137/1.9780898719154"
+      },
+      "kind": "book",
+      "title": "Introduction to Numerical Continuation Methods",
+      "year": 2003
+    },
     "REF-ALVAREZ-2018": {
       "authors": "Luis H. R. Alvarez E",
       "bibliographic_check": {
@@ -1907,6 +1922,21 @@
       "title": "An Estimator for the Diagonal of a Matrix",
       "year": 2007
     },
+    "REF-BENETTIN-ETAL-1980": {
+      "authors": "Giancarlo Benettin, Luigi Galgani, Antonio Giorgilli, and Jean-Marie Strelcyn",
+      "bibliographic_check": {
+        "checked_at": "2026-12-23",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 10381,
+      "identifiers": {
+        "doi": "10.1007/BF02128237"
+      },
+      "kind": "article",
+      "title": "Lyapunov Characteristic Exponents for smooth dynamical systems and for hamiltonian systems; a method for computing all of them. Part 2: Numerical application",
+      "year": 1980
+    },
     "REF-BENJAMINI-HOCHBERG-1995": {
       "authors": "Yoav Benjamini and Yosef Hochberg",
       "bibliographic_check": {
@@ -3337,6 +3367,21 @@
       "kind": "book",
       "title": "Model Selection and Multimodel Inference: A Practical Information-Theoretic Approach",
       "year": 2002
+    },
+    "REF-CABRE-FONTICH-DELALLAVE-2005": {
+      "authors": "Xavier Cabré, Ernest Fontich, and Rafael de la Llave",
+      "bibliographic_check": {
+        "checked_at": "2026-12-23",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 10388,
+      "identifiers": {
+        "doi": "10.1016/j.jde.2004.12.003"
+      },
+      "kind": "article",
+      "title": "The parameterization method for invariant manifolds III: overview and applications",
+      "year": 2005
     },
     "REF-CALAFIORE-CAMPI-2004": {
       "authors": "Giuseppe Calafiore and M. C. Campi",
@@ -6096,6 +6141,21 @@
       "sha256": "372ea94c7b8145e1f31802a29c688423bb6f4c499ed3ef8608374fea0167b7ce",
       "title": "A Hierarchical Multilevel Markov Chain Monte Carlo Algorithm with Applications to Uncertainty Quantification in Subsurface Flow",
       "year": 2015
+    },
+    "REF-DOEDEL-KELLER-KERNEVEZ-1991": {
+      "authors": "Eusebius Doedel, Herbert B. Keller, and Jean Pierre Kernevez",
+      "bibliographic_check": {
+        "checked_at": "2026-12-23",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 10395,
+      "identifiers": {
+        "doi": "10.1142/S0218127491000397"
+      },
+      "kind": "article",
+      "title": "Numerical Analysis and Control of Bifurcation Problems (I): Bifurcation in Finite Dimensions",
+      "year": 1991
     },
     "REF-DOLAN-MORE-2002": {
       "authors": "Elizabeth D. Dolan and Jorge J. Moré",
@@ -8914,6 +8974,21 @@
       "title": "nortest: Tests for Normality",
       "year": 2015
     },
+    "REF-GUCKENHEIMER-HOLMES-1983": {
+      "authors": "John Guckenheimer and Philip Holmes",
+      "bibliographic_check": {
+        "checked_at": "2026-12-23",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 10402,
+      "identifiers": {
+        "doi": "10.1007/978-1-4612-1140-2"
+      },
+      "kind": "book",
+      "title": "Nonlinear Oscillations, Dynamical Systems, and Bifurcations of Vector Fields",
+      "year": 1983
+    },
     "REF-GUSTAFSON-SCHEERES-2009": {
       "authors": "Eric D. Gustafson and Daniel J. Scheeres",
       "bibliographic_check": {
@@ -9191,6 +9266,21 @@
       "title": "The Bootstrap and Edgeworth Expansion",
       "year": 1992
     },
+    "REF-HALLER-2015": {
+      "authors": "George Haller",
+      "bibliographic_check": {
+        "checked_at": "2026-12-23",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 10408,
+      "identifiers": {
+        "doi": "10.1146/annurev-fluid-010313-141322"
+      },
+      "kind": "article",
+      "title": "Lagrangian Coherent Structures",
+      "year": 2015
+    },
     "REF-HALLIDAY-RESNICK-WALKER-2014": {
       "authors": "David Halliday, Robert Resnick, and Jearl Walker",
       "bibliographic_check": {
@@ -9437,6 +9527,21 @@
       "open_access": null,
       "title": "A two-trace criterion for gyroscopic stabilization: orthogonal compression and uniform decay margins",
       "year": 2026
+    },
+    "REF-HARO-ETAL-2016": {
+      "authors": "Àlex Haro, Marta Canadell, Jordi-Lluis Figueras, Alejandro Luque, and Josep Maria Mondelo",
+      "bibliographic_check": {
+        "checked_at": "2026-12-23",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 10414,
+      "identifiers": {
+        "doi": "10.1007/978-3-319-29662-3"
+      },
+      "kind": "book",
+      "title": "The Parameterization Method for Invariant Manifolds",
+      "year": 2016
     },
     "REF-HARRIS-1978": {
       "authors": "F. J. Harris",
@@ -12212,6 +12317,21 @@
       "title": "The IAU Resolutions on Astronomical Reference Systems, Time Scales, and Earth Rotation Models: Explanation and Implementation",
       "year": 2005
     },
+    "REF-KAPLAN-YORKE-1979": {
+      "authors": "James L. Kaplan and James A. Yorke",
+      "bibliographic_check": {
+        "checked_at": "2026-12-23",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 10421,
+      "identifiers": {
+        "doi": "10.1007/BFb0064319"
+      },
+      "kind": "article",
+      "title": "Chaotic behavior of multidimensional difference equations",
+      "year": 1979
+    },
     "REF-KARATZAS-1983": {
       "authors": "Ioannis Karatzas",
       "bibliographic_check": {
@@ -12925,6 +13045,21 @@
       "title": "Foundations of the Theory of Probability",
       "year": 1956
     },
+    "REF-KOON-ETAL-2000": {
+      "authors": "Wang Sang Koon, Martin W. Lo, Jerrold E. Marsden, and Shane D. Ross",
+      "bibliographic_check": {
+        "checked_at": "2026-12-23",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 10428,
+      "identifiers": {
+        "doi": "10.1063/1.166509"
+      },
+      "kind": "article",
+      "title": "Heteroclinic connections between periodic orbits and resonance transitions in celestial mechanics",
+      "year": 2000
+    },
     "REF-KOTZ-BALAKRISHNAN-JOHNSON-2000": {
       "authors": "Samuel Kotz, N. Balakrishnan, and Norman L. Johnson",
       "bibliographic_check": {
@@ -13310,6 +13445,21 @@
       "open_access": null,
       "title": "Linear programming formulations of singular stochastic control problems: time-homogeneous problems",
       "year": 2017
+    },
+    "REF-KUZNETSOV-2004": {
+      "authors": "Yuri A. Kuznetsov",
+      "bibliographic_check": {
+        "checked_at": "2026-12-23",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 10434,
+      "identifiers": {
+        "doi": "10.1007/978-1-4757-3978-7"
+      },
+      "kind": "book",
+      "title": "Elements of Applied Bifurcation Theory",
+      "year": 2004
     },
     "REF-KUZNETSOVA-ETAL-2017": {
       "authors": "Alexandra Kuznetsova, Per B. Brockhoff, and Rune H. B. Christensen",
@@ -19768,6 +19918,21 @@
       "title": "Bayesian-Based Iterative Method of Image Restoration",
       "year": 1972
     },
+    "REF-RICHARDSON-1980": {
+      "authors": "David L. Richardson",
+      "bibliographic_check": {
+        "checked_at": "2026-12-23",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 10439,
+      "identifiers": {
+        "doi": "10.1007/BF01229511"
+      },
+      "kind": "article",
+      "title": "Analytic construction of periodic orbits about the collinear points",
+      "year": 1980
+    },
     "REF-RIDDERS-1982": {
       "authors": "C. J. F. Ridders",
       "bibliographic_check": {
@@ -21344,6 +21509,21 @@
       "title": "Halo orbit mission correction maneuvers using optimal control",
       "year": 2002
     },
+    "REF-SHADDEN-LEKIEN-MARSDEN-2005": {
+      "authors": "Shawn C. Shadden, Francois Lekien, and Jerrold E. Marsden",
+      "bibliographic_check": {
+        "checked_at": "2026-12-23",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 10445,
+      "identifiers": {
+        "doi": "10.1016/j.physd.2005.10.007"
+      },
+      "kind": "article",
+      "title": "Definition and properties of Lagrangian coherent structures from finite-time Lyapunov exponents in two-dimensional aperiodic flows",
+      "year": 2005
+    },
     "REF-SHAH-WILSON-GHAHRAMANI-2014": {
       "authors": "Amar Shah, Andrew Gordon Wilson, and Zoubin Ghahramani",
       "bibliographic_check": {
@@ -22633,6 +22813,21 @@
       "sha256": "40ddd02b813139413f00a590729d03215021958b0cab041e1c24c893c90083ff",
       "title": "Non-Reversible Parallel Tempering: A Scalable Highly Parallel MCMC Scheme",
       "year": 2022
+    },
+    "REF-SZEBEHELY-1967": {
+      "authors": "Victor Szebehely",
+      "bibliographic_check": {
+        "checked_at": "2026-12-23",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 10452,
+      "identifiers": {
+        "doi": "10.1016/B978-0-12-395732-0.X5001-6"
+      },
+      "kind": "book",
+      "title": "Theory of Orbits: The Restricted Problem of Three Bodies",
+      "year": 1967
     },
     "REF-SZEKELY-RIZZO-2013": {
       "authors": "Gábor J. Székely and Maria L. Rizzo",

@@ -50,6 +50,23 @@ def three_body(t, x):
     ]
 
 
+def three_body_space(t, x):
+    """Return the slopes of the restricted three-body problem in space."""
+    mu = mpmath.mpf(EARTH_MOON)
+    a, b, c, u, v, w = x
+    r1 = ((a + mu) ** 2 + b**2 + c**2) ** mpmath.mpf(1.5)
+    r2 = ((a - 1 + mu) ** 2 + b**2 + c**2) ** mpmath.mpf(1.5)
+    pull = (1 - mu) / r1 + mu / r2
+    return [
+        u,
+        v,
+        w,
+        2 * v + a - (1 - mu) * (a + mu) / r1 - mu * (a - 1 + mu) / r2,
+        -2 * u + b - pull * b,
+        -pull * c,
+    ]
+
+
 def solution(slopes, initial, time, digits: int = 30):
     """Return the state at a time with about ``digits`` digits."""
     with mpmath.workdps(digits + 5):

@@ -150,6 +150,37 @@
    "validate_campaign_report": {"kind": "function", "signature": "(doc)", "stability": "experimental"},
    "vector_outputs": {"kind": "function", "signature": "(values, count, *, width=None)", "stability": "stable"}
   },
+  "uncertis.dynamics": {
+   "Bifurcation": {"kind": "class", "signature": "(kind, equilibrium, coefficient=None, frequency=None, vector=None, other_direction=None)", "stability": "experimental"},
+   "ContinuationError": {"kind": "class", "signature": "unavailable", "stability": "experimental"},
+   "Curve": {"kind": "class", "signature": "(points, events, message)", "stability": "experimental"},
+   "CurveEvent": {"kind": "class", "signature": "(kind, location, value, other_direction=None)", "stability": "experimental"},
+   "CurvePoint": {"kind": "class", "signature": "(point, tangent, arc_length, iterations, jacobian)", "stability": "experimental"},
+   "Equilibrium": {"kind": "class", "signature": "(state, parameter, eigenvalues)", "stability": "experimental"},
+   "EquilibriumBranch": {"kind": "class", "signature": "(equilibria, bifurcations, message)", "stability": "experimental"},
+   "FtleField": {"kind": "class", "signature": "(x, y, values, angles, duration)", "stability": "experimental"},
+   "LyapunovSpectrum": {"kind": "class", "signature": "(exponents, standard_errors, duration, final)", "stability": "experimental"},
+   "ManifoldChart": {"kind": "class", "signature": "(equilibrium, eigenvalues, dynamics, polynomials, program)", "stability": "experimental"},
+   "OrbitBifurcation": {"kind": "class", "signature": "(kind, orbit, vector=None, other_direction=None)", "stability": "experimental"},
+   "OrbitFamily": {"kind": "class", "signature": "(orbits, bifurcations, message)", "stability": "experimental"},
+   "PeriodicOrbit": {"kind": "class", "signature": "(state, period, monodromy, multipliers, closure, parameters=())", "stability": "experimental"},
+   "PoincareMap": {"kind": "class", "signature": "(flow, section, horizon, direction=0, parameters=())", "stability": "experimental"},
+   "continue_equilibria": {"kind": "function", "signature": "(function, state, parameter, *, parameter_range, direction=1.0, step=0.05, max_step=0.2, max_points=400, scale=None)", "stability": "experimental"},
+   "continue_periodic_orbits": {"kind": "function", "signature": "(flow, orbit, *, parameter=0, parameter_range, direction=1.0, step=0.05, max_step=0.5, max_points=200, scale=None, stop=None)", "stability": "experimental"},
+   "continue_symmetric_orbits": {"kind": "function", "signature": "(flow, orbit, signs, *, direction, step=0.01, max_step=0.05, max_points=100, stop=None, scale=None)", "stability": "experimental"},
+   "find_equilibrium": {"kind": "function", "signature": "(function, guess, parameter=0.0, *, tolerance=1e-12, max_iterations=50)", "stability": "experimental"},
+   "find_periodic_orbit": {"kind": "function", "signature": "(flow, state, period, *, parameters=(), segments=1, fixed_period=False, tolerance=1e-12, max_iterations=40)", "stability": "experimental"},
+   "find_symmetric_orbit": {"kind": "function", "signature": "(flow, state, half_period, signs, *, fixed, parameters=(), tolerance=1e-13, max_iterations=40)", "stability": "experimental"},
+   "fold_coefficient": {"kind": "function", "signature": "(function, state, parameter)", "stability": "experimental"},
+   "ftle_field": {"kind": "function", "signature": "(flow, x, y, duration, *, start=0.0, parameters=(), embed=None, batch=False)", "stability": "experimental"},
+   "hopf_coefficient": {"kind": "function", "signature": "(function, state, parameter)", "stability": "experimental"},
+   "lyapunov_spectrum": {"kind": "function", "signature": "(flow, initial, duration, *, transient=0.0, count=None, blocks=20, start=0.0, parameters=())", "stability": "experimental"},
+   "map_lyapunov_spectrum": {"kind": "function", "signature": "(function, initial, iterations, *, transient=0, count=None, blocks=20)", "stability": "experimental"},
+   "orbit_from_hopf": {"kind": "function", "signature": "(flow, hopf, amplitude, *, parameters=(0.0,), parameter=0, max_iterations=40)", "stability": "experimental"},
+   "orbit_manifold_seeds": {"kind": "function", "signature": "(flow, orbit, *, stable, count=40, distance=1e-06, side=1)", "stability": "experimental"},
+   "parameterize_manifold": {"kind": "function", "signature": "(function, equilibrium, *, stable, order=12, count=None, tolerance=1e-12)", "stability": "experimental"},
+   "trace_curve": {"kind": "function", "signature": "(problem, start, *, direction=None, step=0.05, max_step=0.5, min_step=1e-08, max_points=200, tests=None, stop=None, accepted=None, scale=None, branch_points=True, tolerance=1e-11, max_iterations=12)", "stability": "experimental"}
+  },
   "uncertis.engineering.aerospace": {
    "AllanFit": {"kind": "class", "signature": "(sigma_v, sigma_u, sigma_v_error, sigma_u_error, converged, stop_reason, residual_rms)", "stability": "experimental"},
    "AllanResult": {"kind": "class", "signature": "(cluster_sizes, taus, variances, deviations, terms, samples, dt)", "stability": "experimental"},
@@ -236,6 +267,7 @@
    "InsertionWindow": {"kind": "class", "signature": "(min_perigee, apogee_min, apogee_max)", "stability": "experimental"},
    "InstabilityProbabilityResult": {"kind": "class", "signature": "(monte_carlo_probability, monte_carlo_interval, monte_carlo_samples, mean_growth_rate, std_growth_rate, surrogate_probability, surrogate_error, surrogate_evaluations, form_probability, form_beta, form_converged, form_evaluations, surrogate_within_interval, form_within_interval)", "stability": "experimental"},
    "KnockdownComparison": {"kind": "class", "signature": "(radius_to_thickness, probabilistic, sp8007, probability)", "stability": "experimental"},
+   "LagrangePoint": {"kind": "class", "signature": "(name, position, jacobi_constant, eigenvalues)", "stability": "experimental"},
    "LaunchVehicleDesign": {"kind": "class", "signature": "(first_stage, separation_failure, upper_ignition_failure, upper_stage)", "stability": "experimental"},
    "LifetimeBounds": {"kind": "class", "signature": "(lower_years, upper_years, midpoint_years)", "stability": "experimental"},
    "Material": {"kind": "class", "signature": "(name, specific_heat, melt_temperature, heat_of_fusion, emissivity)", "stability": "experimental"},
@@ -298,6 +330,7 @@
    "ThermoacousticConvergenceError": {"kind": "class", "signature": "unavailable", "stability": "experimental"},
    "ThermoacousticMode": {"kind": "class", "signature": "(mode_index, initial_guess, omega, frequency_hz, growth_rate, converged, iterations, stop_reason, residual, last_step)", "stability": "experimental"},
    "ThicknessDesign": {"kind": "class", "signature": "(thickness, basis, requirement, level, nominal_pnp, achieved_metric, iterations, converged)", "stability": "experimental"},
+   "ThreeBodyProblem": {"kind": "class", "signature": "(mass_ratio)", "stability": "experimental"},
    "TimeOnTestPlan": {"kind": "class", "signature": "(total_test_time, mission_equivalents, failure_rate)", "stability": "experimental"},
    "TubularGrain": {"kind": "class", "signature": "(inner_radius, outer_radius, length, outer_burning=False)", "stability": "experimental"},
    "UnstableDeviationError": {"kind": "class", "signature": "(deviation, intensity)", "stability": "experimental"},
@@ -7295,6 +7328,6 @@
    "source_inverse_problem": {"kind": "function", "signature": "(likelihood, graph, data, *, prior_mean, prior_sd, mean_model_id=None, data_transformation_id=None)", "stability": "provisional"}
   }
  },
- "public_names": 7210,
+ "public_names": 7241,
  "schema": 1
 }

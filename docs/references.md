@@ -10371,3 +10371,86 @@ Divakar Viswanath. "Symbolic dynamics and periodic orbits of the Lorenz attracto
 Piotr Zgliczynski. "C1 Lohner Algorithm." *Foundations of Computational Mathematics*
 2(4), 429-465, 2002. DOI:
 [10.1007/s102080010025](https://doi.org/10.1007/s102080010025).
+
+## REF-ALLGOWER-GEORG-2003
+
+Eugene L. Allgower and Kurt Georg. *Introduction to Numerical Continuation Methods*.
+Society for Industrial and Applied Mathematics, 2003. DOI:
+[10.1137/1.9780898719154](https://doi.org/10.1137/1.9780898719154).
+
+## REF-BENETTIN-ETAL-1980
+
+Giancarlo Benettin, Luigi Galgani, Antonio Giorgilli, and Jean-Marie Strelcyn. "Lyapunov
+Characteristic Exponents for smooth dynamical systems and for hamiltonian systems; a
+method for computing all of them. Part 2: Numerical application." *Meccanica* 15(1),
+21-30, 1980. DOI: [10.1007/BF02128237](https://doi.org/10.1007/BF02128237).
+
+## REF-CABRE-FONTICH-DELALLAVE-2005
+
+Xavier Cabré, Ernest Fontich, and Rafael de la Llave. "The parameterization method for
+invariant manifolds III: overview and applications." *Journal of Differential Equations*
+218(2), 444-515, 2005. DOI:
+[10.1016/j.jde.2004.12.003](https://doi.org/10.1016/j.jde.2004.12.003).
+
+## REF-DOEDEL-KELLER-KERNEVEZ-1991
+
+Eusebius Doedel, Herbert B. Keller, and Jean Pierre Kernevez. "Numerical Analysis and
+Control of Bifurcation Problems (I): Bifurcation in Finite Dimensions." *International
+Journal of Bifurcation and Chaos* 1(3), 493-520, 1991. DOI:
+[10.1142/S0218127491000397](https://doi.org/10.1142/S0218127491000397).
+
+## REF-GUCKENHEIMER-HOLMES-1983
+
+John Guckenheimer and Philip Holmes. *Nonlinear Oscillations, Dynamical Systems, and
+Bifurcations of Vector Fields*. Springer, 1983. DOI:
+[10.1007/978-1-4612-1140-2](https://doi.org/10.1007/978-1-4612-1140-2).
+
+## REF-HALLER-2015
+
+George Haller. "Lagrangian Coherent Structures." *Annual Review of Fluid Mechanics* 47,
+137-162, 2015. DOI:
+[10.1146/annurev-fluid-010313-141322](https://doi.org/10.1146/annurev-fluid-010313-141322).
+
+## REF-HARO-ETAL-2016
+
+Àlex Haro, Marta Canadell, Jordi-Lluis Figueras, Alejandro Luque, and Josep Maria
+Mondelo. *The Parameterization Method for Invariant Manifolds*. Applied Mathematical
+Sciences 195. Springer, 2016. DOI:
+[10.1007/978-3-319-29662-3](https://doi.org/10.1007/978-3-319-29662-3).
+
+## REF-KAPLAN-YORKE-1979
+
+James L. Kaplan and James A. Yorke. "Chaotic behavior of multidimensional difference
+equations." *Functional Differential Equations and Approximation of Fixed Points*,
+Lecture Notes in Mathematics 730, 204-227, 1979. DOI:
+[10.1007/BFb0064319](https://doi.org/10.1007/BFb0064319).
+
+## REF-KOON-ETAL-2000
+
+Wang Sang Koon, Martin W. Lo, Jerrold E. Marsden, and Shane D. Ross. "Heteroclinic
+connections between periodic orbits and resonance transitions in celestial mechanics."
+*Chaos* 10(2), 427-469, 2000. DOI: [10.1063/1.166509](https://doi.org/10.1063/1.166509).
+
+## REF-KUZNETSOV-2004
+
+Yuri A. Kuznetsov. *Elements of Applied Bifurcation Theory*. 3rd edition. Springer,
+2004. DOI: [10.1007/978-1-4757-3978-7](https://doi.org/10.1007/978-1-4757-3978-7).
+
+## REF-RICHARDSON-1980
+
+David L. Richardson. "Analytic construction of periodic orbits about the collinear
+points." *Celestial Mechanics* 22(3), 241-253, 1980. DOI:
+[10.1007/BF01229511](https://doi.org/10.1007/BF01229511).
+
+## REF-SHADDEN-LEKIEN-MARSDEN-2005
+
+Shawn C. Shadden, Francois Lekien, and Jerrold E. Marsden. "Definition and properties of
+Lagrangian coherent structures from finite-time Lyapunov exponents in two-dimensional
+aperiodic flows." *Physica D: Nonlinear Phenomena* 212(3-4), 271-304, 2005. DOI:
+[10.1016/j.physd.2005.10.007](https://doi.org/10.1016/j.physd.2005.10.007).
+
+## REF-SZEBEHELY-1967
+
+Victor Szebehely. *Theory of Orbits: The Restricted Problem of Three Bodies*. Academic
+Press, 1967. DOI:
+[10.1016/B978-0-12-395732-0.X5001-6](https://doi.org/10.1016/B978-0-12-395732-0.X5001-6).

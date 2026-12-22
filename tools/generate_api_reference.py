@@ -34,6 +34,13 @@ GROUPS: tuple[tuple[str, str, tuple[str, ...]], ...] = (
         ),
     ),
     (
+        "Dynamics",
+        "Long-time behaviour of differential equations and maps: Lyapunov "
+        "exponents, periodic orbits, continuation and bifurcations, invariant "
+        "manifolds, and transport.",
+        ("dynamics",),
+    ),
+    (
         "Probability and statistics",
         "Exact finite probability, distribution families, descriptive and "
         "test statistics, multivariate laws, stochastic processes, "

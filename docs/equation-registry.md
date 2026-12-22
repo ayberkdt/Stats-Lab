@@ -44636,3 +44636,154 @@ The set is `P(s) + B r` with polynomials `P` in the scaled initial state. A step
 - Meaning: the bending of a wide set is kept in the polynomials; only the terms above the degree are bounded. The result is a polynomial surrogate of the flow with a proved error.
 - Code: `numerics.verified.verified_flow_map`.
 - Source: derived here (ADR-0619); integration with Taylor models is the subject of [REF-MAKINO-BERZ-1999] and [REF-BERZ-1999] (not consulted for this record). Checked with solutions from random points of the set.
+
+## Applied mathematics: nonlinear dynamics (ADR-0620)
+
+The methods of this section are standard. The sources are the usual references
+and were not consulted for these records; the formulas are derived in ADR-0620 or
+follow in a few lines from the statement, and every routine is checked against
+problems with known answers.
+
+### EQ-DYN-LYAP-001 — Lyapunov exponents by repeated orthogonalization
+
+With the derivative `M_k` of the flow over step `k` and an orthonormal frame `Q_(k-1)`: `M_k Q_(k-1) = Q_k R_k`, `lambda_j = (1/T) sum_k log (R_k)_jj`. For a map `M_k` is the derivative of one iteration. The time is divided into `B` blocks; with the block averages `l_b` and weights `w_b` the standard error is `sqrt(sum_b w_b (l_b - lambda)^2 / (sum_b w_b (B - 1)))`.
+
+- Domain: a solution that exists for the whole time. The averages converge if the solution samples an ergodic measure; the standard error assumes nearly uncorrelated blocks.
+- Meaning: mean growth rates of the volumes spanned by the first tangent vectors. The sum of all exponents is the mean divergence of the field exactly, which checks a run.
+- Code: `dynamics.lyapunov_spectrum`, `dynamics.map_lyapunov_spectrum`.
+- Source: [REF-BENETTIN-ETAL-1980]. Checked with linear systems, the logistic map (`log 2`) and the trace of the Lorenz system.
+
+### EQ-DYN-LYAP-002 — Dimension of Kaplan and Yorke
+
+With `lambda_1 >= ... >= lambda_n` and `j` the largest number with `lambda_1 + ... + lambda_j >= 0`: `D = j + (lambda_1 + ... + lambda_j)/|lambda_(j+1)|`; `D = n` if all partial sums are nonnegative.
+
+- Domain: the exponents of an attractor.
+- Meaning: an estimate of the information dimension; equality is a conjecture that is proved for some classes only.
+- Code: `dynamics.LyapunovSpectrum.kaplan_yorke_dimension`.
+- Source: [REF-KAPLAN-YORKE-1979].
+
+### EQ-DYN-CONT-001 — Continuation by arc length
+
+For `F: R^(m+1) -> R^m` the unit tangent solves `F'(u) t = 0`, `t't_0 > 0`. A step predicts `u + h t` and corrects by Newton's method for `F(v) = 0`, `t'(v - u - h t) = 0`. The step is raised after three or fewer iterations, lowered after six or more, and halved when the correction fails or the tangent turns by more than `arccos 0.8`.
+
+- Domain: `F'` has full rank along the curve except at isolated points. The unknowns are scaled by typical sizes first.
+- Meaning: a fold is no obstacle, because the bordered matrix is regular there although `F_x` is not.
+- Code: `dynamics.trace_curve`.
+- Source: [REF-ALLGOWER-GEORG-2003], [REF-DOEDEL-KELLER-KERNEVEZ-1991].
+
+### EQ-DYN-CONT-002 — Special points of a curve
+
+A test function `g` with different signs at two neighbouring points has a zero between them; it is found by secant steps in the arc length that stay in the bracket, each followed by a correction. For a branch point `g = det [F'(u); t']`, which changes its sign where a second curve crosses transversally; the matrix is divided by its largest entry, not row by row, so that `g` stays continuous. The singular vector of the smallest singular value of that matrix gives a direction out of the first curve.
+
+- Domain: an odd number of zeros between two points; an even number cancels and is not seen.
+- Meaning: the second branch is entered by a correction in a plane normal to that direction, at a small distance from the branch point.
+- Code: `dynamics.trace_curve`, `dynamics.CurveEvent`.
+- Source: [REF-ALLGOWER-GEORG-2003]; the scaling is a decision of ADR-0620.
+
+### EQ-DYN-EQ-001 — Equilibria and their stability along a branch
+
+`f(x, p) = 0` is traced in `(x, p)` by [EQ-DYN-CONT-001]. A fold is a zero of the last component of the tangent. With the eigenvalues `lambda_i` of `f_x`, `prod_(i<j) (lambda_i + lambda_j)` vanishes at a Hopf point `+- i w` and at a neutral saddle `+- a`; the critical pair tells them apart.
+
+- Domain: `f` twice differentiable for the location, three times for the coefficients.
+- Meaning: an equilibrium is stable when all eigenvalues have a negative real part; the count of unstable ones changes only at the points found.
+- Code: `dynamics.continue_equilibria`, `dynamics.find_equilibrium`.
+- Source: [REF-KUZNETSOV-2004].
+
+### EQ-DYN-NF-001 — Quadratic coefficient of a fold
+
+With `A q = 0`, `A'p = 0`, `|q| = 1`, `p'q = 1` and the second derivative `B`: `a = p'B(q, q)/2`; the motion on the centre manifold is `w' = a w^2 + ...`. For arbitrary vectors `B(u, v) = c_2(u + v) - c_2(u - v)` over two, with `c_2(d)` the second Taylor coefficient of `f(x + t d)`.
+
+- Domain: a simple eigenvalue zero.
+- Meaning: `a != 0` is the condition of a nondegenerate fold.
+- Code: `dynamics.fold_coefficient`.
+- Source: [REF-KUZNETSOV-2004]. Checked with equations that are normal forms.
+
+### EQ-DYN-NF-002 — First Lyapunov coefficient of a Hopf point
+
+With `A q = i w q`, `A'p = -i w p`, `|q| = 1`, `conj(p)'q = 1`: `l_1 = Re[conj(p)'(C(q, q, conj q) - 2 B(q, A^-1 B(q, conj q)) + B(conj q, (2 i w - A)^-1 B(q, q)))]/(2 w)`. For `x = z q + conj` the radius obeys `r' = alpha(p) r + w l_1 r^3`.
+
+- Domain: a simple pair `+- i w`, `w > 0`, and `f` three times differentiable. All derivatives are exact.
+- Meaning: `l_1 < 0` is a supercritical bifurcation, with stable small orbits on the side where the equilibrium is unstable; `l_1 > 0` a subcritical one. The value scales with `|q|^2`.
+- Code: `dynamics.hopf_coefficient`, `dynamics.Bifurcation.periodic_guess`.
+- Source: [REF-KUZNETSOV-2004]. Checked with the closed form for the Brusselator and with the amplitude of its periodic orbits.
+
+### EQ-DYN-ORB-001 — Newton's method for a periodic orbit
+
+The unknowns are `x_1, ..., x_S` and `T`, the equations `phi(T/S, x_k) = x_(k+1)`, `x_(S+1) = x_1`. A step is the solution of least norm of the linear system with the derivatives of the flow and `f/S` for the period, with singular values below `1e-9` of the largest taken as zero. For a family in a parameter the phase condition `f(x_a)'(x - x_a) = 0` with the last orbit `x_a` makes the system square.
+
+- Domain: an equation without explicit time.
+- Meaning: the free phase and, in a conservative system, the free member of the family need no artificial condition. A result with vanishing velocity is refused.
+- Code: `dynamics.find_periodic_orbit`, `dynamics.continue_periodic_orbits`, `dynamics.orbit_from_hopf`.
+- Source: [REF-KUZNETSOV-2004]; the use of the least norm is a decision of ADR-0620.
+
+### EQ-DYN-ORB-002 — Floquet multipliers and their bifurcations
+
+The multipliers are the eigenvalues of `M = d phi(T, x)/dx`; `M f(x) = f(x)`, so one of them is one. Without it: a fold of cycles has another multiplier one, a period doubling has `det(M + I) = 0`, a torus is born where `mu_i mu_j = 1` for a complex pair. In a system with pairs `mu, 1/mu` the indices `s = (mu + 1/mu)/2` follow from traces: for four states `2 s = tr M - 2`, for six `2 s_1 + 2 s_2 = tr M - 2` and `4 s_1^2 + 4 s_2^2 = tr M^2 + 2`.
+
+- Domain: a periodic orbit. The indices are for conservative or reversible systems with two, four or six states.
+- Meaning: an orbit attracts when all other multipliers lie inside the unit circle. A pair with `|s| < 1` lies on the unit circle.
+- Code: `dynamics.PeriodicOrbit`, `dynamics.OrbitBifurcation`.
+- Source: [REF-KUZNETSOV-2004], [REF-HOWELL-PERNICKA-1993]. Checked with constructed systems whose multipliers are known.
+
+### EQ-DYN-ORB-003 — Symmetric orbits of a reversible system
+
+`R` changes the sign of some states and `R phi(t, x) = phi(-t, R x)`. If `x` and `phi(T/2, x)` are both fixed by `R`, the orbit has the period `T` and `M = R N^-1 R N`, `N = d phi(T/2, x)/dx`. The unknowns are the components of `x` with the sign `+1` and `T/2`, the equations the vanishing of the others at `T/2`.
+
+- Domain: `R` fixes half of the states; then the orbits form a family with one parameter.
+- Meaning: half of the integration, and no degeneracy from the conserved quantity. A branch point of the family is an orbit at which a second symmetric family begins.
+- Code: `dynamics.find_symmetric_orbit`, `dynamics.continue_symmetric_orbits`.
+- Source: [REF-HOWELL-PERNICKA-1993]. Checked with the pendulum, whose period is an elliptic integral.
+
+### EQ-DYN-MAN-001 — Parameterization of the manifold of an equilibrium
+
+`f(P(s)) = DP(s) L s` with `P(0) = x*`, `DP(0) = V` and `A V = V L`. The terms of degree `k` satisfy `A p_k - (D p_k) L s = -[f(P_(<k))]_k`, a linear system for all monomials of the degree together, regular when no `alpha_1 lambda_1 + alpha_2 lambda_2` with `|alpha| = k` is an eigenvalue of `A`. The coordinates are scaled so that the last degree is at the tolerance for `|s| = 1`.
+
+- Domain: one or two eigenvalues on the same side of the imaginary axis; a complex pair is written in real coordinates.
+- Meaning: the flow on the chart is `s(t) = exp(L t) s`. The defect of the equation is computed and says how good the chart is.
+- Code: `dynamics.parameterize_manifold`, `dynamics.ManifoldChart`.
+- Source: [REF-CABRE-FONTICH-DELALLAVE-2005], [REF-HARO-ETAL-2016]. Checked with the separatrix of the pendulum and by integration.
+
+### EQ-DYN-MAN-002 — Starting points on the tube of a periodic orbit
+
+With `M v = mu v`, `mu` real and `|mu| != 1`: the direction at time `t` is `v(t) = d phi(t, x)/dx v`, and the points are `phi(t, x) +- d v(t)/|v(t)|`. For the stable manifold the derivative of the backward flow is used, in which its multiplier is the largest.
+
+- Domain: a real multiplier off the unit circle.
+- Meaning: the points lie on the manifold up to `O(d^2)`.
+- Code: `dynamics.orbit_manifold_seeds`.
+- Source: [REF-KOON-ETAL-2000].
+
+### EQ-DYN-FTLE-001 — Finite-time Lyapunov exponent
+
+`sigma(x) = log sqrt(lambda_max(C)) / |T|`, `C = (M V)'(M V)` with the derivative `M` of the flow over the time `T` and the tangents `V` of the two grid coordinates. The angle of the eigenvector of `C` is the initial direction that is stretched most.
+
+- Domain: the solution exists up to `T`; otherwise the value is `nan`.
+- Meaning: `M` is integrated with the solution, so the grid spacing has no influence on a value.
+- Code: `dynamics.ftle_field`.
+- Source: [REF-SHADDEN-LEKIEN-MARSDEN-2005].
+
+### EQ-DYN-FTLE-002 — Points on a ridge of a field
+
+At a grid point with gradient `g` and Hessian `H` from central differences and `e` the eigenvector of the smallest eigenvalue `h < 0` of `H`, the ridge passes at `x + t e`, `t = -g'e/h`. The point is kept when it lies within half a cell.
+
+- Domain: a field that is smooth on the scale of three cells.
+- Meaning: the location of a ridge to a fraction of a cell. A ridge of `sigma` is a candidate for a transport barrier, not a proof of one.
+- Code: `dynamics.FtleField.ridges`.
+- Source: definition of a second-derivative ridge in [REF-SHADDEN-LEKIEN-MARSDEN-2005]; the limits of the criterion are the subject of [REF-HALLER-2015].
+
+### EQ-AERO-CR3BP-001 — Circular restricted three-body problem
+
+With the distance of the primaries, their total mass and their angular velocity as units and the primaries at `-mu` and `1 - mu`: `x'' - 2 y' = x - (1 - mu)(x + mu)/r1^3 - mu (x - 1 + mu)/r2^3`, `y'' + 2 x' = y - (1 - mu) y/r1^3 - mu y/r2^3`, `z'' = -(1 - mu) z/r1^3 - mu z/r2^3`. The integral is `C = x^2 + y^2 + 2 (1 - mu)/r1 + 2 mu/r2 - v^2`. The equilibria are three points on the x-axis and two with `r1 = r2 = 1`, which are linearly stable for `mu < (1 - sqrt(23/27))/2`.
+
+- Domain: `0 < mu <= 1/2`, away from the primaries.
+- Meaning: the standard model for motion near libration points. Neglected are the eccentricity of the primaries, other bodies and radiation.
+- Code: `engineering.aerospace.ThreeBodyProblem`.
+- Source: [REF-SZEBEHELY-1967] (not consulted for this record).
+
+### EQ-AERO-CR3BP-002 — Lyapunov and halo families
+
+At a collinear point with `c = (1 - mu)/r1^3 + mu/r2^3` the planar oscillation has the rate `w^2 = (2 - c + sqrt(9 c^2 - 8 c))/2` and the ratio of the axes `(w^2 + 1 + 2 c)/(2 w)`, which starts the planar family. The equations are reversible under `y -> -y`, `t -> -t` ([EQ-DYN-ORB-003] with the signs `+ - + - + -`). Halo orbits begin where the index of the pair out of the plane is one; that orbit is a branch point of the family of symmetric orbits in space.
+
+- Domain: the points L1, L2 and L3.
+- Meaning: both families follow from the equations alone. The direction of the second branch is the z-axis; its sign selects the northern or southern family.
+- Code: `engineering.aerospace.ThreeBodyProblem.lyapunov_family`, `engineering.aerospace.ThreeBodyProblem.halo_family`.
+- Source: [REF-HOWELL-PERNICKA-1993], [REF-RICHARDSON-1980] (not consulted for this record). Checked by an integration with 20 digits that does not use the package.

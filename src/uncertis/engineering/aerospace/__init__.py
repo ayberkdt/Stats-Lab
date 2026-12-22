@@ -543,6 +543,7 @@ from uncertis.engineering.aerospace.station_keeping_impulses import (
     ImpulseRule,
     limited_correction_rate,
 )
+from uncertis.engineering.aerospace.three_body import LagrangePoint, ThreeBodyProblem
 from uncertis.engineering.aerospace.turbopump import (
     DEMONSTRATION_VAPOUR_MODEL,
     NpshBudget,
@@ -588,6 +589,8 @@ from uncertis.engineering.aerospace.wind_loads import (
 )
 
 __all__ = [
+    "LagrangePoint",
+    "ThreeBodyProblem",
     "CasualtyAssessment",
     "Fragment",
     "FragmentFate",

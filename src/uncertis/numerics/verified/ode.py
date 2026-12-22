@@ -1552,6 +1552,8 @@ def _project(
     )
 
 
+@_equation("EQ-VER-ODE-001")
+@_equation("EQ-VER-ODE-002")
 @_equation("EQ-VER-ODE-003")
 @_source("REF-TUCKER-2011", where=None, relation="background")
 def verified_crossing(
@@ -1905,6 +1907,7 @@ class PeriodicOrbitCertificate:
     certificate: ZeroCertificate
 
 
+@_equation("EQ-VER-LIN-003")
 @_equation("EQ-VER-ODE-004")
 @_source("REF-TUCKER-2011", where=None, relation="background")
 def verify_periodic_orbit(
