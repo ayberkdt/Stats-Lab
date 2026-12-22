@@ -460,8 +460,14 @@ class RandomizedIntegrationTests(unittest.TestCase):
         )
         deviation = statistics.stdev(result.replicate_estimates)
         assert result.standard_error is not None and result.interval is not None
-        self.assertAlmostEqual(result.standard_error, deviation / math.sqrt(6))
-        self.assertAlmostEqual(result.replicate_standard_deviation, deviation)
+        # Relative: the values are near 1e-9, below the default tolerance.
+        self.assertGreater(deviation, 0.0)
+        self.assertAlmostEqual(
+            result.standard_error * math.sqrt(6) / deviation, 1.0, places=12
+        )
+        self.assertAlmostEqual(
+            result.replicate_standard_deviation / deviation, 1.0, places=12
+        )
         # t quantile with 5 degrees of freedom at 0.975.
         half = 2.570581836 * result.standard_error
         self.assertAlmostEqual(result.interval[0], result.estimate - half, places=9)

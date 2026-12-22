@@ -68,7 +68,9 @@ For a provider with products `a = J v` and `b = J' w` at one point, `e = |<w, a>
 `f(a + b.eps) = f(a) + f'(a) b.eps` with `eps_i eps_j = 0`; for binary
 operations `(a + b eps)(c + d eps) = ac + (bc + ad) eps` and
 `(a + b eps)/(c + d eps) = a/c + (b - (a/c) d)/c eps`. Seeding `x_i + e_i eps`
-gives `f(x) + grad f(x) . eps` from one evaluation (vector-tangent mode).
+gives `f(x) + grad f(x) . eps` from one evaluation (vector-tangent mode). Every
+call has its own `eps`: a dual of an enclosing call is a constant for the inner
+one, so `x d/dy (x + y)` is `x` (ADR-0617).
 
 - Domain: functions composed of `+ - * / **` and elementary functions that
   are differentiable at the evaluation point; at kinks (`abs(0)`,
@@ -89,6 +91,7 @@ gives `f(x) + grad f(x) . eps` from one evaluation (vector-tangent mode).
   - [EQ-LAPLACE-001](stats.inference.md#eq-laplace-001--laplace-approximation) Laplace approximation (code `stats.inference.mcmc.core.laplace_approximation` via `numerics.autodiff.forward.value_and_gradient`)
   - [EQ-OPT-ADAM-001](stats.inference.md#eq-opt-adam-001--adam-update-with-polyak-ruppert-tail-averaging) Adam update with Polyak-Ruppert tail averaging (code `stats.inference.approximate.gaussian_vi.advi` via `stats.inference.approximate.gaussian_vi.advi.<locals>.grad_log_p`)
   - [EQ-REL-FORM-AD-001](engineering.reliability.md#eq-rel-form-ad-001--limit-state-gradient-through-the-nataf-map) Limit-state gradient through the Nataf map (register formula)
+  - [EQ-SENS-DGSM-001](uq.sensitivity.md#eq-sens-dgsm-001--derivative-based-global-sensitivity-measure) Derivative-based global sensitivity measure (code `uq.sensitivity.derivative_based.dgsm` via `uq.sensitivity.derivative_based._dual_value_and_gradient`)
 - Registry: [EQ-AD-DUAL-001](../equation-registry.md#eq-ad-dual-001--forward-mode-dual-number-chain-rule)
 
 ### EQ-AD-HESSIAN-001 — Forward-over-forward Hessian

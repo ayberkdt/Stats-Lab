@@ -8,7 +8,7 @@
   "licence": "BSD-3-Clause",
   "figure_text_floor_pt": 9.0,
   "tests_floor": 20900,
-  "equations_floor": 3450,
+  "equations_floor": 3500,
   "references_floor": 1250,
   "adrs_floor": 490,
   "questions": 8,

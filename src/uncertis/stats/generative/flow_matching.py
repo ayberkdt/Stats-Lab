@@ -44,7 +44,8 @@ from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core._checks import positive_integer
 from uncertis.core.random_streams import RandomStream
-from uncertis.numerics import MLP, Dual, integrate_fixed_step
+from uncertis.numerics import MLP, integrate_fixed_step
+from uncertis.numerics.autodiff.forward import _differentiation, _first_order, _seeds
 from uncertis.numerics.optimize import AdamResult, adam_minimize
 from uncertis.stats.generative import _backprop
 from uncertis.stats.generative._common import (
@@ -432,17 +433,14 @@ def _autodiff_divergence(velocity: VelocityField) -> DivergenceFunction:
 
         """
         size = len(x)
-        seeded = [
-            Dual(value, tuple(1.0 if j == k else 0.0 for j in range(size)))
-            for k, value in enumerate(x)
-        ]
-        outputs = velocity(t, seeded)
+        seeded = _seeds(tuple(x))
+        with _differentiation(seeded[0].order):
+            outputs = velocity(t, list(seeded))
         if len(outputs) != size:
             raise ValueError("velocity must return one value per coordinate")
         total = 0.0
         for k, output in enumerate(outputs):
-            if isinstance(output, Dual):
-                total += float(output.tangent[k])
+            total += float(_first_order(output, size, seeded[0].order)[1][k])
         return total
 
     return divergence

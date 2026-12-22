@@ -29,6 +29,11 @@ from uncertis.numerics.linalg import (
     transpose,
 )
 from uncertis.numerics.optimize._common import _EPS, ScalarFunction
+from uncertis.numerics.optimize._objective_unit import (
+    STALL_NOTE,
+    UNIT_ONE,
+    ObjectiveUnit,
+)
 from uncertis.numerics.optimize.finite_differences import (
     _CENTRAL_FACTOR,
     _difference_steps,
@@ -64,12 +69,16 @@ def _bfgs_core(
     function: ScalarFunction,
     gradient: Callable[[Vector], Vector],
     x: Vector,
+    value: float,
+    g: Vector,
     *,
     gradient_tolerance: float,
+    stall_tolerance: float,
     step_tolerance: float,
     max_iterations: int,
     scales: Vector,
     resolution: Callable[[Vector, float], float] | None = None,
+    unseen_descent: Callable[[Vector, float], str | None] | None = None,
     value_noise: Callable[[Vector, float], float] | None = None,
 ) -> tuple[Vector, float, Vector, int, bool, str]:
     """Run BFGS with a strong-Wolfe line search in unconstrained coordinates.
@@ -78,14 +87,21 @@ def _bfgs_core(
         function: Objective that may raise ``ValueError`` or return ``inf``
             outside its domain (treated as ``+inf`` by the line search).
         gradient: Gradient of the objective.
-        x: Finite starting point with finite objective value.
+        x: Finite starting point.
+        value: Finite objective value at ``x``.
+        g: Gradient at ``x``.
         gradient_tolerance: Absolute tolerance on ``||grad||_2``.
+        stall_tolerance: Bound on ``||grad||_2`` under which a line search
+            that finds no decrease ends the run as converged.
         step_tolerance: Relative step tolerance.
         max_iterations: Maximum iterations.
         scales: Typical magnitude of each coordinate for the step test.
         resolution: Optional estimate of the rounding error of the gradient
             norm at a point with a given value (finite-difference gradients);
             a gradient norm below it is accepted and reported as such.
+        unseen_descent: Optional check made before such an acceptance: returns
+            a message when a displacement larger than the difference step
+            lowers the objective, else ``None``.
         value_noise: Optional absolute rounding error of the objective at a
             point with a given value, stated by the caller. It is read only
             when the run can make no further step, and a predicted decrease
@@ -103,10 +119,6 @@ def _bfgs_core(
 
     """
     size = len(x)
-    value = function(x)
-    if not math.isfinite(value):
-        raise ValueError("objective is not finite at the starting point")
-    g = gradient(x)
     inverse_hessian: Matrix = identity(size)
     first_update = True
     for iteration in range(max_iterations):
@@ -114,9 +126,11 @@ def _bfgs_core(
         unverifiable = _unrepresentable_resolution(resolution, x, value)
         if unverifiable is not None:
             return x, value, g, iteration, False, unverifiable
-        verdict = _gradient_verdict(g_norm, gradient_tolerance, resolution, x, value)
+        verdict = _gradient_verdict(
+            g_norm, gradient_tolerance, resolution, unseen_descent, x, value
+        )
         if verdict is not None:
-            return x, value, g, iteration, True, verdict
+            return x, value, g, iteration, *verdict
         direction = tuple(-d for d in matvec(inverse_hessian, g))
         slope = dot(g, direction)
         if not slope < 0.0:
@@ -142,6 +156,8 @@ def _bfgs_core(
             function, gradient, x, value, g, direction, slope, initial
         )
         if search is None:
+            if g_norm <= stall_tolerance:
+                return x, value, g, iteration, True, STALL_NOTE
             predicted = -0.5 * slope
             floor = _ROUNDING_FACTOR * _EPS * abs(value)
             if not first_update and predicted <= floor:
@@ -207,9 +223,11 @@ def _bfgs_core(
         unverifiable = _unrepresentable_resolution(resolution, x, value)
         if unverifiable is not None:
             return x, value, g, iteration + 1, False, unverifiable
-        verdict = _gradient_verdict(norm(g), gradient_tolerance, resolution, x, value)
+        verdict = _gradient_verdict(
+            norm(g), gradient_tolerance, resolution, unseen_descent, x, value
+        )
         if verdict is not None:
-            return x, value, g, iteration + 1, True, verdict
+            return x, value, g, iteration + 1, *verdict
         if relative_step <= step_tolerance:
             relative_gradient = _relative_gradient(g, x, value, scales)
             if relative_gradient > _RELATIVE_GRADIENT_TOLERANCE:
@@ -318,31 +336,99 @@ def _gradient_verdict(
     g_norm: float,
     tolerance: float,
     resolution: Callable[[Vector, float], float] | None,
+    unseen_descent: Callable[[Vector, float], str | None] | None,
     x: Vector,
     value: float,
-) -> str | None:
-    """Return a convergence message when the gradient test passes, else ``None``.
+) -> tuple[bool, str] | None:
+    """Return ``(converged, message)`` when the gradient test decides the run.
 
     With an exact gradient the test is ``||g|| <= tolerance``. With a
     finite-difference gradient whose rounding error ``r`` exceeds the
     tolerance, the tolerance cannot be verified; the test then accepts
-    ``||g|| <= r`` and says so in the message.
+    ``||g|| <= r`` and says so in the message. A difference step far below
+    the scale of the variables makes ``r`` large and the difference zero at any
+    point, so ``unseen_descent`` is asked first and its message ends the run
+    without convergence.
 
     References:
         [REF-NOCEDAL-WRIGHT-2006, Section 8.1],
         [REF-DENNIS-SCHNABEL-1996, Section 7.2].
 
     """
-    if resolution is None:
-        return "gradient tolerance met" if g_norm <= tolerance else None
-    floor = resolution(x, value)
+    floor = 0.0 if resolution is None else resolution(x, value)
     if floor <= tolerance:
-        return "gradient tolerance met" if g_norm <= tolerance else None
-    if g_norm <= floor:
-        return (
-            f"gradient norm {g_norm:.3g} is within the finite-difference "
-            f"resolution {floor:.3g}, which exceeds the requested tolerance"
-        )
+        return (True, "gradient tolerance met") if g_norm <= tolerance else None
+    if g_norm > floor:
+        return None
+    refusal = None if unseen_descent is None else unseen_descent(x, value)
+    if refusal is not None:
+        return False, refusal
+    return True, (
+        f"gradient norm {g_norm:.3g} is within the finite-difference "
+        f"resolution {floor:.3g}, which exceeds the requested tolerance"
+    )
+
+
+@_source("REF-DENNIS-SCHNABEL-1996", where="Section 7.2", relation="background")
+@_source("REF-NOCEDAL-WRIGHT-2006", where="Section 8.1", relation="background")
+def _unseen_descent(
+    function: ScalarFunction,
+    x: Vector,
+    value: float,
+    steps: Vector,
+    scales: Vector,
+) -> str | None:
+    """Look for a decrease that the difference steps were too small to show.
+
+    Along each coordinate the displacement grows from the difference step by a
+    factor of eight until ``f`` changes by more than ``16 eps |f|`` on either
+    side, or until it reaches ``max(|x_i|, typ_i, 1)``. At a minimum the first
+    change that can be seen is an increase. A decrease refuses the point when
+    its slope is above the relative gradient ``eps^(1/3)`` of Dennis and
+    Schnabel; a smaller one is the ordinary error of a difference gradient of
+    a large objective.
+
+    Args:
+        function: The objective.
+        x: The point the gradient test would accept.
+        value: ``f(x)``.
+        steps: The difference steps ``h_i``.
+        scales: Typical sizes ``typ_i`` of the coordinates.
+
+    Returns:
+        A message that names the coordinate and the displacement, or ``None``.
+
+    References:
+        [REF-NOCEDAL-WRIGHT-2006, Section 8.1],
+        [REF-DENNIS-SCHNABEL-1996, Section 7.2].
+
+    """
+    visible = _ROUNDING_FACTOR * _EPS * abs(value)
+    for i, (xi, h, scale) in enumerate(zip(x, steps, scales, strict=True)):
+        reach = max(abs(xi), scale, 1.0)
+        displacement = h
+        while displacement <= reach:
+            changes = []
+            for sign in (1.0, -1.0):
+                point = (*x[:i], xi + sign * displacement, *x[i + 1 :])
+                try:
+                    changes.append(function(point) - value)
+                except (ValueError, ArithmeticError):
+                    changes.append(math.inf)
+            lowest = min(changes)
+            if lowest < -visible:
+                slope = -lowest / displacement
+                if slope * reach > _RELATIVE_GRADIENT_TOLERANCE * abs(value):
+                    return (
+                        f"the difference step {h:.3g} in coordinate {i} is too "
+                        "small to see the slope of the objective: moving by "
+                        f"{displacement:.3g} lowers it by {-lowest:.3g}; give a "
+                        "larger typical_scale or an analytic gradient"
+                    )
+                break
+            if any(not abs(change) <= visible for change in changes):
+                break
+            displacement *= 8.0
     return None
 
 
@@ -551,6 +637,7 @@ def _interpolate(
 @_equation("EQ-OPT-BFGS-001")
 @_equation("EQ-OPT-BFGS-002")
 @_equation("EQ-OPT-BOX-001")
+@_equation("EQ-OPT-UNIT-001")
 @_equation("EQ-OPT-WOLFE-001")
 @_source("REF-DENNIS-SCHNABEL-1996", where="Section 7.2", relation="background")
 @_source("REF-JAMES-ROOS-1975", where=None, relation="background")
@@ -625,6 +712,12 @@ def minimize_bfgs(
     Without an analytic gradient, central differences with the typical scale
     ``typ_i`` are used (:func:`central_gradient`).
 
+    Unit of the objective. When ``max(|f|, max_i |g_i| X_i)`` is below one at
+    the start, the run uses ``2^k f`` with the power of two that brings it into
+    ``[1, 2)`` [EQ-OPT-UNIT-001]. The tolerance is then relative to that size,
+    so ``1e-12 f`` and ``f`` stop at the same point; ``value`` and
+    ``gradient_norm`` are returned in the unit of ``f``.
+
     With ``bounds`` the problem is solved in the unconstrained coordinates of
     :class:`BoxTransform`; the reported ``gradient_norm`` is then the norm of
     the gradient with respect to those coordinates (it vanishes at a minimum
@@ -658,7 +751,7 @@ def minimize_bfgs(
 
     Equation:
         [EQ-OPT-BFGS-001], [EQ-OPT-BFGS-002], [EQ-OPT-WOLFE-001],
-        [EQ-OPT-BOX-001].
+        [EQ-OPT-BOX-001], [EQ-OPT-UNIT-001].
 
     References:
         [REF-NOCEDAL-WRIGHT-2006, Sections 3.5, 6.1, and 8.1],
@@ -686,6 +779,7 @@ def minimize_bfgs(
     else:
         scales = _per_coordinate(typical_scale, size, "typical_scale", 1.0)
     counter = [0]
+    unit = UNIT_ONE
     transform = None if bounds is None else BoxTransform.from_bounds(bounds, size)
 
     def outer_point(z: Vector) -> Vector:
@@ -708,7 +802,7 @@ def minimize_bfgs(
         result = function(outer_point(z))
         if isinstance(result, bool):
             raise TypeError("objective must return a real number")
-        return float(result)
+        return unit.scaled(float(result))
 
     inner_scales = scales if transform is None else (1.0,) * size
 
@@ -725,18 +819,33 @@ def minimize_bfgs(
             values = as_vector(gradient(outer_point(z)), name="gradient")
             if len(values) != size:
                 raise ValueError("gradient length must equal the dimension")
-            if transform is None:
-                return values
-            return tuple(
-                v * d for v, d in zip(values, transform.derivative(z), strict=True)
-            )
+            if transform is not None:
+                values = tuple(
+                    v * d for v, d in zip(values, transform.derivative(z), strict=True)
+                )
+            return unit.scaled_vector(values)
         values, used = central_gradient(
             lambda point: float(function(outer_point(point))),
             z,
             typical_scale=inner_scales,
         )
         counter[0] += used
-        return values
+        return unit.scaled_vector(values)
+
+    def difference_steps(z: Vector) -> Vector:
+        """Return the steps of the central differences at ``z``.
+
+        References:
+            [EQ-OPT-FD-003].
+
+        """
+        return _difference_steps(
+            z,
+            factor=_CENTRAL_FACTOR,
+            relative_step=None,
+            step=None,
+            typical_scale=inner_scales,
+        )
 
     def fd_resolution(z: Vector, value: float) -> float:
         """Estimate the rounding error of the central-difference gradient norm.
@@ -750,15 +859,17 @@ def minimize_bfgs(
             [REF-NOCEDAL-WRIGHT-2006, Section 8.1].
 
         """
-        steps = _difference_steps(
-            z,
-            factor=_CENTRAL_FACTOR,
-            relative_step=None,
-            step=None,
-            typical_scale=inner_scales,
-        )
         magnitude = _EPS * max(abs(value), 1e-300)
-        return math.hypot(*(magnitude / h for h in steps))
+        return math.hypot(*(magnitude / h for h in difference_steps(z)))
+
+    def fd_unseen_descent(z: Vector, value: float) -> str | None:
+        """Check a point that only the difference resolution would accept.
+
+        References:
+            [REF-NOCEDAL-WRIGHT-2006, Section 8.1]. No equation is evaluated.
+
+        """
+        return _unseen_descent(objective, z, value, difference_steps(z), inner_scales)
 
     stated_noise: Callable[[Vector, float], float] | None = None
     if callable(objective_noise):
@@ -772,7 +883,9 @@ def minimize_bfgs(
                 evaluated.
 
             """
-            return float(noise_function(outer_point(z), value))
+            return unit.scaled(
+                float(noise_function(outer_point(z), unit.physical(value)))
+            )
 
     elif objective_noise is not None:
         constant = require_finite_real(objective_noise, name="objective_noise")
@@ -787,24 +900,39 @@ def minimize_bfgs(
                 evaluated.
 
             """
-            return constant
+            return unit.scaled(constant)
 
     begin = start if transform is None else transform.to_inner(start)
     if transform is None:
         step_scales = scales
     else:
         step_scales = tuple(max(abs(v), 1.0) for v in begin)
+    value = objective(begin)
+    if not math.isfinite(value):
+        raise ValueError("objective is not finite at the starting point")
+    g = grad(begin)
+    unit = ObjectiveUnit.at_start(value, g, begin)
     z, value, g, iterations, converged, message = _bfgs_core(
         objective,
         grad,
         begin,
+        unit.scaled(value),
+        unit.scaled_vector(g),
         gradient_tolerance=tolerance,
+        stall_tolerance=unit.stall_tolerance(tolerance),
         step_tolerance=x_tolerance,
         max_iterations=max_iterations,
         scales=step_scales,
         resolution=None if gradient is not None else fd_resolution,
+        unseen_descent=None if gradient is not None else fd_unseen_descent,
         value_noise=stated_noise,
     )
     return OptimizationResult(
-        outer_point(z), value, norm(g), iterations, counter[0], converged, message
+        outer_point(z),
+        unit.physical(value),
+        norm(unit.physical_vector(g)),
+        iterations,
+        counter[0],
+        converged,
+        unit.note(message),
     )

@@ -20,15 +20,17 @@ from __future__ import annotations
 
 import unittest
 from fractions import Fraction
+from unittest import mock
 
+from uncertis.numerics.optimize.convex import inequality_qp
 from uncertis.numerics.optimize.convex.inequality_qp import (
     _Config,
-    _exact_feasible_point,
     _farkas_exact,
     _independent_of,
     _recession_exact,
     _reduced_spectrum,
     _solution_unique,
+    exact_feasible_point,
     solve_convex_qp,
     verify_infeasibility_certificate,
     verify_recession_direction,
@@ -206,23 +208,23 @@ class ExactHelperContractTests(unittest.TestCase):
         self.assertTrue(_independent_of(rows, (0.0, 1.0)))
         self.assertFalse(_independent_of(rows, (3.0, 0.0)))
 
-    def test_no_exact_feasible_point_for_empty_set(self) -> None:
+    def test_noexact_feasible_point_for_empty_set(self) -> None:
         """``x <= 0`` and ``-x <= -1`` have no solution; ``None`` is returned.
 
         With both rows treated as active the projection satisfies only one of
         them, and the equality-only projection violates one exactly.
         """
-        found = _exact_feasible_point(
+        found = exact_feasible_point(
             (), (), ((1.0,), (-1.0,)), (0.0, -1.0), (0.5,), [0, 1]
         )
         self.assertIsNone(found)
 
-    def test_exact_feasible_point_from_active_row(self) -> None:
+    def testexact_feasible_point_from_active_row(self) -> None:
         """``10 x <= 1`` at ``x = 0.1`` fails exactly (``0.1`` is above 1/10).
 
         The projection on the active row gives exactly ``1/10``.
         """
-        found = _exact_feasible_point((), (), ((10.0,),), (1.0,), (0.1,), [0])
+        found = exact_feasible_point((), (), ((10.0,),), (1.0,), (0.1,), [0])
         self.assertEqual(found, (Fraction(1, 10),))
 
     def test_spectrum_of_more_rows_than_unknowns(self) -> None:
@@ -255,22 +257,27 @@ class ExactHelperContractTests(unittest.TestCase):
 class DegenerateProblemTests(unittest.TestCase):
     """Problems whose numerical structure the solver cannot resolve."""
 
-    def test_nearly_parallel_blocking_rows_are_a_breakdown(self) -> None:
+    def test_nearly_parallel_blocking_rows_are_solved_exactly(self) -> None:
         """Rows ``(3 - 8e-10, 1/2)`` and ``(3/2, 1/4)`` with ``b = 0`` differ by 3e-10.
 
-        ``min 0.0005 x1^2 - 3 x1`` over the cone has a finite minimizer, but
-        the step first blocks on one row and then on a row that the numerical
-        independence test calls dependent. The run must stop with a breakdown
-        naming that row and must return no point.
+        ``min 0.0005 x1^2 - 3 x1`` over the cone is ``-4500`` at ``x1 = 3000``
+        for every small enough ``x2``. The step first blocks on one row and then
+        on a row that the numerical independence test calls dependent. The exact
+        iteration can tell them apart (ADR-0616). Without it the run must stop
+        with a breakdown naming that row and must return no point.
         """
-        result = solve_convex_qp(
-            [[0.001, 0.0], [0.0, 0.0]],
-            [-3.0, 0.0],
-            None,
-            None,
-            [[2.999999999205372, 0.5], [1.5, 0.25]],
-            [0.0, 0.0],
-        )
+        rows = [[2.999999999205372, 0.5], [1.5, 0.25]]
+        problem = ([[0.001, 0.0], [0.0, 0.0]], [-3.0, 0.0], None, None, rows, [0.0] * 2)
+        result = solve_convex_qp(*problem)
+        self.assertEqual(result.status, "converged")
+        assert result.x is not None and result.objective is not None
+        self.assertAlmostEqual(result.x[0], 3000.0, delta=1e-9)
+        self.assertAlmostEqual(result.objective, -4500.0, delta=1e-9)
+        for row in rows:
+            value = row[0] * result.x[0] + row[1] * result.x[1]
+            self.assertLessEqual(value, 1e-9)
+        with mock.patch.object(inequality_qp, "_EXACT_SIZE", 0):
+            result = solve_convex_qp(*problem)
         self.assertEqual(result.status, "breakdown")
         self.assertEqual(result.stop_reason, "dependent_blocking_row")
         self.assertFalse(result.converged)

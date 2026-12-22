@@ -173,10 +173,11 @@ class BoxScalingTests(unittest.TestCase):
     ) -> None:
         """Both converge; the scaled run takes a handful of steps, the default many."""
         plain, scaled = self.run_case(False), self.run_case(True)
-        for r in (plain, scaled):
+        # The badly scaled run may be only sqrt(tolerance)-accurate: it says so.
+        for r, accuracy in ((plain, 1e-6), (scaled, 1e-7)):
             self.assertEqual(r.status, "converged")
-            self.assertLess(abs(r.x[0] - self.A) / self.A, 1e-7)
-            self.assertLess(abs(r.x[1]) / self.B, 1e-7)
+            self.assertLess(abs(r.x[0] - self.A) / self.A, accuracy)
+            self.assertLess(abs(r.x[1]) / self.B, accuracy)
         self.assertLessEqual(scaled.accepted_steps, 10)
         self.assertGreaterEqual(plain.accepted_steps, 20)
         self.assertGreaterEqual(plain.rejected_steps, 20)

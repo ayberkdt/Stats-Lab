@@ -713,7 +713,8 @@ class NewtonPointOutsideTheSupport(unittest.TestCase):
         """The density vanishes beyond ``1e-6`` of the start; the mode is ``5e7`` away.
 
         BFGS stops at the start, because the gradient norm ``5e-9`` is below
-        its absolute tolerance. The Newton decrement there is ``0.25``, and
+        its tolerance, which is absolute for an objective of size one or more
+        (hence the constant). The Newton decrement there is ``0.25``, and
         every trial of the damped step, down to ``2**-40`` of the full step
         (``4.5e-5``), lies outside the support.
         """
@@ -725,7 +726,7 @@ class NewtonPointOutsideTheSupport(unittest.TestCase):
             value = x[0]
             if value - start > 1e-6 or start - value > 1e-6:
                 return -math.inf
-            return -0.5 * (value / scale) * (value / scale)
+            return -1.0 - 0.5 * (value / scale) * (value / scale)
 
         for option in ("auto", "autodiff", "reverse"):
             with self.subTest(gradient=option):

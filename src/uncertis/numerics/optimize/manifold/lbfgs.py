@@ -87,6 +87,11 @@ from uncertis._scimeta import source as _source
 from uncertis.core._checks import positive_real as _positive
 from uncertis.core.validation import require_finite_real
 from uncertis.numerics.linalg import Vector, as_vector
+from uncertis.numerics.optimize._objective_unit import (
+    STALL_NOTE,
+    UNIT_ONE,
+    ObjectiveUnit,
+)
 from uncertis.numerics.optimize.manifold.embedded import (
     Manifold,
     TransportManifold,
@@ -411,11 +416,31 @@ def riemannian_lbfgs(
     if len(x) != mf.ambient_size:
         raise ValueError(f"x0 must have length {mf.ambient_size}, got {len(x)}")
     mf.check_point(x)
-    fx = float(objective(x))
+    unit = UNIT_ONE
+
+    def value_of(point: Vector) -> float:
+        """Return the objective in the unit of the run.
+
+        References:
+            [EQ-OPT-UNIT-001].
+
+        """
+        return unit.scaled(float(objective(point)))
+
+    def gradient_of(point: Vector) -> Vector:
+        """Return the ambient gradient in the unit of the run.
+
+        References:
+            [EQ-OPT-UNIT-001].
+
+        """
+        return unit.scaled_vector(gradient(point))
+
+    fx = value_of(x)
     if not math.isfinite(fx):
         raise ValueError("the objective is not finite at x0")
     objective_evaluations = gradient_evaluations = 1
-    first = _gradient_of(mf, gradient, x)
+    first = _gradient_of(mf, gradient_of, x)
     if first is None:
         raise ValueError("the gradient is not finite at x0")
     g, gn = first
@@ -425,6 +450,8 @@ def riemannian_lbfgs(
             "the metric of the manifold is not the ambient dot product, which "
             "the two-loop recursion uses"
         )
+    unit = ObjectiveUnit.at_start(fx, g, x)
+    fx, g, gn = unit.scaled(fx), unit.scaled_vector(g), unit.scaled(gn)
     history = [gn]
     pairs: list[tuple[Vector, Vector, float]] = []
     iterations = retractions = failures = nonfinite_values = 0
@@ -461,7 +488,7 @@ def riemannian_lbfgs(
         t0 = 1.0 if quasi_newton else first_step / dn
         search = _armijo(
             mf,
-            objective,
+            value_of,
             x,
             fx,
             d,
@@ -493,7 +520,7 @@ def riemannian_lbfgs(
         x, fx, step = trial.x, trial.value, trial.step
         iterations += 1
         moved = step * dn
-        updated = _gradient_of(mf, gradient, x)
+        updated = _gradient_of(mf, gradient_of, x)
         gradient_evaluations += 1
         if updated is None:
             gn = math.nan
@@ -527,6 +554,11 @@ def riemannian_lbfgs(
             stored += 1
             carried.append((s_k, y_k, 1.0 / sy))
         pairs = carried[-m:]
+    stalled = reason in ("line_search", "step") and gn <= unit.stall_tolerance(
+        tolerance
+    )
+    if stalled:
+        reason = "gradient"
     messages = {
         "gradient": "first-order stationary point: tangent gradient norm within "
         "tolerance (second-order condition not checked)",
@@ -540,8 +572,8 @@ def riemannian_lbfgs(
     }
     return RiemannianLBFGSResult(
         x=x,
-        value=fx,
-        gradient_norm=gn,
+        value=unit.physical(fx),
+        gradient_norm=unit.physical(gn),
         iterations=iterations,
         converged=reason == "gradient",
         status=_STATUS_BY_REASON[reason],
@@ -556,8 +588,8 @@ def riemannian_lbfgs(
         restarts=0,
         step_size=step,
         point_residual=mf.check_point(x, tolerance=math.inf),
-        gradient_norm_history=tuple(history),
-        message=messages[reason],
+        gradient_norm_history=unit.physical_vector(history),
+        message=unit.note(STALL_NOTE if stalled else messages[reason]),
         memory=m,
         transport=type(mf).__name__,
         pairs_stored=stored,

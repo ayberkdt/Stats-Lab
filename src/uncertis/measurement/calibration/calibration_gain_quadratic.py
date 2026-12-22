@@ -1788,10 +1788,11 @@ class QuadraticGainFit:
         xs = _vector(x, "x")
         if len(xs) != self.n_inputs:
             raise ValueError("x must have one value per input")
-        phi = _features(xs, self.terms)
+        model, xs = self._evaluated_at(xs)
+        phi = _features(xs, model.terms)
         return tuple(
             math.fsum(c * f for c, f in zip(row, phi, strict=True))
-            for row in self.coefficients
+            for row in model.coefficients
         )
 
     @_equation("EQ-MEAS-CAL-084")
@@ -1814,14 +1815,32 @@ class QuadraticGainFit:
         xs = _vector(x, "x")
         if len(xs) != self.n_inputs:
             raise ValueError("x must have one value per input")
-        grad = _feature_gradient(xs, self.terms)
+        model, xs = self._evaluated_at(xs)
+        grad = _feature_gradient(xs, model.terms)
         return tuple(
             tuple(
                 math.fsum(row[t] * grad[t][a] for t in range(len(row)))
                 for a in range(len(xs))
             )
-            for row in self.coefficients
+            for row in model.coefficients
         )
+
+    @_equation("EQ-MEAS-CAL-083")
+    def _evaluated_at(self, x: Vector) -> tuple[QuadraticGainFit, Vector]:
+        """Return the model to evaluate and its argument for ``x``.
+
+        The centred model is used while the fit holds its values: the terms of
+        the model about zero are of the size of the squared references and
+        cancel.
+
+        References:
+            [EQ-MEAS-CAL-083]. No mathematical equation is evaluated.
+
+        """
+        model = _centred_model(self)
+        if model is self:
+            return self, x
+        return model, tuple(v - c for v, c in zip(x, self.centre, strict=True))
 
     @_equation("EQ-MEAS-CAL-083")
     def as_matrix_gain_fit(self) -> MatrixGainFit:

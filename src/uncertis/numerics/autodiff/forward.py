@@ -12,9 +12,20 @@ derivatives are exact up to floating-point rounding: there is no step size.
 Nesting a dual inside a dual (the value and tangent entries are themselves
 duals) differentiates twice; :func:`hessian` uses this forward-over-forward
 mode ([EQ-AD-HESSIAN-001]). Each nesting level has its own ``order``; an
-operand of lower order is treated as a constant by a higher-order one, which
-is correct for the seeds built by this module (do not mix duals created by
-independent differentiations of one another).
+operand of lower order is treated as a constant by a higher-order one.
+
+A derivative may be taken inside a function that is itself differentiated.
+Every call of this module gives its seeds an order that no earlier call had,
+so the perturbation of the inner call is never confused with that of the outer
+one: for ``x d/dy (x + y)`` the inner derivative is one, not two. The inner
+evaluation point may be a dual of the outer call, and the inner result then is
+one too.
+
+A function may build its own duals, for example to supply the derivative of a
+primitive: ``Dual(f(x.value), [slope * t for t in x.tangent])``. Such a dual
+belongs to the differentiation that is running. Inside a nested derivative more
+than one is running, and the constructor then asks for ``order=x.order``. The
+same argument is needed in a thread that the function starts itself.
 
 Status and limits (ADR-0065, experimental inside a stable package)
     * Only code written with ``+ - * / **``, comparisons, ``abs`` and the
@@ -49,9 +60,11 @@ Reverse mode (ADR-0069)
 
 from __future__ import annotations
 
+import itertools
 import math
 import operator
 from collections.abc import Callable, Iterable, Sequence
+from contextvars import ContextVar
 from numbers import Real
 from typing import cast
 
@@ -66,6 +79,12 @@ from uncertis.numerics.special.polygamma import trigamma as _float_trigamma
 _TWO_OVER_SQRT_PI = 2.0 / math.sqrt(math.pi)
 _LOG_TWO = math.log(2.0)
 _LOG_TEN = math.log(10.0)
+# Orders of the seeds, increasing from call to call. A call that starts inside
+# another one gets the larger order, which makes the outer variable a constant
+# for it. The first order is left to duals built by hand.
+_ORDERS = itertools.count(2)
+# The orders of the differentiations that are running, the outermost call first.
+_RUNNING: ContextVar[tuple[tuple[int, ...], ...]] = ContextVar("_RUNNING", default=())
 
 
 class AutodiffUnsupportedError(TypeError):
@@ -231,18 +250,28 @@ def _is_real(value: object) -> bool:
 class Dual:
     """A (possibly nested) dual number ``value + tangent . eps``.
 
-    ``order`` is the nesting depth: 1 when ``value`` and the tangent entries
-    are real numbers, ``k + 1`` when they are duals of order ``k`` (entries
-    may also be plain reals, meaning a constant at that level). Instances are
-    treated as immutable.
+    ``order`` names the differentiation the tangent belongs to. A dual built
+    outside of any has order 1 when ``value`` and the tangent entries are real
+    numbers and ``k + 1`` when they are duals of order ``k`` (entries may also
+    be plain reals, meaning a constant at that level). Every call of
+    :func:`derivative` and its siblings has an order of its own, and a dual
+    built while one call is running belongs to it. Instances are treated as
+    immutable.
 
     Args:
         value: Real number or dual of order ``k``.
         tangent: Tangent entries (reals, or duals of the same order as
             ``value``); the length is the number of seeded directions.
+        order: The order, normally ``x.order`` of the dual ``x`` that this one
+            is computed from. It has to be above the orders of ``value`` and of
+            the entries, which may then differ. Needed only inside a nested
+            derivative and in threads that a differentiated function starts.
 
     Raises:
         TypeError: If an entry is neither real nor a dual of the right order.
+        ValueError: If ``order`` is not above the orders of the parts.
+        AutodiffUnsupportedError: If ``order`` is missing inside a nested
+            derivative, where it cannot be told which call the dual belongs to.
 
     References:
         [REF-GRIEWANK-WALTHER-2008, Chapter 3].
@@ -266,7 +295,11 @@ class Dual:
         ),
     )
     def __init__(
-        self, value: float | Dual, tangent: Iterable[float | Dual] = ()
+        self,
+        value: float | Dual,
+        tangent: Iterable[float | Dual] = (),
+        *,
+        order: int | None = None,
     ) -> None:
         """Validate and store the value and tangent.
 
@@ -284,7 +317,9 @@ class Dual:
         entries: list[float | Dual] = []
         for entry in tangent:
             if isinstance(entry, Dual):
-                if entry.order != inner:
+                if order is not None:
+                    inner = max(inner, entry.order)
+                elif entry.order != inner:
                     raise TypeError("tangent duals must have the value's order")
                 entries.append(entry)
             elif _is_real(entry) and not isinstance(entry, bool):
@@ -293,7 +328,13 @@ class Dual:
                 raise TypeError("Dual tangent entries must be real numbers or Duals")
         self.value = value
         self.tangent = tuple(entries)
-        self.order = inner + 1
+        if order is None:
+            order = _order_of_running_call(inner)
+        elif isinstance(order, bool) or not isinstance(order, int):
+            raise TypeError("order must be an integer")
+        elif order <= inner:
+            raise ValueError("order must be above the orders of value and tangent")
+        self.order = order
 
     # -- conversions that would lose the derivative ---------------------------
 
@@ -1800,6 +1841,24 @@ class admath:
     where="docs/references.md#ref-uncertis-validation",
     relation="background",
 )
+def _coordinate(value: object, name: str) -> float:
+    """Validate one finite coordinate; a dual of an enclosing call is kept.
+
+    References:
+        Project validation policy [REF-UNCERTIS-VALIDATION]. No equation is evaluated.
+
+    """
+    if isinstance(value, Dual):
+        require_finite_real(cast(float, _primal(value)), name=name)
+        return cast(float, value)
+    return require_finite_real(cast(float, value), name=name)
+
+
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _point(x: Sequence[float], name: str = "x") -> tuple[float, ...]:
     """Validate a non-empty finite evaluation point.
 
@@ -1809,7 +1868,7 @@ def _point(x: Sequence[float], name: str = "x") -> tuple[float, ...]:
     """
     if isinstance(x, str | bytes) or not isinstance(x, Sequence):
         raise TypeError(f"{name} must be a sequence of real numbers")
-    point = tuple(require_finite_real(v, name=f"{name}[{i}]") for i, v in enumerate(x))
+    point = tuple(_coordinate(v, f"{name}[{i}]") for i, v in enumerate(x))
     if not point:
         raise ValueError(f"{name} must be non-empty")
     return point
@@ -1824,16 +1883,110 @@ def _point(x: Sequence[float], name: str = "x") -> tuple[float, ...]:
     note="Locator read in the archived copy saved by hand.",
 )
 def _seeds(point: tuple[float, ...]) -> tuple[Dual, ...]:
-    """Return the first-order seeds ``x_i + e_i eps``.
+    """Return the seeds ``x_i + e_i eps`` of a new differentiation.
+
+    They share an ``order`` above that of every seed made before.
 
     References:
         [EQ-AD-DUAL-001], [REF-GRIEWANK-WALTHER-2008, Section 3.1].
 
     """
-    size = len(point)
+    zeros = [0.0] * len(point)
+    units = []
+    for i in range(len(point)):
+        zeros[i] = 1.0
+        units.append(tuple(zeros))
+        zeros[i] = 0.0
+    return _directional_seeds(point, units)
+
+
+class _differentiation:
+    """Mark the seeds of ``orders`` as those of the running call.
+
+    Duals that the differentiated function builds itself are given one of
+    them. A class, because entering a generator costs more than a short
+    function that is differentiated.
+
+    References:
+        [REF-GRIEWANK-WALTHER-2008, Chapter 3]. No equation is evaluated.
+
+    """
+
+    __slots__ = ("_orders", "_token")
+
+    @_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 3", relation="background")
+    def __init__(self, *orders: int) -> None:
+        """Store the orders.
+
+        References:
+            [REF-GRIEWANK-WALTHER-2008, Chapter 3]. No equation is evaluated.
+
+        """
+        self._orders = orders
+
+    @_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 3", relation="background")
+    def __enter__(self) -> None:
+        """Add the call to the running ones.
+
+        References:
+            [REF-GRIEWANK-WALTHER-2008, Chapter 3]. No equation is evaluated.
+
+        """
+        self._token = _RUNNING.set((*_RUNNING.get(), self._orders))
+
+    @_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 3", relation="background")
+    def __exit__(self, *_: object) -> None:
+        """Remove it again, also after an exception.
+
+        References:
+            [REF-GRIEWANK-WALTHER-2008, Chapter 3]. No equation is evaluated.
+
+        """
+        _RUNNING.reset(self._token)
+
+
+@_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 3", relation="background")
+def _order_of_running_call(inner: int) -> int:
+    """Return the order of a dual whose parts have order ``inner``.
+
+    It is the next order above ``inner`` among those of the running call. With
+    several calls that qualify the choice is the caller's.
+
+    References:
+        [REF-GRIEWANK-WALTHER-2008, Chapter 3]. No equation is evaluated.
+
+    """
+    running = _RUNNING.get()
+    if not running:
+        return inner + 1
+    above = [
+        min(k for k in orders if k > inner)
+        for orders in running
+        if max(orders) > inner
+    ]
+    if len(above) > 1:
+        raise AutodiffUnsupportedError(
+            "a Dual built inside nested derivatives needs its level: pass "
+            "order=x.order with the Dual x that it is computed from"
+        )
+    return above[0] if above else next(_ORDERS)
+
+
+@_equation("EQ-AD-DUAL-001")
+@_source("REF-GRIEWANK-WALTHER-2008", where="Section 3.1", relation="background")
+def _directional_seeds(
+    point: Sequence[float], tangents: Sequence[Sequence[float]]
+) -> tuple[Dual, ...]:
+    """Return the seeds ``x_i + t_i eps`` of a new differentiation.
+
+    References:
+        [EQ-AD-DUAL-001], [REF-GRIEWANK-WALTHER-2008, Section 3.1].
+
+    """
+    order = next(_ORDERS)
     return tuple(
-        _new(value, tuple(1.0 if j == i else 0.0 for j in range(size)), 1)
-        for i, value in enumerate(point)
+        _new(value, tuple(tangent), order)
+        for value, tangent in zip(point, tangents, strict=True)
     )
 
 
@@ -1844,11 +1997,16 @@ def _seeds(point: tuple[float, ...]) -> tuple[Dual, ...]:
     relation="background",
     note="Locator read in the archived copy saved by hand.",
 )
-def _first_order(output: object, size: int) -> tuple[float, tuple[float, ...]]:
-    """Read value and gradient from the output of a first-order evaluation.
+def _first_order(
+    output: object, size: int, order: int
+) -> tuple[float, tuple[float, ...]]:
+    """Read value and gradient from the output of an evaluation at ``order``.
+
+    A dual of lower order belongs to an enclosing differentiation: it is the
+    value, and the gradient at this order is zero.
 
     Raises:
-        TypeError: If the output is neither real nor a first-order dual.
+        TypeError: If the output is neither real nor a dual of at most ``order``.
         ValueError: If the tangent length differs from the dimension.
 
     References:
@@ -1856,8 +2014,12 @@ def _first_order(output: object, size: int) -> tuple[float, tuple[float, ...]]:
 
     """
     if isinstance(output, Dual):
-        if output.order != 1:
+        # Order one is never that of an enclosing call: such a dual was built
+        # by hand where the running call was not known.
+        if output.order > order or output.order == 1 != order:
             raise TypeError("function returned a Dual of unexpected order")
+        if output.order < order:
+            return cast(float, output), (0.0,) * size
         if len(output.tangent) != size:
             raise ValueError("function returned a Dual with a wrong tangent length")
         return cast(float, output.value), cast(tuple[float, ...], output.tangent)
@@ -1912,7 +2074,10 @@ def value_and_gradient(
 
     """
     point = _point(x)
-    return _first_order(function(_seeds(point)), len(point))
+    seeds = _seeds(point)
+    with _differentiation(seeds[0].order):
+        output = function(seeds)
+    return _first_order(output, len(point), seeds[0].order)
 
 
 @_equation("EQ-AD-DUAL-001")
@@ -1974,7 +2139,9 @@ def derivative(function: Callable[[Dual], float | Dual], x: float) -> float:
         x: Finite evaluation point.
 
     Returns:
-        Exact derivative up to rounding.
+        Exact derivative up to rounding. When the call is made inside a
+        function that is being differentiated and the result depends on that
+        function's variable, it is a :class:`Dual` of the enclosing call.
 
     Raises:
         AutodiffUnsupportedError: If ``f`` does not support duals.
@@ -1986,8 +2153,10 @@ def derivative(function: Callable[[Dual], float | Dual], x: float) -> float:
         [REF-GRIEWANK-WALTHER-2008, Chapter 3].
 
     """
-    point = require_finite_real(x, name="x")
-    return _first_order(function(_new(point, (1.0,), 1)), 1)[1][0]
+    (seed,) = _seeds((_coordinate(x, "x"),))
+    with _differentiation(seed.order):
+        output = function(seed)
+    return _first_order(output, 1, seed.order)[1][0]
 
 
 @_equation("EQ-AD-DUAL-001")
@@ -2028,10 +2197,12 @@ def jacobian(
 
     """
     point = _point(x)
-    outputs = function(_seeds(point))
+    seeds = _seeds(point)
+    with _differentiation(seeds[0].order):
+        outputs = function(seeds)
     if isinstance(outputs, str | bytes) or not isinstance(outputs, Sequence):
         raise TypeError("function must return a sequence")
-    return tuple(_first_order(item, len(point))[1] for item in outputs)
+    return tuple(_first_order(item, len(point), seeds[0].order)[1] for item in outputs)
 
 
 @_equation("EQ-AD-HESSIAN-001")
@@ -2053,14 +2224,18 @@ def _second_order_seeds(point: tuple[float, ...]) -> tuple[Dual, ...]:
     """
     size = len(point)
     zeros = (0.0,) * size
-    seeds: list[Dual] = []
-    for i, value in enumerate(point):
-        inner_value = _new(value, tuple(1.0 if j == i else 0.0 for j in range(size)), 1)
-        outer_tangent = tuple(
-            _new(1.0 if j == i else 0.0, zeros, 1) for j in range(size)
-        )
-        seeds.append(_new(inner_value, outer_tangent, 2))
-    return tuple(seeds)
+    values = _seeds(point)
+    inner = values[0].order
+    return _directional_seeds(
+        cast("Sequence[float]", values),
+        cast(
+            "Sequence[Sequence[float]]",
+            [
+                tuple(_new(1.0 if j == i else 0.0, zeros, inner) for j in range(size))
+                for i in range(size)
+            ],
+        ),
+    )
 
 
 @_equation("EQ-AD-HESSIAN-001")
@@ -2110,17 +2285,20 @@ def value_gradient_and_hessian(
     """
     point = _point(x)
     size = len(point)
-    output = function(_second_order_seeds(point))
+    seeds = _second_order_seeds(point)
+    outer, inner = seeds[0].order, cast(Dual, seeds[0].value).order
+    with _differentiation(inner, outer):
+        output = function(seeds)
     zero_row = (0.0,) * size
-    if not isinstance(output, Dual):
-        value, _ = _first_order(output, size)
+    if not isinstance(output, Dual) or output.order < inner:
+        value, _ = _first_order(output, size, inner)
         return value, zero_row, tuple(zero_row for _ in range(size))
-    if output.order != 2 or len(output.tangent) != size:
+    if output.order != outer or len(output.tangent) != size:
         raise TypeError("function returned a Dual of unexpected shape")
-    value, grad = _first_order(output.value, size)
+    value, grad = _first_order(output.value, size, inner)
     columns: list[tuple[float, ...]] = []
     for entry in output.tangent:
-        if isinstance(entry, Dual):
+        if isinstance(entry, Dual) and entry.order == inner:
             columns.append(cast(tuple[float, ...], entry.tangent))
         else:
             columns.append(zero_row)

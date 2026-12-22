@@ -14,6 +14,36 @@ evaluations of a model it does not own. Each records in its decision record whic
 sources were opened and which were confirmed bibliographically only, with
 the mathematics re-derived.
 
+### Fixed (convergence that was not one, ADR-0615, behaviour change)
+
+- Thirteen optimizers no longer report convergence at the start when the objective is small.
+  An objective of size below one is measured in its own unit; larger ones are unchanged. Code
+  that relied on an absolute gradient tolerance for a small objective does more iterations.
+- `minimize_bfgs` without a gradient refuses a point whose difference gradient is zero only
+  because the difference step is too small.
+- `SQPResult` and `NLPResult` report the factor in `objective_scale`.
+- `ista` and `fista` start with a step of one in the unit of the objective when `initial_step` is
+  not given. A given one is still the largest step.
+
+### Fixed (convex quadratic programs, ADR-0616)
+
+- `solve_convex_qp` no longer accepts an error in a small component next to a very large one.
+  Problems of up to 40 unknowns plus working rows are finished in rational arithmetic; a larger
+  one that is badly scaled ends in `stagnation`.
+
+### Fixed (nested derivatives, ADR-0617)
+
+- `derivative`, `gradient`, `jacobian` and `hessian` can be used inside a function that is
+  itself differentiated in forward mode. Before, the two levels were confused and the result was
+  wrong. `Dual` has a new argument `order` for primitives written by hand inside a nested
+  derivative.
+
+### Fixed (gain calibration away from zero, ADR-0618)
+
+- `cubic_gain_fit` accepts references that lie far from zero, and `predict` and `jacobian` of the
+  cubic and the quadratic fit keep their accuracy there. When a reading has several roots, the
+  default start, and with it the returned root, can differ from before.
+
 ### Fixed (reliability comparisons, ADR-0613)
 
 - `compare_reliability_methods` and `UQStudy.reliability` keep the methods that need no

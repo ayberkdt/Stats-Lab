@@ -58,6 +58,7 @@ from uncertis.numerics.linalg import (
     Vector,
     require_operator,
 )
+from uncertis.numerics.optimize._objective_unit import UNIT_ONE, ObjectiveUnit
 
 ProxMap = Callable[[Vector, float], Vector]
 """A proximal map called as ``prox(v, step)`` returning ``prox_{step g}(v)``."""
@@ -820,7 +821,7 @@ def _proximal_gradient(
     *,
     accelerated: bool,
     lipschitz: float | None,
-    initial_step: float,
+    initial_step: float | None,
     backtrack_factor: float,
     max_backtracks: int,
     tolerance: float,
@@ -837,7 +838,8 @@ def _proximal_gradient(
         initial: Start point.
         accelerated: FISTA momentum when ``True``.
         lipschitz: Fixed ``L`` (step ``1/L``) or ``None`` for backtracking.
-        initial_step: First trial step when backtracking.
+        initial_step: First and largest trial step when backtracking. By
+            default one, in the unit of the objective [EQ-OPT-UNIT-001].
         backtrack_factor: Shrink factor in ``(0, 1)``.
         max_backtracks: Cap on consecutive reductions in one iteration.
         tolerance: Gradient-mapping tolerance.
@@ -854,6 +856,7 @@ def _proximal_gradient(
     x0 = _as_vector(initial, "initial")
     n = len(x0)
     counts = {"f": 0, "grad": 0, "prox": 0, "bt": 0}
+    unit = UNIT_ONE
 
     def value(point: Vector) -> float:
         """Count and evaluate ``f``.
@@ -863,7 +866,16 @@ def _proximal_gradient(
 
         """
         counts["f"] += 1
-        return _check_scalar(smooth_value(point), "smooth_value")
+        return unit.scaled(_check_scalar(smooth_value(point), "smooth_value"))
+
+    def penalty(point: Vector) -> float:
+        """Evaluate ``g`` in the unit of the run.
+
+        References:
+            [EQ-OPT-PROX-006], [EQ-OPT-UNIT-001].
+
+        """
+        return unit.scaled(_check_scalar(nonsmooth_value(point), "nonsmooth_value"))
 
     def gradient(point: Vector) -> Vector:
         """Count and evaluate ``grad f``.
@@ -873,17 +885,19 @@ def _proximal_gradient(
 
         """
         counts["grad"] += 1
-        return _check_vector(smooth_gradient(point), n, "smooth_gradient")
+        return unit.scaled_vector(
+            _check_vector(smooth_gradient(point), n, "smooth_gradient")
+        )
 
     def proximal(point: Vector, t: float) -> Vector:
-        """Count and evaluate the prox.
+        """Count and evaluate the prox of ``t g`` with ``g`` in the unit.
 
         References:
-            [EQ-OPT-PROX-006].
+            [EQ-OPT-PROX-006], [EQ-OPT-UNIT-001].
 
         """
         counts["prox"] += 1
-        return _check_vector(prox(point, t), n, "prox")
+        return _check_vector(prox(point, unit.scaled(t)), n, "prox")
 
     def forward(point: Vector, grad: Vector, t: float) -> Vector:
         """Return ``prox_{t g}(point - t grad)``.
@@ -905,7 +919,9 @@ def _proximal_gradient(
         return _norm([a - b for a, b in zip(point, nxt, strict=True)]) / t
 
     fixed = lipschitz is not None
-    step = 1.0 / lipschitz if lipschitz is not None else initial_step
+    given_step = 1.0 / lipschitz if lipschitz is not None else initial_step
+    step = 1.0 if given_step is None else given_step
+    first_gradient: Vector | None = None
     x = x0
     y = x0
     theta = 1.0
@@ -920,11 +936,25 @@ def _proximal_gradient(
     method = "fista" if accelerated else "ista"
     try:
         fx = value(x)
-        obj = fx + _check_scalar(nonsmooth_value(x), "nonsmooth_value")
+        start_penalty = penalty(x)
+        first_gradient = gradient(x)
+        unit = ObjectiveUnit.at_start(
+            max(abs(fx), abs(start_penalty)), first_gradient, x
+        )
+        if unit is not UNIT_ONE:
+            # The step multiplies the gradient, so its unit is the inverse. A
+            # step that the caller gave is not enlarged: the proximal map of a
+            # nonconvex penalty exists only below a limit.
+            if given_step is not None:
+                step = unit.physical(step)
+            fx = unit.scaled(fx)
+            first_gradient = unit.scaled_vector(first_gradient)
+        obj = fx + unit.scaled(start_penalty)
         obj_hist.append(obj)
         fy = fx
         for k in range(1, max_iterations + 1):
-            grad = gradient(y)
+            grad = gradient(y) if first_gradient is None else first_gradient
+            first_gradient = None
             streak = 0
             while True:
                 cand = forward(y, grad, step)
@@ -959,13 +989,13 @@ def _proximal_gradient(
                 at_cand = mapping(cand, step)
                 if at_cand <= tolerance:
                     x, fx = cand, fc
-                    obj = fc + _check_scalar(nonsmooth_value(cand), "nonsmooth_value")
+                    obj = fc + penalty(cand)
                     obj_hist.append(obj)
                     last_map = at_cand
                     iterations = k
                     reason = "tolerance"
                     break
-            new_obj = fc + _check_scalar(nonsmooth_value(cand), "nonsmooth_value")
+            new_obj = fc + penalty(cand)
             if accelerated:
                 if restart and new_obj > obj:
                     theta = 1.0
@@ -993,14 +1023,14 @@ def _proximal_gradient(
         last_map = math.nan
     return ProximalGradientResult(
         solution=x,
-        objective=obj,
-        objective_history=tuple(obj_hist),
-        gradient_mapping_norm=last_map,
-        gradient_mapping_history=tuple(map_hist),
+        objective=unit.physical(obj),
+        objective_history=unit.physical_vector(obj_hist),
+        gradient_mapping_norm=unit.physical(last_map),
+        gradient_mapping_history=unit.physical_vector(map_hist),
         iterations=iterations,
         stop_reason=reason,
         converged=reason == "tolerance",
-        step_size=step,
+        step_size=unit.scaled(step),
         restarts=restarts,
         value_evaluations=counts["f"],
         gradient_evaluations=counts["grad"],
@@ -1020,7 +1050,7 @@ def _proximal_gradient_checked(
     *,
     accelerated: bool,
     lipschitz: float | None,
-    initial_step: float,
+    initial_step: float | None,
     backtrack_factor: float,
     max_backtracks: int,
     tolerance: float,
@@ -1066,7 +1096,8 @@ def _proximal_gradient_checked(
             raise TypeError(f"{name} must be callable")
     if lipschitz is not None:
         lipschitz = _positive(lipschitz, "lipschitz")
-    initial_step = _positive(initial_step, "initial_step")
+    if initial_step is not None:
+        initial_step = _positive(initial_step, "initial_step")
     backtrack_factor = _scalar(backtrack_factor, "backtrack_factor")
     if not 0.0 < backtrack_factor < 1.0:
         raise ValueError("backtrack_factor must lie in (0, 1)")
@@ -1088,6 +1119,7 @@ def _proximal_gradient_checked(
 
 
 @_equation("EQ-OPT-PROX-006")
+@_equation("EQ-OPT-UNIT-001")
 @_equation("EQ-OPT-PROX-007")
 @_source("REF-BECK-TEBOULLE-2009", where=None, relation="background")
 @_source(
@@ -1108,7 +1140,7 @@ def ista(
     initial: Sequence[float],
     *,
     lipschitz: float | None = None,
-    initial_step: float = 1.0,
+    initial_step: float | None = None,
     backtrack_factor: float = 0.5,
     max_backtracks: int = 60,
     tolerance: float = 1e-8,
@@ -1137,7 +1169,8 @@ def ista(
         initial: Start point.
         lipschitz: Optional Lipschitz constant of ``grad f`` (fixed step
             ``1 / L``, no backtracking).
-        initial_step: First trial step when backtracking.
+        initial_step: First and largest trial step when backtracking. By
+            default one, in the unit of the objective [EQ-OPT-UNIT-001].
         backtrack_factor: Step shrink factor in ``(0, 1)``.
         max_backtracks: Cap on consecutive reductions per iteration.
         tolerance: Non-negative absolute tolerance on the gradient mapping.
@@ -1176,6 +1209,7 @@ def ista(
 
 
 @_equation("EQ-OPT-PROX-006")
+@_equation("EQ-OPT-UNIT-001")
 @_equation("EQ-OPT-PROX-007")
 @_source("REF-BECK-TEBOULLE-2009", where=None, relation="background")
 @_scientific_method(
@@ -1189,7 +1223,7 @@ def fista(
     initial: Sequence[float],
     *,
     lipschitz: float | None = None,
-    initial_step: float = 1.0,
+    initial_step: float | None = None,
     backtrack_factor: float = 0.5,
     max_backtracks: int = 60,
     tolerance: float = 1e-8,
@@ -1218,7 +1252,8 @@ def fista(
         prox: ``prox(v, t) = prox_{t g}(v)``.
         initial: Start point.
         lipschitz: Optional Lipschitz constant of ``grad f``.
-        initial_step: First trial step when backtracking.
+        initial_step: First and largest trial step when backtracking. By
+            default one, in the unit of the objective [EQ-OPT-UNIT-001].
         backtrack_factor: Step shrink factor in ``(0, 1)``.
         max_backtracks: Cap on consecutive reductions per iteration.
         tolerance: Non-negative absolute tolerance on the gradient mapping.

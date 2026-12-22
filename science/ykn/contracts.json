@@ -196336,7 +196336,7 @@
       "x_research": [],
       "x_condition_basis": {
         "A.function_twice_differentiable": "twice differentiable at ``x``",
-        "C.dual_output_order_and_dimension": "if output.order != 2 or len(output.tangent) != size:",
+        "C.dual_output_order_and_dimension": "if output.order != outer or len(output.tangent) != size:",
         "C.point_finite_real_nonempty": "point = _point(x)"
       },
       "x_review": "model_reviewed"
@@ -212070,7 +212070,7 @@
         "C.weights_positive_definite": "raise ValueError(\"weights must be positive definite\")",
         "C.new_covariance_positive_definite_when_overdetermined": "w = inverse_spd(sigma0)",
         "C.gain_full_column_rank": "raise ValueError(\"the gain matrix must have full column rank\")",
-        "C.start_finite": "x_start = _vector(start, \"start\")",
+        "C.start_finite": "given = _vector(start, \"start\")",
         "C.start_one_value_per_input": "raise ValueError(\"start must have one value per input\")"
       },
       "x_review": "model_reviewed"
@@ -300516,7 +300516,7 @@
       "x_notes": [],
       "x_research": [],
       "x_condition_basis": {
-        "C.x_finite_real": "point = require_finite_real(x, name=\"x\")"
+        "C.x_finite_real": "(seed,) = _seeds((_coordinate(x, \"x\"),))"
       },
       "x_review": "model_reviewed"
     }

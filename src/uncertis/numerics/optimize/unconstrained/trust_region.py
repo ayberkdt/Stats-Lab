@@ -44,7 +44,7 @@ from __future__ import annotations
 
 import math
 from collections.abc import Callable, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
@@ -52,6 +52,7 @@ from uncertis._scimeta import source as _source
 from uncertis.core._checks import bounded_real as _real
 from uncertis.core._checks import integer_at_least as _positive_int
 from uncertis.numerics.linalg import Vector, dot, norm
+from uncertis.numerics.optimize._objective_unit import UNIT_ONE, ObjectiveUnit
 
 _EPS = 2.0**-52
 _BOUNDARY_SLACK = 1.0 - 1e-10
@@ -498,6 +499,7 @@ def trust_region_newton_cg(
     floor_radius = _real(minimum_radius, "minimum_radius", strict=True)
 
     counts = [0, 0, 0, 0]  # objective, gradient, hessian actions, inner iterations
+    unit = UNIT_ONE
 
     def evaluate(point: Vector) -> float:
         """Return the counted objective value (possibly non-finite).
@@ -510,7 +512,7 @@ def trust_region_newton_cg(
         value = objective(point)
         if isinstance(value, bool) or not isinstance(value, (int, float)):
             raise TypeError("objective must return a real number")
-        return float(value)
+        return unit.scaled(float(value))
 
     def grad_at(point: Vector) -> Vector | None:
         """Return the counted gradient, or ``None`` if not finite.
@@ -523,7 +525,9 @@ def trust_region_newton_cg(
         out = tuple(float(v) for v in gradient(point))
         if len(out) != n:
             raise ValueError(f"gradient must have length {n}, got {len(out)}")
-        return out if all(math.isfinite(v) for v in out) else None
+        if not all(math.isfinite(v) for v in out):
+            return None
+        return unit.scaled_vector(out)
 
     f = evaluate(x)
     if not math.isfinite(f):
@@ -531,6 +535,8 @@ def trust_region_newton_cg(
     g = grad_at(x)
     if g is None:
         raise ValueError("gradient is not finite at the initial point")
+    unit = ObjectiveUnit.at_start(f, g, x)
+    f, g = unit.scaled(f), unit.scaled_vector(g)
     g0 = norm(g)
     history: list[TrustRegionIteration] = []
     accepted = 0
@@ -545,7 +551,8 @@ def trust_region_newton_cg(
         elif attempts >= cap:
             stop = "max_iterations"
         elif delta <= floor_radius * (1.0 + norm(x)):
-            stop = "radius_collapse"
+            stalled = gnorm <= unit.stall_tolerance(gtol)
+            stop = "gradient" if stalled else "radius_collapse"
         if stop is not None:
             history.append(
                 TrustRegionIteration(
@@ -574,7 +581,8 @@ def trust_region_newton_cg(
 
             """
             counts[2] += 1
-            return hessian_action(_point, v)
+            product = hessian_action(_point, v)
+            return product if unit is UNIT_ONE else unit.scaled_vector(product)
 
         tol_k = (
             min(cg_tol, math.sqrt(gnorm)) * gnorm
@@ -662,14 +670,23 @@ def trust_region_newton_cg(
             g = new_g
     return TrustRegionResult(
         x=x,
-        value=f,
-        gradient_norm=gnorm,
+        value=unit.physical(f),
+        gradient_norm=unit.physical(gnorm),
         iterations=accepted,
         attempts=attempts,
         converged=reason in _CONVERGED,
         stop_reason=reason,
         radius=delta,
-        history=tuple(history),
+        history=tuple(
+            replace(
+                record,
+                objective=unit.physical(record.objective),
+                gradient_norm=unit.physical(record.gradient_norm),
+                predicted_reduction=unit.physical(record.predicted_reduction),
+                trial_objective=unit.physical(record.trial_objective),
+            )
+            for record in history
+        ),
         objective_evaluations=counts[0],
         gradient_evaluations=counts[1],
         hessian_actions=counts[2],

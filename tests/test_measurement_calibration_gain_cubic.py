@@ -740,10 +740,14 @@ class CubicFitTests(unittest.TestCase):
             return [(0.0,), (1.0,), (1.0 + eps,), (2.0,), (2.0 + eps,), (3.0,)]
 
         def pivot_of(xs: list[tuple[float]]) -> float:
-            # columns in the order of the design: x, x^3, 1, scaled to unit norm;
-            # the pivot of a column is the squared norm of its residual after
-            # regression on the earlier columns, found with the elimination above.
-            cols = [[x[0] for x in xs], [x[0] ** 3 for x in xs], [1.0] * len(xs)]
+            # columns in the order of the design about the mid-range m, with
+            # u = x - m: u, x^3 without its linear and constant part, that is
+            # u^3 + 3 m u^2, and 1, scaled to unit norm; the pivot of a column is
+            # the squared norm of its residual after regression on the earlier
+            # columns, found with the elimination above.
+            m = 0.5 * (min(x[0] for x in xs) + max(x[0] for x in xs))
+            us = [x[0] - m for x in xs]
+            cols = [us, [u**3 + 3.0 * m * u * u for u in us], [1.0] * len(xs)]
             unit = [[v / math.sqrt(sum(w * w for w in c)) for v in c] for c in cols]
             smallest = math.inf
             for t in range(3):
@@ -1392,7 +1396,7 @@ class RootTests(unittest.TestCase):
         # with the rounding bound inflated, the minimum at -1 (residual 1.3e-8,
         # nearer the start) is within the equal window of the root near 2,
         # but it does not reproduce the reading
-        with mock.patch.object(cubic_module, "_ROUNDING_TERMS", 1e6):
+        with mock.patch.object(cubic_module, "_ROUNDING_TERMS", 8e5):
             est = cubic_gain_inverse_prediction(
                 fit, (2.0 + 1.3e-8,), [[1e-16]], start=(-0.9,)
             )

@@ -123,7 +123,7 @@ from __future__ import annotations
 
 import math
 from collections.abc import Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import Literal
 
 from uncertis._scimeta import equation as _equation
@@ -132,6 +132,12 @@ from uncertis._scimeta import source as _source
 from uncertis.core._dense import dot as _dot
 from uncertis.core._dense import infinity_norm as _norm_inf
 from uncertis.numerics.linalg.dense import Matrix, Vector, symmetric_eigen
+from uncertis.numerics.optimize._objective_unit import (
+    STALL_NOTE,
+    UNIT_ONE,
+    ObjectiveUnit,
+    objective_size,
+)
 from uncertis.numerics.optimize.constrained.interior_point import (
     _active_diagnostics,
     _evaluate_all,
@@ -153,6 +159,7 @@ from uncertis.numerics.optimize.constrained.nlp import (
     NonlinearProblem,
     _constraint_scales,
     _kkt_from_data,
+    _kkt_in_callers_unit,
     check_problem_derivatives,
 )
 from uncertis.numerics.optimize.convex.inequality_qp import (
@@ -165,8 +172,10 @@ __all__ = ["SQPRecord", "SQPResult", "minimize_sqp"]
 
 _EPS = 2.0**-52
 _ARMIJO = 1e-4
-_MIN_STEP = 1e-10
-_MAX_TRIALS = 40
+# Down to the rounding of x: a start very close to the minimiser of a small
+# objective needs a first step of that size.
+_MIN_STEP = 2.0**-53
+_MAX_TRIALS = 54
 _PSD_FLOOR = 1e-9
 _QP_FAILED = ("max_iterations", "stagnation", "breakdown", "unsupported")
 
@@ -315,6 +324,11 @@ class SQPResult(OptimizationResult):
         equality_scales: Row scales of the equality rows used by ``kkt``.
         inequality_scales: Row scales of the stacked inequality rows.
         method: ``"sqp"``.
+        objective_scale: Factor by which the run multiplied the objective: one,
+            or the power of two chosen at the start when the objective is
+            small and the problem states no scale [EQ-OPT-UNIT-001]. The
+            residual that decides convergence is that of the multiplied
+            problem; every other field is in the unit of the problem.
 
     References:
         [EQ-OPT-SQP-001], [EQ-OPT-NLP-001].
@@ -357,6 +371,7 @@ class SQPResult(OptimizationResult):
     equality_scales: Vector = ()
     inequality_scales: Vector = ()
     method: str = "sqp"
+    objective_scale: float = 1.0
 
 
 _STOP_LABELS = {
@@ -772,6 +787,31 @@ def _solve_elastic(
     )
 
 
+@_equation("EQ-OPT-UNIT-001")
+def _record_in_callers_unit(record: SQPRecord, unit: ObjectiveUnit) -> SQPRecord:
+    """Return a record of a run in ``unit`` in the unit of the problem.
+
+    ``kkt_residual`` stays as measured, because it decided convergence.
+
+    References:
+        [EQ-OPT-UNIT-001].
+
+    """
+    if unit is UNIT_ONE:
+        return record
+    return replace(
+        record,
+        objective=unit.physical(record.objective),
+        penalty=unit.physical(record.penalty),
+        merit=unit.physical(record.merit),
+        merit_slope=unit.physical(record.merit_slope),
+        merit_trial=unit.physical(record.merit_trial),
+        elastic_penalty=unit.physical(record.elastic_penalty),
+        hessian_shift=unit.physical(record.hessian_shift),
+        qp_shift=unit.physical(record.qp_shift),
+    )
+
+
 @_equation("EQ-OPT-SQP-001")
 def _empty_result(
     problem: NonlinearProblem,
@@ -997,6 +1037,14 @@ def minimize_sqp(  # noqa: C901 - one auditable loop
         *(f"lower[{j}]" for j in counted.lower_index),
     )
     omega = problem.objective_scale
+    # A small objective is measured in a power of two; a scale stated by the
+    # caller is kept. A start where f and its gradient vanish says nothing
+    # about their size, which is then measured at the first stationary point.
+    size = objective_size(state.f, state.grad, start) if omega == 1.0 else 1.0
+    unit = ObjectiveUnit.of(size)
+    counted.unit = unit
+    state.f, state.grad = unit.scaled(state.f), unit.scaled_vector(state.grad)
+    lam, nu = unit.scaled_vector(lam), unit.scaled_vector(nu)
     variable_scale = tuple(problem.variable_scale or (1.0,) * n)
 
     def kkt_of(st: _State, lam_v: Vector, nu_v: Vector) -> NLPKKTResidual:
@@ -1054,6 +1102,17 @@ def minimize_sqp(  # noqa: C901 - one auditable loop
         while True:
             kkt = kkt_of(state, lam, nu)
             measure = measure_of(kkt)
+            if measure <= tolerance and size == 0.0:
+                size = objective_size(state.f, state.grad, state.x)
+                unit = ObjectiveUnit.of(size)
+                if unit is not UNIT_ONE:
+                    counted.unit = unit
+                    state.f = unit.scaled(state.f)
+                    state.grad = unit.scaled_vector(state.grad)
+                    lam, nu = unit.scaled_vector(lam), unit.scaled_vector(nu)
+                    b_mat = _identity(n)
+                    first_update = True
+                    continue
             if measure <= tolerance:
                 status, reason = (
                     "converged",
@@ -1456,9 +1515,13 @@ def minimize_sqp(  # noqa: C901 - one auditable loop
         status, reason = "budget_exhausted", "evaluation budget exhausted"
 
     kkt = kkt_of(state, lam, nu)
+    infeasibility = max(kkt.scaled_equality, kkt.scaled_inequality)
+    violation = max(infeasibility, kkt.equality_violation, kkt.inequality_violation)
     if status == "converged" and not (measure_of(kkt) <= tolerance):
         status, reason = "stagnation", "original KKT residual not within tolerance"
-    infeasibility = max(kkt.scaled_equality, kkt.scaled_inequality)
+    elif status == "stagnation" and violation <= tolerance:
+        if measure_of(kkt) <= unit.stall_tolerance(tolerance):
+            status, reason = "converged", STALL_NOTE
     certificate: InfeasibilityCertificate | None = None
     if status in ("max_iterations", "stagnation", "breakdown", "nonfinite"):
         try:
@@ -1539,9 +1602,11 @@ def minimize_sqp(  # noqa: C901 - one auditable loop
             )
     elif last_elastic and status in ("max_iterations", "stagnation"):
         reason += "; the last iteration used the elastic subproblem"
+    kkt = _kkt_in_callers_unit(kkt, unit)
+    lam, nu = unit.physical_vector(lam), unit.physical_vector(nu)
     return SQPResult(
         x=state.x,
-        value=state.f,
+        value=unit.physical(state.f),
         gradient_norm=kkt.stationarity_euclidean,
         iterations=accepted,
         evaluations=counted.counts.total,
@@ -1551,13 +1616,13 @@ def minimize_sqp(  # noqa: C901 - one auditable loop
         stop_reason=_STOP_LABELS[status],
         equality_multipliers=lam,
         inequality_multipliers=nu[:p_user],
-        lower_multipliers=tuple(lower),
-        upper_multipliers=tuple(upper),
+        lower_multipliers=unit.physical_vector(lower),
+        upper_multipliers=unit.physical_vector(upper),
         kkt=kkt,
         counts=counted.counts,
         accepted_steps=accepted,
         rejected_steps=rejected,
-        history=tuple(history),
+        history=tuple(_record_in_callers_unit(record, unit) for record in history),
         qp_solves=log.solves,
         qp_iterations=log.iterations,
         qp_statuses=log.table(),
@@ -1566,20 +1631,21 @@ def minimize_sqp(  # noqa: C901 - one auditable loop
         second_order_tried=soc_tried,
         second_order_accepted=soc_accepted,
         hessian_kind=kind,
-        hessian_shifts=tuple(shifts),
-        max_hessian_shift=max_shift,
+        hessian_shifts=tuple((i, unit.physical(t)) for i, t in shifts),
+        max_hessian_shift=unit.physical(max_shift),
         bfgs_updates=bfgs_updates,
         bfgs_damped=bfgs_damped,
         bfgs_skipped=bfgs_skipped,
         bfgs_resets=bfgs_resets,
         bfgs_guard_resets=guard_resets,
-        qp_regularization_shifts=tuple(qp_shifts),
-        last_hessian=last_h,
-        penalty_history=tuple(penalty_history),
-        final_penalty=rho,
+        qp_regularization_shifts=tuple((i, unit.physical(t)) for i, t in qp_shifts),
+        last_hessian=unit.physical_matrix(last_h),
+        penalty_history=tuple((i, unit.physical(v)) for i, v in penalty_history),
+        final_penalty=unit.physical(rho),
         diagnostics=diagnostics,
         certificate=certificate,
         infeasibility=infeasibility,
         equality_scales=te,
         inequality_scales=ti,
+        objective_scale=omega * unit.factor,
     )

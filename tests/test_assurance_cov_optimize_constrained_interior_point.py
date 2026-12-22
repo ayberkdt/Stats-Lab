@@ -21,6 +21,7 @@ from fractions import Fraction
 from unittest import mock
 
 from uncertis.numerics.implicit.scaling import VariableScaling
+from uncertis.numerics.linalg._rational import project_on_null_space, solve_exact
 from uncertis.numerics.optimize import (
     ConstraintBlock,
     NonlinearProblem,
@@ -190,21 +191,22 @@ class LinearCertificate(unittest.TestCase):
 class RationalHelpers(unittest.TestCase):
     """The exact-arithmetic helpers on systems solved by inspection."""
 
-    def test_nullspace_skips_a_zero_column(self) -> None:
-        """``M = [[1, 0], [0, 0]]`` has the null space spanned by ``(0, 1)``."""
-        columns = [[Fraction(1), Fraction(0)], [Fraction(0), Fraction(0)]]
-        basis = ip._rational_nullspace(columns, 2)
-        self.assertEqual(basis, [[Fraction(0), Fraction(1)]])
+    def test_projection_with_a_zero_column(self) -> None:
+        """``{y : (1, 0) y = 0}`` is spanned by ``(0, 1)``."""
+        rows = [[Fraction(1), Fraction(0)], [Fraction(0), Fraction(0)]]
+        vector = [Fraction(5), Fraction(7)]
+        self.assertEqual(project_on_null_space(rows, vector), [0, 7])
 
-    def test_singular_gram_matrix_has_no_solution(self) -> None:
-        """``[[1, 1], [1, 1]] z = (1, 1)`` has no unique solution."""
+    def test_inconsistent_system_has_no_solution(self) -> None:
+        """``[[1, 1], [1, 1]] z = (1, 2)`` contradicts itself; ``(1, 1)`` does not."""
         gram = [[Fraction(1), Fraction(1)], [Fraction(1), Fraction(1)]]
-        self.assertIsNone(ip._solve_rational(gram, [Fraction(1), Fraction(1)]))
+        self.assertIsNone(solve_exact(gram, [Fraction(1), Fraction(2)]))
+        self.assertEqual(solve_exact(gram, [Fraction(1), Fraction(1)]), [1, 0])
 
     def test_regular_system_is_solved_exactly(self) -> None:
         """``[[2, 0], [0, 4]] z = (1, 1)`` gives ``(1/2, 1/4)``."""
         gram = [[Fraction(2), Fraction(0)], [Fraction(0), Fraction(4)]]
-        solution = ip._solve_rational(gram, [Fraction(1), Fraction(1)])
+        solution = solve_exact(gram, [Fraction(1), Fraction(1)])
         self.assertEqual(solution, [Fraction(1, 2), Fraction(1, 4)])
 
     def test_guess_without_support_gives_no_vector(self) -> None:

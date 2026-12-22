@@ -138,6 +138,7 @@ from uncertis.numerics.linalg.operators import (
     BlockDiagonalOperator,
     ComposedOperator,
     DiagonalOperator,
+    ScaledOperator,
     SumOperator,
     TransposedOperator,
     ZeroOperator,
@@ -150,6 +151,12 @@ from uncertis.numerics.linalg.sparse_factorization import (
     SymbolicFactorization,
     sparse_cholesky,
     sparse_ldl_quasidefinite,
+)
+from uncertis.numerics.optimize._objective_unit import (
+    STALL_NOTE,
+    UNIT_ONE,
+    ObjectiveUnit,
+    objective_size,
 )
 from uncertis.numerics.optimize.constrained.interior_point import (
     _EPS,
@@ -171,6 +178,7 @@ from uncertis.numerics.optimize.constrained.nlp import (
     NLPEvaluationError,
     NLPKKTResidual,
     NLPResult,
+    _kkt_in_callers_unit,
 )
 
 __all__ = [
@@ -525,6 +533,7 @@ class _Counted:
             j for j, v in enumerate(problem.lower) if math.isfinite(v)
         )
         self.p = self.p_user + len(self.upper_index) + len(self.lower_index)
+        self.unit = UNIT_ONE
         self._counts = {
             "objective": 0,
             "gradient": 0,
@@ -617,29 +626,33 @@ class _Counted:
 
     @_equation("EQ-OPT-NLP-001")
     def objective(self, x: Vector) -> float:
-        """Return ``f(x)``.
+        """Return ``f(x)`` in the unit of the run.
 
         Raises:
             NLPEvaluationError: Outside the domain or non-finite.
 
         References:
-            [EQ-OPT-NLP-001]. No equation is evaluated.
+            [EQ-OPT-UNIT-001].
 
         """
-        return self._guard("objective", lambda: (self.problem.objective(x),), 1)[0]
+        return self.unit.scaled(
+            self._guard("objective", lambda: (self.problem.objective(x),), 1)[0]
+        )
 
     @_equation("EQ-OPT-NLP-001")
     def gradient(self, x: Vector) -> Vector:
-        """Return ``grad f(x)``.
+        """Return ``grad f(x)`` in the unit of the run.
 
         Raises:
             NLPEvaluationError: Outside the domain or non-finite.
 
         References:
-            [EQ-OPT-NLP-001]. No equation is evaluated.
+            [EQ-OPT-UNIT-001].
 
         """
-        return self._guard("gradient", lambda: self.problem.gradient(x), self.n)
+        return self.unit.scaled_vector(
+            self._guard("gradient", lambda: self.problem.gradient(x), self.n)
+        )
 
     @_equation("EQ-OPT-NLP-001")
     def equality_values(self, x: Vector) -> Vector:
@@ -711,6 +724,8 @@ class _Counted:
     ) -> list[MatrixLike]:
         """Return the matrices whose sum is the Lagrangian Hessian.
 
+        The multipliers and the matrices are in the unit of the run.
+
         The objective Hessian and the weighted Hessian of each block that has
         one (a linear block without a callback contributes nothing).
 
@@ -725,7 +740,14 @@ class _Counted:
         shape = (self.n, self.n)
         assert problem.hessian is not None
         hess = problem.hessian
-        parts = [self._matrix("hessian", lambda: hess(x), shape)]
+        first = self._matrix("hessian", lambda: hess(x), shape)
+        if self.unit is not UNIT_ONE:
+            first = (
+                first.scale(self.unit.factor)
+                if isinstance(first, (CSRMatrix, CSCMatrix))
+                else ScaledOperator(first, self.unit.factor)  # type: ignore[arg-type]
+            )
+        parts = [first]
         for block, weights in (
             (problem.equality, lam),
             (problem.inequality, nu_user),
@@ -1781,6 +1803,17 @@ def minimize_interior_point_sparse(  # noqa: C901 - one auditable loop
             convex,
         )
 
+    # A small objective is measured in a power of two. A start where f and its
+    # gradient vanish says nothing about their size, which is then measured at
+    # the first stationary point.
+    size = objective_size(state.f, state.grad, start)
+    unit = ObjectiveUnit.of(size)
+    counted.unit = unit
+    state.f, state.grad = unit.scaled(state.f), unit.scaled_vector(state.grad)
+    lam0 = unit.scaled_vector(lam0)
+    if given_nu0 is not None:
+        nu0 = unit.scaled_vector(nu0)
+
     rows = _Rows(counted)
     labels = (
         *(f"g[{i}]" for i in range(p_user)),
@@ -1790,16 +1823,16 @@ def minimize_interior_point_sparse(  # noqa: C901 - one auditable loop
     if dual_regularization is not None:
         gamma = dual_regularization
     elif route == "sparse_ldl" and m:
-        size = 0.0
+        largest = 0.0
         if state.jc is not None:
             try:
-                size = max(
+                largest = max(
                     (abs(v) for v in _as_csr(state.jc, "the equality Jacobian").data),
                     default=0.0,
                 )
             except _Unsupported:
-                size = 1.0
-        gamma = _DUAL_REGULARIZATION * max(1.0, size) ** 2
+                largest = 1.0
+        gamma = _DUAL_REGULARIZATION * max(1.0, largest) ** 2
     else:
         gamma = 0.0
     system: _SparseLDLSystem | _MatrixFreeSystem
@@ -1842,6 +1875,16 @@ def minimize_interior_point_sparse(  # noqa: C901 - one auditable loop
                 state.grad, state.c, state.jc, lam, g_all, nu, rows, state.jg
             )
             barrier = _barrier_error(kkt, state.c, g_all, s, nu, mu)
+            if kkt.max_scaled <= tolerance and size == 0.0:
+                size = objective_size(state.f, state.grad, state.x)
+                unit = ObjectiveUnit.of(size)
+                if unit is not UNIT_ONE:
+                    counted.unit = unit
+                    state.f = unit.scaled(state.f)
+                    state.grad = unit.scaled_vector(state.grad)
+                    lam, nu = unit.scaled_vector(lam), unit.scaled_vector(nu)
+                    mu = mu0
+                    continue
             if kkt.max_scaled <= tolerance:
                 status, reason = (
                     "converged",
@@ -2059,8 +2102,12 @@ def minimize_interior_point_sparse(  # noqa: C901 - one auditable loop
     g_all = rows.values(state.g_user, state.x)
     kkt = _kkt_record(state.grad, state.c, state.jc, lam, g_all, nu, rows, state.jg)
     barrier = _barrier_error(kkt, state.c, g_all, s, nu, mu)
+    infeasibility = max(kkt.scaled_equality, kkt.scaled_inequality)
     if status == "converged" and not (kkt.max_scaled <= tolerance):
         status, reason = "stagnation", "original KKT residual not within tolerance"
+    elif status == "stagnation" and infeasibility <= tolerance:
+        if kkt.max_scaled <= unit.stall_tolerance(tolerance):
+            status, reason = "converged", STALL_NOTE
 
     upper = [0.0] * n
     lower = [0.0] * n
@@ -2077,9 +2124,10 @@ def minimize_interior_point_sparse(  # noqa: C901 - one auditable loop
         if value >= -activity_tolerance:
             (strong if multiplier > activity_tolerance else weak).append(label)
     shifts = [r.primal_shift for r in solves]
+    kkt = _kkt_in_callers_unit(kkt, unit)
     return SparseInteriorPointResult(
         x=state.x,
-        value=state.f,
+        value=unit.physical(state.f),
         gradient_norm=kkt.stationarity_euclidean,
         iterations=accepted,
         evaluations=counted.counts.total,
@@ -2087,10 +2135,10 @@ def minimize_interior_point_sparse(  # noqa: C901 - one auditable loop
         message=reason,
         status=status,
         stop_reason=_STOP_LABELS[status],
-        equality_multipliers=lam,
-        inequality_multipliers=nu[:p_user],
-        lower_multipliers=tuple(lower),
-        upper_multipliers=tuple(upper),
+        equality_multipliers=unit.physical_vector(lam),
+        inequality_multipliers=unit.physical_vector(nu[:p_user]),
+        lower_multipliers=unit.physical_vector(lower),
+        upper_multipliers=unit.physical_vector(upper),
         slacks=s,
         kkt=kkt,
         barrier_residual=barrier,
@@ -2099,10 +2147,14 @@ def minimize_interior_point_sparse(  # noqa: C901 - one auditable loop
         accepted_steps=accepted,
         rejected_steps=rejected,
         dual_resets=resets,
-        history=tuple(history),
+        history=tuple(
+            replace(record, objective=unit.physical(record.objective))
+            for record in history
+        ),
+        objective_scale=unit.factor,
         diagnostics=None,
         certificate=None,
-        infeasibility=max(kkt.scaled_equality, kkt.scaled_inequality),
+        infeasibility=infeasibility,
         method=f"primal_dual_interior_point_{route}",
         route=route,
         convex_declared=convex,

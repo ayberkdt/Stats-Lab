@@ -49,6 +49,19 @@ LAYER = {
 }
 
 
+# The areas that import each other. ``numerics.optimize.stochastic.sample_average``
+# uses the running moments of ``stats.descriptive`` through a deferred import, and
+# ``stats.descriptive`` uses ``brent_root``. Moving the running moments to layer 0
+# would remove the cycle. No other one is allowed.
+KNOWN_AREA_CYCLES = [
+    [
+        "uncertis.numerics.optimize",
+        "uncertis.stats.descriptive",
+        "uncertis.stats.distributions",
+    ]
+]
+
+
 def module_name(path: Path) -> str:
     """Convert a package source path to its importable module name.
 
@@ -120,6 +133,48 @@ def is_module(name: str) -> bool:
     return path.with_suffix(".py").is_file() or (path / "__init__.py").is_file()
 
 
+def area(module: str) -> str:
+    """Return the key of ``LAYER`` that owns a module.
+
+    Args:
+        module: Fully qualified ``uncertis`` module name.
+
+    Returns:
+        The longest matching package name.
+
+    References:
+        Project architecture policy. No mathematical equation is evaluated.
+
+    """
+    return max(
+        (p for p in LAYER if module == p or module.startswith(f"{p}.")), key=len
+    )
+
+
+def reachable(graph: dict[str, set[str]], start: str) -> set[str]:
+    """Return every node that a path of at least one edge from ``start`` meets.
+
+    Args:
+        graph: Successors of each node.
+        start: First node.
+
+    Returns:
+        The reachable nodes; ``start`` itself only when it lies on a cycle.
+
+    References:
+        Project architecture policy. No mathematical equation is evaluated.
+
+    """
+    found: set[str] = set()
+    waiting = list(graph.get(start, ()))
+    while waiting:
+        node = waiting.pop()
+        if node not in found:
+            found.add(node)
+            waiting.extend(graph.get(node, ()))
+    return found
+
+
 def package_layer(module: str) -> int:
     """Return the declared layer for a module or its nearest package.
 
@@ -155,6 +210,25 @@ class ArchitectureTests(unittest.TestCase):
                 if package_layer(target) > package_layer(source):
                     violations.append(f"{source} -> {target}")
         self.assertEqual(violations, [], "Upward imports: " + ", ".join(violations))
+
+    def test_package_areas_form_no_new_cycle(self) -> None:
+        """Areas of one layer may use each other in one direction only.
+
+        The module graph can be acyclic while two packages depend on each other
+        through different modules. Deferred imports count.
+        """
+        graph: dict[str, set[str]] = {}
+        for path in SOURCE_ROOT.rglob("*.py"):
+            source = area(module_name(path))
+            targets = {area(target) for target in imported_uncertis_modules(path)}
+            graph.setdefault(source, set()).update(targets - {source})
+        reach = {node: reachable(graph, node) for node in graph}
+        cycles = {
+            tuple(sorted(other for other in reach[node] if node in reach[other]))
+            for node in graph
+            if node in reach[node]
+        }
+        self.assertEqual(sorted(map(list, cycles)), KNOWN_AREA_CYCLES)
 
     def test_internal_import_graph_is_acyclic(self) -> None:
         """Depth-first traversal finds no cycle among repository modules."""
