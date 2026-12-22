@@ -76,7 +76,9 @@ follows the growing coordinate. All three moved together, burn at apolune:
 
 So six to twelve hours of delay save 40 %; in the full equations 0.224 +- 0.008 (law 0.225), and 0.220 +- 0.005 (law
 0.219) with the burn 26 h after perilune. That pushes near perilune are the harmful ones is **known**
-(arXiv 2502.05013 and NTRS 20220019129, seen in search summaries only); the price list is what is added. Whether the wheels
+(NTRS 20220019129 and arXiv 2502.05013), and a
+budget by source with the desaturations at 83 % exists in HaloKeeping.jl. What is added is the price list along the orbit, the exact
+sensitivity with a filter in the loop, and the gain of a delay. Whether the wheels
 can hold the momentum so long is a question of the vehicle and is not answered here.
 (`benchmarks/station_keeping_error_budget.py`)
 
@@ -131,6 +133,31 @@ lost all 24 ships there, so its number is not tested; the fixed-gain linear filt
 All in m/s a year, 24 to 40 ships for 56 turns (radio) or about a year (DE440), none lost. The law has no fitted constant.
 The targeter aims six crossings ahead; with four, part of the neutral motion enters the burn and the fuel rose by up to 8 %.
 
+**Published numbers predicted without a fit** (`benchmarks/station_keeping_published_checks.py`). The independent
+package HaloKeeping.jl (H. Alshammari, December 2026) uses the same orbit. Its numbers against the growing mode alone:
+
+| Errors, all of the deviation burned | published (m/s a year) | `sqrt(2/pi) s` | published / predicted |
+|---|---:|---:|---:|
+| position 1.5 km | 0.227 | 0.231 | 0.98 |
+| velocity 0.8 cm/s | 0.254 | 0.259 | 0.98 |
+| navigation 1 km and 1 cm/s | 0.355 | 0.359 | 0.99 |
+| four desaturations of 1 cm/s | 0.754 | 0.772 | 0.98 |
+| all errors of the Gateway set | 0.832 | 0.846 | 0.98 |
+
+| Best tuned linear rule there | published | least fuel of the law | published / least |
+|---|---:|---:|---:|
+| navigation 1 km and 1 cm/s | 0.312 | 0.302 | 1.03 |
+| all errors of the Gateway set | 0.732 | 0.712 | 1.03 |
+
+So none of its controllers lies below the floor, and the best one is 3 % above. (The first burn of that year is probably free, 1 of
+56, which would explain most of the 2 %; not verified.) Its own budget gives the desaturations 83 % of the squared burns, and
+moving the last push before the last pass saved 5.2 % there (0.804 to 0.762), against 6.3 % here.
+
+arXiv 2502.05013 gives the cost with one, two and three desaturations near perilune. If the squares of the fuels add and
+the price list of the orbit is right, the first two costs fix the third: 184.8 predicted against 186.8 cm/s published for its
+predictive controller, 154.6 against 155.3 for its crossing targeter. *Assumption:* the cases are 0, then 330 and 0, then
+330, 0 and 30 degrees, read from the layout of its Table I.
+
 **Published Monte Carlo** (AAS 18-388, Table 2 and 3; 56 burns a year). Flown here with its errors in the
 three-body problem: burn to zero 2.21 +- 0.04 against the published 1.95 m/s, skipped 1.4 against 1.6; threshold 3 cm/s
 2.01 +- 0.04 against 1.84, skipped 25.0 against 25.7. With the earlier fixes blended in 1.63, and with the burn shortened
@@ -165,7 +192,10 @@ two ratios, and a `B` farther than a large multiple of `s` from `b` costs more t
 A linear programme finds `V`; its solution is read as rational numbers, and the Bernstein coefficients of every
 inequality in every cell are tested exactly. Outside the box `V` is extended by formulas that need only convexity at the
 lower edge and `V_rr + r V_r >= rho` at the upper edge, both tested exactly. The mean of `V` must stay bounded above,
-which holds if the deviation and its variance do. (`benchmarks/station_keeping_joint_floor.py`)
+which holds if the mean deviation grows slower than time (`V <= C + |z| + sqrt(P)`). The stochastic integral is a
+submartingale and not only a local one: `e^-t z` minus the discounted burns has quadratic variation at most `P0`, so the positive
+part of `V` has an integrable maximum when mean fuel and information are finite. A second program, written separately with
+its own evaluation of `V` and of the three extensions, found no violation (size 14 x 14). (`benchmarks/station_keeping_joint_floor.py`)
 
 **One burn chance a turn.** All fixes between two chances act as one, so the table is exact whatever the
 tracking. On 120 random plans the line agrees with the full recursion within 0.17 %.
@@ -188,5 +218,7 @@ tracking. On 120 random plans the line agrees with the full recursion within 0.1
 - Muralidharan, Weiss and Kalabic (MERL TR2020-006, read in part) report 0.05 to 0.13 m/s a year for near-Moon orbits and
   0.35 to 0.45 for halos with a perilune of 24,300 to 51,117 km. The trend is that of the family here; the noise differs,
   so it is no test.
+- HaloKeeping.jl gives the mean yearly fuel of a linear rule in closed form up to one integral. It states no lower bound, no best cut and no
+  shortened burn (its derivations were read in full). arXiv 2502.05013 has none either.
 - The search for precursors is not complete. Read in part: Huang and Zhu (arXiv 2012.14925), quadratic cost, waiting time
   independent of the state; arXiv 2606.31396, information needed for stability, no cost in the part read.

@@ -1,0 +1,72 @@
+{
+ "perilune_km": 3249.0028168740487,
+ "closure": 2.036279791305534e-12,
+ "growth": -2.1891039990084415,
+ "halokeeping": {
+  "push_prices_at_the_next_burn": [
+   2.413186437222379,
+   4.074476883073019,
+   1.9285269961792575,
+   1.0095582935898366
+  ],
+  "position_price_cm_s_per_km": 0.47578411994603986,
+  "cases": {
+   "navigation 1 km and 1 cm/s, crossing": {
+    "published": 0.3548,
+    "burn to zero": 0.3588717361854604,
+    "published_over_this": 0.9886540627892852
+   },
+   "navigation 1 km and 1 cm/s, best tuned linear rule": {
+    "published": 0.312,
+    "floor": 0.30203522552831485,
+    "published_over_this": 1.032992093734282
+   },
+   "position 1.5 km": {
+    "published": 0.2267,
+    "burn to zero": 0.23127548737005232,
+    "published_over_this": 0.9802162891446801
+   },
+   "velocity 0.8 cm/s": {
+    "published": 0.2538,
+    "burn to zero": 0.259249776161824,
+    "published_over_this": 0.9789786658931493
+   },
+   "four desaturations 1 cm/s": {
+    "published": 0.7542,
+    "burn to zero": 0.7715301708258184,
+    "published_over_this": 0.9775379220656156
+   },
+   "gateway, all errors, crossing": {
+    "published": 0.8324,
+    "burn to zero": 0.8461427787275193,
+    "published_over_this": 0.9837583217950681
+   },
+   "gateway, all errors, best tuned linear rule": {
+    "published": 0.732,
+    "floor": 0.712134445912588,
+    "published_over_this": 1.0278957915902447
+   }
+  }
+ },
+ "desaturations": {
+  "square_of_price_30_over_330": 0.9254348948003985,
+  "SKMPC": {
+   "published_cm_s": [
+    109.96,
+    153.48,
+    186.83
+   ],
+   "third_predicted": 184.84084253547474,
+   "predicted_over_published": 0.9893531153212799
+  },
+  "XAC": {
+   "published_cm_s": [
+    111.94,
+    135.76,
+    155.29
+   ],
+   "third_predicted": 154.5672718345958,
+   "predicted_over_published": 0.9953459452288995
+  }
+ }
+}
