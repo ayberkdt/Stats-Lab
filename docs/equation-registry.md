@@ -30126,7 +30126,8 @@ eigenvectors from `(A - (lambda + delta) I) v_(k+1) = v_k`, three steps,
   `sqrt(eps)` for a double eigenvalue) and eigenvectors of a repeated
   eigenvalue are not independent in that case; the routine reports the
   numbers and does not repair them.
-- Code: `uq.surrogates.reduced_order.eigen_general`.
+- Code: `numerics.linalg.nonsymmetric.eigen_nonsymmetric`,
+  `uq.surrogates.reduced_order.eigen_general`.
 - Source: [REF-GOLUB-VANLOAN-2013, Sections 7.4-7.5] and [REF-WILKINSON-1965].
 
 ### EQ-REL-TV-001 — Rice mean upcrossing rate over a barrier
@@ -44404,3 +44405,234 @@ For rows `c_i` and weights `w_i`: `sum_i w_i grad^2 c_i(x) = grad^2 (w' c)(x)`, 
 - Meaning: the sparse interior-point method [EQ-OPT-IPSPARSE-001] takes its derivatives from the functions that define the problem, with the patterns detected once. The union pattern is detected with unit weights, so that it does not depend on the weights of the first call by construction.
 - Code: `numerics.optimize.SparseWeightedHessianProvider`, `numerics.optimize.sparse_derivative_problem`, `numerics.optimize.SparseDerivativeProblem`.
 - Source: linearity of differentiation, derived here (ADR-0563); the Lagrangian Hessian of an interior-point method is standard, see [REF-NOCEDAL-WRIGHT-2006] (not consulted for this record). Checked by comparing the iterates of the solver with those from derivatives written by hand.
+
+## Applied mathematics: recorded programs, Taylor series and verified numerics (ADR-0619)
+
+The records of this section state what is proved about a computed result. A
+source that is marked "not consulted for this record" is the usual reference
+for the method; the statement itself is derived in ADR-0619.
+
+### EQ-AD-GRAPH-001 — A function as a recorded sequence of operations
+
+A run of `f` on recorded variables gives nodes `v_1, ..., v_N` with `v_k = phi_k(v_i, v_j)`, `i, j < k`, and the outputs among them. The derivative along a direction follows from `v_k' = sum_i (d phi_k / d v_i) v_i'` in the order of the nodes, the gradient of one output from `w_i = sum_k w_k (d phi_k / d v_i)` in the opposite order. Both write new nodes with the same operations, so a derivative is again a program: `Df`, `D^2 f` and `Df V` for a matrix `V`.
+
+- Domain: `f` uses the arithmetic operators, powers with a constant real exponent, `abs` and the functions of `admath`, and does not branch on a variable. A constant is folded only when the result is exactly representable.
+- Meaning: one recording is run in any arithmetic that has these operations: doubles, fractions, dual numbers, truncated series, intervals, affine forms and Taylor models. Equal operations are recorded once, which also removes repeated work.
+- Code: `numerics.autodiff.graph.trace_program`, `numerics.autodiff.graph.Program`, `numerics.autodiff.graph.ExpressionGraph`.
+- Source: derived here (ADR-0619) from the chain rule; the general theory is [REF-GRIEWANK-WALTHER-2008] (not consulted for this record). Checked against derivatives written by hand, against the dual numbers of [EQ-AD-DUAL-001] and in rational arithmetic.
+
+### EQ-AD-TAYLOR-001 — Taylor coefficients of a program along a curve
+
+With `u(t) = sum_k u_k t^k`: `(u v)_k = sum_(i=0..k) u_i v_(k-i)`, `(u / v)_k = (u_k - sum_(i=1..k) v_i w_(k-i)) / v_0` for `w = u/v`, and for `w = g(u)` with the slope `s = g'(u)`: `k w_k = sum_(i=1..k) i u_i s_(k-i)`. Special cases are `exp` (`s = w`), `log`, `sqrt` and a real power, whose recurrence contains `w` itself. For `y' = f(t, y)`: `(k + 1) y_(k+1) = f(t, y)_k`.
+
+- Domain: every operation is analytic at the expansion point; `sqrt` and a real power need an argument that is not zero, `abs` one with a known sign.
+- Meaning: the coefficients `f^(k)/k!` to order `K` cost `O(K^2)` operations per node. Run on an interval, coefficient `k` contains `f^(k)(x)/k!` for every `x` in it, which bounds remainders.
+- Code: `numerics.autodiff.recurrences.TaylorRecurrence`, `numerics.autodiff.recurrences.SolutionSeries`, `numerics.autodiff.recurrences.univariate_coefficients`.
+- Source: derived here (ADR-0619) by comparing coefficients in `w' = s u'`; standard, see [REF-GRIEWANK-WALTHER-2008] and [REF-JORBA-ZOU-2005] (not consulted for this record). Checked against `mpmath.taylor` for twenty functions and in rational arithmetic.
+
+### EQ-ODE-TAYLOR-001 — Taylor method with a step from the last two coefficients
+
+`y(t + h) = sum_(k=0..p) y_k h^k` with the coefficients of [EQ-AD-TAYLOR-001]. The step is `h = min_(k in {p-1, p}) (tol |y_0| / |y_k|)^(1/k)` in the maximum norm, taken separately for the states and for the tangents `V' = Df V`. The sums over the steps are compensated.
+
+- Domain: the solution is analytic on the step. The rule keeps the last computed terms at the tolerance; it is an estimate of the truncation error, not a bound ([EQ-VER-ODE-002] is one).
+- Meaning: with `p = 20` and `tol = 1e-16` the error of a step is at the rounding level, and the polynomials are the dense output.
+- Code: `numerics.ode.taylor_series.TaylorFlow`, `numerics.ode.taylor_series.TaylorSolution`.
+- Source: derived here (ADR-0619); the step rule is a variant of that of [REF-JORBA-ZOU-2005] (not consulted for this record). Checked against closed forms over a thousand periods, `mpmath.odefun` with 25 digits and a conserved quantity.
+
+### EQ-ODE-TAYLOR-002 — Crossings of a section from the Bernstein form
+
+The section function along a step is `g(y(t + s h)) = sum_k g_k s^k`, `0 <= s <= 1`. In the Bernstein basis its coefficients are `b_j = sum_(i<=j) C(j, i)/C(p, i) g_i`, and the number of sign changes of `b` is not smaller than the number of zeros in `(0, 1)` and has the same parity. A piece without a sign change is dropped, one with a single change holds one zero, any other piece is divided. With `P` the crossing point and `tau` its time: `d tau = -g_x M / (g_x f)`, `d P = M + f d tau`, `M` the derivative of the flow.
+
+- Domain: a transversal crossing, `g_x f != 0`. A zero without a change of sign is not reported.
+- Meaning: two crossings inside one step are found, and the derivative of a Poincare map comes with the crossing.
+- Code: `numerics.ode.taylor_series.polynomial_roots_on_unit`, `numerics.ode.taylor_series.TaylorFlow.crossing`.
+- Source: the bound on the zeros is the variation-diminishing property of the Bernstein basis, see [REF-FARIN-2002] (not consulted for this record); the derivatives follow from the implicit function theorem (ADR-0619). Checked with random polynomials against `mpmath.polyroots` and with central differences.
+
+### EQ-VER-FIX-001 — Elementary functions with a proved error in integer arithmetic
+
+A double `x = m 2^e` is exact. `f(x)` is computed as an integer `n` with `|f(x) - n 2^-p| <= E 2^-p`, where `p` is 128 bits or more and `E` counts the truncations of the integer divisions and the rest of the series. Both `n - E` and `n + E` are rounded outward to doubles.
+
+- Domain: all doubles in the domain of `exp`, `expm1`, `log`, `log1p`, `sqrt`, the circular, inverse circular and hyperbolic functions, `erf`, `erfc`, `atan2` and real powers. The reduction of large arguments of the circular functions uses as many digits of `pi` as the exponent needs.
+- Meaning: no assumption is made on the accuracy of the mathematical library of the platform. The bounds are neighbouring doubles unless the value lies within about `2^-60` relative of a double.
+- Code: `numerics.verified._elementary`.
+- Source: derived here (ADR-0619); the error terms are given in the source next to each function. Checked against `mpmath` with 400 and 1400 bits at more than a thousand arguments per function: no violation, never wider than one step.
+
+### EQ-VER-INT-001 — Outward rounded interval arithmetic
+
+`[a, b] o [c, d]` is the smallest interval of doubles, up to one or two steps, that contains `{x o y}`. The bounds of a sum are corrected with its exact rounding error; the bounds of products and quotients are moved outward by one step. For a function the bounds are those of [EQ-VER-FIX-001] at the ends and at the extrema inside.
+
+- Domain: bounds may be infinite. Division by an interval with zero raises `ZeroDivisionError`. A comparison that is true for some points and false for others raises `UndecidedComparisonError`.
+- Meaning: by induction over the operations, a program run on a box returns an interval that contains all values on the box ([EQ-VER-INT-002]).
+- Code: `numerics.verified.Interval`.
+- Source: standard, see [REF-MOORE-KEARFOTT-CLOUD-2009] and [REF-RUMP-2010] (not consulted for this record); the realization is described in ADR-0619. Checked against exact rational arithmetic with random and extreme operands.
+
+### EQ-VER-INT-002 — Enclosure of a range by one evaluation
+
+`f(X) = {f(x) : x in X}` is contained in `F(X)`, the result of the program of `f` with intervals for the variables. If the width of `X` is `w`, the overestimation is `O(w)`.
+
+- Domain: every operation is defined on the intervals that it meets.
+- Meaning: two occurrences of a variable are treated as independent, so `x - x` on `[0, 1]` gives `[-1, 1]`. This is an overestimation, not an error. [EQ-VER-AFF-001], [EQ-VER-TM-001] and subdivision reduce it.
+- Code: `numerics.verified.evaluate_enclosure`.
+- Source: the inclusion property of interval arithmetic, [REF-MOORE-KEARFOTT-CLOUD-2009] (not consulted for this record).
+
+### EQ-VER-LIN-001 — Enclosure of the solution of a linear system
+
+With an approximate inverse `R` and an approximate solution `y`, let `z = R (b - A y)` and `C = I - R A` in interval arithmetic. If `z + C X` lies in the interior of `X`, then `R` and every `A` in the interval matrix are nonsingular and the solutions of all systems lie in `y + z + C X`.
+
+- Domain: a bounded box `X`. The test fails when `C` is not a contraction.
+- Meaning: a proof of nonsingularity and an error bound for every entry in one. Success is possible up to condition numbers of about `1e15`.
+- Code: `numerics.verified.verified_solve`, `numerics.verified.verified_inverse`.
+- Source: fixed point theorem of Brouwer applied to `x -> z + C x`, see [REF-RUMP-2010] (not consulted for this record). Checked against exact rational solutions.
+
+### EQ-VER-LIN-002 — Lower bound of the smallest eigenvalue of a symmetric matrix
+
+If the Cholesky factorization of `A - s I` in floating point runs to the end, the factor is that of `A - s I + E` with `|E| <= g d d'`, `d_i^2 = a_ii - s` and `g = (n + 1) u / (1 - (2 n + 2) u)`, `u = 2^-53`. That matrix is positive semidefinite and `||E|| <= g d'd`, hence `lambda_min(A) >= s - g trace(A - s I)`. Rounding of the diagonal, underflow and the radii of interval entries are added.
+
+- Domain: a symmetric matrix of doubles.
+- Meaning: positive definiteness is proved by one floating-point factorization, without interval operations. This turns an approximate solution of a semidefinite program into a proof ([EQ-VER-LIN-001] is not needed).
+- Code: `numerics.verified.smallest_eigenvalue_bound`.
+- Source: the backward error of the factorization is in [REF-HIGHAM-2002] (Theorem 10.3), its use as a proof in [REF-RUMP-2010] (not consulted for this record). Checked against eigenvalues with 40 digits.
+
+### EQ-VER-LIN-003 — Enclosure of a simple eigenvalue
+
+The unknowns are `lambda` and `v` with one fixed component; the equations are `(A - lambda I) v = 0`, split into real and imaginary parts for a complex eigenvalue. [EQ-VER-ZERO-001] applied to them proves one eigenpair in the box.
+
+- Domain: a simple eigenvalue; for a multiple one the Jacobian is singular and the test fails.
+- Meaning: a proof that a multiplier lies outside or inside the unit circle, for one matrix or for all matrices in intervals.
+- Code: `numerics.verified.verified_eigenpair`.
+- Source: standard, see [REF-RUMP-2010] (not consulted for this record). Checked against eigenvalues with 40 digits.
+
+### EQ-VER-ZERO-001 — Operator of Krawczyk
+
+`K(X) = c - R f(c) + (I - R F'(c hull X)) (X - c)` with a point `c`, a matrix `R` near `f'(c)^-1` and an enclosure `F'` of the derivatives on the hull of `X` and `c`. If `K(X)` lies in the interior of `X`, then `X` contains exactly one zero of `f`, and it lies in `K(X)`.
+
+- Domain: `f` continuously differentiable on the bounded box.
+- Meaning: existence, uniqueness and an error bound from floating-point data. The test is repeated on slightly enlarged boxes; a larger box of uniqueness is tried on request.
+- Code: `numerics.verified.verify_zero`, `numerics.verified.roots.prove_zero`.
+- Source: [REF-KRAWCZYK-1969] and [REF-RUMP-2010] (not consulted for this record). The mean-value form needs the segment from `c` to every point of `X`, hence the hull.
+
+### EQ-VER-ZERO-002 — All zeros in a box by branch and prune
+
+A box is discarded if some component of `F(X)` excludes zero. Otherwise it is contracted by the Newton operator `N(X) = c - (R F'(X))^-1 R f(c)`, solved component by component with division by intervals that contain zero; an empty intersection discards it, a contraction into the interior proves a unique zero ([EQ-VER-ZERO-001]). A box that is neither is divided until its width reaches the tolerance.
+
+- Domain: `n` equations on a bounded box.
+- Meaning: if no box is left undecided, the list of zeros is proved to be complete. Multiple zeros and singular points stay undecided.
+- Code: `numerics.verified.find_all_zeros`.
+- Source: standard, see [REF-HANSEN-WALSTER-2003] and [REF-MOORE-KEARFOTT-CLOUD-2009] (not consulted for this record). Checked on problems with known numbers of zeros, among them the five equilibria of the restricted three-body problem.
+
+### EQ-VER-OPT-001 — Global minimum by branch and bound with intervals
+
+`min_(x in X) f(x) >= min_j inf F(X_j)` over the boxes that remain, and `<= F(x)` at any feasible point `x`. A box is discarded if `inf F(X_j)` exceeds the best value or a constraint `g(x) <= 0` is violated on all of it. Where every constraint is strictly negative, a box on which `f` is monotone in a variable is reduced to its face on the boundary of `X`, or discarded when it has none, and the Newton operator of [EQ-VER-ZERO-002] on the gradient contracts a box in the interior.
+
+- Domain: a bounded box and constraints `g(x) <= 0`. Feasibility of the upper bound is proved, not assumed.
+- Meaning: a pair `lower <= min <= upper` for a nonconvex problem. The cost grows exponentially with the dimension in the worst case.
+- Code: `numerics.verified.certify_minimum`.
+- Source: standard, see [REF-HANSEN-WALSTER-2003] (not consulted for this record). Checked on functions with published minima.
+
+### EQ-VER-QUAD-001 — Integral with a proved remainder
+
+On a piece from `c - l` to `c + r`: `int f = sum_(k<K) a_k (r^(k+1) - (-l)^(k+1))/(k+1) + R`, with `a_k` the Taylor coefficients at `c`, and for even `K` the rest `R` lies in `A_K (r^(K+1) + l^(K+1))/(K+1)`, where `A_K` encloses `f^(K)/K!` on the piece. Pieces with the widest enclosures are divided first.
+
+- Domain: `f` has `K` derivatives on the closed interval and the recurrences of [EQ-AD-TAYLOR-001] are defined there.
+- Meaning: bounds of an integral that hold for the function, not for its values at nodes. A divergent integral gives no finite bound.
+- Code: `numerics.verified.verified_integral`.
+- Source: derived here (ADR-0619) from the formula of Taylor with the remainder of Lagrange; the approach is standard, see [REF-TUCKER-2011] (not consulted for this record).
+
+### EQ-VER-AFF-001 — Affine forms
+
+`x = c + sum_i a_i e_i + r e` with `e_i, e` in `[-1, 1]`; the symbols `e_i` are shared between quantities, `e` is not. Sums act on the coefficients. For a product the linear part is `c_x a_i^y + c_y a_i^x`; the quadratic rest is bounded by `rad(x) rad(y)`, and since `e_i^2` lies in `[0, 1]` a shared symbol moves the centre by half of `a_i^x a_i^y`. A function is replaced by `f(c) + s (x - c)` with `s` near `f'(c)` and the rest `(f'(c) - s) d + (f''/2)(X) d^2`.
+
+- Domain: finite coefficients. The rounding errors of all coefficients are bounded and added to `r`.
+- Meaning: `x - x = 0`, and the overestimation of a smooth function is `O(w^2)` instead of `O(w)`. For wide sets an interval can be sharper.
+- Code: `numerics.verified.AffineForm`.
+- Source: [REF-DEFIGUEIREDO-STOLFI-2004] for the concept (not consulted for this record); the rest terms are derived in ADR-0619.
+
+### EQ-VER-ZON-001 — Zonotopes
+
+`Z = {c + G e : |e_i| <= 1}`. `A Z = {A c + (A G) e}`, `Z + W` has the centre `c + d` and the generators of both, the smallest box has the half widths `sum_j |G_ij|`, and `max_(x in Z) d'x = d'c + sum_j |d'G_j|`. For order reduction the generators with the smallest `|g|_1 - |g|_inf` are replaced by their box.
+
+- Domain: a finite number of generators. Rounding errors are covered by additional generators in the axes.
+- Meaning: linear maps and sums are exact, which is why zonotopes are used for reachable sets of linear systems.
+- Code: `numerics.verified.Zonotope`.
+- Source: [REF-GIRARD-2005] (not consulted for this record); the formulas are elementary.
+
+### EQ-VER-ZON-002 — Reachable sets of a linear system with a bounded disturbance
+
+For `x' = A x + w(t)`, `w(t)` in a box `W`, `M = |A| h`: `x(h)` lies in `e^(A h) Z + h W + b B`, with `b = h ((e^M - 1)/M - 1) |W|` and `B` the unit box. During the step `x(t)` lies within `(e^M - 1 - M) |Z| + h (e^M - 1)/M |W|` of the segment from `x(0)` to `e^(A h) x(0)`. The exponential is enclosed by its series with the tail bounded by a geometric series.
+
+- Domain: `w` is any measurable function with values in `W`. The order of the zonotopes is kept bounded by [EQ-VER-ZON-001].
+- Meaning: guaranteed tubes for all disturbances, not only for constant or random ones.
+- Code: `numerics.verified.linear_reachable_sets`.
+- Source: derived here (ADR-0619) from the variation of constants; the method is that of [REF-GIRARD-2005] (not consulted for this record). Checked against solutions with switching disturbances.
+
+### EQ-VER-TM-001 — Taylor models
+
+`f(c + r s)` lies in `P(s) + I` for all `s` in `[-1, 1]^n`, with a polynomial `P` of degree `p` with double coefficients. For a product `P_1 P_2` is truncated; the terms above the degree are bounded by the sums of absolute coefficients per degree, and `P_1(S) I_2 + P_2(S) I_1 + I_1 I_2` is added. A function `g` of a model with the constant term `a` and the rest `h` is `sum_(k<=p) g_k(a) h^k + g_(p+1)(range) h^(p+1)`. The rounding error of every coefficient is bounded and added to `I`.
+
+- Domain: `f` has `p + 1` derivatives on the box.
+- Meaning: a polynomial surrogate with a proved error for every point of the box; `I` shrinks like the power `p + 1` of the size of the box.
+- Code: `numerics.verified.TaylorModel`, `numerics.verified.taylor_model`.
+- Source: [REF-MAKINO-BERZ-1999] and [REF-BERZ-1999] for the concept (not consulted for this record); the bounds used here are derived in ADR-0619.
+
+### EQ-VER-TM-002 — Fast bound of a polynomial
+
+The constant is taken as it is; for each variable `a s + b s^2` on `[-1, 1]` is bounded exactly, with the vertex `-a^2/(4 b)` when `|a| < 2 |b|`; any other monomial lies in `[-|c|, |c|]`, or in `[0, c]` when all exponents are even.
+
+- Domain: a polynomial in `s` in `[-1, 1]^n`.
+- Meaning: the bound used inside the arithmetic of Taylor models, at a cost proportional to the number of terms.
+- Code: `numerics.verified.TaylorModel.polynomial_bound`.
+- Source: derived here (ADR-0619).
+
+### EQ-VER-TM-003 — Bernstein bound of a polynomial
+
+With `s = 2 t - 1` the polynomial is written in the tensor product Bernstein basis on `[0, 1]^n`: `s^k = sum_j b_jk B_j^d(t)`, `b_jk = sum_(i <= min(j, k)) C(k, i) 2^i (-1)^(k-i) C(j, i)/C(d, i)`. The basis is nonnegative with sum one, so the values lie between the smallest and the largest coefficient.
+
+- Domain: `prod (d_i + 1)` coefficients; above a limit the fast bound [EQ-VER-TM-002] is returned.
+- Meaning: the coefficients at the corners are values of the polynomial, hence the bound is exact when the extremes are there.
+- Code: `numerics.verified.TaylorModel.tight_bound`.
+- Source: the convex hull property, see [REF-FARIN-2002] (not consulted for this record); the coefficients are formed exactly and enclosed.
+
+### EQ-VER-ODE-001 — A box that contains the solutions during a step
+
+With `x_k` the Taylor coefficients on the set `X` and a guess `Y`: if `sum_(k<K) [0, h]^k x_k(X) + [0, h]^K x_K(Y)` lies in the interior of `Y`, then for every `x(0)` in `X` the solution exists on `[0, h]` and stays in `Y`.
+
+- Domain: `f` analytic on `Y`. For a time-dependent equation the time interval of the step is used in `x_K`.
+- Meaning: existence is proved together with the bound. If a solution left `Y`, it would be on the boundary for the first time at some `s <= h`; until then the formula of Taylor holds with a remainder from `x_K(Y)`, which puts `x(s)` into the interior.
+- Code: `numerics.verified.verified_flow`, `numerics.verified.verified_flow_map`.
+- Source: argument given above (ADR-0619); the high-order enclosure is treated in [REF-NEDIALKOV-JACKSON-CORLISS-1999] (not consulted for this record).
+
+### EQ-VER-ODE-002 — Step of a set in a moving frame
+
+`x(h)` lies in `sum_(k<K) h^k x_k(c) + h^K x_K(Y) + J (X - c)`, with `J = sum_(k<K) h^k V_k(X)` the Taylor polynomial of the derivatives on the hull of `X` and `c`. For `X = c + C r0 + B r` the new set is `c' + C' r0 + Q r'`, where `C'` is near `J C`, `Q` is orthogonal from the columns of `J B` in decreasing length and `r' = (Q^-1 J B) r + Q^-1 (rest)`. The derivative of the flow is kept as `D + Q S` in the same way.
+
+- Domain: as for [EQ-VER-ODE-001]. The inverse of `Q` is enclosed by its transpose and the defect `|I - Q'Q|`.
+- Meaning: the linear dependence on the initial state is never put into a box, and the errors are kept in a frame that turns with the flow; a rotating box does not grow (wrapping effect).
+- Code: `numerics.verified.verified_flow`, `numerics.verified.FlowSet`.
+- Source: the method of Lohner, see [REF-NEDIALKOV-JACKSON-CORLISS-1999] and, for the derivatives, [REF-ZGLICZYNSKI-2002] (not consulted for this record); the reference implementation is [REF-KAPELA-ETAL-2021]. Checked against closed forms and 25-digit solutions.
+
+### EQ-VER-ODE-003 — Enclosure of a Poincare map
+
+A step is divided until on every part either `g` has no zero or `g_x f` has none. On a run of monotone parts between two values of `g` with different signs every solution crosses exactly once. With the set `X` at the time at which its centre crosses, `d = -g(X)/(g_x f)(B)` and `X + [0, d] f(B)` inside `B`, the crossing point is `P(x)`, `P(c)` in `c - g(c)/(g_x f)(B) f(B)`, and `DP = (I - f g_x'/(g_x f)) Phi` on `B`, `|Phi - I| <= e^(|A| |d|) - 1`.
+
+- Domain: transversal crossings. A solution that only touches the section is refused.
+- Meaning: no crossing before the returned one is overlooked, and the result keeps the linear dependence on the initial state.
+- Code: `numerics.verified.verified_crossing`.
+- Source: derived here (ADR-0619); rigorous Poincare maps are treated in [REF-TUCKER-2011] and [REF-KAPELA-ETAL-2021] (not consulted for this record).
+
+### EQ-VER-ODE-004 — Existence of the solution of a boundary-value problem
+
+`R(p) = residual(x(0; p), x(T(p); p), p) = 0` with the final state from the flow. The equation is integrated on the unit interval with the span as a state, `dx/ds = T f(t_0 + s T, x)`, `dT/ds = 0`, so the derivative of the flow contains that in `T`. [EQ-VER-ZERO-001] with the enclosures of [EQ-VER-ODE-002] proves one solution. A periodic orbit has the residual `(x(T) - x(0), f(x_g)'(x(0) - x_g))` with the guess `x_g`.
+
+- Domain: a solution that is isolated for the given conditions. A periodic orbit of a conservative system belongs to a family and needs a condition that selects one member, for example a symmetry.
+- Meaning: a computer-assisted proof of existence with bounds of state and period; together with [EQ-VER-LIN-003] also of stability or instability.
+- Code: `numerics.verified.verify_shooting`, `numerics.verified.verify_periodic_orbit`.
+- Source: derived here (ADR-0619) from [EQ-VER-ZERO-001]; the approach is standard, see [REF-TUCKER-2011] (not consulted for this record). Checked against an orbit of the Lorenz system published in [REF-VISWANATH-2003] and the van der Pol oscillator with 30 digits.
+
+### EQ-VER-ODE-005 — The flow as a Taylor model in the initial state
+
+The set is `P(s) + B r` with polynomials `P` in the scaled initial state. A step gives `sum_(k<K) h^k x_k(P(s))` in the arithmetic of [EQ-VER-TM-001], the interval part of which joins `J B r` and the remainder `h^K x_K(Y)` in the errors, moved as in [EQ-VER-ODE-002].
+
+- Domain: as for [EQ-VER-ODE-001]; the degree of `P` is fixed.
+- Meaning: the bending of a wide set is kept in the polynomials; only the terms above the degree are bounded. The result is a polynomial surrogate of the flow with a proved error.
+- Code: `numerics.verified.verified_flow_map`.
+- Source: derived here (ADR-0619); integration with Taylor models is the subject of [REF-MAKINO-BERZ-1999] and [REF-BERZ-1999] (not consulted for this record). Checked with solutions from random points of the set.

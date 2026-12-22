@@ -77,6 +77,7 @@ PACKAGE_GUIDES: dict[str, str] = {
     "numerics.linalg": "prerequisites/linear-algebra.md",
     "numerics.optimize": "prerequisites/optimization.md",
     "numerics.transforms": "prerequisites/fourier-transforms.md",
+    "numerics.verified": "foundations/verified-numerics.md",
     "stats.causal": "foundations/causal-inference.md",
     "stats.conformal": "foundations/conformal-prediction.md",
     "stats.descriptive": "foundations/descriptive-statistics.md",

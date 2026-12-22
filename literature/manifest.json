@@ -5659,6 +5659,21 @@
       "title": "SAGA: A Fast Incremental Gradient Method With Support for Non-Strongly Convex Composite Objectives",
       "year": 2014
     },
+    "REF-DEFIGUEIREDO-STOLFI-2004": {
+      "authors": "Luiz Henrique de Figueiredo and Jorge Stolfi",
+      "bibliographic_check": {
+        "checked_at": "2026-12-23",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 10289,
+      "identifiers": {
+        "doi": "10.1023/B:NUMA.0000049462.70970.b6"
+      },
+      "kind": "article",
+      "title": "Affine Arithmetic: Concepts and Applications",
+      "year": 2004
+    },
     "REF-DEKKER-1971": {
       "authors": "T. J. Dekker",
       "bibliographic_check": {
@@ -6999,6 +7014,21 @@
       "title": "Variable Selection via Nonconcave Penalized Likelihood and its Oracle Properties",
       "year": 2001
     },
+    "REF-FARIN-2002": {
+      "authors": "Gerald Farin",
+      "bibliographic_check": {
+        "checked_at": "2026-12-23",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 10295,
+      "identifiers": {
+        "doi": "10.1016/B978-1-55860-737-8.X5000-5"
+      },
+      "kind": "book",
+      "title": "Curves and Surfaces for CAGD: A Practical Guide",
+      "year": 2002
+    },
     "REF-FARQUHAR-1968": {
       "authors": "Robert W. Farquhar",
       "bibliographic_check": {
@@ -8245,6 +8275,21 @@
       "title": "Exact Numerical Simulation of the Ornstein-Uhlenbeck Process and Its Integral",
       "year": 1996
     },
+    "REF-GIRARD-2005": {
+      "authors": "Antoine Girard",
+      "bibliographic_check": {
+        "checked_at": "2026-12-23",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 10301,
+      "identifiers": {
+        "doi": "10.1007/978-3-540-31954-2_19"
+      },
+      "kind": "article",
+      "title": "Reachability of Uncertain Linear Systems Using Zonotopes",
+      "year": 2005
+    },
     "REF-GLASSERMAN-2003": {
       "authors": "Paul Glasserman",
       "bibliographic_check": {
@@ -9352,6 +9397,21 @@
       "open_access": "closed",
       "title": "The Use of the L-Curve in the Regularization of Discrete Ill-Posed Problems",
       "year": 1993
+    },
+    "REF-HANSEN-WALSTER-2003": {
+      "authors": "Eldon Hansen and G. William Walster",
+      "bibliographic_check": {
+        "checked_at": "2026-12-23",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 10307,
+      "identifiers": {
+        "doi": "10.1201/9780203026922"
+      },
+      "kind": "book",
+      "title": "Global Optimization Using Interval Analysis",
+      "year": 2003
     },
     "REF-HAO-2026": {
       "authors": "Zeping Hao",
@@ -11877,6 +11937,21 @@
       "title": "An Overview of Quantitative Risk Measures for Loss of Life and Economic Damage",
       "year": 2003
     },
+    "REF-JORBA-ZOU-2005": {
+      "authors": "Àngel Jorba and Maorong Zou",
+      "bibliographic_check": {
+        "checked_at": "2026-12-23",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 10313,
+      "identifiers": {
+        "doi": "10.1080/10586458.2005.10128904"
+      },
+      "kind": "article",
+      "title": "A Software Package for the Numerical Integration of ODEs by Means of High-Order Taylor Methods",
+      "year": 2005
+    },
     "REF-JORDAN-KRUGER-LERCH-2019": {
       "authors": "Alexander Jordan, Fabian Krüger, and Sebastian Lerch",
       "bibliographic_check": {
@@ -12075,6 +12150,21 @@
       "open_access": "bronze",
       "title": "Stable Densities Under Change of Scale and Total Variation Inequalities",
       "year": 1975
+    },
+    "REF-KAPELA-ETAL-2021": {
+      "authors": "Tomasz Kapela, Marian Mrozek, Daniel Wilczak, and Piotr Zgliczyński",
+      "bibliographic_check": {
+        "checked_at": "2026-12-23",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 10319,
+      "identifiers": {
+        "doi": "10.1016/j.cnsns.2020.105578"
+      },
+      "kind": "article",
+      "title": "CAPD::DynSys: A flexible C++ toolbox for rigorous numerical analysis of dynamical systems",
+      "year": 2021
     },
     "REF-KAPLAN-GARRICK-1981": {
       "authors": "Stanley Kaplan and B. John Garrick",
@@ -12995,6 +13085,21 @@
       "sha256": "bfebb709bc76f62527f618d026f4b775801c25482b96daf78859806cd92346c4",
       "title": "Estimating Mutual Information",
       "year": 2004
+    },
+    "REF-KRAWCZYK-1969": {
+      "authors": "R. Krawczyk",
+      "bibliographic_check": {
+        "checked_at": "2026-12-23",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 10326,
+      "identifiers": {
+        "doi": "10.1007/BF02234767"
+      },
+      "kind": "article",
+      "title": "Newton-Algorithmen zur Bestimmung von Nullstellen mit Fehlerschranken",
+      "year": 1969
     },
     "REF-KREIN-NUDELMAN-1977": {
       "authors": "M. G. Kreĭn and A. A. Nudel'man",
@@ -14818,6 +14923,21 @@
       "title": "Journal of Fluid Mechanics",
       "year": 2013
     },
+    "REF-MAKINO-BERZ-1999": {
+      "authors": "Kyoko Makino and Martin Berz",
+      "bibliographic_check": {
+        "checked_at": "2026-12-23",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 10332,
+      "identifiers": {
+        "doi": "10.1023/A:1026485406803"
+      },
+      "kind": "article",
+      "title": "Efficient Control of the Dependency Problem Based on Taylor Model Methods",
+      "year": 1999
+    },
     "REF-MALCOLM-1959": {
       "authors": "D. G. Malcolm, J. H. Roseboom, C. E. Clark, and W. Fazar",
       "bibliographic_check": {
@@ -15903,6 +16023,21 @@
       "title": "Introduction to Linear Regression Analysis",
       "year": 2021
     },
+    "REF-MOORE-KEARFOTT-CLOUD-2009": {
+      "authors": "Ramon E. Moore, R. Baker Kearfott, and Michael J. Cloud",
+      "bibliographic_check": {
+        "checked_at": "2026-12-23",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 10338,
+      "identifiers": {
+        "doi": "10.1137/1.9780898717716"
+      },
+      "kind": "book",
+      "title": "Introduction to Interval Analysis",
+      "year": 2009
+    },
     "REF-MORE-1978": {
       "authors": "Jorge J. Moré",
       "bibliographic_check": {
@@ -16524,6 +16659,21 @@
       "sha256": "0582743db6913dd05ef7204a76fcd041fffdd86a7ca6c9580fb0fd5fdbf19f13",
       "title": "MCMC Using Hamiltonian Dynamics",
       "year": 2011
+    },
+    "REF-NEDIALKOV-JACKSON-CORLISS-1999": {
+      "authors": "N. S. Nedialkov, K. R. Jackson, and G. F. Corliss",
+      "bibliographic_check": {
+        "checked_at": "2026-12-23",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 10344,
+      "identifiers": {
+        "doi": "10.1016/S0096-3003(98)10083-8"
+      },
+      "kind": "article",
+      "title": "Validated solutions of initial value problems for ordinary differential equations",
+      "year": 1999
     },
     "REF-NEIDINGER-2013": {
       "authors": "Richard D. Neidinger",
@@ -20298,6 +20448,21 @@
       "title": "On a Generalization of the Preconditioned Crank-Nicolson Metropolis Algorithm",
       "year": 2018
     },
+    "REF-RUMP-2010": {
+      "authors": "Siegfried M. Rump",
+      "bibliographic_check": {
+        "checked_at": "2026-12-23",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 10351,
+      "identifiers": {
+        "doi": "10.1017/S096249291000005X"
+      },
+      "kind": "article",
+      "title": "Verification methods: Rigorous results using floating-point arithmetic",
+      "year": 2010
+    },
     "REF-RUNKLE-1987": {
       "authors": "David E. Runkle. Vector autoregressions and reality",
       "bibliographic_check": {
@@ -23013,6 +23178,21 @@
       "title": "On Dynamic Mode Decomposition: Theory and Applications",
       "year": 2014
     },
+    "REF-TUCKER-2011": {
+      "authors": "Warwick Tucker",
+      "bibliographic_check": {
+        "checked_at": "2026-12-23",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 10357,
+      "identifiers": {
+        "doi": "10.1515/9781400838974"
+      },
+      "kind": "book",
+      "title": "Validated Numerics: A Short Introduction to Rigorous Computations",
+      "year": 2011
+    },
     "REF-TUKEY-1977": {
       "authors": "John W. Tukey",
       "bibliographic_check": {
@@ -23552,6 +23732,21 @@
       "open_access": "green",
       "title": "A Connection Between Score Matching and Denoising Autoencoders",
       "year": 2011
+    },
+    "REF-VISWANATH-2003": {
+      "authors": "Divakar Viswanath",
+      "bibliographic_check": {
+        "checked_at": "2026-12-23",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 10363,
+      "identifiers": {
+        "doi": "10.1088/0951-7715/16/3/314"
+      },
+      "kind": "article",
+      "title": "Symbolic dynamics and periodic orbits of the Lorenz attractor",
+      "year": 2003
     },
     "REF-VITERBI-1967": {
       "authors": "Andrew J. Viterbi",
@@ -24993,6 +25188,21 @@
       "open_access": "closed",
       "title": "A BDD-Based Algorithm for Reliability Analysis of Phased-Mission Systems",
       "year": 1999
+    },
+    "REF-ZGLICZYNSKI-2002": {
+      "authors": "Piotr Zgliczynski",
+      "bibliographic_check": {
+        "checked_at": "2026-12-23",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 10369,
+      "identifiers": {
+        "doi": "10.1007/s102080010025"
+      },
+      "kind": "article",
+      "title": "C1 Lohner Algorithm",
+      "year": 2002
     },
     "REF-ZHANG-2010": {
       "authors": "Cun-Hui Zhang",

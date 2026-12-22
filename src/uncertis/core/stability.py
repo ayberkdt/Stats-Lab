@@ -69,6 +69,7 @@ PACKAGE_STABILITY: Mapping[str, Stability] = MappingProxyType(
         "engineering.aerospace": "experimental",
         "measurement": "experimental",
         "numerics.transforms": "experimental",
+        "numerics.verified": "experimental",
     }
 )
 
@@ -142,6 +143,10 @@ MODULE_STABILITY: Mapping[str, Stability] = MappingProxyType(
         "workflow.campaign_data": "experimental",
         "numerics.differential_algebra": "experimental",
         "numerics.autodiff.sparse": "experimental",
+        "numerics.autodiff.graph": "experimental",
+        "numerics.autodiff.recurrences": "experimental",
+        "numerics.linalg.nonsymmetric": "experimental",
+        "numerics.ode.taylor_series": "experimental",
         "numerics.differential_algebra.monomials": "experimental",
         "numerics.differential_algebra.series": "experimental",
         "numerics.differential_algebra.maps": "experimental",

@@ -15,6 +15,8 @@ Main entry points:
         by Jacobi rotations.
     ``householder_qr``: thin QR of a tall matrix that flags numerically
         dependent columns.
+    ``eigen_nonsymmetric``: eigenvalues and eigenvectors of a general real
+        matrix.
     ``singular_value_decomposition``: thin SVD by one-sided Jacobi
         rotations, with ``pseudo_inverse`` and ``numerical_rank``.
     ``use_backend``: select a dense backend for the duration of a ``with``
@@ -262,6 +264,7 @@ from uncertis.numerics.linalg.lyapunov import (
 )
 from uncertis.numerics.linalg.minres import check_operator_symmetry, minres
 from uncertis.numerics.linalg.minres_qlp import MinresQlpResult, minres_qlp
+from uncertis.numerics.linalg.nonsymmetric import eigen_nonsymmetric
 from uncertis.numerics.linalg.operators import (
     AdjointTestResult,
     BlockDiagonalOperator,
@@ -558,6 +561,7 @@ __all__ = [
     "scale_matrix",
     "scaled_residual",
     "set_backend",
+    "eigen_nonsymmetric",
     "singular_value_decomposition",
     "solve_lower",
     "solve_spd",

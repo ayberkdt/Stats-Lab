@@ -16,6 +16,7 @@ import math
 import random
 import unittest
 
+from uncertis.numerics.linalg.nonsymmetric import _givens
 from uncertis.uq.surrogates import reduced_order as ro
 
 
@@ -48,7 +49,7 @@ class EigenSolverTests(unittest.TestCase):
 
     def test_givens_rotation_with_zero_lower_component_is_the_identity(self) -> None:
         """Nothing to eliminate: c = 1 and s = 0."""
-        self.assertEqual(ro._givens(1.0 + 0j, 0j), (1.0, 0j))
+        self.assertEqual(_givens(1.0 + 0j, 0j), (1.0, 0j))
 
     def test_givens_rotation_with_zero_upper_component_swaps(self) -> None:
         """For a = 0 the rotation maps (0, b) to (|b|, 0).
@@ -57,7 +58,7 @@ class EigenSolverTests(unittest.TestCase):
         -conj(s) * 0 + c * b, which must vanish, and the first row must give
         the real modulus 2.
         """
-        c, s = ro._givens(0j, 2j)
+        c, s = _givens(0j, 2j)
         self.assertEqual(c, 0.0)
         self.assertEqual(abs(-s.conjugate() * 0j + c * 2j), 0.0)
         self.assertAlmostEqual((c * 0j + s * 2j).real, 2.0, places=14)

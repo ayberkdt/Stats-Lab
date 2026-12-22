@@ -9,7 +9,7 @@ stability label in `core.stability.PACKAGE_STABILITY`:
 | Domain | Areas |
 |---|---|
 | `core` | validation, protocols, random streams, records, stability labels |
-| `numerics` | special functions and quadrature (root); `numerics.linalg`, `numerics.optimize`, `numerics.transforms` |
+| `numerics` | special functions and quadrature (root); `numerics.linalg`, `numerics.optimize`, `numerics.transforms`, `numerics.verified` |
 | `stats` | `probability`, `distributions`, `descriptive`, `multivariate`, `processes`, `information`, `inference`, `timeseries`, `causal`, `conformal`, `generative` |
 | `uq` | vocabulary, budgets and verification (root); `modeling`, `sampling`, `monte_carlo`, `propagation`, `sensitivity`, `surrogates`, `validation` |
 | `inverse` | calibration and identification (root); `inverse.filtering`, `inverse.assimilation` |
@@ -35,7 +35,7 @@ cycles.
 
 | Layer | Packages | Role |
 |---|---|---|
-| 0 | `core`, `numerics`, `numerics.linalg`, `numerics.transforms` | validation, protocols, random streams, quadrature, dense linear algebra, discrete Fourier transforms |
+| 0 | `core`, `numerics`, `numerics.linalg`, `numerics.transforms`, `numerics.verified` | validation, protocols, random streams, quadrature, dense linear algebra, discrete Fourier transforms, results with proved error bounds |
 | 1 | `stats.probability`, `stats.descriptive`, `stats.distributions`, `numerics.optimize`, `uq.sampling` | probability rules, descriptive and order statistics, distribution families, solvers, space-filling designs |
 | 2 | `stats.inference`, `stats.multivariate`, `uq`, `stats.processes`, `stats.information` | estimation, regression, survival, Bayesian computation, multivariate laws, stochastic processes, information measures, UQ vocabulary and verification |
 | 3 | `uq.monte_carlo`, `uq.modeling`, `stats.causal`, `stats.generative` | estimators and work accounting; **the central `ProbabilisticModel`**; causal graphs and effect estimation; normalizing flows and energy-based models |
@@ -68,6 +68,7 @@ cycles.
         numerics.optimize · uq.sampling
          |
    (0)  core · numerics · numerics.linalg · numerics.transforms
+        numerics.verified
 ```
 
 The diagram lists every package once, on its layer; the arrows mean "may
@@ -121,6 +122,7 @@ Carlo, LHS, Halton, Sobol). See ADR-0014 and
 | `uq.monte_carlo` | Sample estimators, variance reduction, work accounting | Forward-model semantics |
 | `uq.modeling` | Joint input laws, Nataf, `ProbabilisticModel`, evaluation counting | Analysis methods |
 | `stats.causal` | Causal graphs, identification, discrete interventions, IPW/AIPW, E-values | Simulator-based analyses |
+| `numerics.verified` | Outward rounded intervals with proved elementary functions, affine forms, zonotopes and Taylor models; linear systems, zeros, minima, integrals, flows and Poincare maps with proved bounds; existence proofs | Estimated errors, probability |
 | `stats.generative` | Normalizing flows, energy-based models, score matching, Langevin sampling, normalizing-constant diagnostics | Shared networks, derivatives, and optimizers (`numerics`, `numerics.optimize`) |
 | `uq.propagation` | Design-based propagation, output distributions | Distribution implementations |
 | `inverse` | Observation/noise models, calibration problems, Kennedy-O'Hagan discrepancy, posterior prediction | Validation claims |
@@ -155,6 +157,8 @@ each other, and a decision record should say why when they do.
 A scan of the import statements finds these same-layer imports between
 packages (importer to imported):
 
+- layer 0: `numerics.verified` imports `numerics` (recorded programs, series,
+  Taylor integrator) and `numerics.linalg` (approximate eigenpairs);
 - layer 0: `numerics.linalg`, `numerics.transforms` and `numerics` import the
   validation helpers of `core`; `numerics.transforms` imports the operator and
   covariance-factor base classes of `numerics.linalg`, and nothing of

@@ -10285,3 +10285,89 @@ Davide Guzzetti, Emily M. Zimovan, Kathleen C. Howell, and Diane C. Davis.
 17-395, 2017. [PDF](https://engineering.purdue.edu/people/kathleen.howell.1/Publications/Conferences/2017_AAS_GuzZimHowDav.pdf).
 Read in part (2026-12-22): the algorithm of the crossing control, Tables 1, 2 and 4. The
 burn is computed from the true state; the error of the orbit is added after that.
+
+## REF-DEFIGUEIREDO-STOLFI-2004
+
+Luiz Henrique de Figueiredo and Jorge Stolfi. "Affine Arithmetic: Concepts and
+Applications." *Numerical Algorithms* 37, 147-158, 2004. DOI:
+[10.1023/B:NUMA.0000049462.70970.b6](https://doi.org/10.1023/B:NUMA.0000049462.70970.b6).
+
+## REF-FARIN-2002
+
+Gerald Farin. *Curves and Surfaces for CAGD: A Practical Guide*. 5th edition. Morgan
+Kaufmann, 2002. DOI:
+[10.1016/B978-1-55860-737-8.X5000-5](https://doi.org/10.1016/B978-1-55860-737-8.X5000-5).
+
+## REF-GIRARD-2005
+
+Antoine Girard. "Reachability of Uncertain Linear Systems Using Zonotopes." *Hybrid
+Systems: Computation and Control*, Lecture Notes in Computer Science 3414, 291-305,
+2005. DOI: [10.1007/978-3-540-31954-2_19](https://doi.org/10.1007/978-3-540-31954-2_19).
+
+## REF-HANSEN-WALSTER-2003
+
+Eldon Hansen and G. William Walster. *Global Optimization Using Interval Analysis*. 2nd
+edition. CRC Press, 2003. DOI:
+[10.1201/9780203026922](https://doi.org/10.1201/9780203026922).
+
+## REF-JORBA-ZOU-2005
+
+Àngel Jorba and Maorong Zou. "A Software Package for the Numerical Integration of ODEs
+by Means of High-Order Taylor Methods." *Experimental Mathematics* 14(1), 99-117, 2005.
+DOI: [10.1080/10586458.2005.10128904](https://doi.org/10.1080/10586458.2005.10128904).
+
+## REF-KAPELA-ETAL-2021
+
+Tomasz Kapela, Marian Mrozek, Daniel Wilczak, and Piotr Zgliczyński. "CAPD::DynSys: A
+flexible C++ toolbox for rigorous numerical analysis of dynamical systems."
+*Communications in Nonlinear Science and Numerical Simulation* 101, 105578, 2021. DOI:
+[10.1016/j.cnsns.2020.105578](https://doi.org/10.1016/j.cnsns.2020.105578).
+
+## REF-KRAWCZYK-1969
+
+R. Krawczyk. "Newton-Algorithmen zur Bestimmung von Nullstellen mit Fehlerschranken."
+*Computing* 4(3), 187-201, 1969. DOI:
+[10.1007/BF02234767](https://doi.org/10.1007/BF02234767).
+
+## REF-MAKINO-BERZ-1999
+
+Kyoko Makino and Martin Berz. "Efficient Control of the Dependency Problem Based on
+Taylor Model Methods." *Reliable Computing* 5(1), 3-12, 1999. DOI:
+[10.1023/A:1026485406803](https://doi.org/10.1023/A:1026485406803).
+
+## REF-MOORE-KEARFOTT-CLOUD-2009
+
+Ramon E. Moore, R. Baker Kearfott, and Michael J. Cloud. *Introduction to Interval
+Analysis*. Society for Industrial and Applied Mathematics, 2009. DOI:
+[10.1137/1.9780898717716](https://doi.org/10.1137/1.9780898717716).
+
+## REF-NEDIALKOV-JACKSON-CORLISS-1999
+
+N. S. Nedialkov, K. R. Jackson, and G. F. Corliss. "Validated solutions of initial value
+problems for ordinary differential equations." *Applied Mathematics and Computation*
+105(1), 21-68, 1999. DOI:
+[10.1016/S0096-3003(98)10083-8](https://doi.org/10.1016/S0096-3003(98)10083-8).
+
+## REF-RUMP-2010
+
+Siegfried M. Rump. "Verification methods: Rigorous results using floating-point
+arithmetic." *Acta Numerica* 19, 287-449, 2010. DOI:
+[10.1017/S096249291000005X](https://doi.org/10.1017/S096249291000005X).
+
+## REF-TUCKER-2011
+
+Warwick Tucker. *Validated Numerics: A Short Introduction to Rigorous Computations*.
+Princeton University Press, 2011. DOI:
+[10.1515/9781400838974](https://doi.org/10.1515/9781400838974).
+
+## REF-VISWANATH-2003
+
+Divakar Viswanath. "Symbolic dynamics and periodic orbits of the Lorenz attractor."
+*Nonlinearity* 16(3), 1035-1056, 2003. DOI:
+[10.1088/0951-7715/16/3/314](https://doi.org/10.1088/0951-7715/16/3/314).
+
+## REF-ZGLICZYNSKI-2002
+
+Piotr Zgliczynski. "C1 Lohner Algorithm." *Foundations of Computational Mathematics*
+2(4), 429-465, 2002. DOI:
+[10.1007/s102080010025](https://doi.org/10.1007/s102080010025).
