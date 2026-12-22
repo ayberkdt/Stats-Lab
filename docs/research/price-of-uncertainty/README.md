@@ -239,10 +239,11 @@ velocity error is given in the turning frame and 0.222 cm/s if it is given in th
 the least fuel changes by 7 %. HaloKeeping.jl uses the turning frame and the numbers above fit with that. A study should name the frame; a filter
 covariance carries the correlation and has no such ambiguity.
 
-**A prediction within the reading of the table.** NTRS 20220019129 reports 0.73 m/s for 56 burns (one target, smallest burn 3 cm/s). The linear model, computed from its error
-table, gives 0.737 (frame that does not turn) or 0.745 (turning) if the three desaturations lie 3 h before, at and 3 h after perilune, and
-0.83 to 0.85 if they lie within 20 minutes. The study says that the three are centred around perilune and names no hours; three hours
-is the spacing of HaloKeeping.jl.
+**Two more published costs, linear model, nothing fitted.** The group of Davis puts the three desaturations at the true anomalies 330, 0 and 30 degrees
+(AAS paper of Williams, Howell and Davis, 2023), which is within 20 minutes of perilune. With a smallest burn of 3 cm/s and burns at apolune the model gives
+0.79 to 0.81 m/s a year against 0.73 published in NTRS 20220019129, and 0.80 to 0.81 against 0.87 in NTRS 20200000733 (one year, no phase
+control). One lies above and one below, by up to 11 %. *Correction:* an earlier reading with pushes three hours apart gave 0.74 for the first and looked
+like a hit; the hours were not those of the group.
 
 **Not reproduced.** arXiv 2512.01182, Table 6: for burns that aim at the edge of a tolerance of 10, 20 and 30 m/s its cost rises, 1.06, 1.50 and 1.94 m/s
 a year. Flown here in the DE440 model with its navigation error (5 km, 3 cm/s, random direction) the same rule needs 0.40, 0.47 and 0.56, and burning
