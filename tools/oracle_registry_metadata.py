@@ -121,6 +121,42 @@ UNREGISTERED_DATA_FILES: dict[str, str] = {
     "benchmarks/results/station_keeping_floor.json": (
         "study record; no test uses it as an expected value"
     ),
+    "benchmarks/results/station_keeping_error_budget.json": (
+        "study record; no test uses it as an expected value"
+    ),
+    "benchmarks/results/station_keeping_joint_floor.json": (
+        "study record; no test uses it as an expected value"
+    ),
+    "benchmarks/results/station_keeping_near_moon_ephemeris.json": (
+        "study record; no test uses it as an expected value"
+    ),
+    "benchmarks/results/station_keeping_one_line.json": (
+        "study record; no test uses it as an expected value"
+    ),
+    "benchmarks/results/station_keeping_one_line_ephemeris.json": (
+        "study record; no test uses it as an expected value"
+    ),
+    "benchmarks/results/station_keeping_orbit_table.json": (
+        "study record; no test uses it as an expected value"
+    ),
+    "benchmarks/results/station_keeping_phase.json": (
+        "study record; no test uses it as an expected value"
+    ),
+    "benchmarks/results/station_keeping_published_checks.json": (
+        "study record; no test uses it as an expected value"
+    ),
+    "benchmarks/results/station_keeping_published_replay.json": (
+        "study record; no test uses it as an expected value"
+    ),
+    "benchmarks/results/station_keeping_radio_year.json": (
+        "study record; no test uses it as an expected value"
+    ),
+    "benchmarks/results/station_keeping_shortened_flight.json": (
+        "study record; no test uses it as an expected value"
+    ),
+    "benchmarks/results/station_keeping_true_filter.json": (
+        "study record; no test uses it as an expected value"
+    ),
     "benchmarks/results/velocity_targeting.json": (
         "study record; no test uses it as an expected value"
     ),

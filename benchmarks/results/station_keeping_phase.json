@@ -1,0 +1,918 @@
+{
+ "ships_of_each_seed": 30,
+ "seeds": [
+  1,
+  2
+ ],
+ "turns": 56,
+ "hours": [
+  {
+   "burn_hours": 16,
+   "speed_at_burn_m_s": 419.60864121765724,
+   "period_change_h_per_turn_per_cm_s": 0.009345300963146942,
+   "dt_dj_h_per_turn": -1393.7470860554565,
+   "law_m_s_year": 0.633783812139361,
+   "burn_all_m_s_year": 0.7530482467097853,
+   "rules": [
+    {
+     "turns_n": 0,
+     "sideways": "always",
+     "fuel_m_s_year": 0.6411788654072448,
+     "standard_error": 0.01235561771122911,
+     "growing_part_m_s_year": 0.6433750866090927,
+     "phase_rms_second_half_h": 2.989368394735804,
+     "largest_phase_error_h": 9.419314589627538,
+     "turns_without_burn": 13.883333333333333,
+     "lost": 0,
+     "seeds": {
+      "1": {
+       "fuel_m_s_year": 0.6438626939973602,
+       "standard_error": 0.018106617200120398,
+       "growing_part_m_s_year": 0.6459824840570717,
+       "phase_rms_second_half_h": 3.0484612917491503,
+       "largest_phase_error_h": 9.419314589627538,
+       "turns_without_burn": 13.7,
+       "lost": 0
+      },
+      "2": {
+       "fuel_m_s_year": 0.6384950368171289,
+       "standard_error": 0.016802243122443997,
+       "growing_part_m_s_year": 0.6407676891611137,
+       "phase_rms_second_half_h": 2.9290835685582155,
+       "largest_phase_error_h": 9.103333751412007,
+       "turns_without_burn": 14.066666666666666,
+       "lost": 0
+      }
+     }
+    },
+    {
+     "turns_n": 20,
+     "sideways": "always",
+     "fuel_m_s_year": 0.7091446992488665,
+     "standard_error": 0.01160676468065136,
+     "growing_part_m_s_year": 0.6432958176040574,
+     "phase_rms_second_half_h": 0.8137021709538425,
+     "largest_phase_error_h": 1.9927249963389873,
+     "turns_without_burn": 4.75,
+     "lost": 0,
+     "seeds": {
+      "1": {
+       "fuel_m_s_year": 0.7113219390590094,
+       "standard_error": 0.01643290389991776,
+       "growing_part_m_s_year": 0.6452756064970314,
+       "phase_rms_second_half_h": 0.774247775482478,
+       "largest_phase_error_h": 1.8113507803648268,
+       "turns_without_burn": 4.633333333333334,
+       "lost": 0
+      },
+      "2": {
+       "fuel_m_s_year": 0.7069674594387236,
+       "standard_error": 0.01638632325888696,
+       "growing_part_m_s_year": 0.6413160287110834,
+       "phase_rms_second_half_h": 0.8513300348222343,
+       "largest_phase_error_h": 1.9927249963389873,
+       "turns_without_burn": 4.866666666666666,
+       "lost": 0
+      }
+     }
+    },
+    {
+     "turns_n": 10,
+     "sideways": "always",
+     "fuel_m_s_year": 0.7616484090940564,
+     "standard_error": 0.01074337603840786,
+     "growing_part_m_s_year": 0.6435200637613675,
+     "phase_rms_second_half_h": 0.29240393148140054,
+     "largest_phase_error_h": 0.8699678554799954,
+     "turns_without_burn": 3.4,
+     "lost": 0,
+     "seeds": {
+      "1": {
+       "fuel_m_s_year": 0.7620055624242872,
+       "standard_error": 0.014849844709713551,
+       "growing_part_m_s_year": 0.6457709505432756,
+       "phase_rms_second_half_h": 0.2751247019569259,
+       "largest_phase_error_h": 0.7650124061849075,
+       "turns_without_burn": 3.1666666666666665,
+       "lost": 0
+      },
+      "2": {
+       "fuel_m_s_year": 0.7612912557638258,
+       "standard_error": 0.01552913787072067,
+       "growing_part_m_s_year": 0.6412691769794594,
+       "phase_rms_second_half_h": 0.3087175354019785,
+       "largest_phase_error_h": 0.8699678554799954,
+       "turns_without_burn": 3.6333333333333333,
+       "lost": 0
+      }
+     }
+    },
+    {
+     "turns_n": 5,
+     "sideways": "always",
+     "fuel_m_s_year": 0.8482188663440361,
+     "standard_error": 0.010003045698017113,
+     "growing_part_m_s_year": 0.6431458340849238,
+     "phase_rms_second_half_h": 0.09992859107933105,
+     "largest_phase_error_h": 0.36581057523330995,
+     "turns_without_burn": 2.2333333333333334,
+     "lost": 0,
+     "seeds": {
+      "1": {
+       "fuel_m_s_year": 0.8441404318876636,
+       "standard_error": 0.013238918885861116,
+       "growing_part_m_s_year": 0.6454808229237606,
+       "phase_rms_second_half_h": 0.09421832797520428,
+       "largest_phase_error_h": 0.29153161946174,
+       "turns_without_burn": 2.1333333333333333,
+       "lost": 0
+      },
+      "2": {
+       "fuel_m_s_year": 0.8522973008004088,
+       "standard_error": 0.01496214594142173,
+       "growing_part_m_s_year": 0.6408108452460867,
+       "phase_rms_second_half_h": 0.10532973608510164,
+       "largest_phase_error_h": 0.36581057523330995,
+       "turns_without_burn": 2.3333333333333335,
+       "lost": 0
+      }
+     }
+    },
+    {
+     "turns_n": 20,
+     "sideways": "only",
+     "fuel_m_s_year": 0.689313257463177,
+     "standard_error": 0.011807787509019745,
+     "growing_part_m_s_year": 0.6434913609099687,
+     "phase_rms_second_half_h": 0.9839505093583713,
+     "largest_phase_error_h": 2.338153820535266,
+     "turns_without_burn": 11.333333333333334,
+     "lost": 0,
+     "seeds": {
+      "1": {
+       "fuel_m_s_year": 0.691924646626612,
+       "standard_error": 0.01651620257563058,
+       "growing_part_m_s_year": 0.6452828400561189,
+       "phase_rms_second_half_h": 0.9591894429598609,
+       "largest_phase_error_h": 2.338153820535266,
+       "turns_without_burn": 11.1,
+       "lost": 0
+      },
+      "2": {
+       "fuel_m_s_year": 0.6867018682997421,
+       "standard_error": 0.01686581786797953,
+       "growing_part_m_s_year": 0.6416998817638184,
+       "phase_rms_second_half_h": 1.0081035771425217,
+       "largest_phase_error_h": 2.208501149460456,
+       "turns_without_burn": 11.566666666666666,
+       "lost": 0
+      }
+     }
+    },
+    {
+     "turns_n": 10,
+     "sideways": "only",
+     "fuel_m_s_year": 0.7321703378240451,
+     "standard_error": 0.011238681314701363,
+     "growing_part_m_s_year": 0.6427730318319206,
+     "phase_rms_second_half_h": 0.3705325547551882,
+     "largest_phase_error_h": 1.0327062234372164,
+     "turns_without_burn": 11.116666666666667,
+     "lost": 0,
+     "seeds": {
+      "1": {
+       "fuel_m_s_year": 0.7326680791121924,
+       "standard_error": 0.015692585860776032,
+       "growing_part_m_s_year": 0.6439342124711057,
+       "phase_rms_second_half_h": 0.3621492495221101,
+       "largest_phase_error_h": 0.9967512600501816,
+       "turns_without_burn": 10.966666666666667,
+       "lost": 0
+      },
+      "2": {
+       "fuel_m_s_year": 0.7316725965358981,
+       "standard_error": 0.01609217397836126,
+       "growing_part_m_s_year": 0.6416118511927352,
+       "phase_rms_second_half_h": 0.37873033854892796,
+       "largest_phase_error_h": 1.0327062234372164,
+       "turns_without_burn": 11.266666666666667,
+       "lost": 0
+      }
+     }
+    },
+    {
+     "turns_n": 5,
+     "sideways": "only",
+     "fuel_m_s_year": 0.8074957500344303,
+     "standard_error": 0.010625564972119592,
+     "growing_part_m_s_year": 0.6423260300812429,
+     "phase_rms_second_half_h": 0.1262681585499513,
+     "largest_phase_error_h": 0.4550854442559985,
+     "turns_without_burn": 11.333333333333334,
+     "lost": 0,
+     "seeds": {
+      "1": {
+       "fuel_m_s_year": 0.8021514772578328,
+       "standard_error": 0.01459710357611905,
+       "growing_part_m_s_year": 0.6433463767755438,
+       "phase_rms_second_half_h": 0.12103950090139907,
+       "largest_phase_error_h": 0.42147818846963164,
+       "turns_without_burn": 11.066666666666666,
+       "lost": 0
+      },
+      "2": {
+       "fuel_m_s_year": 0.8128400228110274,
+       "standard_error": 0.015382815335982764,
+       "growing_part_m_s_year": 0.6413056833869416,
+       "phase_rms_second_half_h": 0.13128874646644886,
+       "largest_phase_error_h": 0.4550854442559985,
+       "turns_without_burn": 11.6,
+       "lost": 0
+      }
+     }
+    }
+   ]
+  },
+  {
+   "burn_hours": 26,
+   "speed_at_burn_m_s": 314.65847146055864,
+   "period_change_h_per_turn_per_cm_s": 0.007866658351107511,
+   "dt_dj_h_per_turn": -1401.3818394024395,
+   "law_m_s_year": 0.6278138322039053,
+   "burn_all_m_s_year": 0.7459548453997834,
+   "rules": [
+    {
+     "turns_n": 0,
+     "sideways": "always",
+     "fuel_m_s_year": 0.6409641439091016,
+     "standard_error": 0.012657927810872615,
+     "growing_part_m_s_year": 0.6431003162519203,
+     "phase_rms_second_half_h": 3.0482133015143997,
+     "largest_phase_error_h": 10.59104068061532,
+     "turns_without_burn": 13.8,
+     "lost": 0,
+     "seeds": {
+      "1": {
+       "fuel_m_s_year": 0.6384585270718228,
+       "standard_error": 0.019602661354654778,
+       "growing_part_m_s_year": 0.6407250025008782,
+       "phase_rms_second_half_h": 3.151630389087472,
+       "largest_phase_error_h": 10.59104068061532,
+       "turns_without_burn": 14.066666666666666,
+       "lost": 0
+      },
+      "2": {
+       "fuel_m_s_year": 0.6434697607463804,
+       "standard_error": 0.016006550928502894,
+       "growing_part_m_s_year": 0.6454756300029622,
+       "phase_rms_second_half_h": 2.9411621093776836,
+       "largest_phase_error_h": 8.216132510590398,
+       "turns_without_burn": 13.533333333333333,
+       "lost": 0
+      }
+     }
+    },
+    {
+     "turns_n": 20,
+     "sideways": "always",
+     "fuel_m_s_year": 0.7270280913873025,
+     "standard_error": 0.012110186248518373,
+     "growing_part_m_s_year": 0.6430779662647083,
+     "phase_rms_second_half_h": 0.8182407994831208,
+     "largest_phase_error_h": 2.0937585183727596,
+     "turns_without_burn": 3.9166666666666665,
+     "lost": 0,
+     "seeds": {
+      "1": {
+       "fuel_m_s_year": 0.7254097341445968,
+       "standard_error": 0.017816213318158688,
+       "growing_part_m_s_year": 0.6412773604161092,
+       "phase_rms_second_half_h": 0.7925099942735375,
+       "largest_phase_error_h": 2.0937585183727596,
+       "turns_without_burn": 4.066666666666666,
+       "lost": 0
+      },
+      "2": {
+       "fuel_m_s_year": 0.728646448630008,
+       "standard_error": 0.016402267573501668,
+       "growing_part_m_s_year": 0.6448785721133075,
+       "phase_rms_second_half_h": 0.8431867651084846,
+       "largest_phase_error_h": 1.8890306752450092,
+       "turns_without_burn": 3.7666666666666666,
+       "lost": 0
+      }
+     }
+    },
+    {
+     "turns_n": 10,
+     "sideways": "always",
+     "fuel_m_s_year": 0.7903443807785276,
+     "standard_error": 0.011099702439885237,
+     "growing_part_m_s_year": 0.6425438099026617,
+     "phase_rms_second_half_h": 0.28300326946162535,
+     "largest_phase_error_h": 0.8784320331336978,
+     "turns_without_burn": 2.8666666666666667,
+     "lost": 0,
+     "seeds": {
+      "1": {
+       "fuel_m_s_year": 0.7868574041677638,
+       "standard_error": 0.01574776333511113,
+       "growing_part_m_s_year": 0.6406214266207734,
+       "phase_rms_second_half_h": 0.26752676540759457,
+       "largest_phase_error_h": 0.7945713497965224,
+       "turns_without_burn": 2.966666666666667,
+       "lost": 0
+      },
+      "2": {
+       "fuel_m_s_year": 0.7938313573892913,
+       "standard_error": 0.015620849098721851,
+       "growing_part_m_s_year": 0.6444661931845496,
+       "phase_rms_second_half_h": 0.29767621813387873,
+       "largest_phase_error_h": 0.8784320331336978,
+       "turns_without_burn": 2.7666666666666666,
+       "lost": 0
+      }
+     }
+    },
+    {
+     "turns_n": 5,
+     "sideways": "always",
+     "fuel_m_s_year": 0.892247767862296,
+     "standard_error": 0.011022563522350948,
+     "growing_part_m_s_year": 0.6424647850283055,
+     "phase_rms_second_half_h": 0.09306066495230952,
+     "largest_phase_error_h": 0.3481767322469249,
+     "turns_without_burn": 2.2333333333333334,
+     "lost": 0,
+     "seeds": {
+      "1": {
+       "fuel_m_s_year": 0.8826558944966029,
+       "standard_error": 0.014491339513300713,
+       "growing_part_m_s_year": 0.640587362031625,
+       "phase_rms_second_half_h": 0.08737306907587547,
+       "largest_phase_error_h": 0.2660641752382358,
+       "turns_without_burn": 2.2333333333333334,
+       "lost": 0
+      },
+      "2": {
+       "fuel_m_s_year": 0.9018396412279892,
+       "standard_error": 0.016427267064743203,
+       "growing_part_m_s_year": 0.6443422080249859,
+       "phase_rms_second_half_h": 0.0984201276314673,
+       "largest_phase_error_h": 0.3481767322469249,
+       "turns_without_burn": 2.2333333333333334,
+       "lost": 0
+      }
+     }
+    },
+    {
+     "turns_n": 20,
+     "sideways": "only",
+     "fuel_m_s_year": 0.7016290211862583,
+     "standard_error": 0.012570960682412506,
+     "growing_part_m_s_year": 0.6415554369787698,
+     "phase_rms_second_half_h": 0.982181713064284,
+     "largest_phase_error_h": 2.53028716580772,
+     "turns_without_burn": 11.283333333333333,
+     "lost": 0,
+     "seeds": {
+      "1": {
+       "fuel_m_s_year": 0.7004391958940205,
+       "standard_error": 0.018655500837751676,
+       "growing_part_m_s_year": 0.6398290321439529,
+       "phase_rms_second_half_h": 0.9556024952670079,
+       "largest_phase_error_h": 2.53028716580772,
+       "turns_without_burn": 11.3,
+       "lost": 0
+      },
+      "2": {
+       "fuel_m_s_year": 0.7028188464784958,
+       "standard_error": 0.016852125072503103,
+       "growing_part_m_s_year": 0.6432818418135865,
+       "phase_rms_second_half_h": 1.008060368229627,
+       "largest_phase_error_h": 2.1793520558664214,
+       "turns_without_burn": 11.266666666666667,
+       "lost": 0
+      }
+     }
+    },
+    {
+     "turns_n": 10,
+     "sideways": "only",
+     "fuel_m_s_year": 0.755343860355717,
+     "standard_error": 0.011647560394376193,
+     "growing_part_m_s_year": 0.6414446896290544,
+     "phase_rms_second_half_h": 0.35757924778795075,
+     "largest_phase_error_h": 1.1003768818105004,
+     "turns_without_burn": 11.066666666666666,
+     "lost": 0,
+     "seeds": {
+      "1": {
+       "fuel_m_s_year": 0.7530964301936405,
+       "standard_error": 0.016860678050896877,
+       "growing_part_m_s_year": 0.6398136255140958,
+       "phase_rms_second_half_h": 0.34712920540952497,
+       "largest_phase_error_h": 1.0296078263584851,
+       "turns_without_burn": 11.3,
+       "lost": 0
+      },
+      "2": {
+       "fuel_m_s_year": 0.7575912905177938,
+       "standard_error": 0.01606373115865905,
+       "growing_part_m_s_year": 0.6430757537440129,
+       "phase_rms_second_half_h": 0.36773244573867175,
+       "largest_phase_error_h": 1.1003768818105004,
+       "turns_without_burn": 10.833333333333334,
+       "lost": 0
+      }
+     }
+    },
+    {
+     "turns_n": 5,
+     "sideways": "only",
+     "fuel_m_s_year": 0.8473517864914926,
+     "standard_error": 0.011719155562004601,
+     "growing_part_m_s_year": 0.6411120681562343,
+     "phase_rms_second_half_h": 0.11867592940144996,
+     "largest_phase_error_h": 0.4701432928901234,
+     "turns_without_burn": 10.916666666666666,
+     "lost": 0,
+     "seeds": {
+      "1": {
+       "fuel_m_s_year": 0.8360512481566076,
+       "standard_error": 0.016028298139057356,
+       "growing_part_m_s_year": 0.6397657361953277,
+       "phase_rms_second_half_h": 0.11678972006691532,
+       "largest_phase_error_h": 0.3358692188611099,
+       "turns_without_burn": 11.133333333333333,
+       "lost": 0
+      },
+      "2": {
+       "fuel_m_s_year": 0.8586523248263774,
+       "standard_error": 0.01685035932359101,
+       "growing_part_m_s_year": 0.6424584001171412,
+       "phase_rms_second_half_h": 0.12053262514890907,
+       "largest_phase_error_h": 0.4701432928901234,
+       "turns_without_burn": 10.7,
+       "lost": 0
+      }
+     }
+    }
+   ]
+  },
+  {
+   "burn_hours": 44,
+   "speed_at_burn_m_s": 202.64334899413572,
+   "period_change_h_per_turn_per_cm_s": 0.005395918943400399,
+   "dt_dj_h_per_turn": -1403.3702473981098,
+   "law_m_s_year": 0.6472362057221672,
+   "burn_all_m_s_year": 0.7690320904236017,
+   "rules": [
+    {
+     "turns_n": 0,
+     "sideways": "always",
+     "fuel_m_s_year": 0.6663598999526549,
+     "standard_error": 0.01302857347435441,
+     "growing_part_m_s_year": 0.6684805398383041,
+     "phase_rms_second_half_h": 3.260198766773281,
+     "largest_phase_error_h": 11.613293110654569,
+     "turns_without_burn": 13.55,
+     "lost": 0,
+     "seeds": {
+      "1": {
+       "fuel_m_s_year": 0.6708514799683445,
+       "standard_error": 0.019438784679023727,
+       "growing_part_m_s_year": 0.6728431333712463,
+       "phase_rms_second_half_h": 3.3412341440557007,
+       "largest_phase_error_h": 11.613293110654569,
+       "turns_without_burn": 13.233333333333333,
+       "lost": 0
+      },
+      "2": {
+       "fuel_m_s_year": 0.6618683199369652,
+       "standard_error": 0.01731368258266666,
+       "growing_part_m_s_year": 0.664117946305362,
+       "phase_rms_second_half_h": 3.177097164446881,
+       "largest_phase_error_h": 8.69392496904121,
+       "turns_without_burn": 13.866666666666667,
+       "lost": 0
+      }
+     }
+    },
+    {
+     "turns_n": 20,
+     "sideways": "always",
+     "fuel_m_s_year": 0.8188322222056718,
+     "standard_error": 0.014601732140655051,
+     "growing_part_m_s_year": 0.6660226310829339,
+     "phase_rms_second_half_h": 0.8647653610261955,
+     "largest_phase_error_h": 2.309986669390934,
+     "turns_without_burn": 2.7333333333333334,
+     "lost": 0,
+     "seeds": {
+      "1": {
+       "fuel_m_s_year": 0.8208488729629501,
+       "standard_error": 0.02072717668526136,
+       "growing_part_m_s_year": 0.6700215001225696,
+       "phase_rms_second_half_h": 0.836838260250591,
+       "largest_phase_error_h": 2.309986669390934,
+       "turns_without_burn": 2.6666666666666665,
+       "lost": 0
+      },
+      "2": {
+       "fuel_m_s_year": 0.8168155714483935,
+       "standard_error": 0.020565878229142662,
+       "growing_part_m_s_year": 0.6620237620432985,
+       "phase_rms_second_half_h": 0.8918183589959877,
+       "largest_phase_error_h": 2.131776847785202,
+       "turns_without_burn": 2.8,
+       "lost": 0
+      }
+     }
+    },
+    {
+     "turns_n": 10,
+     "sideways": "always",
+     "fuel_m_s_year": 0.9296752849290489,
+     "standard_error": 0.013980047053796569,
+     "growing_part_m_s_year": 0.6661355927559666,
+     "phase_rms_second_half_h": 0.2957143356532315,
+     "largest_phase_error_h": 0.9656045425439427,
+     "turns_without_burn": 2.1666666666666665,
+     "lost": 0,
+     "seeds": {
+      "1": {
+       "fuel_m_s_year": 0.9283239685947006,
+       "standard_error": 0.019599584360087755,
+       "growing_part_m_s_year": 0.6697883026341412,
+       "phase_rms_second_half_h": 0.2801019682660963,
+       "largest_phase_error_h": 0.8822603436823291,
+       "turns_without_burn": 2.1,
+       "lost": 0
+      },
+      "2": {
+       "fuel_m_s_year": 0.9310266012633971,
+       "standard_error": 0.019937437607716026,
+       "growing_part_m_s_year": 0.6624828828777917,
+       "phase_rms_second_half_h": 0.31054278931432777,
+       "largest_phase_error_h": 0.9656045425439427,
+       "turns_without_burn": 2.2333333333333334,
+       "lost": 0
+      }
+     }
+    },
+    {
+     "turns_n": 5,
+     "sideways": "always",
+     "fuel_m_s_year": 1.10230657519572,
+     "standard_error": 0.014754026477517444,
+     "growing_part_m_s_year": 0.6660160065976182,
+     "phase_rms_second_half_h": 0.09528885696334453,
+     "largest_phase_error_h": 0.3600239484065678,
+     "turns_without_burn": 1.8,
+     "lost": 0,
+     "seeds": {
+      "1": {
+       "fuel_m_s_year": 1.0924330731291734,
+       "standard_error": 0.018379421053578926,
+       "growing_part_m_s_year": 0.6698175068903268,
+       "phase_rms_second_half_h": 0.08963387882184727,
+       "largest_phase_error_h": 0.25717365289020705,
+       "turns_without_burn": 1.8333333333333333,
+       "lost": 0
+      },
+      "2": {
+       "fuel_m_s_year": 1.1121800772622663,
+       "standard_error": 0.022943909897730954,
+       "growing_part_m_s_year": 0.6622145063049095,
+       "phase_rms_second_half_h": 0.10062653869686598,
+       "largest_phase_error_h": 0.3600239484065678,
+       "turns_without_burn": 1.7666666666666666,
+       "lost": 0
+      }
+     }
+    },
+    {
+     "turns_n": 20,
+     "sideways": "only",
+     "fuel_m_s_year": 0.780147761635196,
+     "standard_error": 0.015229672959966533,
+     "growing_part_m_s_year": 0.6654607291528187,
+     "phase_rms_second_half_h": 1.0409665485603778,
+     "largest_phase_error_h": 2.842143718355601,
+     "turns_without_burn": 11.283333333333333,
+     "lost": 0,
+     "seeds": {
+      "1": {
+       "fuel_m_s_year": 0.7819205782497112,
+       "standard_error": 0.02120043432091072,
+       "growing_part_m_s_year": 0.6687811034863699,
+       "phase_rms_second_half_h": 1.034844498221752,
+       "largest_phase_error_h": 2.842143718355601,
+       "turns_without_burn": 11.133333333333333,
+       "lost": 0
+      },
+      "2": {
+       "fuel_m_s_year": 0.7783749450206808,
+       "standard_error": 0.021865585133377538,
+       "growing_part_m_s_year": 0.662140354819267,
+       "phase_rms_second_half_h": 1.0470528042766425,
+       "largest_phase_error_h": 2.2003560242472986,
+       "turns_without_burn": 11.433333333333334,
+       "lost": 0
+      }
+     }
+    },
+    {
+     "turns_n": 10,
+     "sideways": "only",
+     "fuel_m_s_year": 0.8779326098149877,
+     "standard_error": 0.014910109033768845,
+     "growing_part_m_s_year": 0.6652558202667526,
+     "phase_rms_second_half_h": 0.38037551808979403,
+     "largest_phase_error_h": 1.159101771717834,
+     "turns_without_burn": 11.0,
+     "lost": 0,
+     "seeds": {
+      "1": {
+       "fuel_m_s_year": 0.8787691526841244,
+       "standard_error": 0.02050688365179157,
+       "growing_part_m_s_year": 0.6687430861498971,
+       "phase_rms_second_half_h": 0.3811861117467466,
+       "largest_phase_error_h": 1.159101771717834,
+       "turns_without_burn": 10.866666666666667,
+       "lost": 0
+      },
+      "2": {
+       "fuel_m_s_year": 0.8770960669458511,
+       "standard_error": 0.02164870607886897,
+       "growing_part_m_s_year": 0.6617685543836078,
+       "phase_rms_second_half_h": 0.3795631933361759,
+       "largest_phase_error_h": 1.0208704287925914,
+       "turns_without_burn": 11.133333333333333,
+       "lost": 0
+      }
+     }
+    },
+    {
+     "turns_n": 5,
+     "sideways": "only",
+     "fuel_m_s_year": 1.0401549963491847,
+     "standard_error": 0.015735074270220792,
+     "growing_part_m_s_year": 0.6653429784597594,
+     "phase_rms_second_half_h": 0.12266156559122689,
+     "largest_phase_error_h": 0.4454401303368184,
+     "turns_without_burn": 11.05,
+     "lost": 0,
+     "seeds": {
+      "1": {
+       "fuel_m_s_year": 1.0281422886916745,
+       "standard_error": 0.020200406941420637,
+       "growing_part_m_s_year": 0.6684270419733651,
+       "phase_rms_second_half_h": 0.12246764669140009,
+       "largest_phase_error_h": 0.3534936986306043,
+       "turns_without_burn": 10.866666666666667,
+       "lost": 0
+      },
+      "2": {
+       "fuel_m_s_year": 1.0521677040066948,
+       "standard_error": 0.023931014720249725,
+       "growing_part_m_s_year": 0.6622589149461537,
+       "phase_rms_second_half_h": 0.12285517840307794,
+       "largest_phase_error_h": 0.4454401303368184,
+       "turns_without_burn": 11.233333333333333,
+       "lost": 0
+      }
+     }
+    }
+   ]
+  },
+  {
+   "burn_hours": 78,
+   "speed_at_burn_m_s": 105.85298892386466,
+   "period_change_h_per_turn_per_cm_s": 0.0024880662474504323,
+   "dt_dj_h_per_turn": -1366.2715498992934,
+   "law_m_s_year": 0.6952931257573615,
+   "burn_all_m_s_year": 0.8261322856031179,
+   "rules": [
+    {
+     "turns_n": 0,
+     "sideways": "always",
+     "fuel_m_s_year": 0.7106736095235143,
+     "standard_error": 0.013716706944966165,
+     "growing_part_m_s_year": 0.7130253772216987,
+     "phase_rms_second_half_h": 3.5462885235351695,
+     "largest_phase_error_h": 12.800797608320542,
+     "turns_without_burn": 13.983333333333333,
+     "lost": 0,
+     "seeds": {
+      "1": {
+       "fuel_m_s_year": 0.7161783268414829,
+       "standard_error": 0.020829485700875287,
+       "growing_part_m_s_year": 0.7184001417020208,
+       "phase_rms_second_half_h": 3.6483821680989794,
+       "largest_phase_error_h": 12.800797608320542,
+       "turns_without_burn": 14.0,
+       "lost": 0
+      },
+      "2": {
+       "fuel_m_s_year": 0.7051688922055458,
+       "standard_error": 0.017796196098510714,
+       "growing_part_m_s_year": 0.7076506127413763,
+       "phase_rms_second_half_h": 3.4411672641433593,
+       "largest_phase_error_h": 10.358688141656447,
+       "turns_without_burn": 13.966666666666667,
+       "lost": 0
+      }
+     }
+    },
+    {
+     "turns_n": 20,
+     "sideways": "always",
+     "fuel_m_s_year": 1.1612410910689976,
+     "standard_error": 0.029399918522336796,
+     "growing_part_m_s_year": 0.7090095596583461,
+     "phase_rms_second_half_h": 0.9150573733134189,
+     "largest_phase_error_h": 2.509604020677729,
+     "turns_without_burn": 1.7166666666666666,
+     "lost": 0,
+     "seeds": {
+      "1": {
+       "fuel_m_s_year": 1.1653384863255138,
+       "standard_error": 0.04391632479670306,
+       "growing_part_m_s_year": 0.716008650970201,
+       "phase_rms_second_half_h": 0.8957396440278641,
+       "largest_phase_error_h": 2.509604020677729,
+       "turns_without_burn": 1.7,
+       "lost": 0
+      },
+      "2": {
+       "fuel_m_s_year": 1.1571436958124817,
+       "standard_error": 0.03908526588931068,
+       "growing_part_m_s_year": 0.7020104683464914,
+       "phase_rms_second_half_h": 0.933975632994428,
+       "largest_phase_error_h": 2.380044250334594,
+       "turns_without_burn": 1.7333333333333334,
+       "lost": 0
+      }
+     }
+    },
+    {
+     "turns_n": 10,
+     "sideways": "always",
+     "fuel_m_s_year": 1.4627689707939182,
+     "standard_error": 0.030506100940847908,
+     "growing_part_m_s_year": 0.7081798896940714,
+     "phase_rms_second_half_h": 0.30615418952158757,
+     "largest_phase_error_h": 1.0136582373784102,
+     "turns_without_burn": 1.45,
+     "lost": 0,
+     "seeds": {
+      "1": {
+       "fuel_m_s_year": 1.458775161834004,
+       "standard_error": 0.04611201522920488,
+       "growing_part_m_s_year": 0.7147970783449086,
+       "phase_rms_second_half_h": 0.29424642865009193,
+       "largest_phase_error_h": 0.9347020345677166,
+       "turns_without_burn": 1.4333333333333333,
+       "lost": 0
+      },
+      "2": {
+       "fuel_m_s_year": 1.4667627797538327,
+       "standard_error": 0.03993879645933884,
+       "growing_part_m_s_year": 0.7015627010432347,
+       "phase_rms_second_half_h": 0.31761582887177814,
+       "largest_phase_error_h": 1.0136582373784102,
+       "turns_without_burn": 1.4666666666666666,
+       "lost": 0
+      }
+     }
+    },
+    {
+     "turns_n": 5,
+     "sideways": "always",
+     "fuel_m_s_year": 1.9085616344331349,
+     "standard_error": 0.0329609478992473,
+     "growing_part_m_s_year": 0.709251058330825,
+     "phase_rms_second_half_h": 0.0940980107350318,
+     "largest_phase_error_h": 0.3544692980847092,
+     "turns_without_burn": 1.4,
+     "lost": 0,
+     "seeds": {
+      "1": {
+       "fuel_m_s_year": 1.8875721108675851,
+       "standard_error": 0.0421516989663399,
+       "growing_part_m_s_year": 0.7149860131987563,
+       "phase_rms_second_half_h": 0.08879646865733187,
+       "largest_phase_error_h": 0.25812805752120827,
+       "turns_without_burn": 1.4,
+       "lost": 0
+      },
+      "2": {
+       "fuel_m_s_year": 1.9295511579986842,
+       "standard_error": 0.05039404673786433,
+       "growing_part_m_s_year": 0.7035161034628943,
+       "phase_rms_second_half_h": 0.09911638816345052,
+       "largest_phase_error_h": 0.3544692980847092,
+       "turns_without_burn": 1.4,
+       "lost": 0
+      }
+     }
+    },
+    {
+     "turns_n": 20,
+     "sideways": "only",
+     "fuel_m_s_year": 1.0830491427631446,
+     "standard_error": 0.03069429993527415,
+     "growing_part_m_s_year": 0.7082379396945958,
+     "phase_rms_second_half_h": 1.1012284640556536,
+     "largest_phase_error_h": 3.017182288866788,
+     "turns_without_burn": 11.283333333333333,
+     "lost": 0,
+     "seeds": {
+      "1": {
+       "fuel_m_s_year": 1.0876744196210864,
+       "standard_error": 0.04590572133776813,
+       "growing_part_m_s_year": 0.7142435554135906,
+       "phase_rms_second_half_h": 1.0993581145782967,
+       "largest_phase_error_h": 3.017182288866788,
+       "turns_without_burn": 11.333333333333334,
+       "lost": 0
+      },
+      "2": {
+       "fuel_m_s_year": 1.0784238659052032,
+       "standard_error": 0.040740627512651575,
+       "growing_part_m_s_year": 0.7022323239756013,
+       "phase_rms_second_half_h": 1.1030956422738694,
+       "largest_phase_error_h": 2.56713307028775,
+       "turns_without_burn": 11.233333333333333,
+       "lost": 0
+      }
+     }
+    },
+    {
+     "turns_n": 10,
+     "sideways": "only",
+     "fuel_m_s_year": 1.3586104413177837,
+     "standard_error": 0.03339224817332145,
+     "growing_part_m_s_year": 0.7071558660077364,
+     "phase_rms_second_half_h": 0.402576622056494,
+     "largest_phase_error_h": 1.224550632796742,
+     "turns_without_burn": 11.366666666666667,
+     "lost": 0,
+     "seeds": {
+      "1": {
+       "fuel_m_s_year": 1.3654213479132875,
+       "standard_error": 0.051913337421032615,
+       "growing_part_m_s_year": 0.7123438981381253,
+       "phase_rms_second_half_h": 0.40648885049064487,
+       "largest_phase_error_h": 1.224550632796742,
+       "turns_without_burn": 11.166666666666666,
+       "lost": 0
+      },
+      "2": {
+       "fuel_m_s_year": 1.35179953472228,
+       "standard_error": 0.04197715791762541,
+       "growing_part_m_s_year": 0.7019678338773474,
+       "phase_rms_second_half_h": 0.39862599975368973,
+       "largest_phase_error_h": 1.0960012886498538,
+       "turns_without_burn": 11.566666666666666,
+       "lost": 0
+      }
+     }
+    },
+    {
+     "turns_n": 5,
+     "sideways": "only",
+     "fuel_m_s_year": 1.7828497055347508,
+     "standard_error": 0.0366776276026305,
+     "growing_part_m_s_year": 0.7081859764433157,
+     "phase_rms_second_half_h": 0.1289390522294315,
+     "largest_phase_error_h": 0.40593962730125377,
+     "turns_without_burn": 11.333333333333334,
+     "lost": 0,
+     "seeds": {
+      "1": {
+       "fuel_m_s_year": 1.7559696841089771,
+       "standard_error": 0.05040213602331103,
+       "growing_part_m_s_year": 0.7133507355328612,
+       "phase_rms_second_half_h": 0.1273625616874894,
+       "largest_phase_error_h": 0.40593962730125377,
+       "turns_without_burn": 11.166666666666666,
+       "lost": 0
+      },
+      "2": {
+       "fuel_m_s_year": 1.809729726960524,
+       "standard_error": 0.05284362888491497,
+       "growing_part_m_s_year": 0.7030212173537703,
+       "phase_rms_second_half_h": 0.13049649903368513,
+       "largest_phase_error_h": 0.39193078742060167,
+       "turns_without_burn": 11.5,
+       "lost": 0
+      }
+     }
+    }
+   ]
+  }
+ ]
+}
