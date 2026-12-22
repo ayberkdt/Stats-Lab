@@ -912,9 +912,13 @@ class ReviewFixTests(unittest.TestCase):
 
         Without the guard the run ends in ``max_iterations`` after about 180
         recorded shifts; with it the matrix is reset, the reset is counted,
-        and the run converges to (-1, -1), lambda = 1/2.
+        and the run converges to (-1, -1), lambda = 1/2. The constant 3 keeps
+        the objective above one, so the run stays in the unit of the case.
         """
-        r = minimize_sqp(circle_sum(), (-0.2, -0.1))
+        problem = dataclasses.replace(
+            circle_sum(), objective=lambda x: x[0] + x[1] + 3.0
+        )
+        r = minimize_sqp(problem, (-0.2, -0.1))
         self.assertEqual(r.status, "converged")
         self.assertGreaterEqual(r.bfgs_guard_resets, 1)
         self.assertEqual(r.hessian_shifts, ())

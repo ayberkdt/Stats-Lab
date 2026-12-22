@@ -135,15 +135,15 @@ class DifferenceGradientOverflowTests(unittest.TestCase):
         self.assertEqual(result.iterations, 1)
         self.assertIn("not representable", result.message)
 
-    def test_representable_difference_error_keeps_its_verdict(self) -> None:
+    def test_a_step_that_sees_nothing_is_refused(self) -> None:
         """The neighbour ``f = (x - 1)**2``: the estimate is 3.7e289, a number.
 
-        The documented rule applies unchanged: a gradient norm below the
-        estimate is accepted and the message names the resolution.
+        The difference is zero, below that estimate, at a point where the
+        slope is ``-2``. A larger displacement shows it (ADR-0615).
         """
         result = minimize_bfgs(lambda p: (p[0] - 1.0) ** 2, [0.0], typical_scale=1e-300)
-        self.assertTrue(result.converged)
-        self.assertIn("finite-difference resolution", result.message)
+        self.assertFalse(result.converged)
+        self.assertIn("too small to see the slope", result.message)
 
     def test_moderate_scale_still_converges_to_the_minimiser(self) -> None:
         """Scale 1e150 and the plain scale 1 keep converging to ``x = 1``."""
@@ -153,17 +153,17 @@ class DifferenceGradientOverflowTests(unittest.TestCase):
                 self.assertTrue(result.converged)
                 self.assertAlmostEqual(result.x[0], 1.0, delta=1e-6)
 
-    def test_tiny_scales_converge_by_the_absolute_gradient_tolerance(self) -> None:
-        """Scales 1e-150..1e-300 end with the gradient below the tolerance.
+    def test_tiny_scales_converge_to_the_minimiser(self) -> None:
+        """Scales 1e-150..1e-300 reach ``x = 1`` like the scale one (ADR-0615).
 
-        The tolerance is absolute (1e-8): at ``x = 3`` the gradient norm is
-        ``4 s``, far below it, so the start already satisfies the test.
+        At the start ``x = 3`` the gradient norm ``4 s`` is already far below
+        the tolerance 1e-8, which used to end the run there.
         """
         for scale in _UNDERFLOW_SCALES:
             with self.subTest(scale=scale):
                 result = self._run_difference(scale)
                 self.assertTrue(result.converged)
-                self.assertLessEqual(result.gradient_norm, 1e-8)
+                self.assertAlmostEqual(result.x[0], 1.0, delta=1e-6)
 
 
 class DotOverflowTests(unittest.TestCase):
@@ -302,7 +302,8 @@ class LBFGSNonfiniteDirectionTests(unittest.TestCase):
         second gradient ``(1e-300 - 1e-310, 1)``, so ``<s, y>`` is the
         subnormal 1e-310 and its reciprocal 1e310 is not a double. The pair
         must be refused at creation instead of poisoning the two-loop
-        recursion.
+        recursion. The objective is one plus a tiny slope: a tiny objective
+        would be measured in its own unit.
         """
         calls: list[int] = []
 
@@ -313,7 +314,7 @@ class LBFGSNonfiniteDirectionTests(unittest.TestCase):
 
         result = riemannian_lbfgs(
             EuclideanSpace(2),
-            lambda x: 1e-300 * x[0],
+            lambda x: 1.0 + 1e-300 * x[0],
             gradient,
             [0.0, 0.0],
             curvature_threshold=0.0,

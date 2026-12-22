@@ -76,7 +76,7 @@ from __future__ import annotations
 
 import math
 from collections.abc import Callable, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
@@ -90,6 +90,7 @@ from uncertis.numerics.linalg import (
     symmetric_eigen,
 )
 from uncertis.numerics.optimize._common import _EPS
+from uncertis.numerics.optimize._objective_unit import UNIT_ONE, ObjectiveUnit
 from uncertis.numerics.optimize.manifold.embedded import (
     _METRIC_TOLERANCE,
     HessianManifold,
@@ -642,7 +643,7 @@ def riemannian_trust_region(
     x = as_vector(initial, name="initial")
     manifold.check_point(x)
 
-    geometry = _Geometry(manifold, gradient, hessian_action)
+    unit = UNIT_ONE
     counts = {
         "objective": 0,
         "inner": 0,
@@ -663,7 +664,27 @@ def riemannian_trust_region(
         value = objective(point)
         if isinstance(value, bool) or not isinstance(value, (int, float)):
             raise TypeError("objective must return a real number")
-        return float(value)
+        return unit.scaled(float(value))
+
+    def gradient_in_unit(point: Vector) -> Vector:
+        """Return the ambient gradient in the unit of the run.
+
+        References:
+            [EQ-OPT-UNIT-001].
+
+        """
+        return unit.scaled_vector(gradient(point))
+
+    def hessian_in_unit(point: Vector, vector: Vector) -> Vector:
+        """Return the ambient Hessian action in the unit of the run.
+
+        References:
+            [EQ-OPT-UNIT-001].
+
+        """
+        return unit.scaled_vector(hessian_action(point, vector))
+
+    geometry = _Geometry(manifold, gradient_in_unit, hessian_in_unit)
 
     def state_at(point: Vector) -> tuple[Vector, Vector, float] | None:
         """Return ``(ambient gradient, frame gradient, norm)`` or ``None``.
@@ -690,6 +711,9 @@ def riemannian_trust_region(
     if state is None:
         raise ValueError("gradient is not finite at the initial point")
     egrad, g, gnorm = state
+    unit = ObjectiveUnit.at_start(f, geometry.unframe(x, g), x)
+    f, gnorm = unit.scaled(f), unit.scaled(gnorm)
+    egrad, g = unit.scaled_vector(egrad), unit.scaled_vector(g)
     g0 = gnorm
     history: list[RiemannianTrustRegionIteration] = []
     accepted = 0
@@ -713,7 +737,8 @@ def riemannian_trust_region(
             if attempts >= cap:
                 stop = "max_iterations"
             elif delta <= floor_radius:
-                stop = "radius_collapse"
+                stalled = gnorm <= unit.stall_tolerance(gtol)
+                stop = "gradient" if stalled else "radius_collapse"
         if stop is not None:
             history.append(
                 RiemannianTrustRegionIteration(
@@ -855,15 +880,24 @@ def riemannian_trust_region(
     }[reason]
     return RiemannianTrustRegionResult(
         x=x,
-        value=f,
-        gradient_norm=gnorm,
+        value=unit.physical(f),
+        gradient_norm=unit.physical(gnorm),
         iterations=accepted,
         attempts=attempts,
         converged=reason == "gradient",
         status=status,
         stop_reason=reason,
         radius=delta,
-        history=tuple(history),
+        history=tuple(
+            replace(
+                record,
+                objective=unit.physical(record.objective),
+                gradient_norm=unit.physical(record.gradient_norm),
+                predicted_reduction=unit.physical(record.predicted_reduction),
+                trial_objective=unit.physical(record.trial_objective),
+            )
+            for record in history
+        ),
         objective_evaluations=counts["objective"],
         gradient_evaluations=geometry.gradient_calls,
         hessian_actions=geometry.hessian_calls,
@@ -872,10 +906,10 @@ def riemannian_trust_region(
         retraction_failures=counts["retraction_failures"],
         nonfinite_values=counts["nonfinite"],
         negative_curvature_escapes=counts["escapes"],
-        minimum_curvature=minimum_curvature,
+        minimum_curvature=unit.physical(minimum_curvature),
         second_order_checked=second_order_checked,
         point_residual=manifold.check_point(x, tolerance=math.inf),
-        message=message,
+        message=unit.note(message),
     )
 
 

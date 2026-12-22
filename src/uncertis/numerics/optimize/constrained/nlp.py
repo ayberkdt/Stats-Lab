@@ -77,7 +77,7 @@ from __future__ import annotations
 
 import math
 from collections.abc import Callable, Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from fractions import Fraction
 from typing import Literal
 
@@ -85,6 +85,7 @@ from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.numerics.linalg.dense import Matrix, Vector
+from uncertis.numerics.optimize._objective_unit import UNIT_ONE, ObjectiveUnit
 from uncertis.numerics.optimize.results import OptimizationResult
 
 __all__ = [
@@ -510,6 +511,7 @@ class CountedProblem:
             j for j, v in enumerate(problem.lower) if math.isfinite(v)
         )
         self.p = self.p_user + len(self.upper_index) + len(self.lower_index)
+        self.unit = UNIT_ONE
         self._counts: dict[str, int] = {
             "objective": 0,
             "gradient": 0,
@@ -572,30 +574,34 @@ class CountedProblem:
 
     @_equation("EQ-OPT-NLP-001")
     def objective(self, x: Vector) -> float:
-        """Return ``f(x)``.
+        """Return ``f(x)`` in the unit of the run.
 
         Raises:
             NLPEvaluationError: Outside the domain or non-finite.
 
         References:
-            [EQ-OPT-NLP-001]. No equation is evaluated.
+            [EQ-OPT-UNIT-001].
 
         """
         problem = self.problem
-        return self._guard("objective", lambda: (problem.objective(x),), 1)[0]
+        return self.unit.scaled(
+            self._guard("objective", lambda: (problem.objective(x),), 1)[0]
+        )
 
     @_equation("EQ-OPT-NLP-001")
     def gradient(self, x: Vector) -> Vector:
-        """Return ``grad f(x)``.
+        """Return ``grad f(x)`` in the unit of the run.
 
         Raises:
             NLPEvaluationError: Outside the domain or non-finite.
 
         References:
-            [EQ-OPT-NLP-001]. No equation is evaluated.
+            [EQ-OPT-UNIT-001].
 
         """
-        return self._guard("gradient", lambda: self.problem.gradient(x), self.n)
+        return self.unit.scaled_vector(
+            self._guard("gradient", lambda: self.problem.gradient(x), self.n)
+        )
 
     @_equation("EQ-OPT-NLP-001")
     def equality_values(self, x: Vector) -> Vector:
@@ -725,6 +731,8 @@ class CountedProblem:
     ) -> Matrix:
         """Return the exact Lagrangian Hessian (counted once per callback).
 
+        The multipliers and the matrix are in the unit of the run.
+
         Raises:
             NLPEvaluationError: Outside the domain or non-finite.
             ValueError: If the exact Hessian is not available.
@@ -739,7 +747,13 @@ class CountedProblem:
         )
         self._tick("hessian", callbacks)
         try:
-            h = problem.lagrangian_hessian(x, equality, inequality_user)
+            h = self.unit.scaled_matrix(
+                problem.lagrangian_hessian(
+                    x,
+                    self.unit.physical_vector(equality),
+                    self.unit.physical_vector(inequality_user),
+                )
+            )
         except NLPEvaluationError:
             self._counts["failures"] += 1
             raise
@@ -939,6 +953,27 @@ def _kkt_from_data(
         complementarity_scale=s_c,
         stationarity_euclidean=math.sqrt(math.fsum(v * v for v in total)),
         scaled_stationarity_relative=weighted / max(1.0, gradient_size),
+    )
+
+
+@_equation("EQ-OPT-UNIT-001")
+def _kkt_in_callers_unit(kkt: NLPKKTResidual, unit: ObjectiveUnit) -> NLPKKTResidual:
+    """Return residuals of a run in ``unit`` with the unscaled parts as given.
+
+    Stationarity, multiplier signs and complementarity carry the unit of the
+    objective; the constraint violations do not. The scaled components stay
+    as the run measured them, which is what ``objective_scale = 2^k`` gives.
+
+    References:
+        [EQ-OPT-UNIT-001].
+
+    """
+    return replace(
+        kkt,
+        stationarity=unit.physical(kkt.stationarity),
+        dual_sign_violation=unit.physical(kkt.dual_sign_violation),
+        complementarity=unit.physical(kkt.complementarity),
+        stationarity_euclidean=unit.physical(kkt.stationarity_euclidean),
     )
 
 
@@ -1475,6 +1510,10 @@ class NLPResult(OptimizationResult):
             :func:`nlp_kkt_residual` to reproduce ``kkt``.
         infeasibility: ``max`` of the scaled violations at ``x``.
         method: ``"primal_dual_interior_point"``.
+        objective_scale: Factor ``omega`` of the scaled residuals and of the
+            iteration: that of the problem, or the power of two chosen at the
+            start when the problem leaves it at one and its objective is
+            small [EQ-OPT-UNIT-001].
 
     References:
         [EQ-OPT-NLP-001], [EQ-OPT-NLP-002].
@@ -1502,3 +1541,4 @@ class NLPResult(OptimizationResult):
     equality_scales: Vector = ()
     inequality_scales: Vector = ()
     method: str = "primal_dual_interior_point"
+    objective_scale: float = 1.0

@@ -1170,10 +1170,16 @@ class ReviewFixTests(unittest.TestCase):
         self.assertGreater(point.max_scaled, 0.9)
         unscaled = nlp_kkt_residual(build(1.0), (0.5,), (), (), None, (2e-10,))
         self.assertLess(unscaled.max_scaled, 1e-8)
-        # Without the scale the stationarity test is vacuous and the message says so.
+        # Without a stated scale the run measures the objective itself (ADR-0615).
         plain = minimize_interior_point(build(1.0), (-3.0,))
-        self.assertIn("objective_scale", plain.message)
-        self.assertGreater(abs(plain.x[0] - 1.0), 1.0)
+        self.assertEqual(plain.status, "converged")
+        self.assertGreater(plain.objective_scale, 1e7)
+        self.assertAlmostEqual(plain.x[0], 1.0, delta=1e-6)
+        self.assertAlmostEqual(plain.upper_multipliers[0], 2e-10, delta=1e-17)
+        # A stated scale is kept, and a vacuous stationarity test says so.
+        vacuous = minimize_interior_point(build(0.5), (-3.0,))
+        self.assertIn("objective_scale", vacuous.message)
+        self.assertGreater(abs(vacuous.x[0] - 1.0), 1.0)
 
     def test_objective_scale_reaches_the_hessian(self) -> None:
         """F = 1e6 (x - 2)^2 with omega = 1e-6: Newton needs omega W, not W."""

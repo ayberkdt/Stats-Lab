@@ -12724,16 +12724,32 @@ interpolation.
 
 ### EQ-OPT-BFGS-002 — Initial inverse-Hessian scaling and stopping rules
 
-Before the first update `H_0 = (s'y / y'y) I`. Stop when `||g||_2 <= tol`
-(absolute), or when `max_i |s_i| / max(|x_i|, typ_i) <= eps^(2/3)`, or when a
-line search fails with predicted decrease `-g'p/2 <= 16 eps |f|`; a
-finite-difference gradient also stops at `||g|| <= ||(eps |f| / h_i)_i||`
-when that resolution exceeds `tol`. Any other line-search failure, and the
+### EQ-OPT-UNIT-001 — Unit of a small objective
+
+`S = max(|f(x0)|, max_i |g_i(x0)| X_i)`, `X_i = |x0_i|` or `1` where `x0_i = 0`.
+For `0 < S < 1` the solver minimises `2^k f` with the integer `k` that gives
+`1 <= 2^k S < 2`; otherwise `k = 0`.
+
+- Domain: finite `f` and gradient at the start, `k <= 1022`.
+- Meaning: `|g_i| X_i / S` is the relative gradient of Dennis and Schnabel, so
+  an absolute tolerance on the gradient of `2^k f` is a tolerance relative to
+  the size of `f`. A power of two is exact, so `2^j f` gives the same iterates
+  for every `j` with `2^j S < 1` (derived here, ADR-0615). An objective of
+  size one or more keeps its absolute tolerance.
+- Code: `numerics.optimize._objective_unit.ObjectiveUnit`.
+- Source: [REF-DENNIS-SCHNABEL-1996, Section 7.2].
+
+Before the first update `H_0 = (s'y / y'y) I`. Stop when `||g||_2 <= tol` in
+the unit of [EQ-OPT-UNIT-001], or when `max_i |s_i| / max(|x_i|, typ_i) <=
+eps^(2/3)`, or when a line search fails with predicted decrease
+`-g'p/2 <= 16 eps |f|`; a finite-difference gradient also stops at
+`||g|| <= ||(eps |f| / h_i)_i||` when that resolution exceeds `tol`, unless a
+displacement larger than `h_i` lowers `f` with a relative slope above
+`eps^(1/3)`; that point is refused. Any other line-search failure, and the
 iteration limit, are reported as not converged.
 
-- Domain: smooth objectives; the tolerances do not depend on an additive
-  constant in `f`; only the two floating-point resolution limits involve
-  `eps |f|`.
+- Domain: smooth objectives; an additive constant in `f` enters only through
+  the unit and the two floating-point resolution limits.
 - Meaning: scale-aware first step and honest convergence reporting.
 - Code: `numerics.optimize.minimize_bfgs`.
 - Source: [REF-NOCEDAL-WRIGHT-2006, Equation 6.20], [REF-DENNIS-SCHNABEL-1996,

@@ -162,11 +162,18 @@ from uncertis._scimeta import source as _source
 from uncertis.core._dense import dot as _dot
 from uncertis.core._dense import infinity_norm as _norm_inf
 from uncertis.numerics.implicit.scaling import ConstraintScaling, VariableScaling
+from uncertis.numerics.linalg._rational import project_on_null_space
 from uncertis.numerics.linalg.dense import Matrix, Vector, solve_spd, symmetric_eigen
 from uncertis.numerics.linalg.kkt import (
     SymmetricIndefiniteFactorization,
     assemble_kkt_matrix,
     symmetric_indefinite_factorization,
+)
+from uncertis.numerics.optimize._objective_unit import (
+    STALL_NOTE,
+    UNIT_ONE,
+    ObjectiveUnit,
+    objective_size,
 )
 from uncertis.numerics.optimize.constrained.filter_line_search import (
     FeasibilityFilter,
@@ -777,78 +784,6 @@ def _violation_stationary_point(
 
 
 @_equation("EQ-OPT-NLP-004")
-def _rational_nullspace(
-    columns: list[list[Fraction]], rows: int
-) -> list[list[Fraction]]:
-    """Return a basis of ``{z : M z = 0}`` for ``M`` given by its columns.
-
-    ``M`` has ``rows`` rows and ``len(columns)`` columns; the elimination is
-    Gauss-Jordan in exact rational arithmetic.
-
-    References:
-        [EQ-OPT-NLP-004]. No named equation is evaluated.
-
-    """
-    k = len(columns)
-    matrix = [[columns[j][i] for j in range(k)] for i in range(rows)]
-    pivots: list[int] = []
-    r = 0
-    for c in range(k):
-        pivot = next((i for i in range(r, rows) if matrix[i][c] != 0), None)
-        if pivot is None:
-            continue
-        matrix[r], matrix[pivot] = matrix[pivot], matrix[r]
-        scale = matrix[r][c]
-        matrix[r] = [v / scale for v in matrix[r]]
-        for i in range(rows):
-            if i != r and matrix[i][c] != 0:
-                factor = matrix[i][c]
-                matrix[i] = [
-                    a - factor * b for a, b in zip(matrix[i], matrix[r], strict=True)
-                ]
-        pivots.append(c)
-        r += 1
-        if r == rows:
-            break
-    basis: list[list[Fraction]] = []
-    for free in range(k):
-        if free in pivots:
-            continue
-        z = [Fraction(0)] * k
-        z[free] = Fraction(1)
-        for row, c in enumerate(pivots):
-            z[c] = -matrix[row][free]
-        basis.append(z)
-    return basis
-
-
-@_equation("EQ-OPT-NLP-004")
-def _solve_rational(
-    gram: list[list[Fraction]], rhs: list[Fraction]
-) -> list[Fraction] | None:
-    """Solve a small nonsingular rational system by Gaussian elimination.
-
-    References:
-        [EQ-OPT-NLP-004]. No named equation is evaluated.
-
-    """
-    size = len(rhs)
-    aug = [[*gram[i], rhs[i]] for i in range(size)]
-    for c in range(size):
-        pivot = next((i for i in range(c, size) if aug[i][c] != 0), None)
-        if pivot is None:
-            return None
-        aug[c], aug[pivot] = aug[pivot], aug[c]
-        scale = aug[c][c]
-        aug[c] = [v / scale for v in aug[c]]
-        for i in range(size):
-            if i != c and aug[i][c] != 0:
-                factor = aug[i][c]
-                aug[i] = [a - factor * b for a, b in zip(aug[i], aug[c], strict=True)]
-    return [aug[i][size] for i in range(size)]
-
-
-@_equation("EQ-OPT-NLP-004")
 def _exact_farkas_vector(
     rows: list[Vector],
     offsets: Sequence[float],
@@ -872,29 +807,9 @@ def _exact_farkas_vector(
         i for i, v in enumerate(guess) if (v != 0.0 if i < equality_count else v > 0.0)
     ]
     while support:
-        columns = [[Fraction(rows[i][j]) for j in range(n)] for i in support]
-        basis = _rational_nullspace(columns, n)
-        if not basis:
-            return None
+        transposed = [[Fraction(rows[i][j]) for i in support] for j in range(n)]
         target = [Fraction(guess[i]) for i in support]
-        gram = [
-            [
-                sum((a * b for a, b in zip(u, v, strict=True)), Fraction(0))
-                for v in basis
-            ]
-            for u in basis
-        ]
-        rhs = [
-            sum((a * b for a, b in zip(u, target, strict=True)), Fraction(0))
-            for u in basis
-        ]
-        coefficients = _solve_rational(gram, rhs)
-        if coefficients is None:
-            return None
-        values = [
-            sum((coefficients[a] * basis[a][k] for a in range(len(basis))), Fraction(0))
-            for k in range(len(support))
-        ]
+        values = project_on_null_space(transposed, target)
         negative = [
             support[k]
             for k, v in enumerate(values)
@@ -1910,9 +1825,13 @@ def minimize_interior_point(  # noqa: C901 - one auditable loop
         *(f"upper[{j}]" for j in counted.upper_index),
         *(f"lower[{j}]" for j in counted.lower_index),
     )
-    omega = problem.objective_scale
-    scaling_e = ConstraintScaling(te, omega) if m else None
-    scaling_i = ConstraintScaling(ti, omega) if p else None
+    # A small objective is measured in a power of two; a scale stated by the
+    # caller is kept. A start where f and its gradient vanish says nothing
+    # about their size, which is then measured at the first stationary point.
+    automatic = problem.objective_scale == 1.0
+    size = objective_size(state.f, state.grad, start) if automatic else 1.0
+    unit = ObjectiveUnit.of(size)
+    omega = problem.objective_scale * unit.factor
     variable_scale = tuple(problem.variable_scale or (1.0,) * n)
 
     def physical(lam_hat: Vector, nu_hat: Vector) -> tuple[Vector, Vector]:
@@ -1923,8 +1842,8 @@ def minimize_interior_point(  # noqa: C901 - one auditable loop
 
         """
         return (
-            scaling_e.multipliers_to_physical(lam_hat) if scaling_e else (),
-            scaling_i.multipliers_to_physical(nu_hat) if scaling_i else (),
+            ConstraintScaling(te, omega).multipliers_to_physical(lam_hat) if m else (),
+            ConstraintScaling(ti, omega).multipliers_to_physical(nu_hat) if p else (),
         )
 
     def kkt_of(st: _State, lam_hat: Vector, nu_hat: Vector) -> NLPKKTResidual:
@@ -1947,7 +1866,7 @@ def minimize_interior_point(  # noqa: C901 - one auditable loop
             equality_scale=te,
             inequality_scale=ti,
             variable_scale=variable_scale,
-            objective_scale=problem.objective_scale,
+            objective_scale=omega,
         )
 
     # Initial slacks and multipliers in scaled row units.
@@ -1990,6 +1909,14 @@ def minimize_interior_point(  # noqa: C901 - one auditable loop
             g_hat = tuple(t * v for t, v in zip(ti, state.g, strict=True))
             kkt = kkt_of(state, lam, nu)
             barrier = _barrier_error(kkt, c_hat, g_hat, s, nu, mu)
+            if kkt.max_scaled <= tolerance and size == 0.0:
+                size = objective_size(state.f, state.grad, state.x)
+                unit = ObjectiveUnit.of(size)
+                if unit is not UNIT_ONE:
+                    omega = unit.factor
+                    lam, nu = unit.scaled_vector(lam), unit.scaled_vector(nu)
+                    mu = mu0
+                    continue
             if kkt.max_scaled <= tolerance:
                 status, reason = (
                     "converged",
@@ -2328,11 +2255,14 @@ def minimize_interior_point(  # noqa: C901 - one auditable loop
     c_hat = tuple(t * v for t, v in zip(te, state.c, strict=True))
     g_hat = tuple(t * v for t, v in zip(ti, state.g, strict=True))
     barrier = _barrier_error(kkt, c_hat, g_hat, s, nu, mu)
+    infeasibility = max(kkt.scaled_equality, kkt.scaled_inequality)
     if status == "converged" and not (kkt.max_scaled <= tolerance):
         status, reason = "stagnation", "original KKT residual not within tolerance"
+    elif status == "stagnation" and infeasibility <= tolerance:
+        if kkt.max_scaled <= unit.stall_tolerance(tolerance):
+            status, reason = "converged", STALL_NOTE
 
     certificate: InfeasibilityCertificate | None = None
-    infeasibility = max(kkt.scaled_equality, kkt.scaled_inequality)
     if status in ("max_iterations", "stagnation", "singular", "nonfinite"):
         try:
             certificate = _linear_certificate(counted, state.x)
@@ -2442,6 +2372,7 @@ def minimize_interior_point(  # noqa: C901 - one auditable loop
         infeasibility=infeasibility,
         equality_scales=te,
         inequality_scales=ti,
+        objective_scale=omega,
     )
     if filt is None:
         if second_order_correction:

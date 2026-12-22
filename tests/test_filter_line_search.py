@@ -897,9 +897,9 @@ class DefaultRoutePinTests(unittest.TestCase):
             base.mi29(),
             (1.99,),
             "converged",
-            (5, 5, 7, 0, 46),
-            ("0x1.fffffff7679f2p+0",),
-            "-0x1.62e42fe70b3e1p-1",
+            (7, 7, 6, 0, 55),
+            ("0x1.fffffffbb4129p+0",),
+            "-0x1.62e42feb57b18p-1",
             inequality_multipliers0=(1e-6,),
             mu0=10.0,
         )

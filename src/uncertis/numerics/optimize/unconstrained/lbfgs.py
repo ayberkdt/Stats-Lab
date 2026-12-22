@@ -36,6 +36,11 @@ from uncertis._scimeta import source as _source
 from uncertis.core.validation import require_finite_real
 from uncertis.numerics.linalg import Vector, as_vector, dot, norm
 from uncertis.numerics.optimize._common import _EPS, ScalarFunction
+from uncertis.numerics.optimize._objective_unit import (
+    STALL_NOTE,
+    UNIT_ONE,
+    ObjectiveUnit,
+)
 from uncertis.numerics.optimize.results import OptimizationResult
 from uncertis.numerics.optimize.unconstrained.bfgs import _strong_wolfe
 
@@ -264,6 +269,7 @@ def _safeguarded_pair(
 @_equation("EQ-OPT-BFGS-002")
 @_equation("EQ-OPT-LBFGS-001")
 @_equation("EQ-OPT-LBFGS-002")
+@_equation("EQ-OPT-UNIT-001")
 @_equation("EQ-OPT-WOLFE-001")
 @_source(
     "REF-NOCEDAL-WRIGHT-2006",
@@ -311,6 +317,10 @@ def minimize_lbfgs(
       ``16 eps |f|``, a heuristic that the search may be limited by rounding
       (not established). Neither is reported as success.
 
+    Unit of the objective: when its size at the start is below one, the run
+    uses ``2^k f`` and the tolerance is relative to that size
+    [EQ-OPT-UNIT-001]; the result is in the unit of ``f``.
+
     Args:
         function: Smooth scalar objective; ``ValueError`` or a non-finite
             value at a trial point shortens the step.
@@ -337,7 +347,7 @@ def minimize_lbfgs(
 
     Equation:
         [EQ-OPT-LBFGS-001], [EQ-OPT-LBFGS-002], [EQ-OPT-WOLFE-001],
-        [EQ-OPT-BFGS-002].
+        [EQ-OPT-BFGS-002], [EQ-OPT-UNIT-001].
 
     References:
         [REF-NOCEDAL-WRIGHT-2006, Sections 3.5, 6.1, and 7.2].
@@ -366,6 +376,7 @@ def minimize_lbfgs(
         raise ValueError("curvature must be 'skip' or 'damp'")
     size = len(start)
     counts = [0, 0]
+    unit = UNIT_ONE
 
     def value_of(point: Vector) -> float:
         """Evaluate and count the objective, enforcing the budget.
@@ -383,7 +394,7 @@ def minimize_lbfgs(
         result = function(point)
         if isinstance(result, bool):
             raise TypeError("objective must return a real number")
-        return float(result)
+        return unit.scaled(float(result))
 
     def gradient_of(point: Vector) -> Vector:
         """Evaluate, validate and count the gradient.
@@ -396,13 +407,15 @@ def minimize_lbfgs(
         values = as_vector(gradient(point), name="gradient")
         if len(values) != size:
             raise ValueError("gradient length must equal the dimension")
-        return values
+        return unit.scaled_vector(values)
 
     x = start
     value = value_of(x)
     if not math.isfinite(value):
         raise ValueError("objective is not finite at the starting point")
     g = gradient_of(x)
+    unit = ObjectiveUnit.at_start(value, g, x)
+    value, g = unit.scaled(value), unit.scaled_vector(g)
     records: deque[tuple[Vector, Vector, float]] = deque(maxlen=memory)
     skipped = 0
     damped = 0
@@ -450,7 +463,10 @@ def minimize_lbfgs(
                 )
             if search is None:
                 floor = _ROUNDING_FACTOR * _EPS * abs(value)
-                if predicted <= floor:
+                if g_norm <= unit.stall_tolerance(tolerance):
+                    stop_reason = "gradient"
+                    message = STALL_NOTE
+                elif predicted <= floor:
                     stop_reason = "resolution"
                     message = (
                         f"the estimated decrease {predicted:.3g} is below the "
@@ -482,6 +498,7 @@ def minimize_lbfgs(
     except _BudgetExhausted:
         stop_reason = "budget"
         message = "objective evaluation budget exhausted"
+    value, g = unit.physical(value), unit.physical_vector(g)
     return LBFGSResult(
         x=x,
         value=value,
@@ -489,7 +506,7 @@ def minimize_lbfgs(
         iterations=iterations,
         evaluations=counts[0] + counts[1],
         converged=stop_reason == "gradient",
-        message=message,
+        message=unit.note(message),
         gradient=g,
         stop_reason=stop_reason,
         status=_STATUS_BY_STOP[stop_reason],

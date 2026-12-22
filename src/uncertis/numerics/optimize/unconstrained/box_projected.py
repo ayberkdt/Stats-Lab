@@ -47,6 +47,11 @@ from uncertis._scimeta import source as _source
 from uncertis.core.validation import require_finite_real
 from uncertis.numerics.linalg import Vector, as_vector, dot, norm
 from uncertis.numerics.optimize._common import ScalarFunction
+from uncertis.numerics.optimize._objective_unit import (
+    STALL_NOTE,
+    UNIT_ONE,
+    ObjectiveUnit,
+)
 from uncertis.numerics.optimize.results import OptimizationResult
 from uncertis.numerics.optimize.unconstrained.lbfgs import (
     _CURVATURE_THRESHOLD,
@@ -565,6 +570,7 @@ def minimize_box_projected(
     if any(xi < a or xi > b for xi, a, b in zip(start, lo, hi, strict=True)):
         raise ValueError("x0 must lie inside the bounds")
     counts = [0, 0]
+    unit = UNIT_ONE
 
     def value_of(point: Vector) -> float:
         """Evaluate and count the objective, enforcing the budget.
@@ -583,7 +589,7 @@ def minimize_box_projected(
         if isinstance(result, bool):
             raise TypeError("objective must return a real number")
         number = float(result)
-        return number if math.isfinite(number) else math.inf
+        return unit.scaled(number) if math.isfinite(number) else math.inf
 
     def gradient_of(point: Vector) -> Vector:
         """Evaluate, validate and count the gradient.
@@ -596,13 +602,15 @@ def minimize_box_projected(
         values = as_vector(gradient(point), name="gradient")
         if len(values) != size:
             raise ValueError("gradient length must equal the dimension")
-        return values
+        return unit.scaled_vector(values)
 
     x = start
     value = value_of(x)
     if not math.isfinite(value):
         raise ValueError("objective is not finite at the starting point")
     g = gradient_of(x)
+    unit = ObjectiveUnit.at_start(value, g, x)
+    value, g = unit.scaled(value), unit.scaled_vector(g)
     pairs: deque[tuple[Vector, Vector]] = deque(maxlen=max(memory, 1))
     iterations = 0
     backtracks = 0
@@ -656,8 +664,13 @@ def minimize_box_projected(
                 pairs.clear()
                 cauchy = cauchy_search(1.0 / max(norm(g), 1.0))
             if cauchy is None:
-                stop_reason = "backtracking"
-                message = "no feasible decrease along the projected gradient path"
+                residual = norm(_residual(x, g, lo, hi, 1.0))
+                if residual <= unit.stall_tolerance(tolerance):
+                    stop_reason = "projected_gradient"
+                    message = STALL_NOTE
+                else:
+                    stop_reason = "backtracking"
+                    message = "no feasible decrease along the projected gradient path"
                 break
             x_c, value_c, t = cauchy
             trial_step = 2.0 * t
@@ -709,6 +722,7 @@ def minimize_box_projected(
     except _BudgetExhausted:
         stop_reason = "budget"
         message = "objective evaluation budget exhausted"
+    value, g = unit.physical(value), unit.physical_vector(g)
     pg_norm = norm(_residual(x, g, lo, hi, 1.0))
     report = box_kkt_report(
         x, g, lo, hi, tolerance=tolerance, bound_tolerance=tolerance
@@ -720,7 +734,7 @@ def minimize_box_projected(
         iterations=iterations,
         evaluations=counts[0] + counts[1],
         converged=stop_reason == "projected_gradient",
-        message=message,
+        message=unit.note(message),
         gradient=g,
         stop_reason=stop_reason,
         status=_STATUS_BY_STOP[stop_reason],

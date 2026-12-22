@@ -4214,10 +4214,8 @@ DEFAULT_MUTANTS: tuple[Mutant, ...] = (
     Mutant(
         name="adr0497_bfgs_difference_error_squared",
         path="uncertis/numerics/optimize/unconstrained/bfgs.py",
-        old=("        return math.hypot(*(magnitude / h for h in steps))\n"),
-        new=(
-            "        return math.sqrt(math.fsum((magnitude / h) ** 2 for h in steps))\n"
-        ),
+        old="math.hypot(*(magnitude / h for h in difference_steps(z)))",
+        new="math.sqrt(math.fsum((magnitude / h) ** 2 for h in difference_steps(z)))",
         tests=("test_assurance_guard_overflow.DifferenceGradientOverflowTests",),
         origin="defect 3 of ADR-0497",
         meaning=(
