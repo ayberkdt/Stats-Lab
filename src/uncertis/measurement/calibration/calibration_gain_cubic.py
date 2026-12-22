@@ -71,6 +71,7 @@ import math
 import sys
 from collections.abc import Sequence
 from dataclasses import dataclass
+from fractions import Fraction
 
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
@@ -81,6 +82,7 @@ from uncertis.measurement.calibration.calibration_gain_quadratic import (
     QuadraticGainFit,
     _check_terms,
     _freeze,
+    _reference_frame,
     _rows,
     _symmetric,
     _vector,
@@ -207,6 +209,157 @@ def _features(x: Vector, monomials: Terms) -> Vector:
     return (*x, *(math.prod(x[i] for i in term) for term in monomials), 1.0)
 
 
+@_equation("EQ-MEAS-CAL-100")
+def _shifted(x: Vector, origin: Vector) -> Vector:
+    """Return ``x - origin``.
+
+    References:
+        [EQ-MEAS-CAL-100]. No mathematical equation is evaluated.
+
+    """
+    return tuple(a - b for a, b in zip(x, origin, strict=True))
+
+
+@dataclass(frozen=True, slots=True)
+class _CentredBasis:
+    """Columns that span the model and are well scaled about the centre ``m``.
+
+    With ``u = x - m`` the columns are ``u``, the products ``u_k u_l`` of the
+    stated pairs, one column ``w_s`` per cubic term and the constant. Expanding
+    ``x_a x_b x_c`` gives ``u_a u_b u_c + m_a u_b u_c + m_b u_a u_c +
+    m_c u_a u_b`` plus terms of degree one and zero. ``w_s`` keeps the cubic
+    product and the products of pairs that are NOT stated; everything else lies
+    in the span of the other columns. The columns therefore span exactly the
+    model ``(x, pairs, triples, 1)``, at any offset of the references.
+
+    Attributes:
+        centre: ``m``.
+        pairs: The stated pairs.
+        triples: The cubic terms.
+        extra: The pairs that only the cubic terms bring in.
+        shares: For every cubic term, the coefficient of each pair in its
+            expansion.
+
+    References:
+        [EQ-MEAS-CAL-100].
+
+    """
+
+    centre: Vector
+    pairs: tuple[tuple[int, int], ...]
+    triples: tuple[tuple[int, int, int], ...]
+    extra: tuple[tuple[int, int], ...]
+    shares: tuple[dict[tuple[int, int], float], ...]
+
+    @classmethod
+    @_equation("EQ-MEAS-CAL-100")
+    def about(
+        cls,
+        centre: Vector,
+        pairs: tuple[tuple[int, int], ...],
+        triples: tuple[tuple[int, int, int], ...],
+    ) -> _CentredBasis:
+        """Return the basis for the stated terms about ``centre``.
+
+        References:
+            [EQ-MEAS-CAL-100].
+
+        """
+        shares: list[dict[tuple[int, int], float]] = []
+        extra: list[tuple[int, int]] = []
+        for a, b, c in triples:
+            share: dict[tuple[int, int], float] = {}
+            for left, pair in ((a, (b, c)), (b, (a, c)), (c, (a, b))):
+                share[pair] = share.get(pair, 0.0) + centre[left]
+            shares.append(share)
+            extra.extend(p for p in share if p not in pairs and p not in extra)
+        return cls(centre, pairs, triples, tuple(extra), tuple(shares))
+
+    @_equation("EQ-MEAS-CAL-100")
+    def row(self, u: Vector) -> Vector:
+        """Return the columns at one centred reference vector.
+
+        References:
+            [EQ-MEAS-CAL-100].
+
+        """
+        return (
+            *u,
+            *(u[k] * u[m] for k, m in self.pairs),
+            *(
+                math.fsum(
+                    [u[a] * u[b] * u[c]]
+                    + [share[p] * u[p[0]] * u[p[1]] for p in self.extra if p in share]
+                )
+                for (a, b, c), share in zip(self.triples, self.shares, strict=True)
+            ),
+            1.0,
+        )
+
+    @_equation("EQ-MEAS-CAL-100")
+    def to_centred_model(self) -> Matrix:
+        """Return ``C`` with ``theta_u = C beta`` for the monomials of ``u``.
+
+        The rows are ordered as ``(u, pairs, extra, triples, 1)``.
+
+        References:
+            [EQ-MEAS-CAL-100].
+
+        """
+        q, m, r = len(self.centre), len(self.pairs), len(self.triples)
+        width = q + m + r + 1
+        rows = [[1.0 if t == k else 0.0 for t in range(width)] for k in range(q + m)]
+        for pair in self.extra:
+            line = [0.0] * width
+            for s, share in enumerate(self.shares):
+                line[q + m + s] = share.get(pair, 0.0)
+            rows.append(line)
+        rows.extend(
+            [1.0 if t == k else 0.0 for t in range(width)] for k in range(q + m, width)
+        )
+        return _freeze(rows)
+
+    @_equation("EQ-MEAS-CAL-100")
+    def to_model_about_zero(self) -> Matrix:
+        """Return ``Z`` with ``theta = Z beta`` for the monomials of ``x``.
+
+        The expansion is formed in exact rational arithmetic and rounded once
+        per entry: at a large offset its terms cancel.
+
+        References:
+            [EQ-MEAS-CAL-100].
+
+        """
+        q, m, r = len(self.centre), len(self.pairs), len(self.triples)
+        width = q + m + r + 1
+        at = [Fraction(v) for v in self.centre]
+        index = {pair: q + t for t, pair in enumerate(self.pairs)}
+        columns = [[Fraction(0)] * width for _ in range(width)]
+        for k in range(q):
+            columns[k][k], columns[k][-1] = Fraction(1), -at[k]
+        for (k, n), t in index.items():
+            column = columns[t]
+            column[t] = Fraction(1)
+            column[k] -= at[n]
+            column[n] -= at[k]
+            column[-1] += at[k] * at[n]
+        for s, (a, b, c) in enumerate(self.triples):
+            # w_s = x_a x_b x_c - (the stated pairs, linear and constant part of
+            # its expansion about the centre), all written in x.
+            column = columns[q + m + s]
+            column[q + m + s] = Fraction(1)
+            for left, (k, n) in ((a, (b, c)), (b, (a, c)), (c, (a, b))):
+                if (k, n) in index:
+                    for t, v in enumerate(columns[index[(k, n)]]):
+                        column[t] -= at[left] * v
+                rest = at[k] * at[n]
+                column[left] -= rest
+                column[-1] += rest * at[left]
+            column[-1] -= at[a] * at[b] * at[c]
+        columns[-1][-1] = Fraction(1)
+        return transpose(tuple(tuple(float(v) for v in col) for col in columns))
+
+
 @_equation("EQ-MEAS-CAL-101")
 def _monomial_derivatives(
     x: Vector, term: tuple[int, ...]
@@ -300,6 +453,17 @@ class CubicGainFit:
             the calibrated range.
         min_pivot: The smallest pivot of the rank check (see
             :func:`cubic_gain_fit`).
+        centre: The mid-range of every reference quantity, about which
+            :func:`cubic_gain_fit` formed its design; empty for a fit built by
+            hand.
+        centred: The same model in ``u = x - centre``. Its quadratic terms
+            also hold the products that a cubic term brings in when it is
+            expanded about the centre. Prediction and inverse prediction use
+            it, because the coefficients about zero carry the size of the
+            references and cancel; ``None`` when absent.
+        centred_source: The gain, quadratic, cubic, offset and covariance that
+            were returned with ``centred``. A fit in which one of them was
+            replaced is evaluated about zero.
 
     References:
         [EQ-MEAS-CAL-100].
@@ -320,6 +484,26 @@ class CubicGainFit:
     dof: int
     x_range: tuple[tuple[float, float], ...]
     min_pivot: float
+    centre: Vector = ()
+    centred: CubicGainFit | None = None
+    centred_source: tuple[Matrix, Matrix, Matrix, Vector, Matrix] | None = None
+
+    @_equation("EQ-MEAS-CAL-100")
+    def frame(self) -> tuple[CubicGainFit, Vector]:
+        """Return the model to evaluate and the origin of its variable.
+
+        Returns:
+            The centred model and the centre while the fit holds the values
+            that were computed with it, otherwise the fit and a zero vector.
+
+        References:
+            [EQ-MEAS-CAL-100]. No mathematical equation is evaluated.
+
+        """
+        held = (self.gain, self.quadratic, self.cubic, self.offset, self.covariance)
+        if self.centred is not None and held == self.centred_source:
+            return self.centred, self.centre
+        return self, (0.0,) * self.n_inputs
 
     @property
     @_equation("EQ-MEAS-CAL-100")
@@ -410,10 +594,11 @@ class CubicGainFit:
         xs = _vector(x, "x")
         if len(xs) != self.n_inputs:
             raise ValueError("x must have one value per input")
-        phi = _features(xs, self.monomials)
+        model, origin = self.frame()
+        phi = _features(_shifted(xs, origin), model.monomials)
         return tuple(
             math.fsum(c * f for c, f in zip(row, phi, strict=True))
-            for row in self.coefficients
+            for row in model.coefficients
         )
 
     @_equation("EQ-MEAS-CAL-101")
@@ -436,13 +621,14 @@ class CubicGainFit:
         xs = _vector(x, "x")
         if len(xs) != self.n_inputs:
             raise ValueError("x must have one value per input")
-        grad = _feature_gradient(xs, self.monomials)
+        model, origin = self.frame()
+        grad = _feature_gradient(_shifted(xs, origin), model.monomials)
         return tuple(
             tuple(
                 math.fsum(row[t] * grad[t][a] for t in range(len(row)))
                 for a in range(len(xs))
             )
-            for row in self.coefficients
+            for row in model.coefficients
         )
 
     @_equation("EQ-MEAS-CAL-100")
@@ -461,6 +647,8 @@ class CubicGainFit:
         """
         if self.cubic_terms:
             raise ValueError("a model with cubic terms is not a quadratic fit")
+        model, origin = self.frame()
+        centred = None if model is self else model.as_quadratic_fit()
         return QuadraticGainFit(
             gain=self.gain,
             quadratic=self.quadratic,
@@ -472,6 +660,11 @@ class CubicGainFit:
             design_inverse=self.design_inverse,
             n=self.n,
             dof=self.dof,
+            centre=() if centred is None else origin,
+            centred=centred,
+            centred_source=None
+            if centred is None
+            else (self.gain, self.quadratic, self.offset, self.covariance),
         )
 
 
@@ -536,15 +729,18 @@ def cubic_gain_fit(
 
     With the augmented design rows ``phi(x_i) = (x_i, monomials, 1)``
     collected in ``X`` the coefficients of every channel are
-    ``(X'X)^-1 X' y_j`` and ``cov(vec B) = Sigma_e kron (X'X)^-1``; without a
-    stated ``Sigma_e`` it is estimated by ``R'R / (n - q - m - r - 1)``
-    [EQ-MEAS-CAL-100]. The columns are scaled to unit Euclidean norm before
-    the normal equations are formed, which does not change the result. The
-    Cholesky pivot ``1 - R_t^2`` of the scaled Gram matrix is the squared sine
-    of the angle between column ``t`` and the span of the earlier columns; the
-    design is refused when a pivot is not above ``rank_tolerance`` (default
-    1e-12, a rule chosen here: at that pivot the Gram matrix has a condition
-    number of at least 1e12). With empty ``cubic_terms`` the fit is
+    ``(X'X)^-1 X' y_j``. They are computed about the centre of the references
+    in columns that span the same model, so the answer and the rank check do
+    not depend on where the references lie. ``cov(vec B) = Sigma_e kron
+    (X'X)^-1``; without a stated ``Sigma_e`` it is estimated by
+    ``R'R / (n - q - m - r - 1)`` [EQ-MEAS-CAL-100]. The columns are scaled to
+    unit Euclidean norm before the normal equations are formed, which does not
+    change the result. The Cholesky pivot ``1 - R_t^2`` of the scaled Gram
+    matrix is the squared sine of the angle between column ``t`` and the span
+    of the earlier columns; the design is refused when a pivot is not above
+    ``rank_tolerance`` (default 1e-12, a rule chosen here: at that pivot the
+    Gram matrix has a condition number of at least 1e12). With empty
+    ``cubic_terms`` the fit is
     :func:`~uncertis.measurement.calibration.calibration_gain_quadratic.quadratic_gain_fit`.
 
     Args:
@@ -589,7 +785,10 @@ def cubic_gain_fit(
             f"at least {need} reference standards are required for {width} "
             "coefficients per channel"
         )
-    design = tuple(_features(row, mono) for row in xs)
+    centre = _reference_frame(xs)[0]
+    us = tuple(_shifted(row, centre) for row in xs)
+    basis = _CentredBasis.about(centre, qt, ct)
+    design = tuple(basis.row(u) for u in us)
     norms = tuple(
         math.sqrt(math.fsum(row[t] * row[t] for row in design)) for t in range(width)
     )
@@ -603,18 +802,18 @@ def cubic_gain_fit(
         c_scaled = inverse_spd(gram)
     except ValueError as exc:
         raise ValueError("the reference vectors do not span the design") from exc
-    c_inv = tuple(
+    beta_inverse = tuple(
         tuple(c_scaled[a][b] / (norms[a] * norms[b]) for b in range(width))
         for a in range(width)
     )
     ycols = transpose(ys)
-    coef = tuple(
+    beta = tuple(
         tuple(
             v / s for v, s in zip(matvec(c_scaled, matvec(st, col)), norms, strict=True)
         )
         for col in ycols
     )
-    fitted = tuple(matvec(design, c) for c in coef)
+    fitted = tuple(matvec(design, c) for c in beta)
     resid = tuple(tuple(ycols[j][i] - fitted[j][i] for i in range(n)) for j in range(p))
     dof = n - width
     if error_covariance is None:
@@ -627,30 +826,66 @@ def cubic_gain_fit(
         )
     else:
         sigma = _symmetric(error_covariance, p, "error_covariance")
-    cov = tuple(
-        tuple(sigma[j][m] * c_inv[k][s] for m in range(p) for s in range(width))
-        for j in range(p)
-        for k in range(width)
-    )
-    mq, mc = len(qt), len(ct)
-    return CubicGainFit(
-        gain=tuple(tuple(c[:q]) for c in coef),
-        quadratic=tuple(tuple(c[q : q + mq]) for c in coef),
-        cubic=tuple(tuple(c[q + mq : q + mq + mc]) for c in coef),
-        offset=tuple(c[q + mq + mc] for c in coef),
-        quadratic_terms=qt,
-        cubic_terms=ct,
-        covariance=cov,
-        error_covariance=sigma,
-        error_known=error_covariance is not None,
-        design_inverse=c_inv,
-        n=n,
-        dof=dof,
-        x_range=tuple(
-            (min(row[a] for row in xs), max(row[a] for row in xs)) for a in range(q)
-        ),
-        min_pivot=pivot,
-    )
+    error_known = error_covariance is not None
+
+    def written(
+        transform: Matrix,
+        pairs: tuple[tuple[int, int], ...],
+        points: Matrix,
+        origin: Vector = (),
+        centred: CubicGainFit | None = None,
+    ) -> CubicGainFit:
+        """Return the fit with the coefficients ``transform beta``.
+
+        References:
+            [EQ-MEAS-CAL-100].
+
+        """
+        size, mq = len(transform), len(pairs)
+        coef = tuple(matvec(transform, c) for c in beta)
+        inverse = matmul(matmul(transform, beta_inverse), transpose(transform))
+        if not all(math.isfinite(v) for row in (*coef, *inverse) for v in row):
+            raise ValueError(
+                "the coefficients are not representable in the units of the references"
+            )
+        parts = (
+            tuple(tuple(c[:q]) for c in coef),
+            tuple(tuple(c[q : q + mq]) for c in coef),
+            tuple(tuple(c[q + mq : size - 1]) for c in coef),
+            tuple(c[size - 1] for c in coef),
+            tuple(
+                tuple(
+                    sigma[j][m] * inverse[k][s] for m in range(p) for s in range(size)
+                )
+                for j in range(p)
+                for k in range(size)
+            ),
+        )
+        return CubicGainFit(
+            gain=parts[0],
+            quadratic=parts[1],
+            cubic=parts[2],
+            offset=parts[3],
+            quadratic_terms=pairs,
+            cubic_terms=ct,
+            covariance=parts[4],
+            error_covariance=sigma,
+            error_known=error_known,
+            design_inverse=inverse,
+            n=n,
+            dof=dof,
+            x_range=tuple(
+                (min(row[a] for row in points), max(row[a] for row in points))
+                for a in range(q)
+            ),
+            min_pivot=pivot,
+            centre=origin,
+            centred=centred,
+            centred_source=None if centred is None else parts,
+        )
+
+    centred_fit = written(basis.to_centred_model(), (*qt, *basis.extra), us)
+    return written(basis.to_model_about_zero(), qt, xs, centre, centred_fit)
 
 
 @dataclass(frozen=True)
@@ -1194,17 +1429,18 @@ def cubic_gain_inverse_prediction(
     objectives differ by at most four times the sum of their error bounds;
     runs that reproduce the reading are preferred to those that do not.
     The returned estimate is the equal-fit point nearest, in units of
-    the range, to the start (the linear inverse of ``G`` and ``b``, or
-    ``start``); the others are in ``alternatives`` and the other local minima
-    in ``worse_minima`` [EQ-MEAS-CAL-102]. When no run lies in the range the
-    estimate is the Newton solution from the start and ``in_range`` is false.
-    ``unique`` is true only when the scan ran, the estimate is in range and
-    converged, no alternative was found, Newton was started from every grid
-    basin (``grid_basins <= scan_starts``), every run converged, the grid has
-    at least five points per quantity (so not for ``q`` of 7 to 9), and the
-    estimate reproduces the reading for ``p = q``; the ``note`` states each
-    condition that fails. For ``p = q`` a minimum of the residual with a
-    non-zero residual is reported as such and not as a root. The search is
+    the range, to the start (the linear inverse of the model about the centre
+    of the references, or ``start``); the others are in ``alternatives`` and
+    the other local minima in ``worse_minima`` [EQ-MEAS-CAL-102]. When no run
+    lies in the range the estimate is the Newton solution from the start and
+    ``in_range`` is false. ``unique`` is true only when the scan ran, the
+    estimate is in range and converged, no alternative was found, Newton was
+    started from every grid basin (``grid_basins <= scan_starts``), every run
+    converged, the grid has at least five points per quantity (so not for ``q``
+    of 7 to 9), and the estimate reproduces the reading for ``p = q``; the
+    ``note`` states each condition that fails. For ``p = q`` a minimum of the
+    residual with a non-zero residual is reported as such and not as a root.
+    The search is
     only as complete as the grid: points closer together than one grid cell
     can be missed, and ``unique`` means "the scan found no other equal point",
     not that none exists.
@@ -1237,7 +1473,6 @@ def cubic_gain_inverse_prediction(
 
     """
     p, q = fit.n_channels, fit.n_inputs
-    width = q + len(fit.monomials) + 1
     y0 = _vector(y_new, "y_new")
     if len(y0) != p:
         raise ValueError("y_new must have one value per channel")
@@ -1269,19 +1504,23 @@ def cubic_gain_inverse_prediction(
                 "new_covariance must be positive definite when p > q and no "
                 "weights are given"
             ) from exc
+    model, origin = fit.frame()
     if start is None:
-        gw0 = matmul(transpose(fit.gain), w)
+        gw0 = matmul(transpose(model.gain), w)
         try:
-            a0 = inverse_spd(matmul(gw0, fit.gain))
+            a0 = inverse_spd(matmul(gw0, model.gain))
         except ValueError as exc:
             raise ValueError("the gain matrix must have full column rank") from exc
-        s0 = tuple(a - b for a, b in zip(y0, fit.offset, strict=True))
+        s0 = tuple(a - b for a, b in zip(y0, model.offset, strict=True))
         x_start = matvec(a0, matvec(gw0, s0))
     else:
-        x_start = _vector(start, "start")
-        if len(x_start) != q:
+        given = _vector(start, "start")
+        if len(given) != q:
             raise ValueError("start must have one value per input")
-    widths = tuple(hi - lo if hi > lo else max(abs(hi), 1.0) for lo, hi in fit.x_range)
+        x_start = _shifted(given, origin)
+    widths = tuple(
+        hi - lo if hi > lo else max(abs(hi), 1.0) for lo, hi in model.x_range
+    )
 
     def inside(point: Vector) -> bool:
         """Return whether a point lies in the calibrated range.
@@ -1298,7 +1537,7 @@ def cubic_gain_inverse_prediction(
         """
         return all(
             lo - _RANGE_MARGIN * wd <= v <= hi + _RANGE_MARGIN * wd
-            for v, (lo, hi), wd in zip(point, fit.x_range, widths, strict=True)
+            for v, (lo, hi), wd in zip(point, model.x_range, widths, strict=True)
         )
 
     def distance(a: Vector, b: Vector) -> float:
@@ -1339,8 +1578,8 @@ def cubic_gain_inverse_prediction(
             [EQ-MEAS-CAL-102].
 
         """
-        mean, jac, _ = _model_terms(fit, run.x)
-        phi_run = _features(run.x, fit.monomials)
+        mean, jac, _ = _model_terms(model, run.x)
+        phi_run = _features(run.x, model.monomials)
         wr_run = matvec(w, tuple(a - b for a, b in zip(y0, mean, strict=True)))
         step = (
             run.step_size**2
@@ -1355,7 +1594,7 @@ def cubic_gain_inverse_prediction(
                 + math.fsum(abs(c * f) for c, f in zip(row, phi_run, strict=True))
             )
             + math.fsum(abs(jac[j][a]) * step * widths[a] for a in range(q))
-            for j, row in enumerate(fit.coefficients)
+            for j, row in enumerate(model.coefficients)
         )
         return 2.0 * math.fsum(abs(wr_run[j]) * dr[j] for j in range(p)) + math.fsum(
             abs(w[j][k]) * dr[j] * dr[k] for j in range(p) for k in range(p)
@@ -1377,7 +1616,7 @@ def cubic_gain_inverse_prediction(
         """
         return run.converged and run.objective <= _EQUAL_FACTOR * slack(run)
 
-    primary = _newton(fit, y0, w, x_start, tol, widths)
+    primary = _newton(model, y0, w, x_start, tol, widths)
     chosen = primary
     alternatives: tuple[Vector, ...] = ()
     worse: tuple[Vector, ...] = ()
@@ -1386,16 +1625,16 @@ def cubic_gain_inverse_prediction(
     unconverged = 0 if primary.converged else 1
     per = 0
     scanned = False
-    axes = _grid_axes(fit, grid_points) if scan else ()
+    axes = _grid_axes(model, grid_points) if scan else ()
     if axes:
         scanned = True
         per = len(axes[0])
         runs = [primary]
-        basins, starts = _scan_starts(fit, y0, w, axes, n_starts)
+        basins, starts = _scan_starts(model, y0, w, axes, n_starts)
         for point in starts:
             scan_starts += 1
             try:
-                run = _newton(fit, y0, w, point, tol, widths)
+                run = _newton(model, y0, w, point, tol, widths)
             except ValueError:
                 unconverged += 1
                 continue
@@ -1425,8 +1664,8 @@ def cubic_gain_inverse_prediction(
             chosen = cand[0]
             alternatives = tuple(r.x for r in cand[1:])
             worse = tuple(r.x for r in inside_runs if r not in cand)
-    x = chosen.x
-    _, wr, _, jw, a_mat, _ = _stationarity(fit, y0, w, x)
+    u = chosen.x
+    _, wr, _, jw, a_mat, _ = _stationarity(model, y0, w, u)
     try:
         a_inv = inverse_spd(a_mat)
     except ValueError as exc:
@@ -1435,16 +1674,31 @@ def cubic_gain_inverse_prediction(
             "estimate: the Jacobian is singular there or the point is not a "
             "local minimum of the weighted residual"
         ) from exc
-    phi = _features(x, fit.monomials)
-    dphi = _feature_gradient(x, fit.monomials)
-    cols: list[Vector] = []
-    for j in range(p):
-        for t in range(width):
-            v = tuple(dphi[t][a] * wr[j] - jw[a][j] * phi[t] for a in range(q))
-            cols.append(matvec(a_inv, v))
-    pjac = transpose(tuple(cols))
+
+    def parameter_jacobian(point: Vector, monomials: Terms) -> Matrix:
+        """Return ``dx / d theta`` for the coefficients of the given monomials.
+
+        References:
+            [EQ-MEAS-CAL-101].
+
+        """
+        phi = _features(point, monomials)
+        dphi = _feature_gradient(point, monomials)
+        return transpose(
+            tuple(
+                matvec(
+                    a_inv,
+                    tuple(dphi[t][a] * wr[j] - jw[a][j] * phi[t] for a in range(q)),
+                )
+                for j in range(p)
+                for t in range(len(phi))
+            )
+        )
+
+    x = tuple(a + b for a, b in zip(u, origin, strict=True))
+    pjac = parameter_jacobian(u, model.monomials)
     reading = matmul(a_inv, jw)
-    cov_theta = matmul(matmul(pjac, fit.covariance), transpose(pjac))
+    cov_theta = matmul(matmul(pjac, model.covariance), transpose(pjac))
     cov_y = matmul(matmul(reading, sigma0), transpose(reading))
     cov = tuple(
         tuple(
@@ -1453,11 +1707,13 @@ def cubic_gain_inverse_prediction(
         )
         for i in range(q)
     )
-    residual = tuple(a - b for a, b in zip(y0, fit.predict(x), strict=True))
+    residual = tuple(a - b for a, b in zip(y0, model.predict(u), strict=True))
     return CubicGainInverse(
         x=x,
         covariance=cov,
-        parameter_jacobian=pjac,
+        parameter_jacobian=pjac
+        if model is fit
+        else parameter_jacobian(x, fit.monomials),
         reading_jacobian=reading,
         residual=residual,
         weights=w,
@@ -1467,10 +1723,15 @@ def cubic_gain_inverse_prediction(
         step_size=chosen.step_size,
         converged=chosen.converged,
         objective=chosen.objective,
-        in_range=inside(x),
+        in_range=inside(u),
         scanned=scanned,
-        alternatives=alternatives,
-        worse_minima=worse,
+        alternatives=tuple(
+            tuple(a + b for a, b in zip(point, origin, strict=True))
+            for point in alternatives
+        ),
+        worse_minima=tuple(
+            tuple(a + b for a, b in zip(point, origin, strict=True)) for point in worse
+        ),
         scan_starts=scan_starts,
         grid_points=per,
         reproduces_reading=exact(chosen),
