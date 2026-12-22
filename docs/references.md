@@ -10246,3 +10246,27 @@ compression and uniform decay margins." Preprint, 2026.
 Read in part (2026-12-21): Sections 1 and 2. For a positive definite stiffness and
 a given symmetric damping, some skew velocity term gives exponential stability
 exactly when two traces are positive.
+
+## REF-LAI-YAO-AITSAHLIA-2007
+
+Tze Leung Lai, Yi-Ching Yao, and Farid AitSahlia. "Corrected random walk approximations
+to free boundary problems in optimal stopping." *Advances in Applied Probability* 39(3),
+753-775, 2007. DOI: [10.1239/aap/1189518637](https://doi.org/10.1239/aap/1189518637).
+Read in part (2026-12-22): Sections 1 and 5. The edge for discrete times is that for
+continuous time shifted by 0.5826 steps; Section 5 uses this for the reflecting edge of a
+monotone follower.
+
+## REF-BATHER-CHERNOFF-1967
+
+John Bather and Herman Chernoff. "Sequential decisions in the control of a spaceship."
+*Proceedings of the Fifth Berkeley Symposium on Mathematical Statistics and Probability*
+III, 181-207, 1967. Not read; cited after REF-LAI-YAO-AITSAHLIA-2007, which traces the
+link between singular control and optimal stopping to it.
+
+## REF-GUZZETTI-ETAL-2017
+
+Davide Guzzetti, Emily M. Zimovan, Kathleen C. Howell, and Diane C. Davis.
+"Stationkeeping analysis for spacecraft in lunar near rectilinear halo orbits." AAS
+17-395, 2017. [PDF](https://engineering.purdue.edu/people/kathleen.howell.1/Publications/Conferences/2017_AAS_GuzZimHowDav.pdf).
+Read in part (2026-12-22): the algorithm of the crossing control, Tables 1, 2 and 4. The
+burn is computed from the true state; the error of the orbit is added after that.

@@ -1639,6 +1639,19 @@
       "title": "Testing for Outliers with Conformal p-values",
       "year": 2023
     },
+    "REF-BATHER-CHERNOFF-1967": {
+      "authors": "John Bather and Herman Chernoff",
+      "bibliographic_check": {
+        "checked_at": null,
+        "source": null,
+        "status": "unchecked"
+      },
+      "bibliography_line": 10259,
+      "identifiers": {},
+      "kind": "article",
+      "title": "Sequential decisions in the control of a spaceship",
+      "year": 1967
+    },
     "REF-BAUDIN-ETAL-2016": {
       "authors": "Michael Baudin, Khalid Boumhaout, Thibault Delage, Bertrand Iooss, and Jean-Marc Martinez",
       "bibliographic_check": {
@@ -8887,6 +8900,21 @@
       "title": "Simulation and Estimation of Extreme Quantiles and Extreme Probabilities",
       "year": 2011
     },
+    "REF-GUZZETTI-ETAL-2017": {
+      "authors": "Davide Guzzetti, Emily M. Zimovan, Kathleen C. Howell, and Diane C. Davis",
+      "bibliographic_check": {
+        "checked_at": null,
+        "source": null,
+        "status": "unchecked"
+      },
+      "bibliography_line": 10266,
+      "identifiers": {
+        "url": "https://engineering.purdue.edu/people/kathleen.howell.1/Publications/Conferences/2017_AAS_GuzZimHowDav.pdf"
+      },
+      "kind": "article",
+      "title": "Stationkeeping analysis for spacecraft in lunar near rectilinear halo orbits",
+      "year": 2017
+    },
     "REF-GWET-2008": {
       "authors": "K. L. Gwet",
       "bibliographic_check": {
@@ -13233,6 +13261,31 @@
       "sha256": "921bac65c1d7dac188934f8223ffd1aab8e44df9398e8d1f7c8b1681aef79792",
       "title": "Rare Event Simulation",
       "year": 2006
+    },
+    "REF-LAI-YAO-AITSAHLIA-2007": {
+      "authors": "Tze Leung Lai, Yi-Ching Yao, and Farid AitSahlia",
+      "bibliographic_check": {
+        "checked_at": "2026-12-22",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 10250,
+      "copy": {
+        "found_by": "semantic_scholar",
+        "host": "www.cambridge.org",
+        "license": null,
+        "provider": "www.cambridge.org",
+        "url": "https://www.cambridge.org/core/services/aop-cambridge-core/content/view/4D97D8DB08C5D96C95E3858128A21C07/S0001867800002032a.pdf/div-class-title-corrected-random-walk-approximations-to-free-boundary-problems-in-optimal-stopping-div.pdf",
+        "version": "bronze"
+      },
+      "file": "pdf/lai-yao-aitsahlia-2007.pdf",
+      "identifiers": {
+        "doi": "10.1239/aap/1189518637"
+      },
+      "kind": "article",
+      "open_access": "bronze",
+      "title": "Corrected random walk approximations to free boundary problems in optimal stopping",
+      "year": 2007
     },
     "REF-LAIRD-WARE-1982": {
       "authors": "Nan M. Laird and James H. Ware",

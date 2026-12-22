@@ -8,14 +8,20 @@
    "quiet": {
     "published": 0.19,
     "burn_all": 0.1909075011107779,
+    "above_smallest": 0.1844732179722048,
+    "new_fix": 0.2101163903236837,
     "least": 0.1600629438832246,
-    "predicted_over_published": 1.004776321635673
+    "predicted_over_published": 1.004776321635673,
+    "above_smallest_over_published": 0.9709116735379201
    },
    "noisy": {
     "published": 1.26,
     "burn_all": 1.3012015008470323,
+    "above_smallest": 1.2997609731547437,
+    "new_fix": 1.3041581841589858,
     "least": 1.0909688807355502,
-    "predicted_over_published": 1.032699603846851
+    "predicted_over_published": 1.032699603846851,
+    "above_smallest_over_published": 1.0315563279005902
    }
   },
   {
@@ -26,14 +32,20 @@
    "quiet": {
     "published": 0.13,
     "burn_all": 0.13806777481707258,
+    "above_smallest": 0.1259398749195343,
+    "new_fix": 0.16688488843909,
     "least": 0.09025386492444404,
-    "predicted_over_published": 1.0620598062851736
+    "predicted_over_published": 1.0620598062851736,
+    "above_smallest_over_published": 0.9687682686118022
    },
    "noisy": {
     "published": 1.1,
     "burn_all": 1.0343459070408643,
+    "above_smallest": 1.032133909881162,
+    "new_fix": 1.0385852449166497,
     "least": 0.6761441321329543,
-    "predicted_over_published": 0.9403144609462402
+    "predicted_over_published": 0.9403144609462402,
+    "above_smallest_over_published": 0.9383035544374199
    }
   },
   {
@@ -44,14 +56,20 @@
    "quiet": {
     "published": 0.21,
     "burn_all": 0.21805416384220805,
+    "above_smallest": 0.21386642653341997,
+    "new_fix": 0.23310791931449257,
     "least": 0.19402064948391692,
-    "predicted_over_published": 1.0383531611533716
+    "predicted_over_published": 1.0383531611533716,
+    "above_smallest_over_published": 1.0184115549210475
    },
    "noisy": {
     "published": 1.41,
     "burn_all": 1.4645407045106034,
+    "above_smallest": 1.463322816298325,
+    "new_fix": 1.466857579605676,
     "least": 1.303121819266899,
-    "predicted_over_published": 1.03868135071674
+    "predicted_over_published": 1.03868135071674,
+    "above_smallest_over_published": 1.037817600211578
    }
   },
   {
@@ -62,14 +80,20 @@
    "quiet": {
     "published": 0.22,
     "burn_all": 0.22366098888396185,
+    "above_smallest": 0.219939642232786,
+    "new_fix": 0.23775635763135344,
     "least": 0.20117916164259128,
-    "predicted_over_published": 1.016640858563463
+    "predicted_over_published": 1.016640858563463,
+    "above_smallest_over_published": 0.9997256465126636
    },
    "noisy": {
     "published": 1.45,
     "burn_all": 1.5048036407467997,
+    "above_smallest": 1.5035628305839177,
+    "new_fix": 1.5069631199370475,
     "least": 1.3535446498415649,
-    "predicted_over_published": 1.0377956143081377
+    "predicted_over_published": 1.0377956143081377,
+    "above_smallest_over_published": 1.0369398831613226
    }
   },
   {
@@ -80,14 +104,20 @@
    "quiet": {
     "published": 0.22,
     "burn_all": 0.22898889719561338,
+    "above_smallest": 0.22589340495028445,
+    "new_fix": 0.24177460073612625,
     "least": 0.20861833452005432,
-    "predicted_over_published": 1.0408586236164246
+    "predicted_over_published": 1.0408586236164246,
+    "above_smallest_over_published": 1.0267882043194747
    },
    "noisy": {
     "published": 1.54,
     "burn_all": 1.5540447048257742,
+    "above_smallest": 1.5531012518443341,
+    "new_fix": 1.555980072854173,
     "least": 1.4157988533981765,
-    "predicted_over_published": 1.0091199381985547
+    "predicted_over_published": 1.0091199381985547,
+    "above_smallest_over_published": 1.0085073063924248
    }
   },
   {
@@ -98,14 +128,20 @@
    "quiet": {
     "published": 0.22,
     "burn_all": 0.22925825281386053,
+    "above_smallest": 0.22633458231425124,
+    "new_fix": 0.24153143172447789,
     "least": 0.2097109529837344,
-    "predicted_over_published": 1.0420829673357297
+    "predicted_over_published": 1.0420829673357297,
+    "above_smallest_over_published": 1.0287935559738692
    },
    "noisy": {
     "published": 1.56,
     "burn_all": 1.5665252977222315,
+    "above_smallest": 1.565578251006054,
+    "new_fix": 1.5683684498329264,
     "least": 1.4329582862396995,
-    "predicted_over_published": 1.0041828831552766
+    "predicted_over_published": 1.0041828831552766,
+    "above_smallest_over_published": 1.0035758019269576
    }
   }
  ]

@@ -1,6 +1,6 @@
 # The price of uncertainty in station keeping
 
-Research log of the night of 22 December 2026, on the local branch `station-keeping-uncertainty`.
+Research log of 22 December 2026; the literature was compared again and corrected later on the same day.
 Labels: **derived** (argument written here, not reviewed by a person), **certified** (derived, and every inequality
 that a computer had to test was tested in rational arithmetic, without rounding), **numerical**, **open**. Nothing
 here is proved in Lean.
@@ -36,8 +36,8 @@ the formula against 1.33 simulated for 56 chances).
 
 For a crossing targeter this is a *tolerance*: let the target velocity miss by `t` times its own forecast
 standard deviation. That a tolerance can be too tight and too loose is **known** (AAS 17-395 says so in words and takes 0.45 m/s for the near-Moon
-orbits). On the 9:2 orbit 1 cm/s of burn at apolune is worth about 24 m/s of the target velocity 6.5 turns ahead, so the best cut for a forecast error of
-0.5 cm/s is a tolerance of about 6.5 m/s. Tolerances of this kind are in use: search summaries of Thompson, Bolliger, Re and Davis
+orbits). On the 9:2 orbit 1 cm/s of burn at apolune is worth 28 m/s of the target velocity 6.5 turns ahead (`station_keeping_literature_checks.py`; an earlier version said 24), so the best cut for a forecast error of
+0.5 cm/s is a tolerance of about 7.7 m/s. Tolerances of this kind are in use: search summaries of Thompson, Bolliger, Re and Davis
 (AIAA 2022-2275, full text **not read**) speak of 0.45, 2 and 5 m/s. What is offered here is the value.
 
 As functions (`benchmarks/station_keeping_rule.py`), for the Gateway orbit with one chance a turn and a forecast error of 0.5 cm/s:
@@ -55,7 +55,7 @@ No number in the rule is fitted; the one fit is in the fuel.
 
 - **1.307** is `sqrt(2) y` with `y` the root of `2 y D(y) = 1`, `D` Dawson's integral: the distance, in units of `sigma_M`, at which the growth of the deviation costs least to hold.
 - **0.824** is `-zeta(1/2) / sqrt(pi)`. Between two chances the ship passes the place of the burn unseen; the mean overshoot of a walk with normal steps is `0.5826` steps, `0.5826 = -zeta(1/2) / sqrt(2 pi)`, and a step is
-  `sqrt(2 ln lambda) sigma_M` for a growth near one. The constant is **known** (Chernoff; Siegmund and Yuh; Broadie, Glasserman and Kou 1997 use it to correct barrier options that are watched at discrete times); its use here was not found elsewhere.
+  `sqrt(2 ln lambda) sigma_M` for a growth near one. The constant is **known** (Chernoff; Siegmund and Yuh; Broadie, Glasserman and Kou 1997 use it to correct barrier options that are watched at discrete times). The same shift of a *reflecting* edge in singular control is **known** too: Lai, Yao and AitSahlia (2007, Section 5, read) correct the edge of a monotone follower with it and trace the link between control and stopping to Bather and Chernoff (1967), "Sequential decisions in the control of a spaceship". They treat a Brownian motion and a finite time. An earlier version of this log called the use here not found elsewhere; what was not found is the case of an unstable motion with a long-run mean cost, and the use for station keeping.
 - **1/4**, the first correction of the fuel, `C = 1.307 x (1 + x/4 + ...)`, is exact. The numbers 0.2586 and 0.0673 are a fit that holds for larger `x`.
 - With a dear side that costs `r` times as much the same formula holds with another first number: **burn down to `R - 0.824 sqrt(ln lambda)` on the cheap side and to `R/r - 0.824 sqrt(ln lambda)` on the dear one**, where `R` is the root of
   `g(R/sqrt 2) + g(R/(r sqrt 2)) = 0`, `g(y) = exp(y^2)/y - sqrt(pi) erfi(y)`.
@@ -601,7 +601,9 @@ targeter in an ephemeris model, 500 runs each, for a quiet ship and for a noisy 
 | 5960 | 2.94 | 0.22 / 0.229 | 1.54 / 1.55 | 1.42 |
 | 6500 | 3.00 | 0.22 / 0.229 | 1.56 / 1.57 | 1.43 |
 
-All twelve lie within 6.3 %. The reading of the errors (random direction, velocity error in the frame that does not turn) was taken over from the AAS 18-388
+All twelve lie within 6.3 %. Without burns below 0.15 cm/s, as in the paper, the quiet ship lies within 3.1 % (0.126, 0.184, 0.214, 0.220, 0.226, 0.226) and the noisy one as before.
+The error of the orbit enters once a turn here. That is what steps 5 to 8 of the algorithm in the paper say (read on 22 December): the burn is computed from the true state, then the error is added to it. As an error of knowledge, new at each burn, it would cost
+8 to 28 % more than the table for the quiet ship. One point stays open: equation 14 of the paper reads like an error for each axis, and that would raise the quiet ship by a factor of 1.7. The reading of the errors (random direction, velocity error in the frame that does not turn) was taken over from the AAS 18-388
 replay and not changed for this table; the published numbers were in sight when the program was written. What the shortened burn can save is largest for
 the lowest orbit, 35 %, where the growth is small, and 9 % for the highest.
 
@@ -611,10 +613,40 @@ the lowest orbit, 35 %, where the growth is small, and 9 % for the highest.
 control). One lies above and one below, by up to 11 %. *Correction:* an earlier reading with pushes three hours apart gave 0.74 for the first and looked
 like a hit; the hours were not those of the group.
 
-**Not reproduced.** arXiv 2512.01182, Table 6: for burns that aim at the edge of a tolerance of 10, 20 and 30 m/s its cost rises, 1.06, 1.50 and 1.94 m/s
-a year. Flown here in the DE440 model with its navigation error (5 km, 3 cm/s, random direction) the same rule needs 0.40, 0.47 and 0.56, and burning
-everything 0.59 against its 0.83. The trend agrees and follows from the model: a cut far above `t sigma_M` lets the deviation sit
-at the edge and grow, and that costs in proportion to the tolerance. The level does not agree. The paper does not state frame, axes or the independence of the errors.
+**Published costs compared on 22 December, nothing fitted** (`benchmarks/station_keeping_literature_checks.py`, m/s a year).
+
+*Loiter study* of Davis and others (IAC-24-C1.7.10, NTRS 20250009009), Case 1, 56 turns, flown here with 96 ships in the three-body problem. The published points were read from Figures 8 and 9.
+
+| burn at (true anomaly) | smallest burn (cm/s) | fuel: published / flown | burns left out: published / flown |
+|---:|---:|---:|---:|
+| 200 | 0 | 1.33 / 1.32 | 1 % / 0 % |
+| 200 | 1 | 1.24 / 1.27 | 34 % / 34 % |
+| 200 | 2 | 1.29 / 1.28 | 52 % / 50 % |
+| 200 | 3 | 1.43 / 1.40 | 59 % / 57 % |
+| 200 | 5 | 1.70 / 1.66 | 65 % / 63 % |
+| 200 | 8 | 2.07 / 2.00 | 72 % / 69 % |
+| 200 | 10 | 2.35 / 2.21 | 76 % / 73 % |
+| 200 | 15 | 3.02 / 2.77 | 78 % / 77 % |
+| 160 | 3 | 1.05 / 1.01 | |
+| 180 | 3 | 1.72 / 1.64 | |
+
+The standard errors are 0.01 to 0.04. Up to 5 cm/s the difference is at most 2.5 %, at 15 cm/s 9 %, with the published value above. The cheapest smallest burn, 1 to 2 cm/s, is the same. *Assumptions:* three pushes at perilune carry the variance of the five of the study,
+whose places it does not give; sunlight is left out. Its largest time error is 50 min in the table and 40 here.
+
+*Optical navigation*, arXiv 2512.01182v4, Table 6, burns at apolune. The paper gives the velocity error as 3 cm/s in the text and 5 cm/s in its Table 5, and neither frame nor axes. Each burn sees a new error, so a rule that burns everything pays for two fixes, `sqrt(lambda^2 + 1)` in
+place of `lambda`. With 3 cm/s, a random direction and the turning frame that gives 0.79, with the error of sunlight 0.83, against 0.84 published (case 1A). The area of the ship is not given; that of arXiv 2502.05013 was taken. This reading was picked from eight after the comparison, so it shows
+that the number is possible and is no prediction. Three of the eight readings have a least fuel above the published 0.77 and are excluded.
+
+**Not reproduced.** The same table, cases 1C: for burns that aim at the edge of a tolerance of 10, 20 and 30 m/s its cost rises, 1.06, 1.50 and 1.94. Flown here (96 ships, 60 turns, three-body problem) the same rule needs 0.55, 0.50 and 0.57 in the turning frame and 0.43, 0.44 and 0.55 in the other; the line
+model gives 0.54, 0.50, 0.54 and 0.43, 0.43, 0.50. A ship that sits at the edge all the time needs 0.21 more for each 10 m/s; the table rises by 0.44. No error of the size of the noise explains that.
+
+**Not reproduced.** arXiv 2502.05013v2, Table III and IV: from its own errors (Tables I and II) the model gives 0.53, 0.67 and 0.77 for one, two and three pushes with all of the burn made, against 1.12, 1.36 and 1.55 for its crossing control. That is a factor of 2.12, 2.04 and 2.02. The *ratios* agree, as shown above for the
+same table; the level does not. The authors name one cause that is missing here, the drift of the phase.
+
+*Correction.* An earlier version compared with cases 1C by flights whose script was not kept (0.40, 0.47, 0.56 in the DE440 model) and said that the trend agrees. By the flights above it does not. The first draft of the new script had two errors, both found because its fuel fell below the least fuel: half of
+the ships skipped their turn, since the search for the next apolune found the present one, and each new fix was counted once in place of twice. The other scripts that search for an apolune were checked: all of them pass perilune first. `tests/test_station_keeping_literature_checks.py` guards both points.
+
+*Multipliers.* arXiv 2504.12470 gives -2.1783 and -0.4591 for its 9:2 orbit; here they are -2.1891 and -0.4568.
 
 **Not reproduced.** AAS 20-642, Table 2: with errors of 10 km and 10 cm/s (three sigma) and no other error than 0.03 cm/s of the burn the study needs 0.91 m/s a year
 on the orbit with 3200 km, only 5.7 times its value for errors ten times smaller. The flight here gives 1.96, ten times. The row with small errors agrees better (0.16 against 0.196), and so does the
@@ -668,7 +700,7 @@ These came from probe scripts outside the repository; a reader cannot rerun them
 
 - the radio flights with fixed gains (0.447, 0.372, 0.332, 0.220) in the first table of "Checks outside the linear model" (the flights with the true extended filter are stored);
 - the last remark under "Against the newest published scheme" (flown over predicted largest time error);
-- the two studies marked "not reproduced", "Two more published costs", and the single tests 5.96 / 6.92 and 8.06 / 7.52 on L1 1036;
+- AAS 20-642 under "not reproduced", "Two more published costs", and the single tests 5.96 / 6.92 and 8.06 / 7.52 on L1 1036;
 
 A.1, the slope of A.3 and the 1.676 of even passes are stored in `station_keeping_coloured_noise.json`.
 The 969 plans of C.1 are stored in `station_keeping_radio_year.json` under `search` (`--part schedules --search`),
@@ -694,5 +726,6 @@ the plans of C.1b in `station_keeping_error_budget.json` under `chances`.
   so it is no test.
 - HaloKeeping.jl gives the mean yearly fuel of a linear rule in closed form up to one integral. It states no lower bound, no best cut and no
   shortened burn (its derivations were read in full). arXiv 2502.05013 has none either.
+- The fuels here are not those of a flight. CAPSTONE needed about 1.8 m/s for 154 days near the Moon, six burns in 23 turns (Advanced Space, update of 17 April 2023), that is about 4.3 m/s a year, with a raised smallest burn because of a thruster valve. Its errors are not published in what was read, so nothing was computed for it.
 - The search for precursors is not complete. Read in part: Huang and Zhu (arXiv 2012.14925), quadratic cost, waiting time
   independent of the state; arXiv 2606.31396, information needed for stability, no cost in the part read.

@@ -2141,6 +2141,7 @@
     "benchmarks/results/station_keeping_phase.json": "study record; no test uses it as an expected value",
     "benchmarks/results/station_keeping_phase_setting.json": "study record; no test uses it as an expected value",
     "benchmarks/results/station_keeping_rule_checks.json": "study record; no test uses it as an expected value",
+    "benchmarks/results/station_keeping_literature_checks.json": "study record; no test uses it as an expected value",
     "benchmarks/results/station_keeping_published_checks.json": "study record; no test uses it as an expected value",
     "benchmarks/results/station_keeping_published_replay.json": "study record; no test uses it as an expected value",
     "benchmarks/results/station_keeping_radio_year.json": "study record; no test uses it as an expected value",

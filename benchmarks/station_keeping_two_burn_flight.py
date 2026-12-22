@@ -102,7 +102,26 @@ def hours_to(degrees: float) -> float:
 def fly(job: tuple[int, int]) -> dict:
     """Fly one case with one seed and return fuel and time errors of all ships."""
     index, seed = job
-    hours, rule, control = CASES[index]
+    return fly_case(*CASES[index], seed)
+
+
+def fly_case(
+    hours: float,
+    rule: str,
+    control: float,
+    seed: int,
+    *,
+    smallest: float = SMALLEST,
+    turns: int = TURNS,
+    near_push: float = 1.0,
+    last_push: float = 0.0,
+) -> dict:
+    """Fly one rule, with other settings than those of the study if they are given.
+
+    ``near_push`` is the size of the pushes at perilune, ``last_push`` that of one more
+    push right before the burn, which the ground does not know of; both three sigma in
+    cm/s.
+    """
     o = orbit()
     cm_s, length, day = o["cm_s"], o["length"], o["day"] * 24
     peri = to(apolune(), "peri", 1)[0]
@@ -111,7 +130,7 @@ def fly(job: tuple[int, int]) -> dict:
     near, far = (hours_to(a) / day for a in ANOMALIES)
     look, wait = EARLY_LOOK / day, hours / day
     slope = period_response(forward(peri, wait), wait)[1]
-    cut, m = cut_at(hours, SETTING) / cm_s, SMALLEST / cm_s
+    cut, m = cut_at(hours, SETTING) / cm_s, smallest / cm_s
     rng = np.random.default_rng(seed)
 
     def error(size: float) -> np.ndarray:
@@ -120,10 +139,10 @@ def fly(job: tuple[int, int]) -> dict:
         return size * rng.standard_normal(SHIPS) * way / np.linalg.norm(way, axis=0)
 
     z = np.repeat(peri, SHIPS, 1)
-    push = SETTING["push"] / 3 / cm_s
+    push = near_push / 3 / cm_s
     passed, phase = np.zeros(SHIPS), np.zeros(SHIPS)
     fuel, worst, idle = np.zeros(SHIPS), np.zeros(SHIPS), np.zeros(SHIPS)
-    for turn in range(TURNS):
+    for turn in range(turns):
         z = forward(z, near)
         z[3:] += error(push)
         z = forward(z, wait - near)
@@ -132,6 +151,8 @@ def fly(job: tuple[int, int]) -> dict:
         known[:3] += off
         known[3:] += error(SETTING["speed"] / 3 / cm_s)
         known[3:] -= np.array([-off[1], off[0], 0 * off[0]])
+        if last_push:
+            z[3:] += error(last_push / 3 / cm_s)
 
         asked = target(known, 6)[0]
         a = np.linalg.norm(asked, axis=0)
@@ -186,7 +207,7 @@ def fly(job: tuple[int, int]) -> dict:
     return {
         "fuel": fuel * o["speed"],
         "worst": worst * 60,
-        "idle": idle / TURNS,
+        "idle": idle / turns,
         "lost": ~np.isfinite(z).all(0),
     }
 

@@ -14,8 +14,18 @@ worth its projection on the growing mode, in units of the burn at the next apolu
 ``sqrt(2/pi) s`` a turn with the standard deviation ``s`` of the asked burn. Nothing is
 fitted. *Assumptions:* an error has a normal size in a random direction, and the
 velocity error is given in the frame that does not turn; both were taken over from the
-replay of AAS 18-388. Left out: errors of the pressure of sunlight, the share of the
-burn error that grows with the burn, the smallest burn of 0.15 cm/s, and the ephemeris.
+replay of AAS 18-388. The frame agrees with the paper, whose states are in J2000. Its
+equation 14 reads like an error for each axis, which would raise the quiet ship by
+``sqrt(3)``, far above the table and with the least fuel above it too.
+
+The error of the orbit enters once a turn: by steps 5 to 8 of the algorithm in the paper
+the burn is computed from the true state, then the error is added to the state. Were it
+an error of knowledge, new at each burn, the quiet ship would need
+``sqrt(growth**2 + 1) / growth`` times as much (``new_fix``).
+
+``above_smallest`` leaves out burns below 0.15 cm/s, as the paper does. Left out here:
+errors of the pressure of sunlight, the share of the burn error that grows with the
+burn, and the ephemeris.
 
 ``least`` is the least fuel for the same errors by ``station_keeping_one_line``.
 
@@ -36,6 +46,7 @@ import numpy as np
 from scipy.integrate import solve_ivp
 from station_keeping_one_line import best_cut
 from station_keeping_radio_year import motion, orbit
+from station_keeping_trigger import mean_fuel
 
 # Perilune radius in km: published yearly fuel in m/s, quiet and noisy.
 PUBLISHED = {
@@ -51,6 +62,7 @@ PUSHES = ((0.083480, 1 / 6), (0.0020043, 70 / 60), (0.069751, 3.2), (0.18840, 3.
 ACCURACY = {"method": "DOP853", "rtol": 1e-12, "atol": 1e-13}
 AXIS = 3**-0.5  # one axis of a vector in a random direction
 POINTS = 2000
+SMALLEST = 0.15  # cm/s
 
 
 def rates(_: float, s: np.ndarray) -> np.ndarray:
@@ -160,8 +172,13 @@ def predict(p: dict) -> dict:
     least = best_cut(np.log(grow))[0] / np.sqrt(grow**2 - 1)
     out = {}
     for name, s in (("quiet", quiet), ("noisy", np.hypot(quiet, noise**0.5))):
+        sigma = s / np.sqrt(grow**2 - 1)
+        b = SMALLEST / sigma
+        above = mean_fuel(grow, lambda a, b=b: np.where(a > b, a, 0.0), b) * sigma
         out[name] = {
             "burn_all": float((2 / np.pi) ** 0.5 * s * turns / 100),
+            "above_smallest": float(above * turns / 100),
+            "new_fix": float((2 / np.pi) ** 0.5 * np.hypot(s, fix) * turns / 100),
             "least": float(least * s * turns / 100),
         }
     return out
@@ -194,6 +211,7 @@ def main() -> None:
                 "published": value,
                 **found[name],
                 "predicted_over_published": found[name]["burn_all"] / value,
+                "above_smallest_over_published": found[name]["above_smallest"] / value,
             }
         out.append(row)
         print(json.dumps(row), flush=True)
