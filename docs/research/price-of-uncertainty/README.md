@@ -33,7 +33,9 @@ the 99 % budget is close to `N C sigma_M (1 + 2.33 s / sqrt(N))`, `s` near 1 for
 the formula against 1.33 simulated for 56 chances).
 
 For a crossing targeter this is a *tolerance*: let the target velocity miss by `t` times its own forecast
-standard deviation. Tolerances of this kind are in use: search summaries of Thompson, Bolliger, Re and Davis
+standard deviation. That a tolerance can be too tight and too loose is **known** (AAS 17-395 says so in words and takes 0.45 m/s for the near-Moon
+orbits). On the 9:2 orbit 1 cm/s of burn at apolune is worth about 24 m/s of the target velocity 6.5 turns ahead, so the best cut for a forecast error of
+0.5 cm/s is a tolerance of about 6.5 m/s. Tolerances of this kind are in use: search summaries of Thompson, Bolliger, Re and Davis
 (AIAA 2022-2275, full text **not read**) speak of 0.45, 2 and 5 m/s. What is offered here is the value.
 
 ### What the steps give together
@@ -238,6 +240,23 @@ each other, since the velocities differ by `w x r`. At the apolune of the near-M
 velocity error is given in the turning frame and 0.222 cm/s if it is given in the frame that does not turn. For 10 km and 10 cm/s
 the least fuel changes by 7 %. HaloKeeping.jl uses the turning frame and the numbers above fit with that. A study should name the frame; a filter
 covariance carries the correlation and has no such ambiguity.
+
+**A published table of six orbits, nothing fitted** (`benchmarks/station_keeping_orbit_table.py`). AAS 17-395, Table 4: mean yearly fuel of the crossing
+targeter in an ephemeris model, 500 runs each, for a quiet ship and for a noisy one with small pushes every few minutes to hours. Here
+`sqrt(2/pi) s` from the growing mode of each orbit in the three-body problem, m/s a year:
+
+| perilune (km) | growth a turn | quiet: published / predicted | noisy: published / predicted | least fuel by the law, noisy |
+|---:|---:|---:|---:|---:|
+| 2100 | 1.47 | 0.13 / 0.138 | 1.10 / 1.03 | 0.68 |
+| 3200 | 2.17 | 0.19 / 0.191 | 1.26 / 1.30 | 1.09 |
+| 4500 | 2.64 | 0.21 / 0.218 | 1.41 / 1.46 | 1.30 |
+| 5000 | 2.76 | 0.22 / 0.224 | 1.45 / 1.50 | 1.35 |
+| 5960 | 2.94 | 0.22 / 0.229 | 1.54 / 1.55 | 1.42 |
+| 6500 | 3.00 | 0.22 / 0.229 | 1.56 / 1.57 | 1.43 |
+
+All twelve lie within 6 %. The reading of the errors (random direction, velocity error in the frame that does not turn) was taken over from the AAS 18-388
+replay and not changed for this table; the published numbers were in sight when the program was written. What the shortened burn can save is largest for
+the lowest orbit, 35 %, where the growth is small, and 9 % for the highest.
 
 **Two more published costs, linear model, nothing fitted.** The group of Davis puts the three desaturations at the true anomalies 330, 0 and 30 degrees
 (AAS paper of Williams, Howell and Davis, 2023), which is within 20 minutes of perilune. With a smallest burn of 3 cm/s and burns at apolune the model gives

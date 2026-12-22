@@ -1,0 +1,112 @@
+{
+ "orbits": [
+  {
+   "perilune_km": 3200,
+   "period_days": 6.544113885442097,
+   "multiplier": -2.1667862720884887,
+   "place_price_cm_s_per_km": 0.22082362720060944,
+   "quiet": {
+    "published": 0.19,
+    "burn_all": 0.1909075011107779,
+    "least": 0.1600629438832246,
+    "predicted_over_published": 1.004776321635673
+   },
+   "noisy": {
+    "published": 1.26,
+    "burn_all": 1.3012015008470323,
+    "least": 1.0909688807355502,
+    "predicted_over_published": 1.032699603846851
+   }
+  },
+  {
+   "perilune_km": 2100,
+   "period_days": 6.095238830738924,
+   "multiplier": -1.4671105198183514,
+   "place_price_cm_s_per_km": 0.1947531360928876,
+   "quiet": {
+    "published": 0.13,
+    "burn_all": 0.13806777481707258,
+    "least": 0.09025386492444404,
+    "predicted_over_published": 1.0620598062851736
+   },
+   "noisy": {
+    "published": 1.1,
+    "burn_all": 1.0343459070408643,
+    "least": 0.6761441321329543,
+    "predicted_over_published": 0.9403144609462402
+   }
+  },
+  {
+   "perilune_km": 4500,
+   "period_days": 6.992998666462783,
+   "multiplier": -2.6358226266655485,
+   "place_price_cm_s_per_km": 0.23635335280144384,
+   "quiet": {
+    "published": 0.21,
+    "burn_all": 0.21805416384220805,
+    "least": 0.19402064948391692,
+    "predicted_over_published": 1.0383531611533716
+   },
+   "noisy": {
+    "published": 1.41,
+    "burn_all": 1.4645407045106034,
+    "least": 1.303121819266899,
+    "predicted_over_published": 1.03868135071674
+   }
+  },
+  {
+   "perilune_km": 5000,
+   "period_days": 7.15254792832414,
+   "multiplier": -2.7627944773993667,
+   "place_price_cm_s_per_km": 0.24037345694444623,
+   "quiet": {
+    "published": 0.22,
+    "burn_all": 0.22366098888396185,
+    "least": 0.20117916164259128,
+    "predicted_over_published": 1.016640858563463
+   },
+   "noisy": {
+    "published": 1.45,
+    "burn_all": 1.5048036407467997,
+    "least": 1.3535446498415649,
+    "predicted_over_published": 1.0377956143081377
+   }
+  },
+  {
+   "perilune_km": 5960,
+   "period_days": 7.445378579673055,
+   "multiplier": -2.940348622916971,
+   "place_price_cm_s_per_km": 0.2464312180460462,
+   "quiet": {
+    "published": 0.22,
+    "burn_all": 0.22898889719561338,
+    "least": 0.20861833452005432,
+    "predicted_over_published": 1.0408586236164246
+   },
+   "noisy": {
+    "published": 1.54,
+    "burn_all": 1.5540447048257742,
+    "least": 1.4157988533981765,
+    "predicted_over_published": 1.0091199381985547
+   }
+  },
+  {
+   "perilune_km": 6500,
+   "period_days": 7.603945799594477,
+   "multiplier": -3.0045760902334404,
+   "place_price_cm_s_per_km": 0.2491977928852598,
+   "quiet": {
+    "published": 0.22,
+    "burn_all": 0.22925825281386053,
+    "least": 0.2097109529837344,
+    "predicted_over_published": 1.0420829673357297
+   },
+   "noisy": {
+    "published": 1.56,
+    "burn_all": 1.5665252977222315,
+    "least": 1.4329582862396995,
+    "predicted_over_published": 1.0041828831552766
+   }
+  }
+ ]
+}
