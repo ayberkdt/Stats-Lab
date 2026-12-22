@@ -49,21 +49,27 @@ def test_the_law_gives_the_fuel_of_the_flown_rule(grow: float, dear: float) -> N
     assert flown(grow, dear) == pytest.approx(yearly_fuel(1.0, grow, 1, dear), rel=0.02)
 
 
-def test_the_table_of_the_dear_side_follows_from_the_limit() -> None:
-    """The stored shifts and fuels are those of the limit."""
+@pytest.mark.parametrize("ratio", [1.0, 1.5, 3.0, 10.0])
+def test_the_root_is_the_place_and_the_fuel_of_the_limit(ratio: float) -> None:
+    """The equation for the reach agrees with the maxima of the potential."""
     from station_keeping_dear_side import limit
-    from station_keeping_rule import FUELS, PRICES, SHIFTS
+    from station_keeping_rule import reach
 
-    one = limit(1.0)["fuel_per_e_fold"]
-    for ratio, shift, fuel in zip(PRICES, SHIFTS, FUELS, strict=True):
-        found = limit(ratio)
-        assert found["shift"] == pytest.approx(shift, abs=1e-3)
-        assert found["fuel_per_e_fold"] / one == pytest.approx(fuel, abs=1e-3)
-        # The place where the cheap burns begin is the fuel, the dear one is r nearer.
-        assert found["cheap_burns_begin_at"] == pytest.approx(found["fuel_per_e_fold"])
-        assert found["dear_burns_begin_at"] == pytest.approx(
-            found["cheap_burns_begin_at"] / ratio, abs=1e-5
-        )
+    found = limit(ratio)
+    assert reach(ratio) == pytest.approx(found["fuel_per_e_fold"], abs=1e-9)
+    assert reach(ratio) == pytest.approx(found["cheap_burns_begin_at"], abs=1e-5)
+    assert reach(ratio) / ratio == pytest.approx(found["dear_burns_begin_at"], abs=1e-5)
+
+
+@pytest.mark.parametrize("grow", [1.03, 1.5, 4.0, 8.0])
+@pytest.mark.parametrize("ratio", [1.0, 3.0, 10.0])
+def test_the_places_without_a_fit_are_nearly_the_best(
+    grow: float, ratio: float
+) -> None:
+    """The derived places cost at most 0.3 % more than the best two places."""
+    from station_keeping_dear_side import finite
+
+    assert finite(grow, ratio)["excess_rule"] < 0.003
 
 
 def test_a_shifted_aim_beats_an_aim_at_zero() -> None:

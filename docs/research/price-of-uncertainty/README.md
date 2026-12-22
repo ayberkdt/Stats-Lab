@@ -15,7 +15,7 @@ At each chance to correct, ask the usual targeter for its burn, then shorten it.
    `d` of the changes `M_now - lambda * (M_before + burn_before)`; then `sigma_M = d / sqrt(lambda^2 - 1)`.
 3. `lambda` is the growth of a deviation from one chance to the next, `x = ln(lambda)`.
 4. Burn `|M| - t * sigma_M` in the direction asked for; if that is negative, do not burn.
-   `t = 1.134 * lambda^-0.935` (within 1.2 % for `lambda` from 1.1 to 4.5).
+   **`t = 1.307 - 0.824 sqrt(ln lambda)`**, which costs at most 0.07 % more than the best cut for `lambda` from 1.01 to 8.
 5. Mean fuel per chance: `C * sigma_M`, `C = 1.3069 * x * exp(0.2586 x + 0.0673 x^2)` (within 0.35 % for
    `x` from 0.02 to 2).
 
@@ -38,6 +38,28 @@ orbits). On the 9:2 orbit 1 cm/s of burn at apolune is worth about 24 m/s of the
 0.5 cm/s is a tolerance of about 6.5 m/s. Tolerances of this kind are in use: search summaries of Thompson, Bolliger, Re and Davis
 (AIAA 2022-2275, full text **not read**) speak of 0.45, 2 and 5 m/s. What is offered here is the value.
 
+As functions (`benchmarks/station_keeping_rule.py`), for the Gateway orbit with one chance a turn and a forecast error of 0.5 cm/s:
+
+```
+places(2.19)                       # 0.577: stop each burn 0.577 sigma before the target
+burn([1.8, 0.2, -0.9], 0.5, 2.19)  # asked 1.8, 0.2, -0.9 cm/s; made 1.51, 0, -0.61
+yearly_fuel(0.5, 2.19, 55.7)       # 36.4 cm/s a year
+```
+
+### Where the numbers come from
+
+No number in the rule is fitted; the one fit is in the fuel.
+
+- **1.307** is `sqrt(2) y` with `y` the root of `2 y D(y) = 1`, `D` Dawson's integral: the distance, in units of `sigma_M`, at which the growth of the deviation costs least to hold.
+- **0.824** is `-zeta(1/2) / sqrt(pi)`. Between two chances the ship passes the place of the burn unseen; the mean overshoot of a walk with normal steps is `0.5826` steps, `0.5826 = -zeta(1/2) / sqrt(2 pi)`, and a step is
+  `sqrt(2 ln lambda) sigma_M` for a growth near one. The constant is **known** (Chernoff; Siegmund and Yuh; Broadie, Glasserman and Kou 1997 use it to correct barrier options that are watched at discrete times); its use here was not found elsewhere.
+- **1/4**, the first correction of the fuel, `C = 1.307 x (1 + x/4 + ...)`, is exact. The numbers 0.2586 and 0.0673 are a fit that holds for larger `x`.
+- With a dear side that costs `r` times as much the same formula holds with another first number: **burn down to `R - 0.824 sqrt(ln lambda)` on the cheap side and to `R/r - 0.824 sqrt(ln lambda)` on the dear one**, where `R` is the root of
+  `g(R/sqrt 2) + g(R/(r sqrt 2)) = 0`, `g(y) = exp(y^2)/y - sqrt(pi) erfi(y)`.
+
+Label: **derived** for a growth near one (see Why); that it stays good up to a growth of 8 is **numerical**: 54 cases with `r` from 1 to 10, worst excess 0.13 %. An earlier version of this log used `t = 1.134 lambda^-0.935`, a fit
+for growths from 1.1 to 4.5 that is as good there; some scripts still use it or the exact best cut. `benchmarks/station_keeping_rule.py` has the rule as functions.
+
 ### Which line is needed when
 
 `a` is the size of the asked burn, `s = sigma_M sqrt(lambda^2 - 1)`. Each line changes only what it names; the sections below give ranges, proofs and tests.
@@ -47,7 +69,7 @@ orbits). On the 9:2 orbit 1 cm/s of burn at apolune is worth about 24 m/s of the
 | thrust in every direction | burn `a - t sigma_M` |
 | no covariance at hand | take `sigma_M` from the changes of the asked burn |
 | no burn may be smaller than `m` | burn if `a >= t sigma_M + 0.6 m`, then `max(a - t sigma_M, m)` |
-| burns to one side cost `r` times as much, `lambda > 0` | the same about an aim shifted by `Delta(r) sigma_M`; 0.68 for `r = 3` |
+| burns to one side cost `r` times as much, `lambda > 0` | burn down to `R - d` on the cheap side, to `R/r - d` on the dear one, `d = 0.824 sqrt(ln lambda)`, times `sigma_M` |
 | the same or no thrust to one side at all, `lambda < 0` | skip every burn that points the wrong way and wait a turn (if `r >= abs(lambda)`) |
 | no thrust to one side at all, `lambda > 0` | stop each burn `z sigma_M` before the target; the loss a turn is about the normal tail beyond `z` |
 | the time of the passage must hold | add the sideways burn of the two numbers `phi` and `p`; burn a day after perilune |
@@ -201,34 +223,35 @@ How far should the aim be shifted? The answer depends on the sign of the multipl
 
 **Positive multiplier: a deviation stays on its side** (halo orbits like that of the telescope; `benchmarks/station_keeping_dear_side.py`)
 
-- **Shift the aim by `Delta sigma_M` to the side from which the cheap burn corrects; keep the cut `t`.** Fuel: the usual law times `K(r)/K(1)`.
+- **Burn down to `(R - d) sigma_M` on the cheap side and to `(R/r - d) sigma_M` on the dear side, `d = 0.824 sqrt(ln lambda)`.** Fuel: the usual law with `R` in the place of 1.307. A negative second place means: a burn to the dear
+  side goes beyond the target.
 
 | dear burn costs `r` times | 1 | 1.5 | 2 | 3 | 4 | 6 | 10 |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| shift `Delta` | 0 | 0.26 | 0.44 | 0.68 | 0.84 | 1.03 | 1.24 |
+| `R` | 1.307 | 1.578 | 1.773 | 2.042 | 2.227 | 2.472 | 2.754 |
+| middle of the two places, the shift of the aim | 0 | 0.26 | 0.44 | 0.68 | 0.84 | 1.03 | 1.24 |
 | fuel against `r = 1` | 1 | 1.21 | 1.36 | 1.56 | 1.70 | 1.89 | 2.11 |
 
-  For `r` up to 3 and growths from 1.1 to 4 the rule is within 0.16 % of the best two places and the fuel within 1.4 %; for `r = 10` within 2.6 and 4.6 %.
-  Without the shift `r = 3` costs 26 to 28 % more, burning everything to zero 33 to 266 %.
+  For growths from 1.01 to 8 and `r` up to 10 the rule is within 0.13 % of the best two places. The fuel is within 1.1 % for `r` up to 3 and growths up to 4, and 2.2 % at 8; for `r = 10` it is up to 6.4 % too low. With equal places `r = 3` costs 26 to 28 % more.
 - *The limit of many chances* (**derived**, as for `r = 1`, see Why): burns begin at `R sigma_M` on the cheap side and at `R sigma_M / r` on the dear one, and the least fuel per e-fold is
   **`R sigma_M`, the distance at which the cheap burns begin.** For `r = 1` this is `K = 1.3069`. So `K` is a distance: hold the ship that far away and burn off its growth.
 - *Only one side possible* (**derived** for the size, **numerical** for the loss): stop every burn `z sigma_M` before the target. The fuel is `z (lambda - 1) sigma_M` a turn and
   the chance to lose the ship in a turn 0.7 to 1.4 times the normal tail beyond `z` (`z` from 3 to 5, growths 1.1 to 4; the fuel is within 6 %, for growths from 1.5 within 2.2 %). All noise
   still to come, carried back to now, has the standard deviation `sigma_M`: that is why the same number appears again.
-- *With a smallest burn as well* (`benchmarks/station_keeping_rule.py` as one function): for `r` up to 3 and `m` up to `s` within 3.6 % of the least fuel; beyond that not tested well enough to
+- *With a smallest burn as well* (`benchmarks/station_keeping_rule.py` as one function): for `r` up to 3 and `m` up to `s` within 3.2 % of the least fuel; beyond that not good enough to
   recommend it (12 % at `2.6 s`, 37 % for `r = 6`).
 - *Flown* on a halo orbit at the Sun-Earth L2 point in the full three-body equations with sunlight (`benchmarks/station_keeping_dear_side_flight.py`; 180 days, multiplier 1423, 200 ships, 98 burns
   21 days apart, nothing tuned). Areas of 105 to 163 square metres and the velocity and burn errors from Dichmann et al. 2014; **assumed:** 6200 kg, 2 km of position error, and an area that is unknown at the burn, uniform between its limits
   and constant for one week or for three. m/s a year:
 
-| dear burn costs | area stays for | largest area assumed, burn all | mean area, burn all | mean area, cut only | shift and cut | law |
+| dear burn costs | area stays for | largest area assumed, burn all | mean area, burn all | mean area, equal places | the rule | law |
 |---:|---|---:|---:|---:|---:|---:|
 | 1 | 1 week | 1.64 | 0.52 | 0.43 | 0.43 | 0.43 |
 | 3 | 1 week | 1.64 | 1.04 | 0.86 | **0.68** | 0.67 |
 | 1 | 3 weeks | 1.64 | 0.84 | 0.70 | 0.70 | 0.67 |
-| 3 | 3 weeks | 1.66 | 1.69 | 1.41 | **1.08** | 1.05 |
+| 3 | 3 weeks | 1.66 | 1.69 | 1.40 | **1.07** | 1.05 |
 
-  Standard errors are up to 0.014, no ship was lost, the flights lie 0.6 to 4 % above the law. Taking the largest area avoids nearly all dear burns (0.3 and 3.5 % of the chances) but pays for it at every burn: it
+  Standard errors are up to 0.014, no ship was lost, the flights of the rule lie 0.4 to 4 % above the law. Taking the largest area avoids nearly all dear burns (0.3 and 3.5 % of the chances) but pays for it at every burn: it
   aims 2.6 to 4 `sigma_M` away where 0.68 is enough (numbers of the one-coordinate estimate in `station_keeping_dear_side.py`). The planning budget of 2014 was 2.43 m/s a year. The operators have since lowered their
   coefficient of the light pressure (slides of 2024, NTRS 20240004205), which goes in this direction. In practice the attitude plan of the next week is known, which lowers all columns. So this is **no statement about the fuel of the telescope**.
 - *Not tested:* the real pointing limits, orbit and attitude plan.
@@ -241,9 +264,13 @@ How far should the aim be shifted? The answer depends on the sign of the multipl
   growth of *each* turn, not of the mean one; no limit on the size of a burn; the last chance is left out. For `r < |lambda|` and normal noise dear burns do occur; with other noise they need not (counterexample below). The
   dynamic program agrees: dear burns appear in exactly those of 42 cases with `r < |lambda|`.
 - *Rule.* Burn only to the cheap side, `max(a - (1 - ln|lambda|) sigma_M, 0)`. Within 0.23 % of the best place for `|lambda|` from 1.1 to 4 (a **numerical** fit).
+  *Reason:* such a ship has a chance every second turn. For a growth near one the best place is that of the usual rule with the growth of two turns, `1.307 - 0.824 sqrt(2 ln|lambda|)`, and the fuel a turn is `C(2x)/2`; this holds within 0.4 % of the fuel
+  for `|lambda|` up to 1.8, above that the ship does better, since a burn can overshoot on purpose.
 - *Price against two equal sides:* 3 % at 1.1, 9 % at 1.3, 15 % at 1.5, **34 % at 2.19**, 44 % at 2.6, 69 % at 4. On the Gateway orbit stopping at zero costs 1 % more, so there the rule is simply: **skip every burn that points the wrong way.**
 - *Flown* in the full three-body equations (160 ships, 112 turns, errors of the shortened flight): 0.948 +- 0.008 m/s a year by the law 0.958, against 0.695 and 0.713 with both sides. No ship was lost.
   What it buys: the ship never has to turn around for a burn, or half of the thrusters may fail. Two searches found no source that says this; the sign change itself is well known.
+- *Where it applies:* all unstable near-Moon members of the Earth-Moon L2 family that were computed (periods 6.1 to 9.3 days, `station_keeping_family.py`) have multipliers from -1.5 to -3.05. The large halo orbits (from 10.8 days) have positive ones:
+  there the rule with two places applies.
 
 ## Findings
 
@@ -256,13 +283,18 @@ How far should the aim be shifted? The answer depends on the sign of the multipl
 | B.1 | The Earth-Moon L2 family (26 orbits, multiplier 1194 to -1.5, floor 0.75 to 0.08 m/s a year) follows `K * (e-folds a year) * sigma` within -0.5 % and +18 %. The noise term changes little (0.25 to 0.53 cm/s), the e-folds fall from 175 to 25. | numerical | Replaces a table by one line | Neutral |
 | C.1 | Near-Moon orbit, radio tracking with published errors: of 969 plans with three 8 h passes a turn the best and the worst differ by a factor 2.04 in fuel (0.384 to 0.782). The forecast error **at the burn** ranks them (rank correlation 1.00), the general velocity error does less well (0.71). One 8 h pass that ends at the burn needs 0.396 m/s a year with the push after the burn, continuous tracking 0.378. | numerical; three plans flown in the full equations | Practical section | Very strong |
 | C.1b | Wheel desaturation before the last pass instead of after the burn saves 6 %. A burn 26 h after perilune with a pass right before it needs 0.334 m/s a year, at apolune 0.371. More burn chances add little: the best of the plans tried with two to five chances needs 0.319. | numerical, linear model; burn at 26 h flown | Practical section | Strong |
+| D.1 | The place of the burn is `1.307 - 0.824 sqrt(ln lambda)`, both numbers from equations. Growths 1.01 to 8. | derived near one; numerical beyond, excess at most 0.07 % | Replaces the search for the best cut by one line | Neutral |
+| D.2 | A side that costs `r` times as much: places `R - d` and `R/r - d`, least fuel `R sigma_M` per e-fold. Multiplier positive. | derived near one; numerical (54 cases, 0.13 %); attacked by a second program; flown at Sun-Earth L2 | New section: unequal directions | Strong: light pressure and attitude plan enter `sigma_M` |
+| D.3 | Multiplier negative and `r >= |lambda|`: no burn to the dear side is ever needed. One-sided thrust costs 34 % on the Gateway orbit. | derived, exact for one growing coordinate; exact exchange checked; flown | New short proposition, near-Moon orbits only | Neutral |
+| D.4 | Smallest burn `m` up to `2.6 s`: burn from `t sigma_M + 0.6 m` on, at least `m`; within 2 % of the least fuel. | half of `m` derived to first order, 0.6 numerical | Extends the part on smallest impulses | Neutral |
+| D.5 | The phase is held by two numbers with one setting `N`, best a day after perilune; published schemes reproduced within 11 %, 11 to 18 % saved at nearly equal phase. | numerical, flown; places and scheme known before | Practical section | Strong |
 
 ## Search for counterexamples
 
 A second model got the statements about the dear side, the turn to wait and the smallest burn, without the scripts of this folder, and wrote its own codes to break them (own quadrature, policy iteration, linear programs on
 scenario trees, exact arithmetic for the exchange). This is a numerical attack, not a review by a person.
 
-- *Dear side, growths 1.1 to 4, `r` up to 3:* holds; worst excess of the rule 0.24 %, worst error of the law 1.4 % (`r = 2.6`, between two values of the table). At a growth of 1.01 the excess is 1.3 %.
+- *Dear side, growths 1.1 to 4, `r` up to 3* (an earlier form of the rule, a fitted cut about a shifted aim)*:* holds; worst excess of the rule 0.24 %, worst error of the law 1.4 % (`r = 2.6`, between two values of the table). At a growth of 1.01 the excess is 1.3 %.
 - *Limit of many chances:* `1.30693` and `2.04249` for `r = 1` and 3 confirmed.
 - *Wait a turn:* 7454 exchanges in exact arithmetic, no increase; 60 scenario trees with heavy tails, correlation and changing growth, no gain from dear burns. **Refuted as first written:** "for `r < |lambda|` dear burns occur" is
   false for general noise. For `lambda = -2` and noise of -1 (chance 0.8) or 4 (chance 0.2) the best rule leaves `-1/3`, costs 1 a turn and never burns to the dear side, for any `r`. Also found: with growths of 1.2 and 3 in turn and

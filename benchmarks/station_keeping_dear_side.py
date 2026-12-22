@@ -19,9 +19,8 @@ There ``W'' = 0``, so ``y W' = 1``: the least fuel per e-fold is ``R sigma_M`` w
 / r``.
 
 *Finite chances.* The best two places are searched with the stationary law of the asked
-burn on a grid. ``rule`` is the simple rule: the cut ``t`` of
-``station_keeping_one_line`` around an aim shifted by ``(R - L) / 2`` of the limit, and
-its fuel predicted by the law times ``R(r) / R(1)``.
+burn on a grid and compared with the places of ``station_keeping_rule``, ``R - d`` and
+``R / r - d``, which contain no fitted number. ``predicted`` is the fuel of its law.
 
 *One side only.* The burns stop at ``y = z sigma_M`` before the target. All noise to
 come, carried back to now, has the standard deviation ``sigma_M``; so the ship passes to
@@ -57,13 +56,13 @@ import numpy as np
 from scipy.optimize import brentq, minimize, minimize_scalar
 from scipy.special import dawsn
 from scipy.stats import norm
-from station_keeping_one_line import best_cut
-from station_keeping_rule import burn, yearly_fuel
+from station_keeping_rule import burn, places, yearly_fuel
 from station_keeping_smallest_burn import spread
 
 RATIOS = (1.0, 1.2, 1.5, 2.0, 3.0, 4.0, 6.0, 10.0, 30.0, 100.0)
 GROWTHS = (1.1, 1.5, 2.189, 2.6, 4.0)
-CHECKED = (1.0, 2.0, 3.0, 10.0)
+WIDE = (1.01, 1.03, *GROWTHS, 6.0, 8.0)
+CHECKED = (1.0, 1.5, 2.0, 3.0, 6.0, 10.0)
 CELLS = 160
 MARGINS = (3.0, 4.0, 5.0)
 
@@ -131,22 +130,19 @@ def fuel(grow: float, dear: float, cheap: float, ratio: float) -> tuple[float, f
 def finite(grow: float, ratio: float) -> dict:
     """Return the best places and what the simple rules cost for a finite growth."""
     unit = np.sqrt(grow**2 - 1)  # s in units of sigma_M
-    factor, band = best_cut(np.log(grow))
-    cut = band / unit
-    bound = limit(ratio)
-    shift = bound["shift"] / unit
+    cheap, dear = places(grow, ratio)
+    even = places(grow)[0] / unit
 
     def total(v: np.ndarray) -> float:
-        return fuel(grow, v[0], v[1], ratio)[0] if v[0] + v[1] > 0.01 else 9.0
+        return fuel(grow, v[0], v[1], ratio)[0] if v[0] + v[1] > 1e-3 else 9e9
 
     found = minimize(
         total,
-        [cut - shift, cut + shift],
+        [dear / unit, cheap / unit],
         method="Nelder-Mead",
         options={"xatol": 1e-4, "fatol": 1e-9},
     )
     least, share = fuel(grow, *found.x, ratio)
-    predicted = factor / unit * bound["fuel_per_e_fold"] / limit(1.0)["fuel_per_e_fold"]
     whole = (2 / np.pi) ** 0.5 * (1 + ratio) / 2
     return {
         "growth": grow,
@@ -156,10 +152,10 @@ def finite(grow: float, ratio: float) -> dict:
         "shift": float((found.x[1] - found.x[0]) / 2 * unit),
         "fuel_per_e_fold": float(least * unit / np.log(grow)),
         "share_of_dear_burns": share,
-        "excess_simple_rule": total([cut - shift, cut + shift]) / least - 1,
-        "excess_without_shift": total([cut, cut]) / least - 1,
+        "excess_rule": total([dear / unit, cheap / unit]) / least - 1,
+        "excess_equal_places": total([even, even]) / least - 1,
         "excess_burn_all": float(whole / least - 1),
-        "predicted_over_least": float(predicted / least),
+        "predicted_over_least": float(yearly_fuel(1 / unit, grow, 1, ratio) / least),
     }
 
 
@@ -268,18 +264,12 @@ def telescope(weeks: int, ships: int = 4000, turns: int = 184) -> dict:
     fix, burn_error = 2 / 3, 0.2 / 3
     # Independent errors of each turn, brought to the next burn, over the growth.
     sigma = grow * np.sqrt(fix**2 + burn_error**2 + area**2) / np.sqrt(grow**2 - 1)
-    factor, band = best_cut(np.log(grow))
-    shift = limit(3.0)["shift"] * sigma
     largest = push * (163 - 134) / rate
-
-    def cut(a: np.ndarray) -> np.ndarray:
-        return np.sign(a) * np.maximum(np.abs(a) - band * sigma, 0)
-
     rules = {
         "largest_area_assumed": lambda a: a - largest,
         "mean_area_burn_all": lambda a: a,
-        "mean_area_with_cut": cut,
-        "shift_and_cut": lambda a: cut(a - shift),
+        "mean_area_equal_places": lambda a: burn(a, sigma, grow),
+        "rule": lambda a: burn(a, sigma, grow, dear=3.0),
     }
     out = {
         "weeks_with_one_area": weeks,
@@ -299,8 +289,7 @@ def telescope(weeks: int, ships: int = 4000, turns: int = 184) -> dict:
             for i in range(3):
                 z = week * (z + kick * areas[i if weeks == 1 else 0])
         out[name] = float(used / turns * year)
-    more = limit(3.0)["fuel_per_e_fold"] / limit(1.0)["fuel_per_e_fold"]
-    out["law"] = float(factor * sigma * more * year)
+    out["law"] = yearly_fuel(sigma, grow, year, 3.0)
     return out
 
 
@@ -311,7 +300,7 @@ def main() -> None:
     args = parser.parse_args()
     result = {
         "limit": [limit(r) for r in RATIOS],
-        "finite": [finite(g, r) for g in GROWTHS for r in CHECKED],
+        "finite": [finite(g, r) for g in WIDE for r in CHECKED],
         "one_side": [one_side(g, z) for g in GROWTHS for z in MARGINS],
         "together": [
             row

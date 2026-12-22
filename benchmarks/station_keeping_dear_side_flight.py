@@ -14,8 +14,8 @@ it makes the velocity along the Sun line zero at a later crossing of the plane `
 
 * ``largest area``: the targeter assumes 163 square metres and all of the burn is made;
 * ``burn all``: the mean area, all of the burn;
-* ``cut``: ``|M| - t sigma_M`` with the mean area;
-* ``shift and cut``: the same about an aim shifted by the number of the table for ``r``.
+* ``equal places``: the mean area, the rule of ``station_keeping_rule`` for ``r = 1``;
+* ``rule``: the same for the price ``r`` of the burns toward the Sun.
 
 ``sigma_M`` and the growth from burn to burn come from the linear map along the orbit,
 so nothing is tuned to the flights.
@@ -50,7 +50,7 @@ STEP = 0.25 * DAY
 WEEKS = 3
 HEIGHT = 300000.0  # km, height of the halo over the plane at the Sun side
 PLACE, SPEED, FAULT = 2.0, 2 / 3, 1 / 15  # km, cm/s, cm/s
-RULES = ("largest area", "burn all", "cut", "shift and cut")
+RULES = ("largest area", "burn all", "equal places", "rule")
 SHIPS = 50
 SEEDS = (1, 2, 3, 4)
 BURNS = 104  # six years
