@@ -387,6 +387,7 @@ points `x_k` of the input law.
 - Source: [REF-SOBOL-KUCHERENKO-2009].
   - [REF-SOBOL-KUCHERENKO-2009](../references.md#ref-sobol-kucherenko-2009): I. M. Sobol' and S. Kucherenko. "Derivative Based Global Sensitivity Measures and Their Link with Global Sensitivity Indices." *Mathematics and Computers in Simulation* 79(10), 3009-3017, 2009. DOI: [10.1016/j.matcom.2009.01.023](https://doi.org/10.1016/j.matcom.2009.01.023).
 - Builds on:
+  - [EQ-AD-DUAL-001](numerics.md#eq-ad-dual-001--forward-mode-dual-number-chain-rule) Forward-mode dual-number chain rule (code `uq.sensitivity.derivative_based.dgsm` via `uq.sensitivity.derivative_based._dual_value_and_gradient`)
   - [EQ-OPT-FD-001](numerics.optimize.md#eq-opt-fd-001--central-difference-derivative) Central difference derivative (code `uq.sensitivity.derivative_based.dgsm` via `numerics.optimize.finite_differences.central_gradient`)
   - [EQ-SENS-DGSM-002](uq.sensitivity.md#eq-sens-dgsm-002--poincare-upper-bound-on-the-total-sobol-index) Poincare upper bound on the total Sobol index (code `uq.sensitivity.derivative_based.dgsm` via `uq.sensitivity.derivative_based.poincare_constant`)
 - See also:

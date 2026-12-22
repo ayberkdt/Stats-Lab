@@ -166,7 +166,7 @@
    "id": "C02",
    "record": "ADR-0479",
    "severity": "P0",
-   "status": "partial",
+   "status": "fixed",
    "title": "Same solver, variables of mixed size: 26 of 400 seeded box problems (nine decades of `q`) converged to a wrong point, 145 of 400 at thirteen",
    "tests": [
     "tests/test_assurance_convex_qp_scale.py",
@@ -175,9 +175,10 @@
     "tests/test_assurance_dense_scale.py",
     "tests/test_assurance_scalar_kernels.py",
     "tests/test_assurance_descriptive_scale.py",
-    "tests/test_assurance_autodiff_tails.py"
+    "tests/test_assurance_autodiff_tails.py",
+    "tests/test_exact_active_set.py"
    ],
-   "note": "floor open"
+   "note": "No rounding allowance; the active-set method is finished in rational arithmetic (ADR-0616)"
   },
   {
    "id": "C03",
@@ -388,19 +389,23 @@
    "id": "C16",
    "record": "ADR-0479",
    "severity": "P2",
-   "status": "open",
+   "status": "fixed",
    "title": "BFGS absolute gradient tolerance: `1e-10 * quadratic` converges at the start",
-   "tests": [],
-   "note": "Needs a scale-free first-order test; behaviour change for callers. The same test in three more optimizers is item 8 of ADR-0494"
+   "tests": [
+    "tests/test_objective_unit.py"
+   ],
+   "note": "A small objective is measured in its own unit (ADR-0615)"
   },
   {
    "id": "C17",
    "record": "ADR-0479",
    "severity": "P2",
-   "status": "open",
+   "status": "fixed",
    "title": "Nested forward `derivative` of the same variable returns 4.0 for 6.0",
-   "tests": [],
-   "note": "Perturbation tagging; design work"
+   "tests": [
+    "tests/test_nested_derivatives.py"
+   ],
+   "note": "One perturbation level per differentiation (ADR-0617)"
   },
   {
    "id": "C20",
@@ -1547,10 +1552,12 @@
    "id": "ADR-0494.8",
    "record": "ADR-0494",
    "severity": "P1",
-   "status": "open",
+   "status": "fixed",
    "title": "Four optimizers report convergence at the start when the objective is small",
-   "tests": [],
-   "note": "minimize_lbfgs, minimize_bfgs, minimize_sqp and minimize_interior_point use absolute stopping tests; an objective multiplied by 1e-12 is reported as converged at the start. A scale-free default changes every existing call and is not decided."
+   "tests": [
+    "tests/test_objective_unit.py"
+   ],
+   "note": "Thirteen routines had the fault; a small objective is measured in its own unit, by default (ADR-0615)."
   },
   {
    "id": "ADR-0494.9",
@@ -1883,16 +1890,17 @@
    "id": "ADR-0497.11",
    "record": "ADR-0497",
    "severity": "P1",
-   "status": "partial",
+   "status": "fixed",
    "title": "A difference step far below the scale of the variables",
    "tests": [
     "tests/test_assurance_guard_overflow.py",
     "tests/test_assurance_guard_range_edge.py",
     "tests/test_assurance_guard_linalg.py",
     "tests/test_assurance_guard_constrained.py",
-    "tests/test_assurance_guard_qp_overflow.py"
+    "tests/test_assurance_guard_qp_overflow.py",
+    "tests/test_objective_unit.py"
    ],
-   "note": "An infinite rounding error of the difference gradient is refused. A finite one far above the tolerance still accepts a zero difference gradient at the start; the rule belongs to the stopping tests of ADR-0494, item 8."
+   "note": "A zero difference gradient is accepted only when no larger displacement lowers the objective (ADR-0615)."
   },
   {
    "id": "ADR-0498.1",
@@ -6111,10 +6119,13 @@
    "id": "ADR-0501.45",
    "record": "ADR-0501",
    "severity": "P1",
-   "status": "open",
+   "status": "fixed",
    "title": "Cubic gain fit away from zero",
-   "tests": [],
-   "note": "cubic_gain_fit refuses twelve references moved by 2^10 as not spanning the design; it fits them at zero and at 2^5. Not repaired."
+   "tests": [
+    "tests/test_assurance_gain_fits_moved_references.py",
+    "tests/test_measurement_calibration_gain_cubic.py"
+   ],
+   "note": "Fitted and evaluated about the centre of the references; the prediction of the quadratic fit had the same loss (ADR-0618)."
   },
   {
    "id": "ADR-0501.46",

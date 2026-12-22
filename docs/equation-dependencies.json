@@ -24595,42 +24595,14 @@
         "relation": "registry_mention"
       }
     ],
-    "EQ-OPT-BOX-001": [
+    "EQ-OPT-BFGS-002": [
       {
         "certain": true,
-        "code": [
-          {
-            "symbol": "numerics.optimize.unconstrained.bfgs.minimize_bfgs",
-            "via": "numerics.optimize.unconstrained.bfgs._bfgs_core"
-          }
+        "equation": "EQ-OPT-UNIT-001",
+        "register": [
+          "formula"
         ],
-        "code_witnesses": 1,
-        "equation": "EQ-OPT-BFGS-001",
-        "relation": "uses_result"
-      },
-      {
-        "certain": true,
-        "code": [
-          {
-            "symbol": "numerics.optimize.unconstrained.bfgs.minimize_bfgs",
-            "via": "numerics.optimize.unconstrained.bfgs._bfgs_core"
-          }
-        ],
-        "code_witnesses": 1,
-        "equation": "EQ-OPT-BFGS-002",
-        "relation": "uses_result"
-      },
-      {
-        "certain": true,
-        "code": [
-          {
-            "symbol": "numerics.optimize.unconstrained.bfgs.minimize_bfgs",
-            "via": "numerics.optimize.unconstrained.bfgs._bfgs_core"
-          }
-        ],
-        "code_witnesses": 1,
-        "equation": "EQ-OPT-WOLFE-001",
-        "relation": "uses_result"
+        "relation": "registry_reference"
       }
     ],
     "EQ-OPT-BOX-002": [
@@ -27887,6 +27859,18 @@
       }
     ],
     "EQ-SENS-DGSM-001": [
+      {
+        "certain": true,
+        "code": [
+          {
+            "symbol": "uq.sensitivity.derivative_based.dgsm",
+            "via": "uq.sensitivity.derivative_based._dual_value_and_gradient"
+          }
+        ],
+        "code_witnesses": 1,
+        "equation": "EQ-AD-DUAL-001",
+        "relation": "uses_result"
+      },
       {
         "certain": true,
         "code": [

@@ -3154,6 +3154,11 @@ refusal of a graze. Only one event with a fixed-step RK4 is covered.
   added. A regularized solve is a solve of a different problem: the shifts are
   returned and the residual is computed on the original one; a regularized
   point that misses the tolerance has status `stagnation`.
+- The optimizers read their tolerances for an objective of order one. A smaller
+  one is multiplied by a power of two first, so `1e-12 f` and `f / 2` have the
+  same minimiser and iterates; results are returned in the unit of `f`
+  (ADR-0615). A constant hides that: `1 + 1e-12 f` is of order one and is
+  accepted at the start, and variables near `1e9` need a change of variables.
 - An absolute gradient tolerance can be out of reach when `|f|` is large: the
   line search may find no representable decrease, and `minimize_lbfgs` returns
   `status="stagnation"` with `converged=False`. `stop_reason="resolution"` is a

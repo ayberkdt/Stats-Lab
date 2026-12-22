@@ -80,7 +80,7 @@ re-run independently of the probe that reported it. Evidence files are the
 | ID | Finding | Severity | Reproduced | Disposition | Status |
 |---|---|---|---|---|---|
 | C01 | `solve_convex_qp` returns `converged` at `x = 0` for `min x^2/2 + q x`, `x <= 1`, `q = -2e9` | P0 | Yes | Start band without the minimiser length; row-wise acceptance | `fixed` |
-| C02 | Same solver, variables of mixed size: 26 of 400 seeded box problems (nine decades of `q`) converged to a wrong point, 145 of 400 at thirteen | P0 | Yes (found by the review of C01) | Row-wise acceptance; 3 and 12 remain, all inside the stated rounding floor | `fixed`, floor open |
+| C02 | Same solver, variables of mixed size: 26 of 400 seeded box problems (nine decades of `q`) converged to a wrong point, 145 of 400 at thirteen | P0 | Yes (found by the review of C01) | Row-wise residuals without a floor; finished in rational arithmetic (ADR-0616) | `fixed` |
 | C03 | `solve_saddle_point_minres` converged with stationarity residual 2.39 behind a `1e12` constraint row | P1 | Yes | Block residuals gate `converged`; no equilibration | `declared` |
 | C04 | `minimize_bfgs` and `minimize_nelder_mead` converge on `f(x) = x` | P1 | Yes | Relative-gradient gate; divergence bound | `fixed` |
 | C05 | `cholesky_semidefinite` and `symmetrize` absolute floors; tiny indefinite covariance accepted | P1 | Yes | Relative floors | `fixed` |
@@ -94,8 +94,8 @@ re-run independently of the probe that reported it. Evidence files are the
 | C13 | Short right-hand side truncated by `solve_lower`; 2 x 3 argument factorised by `cholesky`, `symmetric_eigen` | P3 | Yes | Refused | `fixed` |
 | C14 | `brent_root(tan, 1, 2)` reports a root at the pole | P2 | Yes | Not changed: callers pass step functions on purpose | `open` |
 | C15 | `minres_qlp` status `converged` on an inconsistent system (least-squares solution) | P2 | Yes | Status vocabulary to be decided | `open` |
-| C16 | BFGS absolute gradient tolerance: `1e-10 * quadratic` converges at the start | P2 | Yes | Needs a scale-free first-order test; behaviour change for callers. The same test in three more optimizers is item 8 of ADR-0494 | `open` |
-| C17 | Nested forward `derivative` of the same variable returns 4.0 for 6.0 | P2 | Yes | Perturbation tagging; design work | `open` |
+| C16 | BFGS absolute gradient tolerance: `1e-10 * quadratic` converges at the start | P2 | Yes | A small objective is measured in its own unit; thirteen routines had the fault (ADR-0615) | `fixed` |
+| C17 | Nested forward `derivative` of the same variable returns 4.0 for 6.0 | P2 | Yes | One perturbation level per differentiation (ADR-0617) | `fixed` |
 | C18 | `normal_cdf` relative error `1.2e-13` at `z = -30` | P2 | Yes | Argument formed with its rounding error (ADR-0494, item 1) | `fixed` |
 | C19 | `RunningMoments` returns nan or inf at `1.7e308` and `1e160` | P2 | Yes | Central sums kept in a power-of-two unit (ADR-0494, item 4) | `fixed` |
 | C20 | `logsumexp([inf, 0])` is nan, `logsumexp([-inf, nan])` is `-inf` | P3 | Yes | NaN policy to be stated | `open` |
@@ -103,7 +103,7 @@ re-run independently of the probe that reported it. Evidence files are the
 | C22 | `dot_unchecked` documented as correctly rounded; returns 0.0 where the exact value is `2^-60` | P3 | Yes | Docstring states the exact sum of rounded products (ADR-0494, item 3) | `fixed` |
 | C23 | Forward Hessian of `x**y` at `(1e-160, 1)` is `-inf`/nan (reverse is correct) | P3 | Yes | Wave C | `open` |
 | C24 | BFGS with a `1e12` additive constant and an analytic gradient stops at gradient `1.28e-3` | P2 | No: converged at the minimum in the re-run | None | `UNREPRODUCED` |
-| C25 | LSQR `condition_limit` stop reported as converged; L-BFGS and SQP false failures on rescaled objectives; interior-point error on `1e-8 f`; noise statistics of `fit_linear_model` on exactly consistent data | P1 to P2 | Yes | Re-run and recorded as items 6 to 9 of ADR-0494: the fit statistics `fixed`, the LSQR stop `declared`, the stopping tests of the optimizers `open` | see ADR-0494 |
+| C25 | LSQR `condition_limit` stop reported as converged; L-BFGS and SQP false failures on rescaled objectives; interior-point error on `1e-8 f`; noise statistics of `fit_linear_model` on exactly consistent data | P1 to P2 | Yes | Re-run and recorded as items 6 to 9 of ADR-0494: the fit statistics `fixed`, the LSQR stop `declared`, the stopping tests for a small objective `fixed` by ADR-0615, for a large one `open` | see ADR-0494 |
 
 ### Follow-up (ADR-0492)
 
@@ -516,9 +516,9 @@ not in the table. None of this is a certification claim.
 | Gate | Measured | Not met, or not measured |
 |---|---|---|
 | A, freeze and reproduce | Baseline, finding ledger, coverage map and wave plan of this document. `python tools/assurance_ledger.py --gate`: 291 findings, consistent | Nothing open in steps 1 to 4 of this document |
-| B, numerical core | The findings of the core audit (C01 to C28) and of the guard branches (ADR-0497) with their tests; the certified-reference results above | One P0 `partial` (C02, the rounding floor of the convex QP), one P1 `open` (ADR-0494, item 8: absolute stopping tests of four optimizers) and one P1 `partial` (ADR-0497, item 11: a zero difference gradient accepted at the start). The three block the ledger gate, as does the open P1 of gate C |
-| C, dynamics and scientific consumers | ADR-0481 to ADR-0496: 98 findings; ADR-0498 to ADR-0501: 143 findings; each reproduced, and all but two repaired | Declared restrictions (the open observations below). The screen of ADR-0502 could call 357 of 4,068 public functions; the others were not screened. One P1 `open` (ADR-0501, item 45: the cubic gain fit refuses references that lie away from zero); it blocks the ledger gate. No adaptive-step or stiff ODE oracle. Statistical validation and error budgets are covered in part only |
-| D, assurance expansion | Coverage, mutation and suite numbers in the table below | P0 and P1 are not all closed (gate B). The branch coverage of the whole package is below its target and was not measured on the code of ADR-0498 to ADR-0502. One mutant of the campaign survives; it is proposed as equivalent, and the programme lets one surviving mutant block the gate until a reviewer has classified it. The 302 mutants of ADR-0501 were each run against their own tests only; the campaign has not been run on a commit that holds them. Eleven mutants written for ADR-0501 are not listed: five claimed to be equivalent, two that remove a step that is redundant, and four that survive. The mutants are a list written by hand, not a generated mutation of the code base. The branches without a test carry reasons that have not been reviewed by a second person |
+| B, numerical core | The findings of the core audit (C01 to C28) and of the guard branches (ADR-0497) with their tests; the certified-reference results above | No open P0 or P1 since ADR-0615 to ADR-0617. Three P2 are open (C14, C15, ADR-0494 item 9) |
+| C, dynamics and scientific consumers | ADR-0481 to ADR-0496: 98 findings; ADR-0498 to ADR-0501: 143 findings; each reproduced, and all but one repaired | Declared restrictions (the open observations below). The screen of ADR-0502 could call 357 of 4,068 public functions; the others were not screened. One P2 `open` (ADR-0501, item 46). No adaptive-step or stiff ODE oracle. Statistical validation and error budgets are covered in part only |
+| D, assurance expansion | Coverage, mutation and suite numbers in the table below | P0 and P1 are closed since ADR-0618. The branch coverage of the whole package is below its target and was not measured on the code of ADR-0498 to ADR-0502. One mutant of the campaign survives; it is proposed as equivalent, and the programme lets one surviving mutant block the gate until a reviewer has classified it. The 302 mutants of ADR-0501 were each run against their own tests only; the campaign has not been run on a commit that holds them. Eleven mutants written for ADR-0501 are not listed: five claimed to be equivalent, two that remove a step that is redundant, and four that survive. The mutants are a list written by hand, not a generated mutation of the code base. The branches without a test carry reasons that have not been reviewed by a second person |
 | E, independent acceptance | Not run | All of it |
 
 | Quantity (gate D) | Value | Target | Command |
@@ -534,7 +534,7 @@ not in the table. None of this is a certification claim.
 | Mutants added since the campaign | 302 (ADR-0501), 35 (ADR-0510), 44 (ADR-0511 to ADR-0513), 32 (ADR-0560) and 38 (ADR-0561 to ADR-0563): each killed by the tests named for it | all killed | the same tool with `--only` or the same mutation applied to a copy of the tree, on the commit that registered each; not one run over the whole list |
 | Whole suite, Linux (Python 3.12) | 19,895 passed, 155 skipped, 68,182 subtests passed, no failure | all pass | `python -m pytest` on a copy of commit `8a5250c2` unpacked in a `python:3.12-slim` container, six shards |
 | Whole suite, Windows (Python 3.12) | 19,937 tests, 118 skipped, no failure | all pass | `python -m unittest` over the modules that `python tools/ci_test_report.py` discovers, in four processes, on commit `8a5250c2` |
-| Open P0 and P1 | 1 P0 `partial` (C02), 1 P1 `open` (ADR-0494.8), 1 P1 `open` (ADR-0501.45), 1 P1 `partial` (ADR-0497.11) | 0 | `python tools/assurance_ledger.py --gate` |
+| Open P0 and P1 | 0 (four until ADR-0615 to ADR-0618) | 0 | `python tools/assurance_ledger.py --gate` |
 
 The coverage of `numerics` and `core` quoted in ADR-0497 (98.12 per cent,
 8,126 of 8,282 branches) is the union of two runs made before the repairs
@@ -568,40 +568,19 @@ workflow.
 
 ## Open observations
 
-- **Convex QP floor (C02).** A component of `x` wrong by less than about
-  `8 eps max(||x||, ||q|| / ||H||)` is accepted. On the seeded box problems
-  with thirteen decades of `|q|` that is 12 of 400: for example a bound
-  `0.0074` missed by `4.7e-4` beside a variable of `2.6e12`. The active-set
-  steps work at the length of the whole problem; resolving such a component
-  needs a scaling of the variables, not a stricter test.
-- **Convex QP stagnation.** On the same problems 9 of 400 end in
-  `stagnation` at six decades and 47 at thirteen. They are honest refusals,
-  not wrong answers, but a separable problem has a closed form and should
-  be solved.
+- **Convex QP above 40 unknowns plus working rows (C02).** The floor of the
+  residual is gone and small problems are finished in rational arithmetic
+  (ADR-0616): 4,000 seeded problems of 3 to 20 decades converge, none wrong.
+  A larger badly scaled problem ends in `stagnation`.
 - **Saddle point without equilibration (C03).** A badly scaled constraint
   row is declared (`stagnation`), not solved. The dense
   `solve_symmetric_indefinite` equilibrates.
-- **Absolute stopping tests of four optimizers (ADR-0494, items 8 and
-  9).** `minimize_lbfgs`, `minimize_bfgs`, `minimize_sqp` and
-  `minimize_interior_point` compare the gradient or the first-order
-  residual with an absolute tolerance. Rosenbrock's function multiplied by
-  `1e-12` is reported as converged at the start, at distance `2.2` from
-  the minimiser; multiplied by `1e8` and `1e12` it makes `minimize_sqp`
-  and, once, `minimize_bfgs` report a failure at a correct point. The
-  first is a wrong convergence report of severity P1 and counts against
-  the release rule. A scale-free default changes every existing call and
-  is a decision of its own.
-- **A zero difference gradient accepted at the start (ADR-0497, item
-  11).** `minimize_bfgs` with a difference gradient accepts
-  `||g|| <= r`, where `r` is the rounding error of that gradient. When the
-  difference step is far below the scale of the variables the objective
-  does not change over it, the gradient is zero and the start is returned
-  with `converged=True`: `(x - 1)^2` from zero with `typical_scale=1e-12`
-  ends at zero with `r = 36.7`. The message gives the resolution; the flag
-  does not. An infinite `r` is now refused. This is a wrong convergence
-  report of severity P1 and counts against the release rule; it belongs to
-  the decision on the stopping tests in the item above, because a start at
-  an optimum with a large objective value is accepted by the same rule.
+- **Objectives of large size and variables of large size (ADR-0494, item
+  9).** Rosenbrock's function multiplied by `1e8` or `1e12` makes
+  `minimize_sqp` and, once, `minimize_bfgs` report a failure at a correct
+  point. A small objective is now measured in its own unit (ADR-0615), which
+  does not cover variables near `1e9` or a small objective on a large
+  constant.
 - **Overflow inside the matrix-free iteration (ADR-0497, item 7).**
   `minimize_interior_point_sparse(..., route="matrix_free")` reports a
   preconditioned right-hand side that overflows as `"nonfinite"`. A
