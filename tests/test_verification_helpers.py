@@ -22,6 +22,7 @@ from __future__ import annotations
 import dataclasses
 import importlib.util
 import json
+import mmap
 import os
 import platform
 import statistics
@@ -701,16 +702,21 @@ class RssTests(unittest.TestCase):
         "RSS reader implemented for Windows and Linux",
     )
     def test_rss_grows_when_a_known_allocation_is_held(self) -> None:
-        """Holding 64 MiB of touched pages raises RSS by at least half of it."""
+        """Holding 64 MiB of touched pages raises RSS by at least half of it.
+
+        The pages come from an anonymous mapping: ``malloc`` may serve a large
+        request from memory that an earlier test freed and that is still
+        resident, and RSS then does not grow at all.
+        """
         size = 64 * 1024 * 1024
         before = rss_snapshot().current_bytes
-        held = bytearray(size)
-        for offset in range(0, size, 4096):
-            held[offset] = 1
-        during = rss_snapshot().current_bytes
+        with mmap.mmap(-1, size) as held:
+            for offset in range(0, size, 4096):
+                held[offset] = 1
+            during = rss_snapshot().current_bytes
+            self.assertEqual(held[0], 1)
         assert before is not None and during is not None
         self.assertGreater(during - before, size // 2)
-        self.assertEqual(held[0], 1)
 
     def test_linux_reader_parses_proc_status(self) -> None:
         """``/proc/self/status`` text gives bytes from kibibytes (any platform)."""
@@ -803,13 +809,17 @@ class MeasureResourcesTests(unittest.TestCase):
         "RSS reader implemented for Windows and Linux",
     )
     def test_record_shows_rss_growth_of_a_held_allocation(self) -> None:
-        """A callable that keeps 48 MiB alive raises ``rss_after`` over before."""
-        held: list[bytearray] = []
+        """A callable that keeps 48 MiB alive raises ``rss_after`` over before.
+
+        The pages come from an anonymous mapping, as in ``RssTests``.
+        """
+        held: list[mmap.mmap] = []
         size = 48 * 1024 * 1024
 
         def work() -> int:
             if not held:
-                block = bytearray(size)
+                block = mmap.mmap(-1, size)
+                self.addCleanup(block.close)
                 for offset in range(0, size, 4096):
                     block[offset] = 1
                 held.append(block)

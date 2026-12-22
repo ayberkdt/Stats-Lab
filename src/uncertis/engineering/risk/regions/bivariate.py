@@ -1173,7 +1173,7 @@ def region_specific_risk(
         ValueError: If an input is invalid.
 
     References:
-        [EQ-MEAS-CONF-051], [REF-JCGM-106-2012, Section 9.4].
+        [EQ-MEAS-CONF-051], [REF-JCGM-106-2012, Sections 7.1.1 and 9.3.2, Eq. (4)].
 
     """
     y = _pair(reading, "reading")
@@ -1548,7 +1548,7 @@ def guard_banded_region(
             above it).
 
     References:
-        [EQ-MEAS-CONF-053], [REF-JCGM-106-2012, Section 9.5].
+        [EQ-MEAS-CONF-053], [REF-JCGM-106-2012, Sections 8.3.1-8.3.2].
 
     """
     if not 0.0 < target < 1.0:

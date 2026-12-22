@@ -51,6 +51,7 @@ Documentation = "https://github.com/ayberkdt/Stats-Lab/tree/main/docs"
 [project.optional-dependencies]
 visualization = ["matplotlib>=3.8"]
 numerics = ["numpy>=1.26"]
+compare = ["numpy>=1.26", "scipy>=1.11"]
 dev = ["pytest>=8.0", "ruff>=0.6,<0.17", "mypy>=1.11,<3", "mpmath>=1.3"]
 
 [tool.setuptools.packages.find]
@@ -67,6 +68,7 @@ testpaths = ["tests"]
 roots = ["src"]
 sidecars = [".science/uncertis-pilot/contracts/*.method.json"]
 claims = [".science/uncertis-pilot/claims/*.claims.json"]
+references = [".science/uncertis-pilot/references.json"]
 notes = ".science/uncertis-pilot/notes"
 catalog = ".science/uncertis-pilot/catalog.json"
 evidence = ".science/uncertis-pilot/evidence"

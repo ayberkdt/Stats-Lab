@@ -91,8 +91,14 @@ class _ReliabilityStages(_StudyBase):
         failure: Literal["above", "below"] = "below",
         methods: Sequence[str] = ("form", "sorm", "is", "subset", "mc"),
         monte_carlo_samples: int = 10_000,
+        start: Sequence[float] | None = None,
     ) -> MethodComparison:
         """Compare reliability methods on one QoI threshold.
+
+        A FORM search that fails (its gradient vanishes, for example at a
+        kink of a series system) costs only the rows that need its design
+        point: they are listed in the result's ``failures`` and in a warning
+        of the report, and the sampling methods still run.
 
         Args:
             quantity: QoI name.
@@ -100,9 +106,15 @@ class _ReliabilityStages(_StudyBase):
             failure: ``"below"`` or ``"above"``.
             methods: Method subset.
             monte_carlo_samples: Crude Monte Carlo sample size.
+            start: Standard-normal starting point of the FORM search (default
+                the origin).
 
         Returns:
             Method comparison (also stored with the FORM design point).
+
+        Raises:
+            ValueError: If a method name is unknown or every requested method
+                failed.
 
         Equation:
             [EQ-REL-PF-001].
@@ -125,10 +137,16 @@ class _ReliabilityStages(_StudyBase):
             comparison = compare_reliability_methods(
                 state,
                 methods=methods,
+                start=start,
                 monte_carlo_samples=monte_carlo_samples,
                 seed=stream,
             )
-            check = form_hlrf(state) if uses_form else None
+            check = None
+            if uses_form:
+                try:
+                    check = form_hlrf(state, start=start)
+                except ValueError:  # the reason is in comparison.failures
+                    check = None
         summary: dict[str, float | str] = {
             "quantity": quantity,
             "threshold": threshold,
@@ -136,6 +154,15 @@ class _ReliabilityStages(_StudyBase):
         }
         for row in comparison.rows:
             summary[f"pf[{row.method}]"] = row.probability
+        if comparison.failures:
+            failed = ", ".join(label for label, _ in comparison.failures)
+            summary["failed methods"] = failed
+            self._warn(
+                f"{failed} for {quantity} gave no result "
+                f"({comparison.failures[0][1]}); a start point away from the "
+                "origin (start=...) or design_points can resolve a failed FORM "
+                "search"
+            )
         if check is not None:
             summary["FORM converged"] = _converged_text(check)
             if not check.converged:
@@ -363,6 +390,7 @@ class _ReliabilityStages(_StudyBase):
         threshold: float,
         *,
         failure: Literal["above", "below"] = "below",
+        start: Sequence[float] | None = None,
     ) -> FORMResult:
         """Run FORM alone and record design point and importance factors.
 
@@ -370,9 +398,15 @@ class _ReliabilityStages(_StudyBase):
             quantity: QoI name.
             threshold: Failure threshold.
             failure: ``"below"`` or ``"above"``.
+            start: Standard-normal starting point of the HL-RF search (default
+                the origin); needed when the limit-state gradient vanishes at
+                the origin.
 
         Returns:
             FORM result.
+
+        Raises:
+            ValueError: If the gradient vanishes on the search path.
 
         Equation:
             [EQ-REL-FORM-001].
@@ -382,7 +416,9 @@ class _ReliabilityStages(_StudyBase):
 
         """
         stream = self.stream("form")
-        result = form_hlrf(self.limit_state(quantity, threshold, failure=failure))
+        result = form_hlrf(
+            self.limit_state(quantity, threshold, failure=failure), start=start
+        )
         summary: dict[str, float | str] = {
             "beta": result.beta,
             "pf": result.probability,

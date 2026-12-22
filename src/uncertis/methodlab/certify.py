@@ -387,8 +387,8 @@ def check_variance(
         ValueError: If the claimed variance is not positive.
 
     References:
-        [REF-CASELLA-BERGER-2002, Exercise 5.8], [EQ-MLAB-MCSE-002],
-        [EQ-MLAB-VERDICT-001].
+        [REF-CASELLA-BERGER-2002, Sections 5.2 and 7.3.1, Definition 7.3.1],
+        [EQ-MLAB-MCSE-002], [EQ-MLAB-VERDICT-001].
 
     """
     claimed = require_finite_real(claimed_variance, name="claimed_variance")

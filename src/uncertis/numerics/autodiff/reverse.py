@@ -1421,7 +1421,7 @@ def _rule_lgamma(x: ReverseVariable) -> ReverseVariable:
 
     References:
         [EQ-AD-REVERSE-001], [EQ-NUM-DIGAMMA-001],
-        [REF-NIST-DLMF-GAMMA, Section 5.15].
+        [REF-NIST-DLMF-GAMMA, DLMF 5.2.2].
 
     """
     return x._unary(_lgamma(x.value), _digamma(x.value))

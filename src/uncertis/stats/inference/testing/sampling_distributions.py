@@ -386,7 +386,8 @@ def student_t_two_sided_p(value: float, degrees_of_freedom: float) -> float:
         [EQ-DIST-T-001], [EQ-NUM-BETA-001].
 
     References:
-        [REF-NIST-DLMF-BETA, Section 8.17], [REF-CASELLA-BERGER-2002, Chapter 5].
+        [REF-NIST-DLMF-BETA, Section 8.17], [REF-CASELLA-BERGER-2002, Section 8.3,
+        Example 8.3.28, p. 398].
 
     """
     t = require_finite_real(value, name="value")

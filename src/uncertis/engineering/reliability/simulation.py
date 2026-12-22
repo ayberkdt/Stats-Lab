@@ -31,6 +31,7 @@ from uncertis.engineering.reliability.adaptive import (
 from uncertis.engineering.reliability.model_based import (
     FORMResult,
     ModelLimitState,
+    _VanishedGradientError,
     form_hlrf,
     generalized_reliability_index,
     sorm,
@@ -47,6 +48,12 @@ from uncertis.uq.monte_carlo import (
 METHODS = ("form", "sorm", "is", "subset", "mc")
 OPTIONAL_METHODS = ("ce", "line", "acs", "hmc-ss")
 AVAILABLE_METHODS = METHODS + OPTIONAL_METHODS
+_FORM_BASED_LABELS = {
+    "form": ("FORM",),
+    "sorm": ("SORM-Breitung", "SORM-HR"),
+    "is": ("IS",),
+    "line": ("Line",),
+}
 
 
 @_source(
@@ -1340,6 +1347,9 @@ class MethodComparison:
     Args:
         limit_state: Label of the analyzed limit state.
         rows: One row per method in evaluation order.
+        failures: ``(method, reason)`` for every requested row that could not
+            be computed, in the same labels as ``rows``. Empty when every
+            method produced a number.
 
     References:
         [REF-MELCHERS-BECK-2018, Chapters 5 and 6].
@@ -1348,6 +1358,7 @@ class MethodComparison:
 
     limit_state: str
     rows: tuple[MethodComparisonRow, ...]
+    failures: tuple[tuple[str, str], ...] = ()
 
     @_source("REF-MELCHERS-BECK-2018", where="Chapter 6", relation="background")
     def row(self, method: str) -> MethodComparisonRow:
@@ -1360,7 +1371,8 @@ class MethodComparison:
             Matching row.
 
         Raises:
-            KeyError: If the method is not in the comparison.
+            KeyError: If the method is not in the comparison; the message
+                gives the reason when the method was run and failed.
 
         References:
             [REF-MELCHERS-BECK-2018, Chapter 6]. No equation is evaluated.
@@ -1369,6 +1381,9 @@ class MethodComparison:
         for item in self.rows:
             if item.method == method:
                 return item
+        for label, reason in self.failures:
+            if label == method:
+                raise KeyError(f"method {method!r} failed: {reason}")
         raise KeyError(f"method {method!r} is not in the comparison")
 
     @_source("REF-MELCHERS-BECK-2018", where="Chapter 6", relation="background")
@@ -1430,6 +1445,7 @@ def compare_reliability_methods(
     limit_state: ModelLimitState,
     *,
     methods: Sequence[str] = METHODS,
+    start: Sequence[float] | None = None,
     monte_carlo_samples: int = 10_000,
     importance_samples: int = 2_000,
     subset_samples: int = 1_000,
@@ -1450,6 +1466,16 @@ def compare_reliability_methods(
     ``AVAILABLE_METHODS`` but not in the default ``METHODS``, so default
     comparisons are unchanged.
 
+    A FORM search that fails does not discard the methods that need no design
+    point. When the gradient vanishes on the search path (typically at the
+    origin, on a symmetric kink of a series system), the rows of FORM, SORM,
+    importance sampling and line sampling are listed in ``failures`` with the
+    reason, and subset simulation, crude Monte Carlo and cross-entropy
+    importance sampling still run. SORM is listed there too when the search
+    ends without convergence. The search is not restarted from another point
+    on its own, because the point it then finds can be one of several design
+    points; pass ``start`` or use :func:`find_design_points` for that choice.
+
     Args:
         limit_state: Model limit state.
         methods: Subset of ``AVAILABLE_METHODS`` = ``("form", "sorm", "is",
@@ -1457,6 +1483,8 @@ def compare_reliability_methods(
             ``METHODS`` (the first five). SORM rows are omitted when the
             FORM index is not positive, because the curvature corrections are
             undefined there.
+        start: Standard-normal starting point of the FORM search (default the
+            origin), see :func:`form_hlrf`.
         monte_carlo_samples: Crude Monte Carlo sample size.
         importance_samples: Design-point importance-sampling sample size.
         subset_samples: Subset-simulation samples per level (also used by
@@ -1468,12 +1496,12 @@ def compare_reliability_methods(
 
     Returns:
         Comparison with method, probability, equivalent beta, evaluations, and
-        c.o.v. per row.
+        c.o.v. per row, and the methods that failed with their reasons.
 
     Raises:
         TypeError: If ``limit_state`` has the wrong type.
-        ValueError: If a method name is unknown or a method's own validation
-            fails (for example a non-converged FORM for SORM).
+        ValueError: If a method name is unknown, an option is invalid, or
+            every requested method failed (the message is the first reason).
 
     Equation:
         [EQ-REL-BETA-001], [EQ-REL-FORM-002], [EQ-REL-SORM-002],
@@ -1496,9 +1524,18 @@ def compare_reliability_methods(
         raise ValueError(f"unknown reliability methods: {unknown}")
     stream = resolve_stream(seed)
     rows: list[MethodComparisonRow] = []
+    failures: list[tuple[str, str]] = []
     form_result: FORMResult | None = None
-    if {"form", "sorm", "is", "line"} & set(requested):
-        form_result = form_hlrf(state)
+    if set(_FORM_BASED_LABELS) & set(requested):
+        try:
+            form_result = form_hlrf(state, start=start)
+        except _VanishedGradientError as error:
+            failures.extend(
+                (label, str(error))
+                for method, labels in _FORM_BASED_LABELS.items()
+                if method in requested
+                for label in labels
+            )
     if "form" in requested and form_result is not None:
         rows.append(
             MethodComparisonRow(
@@ -1509,7 +1546,10 @@ def compare_reliability_methods(
                 None,
             )
         )
-    if "sorm" in requested and form_result is not None and form_result.beta > 0.0:
+    if "sorm" in requested and form_result is not None and not form_result.converged:
+        reason = f"SORM requires a converged FORM design point: {form_result.message}"
+        failures.extend((label, reason) for label in _FORM_BASED_LABELS["sorm"])
+    elif "sorm" in requested and form_result is not None and form_result.beta > 0.0:
         # SORM corrections are undefined for beta <= 0 (median input fails);
         # the comparison then omits the SORM rows instead of failing outright.
         second = sorm(state, form_result=form_result)
@@ -1617,4 +1657,6 @@ def compare_reliability_methods(
                     chained.coefficient_of_variation,
                 )
             )
-    return MethodComparison(state.label, tuple(rows))
+    if failures and not rows:
+        raise ValueError(failures[0][1])
+    return MethodComparison(state.label, tuple(rows), tuple(failures))

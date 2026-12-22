@@ -251,7 +251,7 @@ denominator.
 - Domain: the variance in [EQ-STAT-002].
 - Meaning: non-negative spread in the original measurement units.
 - Code: `stats.descriptive.descriptive.standard_deviation`.
-- Source: [REF-NIST-EDA, Section 1.3.5.2].
+- Source: [REF-NIST-EDA, Section 1.3.5.6].
   - [REF-NIST-EDA](../references.md#ref-nist-eda): NIST/SEMATECH. *e-Handbook of Statistical Methods*, Section 1.3, "Exploratory Data Analysis." National Institute of Standards and Technology. [https://www.itl.nist.gov/div898/handbook/eda/section3/eda3.htm](https://www.itl.nist.gov/div898/handbook/eda/section3/eda3.htm).
 - Builds on:
   - [EQ-STAT-002](stats.descriptive.md#eq-stat-002--variance-with-degrees-of-freedom-offset) Variance with degrees-of-freedom offset (register Domain)

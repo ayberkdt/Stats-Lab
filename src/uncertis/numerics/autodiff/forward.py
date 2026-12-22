@@ -1495,7 +1495,7 @@ def _lgamma(x: float | Dual) -> float | Dual:
     """Return ``log |Gamma(x)|``; derivative ``digamma(x)`` (needs ``x > 0``).
 
     References:
-        [EQ-AD-DUAL-001], [EQ-NUM-DIGAMMA-001], [REF-NIST-DLMF-GAMMA, Section 5.15].
+        [EQ-AD-DUAL-001], [EQ-NUM-DIGAMMA-001], [REF-NIST-DLMF-GAMMA, DLMF 5.2.2].
 
     """
     if isinstance(x, Dual):

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import ast
 import json
 import sys
 from pathlib import Path
@@ -276,3 +277,25 @@ def test_registered_oracles_have_the_keys_that_the_recorder_accepts() -> None:
         if set(record["oracle"]) - allowed
     ]
     assert extra == []
+
+
+def test_stored_digests_do_not_depend_on_the_python_version() -> None:
+    """The text is that of ``ast.dump`` on Python 3.12, empty lists included."""
+    tree = ast.parse("def f(a, b=None):\n    return g(a)")
+    assert rq.canonical_dump(tree.body[0]) == (
+        "FunctionDef(name='f', args=arguments(posonlyargs=[], args=[arg(arg='a'), "
+        "arg(arg='b')], kwonlyargs=[], kw_defaults=[], defaults=[Constant(value=None)]"
+        "), body=[Return(value=Call(func=Name(id='g', ctx=Load()), args=[Name(id='a', "
+        "ctx=Load())], keywords=[]))], decorator_list=[], type_params=[])"
+    )
+
+
+def test_a_recorded_stamp_matches_the_unchanged_source() -> None:
+    """A stamp made on Python 3.12 is recognised by the running version."""
+    register = rq.Register.read(rq.worktree_reader())
+    prints = rq.fingerprint(
+        "uncertis.package_stability", register, rq.worktree_reader()
+    )
+    stored = rq.load_stamps()["stamps"]["uncertis.package_stability"]
+    assert prints is not None
+    assert {key: stored[key] for key in prints} == prints

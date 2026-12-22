@@ -4,6 +4,9 @@ from __future__ import annotations
 
 import math
 import unittest
+from collections.abc import Mapping
+from dataclasses import replace
+from unittest import mock
 
 from uncertis.engineering.reliability import (
     ModelLimitState,
@@ -19,6 +22,7 @@ from uncertis.engineering.reliability import (
     principal_curvatures,
     second_order_probabilities,
     series_system_bounds,
+    simulation,
     sorm,
     subset_simulation,
     system_failure_probability,
@@ -32,6 +36,7 @@ from uncertis.uq.modeling import (
     gauss_hermite,
     standard_normal_cdf,
 )
+from uncertis.workflow import UQStudy
 
 Y = (QuantityOfInterest("y", "response"),)
 
@@ -627,3 +632,137 @@ class ComparisonRobustnessTests(unittest.TestCase):
         self.assertIn("FORM", methods)
         self.assertNotIn("SORM-Breitung", methods)
         self.assertAlmostEqual(comparison.row("FORM").probability, 0.8413447, places=5)
+
+
+def _four_branch_model() -> ProbabilisticModel:
+    """Four-branch series system of Echard et al. (2011) with ``k = 6``.
+
+    Its limit state has a symmetric kink at the origin, where the central
+    difference gradient is exactly zero.
+    """
+
+    def margin(p: Mapping[str, float]) -> dict[str, float]:
+        """Return the smallest of the four branch margins."""
+        a, b = p["u1"], p["u2"]
+        curved = 3.0 + 0.1 * (a - b) ** 2
+        total = (a + b) / math.sqrt(2.0)
+        flat = 6.0 / math.sqrt(2.0)
+        return {"y": min(curved - total, curved + total, a - b + flat, b - a + flat)}
+
+    return ProbabilisticModel(
+        JointInput.independent(
+            RandomInput("u1", Normal(0.0, 1.0)), RandomInput("u2", Normal(0.0, 1.0))
+        ),
+        margin,
+        Y,
+    )
+
+
+class FailedDesignPointSearchTests(unittest.TestCase):
+    """A failed FORM search costs only the rows that need its design point."""
+
+    #: One-dimensional quadrature in rotated coordinates (docs/benchmarks.md).
+    REFERENCE = 4.457e-3
+    FORM_BASED = ("FORM", "SORM-Breitung", "SORM-HR", "IS")
+
+    def setUp(self) -> None:
+        """Build the limit state whose gradient vanishes at the origin."""
+        self.state = ModelLimitState(_four_branch_model(), "y", 0.0, failure="below")
+
+    def test_sampling_rows_survive_a_vanished_gradient(self) -> None:
+        """Subset simulation and Monte Carlo still estimate the probability."""
+        comparison = compare_reliability_methods(
+            self.state, monte_carlo_samples=20_000, seed=3
+        )
+        self.assertEqual([row.method for row in comparison.rows], ["Subset", "MC"])
+        for row in comparison.rows:
+            with self.subTest(method=row.method):
+                assert row.coefficient_of_variation is not None
+                error = abs(row.probability / self.REFERENCE - 1.0)
+                self.assertLess(error, 4.0 * row.coefficient_of_variation)
+
+    def test_failures_name_every_lost_row_with_its_reason(self) -> None:
+        """Each missing row is listed once, and ``row`` repeats the reason."""
+        comparison = compare_reliability_methods(
+            self.state, monte_carlo_samples=1000, subset_samples=500, seed=3
+        )
+        self.assertEqual(
+            tuple(label for label, _ in comparison.failures), self.FORM_BASED
+        )
+        for label, reason in comparison.failures:
+            with self.subTest(method=label):
+                self.assertIn("gradient vanished", reason)
+                with self.assertRaisesRegex(KeyError, "gradient vanished"):
+                    comparison.row(label)
+        with self.assertRaisesRegex(KeyError, "not in the comparison"):
+            comparison.row("Line")
+
+    def test_only_requested_rows_are_reported_as_failed(self) -> None:
+        """A method that was not asked for is neither a row nor a failure."""
+        comparison = compare_reliability_methods(
+            self.state, methods=("line", "mc"), monte_carlo_samples=1000, seed=3
+        )
+        self.assertEqual([label for label, _ in comparison.failures], ["Line"])
+
+    def test_start_point_restores_the_form_based_rows(self) -> None:
+        """From a point off the kink the search finds a design point at 3."""
+        comparison = compare_reliability_methods(
+            self.state,
+            start=(0.5, 0.5),
+            monte_carlo_samples=1000,
+            subset_samples=500,
+            seed=3,
+        )
+        self.assertEqual(comparison.failures, ())
+        self.assertAlmostEqual(comparison.row("FORM").beta, 3.0, places=6)
+
+    def test_error_is_raised_when_no_method_is_left(self) -> None:
+        """Without a surviving row the first reason is raised, as before."""
+        for methods in (("form",), ("sorm", "is")):
+            with (
+                self.subTest(methods=methods),
+                self.assertRaisesRegex(ValueError, "gradient vanished"),
+            ):
+                compare_reliability_methods(self.state, methods=methods)
+
+    def test_invalid_arguments_are_not_reported_as_failures(self) -> None:
+        """A start of the wrong length is a caller error and still raises."""
+        with self.assertRaisesRegex(ValueError, "start length"):
+            compare_reliability_methods(self.state, start=(0.5,))
+
+    def test_unconverged_form_drops_only_the_sorm_rows(self) -> None:
+        """SORM needs a converged design point; the other rows are kept."""
+        unconverged = replace(
+            form_hlrf(self.state, start=(0.5, 0.5)), converged=False, message="stopped"
+        )
+        with mock.patch.object(simulation, "form_hlrf", return_value=unconverged):
+            comparison = compare_reliability_methods(
+                self.state, methods=("form", "sorm", "mc"), monte_carlo_samples=1000
+            )
+        self.assertEqual([row.method for row in comparison.rows], ["FORM", "MC"])
+        self.assertEqual(
+            comparison.failures,
+            tuple(
+                (label, "SORM requires a converged FORM design point: stopped")
+                for label in ("SORM-Breitung", "SORM-HR")
+            ),
+        )
+
+    def test_study_warns_and_reports_the_failed_methods(self) -> None:
+        """``UQStudy.reliability`` keeps the rows and names what is missing."""
+        study = UQStudy(_four_branch_model(), seed=1)
+        with self.assertWarnsRegex(UserWarning, "FORM, SORM-Breitung, SORM-HR, IS"):
+            comparison = study.reliability("y", 0.0, monte_carlo_samples=2000)
+        self.assertEqual([row.method for row in comparison.rows], ["Subset", "MC"])
+        self.assertIn(
+            "| failed methods | FORM, SORM-Breitung, SORM-HR, IS |", study.report()
+        )
+
+    def test_study_passes_the_start_point_on(self) -> None:
+        """``start`` reaches the search of both FORM stages of the study."""
+        study = UQStudy(_four_branch_model(), seed=1)
+        self.assertAlmostEqual(
+            study.form("y", 0.0, start=(0.5, 0.5)).beta, 3.0, places=6
+        )
+        comparison = study.reliability("y", 0.0, methods=("form",), start=(-0.5, -0.5))
+        self.assertAlmostEqual(comparison.row("FORM").beta, 3.0, places=6)

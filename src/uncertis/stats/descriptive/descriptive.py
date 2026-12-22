@@ -314,7 +314,8 @@ def standard_deviation(values: Iterable[float], *, ddof: int = 0) -> float:
         [EQ-STAT-003].
 
     References:
-        [REF-NIST-EDA, Section 1.3.5.2], [REF-CHAN-GOLUB-LEVEQUE-1983].
+        [REF-NIST-EDA, Section 1.3.5.6, Measures of Scale, item 2],
+        [REF-CHAN-GOLUB-LEVEQUE-1983].
 
     """
     sample = coerce_finite_sample(values)
@@ -542,7 +543,8 @@ def pearson_correlation(x_values: Iterable[float], y_values: Iterable[float]) ->
         [EQ-STAT-007].
 
     References:
-        [REF-NIST-EDA, Section 1.3.5.12], [REF-CHAN-GOLUB-LEVEQUE-1983].
+        [REF-NIST-EDA, Section 1.3.3.16, Linear Correlation Plot; Handbook Glossary,
+        correlation], [REF-CHAN-GOLUB-LEVEQUE-1983].
 
     """
     x_sample, y_sample = _paired_samples(x_values, y_values)

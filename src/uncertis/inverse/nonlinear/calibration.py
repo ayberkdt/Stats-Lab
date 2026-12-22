@@ -581,7 +581,7 @@ def fisher_identifiability(
 
     References:
         [REF-SEBER-WILD-2003, Section 3.4], [REF-TARANTOLA-2005, Chapter 3],
-        [REF-GOLUB-VANLOAN-2013, Section 8.5].
+        [REF-GOLUB-VANLOAN-2013, Section 2.4, pp. 76-80].
 
     """
     rows = tuple(as_vector(row, name="jacobian row") for row in jacobian)

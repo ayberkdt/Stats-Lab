@@ -148,7 +148,8 @@ def bures_distance(
         [EQ-OT-GAUSS-001].
 
     References:
-        [REF-PEYRE-CUTURI-2019, Remark 2.31], [REF-DOWSON-LANDAU-1982].
+        [REF-PEYRE-CUTURI-2019, Section 2.6, Eq. (2.42), p. 34, arXiv v4; Remark 2.31],
+        [REF-DOWSON-LANDAU-1982].
 
     """
     s0 = _symmetric(covariance0, name="covariance0")
@@ -205,7 +206,8 @@ def gaussian_wasserstein(
 
     References:
         [REF-DOWSON-LANDAU-1982], [REF-OLKIN-PUKELSHEIM-1982],
-        [REF-PEYRE-CUTURI-2019, Remark 2.31].
+        [REF-PEYRE-CUTURI-2019, Section 2.6, Eqs. (2.41)-(2.42), p. 34, arXiv v4; Remark
+        2.31].
 
     """
     m0 = as_vector(mean0, name="mean0")
@@ -252,7 +254,8 @@ def normal_wasserstein(mu0: float, sigma0: float, mu1: float, sigma1: float) -> 
         [EQ-OT-GAUSS-001].
 
     References:
-        [REF-PEYRE-CUTURI-2019, Remark 2.31].
+        [REF-PEYRE-CUTURI-2019, Section 2.6, Eqs. (2.41)-(2.42), p. 34, arXiv v4; Remark
+        2.31].
 
     """
     m0 = require_finite_real(mu0, name="mu0")
@@ -322,8 +325,8 @@ def quantile_wasserstein(
         [EQ-OT-W1D-001], [EQ-VAL-QUAD-DE-001].
 
     References:
-        [REF-PEYRE-CUTURI-2019, Remark 2.30], [REF-VILLANI-2009, Chapter 6],
-        [REF-TAKAHASI-MORI-1974].
+        [REF-PEYRE-CUTURI-2019, Section 2.6, Eq. (2.36), arXiv v4; Remark 2.30],
+        [REF-VILLANI-2009, Chapter 6], [REF-TAKAHASI-MORI-1974].
 
     """
     exponent = require_finite_real(p, name="p")

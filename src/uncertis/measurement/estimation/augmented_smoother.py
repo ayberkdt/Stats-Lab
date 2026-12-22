@@ -774,8 +774,8 @@ def non_additive_kalman_filter(
         [EQ-MEAS-FUS-061].
 
     References:
-        [EQ-MEAS-FUS-061], [REF-SARKKA-2012-BOOKLET, Algorithm 3.16 and
-        Algorithm 3.28].
+        [EQ-MEAS-FUS-061], [REF-SARKKA-2012-BOOKLET, Section 3.3.2, Algorithm 3.22;
+        Algorithm 3.16 and Algorithm 3.28].
 
     """
     model = _validate(
@@ -855,8 +855,8 @@ def non_additive_rts_smoother(
         [EQ-MEAS-FUS-061].
 
     References:
-        [EQ-MEAS-FUS-061], [REF-SARKKA-2012-BOOKLET, Algorithm 4.4 and
-        Algorithm 4.9].
+        [EQ-MEAS-FUS-061], [REF-SARKKA-2012-BOOKLET, Section 3.3.2, Algorithm 3.22;
+        Section 4.3.1, Algorithm 4.6; Algorithm 4.4 and Algorithm 4.9].
 
     """
     model = _validate(

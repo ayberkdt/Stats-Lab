@@ -55,7 +55,7 @@ No number in the rule is fitted; the one fit is in the fuel.
 
 - **1.307** is `sqrt(2) y` with `y` the root of `2 y D(y) = 1`, `D` Dawson's integral: the distance, in units of `sigma_M`, at which the growth of the deviation costs least to hold.
 - **0.824** is `-zeta(1/2) / sqrt(pi)`. Between two chances the ship passes the place of the burn unseen; the mean overshoot of a walk with normal steps is `0.5826` steps, `0.5826 = -zeta(1/2) / sqrt(2 pi)`, and a step is
-  `sqrt(2 ln lambda) sigma_M` for a growth near one. The constant is **known** (Chernoff; Siegmund and Yuh; Broadie, Glasserman and Kou 1997 use it to correct barrier options that are watched at discrete times). The same shift of a *reflecting* edge in singular control is **known** too: Lai, Yao and AitSahlia (2007, Section 5, read) correct the edge of a monotone follower with it and trace the link between control and stopping to Bather and Chernoff (1967), "Sequential decisions in the control of a spaceship". They treat a Brownian motion and a finite time. An earlier version of this log called the use here not found elsewhere; what was not found is the case of an unstable motion with a long-run mean cost, and the use for station keeping.
+  `sqrt(2 ln lambda) sigma_M` for a growth near one. The constant is **known** (Chernoff; Siegmund and Yuh; Broadie, Glasserman and Kou 1997 use it to correct barrier options that are watched at discrete times). The same shift of a *reflecting* edge in singular control is **known** too: Lai, Yao and AitSahlia (2007, Section 5, read) correct the edge of a monotone follower with it and trace the link between control and stopping to Bather and Chernoff (1967), "Sequential decisions in the control of a spaceship" [REF-BATHER-CHERNOFF-1967]. They treat a Brownian motion and a finite time. An earlier version of this log called the use here not found elsewhere; what was not found is the case of an unstable motion with a long-run mean cost, and the use for station keeping.
 - **1/4**, the first correction of the fuel, `C = 1.307 x (1 + x/4 + ...)`, is exact. The numbers 0.2586 and 0.0673 are a fit that holds for larger `x`.
 - With a dear side that costs `r` times as much the same formula holds with another first number: **burn down to `R - 0.824 sqrt(ln lambda)` on the cheap side and to `R/r - 0.824 sqrt(ln lambda)` on the dear one**, where `R` is the root of
   `g(R/sqrt 2) + g(R/(r sqrt 2)) = 0`, `g(y) = exp(y^2)/y - sqrt(pi) erfi(y)`.
@@ -588,7 +588,7 @@ velocity error is given in the turning frame and 0.222 cm/s if it is given in th
 the least fuel changes by 7 %. HaloKeeping.jl uses the turning frame and the numbers above fit with that. A study should name the frame; a filter
 covariance carries the correlation and has no such ambiguity.
 
-**A published table of six orbits, nothing fitted** (`benchmarks/station_keeping_orbit_table.py`). AAS 17-395, Table 4: mean yearly fuel of the crossing
+**A published table of six orbits, nothing fitted** (`benchmarks/station_keeping_orbit_table.py`). AAS 17-395 [REF-GUZZETTI-ETAL-2017, Table 4]: mean yearly fuel of the crossing
 targeter in an ephemeris model, 500 runs each, for a quiet ship and for a noisy one with small pushes every few minutes to hours. Here
 `sqrt(2/pi) s` from the growing mode of each orbit in the three-body problem, m/s a year:
 

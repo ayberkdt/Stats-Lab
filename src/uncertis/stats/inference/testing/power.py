@@ -174,7 +174,8 @@ def pooled_standard_deviation(
         [EQ-INF-T-002].
 
     References:
-        [REF-CASELLA-BERGER-2002, Chapter 11], [REF-COHEN-1988, Chapter 2].
+        [REF-CASELLA-BERGER-2002, Chapter 8, Exercise 8.41, p. 409], [REF-COHEN-1988,
+        Chapter 2].
 
     """
     a = coerce_finite_sample(first, name="first")

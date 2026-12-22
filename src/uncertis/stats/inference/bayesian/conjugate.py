@@ -338,8 +338,8 @@ def condition_linear_gaussian(
         [EQ-BAYES-RULE-001], [EQ-BAYES-LIN-POST-001].
 
     References:
-        [REF-GELMAN-ETAL-2013, Section 3.3],
-        [REF-BISHOP-2006, Section 3.3].
+        [REF-GELMAN-ETAL-2013, Section 14.8, Eq. (14.24)], [REF-BISHOP-2006, Section
+        3.3].
 
     """
     if not isinstance(prior, MultivariateNormal):

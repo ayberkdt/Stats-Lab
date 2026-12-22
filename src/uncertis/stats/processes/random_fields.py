@@ -277,7 +277,7 @@ def covariance_matrix(
         [EQ-PROC-KER-004].
 
     References:
-        [REF-RASMUSSEN-WILLIAMS-2006, Section 4.2].
+        [REF-RASMUSSEN-WILLIAMS-2006, Section 2.2, Eqs. (2.14)-(2.16)].
 
     """
     nodes = as_points(points)

@@ -2281,7 +2281,7 @@ tridiagonal solves (`HeatSolveCounts`).
 - Meaning: the PRODUCT of univariate t densities. It is not the multivariate t law (shared mixing variable, dependent components) and is not equal to a whitened multivariate t. The scale `s` is not a standard deviation; the variance `s^2 nu/(nu - 2)` exists only for `nu > 2`.
 - Code: `inverse.forward.laws.StudentTLaw`.
 - Source: [REF-LANGE-LITTLE-TAYLOR-1989].
-  - [REF-LANGE-LITTLE-TAYLOR-1989](../references.md#ref-lange-little-taylor-1989): Kenneth L. Lange, Roderick J. A. Little, and Jeremy M. G. Taylor. "Robust Statistical Modeling Using the t Distribution." *Journal of the American Statistical Association* 84(408), 881-896, 1989.
+  - [REF-LANGE-LITTLE-TAYLOR-1989](../references.md#ref-lange-little-taylor-1989): Kenneth L. Lange, Roderick J. A. Little, and Jeremy M. G. Taylor. "Robust Statistical Modeling Using the t Distribution." *Journal of the American Statistical Association* 84(408), 881-896, 1989. DOI: [10.1080/01621459.1989.10478852](https://doi.org/10.1080/01621459.1989.10478852).
 - Registry: [EQ-INV-OBSLAW-004](../equation-registry.md#eq-inv-obslaw-004--independent-student-t-observation-law)
 
 ### EQ-INV-OBSLAW-005 — Censored Gaussian observation law
@@ -2292,7 +2292,7 @@ tridiagonal solves (`HeatSolveCounts`).
 - Meaning: a detection limit is an event probability, not an imputed value. The log-CDF and log-survival come from `uncertis.stats.distributions.Normal` and remain finite at 40 sd and beyond; the score ratio is evaluated in log space.
 - Code: `inverse.forward.laws.CensoredGaussianLaw`.
 - Source: [REF-LANGE-LITTLE-TAYLOR-1989].
-  - [REF-LANGE-LITTLE-TAYLOR-1989](../references.md#ref-lange-little-taylor-1989): Kenneth L. Lange, Roderick J. A. Little, and Jeremy M. G. Taylor. "Robust Statistical Modeling Using the t Distribution." *Journal of the American Statistical Association* 84(408), 881-896, 1989.
+  - [REF-LANGE-LITTLE-TAYLOR-1989](../references.md#ref-lange-little-taylor-1989): Kenneth L. Lange, Roderick J. A. Little, and Jeremy M. G. Taylor. "Robust Statistical Modeling Using the t Distribution." *Journal of the American Statistical Association* 84(408), 881-896, 1989. DOI: [10.1080/01621459.1989.10478852](https://doi.org/10.1080/01621459.1989.10478852).
 - Registry: [EQ-INV-OBSLAW-005](../equation-registry.md#eq-inv-obslaw-005--censored-gaussian-observation-law)
 
 ### EQ-INV-OBSLAW-006 — Expected information of a censored Gaussian observation
@@ -2337,7 +2337,7 @@ tridiagonal solves (`HeatSolveCounts`).
 - Meaning: EM / majorize-minimize weights of the t law; each weighted least-squares step does not increase the negative log-likelihood, and the limit is a local optimum of a non-convex objective (several optima are possible, so the start matters). The weight decreases like `1/r_i^2` for large residuals, which is the downweighting mechanism.
 - Code: `inverse.forward.laws.StudentTLaw.irls_weights`.
 - Source: [REF-LANGE-LITTLE-TAYLOR-1989].
-  - [REF-LANGE-LITTLE-TAYLOR-1989](../references.md#ref-lange-little-taylor-1989): Kenneth L. Lange, Roderick J. A. Little, and Jeremy M. G. Taylor. "Robust Statistical Modeling Using the t Distribution." *Journal of the American Statistical Association* 84(408), 881-896, 1989.
+  - [REF-LANGE-LITTLE-TAYLOR-1989](../references.md#ref-lange-little-taylor-1989): Kenneth L. Lange, Roderick J. A. Little, and Jeremy M. G. Taylor. "Robust Statistical Modeling Using the t Distribution." *Journal of the American Statistical Association* 84(408), 881-896, 1989. DOI: [10.1080/01621459.1989.10478852](https://doi.org/10.1080/01621459.1989.10478852).
 - Registry: [EQ-INV-OBSLAW-009](../equation-registry.md#eq-inv-obslaw-009--student-t-irls-weights)
 
 ## `uncertis.inverse.forward.non_gaussian_laws`
@@ -2378,7 +2378,7 @@ tridiagonal solves (`HeatSolveCounts`).
 - Meaning: the likelihood is `P(l < Y <= u)`; censored entries are never imputed. Tails use `log_cdf`/`log_sf` and a log-difference `log(e^p - e^q)`; narrow intervals (`(b-a)(1+max|.|) < 0.1`) use a five-point Gauss-Legendre rule on the log scale, with the width `(u-l)/s` computed before standardization, so a narrow interval does not cancel.
 - Code: `inverse.forward.non_gaussian_laws.IntervalCensoredGaussianLaw`.
 - Source: [REF-LANGE-LITTLE-TAYLOR-1989], [REF-DAVIS-RABINOWITZ-1984].
-  - [REF-LANGE-LITTLE-TAYLOR-1989](../references.md#ref-lange-little-taylor-1989): Kenneth L. Lange, Roderick J. A. Little, and Jeremy M. G. Taylor. "Robust Statistical Modeling Using the t Distribution." *Journal of the American Statistical Association* 84(408), 881-896, 1989.
+  - [REF-LANGE-LITTLE-TAYLOR-1989](../references.md#ref-lange-little-taylor-1989): Kenneth L. Lange, Roderick J. A. Little, and Jeremy M. G. Taylor. "Robust Statistical Modeling Using the t Distribution." *Journal of the American Statistical Association* 84(408), 881-896, 1989. DOI: [10.1080/01621459.1989.10478852](https://doi.org/10.1080/01621459.1989.10478852).
   - [REF-DAVIS-RABINOWITZ-1984](../references.md#ref-davis-rabinowitz-1984): Philip J. Davis and Philip Rabinowitz. *Methods of Numerical Integration*. 2nd edition. Academic Press, 1984. ISBN 978-0-12-206360-2.
 - Used by:
   - [EQ-INV-OLX-004](inverse.md#eq-inv-olx-004--interval-censored-score-and-observed-information) Interval-censored score and observed information (register Domain)
@@ -2392,7 +2392,7 @@ tridiagonal solves (`HeatSolveCounts`).
 - Meaning: the interval probability is log-concave in `eta`, so the information is nonnegative; it is the OBSERVED information (the expected information is undefined for fixed intervals) and serves as the Newton weight of the scoring step. For narrow intervals the quadrature-weighted mean and variance of `z` replace the ratios: score `E_q[z]/s`, information `(1 - Var_q z)/s^2`.
 - Code: `inverse.forward.non_gaussian_laws.IntervalCensoredGaussianLaw`.
 - Source: [REF-LANGE-LITTLE-TAYLOR-1989].
-  - [REF-LANGE-LITTLE-TAYLOR-1989](../references.md#ref-lange-little-taylor-1989): Kenneth L. Lange, Roderick J. A. Little, and Jeremy M. G. Taylor. "Robust Statistical Modeling Using the t Distribution." *Journal of the American Statistical Association* 84(408), 881-896, 1989.
+  - [REF-LANGE-LITTLE-TAYLOR-1989](../references.md#ref-lange-little-taylor-1989): Kenneth L. Lange, Roderick J. A. Little, and Jeremy M. G. Taylor. "Robust Statistical Modeling Using the t Distribution." *Journal of the American Statistical Association* 84(408), 881-896, 1989. DOI: [10.1080/01621459.1989.10478852](https://doi.org/10.1080/01621459.1989.10478852).
 - Builds on:
   - [EQ-INV-OLX-003](inverse.md#eq-inv-olx-003--interval-censored-gaussian-likelihood) Interval-censored Gaussian likelihood (register Domain)
 - Registry: [EQ-INV-OLX-004](../equation-registry.md#eq-inv-olx-004--interval-censored-score-and-observed-information)
@@ -2405,7 +2405,7 @@ tridiagonal solves (`HeatSolveCounts`).
 - Meaning: two-term log-sum-exp; `rho` is the posterior probability that an entry is an outlier. The likelihood is multimodal in `eta`, so a robust start is advisable.
 - Code: `inverse.forward.non_gaussian_laws.GaussianMixtureOutlierLaw`.
 - Source: [REF-LANGE-LITTLE-TAYLOR-1989], [REF-MCLACHLAN-PEEL-2000].
-  - [REF-LANGE-LITTLE-TAYLOR-1989](../references.md#ref-lange-little-taylor-1989): Kenneth L. Lange, Roderick J. A. Little, and Jeremy M. G. Taylor. "Robust Statistical Modeling Using the t Distribution." *Journal of the American Statistical Association* 84(408), 881-896, 1989.
+  - [REF-LANGE-LITTLE-TAYLOR-1989](../references.md#ref-lange-little-taylor-1989): Kenneth L. Lange, Roderick J. A. Little, and Jeremy M. G. Taylor. "Robust Statistical Modeling Using the t Distribution." *Journal of the American Statistical Association* 84(408), 881-896, 1989. DOI: [10.1080/01621459.1989.10478852](https://doi.org/10.1080/01621459.1989.10478852).
   - [REF-MCLACHLAN-PEEL-2000](../references.md#ref-mclachlan-peel-2000): Geoffrey McLachlan and David Peel. *Finite Mixture Models*. Wiley, 2000. ISBN 978-0-471-00626-8.
 - Used by:
   - [EQ-INV-OLX-006](inverse.md#eq-inv-olx-006--mixture-score-em-weights-and-information-factor) Mixture score, EM weights and information factor (register Domain)
@@ -2419,7 +2419,7 @@ tridiagonal solves (`HeatSolveCounts`).
 - Meaning: `w` is the Gaussian-scale-mixture EM weight, so the weighted least-squares step never increases the objective. `J` has no closed form and is computed by composite Simpson quadrature (cached); `J -> 1` as `eps -> 0`.
 - Code: `inverse.forward.non_gaussian_laws.GaussianMixtureOutlierLaw`.
 - Source: [REF-LANGE-LITTLE-TAYLOR-1989].
-  - [REF-LANGE-LITTLE-TAYLOR-1989](../references.md#ref-lange-little-taylor-1989): Kenneth L. Lange, Roderick J. A. Little, and Jeremy M. G. Taylor. "Robust Statistical Modeling Using the t Distribution." *Journal of the American Statistical Association* 84(408), 881-896, 1989.
+  - [REF-LANGE-LITTLE-TAYLOR-1989](../references.md#ref-lange-little-taylor-1989): Kenneth L. Lange, Roderick J. A. Little, and Jeremy M. G. Taylor. "Robust Statistical Modeling Using the t Distribution." *Journal of the American Statistical Association* 84(408), 881-896, 1989. DOI: [10.1080/01621459.1989.10478852](https://doi.org/10.1080/01621459.1989.10478852).
 - Builds on:
   - [EQ-INV-OLX-005](inverse.md#eq-inv-olx-005--contaminated-normal-gaussian-mixture-outlier-law) Contaminated-normal (Gaussian mixture) outlier law (register Domain)
 - Registry: [EQ-INV-OLX-006](../equation-registry.md#eq-inv-olx-006--mixture-score-em-weights-and-information-factor)
@@ -2471,7 +2471,7 @@ tridiagonal solves (`HeatSolveCounts`).
 - Code: `inverse.forward.non_gaussian_laws.MultivariateStudentTLaw`.
 - Source: [REF-KOTZ-NADARAJAH-2004], [REF-LANGE-LITTLE-TAYLOR-1989].
   - [REF-KOTZ-NADARAJAH-2004](../references.md#ref-kotz-nadarajah-2004): Samuel Kotz and Saralees Nadarajah. *Multivariate t Distributions and Their Applications*. Cambridge University Press, Cambridge, 2004. ISBN 978-0-521-82654-9.
-  - [REF-LANGE-LITTLE-TAYLOR-1989](../references.md#ref-lange-little-taylor-1989): Kenneth L. Lange, Roderick J. A. Little, and Jeremy M. G. Taylor. "Robust Statistical Modeling Using the t Distribution." *Journal of the American Statistical Association* 84(408), 881-896, 1989.
+  - [REF-LANGE-LITTLE-TAYLOR-1989](../references.md#ref-lange-little-taylor-1989): Kenneth L. Lange, Roderick J. A. Little, and Jeremy M. G. Taylor. "Robust Statistical Modeling Using the t Distribution." *Journal of the American Statistical Association* 84(408), 881-896, 1989. DOI: [10.1080/01621459.1989.10478852](https://doi.org/10.1080/01621459.1989.10478852).
 - Builds on:
   - [EQ-INV-OLX-009](inverse.md#eq-inv-olx-009--multivariate-student-t-observation-law-with-scatter-matrix) Multivariate Student-t observation law with scatter matrix (register Domain)
 - Registry: [EQ-INV-OLX-010](../equation-registry.md#eq-inv-olx-010--multivariate-t-score-information-em-weight-and-marginal)
@@ -5023,7 +5023,7 @@ column norms of `Q_L V`.
 - Domain: [EQ-INV-SPEC-002], `lambda > 0` (or every `c_i > 0`).
 - Meaning: all Tikhonov solutions for any `lambda` from one decomposition.
 - Code: `inverse.linear.spectral.gsvd_tikhonov`.
-- Source: [REF-HANSEN-2008, Section 2.1].
+- Source: [REF-HANSEN-2008, Sections 2.3.2, 2.4 and 2.7.1].
   - [REF-HANSEN-2008](../references.md#ref-hansen-2008): Per Christian Hansen. *Regularization Tools: A Matlab Package for Analysis and Solution of Discrete Ill-Posed Problems*, Version 4.1 for Matlab 7.3. Manual, Informatics and Mathematical Modelling, Technical University of Denmark, March 2008; the package is described in *Numerical Algorithms* 46(2), 189-194, 2007. Chapter 2 covers ill-posedness, Tikhonov regularization and its stacked least-squares form, filter factors, the discrete Picard condition, truncated SVD, the L-curve, generalized cross-validation, and the discrepancy principle; Chapter 4 documents the test problem `deriv2`.
 - Builds on:
   - [EQ-INV-SPEC-002](inverse.md#eq-inv-spec-002--generalized-svd-of-a-pair-by-qr-of-the-stack) Generalized SVD of a pair by QR of the stack (register Domain)
@@ -5043,7 +5043,7 @@ GSVD of `(A P, L P)` by [EQ-INV-SPEC-002], `X = P X_r`; `N = V_s[:, r:]` spans
   pair returns the one of minimum Euclidean norm, and `N` names the directions
   that neither the data nor the penalty constrain.
 - Code: `inverse.linear.spectral.generalized_svd`, `inverse.linear.spectral.gsvd_tikhonov`.
-- Source: [REF-VAN-LOAN-1976], [REF-HANSEN-2008, Section 2.1].
+- Source: [REF-VAN-LOAN-1976], [REF-HANSEN-2008, Section 2.3.2].
   - [REF-VAN-LOAN-1976](../references.md#ref-van-loan-1976): Charles F. Van Loan. "Generalizing the Singular Value Decomposition." *SIAM Journal on Numerical Analysis* 13(1), 76-83, 1976. Cited for the generalized singular value decomposition of a matrix pair. Metadata checked against Crossref (2026-11-26). DOI: [10.1137/0713009](https://doi.org/10.1137/0713009).
   - [REF-HANSEN-2008](../references.md#ref-hansen-2008): Per Christian Hansen. *Regularization Tools: A Matlab Package for Analysis and Solution of Discrete Ill-Posed Problems*, Version 4.1 for Matlab 7.3. Manual, Informatics and Mathematical Modelling, Technical University of Denmark, March 2008; the package is described in *Numerical Algorithms* 46(2), 189-194, 2007. Chapter 2 covers ill-posedness, Tikhonov regularization and its stacked least-squares form, filter factors, the discrete Picard condition, truncated SVD, the L-curve, generalized cross-validation, and the discrepancy principle; Chapter 4 documents the test problem `deriv2`.
 - Builds on:
@@ -5153,7 +5153,7 @@ observations.
 - Source: [REF-GELMAN-ETAL-2013, Section 17.2],
   [REF-LANGE-LITTLE-TAYLOR-1989], and [REF-KENNEDY-OHAGAN-2001].
   - [REF-GELMAN-ETAL-2013](../references.md#ref-gelman-etal-2013): Andrew Gelman, John B. Carlin, Hal S. Stern, David B. Dunson, Aki Vehtari, and Donald B. Rubin. *Bayesian Data Analysis*. 3rd edition. CRC Press, 2013. ISBN 978-1-4398-4095-5. The authors' PDF for non-commercial use: <https://sites.stat.columbia.edu/gelman/book/BDA3.pdf>.
-  - [REF-LANGE-LITTLE-TAYLOR-1989](../references.md#ref-lange-little-taylor-1989): Kenneth L. Lange, Roderick J. A. Little, and Jeremy M. G. Taylor. "Robust Statistical Modeling Using the t Distribution." *Journal of the American Statistical Association* 84(408), 881-896, 1989.
+  - [REF-LANGE-LITTLE-TAYLOR-1989](../references.md#ref-lange-little-taylor-1989): Kenneth L. Lange, Roderick J. A. Little, and Jeremy M. G. Taylor. "Robust Statistical Modeling Using the t Distribution." *Journal of the American Statistical Association* 84(408), 881-896, 1989. DOI: [10.1080/01621459.1989.10478852](https://doi.org/10.1080/01621459.1989.10478852).
   - [REF-KENNEDY-OHAGAN-2001](../references.md#ref-kennedy-ohagan-2001): Marc C. Kennedy and Anthony O'Hagan. "Bayesian Calibration of Computer Models." *Journal of the Royal Statistical Society: Series B* 63(3), 425-464, 2001. DOI: [10.1111/1467-9868.00294](https://doi.org/10.1111/1467-9868.00294).
 - Used by:
   - [EQ-CAL-CORR-002](inverse.md#eq-cal-corr-002--correlated-gaussian-calibration-log-likelihood) Correlated Gaussian calibration log-likelihood (register formula)

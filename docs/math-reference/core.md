@@ -80,7 +80,7 @@ half-open ranges `[iB, min((i + 1)B, N))`; the reduction of block results
   `core.parallel_executor.run_blocks`.
 - Source: derived here from [EQ-RNG-SPLITMIX-001]; SplitMix64 itself from
   [REF-STEELE-LEA-FLOOD-2014].
-  - [REF-STEELE-LEA-FLOOD-2014](../references.md#ref-steele-lea-flood-2014): Guy L. Steele Jr., Doug Lea, and Christine H. Flood. "Fast Splittable Pseudorandom Number Generators." In *Proceedings of OOPSLA 2014*, ACM SIGPLAN Notices 49(10), 453-472, 2014.
+  - [REF-STEELE-LEA-FLOOD-2014](../references.md#ref-steele-lea-flood-2014): Guy L. Steele Jr., Doug Lea, and Christine H. Flood. "Fast Splittable Pseudorandom Number Generators." In *Proceedings of OOPSLA 2014*, ACM SIGPLAN Notices 49(10), 453-472, 2014. DOI: [10.1145/2660193.2660195](https://doi.org/10.1145/2660193.2660195).
 - Builds on:
   - [EQ-RNG-SPLITMIX-001](core.md#eq-rng-splitmix-001--splitmix64-seed-derivation) SplitMix64 seed derivation (register Source, formula)
 - Used by:
@@ -102,7 +102,7 @@ child seed is the mix of the parent seed XOR the mixed key.
 - Code: `core.splitmix64`, `core.derive_seed`,
   `core.RandomStream`.
 - Source: [REF-STEELE-LEA-FLOOD-2014].
-  - [REF-STEELE-LEA-FLOOD-2014](../references.md#ref-steele-lea-flood-2014): Guy L. Steele Jr., Doug Lea, and Christine H. Flood. "Fast Splittable Pseudorandom Number Generators." In *Proceedings of OOPSLA 2014*, ACM SIGPLAN Notices 49(10), 453-472, 2014.
+  - [REF-STEELE-LEA-FLOOD-2014](../references.md#ref-steele-lea-flood-2014): Guy L. Steele Jr., Doug Lea, and Christine H. Flood. "Fast Splittable Pseudorandom Number Generators." In *Proceedings of OOPSLA 2014*, ACM SIGPLAN Notices 49(10), 453-472, 2014. DOI: [10.1145/2660193.2660195](https://doi.org/10.1145/2660193.2660195).
 - Used by:
   - [EQ-MEAS-OBS-006](core.md#eq-meas-obs-006--seed-of-a-named-parallel-task) Seed of a named parallel task (register formula)
   - [EQ-OPT-SAA-002](numerics.optimize.md#eq-opt-saa-002--scenario-stream-lineage) Scenario stream lineage (register Source)
@@ -135,7 +135,7 @@ A statistic is meaningful on a scale when its conclusions are invariant under ev
 - Meaning: the seed of a task depends only on the root, the stage and the name, never on worker start order or on the salted `hash` of Python, so serial and parallel runs draw the same numbers and `run_named_tasks` returns results in the order of the names. Different names or stages give unrelated seeds; the `(stage/name, seed)` pairs are stored as the seed lineage of a result.
 - Code: `core.seed_lineage.SeedLineage`, `core.seed_lineage.run_named_tasks`.
 - Source: [REF-STEELE-LEA-FLOOD-2014] for SplitMix64; the naming of stage and task keys is a convention of this library.
-  - [REF-STEELE-LEA-FLOOD-2014](../references.md#ref-steele-lea-flood-2014): Guy L. Steele Jr., Doug Lea, and Christine H. Flood. "Fast Splittable Pseudorandom Number Generators." In *Proceedings of OOPSLA 2014*, ACM SIGPLAN Notices 49(10), 453-472, 2014.
+  - [REF-STEELE-LEA-FLOOD-2014](../references.md#ref-steele-lea-flood-2014): Guy L. Steele Jr., Doug Lea, and Christine H. Flood. "Fast Splittable Pseudorandom Number Generators." In *Proceedings of OOPSLA 2014*, ACM SIGPLAN Notices 49(10), 453-472, 2014. DOI: [10.1145/2660193.2660195](https://doi.org/10.1145/2660193.2660195).
 - Builds on:
   - [EQ-RNG-SPLITMIX-001](core.md#eq-rng-splitmix-001--splitmix64-seed-derivation) SplitMix64 seed derivation (register formula)
 - Registry: [EQ-MEAS-OBS-006](../equation-registry.md#eq-meas-obs-006--seed-of-a-named-parallel-task)

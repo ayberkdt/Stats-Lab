@@ -14,6 +14,39 @@ evaluations of a model it does not own. Each records in its decision record whic
 sources were opened and which were confirmed bibliographically only, with
 the mathematics re-derived.
 
+### Fixed (reliability comparisons, ADR-0613)
+
+- `compare_reliability_methods` and `UQStudy.reliability` keep the methods that need no
+  design point when the FORM search fails. Before, the four-branch benchmark, whose gradient
+  is zero at the origin, raised an error and gave no estimate. The lost rows are listed with
+  the reason in the new field `MethodComparison.failures`.
+- `compare_reliability_methods`, `UQStudy.reliability` and `UQStudy.form` accept `start`, the
+  starting point of the FORM search.
+
+### Fixed (citations and the YKN integration, ADR-0614)
+
+- 74 locators that a review had corrected in the `@source` declaration but not in the
+  docstring now agree. One declaration was the wrong one and is open for review again. Ten
+  registry entries had the same slips. A test keeps docstrings and checked locators in step.
+- YKN receives the bibliography (1,271 works) and the source links of every method.
+  `ykn check --offline` goes from 3,955 errors to none, and `ykn export` writes BibTeX.
+- The review queue no longer reports every contract as changed on Python 3.13.
+- `equation_links.py --audit` works with the published YKN.
+- 15 articles got their DOI. Renault and Scheeres (2002) had the DOI of another paper.
+
+### Added (reading queue, ADR-0614)
+
+- `science/ykn/reading_queue.py` ranks the cited works by the number of equations that
+  reading them would settle.
+
+### Changed (continuous integration)
+
+- The Python 3.13 leg installs the new `compare` extra (NumPy, SciPy), so the comparisons with
+  SciPy run in CI. Before, they were skipped on every version.
+- A new job installs the pinned YKN, builds the catalog and runs `ykn check --offline`. It fails
+  when `docs/equation-dependencies.json` is out of date.
+- The manual assurance workflow can run the test files that have a slow tier.
+
 ### Added (fuel bounds with fixes and all coordinates, ADR-0612)
 
 - `benchmarks/station_keeping_verified_orbit.py`: bounds of the station-keeping fuel of one

@@ -1099,7 +1099,7 @@ def compare_designs(
         [EQ-MC-VAR-001], [EQ-SAMP-RQMC-001].
 
     References:
-        [REF-OWEN-2013, Section 17.2], [REF-L-ECUYER-2018].
+        [REF-OWEN-2013, Section 17.1, pp. 90-92], [REF-L-ECUYER-2018].
 
     """
     if replicates < 2:

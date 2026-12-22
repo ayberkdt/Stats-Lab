@@ -431,8 +431,8 @@ def cubature5_kalman_filter(
         [EQ-MEAS-FUS-053].
 
     References:
-        [REF-SARKKA-2012-BOOKLET, Algorithm 3.27, pp. 77-78] with the
-        fifth-degree rule.
+        [REF-SARKKA-2012-BOOKLET, Section 3.3.2, Algorithm 3.21; Section 3.3.5, p. 77;
+        Algorithm 3.27, pp. 77-78] with the fifth-degree rule.
 
     """
     model = _validate(
@@ -496,8 +496,9 @@ def cubature5_rts_smoother(
         [EQ-MEAS-FUS-053].
 
     References:
-        [REF-SARKKA-2012-BOOKLET, Algorithm 3.27 (pp. 77-78) and Algorithm
-        4.8, Equations (4.40)-(4.43), pp. 106-107] with the fifth-degree rule.
+        [REF-SARKKA-2012-BOOKLET, Section 4.3.1, Algorithm 4.5; Algorithm 3.27 (pp.
+        77-78) and Algorithm 4.8, Equations (4.40)-(4.43), pp. 106-107] with the
+        fifth-degree rule.
 
     """
     model = _validate(

@@ -614,7 +614,11 @@ class ReviewFixTests(_Scratch):
         self.assertEqual(len({plain, plain}), 1)
         self.assertIsInstance(hash(plain), int)
         task = partial(tasks.flaky_index, bad=(2,), marks=str(self.marks), fails=1)
-        with mock.patch.dict(os.environ, {"OMP_NUM_THREADS": "1"}):
+        # Other caps of the calling shell (OPENBLAS_NUM_THREADS, ...) are
+        # recorded too, so the environment holds exactly the one under test.
+        clean = {k: v for k, v in os.environ.items() if k not in THREAD_CAP_VARIABLES}
+        clean["OMP_NUM_THREADS"] = "1"
+        with mock.patch.dict(os.environ, clean, clear=True):
             retried = run_blocks(task, 4, root_seed=ROOT, retries=1)
         self.assertIsInstance(hash(retried), int)
         self.assertEqual(retried.thread_caps, (("OMP_NUM_THREADS", "1"),))

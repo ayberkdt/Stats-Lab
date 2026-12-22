@@ -1494,7 +1494,7 @@ For a positive-probability partition `{B_i}_{i=1}^m` of `Omega`,
 - Domain: the variance in [EQ-STAT-002].
 - Meaning: non-negative spread in the original measurement units.
 - Code: `stats.descriptive.descriptive.standard_deviation`.
-- Source: [REF-NIST-EDA, Section 1.3.5.2].
+- Source: [REF-NIST-EDA, Section 1.3.5.6].
 
 ### EQ-STAT-004 — Z-score
 
@@ -2170,7 +2170,7 @@ clipping outside support.
 - Meaning: exact conjugate posterior mean and covariance for linear parameters.
 - Code: `stats.inference.condition_linear_gaussian` and
   `inverse.calibrate_linear_gaussian`.
-- Source: [REF-GELMAN-ETAL-2013, Section 3.3] and
+- Source: [REF-GELMAN-ETAL-2013, Section 14.8] and
   [REF-BISHOP-2006, Section 3.3].
 
 ### EQ-BAYES-POST-SAMPLE-001 — Gaussian posterior sampling
@@ -2361,7 +2361,7 @@ scrambled version replaces `d_k` by `pi(d_k)` with `pi(0) = 0`.
 - Meaning: deterministic low-discrepancy points; quality degrades in high
   dimension, which scrambling partly mitigates.
 - Code: `uq.sampling.radical_inverse`, `uq.sampling.halton`.
-- Source: [REF-HALTON-1960] and [REF-OWEN-2013, Section 15.4].
+- Source: [REF-HALTON-1960] and [REF-OWEN-2013, Section 15.5].
 
 ### EQ-SAMP-SOBOL-001 — Sobol digital sequence (Gray-code construction)
 
@@ -25546,7 +25546,7 @@ column norms of `Q_L V`.
 - Domain: [EQ-INV-SPEC-002], `lambda > 0` (or every `c_i > 0`).
 - Meaning: all Tikhonov solutions for any `lambda` from one decomposition.
 - Code: `inverse.linear.spectral.gsvd_tikhonov`.
-- Source: [REF-HANSEN-2008, Section 2.1].
+- Source: [REF-HANSEN-2008, Sections 2.3.2, 2.4 and 2.7.1].
 
 ### EQ-INV-SPEC-004 — GSVD restricted to the complement of a common nullspace
 
@@ -25560,7 +25560,7 @@ GSVD of `(A P, L P)` by [EQ-INV-SPEC-002], `X = P X_r`; `N = V_s[:, r:]` spans
   pair returns the one of minimum Euclidean norm, and `N` names the directions
   that neither the data nor the penalty constrain.
 - Code: `inverse.linear.spectral.generalized_svd`, `inverse.linear.spectral.gsvd_tikhonov`.
-- Source: [REF-VAN-LOAN-1976], [REF-HANSEN-2008, Section 2.1].
+- Source: [REF-VAN-LOAN-1976], [REF-HANSEN-2008, Section 2.3.2].
 
 ### EQ-INV-ITER-001 — Landweber iteration
 
@@ -35610,7 +35610,7 @@ Replications of: draw `r_j` normal readings per standard from `N(G x_j + b, Sigm
 - Domain: `s > 0`, `u > 0`, Student-t with `nu > 2` (finite variance), mixture weights positive with sum one and positive relative standard deviations; the reading must have positive density under the model (a rectangular error cannot reach a reading further than `a` from the prior's support).
 - Meaning: the shape of the error law, not only its standard deviation, changes the posterior conformance probability; a rectangular error truncates the posterior hard, a Student-t or mixture error spreads it. With a normal error and a wide prior the posterior is normal and centred on the reading, the printed case of [EQ-MEAS-CONF-001]. A Student-t error approaches the normal one as `nu` grows, the difference falling like `1 / nu`.
 - Code: `engineering.risk.conformity.nonnormal.MeasurementErrorLaw`, `engineering.risk.conformity.nonnormal.normal_error`, `engineering.risk.conformity.nonnormal.student_t_error`, `engineering.risk.conformity.nonnormal.uniform_error`, `engineering.risk.conformity.nonnormal.scale_mixture_error`, `engineering.risk.conformity.nonnormal.specific_risks_nonnormal`, `engineering.risk.conformity.nonnormal.NonNormalSpecificRisks`.
-- Source: derived here (Bayes' rule with a normal prior; one-dimensional integrals split at the peak and at the kinks of a rectangular error); checked against closed forms for the normal, uniform and mixture errors, against a Simpson sum for the Student-t error, by the total-probability identity `int p(y) P(q in T | y) dy = P(q in T)`, by the limit `nu -> inf` and by the stored value of FX-14-SPECIFIC-RISK. Definition of the specific risk from [REF-JCGM-106-2012, Section 7.4].
+- Source: derived here (Bayes' rule with a normal prior; one-dimensional integrals split at the peak and at the kinks of a rectangular error); checked against closed forms for the normal, uniform and mixture errors, against a Simpson sum for the Student-t error, by the total-probability identity `int p(y) P(q in T | y) dy = P(q in T)`, by the limit `nu -> inf` and by the stored value of FX-14-SPECIFIC-RISK. Definition of the specific risk from [REF-JCGM-106-2012, Sections 7.1.1 and 9.3.2].
 
 ### EQ-MEAS-CONF-021 — Global risks for a non-normal measurement error
 
@@ -35691,7 +35691,7 @@ State `s = (m, kappa, a, b)` after `n` readings; stop loss `l(s) = min(c_A (1 - 
 - Domain: `s, u > 0`; one limit may be absent; a reading for which `Phi(a / c) < 1e-300` is refused as having numerically zero density.
 - Meaning: the posterior of the true value is itself skew-normal, so the specific risks cost two bivariate-normal evaluations; a skewed error makes the risk depend on the side of the limit on which the reading lies, which the symmetric laws of [EQ-MEAS-CONF-020] cannot express. At `alpha = 0` it equals the normal posterior of [EQ-MEAS-CONF-001]. Far on the side where the error density is negligible, `P` is a ratio of two small numbers and loses relative accuracy.
 - Code: `engineering.risk.conformity.stopping.specific_risks_skew_normal`.
-- Source: derived here (completing the square of the two normal factors; `int_{-inf}^x phi(z) Phi(a + b z) dz = P(Z <= x, W <= a + b Z)` with `W` an independent standard normal, which is the bivariate normal probability of `Z` and `(W - b Z) / sqrt(1 + b^2)`, of correlation `-b / sqrt(1 + b^2)`); checked against adaptive quadrature of prior times the error density for nine combinations of shape (-4, 2.5, 8) and reading to 3e-15 relative, the total-probability identity `int p(y) P(q in T | y) dy = P(q in T)`, the mirror symmetry (reading, prior, limits and shape reflected), the normal results at `alpha = 0` and the stored value of FX-14-SPECIFIC-RISK. Definition of the specific risk from [REF-JCGM-106-2012, Section 7.4].
+- Source: derived here (completing the square of the two normal factors; `int_{-inf}^x phi(z) Phi(a + b z) dz = P(Z <= x, W <= a + b Z)` with `W` an independent standard normal, which is the bivariate normal probability of `Z` and `(W - b Z) / sqrt(1 + b^2)`, of correlation `-b / sqrt(1 + b^2)`); checked against adaptive quadrature of prior times the error density for nine combinations of shape (-4, 2.5, 8) and reading to 3e-15 relative, the total-probability identity `int p(y) P(q in T | y) dy = P(q in T)`, the mirror symmetry (reading, prior, limits and shape reflected), the normal results at `alpha = 0` and the stored value of FX-14-SPECIFIC-RISK. Definition of the specific risk from [REF-JCGM-106-2012, Sections 7.1.1 and 9.3.2].
 
 ### EQ-MEAS-CONF-035 — Global risks for a skew-normal error
 
@@ -35763,7 +35763,7 @@ State `s = (m, kappa, a, b)` after `n` readings; stop loss `l(s) = min(c_A (1 - 
 - Domain: target `alpha` in `(0, 1)`, at least 8 boundary samples; `R(1e-6) <= alpha` is required (the risk at the reference point is the limit of `R` as `s` falls).
 - Meaning: the acceptance region whose worst specific consumer's risk on its boundary equals the target. `R` is assumed to fall as `s` falls; this is verified at the end points and by the tests, not proved. The maximum over the boundary is the best of `samples` equally spaced boundary points refined by a golden-section search, so it is a numerical maximum and not a bound, and the guard band is one scale for all directions, not a per-direction band (a rectangle is shrunk by one factor, not by one band per component).
 - Code: `engineering.risk.regions.bivariate.guard_banded_region`, `engineering.risk.regions.bivariate.GuardBandedRegion`.
-- Source: derived here (the one-parameter family and the boundary criterion; the criterion for a scalar interval is the guard band of [REF-JCGM-106-2012, Section 9.5]). Checked by evaluating the specific risk on the boundary of the returned region with the radial rule of [EQ-MEAS-CONF-051] on 90 points: the maximum of the library equals the target within 4e-12 for a tilted ellipse (0.02, scale 0.7555) and a pentagon (0.01, scale 0.6965), no sampled point exceeds the target, the risk at the reported worst point is recomputed independently (equal within 1e-14), a region larger by 0.001 in scale has a boundary risk of 0.02029 (above the target), the scale falls from 0.786 to 0.663 as the target falls from 0.05 to 0.005 for the pentagon, and a target above the risk of `T` returns `T`.
+- Source: derived here (the one-parameter family and the boundary criterion; the criterion for a scalar interval is the guard band of [REF-JCGM-106-2012, Section 9.5.4]). Checked by evaluating the specific risk on the boundary of the returned region with the radial rule of [EQ-MEAS-CONF-051] on 90 points: the maximum of the library equals the target within 4e-12 for a tilted ellipse (0.02, scale 0.7555) and a pentagon (0.01, scale 0.6965), no sampled point exceeds the target, the risk at the reported worst point is recomputed independently (equal within 1e-14), a region larger by 0.001 in scale has a boundary risk of 0.02029 (above the target), the scale falls from 0.786 to 0.663 as the target falls from 0.05 to 0.005 for the pentagon, and a target above the risk of `T` returns `T`.
 
 ### EQ-MEAS-CONF-060 — Probability of a normal vector in an ellipsoid of k components
 
@@ -35815,9 +35815,9 @@ State `s = (m, kappa, a, b)` after `n` readings; stop loss `l(s) = min(c_A (1 - 
 `A(g) = {x : (x - c_A)' M_A (x - c_A) <= g^2 h_A}`, `R_C(g)` of [EQ-MEAS-CONF-070]; `R_C(g) = int_(A(g)) f_y(y) (1 - P(q in T | y)) dy` increases strictly with `g` from `R_C(0+) = 0` to `R_C(inf) = 1 - P(conform)`, and `R_P(g) = P(conform) - P(A(g) and T)` decreases strictly; the guard factor for the target `R*` is the root of `R_C(g) - R* = 0`, bracketed by halving or doubling from `g = 1` and refined by Brent's method.
 
 - Domain: `0 < R* < 1 - P(conform)`; a root below 1 is a guard band inside the base ellipsoid (by default `T` itself) and a root above 1 a region larger than the base.
-- Meaning: the scaling of the acceptance ellipsoid that meets a target global consumer's risk, the guard band of [REF-JCGM-106-2012, Section 9.5.3] for a region in `k` components; the returned region, its risks and the number of evaluations of the risks are reported; an unattainable target raises `ValueError`.
+- Meaning: the scaling of the acceptance ellipsoid that meets a target global consumer's risk, the guard band of [REF-JCGM-106-2012, Section 9.5.4] for a region in `k` components; the returned region, its risks and the number of evaluations of the risks are reported; an unattainable target raises `ValueError`.
 - Code: `engineering.risk.regions.ellipsoid_global.ellipsoid_guard_band`, `engineering.risk.regions.ellipsoid_global.EllipsoidGuardBand`, `engineering.risk.regions.ellipsoid_global.scale_ellipsoid`.
-- Source: derived here (the monotonicity follows from the positive integrand and the growing region; the one-parameter family and the root, as the guard band of [REF-JCGM-106-2012, Section 9.5.3] for an interval). Checked at `k = 1` for the stored risk 0.0001946147747 of FX-14-GLOBAL-RISK, which returns the scale 0.75 (the acceptance [8.5, 11.5], 2.6e-13 from 0.75 in 12 evaluations) and agrees with Brent's method on the scalar risks of `engineering.risk.global_conformity_risks` (1e-9), the scale falling from 0.9344 to 0.8370 to 0.7513 to 0.6902 as the target falls from 0.004 to 0.00005, and a target above 0.0455 (the risk `1 - P(conform)` of accepting everything) refused; for a tilted pair of ellipsoids at `k = 3` and the target 0.02 the scale 0.8421 in 12 evaluations (consumer's risk 0.020000000000066, 0.01999998566 by the rule of orders (14, 10), 0.01955 by 40,000 seeded items, -0.65 standard errors), the producer's risk rising from 0.24009 to 0.34849.
+- Source: derived here (the monotonicity follows from the positive integrand and the growing region; the one-parameter family and the root, as the guard band of [REF-JCGM-106-2012, Section 9.5.4] for an interval). Checked at `k = 1` for the stored risk 0.0001946147747 of FX-14-GLOBAL-RISK, which returns the scale 0.75 (the acceptance [8.5, 11.5], 2.6e-13 from 0.75 in 12 evaluations) and agrees with Brent's method on the scalar risks of `engineering.risk.global_conformity_risks` (1e-9), the scale falling from 0.9344 to 0.8370 to 0.7513 to 0.6902 as the target falls from 0.004 to 0.00005, and a target above 0.0455 (the risk `1 - P(conform)` of accepting everything) refused; for a tilted pair of ellipsoids at `k = 3` and the target 0.02 the scale 0.8421 in 12 evaluations (consumer's risk 0.020000000000066, 0.01999998566 by the rule of orders (14, 10), 0.01955 by 40,000 seeded items, -0.65 standard errors), the producer's risk rising from 0.24009 to 0.34849.
 
 ### EQ-MEAS-CONF-072 — Probability that a lot is accepted when the measurement error is not normal
 

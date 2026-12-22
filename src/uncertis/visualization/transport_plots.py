@@ -799,9 +799,9 @@ def plot_displacement_interpolation(
         [EQ-OT-BARY-001], [EQ-OT-GAUSS-001], [EQ-DIST-NORM-001].
 
     References:
-        [REF-VILLANI-2009], [REF-PEYRE-CUTURI-2019, Section 9.2],
-        [REF-ALVAREZ-ESTEBAN-ETAL-2016, arXiv:1511.05355, Section 2, Theorem 2.4],
-        [REF-MATPLOTLIB].
+        [REF-VILLANI-2009], [REF-PEYRE-CUTURI-2019, arXiv:1803.00567, Section 2.6,
+        Figure 2.14], [REF-ALVAREZ-ESTEBAN-ETAL-2016, arXiv:1511.05355, Section 2,
+        Theorem 2.4], [REF-MATPLOTLIB].
 
     """
     (m0, s0), (m1, s1) = (float(first[0]), float(first[1])), (

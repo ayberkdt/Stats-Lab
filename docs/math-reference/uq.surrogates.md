@@ -541,7 +541,7 @@ Gaussian: `-log p(y_t) = 1/2 log(2 pi s_t^2) + z_t^2 / 2`. Student-t with `nu` d
 - Meaning: samples far from the fit receive a small weight `w_i` and therefore a large noise variance, so isolated outliers in the nominal training window do not inflate the noise estimate or bend the fitted function. The EM is a plug-in procedure (no joint posterior over `nu`, kernel and weights), and the weights are not a probability of being an outlier.
 - Code: `uq.surrogates.gp_anomaly.fit_nominal_model`.
 - Source: [REF-LANGE-LITTLE-TAYLOR-1989], [REF-DEMPSTER-LAIRD-RUBIN-1977].
-  - [REF-LANGE-LITTLE-TAYLOR-1989](../references.md#ref-lange-little-taylor-1989): Kenneth L. Lange, Roderick J. A. Little, and Jeremy M. G. Taylor. "Robust Statistical Modeling Using the t Distribution." *Journal of the American Statistical Association* 84(408), 881-896, 1989.
+  - [REF-LANGE-LITTLE-TAYLOR-1989](../references.md#ref-lange-little-taylor-1989): Kenneth L. Lange, Roderick J. A. Little, and Jeremy M. G. Taylor. "Robust Statistical Modeling Using the t Distribution." *Journal of the American Statistical Association* 84(408), 881-896, 1989. DOI: [10.1080/01621459.1989.10478852](https://doi.org/10.1080/01621459.1989.10478852).
   - [REF-DEMPSTER-LAIRD-RUBIN-1977](../references.md#ref-dempster-laird-rubin-1977): A. P. Dempster, N. M. Laird, and D. B. Rubin. "Maximum Likelihood from Incomplete Data via the EM Algorithm." *Journal of the Royal Statistical Society: Series B (Methodological)* 39(1), 1-38, 1977. JSTOR 2984875. DOI: [10.1111/j.2517-6161.1977.tb01600.x](https://doi.org/10.1111/j.2517-6161.1977.tb01600.x).
 - Registry: [EQ-SUR-GPANOM-006](../equation-registry.md#eq-sur-gpanom-006--student-t-observation-noise-by-em-outlier-robust-training)
 
@@ -1374,7 +1374,7 @@ inputs and the Legendre basis.
 - Code: `uq.surrogates.PolynomialChaosExpansion.predict`,
   `uq.surrogates.PolynomialChaosExpansion.basis_values`.
 - Source: [REF-XIU-KARNIADAKIS-2002] and [REF-SUDRET-2008].
-  - [REF-XIU-KARNIADAKIS-2002](../references.md#ref-xiu-karniadakis-2002): Dongbin Xiu and George Em Karniadakis. "The Wiener-Askey Polynomial Chaos for Stochastic Differential Equations." *SIAM Journal on Scientific Computing* 24(2), 619-644, 2002.
+  - [REF-XIU-KARNIADAKIS-2002](../references.md#ref-xiu-karniadakis-2002): Dongbin Xiu and George Em Karniadakis. "The Wiener-Askey Polynomial Chaos for Stochastic Differential Equations." *SIAM Journal on Scientific Computing* 24(2), 619-644, 2002. DOI: [10.1137/S1064827501387826](https://doi.org/10.1137/S1064827501387826).
   - [REF-SUDRET-2008](../references.md#ref-sudret-2008): Bruno Sudret. "Global Sensitivity Analysis Using Polynomial Chaos Expansions." *Reliability Engineering & System Safety* 93(7), 964-979, 2008. DOI: [10.1016/j.ress.2007.04.002](https://doi.org/10.1016/j.ress.2007.04.002).
 - Builds on:
   - [EQ-LINALG-002](numerics.linalg.md#eq-linalg-002--forward-substitution) Forward substitution (code `uq.surrogates.polynomial_chaos._standardize` via `uq.modeling.inputs.JointInput.to_standard_normal`)
@@ -1392,7 +1392,7 @@ i.e. `psi_n = He_n / sqrt(n!)`.
 - Meaning: Wiener-Askey basis for Gaussian variables.
 - Code: `uq.surrogates.hermite_orthonormal`.
 - Source: [REF-XIU-KARNIADAKIS-2002] and [REF-NIST-DLMF-ORTHOGONAL].
-  - [REF-XIU-KARNIADAKIS-2002](../references.md#ref-xiu-karniadakis-2002): Dongbin Xiu and George Em Karniadakis. "The Wiener-Askey Polynomial Chaos for Stochastic Differential Equations." *SIAM Journal on Scientific Computing* 24(2), 619-644, 2002.
+  - [REF-XIU-KARNIADAKIS-2002](../references.md#ref-xiu-karniadakis-2002): Dongbin Xiu and George Em Karniadakis. "The Wiener-Askey Polynomial Chaos for Stochastic Differential Equations." *SIAM Journal on Scientific Computing* 24(2), 619-644, 2002. DOI: [10.1137/S1064827501387826](https://doi.org/10.1137/S1064827501387826).
   - [REF-NIST-DLMF-ORTHOGONAL](../references.md#ref-nist-dlmf-orthogonal): NIST Digital Library of Mathematical Functions, Chapter 18, "Orthogonal Polynomials." National Institute of Standards and Technology. [https://dlmf.nist.gov/18](https://dlmf.nist.gov/18).
 - Registry: [EQ-SUR-PCE-002](../equation-registry.md#eq-sur-pce-002--orthonormal-probabilists-hermite-recurrence)
 
@@ -1404,7 +1404,7 @@ i.e. `psi_n = He_n / sqrt(n!)`.
 - Meaning: Wiener-Askey basis for uniform variables.
 - Code: `uq.surrogates.legendre_orthonormal`.
 - Source: [REF-XIU-KARNIADAKIS-2002] and [REF-NIST-DLMF-ORTHOGONAL].
-  - [REF-XIU-KARNIADAKIS-2002](../references.md#ref-xiu-karniadakis-2002): Dongbin Xiu and George Em Karniadakis. "The Wiener-Askey Polynomial Chaos for Stochastic Differential Equations." *SIAM Journal on Scientific Computing* 24(2), 619-644, 2002.
+  - [REF-XIU-KARNIADAKIS-2002](../references.md#ref-xiu-karniadakis-2002): Dongbin Xiu and George Em Karniadakis. "The Wiener-Askey Polynomial Chaos for Stochastic Differential Equations." *SIAM Journal on Scientific Computing* 24(2), 619-644, 2002. DOI: [10.1137/S1064827501387826](https://doi.org/10.1137/S1064827501387826).
   - [REF-NIST-DLMF-ORTHOGONAL](../references.md#ref-nist-dlmf-orthogonal): NIST Digital Library of Mathematical Functions, Chapter 18, "Orthogonal Polynomials." National Institute of Standards and Technology. [https://dlmf.nist.gov/18](https://dlmf.nist.gov/18).
 - Registry: [EQ-SUR-PCE-003](../equation-registry.md#eq-sur-pce-003--orthonormal-legendre-recurrence)
 

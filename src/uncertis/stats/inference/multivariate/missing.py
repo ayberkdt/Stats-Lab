@@ -1276,7 +1276,7 @@ def sample_inverse_wishart(
 
     References:
         [REF-SMITH-HOCKING-1972], [REF-MARDIA-KENT-BIBBY-1979, Chapter 3],
-        [REF-GELMAN-ETAL-2013, Section 3.6].
+        [REF-GELMAN-ETAL-2013, Appendix A.1, Wishart and Inverse-Wishart, p. 584].
 
     """
     psi = _checked_scale(scale)

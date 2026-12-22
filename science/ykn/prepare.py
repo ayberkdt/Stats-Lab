@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import re
+import textwrap
 from pathlib import Path
 from typing import Any
 
@@ -98,14 +99,120 @@ def _equation_index() -> dict[str, dict[str, object]]:
     return records
 
 
+#: A personal name: at least two words, each capitalised, an initial or a particle.
+_PERSON = re.compile(
+    r"(?:[^\W\d_][\w'’.\-]*\s+)+(?:[^\W\d_][\w'’.\-]*)(?:,?\s+(?:Jr\.|Sr\.|I{2,3}))?"
+)
+_BIBLIOGRAPHIC_FIELDS = ("checked_at", "source", "status")
+
+
+def author_list(text: str) -> list[str]:
+    """Split the author text of a bibliography entry into names.
+
+    A text whose parts do not all look like personal names is one corporate
+    author ("National Aeronautics and Space Administration"), and is kept whole.
+    """
+    joined = " ".join(text.split())
+    parts = [part for part in re.split(r",\s+and\s+|\s+and\s+|,\s+", joined) if part]
+    names: list[str] = []
+    for part in parts:
+        if names and re.fullmatch(r"Jr\.?|Sr\.?|I{2,3}", part):
+            names[-1] += f" {part}"
+        else:
+            names.append(part)
+    personal = all(_PERSON.fullmatch(name) for name in names)
+    if len(names) > 1 and personal:
+        return names
+    return [joined] if joined else []
+
+
+def reference_records(manifest: dict[str, dict[str, Any]]) -> list[dict[str, Any]]:
+    """Return the bibliography as YKN ``Reference`` records.
+
+    ``literature/manifest.json`` already holds what a record needs: it is read
+    from ``docs/references.md`` and carries the check against Crossref,
+    DataCite or arXiv. Only the shape changes here, so nothing has to be kept
+    twice.
+    """
+    records = []
+    for key, entry in sorted(manifest.items()):
+        title, authors = entry["title"], author_list(entry["authors"])
+        if not title:
+            # Source files and web pages without a title of their own: the
+            # manifest then holds the whole description as the author text.
+            title = textwrap.shorten(entry["authors"], 200, placeholder=" ...")
+            authors = []
+        identifiers = {
+            scheme: value
+            for scheme, value in entry["identifiers"].items()
+            if scheme in {"doi", "arxiv", "isbn", "url"}
+            and (scheme != "url" or value.startswith("https://"))
+        }
+        records.append(
+            {
+                "schema_version": "1.0",
+                "reference_id": key,
+                "kind": entry["kind"],
+                "title": title,
+                "authors": authors,
+                "year": entry["year"],
+                "identifiers": identifiers,
+                "bibliographic_check": {
+                    field: entry["bibliographic_check"].get(field)
+                    for field in _BIBLIOGRAPHIC_FIELDS
+                },
+            }
+        )
+    return records
+
+
+def method_citations(
+    method_id: str, definitions: list[dict[str, Any]]
+) -> list[dict[str, Any]]:
+    """Return the ``@source`` links of a method as the sidecar's citation list."""
+    links: list[dict[str, Any]] = []
+    for definition in definitions:
+        declared = definition["declarations"]
+        if not any(
+            item["decorator"] == "scientific_method" and item["args"] == [method_id]
+            for item in declared
+        ):
+            continue
+        for item in declared:
+            if item["decorator"] != "source":
+                continue
+            kwargs = item["kwargs"]
+            link = {
+                "reference_id": item["args"][0],
+                "locator": kwargs["where"],
+                "review": kwargs.get("review", "pending"),
+                "relation": kwargs.get("relation", "implements"),
+            }
+            if kwargs.get("note"):
+                link["note"] = kwargs["note"]
+            if link not in links:
+                links.append(link)
+    return links
+
+
 def main() -> None:
-    """Write current method, claim, note and equation inputs."""
+    """Write current method, claim, note, reference and equation inputs."""
     equations = _equation_index()
     calls = CallGraph()
     attributions = attribution_index(ROOT, Path("src"), equations, calls=calls)
     relationships = relationship_index(
         attributions["definitions"], equations, calls, _read("equation_roles.json")
     )
+    owners: dict[str, list[dict[str, Any]]] = {}
+    for definitions in attributions["definitions"].values():
+        for definition in definitions:
+            for declaration in definition["declarations"]:
+                if declaration["decorator"] == "scientific_method":
+                    owners.setdefault(declaration["args"][0], []).append(definition)
+    manifest = json.loads(
+        (ROOT / "literature" / "manifest.json").read_text(encoding="utf-8")
+    )
+    _write("references.json", _json(reference_records(manifest["references"])))
     contracts = _read("contracts.json")
     cases = {record["claim_id"]: record for record in _read("cases.json")}
     for method_id, record in contracts.items():
@@ -149,6 +256,10 @@ def main() -> None:
                     "schema_version": "1.0",
                     "method_id": method_id,
                     **spec,
+                    "citations": method_citations(
+                        method_id,
+                        owners.get(method_id, []),
+                    ),
                     "x_dependency_files": sorted(dependencies),
                 }
             ),

@@ -309,7 +309,7 @@ def radical_inverse(
         [EQ-SAMP-HALTON-001].
 
     References:
-        [REF-HALTON-1960], [REF-OWEN-2013, Section 15.4].
+        [REF-HALTON-1960], [REF-OWEN-2013, Sections 15.5-15.6, pp. 16-22].
 
     """
     if index < 0 or base < 2:
@@ -422,7 +422,7 @@ def halton(
 
     References:
         [REF-HALTON-1960], [REF-MATOUSEK-1998], [REF-CRANLEY-PATTERSON-1976],
-        [REF-OWEN-2013, Sections 15.4 and 17.2].
+        [REF-OWEN-2013, Sections 15.5 and 17.10, Definition 15.2].
 
     """
     _check_size_dimension(size, dimension)

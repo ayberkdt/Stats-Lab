@@ -88,7 +88,7 @@ def expected_noise_norm(observations: int) -> float:
         ``sqrt(m)``.
 
     References:
-        [EQ-INV-ITER-002], [REF-HANSEN-2008, Section 2.7.5].
+        [EQ-INV-ITER-002], [REF-HANSEN-2008, Section 2.4, text surrounding Eq. (2.16)].
 
     """
     if (

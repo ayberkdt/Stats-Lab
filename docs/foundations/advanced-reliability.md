@@ -693,6 +693,11 @@ Sources: [REF-PAPAIOANNOU-GEYER-STRAUB-2019],
   `sorm` refuses a result with `converged=False`.
 - **`importance_factors` depend on the input order under correlation.** They
   are `alpha_i^2` in Cholesky coordinates. Use `gamma` for the physical inputs.
+- **A failed FORM search is listed, not raised, in a comparison.** When the
+  gradient vanishes, `compare_reliability_methods` still runs the methods that
+  need no design point and names the others in `failures`. `start` begins the
+  search elsewhere, but a single design point can miss other failure regions:
+  see `find_design_points` (ADR-0613).
 - **`METHODS` is not every method.** `compare_reliability_methods` runs
   `METHODS` by default; `"ce"` and `"line"` must be requested explicitly.
 - **`seed=None` means fresh entropy.** Pass an integer seed to reproduce a

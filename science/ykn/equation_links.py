@@ -24,6 +24,26 @@ def _symbol_equations(graph: dict, symbol: str) -> dict[str, list[dict]]:
     }
 
 
+def _cited_equations(symbol: str, registry_index: dict) -> tuple[set[str], set[str]]:
+    """Return the equations a symbol declares and those its docstring names.
+
+    They are read from ``attributions.json``. The YKN catalog lists equations
+    only when it is built with the equation patches of the pilot.
+    """
+    declared: set[str] = set()
+    documented: set[str] = set()
+    for definition in registry_index["definitions"].get(symbol, ()):
+        documented.update(
+            key for key in definition["documented_citations"] if key.startswith("EQ-")
+        )
+        declared.update(
+            declaration["args"][0]
+            for declaration in definition["declarations"]
+            if declaration["decorator"] == "equation"
+        )
+    return declared, documented
+
+
 def _call_chains(index: dict, symbol: str, depth: int) -> dict:
     """Traverse caller and callee edges without revisiting recursive components."""
     directions: dict[str, dict[tuple[str, int], list[dict]]] = {
@@ -172,8 +192,7 @@ def resolve(name: str, *, audit: bool = False) -> dict:
         target = symbols[0]
     else:
         target = method
-    declared = set(target["equations"])
-    documented = set(target["documented_equations"])
+    declared, documented = _cited_equations(target["symbol"], _artifact("attributions"))
     result = {
         "subject": name,
         "catalog_digest": catalog.digest,

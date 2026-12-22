@@ -464,7 +464,7 @@ def specific_risks_nonnormal(
             reading from the prior's support).
 
     References:
-        [EQ-MEAS-CONF-020], [REF-JCGM-106-2012, Section 7.4].
+        [EQ-MEAS-CONF-020], [REF-JCGM-106-2012, Sections 7.1.1 and 9.3.2, Eq. (4)].
 
     """
     y = require_finite_real(reading, name="reading")

@@ -203,7 +203,7 @@ def spectral_diagnostics(
 
     References:
         [EQ-INV-SPEC-001], [REF-HANSEN-2008, Section 2.4],
-        [REF-GOLUB-VANLOAN-2013, Section 8.6].
+        [REF-GOLUB-VANLOAN-2013, Section 2.4, pp. 76-80; Section 5.5].
 
     """
     a = require_operator(operator)
@@ -544,7 +544,8 @@ def gsvd_tikhonov(
             ``c_i``.
 
     References:
-        [EQ-INV-SPEC-003], [REF-HANSEN-2008, Section 2.1].
+        [EQ-INV-SPEC-003], [REF-HANSEN-2008, Sections 2.3.2, 2.4 and 2.7.1, Eqs. (2.11),
+        (2.19), (2.39)].
 
     """
     lam = float(regularization)

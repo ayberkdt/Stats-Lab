@@ -665,6 +665,20 @@ def correlated_importance(limit_state: ModelLimitState, alpha: Vector) -> Vector
 HLRFState = tuple[Vector, float, Vector, int, bool, str]
 
 
+class _VanishedGradientError(ValueError):
+    """The HL-RF search met a point where the limit-state gradient is zero.
+
+    A subclass of ``ValueError``, so callers that catch the documented error
+    are unaffected; :func:`~uncertis.engineering.reliability.simulation.
+    compare_reliability_methods` uses it to tell a failed search from an
+    invalid argument.
+
+    References:
+        [REF-ZHANG-DERKIUREGHIAN-1995].
+
+    """
+
+
 @_equation("EQ-REL-HLRF-001")
 @_equation("EQ-REL-HLRF-002")
 @_source("REF-RACKWITZ-FIESSLER-1978", where=None, relation="background")
@@ -715,7 +729,7 @@ def _hlrf_iterate(
     while True:
         grad_norm = norm(grad)
         if not math.isfinite(grad_norm) or grad_norm == 0.0:
-            raise ValueError(
+            raise _VanishedGradientError(
                 f"limit-state gradient vanished at u={u}; FORM direction undefined"
             )
         alpha = tuple(-component / grad_norm for component in grad)

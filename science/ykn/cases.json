@@ -12298,6 +12298,26 @@
     "x_oracle": "specification"
   },
   {
+    "claim_id": "uncertis.compare_reliability_methods#failed_search_keeps_sampling_rows",
+    "kind": "code_test",
+    "cases": [
+      "tests.test_model_reliability.FailedDesignPointSearchTests::test_sampling_rows_survive_a_vanished_gradient"
+    ],
+    "scope": {
+      "fixture": {
+        "set": [
+          "four_branch_k6"
+        ]
+      }
+    },
+    "oracle": {
+      "kind": "none",
+      "revision": "tests.test_model_reliability.FailedDesignPointSearchTests::test_sampling_rows_survive_a_vanished_gradient"
+    },
+    "basis": "self.assertEqual([row.method for row in comparison.rows], [\"Subset\", \"MC\"])",
+    "x_oracle": "specification"
+  },
+  {
     "claim_id": "uncertis.compare_reliability_methods#form_row_closed_form",
     "kind": "independent_numerical_test",
     "cases": [

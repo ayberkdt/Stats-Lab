@@ -3925,7 +3925,7 @@ def fit_heteroscedastic_gp(
         [EQ-SUR-GPX-011].
 
     References:
-        [REF-KERSTING-ETAL-2007], [REF-RASMUSSEN-WILLIAMS-2006, Chapter 2].
+        [REF-KERSTING-ETAL-2007], [REF-RASMUSSEN-WILLIAMS-2006, Section 9.3, p. 191].
 
     """
     if not isinstance(kernel, Kernel):

@@ -11,6 +11,10 @@ on:
         description: Run the mutation checks (slow)
         type: boolean
         default: true
+      slow_tests:
+        description: Run the test files that have a slow tier
+        type: boolean
+        default: true
 
 jobs:
   ledger:
@@ -38,6 +42,27 @@ jobs:
         if: always()
         shell: bash
         run: if [ -f assurance-report.json ]; then cat assurance-report.json; fi
+
+  slow-tests:
+    # The tests that ci.yml skips unless UNCERTIS_SLOW is set.
+    if: ${{ inputs.slow_tests }}
+    runs-on: ubuntu-latest
+    env:
+      UNCERTIS_SLOW: "1"
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Install
+        run: python -m pip install -e ".[dev,visualization,compare]" build twine wheel
+      - name: Test files with a slow tier
+        # About one hour. The run over every mutant is the job "mutation".
+        run: |
+          set -euo pipefail
+          grep -rl UNCERTIS_SLOW tests --include='test_*.py' | sort \
+            | xargs python -m pytest -q -rs --durations=20 \
+              --deselect tests/test_verification_helpers.py::DefaultMutantListTests::test_every_listed_mutant_is_killed_slow_tier
 
   mutation:
     if: ${{ inputs.mutation }}

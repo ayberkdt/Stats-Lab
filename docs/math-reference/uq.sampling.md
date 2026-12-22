@@ -36,7 +36,7 @@ scrambled version replaces `d_k` by `pi(d_k)` with `pi(0) = 0`.
 - Meaning: deterministic low-discrepancy points; quality degrades in high
   dimension, which scrambling partly mitigates.
 - Code: `uq.sampling.radical_inverse`, `uq.sampling.halton`.
-- Source: [REF-HALTON-1960] and [REF-OWEN-2013, Section 15.4].
+- Source: [REF-HALTON-1960] and [REF-OWEN-2013, Section 15.5].
   - [REF-HALTON-1960](../references.md#ref-halton-1960): J. H. Halton. "On the Efficiency of Certain Quasi-Random Sequences of Points in Evaluating Multi-Dimensional Integrals." *Numerische Mathematik* 2, 84-90, 1960. DOI: [10.1007/bf01386213](https://doi.org/10.1007/bf01386213).
   - [REF-OWEN-2013](../references.md#ref-owen-2013): Art B. Owen. *Monte Carlo Theory, Methods and Examples*. 2013. [https://artowen.su.domains/mc/](https://artowen.su.domains/mc/).
 - Used by:
@@ -57,7 +57,7 @@ polynomial of degree `s`.
 - Code: `uq.sampling.sobol`.
 - Source: [REF-SOBOL-1967], [REF-BRATLEY-FOX-1988], and [REF-JOE-KUO-2008].
   - [REF-SOBOL-1967](../references.md#ref-sobol-1967): I. M. Sobol'. "On the Distribution of Points in a Cube and the Approximate Evaluation of Integrals." *USSR Computational Mathematics and Mathematical Physics* 7(4), 86-112, 1967. DOI: [10.1016/0041-5553(67)90144-9](https://doi.org/10.1016/0041-5553(67)90144-9).
-  - [REF-BRATLEY-FOX-1988](../references.md#ref-bratley-fox-1988): Paul Bratley and Bennett L. Fox. "Algorithm 659: Implementing Sobol's Quasirandom Sequence Generator." *ACM Transactions on Mathematical Software* 14(1), 88-100, 1988.
+  - [REF-BRATLEY-FOX-1988](../references.md#ref-bratley-fox-1988): Paul Bratley and Bennett L. Fox. "Algorithm 659: Implementing Sobol's Quasirandom Sequence Generator." *ACM Transactions on Mathematical Software* 14(1), 88-100, 1988. DOI: [10.1145/42288.214372](https://doi.org/10.1145/42288.214372).
   - [REF-JOE-KUO-2008](../references.md#ref-joe-kuo-2008): Stephen Joe and Frances Y. Kuo. "Constructing Sobol Sequences with Better Two-Dimensional Projections." *SIAM Journal on Scientific Computing* 30(5), 2635-2654, 2008. DOI: [10.1137/070709359](https://doi.org/10.1137/070709359).
 - Used by:
   - [EQ-SAMP-RQMC-001](uq.sampling.md#eq-samp-rqmc-001--randomized-quasi-monte-carlo) Randomized quasi-Monte Carlo (code `uq.sampling.designs.sobol` via `uq.sampling.designs._sobol_directions`)

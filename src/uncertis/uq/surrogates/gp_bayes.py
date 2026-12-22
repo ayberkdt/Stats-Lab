@@ -1533,7 +1533,7 @@ def gp_predictive_moments(
         [EQ-SUR-GPB-003].
 
     References:
-        [REF-RASMUSSEN-WILLIAMS-2006, Eq. 2.19].
+        [REF-RASMUSSEN-WILLIAMS-2006, Section 2.2, Eqs. (2.22)-(2.24)].
 
     """
     if not isinstance(gp, GaussianProcessRegression):
@@ -2054,7 +2054,8 @@ def _kernel_matrix(
     """Return the full symmetric kernel matrix plus ``nugget`` on the diagonal.
 
     References:
-        [REF-RASMUSSEN-WILLIAMS-2006, Section 4.2]. No equation is evaluated.
+        [REF-RASMUSSEN-WILLIAMS-2006, Section 2.2, Eq. (2.20)]. No equation is
+        evaluated.
 
     """
     count = len(points)

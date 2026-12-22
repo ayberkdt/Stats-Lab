@@ -1419,7 +1419,7 @@ def plot_efficiency_comparison(
         [EQ-MC-EFF-001].
 
     References:
-        [REF-OWEN-2013, Chapter 2], [REF-MATPLOTLIB].
+        [REF-OWEN-2013, Section 8.1, Eq. (8.1)], [REF-MATPLOTLIB].
 
     """
     records = tuple(comparisons)

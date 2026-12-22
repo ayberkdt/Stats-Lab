@@ -544,7 +544,7 @@ def ellipsoid_specific_risk(
             and covariance is given.
 
     References:
-        [EQ-MEAS-CONF-061], [REF-JCGM-106-2012, Section 9.4].
+        [EQ-MEAS-CONF-061], [REF-JCGM-106-2012, Sections 7.1.1 and 9.3.2, Eq. (4)].
 
     """
     k = tolerance_region.dimension
