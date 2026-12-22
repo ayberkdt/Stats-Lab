@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -115,3 +116,12 @@ def test_citations_come_from_the_definition_that_owns_the_method() -> None:
         },
     ]
     assert method_citations("uncertis.h", definitions) == []
+
+
+def test_ci_installs_the_documented_revision_of_ykn() -> None:
+    """The README and the CI job name the same pinned commit."""
+    workflow = (ROOT / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
+    readme = (ROOT / "science" / "ykn" / "README.md").read_text(encoding="utf-8")
+    pin = re.search(r"/YKN@([0-9a-f]{40})", workflow)
+    assert pin is not None
+    assert f"revision `{pin.group(1)}`" in readme

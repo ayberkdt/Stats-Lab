@@ -39,6 +39,14 @@ the mathematics re-derived.
 - `science/ykn/reading_queue.py` ranks the cited works by the number of equations that
   reading them would settle.
 
+### Changed (continuous integration)
+
+- The Python 3.13 leg installs the new `compare` extra (NumPy, SciPy), so the comparisons with
+  SciPy run in CI. Before, they were skipped on every version.
+- A new job installs the pinned YKN, builds the catalog and runs `ykn check --offline`. It fails
+  when `docs/equation-dependencies.json` is out of date.
+- The manual assurance workflow can run the test files that have a slow tier.
+
 ### Added (fuel bounds with fixes and all coordinates, ADR-0612)
 
 - `benchmarks/station_keeping_verified_orbit.py`: bounds of the station-keeping fuel of one

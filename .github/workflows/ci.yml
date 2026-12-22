@@ -18,7 +18,11 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
       - name: Install
-        run: python -m pip install -e ".[dev,visualization]"
+        # One version also gets SciPy. The comparisons with it are skipped
+        # elsewhere, and the other versions show that nothing needs it.
+        env:
+          EXTRAS: ${{ matrix.python-version == '3.13' && ',compare' || '' }}
+        run: python -m pip install -e ".[dev,visualization$EXTRAS]"
       - name: Lint
         run: python -m ruff check .
       - name: Type-check
@@ -26,8 +30,9 @@ jobs:
       - name: Test
         run: python tools/ci_test_report.py
       - name: YKN pilot tests
-        # science/ykn lies outside tests/. The YKN validator and the Lean
-        # proof check skip themselves when YKN or Lean is not installed.
+        # science/ykn lies outside tests/. The checks that need YKN skip
+        # themselves here and run in the job "ykn"; those that need Lean skip
+        # themselves in both.
         run: python -m pytest -q -rs science/ykn
       - name: Benchmarks (quick)
         run: python benchmarks/run.py --quick
@@ -38,6 +43,30 @@ jobs:
           MPLBACKEND: Agg
         run: |
           for lab in examples/*.py; do python "$lab"; done
+
+  ykn:
+    runs-on: ubuntu-latest
+    env:
+      PYTHONPATH: src:.
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Install Uncertis and the pinned YKN
+        run: |
+          python -m pip install -e ".[dev,numerics]"
+          python -m pip install "ykn @ git+https://github.com/ayberkdt/YKN@b19c44a47b2f1d49196a88f35f77980b3e53ba6d"
+      - name: Render the registers and check the tracked dependency graph
+        run: |
+          python -B science/ykn/prepare.py
+          git diff --exit-code -- docs/equation-dependencies.json
+      - name: Build the catalog
+        run: python -B -m ykn catalog build
+      - name: Check the contracts, the notes and the bibliography
+        run: python -B -m ykn check --offline
+      - name: Tests of the integration
+        run: python -m pytest -q -rs science/ykn tests/test_ykn_contracts.py
 
   package:
     runs-on: ubuntu-latest

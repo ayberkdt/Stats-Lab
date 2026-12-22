@@ -2,6 +2,48 @@
   "bomFormat": "CycloneDX",
   "components": [
     {
+      "bom-ref": "dependency:extra:compare:numpy",
+      "name": "numpy",
+      "properties": [
+        {
+          "name": "uncertis:declared",
+          "value": "numpy>=1.26"
+        },
+        {
+          "name": "uncertis:extra",
+          "value": "compare"
+        },
+        {
+          "name": "uncertis:version-constraint",
+          "value": ">=1.26"
+        }
+      ],
+      "purl": "pkg:pypi/numpy",
+      "scope": "optional",
+      "type": "library"
+    },
+    {
+      "bom-ref": "dependency:extra:compare:scipy",
+      "name": "scipy",
+      "properties": [
+        {
+          "name": "uncertis:declared",
+          "value": "scipy>=1.11"
+        },
+        {
+          "name": "uncertis:extra",
+          "value": "compare"
+        },
+        {
+          "name": "uncertis:version-constraint",
+          "value": ">=1.11"
+        }
+      ],
+      "purl": "pkg:pypi/scipy",
+      "scope": "optional",
+      "type": "library"
+    },
+    {
       "bom-ref": "dependency:extra:dev:mpmath",
       "name": "mpmath",
       "properties": [

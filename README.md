@@ -118,6 +118,7 @@ python -m pip install "uncertis[visualization] @ git+https://github.com/ayberkdt
 | none | nothing beyond the standard library | every analysis, report, and number |
 | `visualization` | Matplotlib | themed light and dark figures and the HTML study report |
 | `numerics` | NumPy | the optional dense linear-algebra backend, selected with `numerics.linalg.set_backend("numpy")` |
+| `compare` | NumPy, SciPy | the tests that compare the sparse solvers and other results with SciPy; the library itself imports SciPy only in its optional conversion and comparison functions for sparse matrices |
 | `dev` | pytest, ruff, mypy, mpmath | the checks CI runs; mpmath is used only by tests that compare against arbitrary-precision references, which are skipped when it is absent |
 
 To work on the library itself:
