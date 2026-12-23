@@ -91,8 +91,8 @@ True True 41
 
 The first guess is a straight line, which is no motion at all. `minimum` says that
 the curvature of the discrete problem is positive in all free directions, and
-`error` is measured between the grid points. Limits are given by
-`control_bounds`, `state_bounds` and `path_constraint`.
+`error` is measured between the grid points, for the states and for the cost. Limits
+are given by `control_bounds`, `state_bounds` and `path_constraint`.
 
 ## 4. The same trajectory without a grid
 
