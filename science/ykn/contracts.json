@@ -400080,8 +400080,8 @@
       "x_notes": [],
       "x_research": [],
       "x_condition_basis": {
-        "C.matrix_is_square": "given = as_matrix(matrix, name=\"matrix\", square=True)",
-        "C.eigenvalues_are_representable": "if not all(cmath.isfinite(z) for z in restored):"
+        "C.matrix_is_square": "return eigen_nonsymmetric(matrix)",
+        "C.eigenvalues_are_representable": "return eigen_nonsymmetric(matrix)"
       },
       "x_review": "model_reviewed"
     }

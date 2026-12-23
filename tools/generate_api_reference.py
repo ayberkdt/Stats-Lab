@@ -22,14 +22,35 @@ GROUPS: tuple[tuple[str, str, tuple[str, ...]], ...] = (
     (
         "Core and numerics",
         "Seeds, validation and records; special functions, quadrature, "
-        "automatic differentiation, linear algebra, optimizers, and "
-        "discrete Fourier transforms.",
+        "automatic differentiation, linear algebra, optimizers with conic and "
+        "polynomial programs, tensor trains, approximation of functions, boundary "
+        "value problems and elliptic equations, discrete Fourier transforms, and "
+        "results with proved error bounds.",
         (
             "core",
             "numerics",
             "numerics.linalg",
             "numerics.optimize",
+            "numerics.optimize.polynomial",
+            "numerics.tensor",
+            "numerics.approximation",
+            "numerics.pde",
             "numerics.transforms",
+            "numerics.verified",
+        ),
+    ),
+    (
+        "Dynamics",
+        "Long-time behaviour of differential equations and maps: Lyapunov "
+        "exponents, periodic orbits, continuation and bifurcations, invariant "
+        "manifolds and transport, stability proofs, integration that keeps the "
+        "structure of a mechanical system, optimal control, and systems driven "
+        "by noise.",
+        (
+            "dynamics",
+            "dynamics.geometric",
+            "dynamics.control",
+            "dynamics.stochastic",
         ),
     ),
     (

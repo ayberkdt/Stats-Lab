@@ -15,6 +15,9 @@ Main entry points:
         replicates of several designs.
     ``nested_propagation``: aleatory-epistemic double loop to a probability
         box.
+    ``certify_probability``, ``certify_quantile``, ``certify_mean``: bounds that
+        are proved, for models written with operators and
+        :class:`~uncertis.numerics.admath`, also with differential equations.
     ``propagate_samples``: explicit named realizations through a forward
         model.
     ``expectation_by_quadrature``: one-dimensional expectation on explicit
@@ -72,6 +75,12 @@ References:
 
 """
 
+from uncertis.uq.propagation.certified import (
+    CertifiedBounds,
+    certify_mean,
+    certify_probability,
+    certify_quantile,
+)
 from uncertis.uq.propagation.forward import (
     OutputSummary,
     PropagationResult,
@@ -138,6 +147,7 @@ from uncertis.uq.propagation.wilks import (
 )
 
 __all__ = [
+    "CertifiedBounds",
     "ComplianceProbability",
     "ContingencyBudget",
     "ContingencyLevel",
@@ -166,6 +176,9 @@ __all__ = [
     "WilksToleranceInterval",
     "allocation_margin_fraction",
     "apply_contingency",
+    "certify_mean",
+    "certify_probability",
+    "certify_quantile",
     "compare_designs",
     "compliance_probability",
     "confidence_of_contingency",

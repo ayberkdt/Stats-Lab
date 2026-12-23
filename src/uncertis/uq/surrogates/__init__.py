@@ -56,6 +56,8 @@ Main entry points:
         mean-and-variance interface and the refit hook that active-learning
         reliability methods accept (``GaussianProcessFactory`` implements the
         hook for a GP).
+    ``fit_tensor_train`` (experimental): tensor-train surrogate for models
+        with many inputs, with exact Sobol indices of any group of inputs.
     ``state_space_gp_log_likelihood``, ``state_space_gp_posterior``
         (experimental): Gaussian process regression on a line in linear
         time for kernels with a state-space form (``matern_kernel``,
@@ -366,6 +368,11 @@ from uncertis.uq.surrogates.stochastic_kriging import (
     fit_stochastic_kriging,
     stochastic_kriging_from_summaries,
 )
+from uncertis.uq.surrogates.tensor_train import (
+    TensorTrainSobol,
+    TensorTrainSurrogate,
+    fit_tensor_train,
+)
 
 __all__ = [
     "StateSpaceGPPosterior",
@@ -574,4 +581,7 @@ __all__ = [
     "StochasticKriging",
     "fit_stochastic_kriging",
     "stochastic_kriging_from_summaries",
+    "TensorTrainSobol",
+    "TensorTrainSurrogate",
+    "fit_tensor_train",
 ]

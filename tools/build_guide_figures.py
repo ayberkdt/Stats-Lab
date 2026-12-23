@@ -22,6 +22,9 @@ Usage::
     PYTHONPATH=src python tools/build_guide_figures.py --only qq-plot-tails
 
 Needs Matplotlib and the datawiz toolkit; neither is a library dependency.
+Where the toolkit is not installed, ``--without-audit`` draws the figures
+without the audit and marks them with ``"audit": "skipped"`` in the manifest. A
+later run with the toolkit audits them and removes the mark.
 
 References:
     [REF-UNCERTIS-REPORTING], [REF-MATPLOTLIB], [REF-PNG-SPEC-2003].
@@ -60,8 +63,8 @@ def _audit(figure: Any) -> list[str]:
     ]
 
 
-def _render(spec: Any, palette: Any, path: Path) -> dict[str, str]:
-    """Draw one figure in one palette, audit it, and save it.
+def _render(spec: Any, palette: Any, path: Path, audit: bool) -> dict[str, str]:
+    """Draw one figure in one palette, audit it on request, and save it.
 
     References:
         [REF-MATPLOTLIB], [REF-PNG-SPEC-2003].
@@ -73,7 +76,7 @@ def _render(spec: Any, palette: Any, path: Path) -> dict[str, str]:
     with theme.chart_theme(palette):
         figure, facts = spec.draw()
         theme.fit_text_to_canvas(figure)
-        errors = _audit(figure)
+        errors = _audit(figure) if audit else []
         if errors:
             plt.close(figure)
             raise SystemExit(
@@ -94,6 +97,11 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n", 1)[0])
     parser.add_argument("--group", action="append", default=[], help="group module")
     parser.add_argument("--only", action="append", default=[], help="figure name")
+    parser.add_argument(
+        "--without-audit",
+        action="store_true",
+        help="draw without datawiz and note it in the manifest",
+    )
     arguments = parser.parse_args(argv)
 
     sys.path.insert(0, str(ROOT / "tools"))
@@ -128,13 +136,16 @@ def main(argv: Sequence[str] | None = None) -> int:
         for spec in figures:
             if arguments.only and spec.name not in arguments.only:
                 continue
-            light = _render(spec, PORCELAIN, OUTPUT / f"{spec.name}.png")
-            dark = _render(spec, GRAPHITE, OUTPUT / f"{spec.name}-dark.png")
+            audit = not arguments.without_audit
+            light = _render(spec, PORCELAIN, OUTPUT / f"{spec.name}.png", audit)
+            dark = _render(spec, GRAPHITE, OUTPUT / f"{spec.name}-dark.png", audit)
             if light != dark:
                 raise SystemExit(
                     f"{spec.name}: light and dark runs disagree: {light} vs {dark}"
                 )
             manifest[spec.name] = {"guide": spec.guide, "alt": spec.alt, "facts": light}
+            if not audit:
+                manifest[spec.name]["audit"] = "skipped"
             print(f"{group}: {spec.name} ok ({len(light)} facts)")
         ordered = {name: manifest[name] for name in sorted(manifest)}
         manifest_path.write_text(

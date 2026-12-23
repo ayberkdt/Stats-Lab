@@ -443,6 +443,25 @@ covariance has to pass.
 - [x] Bit-identical speed-ups of the linear-algebra, GP and sampling hot
   paths with equivalence tests (ADR-0145).
 
+## Applied-mathematics track (experimental)
+
+- [x] Verified numerics: intervals, Taylor models, flows and existence proofs (ADR-0619).
+- [x] Taylor integrator and nonlinear dynamics with the restricted three-body problem
+  (ADR-0620).
+- [x] Geometric integration, backward error analysis and normal forms (ADR-0621).
+- [x] Optimal control from collocation to covariance steering (ADR-0622).
+- [x] Conic and polynomial optimization with certificates; regions of attraction
+  (ADR-0623).
+- [x] Tensor trains and a surrogate for many inputs (ADR-0624).
+- [x] Stochastic dynamics: systems of equations, rare events, stability (ADR-0625).
+- [x] Chebyshev series, boundary value problems, goal-oriented finite elements
+  (ADR-0626).
+- [x] Certified propagation of uncertainty (ADR-0627).
+- [x] Results of the new areas that do not depend on the units (ADR-0628).
+- [ ] An independent review of the new areas, and promotion of the names that proved
+  useful from experimental to provisional.
+- [ ] Contracts for the new public functions in the YKN registry.
+
 ## Beyond the current scope
 
 Extensions recorded in the decision records as possible future work. They
@@ -455,6 +474,11 @@ are not commitments of the roadmap above.
 - Tabular reinforcement learning (ADR-0126); the verified sources of
   `research/literature-gaps-2026.md`, Section 4.
 - Translation of the text inside Matplotlib figures (ADR-0085).
+- Applied mathematics: stochastic partial differential equations and averaging
+  (ADR-0625), time-dependent and three-dimensional finite elements (ADR-0626), linear
+  solvers in tensor train format (ADR-0624), exponential and power cones (ADR-0623),
+  problems with several phases and impulses in optimal control (ADR-0622), the splitting
+  of Wisdom and Holman for planetary systems (ADR-0621).
 
 ## Measurement and experimental-science track (experimental)
 

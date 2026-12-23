@@ -24,6 +24,10 @@ Main entry points:
         sparse derivative providers (experimental): compressed sparse
         Jacobians and Hessians for the matrix-free least-squares solver
         and the sparse interior-point method.
+    ``solve_conic``, ``solve_linear_program``, ``solve_semidefinite_program``
+        (experimental): linear, second-order cone and semidefinite programs
+        with certificates of infeasibility. Global polynomial optimization
+        with exact proofs is in ``uncertis.numerics.optimize.polynomial``.
 
 Assumptions:
     The minimizers find a local minimum near the start; nothing certifies a
@@ -95,7 +99,8 @@ References:
     finding), [REF-SEBER-WILD-2003] (Gauss-Newton covariance),
     [REF-KINGMA-BA-2015] (Adam), [REF-BECK-TEBOULLE-2009],
     [REF-CHAMBOLLE-POCK-2011], [REF-BOYD-ETAL-2011] (proximal methods),
-    [REF-STEIHAUG-1983] (trust region).
+    [REF-STEIHAUG-1983] (trust region), [REF-VANDENBERGHE-BOYD-1996] (conic
+    programs).
 
 """
 
@@ -138,6 +143,17 @@ from uncertis.numerics.optimize.constrained.sqp import (
     SQPRecord,
     SQPResult,
     minimize_sqp,
+)
+from uncertis.numerics.optimize.convex.cones import (
+    Cone,
+    matrix_to_vector,
+    vector_to_matrix,
+)
+from uncertis.numerics.optimize.convex.conic import (
+    ConicResult,
+    solve_conic,
+    solve_linear_program,
+    solve_semidefinite_program,
 )
 from uncertis.numerics.optimize.convex.equality_qp import (
     EqualityQPResult,
@@ -468,4 +484,11 @@ __all__ = [
     "svrg_minimize",
     "svrg_theorem_check",
     "uniform_component_objective",
+    "Cone",
+    "matrix_to_vector",
+    "vector_to_matrix",
+    "ConicResult",
+    "solve_conic",
+    "solve_linear_program",
+    "solve_semidefinite_program",
 ]

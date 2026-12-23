@@ -115,6 +115,16 @@
         "relation": "uses_result"
       }
     ],
+    "EQ-AD-GRAPH-001": [
+      {
+        "certain": true,
+        "equation": "EQ-AD-DUAL-001",
+        "register": [
+          "Source"
+        ],
+        "relation": "registry_reference"
+      }
+    ],
     "EQ-AD-PROD-001": [
       {
         "certain": true,
@@ -476,6 +486,39 @@
           "Domain"
         ],
         "relation": "registry_reference"
+      }
+    ],
+    "EQ-AERO-CR3BP-002": [
+      {
+        "certain": true,
+        "code": [
+          {
+            "symbol": "engineering.aerospace.three_body.ThreeBodyProblem.lyapunov_family",
+            "via": "dynamics.orbits.continue_symmetric_orbits"
+          }
+        ],
+        "code_witnesses": 1,
+        "equation": "EQ-DYN-CONT-001",
+        "relation": "uses_result"
+      },
+      {
+        "certain": true,
+        "code": [
+          {
+            "symbol": "engineering.aerospace.three_body.ThreeBodyProblem.lyapunov_family",
+            "via": "dynamics.orbits.continue_symmetric_orbits"
+          },
+          {
+            "symbol": "engineering.aerospace.three_body.ThreeBodyProblem.lyapunov_orbit",
+            "via": "dynamics.orbits.find_symmetric_orbit"
+          }
+        ],
+        "code_witnesses": 2,
+        "equation": "EQ-DYN-ORB-003",
+        "register": [
+          "formula"
+        ],
+        "relation": "uses_result"
       }
     ],
     "EQ-AERO-DECAY-006": [
@@ -1572,6 +1615,16 @@
         "relation": "registry_reference"
       }
     ],
+    "EQ-CERT-PROB-001": [
+      {
+        "certain": true,
+        "equation": "EQ-CERT-PROB-002",
+        "register": [
+          "formula"
+        ],
+        "relation": "registry_reference"
+      }
+    ],
     "EQ-CONF-002": [
       {
         "certain": true,
@@ -1989,6 +2042,136 @@
         ],
         "code_witnesses": 1,
         "equation": "EQ-MOD-NATAF-002",
+        "relation": "uses_result"
+      }
+    ],
+    "EQ-CTL-COL-001": [
+      {
+        "certain": true,
+        "code": [
+          {
+            "symbol": "dynamics.control.direct._Grid.problem.<locals>.hessian",
+            "via": "numerics.linalg.sparse.from_triplets"
+          },
+          {
+            "symbol": "dynamics.control.direct._Grid.problem.<locals>.jacobian",
+            "via": "numerics.linalg.sparse.from_triplets"
+          }
+        ],
+        "code_witnesses": 2,
+        "equation": "EQ-LINALG-SPARSE-001",
+        "relation": "uses_result"
+      }
+    ],
+    "EQ-CTL-COL-002": [
+      {
+        "certain": true,
+        "equation": "EQ-CTL-OCP-002",
+        "register": [
+          "formula"
+        ],
+        "relation": "registry_reference"
+      }
+    ],
+    "EQ-CTL-HJB-001": [
+      {
+        "certain": true,
+        "code": [
+          {
+            "symbol": "dynamics.control.dynamic_programming.solve_hjb",
+            "via": "dynamics.control.dynamic_programming._excess"
+          }
+        ],
+        "code_witnesses": 1,
+        "equation": "EQ-CTL-HJB-002",
+        "relation": "uses_result"
+      }
+    ],
+    "EQ-CTL-KKT-001": [
+      {
+        "certain": true,
+        "equation": "EQ-CTL-COL-001",
+        "register": [
+          "Domain"
+        ],
+        "relation": "registry_reference"
+      },
+      {
+        "certain": true,
+        "equation": "EQ-CTL-LQR-001",
+        "register": [
+          "Source"
+        ],
+        "relation": "registry_reference"
+      }
+    ],
+    "EQ-CTL-LQR-002": [
+      {
+        "certain": true,
+        "equation": "EQ-CTL-LQR-001",
+        "register": [
+          "formula"
+        ],
+        "relation": "registry_reference"
+      }
+    ],
+    "EQ-CTL-OCP-001": [
+      {
+        "certain": false,
+        "equation": "EQ-CTL-COL-001",
+        "register": [
+          "Meaning"
+        ],
+        "relation": "registry_mention"
+      },
+      {
+        "certain": false,
+        "equation": "EQ-CTL-PMP-001",
+        "register": [
+          "Meaning"
+        ],
+        "relation": "registry_mention"
+      }
+    ],
+    "EQ-CTL-OCP-002": [
+      {
+        "certain": true,
+        "equation": "EQ-CTL-OCP-001",
+        "register": [
+          "Domain"
+        ],
+        "relation": "registry_reference"
+      },
+      {
+        "certain": true,
+        "equation": "EQ-CTL-STO-001",
+        "register": [
+          "Domain"
+        ],
+        "relation": "registry_reference"
+      }
+    ],
+    "EQ-CTL-PMP-003": [
+      {
+        "certain": true,
+        "equation": "EQ-ODE-TAYLOR-001",
+        "register": [
+          "Source"
+        ],
+        "relation": "registry_reference"
+      }
+    ],
+    "EQ-CTL-STO-003": [
+      {
+        "certain": true,
+        "code": [
+          {
+            "symbol": "dynamics.control.stochastic.steer_distribution",
+            "via": "dynamics.control.stochastic._Layout.__init__"
+          }
+        ],
+        "code_witnesses": 1,
+        "equation": "EQ-CTL-STO-002",
         "relation": "uses_result"
       }
     ],
@@ -4017,6 +4200,64 @@
         "relation": "uses_result"
       }
     ],
+    "EQ-DYN-EQ-001": [
+      {
+        "certain": true,
+        "equation": "EQ-DYN-CONT-001",
+        "register": [
+          "formula"
+        ],
+        "relation": "registry_reference"
+      }
+    ],
+    "EQ-DYN-ORB-001": [
+      {
+        "certain": true,
+        "code": [
+          {
+            "symbol": "dynamics.orbits._sizes",
+            "via": "numerics.linalg.nonsymmetric.typical_sizes"
+          }
+        ],
+        "code_witnesses": 1,
+        "equation": "EQ-LINALG-BAL-001",
+        "register": [
+          "formula"
+        ],
+        "relation": "uses_result"
+      }
+    ],
+    "EQ-DYN-STAB-001": [
+      {
+        "certain": true,
+        "code": [
+          {
+            "symbol": "dynamics.stability._state_sizes",
+            "via": "numerics.linalg.nonsymmetric.balance"
+          }
+        ],
+        "code_witnesses": 1,
+        "equation": "EQ-LINALG-BAL-001",
+        "relation": "uses_result"
+      }
+    ],
+    "EQ-DYN-STAB-002": [
+      {
+        "certain": true,
+        "code": [
+          {
+            "symbol": "dynamics.stability.region_of_attraction.<locals>.attempt",
+            "via": "dynamics.stability._proved"
+          }
+        ],
+        "code_witnesses": 1,
+        "equation": "EQ-DYN-STAB-001",
+        "register": [
+          "formula"
+        ],
+        "relation": "uses_result"
+      }
+    ],
     "EQ-EM-CENS-002": [
       {
         "certain": false,
@@ -4896,6 +5137,27 @@
           "formula"
         ],
         "relation": "uses_result"
+      }
+    ],
+    "EQ-GEO-NF-001": [
+      {
+        "certain": true,
+        "equation": "EQ-OPT-SOS-002",
+        "register": [
+          "Source"
+        ],
+        "relation": "registry_reference"
+      }
+    ],
+    "EQ-GEO-SYM-003": [
+      {
+        "certain": true,
+        "equation": "EQ-GEO-SYM-001",
+        "register": [
+          "Domain",
+          "formula"
+        ],
+        "relation": "registry_reference"
       }
     ],
     "EQ-GLM-AIC-001": [
@@ -24451,6 +24713,24 @@
         "relation": "uses_result"
       }
     ],
+    "EQ-ODE-TAYLOR-001": [
+      {
+        "certain": true,
+        "equation": "EQ-AD-TAYLOR-001",
+        "register": [
+          "formula"
+        ],
+        "relation": "registry_reference"
+      },
+      {
+        "certain": true,
+        "equation": "EQ-VER-ODE-002",
+        "register": [
+          "Domain"
+        ],
+        "relation": "registry_reference"
+      }
+    ],
     "EQ-OED-CRIT-001": [
       {
         "certain": true,
@@ -24689,6 +24969,26 @@
           "Meaning"
         ],
         "relation": "registry_mention"
+      }
+    ],
+    "EQ-OPT-MOM-001": [
+      {
+        "certain": false,
+        "equation": "EQ-OPT-SOS-001",
+        "register": [
+          "Meaning"
+        ],
+        "relation": "registry_mention"
+      }
+    ],
+    "EQ-OPT-MOM-003": [
+      {
+        "certain": true,
+        "equation": "EQ-OPT-SOS-001",
+        "register": [
+          "formula"
+        ],
+        "relation": "registry_reference"
       }
     ],
     "EQ-OPT-NLP-001": [
@@ -29512,6 +29812,23 @@
         "relation": "registry_reference"
       }
     ],
+    "EQ-SUR-ROM-012": [
+      {
+        "certain": true,
+        "code": [
+          {
+            "symbol": "numerics.linalg.nonsymmetric.eigen_nonsymmetric",
+            "via": "numerics.linalg.nonsymmetric._prepared"
+          }
+        ],
+        "code_witnesses": 1,
+        "equation": "EQ-LINALG-BAL-001",
+        "register": [
+          "formula"
+        ],
+        "relation": "uses_result"
+      }
+    ],
     "EQ-SUR-SPCE-001": [
       {
         "certain": true,
@@ -30983,6 +31300,182 @@
           "Meaning"
         ],
         "relation": "registry_mention"
+      }
+    ],
+    "EQ-VER-INT-001": [
+      {
+        "certain": true,
+        "equation": "EQ-VER-FIX-001",
+        "register": [
+          "formula"
+        ],
+        "relation": "registry_reference"
+      },
+      {
+        "certain": false,
+        "equation": "EQ-VER-INT-002",
+        "register": [
+          "Meaning"
+        ],
+        "relation": "registry_mention"
+      }
+    ],
+    "EQ-VER-INT-002": [
+      {
+        "certain": false,
+        "equation": "EQ-VER-AFF-001",
+        "register": [
+          "Meaning"
+        ],
+        "relation": "registry_mention"
+      },
+      {
+        "certain": false,
+        "equation": "EQ-VER-TM-001",
+        "register": [
+          "Meaning"
+        ],
+        "relation": "registry_mention"
+      }
+    ],
+    "EQ-VER-LIN-002": [
+      {
+        "certain": false,
+        "equation": "EQ-VER-LIN-001",
+        "register": [
+          "Meaning"
+        ],
+        "relation": "registry_mention"
+      }
+    ],
+    "EQ-VER-LIN-003": [
+      {
+        "certain": true,
+        "equation": "EQ-VER-ZERO-001",
+        "register": [
+          "formula"
+        ],
+        "relation": "registry_reference"
+      }
+    ],
+    "EQ-VER-ODE-002": [
+      {
+        "certain": true,
+        "equation": "EQ-VER-ODE-001",
+        "register": [
+          "Domain"
+        ],
+        "relation": "registry_reference"
+      }
+    ],
+    "EQ-VER-ODE-004": [
+      {
+        "certain": false,
+        "equation": "EQ-VER-LIN-003",
+        "register": [
+          "Meaning"
+        ],
+        "relation": "registry_mention"
+      },
+      {
+        "certain": true,
+        "equation": "EQ-VER-ODE-002",
+        "register": [
+          "formula"
+        ],
+        "relation": "registry_reference"
+      },
+      {
+        "certain": true,
+        "code": [
+          {
+            "symbol": "numerics.verified.ode.verify_shooting",
+            "via": "numerics.verified.roots.prove_zero"
+          }
+        ],
+        "code_witnesses": 1,
+        "equation": "EQ-VER-ZERO-001",
+        "register": [
+          "Source",
+          "formula"
+        ],
+        "relation": "uses_result"
+      }
+    ],
+    "EQ-VER-ODE-005": [
+      {
+        "certain": true,
+        "equation": "EQ-VER-ODE-001",
+        "register": [
+          "Domain"
+        ],
+        "relation": "registry_reference"
+      },
+      {
+        "certain": true,
+        "equation": "EQ-VER-ODE-002",
+        "register": [
+          "formula"
+        ],
+        "relation": "registry_reference"
+      },
+      {
+        "certain": true,
+        "equation": "EQ-VER-TM-001",
+        "register": [
+          "formula"
+        ],
+        "relation": "registry_reference"
+      }
+    ],
+    "EQ-VER-OPT-001": [
+      {
+        "certain": true,
+        "equation": "EQ-VER-ZERO-002",
+        "register": [
+          "formula"
+        ],
+        "relation": "registry_reference"
+      }
+    ],
+    "EQ-VER-QUAD-001": [
+      {
+        "certain": true,
+        "equation": "EQ-AD-TAYLOR-001",
+        "register": [
+          "Domain"
+        ],
+        "relation": "registry_reference"
+      }
+    ],
+    "EQ-VER-TM-003": [
+      {
+        "certain": true,
+        "equation": "EQ-VER-TM-002",
+        "register": [
+          "Domain"
+        ],
+        "relation": "registry_reference"
+      }
+    ],
+    "EQ-VER-ZERO-002": [
+      {
+        "certain": true,
+        "equation": "EQ-VER-ZERO-001",
+        "register": [
+          "formula"
+        ],
+        "relation": "registry_reference"
+      }
+    ],
+    "EQ-VER-ZON-002": [
+      {
+        "certain": true,
+        "equation": "EQ-VER-ZON-001",
+        "register": [
+          "Domain"
+        ],
+        "relation": "registry_reference"
       }
     ],
     "EQ-VIZ-PITBAND-002": [

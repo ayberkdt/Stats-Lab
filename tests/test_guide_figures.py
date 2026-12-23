@@ -139,9 +139,15 @@ class GuideFigureTests(unittest.TestCase):
         self.assertEqual(sorted(present - expected), [], "unrecorded image files")
 
     def test_readme_counts_the_guide_figures(self) -> None:
-        """The README's figure count is the number of recorded figures."""
+        """The README's counts are the recorded and the audited figures.
+
+        A figure that was built without the toolkit has the entry ``"audit":
+        "skipped"``.
+        """
         readme = (ROOT / "README.md").read_text(encoding="utf-8")
         self.assertIn(f"{len(self.manifest)} guide figures in two palettes", readme)
+        audited = sum("audit" not in entry for entry in self.manifest.values())
+        self.assertIn(f"{audited} of them passed through the datawiz audit", readme)
 
     def test_readme_gallery_captions_quote_the_guide_facts(self) -> None:
         """README gallery cells under a guide figure quote all of its facts.

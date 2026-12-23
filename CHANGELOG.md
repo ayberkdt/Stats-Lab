@@ -14,6 +14,61 @@ evaluations of a model it does not own. Each records in its decision record whic
 sources were opened and which were confirmed bibliographically only, with
 the mathematics re-derived.
 
+### Added (applied mathematics, ADR-0619 to ADR-0628, experimental)
+
+A programme with one idea: a function is written once, with operators and
+`numerics.admath`, and runs in many arithmetics. Everything is standard library only;
+NumPy is optional for many paths at once.
+
+- `numerics.verified`: outward rounded intervals, affine forms, Taylor models; linear
+  systems, eigenpairs, zeros, global minima, integrals and differential equations with
+  proved bounds; existence proofs for shooting problems and periodic orbits (ADR-0619).
+- `numerics.TaylorFlow`: integration by Taylor series of high order with exact variational
+  equations; `numerics.integrate_ensemble` runs it for many trajectories at once with NumPy.
+  `dynamics`: Lyapunov spectra with standard errors, continuation of equilibria
+  and periodic orbits with folds, Hopf points, period doublings and branch points, invariant
+  manifolds, transport barriers. `engineering.aerospace.ThreeBodyProblem`: Lagrange points,
+  Lyapunov and halo families, tubes (ADR-0620).
+- `dynamics.geometric`: symplectic, variational and Lie group integrators, Taylor maps that
+  keep the symplectic form, the modified Hamiltonian, Birkhoff normal forms (ADR-0621).
+- `dynamics.control`: Riccati equations, collocation, Pontryagin's conditions, differential
+  dynamic programming, the equation of Hamilton, Jacobi and Bellman, covariance steering with
+  chance constraints (ADR-0622).
+- `numerics.optimize`: `solve_conic` for linear, second-order and semidefinite cones.
+  `numerics.optimize.polynomial`: global minima and nonnegativity with certificates that are
+  verified in rational arithmetic, bounds of probabilities from moments. `dynamics`:
+  `find_lyapunov_function` and `region_of_attraction` (ADR-0623).
+- `numerics.tensor`: tensor trains, interpolation from few entries, Sobol indices of any
+  group; `uq.surrogates.fit_tensor_train` (ADR-0624).
+- `dynamics.stochastic`: systems of SDEs with schemes for paths and for mean values, exit
+  times, committors and transition rates on a grid, stability under noise, gradient flows of
+  densities. `numerics.linalg.DominantFactor` (ADR-0625).
+- `numerics.approximation`: Chebyshev series with all roots and extrema, boundary value
+  problems with unknown parameters. `numerics.pde`: goal-oriented adaptive finite elements
+  with error estimates and adjoint gradients (ADR-0626).
+- `uq.propagation`: `certify_probability`, `certify_quantile` and `certify_mean` return proved
+  bounds, also for models with a differential equation and for inputs that are only known as
+  intervals (ADR-0627).
+- `minimize_interior_point_sparse` accepts a factorization of the user for its linear systems
+  (`kkt_factorization`, ADR-0622).
+- `numerics.uniform_gauss_rule` and `numerics.normal_gauss_rule` are public (ADR-0624).
+- Three laboratories: `certified_uncertainty_lab`, `three_body_dynamics_lab`,
+  `goal_oriented_pde_lab`.
+- Nine guides with one figure each. `tools/build_guide_figures.py --without-audit` draws
+  figures where the audit toolkit is not installed and marks them in the manifest.
+- `tools/verified_campaign.py` attacks the proofs with random problems and compares them with
+  independent references (ADR-0619).
+- All methods of these areas give the same result in all units, for example in metres and
+  seconds; `numerics.linalg.balance` returns the scaling of a matrix that makes this possible
+  (ADR-0628).
+
+### Changed (eigenvalues of a general matrix, ADR-0628)
+
+- `uq.surrogates.eigen_general` balances the matrix first and works in real arithmetic. Real
+  eigenvalues have the imaginary part zero, and complex ones are exact conjugate pairs.
+  Matrices with entries of very different size keep all digits. The last digits of other
+  results can differ from before.
+
 ### Fixed (convergence that was not one, ADR-0615, behaviour change)
 
 - Thirteen optimizers no longer report convergence at the start when the objective is small.

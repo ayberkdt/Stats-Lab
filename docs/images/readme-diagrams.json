@@ -11,16 +11,25 @@
         "core",
         "numerics",
         "numerics.linalg",
-        "numerics.transforms"
+        "numerics.transforms",
+        "numerics.verified",
+        "numerics.tensor",
+        "numerics.approximation",
+        "numerics.pde"
       ],
       "1": [
         "numerics.optimize",
+        "numerics.optimize.polynomial",
         "uq.sampling",
+        "dynamics",
+        "dynamics.geometric",
         "stats.probability",
         "stats.descriptive",
         "stats.distributions"
       ],
       "2": [
+        "dynamics.control",
+        "dynamics.stochastic",
         "stats.inference",
         "stats.multivariate",
         "uq",

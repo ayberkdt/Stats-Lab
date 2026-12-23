@@ -75,6 +75,10 @@ LAB_REGRESSION_TESTS: dict[str, tuple[str, str]] = {
     ),
     "causal_lab": ("test_causal_inference.py", "estimate_aipw"),
     "central_model_lab": ("test_core_modeling.py", "ProbabilisticModel"),
+    "certified_uncertainty_lab": (
+        "test_certified_propagation.py",
+        "certify_probability",
+    ),
     "discrepancy_calibration_lab": (
         "test_discrepancy_calibration.py",
         "CalibrationProblem",
@@ -92,6 +96,7 @@ LAB_REGRESSION_TESTS: dict[str, tuple[str, str]] = {
         "test_generating_functions_and_protocols.py",
         "Categorical",
     ),
+    "goal_oriented_pde_lab": ("test_pde.py", "solve_for_goal"),
     "gps_positioning_lab": ("test_gps_positioning_lab.py", "gauss_newton_covariance"),
     "hierarchical_lab": (
         "test_hierarchical_and_ppc.py",
@@ -170,6 +175,7 @@ LAB_REGRESSION_TESTS: dict[str, tuple[str, str]] = {
         "ModalUpdatingProblem",
     ),
     "surrogate_lab": ("test_surrogates.py", "fit_polynomial_chaos"),
+    "three_body_dynamics_lab": ("test_dynamics_orbits.py", "ThreeBodyProblem"),
     "thermal_correlation_measurement_lab": (
         "test_thermal_correlation_measurement_lab.py",
         "gls_fusion",

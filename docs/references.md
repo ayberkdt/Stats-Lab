@@ -10285,3 +10285,507 @@ Davide Guzzetti, Emily M. Zimovan, Kathleen C. Howell, and Diane C. Davis.
 17-395, 2017. [PDF](https://engineering.purdue.edu/people/kathleen.howell.1/Publications/Conferences/2017_AAS_GuzZimHowDav.pdf).
 Read in part (2026-12-22): the algorithm of the crossing control, Tables 1, 2 and 4. The
 burn is computed from the true state; the error of the orbit is added after that.
+
+## REF-DEFIGUEIREDO-STOLFI-2004
+
+Luiz Henrique de Figueiredo and Jorge Stolfi. "Affine Arithmetic: Concepts and
+Applications." *Numerical Algorithms* 37, 147-158, 2004. DOI:
+[10.1023/B:NUMA.0000049462.70970.b6](https://doi.org/10.1023/B:NUMA.0000049462.70970.b6).
+
+## REF-FARIN-2002
+
+Gerald Farin. *Curves and Surfaces for CAGD: A Practical Guide*. 5th edition. Morgan
+Kaufmann, 2002. DOI:
+[10.1016/B978-1-55860-737-8.X5000-5](https://doi.org/10.1016/B978-1-55860-737-8.X5000-5).
+
+## REF-GIRARD-2005
+
+Antoine Girard. "Reachability of Uncertain Linear Systems Using Zonotopes." *Hybrid
+Systems: Computation and Control*, Lecture Notes in Computer Science 3414, 291-305,
+2005. DOI: [10.1007/978-3-540-31954-2_19](https://doi.org/10.1007/978-3-540-31954-2_19).
+
+## REF-HANSEN-WALSTER-2003
+
+Eldon Hansen and G. William Walster. *Global Optimization Using Interval Analysis*. 2nd
+edition. CRC Press, 2003. DOI:
+[10.1201/9780203026922](https://doi.org/10.1201/9780203026922).
+
+## REF-JORBA-ZOU-2005
+
+Àngel Jorba and Maorong Zou. "A Software Package for the Numerical Integration of ODEs
+by Means of High-Order Taylor Methods." *Experimental Mathematics* 14(1), 99-117, 2005.
+DOI: [10.1080/10586458.2005.10128904](https://doi.org/10.1080/10586458.2005.10128904).
+
+## REF-KAPELA-ETAL-2021
+
+Tomasz Kapela, Marian Mrozek, Daniel Wilczak, and Piotr Zgliczyński. "CAPD::DynSys: A
+flexible C++ toolbox for rigorous numerical analysis of dynamical systems."
+*Communications in Nonlinear Science and Numerical Simulation* 101, 105578, 2021. DOI:
+[10.1016/j.cnsns.2020.105578](https://doi.org/10.1016/j.cnsns.2020.105578).
+
+## REF-KRAWCZYK-1969
+
+R. Krawczyk. "Newton-Algorithmen zur Bestimmung von Nullstellen mit Fehlerschranken."
+*Computing* 4(3), 187-201, 1969. DOI:
+[10.1007/BF02234767](https://doi.org/10.1007/BF02234767).
+
+## REF-MAKINO-BERZ-1999
+
+Kyoko Makino and Martin Berz. "Efficient Control of the Dependency Problem Based on
+Taylor Model Methods." *Reliable Computing* 5(1), 3-12, 1999. DOI:
+[10.1023/A:1026485406803](https://doi.org/10.1023/A:1026485406803).
+
+## REF-MOORE-KEARFOTT-CLOUD-2009
+
+Ramon E. Moore, R. Baker Kearfott, and Michael J. Cloud. *Introduction to Interval
+Analysis*. Society for Industrial and Applied Mathematics, 2009. DOI:
+[10.1137/1.9780898717716](https://doi.org/10.1137/1.9780898717716).
+
+## REF-NEDIALKOV-JACKSON-CORLISS-1999
+
+N. S. Nedialkov, K. R. Jackson, and G. F. Corliss. "Validated solutions of initial value
+problems for ordinary differential equations." *Applied Mathematics and Computation*
+105(1), 21-68, 1999. DOI:
+[10.1016/S0096-3003(98)10083-8](https://doi.org/10.1016/S0096-3003(98)10083-8).
+
+## REF-RUMP-2010
+
+Siegfried M. Rump. "Verification methods: Rigorous results using floating-point
+arithmetic." *Acta Numerica* 19, 287-449, 2010. DOI:
+[10.1017/S096249291000005X](https://doi.org/10.1017/S096249291000005X).
+
+## REF-TUCKER-2011
+
+Warwick Tucker. *Validated Numerics: A Short Introduction to Rigorous Computations*.
+Princeton University Press, 2011. DOI:
+[10.1515/9781400838974](https://doi.org/10.1515/9781400838974).
+
+## REF-VISWANATH-2003
+
+Divakar Viswanath. "Symbolic dynamics and periodic orbits of the Lorenz attractor."
+*Nonlinearity* 16(3), 1035-1056, 2003. DOI:
+[10.1088/0951-7715/16/3/314](https://doi.org/10.1088/0951-7715/16/3/314).
+
+## REF-ZGLICZYNSKI-2002
+
+Piotr Zgliczynski. "C1 Lohner Algorithm." *Foundations of Computational Mathematics*
+2(4), 429-465, 2002. DOI:
+[10.1007/s102080010025](https://doi.org/10.1007/s102080010025).
+
+## REF-ALLGOWER-GEORG-2003
+
+Eugene L. Allgower and Kurt Georg. *Introduction to Numerical Continuation Methods*.
+Society for Industrial and Applied Mathematics, 2003. DOI:
+[10.1137/1.9780898719154](https://doi.org/10.1137/1.9780898719154).
+
+## REF-BENETTIN-ETAL-1980
+
+Giancarlo Benettin, Luigi Galgani, Antonio Giorgilli, and Jean-Marie Strelcyn. "Lyapunov
+Characteristic Exponents for smooth dynamical systems and for hamiltonian systems; a
+method for computing all of them. Part 2: Numerical application." *Meccanica* 15(1),
+21-30, 1980. DOI: [10.1007/BF02128237](https://doi.org/10.1007/BF02128237).
+
+## REF-CABRE-FONTICH-DELALLAVE-2005
+
+Xavier Cabré, Ernest Fontich, and Rafael de la Llave. "The parameterization method for
+invariant manifolds III: overview and applications." *Journal of Differential Equations*
+218(2), 444-515, 2005. DOI:
+[10.1016/j.jde.2004.12.003](https://doi.org/10.1016/j.jde.2004.12.003).
+
+## REF-DOEDEL-KELLER-KERNEVEZ-1991
+
+Eusebius Doedel, Herbert B. Keller, and Jean Pierre Kernevez. "Numerical Analysis and
+Control of Bifurcation Problems (I): Bifurcation in Finite Dimensions." *International
+Journal of Bifurcation and Chaos* 1(3), 493-520, 1991. DOI:
+[10.1142/S0218127491000397](https://doi.org/10.1142/S0218127491000397).
+
+## REF-GUCKENHEIMER-HOLMES-1983
+
+John Guckenheimer and Philip Holmes. *Nonlinear Oscillations, Dynamical Systems, and
+Bifurcations of Vector Fields*. Springer, 1983. DOI:
+[10.1007/978-1-4612-1140-2](https://doi.org/10.1007/978-1-4612-1140-2).
+
+## REF-HALLER-2015
+
+George Haller. "Lagrangian Coherent Structures." *Annual Review of Fluid Mechanics* 47,
+137-162, 2015. DOI:
+[10.1146/annurev-fluid-010313-141322](https://doi.org/10.1146/annurev-fluid-010313-141322).
+
+## REF-HARO-ETAL-2016
+
+Àlex Haro, Marta Canadell, Jordi-Lluis Figueras, Alejandro Luque, and Josep Maria
+Mondelo. *The Parameterization Method for Invariant Manifolds*. Applied Mathematical
+Sciences 195. Springer, 2016. DOI:
+[10.1007/978-3-319-29662-3](https://doi.org/10.1007/978-3-319-29662-3).
+
+## REF-KAPLAN-YORKE-1979
+
+James L. Kaplan and James A. Yorke. "Chaotic behavior of multidimensional difference
+equations." *Functional Differential Equations and Approximation of Fixed Points*,
+Lecture Notes in Mathematics 730, 204-227, 1979. DOI:
+[10.1007/BFb0064319](https://doi.org/10.1007/BFb0064319).
+
+## REF-KOON-ETAL-2000
+
+Wang Sang Koon, Martin W. Lo, Jerrold E. Marsden, and Shane D. Ross. "Heteroclinic
+connections between periodic orbits and resonance transitions in celestial mechanics."
+*Chaos* 10(2), 427-469, 2000. DOI: [10.1063/1.166509](https://doi.org/10.1063/1.166509).
+
+## REF-KUZNETSOV-2004
+
+Yuri A. Kuznetsov. *Elements of Applied Bifurcation Theory*. 3rd edition. Springer,
+2004. DOI: [10.1007/978-1-4757-3978-7](https://doi.org/10.1007/978-1-4757-3978-7).
+
+## REF-RICHARDSON-1980
+
+David L. Richardson. "Analytic construction of periodic orbits about the collinear
+points." *Celestial Mechanics* 22(3), 241-253, 1980. DOI:
+[10.1007/BF01229511](https://doi.org/10.1007/BF01229511).
+
+## REF-SHADDEN-LEKIEN-MARSDEN-2005
+
+Shawn C. Shadden, Francois Lekien, and Jerrold E. Marsden. "Definition and properties of
+Lagrangian coherent structures from finite-time Lyapunov exponents in two-dimensional
+aperiodic flows." *Physica D: Nonlinear Phenomena* 212(3-4), 271-304, 2005. DOI:
+[10.1016/j.physd.2005.10.007](https://doi.org/10.1016/j.physd.2005.10.007).
+
+## REF-SZEBEHELY-1967
+
+Victor Szebehely. *Theory of Orbits: The Restricted Problem of Three Bodies*. Academic
+Press, 1967. DOI:
+[10.1016/B978-0-12-395732-0.X5001-6](https://doi.org/10.1016/B978-0-12-395732-0.X5001-6).
+
+## REF-BLANES-ETAL-2009
+
+S. Blanes, F. Casas, J. A. Oteo, and J. Ros. "The Magnus expansion and some of its
+applications." *Physics Reports* 470(5-6), 151-238, 2009. DOI:
+[10.1016/j.physrep.2008.11.001](https://doi.org/10.1016/j.physrep.2008.11.001).
+
+## REF-HAIRER-LUBICH-WANNER-2006
+
+Ernst Hairer, Christian Lubich, and Gerhard Wanner. *Geometric Numerical Integration:
+Structure-Preserving Algorithms for Ordinary Differential Equations*. 2nd edition.
+Springer, 2006. DOI: [10.1007/3-540-30666-8](https://doi.org/10.1007/3-540-30666-8).
+
+## REF-ISERLES-ETAL-2000
+
+Arieh Iserles, Hans Z. Munthe-Kaas, Syvert P. Nørsett, and Antonella Zanna. "Lie-group
+methods." *Acta Numerica* 9, 215-365, 2000. DOI:
+[10.1017/S0962492900002154](https://doi.org/10.1017/S0962492900002154).
+
+## REF-MARSDEN-WEST-2001
+
+J. E. Marsden and M. West. "Discrete mechanics and variational integrators." *Acta
+Numerica* 10, 357-514, 2001. DOI:
+[10.1017/S096249290100006X](https://doi.org/10.1017/S096249290100006X).
+
+## REF-YOSHIDA-1990
+
+Haruo Yoshida. "Construction of higher order symplectic integrators." *Physics Letters
+A* 150(5-7), 262-268, 1990. DOI:
+[10.1016/0375-9601(90)90092-3](https://doi.org/10.1016/0375-9601(90)90092-3).
+
+## REF-BARLES-SOUGANIDIS-1991
+
+G. Barles and P. E. Souganidis. "Convergence of approximation schemes for fully
+nonlinear second order equations." *Asymptotic Analysis* 4(3), 271-283, 1991. DOI:
+[10.3233/ASY-1991-4305](https://doi.org/10.3233/ASY-1991-4305).
+
+## REF-BERTSIMAS-POPESCU-2005
+
+Dimitris Bertsimas and Ioana Popescu. "Optimal Inequalities in Probability Theory: A
+Convex Optimization Approach." *SIAM Journal on Optimization* 15(3), 780-804, 2005. DOI:
+[10.1137/S1052623401399903](https://doi.org/10.1137/S1052623401399903).
+
+## REF-BETTS-2010
+
+John T. Betts. *Practical Methods for Optimal Control and Estimation Using Nonlinear
+Programming*. 2nd edition. Society for Industrial and Applied Mathematics, 2010. DOI:
+[10.1137/1.9780898718577](https://doi.org/10.1137/1.9780898718577).
+
+## REF-BOYD-VANDENBERGHE-2004
+
+Stephen Boyd and Lieven Vandenberghe. *Convex Optimization*. Cambridge University Press,
+2004. DOI: [10.1017/CBO9780511804441](https://doi.org/10.1017/CBO9780511804441).
+
+## REF-BRYSON-HO-1975
+
+Arthur E. Bryson and Yu-Chi Ho. *Applied Optimal Control: Optimization, Estimation, and
+Control*. Revised printing. Taylor and Francis, 1975. DOI:
+[10.1201/9781315137667](https://doi.org/10.1201/9781315137667).
+
+## REF-CHU-FAN-LIN-2005
+
+E. K.-W. Chu, H.-Y. Fan, and W.-W. Lin. "A structure-preserving doubling algorithm for
+continuous-time algebraic Riccati equations." *Linear Algebra and its Applications* 396,
+55-80, 2005. DOI:
+[10.1016/j.laa.2004.10.010](https://doi.org/10.1016/j.laa.2004.10.010).
+
+## REF-HENRION-LASSERRE-2005
+
+Didier Henrion and Jean-Bernard Lasserre. "Detecting Global Optimality and Extracting
+Solutions in GloptiPoly." *Positive Polynomials in Control*, Lecture Notes in Control
+and Information Sciences 312, 293-310, 2005. DOI:
+[10.1007/10997703_15](https://doi.org/10.1007/10997703_15).
+
+## REF-KELLY-2017
+
+Matthew Kelly. "An Introduction to Trajectory Optimization: How to Do Your Own Direct
+Collocation." *SIAM Review* 59(4), 849-904, 2017. DOI:
+[10.1137/16M1062569](https://doi.org/10.1137/16M1062569).
+
+## REF-KUSHNER-DUPUIS-2001
+
+Harold J. Kushner and Paul Dupuis. *Numerical Methods for Stochastic Control Problems in
+Continuous Time*. 2nd edition. Springer, 2001. DOI:
+[10.1007/978-1-4613-0007-6](https://doi.org/10.1007/978-1-4613-0007-6).
+
+## REF-LASSERRE-2001
+
+Jean B. Lasserre. "Global Optimization with Polynomials and the Problem of Moments."
+*SIAM Journal on Optimization* 11(3), 796-817, 2001. DOI:
+[10.1137/S1052623400366802](https://doi.org/10.1137/S1052623400366802).
+
+## REF-LAUB-1979
+
+A. Laub. "A Schur method for solving algebraic Riccati equations." *IEEE Transactions on
+Automatic Control* 24(6), 913-921, 1979. DOI:
+[10.1109/TAC.1979.1102178](https://doi.org/10.1109/TAC.1979.1102178).
+
+## REF-MEHROTRA-1992
+
+Sanjay Mehrotra. "On the Implementation of a Primal-Dual Interior Point Method." *SIAM
+Journal on Optimization* 2(4), 575-601, 1992. DOI:
+[10.1137/0802028](https://doi.org/10.1137/0802028).
+
+## REF-NESTEROV-TODD-1998
+
+Yu. E. Nesterov and M. J. Todd. "Primal-Dual Interior-Point Methods for Self-Scaled
+Cones." *SIAM Journal on Optimization* 8(2), 324-364, 1998. DOI:
+[10.1137/S1052623495290209](https://doi.org/10.1137/S1052623495290209).
+
+## REF-PAPACHRISTODOULOU-PRAJNA-2002
+
+A. Papachristodoulou and S. Prajna. "On the construction of Lyapunov functions using the
+sum of squares decomposition." *Proceedings of the 41st IEEE Conference on Decision and
+Control* 3, 3482-3487, 2002. DOI:
+[10.1109/CDC.2002.1184414](https://doi.org/10.1109/CDC.2002.1184414).
+
+## REF-PARRILO-2003
+
+Pablo A. Parrilo. "Semidefinite programming relaxations for semialgebraic problems."
+*Mathematical Programming* 96(2), 293-320, 2003. DOI:
+[10.1007/s10107-003-0387-5](https://doi.org/10.1007/s10107-003-0387-5).
+
+## REF-PEYRL-PARRILO-2008
+
+Helfried Peyrl and Pablo A. Parrilo. "Computing sum of squares decompositions with
+rational coefficients." *Theoretical Computer Science* 409(2), 269-281, 2008. DOI:
+[10.1016/j.tcs.2008.09.025](https://doi.org/10.1016/j.tcs.2008.09.025).
+
+## REF-PUTINAR-1993
+
+Mihai Putinar. "Positive polynomials on compact semi-algebraic sets." *Indiana
+University Mathematics Journal* 42(3), 969-984, 1993. DOI:
+[10.1512/iumj.1993.42.42045](https://doi.org/10.1512/iumj.1993.42.42045).
+
+## REF-TASSA-EREZ-TODOROV-2012
+
+Yuval Tassa, Tom Erez, and Emanuel Todorov. "Synthesis and stabilization of complex
+behaviors through online trajectory optimization." *2012 IEEE/RSJ International
+Conference on Intelligent Robots and Systems*, 4906-4913, 2012. DOI:
+[10.1109/IROS.2012.6386025](https://doi.org/10.1109/IROS.2012.6386025).
+
+## REF-VANDENBERGHE-BOYD-1996
+
+Lieven Vandenberghe and Stephen Boyd. "Semidefinite Programming." *SIAM Review* 38(1),
+49-95, 1996. DOI: [10.1137/1038003](https://doi.org/10.1137/1038003).
+
+## REF-BLACKMORE-ONO-WILLIAMS-2011
+
+Lars Blackmore, Masahiro Ono, and Brian C. Williams. "Chance-Constrained Optimal Path
+Planning With Obstacles." *IEEE Transactions on Robotics* 27(6), 1080-1094, 2011. DOI:
+[10.1109/TRO.2011.2161160](https://doi.org/10.1109/TRO.2011.2161160).
+
+## REF-CALAFIORE-ELGHAOUI-2006
+
+G. C. Calafiore and L. El Ghaoui. "On Distributionally Robust Chance-Constrained Linear
+Programs." *Journal of Optimization Theory and Applications* 130(1), 1-22, 2006. DOI:
+[10.1007/s10957-006-9084-x](https://doi.org/10.1007/s10957-006-9084-x).
+
+## REF-OKAMOTO-GOLDSHTEIN-TSIOTRAS-2018
+
+Kazuhide Okamoto, Maxim Goldshtein, and Panagiotis Tsiotras. "Optimal Covariance Control
+for Stochastic Systems Under Chance Constraints." *IEEE Control Systems Letters* 2(2),
+266-271, 2018. DOI:
+[10.1109/LCSYS.2018.2826038](https://doi.org/10.1109/LCSYS.2018.2826038).
+
+## REF-BALLESTER-RIPOLL-ETAL-2019
+
+Rafael Ballester-Ripoll, Enrique G. Paredes, and Renato Pajarola. "Sobol tensor trains
+for global sensitivity analysis." *Reliability Engineering and System Safety* 183,
+311-322, 2019. DOI:
+[10.1016/j.ress.2018.11.007](https://doi.org/10.1016/j.ress.2018.11.007).
+
+## REF-DELATHAUWER-ETAL-2000
+
+Lieven De Lathauwer, Bart De Moor, and Joos Vandewalle. "A Multilinear Singular Value
+Decomposition." *SIAM Journal on Matrix Analysis and Applications* 21(4), 1253-1278,
+2000. DOI: [10.1137/S0895479896305696](https://doi.org/10.1137/S0895479896305696).
+
+## REF-DOLGOV-SAVOSTYANOV-2014
+
+Sergey V. Dolgov and Dmitry V. Savostyanov. "Alternating Minimal Energy Methods for
+Linear Systems in Higher Dimensions." *SIAM Journal on Scientific Computing* 36(5),
+A2248-A2271, 2014. DOI: [10.1137/140953289](https://doi.org/10.1137/140953289).
+
+## REF-GOREINOV-ETAL-2010
+
+S. A. Goreinov, I. V. Oseledets, D. V. Savostyanov, E. E. Tyrtyshnikov, and N. L.
+Zamarashkin. "How to Find a Good Submatrix." *Matrix Methods: Theory, Algorithms and
+Applications*, World Scientific, 247-256, 2010. DOI:
+[10.1142/9789812836021_0015](https://doi.org/10.1142/9789812836021_0015).
+
+## REF-KOLDA-BADER-2009
+
+Tamara G. Kolda and Brett W. Bader. "Tensor Decompositions and Applications." *SIAM
+Review* 51(3), 455-500, 2009. DOI:
+[10.1137/07070111X](https://doi.org/10.1137/07070111X).
+
+## REF-OSELEDETS-2011
+
+I. V. Oseledets. "Tensor-Train Decomposition." *SIAM Journal on Scientific Computing*
+33(5), 2295-2317, 2011. DOI: [10.1137/090752286](https://doi.org/10.1137/090752286).
+
+## REF-OSELEDETS-TYRTYSHNIKOV-2010
+
+Ivan Oseledets and Eugene Tyrtyshnikov. "TT-cross approximation for multidimensional
+arrays." *Linear Algebra and its Applications* 432(1), 70-88, 2010. DOI:
+[10.1016/j.laa.2009.07.024](https://doi.org/10.1016/j.laa.2009.07.024).
+
+## REF-CHANG-COOPER-1970
+
+J. S. Chang and G. Cooper. "A practical difference scheme for Fokker-Planck equations."
+*Journal of Computational Physics* 6(1), 1-16, 1970. DOI:
+[10.1016/0021-9991(70)90001-X](https://doi.org/10.1016/0021-9991(70)90001-X).
+
+## REF-E-VANDEN-EIJNDEN-2010
+
+Weinan E and Eric Vanden-Eijnden. "Transition-Path Theory and Path-Finding Algorithms
+for the Study of Rare Events." *Annual Review of Physical Chemistry* 61, 391-420, 2010.
+DOI:
+[10.1146/annurev.physchem.040808.090412](https://doi.org/10.1146/annurev.physchem.040808.090412).
+
+## REF-JORDAN-KINDERLEHRER-OTTO-1998
+
+Richard Jordan, David Kinderlehrer, and Felix Otto. "The Variational Formulation of the
+Fokker-Planck Equation." *SIAM Journal on Mathematical Analysis* 29(1), 1-17, 1998. DOI:
+[10.1137/S0036141096303359](https://doi.org/10.1137/S0036141096303359).
+
+## REF-KHASMINSKII-2012
+
+Rafail Khasminskii. *Stochastic Stability of Differential Equations*. 2nd edition.
+Springer, 2012. DOI:
+[10.1007/978-3-642-23280-0](https://doi.org/10.1007/978-3-642-23280-0).
+
+## REF-MILSTEIN-TRETYAKOV-2004
+
+Grigori N. Milstein and Michael V. Tretyakov. *Stochastic Numerics for Mathematical
+Physics*. Springer, 2004. DOI:
+[10.1007/978-3-662-10063-9](https://doi.org/10.1007/978-3-662-10063-9).
+
+## REF-PAVLIOTIS-2014
+
+Grigorios A. Pavliotis. *Stochastic Processes and Applications: Diffusion Processes, the
+Fokker-Planck and Langevin Equations*. Texts in Applied Mathematics 60. Springer, 2014.
+DOI: [10.1007/978-1-4939-1323-7](https://doi.org/10.1007/978-1-4939-1323-7).
+
+## REF-RISKEN-1996
+
+Hannes Risken. *The Fokker-Planck Equation: Methods of Solution and Applications*. 2nd
+edition. Springer, 1996. DOI:
+[10.1007/978-3-642-61544-3](https://doi.org/10.1007/978-3-642-61544-3).
+
+## REF-SANTAMBROGIO-2015
+
+Filippo Santambrogio. *Optimal Transport for Applied Mathematicians: Calculus of
+Variations, PDEs, and Modeling*. Birkhäuser, 2015. DOI:
+[10.1007/978-3-319-20828-2](https://doi.org/10.1007/978-3-319-20828-2).
+
+## REF-SCHARFETTER-GUMMEL-1969
+
+D. L. Scharfetter and H. K. Gummel. "Large-signal analysis of a silicon Read diode
+oscillator." *IEEE Transactions on Electron Devices* 16(1), 64-77, 1969. DOI:
+[10.1109/T-ED.1969.16566](https://doi.org/10.1109/T-ED.1969.16566).
+
+## REF-BATTLES-TREFETHEN-2004
+
+Zachary Battles and Lloyd N. Trefethen. "An Extension of MATLAB to Continuous Functions
+and Operators." *SIAM Journal on Scientific Computing* 25(5), 1743-1770, 2004. DOI:
+[10.1137/S1064827503430126](https://doi.org/10.1137/S1064827503430126).
+
+## REF-BECKER-RANNACHER-2001
+
+Roland Becker and Rolf Rannacher. "An optimal control approach to a posteriori error
+estimation in finite element methods." *Acta Numerica* 10, 1-102, 2001. DOI:
+[10.1017/S0962492901000010](https://doi.org/10.1017/S0962492901000010).
+
+## REF-BRENNER-SCOTT-2008
+
+Susanne C. Brenner and L. Ridgway Scott. *The Mathematical Theory of Finite Element
+Methods*. 3rd edition. Springer, 2008. DOI:
+[10.1007/978-0-387-75934-0](https://doi.org/10.1007/978-0-387-75934-0).
+
+## REF-DORFLER-1996
+
+Willy Dörfler. "A Convergent Adaptive Algorithm for Poisson's Equation." *SIAM Journal
+on Numerical Analysis* 33(3), 1106-1124, 1996. DOI:
+[10.1137/0733054](https://doi.org/10.1137/0733054).
+
+## REF-HINZE-ETAL-2009
+
+Michael Hinze, Rene Pinnau, Michael Ulbrich, and Stefan Ulbrich. *Optimization with PDE
+Constraints*. Springer, 2009. DOI:
+[10.1007/978-1-4020-8839-1](https://doi.org/10.1007/978-1-4020-8839-1).
+
+## REF-MITCHELL-1989
+
+William F. Mitchell. "A comparison of adaptive refinement techniques for elliptic
+problems." *ACM Transactions on Mathematical Software* 15(4), 326-347, 1989. DOI:
+[10.1145/76909.76912](https://doi.org/10.1145/76909.76912).
+
+## REF-RICHTER-WICK-2015
+
+Thomas Richter and Thomas Wick. "Variational localizations of the dual weighted residual
+estimator." *Journal of Computational and Applied Mathematics* 279, 192-208, 2015. DOI:
+[10.1016/j.cam.2014.11.008](https://doi.org/10.1016/j.cam.2014.11.008).
+
+## REF-TREFETHEN-2000
+
+Lloyd N. Trefethen. *Spectral Methods in MATLAB*. Society for Industrial and Applied
+Mathematics, 2000. DOI:
+[10.1137/1.9780898719598](https://doi.org/10.1137/1.9780898719598).
+
+## REF-TREFETHEN-2019
+
+Lloyd N. Trefethen. *Approximation Theory and Approximation Practice, Extended Edition*.
+Society for Industrial and Applied Mathematics, 2019. DOI:
+[10.1137/1.9781611975949](https://doi.org/10.1137/1.9781611975949).
+
+## REF-ENSZER-ETAL-2011
+
+Joshua A. Enszer, Youdong Lin, Scott Ferson, George F. Corliss, and Mark A. Stadtherr.
+"Probability bounds analysis for nonlinear dynamic process models." *AIChE Journal*
+57(2), 404-422, 2011. DOI: [10.1002/aic.12278](https://doi.org/10.1002/aic.12278).
+
+## REF-JAMES-LANGOU-LOWERY-2014
+
+Rodney James, Julien Langou, and Bradley R. Lowery. "On matrix balancing and eigenvector
+computation." Preprint, arXiv:1401.5766, 2014. DOI:
+[10.48550/arXiv.1401.5766](https://doi.org/10.48550/arXiv.1401.5766).
+
+## REF-PARLETT-REINSCH-1969
+
+B. N. Parlett and C. Reinsch. "Balancing a matrix for calculation of eigenvalues and
+eigenvectors." *Numerische Mathematik* 13(4), 293-304, 1969. DOI:
+[10.1007/BF02165404](https://doi.org/10.1007/BF02165404).

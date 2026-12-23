@@ -30112,12 +30112,14 @@ selected coefficient: the median of the non-zero `xi^b_ji` where
 
 ### EQ-SUR-ROM-012 — Eigenpairs of a general real matrix
 
-`A -> H = Q' A Q` (Householder, upper Hessenberg); shifted QR iteration
-`H - mu I = QR`, `H <- R Q + mu I` with the Wilkinson shift from the trailing
-`2 x 2` block and deflation of
-`|h_(l,l-1)| <= eps (|h_(l-1,l-1)| + |h_(l,l)|)`;
+`A -> H = Q' A Q` (Householder, upper Hessenberg); QR steps with the two eigenvalues
+`mu, nu` of the trailing `2 x 2` block as shifts, `(H - mu I)(H - nu I) = Q R`,
+`H <- Q' H Q`, where `Q` is built in real arithmetic from its first column by
+reflections in three planes; deflation of
+`|h_(l,l-1)| <= eps (|h_(l-1,l-1)| + |h_(l,l)|)`; blocks of size one and two that
+remain give real eigenvalues or exact conjugate pairs;
 eigenvectors from `(A - (lambda + delta) I) v_(k+1) = v_k`, three steps,
-`delta = 1e-10 ||A||_F`.
+`delta = 1e-10 ||A||_F`. The matrix is balanced first ([EQ-LINALG-BAL-001]).
 
 - Domain: finite real square matrix; at most 100 sweeps per eigenvalue,
   otherwise `ValueError`.
@@ -30126,7 +30128,8 @@ eigenvectors from `(A - (lambda + delta) I) v_(k+1) = v_k`, three steps,
   `sqrt(eps)` for a double eigenvalue) and eigenvectors of a repeated
   eigenvalue are not independent in that case; the routine reports the
   numbers and does not repair them.
-- Code: `uq.surrogates.reduced_order.eigen_general`.
+- Code: `numerics.linalg.nonsymmetric.eigen_nonsymmetric`,
+  `uq.surrogates.reduced_order.eigen_general`.
 - Source: [REF-GOLUB-VANLOAN-2013, Sections 7.4-7.5] and [REF-WILKINSON-1965].
 
 ### EQ-REL-TV-001 — Rice mean upcrossing rate over a barrier
@@ -43978,7 +43981,7 @@ For a provider with products `a = J v` and `b = J' w` at one point, `e = |<w, a>
 The reduced system of EQ-OPT-NLP-002 is `T z = r` with `T = [H + delta I, Jc'; Jc, 0]`, `H = W + Jg' Sigma Jg`, `Sigma = diag(nu / s)` (bound rows contribute `Sigma_j` to the diagonal of `H`). A sparse LDL' in a static ordering exists for a quasi-definite matrix, which needs a negative definite trailing block, so the factored matrix is `K = T - gamma diag(0, I)` with `gamma > 0`. `K` is quasi-definite exactly when `H + delta I` is positive definite (certified by its own Cholesky factor), so the inertia of the regularized `K` (not of `T`, which has it only if `Jc` has full row rank) is `(n, m, 0)`; without equality rows `K = H + delta I` and the Cholesky factor proves the inertia. The step solves `T z = r`: with the residual `e_0 = r - T z_0`, `z_0 = K^-1 r`, and `T = K + gamma diag(0, I)`, the iteration `z_{k+1} = z_k + K^-1 (r - T z_k)` has error `(I - K^-1 T) = -gamma K^-1 diag(0, I)` per step, of the order of `gamma / lambda_min(S)` on the dual part, `S` the Schur complement `Jc (H + delta I)^-1 Jc'` (when `Jc` has full row rank; an order-of-magnitude statement, not a bound); a step is kept only if the maximum-norm residual decreases (at most three). If `H + delta I` is not certified positive definite, `delta` is raised and every attempt is recorded. Positive definiteness on `null(Jc)` alone does not suffice for the quasi-definite form, so the shift can exceed the one a dense inertia test needs. The matrix-free route applies `T` as an operator and solves it by MINRES with the block diagonal split preconditioner `blockdiag(diag(H)^-1/2, diag(gamma I + Jc diag(H)^-1 Jc')^-1/2)` (diagonal entries of `H` at or below `1e-8` of the largest are replaced by the largest, or by one if all vanish); the residual is taken against `T` and the step is refined against it, which also removes the bias of `gamma > 0` on this route; the inertia is unknown, so the route is defined only for convex problems: `W` positive semidefinite (`f` convex, convex inequality rows, `nu >= 0`) and affine equality rows, which makes `H` positive semidefinite. The curvature `dx' W dx` of each step is tested against `-1e-8 ||dx|| ||W dx||`.
 
 - Domain: `Sigma > 0` at every iterate; the sparse route needs the entries of every Hessian part and Jacobian; the matrix-free route needs `convex=True` and affine equality rows; the step is used only if the relative residual of the system WITHOUT `gamma` (`T z = r`, after at most three refinement steps, each kept only if the residual decreases) is within `linear_residual_tolerance` on both routes; otherwise the solve is recorded as not converged and the run stops with `stagnation` (a rank-deficient or inconsistent `Jc` is the usual cause; the step would solve only the regularized system). The matrix-free route can stagnate on problems with general inequality rows beyond about `n = 40` (ADR-0439).
-- Meaning: the stopping decision is that of EQ-OPT-NLP-001 on the original multipliers; `delta` (inertia correction) and `gamma` (static regularization, removed by refinement) are recorded for every solve.
+- Meaning: the stopping decision is that of EQ-OPT-NLP-001 on the original multipliers; `delta` (inertia correction) and `gamma` (static regularization, removed by refinement) are recorded for every solve. With `kkt_factorization` the caller supplies a factorization of `T` itself (`gamma = 0`) that reports whether the inertia is `(n, m, 0)` (ADR-0622).
 - Code: `numerics.optimize.constrained.interior_point_sparse.minimize_interior_point_sparse`, `numerics.optimize.constrained.interior_point_sparse.StepSolveRecord`.
 - Source: derived here (ADR-0439); the quasi-definite factorization is EQ-LINALG-SPCHOL-004 and the inertia correction is classical, not read in this work ([REF-NOCEDAL-WRIGHT-2006] is the general reference).
 
@@ -44404,3 +44407,1052 @@ For rows `c_i` and weights `w_i`: `sum_i w_i grad^2 c_i(x) = grad^2 (w' c)(x)`, 
 - Meaning: the sparse interior-point method [EQ-OPT-IPSPARSE-001] takes its derivatives from the functions that define the problem, with the patterns detected once. The union pattern is detected with unit weights, so that it does not depend on the weights of the first call by construction.
 - Code: `numerics.optimize.SparseWeightedHessianProvider`, `numerics.optimize.sparse_derivative_problem`, `numerics.optimize.SparseDerivativeProblem`.
 - Source: linearity of differentiation, derived here (ADR-0563); the Lagrangian Hessian of an interior-point method is standard, see [REF-NOCEDAL-WRIGHT-2006] (not consulted for this record). Checked by comparing the iterates of the solver with those from derivatives written by hand.
+
+## Applied mathematics: recorded programs, Taylor series and verified numerics (ADR-0619)
+
+The records of this section state what is proved about a computed result. A
+source that is marked "not consulted for this record" is the usual reference
+for the method; the statement itself is derived in ADR-0619.
+
+### EQ-AD-GRAPH-001 — A function as a recorded sequence of operations
+
+A run of `f` on recorded variables gives nodes `v_1, ..., v_N` with `v_k = phi_k(v_i, v_j)`, `i, j < k`, and the outputs among them. The derivative along a direction follows from `v_k' = sum_i (d phi_k / d v_i) v_i'` in the order of the nodes, the gradient of one output from `w_i = sum_k w_k (d phi_k / d v_i)` in the opposite order. Both write new nodes with the same operations, so a derivative is again a program: `Df`, `D^2 f` and `Df V` for a matrix `V`.
+
+- Domain: `f` uses the arithmetic operators, powers with a constant real exponent, `abs` and the functions of `admath`, and does not branch on a variable. A constant is folded only when the result is exactly representable.
+- Meaning: one recording is run in any arithmetic that has these operations: doubles, fractions, dual numbers, truncated series, intervals, affine forms and Taylor models. Equal operations are recorded once, which also removes repeated work.
+- Code: `numerics.autodiff.graph.trace_program`, `numerics.autodiff.graph.Program`, `numerics.autodiff.graph.ExpressionGraph`.
+- Source: derived here (ADR-0619) from the chain rule; the general theory is [REF-GRIEWANK-WALTHER-2008] (not consulted for this record). Checked against derivatives written by hand, against the dual numbers of [EQ-AD-DUAL-001] and in rational arithmetic.
+
+### EQ-AD-TAYLOR-001 — Taylor coefficients of a program along a curve
+
+With `u(t) = sum_k u_k t^k`: `(u v)_k = sum_(i=0..k) u_i v_(k-i)`, `(u / v)_k = (u_k - sum_(i=1..k) v_i w_(k-i)) / v_0` for `w = u/v`, and for `w = g(u)` with the slope `s = g'(u)`: `k w_k = sum_(i=1..k) i u_i s_(k-i)`. Special cases are `exp` (`s = w`), `log`, `sqrt` and a real power, whose recurrence contains `w` itself. For `y' = f(t, y)`: `(k + 1) y_(k+1) = f(t, y)_k`.
+
+- Domain: every operation is analytic at the expansion point; `sqrt` and a real power need an argument that is not zero, `abs` one with a known sign.
+- Meaning: the coefficients `f^(k)/k!` to order `K` cost `O(K^2)` operations per node. Run on an interval, coefficient `k` contains `f^(k)(x)/k!` for every `x` in it, which bounds remainders.
+- Code: `numerics.autodiff.recurrences.TaylorRecurrence`, `numerics.autodiff.recurrences.SolutionSeries`, `numerics.autodiff.recurrences.univariate_coefficients`.
+- Source: derived here (ADR-0619) by comparing coefficients in `w' = s u'`; standard, see [REF-GRIEWANK-WALTHER-2008] and [REF-JORBA-ZOU-2005] (not consulted for this record). Checked against `mpmath.taylor` for twenty functions and in rational arithmetic.
+
+### EQ-ODE-TAYLOR-001 — Taylor method with a step from the last two coefficients
+
+`y(t + h) = sum_(k=0..p) y_k h^k` with the coefficients of [EQ-AD-TAYLOR-001]. The step is `h = min_(k in {p-1, p}) (tol |y_0| / |y_k|)^(1/k)` in the maximum norm, taken separately for the states and for the tangents `V' = Df V`. In addition every component satisfies `|y_(k,i)| h^k <= tol max(m_i, |y_(1,i)| h, |y_(2,i)| h^2)` with its largest value so far `m_i`. The sums over the steps are compensated.
+
+- Domain: the solution is analytic on the step. The rule keeps the last computed terms at the tolerance; it is an estimate of the truncation error, not a bound ([EQ-VER-ODE-002] is one).
+- Meaning: with `p = 20` and `tol = 1e-16` the error of a step is at the rounding level for every component, also for a small one beside others in another unit, and the polynomials are the dense output.
+- Code: `numerics.ode.taylor_series.TaylorFlow`, `numerics.ode.taylor_series.TaylorSolution`.
+- Source: derived here (ADR-0619); the step rule is a variant of that of [REF-JORBA-ZOU-2005] (not consulted for this record). Checked against closed forms over a thousand periods, `mpmath.odefun` with 25 digits and a conserved quantity.
+
+### EQ-ODE-TAYLOR-002 — Crossings of a section from the Bernstein form
+
+The section function along a step is `g(y(t + s h)) = sum_k g_k s^k`, `0 <= s <= 1`. In the Bernstein basis its coefficients are `b_j = sum_(i<=j) C(j, i)/C(p, i) g_i`, and the number of sign changes of `b` is not smaller than the number of zeros in `(0, 1)` and has the same parity. A piece without a sign change is dropped, one with a single change holds one zero, any other piece is divided. With `P` the crossing point and `tau` its time: `d tau = -g_x M / (g_x f)`, `d P = M + f d tau`, `M` the derivative of the flow.
+
+- Domain: a transversal crossing, `g_x f != 0`. A zero without a change of sign is not reported.
+- Meaning: two crossings inside one step are found, and the derivative of a Poincare map comes with the crossing.
+- Code: `numerics.ode.taylor_series.polynomial_roots_on_unit`, `numerics.ode.taylor_series.TaylorFlow.crossing`.
+- Source: the bound on the zeros is the variation-diminishing property of the Bernstein basis, see [REF-FARIN-2002] (not consulted for this record); the derivatives follow from the implicit function theorem (ADR-0619). Checked with random polynomials against `mpmath.polyroots` and with central differences.
+
+### EQ-VER-FIX-001 — Elementary functions with a proved error in integer arithmetic
+
+A double `x = m 2^e` is exact. `f(x)` is computed as an integer `n` with `|f(x) - n 2^-p| <= E 2^-p`, where `p` is 128 bits or more and `E` counts the truncations of the integer divisions and the rest of the series. Both `n - E` and `n + E` are rounded outward to doubles.
+
+- Domain: all doubles in the domain of `exp`, `expm1`, `log`, `log1p`, `sqrt`, the circular, inverse circular and hyperbolic functions, `erf`, `erfc`, `atan2` and real powers. The reduction of large arguments of the circular functions uses as many digits of `pi` as the exponent needs.
+- Meaning: no assumption is made on the accuracy of the mathematical library of the platform. The bounds are neighbouring doubles unless the value lies within about `2^-60` relative of a double.
+- Code: `numerics.verified._elementary`.
+- Source: derived here (ADR-0619); the error terms are given in the source next to each function. Checked against `mpmath` with 400 and 1400 bits at more than a thousand arguments per function: no violation, never wider than one step.
+
+### EQ-VER-INT-001 — Outward rounded interval arithmetic
+
+`[a, b] o [c, d]` is the smallest interval of doubles, up to one or two steps, that contains `{x o y}`. The bounds of a sum are corrected with its exact rounding error; the bounds of products and quotients are moved outward by one step. For a function the bounds are those of [EQ-VER-FIX-001] at the ends and at the extrema inside.
+
+- Domain: bounds may be infinite. Division by an interval with zero raises `ZeroDivisionError`. A comparison that is true for some points and false for others raises `UndecidedComparisonError`.
+- Meaning: by induction over the operations, a program run on a box returns an interval that contains all values on the box ([EQ-VER-INT-002]).
+- Code: `numerics.verified.Interval`.
+- Source: standard, see [REF-MOORE-KEARFOTT-CLOUD-2009] and [REF-RUMP-2010] (not consulted for this record); the realization is described in ADR-0619. Checked against exact rational arithmetic with random and extreme operands.
+
+### EQ-VER-INT-002 — Enclosure of a range by one evaluation
+
+`f(X) = {f(x) : x in X}` is contained in `F(X)`, the result of the program of `f` with intervals for the variables. If the width of `X` is `w`, the overestimation is `O(w)`.
+
+- Domain: every operation is defined on the intervals that it meets.
+- Meaning: two occurrences of a variable are treated as independent, so `x - x` on `[0, 1]` gives `[-1, 1]`. This is an overestimation, not an error. [EQ-VER-AFF-001], [EQ-VER-TM-001] and subdivision reduce it.
+- Code: `numerics.verified.evaluate_enclosure`.
+- Source: the inclusion property of interval arithmetic, [REF-MOORE-KEARFOTT-CLOUD-2009] (not consulted for this record).
+
+### EQ-VER-LIN-001 — Enclosure of the solution of a linear system
+
+With an approximate inverse `R` and an approximate solution `y`, let `z = R (b - A y)` and `C = I - R A` in interval arithmetic. If `z + C X` lies in the interior of `X`, then `R` and every `A` in the interval matrix are nonsingular and the solutions of all systems lie in `y + z + C X`.
+
+- Domain: a bounded box `X`. The test fails when `C` is not a contraction.
+- Meaning: a proof of nonsingularity and an error bound for every entry in one. Success is possible up to condition numbers of about `1e15`.
+- Code: `numerics.verified.verified_solve`, `numerics.verified.verified_inverse`.
+- Source: fixed point theorem of Brouwer applied to `x -> z + C x`, see [REF-RUMP-2010] (not consulted for this record). Checked against exact rational solutions.
+
+### EQ-VER-LIN-002 — Lower bound of the smallest eigenvalue of a symmetric matrix
+
+If the Cholesky factorization of `A - s I` in floating point runs to the end, the factor is that of `A - s I + E` with `|E| <= g d d'`, `d_i^2 = a_ii - s` and `g = (n + 1) u / (1 - (2 n + 2) u)`, `u = 2^-53`. That matrix is positive semidefinite and `||E|| <= g d'd`, hence `lambda_min(A) >= s - g trace(A - s I)`. Rounding of the diagonal, underflow and the radii of interval entries are added.
+
+- Domain: a symmetric matrix of doubles.
+- Meaning: positive definiteness is proved by one floating-point factorization, without interval operations. This turns an approximate solution of a semidefinite program into a proof ([EQ-VER-LIN-001] is not needed).
+- Code: `numerics.verified.smallest_eigenvalue_bound`.
+- Source: the backward error of the factorization is in [REF-HIGHAM-2002] (Theorem 10.3), its use as a proof in [REF-RUMP-2010] (not consulted for this record). Checked against eigenvalues with 40 digits.
+
+### EQ-VER-LIN-003 — Enclosure of a simple eigenvalue
+
+The unknowns are `lambda` and `v` with one fixed component; the equations are `(A - lambda I) v = 0`, split into real and imaginary parts for a complex eigenvalue. [EQ-VER-ZERO-001] applied to them proves one eigenpair in the box.
+
+- Domain: a simple eigenvalue; for a multiple one the Jacobian is singular and the test fails.
+- Meaning: a proof that a multiplier lies outside or inside the unit circle, for one matrix or for all matrices in intervals.
+- Code: `numerics.verified.verified_eigenpair`.
+- Source: standard, see [REF-RUMP-2010] (not consulted for this record). Checked against eigenvalues with 40 digits.
+
+### EQ-VER-ZERO-001 — Operator of Krawczyk
+
+`K(X) = c - R f(c) + (I - R F'(c hull X)) (X - c)` with a point `c`, a matrix `R` near `f'(c)^-1` and an enclosure `F'` of the derivatives on the hull of `X` and `c`. If `K(X)` lies in the interior of `X`, then `X` contains exactly one zero of `f`, and it lies in `K(X)`.
+
+- Domain: `f` continuously differentiable on the bounded box.
+- Meaning: existence, uniqueness and an error bound from floating-point data. The test is repeated on slightly enlarged boxes; a larger box of uniqueness is tried on request.
+- Code: `numerics.verified.verify_zero`, `numerics.verified.roots.prove_zero`.
+- Source: [REF-KRAWCZYK-1969] and [REF-RUMP-2010] (not consulted for this record). The mean-value form needs the segment from `c` to every point of `X`, hence the hull.
+
+### EQ-VER-ZERO-002 — All zeros in a box by branch and prune
+
+A box is discarded if some component of `F(X)` excludes zero. Otherwise it is contracted by the Newton operator `N(X) = c - (R F'(X))^-1 R f(c)`, solved component by component with division by intervals that contain zero; an empty intersection discards it, a contraction into the interior proves a unique zero ([EQ-VER-ZERO-001]). A box that is neither is divided along its widest side, relative to the first box, until its width reaches the tolerance.
+
+- Domain: `n` equations on a bounded box.
+- Meaning: if no box is left undecided, the list of zeros is proved to be complete. Multiple zeros and singular points stay undecided.
+- Code: `numerics.verified.find_all_zeros`.
+- Source: standard, see [REF-HANSEN-WALSTER-2003] and [REF-MOORE-KEARFOTT-CLOUD-2009] (not consulted for this record). Checked on problems with known numbers of zeros, among them the five equilibria of the restricted three-body problem.
+
+### EQ-VER-OPT-001 — Global minimum by branch and bound with intervals
+
+`min_(x in X) f(x) >= min_j inf F(X_j)` over the boxes that remain, and `<= F(x)` at any feasible point `x`. A box is discarded if `inf F(X_j)` exceeds the best value or a constraint `g(x) <= 0` is violated on all of it. Where every constraint is strictly negative, a box on which `f` is monotone in a variable is reduced to its face on the boundary of `X`, or discarded when it has none, and the Newton operator of [EQ-VER-ZERO-002] on the gradient contracts a box in the interior.
+
+- Domain: a bounded box and constraints `g(x) <= 0`. Feasibility of the upper bound is proved, not assumed.
+- Meaning: a pair `lower <= min <= upper` for a nonconvex problem. The cost grows exponentially with the dimension in the worst case.
+- Code: `numerics.verified.certify_minimum`.
+- Source: standard, see [REF-HANSEN-WALSTER-2003] (not consulted for this record). Checked on functions with published minima.
+
+### EQ-VER-QUAD-001 — Integral with a proved remainder
+
+On a piece from `c - l` to `c + r`: `int f = sum_(k<K) a_k (r^(k+1) - (-l)^(k+1))/(k+1) + R`, with `a_k` the Taylor coefficients at `c`, and for even `K` the rest `R` lies in `A_K (r^(K+1) + l^(K+1))/(K+1)`, where `A_K` encloses `f^(K)/K!` on the piece. Pieces with the widest enclosures are divided first.
+
+- Domain: `f` has `K` derivatives on the closed interval and the recurrences of [EQ-AD-TAYLOR-001] are defined there.
+- Meaning: bounds of an integral that hold for the function, not for its values at nodes. A divergent integral gives no finite bound.
+- Code: `numerics.verified.verified_integral`.
+- Source: derived here (ADR-0619) from the formula of Taylor with the remainder of Lagrange; the approach is standard, see [REF-TUCKER-2011] (not consulted for this record).
+
+### EQ-VER-AFF-001 — Affine forms
+
+`x = c + sum_i a_i e_i + r e` with `e_i, e` in `[-1, 1]`; the symbols `e_i` are shared between quantities, `e` is not. Sums act on the coefficients. For a product the linear part is `c_x a_i^y + c_y a_i^x`; the quadratic rest is bounded by `rad(x) rad(y)`, and since `e_i^2` lies in `[0, 1]` a shared symbol moves the centre by half of `a_i^x a_i^y`. A function is replaced by `f(c) + s (x - c)` with `s` near `f'(c)` and the rest `(f'(c) - s) d + (f''/2)(X) d^2`.
+
+- Domain: finite coefficients. The rounding errors of all coefficients are bounded and added to `r`.
+- Meaning: `x - x = 0`, and the overestimation of a smooth function is `O(w^2)` instead of `O(w)`. For wide sets an interval can be sharper.
+- Code: `numerics.verified.AffineForm`.
+- Source: [REF-DEFIGUEIREDO-STOLFI-2004] for the concept (not consulted for this record); the rest terms are derived in ADR-0619.
+
+### EQ-VER-ZON-001 — Zonotopes
+
+`Z = {c + G e : |e_i| <= 1}`. `A Z = {A c + (A G) e}`, `Z + W` has the centre `c + d` and the generators of both, the smallest box has the half widths `sum_j |G_ij|`, and `max_(x in Z) d'x = d'c + sum_j |d'G_j|`. For order reduction the generators with the smallest `|g|_1 - |g|_inf` are replaced by their box.
+
+- Domain: a finite number of generators. Rounding errors are covered by additional generators in the axes.
+- Meaning: linear maps and sums are exact, which is why zonotopes are used for reachable sets of linear systems.
+- Code: `numerics.verified.Zonotope`.
+- Source: [REF-GIRARD-2005] (not consulted for this record); the formulas are elementary.
+
+### EQ-VER-ZON-002 — Reachable sets of a linear system with a bounded disturbance
+
+For `x' = A x + w(t)`, `w(t)` in a box `W`, `M = |A| h`: `x(h)` lies in `e^(A h) Z + h W + b B`, with `b = h ((e^M - 1)/M - 1) |W|` and `B` the unit box. During the step `x(t)` lies within `(e^M - 1 - M) |Z| + h (e^M - 1)/M |W|` of the segment from `x(0)` to `e^(A h) x(0)`. The exponential is enclosed by its series with the tail bounded by a geometric series.
+
+- Domain: `w` is any measurable function with values in `W`. The order of the zonotopes is kept bounded by [EQ-VER-ZON-001].
+- Meaning: guaranteed tubes for all disturbances, not only for constant or random ones.
+- Code: `numerics.verified.linear_reachable_sets`.
+- Source: derived here (ADR-0619) from the variation of constants; the method is that of [REF-GIRARD-2005] (not consulted for this record). Checked against solutions with switching disturbances.
+
+### EQ-VER-TM-001 — Taylor models
+
+`f(c + r s)` lies in `P(s) + I` for all `s` in `[-1, 1]^n`, with a polynomial `P` of degree `p` with double coefficients. For a product `P_1 P_2` is truncated; the terms above the degree are bounded by the sums of absolute coefficients per degree, and `P_1(S) I_2 + P_2(S) I_1 + I_1 I_2` is added. A function `g` of a model with the constant term `a` and the rest `h` is `sum_(k<=p) g_k(a) h^k + g_(p+1)(range) h^(p+1)`. The rounding error of every coefficient is bounded and added to `I`.
+
+- Domain: `f` has `p + 1` derivatives on the box.
+- Meaning: a polynomial surrogate with a proved error for every point of the box; `I` shrinks like the power `p + 1` of the size of the box.
+- Code: `numerics.verified.TaylorModel`, `numerics.verified.taylor_model`.
+- Source: [REF-MAKINO-BERZ-1999] and [REF-BERZ-1999] for the concept (not consulted for this record); the bounds used here are derived in ADR-0619.
+
+### EQ-VER-TM-002 — Fast bound of a polynomial
+
+The constant is taken as it is; for each variable `a s + b s^2` on `[-1, 1]` is bounded exactly, with the vertex `-a^2/(4 b)` when `|a| < 2 |b|`; any other monomial lies in `[-|c|, |c|]`, or in `[0, c]` when all exponents are even.
+
+- Domain: a polynomial in `s` in `[-1, 1]^n`.
+- Meaning: the bound used inside the arithmetic of Taylor models, at a cost proportional to the number of terms.
+- Code: `numerics.verified.TaylorModel.polynomial_bound`.
+- Source: derived here (ADR-0619).
+
+### EQ-VER-TM-003 — Bernstein bound of a polynomial
+
+With `s = 2 t - 1` the polynomial is written in the tensor product Bernstein basis on `[0, 1]^n`: `s^k = sum_j b_jk B_j^d(t)`, `b_jk = sum_(i <= min(j, k)) C(k, i) 2^i (-1)^(k-i) C(j, i)/C(d, i)`. The basis is nonnegative with sum one, so the values lie between the smallest and the largest coefficient.
+
+- Domain: `prod (d_i + 1)` coefficients; above a limit the fast bound [EQ-VER-TM-002] is returned.
+- Meaning: the coefficients at the corners are values of the polynomial, hence the bound is exact when the extremes are there.
+- Code: `numerics.verified.TaylorModel.tight_bound`.
+- Source: the convex hull property, see [REF-FARIN-2002] (not consulted for this record); the coefficients are formed exactly and enclosed.
+
+### EQ-VER-ODE-001 — A box that contains the solutions during a step
+
+With `x_k` the Taylor coefficients on the set `X` and a guess `Y`: if `sum_(k<K) [0, h]^k x_k(X) + [0, h]^K x_K(Y)` lies in the interior of `Y`, then for every `x(0)` in `X` the solution exists on `[0, h]` and stays in `Y`.
+
+- Domain: `f` analytic on `Y`. For a time-dependent equation the time interval of the step is used in `x_K`.
+- Meaning: existence is proved together with the bound. If a solution left `Y`, it would be on the boundary for the first time at some `s <= h`; until then the formula of Taylor holds with a remainder from `x_K(Y)`, which puts `x(s)` into the interior.
+- Code: `numerics.verified.verified_flow`, `numerics.verified.verified_flow_map`.
+- Source: argument given above (ADR-0619); the high-order enclosure is treated in [REF-NEDIALKOV-JACKSON-CORLISS-1999] (not consulted for this record).
+
+### EQ-VER-ODE-002 — Step of a set in a moving frame
+
+`x(h)` lies in `sum_(k<K) h^k x_k(c) + h^K x_K(Y) + J (X - c)`, with `J = sum_(k<K) h^k V_k(X)` the Taylor polynomial of the derivatives on the hull of `X` and `c`. For `X = c + C r0 + B r` the new set is `c' + C' r0 + Q r'`, where `C'` is near `J C`, `Q` is orthogonal from the columns of `J B` in decreasing length and `r' = (Q^-1 J B) r + Q^-1 (rest)`. The derivative of the flow is kept as `D + Q S` in the same way.
+
+- Domain: as for [EQ-VER-ODE-001]. The inverse of `Q` is enclosed by its transpose and the defect `|I - Q'Q|`.
+- Meaning: the linear dependence on the initial state is never put into a box, and the errors are kept in a frame that turns with the flow; a rotating box does not grow (wrapping effect).
+- Code: `numerics.verified.verified_flow`, `numerics.verified.FlowSet`.
+- Source: the method of Lohner, see [REF-NEDIALKOV-JACKSON-CORLISS-1999] and, for the derivatives, [REF-ZGLICZYNSKI-2002] (not consulted for this record); the reference implementation is [REF-KAPELA-ETAL-2021]. Checked against closed forms and 25-digit solutions.
+
+### EQ-VER-ODE-003 — Enclosure of a Poincare map
+
+A step is divided until on every part either `g` has no zero or `g_x f` has none. On a run of monotone parts between two values of `g` with different signs every solution crosses exactly once. With the set `X` at the time at which its centre crosses, `d = -g(X)/(g_x f)(B)` and `X + [0, d] f(B)` inside `B`, the crossing point is `P(x)`, `P(c)` in `c - g(c)/(g_x f)(B) f(B)`, and `DP = (I - f g_x'/(g_x f)) Phi` on `B`, `|Phi - I| <= e^(|A| |d|) - 1`.
+
+- Domain: transversal crossings. A solution that only touches the section is refused.
+- Meaning: no crossing before the returned one is overlooked, and the result keeps the linear dependence on the initial state.
+- Code: `numerics.verified.verified_crossing`.
+- Source: derived here (ADR-0619); rigorous Poincare maps are treated in [REF-TUCKER-2011] and [REF-KAPELA-ETAL-2021] (not consulted for this record).
+
+### EQ-VER-ODE-004 — Existence of the solution of a boundary-value problem
+
+`R(p) = residual(x(0; p), x(T(p); p), p) = 0` with the final state from the flow. The equation is integrated on the unit interval with the span as a state, `dx/ds = T f(t_0 + s T, x)`, `dT/ds = 0`, so the derivative of the flow contains that in `T`. [EQ-VER-ZERO-001] with the enclosures of [EQ-VER-ODE-002] proves one solution. A periodic orbit has the residual `(x(T) - x(0), f(x_g)'(x(0) - x_g))` with the guess `x_g`.
+
+- Domain: a solution that is isolated for the given conditions. A periodic orbit of a conservative system belongs to a family and needs a condition that selects one member, for example a symmetry.
+- Meaning: a computer-assisted proof of existence with bounds of state and period; together with [EQ-VER-LIN-003] also of stability or instability.
+- Code: `numerics.verified.verify_shooting`, `numerics.verified.verify_periodic_orbit`.
+- Source: derived here (ADR-0619) from [EQ-VER-ZERO-001]; the approach is standard, see [REF-TUCKER-2011] (not consulted for this record). Checked against an orbit of the Lorenz system published in [REF-VISWANATH-2003] and the van der Pol oscillator with 30 digits.
+
+### EQ-VER-ODE-005 — The flow as a Taylor model in the initial state
+
+The set is `P(s) + B r` with polynomials `P` in the scaled initial state. A step gives `sum_(k<K) h^k x_k(P(s))` in the arithmetic of [EQ-VER-TM-001], the interval part of which joins `J B r` and the remainder `h^K x_K(Y)` in the errors, moved as in [EQ-VER-ODE-002].
+
+- Domain: as for [EQ-VER-ODE-001]; the degree of `P` is fixed.
+- Meaning: the bending of a wide set is kept in the polynomials; only the terms above the degree are bounded. The result is a polynomial surrogate of the flow with a proved error.
+- Code: `numerics.verified.verified_flow_map`.
+- Source: derived here (ADR-0619); integration with Taylor models is the subject of [REF-MAKINO-BERZ-1999] and [REF-BERZ-1999] (not consulted for this record). Checked with solutions from random points of the set.
+
+## Applied mathematics: nonlinear dynamics (ADR-0620)
+
+The methods of this section are standard. The sources are the usual references
+and were not consulted for these records; the formulas are derived in ADR-0620 or
+follow in a few lines from the statement, and every routine is checked against
+problems with known answers.
+
+### EQ-DYN-LYAP-001 — Lyapunov exponents by repeated orthogonalization
+
+With the derivative `M_k` of the flow over step `k` and an orthonormal frame `Q_(k-1)`: `M_k Q_(k-1) = Q_k R_k`, `lambda_j = (1/T) sum_k log (R_k)_jj`. For a map `M_k` is the derivative of one iteration. The time is divided into `B` blocks; with the block averages `l_b` and weights `w_b` the standard error is `sqrt(sum_b w_b (l_b - lambda)^2 / (sum_b w_b (B - 1)))`. The frame is carried through the transient first. If the largest values of the states differ by more than a factor of one hundred, lengths are taken relative to them.
+
+- Domain: a solution that exists for the whole time. The averages converge if the solution samples an ergodic measure; the standard error assumes nearly uncorrelated blocks.
+- Meaning: mean growth rates of the volumes spanned by the first tangent vectors. The sum of all exponents is the mean divergence of the field exactly, which checks a run.
+- Code: `dynamics.lyapunov_spectrum`, `dynamics.map_lyapunov_spectrum`.
+- Source: [REF-BENETTIN-ETAL-1980]. Checked with linear systems, the logistic map (`log 2`) and the trace of the Lorenz system.
+
+### EQ-DYN-LYAP-002 — Dimension of Kaplan and Yorke
+
+With `lambda_1 >= ... >= lambda_n` and `j` the largest number with `lambda_1 + ... + lambda_j >= 0`: `D = j + (lambda_1 + ... + lambda_j)/|lambda_(j+1)|`; `D = n` if all partial sums are nonnegative.
+
+- Domain: the exponents of an attractor.
+- Meaning: an estimate of the information dimension; equality is a conjecture that is proved for some classes only.
+- Code: `dynamics.LyapunovSpectrum.kaplan_yorke_dimension`.
+- Source: [REF-KAPLAN-YORKE-1979].
+
+### EQ-DYN-CONT-001 — Continuation by arc length
+
+For `F: R^(m+1) -> R^m` the unit tangent solves `F'(u) t = 0`, `t't_0 > 0`. A step predicts `u + h t` and corrects by Newton's method for `F(v) = 0`, `t'(v - u - h t) = 0`. The step is raised after three or fewer iterations, lowered after six or more, and halved when the correction fails or the tangent turns by more than `arccos 0.8`.
+
+- Domain: `F'` has full rank along the curve except at isolated points. The unknowns are scaled by typical sizes first.
+- Meaning: a fold is no obstacle, because the bordered matrix is regular there although `F_x` is not.
+- Code: `dynamics.trace_curve`.
+- Source: [REF-ALLGOWER-GEORG-2003], [REF-DOEDEL-KELLER-KERNEVEZ-1991].
+
+### EQ-DYN-CONT-002 — Special points of a curve
+
+A test function `g` with different signs at two neighbouring points has a zero between them; it is found by secant steps in the arc length that stay in the bracket, each followed by a correction. For a branch point `g = det [F'(u); t']`, which changes its sign where a second curve crosses transversally; the matrix is divided by its largest entry, not row by row, so that `g` stays continuous. The singular vector of the smallest singular value of that matrix gives a direction out of the first curve. If this `g` changes its sign without going through zero, `|g| > 1e-6` of its size at the ends, the step ends on another curve and is repeated with half of its length. The branch point is enclosed up to `1e-4` of the step and interpolated by the cubic function through both ends and their tangents; at `1e-7` of the step beside it the two cases are told apart.
+
+- Domain: an odd number of zeros between two points. An even number is found if `|g|` is smaller at one of three neighbouring points than at the other two: its minimum is searched by parabolas, and a value with the other sign separates the zeros.
+- Meaning: the second branch is entered by a correction in a plane normal to that direction, at a small distance from the branch point.
+- Code: `dynamics.trace_curve`, `dynamics.CurveEvent`.
+- Source: [REF-ALLGOWER-GEORG-2003]; the scaling is a decision of ADR-0620.
+
+### EQ-DYN-EQ-001 — Equilibria and their stability along a branch
+
+`f(x, p) = 0` is traced in `(x, p)` by [EQ-DYN-CONT-001]. A fold is a zero of the last component of the tangent. With the eigenvalues `lambda_i` of `f_x`, `prod_(i<j) (lambda_i + lambda_j)` vanishes at a Hopf point `+- i w` and at a neutral saddle `+- a`; the critical pair tells them apart.
+
+- Domain: `f` twice differentiable for the location, three times for the coefficients.
+- Meaning: an equilibrium is stable when all eigenvalues have a negative real part; the count of unstable ones changes only at the points found.
+- Code: `dynamics.continue_equilibria`, `dynamics.find_equilibrium`.
+- Source: [REF-KUZNETSOV-2004].
+
+### EQ-DYN-NF-001 — Quadratic coefficient of a fold
+
+With `A q = 0`, `A'p = 0`, `|q| = 1`, `p'q = 1` and the second derivative `B`: `a = p'B(q, q)/2`; the motion on the centre manifold is `w' = a w^2 + ...`. For arbitrary vectors `B(u, v) = c_2(u + v) - c_2(u - v)` over two, with `c_2(d)` the second Taylor coefficient of `f(x + t d)`.
+
+- Domain: a simple eigenvalue zero.
+- Meaning: `a != 0` is the condition of a nondegenerate fold.
+- Code: `dynamics.fold_coefficient`.
+- Source: [REF-KUZNETSOV-2004]. Checked with equations that are normal forms.
+
+### EQ-DYN-NF-002 — First Lyapunov coefficient of a Hopf point
+
+With `A q = i w q`, `A'p = -i w p`, `|q| = 1`, `conj(p)'q = 1`: `l_1 = Re[conj(p)'(C(q, q, conj q) - 2 B(q, A^-1 B(q, conj q)) + B(conj q, (2 i w - A)^-1 B(q, q)))]/(2 w)`. For `x = z q + conj` the radius obeys `r' = alpha(p) r + w l_1 r^3`.
+
+- Domain: a simple pair `+- i w`, `w > 0`, and `f` three times differentiable. All derivatives are exact.
+- Meaning: `l_1 < 0` is a supercritical bifurcation, with stable small orbits on the side where the equilibrium is unstable; `l_1 > 0` a subcritical one. The value scales with `|q|^2`.
+- Code: `dynamics.hopf_coefficient`, `dynamics.Bifurcation.periodic_guess`.
+- Source: [REF-KUZNETSOV-2004]. Checked with the closed form for the Brusselator and with the amplitude of its periodic orbits.
+
+### EQ-DYN-ORB-001 — Newton's method for a periodic orbit
+
+The unknowns are `x_1, ..., x_S` and `T`, the equations `phi(T/S, x_k) = x_(k+1)`, `x_(S+1) = x_1`. A step is the solution of least norm of the linear system with the derivatives of the flow and `f/S` for the period, with singular values below `1e-9` of the largest taken as zero. States are measured by their largest value on the orbit and the period by itself, which makes the length of a step independent of units ([EQ-LINALG-BAL-001] for states that are zero). For a family in a parameter the phase condition `f(x_a)'(x - x_a) = 0` with the last orbit `x_a` makes the system square.
+
+- Domain: an equation without explicit time.
+- Meaning: the free phase and, in a conservative system, the free member of the family need no artificial condition. A result with vanishing velocity is refused.
+- Code: `dynamics.find_periodic_orbit`, `dynamics.continue_periodic_orbits`, `dynamics.orbit_from_hopf`.
+- Source: [REF-KUZNETSOV-2004]; the use of the least norm is a decision of ADR-0620.
+
+### EQ-DYN-ORB-002 — Floquet multipliers and their bifurcations
+
+The multipliers are the eigenvalues of `M = d phi(T, x)/dx`; `M f(x) = f(x)`, so one of them is one. Without it: a fold of cycles has another multiplier one, a period doubling has `det(M + I) = 0`, a torus is born where `mu_i mu_j = 1` for a complex pair. In a system with pairs `mu, 1/mu` the indices `s = (mu + 1/mu)/2` follow from traces: for four states `2 s = tr M - 2`, for six `2 s_1 + 2 s_2 = tr M - 2` and `4 s_1^2 + 4 s_2^2 = tr M^2 + 2`.
+
+- Domain: a periodic orbit. The indices are for conservative or reversible systems with two, four or six states.
+- Meaning: an orbit attracts when all other multipliers lie inside the unit circle. A pair with `|s| < 1` lies on the unit circle.
+- Code: `dynamics.PeriodicOrbit`, `dynamics.OrbitBifurcation`.
+- Source: [REF-KUZNETSOV-2004], [REF-HOWELL-PERNICKA-1993]. Checked with constructed systems whose multipliers are known.
+
+### EQ-DYN-ORB-003 — Symmetric orbits of a reversible system
+
+`R` changes the sign of some states and `R phi(t, x) = phi(-t, R x)`. If `x` and `phi(T/2, x)` are both fixed by `R`, the orbit has the period `T` and `M = R N^-1 R N`, `N = d phi(T/2, x)/dx`. The unknowns are the components of `x` with the sign `+1` and `T/2`, the equations the vanishing of the others at `T/2`.
+
+- Domain: `R` fixes half of the states; then the orbits form a family with one parameter.
+- Meaning: half of the integration, and no degeneracy from the conserved quantity. A branch point of the family is an orbit at which a second symmetric family begins.
+- Code: `dynamics.find_symmetric_orbit`, `dynamics.continue_symmetric_orbits`.
+- Source: [REF-HOWELL-PERNICKA-1993]. Checked with the pendulum, whose period is an elliptic integral.
+
+### EQ-DYN-MAN-001 — Parameterization of the manifold of an equilibrium
+
+`f(P(s)) = DP(s) L s` with `P(0) = x*`, `DP(0) = V` and `A V = V L`. The terms of degree `k` satisfy `A p_k - (D p_k) L s = -[f(P_(<k))]_k`, a linear system for all monomials of the degree together, regular when no `alpha_1 lambda_1 + alpha_2 lambda_2` with `|alpha| = k` is an eigenvalue of `A`. With `t_k` the size of the terms of degree `k` of a state and `t_m` the largest one in the lower half of the degrees, `q = max_(k > N/2) (t_k/t_m)^(1/(k-m))`; the coordinates are scaled so that `q^(N+1-m)` is at the tolerance for every state for `|s| = 1`.
+
+- Domain: one or two eigenvalues on the same side of the imaginary axis; a complex pair is written in real coordinates.
+- Meaning: the flow on the chart is `s(t) = exp(L t) s`. The defect of the equation is computed and says how good the chart is.
+- Code: `dynamics.parameterize_manifold`, `dynamics.ManifoldChart`.
+- Source: [REF-CABRE-FONTICH-DELALLAVE-2005], [REF-HARO-ETAL-2016]. Checked with the separatrix of the pendulum and by integration.
+
+### EQ-DYN-MAN-002 — Starting points on the tube of a periodic orbit
+
+With `M v = mu v`, `mu` real and `|mu| != 1`: the direction at time `t` is `v(t) = d phi(t, x)/dx v`, and the points are `phi(t, x) +- d v(t)/|v(t)|`. For the stable manifold the derivative of the backward flow is used, in which its multiplier is the largest.
+
+- Domain: a real multiplier off the unit circle.
+- Meaning: the points lie on the manifold up to `O(d^2)`.
+- Code: `dynamics.orbit_manifold_seeds`.
+- Source: [REF-KOON-ETAL-2000].
+
+### EQ-DYN-FTLE-001 — Finite-time Lyapunov exponent
+
+`sigma(x) = log sqrt(lambda_max(C)) / |T|`, `C = (M V)'(M V)` with the derivative `M` of the flow over the time `T` and the tangents `V` of the two grid coordinates. The angle of the eigenvector of `C` is the initial direction that is stretched most.
+
+- Domain: the solution exists up to `T`; otherwise the value is `nan`.
+- Meaning: `M` is integrated with the solution, so the grid spacing has no influence on a value.
+- Code: `dynamics.ftle_field`.
+- Source: [REF-SHADDEN-LEKIEN-MARSDEN-2005].
+
+### EQ-DYN-FTLE-002 — Points on a ridge of a field
+
+At a grid point with gradient `g` and Hessian `H` from central differences and `e` the eigenvector of the smallest eigenvalue `h < 0` of `H`, the ridge passes at `x + t e`, `t = -g'e/h`. The point is kept when it lies within half a cell.
+
+- Domain: a field that is smooth on the scale of three cells.
+- Meaning: the location of a ridge to a fraction of a cell. A ridge of `sigma` is a candidate for a transport barrier, not a proof of one.
+- Code: `dynamics.FtleField.ridges`.
+- Source: definition of a second-derivative ridge in [REF-SHADDEN-LEKIEN-MARSDEN-2005]; the limits of the criterion are the subject of [REF-HALLER-2015].
+
+### EQ-AERO-CR3BP-001 — Circular restricted three-body problem
+
+With the distance of the primaries, their total mass and their angular velocity as units and the primaries at `-mu` and `1 - mu`: `x'' - 2 y' = x - (1 - mu)(x + mu)/r1^3 - mu (x - 1 + mu)/r2^3`, `y'' + 2 x' = y - (1 - mu) y/r1^3 - mu y/r2^3`, `z'' = -(1 - mu) z/r1^3 - mu z/r2^3`. The integral is `C = x^2 + y^2 + 2 (1 - mu)/r1 + 2 mu/r2 - v^2`. The equilibria are three points on the x-axis and two with `r1 = r2 = 1`, which are linearly stable for `mu < (1 - sqrt(23/27))/2`.
+
+- Domain: `0 < mu <= 1/2`, away from the primaries.
+- Meaning: the standard model for motion near libration points. Neglected are the eccentricity of the primaries, other bodies and radiation.
+- Code: `engineering.aerospace.ThreeBodyProblem`.
+- Source: [REF-SZEBEHELY-1967] (not consulted for this record).
+
+### EQ-AERO-CR3BP-002 — Lyapunov and halo families
+
+At a collinear point with `c = (1 - mu)/r1^3 + mu/r2^3` the planar oscillation has the rate `w^2 = (2 - c + sqrt(9 c^2 - 8 c))/2` and the ratio of the axes `(w^2 + 1 + 2 c)/(2 w)`, which starts the planar family. The equations are reversible under `y -> -y`, `t -> -t` ([EQ-DYN-ORB-003] with the signs `+ - + - + -`). Halo orbits begin where the index of the pair out of the plane is one; that orbit is a branch point of the family of symmetric orbits in space.
+
+- Domain: the points L1, L2 and L3.
+- Meaning: both families follow from the equations alone. The direction of the second branch is the z-axis; its sign selects the northern or southern family.
+- Code: `engineering.aerospace.ThreeBodyProblem.lyapunov_family`, `engineering.aerospace.ThreeBodyProblem.halo_family`.
+- Source: [REF-HOWELL-PERNICKA-1993], [REF-RICHARDSON-1980] (not consulted for this record). Checked by an integration with 20 digits that does not use the package.
+
+## Applied mathematics: geometric integration (ADR-0621)
+
+The methods of this section are standard. The sources are the usual references
+and were not consulted for these records; the formulas are derived in ADR-0621 or
+follow in a few lines from the statement, and every routine is checked against
+exact laws or closed forms.
+
+### EQ-GEO-SYM-001 — Symplectic compositions for separable Hamiltonians
+
+`q' = H_p`, `p' = -H_q` with `H = T(p) + V(q)`. The Verlet step is `S_h = exp(h V/2) exp(h T) exp(h V/2)`: half a kick `p - (h/2) V_q`, a drift `q + h T_p`, half a kick. `S_(w_1 h) ... S_(w_s h)` with `w_i = w_(s+1-i)`, `sum w_i = 1` and vanishing sums of the odd powers up to the order (plus mixed conditions from order six) has order 4, 6 or 8. From a symmetric method of the even order `r` three steps with `w_1 = 1/(2 - 2^(1/(r+1)))` give the order `r + 2`.
+
+- Domain: `H_p` independent of `q` and `H_q` of `p`, which is read from the recorded program; a constant step below the stability limit.
+- Meaning: a product of exact flows of `T` and `V`, hence symplectic; the energy error is bounded for a time that grows exponentially with `1/h` when `H` is analytic.
+- Code: `dynamics.geometric.integrate_symplectic`, `dynamics.geometric.HamiltonianSystem`, `dynamics.geometric.SYMPLECTIC_METHODS`.
+- Source: [REF-HAIRER-LUBICH-WANNER-2006], [REF-YOSHIDA-1990]. The tabulated weights of orders six and eight are checked numerically: the odd power sums vanish to rounding and the observed orders are 6 and 8.
+
+### EQ-GEO-SYM-002 — Gauss methods
+
+`Y_i = y + h sum_j a_ij f(t + c_j h, Y_j)`, `y+ = y + h sum_i b_i f(t + c_i h, Y_i)`, with the Gauss-Legendre nodes `c` for one, two or three stages. The coefficients satisfy `b_i a_ij + b_j a_ji = b_i b_j`.
+
+- Domain: any smooth equation; the fixed-point iteration for the stages needs `h` times the Lipschitz constant below about one.
+- Meaning: order `2 s`, symmetric, symplectic for every Hamiltonian, and exact for quadratic invariants, because of the condition on the coefficients.
+- Code: `dynamics.geometric.integrate_gauss`.
+- Source: [REF-HAIRER-LUBICH-WANNER-2006].
+
+### EQ-GEO-SYM-003 — Symplectic Taylor maps
+
+`M(z)` is the polynomial of the degree `p` that the steps of [EQ-GEO-SYM-001] give when the initial state is the truncated series `(q_0, p_0) + z`. With `J = [[0, I], [-I, 0]]` it satisfies `M'(z)' J M'(z) = J` for all terms up to the degree `p - 1`. The defect of any map is the largest coefficient of `M'(z)' J M'(z) - J` of one degree, divided by the largest sum of the absolute values of the products in a coefficient of this degree, and the maximum over the degrees.
+
+- Domain: as in [EQ-GEO-SYM-001]; a point in the centre at which the Hamiltonian is smooth.
+- Meaning: truncation at a total degree is compatible with sums, products and compositions, so `M` is the expansion of the symplectic map that the integrator computes. A polynomial of the degree `p` determines its derivative up to the degree `p - 1`. At a finite distance from the centre the omitted terms break the identity.
+- Code: `dynamics.geometric.symplectic_map`, `dynamics.geometric.symplectic_defect`.
+- Source: [REF-BERZ-1999], [REF-HAIRER-LUBICH-WANNER-2006].
+
+### EQ-GEO-VAR-001 — Discrete Euler-Lagrange equations
+
+With `L_d(q_0, q_1) = h L((q_0 + q_1)/2, (q_1 - q_0)/h)` or the mean of `h L` at both ends, stationarity of `sum_k L_d(q_k, q_(k+1))` gives `D_2 L_d(q_(k-1), q_k) + D_1 L_d(q_k, q_(k+1)) = 0`. With `p_k = -D_1 L_d(q_k, q_(k+1))`, `p_(k+1) = D_2 L_d(q_k, q_(k+1))` this is a map `(q_k, p_k) -> (q_(k+1), p_(k+1))`.
+
+- Domain: `D_1 D_2 L_d` is regular, which holds for a regular mass matrix and a small step.
+- Meaning: the map is symplectic with the generating function `L_d`; a symmetry of `L_d` gives an exact invariant. Both rules have order two.
+- Code: `dynamics.geometric.VariationalIntegrator`.
+- Source: [REF-MARSDEN-WEST-2001].
+
+### EQ-GEO-VAR-002 — Constraints and forces in the discrete principle
+
+For `g(q) = 0` and a force `F`: `p_k + D_1 L_d(q_k, q_(k+1)) + (h/2) F_(k+1/2) = G(q_k)' l_k`, `g(q_(k+1)) = 0`, `p_(k+1) = D_2 L_d(q_k, q_(k+1)) + (h/2) F_(k+1/2)`, with `G = g_q` and `F` at the mid position and the difference velocity.
+
+- Domain: `G` has full rank on the motion; the initial position satisfies the constraint.
+- Meaning: the constraint holds at every grid point; `l_k` is the impulse of the constraint force. The velocity constraint is not imposed at the grid points.
+- Code: `dynamics.geometric.VariationalIntegrator`.
+- Source: [REF-MARSDEN-WEST-2001].
+
+### EQ-GEO-LIE-001 — Runge-Kutta methods on a matrix group
+
+For `Y' = A(t, Y) Y` with `Y = exp(W) Y_0`: `W' = A - [W, A]/2 + [W, [W, A]]/12 - ...`. A classical method for `W` with the brackets that order four needs: `k_1 = h A(Y_0)`, `k_2 = h A(exp(k_1/2) Y_0)`, `k_3 = h A(exp(k_2/2 - [k_1, k_2]/8) Y_0)`, `k_4 = h A(exp(k_3) Y_0)`, `Y_1 = exp((k_1 + 2 k_2 + 2 k_3 + k_4 - [k_1, k_4]/2)/6) Y_0`.
+
+- Domain: `A` in the Lie algebra of the group.
+- Meaning: every factor is an exponential, so the solution stays on the group to rounding.
+- Code: `dynamics.geometric.integrate_on_group`.
+- Source: [REF-ISERLES-ETAL-2000]. The observed order is 4.
+
+### EQ-GEO-LIE-002 — Rotations and the rigid body
+
+`exp([v]) = I + (sin a / a) [v] + ((1 - cos a)/a^2) [v]^2`, `a = |v|`; the inverse takes the axis from the antisymmetric part, and near half a turn from `(R + R')/2 = cos a I + (1 - cos a) n n'`. A rigid body has `R' = R [w]`, `m' = m x w + t`, `w_i = m_i/I_i` with the body momentum `m`. The flow of `m_i^2/(2 I_i)` alone is a rotation about axis `i` by the angle `h m_i/I_i`; the symmetric product over the axes 1, 2, 3, 2, 1 is the basic step.
+
+- Domain: principal axes; moments that satisfy the triangle inequality.
+- Meaning: each factor keeps `R m`, the momentum in space, and `|m|`, exactly; the energy error is bounded.
+- Code: `dynamics.geometric.rotation_exponential`, `dynamics.geometric.rotation_logarithm`, `dynamics.geometric.RigidBody`.
+- Source: [REF-HAIRER-LUBICH-WANNER-2006].
+
+### EQ-GEO-MAG-001 — Magnus integrators for linear equations
+
+`Y' = A(t) Y`, `Y(h) = exp(W) Y(0)`, `W = int A - (1/2) int int_(s<t) [A(s), A(t)] + ...`. Order four: `W = h (A_1 + A_2)/2 - (sqrt(3)/12) h^2 [A_1, A_2]` at the two Gauss nodes. Order six at three nodes with `a_1 = h A_2`, `a_2 = (sqrt(15)/3) h (A_3 - A_1)`, `a_3 = (10/3) h (A_3 - 2 A_2 + A_1)`: `C_1 = [a_1, a_2]`, `C_2 = -[a_1, 2 a_3 + C_1]/60`, `W = a_1 + a_3/12 + [-20 a_1 - a_3 + C_1, a_2 + C_2]/240`.
+
+- Domain: the series converges for `int |A| < pi` over a step.
+- Meaning: unitary, symplectic or volume-preserving propagators for equations with these structures, at the cost of two or three evaluations and one exponential.
+- Code: `dynamics.geometric.magnus_propagator`.
+- Source: [REF-BLANES-ETAL-2009]. The observed orders are 4 and 6.
+
+### EQ-GEO-BEA-001 — Modified Hamiltonian of a composition
+
+`exp(h L_H~) = S_h`, `L_F g = {g, F}`, `{f, g} = sum_i (f_(q_i) g_(p_i) - f_(p_i) g_(q_i))`. With the logarithm `log S_h = sum_w c_w w` in words `w` of the letters `T` and `V`: `H~ = sum_n (h^(n-1)/n) sum_(|w| = n) c_w {w_1, {w_2, ... {w_(n-1), w_n}}}`. For Verlet `H~ = H + h^2 ({T, {T, V}}/12 - {V, {V, T}}/24) + O(h^4)`.
+
+- Domain: a symmetric composition, for which only odd `n` occur; `H` has `n - 1` more derivatives than are evaluated.
+- Meaning: the method is the exact flow of `H~` up to the truncation. The sum over words with nested brackets is the map of Dynkin, which returns a Lie polynomial unchanged up to the factor `n`; the even number of brackets removes the sign of the correspondence between commutators and Poisson brackets.
+- Code: `dynamics.geometric.modified_hamiltonian`.
+- Source: [REF-HAIRER-LUBICH-WANNER-2006]. Checked with the closed form for the oscillator and by the order with which the modified energy is kept.
+
+### EQ-GEO-NF-001 — Birkhoff normal form
+
+At an equilibrium with the simple imaginary eigenvalues `+- i w_k` a canonical basis from the eigenvectors gives `H_2 = sum_k w_k (x_k^2 + y_k^2)/2 = sum_k i w_k xi_k eta_k`. For `n = 3, ..., N` the generator `G_n` with the coefficients `-h_(ab)/(i w . (b - a))` for the terms `xi^a eta^b`, `a != b`, of degree `n` removes them by `H <- exp({., G_n}) H`. What remains is `K(I) = H_0 + sum_k w_k I_k + ...`, `I_k = i xi_k eta_k = (x_k^2 + y_k^2)/2`. The integrals in the original coordinates are `exp(-{., G_3}) ... exp(-{., G_N}) I_k`.
+
+- Domain: no resonance `k . w = 0` with integer `k` of size at most `N` and a nonzero coefficient; `H` analytic at the equilibrium.
+- Meaning: `dK/dI` gives the frequencies as functions of the amplitude; the integrals vary by terms of degree `N + 1`.
+- Code: `dynamics.geometric.birkhoff_normal_form`, `dynamics.geometric.BirkhoffNormalForm`.
+- Source: [REF-HAIRER-LUBICH-WANNER-2006]. Checked with the pendulum (arithmetic-geometric mean) and with the closed quartic coefficients at the triangular points of the three-body problem, including the mass ratio 0.0109136677 at which the determinant of Arnold vanishes.
+
+## Applied mathematics: conic programs and polynomial optimization (ADR-0623)
+
+The methods of this section are standard. The sources are the usual references
+and were not consulted for these records; the formulas are derived in ADR-0623 or
+follow in a few lines from the statement. The proofs of [EQ-OPT-SOS-002] are
+checked by a computation with rational numbers that uses nothing of the search.
+
+### EQ-OPT-CONE-001 — Scaling of a pair of points in a symmetric cone
+
+For interior points `s`, `z` there is a linear map `W` of the cone onto itself with `W z = W^(-T) s = p`. Nonnegative numbers: `W = diag(sqrt(s_i/z_i))`. Second-order cone with `J = diag(1, -1, ..., -1)`: `W = b (2 v v' - J)`, `b^2 = sqrt(s'J s / z'J z)`, where `v` bisects the normalized points. Matrices: `W X = R'X R` with `R = L_1 V D^(-1/2)`, `S = L_1 L_1'`, `L_1'Z L_1 = V D^2 V'`, and `p = D`.
+
+- Domain: `s` and `z` in the interior.
+- Meaning: in the scaled variables both points are the same, and `s'z = p'p`. The step length and the linearized complementarity are formed there.
+- Code: `numerics.optimize.convex.cones.Cone`, `numerics.optimize.convex.cones.Scaling`.
+- Source: [REF-NESTEROV-TODD-1998]. Checked by the identities of the map for random points of all cones.
+
+### EQ-OPT-CONIC-001 — Interior-point method on the homogeneous embedding
+
+`min c'x` with `A x = b`, `s = h - G x` in the cone `K`, and its dual `max -b'y - h'z` with `A'y + G'z + c = 0`, `z` in `K`. The embedding looks for `(x, y, s, z, t, k)` with `A'y + G'z + c t = 0`, `b t - A x = 0`, `h t - G x - s = 0`, `-c'x - b'y - h'z = k`. A step solves the linearized equations with the complementarity `p o (W dz + W^(-T) ds) = -p o p - (W^(-T) ds_a) o (W dz_a) + sigma m e`, where the affine step `(ds_a, dz_a)` comes from `sigma = 0`, and `sigma = (1 - a_a)^3` with its longest step `a_a`.
+
+- Domain: any data; the convergence theory assumes strictly feasible points of both problems.
+- Meaning: at a solution with `t > 0` the point divided by `t` is optimal; both values agree.
+- Code: `numerics.optimize.solve_conic`, `numerics.optimize.solve_linear_program`, `numerics.optimize.solve_semidefinite_program`.
+- Source: [REF-NESTEROV-TODD-1998], [REF-MEHROTRA-1992], [REF-VANDENBERGHE-BOYD-1996]. Checked with 40 random problems whose optimum is constructed from a complementary pair.
+
+### EQ-OPT-CONIC-002 — Certificates of infeasibility
+
+`A'y + G'z = 0`, `z` in `K`, `b'y + h'z < 0` proves that `A x = b`, `h - G x` in `K` has no solution. `A x = 0`, `-G x` in `K`, `c'x < 0` is a direction in which the cost falls without limit.
+
+- Domain: the equations hold up to the tolerance after `c` and `(b, h)` have been divided by their norms; the statement about the exact problem has that accuracy.
+- Meaning: the result of the solver for a problem without a solution. The vectors are normalized to `b'y + h'z = -1` or `c'x = -1`. Two cases need no cone and make the equations of the interior-point method singular: equalities that contradict each other (`z = 0`), and a cost along a direction with `A x = 0` and `G x = 0`. They are found by orthogonal projection.
+- Code: `numerics.optimize.ConicResult`.
+- Source: a separation argument, see [REF-BOYD-VANDENBERGHE-2004].
+
+### EQ-OPT-POLY-001 — Polynomials with rational coefficients
+
+`p(x) = sum_a c_a x^a` with `c_a` in `Q` and exponents `a`; sums, products, derivatives and substitutions are exact.
+
+- Domain: a floating-point coefficient enters with its exact binary value.
+- Meaning: the identity of two polynomials is decided by comparing coefficients.
+- Code: `numerics.optimize.polynomial.Polynomial`.
+- Source: elementary algebra.
+
+### EQ-OPT-SOS-001 — Nonnegativity by weighted sums of squares
+
+`p - b = s_0 + sum_i s_i g_i + sum_j q_j h_j` with `s_i = v_i'Q_i v_i`, `Q_i` positive semidefinite and `v_i` the monomials up to a degree. Equal coefficients give linear equations for the entries of `Q_i` and `q_j`. Among all solutions the one with the largest common lower bound of the eigenvalues is computed.
+
+- Domain: any polynomials. A monomial of `v_i` whose square cannot cancel and does not occur in `p` is removed first.
+- Meaning: `p >= b` where all `g_i >= 0` and `h_j = 0`. On a bounded set that is described with a ball every strictly larger value has such a representation for a sufficiently high degree.
+- Code: `numerics.optimize.polynomial.certify_nonnegative`.
+- Source: [REF-PARRILO-2003], [REF-PUTINAR-1993].
+
+### EQ-OPT-SOS-002 — A proof in rational numbers
+
+The entries are rounded to multiples of `2^(-k)`. The difference of both sides is removed by the smallest change of the matrices that satisfies the linear equations, computed exactly. `Q` is positive semidefinite if and only if the elimination in rational arithmetic has no negative pivot and a zero pivot only with a zero row.
+
+- Domain: the matrices of the approximate solution are regular by more than the change.
+- Meaning: the identity and the definiteness are checked without rounding, so the inequality is proved.
+- Code: `numerics.optimize.polynomial.NonnegativityCertificate`.
+- Source: [REF-PEYRL-PARRILO-2008].
+
+### EQ-OPT-SOS-003 — Sizes of the variables of a polynomial
+
+Let `c_i x_i^(d_i)` be the highest pure powers of `p` and `w(a) = sum_i a_i/d_i`. At the level `log k = max_(w(a) < 1) (log |c_a| - sum_i a_i log |c_i|/d_i)/(1 - w(a))` the sizes `s_i = (k/|c_i|)^(1/d_i)` make every pure power equal to `k` and no term with `w(a) < 1` larger. Over several polynomials the smallest `s_i` is taken. A certificate for `p(s y)/C` and `g(s y)/W` gives one for `p` and `g` with `Q_ab <- Q_ab C/(W s^a s^b)`.
+
+- Domain: a polynomial with a pure power in each of its variables; the others give no size.
+- Meaning: for one variable `s` is a bound of the type of Lagrange and Fujiwara for the zeros of `p`. It changes with the units like the variable, and tiny coefficients have no influence. All factors are powers of two, so that a proof stays exact.
+- Code: `numerics.optimize.polynomial.scaling.PolynomialUnits`.
+- Source: derived here (ADR-0628).
+
+### EQ-OPT-MOM-001 — Moment relaxation of a polynomial minimum
+
+`min_x p(x)` over `{g_i >= 0, h_j = 0}` equals `min_mu int p dmu` over probability measures on the set. With the moments `y_a` of degree at most `2 r`: `min sum_a c_a y_a` subject to `y_0 = 1`, `M_r(y)` and `M_(r - d_i)(g_i y)` positive semidefinite and `int x^a h_j dmu = 0`. The matrix `M_r(y)` has the entries `y_(a + b)`.
+
+- Domain: `2 r` at least the degree of all polynomials.
+- Meaning: a lower bound that rises with `r`, and converges to the minimum on a bounded set described with a ball. The multipliers are the matrices of [EQ-OPT-SOS-001].
+- Code: `numerics.optimize.polynomial.minimize_polynomial`.
+- Source: [REF-LASSERRE-2001].
+
+### EQ-OPT-MOM-002 — Minimizers from the moments
+
+If `rank M_s(y) = rank M_(s - d)(y) = k`, `d = max(1, d_i)`, the moments belong to `k` points. With `M_s = V V'` and `k` generating rows, `V = U V_k`; the rows of `U` for `x_i x^b` form the matrix `N_i` of the multiplication by `x_i`. The common eigenvectors `w` of the `N_i` belong to the points, `x_i = w'N_i w / w'w`.
+
+- Domain: the rank condition for some `s` between `d` and `r`; ranks are decided with the relative tolerance `1e-5`.
+- Meaning: the relaxation is exact and its solution is a mixture of global minimizers.
+- Code: `numerics.optimize.polynomial.PolynomialMinimum`.
+- Source: [REF-HENRION-LASSERRE-2005].
+
+### EQ-OPT-MOM-003 — The best bound of a probability from moments
+
+`sup P(X in A)` over all laws on `S` with the moments `m_a`, `|a| <= 2 r`, is at most `min_q sum_a q_a m_a` over the polynomials `q` with `q >= 1` on `A` and `q >= 0` on `S`. With the squares of [EQ-OPT-SOS-001] in place of the inequalities it is a semidefinite program. Its polynomial is rounded, raised by a factor `1 + r` and an offset `r`, and both inequalities are proved. The proofs may have a degree `2 s > 2 r`: the parts of the measure on `A` and on the rest have unknown moments between these degrees, and the terms of `q` above `2 r` vanish.
+
+- Domain: `A` and `S` given by polynomial inequalities; exact moments. With several inequalities `s = r + 1` is the default, since products such as `(x - a)(b - x)` follow from `x >= a` and `x <= b` by squares of degree three only.
+- Meaning: Markov, Chebyshev and Cantelli are the cases with one or two moments. The bound holds for every distribution with these moments.
+- Code: `numerics.optimize.polynomial.bound_probability`.
+- Source: [REF-BERTSIMAS-POPESCU-2005], [REF-LASSERRE-2001]. Checked against the classical inequalities and, for random moments, against linear programs over laws on a fine grid.
+
+### EQ-DYN-STAB-001 — Stability from two sums of squares
+
+For `x' = f(x)`, `f(0) = 0` with polynomials: `V = v'Q v` and `-V' = -sum_i V_(x_i) f_i = w'P w + sum_i s_i g_i` with positive definite rational `Q`, `P`, sums of squares `s_i`, and a pure power of every variable among the monomials `v` and among `w`.
+
+- Domain: `g_i >= 0` describes a neighbourhood of the origin, or there is no `g_i`.
+- Meaning: `V` is positive and falls away from the origin, so the origin is asymptotically stable. Without constraints `V` also grows without limit, so every solution tends to the origin.
+- Code: `dynamics.find_lyapunov_function`, `dynamics.LyapunovCertificate`.
+- Source: [REF-PARRILO-2003], [REF-PAPACHRISTODOULOU-PRAJNA-2002]. The coefficients of `V` are the multipliers of a program in two sets of moments (ADR-0623).
+
+### EQ-DYN-STAB-002 — A proved region of attraction
+
+If [EQ-DYN-STAB-001] holds with the constraint `g = c - V`, every solution that starts in the component of `{V <= c}` around the origin stays there and tends to the origin. The largest `c` with a proof is found by bisection. By default `V = x'P x` with `A'P + P A = -I` for the linearization `A` in states divided by their sizes: balancing `A` relates them, and the smallest amplitude at which a nonlinear term equals the linear ones fixes the common factor.
+
+- Domain: `V` positive definite with bounded level sets.
+- Meaning: an inner estimate of the set of states from which the system returns.
+- Code: `dynamics.region_of_attraction`, `dynamics.AttractionRegion`.
+- Source: [REF-PAPACHRISTODOULOU-PRAJNA-2002]. Checked against the smallest value of `V` on the curve `V' = 0`, which is computed separately in the test.
+
+## Applied mathematics: optimal control (ADR-0622)
+
+The methods of this section are standard. The sources are the usual references
+and were not consulted for these records; the formulas are derived in ADR-0622 or
+follow in a few lines from the statement, and every routine is checked against
+closed forms or against a second method.
+
+### EQ-CTL-LQR-001 — Discrete Riccati equation by doubling
+
+`P = A'P A - A'P B (R + B'P B)^(-1) B'P A + Q`, `K = (R + B'P B)^(-1) B'P A`. With `G = B R^(-1) B'` and `H = Q`: `W = I + G H`, `A <- A W^(-1) A`, `G <- G + A W^(-1) G A'`, `H <- H + A'H W^(-1) A`; `H` tends to `P`. A Newton step adds `sum_k A_c'^k M A_c^k` for the residual `M` and the closed loop `A_c = A - B K`. A cross term `S` is removed by the shift `u - R^(-1) S'x`.
+
+- Domain: `(A, B)` stabilizable, every mode with modulus one or more seen by the cost, `R` positive definite.
+- Meaning: after `k` steps `H` is the cost of `2^k` stages, so the convergence is quadratic.
+- Code: `dynamics.control.solve_discrete_riccati`.
+- Source: [REF-LAUB-1979], [REF-CHU-FAN-LIN-2005]. Checked with the scalar equation and with the residual, formed separately in the test.
+
+### EQ-CTL-LQR-002 — Continuous Riccati equation
+
+`A'P + P A - P G P + Q = 0`, `K = R^(-1) B'P`. With `A_c = A - c I` and `W = A_c + G A_c'^(-1) Q` the start `A_0 = I + 2 c W^(-1)`, `G_0 = 2 c A_c^(-1) G W^(-T)`, `H_0 = 2 c W^(-T) Q A_c^(-1)` leads to the iteration of [EQ-CTL-LQR-001] with the same limit. The Newton step solves `A_k'E + E A_k + M = 0` for the closed loop `A_k` by the same transformation.
+
+- Domain: as above for the left half plane; `c > 0` larger than the norm of `A`.
+- Meaning: a Cayley transformation maps the stable half plane into the unit circle.
+- Code: `dynamics.control.solve_continuous_riccati`.
+- Source: [REF-LAUB-1979], [REF-CHU-FAN-LIN-2005]. Checked with the double integrator, `K = (1, sqrt 2)`.
+
+### EQ-CTL-DDP-001 — Differential dynamic programming
+
+`min sum_k l(k, x_k, u_k) + l_N(x_N)`, `x_(k+1) = F(k, x_k, u_k)`. With the gradient `V_x` and Hessian `V_xx` of the cost-to-go at stage `k + 1`: `Q_z = l_z + F_z'V_x`, `Q_zz' = l_zz' + F_z'V_xx F_z' + V_x . F_zz'` for `z` in `{x, u}`; `d = -Q_uu^(-1) Q_u`, `K = -Q_uu^(-1) Q_ux`; `V_x <- Q_x + K'Q_uu d + K'Q_u + Q_xu d`, `V_xx <- Q_xx + K'Q_uu K + K'Q_ux + Q_xu K`. The new trajectory uses `u + a d + K (x_new - x)`, `a` from a line search on the predicted change `a d'Q_u + a^2 d'Q_uu d/2`. If `Q_uu` is not positive definite `V_xx + m W` replaces `V_xx` there, `W = diag(c/s_i^2)` with the size `c` of the cost and the sizes `s_i` of the states. The iteration ends when the predicted decrease `-(d'Q_u + d'Q_uu d/2)`, summed over the stages, is below `tol^2 c`.
+
+- Domain: twice differentiable functions.
+- Meaning: Newton's method in the space of controls with the effort of one backward and one forward run. Without the term `V_x . F_zz'` it is the iterated linear-quadratic regulator.
+- Code: `dynamics.control.optimize_trajectory`.
+- Source: [REF-TASSA-EREZ-TODOROV-2012].
+
+### EQ-CTL-DDP-002 — Limits of the controls in a stage
+
+`d` minimizes `d'Q_uu d/2 + Q_u'd` for `a <= u + d <= b`: a projected Newton method on the free controls; a control is clamped when it sits at a limit and its slope points outwards. The rows of `K` for clamped controls are zero.
+
+- Domain: `Q_uu` positive definite on the free controls.
+- Meaning: the conditions of the minimum with limits hold at convergence; the gradient is measured without the components that point outwards.
+- Code: `dynamics.control.optimize_trajectory`.
+- Source: the conditions of a convex problem with bounds; [REF-TASSA-EREZ-TODOROV-2012] for the setting.
+
+### EQ-CTL-OCP-001 — A continuous problem of optimal control
+
+`min phi(T, x(T)) + int_0^T L(t, x, u) dt` with `x' = f(t, x, u)`, `x(0) = x_0`, `psi(T, x(T)) = 0`, `g(t, x, u) <= 0` and bounds for `x`, `u` and `T`. The Hamiltonian function is `H = L + p'f`.
+
+- Domain: smooth functions of recorded operations.
+- Meaning: the common statement for [EQ-CTL-COL-001] and [EQ-CTL-PMP-001].
+- Code: `dynamics.control.OptimalControlProblem`.
+- Source: [REF-BRYSON-HO-1975].
+
+### EQ-CTL-OCP-002 — An optimal control problem without units
+
+With sizes `S`, `U`, `t_0`, `C`: `x = S y`, `u = U v`, `t = t_0 s`, cost `C j`. Then `dy/ds = (t_0/S) f`, `dj/ds = (t_0/C) L`, a constraint is divided by the sum `sum_j |dg/dz_j| z_j` over the sizes, and costates and multipliers are `p = (C/S) q`, `l = (C/w) m`. A state gets its largest value in the first guess, or the size with which it changes another state by its size within `T`; a control the size that it needs for this, at most its bound; the cost its value or its first order along the guess. All sizes are rounded to powers of two.
+
+- Domain: every problem of [EQ-CTL-OCP-001] and, with means and deviations of the regulator as sizes, [EQ-CTL-STO-001].
+- Meaning: tolerances and barriers of a solver are pure numbers. The conversion has no rounding error, so that the same problem in other units gives the same digits.
+- Code: `dynamics.control.scaling.ProblemUnits`.
+- Source: the practice is standard, see [REF-BETTS-2010] (not consulted for this record); the choice of the sizes is a decision of ADR-0628.
+
+### EQ-CTL-COL-001 — Hermite-Simpson collocation
+
+On an interval of length `h`: `x_m = (x_0 + x_1)/2 + (h/8)(f_0 - f_1)`, `x_1 - x_0 = (h/6)(f_0 + 4 f(x_m, u_m) + f_1)`, and the same rule for the cost. The unknowns are `u_0` and `u_m`, `x_1`, `u_1` for each interval, and `T` when it is free. The multiplier of the condition is minus the costate in the middle of the interval.
+
+- Domain: `h` small against the time scale of `f`.
+- Meaning: the state is a cubic that satisfies the equation at three points; the local error is `O(h^5)`.
+- Code: `dynamics.control.solve_by_collocation`.
+- Source: [REF-BETTS-2010], [REF-KELLY-2017].
+
+### EQ-CTL-COL-002 — Error of a collocation solution and the grid
+
+`e_k = max_i int |x_i' - f_i(t, x, u)| dt / (1 + max |x_i|, |x_i'|)` over interval `k`, in the variables of [EQ-CTL-OCP-002], for the interpolants, by a Gauss rule with three points on each half. The running cost counts as one more component: `|int L dt - S_k| / J`, where `S_k` is Simpson's value in the discrete cost and `J` the sum of the sizes of all parts of the cost, at least the tolerance of the optimizer divided by that of the grid. An interval with `e_k` above a tenth of the tolerance is divided into `ceil((2 e_k / tol)^(1/5))` parts, at least two and at most four.
+
+- Domain: a smooth solution; at a jump of the control the order is lower and the grid concentrates there.
+- Meaning: an estimate of the error between the collocation points that does not use a second solution.
+- Code: `dynamics.control.solve_by_collocation`.
+- Source: [REF-BETTS-2010]; the thresholds are decisions of ADR-0622.
+
+### EQ-CTL-KKT-001 — Newton system by stages
+
+The system `[H, J'; J, 0] (z, l) = r` belongs to a quadratic problem whose constraints express `x_(k+1)` by `(x_k, u_k, u_m, u_(k+1), T)`. From the last interval backwards `x_(k+1)` is replaced, the block of `(u_m, u_(k+1))` is factorized by Cholesky's method, and a quadratic function of `(x_k, u_k, T)` remains. Terminal constraints `G z = b` are eliminated last by their Schur complement; if necessary `c G'G` is added to `H`, which does not change the solution.
+
+- Domain: the order of unknowns of [EQ-CTL-COL-001].
+- Meaning: the factorization exists if and only if the matrix has as many negative eigenvalues as constraints, the condition of a strict local minimum. The effort is linear in the number of intervals.
+- Code: `dynamics.control.stagewise.stage_solver`.
+- Source: derived in ADR-0622; the recursion is that of [EQ-CTL-LQR-001]. Checked against the full matrix.
+
+### EQ-CTL-PMP-001 — Conditions of Pontryagin
+
+`x' = H_p`, `p' = -H_x`, `H_u = 0`; at the end `p = Phi_x`, `psi = 0` with `Phi = phi + v'psi`, and `H + Phi_T = 0` for a free final time.
+
+- Domain: no active limits; the control is an interior point.
+- Meaning: necessary conditions of a minimum. If time does not occur, `H` is constant, which checks the solution.
+- Code: `dynamics.control.solve_extremal`, `dynamics.control.Extremal`.
+- Source: [REF-BRYSON-HO-1975].
+
+### EQ-CTL-PMP-002 — A differential equation for the control
+
+`H_uu u' = -(H_ut + H_ux x' + H_up p')`, from the derivative of `H_u = 0` along a solution.
+
+- Domain: `H_uu` regular, positive definite for a minimum.
+- Meaning: the user gives no formula for the control. With `H_u = 0` at the start the condition holds at all times.
+- Code: `dynamics.control.solve_extremal`.
+- Source: differentiation of an identity (ADR-0622).
+
+### EQ-CTL-PMP-003 — Multiple shooting
+
+The unknowns are the values `y_k = (x, p, u)` at the ends of the segments, `v` and `T`; the equations are `y(t_(k+1); y_k) = y_(k+1)`, `H_u(0) = 0` and the terminal conditions. Newton's method uses the derivative of the flow and, for the duration, `c_(k+1) y'(t_(k+1)) - c_k Y y'(t_k)` with the fractions `c_k` of the duration.
+
+- Domain: a start close to a solution, here from collocation.
+- Meaning: quadratic convergence to the accuracy of the integrator.
+- Code: `dynamics.control.solve_extremal`.
+- Source: [REF-BRYSON-HO-1975] for the problem; the derivative is that of [EQ-ODE-TAYLOR-001].
+
+### EQ-CTL-HJB-001 — Equation of Hamilton, Jacobi and Bellman
+
+`r V = min_u {l(x, u) + b(x, u)'V_x + (1/2) sum_i s_i(x)^2 V_(x_i x_i)}` with `V` equal to the exit cost where the process stops. The minimizing `u` is the optimal feedback.
+
+- Domain: a discount `r > 0`, or a set in which the process stops with a finite mean time.
+- Meaning: `V` is the least expected cost from every state; it is a solution in the viscosity sense where it is not smooth.
+- Code: `dynamics.control.solve_hjb`, `dynamics.control.FeedbackLaw`.
+- Source: [REF-KUSHNER-DUPUIS-2001].
+
+### EQ-CTL-HJB-002 — Approximation by a Markov chain
+
+Rates along axis `i`: `s_i^2/(2 h^2) +- b_i/(2 h)` if `|b_i| h <= s_i^2`, else `s_i^2/(2 h^2) + max(+-b_i, 0)/h`. The discrete equation is `min_u {l + sum_j q_j(u)(V_j - V) - r V} = 0`; policy iteration solves a linear system for the current policy and improves it at every point.
+
+- Domain: a diagonal diffusion; all rates are nonnegative by construction.
+- Meaning: the scheme is monotone, stable and consistent, hence convergent. The order is two where the first form applies everywhere and one otherwise.
+- Code: `dynamics.control.solve_hjb`.
+- Source: [REF-KUSHNER-DUPUIS-2001], [REF-BARLES-SOUGANIDIS-1991].
+
+### EQ-CTL-STO-001 — A linear system with chance constraints
+
+`x_(k+1) = A_k x_k + B_k u_k + r_k + D_k w_k`, `w` white with unit covariance. `P(a'x_k <= b) >= 1 - e` holds if `a'm_k + c(e) sqrt(a'S_k a) <= b`, with `c(e)` the normal quantile of `1 - e`, or `c(e) = sqrt((1 - e)/e)` for every law with this mean and covariance.
+
+- Domain: `e < 1/2`; for the first form the state is normal.
+- Meaning: a condition on mean and covariance alone. The second form is Cantelli's inequality, which is attained by a law with two points.
+- Code: `dynamics.control.ChanceConstraint`, `dynamics.control.DistributionPlan`.
+- Source: [REF-CALAFIORE-ELGHAOUI-2006], [REF-BLACKMORE-ONO-WILLIAMS-2011].
+
+### EQ-CTL-STO-002 — Covariance steering as a cone program
+
+`u_k = v_k + F_k (x_k - m_k) + sum_j G_(k,j) y_(k-j)` with the gains `F` of the regulator and the process `y_(k+1) = (A_k + B_k F_k) y_k + D_k w_k`. The mean is linear in `v` and the root of the covariance is linear in `G`. The expected cost is the square of the norm of a linear function of `(v, G)`, a chance constraint is one second-order cone.
+
+- Domain: `R` positive definite.
+- Meaning: a convex problem. With all lags the class contains every policy that is affine in the noise. Without constraints the solution is `G = 0`.
+- Code: `dynamics.control.steer_distribution`.
+- Source: [REF-OKAMOTO-GOLDSHTEIN-TSIOTRAS-2018]; the regulator as the base is a decision of ADR-0622. Checked against the Riccati recursion and by simulation.
+
+### EQ-CTL-STO-003 — Distribution of a joint risk
+
+`P(some violation) <= sum_i e_i`. With equal parts first, a constraint that uses less than its part keeps `0.3 e_i + 0.7 p_i` (`p_i` its actual risk), and the rest goes to the active constraints in equal parts.
+
+- Domain: at least one active and one inactive constraint.
+- Meaning: the old solution stays feasible for the new parts, so the cost does not rise.
+- Code: `dynamics.control.steer_distribution`.
+- Source: [REF-BLACKMORE-ONO-WILLIAMS-2011]; the weights are a decision of ADR-0622.
+
+## Applied mathematics: tensor methods (ADR-0624)
+
+The methods of this section are standard. The sources are the usual references
+and were not consulted for these records; the formulas follow in a few lines from
+the statement, and every routine is checked against full tables or closed forms.
+
+### EQ-QUAD-GAUSS-001 — Gauss rules for mean values
+
+`E f(X) = sum_k w_k f(x_k)` for polynomials up to the degree `2 n - 1`, with the zeros `x_k` of the orthonormal polynomial `h_n` of the law of `X` and `w_k = 1 / sum_(j < n) h_j(x_k)^2`. Uniform law: Legendre polynomials; standard normal law: Hermite polynomials. The zeros of `h_n` lie between those of `h_(n-1)`, which gives a bracket for every one.
+
+- Domain: `n <= 100`.
+- Meaning: the most accurate rule with `n` nodes. The weights add to one.
+- Code: `numerics.uniform_gauss_rule`, `numerics.normal_gauss_rule`.
+- Source: the classical theory of orthogonal polynomials; [REF-GOLUB-VANLOAN-2013] for the connection with eigenvalues. Checked by the moments of both laws.
+
+### EQ-TEN-TT-001 — Tensor train
+
+`T[i_1, ..., i_d] = G_1[i_1] G_2[i_2] ... G_d[i_d]` with matrices `G_k[i]` of size `r_(k-1) x r_k`, `r_0 = r_d = 1`. Sum: matrices in blocks on the diagonal, ranks added. Product by entries: Kronecker products, ranks multiplied. Contraction with vectors: the product of `sum_i v_k[i] G_k[i]`. Scalar product: `S_k = sum_i w_k[i] G_k[i]'S_(k-1) H_k[i]`.
+
+- Domain: any table; `r_k` is at least the rank of the table as a matrix with the first `k` indices as rows.
+- Meaning: `sum_k n_k r_(k-1) r_k` numbers describe `prod_k n_k` entries.
+- Code: `numerics.tensor.TensorTrain`.
+- Source: [REF-OSELEDETS-2011].
+
+### EQ-TEN-TT-002 — Decomposition and truncation with a bounded error
+
+From the left each unfolding is split by a singular value decomposition; values with a joint norm of at most `e |T| / sqrt(d - 1)` are dropped. For a given train the cores are first made orthonormal from the right, so that the singular values are those of the whole table.
+
+- Domain: `e >= 0`.
+- Meaning: the result `S` satisfies `|T - S| <= e |T|` in the Frobenius norm, and `r_k` is at most the rank that the unfolding after `k` indices needs for the error `e |T| / sqrt(d - 1)`.
+- Code: `numerics.tensor.TensorTrain.from_array`, `numerics.tensor.TensorTrain.round`.
+- Source: [REF-OSELEDETS-2011].
+
+### EQ-TEN-CROSS-001 — Interpolation on crosses
+
+With sets `I_k` of values of the first `k` indices and `J_k` of the others, `|I_k| = |J_k| = r_k`: `T ~ prod_k T(I_(k-1), i_k, J_k) T(I_k, J_k)^(-1)`. The sets are improved for neighbouring pairs: the matrix `T(I_(k-1) i_k, i_(k+1) J_(k+1))` is eliminated with rook pivots, entries that are largest in their row and column of the remainder, until the pivots fall below the tolerance; the rows and columns of the pivots are the new sets. After the sets have settled the train is tested at random entries. Entries with a large error start further searches in their rows and columns.
+
+- Domain: a deterministic table; `T(I_k, J_k)` regular, which the pivots ensure.
+- Meaning: about `d n r^2` entries determine the train. The test at random entries is independent of the construction, but it can miss rare features.
+- Code: `numerics.tensor.interpolate_tensor`, `numerics.tensor.CrossResult`.
+- Source: [REF-OSELEDETS-TYRTYSHNIKOV-2010], [REF-GOREINOV-ETAL-2010], [REF-DOLGOV-SAVOSTYANOV-2014]; the restart from missed entries is a decision of ADR-0624.
+
+### EQ-TEN-FUN-001 — A function as a train over Gauss points
+
+`f(x) ~ prod_k sum_i l_(k,i)(x_k) G_k[i]` with the Lagrange polynomials `l_(k,i)` of the nodes of variable `k`, evaluated by the barycentric formula.
+
+- Domain: a function that polynomials in each variable approximate well.
+- Meaning: an approximation whose cost grows linearly with the number of variables for fixed ranks.
+- Code: `numerics.tensor.fit_function_train`, `numerics.tensor.FunctionTrain`, `uq.surrogates.fit_tensor_train`.
+- Source: [REF-OSELEDETS-TYRTYSHNIKOV-2010].
+
+### EQ-TEN-FUN-002 — Variance and Sobol indices from a train
+
+`E f = prod_k sum_i w_k[i] G_k[i]`. For a group `u` the function `E[f | x_u]` is the train in which the cores outside of `u` are averaged; its variance is a scalar product of trains with the weights. Closed index `C_u = Var E[f | x_u] / Var f`, total index `1 - C_(not u)`, interaction index `S_u = sum_(v in u) (-1)^(|u| - |v|) C_v`.
+
+- Domain: independent variables; exact for the interpolant.
+- Meaning: the sensitivity of every group of variables without sampling.
+- Code: `numerics.tensor.FunctionTrain`, `uq.surrogates.TensorTrainSurrogate`.
+- Source: [REF-BALLESTER-RIPOLL-ETAL-2019]. Checked with the function of Ishigami and Homma.
+
+### EQ-TEN-TUCKER-001 — Tucker form by successive truncation
+
+`T = C x_1 U_1 ... x_d U_d` with orthonormal columns in `U_k`. For `k = 1, ..., d` the unfolding of the current small table along index `k` is replaced by its leading singular vectors and the product of the others.
+
+- Domain: any table.
+- Meaning: the squared error is the sum of the squared singular values dropped in all steps, at most `d` times that of the best form with the same lengths.
+- Code: `numerics.tensor.tucker_decomposition`.
+- Source: [REF-DELATHAUWER-ETAL-2000].
+
+### EQ-TEN-CP-001 — Canonical form by alternating least squares
+
+`T[i_1, ..., i_d] ~ sum_c w_c a_(1,c)[i_1] ... a_(d,c)[i_d]`. For fixed other factors the factor of index `k` solves a linear least-squares problem with the matrix `H = *_(j != k) A_j'A_j` (product by entries), `A_k = T_(k) K H^+`, with the products `K` of the columns of the other factors.
+
+- Domain: a local method; several starts.
+- Meaning: the terms are unique up to order and scale under a condition on the independence of the columns. A sum of the `w_c` much larger than the size of the table shows terms that cancel.
+- Code: `numerics.tensor.canonical_decomposition`.
+- Source: [REF-KOLDA-BADER-2009].
+
+## Applied mathematics: stochastic dynamics (ADR-0625)
+
+The methods of this section are standard. The sources are the usual references
+and were not consulted for these records; the formulas follow in a few lines from
+the statement, and every routine is checked against closed forms.
+
+### EQ-LINALG-BAND-001 — Elimination for dominant matrices
+
+`A = L U` with `l_(ik) = a_(ik)/a_(kk)`, `a_(ij) <- a_(ij) - l_(ik) a_(kj)`, without row exchanges. `A x = b`: `L y = b`, `U x = y`; `A'x = b`: `U'y = b`, `L'x = y`.
+
+- Domain: a matrix that is diagonally dominant by rows or by columns; both properties and the signs of an M-matrix are kept by every step.
+- Meaning: entries appear only inside the band. The elements grow at most by a factor of two, so that no pivoting is needed.
+- Code: `numerics.linalg.DominantFactor`.
+- Source: [REF-GOLUB-VANLOAN-2013, Section 4.1]. Checked against a solver with pivoting.
+
+### EQ-LINALG-BAND-002 — Elimination for Markov chains without subtraction
+
+A matrix with `a_(ij) <= 0` beside the diagonal and the row sums `e_i >= 0` has the pivots `a_(kk) = e_k - sum_(j>k) a_(kj)`. A step with `f = a_(ik)/a_(kk) <= 0` gives `e_i <- e_i - f e_k` and `a_(ij) <- a_(ij) - f a_(kj)` for `j != i`. The diagonal entries are never used.
+
+- Domain: `e_i >= 0`, and from every row a path of nonzero entries to a row with `e_i > 0`; otherwise a pivot is zero and an error is raised.
+- Meaning: all terms of a sum have the same sign, so that every pivot and, for `b >= 0`, every entry of the solution of `A x = b` and `A'x = b` has a relative error of a few units per operation. For a generator `-L` with `e_i` the rate at which the chain is left, the mean time to a rare event keeps its digits however long it is. An elimination that stores the diagonal loses them when `e_i` is `1e-16` of it.
+- Code: `numerics.linalg.DominantFactor` with `excess`.
+- Source: [REF-GRASSMANN-TAKSAR-HEYMAN-1985]; the row sums are carried along as in later work on diagonally dominant matrices. Checked against rational arithmetic for a mean time of `1e36`.
+
+### EQ-LINALG-BAL-001 — Balancing a matrix by powers of two
+
+`B = D^(-1) A D` with `D = diag(2^(k_i))`. For the column norm `c = |A e_i|_2` and the row norm `r = |e_i'A|_2`, `k = round(log2(r/c)/2)`; the step `A e_i <- 2^k A e_i`, `e_i'A <- 2^(-k) e_i'A` is made if `2^k c + 2^(-k) r < 0.95 (c + r)`, until no index gives a step. If a state `x_i` has a known size `a_i`, the others get `d_j m` with `m` the geometric mean of `a_i/d_i`.
+
+- Domain: a finite real square matrix. A zero row or column is left as it is.
+- Meaning: the change is exact and keeps the eigenvalues; an eigenvector of `A` is `D` times one of `B`. For states with units `D` holds typical sizes of the states, so that metres beside metres per second do not hide small entries.
+- Code: `numerics.linalg.balance`, `numerics.linalg.eigen_nonsymmetric`, `numerics.linalg.nonsymmetric.typical_sizes`.
+- Source: [REF-PARLETT-REINSCH-1969]; the Euclidean norm with the diagonal and the stopping rule follow [REF-JAMES-LANGOU-LOWERY-2014] (abstracts consulted). Checked with matrices whose eigenvalues are known, scaled by factors between `2^-40` and `2^40`.
+
+### EQ-SDE-VEC-001 — Systems of stochastic differential equations and their two calculi
+
+`dX_i = a_i(t, X) dt + sum_j b_(ij)(t, X) dW_j`. The solution of Stratonovich with the drift `a` is the solution of Ito with the drift `a_i + 1/2 sum_(j,k) b_(kj) d b_(ij)/d x_k`.
+
+- Domain: `b` continuously differentiable in `x`; independent Wiener processes `W_j`.
+- Meaning: for noise that does not depend on the state both are the same. The derivatives follow from the recording of `b`, not from differences.
+- Code: `dynamics.stochastic.DiffusionProcess`.
+- Source: [REF-KLOEDEN-PLATEN-1992].
+
+### EQ-SDE-VEC-002 — Schemes for single paths
+
+Euler: `X + h a + sum_j b^j dW_j`. Milstein: in addition `1/2 sum_(j,k) L^j b^k (dW_j dW_k - h delta_(jk))` with `L^j = sum_i b_(ij) d/d x_i`. Heun: the mean of the drift of Stratonovich and of the noise at the start and at the point of Euler's step.
+
+- Domain: Milstein and Heun need noises that commute, `L^j b^k = L^k b^j`; this is tested at states around the start, and other processes are refused.
+- Meaning: orders 1/2 and 1 for the distance of single paths.
+- Code: `dynamics.stochastic.simulate_paths` with `"euler"`, `"milstein"`, `"heun"`.
+- Source: [REF-KLOEDEN-PLATEN-1992]. Orders checked with one Wiener path and a process with a known solution.
+
+### EQ-SDE-VEC-003 — A scheme of weak order two
+
+`X + h a + sum_j b^j w_j + 1/2 sum_(j,k) L^j b^k (w_j w_k + v_(jk)) + h/2 sum_j (L^0 b^j + L^j a) w_j + h^2/2 L^0 a` with `L^0 = d/dt + sum_i a_i d/d x_i + 1/2 sum_(i,r,j) b_(ij) b_(rj) d^2/(d x_i d x_r)`; independent `w_j = +-sqrt(3 h)` with the probability 1/6 each and otherwise zero; `v_(jj) = -h`, `v_(jk) = -v_(kj) = +-h` with the probability 1/2 each.
+
+- Domain: `a` and `b` twice differentiable. The noises need not commute.
+- Meaning: the error of mean values `E g(X_T)` is of the order `h^2`. Single paths are not approximated.
+- Code: `dynamics.stochastic.simulate_paths` with `"weak2"`.
+- Source: [REF-KLOEDEN-PLATEN-1992], [REF-MILSTEIN-TRETYAKOV-2004]. The order is checked without sampling: for a linear process the 18 outcomes of a step are enumerated and the second moment is compared with a matrix exponential.
+
+### EQ-SDE-GRID-001 — A diffusion as a Markov chain between cells
+
+Rate from a cell to its neighbour at the distance `s = +-h` along one axis: `k = B(-w) / (h^2 R)` with `B(z) = z/(e^z - 1)`, `w = s <(a - D')/D>`, `R = <1/D>`, `D = 1/2 sum_j b_j^2`, and `<.>` the mean over the way by Simpson's rule. The generator is `(L u)_i = sum_j k_(ij) (u_j - u_i)`. To an absorbing edge the distance is `h/2` and the factor `1/(h |s| R)`. Where `D` vanishes the rate is `max(a s/h, 0)/h`.
+
+- Domain: one or two states, no explicit time, `b b'` diagonal.
+- Meaning: `k_(i,i+1)/k_(i+1,i) = e^w`. With detailed balance the equilibrium of the chain is the one of the diffusion at the centers, for any `h`, as far as Simpson's rule is exact. All rates are positive, so that `L` keeps densities positive and conserves the total.
+- Code: `dynamics.stochastic.DiffusionGrid`.
+- Source: [REF-SCHARFETTER-GUMMEL-1969], [REF-CHANG-COOPER-1970]. Checked by the density of Boltzmann and by a rotating flow without detailed balance.
+
+### EQ-SDE-GRID-002 — Densities and mean values in time
+
+Forward: `dp/dt = L'p`; backward: `du/dt = L u` for `u(t, x) = E[g(X_t) | X_0 = x]`. Implicit step: `(1 - h L') p_new = p`; second order: half of `L` at both ends of the step after four implicit half steps. Equilibrium: `L'p = 0`, `sum p = 1`. Relaxation: the smallest eigenvalue of `-L` next to zero by inverse iteration.
+
+- Domain: a chain without separate parts for the equilibrium; a real slowest eigenvalue for the relaxation rate.
+- Meaning: an implicit step is a matrix with positive entries whose columns add to one. The two equations give the same mean values up to rounding.
+- Code: `dynamics.stochastic.DiffusionGrid.evolve`, `.expectation`, `.stationary`, `.relaxation_rate`.
+- Source: [REF-RISKEN-1996].
+
+### EQ-SDE-GRID-003 — Exit times, committors and transition rates
+
+Mean time to a set `B`: `L u = -1` outside, `u = 0` in `B`. Probability of `B` before `A`: `L q = 0` outside of both, `q = 0` in `A`, `q = 1` in `B`. Rate of transitions in equilibrium: `sum_(i not in B, j in B) p_i q^-_i k_(ij) q_j`, where `q^-` is the committor from `A` of the process that runs backwards in time, with the rates `k_(ji) p_j / p_i`.
+
+- Domain: sets that contain centers of cells and do not overlap.
+- Meaning: rare transitions are found by one linear system, at the same cost as frequent ones.
+- Code: `dynamics.stochastic.DiffusionGrid.mean_exit_time`, `.committor`, `.transition_rate`.
+- Source: [REF-RISKEN-1996], [REF-E-VANDEN-EIJNDEN-2010]. Checked against the integrals that solve the problem in one state.
+
+### EQ-SDE-STAB-001 — Growth of the mean square
+
+For `dX = A X dt + sum_j B_j X dW_j` the matrix `P = E[X X']` obeys `dP/dt = A P + P A' + sum_j B_j P B_j'`. The rate is the largest real part of the eigenvalues of this map on symmetric matrices. In the calculus of Stratonovich `A` is replaced by `A + 1/2 sum_j B_j^2`.
+
+- Domain: any number of states; the map has the size `n (n + 1)/2`.
+- Meaning: a negative rate is necessary and sufficient for stability in the mean square.
+- Code: `dynamics.stochastic.mean_square_rate`.
+- Source: [REF-KHASMINSKII-2012].
+
+### EQ-SDE-STAB-002 — Growth of almost every path
+
+With `u = (cos f, sin f)`, `v = (-sin f, cos f)`: `df = (v'A u - sum_j (u'B_j u)(v'B_j u)) dt + sum_j v'B_j u dW_j`, and the rate is the mean of `u'A u + 1/2 sum_j ((v'B_j u)^2 - (u'B_j u)^2)` over the equilibrium of the angle `f` on `[0, pi)`.
+
+- Domain: two states; an angle with a single equilibrium.
+- Meaning: the largest exponent of Lyapunov. It is at most half of the rate of the mean square, so that stability in the mean square implies decay of almost every path, but not the other way round.
+- Code: `dynamics.stochastic.almost_sure_rate`.
+- Source: [REF-KHASMINSKII-2012]. Checked by a noise that scales and turns, and by `6^(1/3) sqrt(pi) s^(2/3) / (2 Gamma(1/6))` for `x'' = s x dW/dt`.
+
+### EQ-SDE-JKO-001 — Steepest descent of the free energy
+
+`rho_t = D (rho^m)_xx + (rho (V + W * rho)_x)_x` is approximated by minimizing `F(rho) + d(rho, rho_old)^2/(2 h)` in every step, with `F = int U(rho) + int V rho + 1/2 int int W(x - y) rho rho`, `U = D rho log rho` or `D rho^m/(m - 1)`, and the transport distance `d`. With the quantiles `x_i` of `n` equal masses: `n F = sum V(x_i) + sum U(r_i)/r_i + 1/(2n) sum W(x_i - x_j)`, `r_i = 1/(n (x_(i+1) - x_i))`, and `n d^2 = sum (x_i - y_i)^2`.
+
+- Domain: one state, `D >= 0`, `m >= 1`, `W` even.
+- Meaning: mass and positivity are exact and the energy never grows. The order in `h` is one.
+- Code: `dynamics.stochastic.descend_free_energy`.
+- Source: [REF-JORDAN-KINDERLEHRER-OTTO-1998], [REF-SANTAMBROGIO-2015]. Checked by the mean of a linear process, the self-similar gas in a porous medium and the law of the semicircle.
+
+## Applied mathematics: approximation and partial differential equations (ADR-0626)
+
+The methods of this section are standard. The sources are the usual references
+and were not consulted for these records; the formulas follow in a few lines from
+the statement, and every routine is checked against closed forms.
+
+### EQ-APX-CHEB-001 — Chebyshev series of a function
+
+`f(x) ~ sum_k c_k T_k(z)`, `z = (2 x - a - b)/(b - a)`. The coefficients follow from the values at `z_j = cos(pi j/n)` by a cosine transform: `c_k = (2/n) sum'' f_j cos(pi j k/n)`. The degree is doubled until the last coefficients are below the tolerance. Value: recurrence of Clenshaw. Product: `2 T_m T_n = T_(m+n) + T_|m-n|`. Derivative: `d_(k-1) = d_(k+1) + 2 k c_k`. Integral: `C_k = (c_(k-1) - c_(k+1))/(2 k)`, and `int_(-1)^1 T_k = 2/(1 - k^2)` for even `k`.
+
+- Domain: a function that is smooth on `[a, b]`; otherwise the coefficients do not fall and the function is refused.
+- Meaning: the error is of the size of the neglected coefficients. For an analytic function they fall geometrically.
+- Code: `numerics.approximation.approximate`, `numerics.approximation.ChebyshevSeries`.
+- Source: [REF-TREFETHEN-2019], [REF-BATTLES-TREFETHEN-2004].
+
+### EQ-APX-CHEB-002 — All roots and extrema
+
+On a part of the interval with the series `c`: `|c_0| > sum_(k >= 1) |c_k|` excludes a root. If the same holds for the derivative, the polynomial is monotone and a change of sign locates one root. Otherwise the part is divided. Extrema are the ends and the roots of the derivative.
+
+- Domain: roots further apart than about `1e-7` of the interval. A root of even multiplicity is recognized by values at the level of rounding.
+- Meaning: no simple root is missed, because every part is either excluded or resolved.
+- Code: `numerics.approximation.ChebyshevSeries.roots`, `.extrema`.
+- Source: elementary; compare [REF-BATTLES-TREFETHEN-2004], where eigenvalues are used instead.
+
+### EQ-APX-BVP-001 — Collocation for boundary value problems
+
+`y' = f(x, y, p)` on `[a, b]`, `g(y(a), y(b), p) = 0`. The unknowns are the values of `n` polynomials of the degree `N` at the `N + 1` extrema and `m` parameters. The equation holds at the `N` zeros of `T_N`, and `g` gives the other `n + m` equations. Values and derivatives at the zeros follow from the barycentric formula with the weights `(-1)^k`, halved at the ends. The system is solved by the method of Newton with every state measured by its largest value and every equation by the size of its terms, and `N` is doubled until the last coefficients are negligible.
+
+- Domain: a smooth solution; as many conditions as states and parameters together.
+- Meaning: the error falls faster than any power of `1/N`. The reported residual is measured at points that the method does not use.
+- Code: `numerics.approximation.solve_boundary_value_problem`.
+- Source: [REF-TREFETHEN-2000], [REF-TREFETHEN-2019].
+
+### EQ-PDE-MESH-001 — Bisection at the newest point
+
+A triangle `(a, b, c)` with the newest point `a` is cut from `a` to the middle `m` of the edge `bc` into `(m, a, b)` and `(m, c, a)`. If any edge of a triangle is cut, its edge `bc` is cut as well; this rule is applied until nothing changes.
+
+- Domain: any triangulation. The two triangles of a rectangle share their longest edge.
+- Meaning: no hanging points, and only a fixed number of triangle shapes for each triangle of the first mesh.
+- Code: `numerics.pde.SimplexMesh.refined`.
+- Source: [REF-MITCHELL-1989].
+
+### EQ-PDE-FEM-001 — Weak form and its linearization
+
+Find `u` with the fixed values such that `R(u)(v) = int F(x, u, grad u) . grad v - f(x, u, grad u) v dx - int_G g(x, u) v ds = 0` for all `v` that vanish where `u` is fixed. This is `-div F = f` with `F . n = g` on the rest of the boundary. Newton: `R'(u)(du, v) = -R(u)(v)` with `R'` from the derivatives of `F`, `f` and `g`. Functions are piecewise linear or quadratic; integrals use six points per triangle (degree four), three per edge and three per interval.
+
+- Domain: one or two dimensions, one or more unknown functions, a problem with a solution.
+- Meaning: the derivatives are those of the recorded functions, so that the convergence of Newton is quadratic and the adjoint is exact.
+- Code: `numerics.pde.WeakForm`, `numerics.pde.solve_weak_form`.
+- Source: [REF-BRENNER-SCOTT-2008].
+
+### EQ-PDE-GOAL-001 — A goal and its derivatives by the parameters
+
+`J(u, p) = int j(x, u, grad u, p) dx + int_G s(x, u, p) ds + sum_k w_k int_(G_k) F . n ds`. The flow through parts `G_k` with fixed values and the factors `w_k` is `R(u)(w) - int_D (w - c) F . n ds`. Here `w` is the piecewise linear function that is `w_k` at the points of `G_k` and zero at all others, `D` are all edges with fixed values, and `c` is the factor of the part to which an edge belongs, zero for the parts without one. The integral is not zero only on the first edges beside a corner where two such parts meet; without it the error is of first order. With the adjoint solution `R'(u)(v, z) = J'(u)(v)` for all `v`: `dJ/dp = J_p - R_p(u)(z) + (J'(u) - R'(u)(., z)) du_D/dp`, where `u_D` are the fixed values.
+
+- Domain: `j`, `s` and the coefficients differentiable.
+- Meaning: one linear solve gives all derivatives. They are the exact derivatives of the discrete value on the given mesh.
+- Code: `numerics.pde.Goal`, `numerics.pde.solve_for_goal`, `numerics.pde.evaluate_goal`.
+- Source: [REF-HINZE-ETAL-2009]. Checked against differences of complete solutions.
+
+### EQ-PDE-DWR-001 — Error of a goal by the dual weighted residual
+
+`J(u) - J(u_h) ~ -R(u_h)(z - I z) + (J'(u_h) - R'(u_h)(., z))(u_D - I u_D)`, with `z` from quadratic elements on the same mesh and the linear interpolant `I`. With the hat functions `h_k`, `sum_k h_k = 1`, the first term is divided among the points: `-R(u_h)((z - I z) h_k)`. Cells are cut in the order of their share until a given fraction of the sum of all shares is reached.
+
+- Domain: a goal that is differentiable at `u_h`; meshes on which the quadratic dual solution is better than the linear one.
+- Meaning: an estimate with its sign, not a bound. Added to the value it removes the leading part of the error. The error of a polygon in place of a curved boundary is not included.
+- Code: `numerics.pde.solve_for_goal`.
+- Source: [REF-BECKER-RANNACHER-2001]; the division by hat functions [REF-RICHTER-WICK-2015]; the choice of cells [REF-DORFLER-1996]. Checked by the ratio of estimate and error for problems with known values.
+
+## Applied mathematics: certified propagation of uncertainty (ADR-0627)
+
+The combination of enclosed models with probabilities is known from the literature
+([REF-ENSZER-ETAL-2011]); the source was not consulted beyond its abstract. The
+formulas below follow in a few lines from the statement and are checked against
+closed forms.
+
+### EQ-CERT-PROB-001 — Proved bounds of a probability
+
+The inputs are functions of independent standard variables `Z`, and of numbers `e` that are only known to lie in intervals. The space of `Z` is divided into boxes `B`. On a box `g(Z, e) = p(s) + r` with a polynomial `p` in `s` in `[-1, 1]^n` and `r` in a proved interval. The set `g <= t` in the box contains the points with `a . s <= t - c - max(rest)` and is contained in those with `a . s <= t - c - min(rest)`, where `c + a . s` are the terms of degree one in the random variables and `rest` all others, `r` and the terms with `e` included. With the shares `v` of the box ([EQ-CERT-PROB-002]), the probability `P(B)` and the bounds `d <= density * |B| <= D`: `P >= max(d v, P(B) - D (1 - v))`, `P <= min(D v', P(B) - d (1 - v'))`. The probability outside of all boxes is added to the upper bound.
+
+- Domain: independent inputs with the laws normal, lognormal, uniform, exponential; a model for which Taylor models exist on small boxes. A box on which they do not exist counts as undecided.
+- Meaning: `lower <= P(g <= t) <= upper` for all values of `e`, also if they change from case to case; all rounding errors are included. With `m` boxes and `n` inputs the width falls like `m^(-2/(n-1))` for a smooth boundary.
+- Code: `uq.propagation.certify_probability`, `uq.propagation.certify_quantile`.
+- Source: elementary; the combination of Taylor models with probabilities [REF-ENSZER-ETAL-2011], Taylor models [REF-MAKINO-BERZ-1999].
+
+### EQ-CERT-PROB-002 — A cube cut by a plane, and the halves of a box
+
+The share of `[-1, 1]^n` with `a . s <= t` is `sum_(V) (-1)^|V| max(q - 2 sum_(i in V) |a_i|, 0)^n / (n! prod_i 2 |a_i|)` with `q = t + sum_i |a_i|`, over all subsets `V` of the indices with `a_i != 0`. In the half `s_i = (t_i + e)/2`, `e = -1` or `1`, a power becomes `s_i^k = 2^(-k) sum_j C(k, j) e^(k-j) t_i^j`.
+
+- Domain: any `a` and `t`. The sum has terms of both signs and is evaluated with integers, because floating numbers are fractions with powers of two.
+- Meaning: the linear part of a model is treated exactly, so that only curvature and the variation of the density remain open.
+- Code: `uq.propagation.certified.half_space_share`.
+- Source: inclusion and exclusion over the corners. Checked by simplices and by the complement.
+
+### EQ-CERT-MEAN-001 — Proved bounds of a mean value
+
+`E[g(Z, e)] = sum_B (sum_alpha c_alpha prod_i M_i(alpha_i) + r P(B))` with the moments `M_i(k) = int s^k dF_i` over the side `i` of the box. The moments follow from Taylor models of the density on pieces of the length one half or less. A power of `e` contributes `[-1, 1]`, or `[0, 1]` if all exponents are even.
+
+- Domain: as above, and a model that can be enclosed on every box. For unbounded inputs a bound of `g` is needed for the tails; without it the result is the integral over the boxes, and the probability outside is reported.
+- Meaning: for a smooth model the width falls like the power `order + 1` of the size of the boxes.
+- Code: `uq.propagation.certify_mean`.
+- Source: elementary; compare [REF-ENSZER-ETAL-2011].

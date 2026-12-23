@@ -379,6 +379,21 @@
       "title": "A Study of the Motion and Aerodynamic Heating of Ballistic Missiles Entering the Earth's Atmosphere at High Supersonic Speeds",
       "year": 1958
     },
+    "REF-ALLGOWER-GEORG-2003": {
+      "authors": "Eugene L. Allgower and Kurt Georg",
+      "bibliographic_check": {
+        "checked_at": "2026-12-23",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 10375,
+      "identifiers": {
+        "doi": "10.1137/1.9780898719154"
+      },
+      "kind": "book",
+      "title": "Introduction to Numerical Continuation Methods",
+      "year": 2003
+    },
     "REF-ALVAREZ-2018": {
       "authors": "Luis H. R. Alvarez E",
       "bibliographic_check": {
@@ -1368,6 +1383,21 @@
       "title": "Residual Life Time at Great Age",
       "year": 1974
     },
+    "REF-BALLESTER-RIPOLL-ETAL-2019": {
+      "authors": "Rafael Ballester-Ripoll, Enrique G. Paredes, and Renato Pajarola",
+      "bibliographic_check": {
+        "checked_at": "2026-12-23",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 10623,
+      "identifiers": {
+        "doi": "10.1016/j.ress.2018.11.007"
+      },
+      "kind": "article",
+      "title": "Sobol tensor trains for global sensitivity analysis",
+      "year": 2019
+    },
     "REF-BAR-SHALOM-LI-KIRUBARAJAN-2001": {
       "authors": "Yaakov Bar-Shalom, X. Rong Li, and Thiagalingam Kirubarajan",
       "bibliographic_check": {
@@ -1480,6 +1510,21 @@
       "open_access": "closed",
       "title": "Randomize-Then-Optimize: A Method for Sampling from Posterior Distributions in Nonlinear Inverse Problems",
       "year": 2014
+    },
+    "REF-BARLES-SOUGANIDIS-1991": {
+      "authors": "G. Barles and P. E. Souganidis",
+      "bibliographic_check": {
+        "checked_at": "2026-12-23",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 10488,
+      "identifiers": {
+        "doi": "10.3233/ASY-1991-4305"
+      },
+      "kind": "article",
+      "title": "Convergence of approximation schemes for fully nonlinear second order equations",
+      "year": 1991
     },
     "REF-BARLOW-PROSCHAN-1965": {
       "authors": "Richard E. Barlow and Frank Proschan",
@@ -1655,6 +1700,21 @@
       "kind": "article",
       "title": "Sequential decisions in the control of a spaceship",
       "year": 1967
+    },
+    "REF-BATTLES-TREFETHEN-2004": {
+      "authors": "Zachary Battles and Lloyd N. Trefethen",
+      "bibliographic_check": {
+        "checked_at": "2026-12-23",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 10721,
+      "identifiers": {
+        "doi": "10.1137/S1064827503430126"
+      },
+      "kind": "article",
+      "title": "An Extension of MATLAB to Continuous Functions and Operators",
+      "year": 2004
     },
     "REF-BAUDIN-ETAL-2016": {
       "authors": "Michael Baudin, Khalid Boumhaout, Thibault Delage, Bertrand Iooss, and Jean-Marc Martinez",
@@ -1834,6 +1894,21 @@
       "title": "Model Selection Using Response Measurements: Bayesian Probabilistic Approach",
       "year": 2004
     },
+    "REF-BECKER-RANNACHER-2001": {
+      "authors": "Roland Becker and Rolf Rannacher",
+      "bibliographic_check": {
+        "checked_at": "2026-12-23",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 10727,
+      "identifiers": {
+        "doi": "10.1017/S0962492901000010"
+      },
+      "kind": "article",
+      "title": "An optimal control approach to a posteriori error estimation in finite element methods",
+      "year": 2001
+    },
     "REF-BECT-LI-VAZQUEZ-2017": {
       "authors": "Julien Bect, Ling Li, and Emmanuel Vazquez",
       "bibliographic_check": {
@@ -1906,6 +1981,21 @@
       "open_access": "green",
       "title": "An Estimator for the Diagonal of a Matrix",
       "year": 2007
+    },
+    "REF-BENETTIN-ETAL-1980": {
+      "authors": "Giancarlo Benettin, Luigi Galgani, Antonio Giorgilli, and Jean-Marie Strelcyn",
+      "bibliographic_check": {
+        "checked_at": "2026-12-23",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 10381,
+      "identifiers": {
+        "doi": "10.1007/BF02128237"
+      },
+      "kind": "article",
+      "title": "Lyapunov Characteristic Exponents for smooth dynamical systems and for hamiltonian systems; a method for computing all of them. Part 2: Numerical application",
+      "year": 1980
     },
     "REF-BENJAMINI-HOCHBERG-1995": {
       "authors": "Yoav Benjamini and Yosef Hochberg",
@@ -1986,6 +2076,21 @@
       "title": "Projected Newton Methods for Optimization Problems with Simple Constraints",
       "year": 1982
     },
+    "REF-BERTSIMAS-POPESCU-2005": {
+      "authors": "Dimitris Bertsimas and Ioana Popescu",
+      "bibliographic_check": {
+        "checked_at": "2026-12-23",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 10494,
+      "identifiers": {
+        "doi": "10.1137/S1052623401399903"
+      },
+      "kind": "article",
+      "title": "Optimal Inequalities in Probability Theory: A Convex Optimization Approach",
+      "year": 2005
+    },
     "REF-BERZ-1999": {
       "authors": "Martin Berz",
       "bibliographic_check": {
@@ -2056,6 +2161,21 @@
       "sha256": "45e2b048fba04e3393ad9226a9ba9c96df074ee0bda3607f59d44f81207315cb",
       "title": "Hamiltonian Monte Carlo for Hierarchical Models",
       "year": 2013
+    },
+    "REF-BETTS-2010": {
+      "authors": "John T. Betts",
+      "bibliographic_check": {
+        "checked_at": "2026-12-23",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 10500,
+      "identifiers": {
+        "doi": "10.1137/1.9780898718577"
+      },
+      "kind": "book",
+      "title": "Practical Methods for Optimal Control and Estimation Using Nonlinear Programming",
+      "year": 2010
     },
     "REF-BETZ-PAPAIOANNOU-STRAUB-2016": {
       "authors": "Wolfgang Betz, Iason Papaioannou, and Daniel Straub",
@@ -2345,6 +2465,21 @@
       "title": "Probability Integration by Directional Simulation",
       "year": 1988
     },
+    "REF-BLACKMORE-ONO-WILLIAMS-2011": {
+      "authors": "Lars Blackmore, Masahiro Ono, and Brian C. Williams",
+      "bibliographic_check": {
+        "checked_at": "2026-12-23",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 10604,
+      "identifiers": {
+        "doi": "10.1109/TRO.2011.2161160"
+      },
+      "kind": "article",
+      "title": "Chance-Constrained Optimal Path Planning With Obstacles",
+      "year": 2011
+    },
     "REF-BLAKELY-1995": {
       "authors": "Richard J. Blakely",
       "bibliographic_check": {
@@ -2420,6 +2555,21 @@
       "open_access": "green",
       "title": "Agreement between methods of measurement with multiple observations per individual",
       "year": 2007
+    },
+    "REF-BLANES-ETAL-2009": {
+      "authors": "S. Blanes, F. Casas, J. A. Oteo, and J. Ros",
+      "bibliographic_check": {
+        "checked_at": "2026-12-23",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 10458,
+      "identifiers": {
+        "doi": "10.1016/j.physrep.2008.11.001"
+      },
+      "kind": "article",
+      "title": "The Magnus expansion and some of its applications",
+      "year": 2009
     },
     "REF-BLANK-TARQUIN-2012": {
       "authors": "Leland Blank and Anthony Tarquin",
@@ -2794,6 +2944,21 @@
       "title": "Distributed Optimization and Statistical Learning via the Alternating Direction Method of Multipliers",
       "year": 2011
     },
+    "REF-BOYD-VANDENBERGHE-2004": {
+      "authors": "Stephen Boyd and Lieven Vandenberghe",
+      "bibliographic_check": {
+        "checked_at": "2026-12-23",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 10506,
+      "identifiers": {
+        "doi": "10.1017/CBO9780511804441"
+      },
+      "kind": "book",
+      "title": "Convex Optimization",
+      "year": 2004
+    },
     "REF-BRACHER-RAY-GNEITING-REICH-2021": {
       "authors": "Johannes Bracher, Evan L. Ray, Tilmann Gneiting, and Nicholas G. Reich",
       "bibliographic_check": {
@@ -2930,6 +3095,21 @@
       "kind": "book",
       "title": "Hydrodynamics of Pumps",
       "year": 1994
+    },
+    "REF-BRENNER-SCOTT-2008": {
+      "authors": "Susanne C. Brenner and L. Ridgway Scott",
+      "bibliographic_check": {
+        "checked_at": "2026-12-23",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 10733,
+      "identifiers": {
+        "doi": "10.1007/978-0-387-75934-0"
+      },
+      "kind": "book",
+      "title": "The Mathematical Theory of Finite Element Methods",
+      "year": 2008
     },
     "REF-BRENT-1973": {
       "authors": "Richard P. Brent",
@@ -3208,6 +3388,21 @@
       "title": "Learning about Physical Parameters: The Importance of Model Discrepancy",
       "year": 2014
     },
+    "REF-BRYSON-HO-1975": {
+      "authors": "Arthur E. Bryson and Yu-Chi Ho",
+      "bibliographic_check": {
+        "checked_at": "2026-12-23",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 10511,
+      "identifiers": {
+        "doi": "10.1201/9781315137667"
+      },
+      "kind": "book",
+      "title": "Applied Optimal Control: Optimization, Estimation, and Control",
+      "year": 1975
+    },
     "REF-BUI-THANH-ETAL-2013": {
       "authors": "Tan Bui-Thanh, Omar Ghattas, James Martin, and Georg Stadler",
       "bibliographic_check": {
@@ -3338,6 +3533,21 @@
       "title": "Model Selection and Multimodel Inference: A Practical Information-Theoretic Approach",
       "year": 2002
     },
+    "REF-CABRE-FONTICH-DELALLAVE-2005": {
+      "authors": "Xavier Cabré, Ernest Fontich, and Rafael de la Llave",
+      "bibliographic_check": {
+        "checked_at": "2026-12-23",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 10388,
+      "identifiers": {
+        "doi": "10.1016/j.jde.2004.12.003"
+      },
+      "kind": "article",
+      "title": "The parameterization method for invariant manifolds III: overview and applications",
+      "year": 2005
+    },
     "REF-CALAFIORE-CAMPI-2004": {
       "authors": "Giuseppe Calafiore and M. C. Campi",
       "bibliographic_check": {
@@ -3366,6 +3576,21 @@
       "kind": "article",
       "open_access": "green",
       "title": "The Scenario Approach to Robust Control Design",
+      "year": 2006
+    },
+    "REF-CALAFIORE-ELGHAOUI-2006": {
+      "authors": "G. C. Calafiore and L. El Ghaoui",
+      "bibliographic_check": {
+        "checked_at": "2026-12-23",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 10610,
+      "identifiers": {
+        "doi": "10.1007/s10957-006-9084-x"
+      },
+      "kind": "article",
+      "title": "On Distributionally Robust Chance-Constrained Linear Programs",
       "year": 2006
     },
     "REF-CALLAWAY-SANTANNA-2021": {
@@ -3949,6 +4174,21 @@
       "title": "Conjugate gradient methods for Toeplitz systems",
       "year": 1996
     },
+    "REF-CHANG-COOPER-1970": {
+      "authors": "J. S. Chang and G. Cooper",
+      "bibliographic_check": {
+        "checked_at": "2026-12-23",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 10666,
+      "identifiers": {
+        "doi": "10.1016/0021-9991(70)90001-X"
+      },
+      "kind": "article",
+      "title": "A practical difference scheme for Fokker-Planck equations",
+      "year": 1970
+    },
     "REF-CHAPELLE-VAPNIK-BENGIO-2002": {
       "authors": "Olivier Chapelle, Vladimir Vapnik, and Yoshua Bengio",
       "bibliographic_check": {
@@ -4300,6 +4540,21 @@
       "open_access": "closed",
       "title": "Design and Performance Equations for Advanced Meteoroid and Debris Shields",
       "year": 1993
+    },
+    "REF-CHU-FAN-LIN-2005": {
+      "authors": "E. K.-W. Chu, H.-Y. Fan, and W.-W. Lin",
+      "bibliographic_check": {
+        "checked_at": "2026-12-23",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 10517,
+      "identifiers": {
+        "doi": "10.1016/j.laa.2004.10.010"
+      },
+      "kind": "article",
+      "title": "A structure-preserving doubling algorithm for continuous-time algebraic Riccati equations",
+      "year": 2005
     },
     "REF-CHUNG-ETAL-2023": {
       "authors": "Hyungjin Chung, Jeongsol Kim, Michael T. McCann, Marc L. Klasky, and Jong Chul Ye",
@@ -5659,6 +5914,21 @@
       "title": "SAGA: A Fast Incremental Gradient Method With Support for Non-Strongly Convex Composite Objectives",
       "year": 2014
     },
+    "REF-DEFIGUEIREDO-STOLFI-2004": {
+      "authors": "Luiz Henrique de Figueiredo and Jorge Stolfi",
+      "bibliographic_check": {
+        "checked_at": "2026-12-23",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 10289,
+      "identifiers": {
+        "doi": "10.1023/B:NUMA.0000049462.70970.b6"
+      },
+      "kind": "article",
+      "title": "Affine Arithmetic: Concepts and Applications",
+      "year": 2004
+    },
     "REF-DEKKER-1971": {
       "authors": "T. J. Dekker",
       "bibliographic_check": {
@@ -5686,6 +5956,21 @@
       "sha256": "f37098a7a70f18b300062ccfbeedd657c2e053746419a22efb38386f545f4633",
       "title": "A Floating-Point Technique for Extending the Available Precision",
       "year": 1971
+    },
+    "REF-DELATHAUWER-ETAL-2000": {
+      "authors": "Lieven De Lathauwer, Bart De Moor, and Joos Vandewalle",
+      "bibliographic_check": {
+        "checked_at": "2026-12-23",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 10630,
+      "identifiers": {
+        "doi": "10.1137/S0895479896305696"
+      },
+      "kind": "article",
+      "title": "A Multilinear Singular Value Decomposition",
+      "year": 2000
     },
     "REF-DELIGNETTE-MULLER-DUTANG-2015": {
       "authors": "Marie Laure Delignette-Muller and Christophe Dutang. fitdistrplus: an R package for fitting distributions",
@@ -6082,6 +6367,21 @@
       "title": "A Hierarchical Multilevel Markov Chain Monte Carlo Algorithm with Applications to Uncertainty Quantification in Subsurface Flow",
       "year": 2015
     },
+    "REF-DOEDEL-KELLER-KERNEVEZ-1991": {
+      "authors": "Eusebius Doedel, Herbert B. Keller, and Jean Pierre Kernevez",
+      "bibliographic_check": {
+        "checked_at": "2026-12-23",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 10395,
+      "identifiers": {
+        "doi": "10.1142/S0218127491000397"
+      },
+      "kind": "article",
+      "title": "Numerical Analysis and Control of Bifurcation Problems (I): Bifurcation in Finite Dimensions",
+      "year": 1991
+    },
     "REF-DOLAN-MORE-2002": {
       "authors": "Elizabeth D. Dolan and Jorge J. Moré",
       "bibliographic_check": {
@@ -6110,6 +6410,36 @@
       "sha256": "e142fd143bb235aa067eb2a56f4ade86209f38ccbda221cb9efc23c03a540b1c",
       "title": "Benchmarking Optimization Software with Performance Profiles",
       "year": 2002
+    },
+    "REF-DOLGOV-SAVOSTYANOV-2014": {
+      "authors": "Sergey V. Dolgov and Dmitry V. Savostyanov",
+      "bibliographic_check": {
+        "checked_at": "2026-12-23",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 10636,
+      "identifiers": {
+        "doi": "10.1137/140953289"
+      },
+      "kind": "article",
+      "title": "Alternating Minimal Energy Methods for Linear Systems in Higher Dimensions",
+      "year": 2014
+    },
+    "REF-DORFLER-1996": {
+      "authors": "Willy Dörfler",
+      "bibliographic_check": {
+        "checked_at": "2026-12-23",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 10739,
+      "identifiers": {
+        "doi": "10.1137/0733054"
+      },
+      "kind": "article",
+      "title": "A Convergent Adaptive Algorithm for Poisson's Equation",
+      "year": 1996
     },
     "REF-DOUCET-GODSILL-ANDRIEU-2000": {
       "authors": "Arnaud Doucet, Simon Godsill, and Christophe Andrieu",
@@ -6409,6 +6739,21 @@
       "open_access": "bronze",
       "title": "Asymptotic Minimax Character of the Sample Distribution Function and of the Classical Multinomial Estimator",
       "year": 1956
+    },
+    "REF-E-VANDEN-EIJNDEN-2010": {
+      "authors": "Weinan E and Eric Vanden-Eijnden",
+      "bibliographic_check": {
+        "checked_at": "2026-12-23",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 10672,
+      "identifiers": {
+        "doi": "10.1146/annurev.physchem.040808.090412"
+      },
+      "kind": "article",
+      "title": "Transition-Path Theory and Path-Finding Algorithms for the Study of Rare Events",
+      "year": 2010
     },
     "REF-EBELING-1997": {
       "authors": "Charles E. Ebeling",
@@ -6822,6 +7167,21 @@
       "title": "Autoregressive Conditional Heteroscedasticity with Estimates of the Variance of United Kingdom Inflation",
       "year": 1982
     },
+    "REF-ENSZER-ETAL-2011": {
+      "authors": "Joshua A. Enszer, Youdong Lin, Scott Ferson, George F. Corliss, and Mark A. Stadtherr",
+      "bibliographic_check": {
+        "checked_at": "2026-12-23",
+        "source": "www3.nd.edu",
+        "status": "confirmed"
+      },
+      "bibliography_line": 10775,
+      "identifiers": {
+        "doi": "10.1002/aic.12278"
+      },
+      "kind": "article",
+      "title": "Probability bounds analysis for nonlinear dynamic process models",
+      "year": 2011
+    },
     "REF-ESA-CDM-2021": {
       "authors": "Thomas Uriot, Dario Izzo, Jose Martinez-Heras, Francesca Letizia, Jan Siminski and Klaus Merz",
       "bibliographic_check": {
@@ -6998,6 +7358,21 @@
       "open_access": "closed",
       "title": "Variable Selection via Nonconcave Penalized Likelihood and its Oracle Properties",
       "year": 2001
+    },
+    "REF-FARIN-2002": {
+      "authors": "Gerald Farin",
+      "bibliographic_check": {
+        "checked_at": "2026-12-23",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 10295,
+      "identifiers": {
+        "doi": "10.1016/B978-1-55860-737-8.X5000-5"
+      },
+      "kind": "book",
+      "title": "Curves and Surfaces for CAGD: A Practical Guide",
+      "year": 2002
     },
     "REF-FARQUHAR-1968": {
       "authors": "Robert W. Farquhar",
@@ -8245,6 +8620,21 @@
       "title": "Exact Numerical Simulation of the Ornstein-Uhlenbeck Process and Its Integral",
       "year": 1996
     },
+    "REF-GIRARD-2005": {
+      "authors": "Antoine Girard",
+      "bibliographic_check": {
+        "checked_at": "2026-12-23",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 10301,
+      "identifiers": {
+        "doi": "10.1007/978-3-540-31954-2_19"
+      },
+      "kind": "article",
+      "title": "Reachability of Uncertain Linear Systems Using Zonotopes",
+      "year": 2005
+    },
     "REF-GLASSERMAN-2003": {
       "authors": "Paul Glasserman",
       "bibliographic_check": {
@@ -8630,6 +9020,21 @@
       "title": "Novel Approach to Nonlinear/Non-Gaussian Bayesian State Estimation",
       "year": 1993
     },
+    "REF-GOREINOV-ETAL-2010": {
+      "authors": "S. A. Goreinov, I. V. Oseledets, D. V. Savostyanov, E. E. Tyrtyshnikov, and N. L. Zamarashkin",
+      "bibliographic_check": {
+        "checked_at": "2026-12-23",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 10642,
+      "identifiers": {
+        "doi": "10.1142/9789812836021_0015"
+      },
+      "kind": "article",
+      "title": "How to Find a Good Submatrix",
+      "year": 2010
+    },
     "REF-GORHAM-MACKEY-2017": {
       "authors": "Jackson Gorham and Lester Mackey",
       "bibliographic_check": {
@@ -8869,6 +9274,21 @@
       "title": "nortest: Tests for Normality",
       "year": 2015
     },
+    "REF-GUCKENHEIMER-HOLMES-1983": {
+      "authors": "John Guckenheimer and Philip Holmes",
+      "bibliographic_check": {
+        "checked_at": "2026-12-23",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 10402,
+      "identifiers": {
+        "doi": "10.1007/978-1-4612-1140-2"
+      },
+      "kind": "book",
+      "title": "Nonlinear Oscillations, Dynamical Systems, and Bifurcations of Vector Fields",
+      "year": 1983
+    },
     "REF-GUSTAFSON-SCHEERES-2009": {
       "authors": "Eric D. Gustafson and Daniel J. Scheeres",
       "bibliographic_check": {
@@ -9015,6 +9435,21 @@
       "title": "The fundamental architecture of the DCC",
       "year": 2021
     },
+    "REF-HAIRER-LUBICH-WANNER-2006": {
+      "authors": "Ernst Hairer, Christian Lubich, and Gerhard Wanner",
+      "bibliographic_check": {
+        "checked_at": "2026-12-23",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 10464,
+      "identifiers": {
+        "doi": "10.1007/3-540-30666-8"
+      },
+      "kind": "book",
+      "title": "Geometric Numerical Integration: Structure-Preserving Algorithms for Ordinary Differential Equations",
+      "year": 2006
+    },
     "REF-HAIRER-NORSETT-WANNER-1993": {
       "authors": "Ernst Hairer, Syvert P. Nørsett, and Gerhard Wanner",
       "bibliographic_check": {
@@ -9145,6 +9580,21 @@
       "kind": "book",
       "title": "The Bootstrap and Edgeworth Expansion",
       "year": 1992
+    },
+    "REF-HALLER-2015": {
+      "authors": "George Haller",
+      "bibliographic_check": {
+        "checked_at": "2026-12-23",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 10408,
+      "identifiers": {
+        "doi": "10.1146/annurev-fluid-010313-141322"
+      },
+      "kind": "article",
+      "title": "Lagrangian Coherent Structures",
+      "year": 2015
     },
     "REF-HALLIDAY-RESNICK-WALKER-2014": {
       "authors": "David Halliday, Robert Resnick, and Jearl Walker",
@@ -9353,6 +9803,21 @@
       "title": "The Use of the L-Curve in the Regularization of Discrete Ill-Posed Problems",
       "year": 1993
     },
+    "REF-HANSEN-WALSTER-2003": {
+      "authors": "Eldon Hansen and G. William Walster",
+      "bibliographic_check": {
+        "checked_at": "2026-12-23",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 10307,
+      "identifiers": {
+        "doi": "10.1201/9780203026922"
+      },
+      "kind": "book",
+      "title": "Global Optimization Using Interval Analysis",
+      "year": 2003
+    },
     "REF-HAO-2026": {
       "authors": "Zeping Hao",
       "bibliographic_check": {
@@ -9377,6 +9842,21 @@
       "open_access": null,
       "title": "A two-trace criterion for gyroscopic stabilization: orthogonal compression and uniform decay margins",
       "year": 2026
+    },
+    "REF-HARO-ETAL-2016": {
+      "authors": "Àlex Haro, Marta Canadell, Jordi-Lluis Figueras, Alejandro Luque, and Josep Maria Mondelo",
+      "bibliographic_check": {
+        "checked_at": "2026-12-23",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 10414,
+      "identifiers": {
+        "doi": "10.1007/978-3-319-29662-3"
+      },
+      "kind": "book",
+      "title": "The Parameterization Method for Invariant Manifolds",
+      "year": 2016
     },
     "REF-HARRIS-1978": {
       "authors": "F. J. Harris",
@@ -9603,6 +10083,21 @@
       "open_access": "closed",
       "title": "Best Linear Unbiased Estimation and Prediction under a Selection Model",
       "year": 1975
+    },
+    "REF-HENRION-LASSERRE-2005": {
+      "authors": "Didier Henrion and Jean-Bernard Lasserre",
+      "bibliographic_check": {
+        "checked_at": "2026-12-23",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 10524,
+      "identifiers": {
+        "doi": "10.1007/10997703_15"
+      },
+      "kind": "article",
+      "title": "Detecting Global Optimality and Extracting Solutions in GloptiPoly",
+      "year": 2005
     },
     "REF-HERMANS-BEGY-LOUPPE-2020": {
       "authors": "Joeri Hermans, Volodimir Begy, and Gilles Louppe",
@@ -9952,6 +10447,21 @@
       "open_access": "closed",
       "title": "Violin Plots: A Box Plot-Density Trace Synergism",
       "year": 1998
+    },
+    "REF-HINZE-ETAL-2009": {
+      "authors": "Michael Hinze, Rene Pinnau, Michael Ulbrich, and Stefan Ulbrich",
+      "bibliographic_check": {
+        "checked_at": "2026-12-23",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 10745,
+      "identifiers": {
+        "doi": "10.1007/978-1-4020-8839-1"
+      },
+      "kind": "book",
+      "title": "Optimization with PDE Constraints",
+      "year": 2009
     },
     "REF-HO-JAIN-ABBEEL-2020": {
       "authors": "Jonathan Ho, Ajay Jain, and Pieter Abbeel",
@@ -11203,6 +11713,21 @@
       "title": "Global Sensitivity Analysis of Stochastic Computer Models with Joint Metamodels",
       "year": 2009
     },
+    "REF-ISERLES-ETAL-2000": {
+      "authors": "Arieh Iserles, Hans Z. Munthe-Kaas, Syvert P. Nørsett, and Antonella Zanna",
+      "bibliographic_check": {
+        "checked_at": "2026-12-23",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 10470,
+      "identifiers": {
+        "doi": "10.1017/S0962492900002154"
+      },
+      "kind": "article",
+      "title": "Lie-group methods",
+      "year": 2000
+    },
     "REF-ISHIGAMI-HOMMA-1990": {
       "authors": "T. Ishigami and T. Homma",
       "bibliographic_check": {
@@ -11307,6 +11832,22 @@
       "kind": "article",
       "title": "The P² Algorithm for Dynamic Calculation of Quantiles and Histograms Without Storing Observations",
       "year": 1985
+    },
+    "REF-JAMES-LANGOU-LOWERY-2014": {
+      "authors": "Rodney James, Julien Langou, and Bradley R. Lowery",
+      "bibliographic_check": {
+        "checked_at": "2026-12-23",
+        "source": "arxiv.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 10781,
+      "identifiers": {
+        "arxiv": "1401.5766",
+        "doi": "10.48550/arXiv.1401.5766"
+      },
+      "kind": "article",
+      "title": "On matrix balancing and eigenvector computation",
+      "year": 2014
     },
     "REF-JAMES-ROOS-1975": {
       "authors": "F. James and M. Roos",
@@ -11877,6 +12418,36 @@
       "title": "An Overview of Quantitative Risk Measures for Loss of Life and Economic Damage",
       "year": 2003
     },
+    "REF-JORBA-ZOU-2005": {
+      "authors": "Àngel Jorba and Maorong Zou",
+      "bibliographic_check": {
+        "checked_at": "2026-12-23",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 10313,
+      "identifiers": {
+        "doi": "10.1080/10586458.2005.10128904"
+      },
+      "kind": "article",
+      "title": "A Software Package for the Numerical Integration of ODEs by Means of High-Order Taylor Methods",
+      "year": 2005
+    },
+    "REF-JORDAN-KINDERLEHRER-OTTO-1998": {
+      "authors": "Richard Jordan, David Kinderlehrer, and Felix Otto",
+      "bibliographic_check": {
+        "checked_at": "2026-12-23",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 10679,
+      "identifiers": {
+        "doi": "10.1137/S0036141096303359"
+      },
+      "kind": "article",
+      "title": "The Variational Formulation of the Fokker-Planck Equation",
+      "year": 1998
+    },
     "REF-JORDAN-KRUGER-LERCH-2019": {
       "authors": "Alexander Jordan, Fabian Krüger, and Sebastian Lerch",
       "bibliographic_check": {
@@ -12076,6 +12647,21 @@
       "title": "Stable Densities Under Change of Scale and Total Variation Inequalities",
       "year": 1975
     },
+    "REF-KAPELA-ETAL-2021": {
+      "authors": "Tomasz Kapela, Marian Mrozek, Daniel Wilczak, and Piotr Zgliczyński",
+      "bibliographic_check": {
+        "checked_at": "2026-12-23",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 10319,
+      "identifiers": {
+        "doi": "10.1016/j.cnsns.2020.105578"
+      },
+      "kind": "article",
+      "title": "CAPD::DynSys: A flexible C++ toolbox for rigorous numerical analysis of dynamical systems",
+      "year": 2021
+    },
     "REF-KAPLAN-GARRICK-1981": {
       "authors": "Stanley Kaplan and B. John Garrick",
       "bibliographic_check": {
@@ -12121,6 +12707,21 @@
       "kind": "book",
       "title": "The IAU Resolutions on Astronomical Reference Systems, Time Scales, and Earth Rotation Models: Explanation and Implementation",
       "year": 2005
+    },
+    "REF-KAPLAN-YORKE-1979": {
+      "authors": "James L. Kaplan and James A. Yorke",
+      "bibliographic_check": {
+        "checked_at": "2026-12-23",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 10421,
+      "identifiers": {
+        "doi": "10.1007/BFb0064319"
+      },
+      "kind": "article",
+      "title": "Chaotic behavior of multidimensional difference equations",
+      "year": 1979
     },
     "REF-KARATZAS-1983": {
       "authors": "Ioannis Karatzas",
@@ -12313,6 +12914,21 @@
       "title": "Critical-Path Planning and Scheduling",
       "year": 1959
     },
+    "REF-KELLY-2017": {
+      "authors": "Matthew Kelly",
+      "bibliographic_check": {
+        "checked_at": "2026-12-23",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 10531,
+      "identifiers": {
+        "doi": "10.1137/16M1062569"
+      },
+      "kind": "article",
+      "title": "An Introduction to Trajectory Optimization: How to Do Your Own Direct Collocation",
+      "year": 2017
+    },
     "REF-KEMENY-SNELL-1976": {
       "authors": "John G. Kemeny and J. Laurie Snell",
       "bibliographic_check": {
@@ -12451,6 +13067,21 @@
       "open_access": "closed",
       "title": "Most Likely Heteroscedastic Gaussian Process Regression",
       "year": 2007
+    },
+    "REF-KHASMINSKII-2012": {
+      "authors": "Rafail Khasminskii",
+      "bibliographic_check": {
+        "checked_at": "2026-12-23",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 10685,
+      "identifiers": {
+        "doi": "10.1007/978-3-642-23280-0"
+      },
+      "kind": "book",
+      "title": "Stochastic Stability of Differential Equations",
+      "year": 2012
     },
     "REF-KIEFER-1953": {
       "authors": "J. Kiefer",
@@ -12806,6 +13437,21 @@
       "title": "Regression Quantiles",
       "year": 1978
     },
+    "REF-KOLDA-BADER-2009": {
+      "authors": "Tamara G. Kolda and Brett W. Bader",
+      "bibliographic_check": {
+        "checked_at": "2026-12-23",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 10649,
+      "identifiers": {
+        "doi": "10.1137/07070111X"
+      },
+      "kind": "article",
+      "title": "Tensor Decompositions and Applications",
+      "year": 2009
+    },
     "REF-KOLDA-LEWIS-TORCZON-2003": {
       "authors": "Tamara G. Kolda, Robert Michael Lewis, and Virginia Torczon",
       "bibliographic_check": {
@@ -12834,6 +13480,21 @@
       "kind": "book",
       "title": "Foundations of the Theory of Probability",
       "year": 1956
+    },
+    "REF-KOON-ETAL-2000": {
+      "authors": "Wang Sang Koon, Martin W. Lo, Jerrold E. Marsden, and Shane D. Ross",
+      "bibliographic_check": {
+        "checked_at": "2026-12-23",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 10428,
+      "identifiers": {
+        "doi": "10.1063/1.166509"
+      },
+      "kind": "article",
+      "title": "Heteroclinic connections between periodic orbits and resonance transitions in celestial mechanics",
+      "year": 2000
     },
     "REF-KOTZ-BALAKRISHNAN-JOHNSON-2000": {
       "authors": "Samuel Kotz, N. Balakrishnan, and Norman L. Johnson",
@@ -12995,6 +13656,21 @@
       "sha256": "bfebb709bc76f62527f618d026f4b775801c25482b96daf78859806cd92346c4",
       "title": "Estimating Mutual Information",
       "year": 2004
+    },
+    "REF-KRAWCZYK-1969": {
+      "authors": "R. Krawczyk",
+      "bibliographic_check": {
+        "checked_at": "2026-12-23",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 10326,
+      "identifiers": {
+        "doi": "10.1007/BF02234767"
+      },
+      "kind": "article",
+      "title": "Newton-Algorithmen zur Bestimmung von Nullstellen mit Fehlerschranken",
+      "year": 1969
     },
     "REF-KREIN-NUDELMAN-1977": {
       "authors": "M. G. Kreĭn and A. A. Nudel'man",
@@ -13205,6 +13881,36 @@
       "open_access": null,
       "title": "Linear programming formulations of singular stochastic control problems: time-homogeneous problems",
       "year": 2017
+    },
+    "REF-KUSHNER-DUPUIS-2001": {
+      "authors": "Harold J. Kushner and Paul Dupuis",
+      "bibliographic_check": {
+        "checked_at": "2026-12-23",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 10537,
+      "identifiers": {
+        "doi": "10.1007/978-1-4613-0007-6"
+      },
+      "kind": "book",
+      "title": "Numerical Methods for Stochastic Control Problems in Continuous Time",
+      "year": 2001
+    },
+    "REF-KUZNETSOV-2004": {
+      "authors": "Yuri A. Kuznetsov",
+      "bibliographic_check": {
+        "checked_at": "2026-12-23",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 10434,
+      "identifiers": {
+        "doi": "10.1007/978-1-4757-3978-7"
+      },
+      "kind": "book",
+      "title": "Elements of Applied Bifurcation Theory",
+      "year": 2004
     },
     "REF-KUZNETSOVA-ETAL-2017": {
       "authors": "Alexandra Kuznetsova, Per B. Brockhoff, and Rune H. B. Christensen",
@@ -13509,6 +14215,36 @@
       "open_access": "green",
       "title": "LAPACK Users' Guide",
       "year": 1999
+    },
+    "REF-LASSERRE-2001": {
+      "authors": "Jean B. Lasserre",
+      "bibliographic_check": {
+        "checked_at": "2026-12-23",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 10543,
+      "identifiers": {
+        "doi": "10.1137/S1052623400366802"
+      },
+      "kind": "article",
+      "title": "Global Optimization with Polynomials and the Problem of Moments",
+      "year": 2001
+    },
+    "REF-LAUB-1979": {
+      "authors": "A. Laub",
+      "bibliographic_check": {
+        "checked_at": "2026-12-23",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 10549,
+      "identifiers": {
+        "doi": "10.1109/TAC.1979.1102178"
+      },
+      "kind": "article",
+      "title": "A Schur method for solving algebraic Riccati equations",
+      "year": 1979
     },
     "REF-LAURETTA-ETAL-2019": {
       "authors": "D. S. Lauretta et al",
@@ -14818,6 +15554,21 @@
       "title": "Journal of Fluid Mechanics",
       "year": 2013
     },
+    "REF-MAKINO-BERZ-1999": {
+      "authors": "Kyoko Makino and Martin Berz",
+      "bibliographic_check": {
+        "checked_at": "2026-12-23",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 10332,
+      "identifiers": {
+        "doi": "10.1023/A:1026485406803"
+      },
+      "kind": "article",
+      "title": "Efficient Control of the Dependency Problem Based on Taylor Model Methods",
+      "year": 1999
+    },
     "REF-MALCOLM-1959": {
       "authors": "D. G. Malcolm, J. H. Roseboom, C. E. Clark, and W. Fazar",
       "bibliographic_check": {
@@ -15155,6 +15906,21 @@
       "title": "Evaluating Kolmogorov's Distribution",
       "year": 2003
     },
+    "REF-MARSDEN-WEST-2001": {
+      "authors": "J. E. Marsden and M. West",
+      "bibliographic_check": {
+        "checked_at": "2026-12-23",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 10476,
+      "identifiers": {
+        "doi": "10.1017/S096249290100006X"
+      },
+      "kind": "article",
+      "title": "Discrete mechanics and variational integrators",
+      "year": 2001
+    },
     "REF-MARSHALL-OLKIN-1988": {
       "authors": "Albert W. Marshall and Ingram Olkin",
       "bibliographic_check": {
@@ -15482,6 +16248,21 @@
       "title": "Journal of Mathematical Physics",
       "year": 1984
     },
+    "REF-MEHROTRA-1992": {
+      "authors": "Sanjay Mehrotra",
+      "bibliographic_check": {
+        "checked_at": "2026-12-23",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 10555,
+      "identifiers": {
+        "doi": "10.1137/0802028"
+      },
+      "kind": "article",
+      "title": "On the Implementation of a Primal-Dual Interior Point Method",
+      "year": 1992
+    },
     "REF-MEHTA-PATEL-1983": {
       "authors": "Cyrus R. Mehta and Nitin R. Patel",
       "bibliographic_check": {
@@ -15731,6 +16512,21 @@
       "title": "MIL-STD-882E: Department of Defense Standard Practice, System Safety",
       "year": 2012
     },
+    "REF-MILSTEIN-TRETYAKOV-2004": {
+      "authors": "Grigori N. Milstein and Michael V. Tretyakov",
+      "bibliographic_check": {
+        "checked_at": "2026-12-23",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 10691,
+      "identifiers": {
+        "doi": "10.1007/978-3-662-10063-9"
+      },
+      "kind": "book",
+      "title": "Stochastic Numerics for Mathematical Physics",
+      "year": 2004
+    },
     "REF-MIRA-SOLGI-IMPARATO-2013": {
       "authors": "Antonietta Mira, Reza Solgi, and Daniele Imparato",
       "bibliographic_check": {
@@ -15772,6 +16568,21 @@
       "kind": "book",
       "title": "Global Positioning System: Signals, Measurements, and Performance",
       "year": 2006
+    },
+    "REF-MITCHELL-1989": {
+      "authors": "William F. Mitchell",
+      "bibliographic_check": {
+        "checked_at": "2026-12-23",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 10751,
+      "identifiers": {
+        "doi": "10.1145/76909.76912"
+      },
+      "kind": "article",
+      "title": "A comparison of adaptive refinement techniques for elliptic problems",
+      "year": 1989
     },
     "REF-MITML-0-4-5": {
       "authors": "Simon Grund, Alexander Robitzsch and Oliver Luedtke. R package `mitml` (",
@@ -15902,6 +16713,21 @@
       "kind": "book",
       "title": "Introduction to Linear Regression Analysis",
       "year": 2021
+    },
+    "REF-MOORE-KEARFOTT-CLOUD-2009": {
+      "authors": "Ramon E. Moore, R. Baker Kearfott, and Michael J. Cloud",
+      "bibliographic_check": {
+        "checked_at": "2026-12-23",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 10338,
+      "identifiers": {
+        "doi": "10.1137/1.9780898717716"
+      },
+      "kind": "book",
+      "title": "Introduction to Interval Analysis",
+      "year": 2009
     },
     "REF-MORE-1978": {
       "authors": "Jorge J. Moré",
@@ -16525,6 +17351,21 @@
       "title": "MCMC Using Hamiltonian Dynamics",
       "year": 2011
     },
+    "REF-NEDIALKOV-JACKSON-CORLISS-1999": {
+      "authors": "N. S. Nedialkov, K. R. Jackson, and G. F. Corliss",
+      "bibliographic_check": {
+        "checked_at": "2026-12-23",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 10344,
+      "identifiers": {
+        "doi": "10.1016/S0096-3003(98)10083-8"
+      },
+      "kind": "article",
+      "title": "Validated solutions of initial value problems for ordinary differential equations",
+      "year": 1999
+    },
     "REF-NEIDINGER-2013": {
       "authors": "Richard D. Neidinger",
       "bibliographic_check": {
@@ -16669,6 +17510,21 @@
       "sha256": "cb3b7b6c269b7d6c1d3e676dea21b8fb27d7e5751015c926b4eb56898848da24",
       "title": "Primal-Dual Subgradient Methods for Convex Problems",
       "year": 2009
+    },
+    "REF-NESTEROV-TODD-1998": {
+      "authors": "Yu. E. Nesterov and M. J. Todd",
+      "bibliographic_check": {
+        "checked_at": "2026-12-23",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 10561,
+      "identifiers": {
+        "doi": "10.1137/S1052623495290209"
+      },
+      "kind": "article",
+      "title": "Primal-Dual Interior-Point Methods for Self-Scaled Cones",
+      "year": 1998
     },
     "REF-NEWCOMB-VELOCITY-OF-LIGHT": {
       "authors": "Simon Newcomb",
@@ -17456,6 +18312,21 @@
       "title": "Assurance in clinical trial design",
       "year": 2005
     },
+    "REF-OKAMOTO-GOLDSHTEIN-TSIOTRAS-2018": {
+      "authors": "Kazuhide Okamoto, Maxim Goldshtein, and Panagiotis Tsiotras",
+      "bibliographic_check": {
+        "checked_at": "2026-12-23",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 10616,
+      "identifiers": {
+        "doi": "10.1109/LCSYS.2018.2826038"
+      },
+      "kind": "article",
+      "title": "Optimal Covariance Control for Stochastic Systems Under Chance Constraints",
+      "year": 2018
+    },
     "REF-OLEARY-RUST-2013": {
       "authors": "Dianne P. O'Leary and Bert W. Rust",
       "bibliographic_check": {
@@ -17516,6 +18387,36 @@
       "open_access": "closed",
       "title": "Statistical calibration: A review",
       "year": 1991
+    },
+    "REF-OSELEDETS-2011": {
+      "authors": "I. V. Oseledets",
+      "bibliographic_check": {
+        "checked_at": "2026-12-23",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 10655,
+      "identifiers": {
+        "doi": "10.1137/090752286"
+      },
+      "kind": "article",
+      "title": "Tensor-Train Decomposition",
+      "year": 2011
+    },
+    "REF-OSELEDETS-TYRTYSHNIKOV-2010": {
+      "authors": "Ivan Oseledets and Eugene Tyrtyshnikov",
+      "bibliographic_check": {
+        "checked_at": "2026-12-23",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 10660,
+      "identifiers": {
+        "doi": "10.1016/j.laa.2009.07.024"
+      },
+      "kind": "article",
+      "title": "TT-cross approximation for multidimensional arrays",
+      "year": 2010
     },
     "REF-OWEN-1995": {
       "authors": "Art B. Owen",
@@ -17693,6 +18594,21 @@
       "title": "Statistical Aspects of Wasserstein Distances",
       "year": 2019
     },
+    "REF-PAPACHRISTODOULOU-PRAJNA-2002": {
+      "authors": "A. Papachristodoulou and S. Prajna",
+      "bibliographic_check": {
+        "checked_at": "2026-12-23",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 10567,
+      "identifiers": {
+        "doi": "10.1109/CDC.2002.1184414"
+      },
+      "kind": "article",
+      "title": "On the construction of Lyapunov functions using the sum of squares decomposition",
+      "year": 2002
+    },
     "REF-PAPAIOANNOU-BETZ-ZWIRGLMAIER-STRAUB-2015": {
       "authors": "Iason Papaioannou, Wolfgang Betz, Kilian Zwirglmaier, and Daniel Straub",
       "bibliographic_check": {
@@ -17857,6 +18773,36 @@
       "title": "Nonlinear Mapping of Gaussian Statistics: Theory and Applications to Spacecraft Trajectory Design",
       "year": 2006
     },
+    "REF-PARLETT-REINSCH-1969": {
+      "authors": "B. N. Parlett and C. Reinsch",
+      "bibliographic_check": {
+        "checked_at": "2026-12-23",
+        "source": "link.springer.com",
+        "status": "confirmed"
+      },
+      "bibliography_line": 10787,
+      "identifiers": {
+        "doi": "10.1007/BF02165404"
+      },
+      "kind": "article",
+      "title": "Balancing a matrix for calculation of eigenvalues and eigenvectors",
+      "year": 1969
+    },
+    "REF-PARRILO-2003": {
+      "authors": "Pablo A. Parrilo",
+      "bibliographic_check": {
+        "checked_at": "2026-12-23",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 10574,
+      "identifiers": {
+        "doi": "10.1007/s10107-003-0387-5"
+      },
+      "kind": "article",
+      "title": "Semidefinite programming relaxations for semialgebraic problems",
+      "year": 2003
+    },
     "REF-PATTERSON-THOMPSON-1971": {
       "authors": "H. D. Patterson and R. Thompson",
       "bibliographic_check": {
@@ -17905,6 +18851,21 @@
       "sha256": "c5dfcfb77b4aed66c5c0b554b588dd28b0ed0939d3e0a61e140110f17c73e716",
       "title": "Consensus values and weighting factors",
       "year": 1982
+    },
+    "REF-PAVLIOTIS-2014": {
+      "authors": "Grigorios A. Pavliotis",
+      "bibliographic_check": {
+        "checked_at": "2026-12-23",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 10697,
+      "identifiers": {
+        "doi": "10.1007/978-1-4939-1323-7"
+      },
+      "kind": "book",
+      "title": "Stochastic Processes and Applications: Diffusion Processes, the Fokker-Planck and Langevin Equations",
+      "year": 2014
     },
     "REF-PAWEL-KOOK-REEVE-2024": {
       "authors": "Samuel Pawel, Lucas Kook, and Kelly Reeve",
@@ -18246,6 +19207,21 @@
       "sha256": "5292a1fc53631ac28fdbcccecc060de8e072b3008fb8d36c22d963a8f6a06bac",
       "title": "Computational Optimal Transport",
       "year": 2019
+    },
+    "REF-PEYRL-PARRILO-2008": {
+      "authors": "Helfried Peyrl and Pablo A. Parrilo",
+      "bibliographic_check": {
+        "checked_at": "2026-12-23",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 10580,
+      "identifiers": {
+        "doi": "10.1016/j.tcs.2008.09.025"
+      },
+      "kind": "article",
+      "title": "Computing sum of squares decompositions with rational coefficients",
+      "year": 2008
     },
     "REF-PHIPSON-SMYTH-2010": {
       "authors": "Belinda Phipson and Gordon K. Smyth",
@@ -18665,6 +19641,21 @@
       "open_access": "closed",
       "title": "Markov Decision Processes: Discrete Stochastic Dynamic Programming",
       "year": 1994
+    },
+    "REF-PUTINAR-1993": {
+      "authors": "Mihai Putinar",
+      "bibliographic_check": {
+        "checked_at": "2026-12-23",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 10586,
+      "identifiers": {
+        "doi": "10.1512/iumj.1993.42.42045"
+      },
+      "kind": "article",
+      "title": "Positive polynomials on compact semi-algebraic sets",
+      "year": 1993
     },
     "REF-PYPA-CORE-METADATA": {
       "authors": "Python Packaging Authority",
@@ -19618,6 +20609,36 @@
       "title": "Bayesian-Based Iterative Method of Image Restoration",
       "year": 1972
     },
+    "REF-RICHARDSON-1980": {
+      "authors": "David L. Richardson",
+      "bibliographic_check": {
+        "checked_at": "2026-12-23",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 10439,
+      "identifiers": {
+        "doi": "10.1007/BF01229511"
+      },
+      "kind": "article",
+      "title": "Analytic construction of periodic orbits about the collinear points",
+      "year": 1980
+    },
+    "REF-RICHTER-WICK-2015": {
+      "authors": "Thomas Richter and Thomas Wick",
+      "bibliographic_check": {
+        "checked_at": "2026-12-23",
+        "source": "portal.mardi4nfdi.de",
+        "status": "confirmed"
+      },
+      "bibliography_line": 10757,
+      "identifiers": {
+        "doi": "10.1016/j.cam.2014.11.008"
+      },
+      "kind": "article",
+      "title": "Variational localizations of the dual weighted residual estimator",
+      "year": 2015
+    },
     "REF-RIDDERS-1982": {
       "authors": "C. J. F. Ridders",
       "bibliographic_check": {
@@ -19661,6 +20682,21 @@
       "sha256": "ee6bb84554683d718638717651c75f7d487af9e04c168880760ae41a485eb52f",
       "title": "Handbook of Frequency Stability Analysis",
       "year": 2008
+    },
+    "REF-RISKEN-1996": {
+      "authors": "Hannes Risken",
+      "bibliographic_check": {
+        "checked_at": "2026-12-23",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 10703,
+      "identifiers": {
+        "doi": "10.1007/978-3-642-61544-3"
+      },
+      "kind": "book",
+      "title": "The Fokker-Planck Equation: Methods of Solution and Applications",
+      "year": 1996
     },
     "REF-ROACHE-1998": {
       "authors": "Patrick J. Roache",
@@ -20298,6 +21334,21 @@
       "title": "On a Generalization of the Preconditioned Crank-Nicolson Metropolis Algorithm",
       "year": 2018
     },
+    "REF-RUMP-2010": {
+      "authors": "Siegfried M. Rump",
+      "bibliographic_check": {
+        "checked_at": "2026-12-23",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 10351,
+      "identifiers": {
+        "doi": "10.1017/S096249291000005X"
+      },
+      "kind": "article",
+      "title": "Verification methods: Rigorous results using floating-point arithmetic",
+      "year": 2010
+    },
     "REF-RUNKLE-1987": {
       "authors": "David E. Runkle. Vector autoregressions and reality",
       "bibliographic_check": {
@@ -20497,6 +21548,21 @@
       "title": "A Quantitative Model-Independent Method for Global Sensitivity Analysis of Model Output",
       "year": 1999
     },
+    "REF-SANTAMBROGIO-2015": {
+      "authors": "Filippo Santambrogio",
+      "bibliographic_check": {
+        "checked_at": "2026-12-23",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 10709,
+      "identifiers": {
+        "doi": "10.1007/978-3-319-20828-2"
+      },
+      "kind": "book",
+      "title": "Optimal Transport for Applied Mathematicians: Calculus of Variations, PDEs, and Modeling",
+      "year": 2015
+    },
     "REF-SARKKA-2012-BOOKLET": {
       "authors": "Simo Särkkä",
       "bibliographic_check": {
@@ -20675,6 +21741,21 @@
       "kind": "article",
       "title": "A shrinkage approach to large-scale covariance matrix estimation and implications for functional genomics",
       "year": 2005
+    },
+    "REF-SCHARFETTER-GUMMEL-1969": {
+      "authors": "D. L. Scharfetter and H. K. Gummel",
+      "bibliographic_check": {
+        "checked_at": "2026-12-23",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 10715,
+      "identifiers": {
+        "doi": "10.1109/T-ED.1969.16566"
+      },
+      "kind": "article",
+      "title": "Large-signal analysis of a silicon Read diode oscillator",
+      "year": 1969
     },
     "REF-SCHATZMAN-1996": {
       "authors": "J. C. Schatzman",
@@ -21178,6 +22259,21 @@
       "open_access": "green",
       "title": "Halo orbit mission correction maneuvers using optimal control",
       "year": 2002
+    },
+    "REF-SHADDEN-LEKIEN-MARSDEN-2005": {
+      "authors": "Shawn C. Shadden, Francois Lekien, and Jerrold E. Marsden",
+      "bibliographic_check": {
+        "checked_at": "2026-12-23",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 10445,
+      "identifiers": {
+        "doi": "10.1016/j.physd.2005.10.007"
+      },
+      "kind": "article",
+      "title": "Definition and properties of Lagrangian coherent structures from finite-time Lyapunov exponents in two-dimensional aperiodic flows",
+      "year": 2005
     },
     "REF-SHAH-WILSON-GHAHRAMANI-2014": {
       "authors": "Amar Shah, Andrew Gordon Wilson, and Zoubin Ghahramani",
@@ -22469,6 +23565,21 @@
       "title": "Non-Reversible Parallel Tempering: A Scalable Highly Parallel MCMC Scheme",
       "year": 2022
     },
+    "REF-SZEBEHELY-1967": {
+      "authors": "Victor Szebehely",
+      "bibliographic_check": {
+        "checked_at": "2026-12-23",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 10452,
+      "identifiers": {
+        "doi": "10.1016/B978-0-12-395732-0.X5001-6"
+      },
+      "kind": "book",
+      "title": "Theory of Orbits: The Restricted Problem of Three Bodies",
+      "year": 1967
+    },
     "REF-SZEKELY-RIZZO-2013": {
       "authors": "Gábor J. Székely and Maria L. Rizzo",
       "bibliographic_check": {
@@ -22660,6 +23771,21 @@
       "sha256": "e12ae77b4e6908845b9d7d4c23b42c9f851b6a1e2b3164f5842d496b10b2732b",
       "title": "Random balance designs for the estimation of first order global sensitivity indices",
       "year": 2006
+    },
+    "REF-TASSA-EREZ-TODOROV-2012": {
+      "authors": "Yuval Tassa, Tom Erez, and Emanuel Todorov",
+      "bibliographic_check": {
+        "checked_at": "2026-12-23",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 10592,
+      "identifiers": {
+        "doi": "10.1109/IROS.2012.6386025"
+      },
+      "kind": "article",
+      "title": "Synthesis and stabilization of complex behaviors through online trajectory optimization",
+      "year": 2012
     },
     "REF-TEMME-1979": {
       "authors": "N. M. Temme",
@@ -22914,6 +24040,36 @@
       "title": "Variational Learning of Inducing Variables in Sparse Gaussian Processes",
       "year": 2009
     },
+    "REF-TREFETHEN-2000": {
+      "authors": "Lloyd N. Trefethen",
+      "bibliographic_check": {
+        "checked_at": "2026-12-23",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 10763,
+      "identifiers": {
+        "doi": "10.1137/1.9780898719598"
+      },
+      "kind": "book",
+      "title": "Spectral Methods in MATLAB",
+      "year": 2000
+    },
+    "REF-TREFETHEN-2019": {
+      "authors": "Lloyd N. Trefethen",
+      "bibliographic_check": {
+        "checked_at": "2026-12-23",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 10769,
+      "identifiers": {
+        "doi": "10.1137/1.9781611975949"
+      },
+      "kind": "book",
+      "title": "Approximation Theory and Approximation Practice, Extended Edition",
+      "year": 2019
+    },
     "REF-TREMOLET-2006": {
       "authors": "Yannick Trémolet",
       "bibliographic_check": {
@@ -23012,6 +24168,21 @@
       "sha256": "f4534667931be4af32bac34db37c3ae56de0163b9c1c4e942ca6235e577b87a6",
       "title": "On Dynamic Mode Decomposition: Theory and Applications",
       "year": 2014
+    },
+    "REF-TUCKER-2011": {
+      "authors": "Warwick Tucker",
+      "bibliographic_check": {
+        "checked_at": "2026-12-23",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 10357,
+      "identifiers": {
+        "doi": "10.1515/9781400838974"
+      },
+      "kind": "book",
+      "title": "Validated Numerics: A Short Introduction to Rigorous Computations",
+      "year": 2011
     },
     "REF-TUKEY-1977": {
       "authors": "John W. Tukey",
@@ -23290,6 +24461,21 @@
       "title": "Monte Carlo Methods and the PERT Problem",
       "year": 1963
     },
+    "REF-VANDENBERGHE-BOYD-1996": {
+      "authors": "Lieven Vandenberghe and Stephen Boyd",
+      "bibliographic_check": {
+        "checked_at": "2026-12-23",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 10599,
+      "identifiers": {
+        "doi": "10.1137/1038003"
+      },
+      "kind": "article",
+      "title": "Semidefinite Programming",
+      "year": 1996
+    },
     "REF-VANDERWEELE-DING-2017": {
       "authors": "Tyler J. VanderWeele and Peng Ding",
       "bibliographic_check": {
@@ -23552,6 +24738,21 @@
       "open_access": "green",
       "title": "A Connection Between Score Matching and Denoising Autoencoders",
       "year": 2011
+    },
+    "REF-VISWANATH-2003": {
+      "authors": "Divakar Viswanath",
+      "bibliographic_check": {
+        "checked_at": "2026-12-23",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 10363,
+      "identifiers": {
+        "doi": "10.1088/0951-7715/16/3/314"
+      },
+      "kind": "article",
+      "title": "Symbolic dynamics and periodic orbits of the Lorenz attractor",
+      "year": 2003
     },
     "REF-VITERBI-1967": {
       "authors": "Andrew J. Viterbi",
@@ -24934,6 +26135,21 @@
       "title": "Unified equations for the slope, intercept, and standard errors of the best straight line",
       "year": 2004
     },
+    "REF-YOSHIDA-1990": {
+      "authors": "Haruo Yoshida",
+      "bibliographic_check": {
+        "checked_at": "2026-12-23",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 10482,
+      "identifiers": {
+        "doi": "10.1016/0375-9601(90)90092-3"
+      },
+      "kind": "article",
+      "title": "Construction of higher order symplectic integrators",
+      "year": 1990
+    },
     "REF-YOUNG-2016": {
       "authors": "Derek S. Young",
       "bibliographic_check": {
@@ -24993,6 +26209,21 @@
       "open_access": "closed",
       "title": "A BDD-Based Algorithm for Reliability Analysis of Phased-Mission Systems",
       "year": 1999
+    },
+    "REF-ZGLICZYNSKI-2002": {
+      "authors": "Piotr Zgliczynski",
+      "bibliographic_check": {
+        "checked_at": "2026-12-23",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 10369,
+      "identifiers": {
+        "doi": "10.1007/s102080010025"
+      },
+      "kind": "article",
+      "title": "C1 Lohner Algorithm",
+      "year": 2002
     },
     "REF-ZHANG-2010": {
       "authors": "Cun-Hui Zhang",

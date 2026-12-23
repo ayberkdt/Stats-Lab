@@ -205,6 +205,29 @@ def engineering() -> str:
     return "" if close(value, expected, 1e-12) else f"annuity_factor gave {value}"
 
 
+def dynamics() -> str:
+    """Find an equilibrium and the best feedback for an integrator.
+
+    Returns:
+        Failure text, empty when the call passes.
+
+    References:
+        ``2 x - x^3`` is zero at ``sqrt(2)`` with the slope ``2 - 3 x^2 = -4``
+        [EQ-DYN-EQ-001]. For ``x' = u`` with the cost ``x^2 + u^2`` the equation
+        ``1 - p^2 = 0`` has the solution ``p = 1`` [EQ-CTL-LQR-002].
+
+    """
+    from uncertis.dynamics import find_equilibrium
+    from uncertis.dynamics.control import solve_continuous_riccati
+
+    point = find_equilibrium(lambda x, p: [p * x[0] - x[0] ** 3], [1.0], 2.0)
+    slope = point.eigenvalues[0]
+    if not (close(point.state[0], math.sqrt(2.0)) and close(slope.real, -4.0)):
+        return f"find_equilibrium gave {point.state} with the slope {slope}"
+    cost = solve_continuous_riccati([[0.0]], [[1.0]], [[1.0]], [[1.0]]).cost[0][0]
+    return "" if close(cost, 1.0) else f"solve_continuous_riccati gave {cost}"
+
+
 def workflow() -> str:
     """Round a value and its uncertainty together.
 
@@ -289,6 +312,7 @@ CHECKS: tuple[Callable[[], str], ...] = (
     inverse,
     measurement,
     engineering,
+    dynamics,
     workflow,
     methodlab,
     visualization,

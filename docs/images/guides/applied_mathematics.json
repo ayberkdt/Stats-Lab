@@ -1,0 +1,92 @@
+{
+  "certified-attraction-region": {
+    "guide": "certified-optimization",
+    "alt": "Proved region of attraction inside the unstable limit cycle of the Van der Pol oscillator in backward time, with solutions that end at the origin",
+    "facts": {
+      "level": "2.302",
+      "share": "47"
+    },
+    "audit": "skipped"
+  },
+  "certified-boxes": {
+    "guide": "certified-propagation",
+    "alt": "Boxes of two standard normal variables around a curved limit of failure, with the plane of the first-order method",
+    "facts": {
+      "boxes": "138",
+      "lower": "1.8e-5",
+      "upper": "2.0e-5",
+      "first": "3.2e-5"
+    },
+    "audit": "skipped"
+  },
+  "control-speed-limit": {
+    "guide": "optimal-control",
+    "alt": "Planned mean speed with the range of 99 per cent of the random motions against time, without and with a speed limit",
+    "facts": {
+      "free_cost": "4.75",
+      "safe_cost": "6.68",
+      "free_risk": "99",
+      "safe_risk": "5"
+    },
+    "audit": "skipped"
+  },
+  "dynamics-hopf-family": {
+    "guide": "nonlinear-dynamics",
+    "alt": "Equilibrium of the Brusselator and the smallest and largest values of its periodic orbits against the parameter b",
+    "facts": {
+      "birth": "3.25",
+      "low": "0.6",
+      "high": "4.1"
+    },
+    "audit": "skipped"
+  },
+  "geometric-energy-error": {
+    "guide": "geometric-integration",
+    "alt": "Relative energy error of a Runge-Kutta, a Verlet and a fourth-order symplectic method over a thousand revolutions of a Kepler orbit, on logarithmic axes",
+    "facts": {
+      "rk4": "1.6e-3",
+      "suzuki4": "1.8e-6",
+      "ratio": "777"
+    },
+    "audit": "skipped"
+  },
+  "pde-goal-refinement": {
+    "guide": "approximation-and-pde",
+    "alt": "Error of the heat flow through an L-shaped wall against the number of unknowns, for uniform meshes and for meshes refined for the heat flow, with the error estimate",
+    "facts": {
+      "value": "4.5587",
+      "even": "1,377",
+      "goal": "209"
+    },
+    "audit": "skipped"
+  },
+  "stochastic-escape-times": {
+    "guide": "stochastic-dynamics",
+    "alt": "Mean escape time of a bistable device against the height of the barrier over the noise, from a linear system, a formula and simulations",
+    "facts": {
+      "last": "5.5e8",
+      "formula": "2",
+      "first": "20"
+    },
+    "audit": "skipped"
+  },
+  "tensor-train-runs": {
+    "guide": "tensor-trains",
+    "alt": "Runs of the model for a full table and for a tensor train against the number of random inputs, on a logarithmic axis",
+    "facts": {
+      "runs": "4,360",
+      "table": "9.5e13"
+    },
+    "audit": "skipped"
+  },
+  "verified-excess-width": {
+    "guide": "verified-numerics",
+    "alt": "Relative excess width of interval, affine and Taylor model enclosures of one function against the radius of the box, on logarithmic axes",
+    "facts": {
+      "interval": "0.17",
+      "affine": "0.0043",
+      "model": "1.3e-9"
+    },
+    "audit": "skipped"
+  }
+}

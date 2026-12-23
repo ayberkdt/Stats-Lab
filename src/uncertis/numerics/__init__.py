@@ -100,6 +100,14 @@ Main entry points:
         derivative sweeps as a coloring needs, with the counts in the
         result (experimental; ADR-0560). The colorings, validators and
         recovery routines are in ``uncertis.numerics.autodiff.sparse``.
+    ``TaylorFlow``: integration of an ordinary differential equation by its
+        Taylor series, near the rounding level, with dense output,
+        derivatives in the initial state and crossings of a section
+        (experimental; ADR-0619). ``integrate_ensemble`` runs it for many
+        trajectories at once with NumPy. ``trace_program`` records a function once
+        for every arithmetic of the library; results with a *proved* error
+        are in ``uncertis.numerics.verified``.
+
 Assumptions:
     Integrands return finite real numbers wherever the rule places weight,
     and the reported error estimates assume a smooth (double-exponential:
@@ -173,6 +181,7 @@ from uncertis.numerics.autodiff.forward import (
     value_and_gradient,
     value_gradient_and_hessian,
 )
+from uncertis.numerics.autodiff.graph import Program, trace_program
 from uncertis.numerics.autodiff.networks import ACTIVATIONS, MLP
 from uncertis.numerics.autodiff.oracle import GRADIENT_OPTIONS, GradientEvaluator
 from uncertis.numerics.autodiff.products import (
@@ -347,6 +356,7 @@ from uncertis.numerics.implicit.tangent_adjoint import (
     residual_implicit_tangent,
 )
 from uncertis.numerics.ode.adjoint import AdjointGradient, rk4_adjoint_gradient
+from uncertis.numerics.ode.ensemble import EnsembleSolution, integrate_ensemble
 from uncertis.numerics.ode.event_adjoint import (
     EventAdjointGradient,
     rk4_event_adjoint_gradient,
@@ -376,12 +386,20 @@ from uncertis.numerics.ode.fixed_step import (
     integrate_fixed_step,
     integrate_to_event,
 )
+from uncertis.numerics.ode.taylor_series import (
+    SectionCrossing,
+    TaylorFlow,
+    TaylorSolution,
+    TaylorStep,
+    polynomial_roots_on_unit,
+)
 from uncertis.numerics.quadrature.composite import (
     QuadratureResult,
     composite_simpson,
     composite_trapezoid,
 )
 from uncertis.numerics.quadrature.double_exponential import DEQuadrature, tanh_sinh
+from uncertis.numerics.quadrature.gauss import normal_gauss_rule, uniform_gauss_rule
 from uncertis.numerics.quadrature.gauss_kronrod import gauss_kronrod
 from uncertis.numerics.quadrature.integration import integrate
 from uncertis.numerics.quadrature.result import IntegrationResult
@@ -398,6 +416,15 @@ from uncertis.numerics.special.polygamma import (
 )
 
 __all__ = [
+    "EnsembleSolution",
+    "Program",
+    "SectionCrossing",
+    "TaylorFlow",
+    "TaylorSolution",
+    "TaylorStep",
+    "integrate_ensemble",
+    "polynomial_roots_on_unit",
+    "trace_program",
     "IMPLICIT_RESIDUAL_TOLERANCE",
     "IMPLICIT_U_FLOOR",
     "IMPLICIT_TOLERANCE",
@@ -617,4 +644,6 @@ __all__ = [
     "NumericalEvidence",
     "PrecisionStep",
     "solve_linear_checked",
+    "normal_gauss_rule",
+    "uniform_gauss_rule",
 ]
