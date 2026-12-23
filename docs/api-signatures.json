@@ -4560,6 +4560,7 @@
    "EVENT_LOCATIONS": {"kind": "constant", "stability": "stable", "type": "tuple"},
    "EVIDENCE_SCHEMA_VERSION": {"kind": "constant", "stability": "stable", "type": "int"},
    "EVIDENCE_STATUSES": {"kind": "constant", "stability": "stable", "type": "tuple"},
+   "EnsembleSolution": {"kind": "class", "signature": "(final, derivative, steps, completed)", "stability": "experimental"},
    "EvaluationContext": {"kind": "class", "signature": "(key=None, *, max_entries=None)", "stability": "experimental"},
    "EvaluationKey": {"kind": "class", "signature": "(model_version=None, draw_id=None, fidelity=None, mesh=None, units=None, backend=None)", "stability": "experimental"},
    "EvaluationRecord": {"kind": "class", "signature": "(kind, status, value, key, from_cache)", "stability": "experimental"},
@@ -4695,6 +4696,7 @@
    "hessian_sparsity": {"kind": "function", "signature": "(function, x)", "stability": "experimental"},
    "hessian_vector_product": {"kind": "function", "signature": "(function, x, direction)", "stability": "stable"},
    "integrate": {"kind": "function", "signature": "(function, lower, upper, *, method='auto', abs_tol=0.0, rel_tol=1e-10, limit=200, max_level=9)", "stability": "stable"},
+   "integrate_ensemble": {"kind": "function", "signature": "(flow, initial, duration, *, start=0.0, parameters=None, derivative=False, tangents=None, max_steps=100000)", "stability": "experimental"},
    "integrate_fixed_step": {"kind": "function", "signature": "(rhs, t0, y0, *, step, steps, method='rk4')", "stability": "stable"},
    "integrate_to_event": {"kind": "function", "signature": "(rhs, initial_state, event, *, step, method='rk4', location='hermite', start=0.0, max_steps=10000000, record=False, event_samples=3)", "stability": "stable"},
    "jacobian": {"kind": "function", "signature": "(function, x)", "stability": "stable"},
@@ -7439,6 +7441,6 @@
    "source_inverse_problem": {"kind": "function", "signature": "(likelihood, graph, data, *, prior_mean, prior_sd, mean_model_id=None, data_transformation_id=None)", "stability": "provisional"}
   }
  },
- "public_names": 7338,
+ "public_names": 7340,
  "schema": 1
 }

@@ -132,7 +132,9 @@ def _add_down(a: float, b: float) -> float:
     """Return the largest double that is at most ``a + b``.
 
     The rounding error of a sum of doubles is a double and is found by six
-    operations; its sign tells whether the rounded sum has to move.
+    operations; its sign tells whether the rounded sum has to move. Beside the
+    largest double one of these operations can overflow although the sum does
+    not; the error is then unknown, and the sum moves in any case.
 
     Equation:
         [EQ-VER-INT-001].
@@ -144,11 +146,11 @@ def _add_down(a: float, b: float) -> float:
     s = a + b
     z = s - a
     error = (a - (s - z)) + (b - z)
-    if error < 0.0:
+    if 0.0 <= error < _INF:
+        return s
+    if a - a == 0.0 and b - b == 0.0:
         return nextafter(s, -_INF)
-    if error != error and s == _INF and a != _INF and b != _INF:
-        return _LARGEST
-    return s
+    return s if s == s else -_INF
 
 
 @_equation("EQ-VER-INT-001")

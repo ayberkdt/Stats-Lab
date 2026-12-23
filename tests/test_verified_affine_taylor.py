@@ -10,10 +10,12 @@ from __future__ import annotations
 import math
 import random
 import unittest
+from fractions import Fraction
 
 import mpmath
 
 from uncertis.numerics import admath
+from uncertis.numerics.differential_algebra import TruncatedSeries, monomial_basis
 from uncertis.numerics.verified import (
     AffineForm,
     Interval,
@@ -95,6 +97,28 @@ class AffineForms(unittest.TestCase):
         difference = (x - x).to_interval()
         self.assertTrue(difference.contains(Interval(-1, 1)))
         self.assertLess(difference.width, 2.0 + 1e-14)
+
+    def test_products_that_vanish(self) -> None:
+        """A product below the smallest double keeps an error of its own."""
+        tiny = 5e-324
+        for form, exact in (
+            (AffineForm.from_interval(Interval(-tiny, tiny)), Fraction(tiny) / 2),
+            (AffineForm(tiny), Fraction(tiny) / 2),
+            (AffineForm(0.0, {}, tiny), Fraction(tiny) / 2),
+            (AffineForm(3 * tiny), Fraction(tiny) * 3 / 2),
+        ):
+            for image in (form * 0.5, 0.5 * form, form * AffineForm(0.5)):
+                self.assertTrue(image.to_interval().contains(exact))
+        self.assertEqual((AffineForm(0.0) * 0.5).to_interval(), Interval(0, 0))
+        self.assertEqual((AffineForm(tiny) * 0.0).to_interval(), Interval(0, 0))
+
+    def test_quotient_by_itself(self) -> None:
+        """It is one, unless the form can be zero."""
+        x = AffineForm.from_interval(Interval(1, 2))
+        self.assertEqual((x / x).to_interval(), Interval(1, 1))
+        y = AffineForm.from_interval(Interval(-1, 2))
+        with self.assertRaises(ZeroDivisionError):
+            y / y
 
     def test_invalid_coefficients(self) -> None:
         """Infinite coefficients and negative errors are refused."""
@@ -261,6 +285,12 @@ class TaylorModels(unittest.TestCase):
         self.assertIsInstance(model, TaylorModel)
         # x = 1 + s, y = 2 + t: the coefficient of s t is -2.
         self.assertAlmostEqual(float(model.polynomial.coefficients()[(1, 1)]), -2.0)
+
+    def test_basis_with_limits_for_single_variables(self) -> None:
+        """Its products drop terms that no bound would cover."""
+        boxed = monomial_basis(2, 3, max_degrees=(1, 3))
+        with self.assertRaises(ValueError):
+            TaylorModel(TruncatedSeries(boxed, {(1, 0): 1.0}), Interval(0))
 
     def test_order_too_low_for_the_function(self) -> None:
         """Terms above the order are inside the remainder."""

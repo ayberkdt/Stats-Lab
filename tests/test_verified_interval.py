@@ -95,6 +95,24 @@ class Arithmetic(unittest.TestCase):
         self.assertEqual(Interval(1e15) - 1, Interval(999999999999999.0))
         self.assertEqual((Interval(1e16) + 1).width, 2.0)
 
+    def test_sums_beside_the_largest_double(self) -> None:
+        """The error of a sum is unknown when a step of its computation overflows."""
+        for a in (4.4357292792600015e306, 2.05047675357847e307, 1e300, 1.0, 5e-324):
+            for b in (LARGEST, math.nextafter(LARGEST, 0.0), 0.75 * LARGEST):
+                for x in (a, -a):
+                    for y in (b, -b):
+                        exact = Fraction(x) + Fraction(y)
+                        for z in (
+                            Interval(x) + Interval(y),
+                            Interval(y) + Interval(x),
+                            Interval(x) - Interval(-y),
+                        ):
+                            self.assertTrue(z.lo <= exact <= z.hi, (x, y, z))
+        top = Interval(LARGEST) + LARGEST
+        self.assertEqual((top.lo, top.hi), (LARGEST, math.inf))
+        half_line = Interval(0.0, math.inf) - Interval(0.0, math.inf)
+        self.assertEqual((half_line.lo, half_line.hi), (-math.inf, math.inf))
+
     def test_decimal_text_and_fractions(self) -> None:
         """Decimal text and fractions."""
         tenth = Interval.parse("0.1")

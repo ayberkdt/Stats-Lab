@@ -176,6 +176,22 @@ class ProbabilityTests(unittest.TestCase):
             self.assertAlmostEqual(value(part, z), value(whole, z), delta=1e-13)
         self.assertGreater(part.rest[1] - part.rest[0], whole.rest[1] - whole.rest[0])
 
+    def test_coarse_model(self) -> None:
+        """A model with a wide interval gives wide bounds, not wrong ones."""
+        exact = 2.0 * STANDARD.cdf(1.0) - 1.0
+        for models in (1, 8, 60):
+            found = certify_probability(
+                lambda x: x[0] ** 2,
+                [Normal(0.0, 1.0)],
+                1.0,
+                order=1,
+                max_models=models,
+                max_boxes=2000,
+            )
+            self.assertIn(exact, found)
+            self.assertLessEqual(found.models, models)
+        self.assertLess(found.width, 0.05)
+
     def test_interval_inputs(self) -> None:
         """An unknown offset gives the probabilities for both of its ends."""
         for offset in ((0.0, 0.2), Interval(0.0, 0.2), IntervalInput("b", 0.0, 0.2)):

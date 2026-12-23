@@ -124,6 +124,36 @@ class SchemeTests(unittest.TestCase):
             self.assertAlmostEqual(math.log2(rough / fine), order, delta=0.06)
         self.assertLess(self.error("weak2", 32), 2e-4)
 
+    def test_weak_order_with_curved_noise(self) -> None:
+        """All paths of a square root process are enumerated for one noise."""
+        rate, level, size, start = 0.5, 1.0, 0.6, 1.5
+        process = DiffusionProcess(
+            lambda t, x: [rate * (level - x[0])],
+            lambda t, x: [[size * admath.sqrt(x[0])]],
+            1,
+        )
+        fade = math.exp(-rate)
+        mean = level + (start - level) * fade
+        spread = (
+            size**2
+            / rate
+            * (start * (fade - fade**2) + 0.5 * level * (1.0 - fade) ** 2)
+        )
+        errors = []
+        for steps in (4, 8):
+            h = 1.0 / steps
+            x, weight = np.array([start]), np.array([1.0])
+            root = math.sqrt(3.0 * h)
+            for k in range(steps):
+                kick = np.repeat([0.0, root, -root], len(x))
+                x = advance(
+                    process, "weak2", k * h, [np.tile(x, 3)], h, [kick], None, len(kick)
+                )[0]
+                weight = np.concatenate([weight * 2 / 3, weight / 6, weight / 6])
+            errors.append(abs(float(weight @ x**2) - mean**2 - spread))
+        self.assertAlmostEqual(math.log2(errors[0] / errors[1]), 2.0, delta=0.1)
+        self.assertLess(errors[1], 2.5e-4)
+
     def test_strong_orders(self) -> None:
         """Paths driven by one noise converge with the orders one half and one."""
         process = DiffusionProcess(

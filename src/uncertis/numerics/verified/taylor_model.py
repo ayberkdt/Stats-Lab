@@ -134,7 +134,9 @@ class TaylorModel(_TapeOperand):
         """Store the two parts.
 
         Raises:
-            ValueError: If the coefficients are exact fractions.
+            ValueError: If the coefficients are exact fractions, or if the
+                basis limits the degree of single variables: the products
+                that such a basis drops are not part of the bounds here.
 
         References:
             [REF-MAKINO-BERZ-1999]. No mathematical equation is evaluated.
@@ -142,6 +144,8 @@ class TaylorModel(_TapeOperand):
         """
         if polynomial.exact:
             raise ValueError("a Taylor model needs floating coefficients")
+        if polynomial.basis.max_degrees is not None:
+            raise ValueError("a Taylor model needs all monomials up to its order")
         self.polynomial = polynomial
         self.remainder = remainder
 
@@ -444,7 +448,8 @@ class TaylorModel(_TapeOperand):
                     beyond += u * sum(right[max(top - i + 1, 0) :])
             count = min(self.polynomial.stored_terms, other.polynomial.stored_terms) + 2
             rounding = 2.0 * count * _UNIT * sum(left) * sum(right)
-            rest = _symmetric((beyond + rounding) * (1.0 + 64.0 * _UNIT) + 1e-300)
+            slack = 1.0 + (4.0 * top + 64.0) * _UNIT
+            rest = _symmetric((beyond + rounding) * slack + 1e-300)
             if other.remainder.hi != 0.0 or other.remainder.lo != 0.0:
                 rest = rest + self.polynomial_bound() * other.remainder
             if self.remainder.hi != 0.0 or self.remainder.lo != 0.0:

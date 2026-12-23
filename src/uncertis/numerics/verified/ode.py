@@ -44,6 +44,7 @@ References:
 
 from __future__ import annotations
 
+import copy
 import math
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field, replace
@@ -506,6 +507,20 @@ class _Step:
     tube: IntervalVector
 
 
+@_source("REF-MOORE-KEARFOTT-CLOUD-2009", where=None, relation="background")
+def _united(boxes: Sequence[Sequence[Interval]]) -> list[Interval]:
+    """Return the smallest box around several boxes.
+
+    References:
+        [REF-MOORE-KEARFOTT-CLOUD-2009]. No mathematical equation is evaluated.
+
+    """
+    return [
+        _make(min(v.lo for v in side), max(v.hi for v in side))
+        for side in zip(*boxes, strict=True)
+    ]
+
+
 class _Integrator:
     """A set that is moved by the flow, one validated step after another.
 
@@ -801,6 +816,44 @@ class _Integrator:
             FlowSegment(before, -after if self.backward else after, step.tube)
         )
 
+    @_equation("EQ-VER-ODE-002")
+    def swept(self, step: _Step, length: float) -> _Integrator:
+        """Return a copy that holds the states at all times of a step.
+
+        References:
+            [EQ-VER-ODE-002]. The step is performed with an interval as length.
+
+        """
+        other = copy.copy(self)
+        other.segments = []
+        other.commit(step, _make(0.0, length), Fraction(0))
+        return other
+
+    @_equation("EQ-VER-ODE-002")
+    def unite(self, parts: Sequence[Any]) -> None:
+        """Replace the set and the derivatives by boxes around those of all parts.
+
+        References:
+            [EQ-VER-ODE-002]. The dependence between the states is lost.
+
+        """
+        self.current = FlowSet.from_box(
+            _united([part.current.hull() for part in parts])
+        )
+        if self.derivative:
+            rows = [
+                _united(row)
+                for row in zip(*(p.total_derivative() for p in parts), strict=True)
+            ]
+            self.matrix = tuple(tuple(v.midpoint for v in row) for row in rows)
+            self.turn = tuple(
+                tuple(float(i == j) for j in range(self.size)) for i in range(self.size)
+            )
+            self.spread = tuple(
+                tuple(v - m for v, m in zip(row, mid, strict=True))
+                for row, mid in zip(rows, self.matrix, strict=True)
+            )
+
 
 @_source("REF-ZGLICZYNSKI-2002", where=None, relation="background")
 def _enclosed(value: Fraction) -> Interval:
@@ -837,6 +890,10 @@ def _checked_span(duration: object) -> tuple[Interval, bool]:
 def _advance(integrator: _Integrator, span: Interval, count: int) -> None:
     """Move the set of an integrator to the end of a time span.
 
+    For an interval of durations the result covers all of them. One step does this
+    if it reaches the last one. Otherwise a step ends at the first one, and the sets
+    of all further steps are united.
+
     Raises:
         VerificationError: If the end is not reached in ``count`` steps.
 
@@ -844,22 +901,34 @@ def _advance(integrator: _Integrator, span: Interval, count: int) -> None:
         [EQ-VER-ODE-001], [EQ-VER-ODE-002]. Validated steps are performed.
 
     """
-    end_low, end_high = Fraction(span.lo), Fraction(span.hi)
+    first, last = Fraction(span.lo), Fraction(span.hi)
+    parts: list[_Integrator] = []
     for _ in range(count):
-        left = _enclosed(end_high - integrator.elapsed).hi
+        left = _enclosed(last - integrator.elapsed).hi
         if left <= 0.0:
-            return
+            break
+        early = _enclosed(first - integrator.elapsed)
         step = integrator.prepare(left)
-        if step.length >= left:
-            lowest = _enclosed(end_low - integrator.elapsed).lo
+        if step.length >= left and not parts:
+            # One step reaches all durations that are still wanted.
             integrator.commit(
-                step, _make(max(lowest, 0.0), left), end_high - integrator.elapsed
+                step, _make(max(early.lo, 0.0), left), last - integrator.elapsed
             )
             return
-        # A step that would leave a tiny rest is halved.
-        length = 0.5 * left if step.length > 0.9 * left else step.length
+        length = min(step.length, left)
+        if 0.9 * left < length < left:
+            length = 0.5 * left  # A tiny rest would need a step of its own.
+        if early.hi <= 0.0:
+            parts.append(integrator.swept(step, length))
+        elif length >= early.hi:
+            # The step may not pass the first wanted duration, so it ends there.
+            integrator.commit(step, early, first - integrator.elapsed)
+            continue
         integrator.commit(step, _make(length, length), Fraction(length))
-    raise VerificationError(f"the final time was not reached in {count} steps")
+    if last > integrator.elapsed:
+        raise VerificationError(f"the final time was not reached in {count} steps")
+    if parts:
+        integrator.unite(parts)
 
 
 @_equation("EQ-VER-ODE-001")
@@ -981,16 +1050,26 @@ class _MapIntegrator(_Integrator):
             [EQ-VER-ODE-005]. The initial set is formed.
 
         """
-        errors = FlowSet.from_box([m.remainder for m in models])
-        errors = replace(
-            errors,
+        errors = self._errors(models)
+        super().__init__(rhs, errors, start, order, tolerance, False, backward)
+        self.models = [TaylorModel(m.polynomial, _make(0.0, 0.0)) for m in models]
+
+    @staticmethod
+    @_equation("EQ-VER-ODE-005")
+    def _errors(models: Sequence[TaylorModel]) -> FlowSet:
+        """Return the remainders of models as a set around the origin.
+
+        References:
+            [EQ-VER-ODE-005]. The part ``B r`` of the set is formed.
+
+        """
+        return replace(
+            FlowSet.from_box([m.remainder for m in models]),
             centre=(0.0,) * len(models),
             shape=((),) * len(models),
             parameters=(),
             errors=tuple(m.remainder.hull(0.0) for m in models),
         )
-        super().__init__(rhs, errors, start, order, tolerance, False, backward)
-        self.models = [TaylorModel(m.polynomial, _make(0.0, 0.0)) for m in models]
 
     @_equation("EQ-VER-ODE-005")
     def occupied(self) -> list[Interval]:
@@ -1053,6 +1132,28 @@ class _MapIntegrator(_Integrator):
         end = self.origin + float(self.elapsed)
         self.segments.append(
             FlowSegment(before, -end if self.backward else end, step.tube)
+        )
+
+    @_equation("EQ-VER-ODE-005")
+    def unite(self, parts: Sequence[Any]) -> None:
+        """Take one part as reference and put the others into the errors.
+
+        References:
+            [EQ-VER-ODE-005]. The differences between the models are bounded.
+
+        """
+        found = [part.result() for part in parts]
+        zero = _make(0.0, 0.0)
+        middle = [TaylorModel(m.polynomial, zero) for m in found[len(found) // 2]]
+        rests = _united(
+            [
+                [(m - c).bound() for m, c in zip(models, middle, strict=True)]
+                for models in found
+            ]
+        )
+        self.models = middle
+        self.current = self._errors(
+            [TaylorModel(c.polynomial, r) for c, r in zip(middle, rests, strict=True)]
         )
 
     @_equation("EQ-VER-ODE-005")

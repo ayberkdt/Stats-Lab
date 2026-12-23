@@ -103,7 +103,8 @@ Main entry points:
     ``TaylorFlow``: integration of an ordinary differential equation by its
         Taylor series, near the rounding level, with dense output,
         derivatives in the initial state and crossings of a section
-        (experimental; ADR-0619). ``trace_program`` records a function once
+        (experimental; ADR-0619). ``integrate_ensemble`` runs it for many
+        trajectories at once with NumPy. ``trace_program`` records a function once
         for every arithmetic of the library; results with a *proved* error
         are in ``uncertis.numerics.verified``.
 
@@ -355,6 +356,7 @@ from uncertis.numerics.implicit.tangent_adjoint import (
     residual_implicit_tangent,
 )
 from uncertis.numerics.ode.adjoint import AdjointGradient, rk4_adjoint_gradient
+from uncertis.numerics.ode.ensemble import EnsembleSolution, integrate_ensemble
 from uncertis.numerics.ode.event_adjoint import (
     EventAdjointGradient,
     rk4_event_adjoint_gradient,
@@ -414,11 +416,13 @@ from uncertis.numerics.special.polygamma import (
 )
 
 __all__ = [
+    "EnsembleSolution",
     "Program",
     "SectionCrossing",
     "TaylorFlow",
     "TaylorSolution",
     "TaylorStep",
+    "integrate_ensemble",
     "polynomial_roots_on_unit",
     "trace_program",
     "IMPLICIT_RESIDUAL_TOLERANCE",

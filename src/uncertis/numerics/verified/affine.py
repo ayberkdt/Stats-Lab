@@ -197,6 +197,16 @@ class AffineForm(_TapeOperand):
         return Interval(self.centre) + _make(-radius, radius)
 
     @_source("REF-DEFIGUEIREDO-STOLFI-2004", where=None, relation="background")
+    def _nonzero(self) -> bool:
+        """Tell whether any coefficient differs from zero.
+
+        References:
+            [REF-DEFIGUEIREDO-STOLFI-2004]. No equation is evaluated.
+
+        """
+        return self.centre != 0.0 or self.error != 0.0 or bool(self.terms)
+
+    @_source("REF-DEFIGUEIREDO-STOLFI-2004", where=None, relation="background")
     def _operand(self, other: object) -> AffineForm | None:
         """Return a number, an interval or a form as a form.
 
@@ -225,6 +235,8 @@ class AffineForm(_TapeOperand):
         """
         size = 0.0
         lost = 0.0
+        # A product of numbers that are not zero can still be stored as zero.
+        rounded = False
 
         @_equation("EQ-VER-AFF-001")
         def add(u: float, v: float) -> float:
@@ -247,17 +259,19 @@ class AffineForm(_TapeOperand):
         else:
             terms = {k: a * v for k, v in self.terms.items()}
             size += abs(first) + sum(map(abs, terms.values()))
+            rounded = a != 0.0 and self._nonzero()
         for k, v in other.terms.items():
             part = b * v
             terms[k] = add(terms[k], part) if k in terms else part
         if abs(b) != 1.0:
             size += abs(second) + abs(b) * sum(map(abs, other.terms.values()))
+            rounded = rounded or (b != 0.0 and other._nonzero())
         # The products are rounded unless the factor is one.
         error = abs(a) * self.error + abs(b) * other.error + lost + _UNIT * size
-        if error == 0.0:
+        if error == 0.0 and not rounded:
             return AffineForm(centre, terms)
-        count = len(terms)
-        return AffineForm(centre, terms, _upward(error, 2 * count + 6) + count * _TINY)
+        count = len(terms) + 4
+        return AffineForm(centre, terms, _upward(error, 2 * count) + count * _TINY)
 
     @_equation("EQ-VER-AFF-001")
     def __add__(self, other: object) -> AffineForm:
@@ -387,9 +401,8 @@ class AffineForm(_TapeOperand):
         operand = self._operand(other)
         if operand is None:
             return NotImplemented
-        if operand is self:
-            return AffineForm(1.0)
-        return self * operand._apply(scalar_program("reciprocal"))
+        inverse = operand._apply(scalar_program("reciprocal"))
+        return AffineForm(1.0) if operand is self else self * inverse
 
     @_equation("EQ-VER-AFF-001")
     def __rtruediv__(self, other: object) -> AffineForm:

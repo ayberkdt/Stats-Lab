@@ -155,7 +155,6 @@ MODULE_STABILITY: Mapping[str, Stability] = MappingProxyType(
         "numerics.differential_algebra": "experimental",
         "numerics.autodiff.sparse": "experimental",
         "numerics.autodiff.graph": "experimental",
-        "numerics.autodiff.recurrences": "experimental",
         "numerics.linalg.nonsymmetric": "experimental",
         "numerics.ode.taylor_series": "experimental",
         "numerics.ode.ensemble": "experimental",

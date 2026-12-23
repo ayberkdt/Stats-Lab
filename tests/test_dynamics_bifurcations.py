@@ -104,6 +104,29 @@ class Equilibria(unittest.TestCase):
             self.assertEqual(point.stable, abs(point.state[0]) > 1.0)
             self.assertEqual(point.unstable, 0 if point.stable else 1)
 
+    def test_poor_guess_does_not_move_the_parameter(self) -> None:
+        """The branch starts at the parameter that was asked for."""
+
+        def brusselator(x, b):
+            rate = x[0] ** 2 * x[1]
+            return (1.5 - (b + 1) * x[0] + rate, b * x[0] - rate)
+
+        branch = continue_equilibria(
+            brusselator, [1.5, 0.6], 2.0, parameter_range=(2.0, 4.0)
+        )
+        self.assertAlmostEqual(branch.equilibria[0].parameter, 2.0, delta=1e-12)
+        self.assertAlmostEqual(branch.equilibria[0].state[1], 2.0 / 1.5, delta=1e-12)
+        self.assertEqual([b.kind for b in branch.bifurcations], ["hopf"])
+        # At a fold no equilibrium exists for the parameter itself nearby.
+        fold = continue_equilibria(
+            lambda x, p: (p + x[0] ** 2,),
+            [0.1],
+            1e-3,
+            parameter_range=(-1.0, 1.0),
+            direction=-1.0,
+        )
+        self.assertLess(fold.equilibria[-1].parameter, -1.0)
+
     def test_pitchfork_and_the_other_branch(self) -> None:
         """``p x - x^3`` branches at zero into ``x^2 = p``."""
 

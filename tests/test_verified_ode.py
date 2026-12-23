@@ -128,6 +128,7 @@ class ValidatedFlow(unittest.TestCase):
 
     def test_time_dependence_and_direction(self) -> None:
         """Forward and backward runs of ``y' = -2 t y``."""
+
         def field(t, y):
             return (-2 * t * y[0],)
 
@@ -151,6 +152,32 @@ class ValidatedFlow(unittest.TestCase):
         self.assertLessEqual(kept.state[0].lo, math.exp(-1.1))
         self.assertGreaterEqual(kept.state[0].hi, math.exp(-0.9 * 0.95))
         self.assertLess(kept.state[0].width, 0.7 * flow.state[0].width)
+
+    def test_interval_duration_longer_than_a_step(self) -> None:
+        """A step inside the wanted durations does not lose the earlier ones."""
+
+        def field(t, x):
+            return (x[1], admath.sin(t) - x[0] * x[0] * x[0])
+
+        plain = TaylorFlow(field, 2)
+        box = [(0.3, 0.301), (-0.2, -0.199)]
+        for low, high in ((0.05, 0.3), (0.0, 0.4), (2.0, 3.5), (-1.5, -0.2)):
+            span = Interval(low, high)
+            flow = verified_flow(field, box, span, start=0.5, derivative=True)
+            curved = verified_flow_map(field, box, span, start=0.5, degree=2)
+            seen = []
+            for k in range(26):
+                time = low + (high - low) * k / 25
+                run = plain.integrate([0.3, -0.199], time, start=0.5, derivative=True)
+                seen.append(run.final)
+                self.assertTrue(_contains(flow.state, run.final), (low, high, time))
+                self.assertTrue(_contains(curved.state, run.final), (low, high, time))
+                for box_row, row in zip(flow.derivative, run.derivative, strict=True):
+                    self.assertTrue(_contains(box_row, row), (low, high, time))
+                value = [m.evaluate([-1.0, 1.0]) for m in curved.models]
+                self.assertTrue(_contains(value, run.final), (low, high, time))
+            for side, values in zip(flow.state, zip(*seen, strict=True), strict=True):
+                self.assertLess(side.width, 1.1 * (max(values) - min(values)) + 0.1)
 
     def test_correlated_initial_states(self) -> None:
         """The image of a skew set is smaller than that of its box."""
@@ -321,9 +348,7 @@ class ExistenceProofs(unittest.TestCase):
 
     def test_lorenz_orbit(self) -> None:
         """The published orbit AB exists and is unstable."""
-        proof = verify_periodic_orbit(
-            _lorenz, LORENZ_AB_STATE, float(LORENZ_AB_PERIOD)
-        )
+        proof = verify_periodic_orbit(_lorenz, LORENZ_AB_STATE, float(LORENZ_AB_PERIOD))
         self.assertTrue(proof.period.contains(float(LORENZ_AB_PERIOD)))
         self.assertLess(proof.period.width, 1e-11)
         self.assertGreater(proof.multipliers[0].modulus.lo, 4.7)

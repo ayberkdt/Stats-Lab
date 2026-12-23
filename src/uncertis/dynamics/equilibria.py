@@ -205,9 +205,37 @@ class _Family:
         self.recurrence = TaylorRecurrence(self.program)
 
     @_equation("EQ-DYN-EQ-001")
-    def problem(
-        self, u: Sequence[float]
-    ) -> tuple[list[float], list[list[float]]]:
+    @_source("REF-KUZNETSOV-2004", where=None, relation="background")
+    def settled(
+        self,
+        guess: Sequence[float],
+        parameter: float,
+        tolerance: float = 1e-12,
+        max_iterations: int = 50,
+    ) -> list[float]:
+        """Return the equilibrium near a guess for one value of the parameter.
+
+        Raises:
+            ContinuationError: If Newton's method does not converge.
+
+        References:
+            [EQ-DYN-EQ-001], [REF-KUZNETSOV-2004].
+
+        """
+        n = self.dimension
+        x = [float(v) for v in guess]
+        for _ in range(max_iterations):
+            values, rows = self.problem([*x, parameter])
+            move = _eliminate([row[:n] for row in rows], values)
+            x = [a - d for a, d in zip(x, move, strict=True)]
+            if not all(map(math.isfinite, x)):
+                break
+            if max(map(abs, move)) <= tolerance * max(1.0, max(map(abs, x))):
+                return x
+        raise ContinuationError("Newton's method found no equilibrium")
+
+    @_equation("EQ-DYN-EQ-001")
+    def problem(self, u: Sequence[float]) -> tuple[list[float], list[list[float]]]:
         """Return the field and its derivatives in ``(x, p)``.
 
         References:
@@ -497,18 +525,36 @@ def find_equilibrium(
         [EQ-DYN-EQ-001], [REF-KUZNETSOV-2004].
 
     """
-    n = len(guess)
-    family = _Family(function, n)
-    x = [float(v) for v in guess]
-    for _ in range(max_iterations):
-        values, rows = family.problem([*x, parameter])
-        move = _eliminate([row[:n] for row in rows], values)
-        x = [a - d for a, d in zip(x, move, strict=True)]
-        if not all(map(math.isfinite, x)):
-            break
-        if max(map(abs, move)) <= tolerance * max(1.0, max(map(abs, x))):
-            return family.equilibrium([*x, parameter])
-    raise ContinuationError("Newton's method found no equilibrium")
+    family = _Family(function, len(guess))
+    state = family.settled(guess, parameter, tolerance, max_iterations)
+    return family.equilibrium([*state, parameter])
+
+
+@_equation("EQ-DYN-EQ-001")
+@_source("REF-KUZNETSOV-2004", where=None, relation="background")
+def _settled(family: _Family, state: list[float], parameter: float) -> list[float]:
+    """Return the equilibrium near a guess without a change of the parameter.
+
+    The first point of a curve is found in a plane across the curve. From a poor
+    guess this moves the parameter too, even out of the wanted range. A point that
+    is an equilibrium already is kept, because a branch point has no unique
+    solution. So is a guess from which Newton's method fails, as beside a fold.
+
+    References:
+        [EQ-DYN-EQ-001], [REF-KUZNETSOV-2004].
+
+    """
+    values, rows = family.problem([*state, parameter])
+    size = max(
+        math.fsum(abs(a) * max(abs(v), 1.0) for a, v in zip(row, state, strict=False))
+        for row in rows
+    )
+    if max(map(abs, values)) <= 1e-8 * size:
+        return state
+    try:
+        return family.settled(state, parameter)
+    except (ArithmeticError, ValueError):
+        return state
 
 
 @_equation("EQ-DYN-EQ-001")
@@ -565,9 +611,12 @@ def continue_equilibria(
         if isinstance(direction, int | float)
         else list(direction)
     )
+    start = [float(v) for v in state]
+    if isinstance(direction, int | float):
+        start = _settled(family, start, parameter)
     curve = trace_curve(
         family.problem,
-        [*state, parameter],
+        [*start, parameter],
         direction=toward,
         step=step,
         max_step=max_step,
