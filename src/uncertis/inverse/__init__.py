@@ -929,6 +929,12 @@ from uncertis.inverse.sampling.targets import (
     sample_pcn,
     simulation_based_calibration_linear_gaussian,
 )
+from uncertis.inverse.sampling.tensor_posterior import (
+    ProposalChain,
+    TensorPosterior,
+    WeightedSample,
+    tensor_posterior,
+)
 from uncertis.inverse.sampling.transport_maps import (
     DensityTransportFit,
     SampleTransportFit,
@@ -941,7 +947,11 @@ from uncertis.inverse.sampling.transport_maps import (
 )
 
 __all__ = [
+    "ProposalChain",
+    "TensorPosterior",
+    "WeightedSample",
     "inertia_from_theta",
+    "tensor_posterior",
     "theta_from_inertia",
     "inertia_entries",
     "principal_axes",

@@ -142,6 +142,10 @@ from uncertis.uq.modeling.model import (
     ProbabilisticModel,
 )
 from uncertis.uq.modeling.random_field import RandomFieldInput, karhunen_loeve_inputs
+from uncertis.uq.modeling.tensor_inputs import (
+    TensorCopula,
+    joint_input_from_density,
+)
 from uncertis.uq.modeling.vines import (
     PAIR_COPULA_FAMILIES,
     CVineCopula,
@@ -165,6 +169,7 @@ __all__ = [
     "OSCILLATOR_INPUT_NAMES",
     "OSCILLATOR_REFERENCE_PROBABILITY",
     "RASTRIGIN_REFERENCE_PROBABILITY",
+    "TensorCopula",
     "flood_cost",
     "flood_model",
     "flood_overflow",
@@ -172,6 +177,7 @@ __all__ = [
     "four_branch_model",
     "ishigami",
     "ishigami_model",
+    "joint_input_from_density",
     "oscillator",
     "oscillator_model",
     "rastrigin",

@@ -20,6 +20,7 @@ Main entry points:
         with time.
     ``TangentSpace``, ``minimize_on_trains``: directions and minima with fixed ranks.
     ``adjoint_solution``, ``core_gradients``: derivatives.
+    ``approximate_density``, ``TensorDensity``: probability densities.
     ``QuanticsGrid``: very fine grids in binary digits.
     ``tucker_decomposition``, ``canonical_decomposition``,
         ``hierarchical_decomposition``: other forms for tables that are known
@@ -58,6 +59,16 @@ from uncertis.numerics.tensor.decompositions import (
     train_decomposition,
     tucker_decomposition,
 )
+from uncertis.numerics.tensor.densities import TensorDensity
+from uncertis.numerics.tensor.density_fitting import (
+    DensityApproximation,
+    LayeredDensity,
+    LayeredMargin,
+    MarginalLaw,
+    ProductLaw,
+    SampledDensity,
+    approximate_density,
+)
 from uncertis.numerics.tensor.derivatives import (
     AdjointSolution,
     Perturbation,
@@ -83,6 +94,7 @@ from uncertis.numerics.tensor.hierarchical import (
 )
 from uncertis.numerics.tensor.krylov import tensor_conjugate_gradient, tensor_gmres
 from uncertis.numerics.tensor.matrix import TensorMatrix, TensorMatrixOperator
+from uncertis.numerics.tensor.piecewise import PiecewiseGrid, PiecewiseLaw
 from uncertis.numerics.tensor.quantics import (
     QuanticsGrid,
     interpolate_on_grid,
@@ -118,16 +130,25 @@ __all__ = [
     "CertifiedError",
     "CompletedTrain",
     "CrossResult",
+    "DensityApproximation",
     "ExponentialSum",
     "FunctionTrain",
     "HierarchicalForm",
     "IndefiniteError",
+    "LayeredDensity",
+    "LayeredMargin",
+    "MarginalLaw",
     "Perturbation",
+    "PiecewiseGrid",
+    "PiecewiseLaw",
+    "ProductLaw",
     "QuanticsGrid",
+    "SampledDensity",
     "SeparableInverse",
     "SeparableSolution",
     "TangentSpace",
     "TangentVector",
+    "TensorDensity",
     "TensorMatrix",
     "TensorMatrixOperator",
     "TensorRankWarning",
@@ -139,6 +160,7 @@ __all__ = [
     "TruncationDerivative",
     "TuckerForm",
     "adjoint_solution",
+    "approximate_density",
     "canonical_decomposition",
     "certify_distance",
     "certify_kronecker_solution",

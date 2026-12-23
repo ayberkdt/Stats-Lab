@@ -930,6 +930,17 @@ class NumPyKernels:
         """
         self._np = importlib.import_module("numpy")
 
+    @property
+    @_source("REF-GOLUB-VANLOAN-2013", where=None, relation="background")
+    def module(self) -> Any:
+        """Return the NumPy module.
+
+        References:
+            [REF-GOLUB-VANLOAN-2013]. No numbered equation is evaluated.
+
+        """
+        return self._np
+
     @_source("REF-GOLUB-VANLOAN-2013", where=None, relation="background")
     def matrix(self, numbers: Iterable[float], rows: int) -> Block:
         """Return a matrix from its numbers, row after row.

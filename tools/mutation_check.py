@@ -14475,6 +14475,84 @@ DEFAULT_MUTANTS: tuple[Mutant, ...] = (
         meaning="the curvature of the surface is missing in the Hessian",
     ),
     Mutant(
+        name="tensor_density_ignores_its_floor",
+        path="uncertis/numerics/tensor/densities.py",
+        old="            found.floor = self.floor / whole\n",
+        new="            found.floor = self.floor\n",
+        tests=("test_tensor_densities.ExactOperationTests",),
+        origin="negative control of ADR-0632",
+        meaning="a conditional density keeps the constant part of the joint one",
+    ),
+    Mutant(
+        name="tensor_density_margin_without_weights",
+        path="uncertis/numerics/tensor/densities.py",
+        old=(
+            "        roots = [r for w in self.grids[k].weights for r in [math.sqrt(w)] "
+            "* width]\n"
+        ),
+        new="        roots = [r for w in self.grids[k].weights for r in [w] * width]\n",
+        tests=("test_tensor_densities.ExactOperationTests",),
+        origin="negative control of ADR-0632",
+        meaning="the sum over a variable uses wrong weights",
+    ),
+    Mutant(
+        name="tensor_density_distance_is_optimistic",
+        path="uncertis/numerics/tensor/density_fitting.py",
+        old="        distance=math.sqrt(spread / mean),\n",
+        new="        distance=spread / mean,\n",
+        tests=(
+            "test_tensor_densities.ApproximationTests",
+            "test_tensor_densities.PosteriorTests",
+        ),
+        origin="negative control of ADR-0632",
+        meaning="the square of the distance is reported",
+    ),
+    Mutant(
+        name="tensor_density_forgets_given_peaks",
+        path="uncertis/numerics/tensor/density_fitting.py",
+        old="                starts=starts,\n                batch=values,\n",
+        new="                batch=values,\n",
+        tests=("test_tensor_densities.ApproximationTests",),
+        origin="negative control of ADR-0632",
+        meaning="known peaks are not given to the interpolation",
+    ),
+    Mutant(
+        name="tensor_copula_without_margins",
+        path="uncertis/uq/modeling/tensor_inputs.py",
+        old="        return self.joint.log_density(x) - own\n",
+        new="        return self.joint.log_density(x)\n",
+        tests=("test_tensor_densities.JointInputTests",),
+        origin="negative control of ADR-0632",
+        meaning="the copula density contains the margins",
+    ),
+    Mutant(
+        name="tensor_chain_accepts_everything",
+        path="uncertis/inverse/sampling/tensor_posterior.py",
+        old=(
+            "            if weight >= present or rng.random() < math.exp(weight - "
+            "present):\n"
+        ),
+        new="            if True:\n",
+        tests=("test_tensor_densities.PosteriorTests",),
+        origin="negative control of ADR-0632",
+        meaning="the chain does not correct the approximation",
+    ),
+    Mutant(
+        name="tensor_weights_without_the_density",
+        path="uncertis/inverse/sampling/tensor_posterior.py",
+        old=(
+            "            self._log_target(x) - v for x, v in zip(points, logs, "
+            "strict=True)\n"
+        ),
+        new=(
+            "            self._log_target(x) + 0.0 * v for x, v in zip(points, logs, "
+            "strict=True)\n"
+        ),
+        tests=("test_tensor_densities.PosteriorTests",),
+        origin="negative control of ADR-0632",
+        meaning="the weights ignore the density of the samples",
+    ),
+    Mutant(
         name="tensor_total_index_is_closed",
         path="uncertis/numerics/tensor/functions.py",
         old="        return 1.0 - (self.closed_index(others) if others else 0.0)\n",

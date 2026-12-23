@@ -234,3 +234,48 @@ formula of EQ-TEN-DIFF-004. For a pair `(i, j)` the numbers `a = u_j'E v_i` and
 `b = u_i'E v_j` are mapped by the matrix
 `[[s_i^2, s_i s_j], [s_i s_j, s_i^2]] / (s_i^2 - s_j^2)`, whose larger eigenvalue is
 `s_i / (s_i - s_j)`. The largest one over all pairs is `s_r / (s_r - s_(r+1))`.
+
+## 16. Margins without quadrature
+
+Let `g(x) = G_1(x_1) ... G_d(x_d)` with cores that are polynomials on the parts of the
+intervals, and `H_k[i] = w_i^(1/2) G_k(x_(k,i))` the values at the Gauss points with the
+roots of the weights. If the rows of `H_d`, written as one matrix with the indices
+`(point, right)` as columns, are orthonormal, then
+`integral G_d(x) G_d(x)' dx = sum_i H_d[i] H_d[i]' = 1`, exactly, because the products of
+two polynomials of the degree `q - 1` are integrated exactly by `q` Gauss points. So
+`integral g^2 dx_d = |G_1 ... G_(d-1)|^2`, and by induction the integral over all
+variables behind `k` is `|G_1(x_1) ... G_k(x_k)|^2`, a sum of `r_k` squares.
+
+For a variable `k` in the middle the integral over `x_k` is
+`sum_i |v H_k[i] M|^2` with the vector `v` of the variables in front and the product `M`
+of those behind. The sum over `i` stays a sum of squares; it becomes a second part of the
+index of the next core. A set of matrices `A_s` can be replaced by
+`B_t = sum_s Q_ts A_s` with an orthogonal `Q` without a change of `sum_s |v A_s M|^2`.
+This is how the set is kept small: at most as many matrices as they have entries.
+
+## 17. What the distance bounds
+
+Let `f` and `h` be roots of two densities with the norm one in the mean square and
+`B = <f, h>`. For an event `A`:
+`|integral_A (f^2 - h^2)| = |integral_A (f - h)(f + h)|`. The total variation distance is
+`(1/2) integral |f - h| (f + h) <= (1/2) |f - h| |f + h|
+= (1/2) (2 - 2 B)^(1/2) (2 + 2 B)^(1/2) = (1 - B^2)^(1/2)`.
+
+`1 - B^2` is the square of the sine of the angle between `f` and `h`, so it is at most
+`|c f - h|^2` for every number `c`. An error of the root in the mean square therefore
+bounds the error of every probability, and the error of every mean value of a bounded
+function `a` by `(sup a - inf a) (1 - B^2)^(1/2)`. The same is not true for the error of
+the density itself in the mean square: on a box of the volume `V` it only gives
+`integral |p - t| <= V^(1/2) |p - t|`, and `V` grows exponentially with the number of
+variables. For a table on a grid the norm says nothing about places between the points.
+
+With samples `x_i` of `h^2` and `w = t / h^2` for an unnormalized target `t = Z f^2`:
+`E w = Z`, `E w^(1/2) = Z^(1/2) B`. So `1 - (E w^(1/2))^2 / E w = 1 - B^2`, and the left
+side is the variance of `w^(1/2)` divided by the mean of `w`.
+
+## 18. A bounded copula density has no tail dependence
+
+`P(U_1 <= q, U_2 <= q) = integral over [0, q]^2 of c <= q^2 sup c`, so
+`P(U_2 <= q | U_1 <= q) <= q sup c -> 0`. With a constant part `e > 0` the margins of
+EQ-TEN-PDF-003 are at least `e` relative to the uniform law, and the joint density is a
+bounded polynomial on every part, so `sup c < infinity`.

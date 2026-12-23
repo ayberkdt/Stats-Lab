@@ -45735,3 +45735,75 @@ For `X = sum_i s_i u_i v_i'` and the approximation `X_r` with the leading `r` te
 - Meaning: at `s_r = s_(r+1)` the best approximation is not unique and has no derivative. The derivative is at most `s_r / (s_r - s_(r+1))` times as long as `E`. If nothing is dropped it is the projection of EQ-TEN-MAN-003.
 - Code: `numerics.tensor.truncation_derivative`, `numerics.tensor.TruncationDerivative`.
 - Source: first-order perturbation of the projector on singular vectors; derivation in `docs/research/tensor-mathematics/derivations.md`, section 15. Checked against differences with extrapolation.
+
+### EQ-TEN-PDF-001 — Polynomials on the parts of an interval
+
+An interval is cut into parts, and every part has `q` Gauss points. A function is given by its values at the points; on a part it is `sum_j f(x_j) l_j(x)` with the Lagrange polynomials `l_j` of the points of this part. Weights: the Gauss weights times the share of the part.
+
+- Domain: a bounded interval; no continuity between parts.
+- Meaning: products of two such functions have the degree `2 q - 2` and are integrated exactly by the same points.
+- Code: `numerics.tensor.PiecewiseGrid`.
+- Source: Gauss quadrature, EQ-QUAD-GAUSS-001. Checked against closed forms.
+
+### EQ-TEN-PDF-002 — A law with a polynomial density on every part
+
+On a part the density is given by `2 q - 1` values, turned into Legendre coefficients `c_n = (2 n + 1) sum_i w_i f(t_i) P_n(t_i)`. Then `(1/2) integral_-1^x f = (1/2) (c_0 (x + 1) + sum_(n >= 1) c_n (P_(n+1)(x) - P_(n-1)(x)) / (2 n + 1))`. A quantile: the part from the sums of the masses, then Newton steps inside of a bracket. Moments: a Gauss rule with enough points.
+
+- Domain: a density that is not negative.
+- Meaning: distribution function, quantiles and moments without a further approximation.
+- Code: `numerics.tensor.PiecewiseLaw`, `numerics.tensor.LayeredMargin`.
+- Source: `(2 n + 1) P_n = P'_(n+1) - P'_(n-1)`. Checked against closed forms.
+
+### EQ-TEN-PDF-003 — The square of a function train as a density
+
+`p(x) = ((1 - e) g(x)^2 / m + e) / V` on a box with the volume `V`; `g` is a function train on the points of EQ-TEN-PDF-001 and `m` the mean of `g^2` over the box. With the roots of the weights multiplied into the cores and orthonormal rows of all cores but the first one, `m` is the squared norm of the first core. Several squares can be summed: `sum_s g_s(x)^2`, with `s` as a further part of the indices.
+
+- Domain: `0 <= e < 1`.
+- Meaning: `p` is not negative and has the integral one, whatever errors `g` has. The part `e` bounds the ratio of any bounded density and `p`.
+- Code: `numerics.tensor.TensorDensity`.
+- Source: [REF-CUI-DOLGOV-2022]. The train on parts with Gauss points is a decision of ADR-0632.
+
+### EQ-TEN-PDF-004 — Margins, conditional laws and samples
+
+With orthonormal rows behind the variable `k` the margin of the first `k` variables is `(1 - e) |G_1(x_1) ... G_k(x_k)|^2 + e`, relative to the uniform law. So the conditional density of `x_k` given the variables before it is a sum of squares of polynomials, and `u_k = F(x_k | x_1, ..., x_(k-1))` maps the box to the unit cube; the inverse map turns uniform numbers into samples. Variables in the middle are summed after squaring, `sum_i w_i |v G_k[i] ...|^2`, which adds a summed index to the next core. Given values turn cores into matrices, and the constant part becomes `e / ((1 - e) m_c + e)` with the mean `m_c` of the remaining square. Layers: `p(x) = p_1(x) p_2(u(x))` with the map `u` of the density `p_1` and a density `p_2` on the unit cube.
+
+- Domain: any order of the variables; the map depends on it.
+- Meaning: margins of all subsets, conditional densities and independent samples, exact for the given `p`.
+- Code: `numerics.tensor.TensorDensity.margin`, `.marginal`, `.conditioned`, `.from_unit`, `.to_unit`, `.mapped`, `numerics.tensor.LayeredDensity`, `numerics.tensor.ProductLaw`, `uq.modeling.TensorCopula`, `uq.modeling.joint_input_from_density`.
+- Source: [REF-DOLGOV-ETAL-2020], [REF-CUI-DOLGOV-2022], [REF-ROSENBLATT-1952]. Checked against quadrature.
+
+### EQ-TEN-PDF-005 — The distance of two densities from importance weights
+
+For a target `t` with the integral `Z` and samples `x_i` of `p` let `w_i = t(x_i) / p(x_i)`. Then `mean w -> Z` and `mean w^(1/2) / Z^(1/2) -> B = integral (t p / Z)^(1/2)`, and for every event `A`: `|P_t(A) - P_p(A)| <= (1 - B^2)^(1/2)`. Reported is `(1 - (mean w^(1/2))^2 / mean w)^(1/2)`, computed from the variance of `w^(1/2)`.
+
+- Domain: `p > 0` where `t > 0`.
+- Meaning: an estimate of a bound for the error of every probability. It rests on samples of `p`; what `p` has missed is not seen. A norm of the error of a table would not give such a bound.
+- Code: `numerics.tensor.approximate_density`, `numerics.tensor.DensityApproximation`.
+- Source: the inequality between total variation and the overlap of roots; derivation in `docs/research/tensor-mathematics/derivations.md`, section 17.
+
+### EQ-TEN-PDF-006 — Moments and entropy of a tensor density
+
+`E (X_i - c_i)(X_j - c_j) = (1 - e) trace(S) + e (a_i - c_i)(a_j - c_j)` for `i < j` with the middle `a` of the box and `S` from the sums `S <- sum_i w_i h(x_i) G[i]' S G[i]`, where `h` is `x - c` for the two variables and one for the others. Entropy: the mean of `-log p` over samples. Kendall's tau: `4 E F(X, Y) - 1` with the two-dimensional margin.
+
+- Domain: as for EQ-TEN-PDF-003.
+- Meaning: the covariance is exact for `p`; the entropy is an estimate with a standard error.
+- Code: `numerics.tensor.TensorDensity.covariance`, `.entropy`, `uq.modeling.TensorCopula.kendall_tau`.
+- Source: the definitions. Checked against quadrature and normal laws.
+
+### EQ-INV-TEN-001 — Layers from the prior to the posterior
+
+Densities `prior(x) L(x)^(b_l)` with `0 < b_1 < ... < b_m = 1`. Layer `l` approximates `prior L^(b_l) / p_(l-1)` on the unit cube of the uniform numbers of `p_(l-1)`, `p_0 = prior`. The next power is the largest one for which the weights `L^(b - b_(l-1))` leave a fifth of the samples effective. New data: one more layer with the last approximation as the first one.
+
+- Domain: continuous parameters; a likelihood that can be evaluated often.
+- Meaning: every layer approximates a moderate function, also for a narrow posterior. The range of the parameters is not cut.
+- Code: `inverse.tensor_posterior`, `inverse.TensorPosterior`.
+- Source: [REF-CUI-DOLGOV-2022] for the layers; the choice of the powers is a decision of ADR-0632.
+
+### EQ-INV-TEN-002 — Exact posterior from an approximate one
+
+With `w(x) = prior(x) L(x) / p(x)`: `Z = E_p w`; `E_post f = E_p (w f) / E_p w`. A chain with proposals from `p` accepts `y` in the state `x` with the probability `min(1, w(y) / w(x))`.
+
+- Domain: `p > 0` where the posterior is positive.
+- Meaning: consistent estimates for the exact posterior, whatever errors the approximation has; the errors decide about the effective number of samples.
+- Code: `inverse.WeightedSample`, `inverse.ProposalChain`.
+- Source: [REF-DOLGOV-ETAL-2020]; smoothing of the largest weights as in EQ-INF-PSIS-001.

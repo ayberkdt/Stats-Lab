@@ -10908,3 +10908,16 @@ Michael Steinlechner. "Riemannian Optimization for High-Dimensional Tensor Compl
 Bart Vandereycken. "Low-Rank Matrix Completion by Riemannian Optimization." *SIAM
 Journal on Optimization* 23(2), 1214-1236, 2013. DOI:
 [10.1137/110845768](https://doi.org/10.1137/110845768).
+
+## REF-CUI-DOLGOV-2022
+
+Tiangang Cui and Sergey Dolgov. "Deep Composition of Tensor-Trains Using Squared Inverse
+Rosenblatt Transports." *Foundations of Computational Mathematics* 22(6), 1863-1922,
+2022. DOI: [10.1007/s10208-021-09537-5](https://doi.org/10.1007/s10208-021-09537-5).
+
+## REF-DOLGOV-ETAL-2020
+
+Sergey Dolgov, Karim Anaya-Izquierdo, Colin Fox, and Robert Scheichl. "Approximation and
+sampling of multivariate probability distributions in the tensor train decomposition."
+*Statistics and Computing* 30(3), 603-625, 2020. DOI:
+[10.1007/s11222-019-09910-z](https://doi.org/10.1007/s11222-019-09910-z).

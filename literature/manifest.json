@@ -5443,6 +5443,21 @@
       "title": "The Exact and Asymptotic Distributions of Cramer-von Mises Statistics",
       "year": 1996
     },
+    "REF-CUI-DOLGOV-2022": {
+      "authors": "Tiangang Cui and Sergey Dolgov",
+      "bibliographic_check": {
+        "checked_at": "2026-12-23",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 10912,
+      "identifiers": {
+        "doi": "10.1007/s10208-021-09537-5"
+      },
+      "kind": "article",
+      "title": "Deep Composition of Tensor-Trains Using Squared Inverse Rosenblatt Transports",
+      "year": 2022
+    },
     "REF-CUI-LAW-MARZOUK-2016": {
       "authors": "Tiangang Cui, Kody J. H. Law, and Youssef M. Marzouk",
       "bibliographic_check": {
@@ -6485,6 +6500,21 @@
       "kind": "article",
       "title": "A Tensor Decomposition Algorithm for Large ODEs with Conservation Laws",
       "year": 2019
+    },
+    "REF-DOLGOV-ETAL-2020": {
+      "authors": "Sergey Dolgov, Karim Anaya-Izquierdo, Colin Fox, and Robert Scheichl",
+      "bibliographic_check": {
+        "checked_at": "2026-12-23",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 10918,
+      "identifiers": {
+        "doi": "10.1007/s11222-019-09910-z"
+      },
+      "kind": "article",
+      "title": "Approximation and sampling of multivariate probability distributions in the tensor train decomposition",
+      "year": 2020
     },
     "REF-DOLGOV-SAVOSTYANOV-2014": {
       "authors": "Sergey V. Dolgov and Dmitry V. Savostyanov",
