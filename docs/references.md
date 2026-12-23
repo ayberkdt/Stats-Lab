@@ -10619,3 +10619,46 @@ Kazuhide Okamoto, Maxim Goldshtein, and Panagiotis Tsiotras. "Optimal Covariance
 for Stochastic Systems Under Chance Constraints." *IEEE Control Systems Letters* 2(2),
 266-271, 2018. DOI:
 [10.1109/LCSYS.2018.2826038](https://doi.org/10.1109/LCSYS.2018.2826038).
+
+## REF-BALLESTER-RIPOLL-ETAL-2019
+
+Rafael Ballester-Ripoll, Enrique G. Paredes, and Renato Pajarola. "Sobol tensor trains
+for global sensitivity analysis." *Reliability Engineering and System Safety* 183,
+311-322, 2019. DOI:
+[10.1016/j.ress.2018.11.007](https://doi.org/10.1016/j.ress.2018.11.007).
+
+## REF-DELATHAUWER-ETAL-2000
+
+Lieven De Lathauwer, Bart De Moor, and Joos Vandewalle. "A Multilinear Singular Value
+Decomposition." *SIAM Journal on Matrix Analysis and Applications* 21(4), 1253-1278,
+2000. DOI: [10.1137/S0895479896305696](https://doi.org/10.1137/S0895479896305696).
+
+## REF-DOLGOV-SAVOSTYANOV-2014
+
+Sergey V. Dolgov and Dmitry V. Savostyanov. "Alternating Minimal Energy Methods for
+Linear Systems in Higher Dimensions." *SIAM Journal on Scientific Computing* 36(5),
+A2248-A2271, 2014. DOI: [10.1137/140953289](https://doi.org/10.1137/140953289).
+
+## REF-GOREINOV-ETAL-2010
+
+S. A. Goreinov, I. V. Oseledets, D. V. Savostyanov, E. E. Tyrtyshnikov, and N. L.
+Zamarashkin. "How to Find a Good Submatrix." *Matrix Methods: Theory, Algorithms and
+Applications*, World Scientific, 247-256, 2010. DOI:
+[10.1142/9789812836021_0015](https://doi.org/10.1142/9789812836021_0015).
+
+## REF-KOLDA-BADER-2009
+
+Tamara G. Kolda and Brett W. Bader. "Tensor Decompositions and Applications." *SIAM
+Review* 51(3), 455-500, 2009. DOI:
+[10.1137/07070111X](https://doi.org/10.1137/07070111X).
+
+## REF-OSELEDETS-2011
+
+I. V. Oseledets. "Tensor-Train Decomposition." *SIAM Journal on Scientific Computing*
+33(5), 2295-2317, 2011. DOI: [10.1137/090752286](https://doi.org/10.1137/090752286).
+
+## REF-OSELEDETS-TYRTYSHNIKOV-2010
+
+Ivan Oseledets and Eugene Tyrtyshnikov. "TT-cross approximation for multidimensional
+arrays." *Linear Algebra and its Applications* 432(1), 70-88, 2010. DOI:
+[10.1016/j.laa.2009.07.024](https://doi.org/10.1016/j.laa.2009.07.024).

@@ -45132,3 +45132,81 @@ Rates along axis `i`: `s_i^2/(2 h^2) +- b_i/(2 h)` if `|b_i| h <= s_i^2`, else `
 - Meaning: the old solution stays feasible for the new parts, so the cost does not rise.
 - Code: `dynamics.control.steer_distribution`.
 - Source: [REF-BLACKMORE-ONO-WILLIAMS-2011]; the weights are a decision of ADR-0622.
+
+## Applied mathematics: tensor methods (ADR-0624)
+
+The methods of this section are standard. The sources are the usual references
+and were not consulted for these records; the formulas follow in a few lines from
+the statement, and every routine is checked against full tables or closed forms.
+
+### EQ-QUAD-GAUSS-001 — Gauss rules for mean values
+
+`E f(X) = sum_k w_k f(x_k)` for polynomials up to the degree `2 n - 1`, with the zeros `x_k` of the orthonormal polynomial `h_n` of the law of `X` and `w_k = 1 / sum_(j < n) h_j(x_k)^2`. Uniform law: Legendre polynomials; standard normal law: Hermite polynomials. The zeros of `h_n` lie between those of `h_(n-1)`, which gives a bracket for every one.
+
+- Domain: `n <= 100`.
+- Meaning: the most accurate rule with `n` nodes. The weights add to one.
+- Code: `numerics.uniform_gauss_rule`, `numerics.normal_gauss_rule`.
+- Source: the classical theory of orthogonal polynomials; [REF-GOLUB-VANLOAN-2013] for the connection with eigenvalues. Checked by the moments of both laws.
+
+### EQ-TEN-TT-001 — Tensor train
+
+`T[i_1, ..., i_d] = G_1[i_1] G_2[i_2] ... G_d[i_d]` with matrices `G_k[i]` of size `r_(k-1) x r_k`, `r_0 = r_d = 1`. Sum: matrices in blocks on the diagonal, ranks added. Product by entries: Kronecker products, ranks multiplied. Contraction with vectors: the product of `sum_i v_k[i] G_k[i]`. Scalar product: `S_k = sum_i w_k[i] G_k[i]'S_(k-1) H_k[i]`.
+
+- Domain: any table; `r_k` is at least the rank of the table as a matrix with the first `k` indices as rows.
+- Meaning: `sum_k n_k r_(k-1) r_k` numbers describe `prod_k n_k` entries.
+- Code: `numerics.tensor.TensorTrain`.
+- Source: [REF-OSELEDETS-2011].
+
+### EQ-TEN-TT-002 — Decomposition and truncation with a bounded error
+
+From the left each unfolding is split by a singular value decomposition; values with a joint norm of at most `e |T| / sqrt(d - 1)` are dropped. For a given train the cores are first made orthonormal from the right, so that the singular values are those of the whole table.
+
+- Domain: `e >= 0`.
+- Meaning: the result `S` satisfies `|T - S| <= e |T|` in the Frobenius norm, and `r_k` is at most the rank that the unfolding after `k` indices needs for the error `e |T| / sqrt(d - 1)`.
+- Code: `numerics.tensor.TensorTrain.from_array`, `numerics.tensor.TensorTrain.round`.
+- Source: [REF-OSELEDETS-2011].
+
+### EQ-TEN-CROSS-001 — Interpolation on crosses
+
+With sets `I_k` of values of the first `k` indices and `J_k` of the others, `|I_k| = |J_k| = r_k`: `T ~ prod_k T(I_(k-1), i_k, J_k) T(I_k, J_k)^(-1)`. The sets are improved for neighbouring pairs: the matrix `T(I_(k-1) i_k, i_(k+1) J_(k+1))` is eliminated with rook pivots, entries that are largest in their row and column of the remainder, until the pivots fall below the tolerance; the rows and columns of the pivots are the new sets. After the sets have settled the train is tested at random entries. Entries with a large error start further searches in their rows and columns.
+
+- Domain: a deterministic table; `T(I_k, J_k)` regular, which the pivots ensure.
+- Meaning: about `d n r^2` entries determine the train. The test at random entries is independent of the construction, but it can miss rare features.
+- Code: `numerics.tensor.interpolate_tensor`, `numerics.tensor.CrossResult`.
+- Source: [REF-OSELEDETS-TYRTYSHNIKOV-2010], [REF-GOREINOV-ETAL-2010], [REF-DOLGOV-SAVOSTYANOV-2014]; the restart from missed entries is a decision of ADR-0624.
+
+### EQ-TEN-FUN-001 — A function as a train over Gauss points
+
+`f(x) ~ prod_k sum_i l_(k,i)(x_k) G_k[i]` with the Lagrange polynomials `l_(k,i)` of the nodes of variable `k`, evaluated by the barycentric formula.
+
+- Domain: a function that polynomials in each variable approximate well.
+- Meaning: an approximation whose cost grows linearly with the number of variables for fixed ranks.
+- Code: `numerics.tensor.fit_function_train`, `numerics.tensor.FunctionTrain`, `uq.surrogates.fit_tensor_train`.
+- Source: [REF-OSELEDETS-TYRTYSHNIKOV-2010].
+
+### EQ-TEN-FUN-002 — Variance and Sobol indices from a train
+
+`E f = prod_k sum_i w_k[i] G_k[i]`. For a group `u` the function `E[f | x_u]` is the train in which the cores outside of `u` are averaged; its variance is a scalar product of trains with the weights. Closed index `C_u = Var E[f | x_u] / Var f`, total index `1 - C_(not u)`, interaction index `S_u = sum_(v in u) (-1)^(|u| - |v|) C_v`.
+
+- Domain: independent variables; exact for the interpolant.
+- Meaning: the sensitivity of every group of variables without sampling.
+- Code: `numerics.tensor.FunctionTrain`, `uq.surrogates.TensorTrainSurrogate`.
+- Source: [REF-BALLESTER-RIPOLL-ETAL-2019]. Checked with the function of Ishigami and Homma.
+
+### EQ-TEN-TUCKER-001 — Tucker form by successive truncation
+
+`T = C x_1 U_1 ... x_d U_d` with orthonormal columns in `U_k`. For `k = 1, ..., d` the unfolding of the current small table along index `k` is replaced by its leading singular vectors and the product of the others.
+
+- Domain: any table.
+- Meaning: the squared error is the sum of the squared singular values dropped in all steps, at most `d` times that of the best form with the same lengths.
+- Code: `numerics.tensor.tucker_decomposition`.
+- Source: [REF-DELATHAUWER-ETAL-2000].
+
+### EQ-TEN-CP-001 — Canonical form by alternating least squares
+
+`T[i_1, ..., i_d] ~ sum_c w_c a_(1,c)[i_1] ... a_(d,c)[i_d]`. For fixed other factors the factor of index `k` solves a linear least-squares problem with the matrix `H = *_(j != k) A_j'A_j` (product by entries), `A_k = T_(k) K H^+`, with the products `K` of the columns of the other factors.
+
+- Domain: a local method; several starts.
+- Meaning: the terms are unique up to order and scale under a condition on the independence of the columns. A sum of the `w_c` much larger than the size of the table shows terms that cancel.
+- Code: `numerics.tensor.canonical_decomposition`.
+- Source: [REF-KOLDA-BADER-2009].

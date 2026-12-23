@@ -80,6 +80,7 @@ PACKAGE_GUIDES: dict[str, str] = {
     "numerics.linalg": "prerequisites/linear-algebra.md",
     "numerics.optimize": "prerequisites/optimization.md",
     "numerics.optimize.polynomial": "foundations/certified-optimization.md",
+    "numerics.tensor": "foundations/tensor-trains.md",
     "numerics.transforms": "prerequisites/fourier-transforms.md",
     "numerics.verified": "foundations/verified-numerics.md",
     "stats.causal": "foundations/causal-inference.md",

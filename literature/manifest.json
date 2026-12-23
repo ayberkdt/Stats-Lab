@@ -1383,6 +1383,21 @@
       "title": "Residual Life Time at Great Age",
       "year": 1974
     },
+    "REF-BALLESTER-RIPOLL-ETAL-2019": {
+      "authors": "Rafael Ballester-Ripoll, Enrique G. Paredes, and Renato Pajarola",
+      "bibliographic_check": {
+        "checked_at": "2026-12-23",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 10623,
+      "identifiers": {
+        "doi": "10.1016/j.ress.2018.11.007"
+      },
+      "kind": "article",
+      "title": "Sobol tensor trains for global sensitivity analysis",
+      "year": 2019
+    },
     "REF-BAR-SHALOM-LI-KIRUBARAJAN-2001": {
       "authors": "Yaakov Bar-Shalom, X. Rong Li, and Thiagalingam Kirubarajan",
       "bibliographic_check": {
@@ -5882,6 +5897,21 @@
       "title": "A Floating-Point Technique for Extending the Available Precision",
       "year": 1971
     },
+    "REF-DELATHAUWER-ETAL-2000": {
+      "authors": "Lieven De Lathauwer, Bart De Moor, and Joos Vandewalle",
+      "bibliographic_check": {
+        "checked_at": "2026-12-23",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 10630,
+      "identifiers": {
+        "doi": "10.1137/S0895479896305696"
+      },
+      "kind": "article",
+      "title": "A Multilinear Singular Value Decomposition",
+      "year": 2000
+    },
     "REF-DELIGNETTE-MULLER-DUTANG-2015": {
       "authors": "Marie Laure Delignette-Muller and Christophe Dutang. fitdistrplus: an R package for fitting distributions",
       "bibliographic_check": {
@@ -6320,6 +6350,21 @@
       "sha256": "e142fd143bb235aa067eb2a56f4ade86209f38ccbda221cb9efc23c03a540b1c",
       "title": "Benchmarking Optimization Software with Performance Profiles",
       "year": 2002
+    },
+    "REF-DOLGOV-SAVOSTYANOV-2014": {
+      "authors": "Sergey V. Dolgov and Dmitry V. Savostyanov",
+      "bibliographic_check": {
+        "checked_at": "2026-12-23",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 10636,
+      "identifiers": {
+        "doi": "10.1137/140953289"
+      },
+      "kind": "article",
+      "title": "Alternating Minimal Energy Methods for Linear Systems in Higher Dimensions",
+      "year": 2014
     },
     "REF-DOUCET-GODSILL-ANDRIEU-2000": {
       "authors": "Arnaud Doucet, Simon Godsill, and Christophe Andrieu",
@@ -8869,6 +8914,21 @@
       "open_access": "closed",
       "title": "Novel Approach to Nonlinear/Non-Gaussian Bayesian State Estimation",
       "year": 1993
+    },
+    "REF-GOREINOV-ETAL-2010": {
+      "authors": "S. A. Goreinov, I. V. Oseledets, D. V. Savostyanov, E. E. Tyrtyshnikov, and N. L. Zamarashkin",
+      "bibliographic_check": {
+        "checked_at": "2026-12-23",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 10642,
+      "identifiers": {
+        "doi": "10.1142/9789812836021_0015"
+      },
+      "kind": "article",
+      "title": "How to Find a Good Submatrix",
+      "year": 2010
     },
     "REF-GORHAM-MACKEY-2017": {
       "authors": "Jackson Gorham and Lester Mackey",
@@ -13210,6 +13270,21 @@
       "open_access": "closed",
       "title": "Regression Quantiles",
       "year": 1978
+    },
+    "REF-KOLDA-BADER-2009": {
+      "authors": "Tamara G. Kolda and Brett W. Bader",
+      "bibliographic_check": {
+        "checked_at": "2026-12-23",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 10649,
+      "identifiers": {
+        "doi": "10.1137/07070111X"
+      },
+      "kind": "article",
+      "title": "Tensor Decompositions and Applications",
+      "year": 2009
     },
     "REF-KOLDA-LEWIS-TORCZON-2003": {
       "authors": "Tamara G. Kolda, Robert Michael Lewis, and Virginia Torczon",
@@ -18116,6 +18191,36 @@
       "open_access": "closed",
       "title": "Statistical calibration: A review",
       "year": 1991
+    },
+    "REF-OSELEDETS-2011": {
+      "authors": "I. V. Oseledets",
+      "bibliographic_check": {
+        "checked_at": "2026-12-23",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 10655,
+      "identifiers": {
+        "doi": "10.1137/090752286"
+      },
+      "kind": "article",
+      "title": "Tensor-Train Decomposition",
+      "year": 2011
+    },
+    "REF-OSELEDETS-TYRTYSHNIKOV-2010": {
+      "authors": "Ivan Oseledets and Eugene Tyrtyshnikov",
+      "bibliographic_check": {
+        "checked_at": "2026-12-23",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 10660,
+      "identifiers": {
+        "doi": "10.1016/j.laa.2009.07.024"
+      },
+      "kind": "article",
+      "title": "TT-cross approximation for multidimensional arrays",
+      "year": 2010
     },
     "REF-OWEN-1995": {
       "authors": "Art B. Owen",

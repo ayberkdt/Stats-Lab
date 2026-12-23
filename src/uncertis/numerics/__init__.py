@@ -397,6 +397,7 @@ from uncertis.numerics.quadrature.composite import (
     composite_trapezoid,
 )
 from uncertis.numerics.quadrature.double_exponential import DEQuadrature, tanh_sinh
+from uncertis.numerics.quadrature.gauss import normal_gauss_rule, uniform_gauss_rule
 from uncertis.numerics.quadrature.gauss_kronrod import gauss_kronrod
 from uncertis.numerics.quadrature.integration import integrate
 from uncertis.numerics.quadrature.result import IntegrationResult
@@ -639,4 +640,6 @@ __all__ = [
     "NumericalEvidence",
     "PrecisionStep",
     "solve_linear_checked",
+    "normal_gauss_rule",
+    "uniform_gauss_rule",
 ]

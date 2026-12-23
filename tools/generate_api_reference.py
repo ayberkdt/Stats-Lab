@@ -30,6 +30,7 @@ GROUPS: tuple[tuple[str, str, tuple[str, ...]], ...] = (
             "numerics.linalg",
             "numerics.optimize",
             "numerics.optimize.polynomial",
+            "numerics.tensor",
             "numerics.transforms",
             "numerics.verified",
         ),
