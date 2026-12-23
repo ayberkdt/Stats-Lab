@@ -44675,9 +44675,9 @@ For `F: R^(m+1) -> R^m` the unit tangent solves `F'(u) t = 0`, `t't_0 > 0`. A st
 
 ### EQ-DYN-CONT-002 — Special points of a curve
 
-A test function `g` with different signs at two neighbouring points has a zero between them; it is found by secant steps in the arc length that stay in the bracket, each followed by a correction. For a branch point `g = det [F'(u); t']`, which changes its sign where a second curve crosses transversally; the matrix is divided by its largest entry, not row by row, so that `g` stays continuous. The singular vector of the smallest singular value of that matrix gives a direction out of the first curve.
+A test function `g` with different signs at two neighbouring points has a zero between them; it is found by secant steps in the arc length that stay in the bracket, each followed by a correction. For a branch point `g = det [F'(u); t']`, which changes its sign where a second curve crosses transversally; the matrix is divided by its largest entry, not row by row, so that `g` stays continuous. The singular vector of the smallest singular value of that matrix gives a direction out of the first curve. If this `g` changes its sign without going through zero, `|g| > 1e-6` of its size at the ends, the step ends on another curve and is repeated with half of its length.
 
-- Domain: an odd number of zeros between two points; an even number cancels and is not seen.
+- Domain: an odd number of zeros between two points. An even number is found if `|g|` is smaller at one of three neighbouring points than at the other two: its minimum is searched by parabolas, and a value with the other sign separates the zeros.
 - Meaning: the second branch is entered by a correction in a plane normal to that direction, at a small distance from the branch point.
 - Code: `dynamics.trace_curve`, `dynamics.CurveEvent`.
 - Source: [REF-ALLGOWER-GEORG-2003]; the scaling is a decision of ADR-0620.

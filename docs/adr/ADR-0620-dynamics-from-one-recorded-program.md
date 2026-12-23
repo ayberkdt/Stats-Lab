@@ -30,6 +30,9 @@ quotients for higher derivatives.
    vanishes. That is what happens at the branch point of the halo orbits, where the
    equation out of the plane decouples; the first version located it with an
    error of `2e-3`, the present one to rounding.
+   The same determinant shows whether a step has left the curve. Between two curves
+   that nearly cross it changes its sign by a jump. The first version took such a
+   step for a branch point and went on along the other curve.
 6. Periodic orbits are corrected with the step of least norm. The free phase and
    the family of a conservative system need no artificial condition then.
 7. A periodic orbit is not accepted when its velocity vanishes. Near a Hopf point
@@ -66,6 +69,12 @@ quotients for higher derivatives.
 - `tests/test_dynamics_bifurcations.py`: folds, branch points and Hopf points in
   closed form; the coefficient of the Brusselator in closed form and from the
   amplitude of its periodic orbits.
+- 800 branches of equilibria of random cubic fields with one to four states against
+  an independent continuation with steps of 0.004: 1414 folds, Hopf points and
+  neutral saddles, the same lists, places equal to `6e-15`. The first version
+  differed on nine of 740 branches, by a step to another curve or by two events
+  within one step. One branch still differs: it leaves the range of the parameter
+  for less than a step.
 - `tests/test_dynamics_orbits.py`: the van der Pol oscillator with 14 digits, a
   published orbit of the Lorenz system, constructed systems with known
   multipliers for the fold of cycles, the period doubling and the torus, the

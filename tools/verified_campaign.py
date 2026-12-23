@@ -388,7 +388,8 @@ def functions(rng: random.Random, count: int) -> Tally:
             tally.outcomes["integral"] += 1
             exact = mpmath.quad(
                 lambda x, program=program: program(_Precise(), [x]),
-                [low + (high - low) * k / 8 for k in range(9)],
+                # Functions that swing ten times need more than a few pieces.
+                [low + (high - low) * k / 32 for k in range(33)],
             )
             size = 1e-13 * (1.0 + max(map(abs, values)))
             tally.compare(found.value, exact, size, where + ", integral")

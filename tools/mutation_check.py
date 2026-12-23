@@ -14089,6 +14089,24 @@ DEFAULT_MUTANTS: tuple[Mutant, ...] = (
         meaning="the first Lyapunov coefficient has half of a quadratic term",
     ),
     Mutant(
+        name="dynamics_other_curve_accepted",
+        path="uncertis/dynamics/continuation.py",
+        old="    return abs(place.value) > 1e-6 * max(abs(before), abs(after))\n",
+        new="    return False\n",
+        tests=("test_dynamics_bifurcations.Curves",),
+        origin="defect of the first version of ADR-0620",
+        meaning="a step to another curve is taken for a branch point",
+    ),
+    Mutant(
+        name="dynamics_close_events_lost",
+        path="uncertis/dynamics/continuation.py",
+        old="    if not 0.0 < best[1] <= min(left[1], right[1]):\n",
+        new="    if best[1] >= 0.0:\n",
+        tests=("test_dynamics_bifurcations.Curves",),
+        origin="defect of the first version of ADR-0620",
+        meaning="two events within one step cancel",
+    ),
+    Mutant(
         name="dynamics_phase_condition_dropped",
         path="uncertis/dynamics/orbits.py",
         old=(

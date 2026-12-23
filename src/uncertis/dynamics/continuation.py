@@ -5,7 +5,9 @@ such a curve. It is followed by its arc length, not by the parameter, so a fold,
 where the branch turns back, is an ordinary point ([EQ-DYN-CONT-001]). Test
 functions that change their sign mark the special points; each is located on
 the curve ([EQ-DYN-CONT-002]). At a branch point two curves cross, and the
-direction of the second one is returned.
+direction of the second one is returned. Where two curves only come close to each
+other, a step that lands on the other one is noticed and repeated with a shorter
+length.
 
 Main entry points:
     ``trace_curve``: the curve through a point, with located events.
@@ -18,8 +20,9 @@ Assumptions:
 Common pitfalls:
     - The arc length mixes the units of all unknowns. Give ``scale`` when they
       differ by orders of magnitude.
-    - Two sign changes of a test function within one step cancel and are not
-      seen. Reduce ``max_step`` where the branch has structure.
+    - Two sign changes of a test function within one step are found if the function
+      is small at the points beside them. Reduce ``max_step`` where the branch has
+      more structure than that.
 
 References:
     [EQ-DYN-CONT-001], [EQ-DYN-CONT-002], [REF-ALLGOWER-GEORG-2003],
@@ -43,6 +46,7 @@ __all__ = ["ContinuationError", "Curve", "CurveEvent", "CurvePoint", "trace_curv
 
 Rows = Sequence[Sequence[float]]
 Problem = Callable[[Sequence[float]], tuple[Sequence[float], Rows]]
+Solver = Callable[[Sequence[float], Sequence[float], float], "CurvePoint"]
 
 
 class ContinuationError(ArithmeticError):
@@ -367,6 +371,7 @@ def trace_curve(
     checks = dict(tests or {})
     if branch_points:
         checks["branch"] = lambda p: _branch_test(p, widths)
+    finest = 1e3 * positive_real(min_step, "min_step")
 
     @_equation("EQ-DYN-CONT-001")
     def solve(
@@ -413,6 +418,8 @@ def trace_curve(
     points = [current]
     events: list[CurveEvent] = []
     values = {name: check(current) for name, check in checks.items()}
+    side = _branch_test(current, widths)
+    earlier: tuple[float, dict[str, float]] | None = None
     limit = positive_real(max_step, "max_step")
     message = "the largest number of points was reached"
     while len(points) < integer_at_least(max_points, "max_points"):
@@ -421,8 +428,11 @@ def trace_curve(
         try:
             guess = [a + h * b for a, b in zip(base, t, strict=True)]
             fresh = solve(guess, t, current.arc_length + h)
-            if math.fsum(map(mul, t, fresh.tangent)) < 0.8 and h > 1e3 * min_step:
-                raise ContinuationError("the curve turns too fast for the step")
+            if h > finest:
+                if math.fsum(map(mul, t, fresh.tangent)) < 0.8:
+                    raise ContinuationError("the curve turns too fast for the step")
+                if _is_other_curve(solve, base, current, side, h, fresh, widths):
+                    raise ContinuationError("the step ends on another curve")
         except (ArithmeticError, ValueError):
             h *= 0.5
             if h < min_step:
@@ -430,14 +440,22 @@ def trace_curve(
                 break
             continue
         new = {name: check(fresh) for name, check in checks.items()}
-        found = []
         for name, check in checks.items():
             before, after = values[name], new[name]
-            if before * after < 0.0:
-                found.append(
-                    _locate(name, check, solve, base, current, before, h, after)
+            if after == 0.0:
+                # A zero at a point belongs to the step before it.
+                after = new[name] = -math.copysign(5e-324, before)
+            ahead = (h, after)
+            if before * after < 0.0 or (before and abs(after) == 5e-324):
+                events.append(
+                    _locate(name, check, solve, base, current, (0.0, before), ahead)
                 )
-        events.extend(sorted(found, key=lambda e: e.location.arc_length))
+            elif earlier is not None:
+                behind = (-earlier[0], earlier[1][name])
+                events += _hidden_pair(
+                    name, check, solve, base, current, before, behind, ahead
+                )
+        earlier, side = (h, values), _branch_test(fresh, widths)
         points.append(fresh)
         if accepted is not None:
             accepted(fresh)
@@ -455,7 +473,7 @@ def trace_curve(
             replace(e, other_direction=_second_direction(e.location, widths))
             if e.kind == "branch"
             else e
-            for e in events
+            for e in sorted(events, key=lambda e: e.location.arc_length)
         ),
         message,
     )
@@ -483,24 +501,132 @@ def _first_normal(
 
 
 @_equation("EQ-DYN-CONT-002")
-def _locate(
-    name: str,
-    check: Callable[[CurvePoint], float],
-    solve: Callable[[Sequence[float], Sequence[float], float], CurvePoint],
+def _is_other_curve(
+    solve: Solver,
     base: Sequence[float],
     current: CurvePoint,
     before: float,
     h: float,
-    after: float,
+    fresh: CurvePoint,
+    scale: Sequence[float],
+) -> bool:
+    """Return whether a step has left the curve.
+
+    References:
+        [EQ-DYN-CONT-002]. The bordered determinant goes through zero at a branch
+        point. Between two curves that come close it changes its sign by a jump.
+
+    """
+    after = _branch_test(fresh, scale)
+    if before * after >= 0.0:
+        return False
+    place = _locate(
+        "branch",
+        lambda p: _branch_test(p, scale),
+        solve,
+        base,
+        current,
+        (0.0, before),
+        (h, after),
+    )
+    return abs(place.value) > 1e-6 * max(abs(before), abs(after))
+
+
+@_equation("EQ-DYN-CONT-002")
+def _hidden_pair(
+    name: str,
+    check: Callable[[CurvePoint], float],
+    solve: Solver,
+    base: Sequence[float],
+    middle: CurvePoint,
+    value: float,
+    behind: tuple[float, float],
+    ahead: tuple[float, float],
+) -> list[CurveEvent]:
+    """Return two zeros of a test function that has one sign at three points.
+
+    Args:
+        name: Name of the test function.
+        check: The test function.
+        solve: Returns a point of the curve in a plane.
+        base: The second point in scaled unknowns.
+        middle: The second point.
+        value: The test function there.
+        behind: Arc length from the second point and value at the first one.
+        ahead: The same for the third point.
+
+    References:
+        [EQ-DYN-CONT-002]. If the function is smallest at the second point, its
+        minimum is searched by parabolas until it is negative or settles.
+
+    """
+    sign = math.copysign(1.0, value)
+    left, right = (behind[0], sign * behind[1]), (ahead[0], sign * ahead[1])
+    best = (0.0, sign * value)
+    if not 0.0 < best[1] <= min(left[1], right[1]):
+        return []
+    for _ in range(12):
+        a, b = best[0] - left[0], right[0] - best[0]
+        rise, fall = (left[1] - best[1]) / a, (right[1] - best[1]) / b
+        bend = (rise + fall) / (a + b)
+        move = 0.5 * (rise * b - fall * a) / (a + b) / bend if bend > 0.0 else 0.0
+        if abs(move) < 1e-3 * (a + b):
+            move = math.copysign(1e-3 * (a + b), b - a)
+        t = best[0] + min(max(move, -0.9 * a), 0.9 * b)
+        try:
+            guess = [v + t * w for v, w in zip(base, middle.tangent, strict=True)]
+            trial = solve(guess, middle.tangent, middle.arc_length + t)
+        except (ArithmeticError, ValueError):
+            return []
+        level = sign * check(trial)
+        if level < 0.0:
+            inside = (t, level)
+            return [
+                _locate(name, check, solve, base, middle, (x, sign * v), (y, sign * w))
+                for (x, v), (y, w) in ((left, inside), (inside, right))
+            ]
+        fresh = (t, level)
+        settled = level > 0.99 * best[1]
+        if level < best[1]:
+            left, right = (left, best) if t < best[0] else (best, right)
+            best = fresh
+        elif t < best[0]:
+            left = fresh
+        else:
+            right = fresh
+        if settled:
+            break
+    return []
+
+
+@_equation("EQ-DYN-CONT-002")
+def _locate(
+    name: str,
+    check: Callable[[CurvePoint], float],
+    solve: Solver,
+    base: Sequence[float],
+    current: CurvePoint,
+    start: tuple[float, float],
+    end: tuple[float, float],
 ) -> CurveEvent:
     """Return the zero of a test function between two points of the curve.
+
+    Args:
+        name: Name of the test function.
+        check: The test function.
+        solve: Returns a point of the curve in a plane.
+        base: A known point in scaled unknowns.
+        current: This point.
+        start: Arc length from the known point and value at one end.
+        end: The same at the other end, with the other sign.
 
     References:
         [EQ-DYN-CONT-002]. Secant steps are kept inside the bracket.
 
     """
-    low, high, at_low, at_high = 0.0, h, before, after
-    best, value = current, before
+    (low, at_low), (high, at_high) = start, end
+    h, before, after = high - low, at_low, at_high
+    best, value = current, math.inf
     side = 0
     for _ in range(60):
         s = (low * at_high - high * at_low) / (at_high - at_low)

@@ -73,6 +73,50 @@ class Curves(unittest.TestCase):
         x, y = second.points[-1].point
         self.assertAlmostEqual(x, -2 * y, delta=1e-10)
 
+    def test_two_curves_that_nearly_cross(self) -> None:
+        """A hyperbola with a gap of 0.01 turns the corner; the lines cross."""
+        for gap, kinds in ((0.0, ["branch"]), (1e-4, ["turn"]), (1e-8, ["turn"])):
+
+            def hyperbola(u, gap=gap):
+                return [u[0] ** 2 - u[1] ** 2 - gap], [[2 * u[0], -2 * u[1]]]
+
+            curve = trace_curve(
+                hyperbola,
+                [math.sqrt(1.0 + gap), -1.0],
+                max_step=0.2,
+                max_points=2000,
+                tests={"turn": lambda p: p.point[1]} if gap else None,
+                stop=lambda p: p.point[1] > 1.0,
+            )
+            with self.subTest(gap=gap):
+                self.assertEqual([e.kind for e in curve.events], kinds)
+                side = min(p.point[0] for p in curve.points)
+                if gap:
+                    self.assertGreaterEqual(side, math.sqrt(gap) * (1 - 1e-9))
+                    place = curve.events[0].location.point[0]
+                    self.assertAlmostEqual(place, math.sqrt(gap), delta=1e-10)
+                else:
+                    self.assertLess(side, -1.0)
+
+    def test_two_events_within_a_step(self) -> None:
+        """Both folds of ``p = x^3 - a x`` are found although they are close."""
+        for a in (1e-2, 1e-4, 1e-6):
+            curve = trace_curve(
+                lambda u, a=a: (
+                    [u[0] ** 3 - a * u[0] - u[1]],
+                    [[3 * u[0] ** 2 - a, -1.0]],
+                ),
+                [-0.7, -0.343 + 0.7 * a],
+                max_step=0.2,
+                tests={"fold": lambda p: p.tangent[1]},
+                stop=lambda p: p.point[0] > 0.7,
+            )
+            with self.subTest(a=a):
+                self.assertEqual([e.kind for e in curve.events], ["fold", "fold"])
+                for event, sign in zip(curve.events, (-1.0, 1.0), strict=True):
+                    x = event.location.point[0]
+                    self.assertAlmostEqual(x, sign * math.sqrt(a / 3.0), delta=1e-9)
+
     def test_no_start(self) -> None:
         """A point without a curve near it is refused."""
         with self.assertRaises(ContinuationError):
@@ -250,6 +294,22 @@ class Equilibria(unittest.TestCase):
         self.assertAlmostEqual(value, -1.7, delta=1e-13)
         with self.assertRaises(ContinuationError):
             hopf_coefficient(lambda x, p: (-x[0], -2 * x[1]), [0.0, 0.0], 0.0)
+
+    def test_two_hopf_points_that_are_close(self) -> None:
+        """The damping ``p^2 - 1e-4`` is negative between ``-0.01`` and ``0.01``."""
+        branch = continue_equilibria(
+            lambda x, p: [
+                (p * p - 1e-4) * x[0] - x[1],
+                x[0] + (p * p - 1e-4) * x[1] - x[1] ** 3,
+            ],
+            [0.0, 0.0],
+            -0.95,
+            parameter_range=(-1.0, 1.0),
+        )
+        self.assertEqual([b.kind for b in branch.bifurcations], ["hopf", "hopf"])
+        places = [b.equilibrium.parameter for b in branch.bifurcations]
+        self.assertAlmostEqual(places[0], -0.01, delta=1e-12)
+        self.assertAlmostEqual(places[1], 0.01, delta=1e-12)
 
     def test_newton_method(self) -> None:
         """An equilibrium is found, or its absence reported."""

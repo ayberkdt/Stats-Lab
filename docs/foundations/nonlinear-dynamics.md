@@ -227,8 +227,9 @@ solutions that leave or approach such an orbit. Whether an orbit found here
   because every state is measured by its own size. Only the step of a continuation
   has a unit. Give `scale` there when states, period and parameter differ by orders
   of magnitude.
-- Two events of the same kind within one step cancel. Reduce `max_step` where the
-  family has structure.
+- Two events of the same kind within one step are found only if the test function is
+  visibly small beside them. Reduce `max_step` where the family has more structure
+  than that.
 - A periodic orbit found with a guess of twice the period may be the simple orbit
   run through twice. Check the state after half of the period.
 - Multipliers below about `1e-14` times the largest one are rounding errors.
