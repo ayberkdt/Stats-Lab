@@ -43979,7 +43979,7 @@ For a provider with products `a = J v` and `b = J' w` at one point, `e = |<w, a>
 The reduced system of EQ-OPT-NLP-002 is `T z = r` with `T = [H + delta I, Jc'; Jc, 0]`, `H = W + Jg' Sigma Jg`, `Sigma = diag(nu / s)` (bound rows contribute `Sigma_j` to the diagonal of `H`). A sparse LDL' in a static ordering exists for a quasi-definite matrix, which needs a negative definite trailing block, so the factored matrix is `K = T - gamma diag(0, I)` with `gamma > 0`. `K` is quasi-definite exactly when `H + delta I` is positive definite (certified by its own Cholesky factor), so the inertia of the regularized `K` (not of `T`, which has it only if `Jc` has full row rank) is `(n, m, 0)`; without equality rows `K = H + delta I` and the Cholesky factor proves the inertia. The step solves `T z = r`: with the residual `e_0 = r - T z_0`, `z_0 = K^-1 r`, and `T = K + gamma diag(0, I)`, the iteration `z_{k+1} = z_k + K^-1 (r - T z_k)` has error `(I - K^-1 T) = -gamma K^-1 diag(0, I)` per step, of the order of `gamma / lambda_min(S)` on the dual part, `S` the Schur complement `Jc (H + delta I)^-1 Jc'` (when `Jc` has full row rank; an order-of-magnitude statement, not a bound); a step is kept only if the maximum-norm residual decreases (at most three). If `H + delta I` is not certified positive definite, `delta` is raised and every attempt is recorded. Positive definiteness on `null(Jc)` alone does not suffice for the quasi-definite form, so the shift can exceed the one a dense inertia test needs. The matrix-free route applies `T` as an operator and solves it by MINRES with the block diagonal split preconditioner `blockdiag(diag(H)^-1/2, diag(gamma I + Jc diag(H)^-1 Jc')^-1/2)` (diagonal entries of `H` at or below `1e-8` of the largest are replaced by the largest, or by one if all vanish); the residual is taken against `T` and the step is refined against it, which also removes the bias of `gamma > 0` on this route; the inertia is unknown, so the route is defined only for convex problems: `W` positive semidefinite (`f` convex, convex inequality rows, `nu >= 0`) and affine equality rows, which makes `H` positive semidefinite. The curvature `dx' W dx` of each step is tested against `-1e-8 ||dx|| ||W dx||`.
 
 - Domain: `Sigma > 0` at every iterate; the sparse route needs the entries of every Hessian part and Jacobian; the matrix-free route needs `convex=True` and affine equality rows; the step is used only if the relative residual of the system WITHOUT `gamma` (`T z = r`, after at most three refinement steps, each kept only if the residual decreases) is within `linear_residual_tolerance` on both routes; otherwise the solve is recorded as not converged and the run stops with `stagnation` (a rank-deficient or inconsistent `Jc` is the usual cause; the step would solve only the regularized system). The matrix-free route can stagnate on problems with general inequality rows beyond about `n = 40` (ADR-0439).
-- Meaning: the stopping decision is that of EQ-OPT-NLP-001 on the original multipliers; `delta` (inertia correction) and `gamma` (static regularization, removed by refinement) are recorded for every solve.
+- Meaning: the stopping decision is that of EQ-OPT-NLP-001 on the original multipliers; `delta` (inertia correction) and `gamma` (static regularization, removed by refinement) are recorded for every solve. With `kkt_factorization` the caller supplies a factorization of `T` itself (`gamma = 0`) that reports whether the inertia is `(n, m, 0)` (ADR-0622).
 - Code: `numerics.optimize.constrained.interior_point_sparse.minimize_interior_point_sparse`, `numerics.optimize.constrained.interior_point_sparse.StepSolveRecord`.
 - Source: derived here (ADR-0439); the quasi-definite factorization is EQ-LINALG-SPCHOL-004 and the inertia correction is classical, not read in this work ([REF-NOCEDAL-WRIGHT-2006] is the general reference).
 
@@ -44875,3 +44875,260 @@ At an equilibrium with the simple imaginary eigenvalues `+- i w_k` a canonical b
 - Meaning: `dK/dI` gives the frequencies as functions of the amplitude; the integrals vary by terms of degree `N + 1`.
 - Code: `dynamics.geometric.birkhoff_normal_form`, `dynamics.geometric.BirkhoffNormalForm`.
 - Source: [REF-HAIRER-LUBICH-WANNER-2006]. Checked with the pendulum (arithmetic-geometric mean) and with the closed quartic coefficients at the triangular points of the three-body problem, including the mass ratio 0.0109136677 at which the determinant of Arnold vanishes.
+
+## Applied mathematics: conic programs and polynomial optimization (ADR-0623)
+
+The methods of this section are standard. The sources are the usual references
+and were not consulted for these records; the formulas are derived in ADR-0623 or
+follow in a few lines from the statement. The proofs of [EQ-OPT-SOS-002] are
+checked by a computation with rational numbers that uses nothing of the search.
+
+### EQ-OPT-CONE-001 — Scaling of a pair of points in a symmetric cone
+
+For interior points `s`, `z` there is a linear map `W` of the cone onto itself with `W z = W^(-T) s = p`. Nonnegative numbers: `W = diag(sqrt(s_i/z_i))`. Second-order cone with `J = diag(1, -1, ..., -1)`: `W = b (2 v v' - J)`, `b^2 = sqrt(s'J s / z'J z)`, where `v` bisects the normalized points. Matrices: `W X = R'X R` with `R = L_1 V D^(-1/2)`, `S = L_1 L_1'`, `L_1'Z L_1 = V D^2 V'`, and `p = D`.
+
+- Domain: `s` and `z` in the interior.
+- Meaning: in the scaled variables both points are the same, and `s'z = p'p`. The step length and the linearized complementarity are formed there.
+- Code: `numerics.optimize.convex.cones.Cone`, `numerics.optimize.convex.cones.Scaling`.
+- Source: [REF-NESTEROV-TODD-1998]. Checked by the identities of the map for random points of all cones.
+
+### EQ-OPT-CONIC-001 — Interior-point method on the homogeneous embedding
+
+`min c'x` with `A x = b`, `s = h - G x` in the cone `K`, and its dual `max -b'y - h'z` with `A'y + G'z + c = 0`, `z` in `K`. The embedding looks for `(x, y, s, z, t, k)` with `A'y + G'z + c t = 0`, `b t - A x = 0`, `h t - G x - s = 0`, `-c'x - b'y - h'z = k`. A step solves the linearized equations with the complementarity `p o (W dz + W^(-T) ds) = -p o p - (W^(-T) ds_a) o (W dz_a) + sigma m e`, where the affine step `(ds_a, dz_a)` comes from `sigma = 0`, and `sigma = (1 - a_a)^3` with its longest step `a_a`.
+
+- Domain: any data; the convergence theory assumes strictly feasible points of both problems.
+- Meaning: at a solution with `t > 0` the point divided by `t` is optimal; both values agree.
+- Code: `numerics.optimize.solve_conic`, `numerics.optimize.solve_linear_program`, `numerics.optimize.solve_semidefinite_program`.
+- Source: [REF-NESTEROV-TODD-1998], [REF-MEHROTRA-1992], [REF-VANDENBERGHE-BOYD-1996]. Checked with 40 random problems whose optimum is constructed from a complementary pair.
+
+### EQ-OPT-CONIC-002 — Certificates of infeasibility
+
+`A'y + G'z = 0`, `z` in `K`, `b'y + h'z < 0` proves that `A x = b`, `h - G x` in `K` has no solution. `A x = 0`, `-G x` in `K`, `c'x < 0` is a direction in which the cost falls without limit.
+
+- Domain: the equations hold up to the tolerance; the statement about the exact problem has that accuracy.
+- Meaning: the result of the solver for a problem without a solution. The vectors are normalized to `b'y + h'z = -1` or `c'x = -1`.
+- Code: `numerics.optimize.ConicResult`.
+- Source: a separation argument, see [REF-BOYD-VANDENBERGHE-2004].
+
+### EQ-OPT-POLY-001 — Polynomials with rational coefficients
+
+`p(x) = sum_a c_a x^a` with `c_a` in `Q` and exponents `a`; sums, products, derivatives and substitutions are exact.
+
+- Domain: a floating-point coefficient enters with its exact binary value.
+- Meaning: the identity of two polynomials is decided by comparing coefficients.
+- Code: `numerics.optimize.polynomial.Polynomial`.
+- Source: elementary algebra.
+
+### EQ-OPT-SOS-001 — Nonnegativity by weighted sums of squares
+
+`p - b = s_0 + sum_i s_i g_i + sum_j q_j h_j` with `s_i = v_i'Q_i v_i`, `Q_i` positive semidefinite and `v_i` the monomials up to a degree. Equal coefficients give linear equations for the entries of `Q_i` and `q_j`. Among all solutions the one with the largest common lower bound of the eigenvalues is computed.
+
+- Domain: any polynomials. A monomial of `v_i` whose square cannot cancel and does not occur in `p` is removed first.
+- Meaning: `p >= b` where all `g_i >= 0` and `h_j = 0`. On a bounded set that is described with a ball every strictly larger value has such a representation for a sufficiently high degree.
+- Code: `numerics.optimize.polynomial.certify_nonnegative`.
+- Source: [REF-PARRILO-2003], [REF-PUTINAR-1993].
+
+### EQ-OPT-SOS-002 — A proof in rational numbers
+
+The entries are rounded to multiples of `2^(-k)`. The difference of both sides is removed by the smallest change of the matrices that satisfies the linear equations, computed exactly. `Q` is positive semidefinite if and only if the elimination in rational arithmetic has no negative pivot and a zero pivot only with a zero row.
+
+- Domain: the matrices of the approximate solution are regular by more than the change.
+- Meaning: the identity and the definiteness are checked without rounding, so the inequality is proved.
+- Code: `numerics.optimize.polynomial.NonnegativityCertificate`.
+- Source: [REF-PEYRL-PARRILO-2008].
+
+### EQ-OPT-MOM-001 — Moment relaxation of a polynomial minimum
+
+`min_x p(x)` over `{g_i >= 0, h_j = 0}` equals `min_mu int p dmu` over probability measures on the set. With the moments `y_a` of degree at most `2 r`: `min sum_a c_a y_a` subject to `y_0 = 1`, `M_r(y)` and `M_(r - d_i)(g_i y)` positive semidefinite and `int x^a h_j dmu = 0`. The matrix `M_r(y)` has the entries `y_(a + b)`.
+
+- Domain: `2 r` at least the degree of all polynomials.
+- Meaning: a lower bound that rises with `r`, and converges to the minimum on a bounded set described with a ball. The multipliers are the matrices of [EQ-OPT-SOS-001].
+- Code: `numerics.optimize.polynomial.minimize_polynomial`.
+- Source: [REF-LASSERRE-2001].
+
+### EQ-OPT-MOM-002 — Minimizers from the moments
+
+If `rank M_s(y) = rank M_(s - d)(y) = k`, `d = max(1, d_i)`, the moments belong to `k` points. With `M_s = V V'` and `k` generating rows, `V = U V_k`; the rows of `U` for `x_i x^b` form the matrix `N_i` of the multiplication by `x_i`. The common eigenvectors `w` of the `N_i` belong to the points, `x_i = w'N_i w / w'w`.
+
+- Domain: the rank condition for some `s` between `d` and `r`; ranks are decided with the relative tolerance `1e-5`.
+- Meaning: the relaxation is exact and its solution is a mixture of global minimizers.
+- Code: `numerics.optimize.polynomial.PolynomialMinimum`.
+- Source: [REF-HENRION-LASSERRE-2005].
+
+### EQ-OPT-MOM-003 — The best bound of a probability from moments
+
+`sup P(X in A)` over all laws on `S` with the moments `m_a`, `|a| <= 2 r`, is at most `min_q sum_a q_a m_a` over the polynomials `q` with `q >= 1` on `A` and `q >= 0` on `S`. With the squares of [EQ-OPT-SOS-001] in place of the inequalities it is a semidefinite program. Its polynomial is rounded, raised by a factor `1 + r` and an offset `r`, and both inequalities are proved.
+
+- Domain: `A` and `S` given by polynomial inequalities; exact moments.
+- Meaning: Markov, Chebyshev and Cantelli are the cases with one or two moments. The bound holds for every distribution with these moments.
+- Code: `numerics.optimize.polynomial.bound_probability`.
+- Source: [REF-BERTSIMAS-POPESCU-2005], [REF-LASSERRE-2001]. Checked against the classical inequalities.
+
+### EQ-DYN-STAB-001 — Stability from two sums of squares
+
+For `x' = f(x)`, `f(0) = 0` with polynomials: `V = v'Q v` and `-V' = -sum_i V_(x_i) f_i = w'P w + sum_i s_i g_i` with positive definite rational `Q`, `P`, sums of squares `s_i`, and a pure power of every variable among the monomials `v` and among `w`.
+
+- Domain: `g_i >= 0` describes a neighbourhood of the origin, or there is no `g_i`.
+- Meaning: `V` is positive and falls away from the origin, so the origin is asymptotically stable. Without constraints `V` also grows without limit, so every solution tends to the origin.
+- Code: `dynamics.find_lyapunov_function`, `dynamics.LyapunovCertificate`.
+- Source: [REF-PARRILO-2003], [REF-PAPACHRISTODOULOU-PRAJNA-2002]. The coefficients of `V` are the multipliers of a program in two sets of moments (ADR-0623).
+
+### EQ-DYN-STAB-002 — A proved region of attraction
+
+If [EQ-DYN-STAB-001] holds with the constraint `g = c - V`, every solution that starts in the component of `{V <= c}` around the origin stays there and tends to the origin. The largest `c` with a proof is found by bisection. By default `V = x'P x` with `A'P + P A = -I` for the linearization `A`.
+
+- Domain: `V` positive definite with bounded level sets.
+- Meaning: an inner estimate of the set of states from which the system returns.
+- Code: `dynamics.region_of_attraction`, `dynamics.AttractionRegion`.
+- Source: [REF-PAPACHRISTODOULOU-PRAJNA-2002]. Checked against the smallest value of `V` on the curve `V' = 0`, which is computed separately in the test.
+
+## Applied mathematics: optimal control (ADR-0622)
+
+The methods of this section are standard. The sources are the usual references
+and were not consulted for these records; the formulas are derived in ADR-0622 or
+follow in a few lines from the statement, and every routine is checked against
+closed forms or against a second method.
+
+### EQ-CTL-LQR-001 — Discrete Riccati equation by doubling
+
+`P = A'P A - A'P B (R + B'P B)^(-1) B'P A + Q`, `K = (R + B'P B)^(-1) B'P A`. With `G = B R^(-1) B'` and `H = Q`: `W = I + G H`, `A <- A W^(-1) A`, `G <- G + A W^(-1) G A'`, `H <- H + A'H W^(-1) A`; `H` tends to `P`. A Newton step adds `sum_k A_c'^k M A_c^k` for the residual `M` and the closed loop `A_c = A - B K`. A cross term `S` is removed by the shift `u - R^(-1) S'x`.
+
+- Domain: `(A, B)` stabilizable, every mode with modulus one or more seen by the cost, `R` positive definite.
+- Meaning: after `k` steps `H` is the cost of `2^k` stages, so the convergence is quadratic.
+- Code: `dynamics.control.solve_discrete_riccati`.
+- Source: [REF-LAUB-1979], [REF-CHU-FAN-LIN-2005]. Checked with the scalar equation and with the residual, formed separately in the test.
+
+### EQ-CTL-LQR-002 — Continuous Riccati equation
+
+`A'P + P A - P G P + Q = 0`, `K = R^(-1) B'P`. With `A_c = A - c I` and `W = A_c + G A_c'^(-1) Q` the start `A_0 = I + 2 c W^(-1)`, `G_0 = 2 c A_c^(-1) G W^(-T)`, `H_0 = 2 c W^(-T) Q A_c^(-1)` leads to the iteration of [EQ-CTL-LQR-001] with the same limit. The Newton step solves `A_k'E + E A_k + M = 0` for the closed loop `A_k` by the same transformation.
+
+- Domain: as above for the left half plane; `c > 0` larger than the norm of `A`.
+- Meaning: a Cayley transformation maps the stable half plane into the unit circle.
+- Code: `dynamics.control.solve_continuous_riccati`.
+- Source: [REF-LAUB-1979], [REF-CHU-FAN-LIN-2005]. Checked with the double integrator, `K = (1, sqrt 2)`.
+
+### EQ-CTL-DDP-001 — Differential dynamic programming
+
+`min sum_k l(k, x_k, u_k) + l_N(x_N)`, `x_(k+1) = F(k, x_k, u_k)`. With the gradient `V_x` and Hessian `V_xx` of the cost-to-go at stage `k + 1`: `Q_z = l_z + F_z'V_x`, `Q_zz' = l_zz' + F_z'V_xx F_z' + V_x . F_zz'` for `z` in `{x, u}`; `d = -Q_uu^(-1) Q_u`, `K = -Q_uu^(-1) Q_ux`; `V_x <- Q_x + K'Q_uu d + K'Q_u + Q_xu d`, `V_xx <- Q_xx + K'Q_uu K + K'Q_ux + Q_xu K`. The new trajectory uses `u + a d + K (x_new - x)`, `a` from a line search on the predicted change `a d'Q_u + a^2 d'Q_uu d/2`. If `Q_uu` is not positive definite `V_xx + m I` replaces `V_xx` there.
+
+- Domain: twice differentiable functions.
+- Meaning: Newton's method in the space of controls with the effort of one backward and one forward run. Without the term `V_x . F_zz'` it is the iterated linear-quadratic regulator.
+- Code: `dynamics.control.optimize_trajectory`.
+- Source: [REF-TASSA-EREZ-TODOROV-2012].
+
+### EQ-CTL-DDP-002 — Limits of the controls in a stage
+
+`d` minimizes `d'Q_uu d/2 + Q_u'd` for `a <= u + d <= b`: a projected Newton method on the free controls; a control is clamped when it sits at a limit and its slope points outwards. The rows of `K` for clamped controls are zero.
+
+- Domain: `Q_uu` positive definite on the free controls.
+- Meaning: the conditions of the minimum with limits hold at convergence; the gradient is measured without the components that point outwards.
+- Code: `dynamics.control.optimize_trajectory`.
+- Source: the conditions of a convex problem with bounds; [REF-TASSA-EREZ-TODOROV-2012] for the setting.
+
+### EQ-CTL-OCP-001 — A continuous problem of optimal control
+
+`min phi(T, x(T)) + int_0^T L(t, x, u) dt` with `x' = f(t, x, u)`, `x(0) = x_0`, `psi(T, x(T)) = 0`, `g(t, x, u) <= 0` and bounds for `x`, `u` and `T`. The Hamiltonian function is `H = L + p'f`.
+
+- Domain: smooth functions of recorded operations.
+- Meaning: the common statement for [EQ-CTL-COL-001] and [EQ-CTL-PMP-001].
+- Code: `dynamics.control.OptimalControlProblem`.
+- Source: [REF-BRYSON-HO-1975].
+
+### EQ-CTL-COL-001 — Hermite-Simpson collocation
+
+On an interval of length `h`: `x_m = (x_0 + x_1)/2 + (h/8)(f_0 - f_1)`, `x_1 - x_0 = (h/6)(f_0 + 4 f(x_m, u_m) + f_1)`, and the same rule for the cost. The unknowns are `u_0` and `u_m`, `x_1`, `u_1` for each interval, and `T` when it is free. The multiplier of the condition is minus the costate in the middle of the interval.
+
+- Domain: `h` small against the time scale of `f`.
+- Meaning: the state is a cubic that satisfies the equation at three points; the local error is `O(h^5)`.
+- Code: `dynamics.control.solve_by_collocation`.
+- Source: [REF-BETTS-2010], [REF-KELLY-2017].
+
+### EQ-CTL-COL-002 — Error of a collocation solution and the grid
+
+`e_k = max_i int |x_i' - f_i(t, x, u)| dt / (1 + max |x_i|, |x_i'|)` over interval `k` for the interpolants, by a Gauss rule with three points on each half. An interval with `e_k` above a tenth of the tolerance is divided into `ceil((2 e_k / tol)^(1/5))` parts, at least two and at most four.
+
+- Domain: a smooth solution; at a jump of the control the order is lower and the grid concentrates there.
+- Meaning: an estimate of the error between the collocation points that does not use a second solution.
+- Code: `dynamics.control.solve_by_collocation`.
+- Source: [REF-BETTS-2010]; the thresholds are decisions of ADR-0622.
+
+### EQ-CTL-KKT-001 — Newton system by stages
+
+The system `[H, J'; J, 0] (z, l) = r` belongs to a quadratic problem whose constraints express `x_(k+1)` by `(x_k, u_k, u_m, u_(k+1), T)`. From the last interval backwards `x_(k+1)` is replaced, the block of `(u_m, u_(k+1))` is factorized by Cholesky's method, and a quadratic function of `(x_k, u_k, T)` remains. Terminal constraints `G z = b` are eliminated last by their Schur complement; if necessary `c G'G` is added to `H`, which does not change the solution.
+
+- Domain: the order of unknowns of [EQ-CTL-COL-001].
+- Meaning: the factorization exists if and only if the matrix has as many negative eigenvalues as constraints, the condition of a strict local minimum. The effort is linear in the number of intervals.
+- Code: `dynamics.control.stagewise.stage_solver`.
+- Source: derived in ADR-0622; the recursion is that of [EQ-CTL-LQR-001]. Checked against the full matrix.
+
+### EQ-CTL-PMP-001 — Conditions of Pontryagin
+
+`x' = H_p`, `p' = -H_x`, `H_u = 0`; at the end `p = Phi_x`, `psi = 0` with `Phi = phi + v'psi`, and `H + Phi_T = 0` for a free final time.
+
+- Domain: no active limits; the control is an interior point.
+- Meaning: necessary conditions of a minimum. If time does not occur, `H` is constant, which checks the solution.
+- Code: `dynamics.control.solve_extremal`, `dynamics.control.Extremal`.
+- Source: [REF-BRYSON-HO-1975].
+
+### EQ-CTL-PMP-002 — A differential equation for the control
+
+`H_uu u' = -(H_ut + H_ux x' + H_up p')`, from the derivative of `H_u = 0` along a solution.
+
+- Domain: `H_uu` regular, positive definite for a minimum.
+- Meaning: the user gives no formula for the control. With `H_u = 0` at the start the condition holds at all times.
+- Code: `dynamics.control.solve_extremal`.
+- Source: differentiation of an identity (ADR-0622).
+
+### EQ-CTL-PMP-003 — Multiple shooting
+
+The unknowns are the values `y_k = (x, p, u)` at the ends of the segments, `v` and `T`; the equations are `y(t_(k+1); y_k) = y_(k+1)`, `H_u(0) = 0` and the terminal conditions. Newton's method uses the derivative of the flow and, for the duration, `c_(k+1) y'(t_(k+1)) - c_k Y y'(t_k)` with the fractions `c_k` of the duration.
+
+- Domain: a start close to a solution, here from collocation.
+- Meaning: quadratic convergence to the accuracy of the integrator.
+- Code: `dynamics.control.solve_extremal`.
+- Source: [REF-BRYSON-HO-1975] for the problem; the derivative is that of [EQ-ODE-TAYLOR-001].
+
+### EQ-CTL-HJB-001 — Equation of Hamilton, Jacobi and Bellman
+
+`r V = min_u {l(x, u) + b(x, u)'V_x + (1/2) sum_i s_i(x)^2 V_(x_i x_i)}` with `V` equal to the exit cost where the process stops. The minimizing `u` is the optimal feedback.
+
+- Domain: a discount `r > 0`, or a set in which the process stops with a finite mean time.
+- Meaning: `V` is the least expected cost from every state; it is a solution in the viscosity sense where it is not smooth.
+- Code: `dynamics.control.solve_hjb`, `dynamics.control.FeedbackLaw`.
+- Source: [REF-KUSHNER-DUPUIS-2001].
+
+### EQ-CTL-HJB-002 — Approximation by a Markov chain
+
+Rates along axis `i`: `s_i^2/(2 h^2) +- b_i/(2 h)` if `|b_i| h <= s_i^2`, else `s_i^2/(2 h^2) + max(+-b_i, 0)/h`. The discrete equation is `min_u {l + sum_j q_j(u)(V_j - V) - r V} = 0`; policy iteration solves a linear system for the current policy and improves it at every point.
+
+- Domain: a diagonal diffusion; all rates are nonnegative by construction.
+- Meaning: the scheme is monotone, stable and consistent, hence convergent. The order is two where the first form applies everywhere and one otherwise.
+- Code: `dynamics.control.solve_hjb`.
+- Source: [REF-KUSHNER-DUPUIS-2001], [REF-BARLES-SOUGANIDIS-1991].
+
+### EQ-CTL-STO-001 — A linear system with chance constraints
+
+`x_(k+1) = A_k x_k + B_k u_k + r_k + D_k w_k`, `w` white with unit covariance. `P(a'x_k <= b) >= 1 - e` holds if `a'm_k + c(e) sqrt(a'S_k a) <= b`, with `c(e)` the normal quantile of `1 - e`, or `c(e) = sqrt((1 - e)/e)` for every law with this mean and covariance.
+
+- Domain: `e < 1/2`; for the first form the state is normal.
+- Meaning: a condition on mean and covariance alone. The second form is Cantelli's inequality, which is attained by a law with two points.
+- Code: `dynamics.control.ChanceConstraint`, `dynamics.control.DistributionPlan`.
+- Source: [REF-CALAFIORE-ELGHAOUI-2006], [REF-BLACKMORE-ONO-WILLIAMS-2011].
+
+### EQ-CTL-STO-002 — Covariance steering as a cone program
+
+`u_k = v_k + F_k (x_k - m_k) + sum_j G_(k,j) y_(k-j)` with the gains `F` of the regulator and the process `y_(k+1) = (A_k + B_k F_k) y_k + D_k w_k`. The mean is linear in `v` and the root of the covariance is linear in `G`. The expected cost is the square of the norm of a linear function of `(v, G)`, a chance constraint is one second-order cone.
+
+- Domain: `R` positive definite.
+- Meaning: a convex problem. With all lags the class contains every policy that is affine in the noise. Without constraints the solution is `G = 0`.
+- Code: `dynamics.control.steer_distribution`.
+- Source: [REF-OKAMOTO-GOLDSHTEIN-TSIOTRAS-2018]; the regulator as the base is a decision of ADR-0622. Checked against the Riccati recursion and by simulation.
+
+### EQ-CTL-STO-003 — Distribution of a joint risk
+
+`P(some violation) <= sum_i e_i`. With equal parts first, a constraint that uses less than its part keeps `0.3 e_i + 0.7 p_i` (`p_i` its actual risk), and the rest goes to the active constraints in equal parts.
+
+- Domain: at least one active and one inactive constraint.
+- Meaning: the old solution stays feasible for the new parts, so the cost does not rise.
+- Code: `dynamics.control.steer_distribution`.
+- Source: [REF-BLACKMORE-ONO-WILLIAMS-2011]; the weights are a decision of ADR-0622.

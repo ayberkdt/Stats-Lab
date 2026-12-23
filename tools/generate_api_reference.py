@@ -29,6 +29,7 @@ GROUPS: tuple[tuple[str, str, tuple[str, ...]], ...] = (
             "numerics",
             "numerics.linalg",
             "numerics.optimize",
+            "numerics.optimize.polynomial",
             "numerics.transforms",
             "numerics.verified",
         ),
@@ -37,9 +38,9 @@ GROUPS: tuple[tuple[str, str, tuple[str, ...]], ...] = (
         "Dynamics",
         "Long-time behaviour of differential equations and maps: Lyapunov "
         "exponents, periodic orbits, continuation and bifurcations, invariant "
-        "manifolds and transport, and integration that keeps the structure of a "
-        "mechanical system.",
-        ("dynamics", "dynamics.geometric"),
+        "manifolds and transport, stability proofs, integration that keeps the "
+        "structure of a mechanical system, and optimal control.",
+        ("dynamics", "dynamics.geometric", "dynamics.control"),
     ),
     (
         "Probability and statistics",

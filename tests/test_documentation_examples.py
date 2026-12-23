@@ -63,6 +63,7 @@ DOCSTRING_SECTIONS = ("Main entry points:", "Assumptions:", "Common pitfalls:")
 PACKAGE_GUIDES: dict[str, str] = {
     "core": "foundations/probabilistic-modeling.md",
     "dynamics": "foundations/nonlinear-dynamics.md",
+    "dynamics.control": "foundations/optimal-control.md",
     "dynamics.geometric": "foundations/geometric-integration.md",
     "engineering.aerospace": "foundations/aerospace-propulsion-uq.md",
     "engineering.cost": "foundations/cost-analysis.md",
@@ -78,6 +79,7 @@ PACKAGE_GUIDES: dict[str, str] = {
     "numerics": "prerequisites/numerical-integration.md",
     "numerics.linalg": "prerequisites/linear-algebra.md",
     "numerics.optimize": "prerequisites/optimization.md",
+    "numerics.optimize.polynomial": "foundations/certified-optimization.md",
     "numerics.transforms": "prerequisites/fourier-transforms.md",
     "numerics.verified": "foundations/verified-numerics.md",
     "stats.causal": "foundations/causal-inference.md",

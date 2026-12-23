@@ -40,6 +40,7 @@ PACKAGE_STABILITY: Mapping[str, Stability] = MappingProxyType(
         "stats.distributions": "stable",
         "uq.sampling": "stable",
         "numerics.optimize": "stable",
+        "numerics.optimize.polynomial": "experimental",
         "uq.monte_carlo": "provisional",
         "stats.multivariate": "provisional",
         "stats.inference": "provisional",
@@ -72,6 +73,7 @@ PACKAGE_STABILITY: Mapping[str, Stability] = MappingProxyType(
         "numerics.verified": "experimental",
         "dynamics": "experimental",
         "dynamics.geometric": "experimental",
+        "dynamics.control": "experimental",
     }
 )
 
@@ -125,6 +127,8 @@ MODULE_STABILITY: Mapping[str, Stability] = MappingProxyType(
         "numerics.optimize.constrained.nlp": "experimental",
         "numerics.optimize.least_squares.operator_least_squares": "experimental",
         "numerics.optimize.sparse_derivatives": "experimental",
+        "numerics.optimize.convex.cones": "experimental",
+        "numerics.optimize.convex.conic": "experimental",
         "numerics.optimize.convex.equality_qp": "experimental",
         "numerics.optimize.convex.inequality_qp": "experimental",
         "numerics.optimize.manifold.first_order": "experimental",

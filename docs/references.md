@@ -10484,3 +10484,138 @@ Numerica* 10, 357-514, 2001. DOI:
 Haruo Yoshida. "Construction of higher order symplectic integrators." *Physics Letters
 A* 150(5-7), 262-268, 1990. DOI:
 [10.1016/0375-9601(90)90092-3](https://doi.org/10.1016/0375-9601(90)90092-3).
+
+## REF-BARLES-SOUGANIDIS-1991
+
+G. Barles and P. E. Souganidis. "Convergence of approximation schemes for fully
+nonlinear second order equations." *Asymptotic Analysis* 4(3), 271-283, 1991. DOI:
+[10.3233/ASY-1991-4305](https://doi.org/10.3233/ASY-1991-4305).
+
+## REF-BERTSIMAS-POPESCU-2005
+
+Dimitris Bertsimas and Ioana Popescu. "Optimal Inequalities in Probability Theory: A
+Convex Optimization Approach." *SIAM Journal on Optimization* 15(3), 780-804, 2005. DOI:
+[10.1137/S1052623401399903](https://doi.org/10.1137/S1052623401399903).
+
+## REF-BETTS-2010
+
+John T. Betts. *Practical Methods for Optimal Control and Estimation Using Nonlinear
+Programming*. 2nd edition. Society for Industrial and Applied Mathematics, 2010. DOI:
+[10.1137/1.9780898718577](https://doi.org/10.1137/1.9780898718577).
+
+## REF-BOYD-VANDENBERGHE-2004
+
+Stephen Boyd and Lieven Vandenberghe. *Convex Optimization*. Cambridge University Press,
+2004. DOI: [10.1017/CBO9780511804441](https://doi.org/10.1017/CBO9780511804441).
+
+## REF-BRYSON-HO-1975
+
+Arthur E. Bryson and Yu-Chi Ho. *Applied Optimal Control: Optimization, Estimation, and
+Control*. Revised printing. Taylor and Francis, 1975. DOI:
+[10.1201/9781315137667](https://doi.org/10.1201/9781315137667).
+
+## REF-CHU-FAN-LIN-2005
+
+E. K.-W. Chu, H.-Y. Fan, and W.-W. Lin. "A structure-preserving doubling algorithm for
+continuous-time algebraic Riccati equations." *Linear Algebra and its Applications* 396,
+55-80, 2005. DOI:
+[10.1016/j.laa.2004.10.010](https://doi.org/10.1016/j.laa.2004.10.010).
+
+## REF-HENRION-LASSERRE-2005
+
+Didier Henrion and Jean-Bernard Lasserre. "Detecting Global Optimality and Extracting
+Solutions in GloptiPoly." *Positive Polynomials in Control*, Lecture Notes in Control
+and Information Sciences 312, 293-310, 2005. DOI:
+[10.1007/10997703_15](https://doi.org/10.1007/10997703_15).
+
+## REF-KELLY-2017
+
+Matthew Kelly. "An Introduction to Trajectory Optimization: How to Do Your Own Direct
+Collocation." *SIAM Review* 59(4), 849-904, 2017. DOI:
+[10.1137/16M1062569](https://doi.org/10.1137/16M1062569).
+
+## REF-KUSHNER-DUPUIS-2001
+
+Harold J. Kushner and Paul Dupuis. *Numerical Methods for Stochastic Control Problems in
+Continuous Time*. 2nd edition. Springer, 2001. DOI:
+[10.1007/978-1-4613-0007-6](https://doi.org/10.1007/978-1-4613-0007-6).
+
+## REF-LASSERRE-2001
+
+Jean B. Lasserre. "Global Optimization with Polynomials and the Problem of Moments."
+*SIAM Journal on Optimization* 11(3), 796-817, 2001. DOI:
+[10.1137/S1052623400366802](https://doi.org/10.1137/S1052623400366802).
+
+## REF-LAUB-1979
+
+A. Laub. "A Schur method for solving algebraic Riccati equations." *IEEE Transactions on
+Automatic Control* 24(6), 913-921, 1979. DOI:
+[10.1109/TAC.1979.1102178](https://doi.org/10.1109/TAC.1979.1102178).
+
+## REF-MEHROTRA-1992
+
+Sanjay Mehrotra. "On the Implementation of a Primal-Dual Interior Point Method." *SIAM
+Journal on Optimization* 2(4), 575-601, 1992. DOI:
+[10.1137/0802028](https://doi.org/10.1137/0802028).
+
+## REF-NESTEROV-TODD-1998
+
+Yu. E. Nesterov and M. J. Todd. "Primal-Dual Interior-Point Methods for Self-Scaled
+Cones." *SIAM Journal on Optimization* 8(2), 324-364, 1998. DOI:
+[10.1137/S1052623495290209](https://doi.org/10.1137/S1052623495290209).
+
+## REF-PAPACHRISTODOULOU-PRAJNA-2002
+
+A. Papachristodoulou and S. Prajna. "On the construction of Lyapunov functions using the
+sum of squares decomposition." *Proceedings of the 41st IEEE Conference on Decision and
+Control* 3, 3482-3487, 2002. DOI:
+[10.1109/CDC.2002.1184414](https://doi.org/10.1109/CDC.2002.1184414).
+
+## REF-PARRILO-2003
+
+Pablo A. Parrilo. "Semidefinite programming relaxations for semialgebraic problems."
+*Mathematical Programming* 96(2), 293-320, 2003. DOI:
+[10.1007/s10107-003-0387-5](https://doi.org/10.1007/s10107-003-0387-5).
+
+## REF-PEYRL-PARRILO-2008
+
+Helfried Peyrl and Pablo A. Parrilo. "Computing sum of squares decompositions with
+rational coefficients." *Theoretical Computer Science* 409(2), 269-281, 2008. DOI:
+[10.1016/j.tcs.2008.09.025](https://doi.org/10.1016/j.tcs.2008.09.025).
+
+## REF-PUTINAR-1993
+
+Mihai Putinar. "Positive polynomials on compact semi-algebraic sets." *Indiana
+University Mathematics Journal* 42(3), 969-984, 1993. DOI:
+[10.1512/iumj.1993.42.42045](https://doi.org/10.1512/iumj.1993.42.42045).
+
+## REF-TASSA-EREZ-TODOROV-2012
+
+Yuval Tassa, Tom Erez, and Emanuel Todorov. "Synthesis and stabilization of complex
+behaviors through online trajectory optimization." *2012 IEEE/RSJ International
+Conference on Intelligent Robots and Systems*, 4906-4913, 2012. DOI:
+[10.1109/IROS.2012.6386025](https://doi.org/10.1109/IROS.2012.6386025).
+
+## REF-VANDENBERGHE-BOYD-1996
+
+Lieven Vandenberghe and Stephen Boyd. "Semidefinite Programming." *SIAM Review* 38(1),
+49-95, 1996. DOI: [10.1137/1038003](https://doi.org/10.1137/1038003).
+
+## REF-BLACKMORE-ONO-WILLIAMS-2011
+
+Lars Blackmore, Masahiro Ono, and Brian C. Williams. "Chance-Constrained Optimal Path
+Planning With Obstacles." *IEEE Transactions on Robotics* 27(6), 1080-1094, 2011. DOI:
+[10.1109/TRO.2011.2161160](https://doi.org/10.1109/TRO.2011.2161160).
+
+## REF-CALAFIORE-ELGHAOUI-2006
+
+G. C. Calafiore and L. El Ghaoui. "On Distributionally Robust Chance-Constrained Linear
+Programs." *Journal of Optimization Theory and Applications* 130(1), 1-22, 2006. DOI:
+[10.1007/s10957-006-9084-x](https://doi.org/10.1007/s10957-006-9084-x).
+
+## REF-OKAMOTO-GOLDSHTEIN-TSIOTRAS-2018
+
+Kazuhide Okamoto, Maxim Goldshtein, and Panagiotis Tsiotras. "Optimal Covariance Control
+for Stochastic Systems Under Chance Constraints." *IEEE Control Systems Letters* 2(2),
+266-271, 2018. DOI:
+[10.1109/LCSYS.2018.2826038](https://doi.org/10.1109/LCSYS.2018.2826038).

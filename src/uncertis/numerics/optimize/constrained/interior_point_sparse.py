@@ -125,7 +125,7 @@ from __future__ import annotations
 import math
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass, replace
-from typing import Literal
+from typing import Literal, Protocol
 
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
@@ -1191,6 +1191,91 @@ class _SparseLDLSystem:
         return False
 
 
+class KKTFactor(Protocol):
+    """A factorized symmetric system that solves for right-hand sides.
+
+    References:
+        [EQ-OPT-IPSPARSE-001].
+
+    """
+
+    @_equation("EQ-OPT-IPSPARSE-001")
+    def solve(self, rhs: Sequence[float]) -> Sequence[float]:
+        """Return the solution for one right-hand side.
+
+        References:
+            [EQ-OPT-IPSPARSE-001]. No equation is evaluated.
+
+        """
+        ...
+
+
+KKTFactorization = Callable[[CSRMatrix, int], KKTFactor | None]
+
+
+class _StructuredSystem(_SparseLDLSystem):
+    """The reduced system by a factorization that the caller supplies.
+
+    The matrix is ``[H + delta I, Jc'; Jc, 0]`` without a dual shift. The shift
+    ``delta`` is raised as in the general route until the factorization reports
+    the inertia ``(n, m, 0)``.
+
+    References:
+        [EQ-OPT-IPSPARSE-001].
+
+    """
+
+    @_equation("EQ-OPT-IPSPARSE-001")
+    def __init__(
+        self,
+        n: int,
+        m: int,
+        factorize: KKTFactorization,
+        residual_tolerance: float,
+    ) -> None:
+        """Store the sizes and the factorization.
+
+        References:
+            [EQ-OPT-IPSPARSE-001]. No equation is evaluated.
+
+        """
+        super().__init__(n, m, "natural", 0.0, residual_tolerance)
+        self._factorize = factorize
+        self.label = "structured"
+
+    @_equation("EQ-OPT-IPSPARSE-001")
+    def factor(self) -> None:
+        """Factor with the smallest primal shift tried that is accepted.
+
+        Raises:
+            _Breakdown: If no shift is accepted.
+
+        References:
+            [EQ-OPT-IPSPARSE-001]. The rule of the general route is used.
+
+        """
+        last = self.last_delta
+        delta, factor = 0.0, 8.0
+        self.attempts = 0
+        while True:
+            matrix = self._assemble(delta, 0.0)
+            result = self._factorize(matrix, self.n)
+            self.attempts += 1
+            self.factorizations += 1
+            if result is not None:
+                self._fact, self._matrix, self.delta = result, matrix, delta
+                self._info = (len(matrix.data), 0, 0, (self.n, self.m, 0))
+                return
+            if delta == 0.0:
+                delta = max(last / 3.0, 1e-4) if last > 0.0 else 1e-4
+                factor = 100.0 if last == 0.0 else 8.0
+            else:
+                delta *= factor
+                factor = 8.0
+            if delta > 1e20:
+                raise _Breakdown("no primal shift gave the required inertia")
+
+
 @_equation("EQ-OPT-IPSPARSE-001")
 def _diagonal_of(matrix: MatrixLike, n: int) -> list[float] | None:
     """Return the diagonal of a sparse matrix or of an operator that has one.
@@ -1665,6 +1750,7 @@ def minimize_interior_point_sparse(  # noqa: C901 - one auditable loop
     linear_residual_tolerance: float = 1e-8,
     linear_max_iterations: int | None = None,
     activity_tolerance: float = 1e-3,
+    kkt_factorization: KKTFactorization | None = None,
 ) -> SparseInteriorPointResult:
     """Minimize a :class:`SparseNonlinearProblem` by a primal-dual barrier method.
 
@@ -1697,6 +1783,11 @@ def minimize_interior_point_sparse(  # noqa: C901 - one auditable loop
             for the relative residual of the original system.
         linear_max_iterations: MINRES iteration cap (default ``2 (n + m)``).
         activity_tolerance: Threshold of the active-set lists.
+        kkt_factorization: A factorization for problems with a structure of their
+            own, used in place of the general one on the route ``"sparse_ldl"``.
+            It gets the matrix ``[H + delta I, Jc'; Jc, 0]`` with both triangles
+            and ``n``, and returns an object with ``solve(rhs)``, or ``None``
+            when the inertia is not ``(n, m, 0)``; ``delta`` is then raised.
 
     Returns:
         A :class:`SparseInteriorPointResult` with the last valid iterate (never
@@ -1777,7 +1868,14 @@ def minimize_interior_point_sparse(  # noqa: C901 - one auditable loop
         raise ValueError("initial multipliers must match the constraint blocks")
     if any(not (math.isfinite(v) and v > 0.0) for v in nu0):
         raise ValueError("initial inequality multipliers must be positive")
-    if route == "sparse_ldl" and dual_regularization == 0.0 and m > 0:
+    if kkt_factorization is not None and route != "sparse_ldl":
+        raise ValueError("kkt_factorization belongs to the route 'sparse_ldl'")
+    if (
+        route == "sparse_ldl"
+        and dual_regularization == 0.0
+        and m > 0
+        and kkt_factorization is None
+    ):
         raise ValueError(
             "the sparse_ldl route needs dual_regularization > 0 with equality rows"
         )
@@ -1836,7 +1934,12 @@ def minimize_interior_point_sparse(  # noqa: C901 - one auditable loop
     else:
         gamma = 0.0
     system: _SparseLDLSystem | _MatrixFreeSystem
-    if route == "sparse_ldl":
+    if kkt_factorization is not None:
+        gamma = 0.0
+        system = _StructuredSystem(
+            n, m, kkt_factorization, linear_residual_tolerance
+        )
+    elif route == "sparse_ldl":
         system = _SparseLDLSystem(n, m, ordering, gamma, linear_residual_tolerance)
     else:
         system = _MatrixFreeSystem(

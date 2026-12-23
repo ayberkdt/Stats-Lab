@@ -45,7 +45,7 @@ from __future__ import annotations
 
 import math
 from collections.abc import Callable, Iterable, Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from fractions import Fraction
 from typing import Any, Final, cast
 
@@ -912,6 +912,9 @@ class Program:
     dimension: int
     outputs: tuple[int, ...]
     scalar: bool
+    _tape: tuple[tuple[tuple[str, int, Any], ...], tuple[int, ...]] | None = field(
+        default=None, init=False, repr=False, compare=False
+    )
 
     @property
     @_source("REF-GRIEWANK-WALTHER-2008", where=None, relation="background")
@@ -953,41 +956,66 @@ class Program:
         """
         if len(point) != self.dimension:
             raise ValueError(f"point must have length {self.dimension}")
-        graph = self.graph
-        names, arguments, data = graph.names, graph.arguments, graph.data
-        values: dict[int, Any] = {}
-        for node in graph.live(self.outputs):
-            name = names[node]
-            if name == "input":
-                values[node] = point[data[node]]
-                continue
-            if name == "constant":
-                values[node] = constant(data[node])
-                continue
-            a = values[arguments[node][0]]
+        tape, places = self._tape if self._tape is not None else self._compiled()
+        values: list[Any] = []
+        put = values.append
+        for name, a, b in tape:
             if name == "mul":
-                values[node] = a * values[arguments[node][1]]
+                put(values[a] * values[b])
             elif name == "add":
-                values[node] = a + values[arguments[node][1]]
+                put(values[a] + values[b])
             elif name == "sub":
-                values[node] = a - values[arguments[node][1]]
+                put(values[a] - values[b])
             elif name == "div":
-                values[node] = a / values[arguments[node][1]]
+                put(values[a] / values[b])
+            elif name == "input":
+                put(point[a])
+            elif name == "constant":
+                put(constant(b))
             elif name == "neg":
-                values[node] = -a
+                put(-values[a])
             elif name == "sqr":
-                values[node] = _square(a)
+                put(_square(values[a]))
             elif name == "pow":
-                values[node] = a ** data[node]
+                put(values[a] ** b)
             elif name == "abs":
-                values[node] = abs(a)
+                put(abs(values[a]))
             elif name == "sign":
-                values[node] = _sign(a)
+                put(_sign(values[a]))
             elif name == "atan2":
-                values[node] = admath.atan2(a, values[arguments[node][1]])
+                put(admath.atan2(values[a], values[b]))
             else:
-                values[node] = getattr(admath, name)(a)
-        return tuple(values[node] for node in self.outputs)
+                put(getattr(admath, name)(values[a]))
+        return tuple([values[i] for i in places])
+
+    @_source("REF-GRIEWANK-WALTHER-2008", where=None, relation="background")
+    def _compiled(self) -> tuple[tuple[tuple[str, int, Any], ...], tuple[int, ...]]:
+        """Return the needed operations with renumbered operands, kept for reuse.
+
+        A recording only grows and never changes, so the list stays valid.
+
+        References:
+            [REF-GRIEWANK-WALTHER-2008]. No mathematical equation is evaluated.
+
+        """
+        graph = self.graph
+        order = graph.live(self.outputs)
+        place = {node: i for i, node in enumerate(order)}
+        tape: list[tuple[str, int, Any]] = []
+        for node in order:
+            name, arguments = graph.names[node], graph.arguments[node]
+            if name == "input":
+                tape.append((name, graph.data[node], None))
+            elif name == "constant":
+                tape.append((name, 0, graph.data[node]))
+            elif name == "pow":
+                tape.append((name, place[arguments[0]], graph.data[node]))
+            else:
+                other = place[arguments[1]] if len(arguments) > 1 else None
+                tape.append((name, place[arguments[0]], other))
+        compiled = (tuple(tape), tuple(place[node] for node in self.outputs))
+        object.__setattr__(self, "_tape", compiled)
+        return compiled
 
     @_equation("EQ-AD-GRAPH-001")
     def __call__(self, point: Sequence[Any]) -> Any:

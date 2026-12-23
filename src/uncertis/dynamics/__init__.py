@@ -16,6 +16,8 @@ Main entry points:
     ``parameterize_manifold``, ``orbit_manifold_seeds``: stable and unstable
         manifolds.
     ``ftle_field``, ``PoincareMap``: transport barriers and return maps.
+    ``find_lyapunov_function``, ``region_of_attraction``: stability of polynomial
+        systems, proved in rational arithmetic.
     ``trace_curve``: continuation of any system with one free unknown.
 
 Assumptions:
@@ -23,13 +25,14 @@ Assumptions:
     :class:`~uncertis.numerics.admath`.
 
 Common pitfalls:
-    - Everything here is numerical evidence. A proof that an orbit exists is in
-      ``uncertis.numerics.verified``.
+    - Everything here but the two stability functions is numerical evidence. A
+      proof that an orbit exists is in ``uncertis.numerics.verified``.
 
 Guide: docs/foundations/nonlinear-dynamics.md
 
 References:
     [EQ-DYN-LYAP-001], [EQ-DYN-CONT-001], [EQ-DYN-ORB-001], [EQ-DYN-MAN-001],
+    [EQ-DYN-STAB-001],
     [REF-KUZNETSOV-2004], [REF-GUCKENHEIMER-HOLMES-1983].
 
 """
@@ -70,9 +73,19 @@ from uncertis.dynamics.orbits import (
     find_symmetric_orbit,
     orbit_from_hopf,
 )
+from uncertis.dynamics.stability import (
+    AttractionRegion,
+    LyapunovCertificate,
+    find_lyapunov_function,
+    region_of_attraction,
+)
 from uncertis.dynamics.transport import FtleField, PoincareMap, ftle_field
 
 __all__ = [
+    "AttractionRegion",
+    "LyapunovCertificate",
+    "find_lyapunov_function",
+    "region_of_attraction",
     "Bifurcation",
     "ContinuationError",
     "Curve",

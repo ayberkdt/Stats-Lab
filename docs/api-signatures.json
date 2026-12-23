@@ -151,6 +151,7 @@
    "vector_outputs": {"kind": "function", "signature": "(values, count, *, width=None)", "stability": "stable"}
   },
   "uncertis.dynamics": {
+   "AttractionRegion": {"kind": "class", "signature": "(level, certificate, excluded)", "stability": "experimental"},
    "Bifurcation": {"kind": "class", "signature": "(kind, equilibrium, coefficient=None, frequency=None, vector=None, other_direction=None)", "stability": "experimental"},
    "ContinuationError": {"kind": "class", "signature": "unavailable", "stability": "experimental"},
    "Curve": {"kind": "class", "signature": "(points, events, message)", "stability": "experimental"},
@@ -159,6 +160,7 @@
    "Equilibrium": {"kind": "class", "signature": "(state, parameter, eigenvalues)", "stability": "experimental"},
    "EquilibriumBranch": {"kind": "class", "signature": "(equilibria, bifurcations, message)", "stability": "experimental"},
    "FtleField": {"kind": "class", "signature": "(x, y, values, angles, duration)", "stability": "experimental"},
+   "LyapunovCertificate": {"kind": "class", "signature": "(function, rates, region, positive, decreasing)", "stability": "experimental"},
    "LyapunovSpectrum": {"kind": "class", "signature": "(exponents, standard_errors, duration, final)", "stability": "experimental"},
    "ManifoldChart": {"kind": "class", "signature": "(equilibrium, eigenvalues, dynamics, polynomials, program)", "stability": "experimental"},
    "OrbitBifurcation": {"kind": "class", "signature": "(kind, orbit, vector=None, other_direction=None)", "stability": "experimental"},
@@ -169,6 +171,7 @@
    "continue_periodic_orbits": {"kind": "function", "signature": "(flow, orbit, *, parameter=0, parameter_range, direction=1.0, step=0.05, max_step=0.5, max_points=200, scale=None, stop=None)", "stability": "experimental"},
    "continue_symmetric_orbits": {"kind": "function", "signature": "(flow, orbit, signs, *, direction, step=0.01, max_step=0.05, max_points=100, stop=None, scale=None)", "stability": "experimental"},
    "find_equilibrium": {"kind": "function", "signature": "(function, guess, parameter=0.0, *, tolerance=1e-12, max_iterations=50)", "stability": "experimental"},
+   "find_lyapunov_function": {"kind": "function", "signature": "(rhs, dimension, *, degree=2, region=(), order=None)", "stability": "experimental"},
    "find_periodic_orbit": {"kind": "function", "signature": "(flow, state, period, *, parameters=(), segments=1, fixed_period=False, tolerance=1e-12, max_iterations=40)", "stability": "experimental"},
    "find_symmetric_orbit": {"kind": "function", "signature": "(flow, state, half_period, signs, *, fixed, parameters=(), tolerance=1e-13, max_iterations=40)", "stability": "experimental"},
    "fold_coefficient": {"kind": "function", "signature": "(function, state, parameter)", "stability": "experimental"},
@@ -179,7 +182,27 @@
    "orbit_from_hopf": {"kind": "function", "signature": "(flow, hopf, amplitude, *, parameters=(0.0,), parameter=0, max_iterations=40)", "stability": "experimental"},
    "orbit_manifold_seeds": {"kind": "function", "signature": "(flow, orbit, *, stable, count=40, distance=1e-06, side=1)", "stability": "experimental"},
    "parameterize_manifold": {"kind": "function", "signature": "(function, equilibrium, *, stable, order=12, count=None, tolerance=1e-12)", "stability": "experimental"},
+   "region_of_attraction": {"kind": "function", "signature": "(rhs, dimension, *, function=None, order=None, tolerance=0.001)", "stability": "experimental"},
    "trace_curve": {"kind": "function", "signature": "(problem, start, *, direction=None, step=0.05, max_step=0.5, min_step=1e-08, max_points=200, tests=None, stop=None, accepted=None, scale=None, branch_points=True, tolerance=1e-11, max_iterations=12)", "stability": "experimental"}
+  },
+  "uncertis.dynamics.control": {
+   "ChanceConstraint": {"kind": "class", "signature": "(stage, normal, limit, on='state')", "stability": "experimental"},
+   "ControlSolution": {"kind": "class", "signature": "(times, states, controls, middle_controls, costates, terminal_multipliers, cost, error, converged, minimum, message, iterations, _slopes)", "stability": "experimental"},
+   "DistributionPlan": {"kind": "class", "signature": "(means, controls, feedback, corrections, covariances, control_covariances, cost, risks, allowed)", "stability": "experimental"},
+   "Extremal": {"kind": "class", "signature": "(duration, initial_costate, terminal_multipliers, cost, residual, hamiltonian_change, iterations, _pieces, _states)", "stability": "experimental"},
+   "FeedbackLaw": {"kind": "class", "signature": "(axes, values, controls, iterations, residual)", "stability": "experimental"},
+   "LinearStochasticSystem": {"kind": "class", "signature": "(transitions, controls, noises, mean, covariance, offsets=None)", "stability": "experimental"},
+   "OptimalControlProblem": {"kind": "class", "signature": "(dynamics, initial, controls, duration, running_cost=None, terminal_cost=None, terminal_constraint=None, path_constraint=None, control_bounds=None, state_bounds=None)", "stability": "experimental"},
+   "OptimalTrajectory": {"kind": "class", "signature": "(states, controls, gains, costates, cost, gradient_norm, iterations, converged)", "stability": "experimental"},
+   "RiccatiSolution": {"kind": "class", "signature": "(cost, gain, closed_loop, poles, residual, iterations)", "stability": "experimental"},
+   "optimize_trajectory": {"kind": "function", "signature": "(dynamics, stage_cost, terminal_cost, initial, guess, *, control_limits=None, curvature=True, tolerance=1e-09, max_iterations=500)", "stability": "experimental"},
+   "runge_kutta_step": {"kind": "function", "signature": "(rhs, step)", "stability": "experimental"},
+   "solve_by_collocation": {"kind": "function", "signature": "(problem, guess, *, duration=None, intervals=12, tolerance=1e-06, refinements=6, optimizer_tolerance=1e-09, max_iterations=300)", "stability": "experimental"},
+   "solve_continuous_riccati": {"kind": "function", "signature": "(drift, control, state_cost, control_cost, *, cross_cost=None)", "stability": "experimental"},
+   "solve_discrete_riccati": {"kind": "function", "signature": "(transition, control, state_cost, control_cost, *, cross_cost=None)", "stability": "experimental"},
+   "solve_extremal": {"kind": "function", "signature": "(problem, approximation, *, segments=4, tolerance=1e-11, max_iterations=40)", "stability": "experimental"},
+   "solve_hjb": {"kind": "function", "signature": "(drift, running_cost, controls, axes, *, noise=None, discount=0.0, exit_cost=None, target=None, max_iterations=100)", "stability": "experimental"},
+   "steer_distribution": {"kind": "function", "signature": "(system, state_cost, control_cost, *, terminal_cost=None, constraints=(), risk=0.05, law='normal', terminal_mean=None, terminal_spread=(), memory=1, allocations=5, tolerance=1e-08)", "stability": "experimental"}
   },
   "uncertis.dynamics.geometric": {
    "BirkhoffNormalForm": {"kind": "class", "signature": "(center, frequencies, coefficients, degree, _dual, _integrals)", "stability": "experimental"},
@@ -5000,6 +5023,8 @@
    "BoxTransform": {"kind": "class", "signature": "(lower, upper)", "stability": "stable"},
    "CheckedJacobian": {"kind": "class", "signature": "(jacobian, error_estimate, status, steps, evaluations)", "stability": "stable"},
    "CheckedLeastSquares": {"kind": "class", "signature": "(result, x, gradient_cosine, gauss_newton_step, jacobian_rank, jacobian_condition, covariance_valid, covariance_reason, evidence)", "stability": "stable"},
+   "Cone": {"kind": "class", "signature": "(kind, size)", "stability": "experimental"},
+   "ConicResult": {"kind": "class", "signature": "(status, x, slack, equality_multipliers, cone_multipliers, value, dual_value, gap, residual, iterations, cones)", "stability": "experimental"},
    "ConstraintBlock": {"kind": "class", "signature": "(kind, size, value, jacobian=None, jvp=None, vjp=None, hessian=None, scale=None, linear=False, name='')", "stability": "experimental"},
    "ConvergenceTheoremCheck": {"kind": "class", "signature": "(method, theorem, applies, factor, unit, quantity, hypotheses, reasons)", "stability": "experimental"},
    "ConvexQPResult": {"kind": "class", "signature": "(x, equality_multipliers, inequality_multipliers, objective, status, converged, stop_reason, iterations, phase_one_iterations, phase_one_value, active_set, active_rows, multipliers_unique, degenerate, solution_unique, kkt, scaled_kkt, dual_objective, dual_lower_bound, dual_gap, infeasibility_certificate, recession_certificate, unverified_direction, dropped_equality_rows, equality_scale, inequality_scale, events, subproblem_solves, additions, releases, degenerate_steps, bland_steps)", "stability": "experimental"},
@@ -5103,10 +5128,11 @@
    "kkt_residual": {"kind": "function", "signature": "(hessian, linear, jacobian, rhs, x, multipliers)", "stability": "experimental"},
    "least_squares": {"kind": "function", "signature": "(residual, x0, *, jacobian=None, tolerance=1e-10, max_iterations=1000, typical_scale=None)", "stability": "stable"},
    "least_squares_checked": {"kind": "function", "signature": "(residual, initial, *, jacobian=None, tolerance=1e-08, mode='checked', max_restarts=2)", "stability": "stable"},
+   "matrix_to_vector": {"kind": "function", "signature": "(matrix)", "stability": "experimental"},
    "minimize_bfgs": {"kind": "function", "signature": "(function, x0, *, gradient=None, gradient_tolerance=1e-08, max_iterations=500, step_tolerance=None, bounds=None, typical_scale=None, objective_noise=None)", "stability": "stable"},
    "minimize_box_projected": {"kind": "function", "signature": "(function, gradient, x0, lower, upper, *, memory=5, gradient_tolerance=1e-08, max_iterations=500, max_function_evaluations=None)", "stability": "experimental"},
    "minimize_interior_point": {"kind": "function", "signature": "(problem, x0, *, equality_multipliers0=None, inequality_multipliers0=None, tolerance=1e-08, max_iterations=200, mu0=0.1, slack_floor=0.01, constraint_scaling='none', check_derivatives=False, activity_tolerance=0.001, licq_tolerance=0.001, globalization='merit', filter_options=None, variable_scaling=None, second_order_correction=False)", "stability": "experimental"},
-   "minimize_interior_point_sparse": {"kind": "function", "signature": "(problem, x0, *, route='sparse_ldl', equality_multipliers0=None, inequality_multipliers0=None, tolerance=1e-08, max_iterations=200, mu0=0.1, slack_floor=0.01, ordering='rcm', dual_regularization=None, linear_tolerance=1e-12, linear_residual_tolerance=1e-08, linear_max_iterations=None, activity_tolerance=0.001)", "stability": "experimental"},
+   "minimize_interior_point_sparse": {"kind": "function", "signature": "(problem, x0, *, route='sparse_ldl', equality_multipliers0=None, inequality_multipliers0=None, tolerance=1e-08, max_iterations=200, mu0=0.1, slack_floor=0.01, ordering='rcm', dual_regularization=None, linear_tolerance=1e-12, linear_residual_tolerance=1e-08, linear_max_iterations=None, activity_tolerance=0.001, kkt_factorization=None)", "stability": "experimental"},
    "minimize_lbfgs": {"kind": "function", "signature": "(function, gradient, x0, *, memory=10, gradient_tolerance=1e-08, max_iterations=500, max_function_evaluations=None, curvature='skip')", "stability": "experimental"},
    "minimize_nelder_mead": {"kind": "function", "signature": "(function, x0, *, initial_step=0.1, tolerance=1e-10, max_evaluations=20000, bounds=None)", "stability": "stable"},
    "minimize_sqp": {"kind": "function", "signature": "(problem, x0, *, equality_multipliers0=None, inequality_multipliers0=None, hessian='bfgs', tolerance=1e-08, max_iterations=200, kkt_residual='unscaled', second_order_correction=True, initial_penalty=1.0, elastic_penalty=10.0, qp_tolerance=1e-10, check_derivatives=False, activity_tolerance=0.001, licq_tolerance=0.001)", "stability": "experimental"},
@@ -5138,9 +5164,12 @@
    "sample_ids": {"kind": "function", "signature": "(n, seed, epoch, start, count)", "stability": "experimental"},
    "sgd_minimize": {"kind": "function", "signature": "(objective, x0, *, iterations=1000, step_size=0.01, momentum=0.0, bounds=None, projection=None, tail_fraction=0.0, on_nonfinite='raise', seed=0)", "stability": "experimental"},
    "soft_threshold": {"kind": "function", "signature": "(vector, threshold)", "stability": "stable"},
+   "solve_conic": {"kind": "function", "signature": "(cost, matrix, right, cones, *, equality=(), level=(), tolerance=1e-09, max_iterations=100)", "stability": "experimental"},
    "solve_convex_qp": {"kind": "function", "signature": "(hessian, linear, equality_jacobian=None, equality_rhs=None, inequality_jacobian=None, inequality_rhs=None, *, x0=None, max_iterations=None, tolerance=1e-09, feasibility_tolerance=1e-09, row_scaling=True, anti_cycling='bland', symmetry_tolerance=1e-10, psd_tolerance=1e-10)", "stability": "experimental"},
    "solve_equality_qp": {"kind": "function", "signature": "(hessian, linear, jacobian=None, rhs=None, *, method='auto', regularization=0.0, dual_regularization=0.0, constraint_scaling=False, redundant_constraints='refuse', tolerance=1e-08, rank_tolerance=None, consistency_tolerance=1e-09, curvature_tolerance=None, symmetry_tolerance=1e-10, refinement_steps=2)", "stability": "experimental"},
+   "solve_linear_program": {"kind": "function", "signature": "(cost, *, upper=(), upper_level=(), equality=(), level=(), bounds=None, tolerance=1e-09)", "stability": "experimental"},
    "solve_saa": {"kind": "function", "signature": "(loss, scenarios, x0, *, gradient=None, solver='bfgs', bounds=None, failure='refuse', penalty=None, solver_options=None)", "stability": "experimental"},
+   "solve_semidefinite_program": {"kind": "function", "signature": "(cost, blocks, *, equality=(), level=(), tolerance=1e-09)", "stability": "experimental"},
    "sparse_derivative_problem": {"kind": "function", "signature": "(objective, start, *, equality=None, inequality=None, lower=None, upper=None, linear_equality=False, linear_inequality=False, convex=False, method='direct', order='largest_first', max_evaluations=None, name='')", "stability": "experimental"},
    "sparse_least_squares": {"kind": "function", "signature": "(residual, x0, *, pattern=None, method='auto', order='largest_first', **options)", "stability": "experimental"},
    "steihaug_cg": {"kind": "function", "signature": "(gradient, hessian_action, radius, *, tolerance, max_iterations=None)", "stability": "stable"},
@@ -5150,8 +5179,20 @@
    "trust_region_newton_cg": {"kind": "function", "signature": "(objective, gradient, hessian_action, initial, *, radius=1.0, max_radius=1000.0, eta=0.1, gradient_tolerance=1e-08, max_iterations=200, inner_tolerance=0.5, forcing='superlinear', inner_max_iterations=None, minimum_radius=1e-14)", "stability": "stable"},
    "two_loop_direction": {"kind": "function", "signature": "(vector, pairs, *, scale=None)", "stability": "experimental"},
    "uniform_component_objective": {"kind": "function", "signature": "(component, n)", "stability": "experimental"},
+   "vector_to_matrix": {"kind": "function", "signature": "(vector)", "stability": "experimental"},
    "verify_infeasibility_certificate": {"kind": "function", "signature": "(equality_jacobian, equality_rhs, inequality_jacobian, inequality_rhs, equality_y, inequality_y)", "stability": "experimental"},
    "verify_recession_direction": {"kind": "function", "signature": "(hessian, linear, equality_jacobian, inequality_jacobian, direction)", "stability": "experimental"}
+  },
+  "uncertis.numerics.optimize.polynomial": {
+   "CertificateError": {"kind": "class", "signature": "unavailable", "stability": "experimental"},
+   "NonnegativityCertificate": {"kind": "class", "signature": "(polynomial, bound, inequalities, equalities, bases, grams, factors)", "stability": "experimental"},
+   "Polynomial": {"kind": "class", "signature": "(dimension, coefficients)", "stability": "experimental"},
+   "PolynomialMinimum": {"kind": "class", "signature": "(lower_bound, upper_bound, minimizers, certificate, relaxation, order)", "stability": "experimental"},
+   "ProbabilityBound": {"kind": "class", "signature": "(value, exact, polynomial, on_event, on_support)", "stability": "experimental"},
+   "bound_probability": {"kind": "function", "signature": "(moments, event, *, support=(), order=None)", "stability": "experimental"},
+   "certify_nonnegative": {"kind": "function", "signature": "(polynomial, dimension, *, inequalities=(), equalities=(), bound=0, order=None)", "stability": "experimental"},
+   "minimize_polynomial": {"kind": "function", "signature": "(objective, dimension, *, inequalities=(), equalities=(), order=None, highest_order=None, scale=None, tolerance=1e-06)", "stability": "experimental"},
+   "monomials": {"kind": "function", "signature": "(dimension, highest, lowest=0)", "stability": "experimental"}
   },
   "uncertis.numerics.transforms": {
    "ACCURACIES": {"kind": "constant", "stability": "experimental", "type": "tuple"},
@@ -7346,6 +7387,6 @@
    "source_inverse_problem": {"kind": "function", "signature": "(likelihood, graph, data, *, prior_mean, prior_sd, mean_model_id=None, data_transformation_id=None)", "stability": "provisional"}
   }
  },
- "public_names": 7257,
+ "public_names": 7294,
  "schema": 1
 }
