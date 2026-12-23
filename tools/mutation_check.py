@@ -14255,12 +14255,84 @@ DEFAULT_MUTANTS: tuple[Mutant, ...] = (
     ),
     Mutant(
         name="tensor_rounding_error_not_shared",
-        path="uncertis/numerics/tensor/train.py",
-        old="        bound = tolerance * size / math.sqrt(d - 1)\n",
-        new="        bound = 10.0 * tolerance * size\n",
-        tests=("test_tensor_trains.TrainTests",),
-        origin="negative control of ADR-0624",
+        path="uncertis/numerics/tensor/_sweeps.py",
+        old=(
+            "            left = max(0.0, left - loss)\n            "
+            "spectra.append(scaled)\n"
+        ),
+        new="            left = 100.0 * left\n            spectra.append(scaled)\n",
+        tests=("test_tensor_operators.TruncationTests",),
+        origin="negative control of ADR-0624 and ADR-0629",
         meaning="the rounding of a train exceeds its tolerance",
+    ),
+    Mutant(
+        name="tensor_rank_limit_is_silent",
+        path="uncertis/numerics/tensor/train.py",
+        old=(
+            "        return self.tolerance is None or self.relative_error <= "
+            "self.tolerance\n"
+        ),
+        new="        return True\n",
+        tests=("test_tensor_operators.TruncationTests",),
+        origin="negative control of ADR-0629",
+        meaning="a rank limit breaks the tolerance without a word",
+    ),
+    Mutant(
+        name="tensor_exchange_error_is_lost",
+        path="uncertis/numerics/tensor/train.py",
+        old="                error += math.sqrt(loss)\n",
+        new="                error = math.sqrt(loss)\n",
+        tests=("test_tensor_operators.TruncationTests",),
+        origin="negative control of ADR-0629",
+        meaning="only the last exchange of two indices counts in the error",
+    ),
+    Mutant(
+        name="tensor_bound_of_the_norm_misses_a_term",
+        path="uncertis/numerics/tensor/_norms.py",
+        old=(
+            "            math.fsum(s * line[b] for s, line in zip(state, sizes, "
+            "strict=True))\n"
+        ),
+        new=(
+            "            max(s * line[b] for s, line in zip(state, sizes, "
+            "strict=True))\n"
+        ),
+        tests=("test_tensor_operators.MatrixTests",),
+        origin="negative control of ADR-0629",
+        meaning="the bound of the spectral norm takes one term of a sum",
+    ),
+    Mutant(
+        name="tensor_convergence_is_assumed",
+        path="uncertis/numerics/tensor/systems.py",
+        old="        converged=rest <= tolerance,\n        iterations=len(history),\n",
+        new="        converged=True,\n        iterations=len(history),\n",
+        tests=("test_tensor_solvers.AlternatingTests",),
+        origin="negative control of ADR-0629",
+        meaning="a solution with too small ranks counts as converged",
+    ),
+    Mutant(
+        name="tensor_exponential_sum_forgets_aliasing",
+        path="uncertis/numerics/tensor/separable.py",
+        old="        total += term\n",
+        new="        total += 0.1 * term\n",
+        tests=("test_tensor_solvers.SeparableTests",),
+        origin="negative control of ADR-0629",
+        meaning="the proved error of the reciprocal is too small",
+    ),
+    Mutant(
+        name="tensor_certificate_rounds_down",
+        path="uncertis/numerics/tensor/certified.py",
+        old=(
+            "    return _root(*_distance_squared(_Exact.of(first), _Exact.of(second)), "
+            "True)\n"
+        ),
+        new=(
+            "    return _root(*_distance_squared(_Exact.of(first), _Exact.of(second)), "
+            "False)\n"
+        ),
+        tests=("test_tensor_solvers.CertificateTests",),
+        origin="negative control of ADR-0629",
+        meaning="a proved bound lies below the exact value",
     ),
     Mutant(
         name="tensor_total_index_is_closed",

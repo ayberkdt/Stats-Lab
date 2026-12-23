@@ -5235,13 +5235,34 @@
   },
   "uncertis.numerics.tensor": {
    "CanonicalForm": {"kind": "class", "signature": "(weights, factors, error, iterations, condition)", "stability": "experimental"},
+   "CertifiedError": {"kind": "class", "signature": "(absolute, relative, residual, smallest)", "stability": "experimental"},
    "CrossResult": {"kind": "class", "signature": "(train, evaluations, pivot_error, sampled_error, scale, converged)", "stability": "experimental"},
+   "ExponentialSum": {"kind": "class", "signature": "(weights, exponents, ratio, error)", "stability": "experimental"},
    "FunctionTrain": {"kind": "class", "signature": "(train, nodes, weights, evaluations, error, converged, _factors)", "stability": "experimental"},
+   "IndefiniteError": {"kind": "class", "signature": "unavailable", "stability": "experimental"},
+   "SeparableInverse": {"kind": "class", "signature": "(sum, smallest, largest, rounding, bases, eigenvalues)", "stability": "experimental"},
+   "SeparableSolution": {"kind": "class", "signature": "(solution, relative_error, limited)", "stability": "experimental"},
+   "TensorMatrix": {"kind": "class", "signature": "(cores)", "stability": "experimental"},
+   "TensorMatrixOperator": {"kind": "class", "signature": "(matrix)", "stability": "experimental"},
+   "TensorRankWarning": {"kind": "class", "signature": "unavailable", "stability": "experimental"},
+   "TensorSolution": {"kind": "class", "signature": "(solution, residual, residual_norm, tolerance, converged, iterations, history, limited, products, reason)", "stability": "experimental"},
    "TensorTrain": {"kind": "class", "signature": "(cores)", "stability": "experimental"},
+   "Truncation": {"kind": "class", "signature": "(train, relative_error, tolerance, norm, limited, ranks_before, singular_values)", "stability": "experimental"},
    "TuckerForm": {"kind": "class", "signature": "(core, factors, spectra, error)", "stability": "experimental"},
    "canonical_decomposition": {"kind": "function", "signature": "(array, rank, *, starts=4, tolerance=1e-10, max_iterations=500, seed=0)", "stability": "experimental"},
+   "certify_distance": {"kind": "function", "signature": "(first, second)", "stability": "experimental"},
+   "certify_kronecker_solution": {"kind": "function", "signature": "(matrices, solution, right)", "stability": "experimental"},
+   "certify_residual": {"kind": "function", "signature": "(matrix, solution, right)", "stability": "experimental"},
+   "certify_solution": {"kind": "function", "signature": "(matrix, solution, right, smallest)", "stability": "experimental"},
+   "exponential_sum": {"kind": "function", "signature": "(ratio, tolerance=1e-08)", "stability": "experimental"},
    "fit_function_train": {"kind": "function", "signature": "(function, rules, *, tolerance=1e-08, max_rank=60, seed=0)", "stability": "experimental"},
    "interpolate_tensor": {"kind": "function", "signature": "(function, shape, *, tolerance=1e-08, max_rank=60, max_sweeps=24, samples=200, seed=0)", "stability": "experimental"},
+   "invert_kronecker_sum": {"kind": "function", "signature": "(matrices, masses=None, *, tolerance=1e-08)", "stability": "experimental"},
+   "solve_tensor_system": {"kind": "function", "signature": "(matrix, right, *, tolerance=1e-08, structure='definite', method='amen', start=None, max_rank=None, max_sweeps=40, enrichment=4, seed=0)", "stability": "experimental"},
+   "tensor_conjugate_gradient": {"kind": "function", "signature": "(matrix, right, *, preconditioner=None, tolerance=1e-08, start=None, max_rank=None, max_iterations=100)", "stability": "experimental"},
+   "tensor_gmres": {"kind": "function", "signature": "(matrix, right, *, preconditioner=None, tolerance=1e-08, start=None, max_rank=None, max_iterations=60, restart=15)", "stability": "experimental"},
+   "tensor_residual": {"kind": "function", "signature": "(matrix, solution, right)", "stability": "experimental"},
+   "train_decomposition": {"kind": "function", "signature": "(array, *, tolerance=1e-12, max_rank=None)", "stability": "experimental"},
    "tucker_decomposition": {"kind": "function", "signature": "(array, *, tolerance=1e-10, max_ranks=None)", "stability": "experimental"}
   },
   "uncertis.numerics.transforms": {
@@ -7444,6 +7465,6 @@
    "source_inverse_problem": {"kind": "function", "signature": "(likelihood, graph, data, *, prior_mean, prior_sd, mean_model_id=None, data_transformation_id=None)", "stability": "provisional"}
   }
  },
- "public_names": 7343,
+ "public_names": 7364,
  "schema": 1
 }

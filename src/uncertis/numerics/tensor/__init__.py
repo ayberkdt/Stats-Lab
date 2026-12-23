@@ -29,6 +29,13 @@ References:
 
 """
 
+from uncertis.numerics.tensor.certified import (
+    CertifiedError,
+    certify_distance,
+    certify_kronecker_solution,
+    certify_residual,
+    certify_solution,
+)
 from uncertis.numerics.tensor.cross import CrossResult, interpolate_tensor
 from uncertis.numerics.tensor.decompositions import (
     CanonicalForm,
@@ -38,22 +45,52 @@ from uncertis.numerics.tensor.decompositions import (
     tucker_decomposition,
 )
 from uncertis.numerics.tensor.functions import FunctionTrain, fit_function_train
+from uncertis.numerics.tensor.krylov import tensor_conjugate_gradient, tensor_gmres
 from uncertis.numerics.tensor.matrix import TensorMatrix, TensorMatrixOperator
+from uncertis.numerics.tensor.separable import (
+    ExponentialSum,
+    SeparableInverse,
+    SeparableSolution,
+    exponential_sum,
+    invert_kronecker_sum,
+)
+from uncertis.numerics.tensor.systems import (
+    IndefiniteError,
+    TensorSolution,
+    solve_tensor_system,
+    tensor_residual,
+)
 from uncertis.numerics.tensor.train import TensorRankWarning, TensorTrain, Truncation
 
 __all__ = [
     "CanonicalForm",
+    "CertifiedError",
     "CrossResult",
+    "ExponentialSum",
     "FunctionTrain",
+    "IndefiniteError",
+    "SeparableInverse",
+    "SeparableSolution",
     "TensorMatrix",
     "TensorMatrixOperator",
     "TensorRankWarning",
+    "TensorSolution",
     "TensorTrain",
     "Truncation",
     "TuckerForm",
     "canonical_decomposition",
+    "certify_distance",
+    "certify_kronecker_solution",
+    "certify_residual",
+    "certify_solution",
+    "exponential_sum",
     "fit_function_train",
     "interpolate_tensor",
+    "invert_kronecker_sum",
+    "solve_tensor_system",
+    "tensor_conjugate_gradient",
+    "tensor_gmres",
+    "tensor_residual",
     "train_decomposition",
     "tucker_decomposition",
 ]
