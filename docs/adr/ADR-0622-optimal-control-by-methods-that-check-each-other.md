@@ -61,6 +61,10 @@ states.
   matrix exponentials of 50 digits. The cost of collocation was right to `7.4e-6`
   at the tolerance `1e-6`; extremals gave it to `2e-10` and the first costate to
   `7e-15`.
+- 2000 random problems of covariance steering with full memory were solved as
+  independent cone programs in the space of the noise. The costs agree to `1e-6`,
+  and the same problems have no solution. 3000 bounded linear problems of
+  trajectory optimization reach the optimum of their quadratic programs.
 - Limits are treated by collocation, by dynamic programming along a trajectory and
   by the grid method. The indirect method refuses them.
 - Impulsive controls and problems with several phases are not covered.

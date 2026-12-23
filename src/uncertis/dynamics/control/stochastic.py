@@ -922,6 +922,7 @@ def _solved_plan(
         (layout.stages, a, "state", float(limit), 1.0, False)
         for a, limit in terminal_spread
     ]
+    places: list[tuple[int, int]] = []
     for stage, normal, on, limit, margin, with_mean in demands:
         level, coefficients = 0.0, {}
         if with_mean:
@@ -934,6 +935,7 @@ def _solved_plan(
             if base[i] or line:
                 append(margin * base[i], line)
                 count += 1
+        places.append((len(right) - count, count))
         cones.append(Cone("second_order", count))
     equality: list[list[float]] = []
     levels: list[float] = []
@@ -946,23 +948,35 @@ def _solved_plan(
                 whole[place] = v
             equality.append(whole)
             levels.append(float(value) - level)
-    outcome = solve_conic(
-        [1.0, *([0.0] * (size - 1))],
-        matrix,
-        right,
-        cones,
-        equality=equality,
-        level=levels,
-        tolerance=tolerance,
-    )
-    if (
-        outcome.status in ("primal_infeasible", "dual_infeasible")
-        or max(outcome.residual, outcome.gap) > 1e-4
-    ):
-        return None
-    plan = _described(system, layout, outcome.x, weights, constraints, parts, law)
-    kept = _is_kept(plan, terminal_mean, terminal_spread)
-    return plan if kept else None
+    for _ in range(4):
+        outcome = solve_conic(
+            [1.0, *([0.0] * (size - 1))],
+            matrix,
+            right,
+            cones,
+            equality=equality,
+            level=levels,
+            tolerance=tolerance,
+        )
+        if (
+            outcome.status in ("primal_infeasible", "dual_infeasible")
+            or max(outcome.residual, outcome.gap) > 1e-4
+        ):
+            return None
+        plan = _described(system, layout, outcome.x, weights, constraints, parts, law)
+        if _is_kept(plan, terminal_mean, terminal_spread):
+            return plan
+        # Where the best spread at a limit is zero, the errors of the solver decide
+        # about the risk. The limit moves by a little more than these errors.
+        for first, count in places:
+            room, *spread = (
+                right[k] - math.fsum(map(mul, matrix[k], outcome.x))
+                for k in range(first, first + count)
+            )
+            missing = math.hypot(*spread) - room
+            if missing > -tolerance:
+                right[first] -= 2.0 * max(missing, 0.0) + 10.0 * tolerance
+    return None
 
 
 @_equation("EQ-CTL-STO-001")

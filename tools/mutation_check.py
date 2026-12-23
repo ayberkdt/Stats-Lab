@@ -14188,6 +14188,15 @@ DEFAULT_MUTANTS: tuple[Mutant, ...] = (
         meaning="a moment that nobody gave is used in the bound",
     ),
     Mutant(
+        name="control_limit_not_moved",
+        path="uncertis/dynamics/control/stochastic.py",
+        old="    for _ in range(4):\n        outcome = solve_conic(",
+        new="    for _ in range(1):\n        outcome = solve_conic(",
+        tests=("test_optimal_control.DistributionTests",),
+        origin="defect of the first version of ADR-0622",
+        meaning="rounding errors refuse a plan whose control has no spread",
+    ),
+    Mutant(
         name="control_cost_error_ignored",
         path="uncertis/dynamics/control/direct.py",
         old="                    abs(running - parts_of_cost[k]) / spent,\n",

@@ -806,6 +806,30 @@ class DistributionTests(unittest.TestCase):
         self.assertGreater(bad / runs, 0.04)
         self.assertAlmostEqual(cost / runs, plan.cost, delta=0.06 * plan.cost)
 
+    def test_a_control_without_spread_at_its_limit(self) -> None:
+        """Far from the target the best control is the limit itself, every time.
+
+        The spread is zero then, and the errors of the solver, not the plan, decided
+        whether the limit was violated.
+        """
+        for k in range(12):
+            limit, mean = 0.1 + 0.05 * k, -2.0 - 0.5 * (k % 3)
+            system = LinearStochasticSystem(
+                [[[1.0]]], [[[1.0]]], [[[0.1]]], [mean], [[0.01]]
+            )
+            plan = steer_distribution(
+                system,
+                [[0.0]],
+                [[0.01]],
+                terminal_cost=[[1.0]],
+                constraints=[ChanceConstraint(0, [1.0], limit, "control")],
+                risk=0.05,
+            )
+            with self.subTest(limit=limit):
+                exact = (mean + limit) ** 2 + 0.02 + 0.01 * limit**2
+                self.assertAlmostEqual(plan.cost, exact, delta=1e-5)
+                self.assertLessEqual(plan.joint_risk, 0.05 * (1 + 1e-5))
+
     def test_distributing_the_risk_lowers_the_cost(self) -> None:
         """Equal parts waste risk on constraints that are never active."""
         given = {
