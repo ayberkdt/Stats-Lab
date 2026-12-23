@@ -50,12 +50,12 @@ If `rank M_s(y) = rank M_(s - d)(y) = k`, `d = max(1, d_i)`, the moments belong 
 
 ### EQ-OPT-MOM-003 — The best bound of a probability from moments
 
-`sup P(X in A)` over all laws on `S` with the moments `m_a`, `|a| <= 2 r`, is at most `min_q sum_a q_a m_a` over the polynomials `q` with `q >= 1` on `A` and `q >= 0` on `S`. With the squares of [EQ-OPT-SOS-001] in place of the inequalities it is a semidefinite program. Its polynomial is rounded, raised by a factor `1 + r` and an offset `r`, and both inequalities are proved.
+`sup P(X in A)` over all laws on `S` with the moments `m_a`, `|a| <= 2 r`, is at most `min_q sum_a q_a m_a` over the polynomials `q` with `q >= 1` on `A` and `q >= 0` on `S`. With the squares of [EQ-OPT-SOS-001] in place of the inequalities it is a semidefinite program. Its polynomial is rounded, raised by a factor `1 + r` and an offset `r`, and both inequalities are proved. The proofs may have a degree `2 s > 2 r`: the parts of the measure on `A` and on the rest have unknown moments between these degrees, and the terms of `q` above `2 r` vanish.
 
-- Domain: `A` and `S` given by polynomial inequalities; exact moments.
+- Domain: `A` and `S` given by polynomial inequalities; exact moments. With several inequalities `s = r + 1` is the default, since products such as `(x - a)(b - x)` follow from `x >= a` and `x <= b` by squares of degree three only.
 - Meaning: Markov, Chebyshev and Cantelli are the cases with one or two moments. The bound holds for every distribution with these moments.
 - Code: `numerics.optimize.polynomial.bound_probability`.
-- Source: [REF-BERTSIMAS-POPESCU-2005], [REF-LASSERRE-2001]. Checked against the classical inequalities.
+- Source: [REF-BERTSIMAS-POPESCU-2005], [REF-LASSERRE-2001]. Checked against the classical inequalities and, for random moments, against linear programs over laws on a fine grid.
   - [REF-BERTSIMAS-POPESCU-2005](../references.md#ref-bertsimas-popescu-2005): Dimitris Bertsimas and Ioana Popescu. "Optimal Inequalities in Probability Theory: A Convex Optimization Approach." *SIAM Journal on Optimization* 15(3), 780-804, 2005. DOI: [10.1137/S1052623401399903](https://doi.org/10.1137/S1052623401399903).
   - [REF-LASSERRE-2001](../references.md#ref-lasserre-2001): Jean B. Lasserre. "Global Optimization with Polynomials and the Problem of Moments." *SIAM Journal on Optimization* 11(3), 796-817, 2001. DOI: [10.1137/S1052623400366802](https://doi.org/10.1137/S1052623400366802).
 - Builds on:
