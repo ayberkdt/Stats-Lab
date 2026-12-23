@@ -45375,3 +45375,37 @@ Find `u` with the fixed values such that `R(u)(v) = int F(x, u, grad u) . grad v
 - Meaning: an estimate with its sign, not a bound. Added to the value it removes the leading part of the error. The error of a polygon in place of a curved boundary is not included.
 - Code: `numerics.pde.solve_for_goal`.
 - Source: [REF-BECKER-RANNACHER-2001]; the division by hat functions [REF-RICHTER-WICK-2015]; the choice of cells [REF-DORFLER-1996]. Checked by the ratio of estimate and error for problems with known values.
+
+## Applied mathematics: certified propagation of uncertainty (ADR-0627)
+
+The combination of enclosed models with probabilities is known from the literature
+([REF-ENSZER-ETAL-2011]); the source was not consulted beyond its abstract. The
+formulas below follow in a few lines from the statement and are checked against
+closed forms.
+
+### EQ-CERT-PROB-001 — Proved bounds of a probability
+
+The inputs are functions of independent standard variables `Z`, and of numbers `e` that are only known to lie in intervals. The space of `Z` is divided into boxes `B`. On a box `g(Z, e) = p(s) + r` with a polynomial `p` in `s` in `[-1, 1]^n` and `r` in a proved interval. The set `g <= t` in the box contains the points with `a . s <= t - c - max(rest)` and is contained in those with `a . s <= t - c - min(rest)`, where `c + a . s` are the terms of degree one in the random variables and `rest` all others, `r` and the terms with `e` included. With the shares `v` of the box ([EQ-CERT-PROB-002]), the probability `P(B)` and the bounds `d <= density * |B| <= D`: `P >= max(d v, P(B) - D (1 - v))`, `P <= min(D v', P(B) - d (1 - v'))`. The probability outside of all boxes is added to the upper bound.
+
+- Domain: independent inputs with the laws normal, lognormal, uniform, exponential; a model for which Taylor models exist on small boxes. A box on which they do not exist counts as undecided.
+- Meaning: `lower <= P(g <= t) <= upper` for all values of `e`, also if they change from case to case; all rounding errors are included. With `m` boxes and `n` inputs the width falls like `m^(-2/(n-1))` for a smooth boundary.
+- Code: `uq.propagation.certify_probability`, `uq.propagation.certify_quantile`.
+- Source: elementary; the combination of Taylor models with probabilities [REF-ENSZER-ETAL-2011], Taylor models [REF-MAKINO-BERZ-1999].
+
+### EQ-CERT-PROB-002 — A cube cut by a plane, and the halves of a box
+
+The share of `[-1, 1]^n` with `a . s <= t` is `sum_(V) (-1)^|V| max(q - 2 sum_(i in V) |a_i|, 0)^n / (n! prod_i 2 |a_i|)` with `q = t + sum_i |a_i|`, over all subsets `V` of the indices with `a_i != 0`. In the half `s_i = (t_i + e)/2`, `e = -1` or `1`, a power becomes `s_i^k = 2^(-k) sum_j C(k, j) e^(k-j) t_i^j`.
+
+- Domain: any `a` and `t`. The sum has terms of both signs and is evaluated with integers, because floating numbers are fractions with powers of two.
+- Meaning: the linear part of a model is treated exactly, so that only curvature and the variation of the density remain open.
+- Code: `uq.propagation.certified.half_space_share`.
+- Source: inclusion and exclusion over the corners. Checked by simplices and by the complement.
+
+### EQ-CERT-MEAN-001 — Proved bounds of a mean value
+
+`E[g(Z, e)] = sum_B (sum_alpha c_alpha prod_i M_i(alpha_i) + r P(B))` with the moments `M_i(k) = int s^k dF_i` over the side `i` of the box. The moments follow from Taylor models of the density on pieces of the length one half or less. A power of `e` contributes `[-1, 1]`, or `[0, 1]` if all exponents are even.
+
+- Domain: as above, and a model that can be enclosed on every box. For unbounded inputs a bound of `g` is needed for the tails; without it the result is the integral over the boxes, and the probability outside is reported.
+- Meaning: for a smooth model the width falls like the power `order + 1` of the size of the boxes.
+- Code: `uq.propagation.certify_mean`.
+- Source: elementary; compare [REF-ENSZER-ETAL-2011].

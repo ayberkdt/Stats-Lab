@@ -1069,6 +1069,51 @@ class _MapIntegrator(_Integrator):
         )
 
 
+@_equation("EQ-VER-ODE-005")
+def _initial_models(
+    initial: Sequence[object] | FlowSet, degree: int
+) -> tuple[list[TaylorModel], tuple[int, ...]]:
+    """Return the initial states as models with the meaning of their variables.
+
+    Raises:
+        ValueError: If no side of the initial set has a positive width.
+
+    References:
+        [EQ-VER-ODE-005]. Given models are used as they are; numbers beside them
+        become constant models.
+
+    """
+    if not isinstance(initial, FlowSet):
+        first = next((v for v in initial if isinstance(v, TaylorModel)), None)
+        if first is not None:
+            given_models = [
+                v if isinstance(v, TaylorModel) else first * 0.0 + v for v in initial
+            ]
+            return given_models, tuple(range(first.polynomial.basis.dimension))
+    given = initial if isinstance(initial, FlowSet) else FlowSet.from_box(initial)
+    wide = [j for j, p in enumerate(given.parameters) if p.radius > 0.0]
+    if not wide:
+        raise ValueError("the initial set needs at least one side of positive width")
+    scaled = taylor_model_variables(
+        [given.parameters[j] for j in wide], integer_at_least(degree, "degree")
+    )
+    models = []
+    for c, row in zip(given.centre, given.shape, strict=True):
+        model = scaled[0] * 0.0 + c
+        for j, variable in zip(wide, scaled, strict=True):
+            model = model + variable * row[j]
+        models.append(model)
+    for i, extra in enumerate(
+        FlowSet(
+            given.centre, ((),) * len(models), (), given.frame, given.errors
+        ).deviation()
+    ):
+        models[i] = models[i] + extra
+    states = [i for i, row in enumerate(given.shape) for v in row if v != 0.0]
+    boxed = not isinstance(initial, FlowSet)
+    return models, tuple(states if boxed else wide)
+
+
 @_equation("EQ-VER-ODE-001")
 @_equation("EQ-VER-ODE-005")
 @_source("REF-MAKINO-BERZ-1999", where=None, relation="background")
@@ -1093,11 +1138,13 @@ def verified_flow_map(
 
     Args:
         rhs: ``f(t, x)``, as in :func:`verified_flow`.
-        initial: One number, interval or ``(lo, hi)`` pair per state, or a
-            :class:`FlowSet` for correlated states.
+        initial: One number, interval or ``(lo, hi)`` pair per state, a
+            :class:`FlowSet` for correlated states, or
+            :class:`~uncertis.numerics.verified.TaylorModel` objects for states that
+            are functions of other variables; numbers may stand beside them.
         duration: Length of the time span, a number or an interval; negative for
             backward time.
-        degree: Largest degree in the initial state.
+        degree: Largest degree in the initial state. Given models keep their own.
         start: Initial time.
         order: Order of the Taylor polynomial in time.
         tolerance: Remainder of one step relative to the size of the state.
@@ -1119,34 +1166,14 @@ def verified_flow_map(
         [EQ-VER-ODE-001], [EQ-VER-ODE-005], [REF-MAKINO-BERZ-1999].
 
     """
-    given = initial if isinstance(initial, FlowSet) else FlowSet.from_box(initial)
-    wide = [j for j, p in enumerate(given.parameters) if p.radius > 0.0]
-    if not wide:
-        raise ValueError("the initial set needs at least one side of positive width")
-    scaled = taylor_model_variables(
-        [given.parameters[j] for j in wide], integer_at_least(degree, "degree")
-    )
-    models = []
-    for c, row in zip(given.centre, given.shape, strict=True):
-        model = scaled[0] * 0.0 + c
-        for j, variable in zip(wide, scaled, strict=True):
-            model = model + variable * row[j]
-        models.append(model)
-    for i, extra in enumerate(
-        FlowSet(
-            given.centre, ((),) * len(models), (), given.frame, given.errors
-        ).deviation()
-    ):
-        models[i] = models[i] + extra
+    models, variables = _initial_models(initial, degree)
     span, backward = _checked_span(duration)
     integrator = _MapIntegrator(rhs, models, start, order, tolerance, backward)
     _advance(integrator, span, integer_at_least(max_steps, "max_steps"))
-    states = [i for i, row in enumerate(given.shape) for v in row if v != 0.0]
-    boxed = not isinstance(initial, FlowSet)
     return VerifiedFlowMap(
         time=Interval(start) + (-span if backward else span),
         models=integrator.result(),
-        variables=tuple(states if boxed else wide),
+        variables=variables,
         segments=tuple(integrator.segments),
     )
 

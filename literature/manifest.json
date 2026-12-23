@@ -7167,6 +7167,21 @@
       "title": "Autoregressive Conditional Heteroscedasticity with Estimates of the Variance of United Kingdom Inflation",
       "year": 1982
     },
+    "REF-ENSZER-ETAL-2011": {
+      "authors": "Joshua A. Enszer, Youdong Lin, Scott Ferson, George F. Corliss, and Mark A. Stadtherr",
+      "bibliographic_check": {
+        "checked_at": "2026-12-23",
+        "source": "www3.nd.edu",
+        "status": "confirmed"
+      },
+      "bibliography_line": 10775,
+      "identifiers": {
+        "doi": "10.1002/aic.12278"
+      },
+      "kind": "article",
+      "title": "Probability bounds analysis for nonlinear dynamic process models",
+      "year": 2011
+    },
     "REF-ESA-CDM-2021": {
       "authors": "Thomas Uriot, Dario Izzo, Jose Martinez-Heras, Francesca Letizia, Jan Siminski and Klaus Merz",
       "bibliographic_check": {

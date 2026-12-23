@@ -6843,6 +6843,7 @@
    "two_phase_contribution": {"kind": "function", "signature": "(weight, low, high, selected, selection_probability)", "stability": "experimental"}
   },
   "uncertis.uq.propagation": {
+   "CertifiedBounds": {"kind": "class", "signature": "(lower, upper, outside, open, boxes, models, converged)", "stability": "provisional"},
    "ComplianceProbability": {"kind": "class", "signature": "(successes, trials, probability, interval, lower_bound, confidence, requirement)", "stability": "provisional"},
    "ContingencyBudget": {"kind": "class", "signature": "(basic_estimate, growth_fraction, growth_allowance, predicted, margin_fraction, margin_basis, system_margin, allocation)", "stability": "provisional"},
    "ContingencyLevel": {"kind": "class", "signature": "(estimate, level, value, contingency, contingency_fraction, statistical_confidence, method, size)", "stability": "provisional"},
@@ -6871,6 +6872,9 @@
    "WilksToleranceInterval": {"kind": "class", "signature": "(lower, upper, lower_rank, upper_rank, order, coverage, confidence, achieved_confidence, size)", "stability": "provisional"},
    "allocation_margin_fraction": {"kind": "function", "signature": "(predicted, allocation, *, basis='estimate')", "stability": "provisional"},
    "apply_contingency": {"kind": "function", "signature": "(basic_estimate, growth_fraction, margin_fraction, *, margin_basis='estimate')", "stability": "provisional"},
+   "certify_mean": {"kind": "function", "signature": "(model, inputs, *, tolerance=1e-06, limits=None, outside=1e-12, order=5, max_models=5000)", "stability": "provisional"},
+   "certify_probability": {"kind": "function", "signature": "(model, inputs, threshold=0.0, *, tolerance=0.001, order=5, max_boxes=50000, max_models=5000)", "stability": "provisional"},
+   "certify_quantile": {"kind": "function", "signature": "(model, inputs, probability, *, tolerance=0.001, order=5, max_boxes=50000, max_models=5000)", "stability": "provisional"},
    "compare_designs": {"kind": "function", "signature": "(model, quantity, size, *, designs=('mc', 'lhs', 'halton', 'sobol'), replicates=10, seed=None)", "stability": "provisional"},
    "compliance_probability": {"kind": "function", "signature": "(values, limit, *, sense='upper', confidence=0.95)", "stability": "provisional"},
    "confidence_of_contingency": {"kind": "function", "signature": "(samples, estimate, contingency, *, confidence=0.95)", "stability": "provisional"},
@@ -7435,6 +7439,6 @@
    "source_inverse_problem": {"kind": "function", "signature": "(likelihood, graph, data, *, prior_mean, prior_sd, mean_model_id=None, data_transformation_id=None)", "stability": "provisional"}
   }
  },
- "public_names": 7334,
+ "public_names": 7338,
  "schema": 1
 }

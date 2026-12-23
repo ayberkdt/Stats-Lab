@@ -10771,3 +10771,9 @@ Mathematics, 2000. DOI:
 Lloyd N. Trefethen. *Approximation Theory and Approximation Practice, Extended Edition*.
 Society for Industrial and Applied Mathematics, 2019. DOI:
 [10.1137/1.9781611975949](https://doi.org/10.1137/1.9781611975949).
+
+## REF-ENSZER-ETAL-2011
+
+Joshua A. Enszer, Youdong Lin, Scott Ferson, George F. Corliss, and Mark A. Stadtherr.
+"Probability bounds analysis for nonlinear dynamic process models." *AIChE Journal*
+57(2), 404-422, 2011. DOI: [10.1002/aic.12278](https://doi.org/10.1002/aic.12278).

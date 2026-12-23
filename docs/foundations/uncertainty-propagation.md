@@ -18,6 +18,10 @@ The implementation reports three quantities that must not be conflated:
 More model samples reduce standard error but do not automatically reduce model
 bias, discretization error, model-form error, or input-distribution error.
 
+For models with up to about four inputs that matter, the probability of an event can
+be enclosed between two proved numbers instead of being estimated; see
+[Certified Propagation of Uncertainty](certified-propagation.md).
+
 ## Expectation integrals and quadrature
 
 For a scalar density, `E[g(X)] = integral g(x)f_X(x)dx`. The library provides
