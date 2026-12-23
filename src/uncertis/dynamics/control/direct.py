@@ -5,8 +5,9 @@ The differential equation holds at the ends and in the middle of every interval,
 which leaves a finite optimization problem with sparse derivatives
 ([EQ-CTL-COL-001]). One interval is recorded once; its first and second
 derivatives are exact and are evaluated for every interval. After the solution the
-error of the differential equation *between* the collocation points is measured
-and the intervals where it is too large are divided ([EQ-CTL-COL-002]).
+error of the differential equation *between* the collocation points and the error
+of the cost are measured, and the intervals where one is too large are divided
+([EQ-CTL-COL-002]).
 
 Main entry points:
     ``solve_by_collocation``: states, controls, costates and an error estimate.
@@ -85,7 +86,8 @@ class ControlSolution:
             of the collocation conditions.
         terminal_multipliers: Multipliers of the terminal constraints.
         cost: The value of the cost.
-        error: Largest estimated relative error of the state over an interval.
+        error: Largest estimated relative error of a state or of the cost over an
+            interval.
         converged: Whether optimizer and error estimate met their tolerances.
         minimum: Whether the curvature of the discrete problem is positive in all
             directions that the constraints allow, which is sufficient for a local
@@ -259,7 +261,10 @@ class _Transcription:
         )
         self.end_curvature = wanted.jacobian(range(count))
         self.rate = trace_program(
-            lambda z: tuple(problem.rates(z[0], z[1 : 1 + self.n], z[1 + self.n :])),
+            lambda z: (
+                *problem.rates(z[0], z[1 : 1 + self.n], z[1 + self.n :]),
+                problem.running(z[0], z[1 : 1 + self.n], z[1 + self.n :]),
+            ),
             1 + self.n + self.m,
         )
 
@@ -690,15 +695,23 @@ class _Grid:
         z: Sequence[float],
         multipliers: Sequence[float],
         outcome: tuple[bool, bool, str, int],
+        smallest: float,
     ) -> tuple[ControlSolution, list[float]]:
         """Return the solution with the error of every interval.
+
+        Args:
+            z: The variables.
+            multipliers: The multipliers of the defects and terminal constraints.
+            outcome: What the optimizer said.
+            smallest: The smallest cost against which errors of it are measured.
 
         Equation:
             [EQ-CTL-COL-001], [EQ-CTL-COL-002].
 
         References:
             [EQ-CTL-COL-001], [EQ-CTL-COL-002]. The residual of the differential
-            equation is integrated over each interval by a Gauss rule.
+            equation and the running cost are integrated over each interval by a
+            Gauss rule.
 
         """
         parts = self.parts
@@ -713,10 +726,10 @@ class _Grid:
             states.append(tuple(values[n + 2 * m : 2 * n + 2 * m]))
             controls.append(tuple(values[2 * n + 2 * m : 2 * n + 3 * m]))
         slopes = [
-            tuple(float(v) for v in parts.rate.evaluate([t, *x, *u]))
+            tuple(float(v) for v in parts.rate.evaluate([t, *x, *u])[:n])
             for t, x, u in zip(times, states, controls, strict=True)
         ]
-        cost = math.fsum(row[-1] for row in self.values(z))
+        parts_of_cost = [row[-1] for row in self.values(z)]
         held = parts.held
         costates = [
             tuple(-v for v in multipliers[k * n : (k + 1) * n])
@@ -731,7 +744,7 @@ class _Grid:
             terminal_multipliers=tuple(multipliers[len(multipliers) - held :])
             if held
             else (),
-            cost=cost,
+            cost=math.fsum(parts_of_cost),
             error=0.0,
             converged=outcome[0],
             minimum=outcome[1],
@@ -743,12 +756,14 @@ class _Grid:
             1.0 + max(max(abs(x[i]) for x in states), max(abs(v[i]) for v in slopes))
             for i in range(n)
         ]
+        spent = max(math.fsum(map(abs, parts_of_cost)), smallest)
         errors = []
         root = math.sqrt(0.6)
         rule = ((0.5 - 0.5 * root, 5.0), (0.5, 8.0), (0.5 + 0.5 * root, 5.0))
         for k in range(self.count):
             h = times[k + 1] - times[k]
             residual = [0.0] * n
+            running = 0.0
             # Each half has its own rule, because the residual is zero in the
             # middle.
             for half in (0.0, 0.5):
@@ -766,12 +781,18 @@ class _Grid:
                         )
                     ]
                     u = found.control(min(max(t, times[0]), times[-1]))
-                    rates = parts.rate.evaluate([t, *(v for v, _ in pairs), *u])
+                    *rates, price = parts.rate.evaluate(
+                        [t, *(v for v, _ in pairs), *u]
+                    )
                     for i, (pair, rate) in enumerate(zip(pairs, rates, strict=True)):
                         gap = abs(pair[1] - float(rate))
                         residual[i] += h * weight / 36.0 * gap
+                    running += h * weight / 36.0 * float(price)
             errors.append(
-                max(v / size for v, size in zip(residual, sizes, strict=True))
+                max(
+                    abs(running - parts_of_cost[k]) / spent,
+                    *(v / size for v, size in zip(residual, sizes, strict=True)),
+                )
             )
         return found, errors
 
@@ -838,8 +859,9 @@ def solve_by_collocation(
         duration: First guess of a free duration; the middle of its interval by
             default.
         intervals: Number of intervals of the first grid.
-        tolerance: Largest error of a state over an interval, relative to its typical
-            size plus its largest value and rate.
+        tolerance: Largest error over an interval: of a state, relative to its
+            typical size plus its largest value and rate, and of the running cost,
+            relative to the cost.
         refinements: Largest number of finer grids.
         optimizer_tolerance: Tolerance of the optimality conditions.
         max_iterations: Iterations of the optimizer on one grid.
@@ -896,6 +918,7 @@ def solve_by_collocation(
                 outcome.message,
                 used,
             ),
+            optimizer_tolerance / wanted,
         )
         worst = max(errors)
         done = worst <= wanted

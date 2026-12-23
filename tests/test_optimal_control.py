@@ -447,6 +447,28 @@ class CollocationTests(unittest.TestCase):
             self.assertAlmostEqual(found.costate(t)[0], -12.0, delta=1e-7)
             self.assertAlmostEqual(found.costate(t)[1], 12 * t - 6, delta=1e-7)
 
+    def test_the_error_of_the_cost_divides_intervals_too(self) -> None:
+        """The state equation of an integrator holds exactly on every grid."""
+        problem = OptimalControlProblem(
+            lambda t, x, u: [0.01 * u[0]],
+            [1.0],
+            1,
+            3.0,
+            running_cost=lambda t, x, u: 9.0 * x[0] ** 2 + 1e-4 * u[0] ** 2,
+        )
+        found = solve_by_collocation(problem, lambda s: ([1.0 - s], [0.0]), intervals=8)
+        # Riccati's equation has the solution 3 tanh(3 (3 - t)).
+        exact = 3.0 * math.tanh(9.0)
+        self.assertTrue(found.converged)
+        self.assertLess(abs(found.cost / exact - 1.0), 5e-6)
+        self.assertGreater(len(found.times), 9)
+        rough = solve_by_collocation(
+            problem, lambda s: ([1.0 - s], [0.0]), intervals=8, refinements=0
+        )
+        self.assertFalse(rough.converged)
+        self.assertGreater(abs(rough.cost / exact - 1.0), 1e-3)
+        self.assertGreater(rough.error, 1e-4)
+
     def test_free_final_time(self) -> None:
         """Time against energy: the best duration is the fourth root of 18."""
         problem = OptimalControlProblem(

@@ -34,7 +34,7 @@ On an interval of length `h`: `x_m = (x_0 + x_1)/2 + (h/8)(f_0 - f_1)`, `x_1 - x
 
 ### EQ-CTL-COL-002 — Error of a collocation solution and the grid
 
-`e_k = max_i int |x_i' - f_i(t, x, u)| dt / (1 + max |x_i|, |x_i'|)` over interval `k`, in the variables of [EQ-CTL-OCP-002], for the interpolants, by a Gauss rule with three points on each half. An interval with `e_k` above a tenth of the tolerance is divided into `ceil((2 e_k / tol)^(1/5))` parts, at least two and at most four.
+`e_k = max_i int |x_i' - f_i(t, x, u)| dt / (1 + max |x_i|, |x_i'|)` over interval `k`, in the variables of [EQ-CTL-OCP-002], for the interpolants, by a Gauss rule with three points on each half. The running cost counts as one more component: `|int L dt - S_k| / J`, where `S_k` is Simpson's value in the discrete cost and `J` the sum of the sizes of all parts of the cost, at least the tolerance of the optimizer divided by that of the grid. An interval with `e_k` above a tenth of the tolerance is divided into `ceil((2 e_k / tol)^(1/5))` parts, at least two and at most four.
 
 - Domain: a smooth solution; at a jump of the control the order is lower and the grid concentrates there.
 - Meaning: an estimate of the error between the collocation points that does not use a second solution.

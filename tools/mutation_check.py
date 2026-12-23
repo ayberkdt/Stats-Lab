@@ -14131,6 +14131,15 @@ DEFAULT_MUTANTS: tuple[Mutant, ...] = (
         meaning="the midpoint of a collocation interval bends the wrong way",
     ),
     Mutant(
+        name="control_cost_error_ignored",
+        path="uncertis/dynamics/control/direct.py",
+        old="                    abs(running - parts_of_cost[k]) / spent,\n",
+        new="                    0.0 * abs(running - parts_of_cost[k]) / spent,\n",
+        tests=("test_optimal_control.CollocationTests",),
+        origin="negative control of ADR-0622",
+        meaning="the grid is not refined where only the cost is inaccurate",
+    ),
+    Mutant(
         name="control_upwind_swapped",
         path="uncertis/dynamics/control/dynamic_programming.py",
         old="    return half + max(drift, 0.0) / h, half + max(-drift, 0.0) / h\n",

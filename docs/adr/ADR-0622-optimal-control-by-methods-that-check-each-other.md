@@ -46,12 +46,21 @@ states.
    the base the unconstrained problem gives exactly the regulator.
 10. The bounds for every law use Cantelli's inequality. They are the rational form
     of a distributionally robust chance constraint with known covariance.
+11. The error of the cost divides intervals as well as the error of the state. The
+    first version looked at the state alone. For an integrator its equation holds
+    exactly on every grid: `x' = 0.01 u` with the cost `9 x^2 + 1e-4 u^2` was
+    reported with an error of `4e-17` on eight intervals, although the cost was
+    wrong by 0.24 percent. Now 24 intervals give it to `1e-6`.
 
 ## Consequences
 
 - The known solution for the cart with a pole (cost 58.8) is reproduced with a
   residual of `1e-12`. A second local minimum with the lower cost 57.945 was found
   on the way, which is why the guide tells the user to try two first guesses.
+- 300 random linear-quadratic problems with up to three states were compared with
+  matrix exponentials of 50 digits. The cost of collocation was right to `7.4e-6`
+  at the tolerance `1e-6`; extremals gave it to `2e-10` and the first costate to
+  `7e-15`.
 - Limits are treated by collocation, by dynamic programming along a trajectory and
   by the grid method. The indirect method refuses them.
 - Impulsive controls and problems with several phases are not covered.
