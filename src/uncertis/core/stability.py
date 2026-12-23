@@ -75,6 +75,7 @@ PACKAGE_STABILITY: Mapping[str, Stability] = MappingProxyType(
         "dynamics": "experimental",
         "dynamics.geometric": "experimental",
         "dynamics.control": "experimental",
+        "dynamics.stochastic": "experimental",
     }
 )
 
@@ -92,6 +93,7 @@ MODULE_STABILITY: Mapping[str, Stability] = MappingProxyType(
         "inverse.gaussian.qoi_covariance": "experimental",
         "inverse.adjoint.reduced": "experimental",
         "numerics.linalg.amg": "experimental",
+        "numerics.linalg.banded": "experimental",
         "numerics.linalg.covariance_preconditioner": "experimental",
         "numerics.linalg.deflated_trace": "experimental",
         "numerics.linalg.gmres": "experimental",

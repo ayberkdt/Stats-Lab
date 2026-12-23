@@ -37,9 +37,10 @@ from typing import Any
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import source as _source
 from uncertis.numerics.autodiff.forward import AutodiffUnsupportedError, _TapeOperand
+from uncertis.numerics.autodiff.graph import Program
 from uncertis.numerics.ode.taylor_series import TaylorFlow
 
-__all__ = ["EnsembleSolution", "integrate_ensemble"]
+__all__ = ["EnsembleSolution", "evaluate_arrays", "integrate_ensemble"]
 
 _NAMES = {
     "asin": "arcsin",
@@ -77,7 +78,7 @@ def _numpy() -> Any:
         return importlib.import_module("numpy")
     except ImportError as error:
         raise ImportError(
-            "integrate_ensemble needs NumPy; install it with "
+            "ensembles need NumPy; install it with "
             "'pip install uncertis[numerics]'"
         ) from error
 
@@ -260,6 +261,34 @@ class _Lane(_TapeOperand):
             each = numpy.vectorize(getattr(math, name), otypes=[float])
             return _Lane(each(arrays[0]))
         raise AutodiffUnsupportedError(f"admath.{name} has no array version here")
+
+
+@_equation("EQ-AD-GRAPH-001")
+def evaluate_arrays(program: Program, point: Sequence[Any], count: int) -> list[Any]:
+    """Run a recorded program on many points at once.
+
+    Args:
+        program: The program.
+        point: For every input a number or an array with ``count`` entries.
+        count: Number of points.
+
+    Returns:
+        One array per output.
+
+    Raises:
+        ImportError: If NumPy is not installed.
+
+    References:
+        [EQ-AD-GRAPH-001]. Every operation is performed on whole arrays.
+
+    """
+    np = _numpy()
+    lanes = [_Lane(v) if getattr(v, "ndim", 0) else v for v in point]
+    found = []
+    for value in program.evaluate(lanes):
+        entry = value.a if isinstance(value, _Lane) else value
+        found.append(np.broadcast_to(np.asarray(entry, dtype=float), (count,)))
+    return found
 
 
 @dataclass(frozen=True, slots=True)

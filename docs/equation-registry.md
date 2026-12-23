@@ -45210,3 +45210,99 @@ With sets `I_k` of values of the first `k` indices and `J_k` of the others, `|I_
 - Meaning: the terms are unique up to order and scale under a condition on the independence of the columns. A sum of the `w_c` much larger than the size of the table shows terms that cancel.
 - Code: `numerics.tensor.canonical_decomposition`.
 - Source: [REF-KOLDA-BADER-2009].
+
+## Applied mathematics: stochastic dynamics (ADR-0625)
+
+The methods of this section are standard. The sources are the usual references
+and were not consulted for these records; the formulas follow in a few lines from
+the statement, and every routine is checked against closed forms.
+
+### EQ-LINALG-BAND-001 — Elimination for dominant matrices
+
+`A = L U` with `l_(ik) = a_(ik)/a_(kk)`, `a_(ij) <- a_(ij) - l_(ik) a_(kj)`, without row exchanges. `A x = b`: `L y = b`, `U x = y`; `A'x = b`: `U'y = b`, `L'x = y`.
+
+- Domain: a matrix that is diagonally dominant by rows or by columns; both properties and the signs of an M-matrix are kept by every step.
+- Meaning: entries appear only inside the band. The elements grow at most by a factor of two, so that no pivoting is needed.
+- Code: `numerics.linalg.DominantFactor`.
+- Source: [REF-GOLUB-VANLOAN-2013, Section 4.1]. Checked against a solver with pivoting.
+
+### EQ-SDE-VEC-001 — Systems of stochastic differential equations and their two calculi
+
+`dX_i = a_i(t, X) dt + sum_j b_(ij)(t, X) dW_j`. The solution of Stratonovich with the drift `a` is the solution of Ito with the drift `a_i + 1/2 sum_(j,k) b_(kj) d b_(ij)/d x_k`.
+
+- Domain: `b` continuously differentiable in `x`; independent Wiener processes `W_j`.
+- Meaning: for noise that does not depend on the state both are the same. The derivatives follow from the recording of `b`, not from differences.
+- Code: `dynamics.stochastic.DiffusionProcess`.
+- Source: [REF-KLOEDEN-PLATEN-1992].
+
+### EQ-SDE-VEC-002 — Schemes for single paths
+
+Euler: `X + h a + sum_j b^j dW_j`. Milstein: in addition `1/2 sum_(j,k) L^j b^k (dW_j dW_k - h delta_(jk))` with `L^j = sum_i b_(ij) d/d x_i`. Heun: the mean of the drift of Stratonovich and of the noise at the start and at the point of Euler's step.
+
+- Domain: Milstein and Heun need noises that commute, `L^j b^k = L^k b^j`; this is tested at states around the start, and other processes are refused.
+- Meaning: orders 1/2 and 1 for the distance of single paths.
+- Code: `dynamics.stochastic.simulate_paths` with `"euler"`, `"milstein"`, `"heun"`.
+- Source: [REF-KLOEDEN-PLATEN-1992]. Orders checked with one Wiener path and a process with a known solution.
+
+### EQ-SDE-VEC-003 — A scheme of weak order two
+
+`X + h a + sum_j b^j w_j + 1/2 sum_(j,k) L^j b^k (w_j w_k + v_(jk)) + h/2 sum_j (L^0 b^j + L^j a) w_j + h^2/2 L^0 a` with `L^0 = d/dt + sum_i a_i d/d x_i + 1/2 sum_(i,r,j) b_(ij) b_(rj) d^2/(d x_i d x_r)`; independent `w_j = +-sqrt(3 h)` with the probability 1/6 each and otherwise zero; `v_(jj) = -h`, `v_(jk) = -v_(kj) = +-h` with the probability 1/2 each.
+
+- Domain: `a` and `b` twice differentiable. The noises need not commute.
+- Meaning: the error of mean values `E g(X_T)` is of the order `h^2`. Single paths are not approximated.
+- Code: `dynamics.stochastic.simulate_paths` with `"weak2"`.
+- Source: [REF-KLOEDEN-PLATEN-1992], [REF-MILSTEIN-TRETYAKOV-2004]. The order is checked without sampling: for a linear process the 18 outcomes of a step are enumerated and the second moment is compared with a matrix exponential.
+
+### EQ-SDE-GRID-001 — A diffusion as a Markov chain between cells
+
+Rate from a cell to its neighbour at the distance `s = +-h` along one axis: `k = B(-w) / (h^2 R)` with `B(z) = z/(e^z - 1)`, `w = s <(a - D')/D>`, `R = <1/D>`, `D = 1/2 sum_j b_j^2`, and `<.>` the mean over the way by Simpson's rule. The generator is `(L u)_i = sum_j k_(ij) (u_j - u_i)`. To an absorbing edge the distance is `h/2` and the factor `1/(h |s| R)`. Where `D` vanishes the rate is `max(a s/h, 0)/h`.
+
+- Domain: one or two states, no explicit time, `b b'` diagonal.
+- Meaning: `k_(i,i+1)/k_(i+1,i) = e^w`. With detailed balance the equilibrium of the chain is the one of the diffusion at the centers, for any `h`, as far as Simpson's rule is exact. All rates are positive, so that `L` keeps densities positive and conserves the total.
+- Code: `dynamics.stochastic.DiffusionGrid`.
+- Source: [REF-SCHARFETTER-GUMMEL-1969], [REF-CHANG-COOPER-1970]. Checked by the density of Boltzmann and by a rotating flow without detailed balance.
+
+### EQ-SDE-GRID-002 — Densities and mean values in time
+
+Forward: `dp/dt = L'p`; backward: `du/dt = L u` for `u(t, x) = E[g(X_t) | X_0 = x]`. Implicit step: `(1 - h L') p_new = p`; second order: half of `L` at both ends of the step after four implicit half steps. Equilibrium: `L'p = 0`, `sum p = 1`. Relaxation: the smallest eigenvalue of `-L` next to zero by inverse iteration.
+
+- Domain: a chain without separate parts for the equilibrium; a real slowest eigenvalue for the relaxation rate.
+- Meaning: an implicit step is a matrix with positive entries whose columns add to one. The two equations give the same mean values up to rounding.
+- Code: `dynamics.stochastic.DiffusionGrid.evolve`, `.expectation`, `.stationary`, `.relaxation_rate`.
+- Source: [REF-RISKEN-1996].
+
+### EQ-SDE-GRID-003 — Exit times, committors and transition rates
+
+Mean time to a set `B`: `L u = -1` outside, `u = 0` in `B`. Probability of `B` before `A`: `L q = 0` outside of both, `q = 0` in `A`, `q = 1` in `B`. Rate of transitions in equilibrium: `sum_(i not in B, j in B) p_i q^-_i k_(ij) q_j`, where `q^-` is the committor from `A` of the process that runs backwards in time, with the rates `k_(ji) p_j / p_i`.
+
+- Domain: sets that contain centers of cells and do not overlap.
+- Meaning: rare transitions are found by one linear system, at the same cost as frequent ones.
+- Code: `dynamics.stochastic.DiffusionGrid.mean_exit_time`, `.committor`, `.transition_rate`.
+- Source: [REF-RISKEN-1996], [REF-E-VANDEN-EIJNDEN-2010]. Checked against the integrals that solve the problem in one state.
+
+### EQ-SDE-STAB-001 — Growth of the mean square
+
+For `dX = A X dt + sum_j B_j X dW_j` the matrix `P = E[X X']` obeys `dP/dt = A P + P A' + sum_j B_j P B_j'`. The rate is the largest real part of the eigenvalues of this map on symmetric matrices. In the calculus of Stratonovich `A` is replaced by `A + 1/2 sum_j B_j^2`.
+
+- Domain: any number of states; the map has the size `n (n + 1)/2`.
+- Meaning: a negative rate is necessary and sufficient for stability in the mean square.
+- Code: `dynamics.stochastic.mean_square_rate`.
+- Source: [REF-KHASMINSKII-2012].
+
+### EQ-SDE-STAB-002 — Growth of almost every path
+
+With `u = (cos f, sin f)`, `v = (-sin f, cos f)`: `df = (v'A u - sum_j (u'B_j u)(v'B_j u)) dt + sum_j v'B_j u dW_j`, and the rate is the mean of `u'A u + 1/2 sum_j ((v'B_j u)^2 - (u'B_j u)^2)` over the equilibrium of the angle `f` on `[0, pi)`.
+
+- Domain: two states; an angle with a single equilibrium.
+- Meaning: the largest exponent of Lyapunov. It is at most half of the rate of the mean square, so that stability in the mean square implies decay of almost every path, but not the other way round.
+- Code: `dynamics.stochastic.almost_sure_rate`.
+- Source: [REF-KHASMINSKII-2012]. Checked by a noise that scales and turns, and by `6^(1/3) sqrt(pi) s^(2/3) / (2 Gamma(1/6))` for `x'' = s x dW/dt`.
+
+### EQ-SDE-JKO-001 — Steepest descent of the free energy
+
+`rho_t = D (rho^m)_xx + (rho (V + W * rho)_x)_x` is approximated by minimizing `F(rho) + d(rho, rho_old)^2/(2 h)` in every step, with `F = int U(rho) + int V rho + 1/2 int int W(x - y) rho rho`, `U = D rho log rho` or `D rho^m/(m - 1)`, and the transport distance `d`. With the quantiles `x_i` of `n` equal masses: `n F = sum V(x_i) + sum U(r_i)/r_i + 1/(2n) sum W(x_i - x_j)`, `r_i = 1/(n (x_(i+1) - x_i))`, and `n d^2 = sum (x_i - y_i)^2`.
+
+- Domain: one state, `D >= 0`, `m >= 1`, `W` even.
+- Meaning: mass and positivity are exact and the energy never grows. The order in `h` is one.
+- Code: `dynamics.stochastic.descend_free_energy`.
+- Source: [REF-JORDAN-KINDERLEHRER-OTTO-1998], [REF-SANTAMBROGIO-2015]. Checked by the mean of a linear process, the self-similar gas in a porous medium and the law of the semicircle.

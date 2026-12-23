@@ -41,7 +41,12 @@ GROUPS: tuple[tuple[str, str, tuple[str, ...]], ...] = (
         "exponents, periodic orbits, continuation and bifurcations, invariant "
         "manifolds and transport, stability proofs, integration that keeps the "
         "structure of a mechanical system, and optimal control.",
-        ("dynamics", "dynamics.geometric", "dynamics.control"),
+        (
+            "dynamics",
+            "dynamics.geometric",
+            "dynamics.control",
+            "dynamics.stochastic",
+        ),
     ),
     (
         "Probability and statistics",

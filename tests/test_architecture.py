@@ -21,6 +21,7 @@ LAYER = {
     "uncertis.dynamics": 1,
     "uncertis.dynamics.geometric": 1,
     "uncertis.dynamics.control": 2,
+    "uncertis.dynamics.stochastic": 2,
     "uncertis.stats.probability": 1,
     "uncertis.stats.descriptive": 1,
     "uncertis.stats.distributions": 1,

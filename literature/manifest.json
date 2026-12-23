@@ -4129,6 +4129,21 @@
       "title": "Conjugate gradient methods for Toeplitz systems",
       "year": 1996
     },
+    "REF-CHANG-COOPER-1970": {
+      "authors": "J. S. Chang and G. Cooper",
+      "bibliographic_check": {
+        "checked_at": "2026-12-23",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 10666,
+      "identifiers": {
+        "doi": "10.1016/0021-9991(70)90001-X"
+      },
+      "kind": "article",
+      "title": "A practical difference scheme for Fokker-Planck equations",
+      "year": 1970
+    },
     "REF-CHAPELLE-VAPNIK-BENGIO-2002": {
       "authors": "Olivier Chapelle, Vladimir Vapnik, and Yoshua Bengio",
       "bibliographic_check": {
@@ -6664,6 +6679,21 @@
       "open_access": "bronze",
       "title": "Asymptotic Minimax Character of the Sample Distribution Function and of the Classical Multinomial Estimator",
       "year": 1956
+    },
+    "REF-E-VANDEN-EIJNDEN-2010": {
+      "authors": "Weinan E and Eric Vanden-Eijnden",
+      "bibliographic_check": {
+        "checked_at": "2026-12-23",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 10672,
+      "identifiers": {
+        "doi": "10.1146/annurev.physchem.040808.090412"
+      },
+      "kind": "article",
+      "title": "Transition-Path Theory and Path-Finding Algorithms for the Study of Rare Events",
+      "year": 2010
     },
     "REF-EBELING-1997": {
       "authors": "Charles E. Ebeling",
@@ -12297,6 +12327,21 @@
       "title": "A Software Package for the Numerical Integration of ODEs by Means of High-Order Taylor Methods",
       "year": 2005
     },
+    "REF-JORDAN-KINDERLEHRER-OTTO-1998": {
+      "authors": "Richard Jordan, David Kinderlehrer, and Felix Otto",
+      "bibliographic_check": {
+        "checked_at": "2026-12-23",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 10679,
+      "identifiers": {
+        "doi": "10.1137/S0036141096303359"
+      },
+      "kind": "article",
+      "title": "The Variational Formulation of the Fokker-Planck Equation",
+      "year": 1998
+    },
     "REF-JORDAN-KRUGER-LERCH-2019": {
       "authors": "Alexander Jordan, Fabian Krüger, and Sebastian Lerch",
       "bibliographic_check": {
@@ -12916,6 +12961,21 @@
       "open_access": "closed",
       "title": "Most Likely Heteroscedastic Gaussian Process Regression",
       "year": 2007
+    },
+    "REF-KHASMINSKII-2012": {
+      "authors": "Rafail Khasminskii",
+      "bibliographic_check": {
+        "checked_at": "2026-12-23",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 10685,
+      "identifiers": {
+        "doi": "10.1007/978-3-642-23280-0"
+      },
+      "kind": "book",
+      "title": "Stochastic Stability of Differential Equations",
+      "year": 2012
     },
     "REF-KIEFER-1953": {
       "authors": "J. Kiefer",
@@ -16346,6 +16406,21 @@
       "title": "MIL-STD-882E: Department of Defense Standard Practice, System Safety",
       "year": 2012
     },
+    "REF-MILSTEIN-TRETYAKOV-2004": {
+      "authors": "Grigori N. Milstein and Michael V. Tretyakov",
+      "bibliographic_check": {
+        "checked_at": "2026-12-23",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 10691,
+      "identifiers": {
+        "doi": "10.1007/978-3-662-10063-9"
+      },
+      "kind": "book",
+      "title": "Stochastic Numerics for Mathematical Physics",
+      "year": 2004
+    },
     "REF-MIRA-SOLGI-IMPARATO-2013": {
       "authors": "Antonietta Mira, Reza Solgi, and Daniele Imparato",
       "bibliographic_check": {
@@ -18641,6 +18716,21 @@
       "title": "Consensus values and weighting factors",
       "year": 1982
     },
+    "REF-PAVLIOTIS-2014": {
+      "authors": "Grigorios A. Pavliotis",
+      "bibliographic_check": {
+        "checked_at": "2026-12-23",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 10697,
+      "identifiers": {
+        "doi": "10.1007/978-1-4939-1323-7"
+      },
+      "kind": "book",
+      "title": "Stochastic Processes and Applications: Diffusion Processes, the Fokker-Planck and Langevin Equations",
+      "year": 2014
+    },
     "REF-PAWEL-KOOK-REEVE-2024": {
       "authors": "Samuel Pawel, Lucas Kook, and Kelly Reeve",
       "bibliographic_check": {
@@ -20442,6 +20532,21 @@
       "title": "Handbook of Frequency Stability Analysis",
       "year": 2008
     },
+    "REF-RISKEN-1996": {
+      "authors": "Hannes Risken",
+      "bibliographic_check": {
+        "checked_at": "2026-12-23",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 10703,
+      "identifiers": {
+        "doi": "10.1007/978-3-642-61544-3"
+      },
+      "kind": "book",
+      "title": "The Fokker-Planck Equation: Methods of Solution and Applications",
+      "year": 1996
+    },
     "REF-ROACHE-1998": {
       "authors": "Patrick J. Roache",
       "bibliographic_check": {
@@ -21292,6 +21397,21 @@
       "title": "A Quantitative Model-Independent Method for Global Sensitivity Analysis of Model Output",
       "year": 1999
     },
+    "REF-SANTAMBROGIO-2015": {
+      "authors": "Filippo Santambrogio",
+      "bibliographic_check": {
+        "checked_at": "2026-12-23",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 10709,
+      "identifiers": {
+        "doi": "10.1007/978-3-319-20828-2"
+      },
+      "kind": "book",
+      "title": "Optimal Transport for Applied Mathematicians: Calculus of Variations, PDEs, and Modeling",
+      "year": 2015
+    },
     "REF-SARKKA-2012-BOOKLET": {
       "authors": "Simo Särkkä",
       "bibliographic_check": {
@@ -21470,6 +21590,21 @@
       "kind": "article",
       "title": "A shrinkage approach to large-scale covariance matrix estimation and implications for functional genomics",
       "year": 2005
+    },
+    "REF-SCHARFETTER-GUMMEL-1969": {
+      "authors": "D. L. Scharfetter and H. K. Gummel",
+      "bibliographic_check": {
+        "checked_at": "2026-12-23",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 10715,
+      "identifiers": {
+        "doi": "10.1109/T-ED.1969.16566"
+      },
+      "kind": "article",
+      "title": "Large-signal analysis of a silicon Read diode oscillator",
+      "year": 1969
     },
     "REF-SCHATZMAN-1996": {
       "authors": "J. C. Schatzman",

@@ -65,6 +65,7 @@ PACKAGE_GUIDES: dict[str, str] = {
     "dynamics": "foundations/nonlinear-dynamics.md",
     "dynamics.control": "foundations/optimal-control.md",
     "dynamics.geometric": "foundations/geometric-integration.md",
+    "dynamics.stochastic": "foundations/stochastic-dynamics.md",
     "engineering.aerospace": "foundations/aerospace-propulsion-uq.md",
     "engineering.cost": "foundations/cost-analysis.md",
     "engineering.reliability": "foundations/advanced-reliability.md",

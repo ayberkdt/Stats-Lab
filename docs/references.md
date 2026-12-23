@@ -10662,3 +10662,58 @@ I. V. Oseledets. "Tensor-Train Decomposition." *SIAM Journal on Scientific Compu
 Ivan Oseledets and Eugene Tyrtyshnikov. "TT-cross approximation for multidimensional
 arrays." *Linear Algebra and its Applications* 432(1), 70-88, 2010. DOI:
 [10.1016/j.laa.2009.07.024](https://doi.org/10.1016/j.laa.2009.07.024).
+
+## REF-CHANG-COOPER-1970
+
+J. S. Chang and G. Cooper. "A practical difference scheme for Fokker-Planck equations."
+*Journal of Computational Physics* 6(1), 1-16, 1970. DOI:
+[10.1016/0021-9991(70)90001-X](https://doi.org/10.1016/0021-9991(70)90001-X).
+
+## REF-E-VANDEN-EIJNDEN-2010
+
+Weinan E and Eric Vanden-Eijnden. "Transition-Path Theory and Path-Finding Algorithms
+for the Study of Rare Events." *Annual Review of Physical Chemistry* 61, 391-420, 2010.
+DOI:
+[10.1146/annurev.physchem.040808.090412](https://doi.org/10.1146/annurev.physchem.040808.090412).
+
+## REF-JORDAN-KINDERLEHRER-OTTO-1998
+
+Richard Jordan, David Kinderlehrer, and Felix Otto. "The Variational Formulation of the
+Fokker-Planck Equation." *SIAM Journal on Mathematical Analysis* 29(1), 1-17, 1998. DOI:
+[10.1137/S0036141096303359](https://doi.org/10.1137/S0036141096303359).
+
+## REF-KHASMINSKII-2012
+
+Rafail Khasminskii. *Stochastic Stability of Differential Equations*. 2nd edition.
+Springer, 2012. DOI:
+[10.1007/978-3-642-23280-0](https://doi.org/10.1007/978-3-642-23280-0).
+
+## REF-MILSTEIN-TRETYAKOV-2004
+
+Grigori N. Milstein and Michael V. Tretyakov. *Stochastic Numerics for Mathematical
+Physics*. Springer, 2004. DOI:
+[10.1007/978-3-662-10063-9](https://doi.org/10.1007/978-3-662-10063-9).
+
+## REF-PAVLIOTIS-2014
+
+Grigorios A. Pavliotis. *Stochastic Processes and Applications: Diffusion Processes, the
+Fokker-Planck and Langevin Equations*. Texts in Applied Mathematics 60. Springer, 2014.
+DOI: [10.1007/978-1-4939-1323-7](https://doi.org/10.1007/978-1-4939-1323-7).
+
+## REF-RISKEN-1996
+
+Hannes Risken. *The Fokker-Planck Equation: Methods of Solution and Applications*. 2nd
+edition. Springer, 1996. DOI:
+[10.1007/978-3-642-61544-3](https://doi.org/10.1007/978-3-642-61544-3).
+
+## REF-SANTAMBROGIO-2015
+
+Filippo Santambrogio. *Optimal Transport for Applied Mathematicians: Calculus of
+Variations, PDEs, and Modeling*. Birkhäuser, 2015. DOI:
+[10.1007/978-3-319-20828-2](https://doi.org/10.1007/978-3-319-20828-2).
+
+## REF-SCHARFETTER-GUMMEL-1969
+
+D. L. Scharfetter and H. K. Gummel. "Large-signal analysis of a silicon Read diode
+oscillator." *IEEE Transactions on Electron Devices* 16(1), 64-77, 1969. DOI:
+[10.1109/T-ED.1969.16566](https://doi.org/10.1109/T-ED.1969.16566).

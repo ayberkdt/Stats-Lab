@@ -142,6 +142,7 @@ from uncertis.numerics.linalg.backend import (
     set_backend,
     use_backend,
 )
+from uncertis.numerics.linalg.banded import DominantFactor
 from uncertis.numerics.linalg.covariance_like import (
     CovarianceFactorView,
     DenseMatrixCovariance,
@@ -580,4 +581,5 @@ __all__ = [
     "prior_preconditioner",
     "solve_prior_preconditioned",
     "split_prior_preconditioning",
+    "DominantFactor",
 ]

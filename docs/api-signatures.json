@@ -222,6 +222,17 @@
    "rotation_exponential": {"kind": "function", "signature": "(vector)", "stability": "experimental"},
    "rotation_logarithm": {"kind": "function", "signature": "(rotation)", "stability": "experimental"}
   },
+  "uncertis.dynamics.stochastic": {
+   "DiffusionGrid": {"kind": "class", "signature": "(process, axes, *, edges='reflecting')", "stability": "experimental"},
+   "DiffusionProcess": {"kind": "class", "signature": "(drift, noise, dimension, *, calculus='ito')", "stability": "experimental"},
+   "PathEnsemble": {"kind": "class", "signature": "(times, states, scheme)", "stability": "experimental"},
+   "QuantileFlow": {"kind": "class", "signature": "(times, positions, energies)", "stability": "experimental"},
+   "SCHEMES": {"kind": "constant", "stability": "experimental", "type": "dict"},
+   "almost_sure_rate": {"kind": "function", "signature": "(matrix, noises, *, calculus='ito', cells=720)", "stability": "experimental"},
+   "descend_free_energy": {"kind": "function", "signature": "(initial, duration, *, steps, potential=None, diffusion=0.0, exponent=1.0, interaction=None)", "stability": "experimental"},
+   "mean_square_rate": {"kind": "function", "signature": "(matrix, noises, *, calculus='ito')", "stability": "experimental"},
+   "simulate_paths": {"kind": "function", "signature": "(process, initial, duration, *, steps, paths=1000, scheme='milstein', every=1, start=0.0, seed=None)", "stability": "experimental"}
+  },
   "uncertis.engineering.aerospace": {
    "AllanFit": {"kind": "class", "signature": "(sigma_v, sigma_u, sigma_v_error, sigma_u_error, converged, stop_reason, residual_rms)", "stability": "experimental"},
    "AllanResult": {"kind": "class", "signature": "(cluster_sizes, taus, variances, deviations, terms, samples, dt)", "stability": "experimental"},
@@ -4833,6 +4844,7 @@
    "DenseOperator": {"kind": "class", "signature": "(matrix, *, name='dense')", "stability": "stable"},
    "DiagonalCovariance": {"kind": "class", "signature": "(variances)", "stability": "stable"},
    "DiagonalOperator": {"kind": "class", "signature": "(diagonal, *, name='diagonal')", "stability": "stable"},
+   "DominantFactor": {"kind": "class", "signature": "(rows)", "stability": "experimental"},
    "FirstDifferenceOperator": {"kind": "class", "signature": "(size, *, spacing=1.0, boundary='none')", "stability": "stable"},
    "GMRESResult": {"kind": "class", "signature": "(solution, iterations, stop_reason, converged, residual_norm, augmented_residual_norm, normal_residual_norm, solution_norm, true_residual_norm, operator_norm_estimate, condition_estimate, residual_history, normal_residual_history, counts, damping, method, restart_length=0, restart_cycles=0, inner_steps=0, rejected_steps=0, preconditioner_applications=0, flexible=False, happy_breakdown=False, status='', restart_residuals=())", "stability": "experimental"},
    "GridGradientOperator": {"kind": "class", "signature": "(rows, columns, *, spacing=(1.0, 1.0))", "stability": "stable"},
@@ -7403,6 +7415,6 @@
    "source_inverse_problem": {"kind": "function", "signature": "(likelihood, graph, data, *, prior_mean, prior_sd, mean_model_id=None, data_transformation_id=None)", "stability": "provisional"}
   }
  },
- "public_names": 7308,
+ "public_names": 7318,
  "schema": 1
 }

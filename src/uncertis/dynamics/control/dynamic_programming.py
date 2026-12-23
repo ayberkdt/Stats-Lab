@@ -41,6 +41,7 @@ from dataclasses import dataclass, field
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import source as _source
 from uncertis.core._checks import integer_at_least
+from uncertis.numerics.linalg import DominantFactor
 
 __all__ = ["FeedbackLaw", "solve_hjb"]
 
@@ -146,45 +147,6 @@ def _rates(drift: float, noise: float, h: float) -> tuple[float, float]:
     return half + max(drift, 0.0) / h, half + max(-drift, 0.0) / h
 
 
-@_equation("EQ-CTL-HJB-002")
-def _banded(
-    rows: Sequence[dict[int, float]], right: Sequence[float], width: int
-) -> list[float]:
-    """Solve a diagonally dominant system with a small bandwidth.
-
-    Raises:
-        ArithmeticError: If a pivot vanishes, which means that the process never
-            stops and the cost is infinite.
-
-    References:
-        [EQ-CTL-HJB-002]. Elimination without pivoting is stable for these
-        matrices.
-
-    """
-    n = len(rows)
-    table = [dict(row) for row in rows]
-    b = list(right)
-    for k in range(n):
-        line = table[k]
-        pivot = line[k]
-        if not pivot > 1e-14 * max(map(abs, line.values())):
-            raise ArithmeticError("the expected cost is infinite for some state")
-        rest = [(j, v) for j, v in line.items() if j > k]
-        for i in range(k + 1, min(n, k + width + 1)):
-            other = table[i]
-            v = other.pop(k, 0.0)
-            if v:
-                factor = v / pivot
-                for j, w in rest:
-                    other[j] = other.get(j, 0.0) - factor * w
-                b[i] -= factor * b[k]
-    x = [0.0] * n
-    for i in reversed(range(n)):
-        line = table[i]
-        x[i] = (b[i] - math.fsum(v * x[j] for j, v in line.items() if j > i)) / line[i]
-    return x
-
-
 @_equation("EQ-CTL-HJB-001")
 @_equation("EQ-CTL-HJB-002")
 @_source("REF-KUSHNER-DUPUIS-2001", where=None, relation="background")
@@ -282,12 +244,11 @@ def solve_hjb(
         rows.append(lines)
         costs.append(prices)
     policy = [0] * len(points)
-    width = strides[0]
     used = 0
     values: list[float] = []
     for _ in range(integer_at_least(max_iterations, "max_iterations")):
         used += 1
-        values = _evaluated(rows, costs, policy, width)
+        values = _evaluated(rows, costs, policy)
         changed = False
         for i, (lines, prices) in enumerate(zip(rows, costs, strict=True)):
             if stopped[i]:
@@ -348,9 +309,11 @@ def _evaluated(
     rows: Sequence[Sequence[dict[int, float]]],
     costs: Sequence[Sequence[float]],
     policy: Sequence[int],
-    width: int,
 ) -> list[float]:
     """Return the cost of a fixed policy.
+
+    Raises:
+        ArithmeticError: If the process never stops from some state.
 
     References:
         [EQ-CTL-HJB-002]. A linear system is solved.
@@ -358,4 +321,7 @@ def _evaluated(
     """
     chosen = [lines[k] for lines, k in zip(rows, policy, strict=True)]
     right = [prices[k] for prices, k in zip(costs, policy, strict=True)]
-    return _banded(chosen, right, width)
+    try:
+        return DominantFactor(chosen).solve(right)
+    except ArithmeticError:
+        raise ArithmeticError("the expected cost is infinite for some state") from None
