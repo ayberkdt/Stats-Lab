@@ -196,6 +196,18 @@ class Zonotopes(unittest.TestCase):
         reached = max(x[0] for x in ends) - min(x[0] for x in ends)
         self.assertLess(width, 1.6 * reached)
 
+    def test_disturbance_during_a_step(self) -> None:
+        """A state that only the disturbance moves leaves the ends of the step."""
+        start = Zonotope((0.0,), ())
+        sets, tubes = linear_reachable_sets(
+            [[0.0]], start, [(-1.0, 2.0)], step=0.25, count=3
+        )
+        for k, (end, tube) in enumerate(zip(sets[1:], tubes, strict=True)):
+            low, high = -0.25 * (k + 1), 0.5 * (k + 1)
+            for part in (end, tube):
+                (side,) = part.interval_hull()
+                self.assertTrue(side.contains(low) and side.contains(high), k)
+
     def test_undisturbed_system_is_the_exponential(self) -> None:
         """Without input the final set is the image under ``exp(A t)``."""
         sets, _ = linear_reachable_sets(

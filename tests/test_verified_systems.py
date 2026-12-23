@@ -133,6 +133,15 @@ class Eigenvalues(unittest.TestCase):
                 self.assertLessEqual(bound, exact)
                 self.assertLess(exact - bound, 1e-12)
 
+    def test_smallest_eigenvalue_of_all_matrices_in_intervals(self) -> None:
+        """The bound holds for the worst symmetric matrix inside the entries."""
+        coupled = [[1.0, Interval(-0.5, 0.5)], [Interval(-0.5, 0.5), 1.0]]
+        bound = smallest_eigenvalue_bound(coupled)
+        self.assertLessEqual(bound, 0.5)
+        self.assertGreater(bound, 0.5 - 1e-12)
+        loose = [[Interval(1.9, 2.1), 0.0], [0.0, Interval(2.8, 3.2)]]
+        self.assertLessEqual(smallest_eigenvalue_bound(loose), 1.9)
+
     def test_real_and_complex_eigenvalues(self) -> None:
         """Both kinds are enclosed for a random matrix."""
         rng = random.Random(14)

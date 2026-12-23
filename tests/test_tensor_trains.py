@@ -127,6 +127,14 @@ class TrainTests(unittest.TestCase):
         short = a.round(1e-12, max_rank=2)
         self.assertLessEqual(max(short.ranks), 2)
 
+    def test_rounding_keeps_its_tolerance(self) -> None:
+        """The error is at most the tolerance times the norm, for every tolerance."""
+        a = TensorTrain.from_array(table(smooth, self.SHAPE))
+        for tolerance in (0.3, 0.1, 1e-2, 1e-3, 1e-5):
+            short = a.round(tolerance)
+            self.assertLessEqual((short - a).norm, tolerance * a.norm * (1 + 1e-12))
+            self.assertLessEqual(max(short.ranks), max(a.ranks))
+
     def test_wrong_input_is_refused(self) -> None:
         """Irregular nesting and sizes that do not fit."""
         with self.assertRaises(ValueError):
