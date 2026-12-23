@@ -14553,6 +14553,93 @@ DEFAULT_MUTANTS: tuple[Mutant, ...] = (
         meaning="the weights ignore the density of the samples",
     ),
     Mutant(
+        name="tensor_box_bound_without_friedrichs",
+        path="uncertis/numerics/pde/separable.py",
+        old="    constant = problem.friedrichs / math.sqrt(problem.smallest)\n",
+        new="    constant = 0.01 * problem.friedrichs / math.sqrt(problem.smallest)\n",
+        tests=(
+            "test_separable_equations.ClosedFormTests",
+            "test_separable_equations.UncertainCoefficientTests",
+        ),
+        origin="negative control of ADR-0633",
+        meaning="the bound of the energy error is too small",
+    ),
+    Mutant(
+        name="tensor_box_leftover_without_slope_of_coefficient",
+        path="uncertis/numerics/pde/separable.py",
+        old=(
+            "            first = _blocks(unit, axis.slopes, _differentiated(core, "
+            "axis))\n"
+        ),
+        new="            first = _blocks(unit, axis.second, core)\n",
+        tests=("test_separable_equations.UncertainCoefficientTests",),
+        origin="negative control of ADR-0633",
+        meaning="the derivative of the coefficient is missing in the residual",
+    ),
+    Mutant(
+        name="tensor_box_goal_radius_uses_one_residual",
+        path="uncertis/numerics/pde/separable.py",
+        old="            radius=constant * first.norm * second.norm,\n",
+        new="            radius=constant * first.norm * second.norm * 1e-3,\n",
+        tests=("test_separable_equations",),
+        origin="negative control of ADR-0633",
+        meaning="the enclosure of a goal is too narrow",
+    ),
+    Mutant(
+        name="tensor_grid_growth_is_halved_twice",
+        path="uncertis/dynamics/stochastic/tensor_grid.py",
+        old="            self.growth += 0.5 * largest + 2.0 * changed\n",
+        new="            self.growth += -0.5 * abs(largest)\n",
+        tests=("test_tensor_diffusions.GeneratorTests",),
+        origin="negative control of ADR-0633",
+        meaning="the growth of a density is underestimated",
+    ),
+    Mutant(
+        name="tensor_grid_loses_probability",
+        path="uncertis/dynamics/stochastic/tensor_grid.py",
+        old=(
+            "                entries.append((i, i, [[-v for v in row] for row in "
+            "block]))\n"
+        ),
+        new=(
+            "                entries.append((i, i, [[-1.001 * v for v in row] for row "
+            "in block]))\n"
+        ),
+        tests=("test_tensor_diffusions.GeneratorTests",),
+        origin="negative control of ADR-0633",
+        meaning="the rows of the generator do not add to zero",
+    ),
+    Mutant(
+        name="tensor_feedback_without_control_cost",
+        path="uncertis/dynamics/control/tensor_feedback.py",
+        old="            total = total + control.product(control).scaled(weight)\n",
+        new=(
+            "            total = total + control.product(control).scaled(0.0 * "
+            "weight)\n"
+        ),
+        tests=("test_tensor_diffusions.FeedbackTests",),
+        origin="negative control of ADR-0633",
+        meaning="the price of the controls is left out in the policy iteration",
+    ),
+    Mutant(
+        name="tensor_splitting_uses_whole_steps",
+        path="uncertis/numerics/tensor/dynamics.py",
+        old="            half = _exact_part(matrices, 0.5 * h)\n",
+        new="            half = _exact_part(matrices, h)\n",
+        tests=("test_tensor_diffusions.ReactionTests",),
+        origin="negative control of ADR-0633",
+        meaning="diffusion runs twice as fast as the reaction",
+    ),
+    Mutant(
+        name="tensor_sparse_core_drops_a_column",
+        path="uncertis/numerics/tensor/_kernels.py",
+        old="        width = max(1, int(needed.sum(axis=1).max()))\n",
+        new="        width = max(1, int(needed.sum(axis=1).max()) - 1)\n",
+        tests=("test_tensor_solvers.AlternatingTests.test_large_cores_that_are_almost_empty",),
+        origin="negative control of ADR-0633",
+        meaning="a column that is needed is left out of a sparse core",
+    ),
+    Mutant(
         name="tensor_total_index_is_closed",
         path="uncertis/numerics/tensor/functions.py",
         old="        return 1.0 - (self.closed_index(others) if others else 0.0)\n",

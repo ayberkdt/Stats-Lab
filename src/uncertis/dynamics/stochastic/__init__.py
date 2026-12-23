@@ -13,6 +13,7 @@ Main entry points:
         times, committors, transition rates.
     ``mean_square_rate``, ``almost_sure_rate``: stability of linear systems with
         noisy coefficients.
+    ``TensorDiffusionGrid``: the same questions for more than two states.
     ``descend_free_energy``: nonlinear diffusion and interacting particles as a
         gradient flow in the space of densities.
 
@@ -46,14 +47,22 @@ from uncertis.dynamics.stochastic.process import (
     simulate_paths,
 )
 from uncertis.dynamics.stochastic.stability import almost_sure_rate, mean_square_rate
+from uncertis.dynamics.stochastic.tensor_grid import (
+    GridDensity,
+    TensorDiffusionGrid,
+    decorrelated,
+)
 
 __all__ = [
     "SCHEMES",
     "DiffusionGrid",
     "DiffusionProcess",
+    "GridDensity",
     "PathEnsemble",
     "QuantileFlow",
+    "TensorDiffusionGrid",
     "almost_sure_rate",
+    "decorrelated",
     "descend_free_energy",
     "mean_square_rate",
     "simulate_paths",

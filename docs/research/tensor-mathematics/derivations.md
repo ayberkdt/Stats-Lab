@@ -279,3 +279,56 @@ side is the variance of `w^(1/2)` divided by the mean of `w`.
 `P(U_2 <= q | U_1 <= q) <= q sup c -> 0`. With a constant part `e > 0` the margins of
 EQ-TEN-PDF-003 are at least `e` relative to the uniform law, and the joint density is a
 bounded polynomial on every part, so `sup c < infinity`.
+
+## 19. The error of an elliptic equation from what is left over
+
+Let `B(u, w) = integral a grad u . grad w + c u w` and `B(u, w) = integral f w` for all `w`
+with `w = 0` on the surface. For a polynomial `v` with this property the flux `a grad v`
+is smooth, and partial integration gives for `e = u - v`:
+`B(e, w) = integral f w - B(v, w) = integral (f + div(a grad v) - c v) w = integral R w`.
+With `w = e`: `B(e, e) <= |R| |e|`. On a box the smallest eigenvalue of `-div grad` is
+`pi^2 sum_i 1 / L_i^2 = 1 / C^2`, so `|e| <= C |grad e| <= C (B(e, e) / smallest)^(1/2)`.
+Both together are the bounds of EQ-PDE-SEP-002.
+
+If `a`, `f` and `v` depend on parameters `y` with a law, the inequalities hold for every
+`y`. Their squares are integrated over the law. For the mean over the parameters
+`v(x, y)` need not solve anything for a single `y`; the error of the polynomials in `y` is
+part of `R`.
+
+For a second problem with the solution `z` and the approximation `w`:
+`J(e) = B(z, e) = B(e, z) = integral R z = integral R w + B(e, z - w)`, and
+`|B(e, z - w)| <= B(e, e)^(1/2) B(z - w, z - w)^(1/2)`.
+
+For the quantity `Q(y)` with the error `q(y) = integral g e dx`:
+`|q(y)| <= |g| |e(., y)|`, so the mean square of `q` is at most `|g|^2 |e|^2 = b^2`. Then
+`|E Q - E Q_h| <= E |q| <= b`, and the standard deviation is the distance to the constants
+in the mean square, which changes by at most `b`.
+
+## 20. The growth of a density on a grid
+
+Let `A` be the matrix of `p' = A p` for jumps between cells: `A_ij >= 0` for `i != j`, and
+the columns add to zero or less. For a symmetric matrix `S` with `S_ij >= 0` off the
+diagonal the largest eigenvalue is at most the largest sum of a row, because
+`x'S x = sum_i S_ii x_i^2 + sum_(i != j) S_ij x_i x_j <= sum_i (sum_j S_ij) x_i^2` with
+`2 x_i x_j <= x_i^2 + x_j^2`. With `S = (A + A') / 2` the sum of the row `i` is half of the
+sum of the row and of the column of `A`. The column gives nothing positive. The row of
+`A` is what flows into the cell `i` for a density one in all cells, minus what flows out:
+`sum_j A_ij = sum_(j != i) (rate(j -> i) - rate(i -> j)) - loss(i)`. This difference is a
+sum over the axes. The largest value of every part is found in its table, which has few
+indices, and the sum of these values bounds the sum. So
+`<p, A p> <= g |p|^2` with half of this number. If the tables are truncated with the
+error `e` in the Euclidean norm, every entry changes by at most `e`, and at most four
+entries enter a row and a column; `2 e` is added.
+
+For the continuous equation with a constant noise the corresponding statement is
+`d|p|^2/dt <= - integral (div f) p^2`, with the drift `f`.
+
+## 21. Totals that are kept before any table is known
+
+The part of the generator for a jump in one direction is `diag(u) (S - 1)`. In the core of
+the axis the entry `(i, i + 1)` is the matrix `U[i]` of the table `u`, and the entry
+`(i, i)` is `-U[i]`. Their sum is zero for every `i`, whatever the numbers in `U` are. So
+`L 1 = 0` holds for any approximation of the rates, and `sum p` is constant for the
+transposed equation. The truncation of a density changes the sum by its error; this is
+repaired by the shortest way (section on `conserving_truncation` in EQ-TEN-DYN-004), which
+moves the density towards the exact one.

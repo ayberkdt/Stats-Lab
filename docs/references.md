@@ -10921,3 +10921,35 @@ Sergey Dolgov, Karim Anaya-Izquierdo, Colin Fox, and Robert Scheichl. "Approxima
 sampling of multivariate probability distributions in the tensor train decomposition."
 *Statistics and Computing* 30(3), 603-625, 2020. DOI:
 [10.1007/s11222-019-09910-z](https://doi.org/10.1007/s11222-019-09910-z).
+
+## REF-PRAGER-SYNGE-1947
+
+W. Prager and J. L. Synge. "Approximations in elasticity based on the concept of
+function space." *Quarterly of Applied Mathematics* 5(3), 241-269, 1947. DOI:
+[10.1090/qam/25902](https://doi.org/10.1090/qam/25902).
+
+## REF-REPIN-2008
+
+Sergey Repin. *A Posteriori Estimates for Partial Differential Equations*. Walter de
+Gruyter, 2008. DOI: [10.1515/9783110203042](https://doi.org/10.1515/9783110203042).
+
+## REF-SHEN-1994
+
+Jie Shen. "Efficient Spectral-Galerkin Method I. Direct Solvers of Second- and
+Fourth-Order Equations Using Legendre Polynomials." *SIAM Journal on Scientific
+Computing* 15(6), 1489-1505, 1994. DOI:
+[10.1137/0915089](https://doi.org/10.1137/0915089).
+
+## REF-DOLGOV-KALISE-KUNISCH-2021
+
+Sergey Dolgov, Dante Kalise, and Karl K. Kunisch. "Tensor Decomposition Methods for
+High-dimensional Hamilton-Jacobi-Bellman Equations." *SIAM Journal on Scientific
+Computing* 43(3), A1625-A1650, 2021. DOI:
+[10.1137/19M1305136](https://doi.org/10.1137/19M1305136).
+
+## REF-DOLGOV-KHOROMSKIJ-OSELEDETS-2012
+
+S. V. Dolgov, B. N. Khoromskij, and I. V. Oseledets. "Fast Solution of Parabolic
+Problems in the Tensor Train/Quantized Tensor Train Format with Initial Application to
+the Fokker-Planck Equation." *SIAM Journal on Scientific Computing* 34(6), A3016-A3038,
+2012. DOI: [10.1137/120864210](https://doi.org/10.1137/120864210).

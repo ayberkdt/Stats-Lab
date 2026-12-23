@@ -15,9 +15,12 @@ Main entry points:
     ``solve_weak_form``: the solution on a mesh with linear or quadratic elements.
     ``Goal``, ``solve_for_goal``: one number with error estimate and gradient.
     ``evaluate_goal``: the number for a given solution.
+    ``BoxProblem``, ``solve_box_problem``: equations with many variables or parameters
+        on a box, with a proved bound of the error.
 
 Assumptions:
-    Elliptic problems in one or two dimensions, up to some ten thousand unknowns.
+    Elliptic problems. Meshes have one or two dimensions and up to some ten thousand
+    unknowns. Boxes can have many dimensions if the data are sums of few products.
 
 Common pitfalls:
     - The gradient belongs to the last mesh. For an optimization keep the mesh of the
@@ -27,6 +30,7 @@ Guide: docs/foundations/approximation-and-pde.md
 
 References:
     [EQ-PDE-MESH-001], [EQ-PDE-FEM-001], [EQ-PDE-GOAL-001], [EQ-PDE-DWR-001],
+    [EQ-PDE-SEP-001], [EQ-PDE-SEP-002], [EQ-PDE-SEP-003],
     [REF-BECKER-RANNACHER-2001], [REF-BRENNER-SCOTT-2008].
 
 """
@@ -38,6 +42,13 @@ from uncertis.numerics.pde.goal import (
     solve_for_goal,
 )
 from uncertis.numerics.pde.mesh import SimplexMesh, interval_mesh, rectangle_mesh
+from uncertis.numerics.pde.separable import (
+    BoxProblem,
+    BoxSolution,
+    GoalEnclosure,
+    ParametricQuantity,
+    solve_box_problem,
+)
 from uncertis.numerics.pde.weak_form import (
     FiniteElementSolution,
     Goal,
@@ -46,15 +57,20 @@ from uncertis.numerics.pde.weak_form import (
 )
 
 __all__ = [
+    "BoxProblem",
+    "BoxSolution",
     "FiniteElementSolution",
     "Goal",
+    "GoalEnclosure",
     "GoalResult",
     "GoalStep",
+    "ParametricQuantity",
     "SimplexMesh",
     "WeakForm",
     "evaluate_goal",
     "interval_mesh",
     "rectangle_mesh",
+    "solve_box_problem",
     "solve_for_goal",
     "solve_weak_form",
 ]

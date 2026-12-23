@@ -1,6 +1,6 @@
 """Tables that change with time, as trains.
 
-``X' = F(t, X)`` is solved without ever forming the table. Three methods answer three
+``X' = F(t, X)`` is solved without ever forming the table. Four methods answer
 different questions.
 
 ``evolve_linear_train`` solves ``X' = A X + B`` with an implicit method. The time
@@ -15,8 +15,11 @@ the polynomial in time is computed afterwards. If the growth of the solutions of
 ``evolve_projected`` keeps the ranks fixed and follows the projection of ``F`` onto the
 tangent space ([EQ-TEN-DYN-003]). It says how much of ``F`` was lost by this.
 
+``evolve_split`` treats reaction and diffusion one after the other
+([EQ-TEN-DYN-005]). The diffusion is solved exactly.
+
 Main entry points:
-    ``evolve_linear_train``, ``evolve_train``, ``evolve_projected``.
+    ``evolve_linear_train``, ``evolve_train``, ``evolve_projected``, ``evolve_split``.
     ``conserving_truncation``: a truncation that keeps the values of linear functions.
 
 Common pitfalls:
@@ -36,14 +39,16 @@ import math
 import random
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
+from functools import partial
 
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import source as _source
-from uncertis.numerics.linalg import lu_solve
+from uncertis.numerics.linalg import lu_solve, matrix_exponential
 from uncertis.numerics.quadrature.gauss import uniform_gauss_rule
 from uncertis.numerics.tensor._acting import extended, facing, local_product
 from uncertis.numerics.tensor._kernels import Block, Kernels, active_kernels
 from uncertis.numerics.tensor._sweeps import Working
+from uncertis.numerics.tensor.cross import interpolate_tensor
 from uncertis.numerics.tensor.matrix import TensorMatrix
 from uncertis.numerics.tensor.systems import residual_train, solve_tensor_system
 from uncertis.numerics.tensor.tangent import TangentSpace
@@ -54,6 +59,7 @@ __all__ = [
     "conserving_truncation",
     "evolve_linear_train",
     "evolve_projected",
+    "evolve_split",
     "evolve_train",
 ]
 
@@ -652,7 +658,7 @@ def _conserved_values(
     """
     goals = []
     if conserved:
-        turned, bound = matrix.transposed(), matrix.norm_bounds()[1]
+        turned, bound = matrix.transposed(), matrix.norm_bounds(0)[1]
     for m in conserved:
         change = turned.apply(m, 1e-2).norm
         drift = 0.0 if source is None else abs(m.inner(source))
@@ -1299,3 +1305,135 @@ class _Splitting:
             kernels.product(front, slope.cores[k]), work.ranks[k] * work.shape[k]
         )
         return kernels.folded(kernels.product(middle, behind), work.ranks[k])
+
+
+@_equation("EQ-TEN-DYN-005")
+@_equation("EQ-TEN-CROSS-001")
+def evolve_split(
+    matrices: Sequence[Sequence[Sequence[float]]],
+    flow: Callable[[float, float], float],
+    start: TensorTrain,
+    times: Sequence[float],
+    *,
+    steps: int = 50,
+    tolerance: float = 1e-8,
+    max_rank: int | None = None,
+) -> TrainEvolution:
+    """Solve ``X' = sum_k A_k X + R(X)`` with ``R`` acting on every entry alone.
+
+    Reaction and diffusion on a box have this form, with one matrix of differences for
+    every direction. The linear part is solved exactly with one matrix exponential per
+    index, whatever its stiffness. The reaction is applied to the entries, and the
+    result is interpolated as a new train.
+
+    Args:
+        matrices: One square matrix ``A_k`` per index.
+        flow: ``flow(x, h)``, the solution of ``x' = R(x)`` after the time ``h`` for the
+            start ``x``.
+        start: The table at the first time.
+        times: Increasing times. The first one belongs to the start.
+        steps: Number of steps of equal size from the first to the last time, at least.
+        tolerance: Largest error of the interpolation relative to the largest entry.
+        max_rank: Largest rank, or ``None``.
+
+    Returns:
+        The states. ``errors`` compare with a run of half as many steps. If the
+        interpolation fails, the evolution ends early with ``completed=False``.
+
+    Raises:
+        ValueError: If the shapes do not fit or a value is out of range.
+
+    Equation:
+        [EQ-TEN-DYN-005].
+
+    References:
+        [EQ-TEN-DYN-005], [EQ-TEN-CROSS-001]. Half a step of the linear part, a step of
+        the reaction, half a step of the linear part.
+
+    """
+    moments = _checked_times(times)
+    if steps < 2 or not tolerance > 0.0:
+        raise ValueError("steps must be at least 2 and tolerance positive")
+    if tuple(len(a) for a in matrices) != start.shape:
+        raise ValueError("one matrix with the length of its index is needed")
+    whole = moments[-1] - moments[0]
+    counts = [
+        2 * max(1, math.ceil(0.5 * steps * (b - a) / whole - 1e-9))
+        for a, b in zip(moments, moments[1:], strict=False)
+    ]
+    runs: list[list[TensorTrain]] = []
+    limited, reason = False, ""
+    for divisor in (1, 2):
+        state, found = start, [start]
+        for a, b, count in zip(moments, moments[1:], counts, strict=False):
+            h = (b - a) * divisor / count
+            half = _exact_part(matrices, 0.5 * h)
+            for _ in range(count // divisor):
+                state = half.apply(state, 0.1 * tolerance, max_rank).train
+                cross = interpolate_tensor(
+                    partial(_reacted, state, flow, h),
+                    state.shape,
+                    tolerance=tolerance,
+                    max_rank=60 if max_rank is None else max_rank,
+                )
+                if not cross.converged:
+                    limited = True
+                    reason = "the reaction gives a table with too large ranks"
+                    break
+                state = half.apply(cross.train, 0.1 * tolerance, max_rank).train
+            if reason:
+                break
+            found.append(state)
+        runs.append(found)
+        if reason:
+            break
+    reached = min(map(len, runs)) if len(runs) == 2 else 1
+    return TrainEvolution(
+        times=tuple(moments[:reached]),
+        states=tuple(runs[0][:reached]),
+        errors=tuple(
+            (a - b).norm for a, b in zip(runs[0][:reached], runs[-1], strict=False)
+        ),
+        bounded=False,
+        completed=not reason,
+        steps=tuple(
+            (b - a) / count
+            for a, b, count in zip(moments, moments[1:], counts, strict=False)
+            for _ in range(count)
+        ),
+        limited=limited,
+        reason=reason,
+    )
+
+
+@_equation("EQ-TEN-DYN-005")
+def _exact_part(
+    matrices: Sequence[Sequence[Sequence[float]]], duration: float
+) -> TensorMatrix:
+    """Return the product of the exponentials of ``duration A_k``.
+
+    References:
+        [EQ-TEN-DYN-005]. The matrices for different indices commute.
+
+    """
+    found = []
+    for own in matrices:
+        flow = matrix_exponential([[duration * float(v) for v in row] for row in own])
+        found.append([[float(v) for v in row] for row in flow])
+    return TensorMatrix.kronecker_product(found)
+
+
+@_equation("EQ-TEN-DYN-005")
+def _reacted(
+    table: TensorTrain,
+    flow: Callable[[float, float], float],
+    duration: float,
+    index: tuple[int, ...],
+) -> float:
+    """Return an entry of a table after the reaction.
+
+    References:
+        [EQ-TEN-DYN-005].
+
+    """
+    return flow(table[index], duration)

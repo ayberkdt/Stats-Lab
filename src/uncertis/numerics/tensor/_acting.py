@@ -116,7 +116,8 @@ class Acting:
                 ]
                 before = after
             self._links[key] = self.kernels.linked(
-                self.kernels.matrix(numbers, before * rows)
+                self.kernels.matrix(numbers, before * rows),
+                [[a * rows + i for a in range(before)] for i in range(rows)],
             )
         return self._links[key]
 
@@ -135,8 +136,17 @@ class Acting:
             moved = self.kernels.exchanged(
                 block, before * self.rows[k], self.columns[k], after, 1
             )
+            rows = self.rows[k]
             self._links[key] = self.kernels.linked(
-                self.kernels.folded(moved, before * self.rows[k] * after)
+                self.kernels.folded(moved, before * rows * after),
+                [
+                    [
+                        (a * rows + i) * after + b
+                        for a in range(before)
+                        for b in range(after)
+                    ]
+                    for i in range(rows)
+                ],
             )
         return self._links[key]
 
@@ -166,7 +176,7 @@ class Acting:
                 self.kernels.matrix(self._numbers[k], before), before, count, after, 1
             )
             self._links[key] = self.kernels.linked(
-                self.kernels.folded(moved, before * after)
+                self.kernels.folded(moved, before * after), [range(before * after)]
             )
         return self._links[key]
 

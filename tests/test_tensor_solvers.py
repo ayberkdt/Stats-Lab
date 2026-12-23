@@ -191,6 +191,46 @@ class AlternatingTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             found.error_bound(0.0)
 
+    @unittest.skipUnless(importlib.util.find_spec("numpy"), "NumPy is not installed")
+    def test_large_cores_that_are_almost_empty(self) -> None:
+        """The path for difference operators gives the numbers of the plain product."""
+        from uncertis.numerics.tensor._kernels import NumPyKernels, _Blocks
+
+        n, rng = 128, random.Random(12)
+        kernels = NumPyKernels()
+        groups = [[a * n + i for a in range(3)] for i in range(n)]
+        numbers = [0.0] * (3 * n * 2 * n)
+        for i, rows in enumerate(groups):
+            for row in rows:
+                for j in (i - 1, i, i + 1):
+                    if 0 <= j < n:
+                        numbers[row * 2 * n + 2 * j + rng.randrange(2)] = rng.gauss(
+                            0, 1
+                        )
+        block = kernels.matrix(numbers, 3 * n)
+        link = kernels.linked(block, groups)
+        self.assertIsInstance(link, _Blocks)
+        other = kernels.matrix([rng.gauss(0, 1) for _ in range(2 * n * 5)], 2 * n)
+        found = kernels.through(link, other)
+        self.assertLess(abs(found - block @ other).max(), 1e-13)
+        # A full matrix keeps its form.
+        full = kernels.matrix([1.0] * (3 * n * 2 * n), 3 * n)
+        self.assertNotIsInstance(kernels.linked(full, groups), _Blocks)
+        # A system whose solution is known, with these cores in every contraction.
+        line = [
+            [2.0 * (i == j) - (abs(i - j) == 1) + 0.1 * (j == i + 1) for j in range(n)]
+            for i in range(n)
+        ]
+        matrix = TensorMatrix.kronecker_sum([line] * 3)
+        right = TensorTrain.from_vectors([[1.0] * n] * 3)
+        with use_backend("numpy"):
+            solution = solve_tensor_system(
+                matrix, right, tolerance=1e-7, structure="coercive"
+            )
+        self.assertTrue(solution.converged, solution.reason)
+        rest = matrix.apply(solution.solution, tolerance=0.0).train - right
+        self.assertLess(rest.norm, 3e-7 * right.norm)
+
     def test_fixed_ranks(self) -> None:
         """ALS finds a solution whose ranks it is given, and says when it cannot."""
         rng = random.Random(24)

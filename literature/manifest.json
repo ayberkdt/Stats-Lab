@@ -6516,6 +6516,36 @@
       "title": "Approximation and sampling of multivariate probability distributions in the tensor train decomposition",
       "year": 2020
     },
+    "REF-DOLGOV-KALISE-KUNISCH-2021": {
+      "authors": "Sergey Dolgov, Dante Kalise, and Karl K. Kunisch",
+      "bibliographic_check": {
+        "checked_at": "2026-12-23",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 10943,
+      "identifiers": {
+        "doi": "10.1137/19M1305136"
+      },
+      "kind": "article",
+      "title": "Tensor Decomposition Methods for High-dimensional Hamilton-Jacobi-Bellman Equations",
+      "year": 2021
+    },
+    "REF-DOLGOV-KHOROMSKIJ-OSELEDETS-2012": {
+      "authors": "S. V. Dolgov, B. N. Khoromskij, and I. V. Oseledets",
+      "bibliographic_check": {
+        "checked_at": "2026-12-23",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 10950,
+      "identifiers": {
+        "doi": "10.1137/120864210"
+      },
+      "kind": "article",
+      "title": "Fast Solution of Parabolic Problems in the Tensor Train/Quantized Tensor Train Format with Initial Application to the Fokker-Planck Equation",
+      "year": 2012
+    },
     "REF-DOLGOV-SAVOSTYANOV-2014": {
       "authors": "Sergey V. Dolgov and Dmitry V. Savostyanov",
       "bibliographic_check": {
@@ -19823,6 +19853,21 @@
       "title": "Errors-in-variables calibration with dark uncertainty",
       "year": 2022
     },
+    "REF-PRAGER-SYNGE-1947": {
+      "authors": "W. Prager and J. L. Synge",
+      "bibliographic_check": {
+        "checked_at": "2026-12-23",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 10925,
+      "identifiers": {
+        "doi": "10.1090/qam/25902"
+      },
+      "kind": "article",
+      "title": "Approximations in elasticity based on the concept of function space",
+      "year": 1947
+    },
     "REF-PRITCHARD-ETAL-1999": {
       "authors": "J. K. Pritchard, M. T. Seielstad, A. Perez-Lezaun, and M. W. Feldman",
       "bibliographic_check": {
@@ -20801,6 +20846,21 @@
       "open_access": "closed",
       "title": "Statistical analysis of control maneuvers in unstable orbital environments",
       "year": 2003
+    },
+    "REF-REPIN-2008": {
+      "authors": "Sergey Repin",
+      "bibliographic_check": {
+        "checked_at": "2026-12-23",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 10931,
+      "identifiers": {
+        "doi": "10.1515/9783110203042"
+      },
+      "kind": "book",
+      "title": "A Posteriori Estimates for Partial Differential Equations",
+      "year": 2008
     },
     "REF-REZENDE-MOHAMED-2015": {
       "authors": "Danilo Jimenez Rezende and Shakir Mohamed",
@@ -22632,6 +22692,21 @@
       "kind": "book",
       "title": "SHELF: the Sheffield Elicitation Framework",
       "year": 2026
+    },
+    "REF-SHEN-1994": {
+      "authors": "Jie Shen",
+      "bibliographic_check": {
+        "checked_at": "2026-12-23",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 10936,
+      "identifiers": {
+        "doi": "10.1137/0915089"
+      },
+      "kind": "article",
+      "title": "Efficient Spectral-Galerkin Method I. Direct Solvers of Second- and Fourth-Order Equations Using Legendre Polynomials",
+      "year": 1994
     },
     "REF-SHEPP-VARDI-1982": {
       "authors": "L. A. Shepp and Y. Vardi",

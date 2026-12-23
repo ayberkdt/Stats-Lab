@@ -45807,3 +45807,84 @@ With `w(x) = prior(x) L(x) / p(x)`: `Z = E_p w`; `E_post f = E_p (w f) / E_p w`.
 - Meaning: consistent estimates for the exact posterior, whatever errors the approximation has; the errors decide about the effective number of samples.
 - Code: `inverse.WeightedSample`, `inverse.ProposalChain`.
 - Source: [REF-DOLGOV-ETAL-2020]; smoothing of the largest weights as in EQ-INF-PSIS-001.
+
+### EQ-PDE-SEP-001 — Galerkin equations for many variables
+
+`-div(a grad u) + c u = f` on `prod (l_i, l_i + L_i)`, `u = 0` on the surface, with parameters `y` that have uniform laws. Trial functions: products of `phi_k(x) = (P_k(t) - P_(k+2)(t)) (4 k + 6)^(-1/2)` for a space variable, `t` its position from -1 to 1, and of `(2 k + 1)^(1/2) P_k` for a parameter. With `a = sum prod a_j` in train form the matrix is `sum_i` of products with `integral a phi_p' phi_q'` in the variable `i` and `integral a phi_p phi_q` in the others; its ranks are twice those of `a`. The system is positive definite and is solved in train form.
+
+- Domain: `a >= smallest > 0`, `c >= 0`.
+- Meaning: the best approximation in the energy norm for the given degrees, up to the linear solver.
+- Code: `numerics.pde.BoxProblem`, `numerics.pde.solve_box_problem`, `numerics.pde.BoxSolution`.
+- Source: [REF-SHEN-1994] for the polynomials. Checked against closed forms with up to ten variables.
+
+### EQ-PDE-SEP-002 — A proved bound from the equation itself
+
+For a polynomial `v` with `v = 0` on the surface let `R = f + div(a grad v) - c v`. Then `(integral a |grad (u - v)|^2 + c (u - v)^2)^(1/2) <= C |R| / smallest^(1/2)` and `|u - v| <= C^2 |R| / smallest` with `C = 1 / (pi (sum_i 1 / L_i^2)^(1/2))` and the norm of the mean square. With parameters both sides are means over them.
+
+- Domain: any `v` of this kind, whatever its errors. `R` is a polynomial if the data are; its norm is then exact with Gauss points.
+- Meaning: the bound contains the errors of the degrees, of the truncation and of the solver. For data that are not polynomials it is an estimate.
+- Code: `numerics.pde.BoxSolution.energy_error`, `.error`, `.proved`, `numerics.pde.BoxProblem.friedrichs`.
+- Source: a case of the bounds of [REF-REPIN-2008], [REF-PRAGER-SYNGE-1947] with the flux `a grad v`; derivation in `docs/research/tensor-mathematics/derivations.md`, section 19.
+
+### EQ-PDE-SEP-003 — Bounds for linear quantities
+
+`J(u) = integral g u`. With the solution `z` of the same equation for the source `g` and an approximation `w` of it: `|J(u) - J(v) - integral R w| <= C^2 |R| |R_w| / smallest`, `R_w = g + div(a grad w) - c w`. As a function of the parameters, `Q(y) = integral g(x) u(x, y) dx` has an error of at most `|g| |u - v|` in the mean square. So its mean value and its standard deviation have at most this error.
+
+- Domain: as for EQ-PDE-SEP-002.
+- Meaning: an interval that contains `J(u)`. Its width is the product of two small numbers.
+- Code: `numerics.pde.BoxSolution.goal`, `numerics.pde.GoalEnclosure`, `numerics.pde.BoxSolution.quantity`, `numerics.pde.ParametricQuantity`.
+- Source: [REF-PIERCE-GILES-2000] for the correction; the bound is the inequality of Cauchy and Schwarz for the energy product. Checked against closed forms.
+
+### EQ-TEN-DYN-005 — Reaction and diffusion one after the other
+
+`X' = sum_k A_k X + R(X)` with `A_k` acting on the index `k` and `R` on every entry alone. One step: `Y = (e^(h A_1 / 2) x ... x e^(h A_d / 2)) X`, `Z = phi_h(Y)` entry by entry with the flow `phi_h` of `x' = R(x)`, `X_new = (e^(h A_1 / 2) x ...) Z`.
+
+- Domain: any size of `h |A_k|`; the reaction must leave moderate ranks.
+- Meaning: order two for smooth solutions. The linear part is exact and does not raise the ranks.
+- Code: `numerics.tensor.evolve_split`.
+- Source: a decision of ADR-0633. Checked against the full equation in small dimensions.
+
+### EQ-SDE-TEN-001 — The generator of a diffusion with many states
+
+The jump rates of EQ-SDE-GRID-001 along the axis `k` are tables `u_k(x)`, `v_k(x)` for a step up and down. They depend only on the states that the drift and the noise of `k` depend on. `L = sum_k (diag(u_k) (S_k - 1) + diag(v_k) (S_k' - 1)) - diag(loss)` with the shift `S_k` along the axis. Each term has the cores of its table, and the shift stands in the core `k`. At a bond the matrix needs one row for terms that have not started, one for those that are complete, and the ranks of the tables that are open. For constant noise `b` with `b b' = S S'` the states `y = S^(-1) x` have independent noise.
+
+- Domain: noise that acts on each state alone; coefficients without time.
+- Meaning: the same matrix as `DiffusionGrid`, for any number of states. The rows add to zero, or to minus the loss at an absorbing edge.
+- Code: `dynamics.stochastic.TensorDiffusionGrid`, `dynamics.stochastic.decorrelated`.
+- Source: [REF-SCHARFETTER-GUMMEL-1969] for the rates, [REF-DOLGOV-KHOROMSKIJ-OSELEDETS-2012] for the equation in train form; the construction is a decision of ADR-0633. Checked entry by entry against `DiffusionGrid`.
+
+### EQ-SDE-TEN-002 — Densities in time with a bound
+
+`p' = L'p` with EQ-TEN-DYN-001. The growth in the Euclidean norm is at most `g = (1/2) max_i (sum_j L_ji)`, half of the largest difference of the rates into a cell and out of it. It is found for every axis from the complete table. `sum p` is kept exactly. Moments are sums over the centers of the cells. The backward equation `f' = L f` has the same growth.
+
+- Domain: as for EQ-SDE-TEN-001.
+- Meaning: a bound of the error of the density on the grid. The exact density is not negative, so that negative values are not larger than this error.
+- Code: `dynamics.stochastic.TensorDiffusionGrid.evolve`, `.expectation`, `.moments`, `dynamics.stochastic.GridDensity`.
+- Source: the bound follows from the signs of the entries; derivation in `docs/research/tensor-mathematics/derivations.md`, section 20.
+
+### EQ-SDE-TEN-003 — Stationary density, exit times and committors
+
+Stationary: steps `(1 - h L') p_new = p` with growing `h`, until `|L'p|` is small. Mean exit time: `L T = -1` with the losses at the edges, or outside of a set `C` with `T = 0` on `C`. Committor: `L q = 0` outside of `A` and `B`, `q = 0` on `A`, `q = 1` on `B`. With the projection `P` onto the cells of the sets the system is `((1 - P) L (1 - P) - P) x = b`. Rate of transitions: `sum_(i in A) p_i (L q)_i`.
+
+- Domain: sets that are products of sets of single states.
+- Meaning: solutions of linear equations with the residual that is reported. For systems with rare transitions the equations are badly conditioned, and the method can stop above the tolerance; it then says so.
+- Code: `dynamics.stochastic.TensorDiffusionGrid.stationary`, `.mean_exit_time`, `.committor`, `.transition_rate`.
+- Source: EQ-SDE-GRID-003, [REF-E-VANDEN-EIJNDEN-2010], [REF-RISKEN-1996]. Checked against `DiffusionGrid`.
+
+### EQ-CTL-TEN-001 — Policy iteration with value functions in train form
+
+For `dx = (f + G u) dt + s dW` and the cost `integral e^(-r t) (q + sum_j w_j u_j^2) dt`: with a feedback `u` the value solves `r V - (f + G u) . grad V - (1/2) sum_i s_i^2 V_ii = q + sum_j w_j u_j^2`; the next feedback is `u_j = -(G' grad V)_j / (2 w_j)`. `V` is a polynomial of degree `n` in every state; the equation holds at the Gauss points, multiplied by the roots of the weights. For `r = 0` the value at the origin is added to the left side, which gives `V(0) = 0`.
+
+- Domain: a start that stabilizes the system on the box; a smooth value function.
+- Meaning: Newton's method for the equation of Hamilton, Jacobi and Bellman. For linear systems with quadratic cost the result is exact with the degree two.
+- Code: `dynamics.control.solve_tensor_feedback`, `dynamics.control.TensorFeedback`.
+- Source: [REF-DOLGOV-KALISE-KUNISCH-2021]. Checked against Riccati equations with up to six states.
+
+### EQ-CTL-TEN-002 — What a value function leaves over, and what a feedback costs
+
+Residual: `q + f . grad V - sum_j w_j u_j^2 + (1/2) sum_i s_i^2 V_ii - r V` with the feedback of `V`, on a grid with more points, in the mean square relative to `q`. Closed loop: the path of `x' = f + G u(x)` and its cost with the classical Runge-Kutta method.
+
+- Domain: as for EQ-CTL-TEN-001.
+- Meaning: the residual shows whether the degree is sufficient. It is no proof of optimality. Without noise the cost of a path that ends at the origin is an upper bound of the optimal cost.
+- Code: `dynamics.control.TensorFeedback.residual`, `.closed_loop`, `dynamics.control.ClosedLoop`.
+- Source: the definition of the optimal cost.

@@ -12,6 +12,7 @@ Main entry points:
         statement, solved directly and by Pontryagin's conditions.
     ``optimize_trajectory``: a trajectory with linear feedback.
     ``solve_hjb``: feedback on a grid for one or two states, also with noise.
+    ``solve_tensor_feedback``: feedback on a box for many states.
     ``steer_distribution``: chance constraints and covariance steering.
     ``solve_discrete_riccati``, ``solve_continuous_riccati``: the
         linear-quadratic regulator.
@@ -47,6 +48,11 @@ from uncertis.dynamics.control.stochastic import (
     LinearStochasticSystem,
     steer_distribution,
 )
+from uncertis.dynamics.control.tensor_feedback import (
+    ClosedLoop,
+    TensorFeedback,
+    solve_tensor_feedback,
+)
 from uncertis.dynamics.control.trajectory import (
     OptimalTrajectory,
     optimize_trajectory,
@@ -55,6 +61,7 @@ from uncertis.dynamics.control.trajectory import (
 
 __all__ = [
     "ChanceConstraint",
+    "ClosedLoop",
     "ControlSolution",
     "DistributionPlan",
     "Extremal",
@@ -63,6 +70,7 @@ __all__ = [
     "OptimalControlProblem",
     "OptimalTrajectory",
     "RiccatiSolution",
+    "TensorFeedback",
     "optimize_trajectory",
     "runge_kutta_step",
     "solve_by_collocation",
@@ -70,5 +78,6 @@ __all__ = [
     "solve_discrete_riccati",
     "solve_extremal",
     "solve_hjb",
+    "solve_tensor_feedback",
     "steer_distribution",
 ]

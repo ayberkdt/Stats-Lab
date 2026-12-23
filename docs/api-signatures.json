@@ -187,6 +187,7 @@
   },
   "uncertis.dynamics.control": {
    "ChanceConstraint": {"kind": "class", "signature": "(stage, normal, limit, on='state')", "stability": "experimental"},
+   "ClosedLoop": {"kind": "class", "signature": "(cost, states, inside)", "stability": "experimental"},
    "ControlSolution": {"kind": "class", "signature": "(times, states, controls, middle_controls, costates, terminal_multipliers, cost, error, converged, minimum, message, iterations, _slopes)", "stability": "experimental"},
    "DistributionPlan": {"kind": "class", "signature": "(means, controls, feedback, corrections, covariances, control_covariances, cost, risks, allowed)", "stability": "experimental"},
    "Extremal": {"kind": "class", "signature": "(duration, initial_costate, terminal_multipliers, cost, residual, hamiltonian_change, iterations, _pieces, _units)", "stability": "experimental"},
@@ -195,6 +196,7 @@
    "OptimalControlProblem": {"kind": "class", "signature": "(dynamics, initial, controls, duration, running_cost=None, terminal_cost=None, terminal_constraint=None, path_constraint=None, control_bounds=None, state_bounds=None)", "stability": "experimental"},
    "OptimalTrajectory": {"kind": "class", "signature": "(states, controls, gains, costates, cost, gradient_norm, iterations, converged)", "stability": "experimental"},
    "RiccatiSolution": {"kind": "class", "signature": "(cost, gain, closed_loop, poles, residual, iterations)", "stability": "experimental"},
+   "TensorFeedback": {"kind": "class", "signature": "(box, values, iterations, change, residual, converged, reason, _grid, _controls, _drift, _actuators, _cost, _weights, _discount)", "stability": "experimental"},
    "optimize_trajectory": {"kind": "function", "signature": "(dynamics, stage_cost, terminal_cost, initial, guess, *, control_limits=None, curvature=True, tolerance=1e-09, max_iterations=500)", "stability": "experimental"},
    "runge_kutta_step": {"kind": "function", "signature": "(rhs, step)", "stability": "experimental"},
    "solve_by_collocation": {"kind": "function", "signature": "(problem, guess, *, duration=None, intervals=12, tolerance=1e-06, refinements=6, optimizer_tolerance=1e-09, max_iterations=300)", "stability": "experimental"},
@@ -202,6 +204,7 @@
    "solve_discrete_riccati": {"kind": "function", "signature": "(transition, control, state_cost, control_cost, *, cross_cost=None)", "stability": "experimental"},
    "solve_extremal": {"kind": "function", "signature": "(problem, approximation, *, segments=4, tolerance=1e-11, max_iterations=40)", "stability": "experimental"},
    "solve_hjb": {"kind": "function", "signature": "(drift, running_cost, controls, axes, *, noise=None, discount=0.0, exit_cost=None, target=None, max_iterations=100)", "stability": "experimental"},
+   "solve_tensor_feedback": {"kind": "function", "signature": "(drift, actuators, state_cost, control_weights, box, *, start=None, noise=None, discount=0.0, degree=4, tolerance=1e-08, max_iterations=30)", "stability": "experimental"},
    "steer_distribution": {"kind": "function", "signature": "(system, state_cost, control_cost, *, terminal_cost=None, constraints=(), risk=0.05, law='normal', terminal_mean=None, terminal_spread=(), memory=1, allocations=5, tolerance=1e-08)", "stability": "experimental"}
   },
   "uncertis.dynamics.geometric": {
@@ -227,10 +230,13 @@
   "uncertis.dynamics.stochastic": {
    "DiffusionGrid": {"kind": "class", "signature": "(process, axes, *, edges='reflecting')", "stability": "experimental"},
    "DiffusionProcess": {"kind": "class", "signature": "(drift, noise, dimension, *, calculus='ito')", "stability": "experimental"},
+   "GridDensity": {"kind": "class", "signature": "(values, error, proved, converged, reason='')", "stability": "experimental"},
    "PathEnsemble": {"kind": "class", "signature": "(times, states, scheme)", "stability": "experimental"},
    "QuantileFlow": {"kind": "class", "signature": "(times, positions, energies)", "stability": "experimental"},
    "SCHEMES": {"kind": "constant", "stability": "experimental", "type": "dict"},
+   "TensorDiffusionGrid": {"kind": "class", "signature": "(process, axes, *, edges='reflecting', tolerance=1e-10)", "stability": "experimental"},
    "almost_sure_rate": {"kind": "function", "signature": "(matrix, noises, *, calculus='ito', cells=720)", "stability": "experimental"},
+   "decorrelated": {"kind": "function", "signature": "(process)", "stability": "experimental"},
    "descend_free_energy": {"kind": "function", "signature": "(initial, duration, *, steps, potential=None, diffusion=0.0, exponent=1.0, interaction=None)", "stability": "experimental"},
    "mean_square_rate": {"kind": "function", "signature": "(matrix, noises, *, calculus='ito')", "stability": "experimental"},
    "simulate_paths": {"kind": "function", "signature": "(process, initial, duration, *, steps, paths=1000, scheme='milstein', every=1, start=0.0, seed=None)", "stability": "experimental"}
@@ -5226,15 +5232,20 @@
    "monomials": {"kind": "function", "signature": "(dimension, highest, lowest=0)", "stability": "experimental"}
   },
   "uncertis.numerics.pde": {
+   "BoxProblem": {"kind": "class", "signature": "(box, source, coefficient=None, reaction=0.0, parameters=(), smallest=1.0, data_degree=None)", "stability": "experimental"},
+   "BoxSolution": {"kind": "class", "signature": "(problem, coefficients, degrees, residual, energy, energy_error, error, proved, converged, algebraic, _system)", "stability": "experimental"},
    "FiniteElementSolution": {"kind": "class", "signature": "(space, values, states, parameters, iterations)", "stability": "experimental"},
    "Goal": {"kind": "class", "signature": "(volume=None, boundary=<_HAS_DEFAULT_FACTORY_CLASS>, through=<_HAS_DEFAULT_FACTORY_CLASS>)", "stability": "experimental"},
+   "GoalEnclosure": {"kind": "class", "signature": "(value, radius, proved)", "stability": "experimental"},
    "GoalResult": {"kind": "class", "signature": "(value, error, converged, gradient, solution, history)", "stability": "experimental"},
    "GoalStep": {"kind": "class", "signature": "(unknowns, value, estimate)", "stability": "experimental"},
+   "ParametricQuantity": {"kind": "class", "signature": "(coefficients, error, proved, _axes)", "stability": "experimental"},
    "SimplexMesh": {"kind": "class", "signature": "(points, cells, labels=None, *, curves=None)", "stability": "experimental"},
    "WeakForm": {"kind": "class", "signature": "(flux, source=None, *, fixed=None, boundary=None, states=1, parameters=0)", "stability": "experimental"},
    "evaluate_goal": {"kind": "function", "signature": "(solution, form, goal)", "stability": "experimental"},
    "interval_mesh": {"kind": "function", "signature": "(low, high, cells)", "stability": "experimental"},
    "rectangle_mesh": {"kind": "function", "signature": "(low, high, cells)", "stability": "experimental"},
+   "solve_box_problem": {"kind": "function", "signature": "(problem, *, tolerance=0.0001, degree=6, max_degree=48, max_rank=None)", "stability": "experimental"},
    "solve_for_goal": {"kind": "function", "signature": "(form, mesh, goal, tolerance, *, parameters=(), max_unknowns=3000, fraction=0.6, guess=None)", "stability": "experimental"},
    "solve_weak_form": {"kind": "function", "signature": "(form, mesh, *, parameters=(), degree=1, guess=None, tolerance=1e-10)", "stability": "experimental"}
   },
@@ -5287,6 +5298,7 @@
    "core_gradients": {"kind": "function", "signature": "(table, gradient)", "stability": "experimental"},
    "evolve_linear_train": {"kind": "function", "signature": "(matrix, start, times, *, source=None, growth=None, tolerance=1e-06, stages=6, max_rank=None, structure='coercive', conserved=(), max_steps=1000)", "stability": "experimental"},
    "evolve_projected": {"kind": "function", "signature": "(rhs, start, times, *, steps=100, order=2, ranks=None, seed=0)", "stability": "experimental"},
+   "evolve_split": {"kind": "function", "signature": "(matrices, flow, start, times, *, steps=50, tolerance=1e-08, max_rank=None)", "stability": "experimental"},
    "evolve_train": {"kind": "function", "signature": "(rhs, start, times, *, tolerance=1e-05, max_rank=None, conserved=(), max_steps=10000)", "stability": "experimental"},
    "exponential_sum": {"kind": "function", "signature": "(ratio, tolerance=1e-08)", "stability": "experimental"},
    "fit_function_train": {"kind": "function", "signature": "(function, rules, *, tolerance=1e-08, max_rank=60, seed=0)", "stability": "experimental"},
@@ -7510,6 +7522,6 @@
    "source_inverse_problem": {"kind": "function", "signature": "(likelihood, graph, data, *, prior_mean, prior_sd, mean_model_id=None, data_transformation_id=None)", "stability": "provisional"}
   }
  },
- "public_names": 7409,
+ "public_names": 7421,
  "schema": 1
 }

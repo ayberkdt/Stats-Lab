@@ -69,6 +69,10 @@ __all__ = [
     "tensor_residual",
 ]
 
+# The product of a matrix with its transpose has the squares of the ranks. A core with
+# more numbers than this one is not formed.
+_LARGEST_CORE = 200_000_000
+
 METHODS = ("amen", "mals", "als")
 STRUCTURES = ("definite", "coercive", "general")
 
@@ -287,6 +291,18 @@ def solve_tensor_system(
         )
     system, side = matrix, right.scaled(1.0 / size)
     if structure == "general":
+        ranks = (1, *matrix.ranks, 1)
+        numbers = max(
+            n * m * (a * b) ** 2
+            for n, m, a, b in zip(
+                matrix.row_shape, matrix.column_shape, ranks, ranks[1:], strict=False
+            )
+        )
+        if numbers > _LARGEST_CORE:
+            raise ValueError(
+                "the ranks of the matrix are too large for the normal equations; use "
+                'structure="coercive" or round the matrix'
+            )
         adjoint = matrix.transposed()
         side = (adjoint @ side).round(1e-14)
         system = (adjoint @ matrix).round(1e-14)

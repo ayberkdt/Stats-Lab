@@ -376,8 +376,13 @@ class Kernels(Protocol):
         """
 
     @_source("REF-GOLUB-VANLOAN-2013", where=None, relation="background")
-    def linked(self, a: Block) -> Any:
+    def linked(self, a: Block, groups: Sequence[Sequence[int]] | None = None) -> Any:
         """Return a form of a matrix that is cheap to multiply from the left.
+
+        Args:
+            a: The matrix.
+            groups: Sets of rows of equal size that have their entries in few common
+                columns, for example the rows that belong to one cell of a grid.
 
         References:
             [REF-GOLUB-VANLOAN-2013]. No numbered equation is evaluated.
@@ -817,7 +822,9 @@ class PythonKernels:
         return solve
 
     @_source("REF-GOLUB-VANLOAN-2013", where=None, relation="background")
-    def linked(self, a: Dense) -> tuple[int, list[list[tuple[int, float]]]]:
+    def linked(
+        self, a: Dense, groups: Sequence[Sequence[int]] | None = None
+    ) -> tuple[int, list[list[tuple[int, float]]]]:
         """Return the entries of every row that are not zero.
 
         The cores of differential operators consist of zeros for the most part.
@@ -906,6 +913,27 @@ def _factorized(
             else:
                 lower[r].append(0.0)
     return order, lower, upper
+
+
+class _Blocks:
+    """The blocks of a matrix that are not zero, for sets of rows.
+
+    References:
+        [REF-GOLUB-VANLOAN-2013]. No numbered equation is evaluated.
+
+    """
+
+    __slots__ = ("blocks", "columns", "lines")
+
+    @_source("REF-GOLUB-VANLOAN-2013", where=None, relation="background")
+    def __init__(self, blocks: Any, columns: Any, lines: Any) -> None:
+        """Store the blocks, their columns and their rows.
+
+        References:
+            [REF-GOLUB-VANLOAN-2013]. No numbered equation is evaluated.
+
+        """
+        self.blocks, self.columns, self.lines = blocks, columns, lines
 
 
 class NumPyKernels:
@@ -1251,24 +1279,42 @@ class NumPyKernels:
         return solve
 
     @_source("REF-GOLUB-VANLOAN-2013", where=None, relation="background")
-    def linked(self, a: Block) -> Block:
-        """Return the matrix itself.
+    def linked(self, a: Block, groups: Sequence[Sequence[int]] | None = None) -> Any:
+        """Return the matrix, or its blocks that are not zero if they are few.
+
+        The core of a differential operator joins every cell with few others. The rows
+        of a cell then need a small part of the columns only.
 
         References:
             [REF-GOLUB-VANLOAN-2013]. No numbered equation is evaluated.
 
         """
-        return a
+        np = self._np
+        if groups is None or a.size < 40_000:
+            return a
+        lines = np.asarray(groups)
+        needed = np.any(a[lines] != 0.0, axis=1)
+        width = max(1, int(needed.sum(axis=1).max()))
+        if 4 * width > a.shape[1]:
+            return a
+        # The needed columns first; the others fill up to a common number.
+        order = np.argsort(~needed, axis=1, kind="stable")[:, :width]
+        blocks = np.take_along_axis(a[lines], order[:, None, :], axis=2)
+        return _Blocks(blocks, order, lines)
 
     @_source("REF-GOLUB-VANLOAN-2013", where=None, relation="background")
-    def through(self, link: Block, a: Block) -> Block:
+    def through(self, link: Any, a: Block) -> Block:
         """Return the product of a matrix from ``linked`` and ``a``.
 
         References:
             [REF-GOLUB-VANLOAN-2013]. No numbered equation is evaluated.
 
         """
-        return link @ a
+        if not isinstance(link, _Blocks):
+            return link @ a
+        found = self._np.empty((link.lines.size, a.shape[1]))
+        found[link.lines] = link.blocks @ a[link.columns]
+        return found
 
 
 @_source("REF-GOLUB-VANLOAN-2013", where=None, relation="background")

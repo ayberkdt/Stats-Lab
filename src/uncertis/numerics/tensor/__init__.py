@@ -85,6 +85,7 @@ from uncertis.numerics.tensor.dynamics import (
     conserving_truncation,
     evolve_linear_train,
     evolve_projected,
+    evolve_split,
     evolve_train,
 )
 from uncertis.numerics.tensor.functions import FunctionTrain, fit_function_train
@@ -173,6 +174,7 @@ __all__ = [
     "core_gradients",
     "evolve_linear_train",
     "evolve_projected",
+    "evolve_split",
     "evolve_train",
     "exponential_sum",
     "fit_function_train",
