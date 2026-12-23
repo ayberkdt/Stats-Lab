@@ -31,7 +31,7 @@ References:
 from __future__ import annotations
 
 import math
-from collections.abc import Callable, Mapping, Sequence
+from collections.abc import Callable, Collection, Mapping, Sequence
 from dataclasses import dataclass, field
 from operator import mul
 from typing import Any, Final
@@ -146,6 +146,9 @@ class Place:
     tilts: list[tuple[float, ...]]
 
 
+_Point = tuple[tuple[float, ...], float, list[float], list[list[float]]]
+
+
 class Space:
     """The nodes of piecewise linear or quadratic functions on a mesh.
 
@@ -196,24 +199,71 @@ class Space:
         """
         if self._places:
             return self._places
-        mesh, d = self.mesh, self.mesh.dimension
-        table = [(b, w, *_shapes(b, self.degree)) for b, w in _cell_rule(d)]
-        for index, nodes in enumerate(self.cell_nodes):
-            corners = mesh.cells[index]
-            points = [mesh.points[i] for i in corners]
-            size = mesh.measure(index)
-            tilts = _tilts(points)
-            turned = list(zip(*tilts, strict=True))
-            across = list(zip(*points, strict=True))
-            for b, w, values, by_corner in table:
-                slopes = [
-                    [sum(map(mul, line, tilt)) for line in by_corner] for tilt in turned
-                ]
-                x = [sum(map(mul, b, line)) for line in across]
-                self._places.append(
-                    Place(nodes, corners, b, (values, *slopes), w * size, x, tilts)
-                )
+        table = [
+            (b, w, *_shapes(b, self.degree)) for b, w in _cell_rule(self.mesh.dimension)
+        ]
+        for index in range(len(self.cell_nodes)):
+            self._places += self._inside(index, table, self.mesh.measure(index))
         return self._places
+
+    @_equation("EQ-PDE-FEM-001")
+    def _inside(self, index: int, table: Sequence[_Point], size: float) -> list[Place]:
+        """Return points of one cell with the shape functions there.
+
+        References:
+            [EQ-PDE-FEM-001]. The gradient of a shape function follows from the
+            gradients of the barycentric coordinates.
+
+        """
+        mesh, nodes = self.mesh, self.cell_nodes[index]
+        corners = mesh.cells[index]
+        points = [mesh.points[i] for i in corners]
+        tilts = _tilts(points)
+        turned = list(zip(*tilts, strict=True))
+        across = list(zip(*points, strict=True))
+        out = []
+        for b, w, values, by_corner in table:
+            slopes = [
+                [sum(map(mul, line, tilt)) for line in by_corner] for tilt in turned
+            ]
+            x = [sum(map(mul, b, line)) for line in across]
+            out.append(Place(nodes, corners, b, (values, *slopes), w * size, x, tilts))
+        return out
+
+    @_equation("EQ-PDE-FEM-001")
+    def beside(self, facets: Collection[Cell]) -> list[tuple[Cell, Place, list[float]]]:
+        """Return integration points on edges as points of the cells beside them.
+
+        They have the gradients that a flow through the edge needs.
+
+        Args:
+            facets: Edges on the boundary of a plane mesh.
+
+        Returns:
+            The edge, the point and the outer normal for every point.
+
+        References:
+            [EQ-PDE-FEM-001]. The barycentric coordinate of the corner opposite to the
+            edge decreases along the outer normal.
+
+        """
+        out: list[tuple[Cell, Place, list[float]]] = []
+        for index, cell in enumerate(self.mesh.cells):
+            for apart, (i, j) in enumerate(_sides(3)):
+                facet = (min(cell[i], cell[j]), max(cell[i], cell[j]))
+                if facet not in facets:
+                    continue
+                table = []
+                for (a, b), w in _cell_rule(1):
+                    at = [0.0] * 3
+                    at[i], at[j] = a, b
+                    table.append((tuple(at), w, *_shapes(at, self.degree)))
+                size = math.dist(self.mesh.points[cell[i]], self.mesh.points[cell[j]])
+                for place in self._inside(index, table, size):
+                    tilt = place.tilts[apart]
+                    length = math.hypot(*tilt)
+                    out.append((facet, place, [-v / length for v in tilt]))
+        return out
 
     @_equation("EQ-PDE-FEM-001")
     def nodes_on(self, label: str) -> list[int]:
@@ -258,7 +308,8 @@ class Goal:
             integrate over it.
         through: For the name of a part with fixed values the factor of the total
             ``F . n`` through it, for example a reaction force or a heat flow. With
-            several unknown functions one factor for each.
+            several unknown functions one factor for each, zero where the function
+            is free.
 
     References:
         [EQ-PDE-GOAL-001].
@@ -468,6 +519,22 @@ class WeakForm:
         return values, slopes
 
     @_equation("EQ-PDE-FEM-001")
+    def held(self, space: Space, label: str) -> tuple[int, ...]:
+        """Return the unknown functions with fixed values on a part of the boundary.
+
+        References:
+            [EQ-PDE-FEM-001]. No equation is evaluated.
+
+        """
+        if label not in self._fixed:
+            return ()
+        x = space.nodes[space.nodes_on(label)[0]]
+        free, _, _ = self._closed_program(
+            label, self._fixed[label], space.mesh.dimension, x
+        )
+        return tuple(i for i in range(self.states) if i not in free)
+
+    @_equation("EQ-PDE-FEM-001")
     def _closed_program(
         self, label: str, given: Any, d: int, x: Point
     ) -> tuple[frozenset[int], Program, Program | None]:
@@ -543,10 +610,23 @@ def cell_inputs(
         [EQ-PDE-FEM-001]. The shape functions are summed with the nodal values.
 
     """
+    return place_inputs(space.places(), u, m, p)
+
+
+@_equation("EQ-PDE-FEM-001")
+def place_inputs(
+    places: Sequence[Place], u: Sequence[float], m: int, p: Sequence[float]
+) -> list[tuple[Place, list[float]]]:
+    """Return given points of cells with ``x, u, grad u, p`` in one list each.
+
+    References:
+        [EQ-PDE-FEM-001]. The shape functions are summed with the nodal values.
+
+    """
     out = []
     last: Cell | None = None
     local: list[list[float]] = []
-    for at in space.places():
+    for at in places:
         if at.nodes is not last:
             last = at.nodes
             local = [[u[m * k + i] for k in at.nodes] for i in range(m)]

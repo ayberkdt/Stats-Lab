@@ -13846,6 +13846,15 @@ DEFAULT_MUTANTS: tuple[Mutant, ...] = (
         meaning="half of the error of interpolated boundary values is missing",
     ),
     Mutant(
+        name="pde_corner_flow_counted",
+        path="uncertis/numerics/pde/goal.py",
+        old="            weight = -at.weight * sum(map(mul, shares, line))\n",
+        new="            weight = 0.0 * at.weight * sum(map(mul, shares, line))\n",
+        tests=("test_pde",),
+        origin="defect of the first version of ADR-0626",
+        meaning="the flow through a side contains a part of the next one",
+    ),
+    Mutant(
         name="pde_gradient_forgets_fixed_values",
         path="uncertis/numerics/pde/goal.py",
         old="            turned[r] += left[i] * line[r]\n",
@@ -14129,6 +14138,18 @@ DEFAULT_MUTANTS: tuple[Mutant, ...] = (
         tests=("test_optimal_control.CollocationTests",),
         origin="negative control of ADR-0622",
         meaning="the midpoint of a collocation interval bends the wrong way",
+    ),
+    Mutant(
+        name="control_short_steps_hidden",
+        path="uncertis/dynamics/control/trajectory.py",
+        old="            if (hidden and trial[2] - cost <= 1e-14 * size) or (\n",
+        new=(
+            "            if (expected <= 1e-13 * size and trial[2] - cost <= "
+            "1e-14 * size) or (\n"
+        ),
+        tests=("test_optimal_control.TrajectoryTests",),
+        origin="defect of the first version of ADR-0622",
+        meaning="a step is accepted because it was cut until it does nothing",
     ),
     Mutant(
         name="control_cost_error_ignored",

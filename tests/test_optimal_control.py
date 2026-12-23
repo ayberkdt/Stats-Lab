@@ -351,6 +351,72 @@ class TrajectoryTests(unittest.TestCase):
         # Reference by projected gradient steps with an independent simulation.
         self.assertAlmostEqual(found.cost, 9.01448291156503, delta=1e-9)
 
+    def test_a_step_without_progress_is_not_repeated(self) -> None:
+        """Bounded linear problems satisfy the conditions of their only minimum.
+
+        On the seeds 490 and 2626 the step had to be cut so far that its effect was
+        lost in the rounding errors. Such steps were accepted, one after the other.
+        """
+        for seed in (3, 490, 2626, 2627):
+            rng = random.Random(seed)
+            n, stages = rng.randint(2, 4), rng.randint(8, 24)
+            limit = rng.uniform(1.0, 3.0)
+            a = [
+                [(i == j) + 0.25 * rng.gauss(0, 1) for j in range(n)] for i in range(n)
+            ]
+            b = [0.4 * rng.gauss(0, 1) for _ in range(n)]
+            c = [[rng.gauss(0, 0.5) for _ in range(n)] for _ in range(n)]
+            weight = rng.uniform(0.05, 0.3)
+            mixed = [rng.gauss(0, 0.05) for _ in range(n)]
+            start = [rng.gauss(0, 2) for _ in range(n)]
+
+            def product(row, x):
+                return sum(p * q for p, q in zip(row, x, strict=True))
+
+            def step(k, x, u, a=a, b=b):
+                return [
+                    product(row, x) + v * u[0] for row, v in zip(a, b, strict=True)
+                ]
+
+            def cost(k, x, u, c=c, weight=weight, mixed=mixed):
+                size = sum(product(row, x) ** 2 for row in c)
+                return size + weight * u[0] ** 2 + 2 * u[0] * product(mixed, x)
+
+            def last(x):
+                return sum(v * v for v in x)
+
+            def total(controls, start=start):
+                x, value = start, 0.0
+                for k, u in enumerate(controls):
+                    value += cost(k, x, u)
+                    x = step(k, x, u)
+                return value + last(x)
+
+            found = optimize_trajectory(
+                step,
+                cost,
+                last,
+                start,
+                [[0.0]] * stages,
+                control_limits=[(-limit, limit)],
+            )
+            with self.subTest(seed=seed):
+                self.assertTrue(found.converged)
+                self.assertLess(found.iterations, 100)
+                for k, (u,) in enumerate(found.controls):
+                    costs = []
+                    for h in (1.0, -1.0):
+                        moved = [list(v) for v in found.controls]
+                        moved[k][0] += h
+                        costs.append(total(moved))
+                    # The cost is a quadratic function of every control.
+                    slope = 0.5 * (costs[0] - costs[1])
+                    if u == limit:
+                        slope = max(slope, 0.0)
+                    elif u == -limit:
+                        slope = min(slope, 0.0)
+                    self.assertLess(abs(slope), 1e-8 * found.cost)
+
     def test_the_feedback_answers_a_disturbance(self) -> None:
         """A start beside the planned one still ends near the target."""
         found = self.pendulum()

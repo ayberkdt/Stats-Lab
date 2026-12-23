@@ -307,6 +307,74 @@ class GoalTests(unittest.TestCase):
         # What enters on one side leaves on the other, exactly.
         self.assertAlmostEqual(same + other, 0.0, delta=1e-12)
 
+    def test_flow_through_a_side_that_meets_other_fixed_sides(self) -> None:
+        """At a corner the flow through the neighbour does not count.
+
+        ``u = p sin(y) exp(x) + x`` with the conductivity ``1 + q x``. The second
+        function is ``u`` with other conditions: it is free at the top.
+        """
+
+        def exact(x, p):
+            return p[0] * admath.exp(x[0]) * admath.sin(x[1]) + x[0]
+
+        def both(x, p):
+            return [exact(x, p), exact(x, p)]
+
+        form = WeakForm(
+            lambda x, u, g, p: [[(1.0 + p[1] * x[0]) * v for v in line] for line in g],
+            lambda x, u, g, p: [
+                -p[1] * (p[0] * admath.exp(x[0]) * admath.sin(x[1]) + 1.0)
+            ]
+            * 2,
+            fixed={
+                "left": both,
+                "right": both,
+                "bottom": both,
+                "top": lambda x, p: [exact(x, p), None],
+            },
+            boundary={
+                "top": lambda x, u, p: [
+                    0.0,
+                    (1.0 + p[1] * x[0]) * p[0] * admath.exp(x[0]) * admath.cos(x[1]),
+                ]
+            },
+            states=2,
+            parameters=2,
+        )
+        mesh = rectangle_mesh((0.0, 0.0), (1.0, 1.0), (4, 4))
+        point = [2.0, 0.5]
+        left = -(point[0] * (1.0 - math.cos(1.0)) + 1.0)
+        bottom = -point[0] * (math.e - 1.0 + point[1])
+        for factors, value in (
+            ({"left": [1.0, 0.0]}, left),
+            ({"left": [0.0, 1.0]}, left),
+            ({"left": [1.0, 0.5], "bottom": [-2.0, 0.0]}, 1.5 * left - 2.0 * bottom),
+        ):
+            goal = Goal(through=factors)
+            found = solve_for_goal(
+                form, mesh, goal, 1e-9, parameters=point, max_unknowns=500
+            )
+            step = found.history[-1]
+            with self.subTest(factors=factors):
+                self.assertAlmostEqual(
+                    step.estimate / (value - step.value), 1.0, delta=0.03
+                )
+                self.assertAlmostEqual(found.value, value, delta=2e-5)
+                rough = solve_for_goal(form, mesh, goal, 1e9, parameters=point)
+                for k, slope in enumerate(rough.gradient):
+                    ends = []
+                    for move in (1e-5, -1e-5):
+                        other = list(point)
+                        other[k] += move
+                        result = solve_for_goal(form, mesh, goal, 1e9, parameters=other)
+                        ends.append(result.history[0].value)
+                    change = (ends[0] - ends[1]) / 2e-5
+                    self.assertAlmostEqual(slope, change, delta=1e-8)
+        with self.assertRaisesRegex(ValueError, "prescribes"):
+            solve_for_goal(
+                form, mesh, Goal(through={"top": [1.0, 1.0]}), 1.0, parameters=point
+            )
+
     def test_derivatives_by_all_parameters(self) -> None:
         """One adjoint solution gives the same as differences of whole solutions."""
         form = WeakForm(

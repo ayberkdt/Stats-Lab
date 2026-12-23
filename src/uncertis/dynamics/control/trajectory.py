@@ -452,6 +452,8 @@ def optimize_trajectory(
         if stalled > 5 and decrease <= 1e-13 * size:
             break
         improved = False
+        # Below the rounding errors of the cost only the prediction can decide.
+        hidden = decrease <= 1e-13 * size
         rate = 1.0
         for _ in range(40):
             policy = _policy(states, controls, moves, gains, rate, clipped)
@@ -461,9 +463,9 @@ def optimize_trajectory(
                 rate *= 0.5
                 continue
             expected = -(rate * linear + 0.5 * rate * rate * quadratic)
-            # Below the rounding errors of the cost only the prediction can decide.
-            hidden = expected <= 1e-13 * size and trial[2] - cost <= 1e-14 * size
-            if hidden or (trial[2] < cost and cost - trial[2] >= 1e-4 * expected):
+            if (hidden and trial[2] - cost <= 1e-14 * size) or (
+                trial[2] < cost and cost - trial[2] >= 1e-4 * expected
+            ):
                 improved = True
                 break
             rate *= 0.5
@@ -472,7 +474,7 @@ def optimize_trajectory(
             accepted += 1
             push = 0.0 if push < 1e-6 else push / 4.0
         else:
-            if push > 1e10 or expected <= 1e-15 * size:
+            if push > 1e10 or decrease <= 1e-15 * size:
                 break
             push = max(1e-6, 10.0 * push)
     if sweep is None:

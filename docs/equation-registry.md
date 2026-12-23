@@ -45407,7 +45407,7 @@ Find `u` with the fixed values such that `R(u)(v) = int F(x, u, grad u) . grad v
 
 ### EQ-PDE-GOAL-001 — A goal and its derivatives by the parameters
 
-`J(u, p) = int j(x, u, grad u, p) dx + int_G s(x, u, p) ds + sum_k w_k int_(G_k) F . n ds`. The flow through a part with fixed values is `R(u)(w)` with the function `w` that is one there. With the adjoint solution `R'(u)(v, z) = J'(u)(v)` for all `v`: `dJ/dp = J_p - R_p(u)(z) + (J'(u) - R'(u)(., z)) du_D/dp`, where `u_D` are the fixed values.
+`J(u, p) = int j(x, u, grad u, p) dx + int_G s(x, u, p) ds + sum_k w_k int_(G_k) F . n ds`. The flow through parts `G_k` with fixed values and the factors `w_k` is `R(u)(w) - int_D (w - c) F . n ds`. Here `w` is the piecewise linear function that is `w_k` at the points of `G_k` and zero at all others, `D` are all edges with fixed values, and `c` is the factor of the part to which an edge belongs, zero for the parts without one. The integral is not zero only on the first edges beside a corner where two such parts meet; without it the error is of first order. With the adjoint solution `R'(u)(v, z) = J'(u)(v)` for all `v`: `dJ/dp = J_p - R_p(u)(z) + (J'(u) - R'(u)(., z)) du_D/dp`, where `u_D` are the fixed values.
 
 - Domain: `j`, `s` and the coefficients differentiable.
 - Meaning: one linear solve gives all derivatives. They are the exact derivatives of the discrete value on the given mesh.

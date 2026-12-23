@@ -38,7 +38,13 @@ one number.
 6. Interpolated boundary values are part of the estimate. The first version left
    this out, and the estimate was wrong by any factor for problems with curved
    boundary values.
-7. Everything is plain Python. The adaptive meshes keep the number of unknowns small.
+7. The flow through a side with fixed values is the residual for a function that is
+   one on this side. Where another side with fixed values follows, this function
+   does not end at the corner. The part of the neighbour is subtracted. Without it
+   the value had an error of first order and the estimate had the wrong sign, which
+   a comparison with random manufactured solutions showed. A flow that the problem
+   itself prescribes is refused as a goal.
+8. Everything is plain Python. The adaptive meshes keep the number of unknowns small.
 
 ## Not included
 
@@ -53,6 +59,8 @@ one number.
 - On a domain with a reentrant corner the estimate is right within three per cent
   from two hundred unknowns on, and the corrected value is more accurate than the
   plain one by a factor between thirty and one hundred.
+- For the flow through a side between two others with fixed values, 3400 unknowns
+  give the corrected value to `3e-8` (`3e-4` without decision 7).
 - A calculation with three thousand unknowns takes about ten seconds.
 - The numerical error of a finite element result can stand in an uncertainty budget
   beside the uncertainty of its parameters.

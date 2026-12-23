@@ -54,6 +54,7 @@ from uncertis.numerics.pde.weak_form import (
     checked_parameters,
     edge_inputs,
     newton,
+    place_inputs,
 )
 
 __all__ = ["GoalResult", "GoalStep", "evaluate_goal", "solve_for_goal"]
@@ -121,7 +122,8 @@ class _GoalPrograms:
         """Record the functions with their derivatives.
 
         Raises:
-            ValueError: If the goal is empty or a name is not on the boundary.
+            ValueError: If the goal is empty, a name is not on the boundary, or a
+                flow is asked for that the problem prescribes.
 
         References:
             [EQ-PDE-GOAL-001]. Derivatives by the unknowns and the parameters.
@@ -164,6 +166,12 @@ class _GoalPrograms:
             if isinstance(entries, (int, float)) or len(entries) != m:
                 raise ValueError("through needs one factor for every unknown function")
             self.weights[label] = [float(v) for v in entries]
+            held = form.held(Space(mesh, 1), label)
+            if any(v and i not in held for i, v in enumerate(self.weights[label])):
+                raise ValueError(
+                    f"no values are fixed on {label!r}, so the problem prescribes "
+                    "the flow through it"
+                )
 
 
 @_equation("EQ-PDE-GOAL-001")
@@ -240,6 +248,67 @@ def _weights(programs: _GoalPrograms, space: Space, m: int) -> list[float]:
 
 
 @_equation("EQ-PDE-GOAL-001")
+def _spilled(
+    programs: _GoalPrograms,
+    form: WeakForm,
+    space: Space,
+    u: Sequence[float],
+    p: Sequence[float],
+) -> tuple[float, list[float], list[float]]:
+    """Return what the test function wrongly counts at corners, times minus one.
+
+    Where two parts with fixed values meet, the test function of the one falls to
+    zero along the first edge of the other. The flow through that edge, weighted with
+    it, does not belong to the goal.
+
+    Returns:
+        The value and its derivatives by the nodal values and by the parameters.
+
+    References:
+        [EQ-PDE-GOAL-001]. ``-int (w - c) F . n ds`` over the edges with fixed values,
+        where ``c`` is the factor of the part to which the edge belongs.
+
+    """
+    mesh, m, q = space.mesh, form.states, form.parameters
+    slope, turned = [0.0] * (m * len(space.nodes)), [0.0] * q
+    if mesh.dimension == 1 or not programs.weights:
+        return 0.0, slope, turned
+    d, corner = 2, _weights(programs, space, m)
+    held = {name: form.held(space, name) for name in set(mesh.labels.values())}
+    gaps: dict[tuple[int, ...], list[tuple[int, list[float]]]] = {}
+    for facet, name in mesh.labels.items():
+        factors = programs.weights.get(name, [0.0] * m)
+        for i in held[name]:
+            line = [corner[m * k + i] - factors[i] for k in facet]
+            if any(line):
+                gaps.setdefault(facet, []).append((i, line))
+    sides = [(j, 0) for j in range(m)] + [
+        (j, 1 + c) for j in range(m) for c in range(d)
+    ]
+    _, joint, by_p = form.inner(d)
+    first = m * d + m
+    values: list[float] = []
+    beside = space.beside(gaps)
+    inputs = place_inputs([at for _, at, _ in beside], u, m, p)
+    for (facet, at, normal), (_, z) in zip(beside, inputs, strict=True):
+        found = joint.evaluate(z)
+        by_parameter = by_p.evaluate(z) if by_p is not None else ()
+        shares = [at.barycentric[at.corners.index(k)] for k in facet]
+        for i, line in gaps[facet]:
+            weight = -at.weight * sum(map(mul, shares, line))
+            for c, along in enumerate(normal):
+                output, factor = d * i + c, weight * along
+                values.append(factor * found[output])
+                for t, (j, r) in enumerate(sides):
+                    v = factor * found[first + output * len(sides) + t]
+                    for k, shape in zip(at.nodes, at.shapes[r], strict=True):
+                        slope[m * k + j] += v * shape
+                for r in range(q):
+                    turned[r] += factor * by_parameter[q * output + r]
+    return math.fsum(values), slope, turned
+
+
+@_equation("EQ-PDE-GOAL-001")
 def evaluate_goal(solution: FiniteElementSolution, form: WeakForm, goal: Goal) -> float:
     """Return a goal for a given solution.
 
@@ -262,6 +331,7 @@ def evaluate_goal(solution: FiniteElementSolution, form: WeakForm, goal: Goal) -
         residual, _ = assemble(form, space, u, p, False)
         weights = _weights(programs, space, form.states)
         value += math.fsum(w * r for w, r in zip(weights, residual, strict=True))
+        value += _spilled(programs, form, space, u, p)[0]
     return value
 
 
@@ -377,6 +447,9 @@ def _estimated(
         weights = _weights(programs, fine, m)
         value += math.fsum(w * r for w, r in zip(weights, residual, strict=True))
         slope = _plus_transposed(slope, rows, weights)
+        spilled, extra, _ = _spilled(programs, form, fine, raised, p)
+        value += spilled
+        slope = [a + b for a, b in zip(slope, extra, strict=True)]
     fixed, _ = form.closed_values(fine, p)
     dual = Factor(rows, fixed).solve(slope, transposed=True)
     smooth = fine.raised(dual[: m * len(mesh.points)], m)
@@ -525,6 +598,9 @@ def _gradient(
     if programs.weights:
         weights = _weights(programs, space, m)
         slope = _plus_transposed(slope, rows, weights)
+        _, extra, moved_goal = _spilled(programs, form, space, u, p)
+        slope = [a + b for a, b in zip(slope, extra, strict=True)]
+        turned = [a + b for a, b in zip(turned, moved_goal, strict=True)]
     dual = factor.solve(slope, transposed=True)
     test = [w - z for w, z in zip(weights, dual, strict=True)]
     left = _plus_transposed(slope, rows, [-z for z in dual])
