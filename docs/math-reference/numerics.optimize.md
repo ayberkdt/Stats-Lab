@@ -247,8 +247,8 @@ For interior points `s`, `z` there is a linear map `W` of the cone onto itself w
 
 `A'y + G'z = 0`, `z` in `K`, `b'y + h'z < 0` proves that `A x = b`, `h - G x` in `K` has no solution. `A x = 0`, `-G x` in `K`, `c'x < 0` is a direction in which the cost falls without limit.
 
-- Domain: the equations hold up to the tolerance; the statement about the exact problem has that accuracy.
-- Meaning: the result of the solver for a problem without a solution. The vectors are normalized to `b'y + h'z = -1` or `c'x = -1`.
+- Domain: the equations hold up to the tolerance after `c` and `(b, h)` have been divided by their norms; the statement about the exact problem has that accuracy.
+- Meaning: the result of the solver for a problem without a solution. The vectors are normalized to `b'y + h'z = -1` or `c'x = -1`. Two cases need no cone and make the equations of the interior-point method singular: equalities that contradict each other (`z = 0`), and a cost along a direction with `A x = 0` and `G x = 0`. They are found by orthogonal projection.
 - Code: `numerics.optimize.ConicResult`.
 - Source: a separation argument, see [REF-BOYD-VANDENBERGHE-2004].
   - [REF-BOYD-VANDENBERGHE-2004](../references.md#ref-boyd-vandenberghe-2004): Stephen Boyd and Lieven Vandenberghe. *Convex Optimization*. Cambridge University Press, 2004. DOI: [10.1017/CBO9780511804441](https://doi.org/10.1017/CBO9780511804441).

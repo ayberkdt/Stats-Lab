@@ -51,6 +51,31 @@ def turned(a) -> list[tuple[float, ...]]:
     return list(zip(*a, strict=True))
 
 
+def orthogonal(n: int, rng: random.Random) -> list[list[float]]:
+    """Return a random matrix with orthonormal rows."""
+    rows: list[list[float]] = []
+    for _ in range(n):
+        row = [rng.gauss(0.0, 1.0) for _ in range(n)]
+        for other in rows * 2:
+            shadow = math.fsum(x * y for x, y in zip(row, other, strict=True))
+            row = [x - shadow * y for x, y in zip(row, other, strict=True)]
+        size = math.sqrt(math.fsum(x * x for x in row))
+        rows.append([x / size for x in row])
+    return rows
+
+
+def with_axes(axes, values) -> list[list[float]]:
+    """Return the symmetric matrix with given axes and eigenvalues."""
+    n = len(values)
+    return [
+        [
+            math.fsum(axes[k][i] * values[k] * axes[k][j] for k in range(n))
+            for j in range(n)
+        ]
+        for i in range(n)
+    ]
+
+
 class RiccatiTests(unittest.TestCase):
     """The linear-quadratic regulator."""
 
@@ -114,6 +139,50 @@ class RiccatiTests(unittest.TestCase):
                 d = solve_discrete_riccati(a, b, q, r, cross_cost=s)
                 self.assertLess(d.residual, 1e-11)
                 self.assertLess(max(map(abs, d.poles)), 1.0)
+
+    def test_fast_and_slow_modes_together(self) -> None:
+        """Closed-loop rates that differ by a factor of up to a million.
+
+        In the axes of an orthogonal matrix the problem falls into scalar ones with
+        ``p = (a + sqrt(a^2 + g q)) / g``.
+        """
+        rng = random.Random(5)
+        for g, q, a in (
+            ((3e4, 1.0, 1e-3), (1e2, 1.0, 1.0), (0.1, -0.2, 0.05)),
+            ((1e6, 1e-2, 1.0), (10.0, 1e-3, 1.0), (0.01, 0.02, -0.01)),
+            ((4e8, 1.0, 1.0), (1.0, 1.0, 1.0), (0.001, 0.002, 0.001)),
+        ):
+            axes = orthogonal(3, rng)
+            unit = [[float(i == j) for j in range(3)] for i in range(3)]
+            control = [
+                [axes[k][i] * math.sqrt(g[k]) for k in range(3)] for i in range(3)
+            ]
+            found = solve_continuous_riccati(
+                with_axes(axes, a), control, with_axes(axes, q), unit
+            )
+            exact = [
+                (x + math.sqrt(x * x + y * z)) / y
+                for x, y, z in zip(a, g, q, strict=True)
+            ]
+            error = total((1.0, found.cost), (-1.0, with_axes(axes, exact)))
+            self.assertLess(largest(error), 1e-13 * max(exact))
+            self.assertLess(found.residual, 1e-12)
+
+    def test_state_costs_of_lower_rank(self) -> None:
+        """``C'C`` in floating point has eigenvalues just below zero."""
+        for seed in (58, 87, 1779):
+            rng = random.Random(seed)
+            outputs = [[rng.gauss(0, 1) for _ in range(6)] for _ in range(5)]
+            weight = [
+                [sum(row[i] * row[j] for row in outputs) for j in range(6)]
+                for i in range(6)
+            ]
+            drift = [[rng.gauss(0, 1) for _ in range(6)] for _ in range(6)]
+            control = [[rng.gauss(0, 1)] for _ in range(6)]
+            found = solve_continuous_riccati(drift, control, weight, [[1.0]])
+            self.assertLess(found.residual, 1e-9)
+        with self.assertRaisesRegex(ValueError, "semidefinite"):
+            solve_continuous_riccati([[0.0]], [[1.0]], [[-1.0]], [[1.0]])
 
     def test_problems_without_a_solution_are_named(self) -> None:
         """An unstable mode without control, and a neutral one without cost."""

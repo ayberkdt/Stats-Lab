@@ -30,7 +30,7 @@ References:
 from __future__ import annotations
 
 import math
-from collections.abc import Sequence
+from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 from operator import mul
 from typing import Final
@@ -38,8 +38,9 @@ from typing import Final
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import source as _source
 from uncertis.numerics.linalg import as_matrix
-from uncertis.numerics.linalg.dense import cholesky_semidefinite
+from uncertis.numerics.linalg.dense import cholesky_semidefinite, symmetric_eigen
 from uncertis.numerics.linalg.nonsymmetric import eigen_nonsymmetric
+from uncertis.numerics.special._double_double import two_product
 
 __all__ = [
     "RiccatiSolution",
@@ -77,6 +78,39 @@ def times(a: Rows, b: Rows) -> Matrix:
     """
     columns = list(zip(*b, strict=True))
     return tuple(tuple(math.fsum(map(mul, row, c)) for c in columns) for row in a)
+
+
+@_source("REF-DEKKER-1971", where=None, relation="background")
+def rounded_once(
+    factors: Iterable[tuple[float, float]], start: float = 0.0
+) -> float:
+    """Return ``start`` plus a sum of products with a single rounding at the end.
+
+    The residual of a nearly correct solution is a small difference of large
+    products. Only without their rounding errors can Newton's method improve it.
+
+    References:
+        [REF-DEKKER-1971]. No equation is evaluated.
+
+    """
+    terms = [start]
+    for x, y in factors:
+        terms += two_product(x, y)
+    return math.fsum(terms)
+
+
+@_source("REF-LAUB-1979", where=None, relation="background")
+def careful_times(a: Rows, b: Rows) -> Matrix:
+    """Return a matrix product whose entries are rounded once.
+
+    References:
+        [REF-LAUB-1979]. No equation is evaluated.
+
+    """
+    columns = list(zip(*b, strict=True))
+    return tuple(
+        tuple(rounded_once(zip(row, c, strict=True)) for c in columns) for row in a
+    )
 
 
 @_source("REF-LAUB-1979", where=None, relation="background")
@@ -236,7 +270,9 @@ def _weights(
         shift = divided(r, transposed(s))
         a = plus(a, times(b, shift), -1.0)
         q = even(plus(q, times(s, shift), -1.0))
-    cholesky_semidefinite(q)
+    # A weight of lower rank, C'C in floating point, has eigenvalues near -1e-16.
+    if min(symmetric_eigen(even(q))[0]) < -1e-12 * n * largest(q):
+        raise ValueError("the weights must be positive semidefinite")
     return a, b, q, r, shift, even(times(b, divided(r, transposed(b))))
 
 
@@ -272,6 +308,24 @@ def _double(a: Matrix, g: Matrix, h: Matrix, limit: int) -> tuple[Matrix, int]:
         if change <= 1e-15 * largest(h) or largest(a) < 1e-17:
             return h, k
     raise ArithmeticError(_NO_SOLUTION)
+
+
+@_equation("EQ-CTL-LQR-001")
+def _closed(a: Matrix, b: Matrix, gain: Matrix) -> Matrix:
+    """Return ``A - B K`` with entries that are rounded once.
+
+    References:
+        [EQ-CTL-LQR-001]. The closed loop is formed.
+
+    """
+    columns = list(zip(*gain, strict=True))
+    return tuple(
+        tuple(
+            rounded_once(((-x, y) for x, y in zip(row, column, strict=True)), start)
+            for start, column in zip(line, columns, strict=True)
+        )
+        for line, row in zip(a, b, strict=True)
+    )
 
 
 @_equation("EQ-CTL-LQR-001")
@@ -342,19 +396,20 @@ def solve_discrete_riccati(
             [EQ-CTL-LQR-001]. The residual is ``A'P (A - B K) + Q - P``.
 
         """
-        size = plus(r, times(turned, times(p, b)))
-        gain = divided(size, times(turned, times(p, a)))
-        closed = plus(a, times(b, gain), -1.0)
+        size = plus(r, careful_times(turned, careful_times(p, b)))
+        gain = divided(size, careful_times(turned, careful_times(p, a)))
+        closed = _closed(a, b, gain)
         # The form with K'R K has no cancellation of large terms.
         cost = plus(q, times(transposed(gain), times(r, gain)))
-        carried = times(transposed(closed), times(p, closed))
+        carried = careful_times(transposed(closed), careful_times(p, closed))
         return gain, closed, plus(plus(carried, cost), p, -1.0)
 
     gain, closed, residual = policy(p)
     poles = eigen_nonsymmetric(closed)[0]
     if max(map(abs, poles)) >= 1.0:
         raise ArithmeticError(_NO_SOLUTION)
-    for _ in range(2):
+    # Newton's method squares the error in every step from a stabilizing start.
+    for _ in range(20):
         better = even(plus(p, _summed(closed, residual)))
         trial = policy(better)
         if largest(trial[2]) >= largest(residual):
@@ -441,20 +496,35 @@ def solve_continuous_riccati(
         """Return gain, closed loop, residual and the size of its terms.
 
         References:
-            [EQ-CTL-LQR-002]. The residual is ``A'P + P A + Q - P G P``.
+            [EQ-CTL-LQR-002]. The residual is ``A'P + P A + Q - (B'P)'K``.
 
         """
-        gain = divided(r, times(turned, p))
-        through, pushed = times(transposed(a), p), times(p, times(g, p))
-        total = plus(plus(plus(through, transposed(through)), q), pushed, -1.0)
-        size = max(largest(through), largest(q), largest(pushed))
-        return gain, plus(a, times(b, gain), -1.0), total, size
+        seen = careful_times(turned, p)
+        gain = divided(r, seen)
+        total = tuple(
+            tuple(
+                rounded_once(
+                    [
+                        *((a[k][i], p[k][j]) for k in range(n)),
+                        *((p[i][k], a[k][j]) for k in range(n)),
+                        *((-u[i], v[j]) for u, v in zip(seen, gain, strict=True)),
+                    ],
+                    q[i][j],
+                )
+                for j in range(n)
+            )
+            for i in range(n)
+        )
+        pushed = largest(times(transposed(seen), gain))
+        size = max(largest(times(transposed(a), p)), largest(q), pushed)
+        return gain, _closed(a, b, gain), total, size
 
     gain, closed, residual, size = policy(p)
     poles = eigen_nonsymmetric(closed)[0]
     if max(v.real for v in poles) >= 0.0:
         raise ArithmeticError(_NO_SOLUTION)
-    for _ in range(2):
+    # Newton's method squares the error in every step from a stabilizing start.
+    for _ in range(20):
         # A'E + E A + M = 0 becomes E = T'E T + 2 c W'M W with W = (c - A)^(-1).
         rate = max(map(abs, poles))
         away = divided(

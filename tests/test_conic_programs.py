@@ -295,6 +295,96 @@ class ConicProgramTests(unittest.TestCase):
         self.assertAlmostEqual(result.x[0], 1.0, delta=1e-8)
         self.assertLess(result.x[1], 1e-8)
 
+    def test_equalities_that_contradict_each_other(self) -> None:
+        """The certificate needs no cone: ``A'y = 0`` and ``b'y = -1``."""
+        rows, level = [[1.0, 2.0], [3.0, -1.0], [4.0, 1.0]], [1.0, 2.0, 4.0]
+        result = solve_conic(
+            [1.0, 1.0],
+            [[-1.0, 0.0], [0.0, -1.0]],
+            [0.0, 0.0],
+            [Cone("nonnegative", 2)],
+            equality=rows,
+            level=level,
+        )
+        self.assertEqual(result.status, "primal_infeasible")
+        y = result.equality_multipliers
+        for column in zip(*rows, strict=True):
+            self.assertAlmostEqual(dot(column, y), 0.0, delta=1e-12)
+        self.assertAlmostEqual(dot(level, y), -1.0, delta=1e-12)
+
+    def test_equalities_that_follow_from_each_other(self) -> None:
+        """They change nothing, and the last one has the multiplier zero."""
+        data = (
+            [1.0, 1.0, 0.5],
+            [[-1.0 * (i == j) for j in range(3)] for i in range(3)],
+        )
+        cone = [Cone("nonnegative", 3)]
+        once = solve_conic(*data, [0.0] * 3, cone, equality=[[1, 1, 1]], level=[1])
+        twice = solve_conic(
+            *data, [0.0] * 3, cone, equality=[[1, 1, 1], [2, 2, 2]], level=[1, 2]
+        )
+        for result in (once, twice):
+            self.assertEqual(result.status, "optimal")
+            self.assertAlmostEqual(result.value, 0.5, delta=1e-8)
+        self.assertEqual(twice.equality_multipliers[1], 0.0)
+
+    def test_a_cost_that_no_constraint_sees(self) -> None:
+        """A direction with ``G d = 0`` and a falling cost is a certificate."""
+        result = solve_conic(
+            [1.0, 1.0, 0.0], [[-1.0, 0.0, 2.0]], [0.0], [Cone("nonnegative", 1)]
+        )
+        self.assertEqual(result.status, "dual_infeasible")
+        self.assertAlmostEqual(-result.x[0] + 2.0 * result.x[2], 0.0, delta=1e-12)
+        self.assertAlmostEqual(result.x[0] + result.x[1], -1.0, delta=1e-12)
+        # With a cost along the only visible direction there is an optimum.
+        bounded = solve_conic(
+            [1.0, 0.0, -2.0], [[-1.0, 0.0, 2.0]], [3.0], [Cone("nonnegative", 1)]
+        )
+        self.assertEqual(bounded.status, "optimal")
+        self.assertAlmostEqual(bounded.value, -3.0, delta=1e-7)
+
+    def test_units_do_not_decide_the_outcome(self) -> None:
+        """Constructed problems of all three kinds with costs of any size."""
+        rng = random.Random(29)
+        for case in range(45):
+            size = 10.0 ** rng.uniform(-5, 5)
+            n = rng.randint(2, 6)
+            cones = [Cone("nonnegative", n), Cone("second_order", 3)]
+            cones.append(Cone("semidefinite", 2))
+            unit = [v for cone in cones for v in cone.unit()]
+            inner = [v + 0.2 * rng.random() for v in unit[:n]] + unit[n:]
+            matrix = [[rng.gauss(0.0, 1.0) for _ in range(n)] for _ in inner]
+            x = [rng.gauss(0.0, 1.0) for _ in range(n)]
+            kind = ("optimal", "primal_infeasible", "dual_infeasible")[case % 3]
+            right = [dot(row, x) + v for row, v in zip(matrix, inner, strict=True)]
+            cost = [-dot(column, inner) for column in zip(*matrix, strict=True)]
+            if kind == "primal_infeasible":
+                # Rows orthogonal to z, and h'z negative.
+                square = dot(inner, inner)
+                shadows = [dot(c, inner) / square for c in zip(*matrix, strict=True)]
+                matrix = [
+                    [a - v * w for a, w in zip(row, shadows, strict=True)]
+                    for row, v in zip(matrix, inner, strict=True)
+                ]
+                shift = (dot(right, inner) + 1.0) / square
+                right = [a - shift * v for a, v in zip(right, inner, strict=True)]
+            elif kind == "dual_infeasible":
+                # The slack grows along d = x, and the cost falls.
+                square = dot(x, x)
+                matrix = [
+                    [
+                        a - (dot(row, x) + v) / square * w
+                        for a, w in zip(row, x, strict=True)
+                    ]
+                    for row, v in zip(matrix, inner, strict=True)
+                ]
+                right = list(inner)
+                shift = (dot(cost, x) + 1.0) / square
+                cost = [a - shift * w for a, w in zip(cost, x, strict=True)]
+            result = solve_conic([size * v for v in cost], matrix, right, cones)
+            with self.subTest(case=case, size=size):
+                self.assertEqual(result.status, kind)
+
     def test_wrong_data_are_refused(self) -> None:
         """Shapes, symmetry and finiteness are checked."""
         with self.assertRaises(ValueError):

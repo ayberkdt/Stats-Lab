@@ -30,8 +30,8 @@ from __future__ import annotations
 
 import math
 from collections.abc import Sequence
-from dataclasses import dataclass, field
-from operator import mul
+from dataclasses import dataclass, field, replace
+from operator import add, mul
 
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import source as _source
@@ -70,7 +70,8 @@ class ConicResult:
         dual_value: ``-b'y - h'z``, a lower bound for the optimum when the dual
             residual is zero.
         gap: Relative difference of the two values.
-        residual: Largest relative residual of the primal and dual equations.
+        residual: Largest relative residual of the primal and dual equations, or of
+            the equations of the certificate.
         iterations: Number of iterations.
 
     For an infeasible problem ``y`` and ``z`` (or ``x``) hold the certificate.
@@ -509,29 +510,29 @@ def solve_conic(
     data = _Program(cost, matrix, right, cones, equality, level)
     wanted = positive_real(tolerance, "tolerance")
     integer_at_least(max_iterations, "max_iterations")
+    work, units = _in_units(data)
     unit = [v for cone in data.cones for v in cone.unit()]
-    x, y = [0.0] * data.n, [0.0] * len(data.b)
+    x, y = [0.0] * work.n, [0.0] * len(work.b)
     s, z = list(unit), list(unit)
     tau = kappa = 1.0
     sizes = (max(1.0, _size(data.c)), max(1.0, _size((*data.b, *data.h))))
     best: ConicResult | None = None
-    score = math.inf
+    refuted: ConicResult | None = None
+    score = flaw = math.inf
     stuck = 0
     for used in range(max_iterations + 1):
-        # Residuals of the embedding.
-        ay, gz = data.equal_turned(y), data.cone_turned(z)
-        ax, gx = data.equal_product(x), data.cone_product(x)
-        r1 = [a + b + c * tau for a, b, c in zip(ay, gz, data.c, strict=True)]
-        r2 = [b * tau - a for a, b in zip(ax, data.b, strict=True)]
-        r3 = [h * tau - a - v for a, h, v in zip(gx, data.h, s, strict=True)]
-        cx, by, hz = _dot(data.c, x), _dot(data.b, y), _dot(data.h, z)
-        r4 = -cx - by - hz - kappa
-        mu = (_dot(s, z) + kappa * tau) / (data.degree + 1)
-        found, measure = _report(
-            data, (x, y, s, z), tau, (r1, r2, r3), (cx, by, hz), sizes, wanted, used
-        )
-        if found.status != "stalled":
+        # An optimum is judged in the units of the user, a certificate, which has no
+        # units, in those of the method.
+        plain = units.restored((x, y, s, z))
+        found, measure = _report(data, plain, tau, sizes, wanted, used)
+        if found.optimal:
             return found
+        status, error = _refutation(work, (x, y, s, z))
+        if error < flaw:
+            refuted = _certificate(data, plain, status, error, used)
+            flaw = error
+            if error <= wanted:
+                return refuted
         if measure < 0.9 * score:
             stuck = 0
         else:
@@ -540,14 +541,17 @@ def solve_conic(
             best, score = found, measure
         if used == max_iterations or stuck > 12 or best is None:
             break
+        (r1, r2, r3), values = _residuals(work, (x, y, s, z), tau)
+        r4 = -math.fsum(values) - kappa
+        mu = (_dot(s, z) + kappa * tau) / (data.degree + 1)
         try:
             scalings = [
                 cone.scaling(s[span], z[span])
                 for cone, span in zip(data.cones, data.spans, strict=True)
             ]
-            newton = _Newton(data, scalings)
+            newton = _Newton(work, scalings)
             step = _directions(
-                data, scalings, newton, (r1, r2, r3, r4), (tau, kappa), mu, (x, y, s, z)
+                work, scalings, newton, (r1, r2, r3, r4), (tau, kappa), mu, (x, y, s, z)
             )
         except (ArithmeticError, ValueError):
             break
@@ -556,10 +560,218 @@ def solve_conic(
         x, y, s, z, tau, kappa = step
     if best is None:
         raise ArithmeticError("the data overflowed")
-    return best
+    # The equations become nearly singular beside the boundary of the cones, which
+    # can stop a certificate a little above the tolerance.
+    if refuted is not None and flaw <= 100.0 * wanted and flaw < score:
+        return refuted
+    return _linear_certificate(data, best)
 
 
 _State = tuple[list[float], list[float], list[float], list[float]]
+_Residuals = tuple[list[float], list[float], list[float]]
+
+
+@_equation("EQ-OPT-CONIC-001")
+def _residuals(
+    data: _Program, state: _State, tau: float
+) -> tuple[_Residuals, tuple[float, float, float]]:
+    """Return the residuals of the embedding and ``c'x``, ``b'y``, ``h'z``.
+
+    References:
+        [EQ-OPT-CONIC-001]. The linear equations are evaluated.
+
+    """
+    x, y, s, z = state
+    ay, gz = data.equal_turned(y), data.cone_turned(z)
+    ax, gx = data.equal_product(x), data.cone_product(x)
+    return (
+        (
+            [a + b + c * tau for a, b, c in zip(ay, gz, data.c, strict=True)],
+            [b * tau - a for a, b in zip(ax, data.b, strict=True)],
+            [h * tau - a - v for a, h, v in zip(gx, data.h, s, strict=True)],
+        ),
+        (_dot(data.c, x), _dot(data.b, y), _dot(data.h, z)),
+    )
+
+
+@dataclass(frozen=True, slots=True)
+class _Units:
+    """The form in which a program is solved, and the way back.
+
+    Attributes:
+        price: Size of the cost.
+        load: Size of the right-hand sides.
+        kept: Positions of the equalities that do not depend on earlier ones.
+        equalities: Number of all equalities.
+        basis: Directions that the constraints see, if there are fewer constraints
+            than variables.
+
+    References:
+        [EQ-OPT-CONIC-001].
+
+    """
+
+    price: float
+    load: float
+    kept: list[int]
+    equalities: int
+    basis: list[list[float]] | None
+
+    @_equation("EQ-OPT-CONIC-001")
+    def restored(self, state: _State) -> _State:
+        """Return a point in the units of the user.
+
+        References:
+            [EQ-OPT-CONIC-001]. Every group of variables has one factor.
+
+        """
+        x, y, s, z = state
+        if self.basis is not None:
+            x = [
+                math.fsum(map(mul, x, column))
+                for column in zip(*self.basis, strict=True)
+            ]
+        full = [0.0] * self.equalities
+        for k, v in zip(self.kept, y, strict=True):
+            full[k] = self.price * v
+        return (
+            [self.load * v for v in x],
+            full,
+            [self.load * v for v in s],
+            [self.price * v for v in z],
+        )
+
+
+@_equation("EQ-OPT-CONIC-001")
+def _in_units(data: _Program) -> tuple[_Program, _Units]:
+    """Return an equivalent program with numbers near one and independent equations.
+
+    Cost and right-hand sides are divided by their size, because the method starts
+    from the unit element of the cones. Equalities that follow from others are left
+    out. With fewer constraints than variables only the directions that the
+    constraints see remain. If the left out parts contradict the solution, the
+    residuals of the full program show it.
+
+    References:
+        [EQ-OPT-CONIC-001]. The solution is changed back by ``_Units``.
+
+    """
+    cost, cone = data.c, data.g
+    _, kept = _orthonormal(data.a)
+    equal = [data.a[k] for k in kept]
+    basis = None
+    if len(data.a) + len(data.g) < data.n:
+        basis, _ = _orthonormal([*equal, *cone])
+        if basis:
+            cost = [_dot(cost, unit) for unit in basis]
+            equal = [[_dot(row, unit) for unit in basis] for row in equal]
+            cone = [[_dot(row, unit) for unit in basis] for row in cone]
+        else:
+            basis = None
+    price = _size(cost) or 1.0
+    load = _size((*data.b, *data.h)) or 1.0
+    program = _Program(
+        [v / price for v in cost],
+        cone,
+        [v / load for v in data.h],
+        data.cones,
+        equal,
+        [data.b[k] / load for k in kept],
+    )
+    return program, _Units(price, load, kept, len(data.a), basis)
+
+
+@_equation("EQ-OPT-CONIC-002")
+def _orthonormal(vectors: Rows) -> tuple[list[list[float]], list[int]]:
+    """Return an orthonormal basis of a span and the vectors that contributed.
+
+    References:
+        [EQ-OPT-CONIC-002]. Gram-Schmidt with a second pass.
+
+    """
+    basis: list[list[float]] = []
+    used = []
+    for k, vector in enumerate(vectors):
+        if len(basis) == len(vector):
+            break
+        rest = _outside(basis, vector)
+        size = _size(rest)
+        if size > 1e-10 * _size(vector):
+            basis.append([v / size for v in rest])
+            used.append(k)
+    return basis, used
+
+
+@_equation("EQ-OPT-CONIC-002")
+def _outside(basis: Rows, vector: Sequence[float]) -> list[float]:
+    """Return the part of a vector that is orthogonal to an orthonormal basis.
+
+    References:
+        [EQ-OPT-CONIC-002]. The projections are subtracted twice.
+
+    """
+    rest = list(vector)
+    for _ in range(2):
+        for unit in basis:
+            shadow = _dot(rest, unit)
+            rest = [a - shadow * b for a, b in zip(rest, unit, strict=True)]
+    return rest
+
+
+@_equation("EQ-OPT-CONIC-002")
+def _linear_certificate(data: _Program, stalled: ConicResult) -> ConicResult:
+    """Return a certificate that needs no cone, or the stalled result itself.
+
+    Equalities that contradict each other, ``A'y = 0`` with ``b'y < 0``, and a cost
+    along a direction that no constraint sees, ``A d = 0`` and ``G d = 0`` with ``c'd <
+    0``, make the equations of the interior-point method singular, and it stops. Both
+    are questions of linear algebra.
+
+    References:
+        [EQ-OPT-CONIC-002]. The two certificates with ``z = 0`` and ``s = 0``.
+
+    """
+    nothing = tuple([0.0] * len(data.h))
+    if data.a:
+        heights = [max(map(abs, row)) or 1.0 for row in data.a]
+        level = [v / h for v, h in zip(data.b, heights, strict=True)]
+        columns = [
+            [row[j] / h for row, h in zip(data.a, heights, strict=True)]
+            for j in range(data.n)
+        ]
+        rest = _outside(_orthonormal(columns)[0], level)
+        if _size(rest) > 1e-9 * _size(level):
+            y = [-v / h for v, h in zip(rest, heights, strict=True)]
+            scale = -1.0 / _dot(data.b, y)
+            return replace(
+                stalled,
+                status="primal_infeasible",
+                x=tuple([0.0] * data.n),
+                slack=nothing,
+                equality_multipliers=tuple(scale * v for v in y),
+                cone_multipliers=nothing,
+                value=math.inf,
+                dual_value=math.inf,
+            )
+    rows = [*data.a, *data.g]
+    widths = [max(abs(row[j]) for row in rows) or 1.0 for j in range(data.n)]
+    price = [v / w for v, w in zip(data.c, widths, strict=True)]
+    seen = [[v / w for v, w in zip(row, widths, strict=True)] for row in rows]
+    rest = _outside(_orthonormal(seen)[0], price)
+    if _size(rest) > 1e-9 * _size(price):
+        d = [-v / w for v, w in zip(rest, widths, strict=True)]
+        scale = -1.0 / _dot(data.c, d)
+        return replace(
+            stalled,
+            status="dual_infeasible",
+            x=tuple(scale * v for v in d),
+            slack=nothing,
+            equality_multipliers=tuple([0.0] * len(data.b)),
+            cone_multipliers=nothing,
+            value=-math.inf,
+            dual_value=-math.inf,
+        )
+    return stalled
 
 
 @_equation("EQ-OPT-CONIC-001")
@@ -688,59 +900,33 @@ def _directions(
 
 
 @_equation("EQ-OPT-CONIC-001")
-@_equation("EQ-OPT-CONIC-002")
 def _report(
     data: _Program,
     state: _State,
     tau: float,
-    residuals: tuple[list[float], list[float], list[float]],
-    values: tuple[float, float, float],
     sizes: tuple[float, float],
     wanted: float,
     used: int,
 ) -> tuple[ConicResult, float]:
-    """Return the outcome that the current point supports and its quality.
+    """Return the current point divided by ``tau`` with its quality.
 
     Equation:
-        [EQ-OPT-CONIC-001], [EQ-OPT-CONIC-002].
+        [EQ-OPT-CONIC-001].
 
     References:
-        [EQ-OPT-CONIC-001], [EQ-OPT-CONIC-002]. Residuals and gap are formed for
-        the point divided by ``tau``.
+        [EQ-OPT-CONIC-001]. The residuals and the gap are evaluated.
 
     """
     x, y, s, z = state
-    r1, r2, r3 = residuals
-    cx, by, hz = values
+    (r1, r2, r3), (cx, by, hz) = _residuals(data, state, tau)
     primal, dual = cx / tau, -(by + hz) / tau
     residual = max(_size(r1) / tau / sizes[0], _size((*r2, *r3)) / tau / sizes[1])
     gap = _dot(s, z) / (tau * tau) / (1.0 + min(abs(primal), abs(dual)))
-    status = "optimal" if max(residual, gap) <= wanted else "stalled"
-    scale = 1.0 / tau
     worst = max(residual, gap)
-    if status == "stalled":
-        lost = -(by + hz)
-        if lost > 0.0:
-            left = [
-                a + b
-                for a, b in zip(data.equal_turned(y), data.cone_turned(z), strict=True)
-            ]
-            if _size(left) <= wanted * lost / sizes[1]:
-                status, scale = "primal_infeasible", 1.0 / lost
-        if status == "stalled" and cx < 0.0:
-            left = [
-                *data.equal_product(x),
-                *(a + b for a, b in zip(data.cone_product(x), s, strict=True)),
-            ]
-            if _size(left) <= wanted * -cx / sizes[0]:
-                status, scale = "dual_infeasible", -1.0 / cx
-    if status == "primal_infeasible":
-        primal, dual = math.inf, math.inf
-    elif status == "dual_infeasible":
-        primal, dual = -math.inf, -math.inf
+    scale = 1.0 / tau
     return (
         ConicResult(
-            status=status,
+            status="optimal" if worst <= wanted else "stalled",
             x=tuple(scale * v for v in x),
             slack=tuple(scale * v for v in s),
             equality_multipliers=tuple(scale * v for v in y),
@@ -753,6 +939,60 @@ def _report(
             cones=data.cones,
         ),
         worst,
+    )
+
+
+@_equation("EQ-OPT-CONIC-002")
+def _refutation(data: _Program, state: _State) -> tuple[str, float]:
+    """Return the better one of the two certificates with its relative error.
+
+    References:
+        [EQ-OPT-CONIC-002]. The error is that of the equations of the certificate
+        when the product with the cost or with the right-hand side is ``-1``.
+
+    """
+    x, y, s, z = state
+    best = ("primal_infeasible", math.inf)
+    lost = -(_dot(data.b, y) + _dot(data.h, z))
+    if lost > 0.0:
+        left = map(add, data.equal_turned(y), data.cone_turned(z))
+        best = ("primal_infeasible", _size(tuple(left)) / lost)
+    gain = -_dot(data.c, x)
+    if gain > 0.0:
+        left = map(add, data.cone_product(x), s)
+        error = _size((*data.equal_product(x), *left)) / gain
+        if error < best[1]:
+            best = ("dual_infeasible", error)
+    return best
+
+
+@_equation("EQ-OPT-CONIC-002")
+def _certificate(
+    data: _Program, state: _State, status: str, error: float, used: int
+) -> ConicResult:
+    """Return a certificate in the units of the user.
+
+    References:
+        [EQ-OPT-CONIC-002]. It is scaled so that the decisive product is ``-1``.
+
+    """
+    x, y, s, z = state
+    primal = status == "primal_infeasible"
+    amount = _dot(data.b, y) + _dot(data.h, z) if primal else _dot(data.c, x)
+    scale = -1.0 / amount
+    value = math.inf if primal else -math.inf
+    return ConicResult(
+        status=status,
+        x=tuple(scale * v for v in x),
+        slack=tuple(scale * v for v in s),
+        equality_multipliers=tuple(scale * v for v in y),
+        cone_multipliers=tuple(scale * v for v in z),
+        value=value,
+        dual_value=value,
+        gap=math.inf,
+        residual=error,
+        iterations=used,
+        cones=data.cones,
     )
 
 
