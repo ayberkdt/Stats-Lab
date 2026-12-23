@@ -115,6 +115,7 @@ def bound_probability(
     *,
     support: Sequence[Given] = (),
     order: int | None = None,
+    certificate_order: int | None = None,
 ) -> ProbabilityBound:
     """Return the best upper bound of ``P(X in A)`` from moments.
 
@@ -127,6 +128,10 @@ def bound_probability(
             for the whole space.
         order: Half of the largest degree of the moments to use; as large as the
             moments allow by default.
+        certificate_order: Half of the largest degree in the two proofs. By default
+            it is ``order``, and one more if event and support have several
+            inequalities, whose products are needed then. More than that seldom
+            lowers the bound.
 
     Returns:
         The bound with its proof.
@@ -159,6 +164,13 @@ def bound_probability(
     everywhere = [as_polynomial(g, n) for g in support]
     if not inside:
         raise ValueError("event needs at least one inequality")
+    least = max(half, *((g.degree + 1) // 2 for g in (*inside, *everywhere)))
+    if certificate_order is None:
+        proof = max(least, half + int(len(inside) + len(everywhere) > 1))
+    else:
+        proof = int(certificate_order)
+        if proof < least:
+            raise ValueError(f"certificate_order must be at least {least}")
     # Center and scale the variables by numbers that are exact in binary.
     centers, sizes = [], []
     for i in range(n):
@@ -184,10 +196,7 @@ def bound_probability(
     }
     event_scaled = [_unit(g.composed(outer)) for g in inside]
     support_scaled = [_unit(g.composed(outer)) for g in everywhere]
-    for name, group in (("event", event_scaled), ("support", support_scaled)):
-        if any(g.degree > 2 * half for g in group):
-            raise ValueError(f"the order is too low for the {name}")
-    q, on_support = _dual_polynomial(scaled, event_scaled, support_scaled, half)
+    q, direct = _dual_polynomial(scaled, event_scaled, support_scaled, half, proof)
     room = Fraction(1, 10**8)
     while room < Fraction(1, 50):
         lifted = q * (1 + room) + room
@@ -197,7 +206,12 @@ def bound_probability(
                 n,
                 inequalities=[*event_scaled, *support_scaled],
                 bound=1,
-                order=half,
+                order=proof,
+            )
+            on_support = (
+                certify_nonnegative(lifted, n, inequalities=support_scaled, order=proof)
+                if direct is None
+                else _lifted(direct, lifted, room)
             )
         except CertificateError:
             room *= 10
@@ -205,7 +219,6 @@ def bound_probability(
         break
     else:
         raise CertificateError("the bound could not be proved on the event")
-    on_support = _lifted(on_support, lifted, room)
     value = _mean(lifted, scaled)
     back = lifted.composed(inner)
     limits = [g.composed(inner) for g in (*event_scaled, *support_scaled)]
@@ -265,8 +278,12 @@ def _dual_polynomial(
     event: Sequence[Polynomial],
     support: Sequence[Polynomial],
     order: int,
-) -> tuple[Polynomial, NonnegativityCertificate]:
+    proof: int,
+) -> tuple[Polynomial, NonnegativityCertificate | None]:
     """Return the polynomial of the bound and its proof on the support.
+
+    The proof is ``None`` if its degree is higher than that of the known moments;
+    the terms of higher degree cancel only up to rounding errors then.
 
     Raises:
         ValueError: If no distribution has the moments.
@@ -278,13 +295,15 @@ def _dual_polynomial(
 
     """
     n = len(next(iter(moments)))
-    part = MomentProblem(n, [*event, *support], (), order)
-    rest = MomentProblem(n, support, (), order)
-    # Both share the moments of the part on the event.
+    part = MomentProblem(n, [*event, *support], (), proof)
+    rest = MomentProblem(n, support, (), proof if support else order)
+    # Known moments of the rest are differences; higher ones are unknowns.
     places = dict(part.places)
+    unknown: dict[Index, int] = {}
     for key in rest.places:
-        places.setdefault(key, len(places))
-    size = len(places)
+        if sum(key) > 2 * order:
+            unknown[key] = len(places) + len(unknown)
+    size = len(places) + len(unknown)
     rows, cones = part.rows()
     table = [[0.0] * size for _ in rows]
     for line, row in zip(table, rows, strict=True):
@@ -296,7 +315,11 @@ def _dual_polynomial(
         line = [0.0] * size
         level = 0.0
         for key, j in rest.places.items():
-            if row[j]:
+            if not row[j]:
+                continue
+            if key in unknown:
+                line[unknown[key]] = row[j]
+            else:
                 line[places[key]] = -row[j]
                 level -= row[j] * float(moments[key])
         table.append(line)
@@ -344,6 +367,9 @@ def _dual_polynomial(
     q = draft.square_sum(0)
     for k, g in enumerate(support):
         q = q + draft.square_sum(k + 1) * g
+    if unknown:
+        known = {a: v for a, v in q.coefficients.items() if sum(a) <= 2 * order}
+        return Polynomial(n, known), None
     return q, NonnegativityCertificate(
         polynomial=q,
         bound=Fraction(0),

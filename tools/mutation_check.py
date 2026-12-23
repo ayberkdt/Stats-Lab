@@ -14014,6 +14014,15 @@ DEFAULT_MUTANTS: tuple[Mutant, ...] = (
         meaning="a step is taken although its box was not proved",
     ),
     Mutant(
+        name="verified_steps_without_end",
+        path="uncertis/numerics/verified/ode.py",
+        old="        hopeless = proposed <= 1e-12 * float(self.elapsed)\n",
+        new="        hopeless = False\n",
+        tests=("test_verified_ode.ValidatedCrossing",),
+        origin="defect of the first version of ADR-0619",
+        meaning="steps shrink without end where the solutions become infinite",
+    ),
+    Mutant(
         name="verified_map_remainder_lost",
         path="uncertis/numerics/verified/ode.py",
         old="                model.remainder + power * last\n",
@@ -14150,6 +14159,15 @@ DEFAULT_MUTANTS: tuple[Mutant, ...] = (
         tests=("test_optimal_control.TrajectoryTests",),
         origin="defect of the first version of ADR-0622",
         meaning="a step is accepted because it was cut until it does nothing",
+    ),
+    Mutant(
+        name="moments_higher_ones_known",
+        path="uncertis/numerics/optimize/polynomial/probability_bounds.py",
+        old="        if sum(key) > 2 * order:\n",
+        new="        if sum(key) > 2 * order + 1:\n",
+        tests=("test_polynomial_optimization.ProbabilityTests",),
+        origin="negative control of ADR-0623",
+        meaning="a moment that nobody gave is used in the bound",
     ),
     Mutant(
         name="control_cost_error_ignored",

@@ -33,7 +33,10 @@ the user.
    with a zero at the origin, hence every stability problem, has only singular
    matrices and no certificate.
 7. Probability bounds return the polynomial of the dual problem with two proofs. The
-   bound is raised by a relative amount of about `1e-8` to make room for them.
+   bound is raised by a relative amount of about `1e-8` to make room for them. The
+   proofs may have a higher degree than the moments. The first version did not allow
+   this, and for a load with a known range it returned bounds up to 1.0 where 0.76
+   is the best one.
 8. Lyapunov functions are the multipliers of a program in two sets of moments. The
    function is rounded first, then both properties are proved for the rounded one.
    Strict inequality is shown by a positive definite matrix together with a pure

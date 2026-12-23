@@ -157,7 +157,17 @@ for order in (1, 2, 3):
 
 The normal law itself gives 0.00135. The difference is the price for not assuming it.
 The event may involve several variables, and `support` adds what is known about the
-range.
+range. If the load is never below 98 or above 130:
+
+```python
+known = [lambda x: x[0] - 98, lambda x: 130 - x[0]]
+moments = {(1,): 100, (2,): 100**2 + 25}
+print(round(bound_probability(moments, [lambda x: x[0] - 110], support=known).value, 4))
+```
+
+```text
+0.1536
+```
 
 ## 4. Stability as a theorem
 

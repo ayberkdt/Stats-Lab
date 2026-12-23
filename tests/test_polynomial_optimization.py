@@ -281,6 +281,28 @@ class ProbabilityTests(unittest.TestCase):
         self.assertAlmostEqual(values[0], 1 / 17, delta=1e-6)
         self.assertLess(values[3], 1e-3)
 
+    def test_a_known_range_is_used_completely(self) -> None:
+        """Mean 100, deviation 5, never below 98 or above 130.
+
+        The worst law has the points 98, 110 and 130, and ``59/384`` lies above 110.
+        Proofs of the degree of the moments do not see that.
+        """
+        moments = {(1,): 100, (2,): 10025}
+        known = [lambda x: x[0] - 98, lambda x: 130 - x[0]]
+        event = [lambda x: x[0] - 110]
+        bound = bound_probability(moments, event, support=known)
+        self.assertGreaterEqual(bound.exact, Fraction(59, 384))
+        self.assertAlmostEqual(bound.value, 59 / 384, delta=1e-6)
+        self.assertTrue(bound.verify())
+        self.assertLessEqual(bound.polynomial.degree, 2)
+        coarse = bound_probability(moments, event, support=known, certificate_order=1)
+        self.assertGreater(coarse.value, 0.166)
+        self.assertTrue(coarse.verify())
+        with self.assertRaisesRegex(ValueError, "at least 2"):
+            bound_probability(
+                moments, [lambda x: (x[0] - 110) ** 4 - 1], certificate_order=1
+            )
+
     def test_two_dimensional_events(self) -> None:
         """A ball: ``P(|X| >= r) <= trace/r^2``."""
         moments = {(1, 0): 0, (0, 1): 0, (2, 0): 1, (1, 1): 0.5, (0, 2): 1}

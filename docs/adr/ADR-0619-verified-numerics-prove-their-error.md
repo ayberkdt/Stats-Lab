@@ -55,7 +55,8 @@ arithmetic without being written again.
    mean-value step and orthogonal frames, and has a second form in which the
    polynomial dependence on the initial state is carried along
    (`verified_flow_map`). The first is right for points and thin sets, the second
-   for wide sets.
+   for wide sets. A step below `1e-12` of the time that has passed is refused: the
+   solutions end there, or their enclosures do.
 10. The solver for general eigenvalues moved from `uq.surrogates.reduced_order`
     to `numerics.linalg.nonsymmetric`, because multipliers of periodic orbits are
     needed at layer 0. `eigen_general` keeps its name, place and contract and

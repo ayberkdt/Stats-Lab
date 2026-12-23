@@ -649,10 +649,11 @@ class _Integrator:
         spread = [list(s) for s in self.whole.expand(start, order)]
         point = [list(s) for s in self.point.expand([time, *self.centre()], order)]
         used = len(spread) if self.derivative else n
-        length = beginning = min(
-            limit, 1.5 * self.guess, self._estimate(spread[:used])
-        )
-        for _ in range(60):
+        proposed = min(1.5 * self.guess, self._estimate(spread[:used]))
+        length = beginning = min(limit, proposed)
+        # Steps that shrink without end never reach the time at which they add up.
+        hopeless = proposed <= 1e-12 * float(self.elapsed)
+        for _ in range(0 if hopeless else 60):
             span = _make(0.0, length)
             rough = [_polynomial(s, span) for s in spread[:used]]
             if any(math.isinf(v.magnitude) for v in rough):
@@ -1486,11 +1487,11 @@ def _scan(
                 )
             )
             continue
-        if b - a < step.length / 4096.0:
+        middle = 0.5 * (a + b)
+        if b - a < step.length / 4096.0 or not a < middle < b:
             raise VerificationError(
                 "a solution may touch the section without crossing it"
             )
-        middle = 0.5 * (a + b)
         waiting.extend(((middle, b), (a, middle)))
     return parts
 

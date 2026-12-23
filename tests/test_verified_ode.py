@@ -320,6 +320,27 @@ class ValidatedCrossing(unittest.TestCase):
         with self.assertRaises(ValueError):
             verified_crossing(_oscillator, [1.0, 0.0], lambda x: x[0], horizon=0.0)
 
+    def test_search_ends_where_the_solutions_end(self) -> None:
+        """Steps shrink towards the end of a solution, near the time 2.37.
+
+        Without a smallest step the length reached zero here, and the search for a
+        crossing divided it for ever.
+        """
+
+        def slopes(t, x):
+            x = x[0]
+            return (0.471 * admath.exp(-x * x) + 1.458 * x + 0.137 * x**2,)
+
+        with self.assertRaisesRegex(VerificationError, "at time 2.37"):
+            verified_crossing(
+                slopes,
+                [Interval(0.18039628702532592, 0.18039700095982997)],
+                lambda x: 0.0436495525634677 * x[0] - 0.3239738667408954,
+                horizon=4.5,
+                crossings=2,
+                max_steps=150,
+            )
+
     def test_start_on_the_section_and_backward(self) -> None:
         """The start does not count; backward time gives negative times."""
         hit = verified_crossing(_oscillator, [0.0, 1.0], lambda x: x[0], horizon=9.0)

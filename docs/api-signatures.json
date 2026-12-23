@@ -5215,7 +5215,7 @@
    "Polynomial": {"kind": "class", "signature": "(dimension, coefficients)", "stability": "experimental"},
    "PolynomialMinimum": {"kind": "class", "signature": "(lower_bound, upper_bound, minimizers, certificate, relaxation, order)", "stability": "experimental"},
    "ProbabilityBound": {"kind": "class", "signature": "(value, exact, polynomial, on_event, on_support)", "stability": "experimental"},
-   "bound_probability": {"kind": "function", "signature": "(moments, event, *, support=(), order=None)", "stability": "experimental"},
+   "bound_probability": {"kind": "function", "signature": "(moments, event, *, support=(), order=None, certificate_order=None)", "stability": "experimental"},
    "certify_nonnegative": {"kind": "function", "signature": "(polynomial, dimension, *, inequalities=(), equalities=(), bound=0, order=None)", "stability": "experimental"},
    "minimize_polynomial": {"kind": "function", "signature": "(objective, dimension, *, inequalities=(), equalities=(), order=None, highest_order=None, scale=None, tolerance=1e-06)", "stability": "experimental"},
    "monomials": {"kind": "function", "signature": "(dimension, highest, lowest=0)", "stability": "experimental"}
