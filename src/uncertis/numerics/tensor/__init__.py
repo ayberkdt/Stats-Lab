@@ -16,6 +16,10 @@ Main entry points:
     ``solve_tensor_system``, ``invert_kronecker_sum``: linear systems, the second one
         with a proved error.
     ``certify_solution``: a proof of an error in exact arithmetic.
+    ``evolve_linear_train``, ``evolve_train``, ``evolve_projected``: tables that change
+        with time.
+    ``TangentSpace``, ``minimize_on_trains``: directions and minima with fixed ranks.
+    ``adjoint_solution``, ``core_gradients``: derivatives.
     ``QuanticsGrid``: very fine grids in binary digits.
     ``tucker_decomposition``, ``canonical_decomposition``,
         ``hierarchical_decomposition``: other forms for tables that are known
@@ -54,6 +58,24 @@ from uncertis.numerics.tensor.decompositions import (
     train_decomposition,
     tucker_decomposition,
 )
+from uncertis.numerics.tensor.derivatives import (
+    AdjointSolution,
+    Perturbation,
+    TruncationDerivative,
+    adjoint_solution,
+    contract_numbers,
+    core_direction,
+    core_gradients,
+    solution_jacobian,
+    truncation_derivative,
+)
+from uncertis.numerics.tensor.dynamics import (
+    TrainEvolution,
+    conserving_truncation,
+    evolve_linear_train,
+    evolve_projected,
+    evolve_train,
+)
 from uncertis.numerics.tensor.functions import FunctionTrain, fit_function_train
 from uncertis.numerics.tensor.hierarchical import (
     HierarchicalForm,
@@ -82,9 +104,16 @@ from uncertis.numerics.tensor.systems import (
     solve_tensor_system,
     tensor_residual,
 )
+from uncertis.numerics.tensor.tangent import (
+    TangentSpace,
+    TangentVector,
+    TrainMinimum,
+    minimize_on_trains,
+)
 from uncertis.numerics.tensor.train import TensorRankWarning, TensorTrain, Truncation
 
 __all__ = [
+    "AdjointSolution",
     "CanonicalForm",
     "CertifiedError",
     "CompletedTrain",
@@ -93,22 +122,36 @@ __all__ = [
     "FunctionTrain",
     "HierarchicalForm",
     "IndefiniteError",
+    "Perturbation",
     "QuanticsGrid",
     "SeparableInverse",
     "SeparableSolution",
+    "TangentSpace",
+    "TangentVector",
     "TensorMatrix",
     "TensorMatrixOperator",
     "TensorRankWarning",
     "TensorSolution",
     "TensorTrain",
+    "TrainEvolution",
+    "TrainMinimum",
     "Truncation",
+    "TruncationDerivative",
     "TuckerForm",
+    "adjoint_solution",
     "canonical_decomposition",
     "certify_distance",
     "certify_kronecker_solution",
     "certify_residual",
     "certify_solution",
     "complete_train",
+    "conserving_truncation",
+    "contract_numbers",
+    "core_direction",
+    "core_gradients",
+    "evolve_linear_train",
+    "evolve_projected",
+    "evolve_train",
     "exponential_sum",
     "fit_function_train",
     "hierarchical_decomposition",
@@ -116,13 +159,16 @@ __all__ = [
     "interpolate_tensor",
     "invert_kronecker_sum",
     "join_indices",
+    "minimize_on_trains",
     "quantics_laplacian",
     "quantics_shift",
+    "solution_jacobian",
     "solve_tensor_system",
     "split_indices",
     "tensor_conjugate_gradient",
     "tensor_gmres",
     "tensor_residual",
     "train_decomposition",
+    "truncation_derivative",
     "tucker_decomposition",
 ]

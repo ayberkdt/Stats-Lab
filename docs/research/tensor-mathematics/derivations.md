@@ -164,3 +164,73 @@ added. For rook pivots the entries of these matrices are small, but nothing boun
 by `max e_k`. So the size of the pivots cannot be chosen from the tolerance alone. The
 algorithm measures: when the test at random entries fails although no pivot above its
 threshold is left, the threshold is divided by five.
+
+## 12. Orthogonal parts of a direction
+
+In a train with orthonormal columns in front of every bond, `T = G_1 ... G_d` with the
+size in the last core. A direction is `sum_k T_k` with
+`T_k = G_1 ... G_(k-1) dG_k G_(k+1) ... G_d`. The change `dG_k = G_k H` gives the same
+direction as `H G_(k+1)` in the next core, so `dG_k` can be made orthogonal to the columns
+of `G_k` for `k < d`. Then for `j < k` the product of `T_j` and `T_k` over the first `j`
+indices contains `dG_j'G_j = 0`. So `|sum T_k|^2 = sum |T_k|^2`, and `|T_k| = |dG_k|` if
+the rows behind the core are written in an orthonormal basis. This is the form in which
+`TangentVector` stores a direction. The number of free entries is
+`sum r_(k-1) n_k r_k - sum r_k^2`.
+
+## 13. The error of a step from its defect
+
+Let `X' = A X + B` and `p' = A p + B + r` on `[0, h]`. The difference `e = p - X` solves
+`e' = A e + r`. With `<e, A e> <= g |e|^2`:
+`|e| d|e|/dt = <e, A e> + <e, r> <= g |e|^2 + |e| |r|`, so
+`|e(h)| <= e^(g h) |e(0)| + integral_0^h e^(g (h - t)) |r(t)| dt`. By the inequality of
+Cauchy and Schwarz the integral is at most
+`(integral e^(2 g (h - t)) dt)^(1/2) (integral |r|^2 dt)^(1/2)`, and the first factor is
+`((e^(2 g h) - 1) / (2 g))^(1/2)`.
+
+`p` is the polynomial through the computed values, whatever errors the linear solver and
+the truncations left in them. Its defect is a polynomial of degree `s` in time with
+trains as coefficients, and `|r|^2` has the degree `2 s`, for which `s + 1` Gauss points
+are exact. The square root of the weights is multiplied into the index of time, so that
+the root of the integral is the norm of one train. This norm is computed from orthogonal
+factors and not from the square of the train, because the defect is a small difference
+of large terms.
+
+The allowed error is shared out like a budget. A step may use the larger one of its
+share of the remaining time and 3 % of what is left. The sum cannot exceed the whole, and
+very small steps at the start are not asked for an error below the rounding.
+
+## 14. Splitting the projection
+
+With `P_k`, `Q_k` as in EQ-TEN-MAN-001 the terms of the projection are
+`P_(k-1) x 1 x Q_k` with the sign plus and `P_k x Q_k` with the sign minus. In the flow of
+the first kind only the core `k` changes, because the bases on both sides are constant:
+`T = L_(k-1) K R_k` gives `K' = L_(k-1)' F R_k'`. In the flow of the second kind only the
+matrix between two cores changes.
+
+Exactness: let `F = X'(t)` for a given `X(t)` with these ranks. The flows are integrals.
+For two indices with `X_0 = U_0 S_0 V_0'`: the first flow gives
+`K = U_0 S_0 + (X_1 - X_0) V_0 = X_1 V_0`, so the new basis `U_1` spans the columns of
+`X_1`. The second flow gives `S = U_1' X_1 V_0 - U_1' (X_1 - X_0) V_0 = U_1' X_0 V_0`, and
+the third one `L' = U_1' X_0 V_0 V_0' + U_1' (X_1 - X_0) = U_1' X_1`, because
+`X_0 V_0 V_0' = X_0`. The result `U_1 U_1' X_1` is `X_1`. The argument is repeated for more
+indices. No singular value was divided by.
+
+If `F` has a part outside of the tangent space, of the relative size `e`, the result
+differs from the exact flow on the surface. The bound of [REF-KIERI-LUBICH-WALACH-2016]
+is `c_1 e + c_2 h` with constants that do not contain the singular values. It has the
+order one, and the measurements show that this is not a weakness of the proof. For a
+start with a singular value of `1e-12` and `e = 0.05` the error of the symmetric version
+against the flow on the surface was between 70 and 4,800 times as large as for a singular
+value of `1e-2`, and of the size `e h`. The error against the full solution did
+not grow, because the part `e` dominates it.
+
+## 15. The derivative of the leading part of a matrix
+
+`X_r = P X` with the projector `P` on the leading left singular vectors, so
+`dX_r = dP X + P E`. For the eigenvectors of `X X'` with the eigenvalues `s_i^2` first-order
+perturbation gives `dP = U_2 K U_1' + U_1 K' U_2'` with
+`K_ji = u_j' (E X' + X E') u_i / (s_i^2 - s_j^2)`, where `X' u_i = s_i v_i`. This is the
+formula of EQ-TEN-DIFF-004. For a pair `(i, j)` the numbers `a = u_j'E v_i` and
+`b = u_i'E v_j` are mapped by the matrix
+`[[s_i^2, s_i s_j], [s_i s_j, s_i^2]] / (s_i^2 - s_j^2)`, whose larger eigenvalue is
+`s_i / (s_i - s_j)`. The largest one over all pairs is `s_r / (s_r - s_(r+1))`.

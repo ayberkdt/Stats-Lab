@@ -14394,6 +14394,87 @@ DEFAULT_MUTANTS: tuple[Mutant, ...] = (
         meaning="the nonnegative factor does not meet the conditions of the optimum",
     ),
     Mutant(
+        name="tensor_defect_ignores_the_growth",
+        path="uncertis/numerics/tensor/dynamics.py",
+        old="            error = math.exp((growth or 0.0) * h) * error\n",
+        new="            error = 0.0 * error\n",
+        tests=("test_tensor_dynamics.LinearEvolutionTests",),
+        origin="negative control of ADR-0631",
+        meaning="errors of earlier steps are forgotten",
+    ),
+    Mutant(
+        name="tensor_defect_without_weights",
+        path="uncertis/numerics/tensor/dynamics.py",
+        old="            self.values.append([root * p / total for p in parts])\n",
+        new="            self.values.append([p / total for p in parts])\n",
+        tests=("test_tensor_dynamics.LinearEvolutionTests",),
+        origin="negative control of ADR-0631",
+        meaning="the defect is integrated without the weights",
+    ),
+    Mutant(
+        name="tensor_splitting_goes_forward_only",
+        path="uncertis/numerics/tensor/dynamics.py",
+        old="        sign = -h if bond else h\n",
+        new="        sign = h\n",
+        tests=("test_tensor_dynamics.ProjectedEvolutionTests",),
+        origin="negative control of ADR-0631",
+        meaning="the matrix between two cores is moved forward in time",
+    ),
+    Mutant(
+        name="tensor_tangent_keeps_a_double_part",
+        path="uncertis/numerics/tensor/tangent.py",
+        old="                for _ in range(2):\n",
+        new="                for _ in range(0):\n",
+        tests=("test_tensor_dynamics.TangentTests",),
+        origin="negative control of ADR-0631",
+        meaning="the parts of a direction are not orthogonal",
+    ),
+    Mutant(
+        name="tensor_truncation_moves_the_mass",
+        path="uncertis/numerics/tensor/dynamics.py",
+        old="    kept = cut.train + _shortest_way(cut.train, functionals, goals)\n",
+        new="    kept = cut.train\n",
+        tests=("test_tensor_dynamics.ExplicitEvolutionTests",),
+        origin="negative control of ADR-0631",
+        meaning="a conserved quantity changes with every truncation",
+    ),
+    Mutant(
+        name="tensor_adjoint_forgets_the_matrix",
+        path="uncertis/numerics/tensor/derivatives.py",
+        old="            found -= change.matrix.bilinear(self.adjoint, self.primal)\n",
+        new="            found += change.matrix.bilinear(self.adjoint, self.primal)\n",
+        tests=("test_tensor_derivatives.SolutionTests",),
+        origin="negative control of ADR-0631",
+        meaning="the sign of the derivative of the matrix is wrong",
+    ),
+    Mutant(
+        name="tensor_truncation_derivative_without_rotation",
+        path="uncertis/numerics/tensor/derivatives.py",
+        old=(
+            "            pair = kept[i] * middle[j * count + i] + kept[j] * middle[i * "
+            "count + j]\n"
+        ),
+        new="            pair = kept[i] * middle[j * count + i]\n",
+        tests=("test_tensor_derivatives.TruncationTests",),
+        origin="negative control of ADR-0631",
+        meaning="the rotation of the singular vectors is incomplete",
+    ),
+    Mutant(
+        name="fixed_rank_hessian_without_curvature",
+        path="uncertis/numerics/optimize/manifold/fixed_rank.py",
+        old=(
+            "                    found[i][j] += (first[i] * q[j] + p[i] * second[j]) / "
+            "s\n"
+        ),
+        new=(
+            "                    found[i][j] += 0.0 * (first[i] * q[j] + p[i] * "
+            "second[j]) / s\n"
+        ),
+        tests=("test_tensor_derivatives.FixedRankTests",),
+        origin="negative control of ADR-0631",
+        meaning="the curvature of the surface is missing in the Hessian",
+    ),
+    Mutant(
         name="tensor_total_index_is_closed",
         path="uncertis/numerics/tensor/functions.py",
         old="        return 1.0 - (self.closed_index(others) if others else 0.0)\n",

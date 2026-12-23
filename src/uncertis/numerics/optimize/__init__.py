@@ -237,6 +237,7 @@ from uncertis.numerics.optimize.manifold.first_order import (
     riemannian_hessian_eigenvalues,
     riemannian_steepest_descent,
 )
+from uncertis.numerics.optimize.manifold.fixed_rank import FixedRankMatrices
 from uncertis.numerics.optimize.manifold.lbfgs import (
     RiemannianLBFGSResult,
     VectorTransportCheck,
@@ -337,6 +338,7 @@ __all__ = [
     "jacobian_operator",
     "operator_least_squares",
     "EuclideanSpace",
+    "FixedRankMatrices",
     "GradientCheck",
     "HessianManifold",
     "Manifold",

@@ -10871,3 +10871,40 @@ Laplace Operator and Its Inverse." *SIAM Journal on Matrix Analysis and Applicat
 Boris N. Khoromskij. "O(d log N)-Quantics Approximation of N-d Tensors in
 High-Dimensional Numerical Modeling." *Constructive Approximation* 34(2), 257-280, 2011.
 DOI: [10.1007/s00365-011-9131-1](https://doi.org/10.1007/s00365-011-9131-1).
+
+## REF-DOLGOV-2019
+
+Sergey V. Dolgov. "A Tensor Decomposition Algorithm for Large ODEs with Conservation
+Laws." *Computational Methods in Applied Mathematics* 19(1), 23-38, 2019. DOI:
+[10.1515/cmam-2018-0023](https://doi.org/10.1515/cmam-2018-0023).
+
+## REF-KIERI-LUBICH-WALACH-2016
+
+Emil Kieri, Christian Lubich, and Hanna Walach. "Discretized Dynamical Low-Rank
+Approximation in the Presence of Small Singular Values." *SIAM Journal on Numerical
+Analysis* 54(2), 1020-1038, 2016. DOI:
+[10.1137/15M1026791](https://doi.org/10.1137/15M1026791).
+
+## REF-LUBICH-OSELEDETS-VANDEREYCKEN-2015
+
+Christian Lubich, Ivan V. Oseledets, and Bart Vandereycken. "Time Integration of Tensor
+Trains." *SIAM Journal on Numerical Analysis* 53(2), 917-941, 2015. DOI:
+[10.1137/140976546](https://doi.org/10.1137/140976546).
+
+## REF-PIERCE-GILES-2000
+
+Niles A. Pierce and Michael B. Giles. "Adjoint Recovery of Superconvergent Functionals
+from PDE Approximations." *SIAM Review* 42(2), 247-264, 2000. DOI:
+[10.1137/S0036144598349423](https://doi.org/10.1137/S0036144598349423).
+
+## REF-STEINLECHNER-2016
+
+Michael Steinlechner. "Riemannian Optimization for High-Dimensional Tensor Completion."
+*SIAM Journal on Scientific Computing* 38(5), S461-S484, 2016. DOI:
+[10.1137/15M1010506](https://doi.org/10.1137/15M1010506).
+
+## REF-VANDEREYCKEN-2013
+
+Bart Vandereycken. "Low-Rank Matrix Completion by Riemannian Optimization." *SIAM
+Journal on Optimization* 23(2), 1214-1236, 2013. DOI:
+[10.1137/110845768](https://doi.org/10.1137/110845768).

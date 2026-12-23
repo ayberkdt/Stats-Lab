@@ -45636,3 +45636,102 @@ Huber's loss by weights: `w_m <- w_m min(1, 1.345 s / |e_m|)` with the scaled di
 - Meaning: for a table of small rank without other errors `s` tends to zero, and the good entries are met exactly.
 - Code: `numerics.tensor.complete_train` with `loss="huber"`.
 - Source: a decision of ADR-0630 with the usual constants of robust regression.
+
+### EQ-TEN-MAN-001 — The tangent space of trains with fixed ranks
+
+Let `L_k` and `R_k` be orthonormal bases of the columns and rows of the unfolding of a train behind the index `k`, and `P_k = L_k L_k'`, `Q_k = R_k R_k'` the projections. The directions that keep the ranks to first order are `sum_k G_1 ... dG_k ... G_d`. The projection of a table `Z` onto them is `sum_(k<d) (P_(k-1) x 1 x Q_k - P_k x Q_k) Z + (P_(d-1) x 1) Z`. With `dG_k` orthogonal to the basis `L_k` for `k < d` the terms are orthogonal to each other, and scalar products are sums over the cores.
+
+- Domain: minimal ranks, every bond with as many singular values above zero as its rank.
+- Meaning: the best approximation of `Z` by a direction. The reciprocal of the smallest singular value is the curvature of the surface.
+- Code: `numerics.tensor.TangentSpace`, `numerics.tensor.TangentVector`.
+- Source: [REF-LUBICH-OSELEDETS-VANDEREYCKEN-2015], [REF-STEINLECHNER-2016]. Checked against a basis from the derivatives of all entries of the cores.
+
+### EQ-TEN-MAN-002 — Steps on trains with fixed ranks
+
+Retraction: `point + t v` is a train with twice the ranks; it is truncated to the ranks of the point, `R(t v) = point + t v + O(t^2)`. Transport: the projection onto the tangent space at the new point. Conjugate gradients: the direction `-g + max(0, <g, g - g_old> / |g_old|^2) d_old` with the projected gradient `g`, where the old vectors are transported, and a step from a parabola with halving.
+
+- Domain: a function with a gradient that is a train of moderate ranks.
+- Meaning: a stationary point for the given ranks. It is a local result.
+- Code: `numerics.tensor.TangentSpace.retract`, `numerics.tensor.TangentSpace.transported`, `numerics.tensor.minimize_on_trains`, `numerics.tensor.TrainMinimum`.
+- Source: [REF-STEINLECHNER-2016].
+
+### EQ-TEN-MAN-003 — Matrices with a fixed rank
+
+For `X = U S V'` with the rank `r` the tangent space holds the matrices `U M V' + U_p V' + U V_p'` with `U'U_p = 0`, `V'V_p = 0`; its dimension is `(m + n - r) r`. The projection of `Z` is `U U'Z + Z V V' - U U'Z V V'`. The retraction is the best approximation of `X + v` with the rank `r`. The Riemannian Hessian in the direction `v` is `P(H v) + N V_p S^(-1) V' + U S^(-1) U_p' N` with the gradient `G` and the second derivatives `H` with respect to the entries and `N = (1 - U U') G (1 - V V')`.
+
+- Domain: rank exactly `r`.
+- Meaning: the surface for the optimizers of `numerics.optimize`. The retraction is of second order.
+- Code: `numerics.optimize.FixedRankMatrices`.
+- Source: [REF-VANDEREYCKEN-2013]. Checked with the tests of the library for retractions, transports, gradients and second derivatives.
+
+### EQ-TEN-DYN-001 — Linear evolution with a bound of the error
+
+`X' = A X + B` on a step `h`: a polynomial `p` of degree `s` through the start meets the equation at the Radau points `c_i h`. With `Z_i = w_i^(1/2) p(c_i h)` this is the system `(D x 1 - h 1 x A) Z = -D_0 x X_0 + h w^(1/2) x B`. The defect `r = p' - A p - B` has the degree `s`, so that `integral |r|^2` is exact with `s + 1` Gauss points. If `<X, A X> <= g <X, X>`, the error of the step is at most `((e^(2 g h) - 1) / (2 g h))^(1/2) (h integral |r|^2)^(1/2)`, and an error at its start is multiplied by at most `e^(g h)`. The errors of the truncations are added.
+
+- Domain: `A` and `B` constant in time.
+- Meaning: an upper bound for the solution of the differential equation of the table, up to rounding, if `g` is right. The error of the linear system is contained in the defect. The bound falls with the order `s + 1` in one step; the points themselves are more accurate for smooth solutions.
+- Code: `numerics.tensor.evolve_linear_train`, `numerics.tensor.TrainEvolution`.
+- Source: the time as an index of the table as in [REF-DOLGOV-2019]; the bound is a decision of ADR-0631 with the argument of `docs/research/tensor-mathematics/derivations.md`, section 13. Checked against matrix exponentials.
+
+### EQ-TEN-DYN-002 — Explicit steps with truncations
+
+`X_(n+1) = T(X_n + h sum_i b_i K_i)` with the slopes `K_i = T(F(t_i, T(X_n + h sum_j a_ij K_j)))` of the Runge-Kutta pair of the orders five and four and the truncation `T`. The local error is estimated by the difference of both orders; the truncations of the arguments take 5 % and that of the state 20 % of what the step may contribute.
+
+- Domain: `F` with values of moderate ranks; equations that are not stiff.
+- Meaning: the ranks follow the solution. The sum of the local errors is an estimate; the error itself also depends on how solutions of the equation move away from each other.
+- Code: `numerics.tensor.evolve_train`.
+- Source: a decision of ADR-0631. Checked against the full equation in small dimensions.
+
+### EQ-TEN-DYN-003 — Projector splitting
+
+The projection of EQ-TEN-MAN-001 is a sum of `2 d - 1` terms with the signs plus and minus. `X' = P_X F(t, X)` is solved for one term after the other: forward for the core `k`, `K' = (L_(k-1)' x 1 x R_k) F`; then `K = Q S`; backward for the matrix, `S' = -(L_k' x R_k) F`; then `S` is multiplied into the next core. Order two: half a step with this sweep and half a step with its mirror image.
+
+- Domain: fixed ranks. The small equations are solved with one step of the classical Runge-Kutta method.
+- Meaning: exact for a given `X(t)` with these ranks. The error is at most a constant times `h` plus the part of `F` that the ranks cannot follow, whatever the singular values. The order two is seen if the ranks can follow `F`, or if the smallest singular value is not small against the change in one step; otherwise the error of the steps falls back to the product of `h` and that part.
+- Code: `numerics.tensor.evolve_projected`.
+- Source: [REF-LUBICH-OSELEDETS-VANDEREYCKEN-2015], [REF-KIERI-LUBICH-WALACH-2016]. Observed orders in `docs/research/tensor-mathematics/README.md`.
+
+### EQ-TEN-DYN-004 — Truncation with fixed values of linear functions
+
+`Y = T(X)`; `Y_c = Y + sum_j a_j m_j` with the solution `a` of `sum_j <m_i, m_j> a_j = c_i - <m_i, Y>`.
+
+- Domain: functionals that do not depend on each other.
+- Meaning: the smallest change of `Y` that gives `<m_i, Y_c> = c_i`. For `c_i = <m_i, X>` it is `(1 - P)` applied to the error of the truncation, with the projection `P` onto the functionals, so that the error becomes smaller. The ranks grow by those of the functionals.
+- Code: `numerics.tensor.conserving_truncation`.
+- Source: a decision of ADR-0631.
+
+### EQ-TEN-DIFF-001 — From the entries of a table to the cores
+
+`dT = sum_k G_1 ... dG_k ... G_d` is the train with the cores `[[G_k, 0], [dG_k, G_k]]`. For a function with the derivatives `Y` with respect to the entries of `T`: `df/dG_k[i] = L_(k-1)' Y[.., i, ..] R_k'`, the contraction of `Y` with all cores but `G_k`. A contraction with vectors uses sums and products only and works for any kind of number. In a function train the vectors are the Lagrange polynomials in the form of products.
+
+- Domain: any train.
+- Meaning: `<Y, dT> = sum_k <df/dG_k, dG_k>`. The derivatives with respect to the cores depend on the form of the train.
+- Code: `numerics.tensor.core_direction`, `numerics.tensor.core_gradients`, `numerics.tensor.contract_numbers`, `numerics.tensor.FunctionTrain.generic`.
+- Source: the product rule. Checked against dense derivatives.
+
+### EQ-TEN-DIFF-002 — Derivatives of a quantity of a solution
+
+For `A x = b`, `J = <c, x>` and `A' y = c`: `dJ = <y, db - dA x>`. For approximations with the residuals `r = b - A x`, `s = c - A' y` and singular values of at least `m`: `J - (<c, x> + <y, r>) = <s, A^(-1) r>`, at most `|s| |r| / m`. The error of the derivative is at most `(|s|/m) |db - dA x| + |dA' y| |r|/m + |dA| |s| |r| / m^2`.
+
+- Domain: a regular matrix.
+- Meaning: one adjoint solution gives all derivatives of `J`. The correction `<y, r>` removes the part of the error of `J` that is linear in `r`.
+- Code: `numerics.tensor.adjoint_solution`, `numerics.tensor.AdjointSolution`, `numerics.tensor.Perturbation`.
+- Source: [REF-PIERCE-GILES-2000] for the correction; the bounds follow from the two equations. Checked against dense solutions.
+
+### EQ-TEN-DIFF-003 — Derivatives of a whole solution
+
+`A dx_j = db_j - dA_j x` for the parameters `j = 1, ..., p` is one system `(1 x A) dX = sum_j e_j x (db_j - dA_j x)` for a table with one more index.
+
+- Domain: a regular matrix.
+- Meaning: the Jacobian as a train.
+- Code: `numerics.tensor.solution_jacobian`.
+- Source: the derivative of `A x = b`. Checked against dense solutions.
+
+### EQ-TEN-DIFF-004 — The derivative of the best approximation of a matrix
+
+For `X = sum_i s_i u_i v_i'` and the approximation `X_r` with the leading `r` terms: `dX_r = U_1 U_1' E + U_2 K S_1 V_1' + U_1 K' S_2 V_2'` in the direction `E`, with `K_ji = (s_i u_j'E v_i + s_j u_i'E v_j) / (s_i^2 - s_j^2)` for `i <= r < j`.
+
+- Domain: `s_r > s_(r+1)`.
+- Meaning: at `s_r = s_(r+1)` the best approximation is not unique and has no derivative. The derivative is at most `s_r / (s_r - s_(r+1))` times as long as `E`. If nothing is dropped it is the projection of EQ-TEN-MAN-003.
+- Code: `numerics.tensor.truncation_derivative`, `numerics.tensor.TruncationDerivative`.
+- Source: first-order perturbation of the projector on singular vectors; derivation in `docs/research/tensor-mathematics/derivations.md`, section 15. Checked against differences with extrapolation.
