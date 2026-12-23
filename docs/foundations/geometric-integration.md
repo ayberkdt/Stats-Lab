@@ -231,6 +231,44 @@ The determinant is not zero, so for the planar Earth-Moon problem the point is
 stable. It vanishes at the mass ratio 0.0109136677, where the quartic terms alone
 decide nothing.
 
+## 7. The motion of a cloud of states
+
+An uncertain initial state is a cloud, and its motion bends the cloud. `symplectic_map`
+runs the integrator on polynomials instead of numbers and returns the final state as a
+function of the initial one:
+
+```python
+from uncertis.dynamics.geometric import symplectic_defect, symplectic_map
+from uncertis.numerics import flow_expansion, gaussian_moments_of_map
+
+steps = {"step": period / 100, "order": 3}
+kept = symplectic_map(kepler, q0, p0, count=300, **steps)
+usual = flow_expansion(lambda t, z: kepler.field(z), [*q0, *p0], steps=300, **steps)
+print(symplectic_defect(kept) < 1e-12, f"{symplectic_defect(usual.map):.0e}")
+
+variance = 0.001**2
+cloud = [[variance if i == j else 0.0 for j in range(4)] for i in range(4)]
+moments = gaussian_moments_of_map(kept, cloud)
+for degree in (1, 2, 3):
+    spread = moments.covariance_by_order[degree]
+    print(degree, [round(math.sqrt(spread[i][i]), 4) for i in (0, 1)])
+```
+
+```text
+True 3e-06
+1 [0.001, 0.1891]
+2 [0.0278, 0.1891]
+3 [0.0278, 0.1839]
+```
+
+The flow of a mechanical system preserves the symplectic form. The polynomials of the
+Runge-Kutta method lose it slowly, those of `symplectic_map` keep it to rounding. The
+second part shows why a polynomial is needed at all. After three revolutions the cloud
+is stretched along the orbit and bent with it. The linear map does not see the bending.
+It gives a radial spread of 0.001, where a sample of 100,000 orbits from
+`integrate_ensemble` has 0.0265. The cubic map gives 0.0278, and along the orbit the same
+0.1839 as the sample.
+
 ## Common pitfalls
 
 - **A bounded energy error read as an accurate orbit.** The energy says nothing

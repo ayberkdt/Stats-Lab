@@ -36,6 +36,10 @@ what its error does.
    polynomials of any degree. A resonance raises an error that names the integers;
    resonant terms are not kept, because the result would no longer be a function
    of the actions.
+6. The same steps run on truncated series. `symplectic_map` returns the motion of a
+   neighbourhood as a `TaylorMap`, which the existing functions for moments and
+   compositions accept. `symplectic_defect` measures any Taylor map, so that the loss
+   of structure of a general integrator is a number.
 
 ## Consequences
 

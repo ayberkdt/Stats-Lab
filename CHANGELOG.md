@@ -29,8 +29,8 @@ NumPy is optional for many paths at once.
   and periodic orbits with folds, Hopf points, period doublings and branch points, invariant
   manifolds, transport barriers. `engineering.aerospace.ThreeBodyProblem`: Lagrange points,
   Lyapunov and halo families, tubes (ADR-0620).
-- `dynamics.geometric`: symplectic, variational and Lie group integrators, the modified
-  Hamiltonian, Birkhoff normal forms (ADR-0621).
+- `dynamics.geometric`: symplectic, variational and Lie group integrators, Taylor maps that
+  keep the symplectic form, the modified Hamiltonian, Birkhoff normal forms (ADR-0621).
 - `dynamics.control`: Riccati equations, collocation, Pontryagin's conditions, differential
   dynamic programming, the equation of Hamilton, Jacobi and Bellman, covariance steering with
   chance constraints (ADR-0622).

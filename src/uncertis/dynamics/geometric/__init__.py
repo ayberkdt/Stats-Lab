@@ -15,6 +15,8 @@ Main entry points:
         forces.
     ``RigidBody``, ``integrate_on_group``, ``magnus_propagator``: rotations,
         matrix groups and linear equations.
+    ``symplectic_map``, ``symplectic_defect``: the motion of a cloud of states as a
+        polynomial that keeps the symplectic form.
     ``modified_hamiltonian``: backward error analysis.
     ``birkhoff_normal_form``: nonlinear frequencies and approximate integrals.
 
@@ -30,8 +32,8 @@ Common pitfalls:
 Guide: docs/foundations/geometric-integration.md
 
 References:
-    [EQ-GEO-SYM-001], [EQ-GEO-VAR-001], [EQ-GEO-LIE-001], [EQ-GEO-BEA-001],
-    [EQ-GEO-NF-001], [REF-HAIRER-LUBICH-WANNER-2006].
+    [EQ-GEO-SYM-001], [EQ-GEO-SYM-003], [EQ-GEO-VAR-001], [EQ-GEO-LIE-001],
+    [EQ-GEO-BEA-001], [EQ-GEO-NF-001], [REF-HAIRER-LUBICH-WANNER-2006].
 
 """
 
@@ -55,6 +57,7 @@ from uncertis.dynamics.geometric.normal_form import (
     BirkhoffNormalForm,
     birkhoff_normal_form,
 )
+from uncertis.dynamics.geometric.taylor_map import symplectic_defect, symplectic_map
 from uncertis.dynamics.geometric.variational import (
     VariationalIntegrator,
     VariationalTrajectory,
@@ -77,4 +80,6 @@ __all__ = [
     "modified_hamiltonian",
     "rotation_exponential",
     "rotation_logarithm",
+    "symplectic_defect",
+    "symplectic_map",
 ]

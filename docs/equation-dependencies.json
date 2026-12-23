@@ -5090,6 +5090,17 @@
         "relation": "registry_reference"
       }
     ],
+    "EQ-GEO-SYM-003": [
+      {
+        "certain": true,
+        "equation": "EQ-GEO-SYM-001",
+        "register": [
+          "Domain",
+          "formula"
+        ],
+        "relation": "registry_reference"
+      }
+    ],
     "EQ-GLM-AIC-001": [
       {
         "certain": true,

@@ -18,8 +18,17 @@ from uncertis.dynamics.geometric import (
     modified_hamiltonian,
     rotation_exponential,
     rotation_logarithm,
+    symplectic_defect,
+    symplectic_map,
 )
-from uncertis.numerics import TaylorFlow, admath
+from uncertis.numerics import (
+    TaylorFlow,
+    TaylorMap,
+    admath,
+    flow_expansion,
+    gaussian_moments_of_map,
+    taylor_expand,
+)
 
 IDENTITY = ((1.0, 0.0, 0.0), (0.0, 1.0, 0.0), (0.0, 0.0, 1.0))
 ECCENTRICITY = 0.3
@@ -528,6 +537,73 @@ class BackwardErrorTests(unittest.TestCase):
         )
         self.assertLess(abs(run.coordinates[-1][0] - exact.final[0]), 2e-9)
         self.assertGreater(abs(run.coordinates[-1][0] - own.final[0]), 1e-4)
+
+
+class TaylorMapTests(unittest.TestCase):
+    """Polynomials of the motion that keep the symplectic form."""
+
+    def test_the_structure_holds_to_rounding(self) -> None:
+        """Three revolutions; a Runge-Kutta map of the same step loses it."""
+        system = kepler()
+        step = 2 * math.pi / 100
+        for method in ("verlet", "suzuki4", "yoshida6"):
+            kept = symplectic_map(
+                system, Q0, P0, step=step, count=300, order=3, method=method
+            )
+            self.assertLess(symplectic_defect(kept), 1e-12, method)
+        usual = flow_expansion(
+            lambda t, z: system.field(z), [*Q0, *P0], order=3, step=step, steps=300
+        )
+        self.assertGreater(symplectic_defect(usual.map), 1e-7)
+
+    def test_the_map_moves_displaced_states(self) -> None:
+        """The error falls with the power ``order + 1`` of the displacement."""
+        system = kepler()
+        step, count = 2 * math.pi / 60, 50
+        direction = (0.6, -0.4, 0.3, 0.6)
+        for order in (1, 2, 3):
+            found = symplectic_map(system, Q0, P0, step=step, count=count, order=order)
+
+            def error(cuts: int, found: TaylorMap = found) -> float:
+                state = [
+                    a + d / cuts for a, d in zip((*Q0, *P0), direction, strict=True)
+                ]
+                run = integrate_symplectic(
+                    system, state[:2], state[2:], step=step, count=count, every=count
+                )
+                exact = (*run.coordinates[-1], *run.momenta[-1])
+                return math.dist(found.evaluate(state), exact)
+
+            self.assertAlmostEqual(order_of(error, 400), order + 1, delta=0.1)
+
+    def test_a_cloud_keeps_its_volume(self) -> None:
+        """The covariance of a linear oscillator turns and does not shrink."""
+        system = HamiltonianSystem(lambda q, p: p[0] ** 2 / 2 + 2 * q[0] ** 2, 1)
+        moved = symplectic_map(system, [1.0], [0.0], step=0.1, count=4_000, order=2)
+        self.assertLess(symplectic_defect(moved), 1e-11)
+        cloud = [[4e-4, 1e-4], [1e-4, 9e-4]]
+        spread = gaussian_moments_of_map(moved, cloud).covariance
+        area = spread[0][0] * spread[1][1] - spread[0][1] * spread[1][0]
+        self.assertAlmostEqual(area / (36e-8 - 1e-8), 1.0, delta=1e-10)
+
+    def test_the_defect_of_a_map_with_a_known_error(self) -> None:
+        """A scaling by two changes the form by three parts of five."""
+        scaled = taylor_expand(lambda z: (2 * z[0], 2 * z[1]), [0.0, 0.0], order=2)
+        # The bracket is 4, the term that is subtracted 1.
+        self.assertAlmostEqual(symplectic_defect(scaled), 3 / 5, delta=1e-15)
+        bent = taylor_expand(lambda z: (z[0], z[1] + z[0] ** 2), [0.5, 1.0], order=3)
+        self.assertLess(symplectic_defect(bent), 1e-15)
+
+    def test_wrong_input_is_refused(self) -> None:
+        """Hamiltonians that do not separate, and maps of another shape."""
+        coupled = HamiltonianSystem(lambda q, p: p[0] ** 2 * (1 + q[0] ** 2), 1)
+        with self.assertRaises(ValueError):
+            symplectic_map(coupled, [1.0], [0.0], step=0.1, count=2)
+        with self.assertRaises(ValueError):
+            symplectic_map(kepler(), Q0, P0[:1], step=0.1, count=2)
+        odd = taylor_expand(lambda z: (z[0], z[1], z[2]), [0.0, 0.0, 0.0], order=1)
+        with self.assertRaises(ValueError):
+            symplectic_defect(odd)
 
 
 class NormalFormTests(unittest.TestCase):

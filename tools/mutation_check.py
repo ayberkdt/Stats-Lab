@@ -14187,6 +14187,15 @@ DEFAULT_MUTANTS: tuple[Mutant, ...] = (
         origin="negative control of ADR-0624",
         meaning="the total index leaves out the interactions",
     ),
+    Mutant(
+        name="geometric_map_last_kick_lost",
+        path="uncertis/dynamics/geometric/taylor_map.py",
+        old="        p = moved(p, -step * kicks[-1], force)\n",
+        new="        p = moved(p, 0.0 * kicks[-1], force)\n",
+        tests=("test_geometric_integration.TaylorMapTests",),
+        origin="negative control of ADR-0621",
+        meaning="every step of a symplectic map lacks its last half kick",
+    ),
 )
 
 

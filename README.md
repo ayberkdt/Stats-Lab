@@ -141,7 +141,7 @@ a new public function needs a docstring, an equation record, and a citation.
 | Check | Scale | Enforced by |
 |---|---|---|
 | Tests | 21,300+ test cases, run in CI on Python 3.11 to 3.13 with lint and strict type checks | [`tests/`](https://github.com/ayberkdt/Stats-Lab/tree/main/tests), [CI workflow](https://github.com/ayberkdt/Stats-Lab/blob/main/.github/workflows/ci.yml) |
-| Equations | 3,605 entries in the [equation registry](https://github.com/ayberkdt/Stats-Lab/blob/main/docs/equation-registry.md), each with symbols, assumptions, and a code location | every docstring cites an `EQ-` or `REF-` key that must exist |
+| Equations | 3,606 entries in the [equation registry](https://github.com/ayberkdt/Stats-Lab/blob/main/docs/equation-registry.md), each with symbols, assumptions, and a code location | every docstring cites an `EQ-` or `REF-` key that must exist |
 | Sources | 1,350+ primary sources in the [bibliography](https://github.com/ayberkdt/Stats-Lab/blob/main/docs/references.md), each cited at least once | no unused or unknown reference key |
 | Method contracts | 3,955 [YKN contracts](https://github.com/ayberkdt/Stats-Lab/blob/main/science/ykn/README.md#method-contracts) stating what a method computes, the input checks it makes and the test assertions that support each claim; 7 reviewed by hand, 3,948 drafted and reviewed by models | [`tests/test_ykn_contracts.py`](https://github.com/ayberkdt/Stats-Lab/blob/main/tests/test_ykn_contracts.py) keeps every quoted source and test line in step with the code |
 | Decisions | 500+ decision records in [`docs/adr/`](https://github.com/ayberkdt/Stats-Lab/tree/main/docs/adr), each with its verification evidence | [contribution contract](https://github.com/ayberkdt/Stats-Lab/blob/main/CONTRIBUTING.md) |
@@ -235,7 +235,7 @@ round(lowest.lower_bound, 5), len(lowest.minimizers)       # (-1.03163, 2), prov
 | How accurate is this result, with a proof? | `numerics.verified`: intervals, affine forms and Taylor models; linear systems, zeros, eigenvalues and integrals with proved bounds; flows of differential equations and existence proofs for periodic orbits ([guide](https://github.com/ayberkdt/Stats-Lab/blob/main/docs/foundations/verified-numerics.md)) |
 | Is this the global minimum, and is this equilibrium safe? | `numerics.optimize`: conic programs; `numerics.optimize.polynomial`: sums of squares with certificates in rational arithmetic; `dynamics`: `find_lyapunov_function`, `region_of_attraction` ([guide](https://github.com/ayberkdt/Stats-Lab/blob/main/docs/foundations/certified-optimization.md)) |
 | What does the system do in the long run? | `dynamics`: Lyapunov spectra, continuation of equilibria and periodic orbits with their bifurcations, invariant manifolds, transport barriers; `engineering.aerospace.ThreeBodyProblem`: Lagrange points, halo orbits and tubes ([guide](https://github.com/ayberkdt/Stats-Lab/blob/main/docs/foundations/nonlinear-dynamics.md)) |
-| Can I integrate for a million periods, or keep a constraint? | `dynamics.geometric`: symplectic methods up to order eight, variational and Lie group integrators, the modified Hamiltonian, Birkhoff normal forms ([guide](https://github.com/ayberkdt/Stats-Lab/blob/main/docs/foundations/geometric-integration.md)) |
+| Can I integrate for a million periods, or keep a constraint? | `dynamics.geometric`: symplectic methods up to order eight, Taylor maps that keep the symplectic form, variational and Lie group integrators, the modified Hamiltonian, Birkhoff normal forms ([guide](https://github.com/ayberkdt/Stats-Lab/blob/main/docs/foundations/geometric-integration.md)) |
 | What is the best control, and what if the state is uncertain? | `dynamics.control`: collocation, Pontryagin, differential dynamic programming, HJB, Riccati equations, covariance steering with chance constraints ([guide](https://github.com/ayberkdt/Stats-Lab/blob/main/docs/foundations/optimal-control.md)) |
 | When does noise push it over the edge? | `dynamics.stochastic`: systems of SDEs with schemes of higher order, exit times, committors and transition rates without simulation, stability of systems with noisy parameters ([guide](https://github.com/ayberkdt/Stats-Lab/blob/main/docs/foundations/stochastic-dynamics.md)) |
 | Twenty inputs, and all of them matter a little | `uq.surrogates.fit_tensor_train` and `numerics.tensor`: exact Sobol indices of any group from about a thousand runs ([guide](https://github.com/ayberkdt/Stats-Lab/blob/main/docs/foundations/tensor-trains.md)) |
@@ -611,7 +611,7 @@ imports only from its own layer or a lower one, and the architecture test
 rejects every upward import and import cycle. The diagram is generated from
 that test's layer map by
 [`tools/build_readme_figures.py`](https://github.com/ayberkdt/Stats-Lab/blob/main/tools/build_readme_figures.py).
-46 package areas and 7,340 public names, all documented in the
+46 package areas and 7,342 public names, all documented in the
 [API reference](https://github.com/ayberkdt/Stats-Lab/blob/main/docs/api-reference.md).
 Blocks are coloured by domain; the dynamics and orchestration packages share
 the hue of the foundations.

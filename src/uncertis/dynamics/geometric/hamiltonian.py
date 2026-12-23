@@ -300,6 +300,49 @@ class _Sum:
 
 
 @_equation("EQ-GEO-SYM-001")
+def splitting_weights(
+    system: HamiltonianSystem,
+    coordinates: Sequence[float],
+    momenta: Sequence[float],
+    step: float,
+    method: str,
+) -> tuple[float, ...]:
+    """Check the problem and return the weights of a composition.
+
+    Raises:
+        ValueError: If the Hamiltonian does not separate, or an argument is out of
+            range.
+
+    References:
+        [EQ-GEO-SYM-001]. The weights are looked up.
+
+    """
+    if not system.separable:
+        raise ValueError(
+            "the Hamiltonian is not of the form T(p) + V(q); use integrate_gauss"
+        )
+    if method not in SYMPLECTIC_METHODS:
+        raise ValueError(f"method must be one of {sorted(SYMPLECTIC_METHODS)}")
+    if step == 0.0 or not math.isfinite(step):
+        raise ValueError("step must be finite and not zero")
+    if len(coordinates) != system.degrees or len(momenta) != system.degrees:
+        raise ValueError("coordinates and momenta have the wrong length")
+    return SYMPLECTIC_METHODS[method][1]
+
+
+@_equation("EQ-GEO-SYM-001")
+def joined_kicks(weights: Sequence[float]) -> list[float]:
+    """Return the weights of the kicks with neighbouring half kicks joined.
+
+    References:
+        [EQ-GEO-SYM-001]. Sums of neighbouring weights are formed.
+
+    """
+    inner = [0.5 * (a + b) for a, b in zip(weights, weights[1:], strict=False)]
+    return [0.5 * weights[0], *inner, 0.5 * weights[-1]]
+
+
+@_equation("EQ-GEO-SYM-001")
 @_source("REF-HAIRER-LUBICH-WANNER-2006", where="Section V.3", relation="background")
 @_source("REF-YOSHIDA-1990", where=None, relation="background")
 def integrate_symplectic(
@@ -339,25 +382,11 @@ def integrate_symplectic(
         [REF-YOSHIDA-1990].
 
     """
-    if not system.separable:
-        raise ValueError(
-            "the Hamiltonian is not of the form T(p) + V(q); use integrate_gauss"
-        )
-    if method not in SYMPLECTIC_METHODS:
-        raise ValueError(f"method must be one of {sorted(SYMPLECTIC_METHODS)}")
-    if step == 0.0 or not math.isfinite(step):
-        raise ValueError("step must be finite and not zero")
-    d = system.degrees
-    if len(coordinates) != d or len(momenta) != d:
-        raise ValueError("coordinates and momenta have the wrong length")
-    weights = SYMPLECTIC_METHODS[method][1]
+    weights = splitting_weights(system, coordinates, momenta, step, method)
+    kicks = joined_kicks(weights)
     velocity, slope = system.part(True), system.part(False)
     q, p = _Sum(coordinates), _Sum(momenta)
-    blank = [0.0] * d
-    # Neighbouring half kicks of a composition are joined.
-    kicks = [0.5 * weights[0]]
-    kicks += [0.5 * (a + b) for a, b in zip(weights, weights[1:], strict=False)]
-    kicks.append(0.5 * weights[-1])
+    blank = [0.0] * system.degrees
     gap = integer_at_least(every, "every")
     records = [(0.0, tuple(q.value), tuple(p.value))]
     force = [float(v) for v in slope.evaluate([*q.value, *blank])]

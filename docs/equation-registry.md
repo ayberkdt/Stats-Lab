@@ -44813,6 +44813,15 @@ exact laws or closed forms.
 - Code: `dynamics.geometric.integrate_gauss`.
 - Source: [REF-HAIRER-LUBICH-WANNER-2006].
 
+### EQ-GEO-SYM-003 — Symplectic Taylor maps
+
+`M(z)` is the polynomial of the degree `p` that the steps of [EQ-GEO-SYM-001] give when the initial state is the truncated series `(q_0, p_0) + z`. With `J = [[0, I], [-I, 0]]` it satisfies `M'(z)' J M'(z) = J` for all terms up to the degree `p - 1`. The defect of any map is the largest coefficient of `M'(z)' J M'(z) - J` of one degree, divided by the largest sum of the absolute values of the products in a coefficient of this degree, and the maximum over the degrees.
+
+- Domain: as in [EQ-GEO-SYM-001]; a point in the centre at which the Hamiltonian is smooth.
+- Meaning: truncation at a total degree is compatible with sums, products and compositions, so `M` is the expansion of the symplectic map that the integrator computes. A polynomial of the degree `p` determines its derivative up to the degree `p - 1`. At a finite distance from the centre the omitted terms break the identity.
+- Code: `dynamics.geometric.symplectic_map`, `dynamics.geometric.symplectic_defect`.
+- Source: [REF-BERZ-1999], [REF-HAIRER-LUBICH-WANNER-2006].
+
 ### EQ-GEO-VAR-001 — Discrete Euler-Lagrange equations
 
 With `L_d(q_0, q_1) = h L((q_0 + q_1)/2, (q_1 - q_0)/h)` or the mean of `h L` at both ends, stationarity of `sum_k L_d(q_k, q_(k+1))` gives `D_2 L_d(q_(k-1), q_k) + D_1 L_d(q_k, q_(k+1)) = 0`. With `p_k = -D_1 L_d(q_k, q_(k+1))`, `p_(k+1) = D_2 L_d(q_k, q_(k+1))` this is a map `(q_k, p_k) -> (q_(k+1), p_(k+1))`.
