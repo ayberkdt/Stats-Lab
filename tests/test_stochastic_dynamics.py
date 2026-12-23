@@ -6,6 +6,7 @@ import itertools
 import math
 import random
 import unittest
+from fractions import Fraction
 from statistics import NormalDist
 
 import numpy as np
@@ -56,6 +57,91 @@ class DominantFactorTests(unittest.TestCase):
         ):
             for a, b in zip(found, lu_solve(matrix, right), strict=True):
                 self.assertAlmostEqual(a, b, delta=1e-12)
+
+    def test_rare_events_keep_their_digits(self) -> None:
+        """A chain that is left after a time of 1e36, against exact fractions.
+
+        In every state the chain moves back with the rate 0.9 and forward with 0.1.
+        The time to the end follows from the times between neighbours.
+        """
+        n = 38
+        forward, back = Fraction(0.1), Fraction(0.9)
+        steps = [1 / forward]
+        for _ in range(n - 1):
+            steps.append((1 + back * steps[-1]) / forward)
+        exact = [sum(steps[i:], Fraction(0)) for i in range(n)]
+        rows, sums = [], []
+        for i in range(n):
+            row = {}
+            if i:
+                row[i - 1] = -float(back)
+            if i < n - 1:
+                row[i + 1] = -float(forward)
+            rows.append(row)
+            sums.append(float(forward) if i == n - 1 else 0.0)
+        found = DominantFactor(rows, sums).solve([1.0] * n)
+        self.assertGreater(exact[0], 10**35)
+        for a, b in zip(found, exact, strict=True):
+            self.assertLess(abs(a / float(b) - 1.0), 1e-13)
+        # The same chain with a stored diagonal.
+        for i, row in enumerate(rows):
+            row[i] = sums[i] - sum(row.values())
+        try:
+            plain = DominantFactor(rows).solve([1.0] * n)
+        except ArithmeticError:
+            plain = [0.0] * n
+        self.assertGreater(abs(plain[0] / float(exact[0]) - 1.0), 0.5)
+
+    def test_every_entry_for_random_chains(self) -> None:
+        """Rates over twenty orders of magnitude, against rational elimination.
+
+        The chains are left from a few states only, also from the first one. The
+        entries of both solutions are compared one by one.
+        """
+        draw = random.Random(8)
+        for _ in range(20):
+            n = draw.randint(2, 9)
+            rows: list[dict[int, float]] = []
+            for i in range(n):
+                others = {(i + 1) % n, draw.randrange(n), draw.randrange(n)} - {i}
+                rows.append({j: -(10.0 ** draw.uniform(-10, 10)) for j in others})
+            sums = [draw.choice([0.0, 10.0 ** draw.uniform(-14, 0)]) for _ in rows]
+            sums[0] = 10.0 ** draw.uniform(-14, 0)
+            right = [draw.choice([0.0, draw.random()]) for _ in rows]
+            exact = [[Fraction(row.get(j, 0.0)) for j in range(n)] for row in rows]
+            for i, row in enumerate(exact):
+                row[i] = Fraction(sums[i]) - sum(row)
+            factor = DominantFactor(rows, sums)
+            for found, matrix in (
+                (factor.solve(right), exact),
+                (factor.solve_transposed(right), list(zip(*exact, strict=True))),
+            ):
+                # Without rounding, any order of the elimination gives the solution.
+                work = [
+                    [*row, Fraction(b)] for row, b in zip(matrix, right, strict=True)
+                ]
+                for k in range(n):
+                    work[k] = [v / work[k][k] for v in work[k]]
+                    for i in range(n):
+                        if i != k:
+                            f = work[i][k]
+                            work[i] = [
+                                u - f * v for u, v in zip(work[i], work[k], strict=True)
+                            ]
+                for x, line in zip(found, work, strict=True):
+                    self.assertAlmostEqual(x, float(line[-1]), delta=1e-14 * abs(x))
+
+    def test_rows_that_are_not_those_of_a_chain(self) -> None:
+        """A positive entry beside the diagonal, or a negative sum."""
+        for rows, sums in (
+            ([{1: 1.0}, {0: -1.0}], [1.0, 1.0]),
+            ([{1: -1.0}, {0: -1.0}], [1.0, -1.0]),
+            ([{1: -1.0}, {0: -1.0}], [1.0]),
+        ):
+            with self.assertRaises(ValueError):
+                DominantFactor(rows, sums)
+        with self.assertRaises(ArithmeticError):
+            DominantFactor([{1: -1.0}, {0: -1.0}], [0.0, 0.0])
 
     def test_singular_matrix_is_refused(self) -> None:
         """Rows that add to zero in every row have no inverse."""
@@ -276,6 +362,55 @@ class GridTests(unittest.TestCase):
     def energy(self, x: float) -> float:
         """Return the potential divided by the noise."""
         return ((x * x - 1.0) ** 2 + 0.2 * x) / self.noise
+
+    def test_wells_behind_a_very_high_barrier(self) -> None:
+        """Both wells of an even potential weigh the same at 100 times the noise.
+
+        The barrier is one hundred times the noise. The time to cross it is compared
+        with the integral formula, whose logarithms are added.
+        """
+        noise = 0.01
+        device = DiffusionProcess(
+            lambda t, x: [-4.0 * x[0] * (x[0] ** 2 - 1.0)],
+            lambda t, x: [[math.sqrt(2.0 * noise)]],
+            1,
+        )
+        cells, reach = 600, 1.6
+        grid = DiffusionGrid(device, [(-reach, reach, cells)])
+        density = grid.stationary()
+        left = math.fsum(density[: cells // 2]) * grid.volume
+        self.assertAlmostEqual(left, 0.5, delta=1e-9)
+        times = grid.mean_exit_time(lambda x: x[0] > 0.0)
+        start = min(range(cells), key=lambda i: abs(grid.centers[i][0] + 1.0))
+
+        def energy(x: float) -> float:
+            """Return the potential divided by the noise."""
+            return (x * x - 1.0) ** 2 / noise
+
+        # The weight of the well times the resistance of the barrier, which ends at
+        # the center of the first cell beyond zero.
+        fine = [-reach + 1e-4 * k for k in range(16_001)]
+        well = math.fsum(math.exp(-energy(x)) for x in fine) * 1e-4
+        hill = [x for x in fine if x >= -1.0]
+        half = math.fsum(math.exp(energy(x) - 100.0) for x in hill) * 1e-4
+        beyond = grid.volume / 2
+        exact = math.log(well * (half + beyond) / noise) + 100.0
+        self.assertAlmostEqual(math.log(times[start]), exact, delta=0.01)
+        # From the top every second path returns, and both wells exchange.
+        self.assertAlmostEqual(
+            grid.relaxation_rate() * times[start] * half / (half + beyond),
+            1.0,
+            delta=1e-3,
+        )
+
+    def test_no_exchange_at_all(self) -> None:
+        """Wells between which the rate is below the smallest double."""
+        device = DiffusionProcess(
+            lambda t, x: [-4.0 * x[0] * (x[0] ** 2 - 1.0)], lambda t, x: [[0.01]], 1
+        )
+        grid = DiffusionGrid(device, [(-1.6, 1.6, 400)])
+        with self.assertRaisesRegex(ArithmeticError, "separate"):
+            grid.stationary()
 
     def test_equilibrium_is_exact_on_any_grid(self) -> None:
         """Ratios of the density are those of Boltzmann on a coarse grid too."""

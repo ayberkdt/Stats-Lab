@@ -248,7 +248,7 @@ def solve_hjb(
     values: list[float] = []
     for _ in range(integer_at_least(max_iterations, "max_iterations")):
         used += 1
-        values = _evaluated(rows, costs, policy)
+        values = _evaluated(rows, costs, policy, [1.0 if s else rate for s in stopped])
         changed = False
         for i, (lines, prices) in enumerate(zip(rows, costs, strict=True)):
             if stopped[i]:
@@ -309,8 +309,9 @@ def _evaluated(
     rows: Sequence[Sequence[dict[int, float]]],
     costs: Sequence[Sequence[float]],
     policy: Sequence[int],
+    sums: Sequence[float],
 ) -> list[float]:
-    """Return the cost of a fixed policy.
+    """Return the cost of a fixed policy from the rows and their sums.
 
     Raises:
         ArithmeticError: If the process never stops from some state.
@@ -322,6 +323,6 @@ def _evaluated(
     chosen = [lines[k] for lines, k in zip(rows, policy, strict=True)]
     right = [prices[k] for prices, k in zip(costs, policy, strict=True)]
     try:
-        return DominantFactor(chosen).solve(right)
+        return DominantFactor(chosen, sums).solve(right)
     except ArithmeticError:
         raise ArithmeticError("the expected cost is infinite for some state") from None

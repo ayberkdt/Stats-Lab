@@ -534,7 +534,7 @@ Dependency-free dense linear algebra shared by every higher layer.
 | `DiagonalCovariance` | class | Diagonal covariance ``diag(s_1^2, ..., s_m^2)`` with factor ``diag(s)``. |
 | `DiagonalOperator` | class | Square diagonal operator ``diag(d)``. |
 | `discretize_linear_sde` | function | *experimental.* Return the transition matrix and the noise covariance over one step. |
-| `DominantFactor` | class | *experimental.* The factors of a sparse matrix without row exchanges. |
+| `DominantFactor` | class | *experimental.* The factors ``L U`` of a sparse diagonally dominant matrix. |
 | `dot` | function | Return the compensated Euclidean inner product. |
 | `eigen_nonsymmetric` | function | *experimental.* Return eigenvalues and unit eigenvectors of a real square matrix. |
 | `elimination_tree` | function | *experimental.* Return the elimination tree of ``P A P'`` (``-1`` marks a root). |

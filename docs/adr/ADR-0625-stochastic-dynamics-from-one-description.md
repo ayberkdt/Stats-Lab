@@ -29,7 +29,11 @@ interacting particles spread?
    matrix or its transpose. Central differences would be of the same order, but give
    negative densities when the drift is strong.
 5. The chain is solved by elimination without pivoting. `DominantFactor` was taken
-   out of the solver for optimal feedback and is now shared by both.
+   out of the solver for optimal feedback and is now shared by both. The row sums are
+   passed separately and no step subtracts. With a stored diagonal the first version
+   lost the equilibrium of two wells as soon as the barrier was thirty times the
+   noise, which a comparison with integrals at random parameters showed; now the
+   barrier can have several hundred times the noise.
 6. Stability under noise has two functions with different names, because the two
    notions differ and are often confused.
 7. The steepest descent of a free energy is provided in one state. In several states

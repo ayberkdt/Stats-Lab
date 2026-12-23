@@ -5,6 +5,7 @@ from __future__ import annotations
 import math
 import random
 import unittest
+from decimal import Decimal, localcontext
 
 from uncertis.dynamics.control import (
     ChanceConstraint,
@@ -74,6 +75,49 @@ def with_axes(axes, values) -> list[list[float]]:
         ]
         for i in range(n)
     ]
+
+
+def in_sixty_digits(a, b, q, start) -> list[list[float]]:
+    """Return the solution for a unit control weight, refined by Newton's method.
+
+    Every step solves ``F'X + X F = -R`` for all entries of ``X`` at once.
+    """
+    n = len(a)
+    states = range(n)
+    with localcontext(prec=60):
+        a, b, q, p = (
+            [[Decimal(v) for v in row] for row in matrix] for matrix in (a, b, q, start)
+        )
+        g = [[sum(x * y for x, y in zip(u, v, strict=True)) for v in b] for u in b]
+        for _ in range(8):
+            gp = [
+                [sum(g[i][k] * p[k][j] for k in states) for j in states] for i in states
+            ]
+            f = [[a[i][j] - gp[i][j] for j in states] for i in states]
+            rows = []
+            for i in states:
+                for j in states:
+                    row = [Decimal(0)] * (n * n + 1)
+                    for k in states:
+                        row[k * n + j] += f[k][i]
+                        row[i * n + k] += f[k][j]
+                        row[-1] -= p[i][k] * a[k][j] + a[k][i] * p[k][j]
+                        row[-1] += p[i][k] * gp[k][j]
+                    row[-1] -= q[i][j]
+                    rows.append(row)
+            for k in range(n * n):
+                best = max(range(k, n * n), key=lambda i, k=k: abs(rows[i][k]))
+                rows[k], rows[best] = rows[best], rows[k]
+                for i in range(n * n):
+                    factor = rows[i][k] / rows[k][k] if i != k else 0
+                    if factor:
+                        rows[i] = [
+                            x - factor * y
+                            for x, y in zip(rows[i], rows[k], strict=True)
+                        ]
+            for k in range(n * n):
+                p[k // n][k % n] += rows[k][-1] / rows[k][k]
+        return [[float(v) for v in row] for row in p]
 
 
 class RiccatiTests(unittest.TestCase):
@@ -167,6 +211,30 @@ class RiccatiTests(unittest.TestCase):
             error = total((1.0, found.cost), (-1.0, with_axes(axes, exact)))
             self.assertLess(largest(error), 1e-13 * max(exact))
             self.assertLess(found.residual, 1e-12)
+
+    def test_all_digits_of_badly_scaled_problems(self) -> None:
+        """Strengths of the control between 0.01 and 1e9, against sixty digits.
+
+        The terms of the equation nearly cancel. When its residual is formed from
+        rounded products, one to three digits are lost here.
+        """
+        for seed in (19, 55, 71, 83):
+            rng = random.Random(seed)
+            n = rng.randint(2, 4)
+            g = [10.0 ** rng.uniform(-2, 9) for _ in range(n)]
+            q = [10.0 ** rng.uniform(-4, 2) for _ in range(n)]
+            a = [rng.choice([-1, 1]) * 10.0 ** rng.uniform(-3, 2) for _ in range(n)]
+            axes = orthogonal(n, rng)
+            unit = [[float(i == j) for j in range(n)] for i in range(n)]
+            drift, weight = with_axes(axes, a), with_axes(axes, q)
+            weight = total((0.5, weight), (0.5, turned(weight)))
+            control = [
+                [axes[k][i] * math.sqrt(g[k]) for k in range(n)] for i in range(n)
+            ]
+            found = solve_continuous_riccati(drift, control, weight, unit).cost
+            exact = in_sixty_digits(drift, control, weight, found)
+            error = largest(total((1.0, found), (-1.0, exact)))
+            self.assertLess(error, 2e-15 * largest(exact), seed)
 
     def test_state_costs_of_lower_rank(self) -> None:
         """``C'C`` in floating point has eigenvalues just below zero."""

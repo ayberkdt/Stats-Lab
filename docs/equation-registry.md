@@ -45235,6 +45235,15 @@ the statement, and every routine is checked against closed forms.
 - Code: `numerics.linalg.DominantFactor`.
 - Source: [REF-GOLUB-VANLOAN-2013, Section 4.1]. Checked against a solver with pivoting.
 
+### EQ-LINALG-BAND-002 — Elimination for Markov chains without subtraction
+
+A matrix with `a_(ij) <= 0` beside the diagonal and the row sums `e_i >= 0` has the pivots `a_(kk) = e_k - sum_(j>k) a_(kj)`. A step with `f = a_(ik)/a_(kk) <= 0` gives `e_i <- e_i - f e_k` and `a_(ij) <- a_(ij) - f a_(kj)` for `j != i`. The diagonal entries are never used.
+
+- Domain: `e_i >= 0`, and from every row a path of nonzero entries to a row with `e_i > 0`; otherwise a pivot is zero and an error is raised.
+- Meaning: all terms of a sum have the same sign, so that every pivot and, for `b >= 0`, every entry of the solution of `A x = b` and `A'x = b` has a relative error of a few units per operation. For a generator `-L` with `e_i` the rate at which the chain is left, the mean time to a rare event keeps its digits however long it is. An elimination that stores the diagonal loses them when `e_i` is `1e-16` of it.
+- Code: `numerics.linalg.DominantFactor` with `excess`.
+- Source: [REF-GRASSMANN-TAKSAR-HEYMAN-1985]; the row sums are carried along as in later work on diagonally dominant matrices. Checked against rational arithmetic for a mean time of `1e36`.
+
 ### EQ-SDE-VEC-001 — Systems of stochastic differential equations and their two calculi
 
 `dX_i = a_i(t, X) dt + sum_j b_(ij)(t, X) dW_j`. The solution of Stratonovich with the drift `a` is the solution of Ito with the drift `a_i + 1/2 sum_(j,k) b_(kj) d b_(ij)/d x_k`.

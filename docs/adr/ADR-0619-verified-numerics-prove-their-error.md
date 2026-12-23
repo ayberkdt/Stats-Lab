@@ -98,3 +98,16 @@ arithmetic without being written again.
   Lorenz system; a planar orbit about the libration point L1 of the Earth-Moon
   problem.
 - `tests/test_ode_taylor_series.py`, `tests/test_autodiff_graph.py`.
+- `tools/verified_campaign.py` draws random problems: operands beside the ends of the
+  number range, programs, functions of one variable, vector fields with sets,
+  durations and sections, and events of random inputs. The references are exact
+  fractions, 220 bits of `mpmath`, single solutions and large samples. It was written
+  after all tests above had passed, and it found errors in the first version: a set for
+  an interval of durations left out the times before the last step, a sum beside the
+  largest double could miss the exact value, a product of an affine form below the
+  smallest double kept no error, and the quotient of a form by itself ignored that the
+  form can be zero. After the repair 200,000 pairs of operands, 50,000 programs, 2,000
+  functions, 1,600 vector fields and 300 events gave 9.27 million comparisons without a
+  violation. Problems for which no enclosure is found are refused and counted; for the
+  vector fields these are one flow in five and four of five sections.
+  `tests/test_verified_campaign.py` repeats a small part with two negative controls.

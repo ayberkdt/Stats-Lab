@@ -155,25 +155,29 @@ class DiffusionGrid:
                         self.lost[index] += _jump(fields[k], center, k, to * h / 2, h)
 
     @_equation("EQ-SDE-GRID-001")
-    def _matrix(
-        self, factor: float, shift: Sequence[float] | float, fixed: Sequence[bool]
-    ) -> list[dict[int, float]]:
-        """Return ``shift I - factor L`` with unit rows for fixed cells.
+    def _factor(
+        self, factor: float, shift: float, fixed: Sequence[bool]
+    ) -> DominantFactor:
+        """Return the factors of ``shift I - factor L`` with unit rows for fixed cells.
+
+        Raises:
+            ArithmeticError: If the matrix is singular.
 
         References:
-            [EQ-SDE-GRID-001]. Rows of the generator add to minus the loss.
+            [EQ-SDE-GRID-001]. Rows of the generator add to minus the loss. This sum
+            is given separately, because it is the rate of a rare event.
 
         """
-        rows = []
+        rows: list[dict[int, float]] = []
+        sums = []
         for i, line in enumerate(self.rates):
             if fixed[i]:
-                rows.append({i: 1.0})
-                continue
-            own = shift if isinstance(shift, float) else shift[i]
-            row = {j: -factor * v for j, v in line.items() if v}
-            row[i] = own + factor * (math.fsum(line.values()) + self.lost[i])
-            rows.append(row)
-        return rows
+                rows.append({})
+                sums.append(1.0)
+            else:
+                rows.append({j: -factor * v for j, v in line.items() if v})
+                sums.append(shift + factor * self.lost[i])
+        return DominantFactor(rows, sums)
 
     @_equation("EQ-SDE-GRID-001")
     def _marked(self, region: Region | None) -> list[bool]:
@@ -224,9 +228,36 @@ class DiffusionGrid:
         if any(self.lost):
             raise ArithmeticError("a process that is absorbed has no equilibrium")
         root = self.cells // 2
+        rows = self._ratios(root)
+        for _ in range(20):
+            # Beside a well with a weight above 1e308 its ratios overflow.
+            heavy = [i for i, v in enumerate(rows) if not math.isfinite(v)]
+            if not heavy:
+                break
+            root = heavy[len(heavy) // 2]
+            rows = self._ratios(root)
+        total = math.fsum(rows) * self.volume if all(map(math.isfinite, rows)) else 0.0
+        if not all(v >= 0.0 for v in rows) or not 0.0 < total < math.inf:
+            raise ArithmeticError("the grid falls into separate parts")
+        return tuple(v / total for v in rows)
+
+    @_equation("EQ-SDE-GRID-002")
+    def _ratios(self, root: int) -> list[float]:
+        """Return the density of the equilibrium relative to that of one cell.
+
+        Raises:
+            ArithmeticError: If some cell never reaches the chosen one, or only with
+                a rate below the smallest double.
+
+        References:
+            [EQ-SDE-GRID-002]. The balance of all other cells determines it.
+
+        """
         fixed = [i == root for i in range(self.cells)]
-        # The balance of all other cells determines the ratios to one cell.
-        factor = DominantFactor(self._matrix(1.0, 0.0, fixed))
+        try:
+            factor = self._factor(1.0, 0.0, fixed)
+        except ArithmeticError:
+            raise ArithmeticError("the grid falls into separate parts") from None
         side = [
             0.0 if i == root else self.rates[root].get(i, 0.0)
             for i in range(self.cells)
@@ -234,10 +265,7 @@ class DiffusionGrid:
         side[root] = 1.0
         rows = factor.solve_transposed(side)
         rows[root] = 1.0
-        total = math.fsum(rows) * self.volume
-        if not all(v >= 0.0 for v in rows) or not 0.0 < total < math.inf:
-            raise ArithmeticError("the grid falls into separate parts")
-        return tuple(v / total for v in rows)
+        return rows
 
     @_equation("EQ-SDE-GRID-002")
     @_source("REF-RISKEN-1996", where=None, relation="background")
@@ -326,10 +354,8 @@ class DiffusionGrid:
         count = integer_at_least(steps, "steps")
         h = positive_real(duration, "duration") / count
         free = [False] * self.cells
-        whole = DominantFactor(self._matrix(h, 1.0, free))
-        half = (
-            DominantFactor(self._matrix(0.5 * h, 1.0, free)) if second_order else None
-        )
+        whole = self._factor(h, 1.0, free)
+        half = self._factor(0.5 * h, 1.0, free) if second_order else None
         for k in range(count):
             if half is None:
                 values = (
@@ -390,7 +416,7 @@ class DiffusionGrid:
         if not any(marked) and not any(self.lost):
             raise ArithmeticError("the target contains no cell and no edge absorbs")
         try:
-            factor = DominantFactor(self._matrix(1.0, 0.0, marked))
+            factor = self._factor(1.0, 0.0, marked)
         except ArithmeticError:
             raise ArithmeticError("the process never arrives from some cell") from None
         return tuple(factor.solve([0.0 if m else 1.0 for m in marked]))
@@ -423,7 +449,7 @@ class DiffusionGrid:
         if any(a and b for a, b in zip(first, second, strict=True)):
             raise ValueError("the sets overlap")
         fixed = [a or b for a, b in zip(first, second, strict=True)]
-        factor = DominantFactor(self._matrix(1.0, 0.0, fixed))
+        factor = self._factor(1.0, 0.0, fixed)
         return tuple(factor.solve([float(b) for b in second]))
 
     @_equation("EQ-SDE-GRID-003")
@@ -476,15 +502,13 @@ class DiffusionGrid:
             for j, v in line.items():
                 if density[j] > 0.0:
                     turned[j][i] = v * density[i] / density[j]
-        rows: list[dict[int, float]] = []
-        for i, line in enumerate(turned):
-            if first[i] or second[i]:
-                rows.append({i: 1.0})
-            else:
-                row = {j: -v for j, v in line.items() if v}
-                row[i] = math.fsum(line.values())
-                rows.append(row)
-        return DominantFactor(rows).solve([float(a) for a in first])
+        fixed = [a or b for a, b in zip(first, second, strict=True)]
+        rows = [
+            {} if done else {j: -v for j, v in line.items() if v}
+            for done, line in zip(fixed, turned, strict=True)
+        ]
+        factor = DominantFactor(rows, [float(done) for done in fixed])
+        return factor.solve([float(a) for a in first])
 
     @_equation("EQ-SDE-GRID-002")
     @_source("REF-RISKEN-1996", where=None, relation="background")
@@ -504,8 +528,9 @@ class DiffusionGrid:
 
         """
         density = self.stationary()
+        free = [False] * self.cells
         small = 1e-9 * max(math.fsum(line.values()) for line in self.rates)
-        factor = DominantFactor(self._matrix(1.0, small, [False] * self.cells))
+        factor = self._factor(1.0, small, free)
         weights = [p * self.volume for p in density]
         u = [math.cos(1.0 + 0.7 * i) + i / self.cells for i in range(self.cells)]
         rate = previous = 0.0
@@ -521,10 +546,15 @@ class DiffusionGrid:
                 w * a * b for w, a, b in zip(weights, u, fresh, strict=True)
             )
             rate = 1.0 / gain - small
+            u = fresh
+            if rate < 1e-3 * small:
+                # A rare exchange between two parts is slower than the shift.
+                small = max(1e2 * rate, 1e-6 * small, 1e-290)
+                factor = self._factor(1.0, small, free)
+                continue
             if abs(rate - previous) <= tolerance * abs(rate):
                 return rate
             previous = rate
-            u = fresh
         raise ArithmeticError("the slowest rate was not found")
 
 
