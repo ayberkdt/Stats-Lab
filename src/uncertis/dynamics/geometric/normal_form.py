@@ -38,6 +38,7 @@ from uncertis.core._checks import integer_at_least, positive_real
 from uncertis.dynamics.geometric.hamiltonian import HamiltonianSystem
 from uncertis.numerics.differential_algebra import MonomialBasis, TruncatedSeries
 from uncertis.numerics.linalg.nonsymmetric import eigen_nonsymmetric
+from uncertis.numerics.verified import evaluate_enclosure
 
 __all__ = ["BirkhoffNormalForm", "birkhoff_normal_form"]
 
@@ -290,7 +291,11 @@ def birkhoff_normal_form(
     z = [float(v) for v in center]
     if len(z) != n:
         raise ValueError(f"center must have {n} components")
-    slope = system.field(z)
+    # The derivatives must vanish somewhere within the digits of the given numbers.
+    near = [(v - 1e-9 * abs(v), v + 1e-9 * abs(v)) for v in z]
+    slopes = evaluate_enclosure(system.gradient.evaluate, near)
+    if not all(0.0 in slope for slope in slopes):
+        raise ValueError("center is not an equilibrium of the system")
     basis = MonomialBasis(n, highest)
     variables = [TruncatedSeries.variable(basis, i, z[i]) for i in range(n)]
     series = system.program.evaluate(variables)[0]
@@ -310,9 +315,8 @@ def birkhoff_normal_form(
         ]
         for i in range(n)
     ]
-    size = max(abs(v) for row in hessian for v in row)
-    if max(map(abs, slope)) > 1e-9 * max(1.0, size) or size == 0.0:
-        raise ValueError("center is not an equilibrium of the system")
+    if not any(v for row in hessian for v in row):
+        raise ArithmeticError("the Hamiltonian has no quadratic part")
     matrix = [*hessian[d:], *([-v for v in row] for row in hessian[:d])]
     frequencies, columns = _elliptic_basis(matrix, d)
     # The expansion starts at degree two; the slope is zero up to rounding.
@@ -325,6 +329,16 @@ def birkhoff_normal_form(
         for k, w in enumerate(frequencies)
     }
     current = {k: v for k, v in current.items() if sum(k) > 2} | quadratic
+    # Within this radius the quadratic part is the largest one. It gives a scale on
+    # which a coefficient of any degree can be called zero.
+    radius = min(
+        (
+            (largest / abs(v)) ** (1.0 / (sum(k) - 2))
+            for k, v in current.items()
+            if sum(k) > 2 and v != 0.0
+        ),
+        default=1.0,
+    )
     for order in range(3, highest + 1):
         generator: Polynomial = {}
         for index, value in current.items():
@@ -333,7 +347,7 @@ def birkhoff_normal_form(
             away = [b - a for a, b in zip(index[:d], index[d:], strict=True)]
             divisor = math.fsum(k * w for k, w in zip(away, frequencies, strict=True))
             if abs(divisor) <= allowed * largest:
-                if abs(value) <= 1e-14 * largest:
+                if abs(value) * radius ** (order - 2) <= 1e-14 * largest:
                     continue
                 raise ArithmeticError(
                     f"the frequencies are in resonance: {tuple(away)} . w = "

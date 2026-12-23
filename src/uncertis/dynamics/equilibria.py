@@ -48,8 +48,8 @@ from uncertis.dynamics.continuation import (
 )
 from uncertis.numerics.autodiff.graph import Program, trace_program
 from uncertis.numerics.autodiff.recurrences import TaylorRecurrence
-from uncertis.numerics.linalg import eigen_nonsymmetric
-from uncertis.numerics.linalg.nonsymmetric import _complex_solve
+from uncertis.numerics.linalg import balance, eigen_nonsymmetric
+from uncertis.numerics.linalg.nonsymmetric import _complex_solve, typical_sizes
 
 __all__ = [
     "Bifurcation",
@@ -224,14 +224,24 @@ class _Family:
         """
         n = self.dimension
         x = [float(v) for v in guess]
+        first = [abs(v) for v in x]
+        previous = math.inf
         for _ in range(max_iterations):
             values, rows = self.problem([*x, parameter])
-            move = _eliminate([row[:n] for row in rows], values)
+            square = [row[:n] for row in rows]
+            move = _eliminate(square, values)
             x = [a - d for a, d in zip(x, move, strict=True)]
             if not all(map(math.isfinite, x)):
                 break
-            if max(map(abs, move)) <= tolerance * max(1.0, max(map(abs, x))):
+            if all(abs(d) <= tolerance * abs(v) for d, v in zip(move, x, strict=True)):
                 return x
+            # A state that is zero in the solution never meets the first test.
+            largest = [max(abs(v), a) for v, a in zip(x, first, strict=True)]
+            sizes = typical_sizes(largest, square)
+            change = max(abs(d) / s for d, s in zip(move, sizes, strict=True))
+            if change <= 1e-15 or 0.5 * previous <= change <= 1e-9:
+                return x
+            previous = change
         raise ContinuationError("Newton's method found no equilibrium")
 
     @_equation("EQ-DYN-EQ-001")
@@ -286,13 +296,22 @@ class _Family:
         ]
 
     @_equation("EQ-DYN-NF-001")
-    def second(self, u: Sequence[float], a: Complex, b: Complex) -> Complex:
+    def second(
+        self, u: Sequence[float], a: Complex, b: Complex, units: Sequence[float]
+    ) -> Complex:
         """Return the second derivative ``B(a, b)`` for complex vectors.
+
+        Both vectors are brought to the same length, measured in the units of the
+        states; otherwise the sum and the difference would lose the shorter one.
 
         References:
             [EQ-DYN-NF-001]. The polarization formula is evaluated.
 
         """
+        size_a, size_b = (
+            max(abs(v) / d for v, d in zip(vector, units, strict=True)) or 1.0
+            for vector in (a, b)
+        )
 
         @_equation("EQ-DYN-NF-001")
         def real(x: Sequence[float], y: Sequence[float]) -> list[float]:
@@ -306,11 +325,13 @@ class _Family:
             minus = self.along(u, [p - q for p, q in zip(x, y, strict=True)])[2]
             return [0.5 * (p - q) for p, q in zip(plus, minus, strict=True)]
 
-        ar, ai = [v.real for v in a], [v.imag for v in a]
-        br, bi = [v.real for v in b], [v.imag for v in b]
+        ar, ai = [v.real / size_a for v in a], [v.imag / size_a for v in a]
+        br, bi = [v.real / size_b for v in b], [v.imag / size_b for v in b]
         rr, ii, ri, ir = real(ar, br), real(ai, bi), real(ar, bi), real(ai, br)
+        both = size_a * size_b
         return [
-            complex(p - q, r + s) for p, q, r, s in zip(rr, ii, ri, ir, strict=True)
+            both * complex(p - q, r + s)
+            for p, q, r, s in zip(rr, ii, ri, ir, strict=True)
         ]
 
     @_equation("EQ-DYN-NF-002")
@@ -338,7 +359,7 @@ class _Family:
 
 
 @_source("REF-KUZNETSOV-2004", where=None, relation="background")
-def _product(p: Complex, v: Complex) -> complex:
+def _product(p: Sequence[complex], v: Sequence[complex]) -> complex:
     """Return ``sum conj(p_i) v_i``.
 
     References:
@@ -354,23 +375,44 @@ def _critical_pair(
 ) -> tuple[complex, Complex, Complex]:
     """Return the eigenvalue nearest to a target with right and left vectors.
 
-    The right vector has unit length and the left one the product one with it.
+    The right vector has unit length and the left one the product one with it. Both
+    are computed for the balanced matrix, in which the units of the states cancel.
 
     References:
         [EQ-DYN-NF-001]. The eigenvectors of ``A`` and ``A'`` are computed.
 
     """
-    values, vectors = eigen_nonsymmetric(rows)
+    balanced, units = balance(rows)
+    values, vectors = eigen_nonsymmetric(balanced)
     k = min(range(len(values)), key=lambda i: abs(values[i] - target))
-    transposed = [list(row) for row in zip(*rows, strict=True)]
+    transposed = [list(row) for row in zip(*balanced, strict=True)]
     others, lefts = eigen_nonsymmetric(transposed)
     want = values[k].conjugate()
     j = min(range(len(others)), key=lambda i: abs(others[i] - want))
-    q, p = list(vectors[k]), list(lefts[j])
-    scale = _product(p, q)
-    if abs(scale) < 1e-12:
+    if abs(_product(lefts[j], vectors[k])) < 1e-12:
         raise ContinuationError("the critical eigenvalue is not simple")
-    return values[k], q, [v / scale.conjugate() for v in p]
+    top = max(abs(v) * d for v, d in zip(vectors[k], units, strict=True))
+    q = [v * (d / top) for v, d in zip(vectors[k], units, strict=True)]
+    length = math.sqrt(math.fsum(abs(v) ** 2 for v in q))
+    q = [v / length for v in q]
+    p = [v * (top / d) for v, d in zip(lefts[j], units, strict=True)]
+    scale = _product(p, q).conjugate()
+    return values[k], q, [v / scale for v in p]
+
+
+@_equation("EQ-DYN-EQ-001")
+def turning(value: complex, values: Sequence[complex]) -> bool:
+    """Return whether an eigenvalue belongs to a complex pair.
+
+    A computed real eigenvalue can have an imaginary part from rounding, which is
+    small against it or against the largest eigenvalue.
+
+    References:
+        [EQ-DYN-EQ-001]. The imaginary part is compared.
+
+    """
+    size = max(map(abs, values))
+    return abs(value.imag) > max(1e-8 * abs(value), 1e-12 * size)
 
 
 @_equation("EQ-DYN-NF-001")
@@ -409,7 +451,7 @@ def _fold(family: _Family, u: Sequence[float]) -> float:
     n = family.dimension
     rows = [row[:n] for row in family.problem(u)[1]]
     _, q, p = _critical_pair(rows, 0j)
-    return 0.5 * _product(p, family.second(u, q, q)).real
+    return 0.5 * _product(p, family.second(u, q, q, balance(rows)[1])).real
 
 
 @_equation("EQ-DYN-NF-002")
@@ -458,24 +500,38 @@ def _hopf(family: _Family, u: Sequence[float]) -> tuple[float, float, Complex]:
     n = family.dimension
     rows = [row[:n] for row in family.problem(u)[1]]
     values = eigen_nonsymmetric(rows)[0]
-    pairs = [v for v in values if v.imag > 1e-8 * max(1.0, abs(v))]
+    pairs = [v for v in values if v.imag > 0.0 and turning(v, values)]
     if not pairs:
         raise ContinuationError("there is no complex pair of eigenvalues")
     target = min(pairs, key=lambda v: abs(v.real))
     value, q, p = _critical_pair(rows, target)
     omega = value.imag
     conjugate = [v.conjugate() for v in q]
-    matrix = [[complex(v) for v in row] for row in rows]
-    middle = _complex_solve(matrix, family.second(u, q, conjugate))
-    shifted = [
-        [(2j * omega if i == j else 0j) - v for j, v in enumerate(row)]
-        for i, row in enumerate(matrix)
-    ]
-    double = _complex_solve(shifted, family.second(u, q, q))
+    balanced, units = balance(rows)
+
+    @_equation("EQ-DYN-NF-002")
+    def solved(shift: complex, sign: float, right: Complex) -> Complex:
+        """Return ``(shift I + sign A)^(-1) b`` from the balanced matrix.
+
+        References:
+            [EQ-DYN-NF-002]. A linear system is solved.
+
+        """
+        matrix = [
+            [(shift if i == j else 0j) + sign * v for j, v in enumerate(row)]
+            for i, row in enumerate(balanced)
+        ]
+        scaled = [b / d for b, d in zip(right, units, strict=True)]
+        return [
+            v * d for v, d in zip(_complex_solve(matrix, scaled), units, strict=True)
+        ]
+
+    middle = solved(0j, 1.0, family.second(u, q, conjugate, units))
+    double = solved(2j * omega, -1.0, family.second(u, q, q, units))
     total = (
         _product(p, family.third(u, q))
-        - 2.0 * _product(p, family.second(u, q, middle))
-        + _product(p, family.second(u, conjugate, double))
+        - 2.0 * _product(p, family.second(u, q, middle, units))
+        + _product(p, family.second(u, conjugate, double, units))
     )
     return total.real / (2.0 * omega), omega, q
 
@@ -667,7 +723,7 @@ def _classify(
     values = where.eigenvalues
     pairs = [(a, b) for i, a in enumerate(values) for b in values[:i]]
     a, b = min(pairs, key=lambda pair: abs(pair[0] + pair[1]))
-    if abs(a.imag) <= 1e-8 * max(1.0, abs(a)):
+    if not turning(a, values):
         return Bifurcation("neutral_saddle", where)
     coefficient, frequency, q = _hopf(family, point.point)
     return Bifurcation(

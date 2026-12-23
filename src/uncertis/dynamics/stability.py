@@ -37,10 +37,11 @@ from typing import Any
 
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import source as _source
-from uncertis.numerics.linalg import solve_continuous_lyapunov
+from uncertis.numerics.linalg import balance, solve_continuous_lyapunov
 from uncertis.numerics.optimize.convex.cones import Cone
 from uncertis.numerics.optimize.convex.conic import solve_conic
 from uncertis.numerics.optimize.polynomial.algebra import Polynomial, monomials
+from uncertis.numerics.optimize.polynomial.scaling import PolynomialUnits
 from uncertis.numerics.optimize.polynomial.sums_of_squares import (
     CertificateError,
     Given,
@@ -228,8 +229,15 @@ def find_lyapunov_function(
     if degree < 2 or degree % 2:
         raise ValueError("degree must be an even number of at least two")
     n = dimension
-    rates = _polynomials(rhs, n)
-    limits = [as_polynomial(g, n) for g in region]
+    given = _polynomials(rhs, n)
+    region = [as_polynomial(g, n) for g in region]
+    # The search is made without units, the proof for the functions of the user.
+    sizes, clock = _state_sizes(given)
+    units = PolynomialUnits.of(given[0], region, constant=True, sizes=sizes)
+    rates = [units.reduced(f, s - clock) for f, s in zip(given, sizes, strict=True)]
+    limits = [
+        units.reduced(g, k) for g, k in zip(region, units.conditions, strict=True)
+    ]
     terms = monomials(n, degree, 2)
     slopes = [_rate(Polynomial(n, {a: 1}), rates) for a in terms]
     top = max(
@@ -253,11 +261,57 @@ def find_lyapunov_function(
                 for a, v in zip(terms, values, strict=True)
             },
         )
+        if any(sizes):
+            function = function.composed(
+                [
+                    Polynomial.variable(n, i) / Fraction(2) ** k
+                    for i, k in enumerate(sizes)
+                ]
+            )
         try:
-            return _proved(function, rates, limits, half)
+            return _proved(function, given, region, half)
         except CertificateError:
             continue
     raise CertificateError("no Lyapunov function of this degree was found")
+
+
+@_equation("EQ-DYN-STAB-001")
+def _state_sizes(rates: Sequence[Polynomial]) -> tuple[list[int], int]:
+    """Return the sizes of the states and of the time as exponents of two.
+
+    Balancing the linearization relates the sizes of the states. Their common factor
+    is the smallest amplitude at which a nonlinear term is as large as the linear
+    ones, and the time is the inverse of the largest rate.
+
+    References:
+        [EQ-DYN-STAB-001], [EQ-LINALG-BAL-001]. Exponents of states up to two are
+        replaced by zero, which leaves a well scaled field as it is.
+
+    """
+    n = len(rates)
+    places = [tuple(int(i == j) for j in range(n)) for i in range(n)]
+    linear = [
+        [abs(float(f.coefficients.get(k, Fraction(0)))) for k in places] for f in rates
+    ]
+    balanced, units = balance(linear)
+    rate = max(map(max, balanced))
+    if rate == 0.0:
+        return [0] * n, 0
+    logs = [math.log2(v) for v in units]
+    common = math.inf
+    for f, own in zip(rates, logs, strict=True):
+        for index, value in f.coefficients.items():
+            order = sum(index)
+            if order > 1:
+                size = math.log2(abs(value.numerator)) - math.log2(value.denominator)
+                size += sum(k * v for k, v in zip(index, logs, strict=True)) - own
+                common = min(common, (math.log2(rate) - size) / (order - 1))
+    shift = common if common < math.inf else -math.fsum(logs) / n
+    sizes = [v + shift for v in logs]
+    if all(abs(v) <= 2.0 for v in sizes):
+        sizes = [0.0] * n
+    clock = -math.log2(rate)
+    return [round(v) for v in sizes], 0 if abs(clock) <= 3.0 else round(clock)
 
 
 @_equation("EQ-DYN-STAB-001")
@@ -419,7 +473,8 @@ def region_of_attraction(
         rhs: The field ``f(x)`` with ``f(0) = 0``.
         dimension: Number of states.
         function: A positive definite polynomial; by default the quadratic form
-            that solves the Lyapunov equation of the linearization.
+            that solves the Lyapunov equation of the linearization, for states
+            measured by their typical sizes.
         order: Half of the degree of the proof; the smallest possible one by
             default. A higher order can enlarge the region.
         tolerance: Relative width of the final bracket of the level.
@@ -441,7 +496,12 @@ def region_of_attraction(
     """
     n = dimension
     rates = _polynomials(rhs, n)
-    v = _quadratic_form(rates) if function is None else as_polynomial(function, n)
+    sizes, _ = _state_sizes(rates)
+    v = (
+        _quadratic_form(rates, sizes)
+        if function is None
+        else as_polynomial(function, n)
+    )
     if min(map(sum, v.coefficients), default=0) < 2:
         raise ValueError("the function must start with quadratic terms")
     rate = _rate(v, rates)
@@ -465,7 +525,10 @@ def region_of_attraction(
 
     low, high = None, None
     best: LyapunovCertificate | None = None
-    level = Fraction(1)
+    beginning = Fraction(2) ** PolynomialUnits.of(
+        v, (), constant=False, sizes=sizes
+    ).objective
+    level = beginning
     for _ in range(60):
         found = attempt(level)
         if found is None:
@@ -477,7 +540,7 @@ def region_of_attraction(
         if low is not None and high is not None:
             if float(high - low) <= tolerance * float(low):
                 break
-        elif level > 2**40 or level < Fraction(1, 2**40):
+        elif not Fraction(1, 2**40) <= level / beginning <= 2**40:
             break
     if low is None or best is None:
         raise CertificateError("no level of the function could be proved")
@@ -489,8 +552,10 @@ def region_of_attraction(
 
 
 @_equation("EQ-DYN-STAB-002")
-def _quadratic_form(rates: Sequence[Polynomial]) -> Polynomial:
+def _quadratic_form(rates: Sequence[Polynomial], sizes: Sequence[int]) -> Polynomial:
     """Return ``x'P x`` with ``A'P + P A = -I`` for the linearization ``A``.
+
+    The equation holds for the states divided by their sizes.
 
     Raises:
         ValueError: If the linearization is not stable.
@@ -502,7 +567,11 @@ def _quadratic_form(rates: Sequence[Polynomial]) -> Polynomial:
     n = len(rates)
     units = [tuple(int(i == j) for j in range(n)) for i in range(n)]
     matrix = [
-        [float(f.coefficients.get(unit, Fraction(0))) for unit in units] for f in rates
+        [
+            float(f.coefficients.get(unit, Fraction(0)) * Fraction(2) ** (k - own))
+            for unit, k in zip(units, sizes, strict=True)
+        ]
+        for f, own in zip(rates, sizes, strict=True)
     ]
     turned = [list(row) for row in zip(*matrix, strict=True)]
     try:
@@ -517,9 +586,9 @@ def _quadratic_form(rates: Sequence[Polynomial]) -> Polynomial:
     for i in range(n):
         for j in range(n):
             key = tuple(a + b for a, b in zip(units[i], units[j], strict=True))
-            table[key] = (
-                table.get(key, Fraction(0)) + round(float(p[i][j]) / unit) * unit
-            )
+            entry = round(float(p[i][j]) / unit) * unit
+            entry *= Fraction(2) ** (-sizes[i] - sizes[j])
+            table[key] = table.get(key, Fraction(0)) + entry
     form = Polynomial(n, table)
     if any(float(p[i][i]) <= 0.0 for i in range(n)):
         raise ValueError("the linearization is not stable")

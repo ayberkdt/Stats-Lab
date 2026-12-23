@@ -11833,6 +11833,22 @@
       "title": "The P² Algorithm for Dynamic Calculation of Quantiles and Histograms Without Storing Observations",
       "year": 1985
     },
+    "REF-JAMES-LANGOU-LOWERY-2014": {
+      "authors": "Rodney James, Julien Langou, and Bradley R. Lowery",
+      "bibliographic_check": {
+        "checked_at": "2026-12-23",
+        "source": "arxiv.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 10781,
+      "identifiers": {
+        "arxiv": "1401.5766",
+        "doi": "10.48550/arXiv.1401.5766"
+      },
+      "kind": "article",
+      "title": "On matrix balancing and eigenvector computation",
+      "year": 2014
+    },
     "REF-JAMES-ROOS-1975": {
       "authors": "F. James and M. Roos",
       "bibliographic_check": {
@@ -18756,6 +18772,21 @@
       "open_access": "green",
       "title": "Nonlinear Mapping of Gaussian Statistics: Theory and Applications to Spacecraft Trajectory Design",
       "year": 2006
+    },
+    "REF-PARLETT-REINSCH-1969": {
+      "authors": "B. N. Parlett and C. Reinsch",
+      "bibliographic_check": {
+        "checked_at": "2026-12-23",
+        "source": "link.springer.com",
+        "status": "confirmed"
+      },
+      "bibliography_line": 10787,
+      "identifiers": {
+        "doi": "10.1007/BF02165404"
+      },
+      "kind": "article",
+      "title": "Balancing a matrix for calculation of eigenvalues and eigenvectors",
+      "year": 1969
     },
     "REF-PARRILO-2003": {
       "authors": "Pablo A. Parrilo",

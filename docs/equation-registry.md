@@ -30117,7 +30117,9 @@ selected coefficient: the median of the non-zero `xi^b_ji` where
 `2 x 2` block and deflation of
 `|h_(l,l-1)| <= eps (|h_(l-1,l-1)| + |h_(l,l)|)`;
 eigenvectors from `(A - (lambda + delta) I) v_(k+1) = v_k`, three steps,
-`delta = 1e-10 ||A||_F`.
+`delta = 1e-10 ||A||_F`. The matrix is balanced first ([EQ-LINALG-BAL-001]).
+Eigenvalues with `|Im lambda| <= 4 n eps ||A||_F` are real, the others are joined to
+conjugate pairs.
 
 - Domain: finite real square matrix; at most 100 sweeps per eigenvalue,
   otherwise `ValueError`.
@@ -44432,10 +44434,10 @@ With `u(t) = sum_k u_k t^k`: `(u v)_k = sum_(i=0..k) u_i v_(k-i)`, `(u / v)_k = 
 
 ### EQ-ODE-TAYLOR-001 — Taylor method with a step from the last two coefficients
 
-`y(t + h) = sum_(k=0..p) y_k h^k` with the coefficients of [EQ-AD-TAYLOR-001]. The step is `h = min_(k in {p-1, p}) (tol |y_0| / |y_k|)^(1/k)` in the maximum norm, taken separately for the states and for the tangents `V' = Df V`. The sums over the steps are compensated.
+`y(t + h) = sum_(k=0..p) y_k h^k` with the coefficients of [EQ-AD-TAYLOR-001]. The step is `h = min_(k in {p-1, p}) (tol |y_0| / |y_k|)^(1/k)` in the maximum norm, taken separately for the states and for the tangents `V' = Df V`. In addition every component satisfies `|y_(k,i)| h^k <= tol max(m_i, |y_(1,i)| h, |y_(2,i)| h^2)` with its largest value so far `m_i`. The sums over the steps are compensated.
 
 - Domain: the solution is analytic on the step. The rule keeps the last computed terms at the tolerance; it is an estimate of the truncation error, not a bound ([EQ-VER-ODE-002] is one).
-- Meaning: with `p = 20` and `tol = 1e-16` the error of a step is at the rounding level, and the polynomials are the dense output.
+- Meaning: with `p = 20` and `tol = 1e-16` the error of a step is at the rounding level for every component, also for a small one beside others in another unit, and the polynomials are the dense output.
 - Code: `numerics.ode.taylor_series.TaylorFlow`, `numerics.ode.taylor_series.TaylorSolution`.
 - Source: derived here (ADR-0619); the step rule is a variant of that of [REF-JORBA-ZOU-2005] (not consulted for this record). Checked against closed forms over a thousand periods, `mpmath.odefun` with 25 digits and a conserved quantity.
 
@@ -44513,7 +44515,7 @@ The unknowns are `lambda` and `v` with one fixed component; the equations are `(
 
 ### EQ-VER-ZERO-002 — All zeros in a box by branch and prune
 
-A box is discarded if some component of `F(X)` excludes zero. Otherwise it is contracted by the Newton operator `N(X) = c - (R F'(X))^-1 R f(c)`, solved component by component with division by intervals that contain zero; an empty intersection discards it, a contraction into the interior proves a unique zero ([EQ-VER-ZERO-001]). A box that is neither is divided until its width reaches the tolerance.
+A box is discarded if some component of `F(X)` excludes zero. Otherwise it is contracted by the Newton operator `N(X) = c - (R F'(X))^-1 R f(c)`, solved component by component with division by intervals that contain zero; an empty intersection discards it, a contraction into the interior proves a unique zero ([EQ-VER-ZERO-001]). A box that is neither is divided along its widest side, relative to the first box, until its width reaches the tolerance.
 
 - Domain: `n` equations on a bounded box.
 - Meaning: if no box is left undecided, the list of zeros is proved to be complete. Multiple zeros and singular points stay undecided.
@@ -44646,7 +44648,7 @@ problems with known answers.
 
 ### EQ-DYN-LYAP-001 — Lyapunov exponents by repeated orthogonalization
 
-With the derivative `M_k` of the flow over step `k` and an orthonormal frame `Q_(k-1)`: `M_k Q_(k-1) = Q_k R_k`, `lambda_j = (1/T) sum_k log (R_k)_jj`. For a map `M_k` is the derivative of one iteration. The time is divided into `B` blocks; with the block averages `l_b` and weights `w_b` the standard error is `sqrt(sum_b w_b (l_b - lambda)^2 / (sum_b w_b (B - 1)))`.
+With the derivative `M_k` of the flow over step `k` and an orthonormal frame `Q_(k-1)`: `M_k Q_(k-1) = Q_k R_k`, `lambda_j = (1/T) sum_k log (R_k)_jj`. For a map `M_k` is the derivative of one iteration. The time is divided into `B` blocks; with the block averages `l_b` and weights `w_b` the standard error is `sqrt(sum_b w_b (l_b - lambda)^2 / (sum_b w_b (B - 1)))`. The frame is carried through the transient first. If the largest values of the states differ by more than a factor of one hundred, lengths are taken relative to them.
 
 - Domain: a solution that exists for the whole time. The averages converge if the solution samples an ergodic measure; the standard error assumes nearly uncorrelated blocks.
 - Meaning: mean growth rates of the volumes spanned by the first tangent vectors. The sum of all exponents is the mean divergence of the field exactly, which checks a run.
@@ -44709,7 +44711,7 @@ With `A q = i w q`, `A'p = -i w p`, `|q| = 1`, `conj(p)'q = 1`: `l_1 = Re[conj(p
 
 ### EQ-DYN-ORB-001 — Newton's method for a periodic orbit
 
-The unknowns are `x_1, ..., x_S` and `T`, the equations `phi(T/S, x_k) = x_(k+1)`, `x_(S+1) = x_1`. A step is the solution of least norm of the linear system with the derivatives of the flow and `f/S` for the period, with singular values below `1e-9` of the largest taken as zero. For a family in a parameter the phase condition `f(x_a)'(x - x_a) = 0` with the last orbit `x_a` makes the system square.
+The unknowns are `x_1, ..., x_S` and `T`, the equations `phi(T/S, x_k) = x_(k+1)`, `x_(S+1) = x_1`. A step is the solution of least norm of the linear system with the derivatives of the flow and `f/S` for the period, with singular values below `1e-9` of the largest taken as zero. States are measured by their largest value on the orbit and the period by itself, which makes the length of a step independent of units ([EQ-LINALG-BAL-001] for states that are zero). For a family in a parameter the phase condition `f(x_a)'(x - x_a) = 0` with the last orbit `x_a` makes the system square.
 
 - Domain: an equation without explicit time.
 - Meaning: the free phase and, in a conservative system, the free member of the family need no artificial condition. A result with vanishing velocity is refused.
@@ -44736,7 +44738,7 @@ The multipliers are the eigenvalues of `M = d phi(T, x)/dx`; `M f(x) = f(x)`, so
 
 ### EQ-DYN-MAN-001 — Parameterization of the manifold of an equilibrium
 
-`f(P(s)) = DP(s) L s` with `P(0) = x*`, `DP(0) = V` and `A V = V L`. The terms of degree `k` satisfy `A p_k - (D p_k) L s = -[f(P_(<k))]_k`, a linear system for all monomials of the degree together, regular when no `alpha_1 lambda_1 + alpha_2 lambda_2` with `|alpha| = k` is an eigenvalue of `A`. The coordinates are scaled so that the last degree is at the tolerance for `|s| = 1`.
+`f(P(s)) = DP(s) L s` with `P(0) = x*`, `DP(0) = V` and `A V = V L`. The terms of degree `k` satisfy `A p_k - (D p_k) L s = -[f(P_(<k))]_k`, a linear system for all monomials of the degree together, regular when no `alpha_1 lambda_1 + alpha_2 lambda_2` with `|alpha| = k` is an eigenvalue of `A`. With `t_k` the size of the terms of degree `k` of a state and `t_m` the largest one in the lower half of the degrees, `q = max_(k > N/2) (t_k/t_m)^(1/(k-m))`; the coordinates are scaled so that `q^(N+1-m)` is at the tolerance for every state for `|s| = 1`.
 
 - Domain: one or two eigenvalues on the same side of the imaginary axis; a complex pair is written in real coordinates.
 - Meaning: the flow on the chart is `s(t) = exp(L t) s`. The defect of the equation is computed and says how good the chart is.
@@ -44946,6 +44948,15 @@ The entries are rounded to multiples of `2^(-k)`. The difference of both sides i
 - Code: `numerics.optimize.polynomial.NonnegativityCertificate`.
 - Source: [REF-PEYRL-PARRILO-2008].
 
+### EQ-OPT-SOS-003 — Sizes of the variables of a polynomial
+
+Let `c_i x_i^(d_i)` be the highest pure powers of `p` and `w(a) = sum_i a_i/d_i`. At the level `log k = max_(w(a) < 1) (log |c_a| - sum_i a_i log |c_i|/d_i)/(1 - w(a))` the sizes `s_i = (k/|c_i|)^(1/d_i)` make every pure power equal to `k` and no term with `w(a) < 1` larger. Over several polynomials the smallest `s_i` is taken. A certificate for `p(s y)/C` and `g(s y)/W` gives one for `p` and `g` with `Q_ab <- Q_ab C/(W s^a s^b)`.
+
+- Domain: a polynomial with a pure power in each of its variables; the others give no size.
+- Meaning: for one variable `s` is a bound of the type of Lagrange and Fujiwara for the zeros of `p`. It changes with the units like the variable, and tiny coefficients have no influence. All factors are powers of two, so that a proof stays exact.
+- Code: `numerics.optimize.polynomial.scaling.PolynomialUnits`.
+- Source: derived here (ADR-0628).
+
 ### EQ-OPT-MOM-001 — Moment relaxation of a polynomial minimum
 
 `min_x p(x)` over `{g_i >= 0, h_j = 0}` equals `min_mu int p dmu` over probability measures on the set. With the moments `y_a` of degree at most `2 r`: `min sum_a c_a y_a` subject to `y_0 = 1`, `M_r(y)` and `M_(r - d_i)(g_i y)` positive semidefinite and `int x^a h_j dmu = 0`. The matrix `M_r(y)` has the entries `y_(a + b)`.
@@ -44984,7 +44995,7 @@ For `x' = f(x)`, `f(0) = 0` with polynomials: `V = v'Q v` and `-V' = -sum_i V_(x
 
 ### EQ-DYN-STAB-002 — A proved region of attraction
 
-If [EQ-DYN-STAB-001] holds with the constraint `g = c - V`, every solution that starts in the component of `{V <= c}` around the origin stays there and tends to the origin. The largest `c` with a proof is found by bisection. By default `V = x'P x` with `A'P + P A = -I` for the linearization `A`.
+If [EQ-DYN-STAB-001] holds with the constraint `g = c - V`, every solution that starts in the component of `{V <= c}` around the origin stays there and tends to the origin. The largest `c` with a proof is found by bisection. By default `V = x'P x` with `A'P + P A = -I` for the linearization `A` in states divided by their sizes: balancing `A` relates them, and the smallest amplitude at which a nonlinear term equals the linear ones fixes the common factor.
 
 - Domain: `V` positive definite with bounded level sets.
 - Meaning: an inner estimate of the set of states from which the system returns.
@@ -45018,7 +45029,7 @@ closed forms or against a second method.
 
 ### EQ-CTL-DDP-001 — Differential dynamic programming
 
-`min sum_k l(k, x_k, u_k) + l_N(x_N)`, `x_(k+1) = F(k, x_k, u_k)`. With the gradient `V_x` and Hessian `V_xx` of the cost-to-go at stage `k + 1`: `Q_z = l_z + F_z'V_x`, `Q_zz' = l_zz' + F_z'V_xx F_z' + V_x . F_zz'` for `z` in `{x, u}`; `d = -Q_uu^(-1) Q_u`, `K = -Q_uu^(-1) Q_ux`; `V_x <- Q_x + K'Q_uu d + K'Q_u + Q_xu d`, `V_xx <- Q_xx + K'Q_uu K + K'Q_ux + Q_xu K`. The new trajectory uses `u + a d + K (x_new - x)`, `a` from a line search on the predicted change `a d'Q_u + a^2 d'Q_uu d/2`. If `Q_uu` is not positive definite `V_xx + m I` replaces `V_xx` there.
+`min sum_k l(k, x_k, u_k) + l_N(x_N)`, `x_(k+1) = F(k, x_k, u_k)`. With the gradient `V_x` and Hessian `V_xx` of the cost-to-go at stage `k + 1`: `Q_z = l_z + F_z'V_x`, `Q_zz' = l_zz' + F_z'V_xx F_z' + V_x . F_zz'` for `z` in `{x, u}`; `d = -Q_uu^(-1) Q_u`, `K = -Q_uu^(-1) Q_ux`; `V_x <- Q_x + K'Q_uu d + K'Q_u + Q_xu d`, `V_xx <- Q_xx + K'Q_uu K + K'Q_ux + Q_xu K`. The new trajectory uses `u + a d + K (x_new - x)`, `a` from a line search on the predicted change `a d'Q_u + a^2 d'Q_uu d/2`. If `Q_uu` is not positive definite `V_xx + m W` replaces `V_xx` there, `W = diag(c/s_i^2)` with the size `c` of the cost and the sizes `s_i` of the states. The iteration ends when the predicted decrease `-(d'Q_u + d'Q_uu d/2)`, summed over the stages, is below `tol^2 c`.
 
 - Domain: twice differentiable functions.
 - Meaning: Newton's method in the space of controls with the effort of one backward and one forward run. Without the term `V_x . F_zz'` it is the iterated linear-quadratic regulator.
@@ -45043,6 +45054,15 @@ closed forms or against a second method.
 - Code: `dynamics.control.OptimalControlProblem`.
 - Source: [REF-BRYSON-HO-1975].
 
+### EQ-CTL-OCP-002 — An optimal control problem without units
+
+With sizes `S`, `U`, `t_0`, `C`: `x = S y`, `u = U v`, `t = t_0 s`, cost `C j`. Then `dy/ds = (t_0/S) f`, `dj/ds = (t_0/C) L`, a constraint is divided by the sum `sum_j |dg/dz_j| z_j` over the sizes, and costates and multipliers are `p = (C/S) q`, `l = (C/w) m`. A state gets its largest value in the first guess, or the size with which it changes another state by its size within `T`; a control the size that it needs for this, at most its bound; the cost its value or its first order along the guess. All sizes are rounded to powers of two.
+
+- Domain: every problem of [EQ-CTL-OCP-001] and, with means and deviations of the regulator as sizes, [EQ-CTL-STO-001].
+- Meaning: tolerances and barriers of a solver are pure numbers. The conversion has no rounding error, so that the same problem in other units gives the same digits.
+- Code: `dynamics.control.scaling.ProblemUnits`.
+- Source: the practice is standard, see [REF-BETTS-2010] (not consulted for this record); the choice of the sizes is a decision of ADR-0628.
+
 ### EQ-CTL-COL-001 — Hermite-Simpson collocation
 
 On an interval of length `h`: `x_m = (x_0 + x_1)/2 + (h/8)(f_0 - f_1)`, `x_1 - x_0 = (h/6)(f_0 + 4 f(x_m, u_m) + f_1)`, and the same rule for the cost. The unknowns are `u_0` and `u_m`, `x_1`, `u_1` for each interval, and `T` when it is free. The multiplier of the condition is minus the costate in the middle of the interval.
@@ -45054,7 +45074,7 @@ On an interval of length `h`: `x_m = (x_0 + x_1)/2 + (h/8)(f_0 - f_1)`, `x_1 - x
 
 ### EQ-CTL-COL-002 — Error of a collocation solution and the grid
 
-`e_k = max_i int |x_i' - f_i(t, x, u)| dt / (1 + max |x_i|, |x_i'|)` over interval `k` for the interpolants, by a Gauss rule with three points on each half. An interval with `e_k` above a tenth of the tolerance is divided into `ceil((2 e_k / tol)^(1/5))` parts, at least two and at most four.
+`e_k = max_i int |x_i' - f_i(t, x, u)| dt / (1 + max |x_i|, |x_i'|)` over interval `k`, in the variables of [EQ-CTL-OCP-002], for the interpolants, by a Gauss rule with three points on each half. An interval with `e_k` above a tenth of the tolerance is divided into `ceil((2 e_k / tol)^(1/5))` parts, at least two and at most four.
 
 - Domain: a smooth solution; at a jump of the control the order is lower and the grid concentrates there.
 - Meaning: an estimate of the error between the collocation points that does not use a second solution.
@@ -45244,6 +45264,15 @@ A matrix with `a_(ij) <= 0` beside the diagonal and the row sums `e_i >= 0` has 
 - Code: `numerics.linalg.DominantFactor` with `excess`.
 - Source: [REF-GRASSMANN-TAKSAR-HEYMAN-1985]; the row sums are carried along as in later work on diagonally dominant matrices. Checked against rational arithmetic for a mean time of `1e36`.
 
+### EQ-LINALG-BAL-001 — Balancing a matrix by powers of two
+
+`B = D^(-1) A D` with `D = diag(2^(k_i))`. For the column norm `c = |A e_i|_2` and the row norm `r = |e_i'A|_2`, `k = round(log2(r/c)/2)`; the step `A e_i <- 2^k A e_i`, `e_i'A <- 2^(-k) e_i'A` is made if `2^k c + 2^(-k) r < 0.95 (c + r)`, until no index gives a step. If a state `x_i` has a known size `a_i`, the others get `d_j m` with `m` the geometric mean of `a_i/d_i`.
+
+- Domain: a finite real square matrix. A zero row or column is left as it is.
+- Meaning: the change is exact and keeps the eigenvalues; an eigenvector of `A` is `D` times one of `B`. For states with units `D` holds typical sizes of the states, so that metres beside metres per second do not hide small entries.
+- Code: `numerics.linalg.balance`, `numerics.linalg.eigen_nonsymmetric`, `numerics.linalg.nonsymmetric.typical_sizes`.
+- Source: [REF-PARLETT-REINSCH-1969]; the Euclidean norm with the diagonal and the stopping rule follow [REF-JAMES-LANGOU-LOWERY-2014] (abstracts consulted). Checked with matrices whose eigenvalues are known, scaled by factors between `2^-40` and `2^40`.
+
 ### EQ-SDE-VEC-001 — Systems of stochastic differential equations and their two calculi
 
 `dX_i = a_i(t, X) dt + sum_j b_(ij)(t, X) dW_j`. The solution of Stratonovich with the drift `a` is the solution of Ito with the drift `a_i + 1/2 sum_(j,k) b_(kj) d b_(ij)/d x_k`.
@@ -45351,7 +45380,7 @@ On a part of the interval with the series `c`: `|c_0| > sum_(k >= 1) |c_k|` excl
 
 ### EQ-APX-BVP-001 — Collocation for boundary value problems
 
-`y' = f(x, y, p)` on `[a, b]`, `g(y(a), y(b), p) = 0`. The unknowns are the values of `n` polynomials of the degree `N` at the `N + 1` extrema and `m` parameters. The equation holds at the `N` zeros of `T_N`, and `g` gives the other `n + m` equations. Values and derivatives at the zeros follow from the barycentric formula with the weights `(-1)^k`, halved at the ends. The system is solved by the method of Newton, and `N` is doubled until the last coefficients are negligible.
+`y' = f(x, y, p)` on `[a, b]`, `g(y(a), y(b), p) = 0`. The unknowns are the values of `n` polynomials of the degree `N` at the `N + 1` extrema and `m` parameters. The equation holds at the `N` zeros of `T_N`, and `g` gives the other `n + m` equations. Values and derivatives at the zeros follow from the barycentric formula with the weights `(-1)^k`, halved at the ends. The system is solved by the method of Newton with every state measured by its largest value and every equation by the size of its terms, and `N` is doubled until the last coefficients are negligible.
 
 - Domain: a smooth solution; as many conditions as states and parameters together.
 - Meaning: the error falls faster than any power of `1/N`. The reported residual is measured at points that the method does not use.

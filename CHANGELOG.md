@@ -14,7 +14,7 @@ evaluations of a model it does not own. Each records in its decision record whic
 sources were opened and which were confirmed bibliographically only, with
 the mathematics re-derived.
 
-### Added (applied mathematics, ADR-0619 to ADR-0627, experimental)
+### Added (applied mathematics, ADR-0619 to ADR-0628, experimental)
 
 A programme with one idea: a function is written once, with operators and
 `numerics.admath`, and runs in many arithmetics. Everything is standard library only;
@@ -58,6 +58,9 @@ NumPy is optional for many paths at once.
   figures where the audit toolkit is not installed and marks them in the manifest.
 - `tools/verified_campaign.py` attacks the proofs with random problems and compares them with
   independent references (ADR-0619).
+- All methods of these areas give the same result in all units, for example in metres and
+  seconds; `numerics.linalg.balance` returns the scaling of a matrix that makes this possible
+  (ADR-0628).
 
 ### Fixed (convergence that was not one, ADR-0615, behaviour change)
 

@@ -19,7 +19,8 @@ Assumptions:
 Common pitfalls:
     - The effort grows quickly with the number of variables and the order. Six
       variables of degree four are the practical limit here.
-    - Variables should have a size near one; give typical sizes by ``scale``.
+    - The sizes of the variables are taken from the coefficients
+      ([EQ-OPT-SOS-003]). If the minimum is not found, give them by ``scale``.
 
 References:
     [EQ-OPT-MOM-001], [EQ-OPT-MOM-002], [REF-LASSERRE-2001],
@@ -40,6 +41,7 @@ from uncertis.numerics.linalg import symmetric_eigen
 from uncertis.numerics.linalg.nonsymmetric import eigen_nonsymmetric
 from uncertis.numerics.optimize.convex.conic import solve_conic
 from uncertis.numerics.optimize.polynomial.algebra import Polynomial
+from uncertis.numerics.optimize.polynomial.scaling import PolynomialUnits
 from uncertis.numerics.optimize.polynomial.sums_of_squares import (
     CertificateError,
     Given,
@@ -47,7 +49,7 @@ from uncertis.numerics.optimize.polynomial.sums_of_squares import (
     NonnegativityCertificate,
     as_polynomial,
     certify_nonnegative,
-    substituted,
+    restored,
 )
 
 __all__ = ["PolynomialMinimum", "minimize_polynomial"]
@@ -121,9 +123,10 @@ def minimize_polynomial(
         order: First order of the relaxation; the smallest possible one by
             default.
         highest_order: Last order to try; two more than the first by default.
-        scale: Typical sizes of the variables; they are rounded to powers of two.
-        tolerance: Accepted difference between the bounds, relative to one plus
-            their size.
+        scale: Typical sizes of the variables; they are rounded to powers of two. By
+            default they follow from the coefficients.
+        tolerance: Accepted difference between the bounds, relative to them and to
+            the size of the terms.
 
     Returns:
         The bounds, the minimizers and the certificate of the first order whose
@@ -149,15 +152,19 @@ def minimize_polynomial(
     if first < half:
         raise ValueError(f"order must be at least {half}")
     last = first + 2 if highest_order is None else int(highest_order)
-    sizes = [Fraction(1)] * dimension
+    given = None
     if scale is not None:
         if len(scale) != dimension or min(scale) <= 0.0:
             raise ValueError("scale needs one positive number per variable")
-        sizes = [Fraction(2) ** round(math.log2(v)) for v in scale]
-    inner = [s * Polynomial.variable(dimension, i) for i, s in enumerate(sizes)]
-    scaled = p.composed(inner)
-    set_scaled = [g.composed(inner) for g in limits]
-    held_scaled = [h.composed(inner) for h in levels]
+        given = [round(math.log2(v)) for v in scale]
+    units = PolynomialUnits.of(p, [*limits, *levels], constant=False, sizes=given)
+    sizes = [Fraction(2) ** k for k in units.variables]
+    scaled = units.reduced(p, units.objective)
+    conditions = [
+        units.reduced(q, factor)
+        for q, factor in zip([*limits, *levels], units.conditions, strict=True)
+    ]
+    set_scaled, held_scaled = conditions[: len(limits)], conditions[len(limits) :]
     best: PolynomialMinimum | None = None
     for current in range(first, max(first, last) + 1):
         found = _relaxed(scaled, set_scaled, held_scaled, current, sizes, tolerance)
@@ -183,15 +190,16 @@ def minimize_polynomial(
     if best is None:
         raise CertificateError("no relaxation up to the highest order is bounded")
     certificate = best.certificate
-    if certificate is not None and any(s != 1 for s in sizes):
-        back = [Polynomial.variable(dimension, i) / s for i, s in enumerate(sizes)]
-        certificate = substituted(certificate, back, p, limits, levels)
+    size = 2.0**units.objective
+    if certificate is not None:
+        bound = certificate.bound * Fraction(size)
+        certificate = restored(certificate, units, p, bound, limits, levels)
     return PolynomialMinimum(
-        lower_bound=best.lower_bound,
-        upper_bound=best.upper_bound,
+        lower_bound=best.lower_bound * size,
+        upper_bound=best.upper_bound * size,
         minimizers=best.minimizers,
         certificate=certificate,
-        relaxation=best.relaxation,
+        relaxation=best.relaxation * size,
         order=best.order,
     )
 

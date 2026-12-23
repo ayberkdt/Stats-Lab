@@ -274,7 +274,7 @@ On a piece from `c - l` to `c + r`: `int f = sum_(k<K) a_k (r^(k+1) - (-l)^(k+1)
 
 ### EQ-VER-ZERO-002 — All zeros in a box by branch and prune
 
-A box is discarded if some component of `F(X)` excludes zero. Otherwise it is contracted by the Newton operator `N(X) = c - (R F'(X))^-1 R f(c)`, solved component by component with division by intervals that contain zero; an empty intersection discards it, a contraction into the interior proves a unique zero ([EQ-VER-ZERO-001]). A box that is neither is divided until its width reaches the tolerance.
+A box is discarded if some component of `F(X)` excludes zero. Otherwise it is contracted by the Newton operator `N(X) = c - (R F'(X))^-1 R f(c)`, solved component by component with division by intervals that contain zero; an empty intersection discards it, a contraction into the interior proves a unique zero ([EQ-VER-ZERO-001]). A box that is neither is divided along its widest side, relative to the first box, until its width reaches the tolerance.
 
 - Domain: `n` equations on a bounded box.
 - Meaning: if no box is left undecided, the list of zeros is proved to be complete. Multiple zeros and singular points stay undecided.

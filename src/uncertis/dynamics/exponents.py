@@ -46,6 +46,7 @@ from uncertis.core._checks import (
     positive_real,
 )
 from uncertis.numerics.autodiff.graph import trace_program
+from uncertis.numerics.linalg.nonsymmetric import typical_sizes
 from uncertis.numerics.ode.taylor_series import TaylorFlow
 
 __all__ = ["LyapunovSpectrum", "lyapunov_spectrum", "map_lyapunov_spectrum"]
@@ -165,11 +166,16 @@ def lyapunov_spectrum(
 ) -> LyapunovSpectrum:
     """Estimate the Lyapunov exponents of a flow along one solution.
 
+    The exponents do not depend on the units of the states, but an estimate from a
+    finite time does. If the largest values of the states differ by more than a
+    factor of one hundred, lengths are measured relative to them.
+
     Args:
         flow: The recorded system.
         initial: Initial state.
         duration: Time of the average, after the transient.
-        transient: Time that is integrated first and not used.
+        transient: Time that is integrated first and not used. The state reaches the
+            attractor in it, and the frame of the tangents its final directions.
         count: Number of exponents, the largest first; all by default.
         blocks: Number of blocks for the standard errors.
         start: Initial time.
@@ -197,33 +203,55 @@ def lyapunov_spectrum(
     time = positive_real(duration, "duration")
     settle = non_negative_real(transient, "transient")
     state = [float(v) for v in initial]
-    if settle:
-        state = list(
-            flow.integrate(
-                state, settle, start=start, parameters=parameters, dense=False
-            ).final
-        )
+    run = flow.integrate(
+        state, settle or time / pieces, start=start, parameters=parameters
+    )
+    seen = [*(tuple(c[0] for c in piece) for piece in run.coefficients), run.final]
+    units = typical_sizes(
+        [max(map(abs, values)) for values in zip(*seen, strict=True)],
+        flow.jacobian(start, state, parameters),
+    )
+    if max(units) <= 100.0 * min(units):
+        units = [1.0] * n
     vectors = [[float(i == j) for i in range(n)] for j in range(k)]
-    sums: list[list[float]] = []
-    lengths: list[float] = []
-    for b in range(pieces):
-        begin = start + settle + time * b / pieces
+
+    @_equation("EQ-DYN-LYAP-001")
+    def advance(begin: float, span: float) -> list[float]:
+        """Move the state and the frame on and return the growth of the vectors.
+
+        References:
+            [EQ-DYN-LYAP-001]. The frame is made orthonormal after every step.
+
+        """
         logs = [0.0] * k
         for step in flow.steps(
             state,
-            time / pieces,
+            span,
             start=begin,
             parameters=parameters,
-            tangents=[[v[i] for v in vectors] for i in range(n)],
+            tangents=[[v[i] * units[i] for v in vectors] for i in range(n)],
         ):
             values = step.at(step.length)
-            state = values[:n]
-            vectors = [values[n + j :: k] for j in range(k)]
+            state[:] = values[:n]
+            vectors[:] = [
+                [v / a for v, a in zip(values[n + j :: k], units, strict=True)]
+                for j in range(k)
+            ]
             growth = _orthogonalize(vectors)
             logs = [a + g for a, g in zip(logs, growth, strict=True)]
-            step.restart = [*state, *(v[i] for i in range(n) for v in vectors)]
-        sums.append(logs)
-        lengths.append(time / pieces)
+            step.restart = [
+                *state,
+                *(v[i] * unit for i, unit in enumerate(units) for v in vectors),
+            ]
+        return logs
+
+    if settle:
+        advance(start, settle)
+    sums = [
+        advance(start + settle + time * b / pieces, time / pieces)
+        for b in range(pieces)
+    ]
+    lengths = [time / pieces] * pieces
     return _summary(sums, lengths, state)
 
 

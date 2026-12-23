@@ -85,7 +85,7 @@ print(round(plan.cost, 2), plan.error < 1e-4)
 ```
 
 ```text
-True True 44
+True True 41
 58.81 True
 ```
 
@@ -154,7 +154,7 @@ print(round(end(False), 2), end(True) < 0.01)
 ```
 
 ```text
-True 22
+True 20
 3.55 True
 ```
 
@@ -237,6 +237,9 @@ together is 5 per cent.*
 - **One first guess.** Collocation and the indirect method find local minima. A
   second guess, for example with the opposite direction of the first move, is a
   cheap test.
+- **A guess that hides a size.** The problem is solved without units; the sizes come
+  from the first guess, the bounds and the equation of motion. A state that is zero in
+  the guess and acts on nothing else has no size, and one is assumed.
 - **A jump of the control.** Collocation with a smooth control cannot represent it
   exactly. The refinement puts small intervals there; the cost is usually accurate
   long before the control is.

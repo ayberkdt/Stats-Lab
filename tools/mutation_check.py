@@ -5433,11 +5433,8 @@ DEFAULT_MUTANTS: tuple[Mutant, ...] = (
     Mutant(
         name="adr0499_eigen_input_not_rescaled",
         path="uncertis/numerics/linalg/nonsymmetric.py",
-        old=(
-            "    checked = tuple(tuple(math.ldexp(v, -exponent) for v "
-            "in row) for row in given)\n"
-        ),
-        new="    checked = tuple(tuple(v for v in row) for row in given)\n",
+        old="    second = _binary_exponent([v for row in work for v in row])\n",
+        new="    second = 0\n",
         tests=("test_assurance_guard_reduced_order.EigenGeneralScaleTests",),
         origin="defect 15 of ADR-0499",
         meaning=(
@@ -13950,8 +13947,8 @@ DEFAULT_MUTANTS: tuple[Mutant, ...] = (
     Mutant(
         name="jko_transport_weight",
         path="uncertis/dynamics/stochastic/gradient_flow.py",
-        old="return energy.value(x) + moved / (2.0 * h)",
-        new="return energy.value(x) + moved / h",
+        old="return total + moved / (2.0 * h), terms",
+        new="return total + moved / h, terms",
         tests=("test_stochastic_dynamics",),
         origin="negative control of ADR-0625",
         meaning="the line search weighs the transport cost twice",
@@ -14067,8 +14064,8 @@ DEFAULT_MUTANTS: tuple[Mutant, ...] = (
     Mutant(
         name="dynamics_hopf_quadratic_factor",
         path="uncertis/dynamics/equilibria.py",
-        old="        - 2.0 * _product(p, family.second(u, q, middle))\n",
-        new="        - _product(p, family.second(u, q, middle))\n",
+        old="        - 2.0 * _product(p, family.second(u, q, middle, units))\n",
+        new="        - _product(p, family.second(u, q, middle, units))\n",
         tests=("test_dynamics_bifurcations.Equilibria",),
         origin="negative control of ADR-0620",
         meaning="the first Lyapunov coefficient has half of a quadratic term",
@@ -14222,6 +14219,78 @@ DEFAULT_MUTANTS: tuple[Mutant, ...] = (
         tests=("test_conic_programs.ConicProgramTests",),
         origin="negative control of ADR-0623",
         meaning="equalities that follow from others stay in the program",
+    ),
+    Mutant(
+        name="units_step_follows_the_largest_state",
+        path="uncertis/numerics/ode/taylor_series.py",
+        old="            if last_one * step**k <= tolerance * peak:\n",
+        new="            if last_one >= 0.0:\n",
+        tests=("test_units.FlowTests",),
+        origin="negative control of ADR-0628",
+        meaning="a small fast state is integrated with the step of a large slow one",
+    ),
+    Mutant(
+        name="units_matrix_not_balanced",
+        path="uncertis/numerics/linalg/nonsymmetric.py",
+        old="            if smaller >= _BALANCED * (column + across):\n",
+        new="            if smaller >= 0.0:\n",
+        tests=("test_units.LinearAlgebraTests",),
+        origin="negative control of ADR-0628",
+        meaning="entries of very different size stay side by side",
+    ),
+    Mutant(
+        name="units_orbit_in_raw_numbers",
+        path="uncertis/dynamics/orbits.py",
+        old="        sizes = _sizes(runs, first, monodromy)\n",
+        new="        sizes = [1.0] * n\n",
+        tests=("test_units.FlowTests",),
+        origin="negative control of ADR-0628",
+        meaning="the search for a periodic orbit uses absolute tolerances",
+    ),
+    Mutant(
+        name="units_cost_without_a_size",
+        path="uncertis/dynamics/control/scaling.py",
+        old=(
+            "            cost=nearest_power(_cost_size(problem, samples, "
+            "duration, sizes)),\n"
+        ),
+        new="            cost=1.0,\n",
+        tests=("test_units.ControlTests",),
+        origin="negative control of ADR-0628",
+        meaning="a cheap problem of optimal control has another solution",
+    ),
+    Mutant(
+        name="units_first_guess_is_optimal",
+        path="uncertis/dynamics/control/trajectory.py",
+        old="        if decrease * (1.0 + push) <= small * small * size:\n",
+        new="        if decrease * (1.0 + push) <= small * small * (1.0 + size):\n",
+        tests=("test_units.ControlTests",),
+        origin="negative control of ADR-0628",
+        meaning="a small cost ends the iteration at the first guess",
+    ),
+    Mutant(
+        name="units_small_solution_is_zero",
+        path="uncertis/numerics/approximation/boundary_value.py",
+        old=(
+            "        change = max(abs(v) / d for v, d in zip(step, after,"
+            " strict=True))\n"
+        ),
+        new=(
+            "        change = max(abs(v) / (d + 1.0) for v, d in zip(step"
+            ", after, strict=True))\n"
+        ),
+        tests=("test_units.BoundaryValueTests",),
+        origin="negative control of ADR-0628",
+        meaning="a boundary value problem with small values ends too early",
+    ),
+    Mutant(
+        name="units_polynomial_as_given",
+        path="uncertis/numerics/optimize/polynomial/scaling.py",
+        old="            near = all(abs(v) <= 2.0 for v in logs)\n",
+        new="            near = True\n",
+        tests=("test_units.OptimizationTests",),
+        origin="negative control of ADR-0628",
+        meaning="the sizes of the variables are not taken from the coefficients",
     ),
 )
 

@@ -1808,10 +1808,10 @@ is `(t_n, y_n)` for `n = 0..N`.
 
 ### EQ-ODE-TAYLOR-001 — Taylor method with a step from the last two coefficients
 
-`y(t + h) = sum_(k=0..p) y_k h^k` with the coefficients of [EQ-AD-TAYLOR-001]. The step is `h = min_(k in {p-1, p}) (tol |y_0| / |y_k|)^(1/k)` in the maximum norm, taken separately for the states and for the tangents `V' = Df V`. The sums over the steps are compensated.
+`y(t + h) = sum_(k=0..p) y_k h^k` with the coefficients of [EQ-AD-TAYLOR-001]. The step is `h = min_(k in {p-1, p}) (tol |y_0| / |y_k|)^(1/k)` in the maximum norm, taken separately for the states and for the tangents `V' = Df V`. In addition every component satisfies `|y_(k,i)| h^k <= tol max(m_i, |y_(1,i)| h, |y_(2,i)| h^2)` with its largest value so far `m_i`. The sums over the steps are compensated.
 
 - Domain: the solution is analytic on the step. The rule keeps the last computed terms at the tolerance; it is an estimate of the truncation error, not a bound ([EQ-VER-ODE-002] is one).
-- Meaning: with `p = 20` and `tol = 1e-16` the error of a step is at the rounding level, and the polynomials are the dense output.
+- Meaning: with `p = 20` and `tol = 1e-16` the error of a step is at the rounding level for every component, also for a small one beside others in another unit, and the polynomials are the dense output.
 - Code: `numerics.ode.taylor_series.TaylorFlow`, `numerics.ode.taylor_series.TaylorSolution`.
 - Source: derived here (ADR-0619); the step rule is a variant of that of [REF-JORBA-ZOU-2005] (not consulted for this record). Checked against closed forms over a thousand periods, `mpmath.odefun` with 25 digits and a conserved quantity.
   - [REF-JORBA-ZOU-2005](../references.md#ref-jorba-zou-2005): Àngel Jorba and Maorong Zou. "A Software Package for the Numerical Integration of ODEs by Means of High-Order Taylor Methods." *Experimental Mathematics* 14(1), 99-117, 2005. DOI: [10.1080/10586458.2005.10128904](https://doi.org/10.1080/10586458.2005.10128904).

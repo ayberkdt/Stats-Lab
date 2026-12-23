@@ -2063,6 +2063,16 @@
         "relation": "uses_result"
       }
     ],
+    "EQ-CTL-COL-002": [
+      {
+        "certain": true,
+        "equation": "EQ-CTL-OCP-002",
+        "register": [
+          "formula"
+        ],
+        "relation": "registry_reference"
+      }
+    ],
     "EQ-CTL-HJB-001": [
       {
         "certain": true,
@@ -2121,6 +2131,24 @@
           "Meaning"
         ],
         "relation": "registry_mention"
+      }
+    ],
+    "EQ-CTL-OCP-002": [
+      {
+        "certain": true,
+        "equation": "EQ-CTL-OCP-001",
+        "register": [
+          "Domain"
+        ],
+        "relation": "registry_reference"
+      },
+      {
+        "certain": true,
+        "equation": "EQ-CTL-STO-001",
+        "register": [
+          "Domain"
+        ],
+        "relation": "registry_reference"
       }
     ],
     "EQ-CTL-PMP-003": [
@@ -4180,6 +4208,37 @@
           "formula"
         ],
         "relation": "registry_reference"
+      }
+    ],
+    "EQ-DYN-ORB-001": [
+      {
+        "certain": true,
+        "code": [
+          {
+            "symbol": "dynamics.orbits._sizes",
+            "via": "numerics.linalg.nonsymmetric.typical_sizes"
+          }
+        ],
+        "code_witnesses": 1,
+        "equation": "EQ-LINALG-BAL-001",
+        "register": [
+          "formula"
+        ],
+        "relation": "uses_result"
+      }
+    ],
+    "EQ-DYN-STAB-001": [
+      {
+        "certain": true,
+        "code": [
+          {
+            "symbol": "dynamics.stability._state_sizes",
+            "via": "numerics.linalg.nonsymmetric.balance"
+          }
+        ],
+        "code_witnesses": 1,
+        "equation": "EQ-LINALG-BAL-001",
+        "relation": "uses_result"
       }
     ],
     "EQ-DYN-STAB-002": [
@@ -29751,6 +29810,23 @@
           "Domain"
         ],
         "relation": "registry_reference"
+      }
+    ],
+    "EQ-SUR-ROM-012": [
+      {
+        "certain": true,
+        "code": [
+          {
+            "symbol": "numerics.linalg.nonsymmetric.eigen_nonsymmetric",
+            "via": "numerics.linalg.nonsymmetric._prepared"
+          }
+        ],
+        "code_witnesses": 1,
+        "equation": "EQ-LINALG-BAL-001",
+        "register": [
+          "formula"
+        ],
+        "relation": "uses_result"
       }
     ],
     "EQ-SUR-SPCE-001": [

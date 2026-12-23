@@ -58,6 +58,7 @@ from uncertis.numerics.linalg import (
     eigen_nonsymmetric,
     singular_value_decomposition,
 )
+from uncertis.numerics.linalg.nonsymmetric import typical_sizes
 from uncertis.numerics.ode.taylor_series import TaylorFlow, TaylorSolution
 
 __all__ = [
@@ -203,6 +204,38 @@ def _orbit(
     )
 
 
+@_source("REF-KUZNETSOV-2004", where=None, relation="background")
+def _largest_values(runs: Sequence[TaylorSolution]) -> list[float]:
+    """Return the largest magnitude of every state at the ends of the steps.
+
+    References:
+        [REF-KUZNETSOV-2004]. No mathematical equation is evaluated.
+
+    """
+    states = [run.final for run in runs]
+    states += [tuple(c[0] for c in piece) for run in runs for piece in run.coefficients]
+    return [max(map(abs, values)) for values in zip(*states, strict=True)]
+
+
+@_equation("EQ-DYN-ORB-001")
+def _sizes(
+    runs: Sequence[TaylorSolution], first: Sequence[float], derivative: Matrix
+) -> list[float]:
+    """Return the size by which the changes of every state are measured.
+
+    It is the largest value along the runs. A thousandth of the value for the first
+    guess is a lower limit, so that a state can tend to zero.
+
+    References:
+        [EQ-DYN-ORB-001]. The unknowns are made dimensionless.
+
+    """
+    largest = _largest_values(runs)
+    return typical_sizes(
+        [max(a, 1e-3 * b) for a, b in zip(largest, first, strict=True)], derivative
+    )
+
+
 @_equation("EQ-DYN-ORB-001")
 @_source("REF-KUZNETSOV-2004", where=None, relation="background")
 def find_periodic_orbit(
@@ -226,7 +259,8 @@ def find_periodic_orbit(
         segments: Number of pieces of the orbit. More pieces enlarge the region
             of convergence for unstable orbits.
         fixed_period: Keep the period, for a conservative system.
-        tolerance: Size of the last correction relative to the unknowns.
+        tolerance: Size of the last correction of every state relative to its
+            largest value on the orbit, and of the period relative to itself.
         max_iterations: Largest number of iterations.
 
     Returns:
@@ -253,55 +287,57 @@ def find_periodic_orbit(
         )
         nodes.append(list(run.final))
     width = count * n + (0 if fixed_period else 1)
+    first: list[float] = []
     smallest = math.inf
     for _ in range(integer_at_least(max_iterations, "max_iterations")):
         runs = [
             flow.integrate(
-                node,
-                length / count,
-                parameters=parameters,
-                derivative=True,
-                dense=False,
+                node, length / count, parameters=parameters, derivative=True
             )
             for node in nodes
         ]
+        monodromy = _chain(runs, n)
+        first = first or _largest_values(runs)
+        sizes = _sizes(runs, first, monodromy)
         rows = []
         residual = []
+        closure = level = 0.0
         for k, run in enumerate(runs):
             after = (k + 1) % count
             slope = flow.rhs(0.0, run.final, parameters)
-            for i in range(n):
+            for i, size in enumerate(sizes):
                 row = [0.0] * width
-                for j in range(n):
-                    row[k * n + j] += _entry(run, i, j)
+                for j, other in enumerate(sizes):
+                    row[k * n + j] += _entry(run, i, j) * other / size
+                rounding = 1.0 + math.fsum(map(abs, row))
                 row[after * n + i] -= 1.0
                 if not fixed_period:
-                    row[-1] = slope[i] / count
+                    row[-1] = slope[i] * length / (count * size)
+                gap = run.final[i] - nodes[after][i]
+                closure = max(closure, abs(gap))
+                level = max(level, abs(gap) / (size * rounding))
                 rows.append(tuple(row))
-                residual.append(run.final[i] - nodes[after][i])
-        level = max(map(abs, residual))
-        size = max(1.0, max(abs(v) for node in nodes for v in node))
+                residual.append(gap / size)
         move = _least_norm(rows, residual)
         change = max(map(abs, move))
-        if change <= tolerance * size or (level < 1e-11 * size and level >= smallest):
-            speed = max(map(abs, flow.rhs(0.0, nodes[0], parameters)))
-            if speed * length <= 1e-7 * size:
+        if change <= tolerance or smallest <= level < 1e-12:
+            speed = flow.rhs(0.0, nodes[0], parameters)
+            if all(
+                abs(v) * length <= 1e-7 * a for v, a in zip(speed, sizes, strict=True)
+            ):
                 raise ContinuationError(
                     "the iteration went to an equilibrium; start farther from it"
                 )
-            monodromy = _chain(runs, n)
-            return _orbit(nodes[0], length, monodromy, level, parameters)
+            return _orbit(nodes[0], length, monodromy, closure, parameters)
         smallest = min(smallest, level)
         # A long step is shortened; near the solution the full step is taken.
-        factor = min(1.0, 0.5 * size / change)
+        factor = min(1.0, 0.5 / change)
         nodes = [
-            [v - factor * move[k * n + i] for i, v in enumerate(node)]
+            [v - factor * move[k * n + i] * sizes[i] for i, v in enumerate(node)]
             for k, node in enumerate(nodes)
         ]
         if not fixed_period:
-            length -= factor * move[-1]
-            if not 0.0 < length < math.inf:
-                break
+            length *= 1.0 - factor * move[-1]
     raise ContinuationError("no periodic orbit was found near the guess")
 
 
@@ -356,6 +392,9 @@ def orbit_from_hopf(
     second = [v.imag for v in vector]
     size = math.sqrt(math.fsum(map(mul, first, first)))
     first = [v / size for v in first]
+    reach = [
+        amplitude * max(abs(v), abs(w)) for v, w in zip(first, second, strict=True)
+    ]
     values = list(parameters)
     u = [*state, period, hopf.equilibrium.parameter]
     for _ in range(max_iterations):
@@ -365,6 +404,11 @@ def orbit_from_hopf(
         )
         slope = flow.rhs(0.0, run.final, values)
         by_parameter = [row[parameter] for row in run.parameter_derivative or ()]
+        # The unknowns are measured by the size of the orbit, the period and the
+        # change of the parameter that moves the end of the orbit by its size.
+        sizes = typical_sizes(reach, run.derivative or ())
+        pull = max(abs(b) / a for a, b in zip(sizes, by_parameter, strict=True))
+        units = [*sizes, u[n], 1.0 / pull if pull > 0.0 else 1.0]
         rows = [
             [*(_entry(run, i, j) - float(i == j) for j in range(n)), slope[i], b]
             for i, b in enumerate(by_parameter)
@@ -377,11 +421,14 @@ def orbit_from_hopf(
             math.fsum(map(mul, second, away))
             - amplitude * math.fsum(map(mul, second, first)),
         ]
-        move = _eliminate(rows, residual)
-        u = [a - d for a, d in zip(u, move, strict=True)]
+        move = _eliminate([list(map(mul, row, units)) for row in rows], residual)
+        u = [a - d * b for a, d, b in zip(u, move, units, strict=True)]
         if not u[n] > 0.0:
             break
-        if max(map(abs, move)) <= 1e-11 * max(1.0, max(map(abs, u))):
+        if all(
+            abs(d) * b <= 1e-11 * max(b, abs(a))
+            for a, d, b in zip(u, move, units, strict=True)
+        ):
             values[parameter] = u[n + 1]
             return find_periodic_orbit(flow, u[:n], u[n], parameters=values)
     raise ContinuationError("no periodic orbit was found near the Hopf point")
@@ -775,15 +822,38 @@ class _HalfOrbit:
             [EQ-DYN-ORB-003]. One integration with derivatives is made.
 
         """
+        run = self.run(u, dense=False)
+        return self.conditions(run)
+
+    @_equation("EQ-DYN-ORB-003")
+    def run(self, u: Sequence[float], *, dense: bool) -> TaylorSolution:
+        """Integrate over half a period with the derivatives.
+
+        Raises:
+            ContinuationError: If the half period is not positive.
+
+        References:
+            [EQ-DYN-ORB-003]. The motion starts on the fixed set.
+
+        """
         if not u[-1] > 0.0:
             raise ContinuationError("the period became negative")
-        run = self.flow.integrate(
+        return self.flow.integrate(
             self.state(u),
             u[-1],
             parameters=self.parameters,
             derivative=True,
-            dense=False,
+            dense=dense,
         )
+
+    @_equation("EQ-DYN-ORB-003")
+    def conditions(self, run: TaylorSolution) -> tuple[list[float], list[list[float]]]:
+        """Return the final components that must vanish and their derivatives.
+
+        References:
+            [EQ-DYN-ORB-003]. The rows belong to the free components and the time.
+
+        """
         slope = self.flow.rhs(0.0, run.final, self.parameters)
         return (
             [run.final[i] for i in self.vanish],
@@ -838,7 +908,8 @@ def find_symmetric_orbit(
         fixed: Position of the component that is kept; it selects the member
             of the family.
         parameters: Values of the parameters.
-        tolerance: Size of the last correction relative to the unknowns.
+        tolerance: Size of the last correction of every state relative to its
+            largest value on the orbit, and of the time relative to itself.
         max_iterations: Largest number of iterations.
 
     Returns:
@@ -863,17 +934,28 @@ def find_symmetric_orbit(
     time = positive_real(half_period, "half_period")
     u = [*(float(state[i]) for i in half.free), time]
     held = half.free.index(fixed)
+    first: list[float] = []
     previous = math.inf
     for _ in range(integer_at_least(max_iterations, "max_iterations")):
-        residual, rows = half.problem(u)
+        run = half.run(u, dense=True)
+        first = first or _largest_values([run])
+        sizes = _sizes([run], first, run.derivative or ())
+        units = [*(sizes[i] for i in half.free), u[-1]]
+        residual, rows = half.conditions(run)
+        own = [sizes[i] for i in half.vanish]
+        scaled = [
+            [v * unit / size for v, unit in zip(row, units, strict=True)]
+            for row, size in zip(rows, own, strict=True)
+        ]
         selector = [float(j == held) for j in range(len(u))]
-        move = _eliminate([*rows, selector], [*residual, 0.0])
+        move = _eliminate(
+            [*scaled, selector],
+            [*(v / size for v, size in zip(residual, own, strict=True)), 0.0],
+        )
         change = max(map(abs, move))
-        size = max(1.0, max(map(abs, u)))
-        factor = min(1.0, 0.2 * size / change) if change else 1.0
-        u = [a - factor * d for a, d in zip(u, move, strict=True)]
-        settled = change <= 1e-9 * size and change >= 0.5 * previous
-        if change <= tolerance * size or settled:
+        factor = min(1.0, 0.2 / change) if change else 1.0
+        u = [a - factor * d * b for a, d, b in zip(u, move, units, strict=True)]
+        if change <= tolerance or 0.5 * previous <= change <= 1e-9:
             return half.orbit(u)
         previous = change
     raise ContinuationError("no symmetric orbit was found near the guess")

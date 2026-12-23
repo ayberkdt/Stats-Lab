@@ -205,7 +205,10 @@ class _Objective:
             w.interior_contains(v) for w, v in zip(self.whole, box, strict=True)
         )
         parts = [box]
-        if free and inner and max(v.width for v in box) < 0.5:
+        small = all(
+            v.width <= 0.1 * w.width for w, v in zip(self.whole, box, strict=True)
+        )
+        if free and inner and small:
             parts = _newton_box(self.newton, box)[0]
         result = []
         for part in parts:
@@ -297,6 +300,7 @@ def certify_minimum(
         improve(start)
     examined = 0
     lower = -math.inf
+    sides = [v.width or 1.0 for v in whole]
     while heap:
         bound, _, current = heap[0]
         lower = min([bound, *(b for b, _ in done)])
@@ -310,7 +314,7 @@ def certify_minimum(
         improve(middle)
         if examined <= 50 or examined % 20 == 0:
             improve(problem.newton.refine(middle, 20))
-        k = max(range(len(current)), key=lambda i: current[i].width)
+        k = max(range(len(current)), key=lambda i: current[i].width / sides[i])
         if current[k].midpoint in (current[k].lo, current[k].hi):
             done.append((bound, current))
             continue

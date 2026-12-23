@@ -258,7 +258,9 @@ The first inequality plus the second one reads `0 <= -1`.
   or box among their inequalities. Rosenbrock's function on the whole plane is
   minimized correctly but gets no certificate.
 - **Badly scaled variables.** Moments of degree six of a variable near 1000 reach
-  `1e18`. Give typical sizes by `scale`.
+  `1e18`. The sizes of the variables are therefore read from the coefficients. A
+  variable without a pure power, such as `y` in `x^2 y^2 - x y`, gives no size; then
+  give typical ones by `scale`.
 - **Decimal numbers.** `0.1` enters with its exact binary value. A theorem about one
   tenth needs `Fraction(1, 10)`.
 - **Size.** The number of monomials grows like a binomial coefficient. Six variables of

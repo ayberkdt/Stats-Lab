@@ -154,11 +154,11 @@ def descend_free_energy(
     count = integer_at_least(steps, "steps")
     h = positive_real(duration, "duration") / count
     energy = _FreeEnergy(potential, diffusion, exponent, interaction)
-    path, levels = [tuple(x)], [energy.value(x) / n]
+    path, levels = [tuple(x)], [energy.value(x)[0] / n]
     for _ in range(count):
         x = _minimized(energy, x, h)
         path.append(tuple(x))
-        levels.append(energy.value(x) / n)
+        levels.append(energy.value(x)[0] / n)
     return QuantileFlow(
         times=tuple(k * h for k in range(count + 1)),
         positions=tuple(path),
@@ -214,8 +214,10 @@ class _FreeEnergy:
         return power / (m - 1.0), -power / g, m * power / (g * g)
 
     @_equation("EQ-SDE-JKO-001")
-    def value(self, x: Sequence[float]) -> float:
-        """Return the energy, infinite if two quantiles have met.
+    def value(self, x: Sequence[float]) -> tuple[float, float]:
+        """Return the energy and the sum of the magnitudes of its terms.
+
+        Both are infinite if two quantiles have met.
 
         References:
             [EQ-SDE-JKO-001]. The three parts are added.
@@ -223,14 +225,14 @@ class _FreeEnergy:
         """
         n = len(x)
         if any(not a < b for a, b in zip(x, x[1:], strict=False)):
-            return math.inf
+            return math.inf, math.inf
         parts = [self._place(v)[0] for v in x]
         parts += [self._gap(b - a, n)[0] for a, b in zip(x, x[1:], strict=False)]
         if self._pairs:
             parts += [
                 self._pair(x[i] - x[j])[0] / n for i in range(n) for j in range(i)
             ]
-        return math.fsum(parts)
+        return math.fsum(parts), math.fsum(map(abs, parts))
 
     @_equation("EQ-SDE-JKO-001")
     def slopes(self, x: Sequence[float]) -> tuple[list[float], list[dict[int, float]]]:
@@ -287,21 +289,21 @@ def _minimized(energy: _FreeEnergy, start: Sequence[float], h: float) -> list[fl
         with a line search on the energy of the step.
 
     """
-    n = len(start)
 
     @_equation("EQ-SDE-JKO-001")
-    def cost(x: Sequence[float]) -> float:
-        """Return the energy plus the transport cost.
+    def cost(x: Sequence[float]) -> tuple[float, float]:
+        """Return the energy plus the transport cost, and the size of the terms.
 
         References:
             [EQ-SDE-JKO-001]. The function that one step minimizes.
 
         """
         moved = math.fsum((a - b) ** 2 for a, b in zip(x, start, strict=True))
-        return energy.value(x) + moved / (2.0 * h)
+        total, terms = energy.value(x)
+        return total + moved / (2.0 * h), terms + moved / (2.0 * h)
 
-    x, now = list(start), cost(start)
-    scale = 1.0 + max(abs(v) for v in start)
+    x, (now, size) = list(start), cost(start)
+    scale = max(abs(v) for v in start) + start[-1] - start[0]
     for _ in range(200):
         slope, rows = energy.slopes(x)
         residual = [g + (a - b) / h for g, a, b in zip(slope, x, start, strict=True)]
@@ -315,11 +317,11 @@ def _minimized(energy: _FreeEnergy, start: Sequence[float], h: float) -> list[fl
         # The line search keeps the order of the quantiles as well.
         while True:
             trial = [a + length * v for a, v in zip(x, move, strict=True)]
-            fresh = cost(trial)
-            if fresh <= now + 1e-4 * length * gain + 1e-14 * n * (1.0 + abs(now)):
+            fresh, terms = cost(trial)
+            if fresh <= now + 1e-4 * length * gain + 1e-14 * (size + terms):
                 break
             length *= 0.5
             if length < 1e-12:
                 raise ArithmeticError("a step did not converge; use more steps")
-        x, now = trial, fresh
+        x, now, size = trial, fresh, terms
     raise ArithmeticError("a step did not converge; use more steps")

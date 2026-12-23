@@ -459,7 +459,7 @@ def simulate_paths(
     draw = np.random.default_rng(resolve_stream(seed).child("sde").integer_seed())
     x = [first[:, i].copy() for i in range(n)]
     if scheme in ("milstein", "heun") and m > 1:
-        _check_commuting(process, start, x, size)
+        _check_commuting(process, start, x, size, span)
     times, records = [start], [first.copy()]
     root = math.sqrt(h)
     for k in range(count):
@@ -480,7 +480,7 @@ def simulate_paths(
 
 @_equation("EQ-SDE-VEC-002")
 def _check_commuting(
-    process: DiffusionProcess, t: float, x: Sequence[Any], size: int
+    process: DiffusionProcess, t: float, x: Sequence[Any], size: int, span: float
 ) -> None:
     """Refuse a noise whose parts do not commute.
 
@@ -488,24 +488,33 @@ def _check_commuting(
         ValueError: If ``L^j b^k`` differs from ``L^k b^j`` at one of the states.
 
     References:
-        [EQ-SDE-VEC-002]. The condition is tested at states around the first ones.
+        [EQ-SDE-VEC-002]. The condition is tested at states around the first ones, at
+        distances of the size of the states or of the spread of the process.
 
     """
     np = _numpy()
     n, m = process.dimension, process.noises
     few = min(size, 16)
-    near = [
-        v[:few] + 0.37 * (1.0 + abs(v[:few])) * np.cos(1.0 + 2.1 * i + np.arange(few))
-        for i, v in enumerate(x)
-    ]
-    f = evaluate_arrays(process.terms("milstein"), [t, *near], few)
+    terms = process.terms("milstein")
+    here = evaluate_arrays(terms, [t, *(v[:few] for v in x)], few)
+    near = []
+    for i, v in enumerate(x):
+        kicks = [np.max(abs(here[n + m * i + j])) for j in range(m)]
+        away = float(np.max(abs(v[:few]))) or math.sqrt(span) * float(max(kicks))
+        near.append(
+            v[:few] + 0.37 * (away or 1.0) * np.cos(1.0 + 2.1 * i + np.arange(few))
+        )
+    f = evaluate_arrays(terms, [t, *near], few)
     base = n + m * n
+    largest = [
+        max(np.max(abs(f[base + j * n + i])) for j in range(m * m)) for i in range(n)
+    ]
     for j in range(m):
         for k in range(j):
             for i in range(n):
                 a = f[base + (j * m + k) * n + i]
                 b = f[base + (k * m + j) * n + i]
-                if np.any(abs(a - b) > 1e-9 * (1.0 + abs(a) + abs(b))):
+                if np.any(abs(a - b) > 1e-9 * largest[i]):
                     raise ValueError(
                         "the parts of the noise do not commute, so that this scheme "
                         "would have the order one half; use 'euler' or 'weak2'"

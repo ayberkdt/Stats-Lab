@@ -43,6 +43,7 @@ from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import source as _source
 from uncertis.core._checks import integer_at_least, positive_real
 from uncertis.dynamics.continuation import ContinuationError, _eliminate
+from uncertis.dynamics.equilibria import turning
 from uncertis.dynamics.orbits import PeriodicOrbit
 from uncertis.numerics.autodiff.graph import Program, trace_program
 from uncertis.numerics.differential_algebra.monomials import (
@@ -172,8 +173,9 @@ def parameterize_manifold(
         order: Degree of the polynomials.
         count: Dimension, one or two; by default all chosen eigenvalues. With a
             smaller number the strongest directions are taken.
-        tolerance: The coordinates are scaled so that the terms of the highest
-            degree have this size on the unit circle.
+        tolerance: The coordinates are scaled so that on the unit circle the
+            neglected terms of every state are estimated by this fraction of its
+            first terms. A chart whose series ends is scaled to the length one.
 
     Returns:
         The chart; it should be used for ``|s| <= 1``.
@@ -208,19 +210,17 @@ def parameterize_manifold(
     if d not in (1, 2) or len(chosen) != d:
         raise ContinuationError("the chart needs one or two directions")
     eigenvalues = tuple(v for v, _ in chosen)
-    if d == 1 and abs(eigenvalues[0].imag) > 0.0:
-        raise ContinuationError("a complex pair needs both of its directions")
-    if d == 2 and abs(eigenvalues[0].imag) > 1e-12 * abs(eigenvalues[0]):
+    rotating = [turning(v, values) for v in eigenvalues]
+    if any(rotating):
         value, vector = chosen[0]
+        if d == 1 or abs(eigenvalues[1] - value.conjugate()) > 1e-8 * abs(value):
+            raise ContinuationError("a complex pair needs both of its directions")
         columns = [[w.real for w in vector], [-w.imag for w in vector]]
         dynamics = [[value.real, -value.imag], [value.imag, value.real]]
-        if abs(eigenvalues[1] - value.conjugate()) > 1e-8 * abs(value):
-            raise ContinuationError("a complex pair needs both of its directions")
     else:
         columns = [[w.real for w in vector] for _, vector in chosen]
         dynamics = [
-            [eigenvalues[i].real if i == j else 0.0 for j in range(d)]
-            for i in range(d)
+            [eigenvalues[i].real if i == j else 0.0 for j in range(d)] for i in range(d)
         ]
     basis = monomial_basis(d, degree)
     table: list[dict[tuple[int, ...], float]] = []
@@ -229,7 +229,6 @@ def parameterize_manifold(
         for j in range(d):
             entries[_unit(d, j)] = columns[j][i]
         table.append(entries)
-    found: dict[tuple[int, ...], list[float]] = {}
     for k in range(2, degree + 1):
         series = tuple(_series(basis, entries) for entries in table)
         forcing = program.evaluate(series)
@@ -237,12 +236,7 @@ def parameterize_manifold(
         for i in range(n):
             for alpha, row in found.items():
                 table[i][alpha] = row[i]
-    top = max(
-        math.fsum(abs(e.get(alpha, 0.0)) for alpha in found) for e in table
-    )
-    size = (tolerance / top) ** (1.0 / degree) if top > 0.0 else 1.0
-    linear = max(max(map(abs, column)) for column in columns)
-    size = min(size, 1.0 / linear)
+    size = _radius(table, degree, tolerance)
     return ManifoldChart(
         equilibrium=tuple(centre),
         eigenvalues=eigenvalues,
@@ -253,6 +247,62 @@ def parameterize_manifold(
         ),
         program=program,
     )
+
+
+@_equation("EQ-DYN-MAN-001")
+def _radius(
+    table: Sequence[Mapping[tuple[int, ...], float]], degree: int, tolerance: float
+) -> float:
+    """Return the radius in which the neglected terms are small for every state.
+
+    At the radius ``r`` the terms of degree ``k`` have the size ``t_k r^k``. From the
+    largest one, of degree ``m`` in the lower half, those in the upper half fall at
+    least like ``q^(k-m)``. The first neglected term is estimated by this rate and
+    must not exceed ``tolerance`` times the largest term.
+
+    References:
+        [EQ-DYN-MAN-001]. The remainder is estimated from the computed terms.
+
+    """
+    logs = []
+    for entries in table:
+        sizes = [0.0] * (degree + 1)
+        for alpha, c in entries.items():
+            sizes[sum(alpha)] += abs(c)
+        logs.append(
+            [(k, math.log(v)) for k, v in enumerate(sizes) if k > 0 and v > 0.0]
+        )
+
+    @_equation("EQ-DYN-MAN-001")
+    def small(log_radius: float) -> bool:
+        """Return whether the estimate holds for all states at a radius.
+
+        References:
+            [EQ-DYN-MAN-001]. The terms are compared by their logarithms.
+
+        """
+        for terms in logs:
+            here = [(v + k * log_radius, k) for k, v in terms]
+            top, m = max(
+                (pair for pair in here if 2 * pair[1] <= degree), default=(0, 0)
+            )
+            for v, k in here:
+                if 2 * k > degree and m > 0:
+                    rate = (v - top) / (k - m)
+                    if rate * (degree + 1 - m) > math.log(tolerance):
+                        return False
+        return True
+
+    low, high = -700.0, 700.0
+    if small(high) or not small(low):
+        return 1.0
+    for _ in range(60):
+        middle = 0.5 * (low + high)
+        if small(middle):
+            low = middle
+        else:
+            high = middle
+    return math.exp(low)
 
 
 @_source("REF-HARO-ETAL-2016", where=None, relation="background")
@@ -406,9 +456,7 @@ def orbit_manifold_seeds(
         size = math.sqrt(math.fsum(map(mul, direction, direction)))
         direction = [v / size for v in direction]
         seeds.append(
-            tuple(
-                x + side * away * v for x, v in zip(state, direction, strict=True)
-            )
+            tuple(x + side * away * v for x, v in zip(state, direction, strict=True))
         )
         run = flow.integrate(
             state,

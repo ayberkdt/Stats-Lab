@@ -59,7 +59,7 @@ from uncertis.numerics.autodiff.forward import admath
 from uncertis.numerics.autodiff.graph import Program, trace_program
 from uncertis.numerics.autodiff.recurrences import SolutionSeries
 from uncertis.numerics.linalg import eigen_nonsymmetric
-from uncertis.numerics.ode.taylor_series import TaylorFlow
+from uncertis.numerics.ode.taylor_series import TaylorFlow, proposed_step
 from uncertis.numerics.verified.interval import Interval, _coerce, _make, as_box
 from uncertis.numerics.verified.matrix import (
     IntervalMatrix,
@@ -593,6 +593,7 @@ class _Integrator:
         self.turn: FloatRows = self.matrix
         self.spread: IntervalMatrix = ((zero,) * n,) * n
         self.guess = math.inf
+        self.peaks = [0.0] * (n + n * n)
 
     @_equation("EQ-VER-ODE-002")
     def occupied(self) -> list[Interval]:
@@ -648,7 +649,9 @@ class _Integrator:
         spread = [list(s) for s in self.whole.expand(start, order)]
         point = [list(s) for s in self.point.expand([time, *self.centre()], order)]
         used = len(spread) if self.derivative else n
-        length = min(limit, 1.5 * self.guess, self._estimate(spread[:used]))
+        length = beginning = min(
+            limit, 1.5 * self.guess, self._estimate(spread[:used])
+        )
         for _ in range(60):
             span = _make(0.0, length)
             rough = [_polynomial(s, span) for s in spread[:used]]
@@ -678,7 +681,7 @@ class _Integrator:
             except (ValueError, ArithmeticError):
                 shrink = 0.5
             length *= max(shrink, 0.1) if shrink == shrink else 0.1
-            if length < 1e-12 * max(1.0, float(self.elapsed)):
+            if length < 1e-12 * max(beginning, float(self.elapsed)):
                 break
         raise VerificationError(
             f"no step could be validated at time {self._clock(time):g}; the set may "
@@ -697,15 +700,15 @@ class _Integrator:
             [EQ-VER-ODE-001], [REF-JORBA-ZOU-2005, Section 3.2].
 
         """
-        order = self.order
-        size = max(s[0].magnitude for s in series)
-        best = math.inf
-        for k in (order - 1, order):
-            top = max(s[k].magnitude for s in series)
-            if top > 0.0 and k > 0:
-                best = min(best, (size * self.tolerance / top) ** (1.0 / k))
+        table = [[c.magnitude for c in s] for s in series]
+        self.peaks = [max(a, c[0]) for a, c in zip(self.peaks, table, strict=False)]
+        steps = [
+            proposed_step(table[group], self.peaks[group], self.order, self.tolerance)
+            for group in (slice(0, self.size), slice(self.size, len(table)))
+            if table[group]
+        ]
         # The missing term of order K is estimated by the same rate.
-        return best
+        return min(steps) if all(v == v for v in steps) else 0.0
 
     @_source("REF-ZGLICZYNSKI-2002", where=None, relation="background")
     def _clock(self, time: Interval) -> float:
@@ -1999,7 +2002,8 @@ def _refined(
             break
         move = [math.fsum(map(mul, row, rest)) for row in inverse]
         size = max(
-            abs(d) / max(abs(c), 1e-3) for d, c in zip(move, centre, strict=True)
+            abs(d) / max(abs(c), 1e-3 * (abs(g) or 1.0))
+            for d, c, g in zip(move, centre, guess, strict=True)
         )
         if not size < smallest:
             break

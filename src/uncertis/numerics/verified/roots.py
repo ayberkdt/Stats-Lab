@@ -265,8 +265,11 @@ def prove_zero(
 
     unique: Sequence[Interval] | None = None
     radius = widen
-    for _ in range(12 if widen > 0.0 else 0):
+    # In small units the region is small too, so it shrinks until it meets the zero.
+    for _ in range(100 if widen > 0.0 else 0):
         reach = [radius * max(abs(c), 1.0) for c in centre]
+        if all(r <= v.magnitude for r, v in zip(reach, start, strict=True)):
+            break
         region = [_make(-r, r) for r in reach]
         try:
             inside = image(region)
@@ -444,8 +447,9 @@ def find_all_zeros(
     Args:
         function: ``n`` values of ``n`` variables.
         box: One interval or ``(lo, hi)`` pair per variable.
-        tolerance: Boxes narrower than this in every direction, relative to
-            ``max(1, |x|)``, are given up as undecided.
+        tolerance: Boxes narrower than this in every direction, relative to ``|x|``
+            or to a tenth of the side of the whole box, at most one, are given up as
+            undecided.
         max_boxes: Largest number of boxes to examine.
 
     Returns:
@@ -476,6 +480,20 @@ def find_all_zeros(
     undecided: list[IntervalVector] = []
     waiting: list[IntervalVector] = [whole]
     examined = 0
+    sides = [v.width or 1.0 for v in whole]
+
+    @_equation("EQ-VER-ZERO-002")
+    def sizes(candidate: IntervalVector) -> list[float]:
+        """Return the size by which each width is measured.
+
+        References:
+            [EQ-VER-ZERO-002]. The variables can have different units.
+
+        """
+        return [
+            max(min(1.0, 0.1 * side), v.magnitude)
+            for side, v in zip(sides, candidate, strict=True)
+        ]
 
     @_equation("EQ-VER-ZERO-002")
     def settled(candidate: IntervalVector) -> bool:
@@ -499,7 +517,10 @@ def find_all_zeros(
 
         """
         middle = system.refine([v.midpoint for v in candidate])
-        reach = [max(4.0 * v.width, 1e-6 * max(1.0, v.magnitude)) for v in candidate]
+        reach = [
+            max(4.0 * v.width, 1e-6 * size)
+            for v, size in zip(candidate, sizes(candidate), strict=True)
+        ]
         if any(
             not math.isfinite(m) or abs(m - v.midpoint) > r
             for m, v, r in zip(middle, candidate, reach, strict=True)
@@ -530,20 +551,21 @@ def find_all_zeros(
             register(parts[0])
             if settled(parts[0]):
                 continue
-        before = max(v.width for v in candidate)
+        before = max(v.width / a for v, a in zip(candidate, sides, strict=True))
         for part in parts:
-            width = max(v.width / max(1.0, v.magnitude) for v in part)
+            width = max(v.width / a for v, a in zip(part, sizes(part), strict=True))
             if width <= small:
                 register(part)
                 if not settled(part):
                     undecided.append(part)
                 continue
-            if len(parts) == 1 and max(v.width for v in part) > 0.6 * before:
+            shares = [v.width / a for v, a in zip(part, sides, strict=True)]
+            if len(parts) == 1 and max(shares) > 0.6 * before:
                 if width < 1e-2:
                     register(part)
                     if settled(part):
                         continue
-                k = max(range(len(part)), key=lambda i: part[i].width)
+                k = shares.index(max(shares))
                 lower, upper = part[k].bisect()
                 waiting.append((*part[:k], upper, *part[k + 1 :]))
                 waiting.append((*part[:k], lower, *part[k + 1 :]))

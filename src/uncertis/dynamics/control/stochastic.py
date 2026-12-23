@@ -46,7 +46,9 @@ from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import source as _source
 from uncertis.core._checks import integer_at_least
 from uncertis.dynamics.control.riccati import divided, even, plus, times, transposed
+from uncertis.dynamics.control.scaling import nearest_power
 from uncertis.numerics.linalg.dense import cholesky_semidefinite
+from uncertis.numerics.linalg.nonsymmetric import typical_sizes
 from uncertis.numerics.optimize import Cone, solve_conic
 
 __all__ = [
@@ -246,6 +248,194 @@ def _applied(a: Rows, x: Sequence[float]) -> list[float]:
 
     """
     return [math.fsum(map(mul, row, x)) for row in a]
+
+
+@_equation("EQ-CTL-OCP-002")
+def _scaled(a: Rows, rows: Vector, columns: Vector) -> list[list[float]]:
+    """Return ``a_ij c_j / r_i``.
+
+    References:
+        [EQ-CTL-OCP-002]. A matrix in other units.
+
+    """
+    return [
+        [float(v) * c / r for v, c in zip(row, columns, strict=True)]
+        for row, r in zip(a, rows, strict=True)
+    ]
+
+
+@dataclass(frozen=True, slots=True)
+class _Units:
+    """Sizes of states, controls and cost, as powers of two.
+
+    References:
+        [EQ-CTL-OCP-002].
+
+    """
+
+    states: Vector
+    controls: Vector
+    cost: float
+
+    @classmethod
+    @_equation("EQ-CTL-OCP-002")
+    def of(
+        cls,
+        system: LinearStochasticSystem,
+        weights: tuple[Rows, Rows, Rows | None],
+        target: Sequence[float] | None,
+    ) -> _Units:
+        """Return the largest means and deviations that the regulator alone gives.
+
+        References:
+            [EQ-CTL-OCP-002]. Mean and covariance are propagated.
+
+        """
+        n, m = len(system.mean), len(system.controls[0][0])
+        mean = [float(v) for v in system.mean]
+        cover: Rows = system.covariance
+        top = [abs(float(v)) for v in target] if target is not None else [0.0] * n
+        used = [0.0] * m
+        gains = _regulator(system, *weights)
+        for k in range(len(gains) + 1):
+            top = [
+                max(old, abs(v) + math.sqrt(max(cover[i][i], 0.0)))
+                for i, (old, v) in enumerate(zip(top, mean, strict=True))
+            ]
+            if k == len(gains):
+                break
+            gain, a, b = gains[k], system.transitions[k], system.controls[k]
+            spread = times(times(gain, cover), transposed(gain))
+            used = [
+                max(old, abs(v) + math.sqrt(max(spread[j][j], 0.0)))
+                for j, (old, v) in enumerate(
+                    zip(used, _applied(gain, mean), strict=True)
+                )
+            ]
+            closed = plus(a, times(b, gain))
+            shift = [0.0] * n if system.offsets is None else system.offsets[k]
+            mean = [v + r for v, r in zip(_applied(closed, mean), shift, strict=True)]
+            noise = system.noises[k]
+            cover = plus(
+                times(times(closed, cover), transposed(closed)),
+                times(noise, transposed(noise)),
+            )
+        states = tuple(map(nearest_power, typical_sizes(top, system.transitions[0])))
+        for j in range(m):
+            if used[j] == 0.0:
+                used[j] = min(
+                    (
+                        states[i] / abs(b[i][j])
+                        for b in system.controls
+                        for i in range(n)
+                        if b[i][j] != 0.0
+                    ),
+                    default=1.0,
+                )
+        controls = tuple(map(nearest_power, used))
+        cost = max(
+            abs(w) * a * b
+            for weight, sizes in zip(
+                weights, (states, controls, states), strict=True
+            )
+            if weight is not None
+            for row, a in zip(weight, sizes, strict=True)
+            for w, b in zip(row, sizes, strict=True)
+        )
+        return cls(states, controls, nearest_power(cost))
+
+    @_equation("EQ-CTL-OCP-002")
+    def system(self, given: LinearStochasticSystem) -> LinearStochasticSystem:
+        """Return the system for the divided variables.
+
+        References:
+            [EQ-CTL-OCP-002]. Every matrix is written in the new units.
+
+        """
+        x, u = self.states, self.controls
+        inverse = tuple(1.0 / v for v in x)
+        return LinearStochasticSystem(
+            transitions=[_scaled(a, x, x) for a in given.transitions],
+            controls=[_scaled(b, x, u) for b in given.controls],
+            noises=[_scaled(d, x, (1.0,) * len(d[0])) for d in given.noises],
+            mean=[float(v) / s for v, s in zip(given.mean, x, strict=True)],
+            covariance=_scaled(given.covariance, x, inverse),
+            offsets=None
+            if given.offsets is None
+            else [
+                [float(v) / s for v, s in zip(r, x, strict=True)] for r in given.offsets
+            ],
+        )
+
+    @_equation("EQ-CTL-OCP-002")
+    def weight(self, given: Rows | None, sizes: Vector) -> list[list[float]] | None:
+        """Return the weight of a cost for the divided variables.
+
+        References:
+            [EQ-CTL-OCP-002]. A quadratic form in the new units.
+
+        """
+        if given is None:
+            return None
+        return _scaled(given, tuple(self.cost / s for s in sizes), sizes)
+
+    @_equation("EQ-CTL-OCP-002")
+    def limit(
+        self, normal: Sequence[float], limit: float, on: str
+    ) -> tuple[Vector, float]:
+        """Return a half space or a direction with a normal vector near one.
+
+        References:
+            [EQ-CTL-OCP-002]. Both sides are divided by the same number.
+
+        """
+        sizes = self.states if on == "state" else self.controls
+        away = [float(a) * s for a, s in zip(normal, sizes, strict=True)]
+        size = nearest_power(max(map(abs, away)))
+        return tuple(a / size for a in away), float(limit) / size
+
+    @_equation("EQ-CTL-OCP-002")
+    def restored(self, plan: DistributionPlan) -> DistributionPlan:
+        """Return a plan in the units of the user.
+
+        References:
+            [EQ-CTL-OCP-002]. The change of units is exact.
+
+        """
+        x, u = self.states, self.controls
+        back_x, back_u = tuple(1.0 / v for v in x), tuple(1.0 / v for v in u)
+
+        @_equation("EQ-CTL-OCP-002")
+        def matrix(a: Rows, rows: Vector, columns: Vector) -> Matrix:
+            """Return a matrix with new units as tuples.
+
+            References:
+                [EQ-CTL-OCP-002]. A change of units.
+
+            """
+            return tuple(map(tuple, _scaled(a, rows, columns)))
+
+        return DistributionPlan(
+            means=tuple(
+                tuple(v * s for v, s in zip(row, x, strict=True)) for row in plan.means
+            ),
+            controls=tuple(
+                tuple(v * s for v, s in zip(row, u, strict=True))
+                for row in plan.controls
+            ),
+            feedback=tuple(matrix(a, back_u, back_x) for a in plan.feedback),
+            corrections=tuple(
+                tuple(matrix(a, back_u, back_x) for a in line)
+                for line in plan.corrections
+            ),
+            covariances=tuple(matrix(a, back_x, x) for a in plan.covariances),
+            control_covariances=tuple(
+                matrix(a, back_u, u) for a in plan.control_covariances
+            ),
+            cost=plan.cost * self.cost,
+            risks=plan.risks,
+            allowed=plan.allowed,
+        )
 
 
 @_equation("EQ-CTL-STO-002")
@@ -541,27 +731,46 @@ def steer_distribution(
     if law not in ("normal", "any"):
         raise ValueError("law must be 'normal' or 'any'")
     integer_at_least(allocations, "allocations", minimum=0)
-    feedback = _regulator(system, state_cost, control_cost, terminal_cost)
-    layout = _Layout(system, feedback, integer_at_least(memory, "memory"))
+    integer_at_least(memory, "memory")
+    stages, m = len(system.transitions), len(system.controls[0][0])
     for item in constraints:
-        last = layout.stages if item.on == "state" else layout.stages - 1
-        wanted = layout.n if item.on == "state" else layout.m
+        last = stages if item.on == "state" else stages - 1
+        wanted = len(system.mean) if item.on == "state" else m
         if not 0 <= item.stage <= last or len(item.normal) != wanted:
             raise ValueError("a constraint does not fit the system")
+    # From here on nothing has a unit, so that no tolerance depends on one.
+    units = _Units.of(system, (state_cost, control_cost, terminal_cost), terminal_mean)
+    system = units.system(system)
+    weights = (
+        units.weight(state_cost, units.states) or [],
+        units.weight(control_cost, units.controls) or [],
+        units.weight(terminal_cost, units.states),
+    )
+    limits = [
+        ChanceConstraint(c.stage, *units.limit(c.normal, c.limit, c.on), c.on)
+        for c in constraints
+    ]
+    ends = [units.limit(a, limit, "state") for a, limit in terminal_spread]
+    target = (
+        None
+        if terminal_mean is None
+        else [float(v) / s for v, s in zip(terminal_mean, units.states, strict=True)]
+    )
+    layout = _Layout(system, _regulator(system, *weights), memory)
     parts = [risk / len(constraints)] * len(constraints) if constraints else []
-    fixed = _fixed_rows(layout, state_cost, control_cost, terminal_cost)
+    fixed = _fixed_rows(layout, *weights)
     plan: DistributionPlan | None = None
     for round_number in range(allocations + 1):
         fresh = _solved_plan(
             system,
             layout,
             fixed,
-            (state_cost, control_cost, terminal_cost),
-            constraints,
+            weights,
+            limits,
             parts,
             law,
-            terminal_mean,
-            terminal_spread,
+            target,
+            ends,
             tolerance,
         )
         if fresh is None:
@@ -584,7 +793,7 @@ def steer_distribution(
         more = (risk - math.fsum(kept)) / sum(active)
         parts = [p + more if a else p for a, p in zip(active, kept, strict=True)]
     assert plan is not None
-    return plan
+    return units.restored(plan)
 
 
 _Sparse = tuple[list[float], list[dict[int, float]]]
@@ -751,7 +960,39 @@ def _solved_plan(
         or max(outcome.residual, outcome.gap) > 1e-4
     ):
         return None
-    return _described(system, layout, outcome.x, weights, constraints, parts, law)
+    plan = _described(system, layout, outcome.x, weights, constraints, parts, law)
+    kept = _is_kept(plan, terminal_mean, terminal_spread)
+    return plan if kept else None
+
+
+@_equation("EQ-CTL-STO-001")
+def _is_kept(
+    plan: DistributionPlan,
+    terminal_mean: Sequence[float] | None,
+    terminal_spread: Sequence[tuple[Sequence[float], float]],
+) -> bool:
+    """Return whether a plan satisfies what was demanded.
+
+    The distributions follow from the policy alone, so this does not rely on the
+    solver of the cone program.
+
+    References:
+        [EQ-CTL-STO-001]. Risks, mean and deviations are compared.
+
+    """
+    slack = 1e-5
+    risks = zip(plan.risks, plan.allowed, strict=True)
+    if any(risk > part * (1.0 + slack) for risk, part in risks):
+        return False
+    if terminal_mean is not None and any(
+        abs(a - b) > slack for a, b in zip(plan.means[-1], terminal_mean, strict=True)
+    ):
+        return False
+    cover = plan.covariances[-1]
+    return all(
+        math.fsum(map(mul, _applied(cover, a), a)) <= (limit * (1.0 + slack)) ** 2
+        for a, limit in terminal_spread
+    )
 
 
 @_equation("EQ-CTL-STO-001")

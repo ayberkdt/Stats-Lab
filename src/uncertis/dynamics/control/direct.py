@@ -13,7 +13,8 @@ Main entry points:
 
 Assumptions:
     Smooth functions. Limits on states and controls and path constraints hold at
-    the grid points and midpoints.
+    the grid points and midpoints. The problem is solved without units
+    ([EQ-CTL-OCP-002]), so that tolerances do not depend on them.
 
 Common pitfalls:
     - The result is a local minimum. Try more than one first guess.
@@ -37,6 +38,7 @@ from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import source as _source
 from uncertis.core._checks import integer_at_least, positive_real
 from uncertis.dynamics.control.problem import OptimalControlProblem
+from uncertis.dynamics.control.scaling import ProblemUnits
 from uncertis.dynamics.control.stagewise import stage_solver
 from uncertis.numerics.autodiff.graph import Program, trace_program
 from uncertis.numerics.linalg import from_triplets
@@ -836,8 +838,8 @@ def solve_by_collocation(
         duration: First guess of a free duration; the middle of its interval by
             default.
         intervals: Number of intervals of the first grid.
-        tolerance: Largest error of the state over an interval, relative to one
-            plus the size of the state and its rate.
+        tolerance: Largest error of a state over an interval, relative to its typical
+            size plus its largest value and rate.
         refinements: Largest number of finer grids.
         optimizer_tolerance: Tolerance of the optimality conditions.
         max_iterations: Iterations of the optimizer on one grid.
@@ -863,10 +865,12 @@ def solve_by_collocation(
     length = 0.5 * (low + high) if duration is None else float(duration)
     if not low <= length <= high:
         raise ValueError("duration lies outside the interval of the problem")
-    parts = _Transcription(problem)
+    units = ProblemUnits.of(problem, guess, length)
+    parts = _Transcription(units.reduced(problem))
+    length /= units.time
     fractions = [k / count for k in range(count + 1)]
     used = 0
-    current = guess
+    current = units.guess(guess)
     found: ControlSolution | None = None
     while True:
         grid = _Grid(parts, fractions)
@@ -897,11 +901,58 @@ def solve_by_collocation(
         done = worst <= wanted
         found = _with_error(found, worst, outcome.converged and done)
         if done or not outcome.converged or refinements == 0:
-            return found
+            return converted(found, units)
         refinements -= 1
         fractions = _refined(fractions, errors, wanted)
         length = found.duration
-        current = _sampled(found)
+        current = sampled(found)
+
+
+@_equation("EQ-CTL-OCP-002")
+def converted(
+    found: ControlSolution, units: ProblemUnits, *, reduce: bool = False
+) -> ControlSolution:
+    """Return a solution in the units of the user, or without units.
+
+    Args:
+        found: The solution.
+        units: The sizes of the problem.
+        reduce: Divide by the sizes instead of multiplying with them.
+
+    References:
+        [EQ-CTL-OCP-002]. A change of units by powers of two, which is exact.
+
+    """
+
+    @_equation("EQ-CTL-OCP-002")
+    def rows(values: Sequence[Vector], sizes: Vector) -> tuple[Vector, ...]:
+        """Return vectors with every component in its new unit.
+
+        References:
+            [EQ-CTL-OCP-002]. A change of units.
+
+        """
+        factors = [1.0 / s for s in sizes] if reduce else sizes
+        return tuple(
+            tuple(v * a for v, a in zip(row, factors, strict=True)) for row in values
+        )
+
+    clock = units.time
+    return ControlSolution(
+        times=tuple(t / clock if reduce else t * clock for t in found.times),
+        states=rows(found.states, units.states),
+        controls=rows(found.controls, units.controls),
+        middle_controls=rows(found.middle_controls, units.controls),
+        costates=rows(found.costates, units.costates),
+        terminal_multipliers=rows([found.terminal_multipliers], units.multipliers)[0],
+        cost=found.cost / units.cost if reduce else found.cost * units.cost,
+        error=found.error,
+        converged=found.converged,
+        minimum=found.minimum,
+        message=found.message,
+        iterations=found.iterations,
+        _slopes=rows(found._slopes, tuple(s / clock for s in units.states)),
+    )
 
 
 @_equation("EQ-CTL-COL-002")
@@ -919,7 +970,7 @@ def _with_error(
 
 
 @_equation("EQ-CTL-COL-001")
-def _sampled(found: ControlSolution) -> Guess:
+def sampled(found: ControlSolution) -> Guess:
     """Return a solution as the first guess for a finer grid.
 
     References:

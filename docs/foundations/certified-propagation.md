@@ -134,7 +134,7 @@ print(arrival.boxes, "boxes,", arrival.models, "verified integrations")
 
 ```text
 0.401 <= P <= 0.411
-595 boxes, 5 verified integrations
+593 boxes, 5 verified integrations
 ```
 
 The bounds contain the error of the integrator. A sampling study contains it as well,

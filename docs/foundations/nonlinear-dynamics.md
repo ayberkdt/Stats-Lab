@@ -36,7 +36,7 @@ print([round(v, 10) for v in run.final], run.step_count)
 ```
 
 ```text
-[-8.1734999322, -9.5620236868, 24.6207020497] 64
+[-8.1734999322, -9.5620236868, 24.6207020497] 65
 ```
 
 The function uses operators and `uncertis.numerics.admath` only; a branch on the
@@ -147,7 +147,7 @@ print(chart.defect([1.0]) < 1e-11)
 ```
 
 ```text
-0.574 True
+0.629 True
 True
 ```
 
@@ -223,8 +223,10 @@ solutions that leave or approach such an orbit. Whether an orbit found here
 
 - A run that looks chaotic for a while may settle later. Compare exponents of a
   run and of one twice as long.
-- The scaling of the unknowns decides what a step of a continuation means. Give
-  `scale` when states, period and parameter differ by orders of magnitude.
+- Orbits, equilibria and manifolds are found in any units, such as metres and seconds,
+  because every state is measured by its own size. Only the step of a continuation
+  has a unit. Give `scale` there when states, period and parameter differ by orders
+  of magnitude.
 - Two events of the same kind within one step cancel. Reduce `max_step` where the
   family has structure.
 - A periodic orbit found with a guess of twice the period may be the simple orbit

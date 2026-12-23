@@ -390,6 +390,7 @@ def integrate_ensemble(
     result[arrived], completed[arrived] = values[arrived], True
     active = active[~arrived]
     values, elapsed = values[~arrived], elapsed[~arrived]
+    peaks = abs(values)
     with numpy.errstate(all="ignore"):
         for _ in range(max_steps):
             if active.size == 0:
@@ -411,7 +412,7 @@ def integrate_ensemble(
                     for column in table
                 ]
             )
-            length = _lengths(numpy, coefficients, n, order, flow.tolerance)
+            length = _lengths(numpy, coefficients, peaks.T, n, order, flow.tolerance)
             left = span[active] - elapsed
             last = length >= left
             length = numpy.where(last, left, length)
@@ -429,6 +430,7 @@ def integrate_ensemble(
             completed[active[done]] = True
             keep = ~(done | broken)
             active, values, elapsed = active[keep], values[keep], elapsed[keep]
+            peaks = numpy.maximum(peaks[keep], abs(values))
     return EnsembleSolution(
         final=result[:, :n],
         derivative=result[:, n:].reshape(count, n, width) if width else None,
@@ -439,12 +441,18 @@ def integrate_ensemble(
 
 @_equation("EQ-ODE-TAYLOR-001")
 def _lengths(
-    numpy: Any, coefficients: Any, n: int, order: int, tolerance: float
+    numpy: Any,
+    coefficients: Any,
+    peaks: Any,
+    n: int,
+    order: int,
+    tolerance: float,
 ) -> Any:
     """Return the step of every trajectory from its last two coefficients.
 
     References:
-        [EQ-ODE-TAYLOR-001]. The rule of the single trajectory is applied.
+        [EQ-ODE-TAYLOR-001]. The rule of ``taylor_series.proposed_step`` is applied
+        to all trajectories at once.
 
     """
     best = numpy.full(coefficients.shape[2], numpy.inf)
@@ -460,4 +468,13 @@ def _lengths(
             )
             best = numpy.fmin(best, step)
             best = numpy.where(numpy.isnan(top), numpy.nan, best)
+    sizes = [peaks, *(abs(coefficients[:, j]) for j in (1, 2))]
+    for k in (order - 1, order):
+        last = abs(coefficients[:, k])
+        allowed = numpy.zeros_like(last)
+        for j, size in enumerate(sizes[: min(3, k)]):
+            allowed = numpy.fmax(allowed, (size * tolerance / last) ** (1.0 / (k - j)))
+        best = numpy.minimum(
+            best, numpy.where(allowed > 0.0, allowed, numpy.inf).min(axis=0)
+        )
     return best

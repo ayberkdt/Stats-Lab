@@ -484,8 +484,8 @@ def integrate_gauss(
         stages: Number of stages, one to three.
         start: Initial time.
         every: Record every so many steps.
-        tolerance: The fixed-point iteration for the stages ends when the change
-            is below this size relative to the state.
+        tolerance: The fixed-point iteration for the stages ends when the change of
+            every state is below this fraction of its largest value so far.
         max_iterations: Largest number of iterations of a step.
 
     Returns:
@@ -511,12 +511,13 @@ def integrate_gauss(
     gap = integer_at_least(every, "every")
     times, states = [start], [tuple(y.value)]
     slopes = [list(map(float, rhs(start, y.value))) for _ in range(stages)]
+    peaks = [0.0] * n
     for k in range(1, integer_at_least(count, "count") + 1):
         time = start + (k - 1) * step
-        size = max(1e-300, *map(abs, y.value))
-        previous = math.inf
+        peaks = [max(a, abs(v)) for a, v in zip(peaks, y.value, strict=True)]
+        size = max(peaks)
+        previous = beginning = math.inf
         for _ in range(max_iterations):
-            change = 0.0
             columns = list(zip(*slopes, strict=True))
             fresh = []
             for row, node in zip(matrix, nodes, strict=True):
@@ -526,16 +527,23 @@ def integrate_gauss(
                 ]
                 slope = list(map(float, rhs(time + node * step, stage)))
                 fresh.append(slope)
-            for old, new in zip(slopes, fresh, strict=True):
-                for a, b in zip(old, new, strict=True):
-                    change = max(change, abs(step * (a - b)))
+            # Every state is measured by its largest value or by its motion in the step.
+            change = largest = 0.0
+            for i, peak in enumerate(peaks):
+                pairs = zip(slopes, fresh, strict=True)
+                moved = max(abs(step * (a[i] - b[i])) for a, b in pairs)
+                if moved != 0.0:
+                    motion = max(abs(step * b[i]) for b in fresh)
+                    change = max(change, moved / max(peak, motion, 1e-300))
+                    largest = max(largest, moved)
             slopes = fresh
             # The iteration ends at the tolerance or when rounding stops it.
-            if change <= tolerance * size:
+            if change <= tolerance:
                 break
-            if change >= previous and change <= 1e-12 * size:
+            if change >= previous and largest <= 1e-12 * size:
                 break
-            if not change < math.inf or change > 1e6 * max(size, 1.0):
+            beginning = min(beginning, max(size, largest))
+            if not largest <= 1e6 * beginning < math.inf:
                 raise ArithmeticError("the stages do not converge; reduce the step")
             previous = change
         else:

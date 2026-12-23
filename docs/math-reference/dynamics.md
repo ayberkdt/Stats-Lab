@@ -79,7 +79,7 @@ With `A q = i w q`, `A'p = -i w p`, `|q| = 1`, `conj(p)'q = 1`: `l_1 = Re[conj(p
 
 ### EQ-DYN-LYAP-001 — Lyapunov exponents by repeated orthogonalization
 
-With the derivative `M_k` of the flow over step `k` and an orthonormal frame `Q_(k-1)`: `M_k Q_(k-1) = Q_k R_k`, `lambda_j = (1/T) sum_k log (R_k)_jj`. For a map `M_k` is the derivative of one iteration. The time is divided into `B` blocks; with the block averages `l_b` and weights `w_b` the standard error is `sqrt(sum_b w_b (l_b - lambda)^2 / (sum_b w_b (B - 1)))`.
+With the derivative `M_k` of the flow over step `k` and an orthonormal frame `Q_(k-1)`: `M_k Q_(k-1) = Q_k R_k`, `lambda_j = (1/T) sum_k log (R_k)_jj`. For a map `M_k` is the derivative of one iteration. The time is divided into `B` blocks; with the block averages `l_b` and weights `w_b` the standard error is `sqrt(sum_b w_b (l_b - lambda)^2 / (sum_b w_b (B - 1)))`. The frame is carried through the transient first. If the largest values of the states differ by more than a factor of one hundred, lengths are taken relative to them.
 
 - Domain: a solution that exists for the whole time. The averages converge if the solution samples an ergodic measure; the standard error assumes nearly uncorrelated blocks.
 - Meaning: mean growth rates of the volumes spanned by the first tangent vectors. The sum of all exponents is the mean divergence of the field exactly, which checks a run.
@@ -103,7 +103,7 @@ With `lambda_1 >= ... >= lambda_n` and `j` the largest number with `lambda_1 + .
 
 ### EQ-DYN-MAN-001 — Parameterization of the manifold of an equilibrium
 
-`f(P(s)) = DP(s) L s` with `P(0) = x*`, `DP(0) = V` and `A V = V L`. The terms of degree `k` satisfy `A p_k - (D p_k) L s = -[f(P_(<k))]_k`, a linear system for all monomials of the degree together, regular when no `alpha_1 lambda_1 + alpha_2 lambda_2` with `|alpha| = k` is an eigenvalue of `A`. The coordinates are scaled so that the last degree is at the tolerance for `|s| = 1`.
+`f(P(s)) = DP(s) L s` with `P(0) = x*`, `DP(0) = V` and `A V = V L`. The terms of degree `k` satisfy `A p_k - (D p_k) L s = -[f(P_(<k))]_k`, a linear system for all monomials of the degree together, regular when no `alpha_1 lambda_1 + alpha_2 lambda_2` with `|alpha| = k` is an eigenvalue of `A`. With `t_k` the size of the terms of degree `k` of a state and `t_m` the largest one in the lower half of the degrees, `q = max_(k > N/2) (t_k/t_m)^(1/(k-m))`; the coordinates are scaled so that `q^(N+1-m)` is at the tolerance for every state for `|s| = 1`.
 
 - Domain: one or two eigenvalues on the same side of the imaginary axis; a complex pair is written in real coordinates.
 - Meaning: the flow on the chart is `s(t) = exp(L t) s`. The defect of the equation is computed and says how good the chart is.
@@ -128,13 +128,15 @@ With `M v = mu v`, `mu` real and `|mu| != 1`: the direction at time `t` is `v(t)
 
 ### EQ-DYN-ORB-001 — Newton's method for a periodic orbit
 
-The unknowns are `x_1, ..., x_S` and `T`, the equations `phi(T/S, x_k) = x_(k+1)`, `x_(S+1) = x_1`. A step is the solution of least norm of the linear system with the derivatives of the flow and `f/S` for the period, with singular values below `1e-9` of the largest taken as zero. For a family in a parameter the phase condition `f(x_a)'(x - x_a) = 0` with the last orbit `x_a` makes the system square.
+The unknowns are `x_1, ..., x_S` and `T`, the equations `phi(T/S, x_k) = x_(k+1)`, `x_(S+1) = x_1`. A step is the solution of least norm of the linear system with the derivatives of the flow and `f/S` for the period, with singular values below `1e-9` of the largest taken as zero. States are measured by their largest value on the orbit and the period by itself, which makes the length of a step independent of units ([EQ-LINALG-BAL-001] for states that are zero). For a family in a parameter the phase condition `f(x_a)'(x - x_a) = 0` with the last orbit `x_a` makes the system square.
 
 - Domain: an equation without explicit time.
 - Meaning: the free phase and, in a conservative system, the free member of the family need no artificial condition. A result with vanishing velocity is refused.
 - Code: `dynamics.find_periodic_orbit`, `dynamics.continue_periodic_orbits`, `dynamics.orbit_from_hopf`.
 - Source: [REF-KUZNETSOV-2004]; the use of the least norm is a decision of ADR-0620.
   - [REF-KUZNETSOV-2004](../references.md#ref-kuznetsov-2004): Yuri A. Kuznetsov. *Elements of Applied Bifurcation Theory*. 3rd edition. Springer, 2004. DOI: [10.1007/978-1-4757-3978-7](https://doi.org/10.1007/978-1-4757-3978-7).
+- Builds on:
+  - [EQ-LINALG-BAL-001](numerics.linalg.md#eq-linalg-bal-001--balancing-a-matrix-by-powers-of-two) Balancing a matrix by powers of two (register formula; code `dynamics.orbits._sizes` via `numerics.linalg.nonsymmetric.typical_sizes`)
 - Registry: [EQ-DYN-ORB-001](../equation-registry.md#eq-dyn-orb-001--newtons-method-for-a-periodic-orbit)
 
 ### EQ-DYN-ORB-002 — Floquet multipliers and their bifurcations
@@ -174,13 +176,15 @@ For `x' = f(x)`, `f(0) = 0` with polynomials: `V = v'Q v` and `-V' = -sum_i V_(x
 - Source: [REF-PARRILO-2003], [REF-PAPACHRISTODOULOU-PRAJNA-2002]. The coefficients of `V` are the multipliers of a program in two sets of moments (ADR-0623).
   - [REF-PARRILO-2003](../references.md#ref-parrilo-2003): Pablo A. Parrilo. "Semidefinite programming relaxations for semialgebraic problems." *Mathematical Programming* 96(2), 293-320, 2003. DOI: [10.1007/s10107-003-0387-5](https://doi.org/10.1007/s10107-003-0387-5).
   - [REF-PAPACHRISTODOULOU-PRAJNA-2002](../references.md#ref-papachristodoulou-prajna-2002): A. Papachristodoulou and S. Prajna. "On the construction of Lyapunov functions using the sum of squares decomposition." *Proceedings of the 41st IEEE Conference on Decision and Control* 3, 3482-3487, 2002. DOI: [10.1109/CDC.2002.1184414](https://doi.org/10.1109/CDC.2002.1184414).
+- Builds on:
+  - [EQ-LINALG-BAL-001](numerics.linalg.md#eq-linalg-bal-001--balancing-a-matrix-by-powers-of-two) Balancing a matrix by powers of two (code `dynamics.stability._state_sizes` via `numerics.linalg.nonsymmetric.balance`)
 - Used by:
   - [EQ-DYN-STAB-002](dynamics.md#eq-dyn-stab-002--a-proved-region-of-attraction) A proved region of attraction (register formula; code `dynamics.stability.region_of_attraction.<locals>.attempt` via `dynamics.stability._proved`)
 - Registry: [EQ-DYN-STAB-001](../equation-registry.md#eq-dyn-stab-001--stability-from-two-sums-of-squares)
 
 ### EQ-DYN-STAB-002 — A proved region of attraction
 
-If [EQ-DYN-STAB-001] holds with the constraint `g = c - V`, every solution that starts in the component of `{V <= c}` around the origin stays there and tends to the origin. The largest `c` with a proof is found by bisection. By default `V = x'P x` with `A'P + P A = -I` for the linearization `A`.
+If [EQ-DYN-STAB-001] holds with the constraint `g = c - V`, every solution that starts in the component of `{V <= c}` around the origin stays there and tends to the origin. The largest `c` with a proof is found by bisection. By default `V = x'P x` with `A'P + P A = -I` for the linearization `A` in states divided by their sizes: balancing `A` relates them, and the smallest amplitude at which a nonlinear term equals the linear ones fixes the common factor.
 
 - Domain: `V` positive definite with bounded level sets.
 - Meaning: an inner estimate of the set of states from which the system returns.

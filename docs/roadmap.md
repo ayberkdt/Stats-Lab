@@ -457,6 +457,7 @@ covariance has to pass.
 - [x] Chebyshev series, boundary value problems, goal-oriented finite elements
   (ADR-0626).
 - [x] Certified propagation of uncertainty (ADR-0627).
+- [x] Results of the new areas that do not depend on the units (ADR-0628).
 - [ ] An independent review of the new areas, and promotion of the names that proved
   useful from experimental to provisional.
 - [ ] Contracts for the new public functions in the YKN registry.

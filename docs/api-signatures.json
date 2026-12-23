@@ -189,7 +189,7 @@
    "ChanceConstraint": {"kind": "class", "signature": "(stage, normal, limit, on='state')", "stability": "experimental"},
    "ControlSolution": {"kind": "class", "signature": "(times, states, controls, middle_controls, costates, terminal_multipliers, cost, error, converged, minimum, message, iterations, _slopes)", "stability": "experimental"},
    "DistributionPlan": {"kind": "class", "signature": "(means, controls, feedback, corrections, covariances, control_covariances, cost, risks, allowed)", "stability": "experimental"},
-   "Extremal": {"kind": "class", "signature": "(duration, initial_costate, terminal_multipliers, cost, residual, hamiltonian_change, iterations, _pieces, _states)", "stability": "experimental"},
+   "Extremal": {"kind": "class", "signature": "(duration, initial_costate, terminal_multipliers, cost, residual, hamiltonian_change, iterations, _pieces, _units)", "stability": "experimental"},
    "FeedbackLaw": {"kind": "class", "signature": "(axes, values, controls, iterations, residual)", "stability": "experimental"},
    "LinearStochasticSystem": {"kind": "class", "signature": "(transitions, controls, noises, mean, covariance, offsets=None)", "stability": "experimental"},
    "OptimalControlProblem": {"kind": "class", "signature": "(dynamics, initial, controls, duration, running_cost=None, terminal_cost=None, terminal_constraint=None, path_constraint=None, control_bounds=None, state_bounds=None)", "stability": "experimental"},
@@ -4935,6 +4935,7 @@
    "assemble_kkt_matrix": {"kind": "function", "signature": "(hessian, jacobian, *, primal_shift=0.0, dual_shift=0.0)", "stability": "experimental"},
    "attach_backward_error": {"kind": "function", "signature": "(operator, data, result, *, solution=None, operator_norm=None, norm_iterations=100, norm_tolerance=1e-08, seed=0)", "stability": "experimental"},
    "available_backends": {"kind": "function", "signature": "()", "stability": "stable"},
+   "balance": {"kind": "function", "signature": "(matrix)", "stability": "experimental"},
    "block_jacobi_preconditioner": {"kind": "function", "signature": "(blocks, *, symmetry_tolerance=1e-12)", "stability": "experimental"},
    "cgls": {"kind": "function", "signature": "(operator, data, *, damping=0.0, initial=None, residual_tolerance=1e-10, normal_tolerance=1e-10, max_iterations=None, callback=None, verify_normal_residual=False)", "stability": "stable"},
    "check_operator_symmetry": {"kind": "function", "signature": "(operator, *, tolerance=1e-08, seed=0)", "stability": "experimental"},
@@ -7443,6 +7444,6 @@
    "source_inverse_problem": {"kind": "function", "signature": "(likelihood, graph, data, *, prior_mean, prior_sd, mean_model_id=None, data_transformation_id=None)", "stability": "provisional"}
   }
  },
- "public_names": 7342,
+ "public_names": 7343,
  "schema": 1
 }

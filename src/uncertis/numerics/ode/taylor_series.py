@@ -307,6 +307,68 @@ class TaylorStep:
         return [_horner(c, s) for c in self.coefficients[:count]]
 
 
+@_equation("EQ-ODE-TAYLOR-001")
+@_source("REF-JORBA-ZOU-2005", where="Section 3.2", relation="background")
+def proposed_step(
+    coefficients: Sequence[Sequence[float]],
+    peaks: Sequence[float],
+    order: int,
+    tolerance: float,
+) -> float:
+    """Return the step at which the last two terms of all series are small enough.
+
+    They are compared with the largest present value of all quantities, and for each
+    quantity also with its own largest value so far. Without the second rule a
+    small quantity would be lost beside a large one in another unit.
+
+    Args:
+        coefficients: Taylor coefficients of every quantity.
+        peaks: The largest magnitude that each quantity has had.
+        order: Order ``p`` of the polynomials.
+        tolerance: Size of the last two terms relative to these values.
+
+    Returns:
+        The step; infinite for polynomials, ``nan`` for overflowing terms.
+
+    Equation:
+        [EQ-ODE-TAYLOR-001].
+
+    References:
+        [EQ-ODE-TAYLOR-001], [REF-JORBA-ZOU-2005, Section 3.2].
+
+    """
+    size = max(abs(c[0]) for c in coefficients) or max(
+        max(map(abs, c)) for c in coefficients
+    )
+    step = math.inf
+    powers = [k for k in (order - 1, order) if k > 0]
+    for k in powers:
+        last = [abs(c[k]) for c in coefficients]
+        if not all(map(math.isfinite, last)):
+            return math.nan
+        top = max(last)
+        if top > 0.0:
+            ratio = size / top * tolerance
+            if ratio == 0.0:
+                return 0.0
+            step = min(step, ratio ** (1.0 / k))
+    if step == math.inf:
+        return step
+    for c, peak in zip(coefficients, peaks, strict=True):
+        for k in powers:
+            last_one = abs(c[k])
+            if last_one * step**k <= tolerance * peak:
+                continue
+            # A quantity that begins at zero is measured by its first terms.
+            allowed = 0.0
+            for j, v in enumerate((peak, *c[1 : min(3, k)])):
+                ratio = abs(v) / last_one * tolerance
+                allowed = max(allowed, ratio ** (1.0 / (k - j)))
+            if allowed > 0.0:
+                step = min(step, allowed)
+    return step
+
+
 class TaylorFlow:
     """A recorded system ``x' = f(t, x)`` with its Taylor integrator.
 
@@ -476,6 +538,7 @@ class TaylorFlow:
         if not all(map(math.isfinite, (*values, *constants, *tail, start, duration))):
             raise ValueError("the initial data must be finite")
         carry = [0.0] * len(values)
+        peaks = [abs(v) for v in values]
         elapsed, late = 0.0, 0.0
         sign = -1.0 if duration < 0.0 else 1.0
         span = abs(duration)
@@ -488,7 +551,7 @@ class TaylorFlow:
                 [time, *values[:n], *constants, *values[n:], *tail], self.order
             )
             coefficients = [list(c) for c in table]
-            length = self._length(coefficients)
+            length = self._length(coefficients, peaks)
             if not length > 0.0 or not math.isfinite(length):
                 if length == math.inf:
                     length = left
@@ -512,9 +575,11 @@ class TaylorFlow:
                     carry[i] = (total - value) - gain
                     fresh.append(total)
                 values = fresh
+                peaks = [max(a, abs(b)) for a, b in zip(peaks, values, strict=True)]
             else:
                 values = step.restart
                 carry = [0.0] * len(values)
+                peaks = [abs(v) for v in values]
             gain = length - late
             total = elapsed + gain
             late = (total - elapsed) - gain
@@ -525,11 +590,12 @@ class TaylorFlow:
 
     @_equation("EQ-ODE-TAYLOR-001")
     @_source("REF-JORBA-ZOU-2005", where="Section 3.2", relation="background")
-    def _length(self, coefficients: Sequence[Sequence[float]]) -> float:
+    def _length(
+        self, coefficients: Sequence[Sequence[float]], peaks: Sequence[float]
+    ) -> float:
         """Return the step at which the last two terms reach the tolerance.
 
-        States and tangents are measured separately, each relative to its
-        largest value.
+        States and tangents are measured separately.
 
         Equation:
             [EQ-ODE-TAYLOR-001].
@@ -538,23 +604,16 @@ class TaylorFlow:
             [EQ-ODE-TAYLOR-001], [REF-JORBA-ZOU-2005, Section 3.2].
 
         """
-        n, p = self.dimension, self.order
+        n = self.dimension
         best = math.inf
-        for group in (coefficients[:n], coefficients[n:]):
-            if not group:
-                continue
-            size = max(abs(c[0]) for c in group) or max(
-                max(map(abs, c)) for c in group
-            )
-            for k in (p - 1, p):
-                top = max(abs(c[k]) for c in group)
-                if top > 0.0:
-                    ratio = size / top * self.tolerance
-                    if ratio == 0.0:
-                        return 0.0
-                    best = min(best, ratio ** (1.0 / k))
-                elif top != top:
+        for group in (slice(0, n), slice(n, None)):
+            if coefficients[group]:
+                step = proposed_step(
+                    coefficients[group], peaks[group], self.order, self.tolerance
+                )
+                if step != step:
                     return math.nan
+                best = min(best, step)
         return best
 
     @_equation("EQ-ODE-TAYLOR-001")

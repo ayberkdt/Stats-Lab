@@ -1,13 +1,20 @@
 """Eigenvalues and eigenvectors of a general real matrix.
 
-The matrix is reduced to Hessenberg form by reflections, its eigenvalues are
-found by shifted QR iteration in complex arithmetic and each eigenvector by
-inverse iteration ([EQ-SUR-ROM-012]). Reduced-order models, stability of
-periodic orbits and Riccati equations use this one routine.
+The matrix is balanced by powers of two ([EQ-LINALG-BAL-001]) and reduced to
+Hessenberg form by reflections. Its eigenvalues are found by shifted QR iteration
+in complex arithmetic and each eigenvector by inverse iteration ([EQ-SUR-ROM-012]).
+Reduced-order models, stability of periodic orbits and Riccati equations use this
+one routine.
+
+A matrix whose states have different units, such as metres and metres per second,
+has large and small entries side by side. Without balancing the small ones, and
+with them the eigenvalues, would be lost in the rounding errors of the large ones.
 
 Main entry points:
     ``eigen_nonsymmetric``: eigenvalues by decreasing modulus and unit
         eigenvectors.
+    ``balance``: a similar matrix with rows and columns of similar size.
+    ``typical_sizes``: sizes of states for equations without units.
 
 Assumptions:
     A small dense matrix; the cost grows with the cube of its size.
@@ -17,7 +24,9 @@ Common pitfalls:
       parallel. The routine does not report this.
 
 References:
-    [EQ-SUR-ROM-012], [REF-GOLUB-VANLOAN-2013], [REF-WILKINSON-1965].
+    [EQ-SUR-ROM-012], [EQ-LINALG-BAL-001], [REF-GOLUB-VANLOAN-2013],
+    [REF-WILKINSON-1965], [REF-PARLETT-REINSCH-1969],
+    [REF-JAMES-LANGOU-LOWERY-2014].
 
 """
 
@@ -31,7 +40,7 @@ from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import source as _source
 from uncertis.numerics.linalg.dense import as_matrix
 
-__all__ = ["eigen_nonsymmetric"]
+__all__ = ["balance", "eigen_nonsymmetric", "typical_sizes"]
 
 ComplexVector = tuple[complex, ...]
 
@@ -43,6 +52,10 @@ _MAX_QR_SWEEPS = 100
 _INVERSE_ITERATION_SHIFT = 1e-10
 _INVERSE_ITERATION_STEPS = 3
 _EPS = 2.0**-52
+# Balancing ends when no step reduces the two norms by five percent, as in LAPACK.
+_BALANCED = 0.95
+_BALANCING_SWEEPS = 100
+_BALANCING_EXPONENT = 500
 
 
 @_source("REF-GOLUB-VANLOAN-2013", where="Chapter 2", relation="background")
@@ -103,6 +116,135 @@ def _shift(value: float, exponent: int) -> float:
         return math.ldexp(value, exponent)
     except OverflowError:
         return math.copysign(math.inf, value)
+
+
+@_equation("EQ-LINALG-BAL-001")
+@_source("REF-PARLETT-REINSCH-1969", where=None, relation="background")
+@_source("REF-JAMES-LANGOU-LOWERY-2014", where=None, relation="background")
+def _balancing_exponents(matrix: list[list[float]]) -> list[int]:
+    """Balance a matrix in place and return the exponents of the scaling.
+
+    References:
+        [EQ-LINALG-BAL-001], [REF-PARLETT-REINSCH-1969],
+        [REF-JAMES-LANGOU-LOWERY-2014].
+
+    """
+    n = len(matrix)
+    exponents = [0] * n
+    for _ in range(_BALANCING_SWEEPS):
+        changed = False
+        for i, row in enumerate(matrix):
+            column = math.hypot(*(line[i] for line in matrix))
+            across = math.hypot(*row)
+            if column == 0.0 or across == 0.0:
+                continue
+            k = round(0.5 * (math.log2(across) - math.log2(column)))
+            k = min(k, _BALANCING_EXPONENT - exponents[i])
+            k = max(k, -_BALANCING_EXPONENT - exponents[i])
+            factor = 2.0**k
+            smaller = column * factor + across / factor
+            if smaller >= _BALANCED * (column + across):
+                continue
+            exponents[i] += k
+            changed = True
+            for j in range(n):
+                if j != i:
+                    matrix[j][i] *= factor
+                    row[j] /= factor
+        if not changed:
+            break
+    return exponents
+
+
+@_equation("EQ-LINALG-BAL-001")
+@_source("REF-PARLETT-REINSCH-1969", where=None, relation="background")
+@_source("REF-JAMES-LANGOU-LOWERY-2014", where=None, relation="background")
+def balance(
+    matrix: Sequence[Sequence[float]],
+) -> tuple[tuple[tuple[float, ...], ...], tuple[float, ...]]:
+    """Return ``D^(-1) A D`` with rows and columns of similar size, and ``D``.
+
+    The entries of the diagonal matrix ``D`` are powers of two, so that the result is
+    exact and has the same eigenvalues. If the variables of ``A`` have units, ``D``
+    consists of typical sizes of the variables up to a common factor.
+
+    Args:
+        matrix: Finite real square matrix.
+
+    Returns:
+        The balanced matrix and the diagonal of ``D``.
+
+    Raises:
+        ValueError: If the matrix is not square.
+
+    Equation:
+        [EQ-LINALG-BAL-001].
+
+    References:
+        [EQ-LINALG-BAL-001], [REF-PARLETT-REINSCH-1969],
+        [REF-JAMES-LANGOU-LOWERY-2014].
+
+    """
+    work, exponents, size = _prepared(as_matrix(matrix, name="matrix", square=True))
+    return (
+        tuple(tuple(_shift(v, size) for v in row) for row in work),
+        tuple(2.0**k for k in exponents),
+    )
+
+
+@_equation("EQ-LINALG-BAL-001")
+def _prepared(
+    given: Sequence[Sequence[float]],
+) -> tuple[list[list[float]], list[int], int]:
+    """Return a balanced matrix with entries below one and both scalings.
+
+    Returns:
+        The matrix, the exponents of the diagonal scaling and the exponent of the
+        common factor that was taken out.
+
+    References:
+        [EQ-LINALG-BAL-001]. The factor is taken out after balancing, because small
+        entries can become important by it.
+
+    """
+    first = max(0, _binary_exponent([v for row in given for v in row]) - 1000)
+    work = [[math.ldexp(v, -first) for v in row] for row in given]
+    exponents = _balancing_exponents(work)
+    second = _binary_exponent([v for row in work for v in row])
+    work = [[math.ldexp(v, -second) for v in row] for row in work]
+    return work, exponents, first + second
+
+
+@_equation("EQ-LINALG-BAL-001")
+def typical_sizes(
+    known: Sequence[float], coupling: Sequence[Sequence[float]]
+) -> list[float]:
+    """Return a positive size of every state, for equations without units.
+
+    A tolerance or a step length that is the same number for metres and for
+    kilometres would make results depend on the choice. The iterations for states
+    with units therefore measure each of them by such a size.
+
+    Args:
+        known: Largest magnitude of every state in the problem, or zero for a state
+            that is always zero.
+        coupling: A matrix that maps states to states or to their rates, such as the
+            derivative of a flow. Balancing gives the units of the states with the
+            size zero relative to the others.
+
+    Returns:
+        The sizes.
+
+    References:
+        [EQ-LINALG-BAL-001]. The diagonal matrix of the balancing is used.
+
+    """
+    if all(v > 0.0 for v in known):
+        return list(known)
+    units = balance(coupling)[1]
+    ratios = [math.log(a / b) for a, b in zip(known, units, strict=True) if a > 0.0]
+    common = math.exp(math.fsum(ratios) / len(ratios)) if ratios else 1.0
+    return [a if a > 0.0 else common * b for a, b in zip(known, units, strict=True)]
 
 
 @_equation("EQ-SUR-ROM-012")
@@ -291,47 +433,77 @@ def _complex_solve(matrix: list[list[complex]], rhs: list[complex]) -> list[comp
 
 
 @_equation("EQ-SUR-ROM-012")
+def _paired(values: Sequence[complex], level: float) -> list[complex]:
+    """Return eigenvalues with the symmetry of a real matrix.
+
+    The iteration is complex and does not know that the matrix is real. An imaginary
+    part at the level of the rounding errors belongs to a real eigenvalue, and the
+    others are joined to conjugate pairs.
+
+    References:
+        [EQ-SUR-ROM-012]. The spectrum of a real matrix is symmetric to the real axis.
+
+    """
+    found = [complex(z.real, 0.0) for z in values if abs(z.imag) <= level]
+    upper = [z for z in values if z.imag > level]
+    lower = [z.conjugate() for z in values if z.imag < -level]
+    if len(upper) != len(lower):
+        return [*found, *upper, *(z.conjugate() for z in lower)]
+    for z in upper:
+        distances = [abs(w - z) for w in lower]
+        middle = 0.5 * (z + lower.pop(distances.index(min(distances))))
+        found += [middle, middle.conjugate()]
+    return found
+
+
+@_equation("EQ-SUR-ROM-012")
+@_equation("EQ-LINALG-BAL-001")
 @_source(
     "REF-GOLUB-VANLOAN-2013", where="Sections 7.4-7.6", relation="background"
 )
 @_source("REF-WILKINSON-1965", where=None, relation="background")
+@_source("REF-PARLETT-REINSCH-1969", where=None, relation="background")
 def eigen_nonsymmetric(
     matrix: Sequence[Sequence[float]],
 ) -> tuple[ComplexVector, tuple[ComplexVector, ...]]:
     """Return eigenvalues and unit eigenvectors of a real square matrix.
 
     The matrix is scaled by a power of two first, so a change of units changes
-    the eigenvalues by the same factor exactly. Each eigenvector comes from
-    three steps of inverse iteration and has a real positive largest component.
+    the eigenvalues by the same factor exactly. It is then balanced, so that the
+    states may have different units. Each eigenvector comes from three steps of
+    inverse iteration and has a real positive largest component.
 
     Args:
         matrix: Finite real square matrix.
 
     Returns:
         The eigenvalues by decreasing modulus, ties by argument, and the
-        eigenvector of each.
+        eigenvector of each. Real eigenvalues have the imaginary part zero, and
+        the others are exact conjugate pairs.
 
     Raises:
         ValueError: If the matrix is not square, the iteration fails or an
             eigenvalue is not representable.
 
     Equation:
-        [EQ-SUR-ROM-012].
+        [EQ-SUR-ROM-012], [EQ-LINALG-BAL-001].
 
     References:
-        [EQ-SUR-ROM-012], [REF-GOLUB-VANLOAN-2013, Sections 7.4-7.6],
-        [REF-WILKINSON-1965].
+        [EQ-SUR-ROM-012], [EQ-LINALG-BAL-001],
+        [REF-GOLUB-VANLOAN-2013, Sections 7.4-7.6], [REF-WILKINSON-1965],
+        [REF-PARLETT-REINSCH-1969].
 
     """
-    given = as_matrix(matrix, name="matrix", square=True)
-    n = len(given)
-    exponent = _binary_exponent([v for row in given for v in row])
-    checked = tuple(tuple(math.ldexp(v, -exponent) for v in row) for row in given)
+    checked, exponents, exponent = _prepared(
+        as_matrix(matrix, name="matrix", square=True)
+    )
+    n = len(checked)
+    weights = [2.0 ** (k - max(exponents)) for k in exponents]
     reduced = _hessenberg([list(row) for row in checked])
     complex_h = [[complex(v) for v in row] for row in reduced]
-    eigenvalues = _qr_eigenvalues(complex_h)
-    eigenvalues.sort(key=lambda z: (-abs(z), cmath.phase(z)))
     scale = _frobenius(checked) or 1.0
+    eigenvalues = _paired(_qr_eigenvalues(complex_h), 4.0 * n * _EPS * scale)
+    eigenvalues.sort(key=lambda z: (-abs(z), cmath.phase(z)))
     vectors: list[ComplexVector] = []
     for value in eigenvalues:
         shifted = value + _INVERSE_ITERATION_SHIFT * scale
@@ -343,6 +515,11 @@ def eigen_nonsymmetric(
         for _ in range(_INVERSE_ITERATION_STEPS):
             v = _complex_solve(system, v)
             length = math.sqrt(math.fsum(abs(z) ** 2 for z in v))
+            v = [z / length for z in v]
+        if any(exponents):
+            v = [z * w for z, w in zip(v, weights, strict=True)]
+            top = max(map(abs, v))
+            length = top * math.sqrt(math.fsum(abs(z / top) ** 2 for z in v))
             v = [z / length for z in v]
         anchor = max(v, key=abs)
         phase = anchor.conjugate() / abs(anchor)

@@ -233,13 +233,18 @@ class VariationalIntegrator:
             move = _eliminate(rows, residual)
             after = [a - d for a, d in zip(after, move, strict=False)]
             held = [a - d for a, d in zip(held, move[n:], strict=True)]
-            change = max(map(abs, move[:n]))
-            scale = max(1.0, *map(abs, after))
-            if change <= 1e-15 * scale or (
-                change <= 1e-12 * scale and change >= 0.5 * previous
+            # Each coordinate is measured by itself, since the units can differ.
+            sizes = [max(abs(a), abs(b)) for a, b in zip(after, q, strict=True)]
+            largest = max(map(abs, move[:n]))
+            change = max(
+                (abs(d) / a if a > 0.0 else math.inf) if d else 0.0
+                for d, a in zip(move, sizes, strict=False)
+            )
+            if change <= 1e-15 or (
+                largest <= 1e-12 * max(sizes) and change >= 0.5 * previous
             ):
                 break
-            if not change < math.inf:
+            if not largest < math.inf:
                 raise ArithmeticError("the step does not converge; reduce it")
             previous = change
         else:

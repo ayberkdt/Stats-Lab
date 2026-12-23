@@ -10777,3 +10777,15 @@ Society for Industrial and Applied Mathematics, 2019. DOI:
 Joshua A. Enszer, Youdong Lin, Scott Ferson, George F. Corliss, and Mark A. Stadtherr.
 "Probability bounds analysis for nonlinear dynamic process models." *AIChE Journal*
 57(2), 404-422, 2011. DOI: [10.1002/aic.12278](https://doi.org/10.1002/aic.12278).
+
+## REF-JAMES-LANGOU-LOWERY-2014
+
+Rodney James, Julien Langou, and Bradley R. Lowery. "On matrix balancing and eigenvector
+computation." Preprint, arXiv:1401.5766, 2014. DOI:
+[10.48550/arXiv.1401.5766](https://doi.org/10.48550/arXiv.1401.5766).
+
+## REF-PARLETT-REINSCH-1969
+
+B. N. Parlett and C. Reinsch. "Balancing a matrix for calculation of eigenvalues and
+eigenvectors." *Numerische Mathematik* 13(4), 293-304, 1969. DOI:
+[10.1007/BF02165404](https://doi.org/10.1007/BF02165404).

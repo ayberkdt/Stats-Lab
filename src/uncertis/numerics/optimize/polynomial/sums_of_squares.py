@@ -44,6 +44,7 @@ from uncertis.numerics.linalg._rational import solve_exact
 from uncertis.numerics.optimize.convex.cones import Cone
 from uncertis.numerics.optimize.convex.conic import ConicResult, solve_conic
 from uncertis.numerics.optimize.polynomial.algebra import Polynomial, monomials
+from uncertis.numerics.optimize.polynomial.scaling import PolynomialUnits
 
 __all__ = ["CertificateError", "NonnegativityCertificate", "certify_nonnegative"]
 
@@ -456,7 +457,100 @@ def certify_nonnegative(
     chosen = half if order is None else int(order)
     if chosen < half:
         raise ValueError(f"order must be at least {half}")
-    problem = MomentProblem(dimension, limits, levels, chosen, target)
+    units = PolynomialUnits.of(target, [*limits, *levels], constant=True)
+    plain = PolynomialUnits((0,) * dimension, 0, (0,) * len(units.conditions))
+    failure = CertificateError("")
+    for tried in dict.fromkeys((units, plain)):
+        count = len(limits)
+        reduced = [
+            tried.reduced(q, factor)
+            for q, factor in zip(
+                [target, *limits, *levels],
+                [tried.objective, *tried.conditions],
+                strict=True,
+            )
+        ]
+        try:
+            found = _searched(
+                reduced[0], reduced[1 : 1 + count], reduced[1 + count :], chosen
+            )
+        except CertificateError as error:
+            failure = error
+            continue
+        proof = restored(found, tried, p, Fraction(bound), limits, levels)
+        if proof.verify():
+            return proof
+        failure = CertificateError("the matrices are too close to singular for a proof")
+    raise failure
+
+
+@_equation("EQ-OPT-SOS-003")
+def restored(
+    certificate: NonnegativityCertificate,
+    units: PolynomialUnits,
+    polynomial: Polynomial,
+    bound: Fraction,
+    inequalities: Sequence[Polynomial],
+    equalities: Sequence[Polynomial],
+) -> NonnegativityCertificate:
+    """Return a certificate for the problem in the units of the user.
+
+    Args:
+        certificate: The certificate of the problem without units.
+        units: The sizes.
+        polynomial: The polynomial of the user.
+        bound: Its bound.
+        inequalities: The inequalities of the user.
+        equalities: The equalities of the user.
+
+    References:
+        [EQ-OPT-SOS-003]. All factors are powers of two, so the proof stays exact.
+
+    """
+    count = len(inequalities)
+    return NonnegativityCertificate(
+        polynomial=polynomial,
+        bound=bound,
+        inequalities=tuple(inequalities),
+        equalities=tuple(equalities),
+        bases=certificate.bases,
+        grams=tuple(
+            units.gram(basis, gram, factor)
+            for basis, gram, factor in zip(
+                certificate.bases,
+                certificate.grams,
+                (0, *units.conditions[:count]),
+                strict=True,
+            )
+        ),
+        factors=tuple(
+            units.multiple(q, factor)
+            for q, factor in zip(
+                certificate.factors, units.conditions[count:], strict=True
+            )
+        ),
+    )
+
+
+@_equation("EQ-OPT-SOS-001")
+@_equation("EQ-OPT-SOS-002")
+def _searched(
+    target: Polynomial,
+    limits: Sequence[Polynomial],
+    levels: Sequence[Polynomial],
+    order: int,
+) -> NonnegativityCertificate:
+    """Return exact matrices for a polynomial that is not negative on a set.
+
+    Raises:
+        CertificateError: If none was found.
+
+    References:
+        [EQ-OPT-SOS-001], [EQ-OPT-SOS-002]. The solution in floating point is rounded
+        to rational numbers.
+
+    """
+    problem = MomentProblem(target.dimension, limits, levels, order, target)
     outcome, share = _centred(problem, target)
     if not share > 0.0:
         raise CertificateError(
@@ -466,17 +560,15 @@ def certify_nonnegative(
     for digits in (30, 40, 50):
         grams, factors = _rounded(problem, outcome, share, target, digits)
         if all(map(semidefinite_exactly, grams)):
-            found = NonnegativityCertificate(
-                polynomial=p,
-                bound=Fraction(bound),
+            return NonnegativityCertificate(
+                polynomial=target,
+                bound=Fraction(0),
                 inequalities=tuple(limits),
                 equalities=tuple(levels),
                 bases=tuple(map(tuple, problem.bases)),
                 grams=grams,
                 factors=factors,
             )
-            if found.verify():
-                return found
     raise CertificateError("the matrices are too close to singular for a proof")
 
 

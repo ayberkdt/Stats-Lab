@@ -40,6 +40,7 @@ from uncertis._scimeta import source as _source
 from uncertis.core._checks import integer_at_least, positive_real
 from uncertis.dynamics.control.riccati import plus, times, transposed
 from uncertis.numerics.autodiff.graph import Program, trace_program
+from uncertis.numerics.linalg.nonsymmetric import typical_sizes
 
 __all__ = ["OptimalTrajectory", "optimize_trajectory", "runge_kutta_step"]
 
@@ -166,13 +167,13 @@ def _box_step(
         if not free:
             return x, free
         move = _solved(factor, [-slope[i] for i in free])
-        size = max(map(abs, move))
-        if size <= 1e-15 * max(1.0, *map(abs, x)):
-            return x, free
         value = math.fsum(
             v * (b + 0.5 * math.fsum(map(mul, row, x)))
             for v, b, row in zip(x, g, h, strict=True)
         )
+        decrease = -math.fsum(slope[i] * d for i, d in zip(free, move, strict=True))
+        if decrease <= 1e-28 * abs(value):
+            return x, free
         rate = 1.0
         for _ in range(60):
             trial = list(x)
@@ -297,8 +298,8 @@ class _Problem:
         start: Sequence[float],
         controls: Callable[[int, Sequence[float]], Sequence[float]],
         stages: int,
-    ) -> tuple[list[Vector], list[Vector], float]:
-        """Return states, controls and cost of a policy.
+    ) -> tuple[list[Vector], list[Vector], float, float]:
+        """Return states, controls, the cost of a policy and the size of its terms.
 
         References:
             [EQ-CTL-DDP-001]. The system is iterated.
@@ -312,8 +313,26 @@ class _Problem:
             states.append(tuple(map(float, after)))
             costs.append(float(cost))
         costs.append(float(self.final.evaluate(states[-1])[0]))
-        total = math.fsum(costs) if all(map(math.isfinite, costs)) else math.inf
-        return states, used, total
+        if not all(map(math.isfinite, costs)):
+            return states, used, math.inf, math.inf
+        return states, used, math.fsum(costs), math.fsum(map(abs, costs))
+
+    @_equation("EQ-CTL-DDP-001")
+    def shift(self, states: Sequence[Vector], control: Vector, size: float) -> Vector:
+        """Return the diagonal of a curvature in the units of cost and states.
+
+        References:
+            [EQ-CTL-DDP-001]. The size of the cost is divided by the squares of the
+            largest states.
+
+        """
+        n = self.n
+        flat = [float(v) for v in self.slope.evaluate((0.0, *states[0], *control))]
+        width = n + self.m
+        coupling = [flat[width * i : width * i + n] for i in range(n)]
+        largest = [max(map(abs, line)) for line in zip(*states, strict=True)]
+        sizes = typical_sizes(largest, coupling)
+        return tuple((size or 1.0) / (v * v) for v in sizes)
 
 
 @_equation("EQ-CTL-DDP-001")
@@ -357,9 +376,9 @@ def optimize_trajectory(
         curvature: Use the second derivatives of the dynamics. Without them the
             method is the iterated linear-quadratic regulator, which has cheaper
             and more robust steps but converges linearly.
-        tolerance: The iteration ends when no entry of the projected gradient
-            exceeds this fraction of the largest gradient at the first guess
-            plus one.
+        tolerance: Relative accuracy of the controls. The iteration ends when the
+            predicted decrease of the cost is below the square of this number times
+            the size of the cost, whatever the units are.
         max_iterations: Largest number of iterations.
 
     Returns:
@@ -403,30 +422,34 @@ def optimize_trajectory(
         """
         return [min(max(float(v), a), b) for v, (a, b) in zip(u, limits, strict=True)]
 
-    states, controls, cost = problem.rollout(
+    states, controls, cost, size = problem.rollout(
         initial, lambda k, x: clipped(guess[k]), stages
     )
     if not cost < math.inf:
         raise ArithmeticError("the first guess leads to an infinite cost")
+    shift = problem.shift(states, controls[0], size)
     push = 0.0
-    scale: float | None = None
     done = False
-    norm = math.inf
-    accepted = 0
+    norm = smallest = math.inf
+    accepted = stalled = 0
     sweep = None
     for _ in range(max_iterations):
         while True:
-            sweep = _backward(problem, states, controls, limits, push, curvature)
+            pushed = tuple(push * v for v in shift)
+            sweep = _backward(problem, states, controls, limits, pushed, curvature)
             if sweep is not None:
                 break
             push = max(1e-6, 4.0 * push)
             if push > 1e12:
                 raise ArithmeticError("the cost has no curvature in the controls")
         moves, gains, costates, norm, linear, quadratic = sweep
-        if scale is None:
-            scale = 1.0 + norm
-        if norm <= small * scale:
+        decrease = -(linear + 0.5 * quadratic)
+        if decrease * (1.0 + push) <= small * small * size:
             done = True
+            break
+        stalled = 0 if decrease < smallest else stalled + 1
+        smallest = min(smallest, decrease)
+        if stalled > 5 and decrease <= 1e-13 * size:
             break
         improved = False
         rate = 1.0
@@ -438,16 +461,18 @@ def optimize_trajectory(
                 rate *= 0.5
                 continue
             expected = -(rate * linear + 0.5 * rate * rate * quadratic)
-            if trial[2] < cost and cost - trial[2] >= 1e-4 * expected:
+            # Below the rounding errors of the cost only the prediction can decide.
+            hidden = expected <= 1e-13 * size and trial[2] - cost <= 1e-14 * size
+            if hidden or (trial[2] < cost and cost - trial[2] >= 1e-4 * expected):
                 improved = True
                 break
             rate *= 0.5
         if improved:
-            states, controls, cost = trial
+            states, controls, cost, size = trial
             accepted += 1
             push = 0.0 if push < 1e-6 else push / 4.0
         else:
-            if push > 1e10 or expected <= 1e-15 * abs(cost):
+            if push > 1e10 or expected <= 1e-15 * size:
                 break
             push = max(1e-6, 10.0 * push)
     if sweep is None:
@@ -509,10 +534,12 @@ def _backward(
     states: Sequence[Vector],
     controls: Sequence[Vector],
     limits: Sequence[tuple[float, float]],
-    push: float,
+    push: Vector,
     curvature: bool,
 ) -> _Sweep | None:
     """Return control steps, gains, costates and the predicted change of the cost.
+
+    A positive ``push`` is added to the diagonal of the curvature of the cost-to-go.
 
     Returns:
         ``None`` if a stage has no positive curvature.
@@ -561,8 +588,9 @@ def _backward(
         qq = plus(second, times(f, times(vxx, transposed(f))))
         # The shift acts on the next state, so it keeps the units of the problem.
         tilted = qq
-        if push:
-            tilted = plus(qq, times(f, transposed(f)), push)
+        if any(push):
+            pushed = tuple(tuple(map(mul, row, push)) for row in f)
+            tilted = plus(qq, times(pushed, transposed(f)))
         quu: Matrix = tuple(tuple(row[n:]) for row in tilted[n:])
         low = [a - u for (a, _), u in zip(limits, controls[k], strict=True)]
         high = [b - u for (_, b), u in zip(limits, controls[k], strict=True)]

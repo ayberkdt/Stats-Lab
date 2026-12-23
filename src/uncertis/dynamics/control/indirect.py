@@ -39,9 +39,10 @@ from typing import Any
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import source as _source
 from uncertis.core._checks import integer_at_least, positive_real
-from uncertis.dynamics.control.direct import ControlSolution
+from uncertis.dynamics.control.direct import ControlSolution, converted, sampled
 from uncertis.dynamics.control.problem import OptimalControlProblem
 from uncertis.dynamics.control.riccati import divided
+from uncertis.dynamics.control.scaling import ProblemUnits
 from uncertis.numerics.autodiff.graph import Program, trace_program
 from uncertis.numerics.ode.taylor_series import TaylorFlow, TaylorSolution
 
@@ -60,7 +61,8 @@ class Extremal:
             cost with respect to the initial state.
         terminal_multipliers: Multipliers of the terminal constraints.
         cost: The value of the cost.
-        residual: Largest violation of a boundary or matching condition.
+        residual: Largest violation of a boundary or matching condition, in units
+            of the typical sizes of the variables.
         hamiltonian_change: Largest change of the Hamiltonian between the ends of
             the segments; it vanishes for a problem that does not depend on time.
         iterations: Newton steps.
@@ -78,7 +80,7 @@ class Extremal:
     hamiltonian_change: float
     iterations: int
     _pieces: tuple[TaylorSolution, ...] = field(repr=False)
-    _states: int = field(repr=False)
+    _units: ProblemUnits = field(repr=False)
 
     @_equation("EQ-CTL-PMP-001")
     def _at(self, time: float) -> Vector:
@@ -93,10 +95,14 @@ class Extremal:
         """
         if not 0.0 <= time <= self.duration:
             raise ValueError("the time is outside the solution")
+        units = self._units
+        clock = time / units.time
         for piece in self._pieces:
-            if time <= piece.times[-1]:
+            if clock <= piece.times[-1]:
                 break
-        return piece(min(max(time, piece.times[0]), piece.times[-1]))
+        found = piece(min(max(clock, piece.times[0]), piece.times[-1]))
+        sizes = (*units.states, *units.costates, *units.controls, units.cost)
+        return tuple(v * a for v, a in zip(found, sizes, strict=True))
 
     @_equation("EQ-CTL-PMP-001")
     def state(self, time: float) -> Vector:
@@ -106,7 +112,7 @@ class Extremal:
             [EQ-CTL-PMP-001]. The Taylor polynomials are evaluated.
 
         """
-        return self._at(time)[: self._states]
+        return self._at(time)[: len(self._units.states)]
 
     @_equation("EQ-CTL-PMP-001")
     def costate(self, time: float) -> Vector:
@@ -116,7 +122,8 @@ class Extremal:
             [EQ-CTL-PMP-001]. The Taylor polynomials are evaluated.
 
         """
-        return self._at(time)[self._states : 2 * self._states]
+        n = len(self._units.states)
+        return self._at(time)[n : 2 * n]
 
     @_equation("EQ-CTL-PMP-001")
     def control(self, time: float) -> Vector:
@@ -126,7 +133,7 @@ class Extremal:
             [EQ-CTL-PMP-001]. The Taylor polynomials are evaluated.
 
         """
-        return self._at(time)[2 * self._states : -1]
+        return self._at(time)[2 * len(self._units.states) : -1]
 
 
 class _Conditions:
@@ -273,8 +280,8 @@ def solve_extremal(
         approximation: A solution by collocation.
         segments: Number of segments of the multiple shooting method. More
             segments help for long or unstable motions.
-        tolerance: Largest violation of a condition, relative to one plus the
-            size of the variables.
+        tolerance: Largest violation of a condition, relative to the typical sizes
+            of the variables.
         max_iterations: Largest number of Newton steps.
 
     Returns:
@@ -295,6 +302,9 @@ def solve_extremal(
     """
     count = integer_at_least(segments, "segments")
     wanted = positive_real(tolerance, "tolerance")
+    units = ProblemUnits.of(problem, sampled(approximation), approximation.duration)
+    problem = units.reduced(problem)
+    approximation = converted(approximation, units, reduce=True)
     _check_inactive(problem, approximation)
     parts = _Conditions(problem)
     n, m, held = parts.n, parts.m, parts.held
@@ -361,15 +371,19 @@ def solve_extremal(
         parts.end.evaluate([total, *pieces[-1].final[:n], *([0.0] * held)])[0]
     )
     return Extremal(
-        duration=total,
-        initial_costate=tuple(nodes[0][n : 2 * n]),
-        terminal_multipliers=tuple(ends),
-        cost=cost,
+        duration=total * units.time,
+        initial_costate=tuple(
+            v * a for v, a in zip(nodes[0][n : 2 * n], units.costates, strict=True)
+        ),
+        terminal_multipliers=tuple(
+            v * a for v, a in zip(ends, units.multipliers, strict=True)
+        ),
+        cost=cost * units.cost,
         residual=norm,
-        hamiltonian_change=max(levels) - min(levels),
+        hamiltonian_change=(max(levels) - min(levels)) * (units.cost / units.time),
         iterations=used,
         _pieces=tuple(pieces),
-        _states=n,
+        _units=units,
     )
 
 
