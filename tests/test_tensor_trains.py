@@ -177,6 +177,19 @@ class CrossTests(unittest.TestCase):
         sine = interpolate_tensor(lambda i: math.sin(sum(i) / 5), (8,) * 6)
         self.assertEqual(set(sine.train.ranks), {2})
 
+    def test_tables_with_many_zeros(self) -> None:
+        """A table of zeros is a train; one nonzero slice is found."""
+        nothing = interpolate_tensor(lambda i: 0.0, (4, 5, 6))
+        self.assertTrue(nothing.converged)
+        self.assertEqual(nothing.train.norm, 0.0)
+        self.assertEqual(nothing.train[(1, 2, 3)], 0.0)
+        slice_only = interpolate_tensor(
+            lambda i: (1.0 + i[1]) * (i[2] + 2.0) if i[0] == 7 else 0.0, (40, 5, 6)
+        )
+        self.assertTrue(slice_only.converged)
+        self.assertAlmostEqual(slice_only.train[(7, 2, 3)], 15.0, delta=1e-10)
+        self.assertAlmostEqual(slice_only.train[(6, 2, 3)], 0.0, delta=1e-10)
+
     def test_a_failure_is_reported(self) -> None:
         """Random numbers have full rank."""
         rng = random.Random(5)

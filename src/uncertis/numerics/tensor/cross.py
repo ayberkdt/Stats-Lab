@@ -392,6 +392,13 @@ def interpolate_tensor(
     starts = [tuple(draw.randrange(n) for n in lengths) for _ in range(20)]
     probe = _Cross(function, lengths, starts[0])
     first = max(starts, key=lambda index: abs(probe.entry(index)))
+    if probe.entry(first) == 0.0:
+        starts = [tuple(draw.randrange(n) for n in lengths) for _ in range(samples)]
+        first = max([first, *starts], key=lambda index: abs(probe.entry(index)))
+    if probe.entry(first) == 0.0:
+        # No entry differs from zero as far as the test of this method can tell.
+        nothing = TensorTrain([[[[0.0]]] * n for n in lengths])
+        return CrossResult(nothing, len(probe.known), 0.0, 0.0, 0.0, True)
     cross = _Cross(function, lengths, first)
     cross.known, cross.scale = probe.known, probe.scale
     error = sampled = math.inf
