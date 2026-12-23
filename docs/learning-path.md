@@ -1,6 +1,6 @@
 # Learning Paths
 
-The guides are arranged in six ordered tracks. Each step names one guide (or
+The guides are arranged in seven ordered tracks. Each step names one guide (or
 one section of a guide), the steps to read first, the laboratory in
 `examples/` that exercises it, and the decision record that fixes its scope.
 Where no laboratory exists, the step names the test module that asserts the
@@ -42,6 +42,10 @@ requirements point only backwards, and that every named laboratory exists.
    Carlo, gradient-based MCMC, probabilistic programming, generative models,
    score-based diffusion, developing and certifying a new method, engineering
    infrastructure, and mathematical infrastructure.
+7. [Applied mathematics](#track-a--applied-mathematics) (A1-A9): results with a
+   proof, nonlinear dynamics, structure-preserving integration, control, global
+   optimization, tensor methods, noise, differential equations, and proved bounds
+   of probabilities.
 
 ## Track M — Mathematical prerequisites
 
@@ -1103,6 +1107,103 @@ sensitivity routes of the ODE adjoints checked against closed forms.
   the third at [ADR-0428](adr/ADR-0428-sequential-quadratic-programming-reference-method.md),
   the fourth at [ADR-0440](adr/ADR-0440-audit-of-the-krylov-layer-true-residual-gate-and-numeric-scope.md)
   and the fifth at [ADR-0454](adr/ADR-0454-krylov-solve-results-dtype-rule-of-the-operators-and-normal-residual-stops.md)
+
+## Track A — Applied mathematics
+
+One function, written with ordinary operators, runs in plain numbers, derivatives,
+intervals and polynomials with a proved error. The steps show what follows from this
+for dynamics, control, optimization and uncertainty.
+
+### A1 — Results with a proof
+
+[Verified numerics](foundations/verified-numerics.md): outward rounded intervals,
+affine forms and Taylor models; linear systems, zeros, minima and integrals with
+proved bounds; enclosures of differential equations and existence proofs for periodic
+orbits.
+
+- Requires: M5, M2
+- Lab: none; numbers asserted in [`tests/test_verified_ode.py`](../tests/test_verified_ode.py)
+- Decision record: [ADR-0619](adr/ADR-0619-verified-numerics-prove-their-error.md)
+
+### A2 — Nonlinear dynamics
+
+[Nonlinear dynamics](foundations/nonlinear-dynamics.md): integration by Taylor series,
+Lyapunov exponents with standard errors, branches of equilibria and periodic orbits with
+their bifurcations, invariant manifolds, transport barriers, and the restricted
+three-body problem.
+
+- Requires: M3, M5
+- Lab: [`examples/three_body_dynamics_lab.py`](../examples/three_body_dynamics_lab.py)
+- Decision record: [ADR-0620](adr/ADR-0620-dynamics-from-one-recorded-program.md)
+
+### A3 — Integration that keeps the structure
+
+[Geometric integration](foundations/geometric-integration.md): symplectic, variational
+and Lie group integrators, the equation that a method really solves, and Birkhoff normal
+forms.
+
+- Requires: A2
+- Lab: none; numbers asserted in [`tests/test_geometric_integration.py`](../tests/test_geometric_integration.py)
+- Decision record: [ADR-0621](adr/ADR-0621-integrators-that-keep-the-structure.md)
+
+### A4 — Optimal control
+
+[Optimal control](foundations/optimal-control.md): Riccati equations, collocation,
+Pontryagin's conditions, differential dynamic programming, the equation of Hamilton,
+Jacobi and Bellman, and steering of a distribution under chance constraints.
+
+- Requires: A2, M4
+- Lab: none; numbers asserted in [`tests/test_optimal_control.py`](../tests/test_optimal_control.py)
+- Decision record: [ADR-0622](adr/ADR-0622-optimal-control-by-methods-that-check-each-other.md)
+
+### A5 — Global optimization with a certificate
+
+[Certified optimization](foundations/certified-optimization.md): conic programs, sums of
+squares with certificates in rational arithmetic, global minima of polynomials, bounds of
+probabilities from moments, and proved regions of attraction.
+
+- Requires: A2, M4
+- Lab: none; numbers asserted in [`tests/test_polynomial_optimization.py`](../tests/test_polynomial_optimization.py)
+- Decision record: [ADR-0623](adr/ADR-0623-conic-programs-and-exact-proofs.md)
+
+### A6 — Many inputs: tensor trains
+
+[Tensor trains](foundations/tensor-trains.md): tables and functions of many variables from
+few evaluations, with exact moments and Sobol indices.
+
+- Requires: M2, U6
+- Lab: none; numbers asserted in [`tests/test_tensor_trains.py`](../tests/test_tensor_trains.py)
+- Decision record: [ADR-0624](adr/ADR-0624-tensor-trains-for-many-inputs.md)
+
+### A7 — Systems driven by noise
+
+[Stochastic dynamics](foundations/stochastic-dynamics.md): schemes for systems of
+stochastic differential equations, rare events on a grid, two notions of stability, and
+gradient flows of densities.
+
+- Requires: A2, P9
+- Lab: none; numbers asserted in [`tests/test_stochastic_dynamics.py`](../tests/test_stochastic_dynamics.py)
+- Decision record: [ADR-0625](adr/ADR-0625-stochastic-dynamics-from-one-description.md)
+
+### A8 — Functions, boundary value problems and elliptic equations
+
+[Functions, boundary value problems and partial differential equations](foundations/approximation-and-pde.md):
+Chebyshev series, spectral collocation, and finite elements that calculate one number with
+its error and its derivatives.
+
+- Requires: M5, U1
+- Lab: [`examples/goal_oriented_pde_lab.py`](../examples/goal_oriented_pde_lab.py)
+- Decision record: [ADR-0626](adr/ADR-0626-one-number-from-a-differential-equation.md)
+
+### A9 — Certified propagation of uncertainty
+
+[Certified propagation of uncertainty](foundations/certified-propagation.md): proved
+bounds of probabilities, quantiles and mean values, also for models with a differential
+equation and for inputs that are only known as intervals.
+
+- Requires: A1, U14
+- Lab: [`examples/certified_uncertainty_lab.py`](../examples/certified_uncertainty_lab.py)
+- Decision record: [ADR-0627](adr/ADR-0627-certified-propagation-of-uncertainty.md)
 
 ## Status
 

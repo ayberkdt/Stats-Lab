@@ -61,6 +61,12 @@ The error of the energy after 1000 revolutions is that of the first one. The
 position is a different matter: its phase error grows with time, for every
 method.
 
+<picture><source media="(prefers-color-scheme: dark)" srcset="../images/guides/geometric-energy-error-dark.png"><img alt="Relative energy error of a Runge-Kutta, a Verlet and a fourth-order symplectic method over a thousand revolutions of a Kepler orbit, on logarithmic axes" src="../images/guides/geometric-energy-error.png"></picture>
+
+*Largest energy error in each revolution, with 400 forces per revolution for every method.
+The error of the Runge-Kutta method grows by the factor 777, to 1.6e-3. The symplectic
+method of the same order stays at 1.8e-6, the error of its first revolution.*
+
 `integrate_symplectic` refuses a Hamiltonian that does not separate, for example
 in a rotating frame. The Gauss methods take over:
 

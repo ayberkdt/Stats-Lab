@@ -225,6 +225,13 @@ Without the speed limit the plan is a linear-quadratic regulator. With it the me
 the noise. `law="any"` replaces the normal quantile by a factor that holds for
 every distribution with the same covariance.
 
+<picture><source media="(prefers-color-scheme: dark)" srcset="../images/guides/control-speed-limit-dark.png"><img alt="Planned mean speed with the range of 99 per cent of the random motions against time, without and with a speed limit" src="../images/guides/control-speed-limit.png"></picture>
+
+*Speed toward the target, planned without and with the limit of 0.45. Without it the
+expected cost is 4.75, and in the worst stage the speed exceeds the limit with a
+probability of 99 per cent. With it the cost rises to 6.68, and the risk of all stages
+together is 5 per cent.*
+
 ## Common pitfalls
 
 - **One first guess.** Collocation and the indirect method find local minima. A

@@ -88,6 +88,13 @@ A Taylor model is a surrogate with a proved error: `model.polynomial` plus
 `model.remainder` encloses `f` at every point of the box, not only at training
 points.
 
+<picture><source media="(prefers-color-scheme: dark)" srcset="../images/guides/verified-excess-width-dark.png"><img alt="Relative excess width of interval, affine and Taylor model enclosures of one function against the radius of the box, on logarithmic axes" src="../images/guides/verified-excess-width.png"></picture>
+
+*Excess width of three enclosures relative to the true range, for boxes around 0.3. At a
+radius of 0.01 the interval is too wide by 0.17 of the range, and smaller boxes do not
+help. The affine form loses 0.0043 and the Taylor model of order 4 loses 1.3e-9. The order
+of a method decides how much a subdivision pays.*
+
 ## 3. Zeros: one, or all of them
 
 `verify_zero` proves that there is exactly one zero near a guess. `find_all_zeros`

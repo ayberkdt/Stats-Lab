@@ -148,6 +148,12 @@ The smallest cell touches the corner. Two straight walls of the length two and t
 thickness one would lose `4`; the rest is the effect of the corner, for which
 textbooks of heat transfer give about `0.54`.
 
+<picture><source media="(prefers-color-scheme: dark)" srcset="../images/guides/pde-goal-refinement-dark.png"><img alt="Error of the heat flow through an L-shaped wall against the number of unknowns, for uniform meshes and for meshes refined for the heat flow, with the error estimate" src="../images/guides/pde-goal-refinement.png"></picture>
+
+*Error of the heat flow, measured against the finest result 4.5587. Refined for the heat
+flow, a mesh with 209 unknowns is as accurate as a uniform mesh with 1,377. The points are
+the estimates of the program, which does not know the reference.*
+
 ## 4. Numerical error and uncertain parameters in one budget
 
 The same calculation gives the derivatives by all parameters. The conductivity of a

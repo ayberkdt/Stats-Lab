@@ -10,7 +10,7 @@
 
 <p align="center">
 <a href="https://github.com/ayberkdt/Stats-Lab/blob/main/README.md#quick-start"><b>Quick start</b></a> ·
-<a href="https://github.com/ayberkdt/Stats-Lab/blob/main/README.md#six-domains-one-model">Domains</a> ·
+<a href="https://github.com/ayberkdt/Stats-Lab/blob/main/README.md#seven-domains-one-model">Domains</a> ·
 <a href="https://github.com/ayberkdt/Stats-Lab/blob/main/README.md#why-trust-it-tested-numbers-and-machine-checked-proofs">Why trust it</a> ·
 <a href="https://github.com/ayberkdt/Stats-Lab/blob/main/README.md#a-tour-of-the-domains">Tour</a> ·
 <a href="https://github.com/ayberkdt/Stats-Lab/blob/main/README.md#documentation-pick-the-entry-point-that-fits-your-question">Documentation</a>
@@ -34,11 +34,12 @@ one root seed, counted model evaluations, one report.
 | **Standard library only** | **Honest about its limits** | **From the lab to the mission** |
 | The core runs on the Python standard library; Matplotlib and NumPy are optional extras. | Estimators report assumptions, cost and convergence; unconverged results are flagged, and validation returns a scoped verdict. | Calibration lines and conformity decisions, structural and system reliability, launch vehicles and spacecraft, each as a `ProbabilisticModel`. |
 
-## Six domains, one model
+## Seven domains, one model
 
 | Domain | Package | What it answers |
 |---|---|---|
-| Computational mathematics | `uncertis.numerics` | Dense, sparse and matrix-free linear algebra; optimization with bounds, constraints, noise or a manifold; quadrature, automatic differentiation and ODE adjoints |
+| Computational mathematics | `uncertis.numerics` | Dense, sparse and matrix-free linear algebra; optimization with bounds, constraints, noise or a manifold, and global minima with a proof; results with proved error bounds; quadrature, automatic differentiation, ODE adjoints and elliptic equations |
+| Dynamics and control | `uncertis.dynamics` | Lyapunov exponents, bifurcations, periodic orbits and manifolds; integrators that keep the structure of a mechanical system; optimal control and covariance steering; rare events under noise |
 | Probability and statistics | `uncertis.stats` | 29 distribution families; frequentist and Bayesian inference with MCMC; regression, time series, survival, causal inference, conformal prediction and generative models |
 | Uncertainty quantification | `uncertis.uq` | The central `ProbabilisticModel`: propagation, sensitivity, surrogates, multifidelity Monte Carlo and validation of the model behind a number |
 | Inverse problems | `uncertis.inverse` | Regularized and Bayesian inversion with adjoints, Kalman, particle and ensemble filters, data assimilation |
@@ -48,8 +49,8 @@ one root seed, counted model evaluations, one report.
 `uncertis.core` holds the shared records and units, `uncertis.workflow` runs
 an analysis across the domains as one `UQStudy`, `uncertis.methodlab` is a
 laboratory for new estimators, and `uncertis.visualization` draws every
-figure in light and dark. The [package map](https://github.com/ayberkdt/Stats-Lab/blob/main/README.md#whats-inside-7-domains-37-package-areas-in-9-dependency-layers)
-below lists all 37 package areas.
+figure in light and dark. The [package map](https://github.com/ayberkdt/Stats-Lab/blob/main/README.md#whats-inside-8-domains-46-package-areas-in-9-dependency-layers)
+below lists all 46 package areas.
 
 ## Quick start
 
@@ -139,14 +140,14 @@ a new public function needs a docstring, an equation record, and a citation.
 
 | Check | Scale | Enforced by |
 |---|---|---|
-| Tests | 20,900+ test cases, run in CI on Python 3.11 to 3.13 with lint and strict type checks | [`tests/`](https://github.com/ayberkdt/Stats-Lab/tree/main/tests), [CI workflow](https://github.com/ayberkdt/Stats-Lab/blob/main/.github/workflows/ci.yml) |
-| Equations | 3,500 entries in the [equation registry](https://github.com/ayberkdt/Stats-Lab/blob/main/docs/equation-registry.md), each with symbols, assumptions, and a code location | every docstring cites an `EQ-` or `REF-` key that must exist |
-| Sources | 1,270+ primary sources in the [bibliography](https://github.com/ayberkdt/Stats-Lab/blob/main/docs/references.md), each cited at least once | no unused or unknown reference key |
+| Tests | 21,300+ test cases, run in CI on Python 3.11 to 3.13 with lint and strict type checks | [`tests/`](https://github.com/ayberkdt/Stats-Lab/tree/main/tests), [CI workflow](https://github.com/ayberkdt/Stats-Lab/blob/main/.github/workflows/ci.yml) |
+| Equations | 3,605 entries in the [equation registry](https://github.com/ayberkdt/Stats-Lab/blob/main/docs/equation-registry.md), each with symbols, assumptions, and a code location | every docstring cites an `EQ-` or `REF-` key that must exist |
+| Sources | 1,350+ primary sources in the [bibliography](https://github.com/ayberkdt/Stats-Lab/blob/main/docs/references.md), each cited at least once | no unused or unknown reference key |
 | Method contracts | 3,955 [YKN contracts](https://github.com/ayberkdt/Stats-Lab/blob/main/science/ykn/README.md#method-contracts) stating what a method computes, the input checks it makes and the test assertions that support each claim; 7 reviewed by hand, 3,948 drafted and reviewed by models | [`tests/test_ykn_contracts.py`](https://github.com/ayberkdt/Stats-Lab/blob/main/tests/test_ykn_contracts.py) keeps every quoted source and test line in step with the code |
-| Decisions | 490+ decision records in [`docs/adr/`](https://github.com/ayberkdt/Stats-Lab/tree/main/docs/adr), each with its verification evidence | [contribution contract](https://github.com/ayberkdt/Stats-Lab/blob/main/CONTRIBUTING.md) |
-| Documentation | 60+ Markdown files whose Python examples run, with quoted values compared | [`tests/test_documentation_examples.py`](https://github.com/ayberkdt/Stats-Lab/blob/main/tests/test_documentation_examples.py) |
+| Decisions | 500+ decision records in [`docs/adr/`](https://github.com/ayberkdt/Stats-Lab/tree/main/docs/adr), each with its verification evidence | [contribution contract](https://github.com/ayberkdt/Stats-Lab/blob/main/CONTRIBUTING.md) |
+| Documentation | 80+ Markdown files whose Python examples run, with quoted values compared | [`tests/test_documentation_examples.py`](https://github.com/ayberkdt/Stats-Lab/blob/main/tests/test_documentation_examples.py) |
 | Properties | 80+ property-based and metamorphic tests, drawing random valid parameters for every distribution family | [`tests/_properties.py`](https://github.com/ayberkdt/Stats-Lab/blob/main/tests/_properties.py) |
-| Figures | text of at least 9 pt inside the canvas; WCAG AA contrast of 4.5:1 for text and 3:1 for marks; 120 guide figures in two palettes, all passed through the datawiz audit, with captions that quote the numbers of the build | [canvas](https://github.com/ayberkdt/Stats-Lab/blob/main/tests/test_figure_canvas.py), [contrast](https://github.com/ayberkdt/Stats-Lab/blob/main/tests/test_visualization_accessibility.py), and [guide-figure](https://github.com/ayberkdt/Stats-Lab/blob/main/tests/test_guide_figures.py) tests |
+| Figures | text of at least 9 pt inside the canvas; WCAG AA contrast of 4.5:1 for text and 3:1 for marks; 129 guide figures in two palettes, 120 of them passed through the datawiz audit, with captions that quote the numbers of the build | [canvas](https://github.com/ayberkdt/Stats-Lab/blob/main/tests/test_figure_canvas.py), [contrast](https://github.com/ayberkdt/Stats-Lab/blob/main/tests/test_visualization_accessibility.py), and [guide-figure](https://github.com/ayberkdt/Stats-Lab/blob/main/tests/test_guide_figures.py) tests |
 | Agreement with R | 155 cases checked against R 4.6.2 (stats, MASS, nlme, survival, fitdistrplus, ismev, e1071): distribution functions, classical tests, lm/glm/nls/lme, survival, time series, fits; each with the exact R call and a justified tolerance | [`tests/test_r_parity.py`](https://github.com/ayberkdt/Stats-Lab/blob/main/tests/test_r_parity.py), regenerated by [`tools/r_oracles/parity.R`](https://github.com/ayberkdt/Stats-Lab/blob/main/tools/r_oracles/parity.R) |
 | Packaging | the built wheel passes `twine check --strict`, installs in a clean environment, and passes a smoke test | [`tools/smoke_test_wheel.py`](https://github.com/ayberkdt/Stats-Lab/blob/main/tools/smoke_test_wheel.py) |
 
@@ -194,6 +195,62 @@ and adds a section (with a figure) to the report.
 | How likely is failure, and what does it cost? | `reliability`, `form`, `design_points`, `active_reliability` (AK-MCS), `extremes`, `risk` |
 | What do the data say about the inputs? | `calibrate`, `calibrate_with_discrepancy` (Kennedy-O'Hagan), `predict` |
 | Can the model be trusted, and what should be measured next? | `verify` (solution verification), `validate` (with CRPS, PIT, and coverage), `design` (Bayesian experimental design) |
+
+### Applied mathematics: proofs, dynamics and control (experimental)
+
+One function, written with ordinary operators, runs in many arithmetics: plain
+numbers, derivatives of any order, intervals, polynomials with a proved error. Most
+of the tools below rest on this idea.
+
+```python
+import math
+
+from uncertis.numerics.optimize.polynomial import minimize_polynomial
+from uncertis.stats.distributions import Normal
+from uncertis.uq.propagation import certify_probability
+
+
+def margin(u):                                   # failure where it is negative
+    return 4 - (u[0] + u[1]) / math.sqrt(2) + 0.1 * (u[0] - u[1]) ** 2
+
+
+proof = certify_probability(margin, [Normal(0, 1), Normal(0, 1)], tolerance=1e-7)
+round(proof.lower * 1e5, 3), round(proof.upper * 1e5, 3)   # (1.913, 1.923), proved
+# The first-order method gives 3.167 here: wrong, and now provably so.
+
+
+
+def camel(x):                                    # two global and four local minima
+    a, b = x
+    return 4 * a**2 - 2.1 * a**4 + a**6 / 3 + a * b - 4 * b**2 + 4 * b**4
+
+
+lowest = minimize_polynomial(camel, 2)
+round(lowest.lower_bound, 5), len(lowest.minimizers)       # (-1.03163, 2), proved
+```
+
+| Question | Tools |
+|---|---|
+| Between which numbers does this probability lie, for certain? | `uq.propagation`: `certify_probability`, `certify_quantile`, `certify_mean`, for models with up to about four inputs that matter, also with a differential equation inside and with inputs that are only known as intervals ([guide](https://github.com/ayberkdt/Stats-Lab/blob/main/docs/foundations/certified-propagation.md)) |
+| How accurate is this result, with a proof? | `numerics.verified`: intervals, affine forms and Taylor models; linear systems, zeros, eigenvalues and integrals with proved bounds; flows of differential equations and existence proofs for periodic orbits ([guide](https://github.com/ayberkdt/Stats-Lab/blob/main/docs/foundations/verified-numerics.md)) |
+| Is this the global minimum, and is this equilibrium safe? | `numerics.optimize`: conic programs; `numerics.optimize.polynomial`: sums of squares with certificates in rational arithmetic; `dynamics`: `find_lyapunov_function`, `region_of_attraction` ([guide](https://github.com/ayberkdt/Stats-Lab/blob/main/docs/foundations/certified-optimization.md)) |
+| What does the system do in the long run? | `dynamics`: Lyapunov spectra, continuation of equilibria and periodic orbits with their bifurcations, invariant manifolds, transport barriers; `engineering.aerospace.ThreeBodyProblem`: Lagrange points, halo orbits and tubes ([guide](https://github.com/ayberkdt/Stats-Lab/blob/main/docs/foundations/nonlinear-dynamics.md)) |
+| Can I integrate for a million periods, or keep a constraint? | `dynamics.geometric`: symplectic methods up to order eight, variational and Lie group integrators, the modified Hamiltonian, Birkhoff normal forms ([guide](https://github.com/ayberkdt/Stats-Lab/blob/main/docs/foundations/geometric-integration.md)) |
+| What is the best control, and what if the state is uncertain? | `dynamics.control`: collocation, Pontryagin, differential dynamic programming, HJB, Riccati equations, covariance steering with chance constraints ([guide](https://github.com/ayberkdt/Stats-Lab/blob/main/docs/foundations/optimal-control.md)) |
+| When does noise push it over the edge? | `dynamics.stochastic`: systems of SDEs with schemes of higher order, exit times, committors and transition rates without simulation, stability of systems with noisy parameters ([guide](https://github.com/ayberkdt/Stats-Lab/blob/main/docs/foundations/stochastic-dynamics.md)) |
+| Twenty inputs, and all of them matter a little | `uq.surrogates.fit_tensor_train` and `numerics.tensor`: exact Sobol indices of any group from about a thousand runs ([guide](https://github.com/ayberkdt/Stats-Lab/blob/main/docs/foundations/tensor-trains.md)) |
+| One number from a differential equation, with its error and derivatives | `numerics.approximation`: Chebyshev series and boundary value problems; `numerics.pde`: goal-oriented adaptive finite elements with adjoint gradients ([guide](https://github.com/ayberkdt/Stats-Lab/blob/main/docs/foundations/approximation-and-pde.md)) |
+
+| | |
+|---|---|
+| <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ayberkdt/Stats-Lab/main/docs/images/certified-effort-dark.png"><img alt="Width of proved bounds and of a 95 percent sampling interval against the effort on logarithmic axes" src="https://raw.githubusercontent.com/ayberkdt/Stats-Lab/main/docs/images/certified-effort.png"></picture> | <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ayberkdt/Stats-Lab/main/docs/images/three-body-structure-dark.png"><img alt="Planar periodic orbits about two Lagrange points of the Earth-Moon system and the trajectories that leave one of them toward the Moon" src="https://raw.githubusercontent.com/ayberkdt/Stats-Lab/main/docs/images/three-body-structure.png"></picture> |
+| **Proof against sampling:** with two inputs, ten times the effort narrows proved bounds a hundredfold and a sampling interval threefold. | **Three-body problem:** periodic orbits about two equilibria of the Earth-Moon system, and the tube that leads from one of them to the Moon. |
+
+Run
+[`examples/certified_uncertainty_lab.py`](https://github.com/ayberkdt/Stats-Lab/blob/main/examples/certified_uncertainty_lab.py),
+[`examples/three_body_dynamics_lab.py`](https://github.com/ayberkdt/Stats-Lab/blob/main/examples/three_body_dynamics_lab.py)
+and
+[`examples/goal_oriented_pde_lab.py`](https://github.com/ayberkdt/Stats-Lab/blob/main/examples/goal_oriented_pde_lab.py).
 
 ### Systems engineering: exact mission reliability, risk, and cost
 
@@ -275,7 +332,7 @@ of the learning path.
 ### Visual tour: every figure states its finding in its title
 
 Every lab in [`examples/`](https://github.com/ayberkdt/Stats-Lab/tree/main/examples)
-(53 of them) is seeded and reproducible and writes its figures to
+(56 of them) is seeded and reproducible and writes its figures to
 `examples/generated/`; every guide in
 [`docs/foundations/`](https://github.com/ayberkdt/Stats-Lab/tree/main/docs/foundations)
 shows its own checked figures. All figures share one theme: colour follows
@@ -543,9 +600,9 @@ extrapolates outside the training range (nominal 0.9), and calibration without
 a discrepancy term covered the true parameter in 0 of 10 synthetic cases
 against 9 of 10 with it.
 
-## What's inside: 7 domains, 37 package areas in 9 dependency layers
+## What's inside: 8 domains, 46 package areas in 9 dependency layers
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ayberkdt/Stats-Lab/main/docs/images/readme-package-layers-dark.png"><img alt="Package layer map, from top to bottom: visualization; workflow, stats.timeseries, methodlab, engineering.aerospace; engineering.risk, engineering.systems, engineering.cost, inverse.filtering, inverse.assimilation, stats.conformal; measurement.design, engineering.reliability, uq.sensitivity, uq.validation, measurement, uq.surrogates; uq.propagation, inverse; uq.monte_carlo, uq.modeling, stats.causal, stats.generative; stats.inference, stats.multivariate, uq, stats.processes, stats.information; numerics.optimize, uq.sampling, stats.probability, stats.descriptive, stats.distributions; core, numerics, numerics.linalg, numerics.transforms at the bottom." src="https://raw.githubusercontent.com/ayberkdt/Stats-Lab/main/docs/images/readme-package-layers.png"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ayberkdt/Stats-Lab/main/docs/images/readme-package-layers-dark.png"><img alt="Package layer map, from top to bottom: visualization; workflow, stats.timeseries, methodlab, engineering.aerospace; engineering.risk, engineering.systems, engineering.cost, inverse.filtering, inverse.assimilation, stats.conformal; measurement.design, engineering.reliability, uq.sensitivity, uq.validation, measurement, uq.surrogates; uq.propagation, inverse; uq.monte_carlo, uq.modeling, stats.causal, stats.generative; dynamics.control, dynamics.stochastic, stats.inference, stats.multivariate, uq, stats.processes, stats.information; numerics.optimize, numerics.optimize.polynomial, uq.sampling, dynamics, dynamics.geometric, stats.probability, stats.descriptive, stats.distributions; core, numerics, numerics.linalg, numerics.transforms, numerics.verified, numerics.tensor, numerics.approximation, numerics.pde at the bottom." src="https://raw.githubusercontent.com/ayberkdt/Stats-Lab/main/docs/images/readme-package-layers.png"></picture>
 
 Each domain is a subpackage of `uncertis`, and each package area inside it
 re-exports its public names, so `from uncertis.stats.inference import
@@ -554,14 +611,15 @@ imports only from its own layer or a lower one, and the architecture test
 rejects every upward import and import cycle. The diagram is generated from
 that test's layer map by
 [`tools/build_readme_figures.py`](https://github.com/ayberkdt/Stats-Lab/blob/main/tools/build_readme_figures.py).
-37 package areas and 7,167 public names, all documented in the
+46 package areas and 7,340 public names, all documented in the
 [API reference](https://github.com/ayberkdt/Stats-Lab/blob/main/docs/api-reference.md).
-Blocks are coloured by domain; the orchestration packages share the hue of
-the foundations.
+Blocks are coloured by domain; the dynamics and orchestration packages share
+the hue of the foundations.
 
 | Domain | Package areas | Highlights |
 |---|---|---|
-| Core and computational mathematics | `core`, `numerics`, `numerics.linalg`, `numerics.optimize`, `numerics.transforms` | Units and scales as metadata, evidence records and one solver status vocabulary; dense, sparse and matrix-free linear algebra with Krylov solvers and an optional NumPy backend; optimizers with bounds, constraints and multi-start, stochastic and Riemannian methods, proximal solvers; forward- and reverse-mode automatic differentiation, adaptive quadrature, ODE adjoints; a multiple-precision reference backend and performance profiles |
+| Core and computational mathematics | `core`, `numerics`, `numerics.linalg`, `numerics.optimize`, `numerics.optimize.polynomial`, `numerics.transforms`, `numerics.verified`, `numerics.tensor`, `numerics.approximation`, `numerics.pde` | Units and scales as metadata, evidence records and one solver status vocabulary; dense, sparse and matrix-free linear algebra with Krylov solvers and an optional NumPy backend; optimizers with bounds, constraints and multi-start, stochastic and Riemannian methods, proximal solvers; forward- and reverse-mode automatic differentiation, adaptive quadrature, ODE adjoints; a multiple-precision reference backend and performance profiles; intervals, Taylor models and verified integration; conic programs and sums of squares; tensor trains; Chebyshev series and boundary value problems; goal-oriented finite elements |
+| Dynamics and control | `dynamics`, `dynamics.geometric`, `dynamics.control`, `dynamics.stochastic` | Lyapunov spectra with standard errors, equilibria and periodic orbits with their bifurcations, invariant manifolds, transport barriers, proved regions of attraction; symplectic, variational and Lie group integrators, normal forms; Riccati equations, collocation, Pontryagin, differential dynamic programming, HJB, chance constraints; systems of SDEs, exit times and committors, stability under noise, gradient flows |
 | Probability and statistics | `stats.probability`, `stats.distributions`, `stats.descriptive`, `stats.multivariate`, `stats.processes`, `stats.information`, `stats.inference`, `stats.timeseries`, `stats.causal`, `stats.conformal`, `stats.generative` | 29 distribution families plus affine, truncated, mixture, and empirical wrappers and maximum-entropy laws built from moment constraints; Dirichlet, Wishart and LKJ laws with conjugate updates; tests and bootstrap, kernel density, contingency tables; regression and GLMs, regularization, hierarchical models, EM and mixtures, multiple imputation; transitional MCMC with model-class evidence, adaptive Metropolis, HMC/NUTS, ADVI and a probabilistic-programming interface; ARIMA, GARCH and VAR; survival models; back-door and front-door identification, IPW/AIPW, E-values; conformal prediction under shift; normalizing flows and score-based models; stochastic processes, entropy and optimal transport |
 | Uncertainty quantification | `uq`, `uq.modeling`, `uq.sampling`, `uq.monte_carlo`, `uq.propagation`, `uq.sensitivity`, `uq.surrogates`, `uq.validation` | Gaussian, Student-t, Clayton, Gumbel, and Frank copulas, C- and D-vine copulas, discrete and interval (epistemic) inputs, random fields; nested aleatory-epistemic propagation and p-boxes; Sobol (to 1,024 dimensions, Owen scrambling), Halton, maximin and Iman-Conover LHS; multifidelity Monte Carlo, control variates and control functionals; Sobol, Shapley, Morris, DGSM and HSIC indices; polynomial chaos, Gaussian processes with full Bayesian hyperparameters, PC-Kriging, deep ensembles, POD, DMD, SINDy, physics-informed networks; area metric, ASME V&V 20, CRPS, PIT and credibility scales |
 | Inverse problems | `inverse`, `inverse.filtering`, `inverse.assimilation` | Matrix-free inversion with Tikhonov, Krylov and hybrid regularization, TV and TGV, Gauss-Newton with adjoints; function-space, ensemble, SMC, Laplace, RTO, DILI and transport-map posteriors; the Aristoff-Bangerth benchmark and the inverse heat conduction problem; Kalman, particle and ensemble filters with covariance-realism tests; the `InverseStudy` report |
@@ -577,7 +635,7 @@ implemented, each with source, tests, and documentation as evidence.
 
 | You want to | Start here |
 |---|---|
-| Learn the subject in order | [Learning paths](https://github.com/ayberkdt/Stats-Lab/blob/main/docs/learning-path.md): six ordered tracks with prerequisites, labs, and decision records |
+| Learn the subject in order | [Learning paths](https://github.com/ayberkdt/Stats-Lab/blob/main/docs/learning-path.md): seven ordered tracks with prerequisites, labs, and decision records |
 | Understand one method | [Foundation guides](https://github.com/ayberkdt/Stats-Lab/tree/main/docs/foundations), starting with [the central model and `UQStudy`](https://github.com/ayberkdt/Stats-Lab/blob/main/docs/foundations/probabilistic-modeling.md); each ends with its common pitfalls |
 | Look up a formula or a function | [Mathematical reference](https://github.com/ayberkdt/Stats-Lab/blob/main/docs/math-reference/index.md) (the equation registry by topic) and [API reference](https://github.com/ayberkdt/Stats-Lab/blob/main/docs/api-reference.md) |
 | See the library in one sitting | [Overview presentation](https://github.com/ayberkdt/Stats-Lab/blob/main/docs/presentation/README.md): sixteen slides in English and Turkish, every number bound to a fixed-seed run |

@@ -102,6 +102,13 @@ print(f"{kramers:.3e}")
 The second number is the classical formula of Kramers for weak noise. A simulation of
 one such event would take about `1e11` steps. The grid needs one linear system.
 
+<picture><source media="(prefers-color-scheme: dark)" srcset="../images/guides/stochastic-escape-times-dark.png"><img alt="Mean escape time of a bistable device against the height of the barrier over the noise, from a linear system, a formula and simulations" src="../images/guides/stochastic-escape-times.png"></picture>
+
+*Mean time until the device leaves its state. Every point of the line is one linear
+system; the last one is 5.5e8. Simulations of 400 paths agree where they are possible. The
+formula of Kramers is 20 per cent too small when the barrier is twice as high as the noise,
+and 2 per cent when it is twenty times as high.*
+
 The committor tells how likely the other state is before a return, from every point:
 
 ```python

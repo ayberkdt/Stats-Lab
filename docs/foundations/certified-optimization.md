@@ -204,6 +204,13 @@ True True
 True False
 ```
 
+<picture><source media="(prefers-color-scheme: dark)" srcset="../images/guides/certified-attraction-region-dark.png"><img alt="Proved region of attraction inside the unstable limit cycle of the Van der Pol oscillator in backward time, with solutions that end at the origin" src="../images/guides/certified-attraction-region.png"></picture>
+
+*The proved region, where the function is at most 2.302, inside the true region of
+attraction, which is bounded by an unstable cycle. It covers 47 per cent of the area. The
+proof promises convergence from every point of the shaded region. It says nothing about
+the points between the two curves.*
+
 ## 5. Conic programs
 
 The solver behind these results is available as well. The smallest circle around

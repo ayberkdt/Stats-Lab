@@ -64,6 +64,13 @@ Its result is not an inaccurate estimate of unknown quality any more. It is prov
 wrong by more than half of the value. A plain Monte Carlo estimate with a standard error
 of a quarter per cent needs `1 / (0.0025**2 * 1.9e-5)`, about eight thousand million runs.
 
+<picture><source media="(prefers-color-scheme: dark)" srcset="../images/guides/certified-boxes-dark.png"><img alt="Boxes of two standard normal variables around a curved limit of failure, with the plane of the first-order method" src="../images/guides/certified-boxes.png"></picture>
+
+*The two standard variables after a division into 138 boxes. Large boxes decide most of the
+plane, and the small ones follow the limit where it comes closest to the origin. Together
+they prove a failure probability between 1.8e-5 and 2.0e-5. The plane of the first order gives
+3.2e-5.*
+
 ## 2. Parameters that nobody knows
 
 The mean of a load is only known to lie between `1.8` and `2.2`. No distribution is

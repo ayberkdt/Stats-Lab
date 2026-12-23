@@ -110,6 +110,12 @@ All inputs matter here, so a sparse expansion has nothing to leave out. The last
 is the share of the variance that the ten springs with the larger scatter explain
 together.
 
+<picture><source media="(prefers-color-scheme: dark)" srcset="../images/guides/tensor-train-runs-dark.png"><img alt="Runs of the model for a full table and for a tensor train against the number of random inputs, on a logarithmic axis" src="../images/guides/tensor-train-runs.png"></picture>
+
+*Runs of the model for two to twenty springs. A full table with five nodes per input would
+need 9.5e13 runs for twenty of them. The tensor train reads 4,360 entries, and its
+estimated error is below the tolerance.*
+
 ## 4. Working with trains
 
 A train is a compressed array. Sums and products are formed without expanding it. The

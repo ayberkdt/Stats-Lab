@@ -120,6 +120,13 @@ A pair of folds, period doublings or the birth of a torus would appear in
 `family.bifurcations`; `OrbitBifurcation.doubled_guess` starts the orbit of twice
 the period.
 
+<picture><source media="(prefers-color-scheme: dark)" srcset="../images/guides/dynamics-hopf-family-dark.png"><img alt="Equilibrium of the Brusselator and the smallest and largest values of its periodic orbits against the parameter b" src="../images/guides/dynamics-hopf-family.png"></picture>
+
+*Rest and oscillation of the reaction. The equilibrium loses its stability at b = 3.25,
+where the family of orbits begins with the amplitude zero. At b = 4 the concentration
+already swings between 0.6 and 4.1. Both curves come from continuation and not from long
+simulations, so the unstable equilibrium is found as well.*
+
 ## 4. Invariant manifolds
 
 The solutions that run into a saddle form its stable manifold. Near the saddle it
