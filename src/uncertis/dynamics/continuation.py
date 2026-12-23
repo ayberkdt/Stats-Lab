@@ -445,6 +445,8 @@ def trace_curve(
             guess = [a + h * b for a, b in zip(base, t, strict=True)]
             fresh = tracer.solve(guess, t, current.arc_length + h)
             turned = _branch_test(fresh, widths)
+            if h > finest and turned == 0.0:
+                raise ContinuationError("the step ends at a branch point")
             if h > finest and math.fsum(map(mul, t, fresh.tangent)) < 0.8:
                 raise ContinuationError("the curve turns too fast for the step")
             if side * turned < 0.0 and (branch_points or h > finest):
@@ -671,11 +673,14 @@ def _branch_point(near: _Search, first: _End, last: _End, strict: bool) -> Curve
             break
         s = (low.place * right - high.place * left) / (right - left)
         s = min(max(s, low.place + gap), high.place - gap)
-        try:
-            trial = near.visit(check, low, high, s)
-        except (ArithmeticError, ValueError):
-            s = min(s + 0.5 * gap, high.place - 0.5 * gap)
-            trial = near.visit(check, low, high, s)
+        for shift in (0.0, 0.5 * gap, -0.5 * gap):
+            try:
+                trial = near.visit(check, low, high, s + shift)
+                break
+            except (ArithmeticError, ValueError):
+                continue
+        else:
+            break
         if (trial.value > 0.0) == (last.value > 0.0):
             high, right = trial, trial.value
             left = 0.5 * left if side == 1 else left

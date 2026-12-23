@@ -62,6 +62,13 @@ NumPy is optional for many paths at once.
   seconds; `numerics.linalg.balance` returns the scaling of a matrix that makes this possible
   (ADR-0628).
 
+### Changed (eigenvalues of a general matrix, ADR-0628)
+
+- `uq.surrogates.eigen_general` balances the matrix first and works in real arithmetic. Real
+  eigenvalues have the imaginary part zero, and complex ones are exact conjugate pairs.
+  Matrices with entries of very different size keep all digits. The last digits of other
+  results can differ from before.
+
 ### Fixed (convergence that was not one, ADR-0615, behaviour change)
 
 - Thirteen optimizers no longer report convergence at the start when the objective is small.

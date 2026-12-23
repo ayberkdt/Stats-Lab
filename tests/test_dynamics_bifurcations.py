@@ -134,6 +134,22 @@ class Curves(unittest.TestCase):
             x, p = event.other_direction
             self.assertLess(abs(p), 1e-6 * abs(x))
 
+    def test_a_step_that_ends_at_the_branch_point(self) -> None:
+        """The points -1, -0.5, 0 would hit the crossing of the axes exactly."""
+        for step in (0.25, 0.5, 1.0):
+            curve = trace_curve(
+                lambda u: ([u[0] * u[1]], [[u[1], u[0]]]),
+                [0.0, -1.0],
+                step=step,
+                max_step=step,
+                stop=lambda p: p.point[1] > 1.0,
+            )
+            with self.subTest(step=step):
+                self.assertEqual([e.kind for e in curve.events], ["branch"])
+                place = curve.events[0].location.point
+                self.assertLess(max(map(abs, place)), 1e-12)
+                self.assertGreater(curve.points[-1].point[1], 1.0)
+
     def test_branch_point_beside_a_strongly_bent_branch(self) -> None:
         """The place is right although corrections beside it find the other branch."""
 

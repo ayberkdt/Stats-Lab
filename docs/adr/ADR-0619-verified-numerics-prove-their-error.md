@@ -107,8 +107,10 @@ arithmetic without being written again.
   an interval of durations left out the times before the last step, a sum beside the
   largest double could miss the exact value, a product of an affine form below the
   smallest double kept no error, and the quotient of a form by itself ignored that the
-  form can be zero. After the repair 200,000 pairs of operands, 50,000 programs, 2,000
-  functions, 1,600 vector fields and 300 events gave 9.27 million comparisons without a
-  violation. Problems for which no enclosure is found are refused and counted; for the
-  vector fields these are one flow in five and four of five sections.
+  form can be zero. Later a search for a crossing never ended, because the steps shrank
+  to nothing where the solutions become infinite. The last run, after all repairs, used
+  200,000 pairs of operands, 50,000 programs, 2,000 functions, 1,600 vector fields and
+  300 events. It made 9.26 million comparisons without a violation. Problems for which
+  no enclosure is found are refused and counted: flows that need more steps than the
+  campaign allows, and sections, most of which the solutions do not reach.
   `tests/test_verified_campaign.py` repeats a small part with two negative controls.
