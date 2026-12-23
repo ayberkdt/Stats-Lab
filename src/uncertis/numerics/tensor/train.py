@@ -32,6 +32,7 @@ References:
 from __future__ import annotations
 
 import math
+import random
 import warnings
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
@@ -603,7 +604,7 @@ class TensorTrain:
             relative_error=error,
             tolerance=tolerance,
             norm=math.ldexp(whole, work.exponent),
-            limited=tuple(sorted(limited)),
+            limited=() if tolerance is None else tuple(sorted(limited)),
             ranks_before=self.ranks,
             singular_values=tuple(spectra),
         )
@@ -732,7 +733,7 @@ def reduced(work: Working, tolerance: float | None, max_rank: int | None) -> Tru
         relative_error=error,
         tolerance=tolerance,
         norm=whole,
-        limited=tuple(limited),
+        limited=() if tolerance is None else tuple(limited),
         ranks_before=before,
         singular_values=tuple(spectra),
     )
@@ -779,7 +780,12 @@ def _announced(found: Truncation) -> TensorTrain:
 
 @_equation("EQ-TEN-TT-002")
 @_source("REF-OSELEDETS-2011", where=None, relation="background")
-def decomposed(array: Any, tolerance: float | None, max_rank: int | None) -> Truncation:
+def decomposed(
+    array: Any,
+    tolerance: float | None,
+    max_rank: int | None,
+    rng: random.Random | None = None,
+) -> Truncation:
     """Return the train of a complete table with its error.
 
     Raises:
@@ -792,14 +798,14 @@ def decomposed(array: Any, tolerance: float | None, max_rank: int | None) -> Tru
     _check(tolerance, max_rank)
     shape, flat = _flattened(array)
     work, whole, error, limited, spectra = split_array(
-        active_kernels(), flat, shape, tolerance, max_rank
+        active_kernels(), flat, shape, tolerance, max_rank, rng
     )
     return Truncation(
         train=TensorTrain(work.nested()),
         relative_error=error,
         tolerance=tolerance,
         norm=math.ldexp(whole, work.exponent),
-        limited=tuple(limited),
+        limited=() if tolerance is None else tuple(limited),
         ranks_before=_largest_ranks(shape),
         singular_values=tuple(spectra),
     )

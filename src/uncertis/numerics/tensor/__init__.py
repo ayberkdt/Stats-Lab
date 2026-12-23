@@ -7,12 +7,19 @@ sensitivity indices of functions of many variables become exact sums of small
 matrix products.
 
 Main entry points:
-    ``interpolate_tensor``: a tensor train from single entries.
+    ``interpolate_tensor``, ``train_decomposition``, ``complete_train``: a tensor train
+        from single entries, from a whole table, from scattered entries.
     ``fit_function_train``: a function of many variables, with its mean, variance
         and all Sobol indices.
-    ``TensorTrain``: algebra, norms, contraction and truncation.
-    ``tucker_decomposition``, ``canonical_decomposition``: other forms for tables
-        that are known completely.
+    ``TensorTrain``, ``TensorMatrix``: algebra, norms, contraction and truncation of
+        tables and of matrices between them.
+    ``solve_tensor_system``, ``invert_kronecker_sum``: linear systems, the second one
+        with a proved error.
+    ``certify_solution``: a proof of an error in exact arithmetic.
+    ``QuanticsGrid``: very fine grids in binary digits.
+    ``tucker_decomposition``, ``canonical_decomposition``,
+        ``hierarchical_decomposition``: other forms for tables that are known
+        completely.
 
 Assumptions:
     The ranks are moderate, which is a property of the function and of the order
@@ -20,6 +27,8 @@ Assumptions:
 
 Common pitfalls:
     - A failure to find small ranks is reported by ``converged``, not hidden.
+    - A limit for the ranks can break a tolerance. ``Truncation.met`` and
+      ``TensorSolution.converged`` say whether it did.
 
 Guide: docs/foundations/tensor-trains.md
 
@@ -36,6 +45,7 @@ from uncertis.numerics.tensor.certified import (
     certify_residual,
     certify_solution,
 )
+from uncertis.numerics.tensor.completion import CompletedTrain, complete_train
 from uncertis.numerics.tensor.cross import CrossResult, interpolate_tensor
 from uncertis.numerics.tensor.decompositions import (
     CanonicalForm,
@@ -45,8 +55,20 @@ from uncertis.numerics.tensor.decompositions import (
     tucker_decomposition,
 )
 from uncertis.numerics.tensor.functions import FunctionTrain, fit_function_train
+from uncertis.numerics.tensor.hierarchical import (
+    HierarchicalForm,
+    hierarchical_decomposition,
+)
 from uncertis.numerics.tensor.krylov import tensor_conjugate_gradient, tensor_gmres
 from uncertis.numerics.tensor.matrix import TensorMatrix, TensorMatrixOperator
+from uncertis.numerics.tensor.quantics import (
+    QuanticsGrid,
+    interpolate_on_grid,
+    join_indices,
+    quantics_laplacian,
+    quantics_shift,
+    split_indices,
+)
 from uncertis.numerics.tensor.separable import (
     ExponentialSum,
     SeparableInverse,
@@ -65,10 +87,13 @@ from uncertis.numerics.tensor.train import TensorRankWarning, TensorTrain, Trunc
 __all__ = [
     "CanonicalForm",
     "CertifiedError",
+    "CompletedTrain",
     "CrossResult",
     "ExponentialSum",
     "FunctionTrain",
+    "HierarchicalForm",
     "IndefiniteError",
+    "QuanticsGrid",
     "SeparableInverse",
     "SeparableSolution",
     "TensorMatrix",
@@ -83,11 +108,18 @@ __all__ = [
     "certify_kronecker_solution",
     "certify_residual",
     "certify_solution",
+    "complete_train",
     "exponential_sum",
     "fit_function_train",
+    "hierarchical_decomposition",
+    "interpolate_on_grid",
     "interpolate_tensor",
     "invert_kronecker_sum",
+    "join_indices",
+    "quantics_laplacian",
+    "quantics_shift",
     "solve_tensor_system",
+    "split_indices",
     "tensor_conjugate_gradient",
     "tensor_gmres",
     "tensor_residual",

@@ -117,3 +117,50 @@ entries are integers times `2^(e_k)`. The recursion of the scalar product,
 costs nothing. For `n 2^E` with even `E` and `n` shifted to at least 130 bits, the integer
 root `ceil(sqrt n)` rounded up to 53 bits is at least the root and at most `1 + 2^(-51)`
 times as large.
+
+## 8. The error of a tree is a sum of squares as well
+
+In the hierarchical form every node `t` projects the table onto a subspace `R_t` of the
+products of its indices, `T_(j+1) = P_(j+1) T_j` with `P_(j+1)` acting on the indices of
+the node of step `j + 1` only. The error is the sum of the parts `(1 - P_(j+1)) T_j`.
+They are orthogonal to each other: the part of step `i + 1` is orthogonal to the range of
+`P_(i+1)`, and all later tables stay in this range. On the same level this holds because
+projections that act on different indices commute. For a parent it holds because its
+subspace is chosen inside the product of the subspaces of its children. So the squared
+error is the sum of the squared singular values that were dropped at all nodes. The usual
+statement, an error of at most `(2d - 3)^(1/2)` times the best one, follows from it: the
+part of every node is at most the error of the best form.
+
+## 9. Why adding one has rank two
+
+Let `S_m` be the matrix `(S_m u)_i = u_(i+1)` for `m` digits, with ones at the places
+`(i, i + 1)`. If the first digit does not change, the others are raised by one. If it
+changes from zero to one, all others were ones and become zeros. So
+`S_m = I x S_(m-1) + J x C_(m-1)`, `C_m = J' x C_(m-1)`, `S_1 = J`, `C_1 = J'`, where `J` has
+its one at the place `(0, 1)`. The pair `(S_m, C_m)` is a linear function of
+`(S_(m-1), C_(m-1))` with the matrix `[[I, J], [0, J']]`; this is the core. For
+`2 - S - S'` the same is done with the triple of the matrix, the shift down and the shift
+up, whose last members are `2 I - J - J'`, `-J` and `-J'`.
+
+## 10. What entries that were kept back can tell
+
+Entries at random places that were not used for a fit measure its error at places of the
+same kind. They do not show that the table is known. For the value `v` of the index `k`
+the given entries with `i_k = v` are linear equations for the `r_(k-1) r_k` numbers of the
+matrix `G_k[v]`. If there are fewer, a part of this matrix is arbitrary, and the entries
+of the table with `i_k = v` with it. The error at entries that were kept back can still
+be small, if few of them have `i_k = v`.
+
+`CompletedTrain.undetermined` lists these values. The condition is necessary and not
+sufficient: the equations can depend on each other. The second condition, twice as many
+entries as unknowns, is a margin and not a theorem. Without it a table with an error of
+5 % passed the test with an error of `1e-7` at 28 entries that were kept back.
+
+## 11. Small pivots for many indices
+
+Let the interpolation at the bond `k` have an error of `e_k` in every entry. The errors
+of `d - 1` bonds are multiplied by the interpolation matrices of the other bonds and
+added. For rook pivots the entries of these matrices are small, but nothing bounds the sum
+by `max e_k`. So the size of the pivots cannot be chosen from the tolerance alone. The
+algorithm measures: when the test at random entries fails although no pivot above its
+threshold is left, the threshold is divided by five.

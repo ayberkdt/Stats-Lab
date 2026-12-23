@@ -403,11 +403,13 @@ def interpolate_tensor(
     cross.known, cross.scale = probe.known, probe.scale
     error = sampled = math.inf
     train: TensorTrain | None = None
+    # Pivots below this share of the tolerance are not used.
+    share = 0.3
     for sweep in range(max_sweeps):
         ranks = [len(a) for a in cross.left]
         order = range(d - 1) if sweep % 2 == 0 else range(d - 2, -1, -1)
         bound = wanted * cross.scale
-        error = max(cross.update(k, 0.3 * bound, limit) for k in order)
+        error = max(cross.update(k, share * bound, limit) for k in order)
         settled = ranks == [len(a) for a in cross.left]
         if not settled and sweep < max_sweeps - 1:
             continue
@@ -420,6 +422,8 @@ def interpolate_tensor(
         sampled = gaps[0][0] if gaps else 0.0
         if sampled <= wanted * cross.scale:
             break
+        # The errors of many bonds add up; every bond must become better.
+        share = max(1e-4, 0.2 * share)
         cross.missed = [i for gap, i in gaps[:10] if gap > wanted * cross.scale]
         for index in cross.missed:
             _inserted(cross, index)

@@ -45197,12 +45197,12 @@ From the left each unfolding is split by a singular value decomposition, `M = U 
 
 ### EQ-TEN-CROSS-001 — Interpolation on crosses
 
-With sets `I_k` of values of the first `k` indices and `J_k` of the others, `|I_k| = |J_k| = r_k`: `T ~ prod_k T(I_(k-1), i_k, J_k) T(I_k, J_k)^(-1)`. The sets are improved for neighbouring pairs: the matrix `T(I_(k-1) i_k, i_(k+1) J_(k+1))` is eliminated with rook pivots, entries that are largest in their row and column of the remainder, until the pivots fall below the tolerance; the rows and columns of the pivots are the new sets. After the sets have settled the train is tested at random entries. Entries with a large error start further searches in their rows and columns.
+With sets `I_k` of values of the first `k` indices and `J_k` of the others, `|I_k| = |J_k| = r_k`: `T ~ prod_k T(I_(k-1), i_k, J_k) T(I_k, J_k)^(-1)`. The sets are improved for neighbouring pairs: the matrix `T(I_(k-1) i_k, i_(k+1) J_(k+1))` is eliminated with rook pivots, entries that are largest in their row and column of the remainder, until the pivots fall below a share of the tolerance; the rows and columns of the pivots are the new sets. After the sets have settled the train is tested at random entries. Entries with a large error start further searches in their rows and columns, and the share, 0.3 at first, is divided by five.
 
 - Domain: a deterministic table; `T(I_k, J_k)` regular, which the pivots ensure.
-- Meaning: about `d n r^2` entries determine the train. The test at random entries is independent of the construction, but it can miss rare features.
+- Meaning: about `d n r^2` entries determine the train. The errors of the bonds add up, so that a table with many indices needs smaller pivots than one with few. The test at random entries is independent of the construction, but it can miss rare features.
 - Code: `numerics.tensor.interpolate_tensor`, `numerics.tensor.CrossResult`.
-- Source: [REF-OSELEDETS-TYRTYSHNIKOV-2010], [REF-GOREINOV-ETAL-2010], [REF-DOLGOV-SAVOSTYANOV-2014]; the restart from missed entries is a decision of ADR-0624.
+- Source: [REF-OSELEDETS-TYRTYSHNIKOV-2010], [REF-GOREINOV-ETAL-2010], [REF-DOLGOV-SAVOSTYANOV-2014]; the restart from missed entries is a decision of ADR-0624, the falling share one of ADR-0630.
 
 ### EQ-TEN-FUN-001 — A function as a train over Gauss points
 
@@ -45222,22 +45222,22 @@ With sets `I_k` of values of the first `k` indices and `J_k` of the others, `|I_
 - Code: `numerics.tensor.FunctionTrain`, `uq.surrogates.TensorTrainSurrogate`.
 - Source: [REF-BALLESTER-RIPOLL-ETAL-2019]. Checked with the function of Ishigami and Homma.
 
-### EQ-TEN-TUCKER-001 — Tucker form by successive truncation
+### EQ-TEN-TUCKER-001 — Tucker form by successive truncation and improvement
 
-`T = C x_1 U_1 ... x_d U_d` with orthonormal columns in `U_k`. For `k = 1, ..., d` the unfolding of the current small table along index `k` is replaced by its leading singular vectors and the product of the others.
+`T = C x_1 U_1 ... x_d U_d` with orthonormal columns in `U_k`. For `k = 1, ..., d` the unfolding of the current small table along index `k` is replaced by its leading singular vectors and the product of the others. Further passes: with all factors but `U_k` fixed, the leading left singular vectors of the unfolding of `T x_(j != k) U_j'` are the best `U_k`.
 
 - Domain: any table.
-- Meaning: the squared error is the sum of the squared singular values dropped in all steps, at most `d` times that of the best form with the same lengths.
-- Code: `numerics.tensor.tucker_decomposition`.
-- Source: [REF-DELATHAUWER-ETAL-2000].
+- Meaning: the squared error of the first pass is the sum of the squared singular values dropped in all steps, at most `d` times that of the best form with the same lengths. A further pass never raises the error; it ends at a point that no change of a single factor improves, not necessarily at the best form.
+- Code: `numerics.tensor.tucker_decomposition`, `numerics.tensor.TuckerForm`.
+- Source: [REF-DELATHAUWER-ETAL-2000], [REF-DELATHAUWER-ETAL-2000B].
 
 ### EQ-TEN-CP-001 — Canonical form by alternating least squares
 
-`T[i_1, ..., i_d] ~ sum_c w_c a_(1,c)[i_1] ... a_(d,c)[i_d]`. For fixed other factors the factor of index `k` solves a linear least-squares problem with the matrix `H = *_(j != k) A_j'A_j` (product by entries), `A_k = T_(k) K H^+`, with the products `K` of the columns of the other factors.
+`T[i_1, ..., i_d] ~ sum_c w_c a_(1,c)[i_1] ... a_(d,c)[i_d]`. For fixed other factors the factor of index `k` solves a linear least-squares problem with the matrix `H = *_(j != k) A_j'A_j` (product by entries), `A_k = T_(k) K H^+`, with the products `K` of the columns of the other factors. The error is the norm of the difference, formed after every sweep.
 
 - Domain: a local method; several starts.
-- Meaning: the terms are unique up to order and scale under a condition on the independence of the columns. A sum of the `w_c` much larger than the size of the table shows terms that cancel.
-- Code: `numerics.tensor.canonical_decomposition`.
+- Meaning: the terms are unique up to order and scale under a condition on the independence of the columns. A sum of the `w_c` much larger than the size of the table shows terms that cancel. `converged` says that the error has stopped falling.
+- Code: `numerics.tensor.canonical_decomposition`, `numerics.tensor.CanonicalForm`.
 - Source: [REF-KOLDA-BADER-2009].
 
 ## Applied mathematics: stochastic dynamics (ADR-0625)
@@ -45564,3 +45564,75 @@ Every float is an integer times a power of two. With a common power for every co
 - Meaning: a proof for a given train, independent of the method that found it.
 - Code: `numerics.tensor.certify_solution`, `numerics.tensor.certify_kronecker_solution`, `numerics.tensor.CertifiedError`.
 - Source: [REF-RUMP-2010].
+
+### EQ-TEN-CP-002 — Canonical form with nonnegative factors
+
+With the notation of EQ-TEN-CP-001 and `R = T_(k) K`: `min |T_(k) - A K'|^2` over `A >= 0`. For a row `a` of `A` and one column `c` with the others fixed the solution is `a_c <- max(0, a_c + (R_c - a H_c) / H_cc)`; the columns are repeated until they settle.
+
+- Domain: any table; negative parts of it remain in the error.
+- Meaning: every step lowers the error. At the end the slope of the error is zero for positive entries and not negative for zero entries, which are the conditions of an optimum for one factor with the others fixed.
+- Code: `numerics.tensor.canonical_decomposition` with `nonnegative=True`.
+- Source: [REF-CICHOCKI-PHAN-2009].
+
+### EQ-TEN-RND-001 — Decomposition with random vectors
+
+For the unfolding `M` of a bond: `Y = E W` with the part `E` of `M` that is not found yet, at first `E = M`, and a matrix `W` of independent normal numbers; `Q_new` is an orthonormal basis of `Y` without the present basis `Q`; `E <- E - Q_new Q_new'E`. This is repeated until `|E|^2` is at most half of the allowed square. Then `Q'M` is truncated as in EQ-TEN-TT-002 with the rest of the budget.
+
+- Domain: ranks much smaller than the unfolding; otherwise there is no gain.
+- Meaning: the error is `|E|^2` plus the squares that were dropped, both measured on the matrix. The random vectors decide about the ranks and the work, not about the truth of the error.
+- Code: `numerics.tensor.train_decomposition` with `method="randomized"`.
+- Source: [REF-HALKO-MARTINSSON-TROPP-2011]. Checked against complete tables.
+
+### EQ-TEN-HT-001 — Hierarchical Tucker form
+
+A binary tree halves the set of indices again and again. A leaf `k` has a basis `U_k` of size `n_k x r_k`; a node `t` with the children `s, u` has `U_t = (U_s x U_u) B_t` with a table `B_t` of size `r_s r_u x r_t`; the root has `r_t = 1`, and `U_root` lists the entries of the table. From the leaves upwards the basis of every node consists of the leading left singular vectors of the unfolding of the table that the last step has left.
+
+- Domain: a complete table; neighbouring indices are grouped.
+- Meaning: `sum_k n_k r_k + sum_t r_s r_u r_t` numbers. Every step is an orthogonal projection, so that the squared error is the sum of the squares that were dropped at the `2 d - 2` nodes, by the argument for trains.
+- Code: `numerics.tensor.hierarchical_decomposition`, `numerics.tensor.HierarchicalForm`.
+- Source: [REF-GRASEDYCK-2010]; the order of the truncations with the exact sum of squares is a decision of ADR-0630. Checked against complete tables.
+
+### EQ-TEN-QTT-001 — Functions in binary digits
+
+The point `x_i = a + i h`, `i = sum_k b_k 2^(L-k)`, gives a table `f(x_i)` with `L` indices `b_k` of length two. `exp(c x_i) = e^(c a) prod_k e^(c h 2^(L-k) b_k)`, rank one. `cos(w x + p)`: every digit multiplies a vector in the plane by a rotation through `w h 2^(L-k) b_k`, rank two. A polynomial of degree `p`: the vector of the powers `1, x, ..., x^p` at `x + s` is a triangular matrix of binomial terms times that at `x`, rank `p + 1` at most.
+
+- Domain: a grid with equal distances and `2^L` points. The first digit is the most significant one.
+- Meaning: `L` small matrices for `2^L` values. The sum of the values times `h` is the midpoint rule on the grid of cell centres, computed with `L` products.
+- Code: `numerics.tensor.QuanticsGrid`, `numerics.tensor.interpolate_on_grid`.
+- Source: [REF-KHOROMSKIJ-2011]. Checked at every point of small grids and with integrals in closed form.
+
+### EQ-TEN-QTT-002 — Shifts and second differences in binary digits
+
+With the shifts of one digit `J = [[0, 1], [0, 0]]` and `J'` and the identity `I`, the matrix `(S u)_i = u_(i+1)` has the cores `[I, J]`, `[[I, J], [0, J']]`, ..., `[J; J']`: adding one turns ones at the end into zeros until a zero becomes a one. `2 - S - S'` has the cores `[I, J', J]`, `[[I, J', J], [0, J, 0], [0, 0, J']]`, ..., `[2 I - J - J'; -J; -J']`. No flux through the ends: minus the matrices with a single one in the first and the last corner; a ring: the corners `J x ... x J` and its transpose.
+
+- Domain: `2^L` points, `L >= 1`.
+- Meaning: ranks of two and three for matrices with `4^L` entries.
+- Code: `numerics.tensor.quantics_shift`, `numerics.tensor.quantics_laplacian`.
+- Source: [REF-KAZEEV-KHOROMSKIJ-2012]. Checked entry by entry for one to five digits.
+
+### EQ-TEN-QTT-003 — Long indices and their digits
+
+An index `i = i_1 (n_2 ... n_m) + ... + i_m` of a core is split by QR factorizations, `G[i] = Q_1[i_1] Q_2[i_2] ... R[i_m]`, without error; the whole train is truncated afterwards. In the other direction the matrices of neighbouring cores are multiplied.
+
+- Domain: any factorization of the lengths.
+- Meaning: the only error is that of the final truncation, which is known.
+- Code: `numerics.tensor.split_indices`, `numerics.tensor.join_indices`.
+- Source: [REF-OSELEDETS-2010].
+
+### EQ-TEN-FIT-001 — A train from scattered entries
+
+`min sum_m w_m (y_m - T[i^m])^2` over trains with given ranks. The entry `T[i] = l_k(i) G_k[i_k] r_k(i)` is linear in the matrix `G_k[i_k]`, so that every value of every index has its own small least-squares problem when the other cores are fixed. Small problems are solved for all cores together by Gauss-Newton steps with a damping that adapts itself. Rank one starts from the logarithms: `log |y_m| = sum_k g_k[i_k^m]` is linear, and so are the signs as sums modulo two. Then the ranks grow by one; for every rank the last fit and some random starts are tried. Weights of very different size are introduced at the end.
+
+- Domain: entries spread over the table; more of them than unknowns, `sum_k r_(k-1) n_k r_k - sum_k r_k^2`.
+- Meaning: some entries are kept back, and the error at them decides which fit is returned. `converged` needs an error within the tolerance there, twice as many entries as unknowns, and for every value of every index at least as many entries as its matrix has numbers. The problem has local minima; a failure is reported, not hidden.
+- Code: `numerics.tensor.complete_train`, `numerics.tensor.CompletedTrain`.
+- Source: [REF-GRASEDYCK-KLUGE-KRAMER-2015]; the start from logarithms, the joint steps and the conditions for success are decisions of ADR-0630.
+
+### EQ-TEN-FIT-002 — Entries that are wrong
+
+Huber's loss by weights: `w_m <- w_m min(1, 1.345 s / |e_m|)` with the scaled differences `e_m` and `s = median |e| / 0.6745`, renewed in every step. The error at the entries that were kept back is `s` for them. Entries with `|e_m| > 5 s` are listed.
+
+- Domain: fewer than half of the entries wrong, and enough good ones for every value of every index.
+- Meaning: for a table of small rank without other errors `s` tends to zero, and the good entries are met exactly.
+- Code: `numerics.tensor.complete_train` with `loss="huber"`.
+- Source: a decision of ADR-0630 with the usual constants of robust regression.

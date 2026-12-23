@@ -4671,6 +4671,21 @@
       "title": "Generalized Alpha-Beta Divergences and Their Application to Robust Nonnegative Matrix Factorization",
       "year": 2011
     },
+    "REF-CICHOCKI-PHAN-2009": {
+      "authors": "Andrzej Cichocki and Anh-Huy Phan",
+      "bibliographic_check": {
+        "checked_at": "2026-12-23",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 10836,
+      "identifiers": {
+        "doi": "10.1587/transfun.E92.A.708"
+      },
+      "kind": "article",
+      "title": "Fast Local Algorithms for Large Scale Nonnegative Matrix and Tensor Factorizations",
+      "year": 2009
+    },
     "REF-CINELLI-HAZLETT-2020": {
       "authors": "Carlos Cinelli and Chad Hazlett",
       "bibliographic_check": {
@@ -5985,6 +6000,21 @@
       },
       "kind": "article",
       "title": "A Multilinear Singular Value Decomposition",
+      "year": 2000
+    },
+    "REF-DELATHAUWER-ETAL-2000B": {
+      "authors": "Lieven De Lathauwer, Bart De Moor, and Joos Vandewalle",
+      "bibliographic_check": {
+        "checked_at": "2026-12-23",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 10843,
+      "identifiers": {
+        "doi": "10.1137/S0895479898346995"
+      },
+      "kind": "article",
+      "title": "On the Best Rank-1 and Rank-(R1, R2, ..., RN) Approximation of Higher-Order Tensors",
       "year": 2000
     },
     "REF-DELIGNETTE-MULLER-DUTANG-2015": {
@@ -9151,6 +9181,36 @@
       "kind": "article",
       "title": "Existence and Computation of Low Kronecker-Rank Approximations for Large Linear Systems of Tensor Product Structure",
       "year": 2004
+    },
+    "REF-GRASEDYCK-2010": {
+      "authors": "Lars Grasedyck",
+      "bibliographic_check": {
+        "checked_at": "2026-12-23",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 10850,
+      "identifiers": {
+        "doi": "10.1137/090764189"
+      },
+      "kind": "article",
+      "title": "Hierarchical Singular Value Decomposition of Tensors",
+      "year": 2010
+    },
+    "REF-GRASEDYCK-KLUGE-KRAMER-2015": {
+      "authors": "Lars Grasedyck, Melanie Kluge, and Sebastian Krämer",
+      "bibliographic_check": {
+        "checked_at": "2026-12-23",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 10856,
+      "identifiers": {
+        "doi": "10.1137/130942401"
+      },
+      "kind": "article",
+      "title": "Variants of Alternating Least Squares Tensor Completion in the Tensor Train Format",
+      "year": 2015
     },
     "REF-GRASSMANN-1977": {
       "authors": "Winfried K. Grassmann",
@@ -12918,6 +12978,21 @@
       "title": "When (ish) is My Bus? User-centered Visualizations of Uncertainty in Everyday, Mobile Predictive Systems",
       "year": 2016
     },
+    "REF-KAZEEV-KHOROMSKIJ-2012": {
+      "authors": "Vladimir A. Kazeev and Boris N. Khoromskij",
+      "bibliographic_check": {
+        "checked_at": "2026-12-23",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 10863,
+      "identifiers": {
+        "doi": "10.1137/100820479"
+      },
+      "kind": "article",
+      "title": "Low-Rank Explicit QTT Representation of the Laplace Operator and Its Inverse",
+      "year": 2012
+    },
     "REF-KECECIOGLU-1993": {
       "authors": "Dimitri Kececioglu",
       "bibliographic_check": {
@@ -13157,6 +13232,21 @@
       "kind": "book",
       "title": "Stochastic Stability of Differential Equations",
       "year": 2012
+    },
+    "REF-KHOROMSKIJ-2011": {
+      "authors": "Boris N. Khoromskij",
+      "bibliographic_check": {
+        "checked_at": "2026-12-23",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 10869,
+      "identifiers": {
+        "doi": "10.1007/s00365-011-9131-1"
+      },
+      "kind": "article",
+      "title": "O(d log N)-Quantics Approximation of N-d Tensors in High-Dimensional Numerical Modeling",
+      "year": 2011
     },
     "REF-KIEFER-1953": {
       "authors": "J. Kiefer",

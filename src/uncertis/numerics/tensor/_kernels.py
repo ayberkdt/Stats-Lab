@@ -27,6 +27,7 @@ from __future__ import annotations
 
 import importlib
 import math
+import random
 from collections.abc import Callable, Iterable, Sequence
 from itertools import chain
 from operator import mul
@@ -326,6 +327,33 @@ class Kernels(Protocol):
     @_source("REF-GOLUB-VANLOAN-2013", where=None, relation="background")
     def rowwise(self, a: Block, b: Block) -> Block:
         """Return ``sum_m a[k][m, c] b[k][m]`` for every row ``k`` and every ``c``.
+
+        References:
+            [REF-GOLUB-VANLOAN-2013]. No numbered equation is evaluated.
+
+        """
+
+    @_source("REF-GOLUB-VANLOAN-2013", where=None, relation="background")
+    def faces(self, a: Block, b: Block) -> Block:
+        """Return the Kronecker product of every row of ``a`` with that of ``b``.
+
+        References:
+            [REF-GOLUB-VANLOAN-2013]. No numbered equation is evaluated.
+
+        """
+
+    @_source("REF-GOLUB-VANLOAN-2013", where=None, relation="background")
+    def taken(self, a: Block, rows: Sequence[int]) -> Block:
+        """Return the chosen rows.
+
+        References:
+            [REF-GOLUB-VANLOAN-2013]. No numbered equation is evaluated.
+
+        """
+
+    @_source("REF-GOLUB-VANLOAN-2013", where=None, relation="background")
+    def gaussian(self, rng: random.Random, rows: int, columns: int) -> Block:
+        """Return a matrix of independent standard normal numbers.
 
         References:
             [REF-GOLUB-VANLOAN-2013]. No numbered equation is evaluated.
@@ -705,6 +733,43 @@ class PythonKernels:
             factors = b.data[k * count : (k + 1) * count]
             data += [_dot(row[c::width], factors) for c in range(width)]
         return Dense(data, a.rows)
+
+    @_source("REF-GOLUB-VANLOAN-2013", where=None, relation="background")
+    def faces(self, a: Dense, b: Dense) -> Dense:
+        """Return the Kronecker product of every row of ``a`` with that of ``b``.
+
+        References:
+            [REF-GOLUB-VANLOAN-2013]. No numbered equation is evaluated.
+
+        """
+        m, n = a.columns, b.columns
+        data: list[float] = []
+        for k in range(a.rows):
+            other = b.data[k * n : (k + 1) * n]
+            data += [x * y for x in a.data[k * m : (k + 1) * m] for y in other]
+        return Dense(data, a.rows)
+
+    @_source("REF-GOLUB-VANLOAN-2013", where=None, relation="background")
+    def taken(self, a: Dense, rows: Sequence[int]) -> Dense:
+        """Return the chosen rows.
+
+        References:
+            [REF-GOLUB-VANLOAN-2013]. No numbered equation is evaluated.
+
+        """
+        n = a.columns
+        parts = (a.data[r * n : (r + 1) * n] for r in rows)
+        return Dense(list(chain.from_iterable(parts)), len(rows))
+
+    @_source("REF-GOLUB-VANLOAN-2013", where=None, relation="background")
+    def gaussian(self, rng: random.Random, rows: int, columns: int) -> Dense:
+        """Return a matrix of independent standard normal numbers.
+
+        References:
+            [REF-GOLUB-VANLOAN-2013]. No numbered equation is evaluated.
+
+        """
+        return Dense([rng.gauss(0.0, 1.0) for _ in range(rows * columns)], rows)
 
     @_source("REF-GOLUB-VANLOAN-2013", where=None, relation="background")
     def solver(self, a: Dense) -> Callable[[Dense], Dense]:
@@ -1110,6 +1175,37 @@ class NumPyKernels:
         """
         rows, count = b.shape
         return self._np.einsum("kmc,km->kc", a.reshape(rows, count, -1), b)
+
+    @_source("REF-GOLUB-VANLOAN-2013", where=None, relation="background")
+    def faces(self, a: Block, b: Block) -> Block:
+        """Return the Kronecker product of every row of ``a`` with that of ``b``.
+
+        References:
+            [REF-GOLUB-VANLOAN-2013]. No numbered equation is evaluated.
+
+        """
+        return (a[:, :, None] * b[:, None, :]).reshape(a.shape[0], -1)
+
+    @_source("REF-GOLUB-VANLOAN-2013", where=None, relation="background")
+    def taken(self, a: Block, rows: Sequence[int]) -> Block:
+        """Return the chosen rows.
+
+        References:
+            [REF-GOLUB-VANLOAN-2013]. No numbered equation is evaluated.
+
+        """
+        return a[list(rows)]
+
+    @_source("REF-GOLUB-VANLOAN-2013", where=None, relation="background")
+    def gaussian(self, rng: random.Random, rows: int, columns: int) -> Block:
+        """Return a matrix of independent standard normal numbers.
+
+        References:
+            [REF-GOLUB-VANLOAN-2013]. No numbered equation is evaluated.
+
+        """
+        stream = self._np.random.default_rng(rng.getrandbits(64))
+        return stream.standard_normal((rows, columns))
 
     @_source("REF-GOLUB-VANLOAN-2013", where=None, relation="background")
     def solver(self, a: Block) -> Callable[[Block], Block]:

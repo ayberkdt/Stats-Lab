@@ -10832,3 +10832,42 @@ Parametrized Linear Systems." *SIAM Journal on Matrix Analysis and Applications*
 I. V. Oseledets. "Approximation of 2^d x 2^d Matrices Using Tensor Decomposition." *SIAM
 Journal on Matrix Analysis and Applications* 31(4), 2130-2145, 2010. DOI:
 [10.1137/090757861](https://doi.org/10.1137/090757861).
+
+## REF-CICHOCKI-PHAN-2009
+
+Andrzej Cichocki and Anh-Huy Phan. "Fast Local Algorithms for Large Scale Nonnegative
+Matrix and Tensor Factorizations." *IEICE Transactions on Fundamentals of Electronics,
+Communications and Computer Sciences* E92-A(3), 708-721, 2009. DOI:
+[10.1587/transfun.E92.A.708](https://doi.org/10.1587/transfun.E92.A.708).
+
+## REF-DELATHAUWER-ETAL-2000B
+
+Lieven De Lathauwer, Bart De Moor, and Joos Vandewalle. "On the Best Rank-1 and
+Rank-(R1, R2, ..., RN) Approximation of Higher-Order Tensors." *SIAM Journal on Matrix
+Analysis and Applications* 21(4), 1324-1342, 2000. DOI:
+[10.1137/S0895479898346995](https://doi.org/10.1137/S0895479898346995).
+
+## REF-GRASEDYCK-2010
+
+Lars Grasedyck. "Hierarchical Singular Value Decomposition of Tensors." *SIAM Journal on
+Matrix Analysis and Applications* 31(4), 2029-2054, 2010. DOI:
+[10.1137/090764189](https://doi.org/10.1137/090764189).
+
+## REF-GRASEDYCK-KLUGE-KRAMER-2015
+
+Lars Grasedyck, Melanie Kluge, and Sebastian Krämer. "Variants of Alternating Least
+Squares Tensor Completion in the Tensor Train Format." *SIAM Journal on Scientific
+Computing* 37(5), A2424-A2450, 2015. DOI:
+[10.1137/130942401](https://doi.org/10.1137/130942401).
+
+## REF-KAZEEV-KHOROMSKIJ-2012
+
+Vladimir A. Kazeev and Boris N. Khoromskij. "Low-Rank Explicit QTT Representation of the
+Laplace Operator and Its Inverse." *SIAM Journal on Matrix Analysis and Applications*
+33(3), 742-758, 2012. DOI: [10.1137/100820479](https://doi.org/10.1137/100820479).
+
+## REF-KHOROMSKIJ-2011
+
+Boris N. Khoromskij. "O(d log N)-Quantics Approximation of N-d Tensors in
+High-Dimensional Numerical Modeling." *Constructive Approximation* 34(2), 257-280, 2011.
+DOI: [10.1007/s00365-011-9131-1](https://doi.org/10.1007/s00365-011-9131-1).

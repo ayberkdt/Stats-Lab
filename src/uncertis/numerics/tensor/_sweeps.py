@@ -24,13 +24,21 @@ References:
 from __future__ import annotations
 
 import math
+import random
 from collections.abc import Sequence
 
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import source as _source
 from uncertis.numerics.tensor._kernels import Block, Kernels, exponent_of
 
-__all__ = ["Working", "balanced", "kept_values", "split", "split_array"]
+__all__ = [
+    "Working",
+    "balanced",
+    "kept_values",
+    "split",
+    "split_array",
+    "split_sketched",
+]
 
 Vector = tuple[float, ...]
 Matrix = tuple[Vector, ...]
@@ -288,14 +296,14 @@ class Working:
     @_equation("EQ-TEN-TT-002")
     @_source("REF-OSELEDETS-2011", where=None, relation="background")
     def truncate(
-        self, relative: float | None, limit: int | None
+        self, relative: float | None, limit: int | Sequence[int] | None
     ) -> tuple[float, list[int], list[Vector]]:
         """Reduce the ranks from the left to the right.
 
         Args:
             relative: Allowed error relative to the norm, or ``None`` when only the
                 rank limit counts.
-            limit: Largest rank, or ``None``.
+            limit: Largest rank, one for every bond, or ``None``.
 
         Returns:
             The error relative to the norm, the bonds at which the limit dropped
@@ -322,8 +330,9 @@ class Working:
         spectra: list[Vector] = []
         for k in range(d - 1):
             block = kernels.folded(self.cores[k], self.ranks[k] * self.shape[k])
+            most = limit if limit is None or isinstance(limit, int) else limit[k]
             u, carry, scaled, wanted, loss = split(
-                kernels, block, whole, left / (d - 1 - k), limit
+                kernels, block, whole, left / (d - 1 - k), most
             )
             keep = kernels.size(carry)[0]
             if keep < wanted:
@@ -368,6 +377,79 @@ def split(
     return u, carry, scaled, wanted, loss
 
 
+@_equation("EQ-TEN-RND-001")
+@_source("REF-HALKO-MARTINSSON-TROPP-2011", where=None, relation="background")
+def split_sketched(
+    kernels: Kernels,
+    block: Block,
+    whole: float,
+    budget: float,
+    limit: int | None,
+    rng: random.Random,
+) -> tuple[Block, Block, Vector, int, float]:
+    """Return the factors of :func:`split` from products with random vectors.
+
+    Args:
+        kernels: The implementation of the blocks.
+        block: The matrix.
+        whole: The norm that errors refer to.
+        budget: Largest squared error relative to it.
+        limit: Largest number of columns of the left factor, or ``None``.
+        rng: Source of the random vectors.
+
+    Returns:
+        As for :func:`split`. The error is measured on the matrix, so that it does not
+        depend on the luck of the draw. With a limit the number of columns that the
+        budget asks for is known only as larger than the limit.
+
+    References:
+        [EQ-TEN-RND-001], [REF-HALKO-MARTINSSON-TROPP-2011]. The part of the matrix
+        that is not found yet is kept, and its norm is the error.
+
+    """
+    rows, columns = kernels.size(block)
+    full = min(rows, columns)
+    goal = full if limit is None else min(full, limit + 8)
+    rest = block
+    basis: Block | None = None
+    while True:
+        count = 0 if basis is None else kernels.size(basis)[1]
+        missing = (kernels.norm(rest) / whole) ** 2
+        # Half of the budget is left for the truncation of what was found.
+        if missing <= 0.5 * budget or count >= goal:
+            break
+        width = min(goal - count, max(8, count // 2))
+        sample = kernels.product(rest, kernels.gaussian(rng, columns, width))
+        if basis is not None:
+            overlap = kernels.product(kernels.turned(basis), sample)
+            sample = kernels.combined(sample, -1.0, kernels.product(basis, overlap))
+        fresh, _ = kernels.qr(sample)
+        if basis is not None:
+            # A second pass; the sample can be almost in the old basis.
+            overlap = kernels.product(kernels.turned(basis), fresh)
+            fresh, _ = kernels.qr(
+                kernels.combined(fresh, -1.0, kernels.product(basis, overlap))
+            )
+        part = kernels.product(kernels.turned(fresh), rest)
+        rest = kernels.combined(rest, -1.0, kernels.product(fresh, part))
+        basis = fresh if basis is None else kernels.beside(basis, fresh)
+    if basis is None:
+        # Nothing is needed for the tolerance; one row is kept.
+        basis = kernels.matrix([float(r == 0) for r in range(rows)], rows)
+        part = kernels.product(kernels.turned(basis), rest)
+        rest = kernels.combined(rest, -1.0, kernels.product(basis, part))
+        missing = (kernels.norm(rest) / whole) ** 2
+    small = kernels.product(kernels.turned(basis), block)
+    if count >= full:
+        missing = 0.0
+    u, carry, values, wanted, loss = split(
+        kernels, small, whole, max(0.0, budget - missing), limit
+    )
+    if missing > 0.5 * budget and limit is not None:
+        wanted = max(wanted, limit + 1)
+    return kernels.product(basis, u), carry, values, wanted, loss + missing
+
+
 @_equation("EQ-TEN-TT-002")
 @_source("REF-OSELEDETS-2011", where=None, relation="background")
 def split_array(
@@ -376,6 +458,7 @@ def split_array(
     shape: Sequence[int],
     relative: float | None,
     limit: int | None,
+    rng: random.Random | None = None,
 ) -> tuple[Working, float, float, list[int], list[Vector]]:
     """Return a train for a complete table.
 
@@ -385,6 +468,8 @@ def split_array(
         shape: Length of every index.
         relative: Allowed error relative to the norm, or ``None``.
         limit: Largest rank, or ``None``.
+        rng: Source of random vectors, or ``None`` for complete singular value
+            decompositions.
 
     Returns:
         The train, the norm of the table, and error, limited bonds and singular
@@ -405,9 +490,15 @@ def split_array(
     ranks = [1]
     for k in range(d - 1):
         rest = kernels.folded(rest, ranks[k] * shape[k])
-        u, rest, scaled, wanted, loss = split(
-            kernels, rest, whole or 1.0, left / (d - 1 - k), limit
-        )
+        share = left / (d - 1 - k)
+        if rng is None:
+            u, rest, scaled, wanted, loss = split(
+                kernels, rest, whole or 1.0, share, limit
+            )
+        else:
+            u, rest, scaled, wanted, loss = split_sketched(
+                kernels, rest, whole or 1.0, share, limit, rng
+            )
         ranks.append(kernels.size(rest)[0])
         if ranks[-1] < wanted:
             limited.append(k)

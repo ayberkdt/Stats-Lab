@@ -14335,6 +14335,65 @@ DEFAULT_MUTANTS: tuple[Mutant, ...] = (
         meaning="a proved bound lies below the exact value",
     ),
     Mutant(
+        name="tensor_sketch_error_is_not_measured",
+        path="uncertis/numerics/tensor/_sweeps.py",
+        old=(
+            "    return kernels.product(basis, u), carry, values, wanted, loss + "
+            "missing\n"
+        ),
+        new="    return kernels.product(basis, u), carry, values, wanted, loss\n",
+        tests=("test_tensor_decompositions.CompleteTableTests",),
+        origin="negative control of ADR-0630",
+        meaning="what random vectors have missed is not part of the error",
+    ),
+    Mutant(
+        name="tensor_completion_trusts_a_few_entries",
+        path="uncertis/numerics/tensor/completion.py",
+        old=(
+            "        return len(self.values) >= 2 * self.unknowns() and not "
+            "self.undetermined()\n"
+        ),
+        new="        return True\n",
+        tests=("test_tensor_decompositions.CompletionTests",),
+        origin="negative control of ADR-0630",
+        meaning="a table with an unknown slice counts as found",
+    ),
+    Mutant(
+        name="tensor_shift_carries_wrongly",
+        path="uncertis/numerics/tensor/quantics.py",
+        old="    middle: Blocks = [[unit, up], [None, down]]\n",
+        new="    middle: Blocks = [[unit, up], [None, up]]\n",
+        tests=("test_tensor_decompositions.QuanticsTests",),
+        origin="negative control of ADR-0630",
+        meaning="adding one to a binary number does not clear the ones",
+    ),
+    Mutant(
+        name="tensor_tree_error_forgets_the_leaves",
+        path="uncertis/numerics/tensor/hierarchical.py",
+        old=(
+            "        lost += loss\n        left = max(0.0, left - loss)\n        table "
+            "="
+        ),
+        new=(
+            "        lost = loss\n        left = max(0.0, left - loss)\n        table ="
+        ),
+        tests=("test_tensor_decompositions.CompleteTableTests",),
+        origin="negative control of ADR-0630",
+        meaning="the error of a tree is that of its last node",
+    ),
+    Mutant(
+        name="tensor_nonnegative_factor_is_clipped",
+        path="uncertis/numerics/tensor/decompositions.py",
+        old="                fresh = max(0.0, row[j] + slope / gram[j][j])\n",
+        new=(
+            "                fresh = max(0.0, row[j] + 0.5 * slope / gram[j][j] - "
+            "1e-3)\n"
+        ),
+        tests=("test_tensor_decompositions.CanonicalTests",),
+        origin="negative control of ADR-0630",
+        meaning="the nonnegative factor does not meet the conditions of the optimum",
+    ),
+    Mutant(
         name="tensor_total_index_is_closed",
         path="uncertis/numerics/tensor/functions.py",
         old="        return 1.0 - (self.closed_index(others) if others else 0.0)\n",
