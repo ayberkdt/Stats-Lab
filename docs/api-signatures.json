@@ -172,7 +172,7 @@
    "continue_symmetric_orbits": {"kind": "function", "signature": "(flow, orbit, signs, *, direction, step=0.01, max_step=0.05, max_points=100, stop=None, scale=None)", "stability": "experimental"},
    "find_equilibrium": {"kind": "function", "signature": "(function, guess, parameter=0.0, *, tolerance=1e-12, max_iterations=50)", "stability": "experimental"},
    "find_lyapunov_function": {"kind": "function", "signature": "(rhs, dimension, *, degree=2, region=(), order=None)", "stability": "experimental"},
-   "find_periodic_orbit": {"kind": "function", "signature": "(flow, state, period, *, parameters=(), segments=1, fixed_period=False, tolerance=1e-12, max_iterations=40)", "stability": "experimental"},
+   "find_periodic_orbit": {"kind": "function", "signature": "(flow, state, period, *, parameters=(), segments=None, fixed_period=False, tolerance=1e-12, max_iterations=40)", "stability": "experimental"},
    "find_symmetric_orbit": {"kind": "function", "signature": "(flow, state, half_period, signs, *, fixed, parameters=(), tolerance=1e-13, max_iterations=40)", "stability": "experimental"},
    "fold_coefficient": {"kind": "function", "signature": "(function, state, parameter)", "stability": "experimental"},
    "ftle_field": {"kind": "function", "signature": "(flow, x, y, duration, *, start=0.0, parameters=(), embed=None, batch=False)", "stability": "experimental"},

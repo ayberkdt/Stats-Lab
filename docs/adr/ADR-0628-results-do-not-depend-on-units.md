@@ -40,7 +40,11 @@ different size.
    balancing of a matrix that couples it to the others gives its unit
    ([EQ-LINALG-BAL-001]).
 3. `eigen_nonsymmetric` balances every matrix, as LAPACK does by default. A new function
-   `balance` returns the scaling.
+   `balance` returns the scaling. The QR iteration works in real arithmetic with two
+   shifts, so that a real matrix has real eigenvalues or exact conjugate pairs by
+   construction. Before, the iteration was complex and rounding errors gave real
+   eigenvalues a small imaginary part. A rule that removed these parts by their size
+   once took two different real eigenvalues for a pair and returned their mean.
 4. Methods that call a general optimizer are given a problem without units, and their
    result is converted back: optimal control ([EQ-CTL-OCP-002]), covariance steering and
    polynomial optimization ([EQ-OPT-SOS-003]). The factors are powers of two. Therefore
@@ -80,6 +84,10 @@ different size.
   this record.
 - Random matrices with known eigenvalues, scaled by factors between `1e-10` and `1e10`:
   relative error below `4e-15`, as with LAPACK.
+- 50,000 matrices of ten kinds with up to twelve rows, among them graded, orthogonal,
+  cyclic, sparse, companion and Hamiltonian ones: the backward errors are at most 12
+  rounding errors of the norm (LAPACK: at most 10). `tests/test_nonsymmetric_eigenvalues.py`
+  uses integer matrices whose eigenvalues are known exactly.
 - 300 random equilibria against explicit formulas for the coefficients of fold and Hopf
   points, 1,500 Hamiltonian functions whose normal form is hidden by a random symplectic
   polynomial map, and 300 random invariant manifolds against integration with `scipy`.

@@ -1293,14 +1293,14 @@ The residual norm is `phi_k = |s_k| phi_(k-1)` and `||A r_(k-1)|| = phi_(k-1)
 
 ### EQ-SUR-ROM-012 — Eigenpairs of a general real matrix
 
-`A -> H = Q' A Q` (Householder, upper Hessenberg); shifted QR iteration
-`H - mu I = QR`, `H <- R Q + mu I` with the Wilkinson shift from the trailing
-`2 x 2` block and deflation of
-`|h_(l,l-1)| <= eps (|h_(l-1,l-1)| + |h_(l,l)|)`;
+`A -> H = Q' A Q` (Householder, upper Hessenberg); QR steps with the two eigenvalues
+`mu, nu` of the trailing `2 x 2` block as shifts, `(H - mu I)(H - nu I) = Q R`,
+`H <- Q' H Q`, where `Q` is built in real arithmetic from its first column by
+reflections in three planes; deflation of
+`|h_(l,l-1)| <= eps (|h_(l-1,l-1)| + |h_(l,l)|)`; blocks of size one and two that
+remain give real eigenvalues or exact conjugate pairs;
 eigenvectors from `(A - (lambda + delta) I) v_(k+1) = v_k`, three steps,
 `delta = 1e-10 ||A||_F`. The matrix is balanced first ([EQ-LINALG-BAL-001]).
-Eigenvalues with `|Im lambda| <= 4 n eps ||A||_F` are real, the others are joined to
-conjugate pairs.
 
 - Domain: finite real square matrix; at most 100 sweeps per eigenvalue,
   otherwise `ValueError`.

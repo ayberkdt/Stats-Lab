@@ -117,6 +117,46 @@ class Curves(unittest.TestCase):
                     x = event.location.point[0]
                     self.assertAlmostEqual(x, sign * math.sqrt(a / 3.0), delta=1e-9)
 
+    def test_two_branch_points_within_a_step(self) -> None:
+        """The line ``x = 0`` meets the curve ``x^2 = p^2 - 1e-4`` twice."""
+
+        def cubic(u):
+            x, p = u
+            g = p * p - 1e-4 - x * x
+            return [x * g], [[g - 2 * x * x, 2 * x * p]]
+
+        curve = trace_curve(
+            cubic, [0.0, -0.95], max_step=0.2, stop=lambda p: p.point[1] > 0.9
+        )
+        self.assertEqual([e.kind for e in curve.events], ["branch", "branch"])
+        for event, place in zip(curve.events, (-0.01, 0.01), strict=True):
+            self.assertAlmostEqual(event.location.point[1], place, delta=1e-8)
+            x, p = event.other_direction
+            self.assertLess(abs(p), 1e-6 * abs(x))
+
+    def test_branch_point_beside_a_strongly_bent_branch(self) -> None:
+        """The place is right although corrections beside it find the other branch."""
+
+        def pitchfork(u):
+            x, y, p = u
+            g = p + 0.3 * x - 0.1 * x * x - 4.0 * y * y
+            return (
+                [x - 0.5 * p - 0.2 * p * p, y * g],
+                [
+                    [1.0, 0.0, -0.5 - 0.4 * p],
+                    [y * (0.3 - 0.2 * x), g - 8.0 * y * y, y],
+                ],
+            )
+
+        curve = trace_curve(
+            pitchfork,
+            [-0.5 * 0.7 + 0.2 * 0.49, 0.0, -0.7],
+            max_step=0.3,
+            stop=lambda p: p.point[2] > 0.9,
+        )
+        (event,) = curve.events
+        self.assertLess(max(map(abs, event.location.point)), 1e-10)
+
     def test_no_start(self) -> None:
         """A point without a curve near it is refused."""
         with self.assertRaises(ContinuationError):

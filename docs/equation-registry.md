@@ -30112,14 +30112,14 @@ selected coefficient: the median of the non-zero `xi^b_ji` where
 
 ### EQ-SUR-ROM-012 — Eigenpairs of a general real matrix
 
-`A -> H = Q' A Q` (Householder, upper Hessenberg); shifted QR iteration
-`H - mu I = QR`, `H <- R Q + mu I` with the Wilkinson shift from the trailing
-`2 x 2` block and deflation of
-`|h_(l,l-1)| <= eps (|h_(l-1,l-1)| + |h_(l,l)|)`;
+`A -> H = Q' A Q` (Householder, upper Hessenberg); QR steps with the two eigenvalues
+`mu, nu` of the trailing `2 x 2` block as shifts, `(H - mu I)(H - nu I) = Q R`,
+`H <- Q' H Q`, where `Q` is built in real arithmetic from its first column by
+reflections in three planes; deflation of
+`|h_(l,l-1)| <= eps (|h_(l-1,l-1)| + |h_(l,l)|)`; blocks of size one and two that
+remain give real eigenvalues or exact conjugate pairs;
 eigenvectors from `(A - (lambda + delta) I) v_(k+1) = v_k`, three steps,
 `delta = 1e-10 ||A||_F`. The matrix is balanced first ([EQ-LINALG-BAL-001]).
-Eigenvalues with `|Im lambda| <= 4 n eps ||A||_F` are real, the others are joined to
-conjugate pairs.
 
 - Domain: finite real square matrix; at most 100 sweeps per eigenvalue,
   otherwise `ValueError`.
@@ -44675,7 +44675,7 @@ For `F: R^(m+1) -> R^m` the unit tangent solves `F'(u) t = 0`, `t't_0 > 0`. A st
 
 ### EQ-DYN-CONT-002 — Special points of a curve
 
-A test function `g` with different signs at two neighbouring points has a zero between them; it is found by secant steps in the arc length that stay in the bracket, each followed by a correction. For a branch point `g = det [F'(u); t']`, which changes its sign where a second curve crosses transversally; the matrix is divided by its largest entry, not row by row, so that `g` stays continuous. The singular vector of the smallest singular value of that matrix gives a direction out of the first curve. If this `g` changes its sign without going through zero, `|g| > 1e-6` of its size at the ends, the step ends on another curve and is repeated with half of its length.
+A test function `g` with different signs at two neighbouring points has a zero between them; it is found by secant steps in the arc length that stay in the bracket, each followed by a correction. For a branch point `g = det [F'(u); t']`, which changes its sign where a second curve crosses transversally; the matrix is divided by its largest entry, not row by row, so that `g` stays continuous. The singular vector of the smallest singular value of that matrix gives a direction out of the first curve. If this `g` changes its sign without going through zero, `|g| > 1e-6` of its size at the ends, the step ends on another curve and is repeated with half of its length. The branch point is enclosed up to `1e-4` of the step and interpolated by the cubic function through both ends and their tangents; at `1e-7` of the step beside it the two cases are told apart.
 
 - Domain: an odd number of zeros between two points. An even number is found if `|g|` is smaller at one of three neighbouring points than at the other two: its minimum is searched by parabolas, and a value with the other sign separates the zeros.
 - Meaning: the second branch is entered by a correction in a plane normal to that direction, at a small distance from the branch point.

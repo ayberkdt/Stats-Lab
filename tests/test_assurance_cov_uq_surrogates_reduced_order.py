@@ -16,7 +16,7 @@ import math
 import random
 import unittest
 
-from uncertis.numerics.linalg.nonsymmetric import _givens
+from uncertis.numerics.linalg.nonsymmetric import _block_eigenvalues
 from uncertis.uq.surrogates import reduced_order as ro
 
 
@@ -45,24 +45,31 @@ class DictionaryTests(unittest.TestCase):
 
 
 class EigenSolverTests(unittest.TestCase):
-    """The complex QR eigenvalue iteration and its helpers."""
+    """The QR iteration for eigenvalues and its helpers."""
 
-    def test_givens_rotation_with_zero_lower_component_is_the_identity(self) -> None:
-        """Nothing to eliminate: c = 1 and s = 0."""
-        self.assertEqual(_givens(1.0 + 0j, 0j), (1.0, 0j))
+    def test_block_without_coupling_keeps_its_diagonal(self) -> None:
+        """One zero beside the diagonal suffices, also for two equal entries."""
+        self.assertEqual(_block_eigenvalues(1.5, 0.0, 0.0, 1.5), (1.5, 1.5))
+        self.assertEqual(_block_eigenvalues(3.0, 7.0, 0.0, 1.0), (3.0, 1.0))
+        self.assertEqual(_block_eigenvalues(1.0, 0.0, 7.0, 3.0), (1.0, 3.0))
 
-    def test_givens_rotation_with_zero_upper_component_swaps(self) -> None:
-        """For a = 0 the rotation maps (0, b) to (|b|, 0).
+    def test_block_with_real_and_with_complex_eigenvalues(self) -> None:
+        """``x^2 = 6`` keeps all digits, ``x^2 = -4`` gives an exact pair.
 
-        The second row of [[c, s], [-conj(s), c]] applied to (0, 2i) is
-        -conj(s) * 0 + c * b, which must vanish, and the first row must give
-        the real modulus 2.
+        Entries of size 1e200 and 1e-200 neither overflow nor vanish.
         """
-        c, s = _givens(0j, 2j)
-        self.assertEqual(c, 0.0)
-        self.assertEqual(abs(-s.conjugate() * 0j + c * 2j), 0.0)
-        self.assertAlmostEqual((c * 0j + s * 2j).real, 2.0, places=14)
-        self.assertAlmostEqual((c * 0j + s * 2j).imag, 0.0, places=14)
+        for size in (1.0, 1e200, 1e-200):
+            far, near = _block_eigenvalues(0.0, 2.0 * size, 3.0 * size, 0.0)
+            self.assertAlmostEqual(far.real / size, math.sqrt(6.0), places=14)
+            self.assertAlmostEqual(near.real / size, -math.sqrt(6.0), places=14)
+            self.assertEqual((far.imag, near.imag), (0.0, 0.0))
+            upper, lower = _block_eigenvalues(size, -size, 4.0 * size, size)
+            self.assertAlmostEqual(upper.real / size, 1.0, places=14)
+            self.assertAlmostEqual(upper.imag / size, 2.0, places=14)
+            self.assertEqual(upper.conjugate(), lower)
+        # The small root of x^2 - x + 1e-12 is no difference of large numbers.
+        _, small = _block_eigenvalues(1.0, 1e-6, -1e-6, 0.0)
+        self.assertAlmostEqual(small.real / 1e-12, 1.0, places=11)
 
     def test_triangular_matrix_keeps_its_diagonal(self) -> None:
         """An upper-triangular matrix is already in Hessenberg form.
@@ -78,8 +85,8 @@ class EigenSolverTests(unittest.TestCase):
     def test_cyclic_permutation_needs_the_exceptional_shift(self) -> None:
         """The 4 x 4 cyclic shift has the eigenvalues 1, i, -1, -i.
 
-        The Wilkinson shift stalls on this matrix (all eigenvalues have the
-        same modulus); the iteration must still reach the four roots of
+        The shifts of the last block stall on this matrix (all eigenvalues have
+        the same modulus); the iteration must still reach the four roots of
         unity within 1e-8.
         """
         n = 4

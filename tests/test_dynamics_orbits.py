@@ -76,6 +76,15 @@ class PeriodicOrbits(unittest.TestCase):
             self.assertAlmostEqual(orbit.multipliers[0].real, 4.712947273, delta=1e-7)
             self.assertFalse(orbit.stable)
 
+    def test_a_poor_guess_is_tried_again_in_pieces(self) -> None:
+        """Five percent away the iteration over the whole orbit leaves for a point."""
+        flow = TaylorFlow(_lorenz, 3)
+        guess = [-13.31, -20.665, 25.782]
+        with self.assertRaisesRegex(ContinuationError, "equilibrium"):
+            find_periodic_orbit(flow, guess, 1.5906, segments=1)
+        orbit = find_periodic_orbit(flow, guess, 1.5906)
+        self.assertAlmostEqual(orbit.period, float(LORENZ_AB_PERIOD), delta=1e-11)
+
     def test_member_of_a_conservative_family(self) -> None:
         """The pendulum with a prescribed period keeps it."""
         flow = TaylorFlow(lambda t, x: (x[1], -admath.sin(x[0])), 2)

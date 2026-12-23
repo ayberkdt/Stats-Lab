@@ -14091,8 +14091,8 @@ DEFAULT_MUTANTS: tuple[Mutant, ...] = (
     Mutant(
         name="dynamics_other_curve_accepted",
         path="uncertis/dynamics/continuation.py",
-        old="    return abs(place.value) > 1e-6 * max(abs(before), abs(after))\n",
-        new="    return False\n",
+        old="        if max(beside) > 1e-5 * size:\n",
+        new="        if False:\n",
         tests=("test_dynamics_bifurcations.Curves",),
         origin="defect of the first version of ADR-0620",
         meaning="a step to another curve is taken for a branch point",
@@ -14100,11 +14100,23 @@ DEFAULT_MUTANTS: tuple[Mutant, ...] = (
     Mutant(
         name="dynamics_close_events_lost",
         path="uncertis/dynamics/continuation.py",
-        old="    if not 0.0 < best[1] <= min(left[1], right[1]):\n",
-        new="    if best[1] >= 0.0:\n",
+        old=(
+            "    if not 0.0 < sign * best.value <= min(sign * left.value, "
+            "sign * right.value):\n"
+        ),
+        new="    if best.value:\n",
         tests=("test_dynamics_bifurcations.Curves",),
         origin="defect of the first version of ADR-0620",
         meaning="two events within one step cancel",
+    ),
+    Mutant(
+        name="dynamics_branch_place_not_interpolated",
+        path="uncertis/dynamics/continuation.py",
+        old="    share = low.value / (low.value - high.value)\n",
+        new="    share = 0.5\n",
+        tests=("test_dynamics_bifurcations.Curves",),
+        origin="negative control of ADR-0620",
+        meaning="a branch point is only as accurate as the last interval",
     ),
     Mutant(
         name="dynamics_phase_condition_dropped",
@@ -14303,6 +14315,24 @@ DEFAULT_MUTANTS: tuple[Mutant, ...] = (
         tests=("test_units.FlowTests",),
         origin="negative control of ADR-0628",
         meaning="a small fast state is integrated with the step of a large slow one",
+    ),
+    Mutant(
+        name="eigen_reflection_from_one_side",
+        path="uncertis/numerics/linalg/nonsymmetric.py",
+        old="        for i in range(low, min(k + 3, high) + 1):\n",
+        new="        for i in range(k, min(k + 3, high) + 1):\n",
+        tests=("test_nonsymmetric_eigenvalues",),
+        origin="negative control of ADR-0628",
+        meaning="a reflection misses the rows above the bulge",
+    ),
+    Mutant(
+        name="eigen_without_exceptional_shift",
+        path="uncertis/numerics/linalg/nonsymmetric.py",
+        old="            if sweeps % 10 == 0:\n",
+        new="            if sweeps % 10 == 11:\n",
+        tests=("test_nonsymmetric_eigenvalues",),
+        origin="negative control of ADR-0628",
+        meaning="the iteration stops at a cyclic permutation",
     ),
     Mutant(
         name="units_matrix_not_balanced",

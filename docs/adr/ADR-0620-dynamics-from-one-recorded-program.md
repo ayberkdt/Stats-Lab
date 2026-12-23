@@ -33,6 +33,8 @@ quotients for higher derivatives.
    The same determinant shows whether a step has left the curve. Between two curves
    that nearly cross it changes its sign by a jump. The first version took such a
    step for a branch point and went on along the other curve.
+   A branch point itself is enclosed and interpolated, because the correction is
+   singular there and points beside it fall on the other branch.
 6. Periodic orbits are corrected with the step of least norm. The free phase and
    the family of a conservative system need no artificial condition then.
 7. A periodic orbit is not accepted when its velocity vanishes. Near a Hopf point
@@ -71,10 +73,14 @@ quotients for higher derivatives.
   amplitude of its periodic orbits.
 - 800 branches of equilibria of random cubic fields with one to four states against
   an independent continuation with steps of 0.004: 1414 folds, Hopf points and
-  neutral saddles, the same lists, places equal to `6e-15`. The first version
+  neutral saddles, the same lists, places equal to `1e-14`. The first version
   differed on nine of 740 branches, by a step to another curve or by two events
   within one step. One branch still differs: it leaves the range of the parameter
   for less than a step.
+- 60 families of periodic orbits in random curved coordinates with two to four states,
+  whose periods, multipliers, folds, branch points and tori are known: 1,658 orbits,
+  periods equal to `2e-15`, multipliers to `2e-14`, all 112 special orbits found, their
+  parameters equal to `3e-8`.
 - `tests/test_dynamics_orbits.py`: the van der Pol oscillator with 14 digits, a
   published orbit of the Lorenz system, constructed systems with known
   multipliers for the fold of cycles, the period doubling and the torus, the

@@ -1,8 +1,9 @@
 """Eigenvalues and eigenvectors of a general real matrix.
 
 The matrix is balanced by powers of two ([EQ-LINALG-BAL-001]) and reduced to
-Hessenberg form by reflections. Its eigenvalues are found by shifted QR iteration
-in complex arithmetic and each eigenvector by inverse iteration ([EQ-SUR-ROM-012]).
+Hessenberg form by reflections. Its eigenvalues are found by QR steps with two
+shifts in real arithmetic, so that they are real numbers or exact conjugate pairs,
+and each eigenvector by inverse iteration ([EQ-SUR-ROM-012]).
 Reduced-order models, stability of periodic orbits and Riccati equations use this
 one routine.
 
@@ -292,46 +293,142 @@ def _hessenberg(matrix: list[list[float]]) -> list[list[float]]:
 
 
 @_equation("EQ-SUR-ROM-012")
-@_source("REF-GOLUB-VANLOAN-2013", where="Section 5.1.8", relation="background")
-def _givens(a: complex, b: complex) -> tuple[float, complex]:
-    """Return ``(c, s)`` with ``[[c, s], [-conj(s), c]] (a, b)' = (r, 0)'``.
-
-    Args:
-        a: Upper component.
-        b: Lower component to eliminate.
+@_source("REF-GOLUB-VANLOAN-2013", where="Section 7.5", relation="background")
+def _block_eigenvalues(
+    a: float, b: float, c: float, d: float
+) -> tuple[complex, complex]:
+    """Return the eigenvalues of ``[[a, b], [c, d]]``.
 
     Returns:
-        Real cosine and complex sine of the unitary rotation.
+        Two real numbers, or a conjugate pair.
+
+    Equation:
+        [EQ-SUR-ROM-012].
 
     References:
-        [REF-GOLUB-VANLOAN-2013, Section 5.1.8].
-        Used by [EQ-SUR-ROM-012].
+        [EQ-SUR-ROM-012]. The quadratic equation is solved for the difference to
+        ``d``, with the root of larger size first.
 
     """
-    abs_b = abs(b)
-    if abs_b == 0.0:
-        return 1.0, 0j
-    abs_a = abs(a)
-    if abs_a == 0.0:
-        return 0.0, b.conjugate() / abs_b
-    r = math.hypot(abs_a, abs_b)
-    return abs_a / r, (a / abs_a) * b.conjugate() / r
+    half = 0.5 * (a - d)
+    coupling = math.sqrt(abs(b)) * math.sqrt(abs(c))
+    size = max(abs(half), coupling)
+    if size == 0.0:
+        return complex(a), complex(d)
+    sign = math.copysign(1.0, b) * math.copysign(1.0, c)
+    level = (half / size) ** 2 + sign * (coupling / size) ** 2
+    if level < 0.0:
+        root = size * math.sqrt(-level)
+        return complex(d + half, root), complex(d + half, -root)
+    far = half + math.copysign(size * math.sqrt(level), half)
+    near = -sign * (coupling / far) * coupling if far else 0.0
+    return complex(d + far), complex(d + near)
 
 
 @_equation("EQ-SUR-ROM-012")
 @_source("REF-GOLUB-VANLOAN-2013", where="Section 7.5", relation="background")
-def _qr_eigenvalues(h: list[list[complex]]) -> list[complex]:
-    """Return the eigenvalues of a complex Hessenberg matrix by shifted QR.
+def _first_column(
+    h: list[list[float]], low: int, high: int, x: float, y: float, w: float
+) -> tuple[int, list[float]]:
+    """Return where a double step starts and the direction of its first reflection.
 
-    Wilkinson-shifted QR sweeps with Givens rotations and deflation of
-    negligible subdiagonal entries; an exceptional shift is used every tenth
-    sweep on one eigenvalue.
+    Args:
+        h: Hessenberg matrix.
+        low: First row of the active block.
+        high: Last row of the active block.
+        x: Last diagonal entry of a block with the two shifts as eigenvalues.
+        y: Its first diagonal entry.
+        w: Product of its other two entries.
+
+    Returns:
+        The row, and the first column of the shifted product divided by a factor.
+        The step starts below ``low`` if two small entries follow each other.
+
+    Equation:
+        [EQ-SUR-ROM-012].
+
+    References:
+        [EQ-SUR-ROM-012], [REF-GOLUB-VANLOAN-2013, Section 7.5].
+
+    """
+    for m in range(high - 2, low - 1, -1):
+        z = h[m][m]
+        right, left = x - z, y - z
+        column = [
+            (right * left - w) / h[m + 1][m] + h[m][m + 1],
+            h[m + 1][m + 1] - z - right - left,
+            h[m + 2][m + 1],
+        ]
+        size = math.fsum(map(abs, column)) or 1.0
+        column = [v / size for v in column]
+        if m == low:
+            break
+        above = abs(h[m][m - 1]) * (abs(column[1]) + abs(column[2]))
+        around = abs(h[m - 1][m - 1]) + abs(z) + abs(h[m + 1][m + 1])
+        if above <= _EPS * abs(column[0]) * around:
+            break
+    return m, column
+
+
+@_equation("EQ-SUR-ROM-012")
+@_source("REF-GOLUB-VANLOAN-2013", where="Section 7.5", relation="background")
+def _double_step(
+    h: list[list[float]], low: int, high: int, x: float, y: float, w: float
+) -> None:
+    """Make one step with two shifts in the active block of a Hessenberg matrix.
+
+    The shifts may be a conjugate pair; the arithmetic stays real. The arguments are
+    those of ``_first_column``.
+
+    Equation:
+        [EQ-SUR-ROM-012].
+
+    References:
+        [EQ-SUR-ROM-012], [REF-GOLUB-VANLOAN-2013, Section 7.5]. A reflection in
+        three planes makes a bulge, and further ones move it out of the matrix.
+
+    """
+    start, column = _first_column(h, low, high, x, y, w)
+    for k in range(start, high):
+        size = min(3, high - k + 1)
+        if k > start:
+            column = [h[k + i][k - 1] for i in range(size)]
+        rest = math.hypot(*column[1:size])
+        if rest == 0.0:
+            continue
+        alpha = column[0]
+        beta = -math.copysign(math.hypot(alpha, rest), alpha)
+        factor = (beta - alpha) / beta
+        v = [1.0, *(c / (alpha - beta) for c in column[1:size])]
+        if k > start:
+            h[k][k - 1] = beta
+            for i in range(1, size):
+                h[k + i][k - 1] = 0.0
+        elif k > low:
+            # The entries below this one are zero to rounding.
+            h[k][k - 1] *= 1.0 - factor
+        block = h[k : k + size]
+        for j in range(k, high + 1):
+            total = factor * sum(a * row[j] for a, row in zip(v, block, strict=True))
+            for a, row in zip(v, block, strict=True):
+                row[j] -= total * a
+        for i in range(low, min(k + 3, high) + 1):
+            row = h[i]
+            total = factor * sum(a * b for a, b in zip(v, row[k:], strict=False))
+            for j, a in enumerate(v):
+                row[k + j] -= total * a
+
+
+@_equation("EQ-SUR-ROM-012")
+@_source("REF-GOLUB-VANLOAN-2013", where="Section 7.5", relation="background")
+def _qr_eigenvalues(h: list[list[float]]) -> list[complex]:
+    """Return the eigenvalues of a real Hessenberg matrix.
 
     Args:
         h: Upper Hessenberg matrix (modified in place).
 
     Returns:
-        The ``n`` eigenvalues.
+        The ``n`` eigenvalues: real numbers and exact conjugate pairs.
 
     Raises:
         ValueError: If a sweep limit is exceeded.
@@ -340,57 +437,42 @@ def _qr_eigenvalues(h: list[list[complex]]) -> list[complex]:
         [EQ-SUR-ROM-012].
 
     References:
-        [REF-GOLUB-VANLOAN-2013, Section 7.5].
+        [EQ-SUR-ROM-012], [REF-GOLUB-VANLOAN-2013, Section 7.5].
 
     """
-    n = len(h)
-    values = [0j] * n
-    norm = math.sqrt(math.fsum(abs(v) ** 2 for row in h for v in row)) or 1.0
-    hi = n - 1
+    values = [0j] * len(h)
+    norm = _frobenius(h) or 1.0
+    high = len(h) - 1
     sweeps = 0
-    while hi >= 0:
-        low = hi
+    while high >= 0:
+        low = high
         while low > 0:
             local = abs(h[low - 1][low - 1]) + abs(h[low][low]) or norm
             if abs(h[low][low - 1]) <= _EPS * local:
-                h[low][low - 1] = 0j
+                h[low][low - 1] = 0.0
                 break
             low -= 1
-        if low == hi:
-            values[hi] = h[hi][hi]
-            hi -= 1
-            sweeps = 0
+        if low == high:
+            values[high] = complex(h[high][high])
+        elif low == high - 1:
+            values[low], values[high] = _block_eigenvalues(
+                h[low][low], h[low][high], h[high][low], h[high][high]
+            )
+        else:
+            sweeps += 1
+            if sweeps > _MAX_QR_SWEEPS:
+                raise ValueError("QR iteration did not converge")
+            y, x = h[high - 1][high - 1], h[high][high]
+            w = h[high][high - 1] * h[high - 1][high]
+            if sweeps % 10 == 0:
+                # A cycle is broken by shifts that belong to no block.
+                size = abs(h[high][high - 1]) + abs(h[high - 1][high - 2])
+                x = y = x + 0.75 * size
+                w = -0.4375 * size * size
+            _double_step(h, low, high, x, y, w)
             continue
-        sweeps += 1
-        if sweeps > _MAX_QR_SWEEPS:
-            raise ValueError("QR iteration did not converge")
-        a, b = h[hi - 1][hi - 1], h[hi - 1][hi]
-        c, d = h[hi][hi - 1], h[hi][hi]
-        half = (a - d) / 2.0
-        root = cmath.sqrt(half * half + b * c)
-        mu1 = (a + d) / 2.0 + root
-        mu2 = (a + d) / 2.0 - root
-        mu = mu1 if abs(mu1 - d) <= abs(mu2 - d) else mu2
-        if sweeps % 10 == 0:
-            mu += abs(c) + abs(h[hi - 1][hi - 2] if hi >= 2 else 0.0)
-        for i in range(low, hi + 1):
-            h[i][i] -= mu
-        rotations = []
-        for k in range(low, hi):
-            ca, sa = _givens(h[k][k], h[k + 1][k])
-            rotations.append((ca, sa))
-            for j in range(k, hi + 1):
-                top, bottom = h[k][j], h[k + 1][j]
-                h[k][j] = ca * top + sa * bottom
-                h[k + 1][j] = -sa.conjugate() * top + ca * bottom
-        for offset, (ca, sa) in enumerate(rotations):
-            k = low + offset
-            for i in range(low, min(k + 2, hi) + 1):
-                left, right = h[i][k], h[i][k + 1]
-                h[i][k] = ca * left + sa.conjugate() * right
-                h[i][k + 1] = -sa * left + ca * right
-        for i in range(low, hi + 1):
-            h[i][i] += mu
+        high = low - 1
+        sweeps = 0
     return values
 
 
@@ -430,30 +512,6 @@ def _complex_solve(matrix: list[list[complex]], rhs: list[complex]) -> list[comp
         tail = sum((a[i][j] * x[j] for j in range(i + 1, n)), 0j)
         x[i] = (a[i][n] - tail) / a[i][i]
     return x
-
-
-@_equation("EQ-SUR-ROM-012")
-def _paired(values: Sequence[complex], level: float) -> list[complex]:
-    """Return eigenvalues with the symmetry of a real matrix.
-
-    The iteration is complex and does not know that the matrix is real. An imaginary
-    part at the level of the rounding errors belongs to a real eigenvalue, and the
-    others are joined to conjugate pairs.
-
-    References:
-        [EQ-SUR-ROM-012]. The spectrum of a real matrix is symmetric to the real axis.
-
-    """
-    found = [complex(z.real, 0.0) for z in values if abs(z.imag) <= level]
-    upper = [z for z in values if z.imag > level]
-    lower = [z.conjugate() for z in values if z.imag < -level]
-    if len(upper) != len(lower):
-        return [*found, *upper, *(z.conjugate() for z in lower)]
-    for z in upper:
-        distances = [abs(w - z) for w in lower]
-        middle = 0.5 * (z + lower.pop(distances.index(min(distances))))
-        found += [middle, middle.conjugate()]
-    return found
 
 
 @_equation("EQ-SUR-ROM-012")
@@ -500,9 +558,8 @@ def eigen_nonsymmetric(
     n = len(checked)
     weights = [2.0 ** (k - max(exponents)) for k in exponents]
     reduced = _hessenberg([list(row) for row in checked])
-    complex_h = [[complex(v) for v in row] for row in reduced]
     scale = _frobenius(checked) or 1.0
-    eigenvalues = _paired(_qr_eigenvalues(complex_h), 4.0 * n * _EPS * scale)
+    eigenvalues = _qr_eigenvalues(reduced)
     eigenvalues.sort(key=lambda z: (-abs(z), cmath.phase(z)))
     vectors: list[ComplexVector] = []
     for value in eigenvalues:

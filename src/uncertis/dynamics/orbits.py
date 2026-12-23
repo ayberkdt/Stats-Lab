@@ -244,7 +244,7 @@ def find_periodic_orbit(
     period: float,
     *,
     parameters: Sequence[float] = (),
-    segments: int = 1,
+    segments: int | None = None,
     fixed_period: bool = False,
     tolerance: float = 1e-12,
     max_iterations: int = 40,
@@ -257,7 +257,8 @@ def find_periodic_orbit(
         period: Approximate period.
         parameters: Values of the parameters.
         segments: Number of pieces of the orbit. More pieces enlarge the region
-            of convergence for unstable orbits.
+            of convergence for unstable orbits. By default the orbit is one piece,
+            and four are tried if that does not converge.
         fixed_period: Keep the period, for a conservative system.
         tolerance: Size of the last correction of every state relative to its
             largest value on the orbit, and of the period relative to itself.
@@ -275,6 +276,40 @@ def find_periodic_orbit(
 
     References:
         [EQ-DYN-ORB-001], [REF-KUZNETSOV-2004].
+
+    """
+    settings = (parameters, fixed_period, tolerance, max_iterations)
+    if segments is not None:
+        return _newton_orbit(flow, state, period, segments, *settings)
+    try:
+        return _newton_orbit(flow, state, period, 1, *settings)
+    except ContinuationError:
+        return _newton_orbit(flow, state, period, 4, *settings)
+
+
+@_equation("EQ-DYN-ORB-001")
+@_source("REF-KUZNETSOV-2004", where=None, relation="background")
+def _newton_orbit(
+    flow: TaylorFlow,
+    state: Sequence[float],
+    period: float,
+    segments: int,
+    parameters: Sequence[float],
+    fixed_period: bool,
+    tolerance: float,
+    max_iterations: int,
+) -> PeriodicOrbit:
+    """Return the periodic orbit near a guess with a given number of pieces.
+
+    Raises:
+        ContinuationError: If the iteration does not converge.
+
+    Equation:
+        [EQ-DYN-ORB-001].
+
+    References:
+        [EQ-DYN-ORB-001], [REF-KUZNETSOV-2004]. Newton's method with steps of least
+        norm.
 
     """
     n = flow.dimension
