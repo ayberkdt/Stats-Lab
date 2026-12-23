@@ -1701,6 +1701,21 @@
       "title": "Sequential decisions in the control of a spaceship",
       "year": 1967
     },
+    "REF-BATTLES-TREFETHEN-2004": {
+      "authors": "Zachary Battles and Lloyd N. Trefethen",
+      "bibliographic_check": {
+        "checked_at": "2026-12-23",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 10721,
+      "identifiers": {
+        "doi": "10.1137/S1064827503430126"
+      },
+      "kind": "article",
+      "title": "An Extension of MATLAB to Continuous Functions and Operators",
+      "year": 2004
+    },
     "REF-BAUDIN-ETAL-2016": {
       "authors": "Michael Baudin, Khalid Boumhaout, Thibault Delage, Bertrand Iooss, and Jean-Marc Martinez",
       "bibliographic_check": {
@@ -1878,6 +1893,21 @@
       "open_access": "closed",
       "title": "Model Selection Using Response Measurements: Bayesian Probabilistic Approach",
       "year": 2004
+    },
+    "REF-BECKER-RANNACHER-2001": {
+      "authors": "Roland Becker and Rolf Rannacher",
+      "bibliographic_check": {
+        "checked_at": "2026-12-23",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 10727,
+      "identifiers": {
+        "doi": "10.1017/S0962492901000010"
+      },
+      "kind": "article",
+      "title": "An optimal control approach to a posteriori error estimation in finite element methods",
+      "year": 2001
     },
     "REF-BECT-LI-VAZQUEZ-2017": {
       "authors": "Julien Bect, Ling Li, and Emmanuel Vazquez",
@@ -3065,6 +3095,21 @@
       "kind": "book",
       "title": "Hydrodynamics of Pumps",
       "year": 1994
+    },
+    "REF-BRENNER-SCOTT-2008": {
+      "authors": "Susanne C. Brenner and L. Ridgway Scott",
+      "bibliographic_check": {
+        "checked_at": "2026-12-23",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 10733,
+      "identifiers": {
+        "doi": "10.1007/978-0-387-75934-0"
+      },
+      "kind": "book",
+      "title": "The Mathematical Theory of Finite Element Methods",
+      "year": 2008
     },
     "REF-BRENT-1973": {
       "authors": "Richard P. Brent",
@@ -6380,6 +6425,21 @@
       "kind": "article",
       "title": "Alternating Minimal Energy Methods for Linear Systems in Higher Dimensions",
       "year": 2014
+    },
+    "REF-DORFLER-1996": {
+      "authors": "Willy Dörfler",
+      "bibliographic_check": {
+        "checked_at": "2026-12-23",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 10739,
+      "identifiers": {
+        "doi": "10.1137/0733054"
+      },
+      "kind": "article",
+      "title": "A Convergent Adaptive Algorithm for Poisson's Equation",
+      "year": 1996
     },
     "REF-DOUCET-GODSILL-ANDRIEU-2000": {
       "authors": "Arnaud Doucet, Simon Godsill, and Christophe Andrieu",
@@ -10372,6 +10432,21 @@
       "open_access": "closed",
       "title": "Violin Plots: A Box Plot-Density Trace Synergism",
       "year": 1998
+    },
+    "REF-HINZE-ETAL-2009": {
+      "authors": "Michael Hinze, Rene Pinnau, Michael Ulbrich, and Stefan Ulbrich",
+      "bibliographic_check": {
+        "checked_at": "2026-12-23",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 10745,
+      "identifiers": {
+        "doi": "10.1007/978-1-4020-8839-1"
+      },
+      "kind": "book",
+      "title": "Optimization with PDE Constraints",
+      "year": 2009
     },
     "REF-HO-JAIN-ABBEEL-2020": {
       "authors": "Jonathan Ho, Ajay Jain, and Pieter Abbeel",
@@ -16463,6 +16538,21 @@
       "title": "Global Positioning System: Signals, Measurements, and Performance",
       "year": 2006
     },
+    "REF-MITCHELL-1989": {
+      "authors": "William F. Mitchell",
+      "bibliographic_check": {
+        "checked_at": "2026-12-23",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 10751,
+      "identifiers": {
+        "doi": "10.1145/76909.76912"
+      },
+      "kind": "article",
+      "title": "A comparison of adaptive refinement techniques for elliptic problems",
+      "year": 1989
+    },
     "REF-MITML-0-4-5": {
       "authors": "Simon Grund, Alexander Robitzsch and Oliver Luedtke. R package `mitml` (",
       "bibliographic_check": {
@@ -20488,6 +20578,21 @@
       "title": "Analytic construction of periodic orbits about the collinear points",
       "year": 1980
     },
+    "REF-RICHTER-WICK-2015": {
+      "authors": "Thomas Richter and Thomas Wick",
+      "bibliographic_check": {
+        "checked_at": "2026-12-23",
+        "source": "portal.mardi4nfdi.de",
+        "status": "confirmed"
+      },
+      "bibliography_line": 10757,
+      "identifiers": {
+        "doi": "10.1016/j.cam.2014.11.008"
+      },
+      "kind": "article",
+      "title": "Variational localizations of the dual weighted residual estimator",
+      "year": 2015
+    },
     "REF-RIDDERS-1982": {
       "authors": "C. J. F. Ridders",
       "bibliographic_check": {
@@ -23888,6 +23993,36 @@
       "kind": "article",
       "title": "Variational Learning of Inducing Variables in Sparse Gaussian Processes",
       "year": 2009
+    },
+    "REF-TREFETHEN-2000": {
+      "authors": "Lloyd N. Trefethen",
+      "bibliographic_check": {
+        "checked_at": "2026-12-23",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 10763,
+      "identifiers": {
+        "doi": "10.1137/1.9780898719598"
+      },
+      "kind": "book",
+      "title": "Spectral Methods in MATLAB",
+      "year": 2000
+    },
+    "REF-TREFETHEN-2019": {
+      "authors": "Lloyd N. Trefethen",
+      "bibliographic_check": {
+        "checked_at": "2026-12-23",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 10769,
+      "identifiers": {
+        "doi": "10.1137/1.9781611975949"
+      },
+      "kind": "book",
+      "title": "Approximation Theory and Approximation Practice, Extended Edition",
+      "year": 2019
     },
     "REF-TREMOLET-2006": {
       "authors": "Yannick Trémolet",

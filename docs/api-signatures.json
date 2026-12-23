@@ -4760,6 +4760,13 @@
    "value_gradient_and_hessian": {"kind": "function", "signature": "(function, x)", "stability": "stable"},
    "vector_jacobian_product": {"kind": "function", "signature": "(function, x, cotangent)", "stability": "stable"}
   },
+  "uncertis.numerics.approximation": {
+   "ApproximationError": {"kind": "class", "signature": "unavailable", "stability": "experimental"},
+   "BoundaryValueSolution": {"kind": "class", "signature": "(states, parameters, residual, degree, iterations)", "stability": "experimental"},
+   "ChebyshevSeries": {"kind": "class", "signature": "(low, high, coefficients)", "stability": "experimental"},
+   "approximate": {"kind": "function", "signature": "(function, low, high, *, tolerance=1e-14, max_degree=2048)", "stability": "experimental"},
+   "solve_boundary_value_problem": {"kind": "function", "signature": "(equation, conditions, low, high, guess, *, parameters=(), tolerance=1e-10, max_degree=256)", "stability": "experimental"}
+  },
   "uncertis.numerics.autodiff.sparse": {
    "CHECKS": {"kind": "constant", "stability": "experimental", "type": "tuple"},
    "Coloring": {"kind": "class", "signature": "(colors, count, kind, order)", "stability": "experimental"},
@@ -5207,6 +5214,19 @@
    "certify_nonnegative": {"kind": "function", "signature": "(polynomial, dimension, *, inequalities=(), equalities=(), bound=0, order=None)", "stability": "experimental"},
    "minimize_polynomial": {"kind": "function", "signature": "(objective, dimension, *, inequalities=(), equalities=(), order=None, highest_order=None, scale=None, tolerance=1e-06)", "stability": "experimental"},
    "monomials": {"kind": "function", "signature": "(dimension, highest, lowest=0)", "stability": "experimental"}
+  },
+  "uncertis.numerics.pde": {
+   "FiniteElementSolution": {"kind": "class", "signature": "(space, values, states, parameters, iterations)", "stability": "experimental"},
+   "Goal": {"kind": "class", "signature": "(volume=None, boundary=<_HAS_DEFAULT_FACTORY_CLASS>, through=<_HAS_DEFAULT_FACTORY_CLASS>)", "stability": "experimental"},
+   "GoalResult": {"kind": "class", "signature": "(value, error, converged, gradient, solution, history)", "stability": "experimental"},
+   "GoalStep": {"kind": "class", "signature": "(unknowns, value, estimate)", "stability": "experimental"},
+   "SimplexMesh": {"kind": "class", "signature": "(points, cells, labels=None, *, curves=None)", "stability": "experimental"},
+   "WeakForm": {"kind": "class", "signature": "(flux, source=None, *, fixed=None, boundary=None, states=1, parameters=0)", "stability": "experimental"},
+   "evaluate_goal": {"kind": "function", "signature": "(solution, form, goal)", "stability": "experimental"},
+   "interval_mesh": {"kind": "function", "signature": "(low, high, cells)", "stability": "experimental"},
+   "rectangle_mesh": {"kind": "function", "signature": "(low, high, cells)", "stability": "experimental"},
+   "solve_for_goal": {"kind": "function", "signature": "(form, mesh, goal, tolerance, *, parameters=(), max_unknowns=3000, fraction=0.6, guess=None)", "stability": "experimental"},
+   "solve_weak_form": {"kind": "function", "signature": "(form, mesh, *, parameters=(), degree=1, guess=None, tolerance=1e-10)", "stability": "experimental"}
   },
   "uncertis.numerics.tensor": {
    "CanonicalForm": {"kind": "class", "signature": "(weights, factors, error, iterations, condition)", "stability": "experimental"},
@@ -7415,6 +7435,6 @@
    "source_inverse_problem": {"kind": "function", "signature": "(likelihood, graph, data, *, prior_mean, prior_sd, mean_model_id=None, data_transformation_id=None)", "stability": "provisional"}
   }
  },
- "public_names": 7318,
+ "public_names": 7334,
  "schema": 1
 }

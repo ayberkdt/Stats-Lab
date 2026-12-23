@@ -45306,3 +45306,72 @@ With `u = (cos f, sin f)`, `v = (-sin f, cos f)`: `df = (v'A u - sum_j (u'B_j u)
 - Meaning: mass and positivity are exact and the energy never grows. The order in `h` is one.
 - Code: `dynamics.stochastic.descend_free_energy`.
 - Source: [REF-JORDAN-KINDERLEHRER-OTTO-1998], [REF-SANTAMBROGIO-2015]. Checked by the mean of a linear process, the self-similar gas in a porous medium and the law of the semicircle.
+
+## Applied mathematics: approximation and partial differential equations (ADR-0626)
+
+The methods of this section are standard. The sources are the usual references
+and were not consulted for these records; the formulas follow in a few lines from
+the statement, and every routine is checked against closed forms.
+
+### EQ-APX-CHEB-001 — Chebyshev series of a function
+
+`f(x) ~ sum_k c_k T_k(z)`, `z = (2 x - a - b)/(b - a)`. The coefficients follow from the values at `z_j = cos(pi j/n)` by a cosine transform: `c_k = (2/n) sum'' f_j cos(pi j k/n)`. The degree is doubled until the last coefficients are below the tolerance. Value: recurrence of Clenshaw. Product: `2 T_m T_n = T_(m+n) + T_|m-n|`. Derivative: `d_(k-1) = d_(k+1) + 2 k c_k`. Integral: `C_k = (c_(k-1) - c_(k+1))/(2 k)`, and `int_(-1)^1 T_k = 2/(1 - k^2)` for even `k`.
+
+- Domain: a function that is smooth on `[a, b]`; otherwise the coefficients do not fall and the function is refused.
+- Meaning: the error is of the size of the neglected coefficients. For an analytic function they fall geometrically.
+- Code: `numerics.approximation.approximate`, `numerics.approximation.ChebyshevSeries`.
+- Source: [REF-TREFETHEN-2019], [REF-BATTLES-TREFETHEN-2004].
+
+### EQ-APX-CHEB-002 — All roots and extrema
+
+On a part of the interval with the series `c`: `|c_0| > sum_(k >= 1) |c_k|` excludes a root. If the same holds for the derivative, the polynomial is monotone and a change of sign locates one root. Otherwise the part is divided. Extrema are the ends and the roots of the derivative.
+
+- Domain: roots further apart than about `1e-7` of the interval. A root of even multiplicity is recognized by values at the level of rounding.
+- Meaning: no simple root is missed, because every part is either excluded or resolved.
+- Code: `numerics.approximation.ChebyshevSeries.roots`, `.extrema`.
+- Source: elementary; compare [REF-BATTLES-TREFETHEN-2004], where eigenvalues are used instead.
+
+### EQ-APX-BVP-001 — Collocation for boundary value problems
+
+`y' = f(x, y, p)` on `[a, b]`, `g(y(a), y(b), p) = 0`. The unknowns are the values of `n` polynomials of the degree `N` at the `N + 1` extrema and `m` parameters. The equation holds at the `N` zeros of `T_N`, and `g` gives the other `n + m` equations. Values and derivatives at the zeros follow from the barycentric formula with the weights `(-1)^k`, halved at the ends. The system is solved by the method of Newton, and `N` is doubled until the last coefficients are negligible.
+
+- Domain: a smooth solution; as many conditions as states and parameters together.
+- Meaning: the error falls faster than any power of `1/N`. The reported residual is measured at points that the method does not use.
+- Code: `numerics.approximation.solve_boundary_value_problem`.
+- Source: [REF-TREFETHEN-2000], [REF-TREFETHEN-2019].
+
+### EQ-PDE-MESH-001 — Bisection at the newest point
+
+A triangle `(a, b, c)` with the newest point `a` is cut from `a` to the middle `m` of the edge `bc` into `(m, a, b)` and `(m, c, a)`. If any edge of a triangle is cut, its edge `bc` is cut as well; this rule is applied until nothing changes.
+
+- Domain: any triangulation. The two triangles of a rectangle share their longest edge.
+- Meaning: no hanging points, and only a fixed number of triangle shapes for each triangle of the first mesh.
+- Code: `numerics.pde.SimplexMesh.refined`.
+- Source: [REF-MITCHELL-1989].
+
+### EQ-PDE-FEM-001 — Weak form and its linearization
+
+Find `u` with the fixed values such that `R(u)(v) = int F(x, u, grad u) . grad v - f(x, u, grad u) v dx - int_G g(x, u) v ds = 0` for all `v` that vanish where `u` is fixed. This is `-div F = f` with `F . n = g` on the rest of the boundary. Newton: `R'(u)(du, v) = -R(u)(v)` with `R'` from the derivatives of `F`, `f` and `g`. Functions are piecewise linear or quadratic; integrals use six points per triangle (degree four), three per edge and three per interval.
+
+- Domain: one or two dimensions, one or more unknown functions, a problem with a solution.
+- Meaning: the derivatives are those of the recorded functions, so that the convergence of Newton is quadratic and the adjoint is exact.
+- Code: `numerics.pde.WeakForm`, `numerics.pde.solve_weak_form`.
+- Source: [REF-BRENNER-SCOTT-2008].
+
+### EQ-PDE-GOAL-001 — A goal and its derivatives by the parameters
+
+`J(u, p) = int j(x, u, grad u, p) dx + int_G s(x, u, p) ds + sum_k w_k int_(G_k) F . n ds`. The flow through a part with fixed values is `R(u)(w)` with the function `w` that is one there. With the adjoint solution `R'(u)(v, z) = J'(u)(v)` for all `v`: `dJ/dp = J_p - R_p(u)(z) + (J'(u) - R'(u)(., z)) du_D/dp`, where `u_D` are the fixed values.
+
+- Domain: `j`, `s` and the coefficients differentiable.
+- Meaning: one linear solve gives all derivatives. They are the exact derivatives of the discrete value on the given mesh.
+- Code: `numerics.pde.Goal`, `numerics.pde.solve_for_goal`, `numerics.pde.evaluate_goal`.
+- Source: [REF-HINZE-ETAL-2009]. Checked against differences of complete solutions.
+
+### EQ-PDE-DWR-001 — Error of a goal by the dual weighted residual
+
+`J(u) - J(u_h) ~ -R(u_h)(z - I z) + (J'(u_h) - R'(u_h)(., z))(u_D - I u_D)`, with `z` from quadratic elements on the same mesh and the linear interpolant `I`. With the hat functions `h_k`, `sum_k h_k = 1`, the first term is divided among the points: `-R(u_h)((z - I z) h_k)`. Cells are cut in the order of their share until a given fraction of the sum of all shares is reached.
+
+- Domain: a goal that is differentiable at `u_h`; meshes on which the quadratic dual solution is better than the linear one.
+- Meaning: an estimate with its sign, not a bound. Added to the value it removes the leading part of the error. The error of a polygon in place of a curved boundary is not included.
+- Code: `numerics.pde.solve_for_goal`.
+- Source: [REF-BECKER-RANNACHER-2001]; the division by hat functions [REF-RICHTER-WICK-2015]; the choice of cells [REF-DORFLER-1996]. Checked by the ratio of estimate and error for problems with known values.

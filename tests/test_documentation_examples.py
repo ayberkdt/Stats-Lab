@@ -82,6 +82,8 @@ PACKAGE_GUIDES: dict[str, str] = {
     "numerics.optimize": "prerequisites/optimization.md",
     "numerics.optimize.polynomial": "foundations/certified-optimization.md",
     "numerics.tensor": "foundations/tensor-trains.md",
+    "numerics.approximation": "foundations/approximation-and-pde.md",
+    "numerics.pde": "foundations/approximation-and-pde.md",
     "numerics.transforms": "prerequisites/fourier-transforms.md",
     "numerics.verified": "foundations/verified-numerics.md",
     "stats.causal": "foundations/causal-inference.md",

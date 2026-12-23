@@ -10717,3 +10717,57 @@ Variations, PDEs, and Modeling*. Birkhäuser, 2015. DOI:
 D. L. Scharfetter and H. K. Gummel. "Large-signal analysis of a silicon Read diode
 oscillator." *IEEE Transactions on Electron Devices* 16(1), 64-77, 1969. DOI:
 [10.1109/T-ED.1969.16566](https://doi.org/10.1109/T-ED.1969.16566).
+
+## REF-BATTLES-TREFETHEN-2004
+
+Zachary Battles and Lloyd N. Trefethen. "An Extension of MATLAB to Continuous Functions
+and Operators." *SIAM Journal on Scientific Computing* 25(5), 1743-1770, 2004. DOI:
+[10.1137/S1064827503430126](https://doi.org/10.1137/S1064827503430126).
+
+## REF-BECKER-RANNACHER-2001
+
+Roland Becker and Rolf Rannacher. "An optimal control approach to a posteriori error
+estimation in finite element methods." *Acta Numerica* 10, 1-102, 2001. DOI:
+[10.1017/S0962492901000010](https://doi.org/10.1017/S0962492901000010).
+
+## REF-BRENNER-SCOTT-2008
+
+Susanne C. Brenner and L. Ridgway Scott. *The Mathematical Theory of Finite Element
+Methods*. 3rd edition. Springer, 2008. DOI:
+[10.1007/978-0-387-75934-0](https://doi.org/10.1007/978-0-387-75934-0).
+
+## REF-DORFLER-1996
+
+Willy Dörfler. "A Convergent Adaptive Algorithm for Poisson's Equation." *SIAM Journal
+on Numerical Analysis* 33(3), 1106-1124, 1996. DOI:
+[10.1137/0733054](https://doi.org/10.1137/0733054).
+
+## REF-HINZE-ETAL-2009
+
+Michael Hinze, Rene Pinnau, Michael Ulbrich, and Stefan Ulbrich. *Optimization with PDE
+Constraints*. Springer, 2009. DOI:
+[10.1007/978-1-4020-8839-1](https://doi.org/10.1007/978-1-4020-8839-1).
+
+## REF-MITCHELL-1989
+
+William F. Mitchell. "A comparison of adaptive refinement techniques for elliptic
+problems." *ACM Transactions on Mathematical Software* 15(4), 326-347, 1989. DOI:
+[10.1145/76909.76912](https://doi.org/10.1145/76909.76912).
+
+## REF-RICHTER-WICK-2015
+
+Thomas Richter and Thomas Wick. "Variational localizations of the dual weighted residual
+estimator." *Journal of Computational and Applied Mathematics* 279, 192-208, 2015. DOI:
+[10.1016/j.cam.2014.11.008](https://doi.org/10.1016/j.cam.2014.11.008).
+
+## REF-TREFETHEN-2000
+
+Lloyd N. Trefethen. *Spectral Methods in MATLAB*. Society for Industrial and Applied
+Mathematics, 2000. DOI:
+[10.1137/1.9780898719598](https://doi.org/10.1137/1.9780898719598).
+
+## REF-TREFETHEN-2019
+
+Lloyd N. Trefethen. *Approximation Theory and Approximation Practice, Extended Edition*.
+Society for Industrial and Applied Mathematics, 2019. DOI:
+[10.1137/1.9781611975949](https://doi.org/10.1137/1.9781611975949).
