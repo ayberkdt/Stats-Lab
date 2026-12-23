@@ -45186,14 +45186,14 @@ the statement, and every routine is checked against full tables or closed forms.
 - Code: `numerics.tensor.TensorTrain`.
 - Source: [REF-OSELEDETS-2011].
 
-### EQ-TEN-TT-002 — Decomposition and truncation with a bounded error
+### EQ-TEN-TT-002 — Decomposition and truncation with a known error
 
-From the left each unfolding is split by a singular value decomposition; values with a joint norm of at most `e |T| / sqrt(d - 1)` are dropped. For a given train the cores are first made orthonormal from the right, so that the singular values are those of the whole table.
+From the left each unfolding is split by a singular value decomposition, `M = U S V'`; the smallest values with `sum s_i^2 <= b_k^2` are dropped, and `S V'` passes into the next core. With the projections `P_k` onto the ranges of the kept columns the error is `|T - S|^2 = sum_k |(1 - P_k) T_(k-1)|^2 = sum_k (sum of the dropped s_i^2 at bond k)`, because the parts of different bonds are orthogonal. The first bond may use the share `b_1^2 = e^2 |T|^2 / (d - 1)`; what a bond does not use is divided among the next ones. For a given train the cores are first made orthonormal from the right, so that the singular values are those of the whole table.
 
-- Domain: `e >= 0`.
-- Meaning: the result `S` satisfies `|T - S| <= e |T|` in the Frobenius norm, and `r_k` is at most the rank that the unfolding after `k` indices needs for the error `e |T| / sqrt(d - 1)`.
-- Code: `numerics.tensor.TensorTrain.from_array`, `numerics.tensor.TensorTrain.round`.
-- Source: [REF-OSELEDETS-2011].
+- Domain: `e >= 0`; a rank limit may be added. Rounding errors of a few `1e-16 |T|` per core come on top.
+- Meaning: the error is computed, not estimated, and it is at most `e |T|` unless the rank limit drops more; then `Truncation.met` is false, `limited` names the bonds, and `round` warns. The powers of two of all intermediate results are kept apart, so that entries between `1e-300` and `1e300` give the same digits. At a cut with `s_(r+1) = s_r` the result is not unique (`Truncation.gaps`).
+- Code: `numerics.tensor.TensorTrain.truncated`, `numerics.tensor.TensorTrain.round`, `numerics.tensor.train_decomposition`, `numerics.tensor.Truncation`.
+- Source: [REF-OSELEDETS-2011]. The orthogonality of the parts is derived in `docs/research/tensor-mathematics/derivations.md`. Checked against complete tables.
 
 ### EQ-TEN-CROSS-001 — Interpolation on crosses
 
@@ -45456,3 +45456,111 @@ The share of `[-1, 1]^n` with `a . s <= t` is `sum_(V) (-1)^|V| max(q - 2 sum_(i
 - Meaning: for a smooth model the width falls like the power `order + 1` of the size of the boxes.
 - Code: `uq.propagation.certify_mean`.
 - Source: elementary; compare [REF-ENSZER-ETAL-2011].
+
+### EQ-TEN-TT-003 — Another order of the indices
+
+Two neighbouring cores are multiplied, `B[a, i, j, b] = sum_c G_k[i][a, c] G_(k+1)[j][c, b]`, and split again as `B[a, j, i, b]`. Any order follows from such exchanges, one for every pair of indices whose order changes.
+
+- Domain: a permutation of the positions.
+- Meaning: with orthonormal cores beside the pair the dropped singular values of an exchange are its error in the norm of the table; the sum over all exchanges is an upper bound of the total error. The ranks depend on the order and can grow to the product of the lengths.
+- Code: `numerics.tensor.TensorTrain.permuted`, `numerics.tensor.TensorMatrix.permuted`.
+- Source: [REF-OSELEDETS-2011]. Checked against transposed tables.
+
+### EQ-TEN-MPO-001 — Matrix in train form
+
+`A[(i_1..i_d), (j_1..j_d)] = A_1[i_1, j_1] A_2[i_2, j_2] ... A_d[i_d, j_d]` with matrices `A_k[i, j]` of size `R_(k-1) x R_k`, `R_0 = R_d = 1`. Product with a train: `Y_k[i] = sum_j A_k[i, j] x X_k[j]` (Kronecker product), ranks `R_k r_k`; product of two matrices: `C_k[i, j] = sum_l A_k[i, l] x B_k[l, j]`; transpose: `A_k[j, i]`; trace: `prod_k sum_i A_k[i, i]`; Kronecker product: the cores follow each other. Kronecker sum `A_1 x M x ... x M + M x A_2 x ... x M + ...`: cores `[A_1, M_1]`, `[[M_k, 0], [A_k, M_k]]`, `[M_d; A_d]`, all ranks two.
+
+- Domain: real matrices; rows and columns with the same number of indices.
+- Meaning: `sum_k m_k n_k R_(k-1) R_k` numbers describe a matrix with `prod m_k` rows and `prod n_k` columns. Nothing of this size is formed.
+- Code: `numerics.tensor.TensorMatrix`, `numerics.tensor.TensorMatrixOperator`.
+- Source: [REF-OSELEDETS-2010], [REF-OSELEDETS-2011]. Checked against complete matrices.
+
+### EQ-TEN-MPO-002 — Bounds of the spectral norm
+
+Upper bounds: `|A|_2 <= |A|_F`; `|A|_2 <= sqrt(|A|_1 |A|_inf)`; `|A|_2 <= |A'A|_F^(1/2)`; and for every norm that is multiplicative for Kronecker products and obeys the triangle inequality `|A| <= N_1 N_2 ... N_d` with the matrices `N_k[a, b] = |A_k[., .][a, b]|` of the norms of the blocks. Lower bound: `|A x| / |x|` for any `x`; for `x = x_1 x ... x x_d` with all factors but one fixed, `|A x|^2 = x_k' Q_k x_k`, and the best `x_k` is an eigenvector of the small matrix `Q_k`.
+
+- Domain: any matrix in train form.
+- Meaning: two numbers around the spectral norm, up to rounding errors. For Kronecker products and for Kronecker sums of positive semidefinite matrices they agree. The bound from the blocks depends on the representation. For a truncation `|A - B|_2 <= |A - B|_F`, and the right side is known.
+- Code: `numerics.tensor.TensorMatrix.norm_bounds`.
+- Source: [REF-HACKBUSCH-2019]; the derivation is in `docs/research/tensor-mathematics/derivations.md`. Checked against complete matrices and closed forms.
+
+### EQ-TEN-ALS-001 — Alternating linear scheme
+
+With the cores to the left of position `k` orthonormal by columns and those to the right by rows, `x = P_k v` with the entries `v` of core `k` and `P_k'P_k = 1`. The small system is `P_k'A P_k v = P_k'b`. Its matrix is `sum_(a, b) L[., a, .] x A_k[a, ., ., b] x R[., b, .]` with the interfaces `L`, `R`, which follow from their neighbours by one core each.
+
+- Domain: `A` symmetric and positive definite, or with `x'A x > 0` for all `x`; otherwise the normal equations `A'A x = A'b`. A direction with `v'P'A P v <= 0` is reported as an error when the matrix was called definite.
+- Meaning: for a definite matrix the eigenvalues of the small matrix lie between the smallest and the largest eigenvalue of `A`, and every step lowers `x'A x - 2 x'b`. For a coercive matrix the small systems are regular, since `v'P'A P v = x'A x`, but no quantity falls in every step.
+- Code: `numerics.tensor.solve_tensor_system`, `numerics.tensor.TensorMatrix.bilinear`.
+- Source: [REF-HOLTZ-ROHWEDDER-SCHNEIDER-2012]. Checked against elimination of the complete system.
+
+### EQ-TEN-ALS-002 — Preconditioner for the small systems
+
+For the small matrix `B` over the indices `(a, i, b)` the partial traces over two of them, `B_1[a, a'] = sum_(i, b) B[(a, i, b), (a', i, b)]` and likewise `B_2`, `B_3`, have the eigenvectors `Q_1, Q_2, Q_3`. In the basis `Q = Q_1 x Q_2 x Q_3` the preconditioner is the diagonal of `Q'B Q`. For matrices without symmetry the middle index keeps a full block for every pair of the outer ones.
+
+- Domain: `B` symmetric for the diagonal form; the eigenvectors of the symmetric parts otherwise.
+- Meaning: if `B` is `B_1 x 1 x 1 + 1 x B_2 x 1 + 1 x 1 x B_3` or `B_1 x B_2 x B_3`, the partial traces have the eigenvectors of the parts, and the preconditioner is the inverse. The diagonal of a positive definite matrix is positive in every basis. The eigenvectors of the middle index are kept until its matrix changes by more than a thousandth.
+- Code: `numerics.tensor.solve_tensor_system`.
+- Source: a decision of ADR-0629. It changes the work only: every solution is accepted by its residual.
+
+### EQ-TEN-ALS-003 — Ranks from the residual
+
+After the solution of a small system the core is split by a singular value decomposition with the smallest rank for which the small residual stays below a level. AMEn then adds to the basis `U` the directions `(P_<k' (b - A x)) Z_>k` of the residual, seen through a train `Z` of small rank that approximates the residual itself; `[U, E] = Q R`, and the next core becomes `R [S V' G_(k+1); 0]`, which leaves `x` unchanged. MALS solves for the product of two neighbouring cores and splits it. The level falls with the largest small residual of the last sweep, by a further factor of ten when a sweep brings no progress; the number of directions doubles when two sweeps gain less than a factor of seven.
+
+- Domain: as EQ-TEN-ALS-001.
+- Meaning: a small system that is solved exactly says nothing about directions outside of the bases. `converged` is therefore decided by the residual of the whole system, computed from `A`, `x` and `b` for the train that is returned.
+- Code: `numerics.tensor.solve_tensor_system`.
+- Source: [REF-DOLGOV-SAVOSTYANOV-2014], [REF-HOLTZ-ROHWEDDER-SCHNEIDER-2012]; the schedule of the levels is a decision of ADR-0629.
+
+### EQ-TEN-RES-001 — Residual and error
+
+`r = b - A x` is a train with the ranks `s_k + R_k r_k`; its norm is that of its first core after the others were made orthonormal. `|x - A^(-1) b| = |A^(-1) r| <= |r| / s_min(A)`.
+
+- Domain: a regular matrix.
+- Meaning: the norm keeps its digits when the residual is small, which `|b|^2 - 2 b'A x + |A x|^2` does not. The relative error can exceed the relative residual by the condition number.
+- Code: `numerics.tensor.tensor_residual`, `numerics.tensor.TensorSolution.error_bound`.
+- Source: [REF-HIGHAM-2002].
+
+### EQ-TEN-KRY-001 — Krylov methods with truncated vectors
+
+Conjugate gradients: `x <- T(x + a p)`, `r = b - A x` formed anew, `z = M r`, `p <- T(z + c p)` with `a = r'p / p'A p`, `c = -z'A p / p'A p` and truncations `T`. GMRES with a preconditioner from the right: `w = T_j(A M v_j)`, orthogonalized against the earlier vectors; the truncation of step `j` may be as much coarser as the residual has fallen, `e_j = e |r_0| / |r_(j-1)|`.
+
+- Domain: conjugate gradients need `A` and `M` symmetric and positive definite; a curvature `p'A p <= 0` is an error. GMRES needs a regular matrix.
+- Meaning: without truncations these are the usual methods. With them the residual that a method carries along is only an estimate, and the result contains the one computed anew.
+- Code: `numerics.tensor.tensor_conjugate_gradient`, `numerics.tensor.tensor_gmres`.
+- Source: [REF-KRESSNER-TOBLER-2011], [REF-DOLGOV-2013].
+
+### EQ-TEN-EXP-001 — The reciprocal as a short sum of exponentials
+
+`1/x = integral exp(s - x e^s) ds`. The trapezoidal rule with step `h` has the relative error `sum_(m != 0) Gamma(1 + 2 pi i m/h) x^(-2 pi i m/h)`, at most `a(h) = 2 sum_(m >= 1) (y_m / sinh y_m)^(1/2)` with `y_m = 2 pi^2 m / h`. The nodes above `s_1` contribute at most `exp(-e^(s_1))` for `x >= 1`. The nodes below `s_0`, with the weights `w_i = h t_i` and exponents `t_i`, are joined into one term with the weight `W = sum w_i` and the exponent `sum w_i t_i / W`; the relative error of this is at most `x^3 v / 2` with `v = sum w_i t_i^2 - (sum w_i t_i)^2 / W`, largest at the upper end of the range.
+
+- Domain: `1 <= x <= q`.
+- Meaning: `|1 - x sum_j w_j exp(-t_j x)| <= a(h) + exp(-e^(s_1)) + q^3 v / 2`, all in closed form. The number of terms grows like `log(1/e) (log q + log(1/e))`; for `q = 1e6` and `e = 1e-8` there are 52.
+- Code: `numerics.tensor.exponential_sum`, `numerics.tensor.ExponentialSum`.
+- Source: [REF-GRASEDYCK-2004] and [REF-BEYLKIN-MONZON-2005] use the same integral; the bound is derived in `docs/research/tensor-mathematics/derivations.md`. Checked with 40 digits.
+
+### EQ-TEN-EXP-002 — Inverse of a Kronecker sum
+
+`A_k V_k = M_k V_k diag(l_k)`, `V_k'M_k V_k = 1`. For `A = sum_k M x .. x A_k x .. x M` the inverse is `A^(-1) = V diag(1 / (l_(1,i_1) + ... + l_(d,i_d))) V'` with `V = V_1 x ... x V_d`, and with `c = l_min(A)`: `B = sum_j (w_j / c) x_k V_k exp(-t_j diag(l_k) / c) V_k'`.
+
+- Domain: symmetric `A_k`, symmetric positive definite `M_k`, positive smallest eigenvalue `c = sum_k min l_k`.
+- Meaning: for `A x = b` the error `x - B b` is `(1 - B A) x`, and `1 - B A` is diagonal in the eigenbasis with the entries of EQ-TEN-EXP-001 for `x = l / c`. So `|x - B b| <= e |x|` whatever the condition number, in the Euclidean norm or in that of the mass matrix. Truncations of the partial sums add their errors: with `y` for the result `|x - y| <= (e |y| + sum of the truncation errors) / (1 - e)`.
+- Code: `numerics.tensor.invert_kronecker_sum`, `numerics.tensor.SeparableInverse`, `numerics.tensor.SeparableSolution`.
+- Source: [REF-GRASEDYCK-2004]. Checked against elimination of the complete system.
+
+### EQ-TEN-CERT-001 — Exact norms of differences
+
+Every float is an integer times a power of two. With a common power for every core the scalar products `<a, a>`, `<a, b>`, `<b, b>` of trains are integers times powers of two, computed core by core without rounding; `|a - b|^2 = <a, a> - 2 <a, b> + <b, b>` is exact, and its root is rounded upwards. For a residual `b` is compared with the exact train of `A x`.
+
+- Domain: finite entries.
+- Meaning: an upper bound of the distance that contains every rounding error and is tight to the last digit. The work grows with the third power of the ranks.
+- Code: `numerics.tensor.certify_distance`, `numerics.tensor.certify_residual`.
+- Source: a decision of ADR-0629. Checked against fractions entry by entry.
+
+### EQ-TEN-CERT-002 — Proved error of a solution
+
+`|x - A^(-1) b| <= |b - A x| / s` for any proved `s <= s_min(A)`; `|A^(-1) b| >= |x| - |x - A^(-1) b|` gives the relative bound. For a Kronecker sum of symmetric matrices `s = sum_k s_k` with the lower bounds `s_k` of the smallest eigenvalues of the parts from EQ-VER-LIN-002, added downwards.
+
+- Domain: `s > 0`; the parts of the sum exactly symmetric.
+- Meaning: a proof for a given train, independent of the method that found it.
+- Code: `numerics.tensor.certify_solution`, `numerics.tensor.certify_kronecker_solution`, `numerics.tensor.CertifiedError`.
+- Source: [REF-RUMP-2010].

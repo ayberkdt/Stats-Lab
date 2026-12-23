@@ -2193,6 +2193,21 @@
       "title": "Transitional Markov Chain Monte Carlo: Observations and Improvements",
       "year": 2016
     },
+    "REF-BEYLKIN-MONZON-2005": {
+      "authors": "Gregory Beylkin and Lucas Monzón",
+      "bibliographic_check": {
+        "checked_at": "2026-12-23",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 10793,
+      "identifiers": {
+        "doi": "10.1016/j.acha.2005.01.003"
+      },
+      "kind": "article",
+      "title": "On approximation of functions by exponential sums",
+      "year": 2005
+    },
     "REF-BHATIA-DAVIS-2000": {
       "authors": "Rajendra Bhatia and Chandler Davis. A better bound on the variance",
       "bibliographic_check": {
@@ -6411,6 +6426,21 @@
       "title": "Benchmarking Optimization Software with Performance Profiles",
       "year": 2002
     },
+    "REF-DOLGOV-2013": {
+      "authors": "S. V. Dolgov",
+      "bibliographic_check": {
+        "checked_at": "2026-12-23",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 10799,
+      "identifiers": {
+        "doi": "10.1515/rnam-2013-0009"
+      },
+      "kind": "article",
+      "title": "TT-GMRES: solution to a linear system in the structured tensor format",
+      "year": 2013
+    },
     "REF-DOLGOV-SAVOSTYANOV-2014": {
       "authors": "Sergey V. Dolgov and Dmitry V. Savostyanov",
       "bibliographic_check": {
@@ -9107,6 +9137,21 @@
       "title": "Investigating Causal Relations by Econometric Models and Cross-spectral Methods",
       "year": 1969
     },
+    "REF-GRASEDYCK-2004": {
+      "authors": "L. Grasedyck",
+      "bibliographic_check": {
+        "checked_at": "2026-12-23",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 10805,
+      "identifiers": {
+        "doi": "10.1007/s00607-003-0037-z"
+      },
+      "kind": "article",
+      "title": "Existence and Computation of Low Kronecker-Rank Approximations for Large Linear Systems of Tensor Product Structure",
+      "year": 2004
+    },
     "REF-GRASSMANN-1977": {
       "authors": "Winfried K. Grassmann",
       "bibliographic_check": {
@@ -9405,6 +9450,21 @@
       "open_access": "closed",
       "title": "The Analysis of Residuals in Cross-Classified Tables",
       "year": 1973
+    },
+    "REF-HACKBUSCH-2019": {
+      "authors": "Wolfgang Hackbusch",
+      "bibliographic_check": {
+        "checked_at": "2026-12-23",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 10811,
+      "identifiers": {
+        "doi": "10.1007/978-3-030-35554-8"
+      },
+      "kind": "book",
+      "title": "Tensor Spaces and Numerical Tensor Calculus",
+      "year": 2019
     },
     "REF-HACKEL-2021-DCC": {
       "authors": "S. Hackel, S. Schoenhals, L. Doering, T. Engel and R. Baumann",
@@ -10851,6 +10911,21 @@
       "kind": "article",
       "title": "Forecasting Seasonals and Trends by Exponentially Weighted Moving Averages",
       "year": 2004
+    },
+    "REF-HOLTZ-ROHWEDDER-SCHNEIDER-2012": {
+      "authors": "Sebastian Holtz, Thorsten Rohwedder, and Reinhold Schneider",
+      "bibliographic_check": {
+        "checked_at": "2026-12-23",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 10817,
+      "identifiers": {
+        "doi": "10.1137/100818893"
+      },
+      "kind": "article",
+      "title": "The Alternating Linear Scheme for Tensor Optimization in the Tensor Train Format",
+      "year": 2012
     },
     "REF-HORMANN-1993": {
       "authors": "Wolfgang Hörmann",
@@ -13687,6 +13762,21 @@
       "open_access": "closed",
       "title": "The Markov Moment Problem and Extremal Problems",
       "year": 1977
+    },
+    "REF-KRESSNER-TOBLER-2011": {
+      "authors": "Daniel Kressner and Christine Tobler",
+      "bibliographic_check": {
+        "checked_at": "2026-12-23",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 10824,
+      "identifiers": {
+        "doi": "10.1137/100799010"
+      },
+      "kind": "article",
+      "title": "Low-Rank Tensor Krylov Subspace Methods for Parametrized Linear Systems",
+      "year": 2011
     },
     "REF-KRIPPENDORFF-2018": {
       "authors": "K. Krippendorff",
@@ -18387,6 +18477,21 @@
       "open_access": "closed",
       "title": "Statistical calibration: A review",
       "year": 1991
+    },
+    "REF-OSELEDETS-2010": {
+      "authors": "I. V. Oseledets",
+      "bibliographic_check": {
+        "checked_at": "2026-12-23",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 10830,
+      "identifiers": {
+        "doi": "10.1137/090757861"
+      },
+      "kind": "article",
+      "title": "Approximation of 2^d x 2^d Matrices Using Tensor Decomposition",
+      "year": 2010
     },
     "REF-OSELEDETS-2011": {
       "authors": "I. V. Oseledets",

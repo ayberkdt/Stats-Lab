@@ -34,19 +34,26 @@ from uncertis.numerics.tensor.decompositions import (
     CanonicalForm,
     TuckerForm,
     canonical_decomposition,
+    train_decomposition,
     tucker_decomposition,
 )
 from uncertis.numerics.tensor.functions import FunctionTrain, fit_function_train
-from uncertis.numerics.tensor.train import TensorTrain
+from uncertis.numerics.tensor.matrix import TensorMatrix, TensorMatrixOperator
+from uncertis.numerics.tensor.train import TensorRankWarning, TensorTrain, Truncation
 
 __all__ = [
     "CanonicalForm",
     "CrossResult",
     "FunctionTrain",
+    "TensorMatrix",
+    "TensorMatrixOperator",
+    "TensorRankWarning",
     "TensorTrain",
+    "Truncation",
     "TuckerForm",
     "canonical_decomposition",
     "fit_function_train",
     "interpolate_tensor",
+    "train_decomposition",
     "tucker_decomposition",
 ]

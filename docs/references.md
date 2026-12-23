@@ -10789,3 +10789,46 @@ computation." Preprint, arXiv:1401.5766, 2014. DOI:
 B. N. Parlett and C. Reinsch. "Balancing a matrix for calculation of eigenvalues and
 eigenvectors." *Numerische Mathematik* 13(4), 293-304, 1969. DOI:
 [10.1007/BF02165404](https://doi.org/10.1007/BF02165404).
+
+## REF-BEYLKIN-MONZON-2005
+
+Gregory Beylkin and Lucas Monzón. "On approximation of functions by exponential sums."
+*Applied and Computational Harmonic Analysis* 19(1), 17-48, 2005. DOI:
+[10.1016/j.acha.2005.01.003](https://doi.org/10.1016/j.acha.2005.01.003).
+
+## REF-DOLGOV-2013
+
+S. V. Dolgov. "TT-GMRES: solution to a linear system in the structured tensor format."
+*Russian Journal of Numerical Analysis and Mathematical Modelling* 28(2), 2013. DOI:
+[10.1515/rnam-2013-0009](https://doi.org/10.1515/rnam-2013-0009).
+
+## REF-GRASEDYCK-2004
+
+L. Grasedyck. "Existence and Computation of Low Kronecker-Rank Approximations for Large
+Linear Systems of Tensor Product Structure." *Computing* 72(3-4), 2004. DOI:
+[10.1007/s00607-003-0037-z](https://doi.org/10.1007/s00607-003-0037-z).
+
+## REF-HACKBUSCH-2019
+
+Wolfgang Hackbusch. *Tensor Spaces and Numerical Tensor Calculus*. 2nd edition. Springer
+Series in Computational Mathematics. Springer, 2019. DOI:
+[10.1007/978-3-030-35554-8](https://doi.org/10.1007/978-3-030-35554-8).
+
+## REF-HOLTZ-ROHWEDDER-SCHNEIDER-2012
+
+Sebastian Holtz, Thorsten Rohwedder, and Reinhold Schneider. "The Alternating Linear
+Scheme for Tensor Optimization in the Tensor Train Format." *SIAM Journal on Scientific
+Computing* 34(2), A683-A713, 2012. DOI:
+[10.1137/100818893](https://doi.org/10.1137/100818893).
+
+## REF-KRESSNER-TOBLER-2011
+
+Daniel Kressner and Christine Tobler. "Low-Rank Tensor Krylov Subspace Methods for
+Parametrized Linear Systems." *SIAM Journal on Matrix Analysis and Applications* 32(4),
+1288-1316, 2011. DOI: [10.1137/100799010](https://doi.org/10.1137/100799010).
+
+## REF-OSELEDETS-2010
+
+I. V. Oseledets. "Approximation of 2^d x 2^d Matrices Using Tensor Decomposition." *SIAM
+Journal on Matrix Analysis and Applications* 31(4), 2130-2145, 2010. DOI:
+[10.1137/090757861](https://doi.org/10.1137/090757861).

@@ -5,11 +5,12 @@ practical interest depend weakly between groups of indices; then every entry is 
 product of ``d`` small matrices, one per index, and ``d n r^2`` numbers describe
 the whole table ([EQ-TEN-TT-001]). Sums, products, norms and integrals are
 computed from these numbers without ever forming the table. Every operation that
-raises the sizes is followed by a truncation with a known error
+raises the sizes is followed by a truncation whose error is known, not guessed
 ([EQ-TEN-TT-002]).
 
 Main entry points:
     ``TensorTrain``: entries, algebra, norms, contraction and truncation.
+    ``TensorTrain.truncated``: the truncation together with its error.
     ``TensorTrain.from_array``: decomposition of a given array.
 
 Assumptions:
@@ -20,6 +21,8 @@ Common pitfalls:
     - A product of two trains multiplies their ranks. Round before the next one.
     - The error of ``round`` is measured in the norm of the whole table, not for
       each entry.
+    - A rank limit and a tolerance can contradict each other. Then the limit wins,
+      and a ``TensorRankWarning`` or ``Truncation.met`` says so.
 
 References:
     [EQ-TEN-TT-001], [EQ-TEN-TT-002], [REF-OSELEDETS-2011].
@@ -29,33 +32,29 @@ References:
 from __future__ import annotations
 
 import math
-from collections.abc import Sequence
+import warnings
+from collections.abc import Mapping, Sequence
+from dataclasses import dataclass, field
 from operator import mul
 from typing import Any
 
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import source as _source
-from uncertis.numerics.linalg.svd import singular_value_decomposition
+from uncertis.numerics.tensor._kernels import active_kernels
+from uncertis.numerics.tensor._sweeps import Core, Vector, Working, split, split_array
 
-__all__ = ["TensorTrain"]
+__all__ = ["TensorRankWarning", "TensorTrain", "Truncation"]
 
-Vector = tuple[float, ...]
-Matrix = tuple[Vector, ...]
 Rows = Sequence[Sequence[float]]
-# One matrix per value of the index.
-Core = tuple[Matrix, ...]
 
 
-@_equation("EQ-TEN-TT-001")
-def _times(a: Rows, b: Rows) -> Matrix:
-    """Return the product of two matrices.
+class TensorRankWarning(RuntimeWarning):
+    """A rank limit made the error of a train larger than its tolerance.
 
     References:
-        [EQ-TEN-TT-001]. No equation of its own is evaluated.
+        [EQ-TEN-TT-002]. No equation is evaluated.
 
     """
-    columns = list(zip(*b, strict=True))
-    return tuple(tuple(sum(map(mul, row, c)) for c in columns) for row in a)
 
 
 @_equation("EQ-TEN-TT-001")
@@ -67,32 +66,6 @@ def _row_times(row: Sequence[float], b: Rows) -> list[float]:
 
     """
     return [sum(map(mul, row, c)) for c in zip(*b, strict=True)]
-
-
-@_equation("EQ-TEN-TT-002")
-def _split(matrix: Rows, bound: float, limit: int) -> tuple[Matrix, Vector, Matrix]:
-    """Return a truncated singular value decomposition ``U, s, V'``.
-
-    The discarded part has a Frobenius norm of at most ``bound``. At least one
-    term is kept.
-
-    References:
-        [EQ-TEN-TT-002]. The smallest singular values are dropped.
-
-    """
-    found = singular_value_decomposition(tuple(map(tuple, matrix)))
-    values = list(found.singular_values)
-    keep = len(values)
-    tail = 0.0
-    while keep > 1:
-        tail += values[keep - 1] ** 2
-        if tail > bound * bound:
-            break
-        keep -= 1
-    keep = max(1, min(keep, limit))
-    left = tuple(tuple(row[:keep]) for row in found.u)
-    right = tuple(tuple(row[:keep]) for row in found.v)
-    return left, tuple(values[:keep]), tuple(zip(*right, strict=True))
 
 
 class TensorTrain:
@@ -152,20 +125,26 @@ class TensorTrain:
     @_equation("EQ-TEN-TT-002")
     @_source("REF-OSELEDETS-2011", where=None, relation="background")
     def from_array(
-        cls, array: Any, *, tolerance: float = 1e-12, max_rank: int = 10**9
+        cls, array: Any, *, tolerance: float | None = 1e-12, max_rank: int | None = None
     ) -> TensorTrain:
         """Decompose an array given as nested sequences.
 
         Args:
-            array: Nested sequences of numbers with equal lengths on every level.
-            tolerance: Largest error relative to the Frobenius norm.
-            max_rank: Largest rank.
+            array: Nested sequences of numbers with equal lengths on every level,
+                or an object with a method ``tolist``.
+            tolerance: Largest error relative to the Frobenius norm. ``None``
+                leaves the error to the rank limit.
+            max_rank: Largest rank, or ``None``.
 
         Returns:
-            The train.
+            The train. :func:`~uncertis.numerics.tensor.train_decomposition` returns
+            its error too.
 
         Raises:
             ValueError: If the nesting is not regular.
+
+        Warns:
+            TensorRankWarning: If the rank limit breaks the tolerance.
 
         Equation:
             [EQ-TEN-TT-002].
@@ -174,26 +153,7 @@ class TensorTrain:
             [EQ-TEN-TT-002], [REF-OSELEDETS-2011].
 
         """
-        shape, flat = _flattened(array)
-        size = math.sqrt(math.fsum(v * v for v in flat))
-        bound = tolerance * size / math.sqrt(max(1, len(shape) - 1))
-        cores: list[Core] = []
-        rank = 1
-        rest = [flat]
-        for n in shape[:-1]:
-            # Rows are the pairs (rank, index), columns the remaining indices.
-            whole = [v for row in rest for v in row]
-            width = len(whole) // (rank * n)
-            table = [whole[k * width : (k + 1) * width] for k in range(rank * n)]
-            left, values, right = _split(table, bound, max_rank)
-            cores.append(
-                tuple(tuple(left[a * n + i] for a in range(rank)) for i in range(n))
-            )
-            rank = len(values)
-            rest = [[s * v for v in row] for s, row in zip(values, right, strict=True)]
-        n = shape[-1]
-        cores.append(tuple(tuple((rest[a][i],) for a in range(rank)) for i in range(n)))
-        return cls(cores)
+        return _announced(decomposed(array, tolerance, max_rank))
 
     @property
     @_equation("EQ-TEN-TT-001")
@@ -265,6 +225,67 @@ class TensorTrain:
         for core, weights in zip(self.cores, vectors, strict=True):
             row = _row_times(row, _mixed(core, weights))
         return row[0]
+
+    @_equation("EQ-TEN-TT-001")
+    def summed(self, vectors: Mapping[int, Sequence[float]]) -> TensorTrain:
+        """Return the table with some indices summed against vectors.
+
+        Args:
+            vectors: One vector for every position that is to disappear. At least
+                one index must stay.
+
+        Returns:
+            The train over the other indices, in their order.
+
+        Raises:
+            ValueError: If a position or a length does not fit, or if no index
+                stays.
+
+        References:
+            [EQ-TEN-TT-001]. The matrices that are left over are multiplied into a
+            neighbour.
+
+        """
+        shape = self.shape
+        if any(
+            not 0 <= k < len(shape) or len(v) != shape[k] for k, v in vectors.items()
+        ):
+            raise ValueError("a vector needs a position and the length of its index")
+        if len(vectors) >= len(shape):
+            raise ValueError("at least one index must stay")
+        cores: list[list[list[list[float]]]] = []
+        carry: list[list[float]] | None = None
+        for k, core in enumerate(self.cores):
+            if k in vectors:
+                own = _mixed(core, vectors[k])
+                carry = (
+                    own if carry is None else [_row_times(row, own) for row in carry]
+                )
+                continue
+            cores.append(
+                [
+                    [list(row) for row in m]
+                    if carry is None
+                    else [_row_times(row, m) for row in carry]
+                    for m in core
+                ]
+            )
+            carry = None
+        if carry is not None:
+            end = carry
+            cores[-1] = [[_row_times(row, end) for row in m] for m in cores[-1]]
+        return TensorTrain(cores)
+
+    @_equation("EQ-TEN-TT-001")
+    def outer(self, other: TensorTrain) -> TensorTrain:
+        """Return the table ``T[i] S[j]`` over the indices of both tables.
+
+        References:
+            [EQ-TEN-TT-001]. The cores follow each other; the rank between them is
+            one.
+
+        """
+        return TensorTrain([*self.cores, *other.cores])
 
     @_equation("EQ-TEN-TT-001")
     def to_array(self) -> Any:
@@ -396,42 +417,30 @@ class TensorTrain:
         """
         if other.shape != self.shape:
             raise ValueError("the tables have different shapes")
-        state: Rows = ((1.0,),)
-        for k, (first, second) in enumerate(zip(self.cores, other.cores, strict=True)):
-            total = [[0.0] * len(second[0][0]) for _ in first[0][0]]
-            for i, (a, b) in enumerate(zip(first, second, strict=True)):
-                w = 1.0 if weights is None else weights[k][i]
-                if not w:
-                    continue
-                part = _times(list(zip(*a, strict=True)), _times(state, b))
-                for line, row in zip(total, part, strict=True):
-                    for j, v in enumerate(row):
-                        line[j] += w * v
-            state = total
-        return state[0][0]
-
-    @_equation("EQ-TEN-TT-002")
-    def _orthogonal(self) -> list[list[Rows]]:
-        """Return cores of which all but the first have orthonormal rows.
-
-        References:
-            [EQ-TEN-TT-002]. The other factors move to the left.
-
-        """
-        cores: list[list[Rows]] = [list(core) for core in self.cores]
-        for k in range(len(cores) - 1, 0, -1):
-            after = len(cores[k][0][0])
-            table = [
-                [v for m in cores[k] for v in m[a]] for a in range(len(cores[k][0]))
-            ]
-            left, values, right = _split(table, 0.0, 10**9)
-            cores[k] = [
-                tuple(tuple(row[i * after : (i + 1) * after]) for row in right)
-                for i in range(len(cores[k]))
-            ]
-            carry = [[v * s for v, s in zip(row, values, strict=True)] for row in left]
-            cores[k - 1] = [_times(m, carry) for m in cores[k - 1]]
-        return cores
+        kernels = active_kernels()
+        first, second = (Working.of(kernels, t.cores) for t in (self, other))
+        state = kernels.matrix((1.0,), 1)
+        exponent = first.exponent + second.exponent
+        for k, n in enumerate(self.shape):
+            part = kernels.product(state, second.cores[k])
+            if weights is not None:
+                after = second.ranks[k + 1]
+                part = kernels.times_columns(
+                    part, [float(w) for w in weights[k] for _ in range(after)]
+                )
+            rows = first.ranks[k] * n
+            state = kernels.product(
+                kernels.turned(kernels.folded(first.cores[k], rows)),
+                kernels.folded(part, rows),
+            )
+            top = kernels.largest(state)
+            if not top:
+                return 0.0
+            shift = math.frexp(top)[1]
+            if abs(shift) > 100:
+                state = kernels.scaled(state, math.ldexp(1.0, -shift))
+                exponent += shift
+        return math.ldexp(kernels.numbers(state)[0], exponent)
 
     @property
     @_equation("EQ-TEN-TT-002")
@@ -446,20 +455,27 @@ class TensorTrain:
             orthonormal rows.
 
         """
-        first = self._orthogonal()[0]
-        return math.sqrt(math.fsum(v * v for m in first for row in m for v in row))
+        work = Working.of(active_kernels(), self.cores)
+        work.orthogonal_rows()
+        return math.ldexp(work.size(), work.exponent)
 
     @_equation("EQ-TEN-TT-002")
     @_source("REF-OSELEDETS-2011", where=None, relation="background")
-    def round(self, tolerance: float = 1e-10, max_rank: int = 10**9) -> TensorTrain:
-        """Return a train with smaller ranks and a bounded error.
+    def truncated(
+        self, tolerance: float | None = 1e-10, max_rank: int | None = None
+    ) -> Truncation:
+        """Return a train with smaller ranks together with its error.
 
         Args:
-            tolerance: Largest error relative to the norm of the table.
-            max_rank: Largest rank; it can make the error larger.
+            tolerance: Largest error relative to the norm of the table. ``None``
+                leaves the error to the rank limit.
+            max_rank: Largest rank, or ``None``.
 
         Returns:
-            The truncated train.
+            The truncated train, its error and what limited it.
+
+        Raises:
+            ValueError: If the tolerance is negative, or the rank below one.
 
         Equation:
             [EQ-TEN-TT-002].
@@ -468,20 +484,129 @@ class TensorTrain:
             [EQ-TEN-TT-002], [REF-OSELEDETS-2011].
 
         """
+        return reduced(Working.of(active_kernels(), self.cores), tolerance, max_rank)
+
+    @_equation("EQ-TEN-TT-002")
+    @_source("REF-OSELEDETS-2011", where=None, relation="background")
+    def round(
+        self, tolerance: float | None = 1e-10, max_rank: int | None = None
+    ) -> TensorTrain:
+        """Return a train with smaller ranks and a bounded error.
+
+        Args:
+            tolerance: Largest error relative to the norm of the table. ``None``
+                leaves the error to the rank limit.
+            max_rank: Largest rank, or ``None``. It can make the error larger.
+
+        Returns:
+            The truncated train. :meth:`truncated` returns its error too.
+
+        Raises:
+            ValueError: If the tolerance is negative, or the rank below one.
+
+        Warns:
+            TensorRankWarning: If the rank limit breaks the tolerance.
+
+        Equation:
+            [EQ-TEN-TT-002].
+
+        References:
+            [EQ-TEN-TT-002], [REF-OSELEDETS-2011].
+
+        """
+        return _announced(self.truncated(tolerance, max_rank))
+
+    @_equation("EQ-TEN-TT-003")
+    @_equation("EQ-TEN-TT-002")
+    def permuted(
+        self,
+        order: Sequence[int],
+        tolerance: float | None = 1e-12,
+        max_rank: int | None = None,
+    ) -> Truncation:
+        """Return the table with its indices in another order.
+
+        Args:
+            order: ``order[k]`` is the present position of the index that comes to
+                position ``k``.
+            tolerance: Largest error relative to the norm of the table, or ``None``.
+            max_rank: Largest rank, or ``None``.
+
+        Returns:
+            The train ``S[i_order[0], i_order[1], ...] = T[i_0, i_1, ...]``. The
+            ranks can be much larger or smaller than before. The error is an upper
+            bound: the errors of the single exchanges are added.
+
+        Raises:
+            ValueError: If ``order`` is not a permutation.
+
+        Equation:
+            [EQ-TEN-TT-003].
+
+        References:
+            [EQ-TEN-TT-003], [EQ-TEN-TT-002]. Neighbours are exchanged one after the
+            other.
+
+        """
+        _check(tolerance, max_rank)
         d = len(self.cores)
-        if d == 1:
-            return self
-        cores = self._orthogonal()
-        size = math.sqrt(math.fsum(v * v for m in cores[0] for row in m for v in row))
-        bound = tolerance * size / math.sqrt(d - 1)
-        for k in range(d - 1):
-            n, before = len(cores[k]), len(cores[k][0])
-            table = [list(m[a]) for m in cores[k] for a in range(before)]
-            left, values, right = _split(table, bound, max_rank)
-            cores[k] = [tuple(left[i * before : (i + 1) * before]) for i in range(n)]
-            carry = [[s * v for v in row] for s, row in zip(values, right, strict=True)]
-            cores[k + 1] = [_times(carry, m) for m in cores[k + 1]]
-        return TensorTrain(cores)
+        if sorted(order) != list(range(d)):
+            raise ValueError("order must hold every position once")
+        rank_of = {position: k for k, position in enumerate(order)}
+        places = [rank_of[k] for k in range(d)]
+        swaps = sum(a > b for k, a in enumerate(places) for b in places[k + 1 :])
+        kernels = active_kernels()
+        work = Working.of(kernels, self.cores)
+        work.orthogonal_rows()
+        whole = work.size()
+        budget = 0.0 if tolerance is None else (tolerance / max(1, swaps)) ** 2
+        error = 0.0
+        limited: set[int] = set()
+        spectra: list[Vector] = [(1.0,)] * (d - 1)
+        centre = 0
+        for end in range(d - 1, 0, -1):
+            # One pass of a bubble sort; the core without orthogonality moves along.
+            start = next((k for k in range(end) if places[k] > places[k + 1]), None)
+            if start is None:
+                continue
+            _move_centre(work, centre, start)
+            centre = start
+            for k in range(start, end):
+                before, after = work.ranks[k], work.ranks[k + 2]
+                n, m = work.shape[k], work.shape[k + 1]
+                pair = kernels.product(
+                    kernels.folded(work.cores[k], before * n), work.cores[k + 1]
+                )
+                exchange = places[k] > places[k + 1]
+                if exchange:
+                    # (before, n, m, after) becomes (before, m, n, after).
+                    pair = kernels.exchanged(pair, before, n, m, after)
+                    work.shape[k], work.shape[k + 1] = m, n
+                    places[k], places[k + 1] = places[k + 1], places[k]
+                u, carry, scaled, wanted, loss = split(
+                    kernels,
+                    kernels.folded(pair, before * work.shape[k]),
+                    whole or 1.0,
+                    budget if exchange else 0.0,
+                    max_rank,
+                )
+                work.ranks[k + 1] = kernels.size(carry)[0]
+                if work.ranks[k + 1] < wanted:
+                    limited.add(k)
+                error += math.sqrt(loss)
+                spectra[k] = scaled
+                work.cores[k] = kernels.folded(u, before)
+                work.cores[k + 1] = carry
+            centre = end
+        return Truncation(
+            train=TensorTrain(work.nested()),
+            relative_error=error,
+            tolerance=tolerance,
+            norm=math.ldexp(whole, work.exponent),
+            limited=tuple(sorted(limited)),
+            ranks_before=self.ranks,
+            singular_values=tuple(spectra),
+        )
 
     @_source("REF-OSELEDETS-2011", where=None, relation="background")
     def __repr__(self) -> str:
@@ -492,6 +617,231 @@ class TensorTrain:
 
         """
         return f"TensorTrain(shape={self.shape}, ranks={self.ranks})"
+
+
+@dataclass(frozen=True, slots=True)
+class Truncation:
+    """A train with smaller ranks and what the reduction cost.
+
+    Attributes:
+        train: The new train.
+        relative_error: Frobenius norm of the difference to the given table,
+            divided by the norm of the table. It follows from the singular values
+            that were dropped, not from an estimate. Rounding errors of the
+            arithmetic, a few ``1e-16`` per core, come on top.
+        tolerance: The relative error that was allowed, or ``None``.
+        norm: Frobenius norm of the given table.
+        limited: Bonds at which the rank limit dropped more than the tolerance
+            allows. Bond ``k`` lies behind index ``k``.
+        ranks_before: The ranks of the given train.
+        singular_values: For every bond the singular values before the cut,
+            relative to the norm.
+
+    References:
+        [EQ-TEN-TT-002], [REF-OSELEDETS-2011].
+
+    """
+
+    train: TensorTrain
+    relative_error: float
+    tolerance: float | None
+    norm: float
+    limited: tuple[int, ...]
+    ranks_before: tuple[int, ...]
+    singular_values: tuple[Vector, ...] = field(repr=False)
+
+    @property
+    @_equation("EQ-TEN-TT-002")
+    def met(self) -> bool:
+        """Return whether the error is within the tolerance.
+
+        Without a tolerance nothing was asked for, and the answer is true.
+
+        References:
+            [EQ-TEN-TT-002]. The error is compared with the tolerance.
+
+        """
+        return self.tolerance is None or self.relative_error <= self.tolerance
+
+    @property
+    @_equation("EQ-TEN-TT-002")
+    def error(self) -> float:
+        """Return the Frobenius norm of the difference to the given table.
+
+        References:
+            [EQ-TEN-TT-002]. The relative error times the norm.
+
+        """
+        return self.relative_error * self.norm
+
+    @property
+    @_equation("EQ-TEN-TT-001")
+    def compression(self) -> float:
+        """Return how many entries of the table one stored number stands for.
+
+        References:
+            [EQ-TEN-TT-001]. The number of entries by the number of stored numbers.
+
+        """
+        return math.prod(self.train.shape) / self.train.stored_numbers
+
+    @property
+    @_equation("EQ-TEN-TT-002")
+    def gaps(self) -> tuple[float, ...]:
+        """Return for every bond the relative gap at the cut.
+
+        ``1 - s_(r+1) / s_r`` with the last value that was kept and the first one
+        that was dropped; one if nothing was dropped there. At a gap of zero the
+        result of a truncation is not unique, and it does not depend smoothly on the
+        table.
+
+        References:
+            [EQ-TEN-TT-002]. Quotients of neighbouring singular values.
+
+        """
+        found = []
+        for rank, values in zip(self.train.ranks, self.singular_values, strict=True):
+            if rank < len(values) and values[rank - 1] > 0.0:
+                found.append(1.0 - values[rank] / values[rank - 1])
+            else:
+                found.append(1.0)
+        return tuple(found)
+
+
+@_equation("EQ-TEN-TT-002")
+@_source("REF-OSELEDETS-2011", where=None, relation="background")
+def reduced(work: Working, tolerance: float | None, max_rank: int | None) -> Truncation:
+    """Return the truncation of a train that is given in blocks.
+
+    Products with large ranks are truncated without a detour over nested tuples.
+
+    Raises:
+        ValueError: If the tolerance is negative, or the rank below one.
+
+    References:
+        [EQ-TEN-TT-002], [REF-OSELEDETS-2011].
+
+    """
+    _check(tolerance, max_rank)
+    before = tuple(work.ranks[1:-1])
+    work.orthogonal_rows()
+    whole = math.ldexp(work.size(), work.exponent)
+    error, limited, spectra = work.truncate(tolerance, max_rank)
+    return Truncation(
+        train=TensorTrain(work.nested()),
+        relative_error=error,
+        tolerance=tolerance,
+        norm=whole,
+        limited=tuple(limited),
+        ranks_before=before,
+        singular_values=tuple(spectra),
+    )
+
+
+@_equation("EQ-TEN-TT-002")
+def _check(tolerance: float | None, max_rank: int | None) -> None:
+    """Refuse a tolerance or a rank that has no meaning.
+
+    Raises:
+        ValueError: If the tolerance is negative, or the rank below one.
+
+    References:
+        [EQ-TEN-TT-002]. No equation is evaluated.
+
+    """
+    if tolerance is not None and not tolerance >= 0.0:
+        raise ValueError("tolerance must not be negative")
+    if max_rank is not None and max_rank < 1:
+        raise ValueError("max_rank must be at least one")
+
+
+@_equation("EQ-TEN-TT-002")
+def _announced(found: Truncation) -> TensorTrain:
+    """Return the train and warn if its tolerance was not met.
+
+    Warns:
+        TensorRankWarning: If the rank limit breaks the tolerance.
+
+    References:
+        [EQ-TEN-TT-002]. No equation is evaluated.
+
+    """
+    if not found.met:
+        warnings.warn(
+            f"the rank limit gives a relative error of {found.relative_error:.1e} "
+            f"instead of {found.tolerance:.1e}; use truncated() to handle this, or "
+            "tolerance=None if only the rank matters",
+            TensorRankWarning,
+            stacklevel=3,
+        )
+    return found.train
+
+
+@_equation("EQ-TEN-TT-002")
+@_source("REF-OSELEDETS-2011", where=None, relation="background")
+def decomposed(array: Any, tolerance: float | None, max_rank: int | None) -> Truncation:
+    """Return the train of a complete table with its error.
+
+    Raises:
+        ValueError: If the nesting is not regular or an option has no meaning.
+
+    References:
+        [EQ-TEN-TT-002], [REF-OSELEDETS-2011].
+
+    """
+    _check(tolerance, max_rank)
+    shape, flat = _flattened(array)
+    work, whole, error, limited, spectra = split_array(
+        active_kernels(), flat, shape, tolerance, max_rank
+    )
+    return Truncation(
+        train=TensorTrain(work.nested()),
+        relative_error=error,
+        tolerance=tolerance,
+        norm=math.ldexp(whole, work.exponent),
+        limited=tuple(limited),
+        ranks_before=_largest_ranks(shape),
+        singular_values=tuple(spectra),
+    )
+
+
+@_equation("EQ-TEN-TT-001")
+def _largest_ranks(shape: Sequence[int]) -> tuple[int, ...]:
+    """Return the ranks that a train of this shape can have at most.
+
+    References:
+        [EQ-TEN-TT-001]. The smaller number of entries on the two sides of a bond.
+
+    """
+    return tuple(
+        min(math.prod(shape[: k + 1]), math.prod(shape[k + 1 :]))
+        for k in range(len(shape) - 1)
+    )
+
+
+@_equation("EQ-TEN-TT-002")
+def _move_centre(work: Working, centre: int, target: int) -> None:
+    """Move the core without orthogonality to another position.
+
+    References:
+        [EQ-TEN-TT-002]. QR factorizations; the table does not change.
+
+    """
+    kernels = work.kernels
+    for k in range(centre, target):
+        q, r = kernels.qr(kernels.folded(work.cores[k], work.ranks[k] * work.shape[k]))
+        work.cores[k] = kernels.folded(q, work.ranks[k])
+        work.ranks[k + 1] = kernels.size(q)[1]
+        work.cores[k + 1] = kernels.product(r, work.cores[k + 1])
+    for k in range(centre, target, -1):
+        q, r = kernels.qr(kernels.turned(work.cores[k]))
+        rows = work.ranks[k - 1] * work.shape[k - 1]
+        carried = kernels.product(
+            kernels.folded(work.cores[k - 1], rows), kernels.turned(r)
+        )
+        work.cores[k] = kernels.turned(q)
+        work.ranks[k] = kernels.size(q)[1]
+        work.cores[k - 1] = kernels.folded(carried, work.ranks[k - 1])
 
 
 @_equation("EQ-TEN-TT-001")
@@ -522,6 +872,8 @@ def _flattened(array: Any) -> tuple[list[int], list[float]]:
         [EQ-TEN-TT-002]. No equation is evaluated.
 
     """
+    if hasattr(array, "tolist"):
+        array = array.tolist()
     shape = []
     level = array
     while isinstance(level, Sequence):

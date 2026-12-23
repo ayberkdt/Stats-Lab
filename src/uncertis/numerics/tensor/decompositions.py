@@ -36,9 +36,17 @@ from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import source as _source
 from uncertis.core._checks import integer_at_least
 from uncertis.numerics.linalg.svd import pseudo_inverse
-from uncertis.numerics.tensor.train import TensorTrain, _flattened, _split
+from uncertis.numerics.tensor._kernels import active_kernels
+from uncertis.numerics.tensor._sweeps import balanced, split
+from uncertis.numerics.tensor.train import (
+    TensorTrain,
+    Truncation,
+    _flattened,
+    decomposed,
+)
 
 __all__ = [
+    "train_decomposition",
     "CanonicalForm",
     "TuckerForm",
     "canonical_decomposition",
@@ -147,6 +155,35 @@ class TuckerForm:
         return _nested(shape, flat)
 
 
+@_equation("EQ-TEN-TT-002")
+@_source("REF-OSELEDETS-2011", where=None, relation="background")
+def train_decomposition(
+    array: Any, *, tolerance: float | None = 1e-12, max_rank: int | None = None
+) -> Truncation:
+    """Return the train of a complete table together with its error.
+
+    Args:
+        array: Nested sequences of numbers, or an object with a method ``tolist``.
+        tolerance: Largest error relative to the Frobenius norm, or ``None``.
+        max_rank: Largest rank, or ``None``.
+
+    Returns:
+        The report. ``ranks_before`` holds the largest ranks that a train of this
+        shape can have.
+
+    Raises:
+        ValueError: If the nesting is not regular or an option has no meaning.
+
+    Equation:
+        [EQ-TEN-TT-002].
+
+    References:
+        [EQ-TEN-TT-002], [REF-OSELEDETS-2011].
+
+    """
+    return decomposed(array, tolerance, max_rank)
+
+
 @_equation("EQ-TEN-TUCKER-001")
 @_source("REF-DELATHAUWER-ETAL-2000", where=None, relation="background")
 def tucker_decomposition(
@@ -176,37 +213,37 @@ def tucker_decomposition(
     d = len(shape)
     if max_ranks is not None and (len(max_ranks) != d or min(max_ranks) < 1):
         raise ValueError("max_ranks needs one positive number per index")
-    whole = math.fsum(v * v for v in flat)
-    bound = tolerance * math.sqrt(whole / d)
-    lost = 0.0
+    kernels = active_kernels()
+    block, exponent = balanced(kernels, kernels.matrix(flat, 1))
+    flat, whole = kernels.numbers(block), kernels.norm(block)
+    left, lost = tolerance * tolerance, 0.0
     factors, spectra = [], []
     for axis in range(d):
         rows = _unfolded(shape, flat, axis)
-        left, values, right = _split(rows, 0.0, 10**9)
-        limit = len(values) if max_ranks is None else min(max_ranks[axis], len(values))
-        keep, tail = len(values), 0.0
-        while keep > 1 and (
-            keep > limit or tail + values[keep - 1] ** 2 <= bound * bound
-        ):
-            keep -= 1
-            tail += values[keep] ** 2
-        lost += tail
-        factors.append(tuple(row[:keep] for row in left))
-        spectra.append(values)
+        table = kernels.matrix([v for row in rows for v in row], shape[axis])
+        limit = None if max_ranks is None else max_ranks[axis]
+        # What an index leaves of the allowed error goes to the next ones.
+        u, carry, values, _, loss = split(
+            kernels, table, whole or 1.0, left / (d - axis), limit
+        )
+        lost += loss
+        left = max(0.0, left - loss)
+        keep, numbers = kernels.size(carry)[0], kernels.numbers(u)
+        factors.append(
+            tuple(tuple(numbers[r * keep : (r + 1) * keep]) for r in range(shape[axis]))
+        )
+        spectra.append(tuple(math.ldexp(v * whole, exponent) for v in values))
         shape[axis] = keep
+        numbers = kernels.numbers(carry)
+        width = len(numbers) // keep
         flat = _folded(
-            shape,
-            [
-                [s * v for v in row]
-                for s, row in zip(values[:keep], right[:keep], strict=True)
-            ],
-            axis,
+            shape, [numbers[r * width : (r + 1) * width] for r in range(keep)], axis
         )
     return TuckerForm(
-        core=_nested(shape, flat),
+        core=_nested(shape, [math.ldexp(v, exponent) for v in flat]),
         factors=tuple(factors),
         spectra=tuple(spectra),
-        error=math.sqrt(lost / whole) if whole else 0.0,
+        error=math.sqrt(lost),
     )
 
 

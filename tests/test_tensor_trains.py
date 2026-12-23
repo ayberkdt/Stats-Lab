@@ -124,7 +124,7 @@ class TrainTests(unittest.TestCase):
         double = (a + a).round(1e-12)
         self.assertEqual(double.ranks, a.round(1e-12).ranks)
         self.assertLess((double - a.scaled(2.0)).norm, 1e-11 * a.norm)
-        short = a.round(1e-12, max_rank=2)
+        short = a.round(None, max_rank=2)
         self.assertLessEqual(max(short.ranks), 2)
 
     def test_rounding_keeps_its_tolerance(self) -> None:
