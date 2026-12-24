@@ -41,6 +41,7 @@ tools can prove the conditions of such a function.
   0.01, without it falls below 0.6.
 - Cart with an unknown speed of 0.1 towards a wall and an acceleration as the input: it stops at the wall. With a filter
   that takes the speed into account in the last derivative only, it passed the wall.
+- Lean proofs of both statements about barriers for discrete time: `formal/StatsLabFormal/SetsAndGroups.lean`. The step to continuous time is on paper.
 
 ## Consequences
 

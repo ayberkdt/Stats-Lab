@@ -3249,4 +3249,171 @@ RECORDS: list[dict[str, Any]] = [
         ],
         note="The bound m of the polynomial is proved in interval arithmetic.",
     ),
+    # SetsAndGroups -----------------------------------------------------------------
+    _r(
+        "StatsLab.SetsAndGroups.multipliers_bound",
+        "SetsAndGroups.lean",
+        "For A z = b in the box |z_j| <= w_j and any y the value r'z is at most "
+        "b'y plus the sum of w_j |r_j - (A'y)_j|.",
+        ["finite sums in an ordered field"],
+        [656],
+        _c(SRC + "numerics/sets/constrained.py", "ConstrainedZonotope.support"),
+        SAME,
+        [REAL],
+        equation="EQ-SETS-LP-001",
+        tests=[
+            _c(
+                T + "test_convex_sets.py",
+                "ProgramTests.test_any_multipliers_give_a_bound",
+            ),
+            _c(
+                T + "test_convex_sets.py",
+                "ConstrainedZonotopeTests.test_support_of_polygons",
+            ),
+        ],
+        note="The code adds bounds of all rounding errors to the sum.",
+    ),
+    _r(
+        "StatsLab.SetsAndGroups.no_solution",
+        "SetsAndGroups.lean",
+        "If multipliers give a negative bound for the goal zero, nothing solves the "
+        "equations in the box.",
+        ["finite sums in an ordered field"],
+        [656],
+        _c(SRC + "numerics/sets/constrained.py", "_refuted"),
+        SAME,
+        [REAL],
+        equation="EQ-SETS-LP-001",
+        tests=[
+            _c(
+                T + "test_convex_sets.py",
+                "ConstrainedZonotopeTests.test_emptiness_is_proved",
+            )
+        ],
+    ),
+    _r(
+        "StatsLab.SetsAndGroups.stays_in_ball",
+        "SetsAndGroups.lean",
+        "If a step shrinks sizes by q and adds at most m, a ball with the radius r is "
+        "never left when m + q r <= r, and all later effects together stay below r.",
+        ["a measure of size for which one step has this bound", "q is not negative"],
+        [658],
+        _c(SRC + "dynamics/reachability/invariant.py", "smallest_invariant_set"),
+        ALGEBRA,
+        [REAL, NARROW],
+        equation="EQ-REACH-INV-001",
+        tests=[
+            _c(
+                T + "test_reachability.py",
+                "InvariantTests.test_smallest_set_against_the_series",
+            )
+        ],
+        also=["StatsLab.SetsAndGroups.sum_in_ball"],
+        note="That the finite sum of images plus this ball is invariant is a paper "
+        "proof; the code checks the inequality with all rounding errors.",
+    ),
+    _r(
+        "StatsLab.SetsAndGroups.worst_force",
+        "SetsAndGroups.lean",
+        "Forces of the sizes s_i with the effects p_i add up to at most the sum of "
+        "s_i |p_i|, and forces with the signs of p_i reach it.",
+        ["finitely many forces"],
+        [657],
+        _c(SRC + "dynamics/reachability/worst_case.py", "worst_case_output"),
+        ALGEBRA,
+        [REAL, NARROW],
+        equation="EQ-REACH-WORST-001",
+        tests=[
+            _c(
+                T + "test_reachability.py",
+                "WorstCaseTests.test_forces_reach_the_bound",
+            )
+        ],
+        also=["StatsLab.SetsAndGroups.worst_force_reached"],
+        note="The code uses the same statement for integrals over time.",
+    ),
+    _r(
+        "StatsLab.SetsAndGroups.never_unsafe",
+        "SetsAndGroups.lean",
+        "If B is not positive at the start, is multiplied by at most a factor that is "
+        "not negative in every step, and is positive at unsafe states, a solution is "
+        "never at an unsafe state.",
+        ["discrete time"],
+        [659],
+        _c(SRC + "dynamics/barriers.py", "BarrierCertificate.verify"),
+        ALGEBRA,
+        [REAL, NARROW],
+        equation="EQ-DYN-BARRIER-001",
+        tests=[_c(T + "test_barriers.py", "BarrierTests.test_published_example")],
+        also=["StatsLab.SetsAndGroups.barrier_not_crossed"],
+        note="In continuous time exp(k t) B takes the place of the product of the "
+        "factors; this step is a paper proof.",
+    ),
+    _r(
+        "StatsLab.SetsAndGroups.chance_of_unsafe",
+        "SetsAndGroups.lean",
+        "A function that is not negative, and at least one at the unsafe outcomes, has "
+        "a mean that is at least their probability; a mean that rises by at most c per "
+        "step is at most g + n c after n steps.",
+        ["a law on finitely many outcomes", "discrete time"],
+        [659],
+        _c(SRC + "dynamics/barriers.py", "bound_reach_probability"),
+        ALGEBRA,
+        [REAL, NARROW],
+        equation="EQ-DYN-BARRIER-002",
+        tests=[
+            _c(
+                T + "test_barriers.py",
+                "ReachProbabilityTests.test_bound_against_the_exact_law",
+            )
+        ],
+        also=["StatsLab.SetsAndGroups.mean_after_steps"],
+        note="The formula of Dynkin for processes in continuous time is a paper proof.",
+    ),
+    _r(
+        "StatsLab.SetsAndGroups.turn_keeps_products",
+        "SetsAndGroups.lean",
+        "The matrix of a quaternion keeps scalar products up to the fourth power of "
+        "its length, the length of a product is the product of the lengths, and the "
+        "matrix of a product is the product of the matrices.",
+        ["a commutative ring"],
+        [638],
+        _c(SRC + "numerics/lie/groups.py", "SpatialMotions.rotation"),
+        ALGEBRA,
+        [REAL],
+        equation="EQ-LIE-GROUP-001",
+        tests=[
+            _c(T + "test_lie_groups.py", "ClosedFormTests.test_group_laws"),
+            _c(
+                T + "test_lie_groups.py",
+                "ClosedFormTests.test_length_of_the_quaternion_after_many_products",
+            ),
+        ],
+        also=[
+            "StatsLab.SetsAndGroups.square_of_product",
+            "StatsLab.SetsAndGroups.length_of_product",
+            "StatsLab.SetsAndGroups.turn_of_product",
+        ],
+    ),
+    _r(
+        "StatsLab.SetsAndGroups.jacobi_motions",
+        "SetsAndGroups.lean",
+        "The brackets of angular velocities, and of angular velocities with "
+        "velocities, satisfy the identity of Jacobi.",
+        ["a commutative ring"],
+        [637],
+        _c(SRC + "numerics/lie/groups.py", "SpatialMotions._algebra"),
+        ALGEBRA,
+        [REAL],
+        equation="EQ-LIE-ALG-001",
+        tests=[
+            _c(
+                T + "test_lie_groups.py",
+                "ClosedFormTests.test_brackets_of_the_exact_algebra",
+            )
+        ],
+        also=["StatsLab.SetsAndGroups.jacobi_turns"],
+        note="For every algebra the constructor checks the identity in rational "
+        "arithmetic.",
+    ),
 ]

@@ -32,24 +32,24 @@ matrix stale until it is regenerated.
 
 ## Summary
 
-139 rows over 48 Lean files. 37 rows list no independent test (9 of them have a consumer).
+147 rows over 49 Lean files. 37 rows list no independent test (9 of them have a consumer).
 
 | Relation | Rows |
 |---|---|
-| same formula evaluated in floating point | 33 |
-| algebraic identity behind the implementation | 67 |
+| same formula evaluated in floating point | 35 |
+| algebraic identity behind the implementation | 73 |
 | property of the stored constants | 4 |
 | bound used in documentation only | 7 |
 | no consumer | 28 |
 
 | Gap | Rows |
 |---|---|
-| real arithmetic, not floating point | 136 |
+| real arithmetic, not floating point | 144 |
 | approximation or truncation not covered | 16 |
 | algorithm convergence not covered | 3 |
 | model validity not covered | 27 |
 | hypothesis not checked at run time | 9 |
-| statement narrower than the documented claim | 35 |
+| statement narrower than the documented claim | 39 |
 | none identified | 2 |
 
 | Lean file | Rows | `sorry` or `admit` outside comments |
@@ -85,6 +85,7 @@ matrix stale until it is regenerated.
 | `RobustAffineSupport.lean` | 2 | no |
 | `RocketEquation.lean` | 4 | no |
 | `SamplingTrig.lean` | 2 | no |
+| `SetsAndGroups.lean` | 8 | no |
 | `SmaGradient.lean` | 1 | no |
 | `SparseRecovery.lean` | 2 | no |
 | `StationKeeping.lean` | 4 | no |
@@ -346,6 +347,19 @@ matrix stale until it is regenerated.
 |---|---|---|---|---|---|
 | `Sampling.trigPoly_eq_zero`<br>`Sampling.trigPoly_eq_of_uniform`<br>`Sampling.trigPoly_uniform_sharp`<br>(in axiom audit: 3 of 3)<br>ADR-0396 | A trigonometric polynomial of degree d vanishing at 2d+1 distinct points on the circle is zero, and uniform sampling with fewer than 2d+1 points can miss a non-zero one.<br><br>Note: No library function found by name search; band-limited functions on the real line (Whittaker-Shannon) are not covered. | - finite harmonic content up to degree d<br>- sample angles with distinct points on the unit circle<br>- at least 2d + 1 samples (uniqueness) or 2d samples (sharpness) | none<br>Relation: no consumer. | none | - real arithmetic, not floating point |
 | `Sampling.cos_alias`<br>`Sampling.cos_fold`<br>(in axiom audit: 2 of 2)<br>ADR-0396 | A cosine sampled at rate fs is indistinguishable from the cosines at f + k fs and, folded, at fs - f. | - fs is not zero<br>- integer sample index and integer shift | none<br>Relation: no consumer. | none | - real arithmetic, not floating point |
+
+## SetsAndGroups.lean
+
+| Theorem | Claim | Hypotheses | Consumer | Tests | Gaps |
+|---|---|---|---|---|---|
+| `SetsAndGroups.multipliers_bound`<br>(in axiom audit: 1 of 1)<br>ADR-0656 | For A z = b in the box \|z_j\| <= w_j and any y the value r'z is at most b'y plus the sum of w_j \|r_j - (A'y)_j\|.<br><br>Note: The code adds bounds of all rounding errors to the sum. | - finite sums in an ordered field | `ConstrainedZonotope.support`<br>`src/uncertis/numerics/sets/constrained.py`<br>EQ-SETS-LP-001<br>Relation: same formula evaluated in floating point. | `test_convex_sets.py::ProgramTests.test_any_multipliers_give_a_bound`<br>`test_convex_sets.py::ConstrainedZonotopeTests.test_support_of_polygons` | - real arithmetic, not floating point |
+| `SetsAndGroups.no_solution`<br>(in axiom audit: 1 of 1)<br>ADR-0656 | If multipliers give a negative bound for the goal zero, nothing solves the equations in the box. | - finite sums in an ordered field | `_refuted`<br>`src/uncertis/numerics/sets/constrained.py`<br>EQ-SETS-LP-001<br>Relation: same formula evaluated in floating point. | `test_convex_sets.py::ConstrainedZonotopeTests.test_emptiness_is_proved` | - real arithmetic, not floating point |
+| `SetsAndGroups.stays_in_ball`<br>`SetsAndGroups.sum_in_ball`<br>(in axiom audit: 2 of 2)<br>ADR-0658 | If a step shrinks sizes by q and adds at most m, a ball with the radius r is never left when m + q r <= r, and all later effects together stay below r.<br><br>Note: That the finite sum of images plus this ball is invariant is a paper proof; the code checks the inequality with all rounding errors. | - a measure of size for which one step has this bound<br>- q is not negative | `smallest_invariant_set`<br>`src/uncertis/dynamics/reachability/invariant.py`<br>EQ-REACH-INV-001<br>Relation: algebraic identity behind the implementation. | `test_reachability.py::InvariantTests.test_smallest_set_against_the_series` | - real arithmetic, not floating point<br>- statement narrower than the documented claim |
+| `SetsAndGroups.worst_force`<br>`SetsAndGroups.worst_force_reached`<br>(in axiom audit: 2 of 2)<br>ADR-0657 | Forces of the sizes s_i with the effects p_i add up to at most the sum of s_i \|p_i\|, and forces with the signs of p_i reach it.<br><br>Note: The code uses the same statement for integrals over time. | - finitely many forces | `worst_case_output`<br>`src/uncertis/dynamics/reachability/worst_case.py`<br>EQ-REACH-WORST-001<br>Relation: algebraic identity behind the implementation. | `test_reachability.py::WorstCaseTests.test_forces_reach_the_bound` | - real arithmetic, not floating point<br>- statement narrower than the documented claim |
+| `SetsAndGroups.never_unsafe`<br>`SetsAndGroups.barrier_not_crossed`<br>(in axiom audit: 2 of 2)<br>ADR-0659 | If B is not positive at the start, is multiplied by at most a factor that is not negative in every step, and is positive at unsafe states, a solution is never at an unsafe state.<br><br>Note: In continuous time exp(k t) B takes the place of the product of the factors; this step is a paper proof. | - discrete time | `BarrierCertificate.verify`<br>`src/uncertis/dynamics/barriers.py`<br>EQ-DYN-BARRIER-001<br>Relation: algebraic identity behind the implementation. | `test_barriers.py::BarrierTests.test_published_example` | - real arithmetic, not floating point<br>- statement narrower than the documented claim |
+| `SetsAndGroups.chance_of_unsafe`<br>`SetsAndGroups.mean_after_steps`<br>(in axiom audit: 2 of 2)<br>ADR-0659 | A function that is not negative, and at least one at the unsafe outcomes, has a mean that is at least their probability; a mean that rises by at most c per step is at most g + n c after n steps.<br><br>Note: The formula of Dynkin for processes in continuous time is a paper proof. | - a law on finitely many outcomes<br>- discrete time | `bound_reach_probability`<br>`src/uncertis/dynamics/barriers.py`<br>EQ-DYN-BARRIER-002<br>Relation: algebraic identity behind the implementation. | `test_barriers.py::ReachProbabilityTests.test_bound_against_the_exact_law` | - real arithmetic, not floating point<br>- statement narrower than the documented claim |
+| `SetsAndGroups.turn_keeps_products`<br>`SetsAndGroups.square_of_product`<br>`SetsAndGroups.length_of_product`<br>`SetsAndGroups.turn_of_product`<br>(in axiom audit: 4 of 4)<br>ADR-0638 | The matrix of a quaternion keeps scalar products up to the fourth power of its length, the length of a product is the product of the lengths, and the matrix of a product is the product of the matrices. | - a commutative ring | `SpatialMotions.rotation`<br>`src/uncertis/numerics/lie/groups.py`<br>EQ-LIE-GROUP-001<br>Relation: algebraic identity behind the implementation. | `test_lie_groups.py::ClosedFormTests.test_group_laws`<br>`test_lie_groups.py::ClosedFormTests.test_length_of_the_quaternion_after_many_products` | - real arithmetic, not floating point |
+| `SetsAndGroups.jacobi_motions`<br>`SetsAndGroups.jacobi_turns`<br>(in axiom audit: 2 of 2)<br>ADR-0637 | The brackets of angular velocities, and of angular velocities with velocities, satisfy the identity of Jacobi.<br><br>Note: For every algebra the constructor checks the identity in rational arithmetic. | - a commutative ring | `SpatialMotions._algebra`<br>`src/uncertis/numerics/lie/groups.py`<br>EQ-LIE-ALG-001<br>Relation: algebraic identity behind the implementation. | `test_lie_groups.py::ClosedFormTests.test_brackets_of_the_exact_algebra` | - real arithmetic, not floating point |
 
 ## SmaGradient.lean
 

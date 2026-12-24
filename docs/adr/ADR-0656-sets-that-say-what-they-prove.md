@@ -39,6 +39,7 @@ exact, too large or too small.
 - Half-spaces that miss each other by `1e-9` are proved to have no common point.
 - A set that is turned a hundred times has a padding below `1e-9`. Without the conversion of the padding into generators
   it had grown to 0.3.
+- Lean proofs of the bound from multipliers and of the proof that a set is empty, in exact arithmetic: `formal/StatsLabFormal/SetsAndGroups.lean`.
 
 ## Consequences
 

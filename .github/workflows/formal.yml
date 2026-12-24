@@ -20,7 +20,9 @@ jobs:
       VERSION: 4.33.1
       # Of lean-4.33.1-linux.tar.zst on the release page of leanprover/lean4.
       SHA256: 890afd185370f85666025b883914ab4f4b339136f8c96167b69cfb62aecaf235
-      PROOFS: formal/StatsLabFormal/TensorErrors.lean
+      PROOFS: >-
+        formal/StatsLabFormal/TensorErrors.lean
+        formal/StatsLabFormal/SetsAndGroups.lean
     steps:
       - uses: actions/checkout@v7
       - name: Install Lean
@@ -32,4 +34,7 @@ jobs:
         run: "! grep -nE '^(axiom|constant)' $PROOFS"
       - name: Check the proofs
         # An open goal is only a warning in Lean. Here every warning is an error.
-        run: ./lean-$VERSION-linux/bin/lean -DwarningAsError=true $PROOFS
+        run: |
+          for proof in $PROOFS; do
+            ./lean-$VERSION-linux/bin/lean -DwarningAsError=true "$proof"
+          done

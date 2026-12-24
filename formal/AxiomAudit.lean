@@ -51,6 +51,7 @@ import StatsLabFormal.StationKeepingSpiral
 import StatsLabFormal.StationKeepingCertificate
 import StatsLabFormal.StationKeepingImpulse
 import StatsLabFormal.TensorErrors
+import StatsLabFormal.SetsAndGroups
 
 #print axioms StatsLab.Cubature.plane21_exact
 #print axioms StatsLab.Cubature.T6.exact
@@ -407,3 +408,19 @@ import StatsLabFormal.TensorErrors
 #print axioms StatsLab.TensorErrors.error_from_residual
 #print axioms StatsLab.TensorErrors.event_with_square_error
 #print axioms StatsLab.TensorErrors.event_from_polynomial
+#print axioms StatsLab.SetsAndGroups.multipliers_bound
+#print axioms StatsLab.SetsAndGroups.no_solution
+#print axioms StatsLab.SetsAndGroups.stays_in_ball
+#print axioms StatsLab.SetsAndGroups.sum_in_ball
+#print axioms StatsLab.SetsAndGroups.worst_force
+#print axioms StatsLab.SetsAndGroups.worst_force_reached
+#print axioms StatsLab.SetsAndGroups.barrier_not_crossed
+#print axioms StatsLab.SetsAndGroups.never_unsafe
+#print axioms StatsLab.SetsAndGroups.chance_of_unsafe
+#print axioms StatsLab.SetsAndGroups.mean_after_steps
+#print axioms StatsLab.SetsAndGroups.length_of_product
+#print axioms StatsLab.SetsAndGroups.square_of_product
+#print axioms StatsLab.SetsAndGroups.turn_keeps_products
+#print axioms StatsLab.SetsAndGroups.turn_of_product
+#print axioms StatsLab.SetsAndGroups.jacobi_turns
+#print axioms StatsLab.SetsAndGroups.jacobi_motions

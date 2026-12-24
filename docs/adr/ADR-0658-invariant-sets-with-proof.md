@@ -26,6 +26,7 @@ disturbance set with interior points, but a disturbance often acts on one state 
 - System with the eigenvalues 0 and 0.6: 17 terms for a tolerance of `1e-3`, reach 0.40006 against 0.4, 3 ms.
 - Region with limits for two states and an input: 3,000 random points are classified as by following the worst
   disturbance for 60 steps.
+- Lean proof that a ball with `m + q r <= r` is never left and holds the sum of all later effects: `formal/StatsLabFormal/SetsAndGroups.lean`.
 
 ## Consequences
 
