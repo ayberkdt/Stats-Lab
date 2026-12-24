@@ -11013,3 +11013,16 @@ Robert M. Wald. *General Relativity*. University of Chicago Press, 1984. DOI:
 N. I. Akhiezer. *The Classical Moment Problem and Some Related Questions in Analysis*.
 Classics in Applied Mathematics. Society for Industrial and Applied Mathematics, 2020.
 DOI: [10.1137/1.9781611976397](https://doi.org/10.1137/1.9781611976397).
+
+## REF-BABUSKA-TEMPONE-ZOURARIS-2004
+
+Ivo Babuska, Raúl Tempone, and Georgios E. Zouraris. "Galerkin Finite Element
+Approximations of Stochastic Elliptic Partial Differential Equations." *SIAM Journal on
+Numerical Analysis* 42(2), 800-825, 2004. DOI:
+[10.1137/S0036142902418680](https://doi.org/10.1137/S0036142902418680).
+
+## REF-KHOROMSKIJ-SCHWAB-2011
+
+Boris N. Khoromskij and Christoph Schwab. "Tensor-Structured Galerkin Approximation of
+Parametric and Stochastic Elliptic PDEs." *SIAM Journal on Scientific Computing* 33(1),
+364-385, 2011. DOI: [10.1137/100785715](https://doi.org/10.1137/100785715).

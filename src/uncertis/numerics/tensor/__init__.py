@@ -15,6 +15,8 @@ Main entry points:
         tables and of matrices between them.
     ``solve_tensor_system``, ``invert_kronecker_sum``: linear systems, the second one
         with a proved error.
+    ``solve_parametric_system``: linear systems with many uncertain parameters, with a
+        proved error of the mean value.
     ``certify_solution``: a proof of an error in exact arithmetic.
     ``train_model``: a function of many variables with a proved error everywhere.
     ``evolve_linear_train``, ``evolve_train``, ``evolve_projected``: tables that change
@@ -104,6 +106,12 @@ from uncertis.numerics.tensor.hierarchical import (
 )
 from uncertis.numerics.tensor.krylov import tensor_conjugate_gradient, tensor_gmres
 from uncertis.numerics.tensor.matrix import TensorMatrix, TensorMatrixOperator
+from uncertis.numerics.tensor.parametric import (
+    ParametricSolution,
+    ParametricSystem,
+    SystemQuantity,
+    solve_parametric_system,
+)
 from uncertis.numerics.tensor.piecewise import PiecewiseGrid, PiecewiseLaw
 from uncertis.numerics.tensor.quantics import (
     QuanticsGrid,
@@ -210,4 +218,8 @@ __all__ = [
     "train_model_variables",
     "truncation_derivative",
     "tucker_decomposition",
+    "ParametricSolution",
+    "ParametricSystem",
+    "SystemQuantity",
+    "solve_parametric_system",
 ]

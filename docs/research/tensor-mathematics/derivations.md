@@ -577,3 +577,34 @@ test and up to 21 % larger for errors of `1e-2` and an event of the probability 
 
 That `q` is not below the indicator is not assumed in the calculation. Its smallest value is
 bounded on both parts of the interval, and what is missing is added to the bound.
+
+## 34. Linear systems with uncertain parameters
+
+**The lower bound.** Let `A(p) = A_0 + sum_m p_m A_m`, `p_m = c_m + w_m y_m`, `|y_m| <= 1`, and
+`H_m >= A_m`, `H_m >= -A_m` in the order of symmetric matrices. Then `y_m A_m >= -|y_m| H_m >= -H_m`,
+as `y A = |y| (sign(y) A)`. So `A(p) >= A(c) - sum_m w_m H_m =: C` for all parameters, and with
+any invertible `W` in place of `L^(-1)` it follows that `W A(p) W' >= lambda_min(W C W')`. If
+`A_m >= 0`, then `H_m = A_m` and `C = A(c - w)`: the bound is attained at a corner. In the calculation
+`A_m >= -e_m P_m` holds with a very small `e_m` and the projection `P_m` on the rows that `A_m`
+uses. Then `H_m + 2 e_m P_m` has the property, and `W P_m W' <= |W P_m|^2 I` in the Frobenius
+norm. Rounding errors of `C` and of the product enter with their usual bounds.
+
+**The residual.** Insert `v_h = sum_k V_k phi_k` into the scaled equation. `y_m phi_(k_m)` is a
+combination of the degrees `k_m + 1` and `k_m - 1`. All terms with degrees below `n` belong to
+`G - A V`. A term with the degree `n_m` in the variable `m` comes only from the parameter `m` and
+only from `k_m = n_m - 1`; its coefficients are `b_(n_m) B_m V_(k_m = n_m - 1)`. For two different
+parameters these terms have different degrees, so everything is orthogonal, and by Parseval's
+equation the squares add up.
+
+**The error.** `r = M(y) (v - v_h)` with `M(y) >= a`, so `|v - v_h| <= |r| / a` at every point and
+in the mean square. For `q = d' v`:
+`d' (v - v_h) - z_h' r = d' (v - v_h) - z_h' M (v - v_h) = s' (v - v_h) = s' M^(-1) r`,
+whose mean value is at most `E |s| |r| / a`. The term `E z_h' r` contains only the coefficients
+that `z_h` has, hence `<Z, G - A V>`. For `d = g` without parameters and `z_h = v_h` the
+remaining term is `r' M^(-1) r >= 0`. The first-order bound `|d| |r| / a` is all that is known
+for the values of `q` at single parameters, and with it for the standard deviation.
+
+**What this buys.** For a linear quantity a Monte Carlo estimate with `N` solutions has the error
+`sd / N^(1/2)`. Here the error of the mean value falls with the square of the residual, and
+the residual falls with the ranks and degrees. The price is one large linear system in
+train form, whose ranks depend on how strongly the parameters interact.

@@ -1282,6 +1282,21 @@
       "title": "NASA Standard for Models and Simulations: Credibility Assessment Scale",
       "year": 2009
     },
+    "REF-BABUSKA-TEMPONE-ZOURARIS-2004": {
+      "authors": "Ivo Babuska, Raúl Tempone, and Georgios E. Zouraris",
+      "bibliographic_check": {
+        "checked_at": "2026-12-23",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 11017,
+      "identifiers": {
+        "doi": "10.1137/S0036142902418680"
+      },
+      "kind": "article",
+      "title": "Galerkin Finite Element Approximations of Stochastic Elliptic Partial Differential Equations",
+      "year": 2004
+    },
     "REF-BACKUS-GILBERT-1968": {
       "authors": "G. Backus and F. Gilbert",
       "bibliographic_check": {
@@ -13411,6 +13426,21 @@
       },
       "kind": "article",
       "title": "O(d log N)-Quantics Approximation of N-d Tensors in High-Dimensional Numerical Modeling",
+      "year": 2011
+    },
+    "REF-KHOROMSKIJ-SCHWAB-2011": {
+      "authors": "Boris N. Khoromskij and Christoph Schwab",
+      "bibliographic_check": {
+        "checked_at": "2026-12-23",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 11024,
+      "identifiers": {
+        "doi": "10.1137/100785715"
+      },
+      "kind": "article",
+      "title": "Tensor-Structured Galerkin Approximation of Parametric and Stochastic Elliptic PDEs",
       "year": 2011
     },
     "REF-KIEFER-1953": {

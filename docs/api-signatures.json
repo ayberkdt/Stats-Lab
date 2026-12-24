@@ -5277,7 +5277,7 @@
    "AdjointSolution": {"kind": "class", "signature": "(value, correction, adjoint, primal, residual, adjoint_residual, converged)", "stability": "experimental"},
    "CanonicalForm": {"kind": "class", "signature": "(weights, factors, error, iterations, condition, converged=True)", "stability": "experimental"},
    "CertifiedError": {"kind": "class", "signature": "(absolute, relative, residual, smallest)", "stability": "experimental"},
-   "CompletedTrain": {"kind": "class", "signature": "(train, fitted_error, holdout_error, tolerance, converged, sweeps, history, unknowns, undetermined, outliers)", "stability": "experimental"},
+   "CompletedTrain": {"kind": "class", "signature": "(train, fitted_error, holdout_error, tolerance, converged, sweeps, history, unknowns, undetermined, repeated_change, kept_back, outliers)", "stability": "experimental"},
    "CrossResult": {"kind": "class", "signature": "(train, evaluations, pivot_error, sampled_error, scale, converged)", "stability": "experimental"},
    "DensityApproximation": {"kind": "class", "signature": "(density, log_evidence, evidence_error, distance, effective_share, converged, evaluations, reason='')", "stability": "experimental"},
    "ExponentialSum": {"kind": "class", "signature": "(weights, exponents, ratio, error)", "stability": "experimental"},
@@ -5288,6 +5288,8 @@
    "LayeredMargin": {"kind": "class", "signature": "(first, second)", "stability": "experimental"},
    "MarginalLaw": {"kind": "class", "signature": "(*args, **kwargs)", "stability": "experimental"},
    "ModelError": {"kind": "class", "signature": "(series=0.0, truncation=0.0, rounding=0.0)", "stability": "experimental"},
+   "ParametricSolution": {"kind": "class", "signature": "(system, coefficients, error, relative_error, lowest, residual, degrees, converged, reason, _scaled, _settings)", "stability": "experimental"},
+   "ParametricSystem": {"kind": "class", "signature": "(matrices, right, ranges, right_parts=())", "stability": "experimental"},
    "Perturbation": {"kind": "class", "signature": "(matrix=None, right=None)", "stability": "experimental"},
    "PiecewiseGrid": {"kind": "class", "signature": "(breaks, order)", "stability": "experimental"},
    "PiecewiseLaw": {"kind": "class", "signature": "(grid, values)", "stability": "experimental"},
@@ -5296,6 +5298,7 @@
    "SampledDensity": {"kind": "class", "signature": "(*args, **kwargs)", "stability": "experimental"},
    "SeparableInverse": {"kind": "class", "signature": "(sum, smallest, largest, rounding, bases, eigenvalues)", "stability": "experimental"},
    "SeparableSolution": {"kind": "class", "signature": "(solution, relative_error, limited)", "stability": "experimental"},
+   "SystemQuantity": {"kind": "class", "signature": "(coefficients, error, mean, mean_error, ranges)", "stability": "experimental"},
    "TangentSpace": {"kind": "class", "signature": "(point)", "stability": "experimental"},
    "TangentVector": {"kind": "class", "signature": "(space, parts)", "stability": "experimental"},
    "TensorDensity": {"kind": "class", "signature": "(root, grids, *, floor=0.0, summed=None)", "stability": "experimental"},
@@ -5318,7 +5321,7 @@
    "certify_kronecker_solution": {"kind": "function", "signature": "(matrices, solution, right)", "stability": "experimental"},
    "certify_residual": {"kind": "function", "signature": "(matrix, solution, right)", "stability": "experimental"},
    "certify_solution": {"kind": "function", "signature": "(matrix, solution, right, smallest)", "stability": "experimental"},
-   "complete_train": {"kind": "function", "signature": "(indices, values, shape, *, weights=None, max_rank=8, tolerance=1e-06, holdout=0.1, loss='squares', starts=4, max_sweeps=100, seed=0)", "stability": "experimental"},
+   "complete_train": {"kind": "function", "signature": "(indices, values, shape, *, weights=None, max_rank=8, tolerance=1e-06, holdout=0.1, loss='squares', starts=12, max_sweeps=100, seed=0)", "stability": "experimental"},
    "conserving_truncation": {"kind": "function", "signature": "(table, functionals, *, tolerance=1e-10, max_rank=None, values=None)", "stability": "experimental"},
    "contract_numbers": {"kind": "function", "signature": "(table, vectors)", "stability": "experimental"},
    "core_direction": {"kind": "function", "signature": "(table, changes)", "stability": "experimental"},
@@ -5338,6 +5341,7 @@
    "quantics_laplacian": {"kind": "function", "signature": "(levels, step=1.0, boundary='dirichlet')", "stability": "experimental"},
    "quantics_shift": {"kind": "function", "signature": "(levels, periodic=False)", "stability": "experimental"},
    "solution_jacobian": {"kind": "function", "signature": "(matrix, solution, changes, *, tolerance=1e-08, structure='definite', max_rank=None)", "stability": "experimental"},
+   "solve_parametric_system": {"kind": "function", "signature": "(system, *, tolerance=0.01, degree=3, max_degree=20, max_rank=None, seed=0)", "stability": "experimental"},
    "solve_tensor_system": {"kind": "function", "signature": "(matrix, right, *, tolerance=1e-08, structure='definite', method='amen', start=None, max_rank=None, max_sweeps=40, enrichment=4, seed=0)", "stability": "experimental"},
    "split_indices": {"kind": "function", "signature": "(train, factors, tolerance=1e-12, max_rank=None)", "stability": "experimental"},
    "tensor_conjugate_gradient": {"kind": "function", "signature": "(matrix, right, *, preconditioner=None, tolerance=1e-08, start=None, max_rank=None, max_iterations=100)", "stability": "experimental"},
@@ -7561,6 +7565,6 @@
    "source_inverse_problem": {"kind": "function", "signature": "(likelihood, graph, data, *, prior_mean, prior_sd, mean_model_id=None, data_transformation_id=None)", "stability": "provisional"}
   }
  },
- "public_names": 7458,
+ "public_names": 7462,
  "schema": 1
 }

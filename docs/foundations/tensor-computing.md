@@ -3,7 +3,8 @@
 A tensor train is a compressed table with many indices; [Tensor trains](tensor-trains.md)
 explains how one is found from a few entries. This guide is about what can be done with
 trains: solve equations whose unknown is such a table, follow a table in time, describe a
-probability law in many variables, and prove statements about a formula with ten inputs.
+probability law in many variables, and prove statements about a network with uncertain
+parts or a formula with ten inputs.
 
 One rule holds everywhere: a method says how large its error is, and what kind of statement
 this is. A residual is measured. An estimate is called an estimate. The word *proved* is
@@ -14,10 +15,11 @@ Every snippet below was executed; the block after it is its exact output, and
 namespace and run from top to bottom. They use plain Python. For larger problems choose the
 NumPy kernels with `uncertis.numerics.linalg.use_backend("numpy")`.
 
-Background: [EQ-TEN-OP-001] to [EQ-CERT-TEN-004] in the
-[equation registry](../equation-registry.md), decisions in
+Background: [EQ-TEN-OP-001] to [EQ-TEN-PAR-003] and [EQ-CERT-TEN-001] to
+[EQ-CERT-TEN-004] in the [equation registry](../equation-registry.md), decisions in
 [ADR-0629](../adr/ADR-0629-tensor-operators-and-solvers-that-know-their-error.md) to
-[ADR-0634](../adr/ADR-0634-functions-of-many-variables-with-a-proved-error.md), and
+[ADR-0634](../adr/ADR-0634-functions-of-many-variables-with-a-proved-error.md) and
+[ADR-0636](../adr/ADR-0636-linear-systems-with-uncertain-parameters.md), and
 derivations in
 [`research/tensor-mathematics`](../research/tensor-mathematics/derivations.md).
 
@@ -223,7 +225,48 @@ proved 0.03 0.17
 Diffusions with several states and optimal feedback work in the same way; see
 [Stochastic dynamics](stochastic-dynamics.md) and [Optimal control](optimal-control.md).
 
-## 6. A formula with ten inputs and a proof
+## 6. Networks and structures with uncertain parts
+
+A network of conductors or a structure of springs is a linear system whose matrix is a sum
+with one term per uncertain part. `solve_parametric_system` solves it for all values of
+the parts at once. No single run is needed, and the error follows from the equation.
+
+```python
+from uncertis.numerics.tensor import ParametricSystem, solve_parametric_system
+
+# Eight conductors in two loops; heat enters at node 0, node 5 has the temperature zero.
+ends = [(0, 1), (0, 2), (1, 2), (1, 3), (2, 4), (3, 4), (3, 5), (4, 5)]
+nodes = 5
+
+def conductor(i, j):
+    row = [float(k == i) - float(k == j) for k in range(nodes)]
+    return [[a * b for b in row] for a in row]
+
+nothing = [[0.0] * nodes for _ in range(nodes)]
+network = ParametricSystem(
+    matrices=[nothing, *(conductor(i, j) for i, j in ends)],
+    right=[1.0, 0.0, 0.0, 0.0, 0.0],
+    ranges=[(0.5, 1.5)] * len(ends),
+)
+hottest = solve_parametric_system(network, tolerance=0.03).quantity([1.0, 0, 0, 0, 0])
+print(round(hottest.mean, 4), hottest.mean_error < 1e-4)
+print(round(hottest.standard_deviation, 3), hottest.error < 0.02)
+```
+
+```text
+1.5921 True
+0.207 True
+```
+
+The mean value has a much smaller error than single values, since its error is a product
+of two small numbers. `hottest.coefficients` goes into `response_from_coefficients` like
+the quantity of the rod above, and gives sensitivity indices and bounds of probabilities.
+
+For a network of 24 conductors a function train needed 150,000 runs and gave three
+percent of the standard deviation. The equation took 47 seconds with NumPy, without a run,
+and proves the mean value to `5e-6`.
+
+## 7. A formula with ten inputs and a proof
 
 The error of a function train is usually measured at random points. A `TrainModel` proves
 it: the formula itself is evaluated with trains, and every truncation, every series and

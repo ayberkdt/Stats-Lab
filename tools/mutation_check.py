@@ -14949,6 +14949,59 @@ DEFAULT_MUTANTS: tuple[Mutant, ...] = (
         meaning="a part of the table that no known entry shows is reported as found",
     ),
     Mutant(
+        name="parametric_forgets_high_degrees",
+        path="uncertis/numerics/tensor/parametric.py",
+        old=(
+            "            found.append(_slope(len(slices[m])) * math.sqrt(max(0.0, "
+            "square)))\n"
+        ),
+        new=(
+            "            found.append(1e-3 * _slope(len(slices[m])) * "
+            "math.sqrt(max(0.0, square)))\n"
+        ),
+        tests=("test_parametric_systems.SolutionTests",),
+        origin="negative control of ADR-0636",
+        meaning="the part of the residual outside of the polynomials is not counted",
+    ),
+    Mutant(
+        name="parametric_bound_of_the_middle",
+        path="uncertis/numerics/tensor/parametric.py",
+        old=(
+            "                rows[i][j] += middle * matrix[i][j] - half * above[a][b]\n"
+        ),
+        new="                rows[i][j] += middle * matrix[i][j]\n",
+        tests=("test_parametric_systems.SolutionTests",),
+        origin="negative control of ADR-0636",
+        meaning="the lower bound of the matrix holds for the middle of the ranges only",
+    ),
+    Mutant(
+        name="parametric_signs_of_eigenvalues",
+        path="uncertis/numerics/tensor/parametric.py",
+        old="        kernels.times_columns(vectors, [abs(v) for v in values]),\n",
+        new="        kernels.times_columns(vectors, values),\n",
+        tests=("test_parametric_systems.SolutionTests",),
+        origin="negative control of ADR-0636",
+        meaning="a matrix with negative eigenvalues is not replaced by one above it",
+    ),
+    Mutant(
+        name="parametric_mean_without_correction",
+        path="uncertis/numerics/tensor/parametric.py",
+        old="        mean = found.contracted(units) + correction\n",
+        new="        mean = found.contracted(units)\n",
+        tests=("test_parametric_systems.SolutionTests",),
+        origin="negative control of ADR-0636",
+        meaning="the mean value keeps an error of first order, but not its bound",
+    ),
+    Mutant(
+        name="parametric_error_in_the_other_direction",
+        path="uncertis/numerics/tensor/parametric.py",
+        old="            mean += size\n",
+        new="            mean -= size\n",
+        tests=("test_parametric_systems.SolutionTests",),
+        origin="negative control of ADR-0636",
+        meaning="the sign of the error of the energy is wrong",
+    ),
+    Mutant(
         name="tensor_total_index_is_closed",
         path="uncertis/numerics/tensor/functions.py",
         old="        return 1.0 - (self.closed_index(others) if others else 0.0)\n",

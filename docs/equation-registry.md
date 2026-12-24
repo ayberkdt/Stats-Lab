@@ -46153,3 +46153,30 @@ A form of the degree `k` has the components `w_I` for increasing lists `I`. `(v 
 - Meaning: all scalar products are kept. Around a closed curve the vector comes back turned; on the unit sphere by the area that is enclosed.
 - Code: `numerics.geometry.GeodesicFlow.transport`, `.transport_along`.
 - Source: [REF-LEE-2018]. Checked with circles of latitude.
+
+### EQ-TEN-PAR-001 — A linear system with uncertain parameters and its lower bound
+
+`(A_0 + sum_m p_m A_m) u = b_0 + sum_m p_m b_m` with `p_m = c_m + w_m y_m` and `-1 <= y_m <= 1`. With `A(c) = L L'` and `v = L' u` it becomes `(I + sum_m y_m B_m) v = g(y)`, `B_m = w_m L^(-1) A_m L^(-T)`. If `H_m - A_m` and `H_m + A_m` have no negative eigenvalues, then for all `y` the scaled matrix is at least `a = lambda_min(L^(-1) (A(c) - sum_m w_m H_m) L^(-T))`. For a matrix `A_m` without negative eigenvalues `H_m = A_m`, and `a` belongs to the corner with the smallest parameters; otherwise `H_m` has the absolute values of the eigenvalues.
+
+- Domain: symmetric matrices; `a > 0`, otherwise the call raises an error.
+- Meaning: one eigenvalue problem replaces `2^d` corners. `a` is proved with EQ-VER-LIN-002, with all rounding errors.
+- Code: `numerics.tensor.ParametricSystem`, `numerics.tensor.solve_parametric_system`.
+- Source: elementary; derivation in `docs/research/tensor-mathematics/derivations.md`, section 34. Checked against all corners of random systems.
+
+### EQ-TEN-PAR-002 — The solution for all parameters and its error
+
+`v(y) = sum_k V_k phi_(k_1)(y_1) ... phi_(k_d)(y_d)` with Legendre polynomials of mean square one and `y phi_(k-1) = b_k phi_k + b_(k-1) phi_(k-2)`, `b_k = k / (4 k^2 - 1)^(1/2)`. The coefficients solve `(I x I + sum_m B_m x J_m) V = G` with tridiagonal `J_m`, a train with ranks up to `d + 1`. The residual `r(y) = g(y) - (I + sum_m y_m B_m) v(y)` has the mean square `E |r|^2 = |G - A V|^2 + sum_m (b_(n_m) |B_m V_(k_m = n_m - 1)|)^2`, and `(E |v - v_h|^2)^(1/2) <= (E |r|^2)^(1/2) / a`.
+
+- Domain: independent uniform parameters; `n_m` polynomials for the parameter `m`, at least two.
+- Meaning: the first part is what the iteration has left, the other parts say which parameter needs a higher degree. No solution for single parameters is needed. `|v|^2 = u' A(c) u`.
+- Code: `numerics.tensor.solve_parametric_system`, `numerics.tensor.ParametricSolution`.
+- Source: [REF-GHANEM-SPANOS-1991] for the method, [REF-BABUSKA-TEMPONE-ZOURARIS-2004] for its analysis, [REF-KHOROMSKIJ-SCHWAB-2011] and [REF-KRESSNER-TOBLER-2011] for low ranks; the form of the bound in `docs/research/tensor-mathematics/derivations.md`, section 34. Checked against dense solutions at Gauss points.
+
+### EQ-TEN-PAR-003 — The mean value of a linear quantity of the solution
+
+`q = c' u = d' v` with `d = L^(-1) c`. Let `z_h` be an approximation of the solution with `d` as its right side and `s = d - (I + sum_m y_m B_m) z_h`. Then `E q = E d' v_h + E z_h' r + e` with `|e| <= (E |s|^2)^(1/2) (E |r|^2)^(1/2) / a`. For `c = b` and a right side without parameters `z_h = v_h`, and `0 <= e <= E |r|^2 / a`. The error of `q` in the mean square is at most `|d| (E |r|^2)^(1/2) / a`.
+
+- Domain: as for EQ-TEN-PAR-002.
+- Meaning: the bound of the mean value is a product of two small numbers. That of the standard deviation and of probabilities is not; they use the bound in the mean square.
+- Code: `numerics.tensor.ParametricSolution.quantity`, `numerics.tensor.SystemQuantity`.
+- Source: [REF-BECKER-RANNACHER-2001] for the use of a second equation; derivation in `docs/research/tensor-mathematics/derivations.md`, section 34.
