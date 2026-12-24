@@ -470,12 +470,22 @@ def _touching(middle: Sequence[float], level: float) -> list[list[float]]:
     n = len(middle) - 1
 
     def waves(y: float, count: int) -> list[float]:
-        """Return the values of Chebyshev polynomials."""
+        """Return the values of Chebyshev polynomials.
+
+        References:
+            [EQ-OPT-MOM-004].
+
+        """
         angle = math.acos(max(-1.0, min(1.0, y)))
         return [math.cos(k * angle) for k in range(count)]
 
     def slopes(y: float) -> list[float]:
-        """Return the derivatives of Chebyshev polynomials."""
+        """Return the derivatives of Chebyshev polynomials.
+
+        References:
+            [EQ-OPT-MOM-004].
+
+        """
         found, last, value = [0.0], 0.0, 1.0
         for k in range(1, n + 1):
             found.append(k * value)

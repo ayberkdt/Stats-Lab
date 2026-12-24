@@ -173,6 +173,12 @@ def _moved(core: _Core, states: States, from_left: bool) -> States:
     step = core.onward if from_left else core.backward
 
     def one(state: Block | None, part: Block | None) -> Block | None:
+        """Return one of the matrices one variable further.
+
+        References:
+            [EQ-TEN-ENC-004].
+
+        """
         return None if state is None or part is None else step(state, part)
 
     if len(states) == 1:
@@ -290,7 +296,12 @@ def better_shares(
     one = kernels.matrix([1.0], 1)
 
     def weighted(k: int) -> _Core:
-        """Return a core divided by the roots of the shares."""
+        """Return a core divided by the roots of the shares.
+
+        References:
+            [EQ-TEN-ENC-001].
+
+        """
         factors = [1.0 / math.sqrt(v) for v in found[k] for _ in range(ranks[k + 1])]
         block = kernels.times_columns(cores[k], factors)
         return _Core(kernels, block, ranks[k], ranks[k + 1])

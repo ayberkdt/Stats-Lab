@@ -386,7 +386,12 @@ class TensorField:
         n = self.chart.dimension
 
         def expansion(point: Point, order: int) -> list[Entry]:
-            """Return the components in the new coordinates."""
+            """Return the components in the new coordinates.
+
+            References:
+                [EQ-GEO-TENSOR-001], [EQ-GEO-FIELD-001].
+
+            """
             inner = back.expand(point, order + 1)
             place = self.chart.point([entries.number(v) for v in inner])
             shifts = [total((v, -a)) for v, a in zip(inner, place, strict=True)]
@@ -461,7 +466,12 @@ def pullback(change: CoordinateMap, field: TensorField) -> TensorField:
     n, m = change.source.dimension, change.target.dimension
 
     def expansion(point: Point, order: int) -> list[Entry]:
-        """Return the components on the source."""
+        """Return the components on the source.
+
+        References:
+            [EQ-GEO-FIELD-001].
+
+        """
         inner = change.expand(point, order + 1)
         place = change.target.point([entries.number(v) for v in inner])
         shifts = [total((v, -a)) for v, a in zip(inner, place, strict=True)]
@@ -499,7 +509,12 @@ def lie_derivative(vector: TensorField, field: TensorField) -> TensorField:
     n, rank = field.chart.dimension, field.rank
 
     def expansion(point: Point, order: int) -> list[Entry]:
-        """Return the components of the derivative."""
+        """Return the components of the derivative.
+
+        References:
+            [EQ-GEO-FIELD-002].
+
+        """
         flow = vector.expand(point, order + 1)
         rows = field.expand(point, order + 1)
         slopes = [[slope(v, k) for k in range(n)] for v in flow]

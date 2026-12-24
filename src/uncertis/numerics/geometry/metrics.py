@@ -203,7 +203,12 @@ class Metric:
         self.source = source
 
         def checked(point: Point, order: int) -> list[Entry]:
-            """Return the components after a check of their symmetry."""
+            """Return the components after a check of their symmetry.
+
+            References:
+                [EQ-GEO-METRIC-001]. No equation is evaluated.
+
+            """
             flat = field.expand(point, order)
             size = max(abs(float(entries.number(v))) for v in flat)
             for i in range(n):
@@ -462,7 +467,12 @@ class Metric:
         n = self.chart.dimension
 
         def expansion(point: Point, order: int) -> list[Entry]:
-            """Return the root of the determinant."""
+            """Return the root of the determinant.
+
+            References:
+                [EQ-GEO-METRIC-001].
+
+            """
             value = entries.determinant(_matrix(self.tensor.expand(point, order), n))
             positive = entries.number(value) > 0
             return [_root(value if positive else -value)]
@@ -574,7 +584,12 @@ class Metric:
         steps = [n ** (rank - 1 - k) for k in range(rank)]
 
         def expansion(point: Point, order: int) -> list[Entry]:
-            """Return the partial derivatives with one term per index."""
+            """Return the partial derivatives with one term per index.
+
+            References:
+                [EQ-GEO-METRIC-002].
+
+            """
             rows = field.expand(point, order + 1)
             symbols = self._symbols(point, order) if rank else []
             found = []
@@ -631,6 +646,12 @@ class Metric:
         symbols = self._symbols(point, order + 1)
 
         def symbol(k: int, i: int, j: int) -> Entry:
+            """Return a Christoffel symbol with the upper index ``k``.
+
+            References:
+                [EQ-GEO-METRIC-002]. No equation is evaluated.
+
+            """
             return symbols[(k * n + i) * n + j]
 
         found: list[Entry] = [0] * n**4
@@ -841,7 +862,12 @@ class Metric:
         places = increasing(n, k)
 
         def expansion(point: Point, order: int) -> list[Entry]:
-            """Return the raised components with the sign of the other indices."""
+            """Return the raised components with the sign of the other indices.
+
+            References:
+                [EQ-GEO-FORM-003].
+
+            """
             flat = form.expand(point, order)
             inverse = _matrix(self.inverse.expand(point, order), n)
             scale = density.expand(point, order)[0]
@@ -892,7 +918,12 @@ class Metric:
         plain = -1 if (n * (k + 1) + 1) % 2 else 1
 
         def expansion(point: Point, order: int) -> list[Entry]:
-            """Return the components with the sign of the determinant."""
+            """Return the components with the sign of the determinant.
+
+            References:
+                [EQ-GEO-FORM-003].
+
+            """
             flat = self.tensor.expand(point, 0)
             value = entries.number(entries.determinant(_matrix(flat, n)))
             sign = plain if value > 0 else -plain
@@ -919,7 +950,12 @@ def _recordable(
     slopes = path.jacobian(range(n))
 
     def source(x: Sequence[Any]) -> list[list[Any]]:
-        """Return the matrix at a point."""
+        """Return the matrix at a point.
+
+        References:
+            [EQ-GEO-METRIC-001].
+
+        """
         flat = slopes.evaluate(list(x))
         rows = inside(path.evaluate(list(x)))
         found: list[list[Any]] = [[0.0] * n for _ in range(n)]

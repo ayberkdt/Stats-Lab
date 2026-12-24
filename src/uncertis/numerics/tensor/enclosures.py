@@ -246,7 +246,12 @@ def _averages(
     kernels = plan.kernels
 
     def product(i: int, j: int) -> Interval:
-        """Return the mean value of a product of two of the trains."""
+        """Return the mean value of a product of two of the trains.
+
+        References:
+            [EQ-TEN-ENC-006].
+
+        """
         a, b = framed[i], framed[j]
         grams = [
             (
@@ -262,7 +267,12 @@ def _averages(
     lengths = [math.sqrt(max(0.0, product(k, k).hi)) * SAFE for k in range(len(framed))]
 
     def exact(i: int, j: int) -> Interval:
-        """Return the mean value of a product of two of the exact polynomials."""
+        """Return the mean value of a product of two of the exact polynomials.
+
+        References:
+            [EQ-TEN-ENC-007].
+
+        """
         slack = errors[i] * (lengths[j] + errors[j]) + errors[j] * lengths[i]
         return product(i, j) + _make(-slack * SAFE, slack * SAFE)
 

@@ -126,7 +126,12 @@ class DifferentialForm:
         places = increasing(chart.dimension, degree)
 
         def expansion(point: Point, order: int) -> list[Entry]:
-            """Return the components of the given function."""
+            """Return the components of the given function.
+
+            References:
+                [EQ-GEO-FORM-001]. No equation is evaluated.
+
+            """
             found = function(variables(point, order))
             if isinstance(found, Mapping):
                 unknown = set(found) - set(places)
@@ -184,7 +189,12 @@ class DifferentialForm:
         share = Fraction(1, math.factorial(k))
 
         def expansion(point: Point, order: int) -> list[Entry]:
-            """Return means over the permutations of the indices."""
+            """Return means over the permutations of the indices.
+
+            References:
+                [EQ-GEO-FORM-001].
+
+            """
             flat = field.expand(point, order)
             return [
                 times(
@@ -251,7 +261,12 @@ class DifferentialForm:
         lookup = {index: i for i, index in enumerate(increasing(n, k))}
 
         def expansion(point: Point, order: int) -> list[Entry]:
-            """Return every component with its sign."""
+            """Return every component with its sign.
+
+            References:
+                [EQ-GEO-FORM-001].
+
+            """
             flat = self.expand(point, order)
             return [
                 times(sign, flat[lookup[tuple(sorted(index))]]) if sign else 0
@@ -376,7 +391,12 @@ class DifferentialForm:
                     table.setdefault(tuple(sorted(a + b)), []).append((sign, i, j))
 
         def expansion(point: Point, order: int) -> list[Entry]:
-            """Return the sums over all divisions of the indices."""
+            """Return the sums over all divisions of the indices.
+
+            References:
+                [EQ-GEO-FORM-001].
+
+            """
             left, right = self.expand(point, order), other.expand(point, order)
             return [
                 total(
@@ -412,7 +432,12 @@ class DifferentialForm:
         lookup = {index: i for i, index in enumerate(increasing(n, k))}
 
         def expansion(point: Point, order: int) -> list[Entry]:
-            """Return the sums over the first index."""
+            """Return the sums over the first index.
+
+            References:
+                [EQ-GEO-FORM-001].
+
+            """
             flat, flow = self.expand(point, order), vector.expand(point, order)
             return [
                 total(
@@ -446,7 +471,12 @@ class DifferentialForm:
         lookup = {index: i for i, index in enumerate(increasing(n, k))}
 
         def expansion(point: Point, order: int) -> list[Entry]:
-            """Return sums of partial derivatives with alternating signs."""
+            """Return sums of partial derivatives with alternating signs.
+
+            References:
+                [EQ-GEO-FORM-002].
+
+            """
             flat = self.expand(point, order + 1)
             return [
                 total(
@@ -482,7 +512,12 @@ class DifferentialForm:
         outside = increasing(m, k)
 
         def expansion(point: Point, order: int) -> list[Entry]:
-            """Return the components on the source."""
+            """Return the components on the source.
+
+            References:
+                [EQ-GEO-FORM-002].
+
+            """
             inner = change.expand(point, order + 1)
             place = self.chart.point([entries.number(v) for v in inner])
             shifts = [total((v, -a)) for v, a in zip(inner, place, strict=True)]

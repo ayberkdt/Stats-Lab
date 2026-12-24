@@ -1297,6 +1297,12 @@ def joint_part(checked: Checked, form: Form) -> float:
         def lifted(
             state: Block, part: Block, after: int = after, before: int = before
         ) -> Block:
+            """Return the next matrix, raised by a bound of its rounding errors.
+
+            References:
+                [EQ-TEN-ENC-004].
+
+            """
             count = kernels.size(part)[1] // after
             tall = kernels.folded(part, before * count)
             found = kernels.product(

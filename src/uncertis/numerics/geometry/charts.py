@@ -270,6 +270,12 @@ class CoordinateMap:
             first, second = self.inverse, other.inverse
 
             def inverse(y: Sequence[Any]) -> Any:
+                """Return the coordinates in the source of the first map.
+
+                References:
+                    [EQ-GEO-TENSOR-001]. No equation is evaluated.
+
+                """
                 return first(second(y))
 
         return CoordinateMap(
@@ -372,12 +378,22 @@ def spherical_map() -> CoordinateMap:
     )
 
     def forward(x: Sequence[Any]) -> tuple[Any, ...]:
-        """Return the Cartesian coordinates."""
+        """Return the Cartesian coordinates.
+
+        References:
+            [EQ-GEO-TENSOR-001]. The definition of the coordinates.
+
+        """
         s = x[0] * admath.sin(x[1])
         return s * admath.cos(x[2]), s * admath.sin(x[2]), x[0] * admath.cos(x[1])
 
     def back(y: Sequence[Any]) -> tuple[Any, ...]:
-        """Return the spherical coordinates."""
+        """Return the spherical coordinates.
+
+        References:
+            [EQ-GEO-TENSOR-001]. The inverse of ``forward``.
+
+        """
         s = admath.hypot(y[0], y[1])
         return admath.hypot(s, y[2]), admath.atan2(s, y[2]), admath.atan2(y[1], y[0])
 

@@ -262,7 +262,12 @@ class _Recorded:
         self.pairs = [(i, j) for i in range(n) for j in range(i, n)]
 
         def components(x: Sequence[Any]) -> list[Any]:
-            """Return the upper triangle of the matrix."""
+            """Return the upper triangle of the matrix.
+
+            References:
+                [EQ-GEO-METRIC-002]. No equation is evaluated.
+
+            """
             rows = source(x)
             return [rows[i][j] for i, j in self.pairs]
 
@@ -283,6 +288,12 @@ class _Recorded:
         every = range(n)
 
         def at(i: int, j: int) -> int:
+            """Return the place of an entry of the symmetric matrix.
+
+            References:
+                [EQ-GEO-METRIC-002]. No equation is evaluated.
+
+            """
             return place[min(i, j), max(i, j)]
 
         matrix = [[flat[at(i, j)] for j in every] for i in every]
@@ -373,7 +384,12 @@ class GeodesicFlow:
             n, recorded = self._recorded.n, self._recorded
 
             def rhs(_: Any, z: Sequence[Any]) -> list[Any]:
-                """Return velocities, accelerations and the change of the vector."""
+                """Return velocities, accelerations and the change of the vector.
+
+                References:
+                    [EQ-GEO-GEODESIC-001], [EQ-GEO-GEODESIC-003].
+
+                """
                 x, v = z[:n], z[n : 2 * n]
                 found = [*v, *recorded.carried(x, v, v, definite)]
                 if kind == "transport":
@@ -614,7 +630,12 @@ class GeodesicFlow:
         whole = [b - a for a, b in zip(x, goal, strict=True)]
 
         def size(d: list[float]) -> float:
-            """Return the root of the sum of the absolute terms."""
+            """Return the root of the sum of the absolute terms.
+
+            References:
+                [EQ-GEO-GEODESIC-002].
+
+            """
             return math.sqrt(
                 math.fsum(
                     abs(g * a * b)

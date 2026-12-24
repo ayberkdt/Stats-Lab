@@ -1625,6 +1625,62 @@
         "relation": "registry_reference"
       }
     ],
+    "EQ-CERT-TEN-002": [
+      {
+        "certain": true,
+        "equation": "EQ-CERT-TEN-001",
+        "register": [
+          "Domain"
+        ],
+        "relation": "registry_reference"
+      },
+      {
+        "certain": true,
+        "code": [
+          {
+            "symbol": "uq.propagation.tensor_certified.CertifiedResponse.probability_above",
+            "via": "uq.propagation.tensor_certified._scattered"
+          }
+        ],
+        "code_witnesses": 1,
+        "equation": "EQ-CERT-TEN-003",
+        "relation": "uses_result"
+      },
+      {
+        "certain": true,
+        "equation": "EQ-OPT-MOM-004",
+        "register": [
+          "formula"
+        ],
+        "relation": "registry_reference"
+      },
+      {
+        "certain": true,
+        "equation": "EQ-TEN-ENC-007",
+        "register": [
+          "formula"
+        ],
+        "relation": "registry_reference"
+      }
+    ],
+    "EQ-CERT-TEN-003": [
+      {
+        "certain": false,
+        "equation": "EQ-PDE-SEP-003",
+        "register": [
+          "Meaning"
+        ],
+        "relation": "registry_mention"
+      },
+      {
+        "certain": false,
+        "equation": "EQ-TEN-ENC-007",
+        "register": [
+          "Meaning"
+        ],
+        "relation": "registry_mention"
+      }
+    ],
     "EQ-CONF-002": [
       {
         "certain": true,
@@ -2173,6 +2229,16 @@
         "code_witnesses": 1,
         "equation": "EQ-CTL-STO-002",
         "relation": "uses_result"
+      }
+    ],
+    "EQ-CTL-TEN-002": [
+      {
+        "certain": true,
+        "equation": "EQ-CTL-TEN-001",
+        "register": [
+          "Domain"
+        ],
+        "relation": "registry_reference"
       }
     ],
     "EQ-DA-4DVAR-001": [
@@ -5137,6 +5203,38 @@
           "formula"
         ],
         "relation": "uses_result"
+      }
+    ],
+    "EQ-GEO-FIELD-001": [
+      {
+        "certain": true,
+        "equation": "EQ-DA-SERIES-001",
+        "register": [
+          "Source"
+        ],
+        "relation": "registry_reference"
+      },
+      {
+        "certain": true,
+        "code": [
+          {
+            "symbol": "numerics.geometry.fields.pullback.<locals>.expansion",
+            "via": "numerics.geometry.tensors.multiplied"
+          }
+        ],
+        "code_witnesses": 1,
+        "equation": "EQ-GEO-TENSOR-001",
+        "relation": "uses_result"
+      }
+    ],
+    "EQ-GEO-GEODESIC-001": [
+      {
+        "certain": true,
+        "equation": "EQ-ODE-TAYLOR-001",
+        "register": [
+          "formula"
+        ],
+        "relation": "registry_reference"
       }
     ],
     "EQ-GEO-NF-001": [
@@ -8749,6 +8847,16 @@
         "equation": "EQ-INV-TEKI-001",
         "register": [
           "formula"
+        ],
+        "relation": "registry_reference"
+      }
+    ],
+    "EQ-INV-TEN-002": [
+      {
+        "certain": true,
+        "equation": "EQ-INF-PSIS-001",
+        "register": [
+          "Source"
         ],
         "relation": "registry_reference"
       }
@@ -24991,6 +25099,31 @@
         "relation": "registry_reference"
       }
     ],
+    "EQ-OPT-MOM-004": [
+      {
+        "certain": true,
+        "equation": "EQ-OPT-MOM-003",
+        "register": [
+          "Source"
+        ],
+        "relation": "registry_reference"
+      },
+      {
+        "certain": true,
+        "code": [
+          {
+            "symbol": "numerics.optimize.polynomial.probability_bounds._proved",
+            "via": "numerics.verified.chebyshev.smallest_value"
+          }
+        ],
+        "code_witnesses": 1,
+        "equation": "EQ-VER-CHEB-002",
+        "register": [
+          "formula"
+        ],
+        "relation": "uses_result"
+      }
+    ],
     "EQ-OPT-NLP-001": [
       {
         "certain": true,
@@ -25483,6 +25616,30 @@
         "equation": "EQ-OT-UB-002",
         "register": [
           "formula"
+        ],
+        "relation": "registry_reference"
+      }
+    ],
+    "EQ-PDE-SEP-001": [
+      {
+        "certain": true,
+        "code": [
+          {
+            "symbol": "numerics.pde.separable._tabulated",
+            "via": "numerics.tensor.functions.fit_function_train"
+          }
+        ],
+        "code_witnesses": 1,
+        "equation": "EQ-TEN-FUN-001",
+        "relation": "uses_result"
+      }
+    ],
+    "EQ-PDE-SEP-003": [
+      {
+        "certain": true,
+        "equation": "EQ-PDE-SEP-002",
+        "register": [
+          "Domain"
         ],
         "relation": "registry_reference"
       }
@@ -28019,6 +28176,44 @@
         "relation": "registry_reference"
       }
     ],
+    "EQ-SDE-TEN-001": [
+      {
+        "certain": true,
+        "equation": "EQ-SDE-GRID-001",
+        "register": [
+          "formula"
+        ],
+        "relation": "registry_reference"
+      }
+    ],
+    "EQ-SDE-TEN-002": [
+      {
+        "certain": true,
+        "equation": "EQ-SDE-TEN-001",
+        "register": [
+          "Domain"
+        ],
+        "relation": "registry_reference"
+      },
+      {
+        "certain": true,
+        "equation": "EQ-TEN-DYN-001",
+        "register": [
+          "formula"
+        ],
+        "relation": "registry_reference"
+      }
+    ],
+    "EQ-SDE-TEN-003": [
+      {
+        "certain": true,
+        "equation": "EQ-SDE-GRID-003",
+        "register": [
+          "Source"
+        ],
+        "relation": "registry_reference"
+      }
+    ],
     "EQ-SENS-ACTIVE-002": [
       {
         "certain": true,
@@ -30469,6 +30664,338 @@
         "relation": "registry_mention"
       }
     ],
+    "EQ-TEN-ALS-001": [
+      {
+        "certain": true,
+        "code": [
+          {
+            "symbol": "numerics.tensor._acting.extended_side",
+            "via": "numerics.tensor._sweeps.balanced"
+          },
+          {
+            "symbol": "numerics.tensor.systems._completely",
+            "via": "numerics.tensor._sweeps.balanced"
+          }
+        ],
+        "code_witnesses": 2,
+        "equation": "EQ-TEN-TT-002",
+        "register": [
+          "Domain"
+        ],
+        "relation": "uses_result"
+      }
+    ],
+    "EQ-TEN-ALS-002": [
+      {
+        "certain": true,
+        "code": [
+          {
+            "symbol": "numerics.tensor.systems.solve_tensor_system",
+            "via": "numerics.tensor.systems._Alternating.__init__"
+          }
+        ],
+        "code_witnesses": 1,
+        "equation": "EQ-TEN-ALS-001",
+        "relation": "uses_result"
+      },
+      {
+        "certain": true,
+        "code": [
+          {
+            "symbol": "numerics.tensor.systems.solve_tensor_system",
+            "via": "numerics.tensor.systems._iterate"
+          }
+        ],
+        "code_witnesses": 1,
+        "equation": "EQ-TEN-ALS-003",
+        "relation": "uses_result"
+      }
+    ],
+    "EQ-TEN-ALS-003": [
+      {
+        "certain": true,
+        "code": [
+          {
+            "symbol": "numerics.tensor.systems._Alternating._improve",
+            "via": "numerics.tensor.systems._Alternating._extend"
+          }
+        ],
+        "code_witnesses": 1,
+        "equation": "EQ-TEN-ALS-001",
+        "register": [
+          "Domain"
+        ],
+        "relation": "uses_result"
+      }
+    ],
+    "EQ-TEN-CERT-002": [
+      {
+        "certain": true,
+        "equation": "EQ-VER-LIN-002",
+        "register": [
+          "formula"
+        ],
+        "relation": "registry_reference"
+      }
+    ],
+    "EQ-TEN-CP-002": [
+      {
+        "certain": true,
+        "equation": "EQ-TEN-CP-001",
+        "register": [
+          "formula"
+        ],
+        "relation": "registry_reference"
+      }
+    ],
+    "EQ-TEN-DIFF-003": [
+      {
+        "certain": true,
+        "code": [
+          {
+            "symbol": "numerics.tensor.derivatives.solution_jacobian",
+            "via": "numerics.tensor.systems.solve_tensor_system"
+          }
+        ],
+        "code_witnesses": 1,
+        "equation": "EQ-TEN-ALS-001",
+        "relation": "uses_result"
+      },
+      {
+        "certain": true,
+        "code": [
+          {
+            "symbol": "numerics.tensor.derivatives.solution_jacobian",
+            "via": "numerics.tensor.systems.solve_tensor_system"
+          }
+        ],
+        "code_witnesses": 1,
+        "equation": "EQ-TEN-ALS-002",
+        "relation": "uses_result"
+      },
+      {
+        "certain": true,
+        "code": [
+          {
+            "symbol": "numerics.tensor.derivatives.solution_jacobian",
+            "via": "numerics.tensor.systems.solve_tensor_system"
+          }
+        ],
+        "code_witnesses": 1,
+        "equation": "EQ-TEN-ALS-003",
+        "relation": "uses_result"
+      }
+    ],
+    "EQ-TEN-DIFF-004": [
+      {
+        "certain": false,
+        "equation": "EQ-TEN-MAN-003",
+        "register": [
+          "Meaning"
+        ],
+        "relation": "registry_mention"
+      }
+    ],
+    "EQ-TEN-DYN-002": [
+      {
+        "certain": true,
+        "code": [
+          {
+            "symbol": "numerics.tensor.dynamics.evolve_train",
+            "via": "numerics.tensor.dynamics.conserving_truncation"
+          }
+        ],
+        "code_witnesses": 1,
+        "equation": "EQ-TEN-DYN-004",
+        "relation": "uses_result"
+      }
+    ],
+    "EQ-TEN-DYN-003": [
+      {
+        "certain": true,
+        "equation": "EQ-TEN-MAN-001",
+        "register": [
+          "formula"
+        ],
+        "relation": "registry_reference"
+      }
+    ],
+    "EQ-TEN-ENC-002": [
+      {
+        "certain": true,
+        "equation": "EQ-TEN-ENC-001",
+        "register": [
+          "formula"
+        ],
+        "relation": "registry_reference"
+      }
+    ],
+    "EQ-TEN-ENC-003": [
+      {
+        "certain": true,
+        "equation": "EQ-VER-CHEB-001",
+        "register": [
+          "formula"
+        ],
+        "relation": "registry_reference"
+      }
+    ],
+    "EQ-TEN-ENC-004": [
+      {
+        "certain": true,
+        "equation": "EQ-TEN-ENC-001",
+        "register": [
+          "formula"
+        ],
+        "relation": "registry_reference"
+      }
+    ],
+    "EQ-TEN-ENC-005": [
+      {
+        "certain": true,
+        "equation": "EQ-TEN-CROSS-001",
+        "register": [
+          "Source"
+        ],
+        "relation": "registry_reference"
+      }
+    ],
+    "EQ-TEN-ENC-006": [
+      {
+        "certain": true,
+        "equation": "EQ-VER-CHEB-001",
+        "register": [
+          "formula"
+        ],
+        "relation": "registry_reference"
+      }
+    ],
+    "EQ-TEN-ENC-007": [
+      {
+        "certain": true,
+        "code": [
+          {
+            "symbol": "numerics.tensor.enclosures._averages",
+            "via": "numerics.tensor.enclosures._averages.<locals>.product"
+          }
+        ],
+        "code_witnesses": 1,
+        "equation": "EQ-TEN-ENC-006",
+        "relation": "uses_result"
+      }
+    ],
+    "EQ-TEN-EXP-002": [
+      {
+        "certain": false,
+        "equation": "EQ-TEN-EXP-001",
+        "register": [
+          "Meaning"
+        ],
+        "relation": "registry_mention"
+      }
+    ],
+    "EQ-TEN-PAR-001": [
+      {
+        "certain": false,
+        "equation": "EQ-VER-LIN-002",
+        "register": [
+          "Meaning"
+        ],
+        "relation": "registry_mention"
+      }
+    ],
+    "EQ-TEN-PAR-003": [
+      {
+        "certain": true,
+        "equation": "EQ-TEN-PAR-002",
+        "register": [
+          "Domain"
+        ],
+        "relation": "registry_reference"
+      }
+    ],
+    "EQ-TEN-PDF-001": [
+      {
+        "certain": true,
+        "equation": "EQ-QUAD-GAUSS-001",
+        "register": [
+          "Source"
+        ],
+        "relation": "registry_reference"
+      }
+    ],
+    "EQ-TEN-PDF-003": [
+      {
+        "certain": true,
+        "equation": "EQ-TEN-PDF-001",
+        "register": [
+          "formula"
+        ],
+        "relation": "registry_reference"
+      }
+    ],
+    "EQ-TEN-PDF-006": [
+      {
+        "certain": true,
+        "equation": "EQ-TEN-PDF-003",
+        "register": [
+          "Domain"
+        ],
+        "relation": "registry_reference"
+      }
+    ],
+    "EQ-TEN-QTT-001": [
+      {
+        "certain": true,
+        "code": [
+          {
+            "symbol": "numerics.tensor.quantics.interpolate_on_grid",
+            "via": "numerics.tensor.cross.interpolate_tensor"
+          }
+        ],
+        "code_witnesses": 1,
+        "equation": "EQ-TEN-CROSS-001",
+        "relation": "uses_result"
+      }
+    ],
+    "EQ-TEN-QTT-003": [
+      {
+        "certain": true,
+        "code": [
+          {
+            "symbol": "numerics.tensor.quantics.split_indices",
+            "via": "numerics.tensor._sweeps.Working.of"
+          }
+        ],
+        "code_witnesses": 1,
+        "equation": "EQ-TEN-TT-002",
+        "relation": "uses_result"
+      }
+    ],
+    "EQ-TEN-RND-001": [
+      {
+        "certain": true,
+        "equation": "EQ-TEN-TT-002",
+        "register": [
+          "formula"
+        ],
+        "relation": "registry_reference"
+      }
+    ],
+    "EQ-TEN-TT-003": [
+      {
+        "certain": true,
+        "code": [
+          {
+            "symbol": "numerics.tensor.train.TensorTrain.permuted",
+            "via": "numerics.tensor._sweeps.Working.orthogonal_rows"
+          }
+        ],
+        "code_witnesses": 1,
+        "equation": "EQ-TEN-TT-002",
+        "relation": "uses_result"
+      }
+    ],
     "EQ-TS-ARCHLM-001": [
       {
         "certain": true,
@@ -31300,6 +31827,16 @@
           "Meaning"
         ],
         "relation": "registry_mention"
+      }
+    ],
+    "EQ-VER-CHEB-002": [
+      {
+        "certain": true,
+        "equation": "EQ-VER-CHEB-001",
+        "register": [
+          "Source"
+        ],
+        "relation": "registry_reference"
       }
     ],
     "EQ-VER-INT-001": [

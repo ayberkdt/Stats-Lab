@@ -864,6 +864,7 @@ The monomials `dx^alpha = prod_i dx_i^alpha_i` of a series in `d` variables trun
 - Used by:
   - [EQ-DA-MAP-001](numerics.md#eq-da-map-001--taylor-map-of-a-program) Taylor map of a program (register formula)
   - [EQ-DA-STT-001](numerics.md#eq-da-stt-001--state-transition-matrix-and-tensors-from-the-coefficients) State transition matrix and tensors from the coefficients (register Source)
+  - [EQ-GEO-FIELD-001](numerics.geometry.md#eq-geo-field-001--fields-as-local-power-series) Fields as local power series (register Source)
 - Registry: [EQ-DA-SERIES-001](../equation-registry.md#eq-da-series-001--taylor-coefficients-and-raw-partial-derivatives)
 
 ### EQ-DA-QUOTIENT-001 — Quotient of two series by forward substitution in the degree
@@ -1820,6 +1821,7 @@ is `(t_n, y_n)` for `n = 0..N`.
   - [EQ-VER-ODE-002](numerics.verified.md#eq-ver-ode-002--step-of-a-set-in-a-moving-frame) Step of a set in a moving frame (register Domain)
 - Used by:
   - [EQ-CTL-PMP-003](dynamics.control.md#eq-ctl-pmp-003--multiple-shooting) Multiple shooting (register Source)
+  - [EQ-GEO-GEODESIC-001](numerics.geometry.md#eq-geo-geodesic-001--geodesics) Geodesics (register formula)
 - Registry: [EQ-ODE-TAYLOR-001](../equation-registry.md#eq-ode-taylor-001--taylor-method-with-a-step-from-the-last-two-coefficients)
 
 ### EQ-ODE-TAYLOR-002 — Crossings of a section from the Bernstein form
@@ -1903,6 +1905,8 @@ abs_tol)`.
 - Code: `numerics.uniform_gauss_rule`, `numerics.normal_gauss_rule`.
 - Source: the classical theory of orthogonal polynomials; [REF-GOLUB-VANLOAN-2013] for the connection with eigenvalues. Checked by the moments of both laws.
   - [REF-GOLUB-VANLOAN-2013](../references.md#ref-golub-vanloan-2013): Gene H. Golub and Charles F. Van Loan. *Matrix Computations*. 4th edition. Johns Hopkins University Press, 2013.
+- Used by:
+  - [EQ-TEN-PDF-001](numerics.tensor.md#eq-ten-pdf-001--polynomials-on-the-parts-of-an-interval) Polynomials on the parts of an interval (register Source)
 - Registry: [EQ-QUAD-GAUSS-001](../equation-registry.md#eq-quad-gauss-001--gauss-rules-for-mean-values)
 
 ## `uncertis.numerics.quadrature.gauss_kronrod`

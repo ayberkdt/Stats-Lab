@@ -1796,7 +1796,10 @@ Then `sigma_j = ||a_j||` and `u_j = a_j / sigma_j`. A wide matrix uses
   convergence `A V` has orthogonal columns, so their norms are the singular
   values. An exactly zero column gives `sigma_j = 0`, whose `u_j` completes
   an orthonormal set (Gram-Schmidt on coordinate vectors). Signs are fixed
-  only up to a joint flip of `u_j` and `v_j`.
+  only up to a joint flip of `u_j` and `v_j`. Columns that are only rounding
+  errors can become shorter for many sweeps. From sweep 24 on the rounding
+  error of every column is followed, and a column that is not longer than its
+  error is set to zero.
 - Code: `numerics.linalg.singular_value_decomposition`,
   `numerics.linalg.SingularValueDecomposition.reconstruct`,
   `numerics.linalg.SingularValueDecomposition.condition_number`.
