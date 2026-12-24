@@ -5,6 +5,8 @@
 - ``uncertainty-on-groups``: positions of a vehicle after 100 uncertain steps, with the
   ellipse of their covariance and the region of the normal law on the poses; the
   heading of a vehicle that maps landmarks, as claimed by two filters and as it is.
+- ``nonlinear-control-structure``: states that random inputs reach, for a system in
+  which one bracket pushes in one direction and for one in which it does not.
 
 References:
     [REF-UNCERTIS-REPORTING], [REF-MATPLOTLIB].
@@ -393,6 +395,62 @@ def _invented_heading() -> tuple[Any, dict[str, str]]:
     return axes.figure, facts
 
 
+# -- Structure of control systems ---------------------------------------------------
+
+
+def _one_sided() -> tuple[Any, dict[str, str]]:
+    """Draw states that random inputs reach in one second for two systems.
+
+    References:
+        [EQ-CTRL-LIE-002].
+
+    """
+    rng = random.Random(3)
+    count, pieces = 500, 6
+    found: dict[int, list[tuple[float, float]]] = {2: [], 3: []}
+    for power, ends in found.items():
+        for _ in range(count):
+            x = y = 0.0
+            for _ in range(pieces):
+                u = rng.uniform(-1.0, 1.0)
+                h = 1.0 / pieces
+                # The exact integral of (x + u t)^power.
+                if abs(u) > 1e-9:
+                    end = x + u * h
+                    y += (end ** (power + 1) - x ** (power + 1)) / (u * (power + 1))
+                else:
+                    y += x**power * h
+                x += u * h
+            ends.append((x, y))
+    below = min(y for _, y in found[2])
+    facts = {"share": f"{100.0 * sum(y < 0.0 for _, y in found[3]) / count:.0f}"}
+    if below < -1e-15:
+        raise AssertionError("a square pushed downwards")
+    axes = theme.new_axes(figsize=SIZE)
+    first, second = theme.role_colour("model"), theme.role_colour("observed")
+    axes.set_xlim(-0.8, 0.8)
+    axes.set_ylim(-0.09, 0.2)
+    theme.points(axes, *zip(*found[2], strict=True), color=first, size=16.0, alpha=0.7)
+    theme.points(axes, *zip(*found[3], strict=True), color=second, size=16.0, alpha=0.7)
+    theme.direct_labels(
+        axes,
+        [
+            (-0.25, 0.105, "y' = x²", first),
+            (0.32, -0.045, "y' = x³", second),
+        ],
+    )
+    axes.xaxis.set_major_locator(ticker.FixedLocator([-0.5, 0.0, 0.5]))
+    axes.yaxis.set_major_locator(ticker.FixedLocator([-0.05, 0.0, 0.05, 0.1, 0.15]))
+    theme.axis_labels(axes, "x after one second", "y after one second")
+    theme.title_block(
+        axes,
+        "A square pushes upwards for every input, a cube pushes both ways",
+        f"x' = u with |u| ≤ 1, start at the origin · {count} random inputs for each "
+        "system",
+    )
+    return axes.figure, facts
+
+
 FIGURES: list[GuideFigure] = [
     GuideFigure(
         name="rates-between-attitudes",
@@ -423,5 +481,14 @@ FIGURES: list[GuideFigure] = [
             "real error stays near the constant one"
         ),
         draw=_invented_heading,
+    ),
+    GuideFigure(
+        name="one-sided-brackets",
+        guide="nonlinear-control-structure",
+        alt=(
+            "States after one second for 500 random inputs of two systems: with a "
+            "square all of them are above the start, with a cube they lie on both sides"
+        ),
+        draw=_one_sided,
     ),
 ]

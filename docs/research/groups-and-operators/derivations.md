@@ -263,3 +263,29 @@ The error of a link is `r = log(m^(-1) X_i^(-1) X_j)`. With `X_j exp(b)` it beco
 `-J_r(r)^(-1) Ad(X_j^(-1) X_i)`. The normal equations have a block for every link, and the inverse of their
 matrix is the covariance of all errors in the body frames. For `Y = X_i^(-1) X_j` the error is
 `b - Ad(Y^(-1)) a`, which gives the covariance of a relative pose from the joint covariance of `a` and `b`.
+
+## 12. Structure of control systems (EQ-CTRL-LIE-001 to EQ-CTRL-LIE-005)
+
+**Order of the power series.** `[a, b]` at a point needs the first derivatives of `a` and `b`. A bracket of
+`k` fields needs derivatives up to the order `k - 1`. If all fields are expanded up to this order, each
+bracket lowers the order that is right by one, and the value at the point is right at the end.
+
+**Finite check of the condition of Sussmann.** There are infinitely many bad brackets. Let `W` be the
+smallest weight for which the brackets of weight at most `W` span all directions. A bad bracket that is
+heavier than `W` is always a combination of lighter ones. So only bad brackets of weight at most `W` have
+to be checked. With the weight `a` of a drift, `0 < a <= 1`, a bracket of `k` fields weighs at least `a k`.
+All brackets of weight at most `a D` have at most `D` fields, so a search up to the depth `D` is complete
+if `W <= a D`; otherwise the program does not decide with this `a`. Brackets with the same numbers of
+drifts and of each input have the same weight and are all bad or all good. So it is enough to check a
+basis, because the sum over exchanges is linear.
+
+**Weight zero.** If the brackets with one input, `ad_f^k g_i`, span all directions, every bad bracket is
+heavier for `a = 0`: it contains at least two inputs or none. A bracket of drifts alone vanishes. At an
+equilibrium `ad_f^k g_i = (-A)^k g_i` with the matrix `A` of the linear part, so this is the condition of
+Kalman, and the theorem of Cayley and Hamilton limits `k` to `n - 1`.
+
+**Identities between fields.** Let `X_1, ..., X_r` be independent at the point. There are `r` rows in which
+their matrix is invertible at the point, so also as a matrix of power series. If a field `Y` is a
+combination with functions as factors, these rows determine the factors, and the other rows must agree.
+A difference in any coefficient is a proof that `Y` is not such a combination. Agreement up to an order
+is agreement up to this order, no more.

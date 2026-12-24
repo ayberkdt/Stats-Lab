@@ -15539,6 +15539,95 @@ DEFAULT_MUTANTS: tuple[Mutant, ...] = (
         meaning="wrong links pull the poses with full weight",
     ),
     Mutant(
+        name="control_bracket_with_the_wrong_sign",
+        path="uncertis/dynamics/control/structure.py",
+        old=(
+            "            self._along(a, q) - self._along(b, p) for p, q in zip(a, b, "
+            "strict=True)\n"
+        ),
+        new=(
+            "            self._along(a, q) + self._along(b, p) for p, q in zip(a, b, "
+            "strict=True)\n"
+        ),
+        tests=("test_control_structure.SpanTests",),
+        origin="negative control of ADR-0642",
+        meaning="the sum of two derivatives is taken for a bracket",
+    ),
+    Mutant(
+        name="control_bad_brackets_without_exchanges",
+        path="uncertis/dynamics/control/structure.py",
+        old="            for order in permutations(range(1, inputs + 1)):\n",
+        new="            for order in [tuple(range(1, inputs + 1))]:\n",
+        tests=("test_control_structure.ShortTimeTests.test_exchanges_of_inputs",),
+        origin="negative control of ADR-0642",
+        meaning="brackets that cancel after an exchange of inputs count as obstacles",
+    ),
+    Mutant(
+        name="control_bad_brackets_with_the_wrong_parity",
+        path="uncertis/dynamics/control/structure.py",
+        old="            if counts[0] % 2 == 0 or any(c % 2 for c in counts[1:]):\n",
+        new="            if counts[0] % 2 or any(c % 2 for c in counts[1:]):\n",
+        tests=("test_control_structure.ShortTimeTests",),
+        origin="negative control of ADR-0642",
+        meaning="one-sided brackets pass as harmless",
+    ),
+    Mutant(
+        name="control_observability_without_inputs",
+        path="uncertis/dynamics/control/structure.py",
+        old=(
+            "            for k in fields.letters\n        ]\n    return "
+            "Observability(\n"
+        ),
+        new=(
+            "            for k in fields.letters[:1]\n        ]\n    return "
+            "Observability(\n"
+        ),
+        tests=("test_control_structure.ObservabilityTests",),
+        origin="negative control of ADR-0642",
+        meaning="only one field is used for the derivatives of the outputs",
+    ),
+    Mutant(
+        name="control_degree_defined_by_a_zero",
+        path="uncertis/dynamics/control/structure.py",
+        old="            if any(fields.has_terms(v, n + 1 - r) for v in factors):\n",
+        new=(
+            "            if False and any(fields.has_terms(v, n + 1 - r) for v in "
+            "factors):\n"
+        ),
+        tests=("test_control_structure.LinearizationTests.test_relative_degrees",),
+        origin="negative control of ADR-0642",
+        meaning="a factor that vanishes at one point only counts as absent",
+    ),
+    Mutant(
+        name="control_feedback_forgets_the_drift",
+        path="uncertis/dynamics/control/structure.py",
+        old=(
+            "        rows = [[*row, v - b] for row, v, b in zip(matrix, wanted, rest, "
+            "strict=True)]\n"
+        ),
+        new=(
+            "        rows = [[*row, v - 0.0 * b] for row, v, b in zip(matrix, wanted, "
+            "rest, strict=True)]\n"
+        ),
+        tests=(
+            "test_control_structure.LinearizationTests.test_feedback_makes_the_output_linear",
+        ),
+        origin="negative control of ADR-0642",
+        meaning="the feedback does not cancel the drift",
+    ),
+    Mutant(
+        name="exact_series_rounds_a_root",
+        path="uncertis/numerics/differential_algebra/series.py",
+        old=(
+            "    if upper**2 != value.numerator or lower**2 != value.denominator:\n    "
+            "    return None\n"
+        ),
+        new="",
+        tests=("test_differential_algebra.TestDomainsAndKinks",),
+        origin="negative control of ADR-0642",
+        meaning="the root of two is taken as a rational number",
+    ),
+    Mutant(
         name="tensor_total_index_is_closed",
         path="uncertis/numerics/tensor/functions.py",
         old="        return 1.0 - (self.closed_index(others) if others else 0.0)\n",

@@ -186,19 +186,31 @@
    "trace_curve": {"kind": "function", "signature": "(problem, start, *, direction=None, step=0.05, max_step=0.5, min_step=1e-08, max_points=200, tests=None, stop=None, accepted=None, scale=None, branch_points=True, tolerance=1e-11, max_iterations=12)", "stability": "experimental"}
   },
   "uncertis.dynamics.control": {
+   "Accessibility": {"kind": "class", "signature": "(dimension, rank, strong_rank, growth, brackets, directions, unreached, depth, exact)", "stability": "experimental"},
    "ChanceConstraint": {"kind": "class", "signature": "(stage, normal, limit, on='state')", "stability": "experimental"},
    "ClosedLoop": {"kind": "class", "signature": "(cost, states, inside)", "stability": "experimental"},
+   "ControlAffineSystem": {"kind": "class", "signature": "(dimension, inputs, drift=None, outputs=None, input_names=())", "stability": "experimental"},
    "ControlSolution": {"kind": "class", "signature": "(times, states, controls, middle_controls, costates, terminal_multipliers, cost, error, converged, minimum, message, iterations, _slopes)", "stability": "experimental"},
    "DistributionPlan": {"kind": "class", "signature": "(means, controls, feedback, corrections, covariances, control_covariances, cost, risks, allowed)", "stability": "experimental"},
    "Extremal": {"kind": "class", "signature": "(duration, initial_costate, terminal_multipliers, cost, residual, hamiltonian_change, iterations, _pieces, _units)", "stability": "experimental"},
    "FeedbackLaw": {"kind": "class", "signature": "(axes, values, controls, iterations, residual)", "stability": "experimental"},
+   "FeedbackLinearizability": {"kind": "class", "signature": "(holds, ranks, reason, order, exact)", "stability": "experimental"},
    "LinearStochasticSystem": {"kind": "class", "signature": "(transitions, controls, noises, mean, covariance, offsets=None)", "stability": "experimental"},
+   "LinearizingFeedback": {"kind": "class", "signature": "(system, point)", "stability": "experimental"},
+   "LocalControllability": {"kind": "class", "signature": "(verdict, reason, weight, obstructions, exact)", "stability": "experimental"},
+   "Observability": {"kind": "class", "signature": "(dimension, rank, functions, unobservable, depth, exact)", "stability": "experimental"},
    "OptimalControlProblem": {"kind": "class", "signature": "(dynamics, initial, controls, duration, running_cost=None, terminal_cost=None, terminal_constraint=None, path_constraint=None, control_bounds=None, state_bounds=None)", "stability": "experimental"},
    "OptimalTrajectory": {"kind": "class", "signature": "(states, controls, gains, costates, cost, gradient_norm, iterations, converged)", "stability": "experimental"},
+   "RelativeDegree": {"kind": "class", "signature": "(degrees, decoupling, is_defined, internal, exact)", "stability": "experimental"},
    "RiccatiSolution": {"kind": "class", "signature": "(cost, gain, closed_loop, poles, residual, iterations)", "stability": "experimental"},
    "TensorFeedback": {"kind": "class", "signature": "(box, values, iterations, change, residual, converged, reason, _grid, _controls, _drift, _actuators, _cost, _weights, _discount)", "stability": "experimental"},
+   "accessibility": {"kind": "function", "signature": "(system, point, *, depth=5)", "stability": "experimental"},
+   "feedback_linearizability": {"kind": "function", "signature": "(system, point, *, order=4)", "stability": "experimental"},
+   "observability": {"kind": "function", "signature": "(system, point, *, depth=None)", "stability": "experimental"},
    "optimize_trajectory": {"kind": "function", "signature": "(dynamics, stage_cost, terminal_cost, initial, guess, *, control_limits=None, curvature=True, tolerance=1e-09, max_iterations=500)", "stability": "experimental"},
+   "relative_degree": {"kind": "function", "signature": "(system, point)", "stability": "experimental"},
    "runge_kutta_step": {"kind": "function", "signature": "(rhs, step)", "stability": "experimental"},
+   "small_time_controllability": {"kind": "function", "signature": "(system, point, *, depth=5)", "stability": "experimental"},
    "solve_by_collocation": {"kind": "function", "signature": "(problem, guess, *, duration=None, intervals=12, tolerance=1e-06, refinements=6, optimizer_tolerance=1e-09, max_iterations=300)", "stability": "experimental"},
    "solve_continuous_riccati": {"kind": "function", "signature": "(drift, control, state_cost, control_cost, *, cross_cost=None)", "stability": "experimental"},
    "solve_discrete_riccati": {"kind": "function", "signature": "(transition, control, state_cost, control_cost, *, cross_cost=None)", "stability": "experimental"},
@@ -7637,6 +7649,6 @@
    "source_inverse_problem": {"kind": "function", "signature": "(likelihood, graph, data, *, prior_mean, prior_sd, mean_model_id=None, data_transformation_id=None)", "stability": "provisional"}
   }
  },
- "public_names": 7528,
+ "public_names": 7540,
  "schema": 1
 }

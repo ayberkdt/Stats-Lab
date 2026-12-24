@@ -10714,6 +10714,21 @@
       "title": "Kretschmann Scalar for a Kerr-Newman Black Hole",
       "year": 2000
     },
+    "REF-HERMANN-KRENER-1977": {
+      "authors": "Robert Hermann and Arthur J. Krener",
+      "bibliographic_check": {
+        "checked_at": "2026-12-24",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 11285,
+      "identifiers": {
+        "doi": "10.1109/TAC.1977.1101601"
+      },
+      "kind": "article",
+      "title": "Nonlinear controllability and observability",
+      "year": 1977
+    },
     "REF-HERMANS-BEGY-LOUPPE-2020": {
       "authors": "Joeri Hermans, Volodimir Begy, and Gilles Louppe",
       "bibliographic_check": {
@@ -12373,6 +12388,21 @@
       "open_access": "closed",
       "title": "An Importance Quantification Technique in Uncertainty Analysis for Computer Models",
       "year": 1990
+    },
+    "REF-ISIDORI-1995": {
+      "authors": "Alberto Isidori",
+      "bibliographic_check": {
+        "checked_at": "2026-12-24",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 11291,
+      "identifiers": {
+        "doi": "10.1007/978-1-84628-615-5"
+      },
+      "kind": "book",
+      "title": "Nonlinear Control Systems",
+      "year": 1995
     },
     "REF-ISO-13528-2022": {
       "authors": "ISO",
@@ -24618,6 +24648,51 @@
       "kind": "book",
       "title": "Stochastic Finite Element Methods and Reliability: A State-of-the-Art Report",
       "year": 2000
+    },
+    "REF-SUSSMANN-1983": {
+      "authors": "Héctor J. Sussmann",
+      "bibliographic_check": {
+        "checked_at": "2026-12-24",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 11297,
+      "identifiers": {
+        "doi": "10.1137/0321042"
+      },
+      "kind": "article",
+      "title": "Lie Brackets and Local Controllability: A Sufficient Condition for Scalar-Input Systems",
+      "year": 1983
+    },
+    "REF-SUSSMANN-1987": {
+      "authors": "H. J. Sussmann",
+      "bibliographic_check": {
+        "checked_at": "2026-12-24",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 11303,
+      "identifiers": {
+        "doi": "10.1137/0325011"
+      },
+      "kind": "article",
+      "title": "A General Theorem on Local Controllability",
+      "year": 1987
+    },
+    "REF-SUSSMANN-JURDJEVIC-1972": {
+      "authors": "Héctor J. Sussmann and Velimir Jurdjevic",
+      "bibliographic_check": {
+        "checked_at": "2026-12-24",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 11309,
+      "identifiers": {
+        "doi": "10.1016/0022-0396(72)90007-1"
+      },
+      "kind": "article",
+      "title": "Controllability of nonlinear systems",
+      "year": 1972
     },
     "REF-SUTTON-BIBLARZ-2017": {
       "authors": "George P. Sutton and Oscar Biblarz",

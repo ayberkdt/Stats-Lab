@@ -44073,7 +44073,7 @@ For `q = a / b` with `b_0 != 0`: `q_gamma = (a_gamma - sum_(beta != 0, beta <= g
 
 Write `f = f_0 + n` with `n` without constant term. Then `n^k = 0` in the quotient ring for `k > p`, and `g(f) = sum_(k = 0..p) g^(k)(f_0) n^k / k!` exactly, evaluated by Horner's rule. Used with `g^(k)(f_0)/k!` equal to `e^(f_0)/k!` (`exp`), `(-1)^(k+1) / (k f_0^k)` for `k >= 1` (`log`), `C(a, k) f_0^(a-k)` (`f^a`), and the cycles `(sin f_0, cos f_0, -sin f_0, -cos f_0)/k!`, `(cosh f_0, sinh f_0)/k!`.
 
-- Domain: `g` analytic at `f_0` (`f_0 > 0` for `log`, `sqrt` and a non-integer power; `f_0 > -1` for `log1p`). At `f_0 = 0` the functions `sqrt` and `abs` have no expansion and raise for every order above 0. Float coefficients only: an exact rational series is refused. `tan = sin / cos` and `tanh f = e/(e + 2)` with `e = expm1(2 f)` (for `f_0 <= 0`, by oddness otherwise) use [EQ-DA-QUOTIENT-001].
+- Domain: `g` analytic at `f_0` (`f_0 > 0` for `log`, `sqrt` and a non-integer power; `f_0 > -1` for `log1p`). At `f_0 = 0` the functions `sqrt` and `abs` have no expansion and raise for every order above 0. For exact rational series the coefficients have to be rational: at `f_0 = 0` for `exp`, `expm1`, `log1p`, `sin`, `cos`, `tan`, `sinh`, `cosh`, `tanh`, `asin` and `atan`, at `f_0 = 1` for `log`, at squares of rational numbers for `sqrt`; elsewhere they are refused. `tan = sin / cos` and `tanh f = e/(e + 2)` with `e = expm1(2 f)` (for `f_0 <= 0`, by oddness otherwise) use [EQ-DA-QUOTIENT-001].
 - Meaning: the sum is finite and has no truncation error beyond the truncation of the series itself; `exp(w . dx)` has the coefficients `prod_i w_i^alpha_i / alpha_i!`.
 - Code: `numerics.differential_algebra.TruncatedSeries` under `numerics.admath` (`exp`, `expm1`, `log`, `log1p`, `log2`, `log10`, `sqrt`, `sin`, `cos`, `tan`, `sinh`, `cosh`, `tanh`) and `**`.
 - Source: derived here (ADR-0560) from the Taylor formula of `g` and the nilpotency of `n`; checked against mixed partial derivatives computed at 40 digits. Classical; [REF-BERZ-1999] was not consulted.
@@ -46683,3 +46683,50 @@ The covariance of the errors in the body frames is the inverse of the matrix of 
 - Meaning: covariances relative to the prior laws or to the first node; relative poses of near nodes are often much more precise than single ones.
 - Code: `inverse.pose_graphs.AdjustedPoses.law`, `.relative`.
 - Source: [REF-BARFOOT-2024].
+
+## Structure of nonlinear control systems
+
+### EQ-CTRL-LIE-001 — Directions from brackets
+
+For `x' = f(x) + sum_i u_i g_i(x)` the bracket is `[a, b] = (Db) a - (Da) b`. The rank of all brackets of `f, g_1, ..., g_m` at `x` is the dimension of the set of states that can be reached near `x`, for analytic fields; it has inner points if the rank is `n`. The brackets that contain an input decide the same question for a fixed time. Brackets are numbered by the words of Lyndon.
+
+- Domain: analytic fields. A rank below `n` for brackets up to a finite length proves nothing.
+- Meaning: values of all brackets of `k` fields come from power series of the order `k - 1` at the point. With rational numbers the rank is exact.
+- Code: `dynamics.control.accessibility`, `.ControlAffineSystem`, `.Accessibility`.
+- Source: [REF-SUSSMANN-JURDJEVIC-1972], [REF-HERMANN-KRENER-1977].
+
+### EQ-CTRL-LIE-002 — Controllability in any short time from an equilibrium
+
+`f(x_0) = 0`. The weight of a bracket is `a l_0 + l_1 + ... + l_m` with the numbers `l_0` of drifts and `l_i` of inputs, `0 <= a <= 1`. A bracket with odd `l_0` and even `l_1, ..., l_m` is bad. If the brackets span all directions, and if for some `a` the sum of each bad bracket over all exchanges of the inputs is, at `x_0`, a combination of brackets of a smaller weight, all states near `x_0` can be reached in any short time. For one input it is necessary that `[g, [g, f]](x_0)` is in the span of `ad_f^k g(x_0)`.
+
+- Domain: analytic fields, inputs with both signs. If the linear part is controllable, the condition holds with `a = 0`.
+- Meaning: bad brackets push in one direction for every input. Between both conditions there are systems for which the program answers `undecided`.
+- Code: `dynamics.control.small_time_controllability`, `.LocalControllability`.
+- Source: [REF-SUSSMANN-1987] for the sufficient condition, [REF-SUSSMANN-1983] for the necessary one.
+
+### EQ-CTRL-LIE-003 — Observability from derivatives of the outputs
+
+The rank of the differentials of `h_j, L_a h_j, L_b L_a h_j, ...`, `L_a h = Dh a`, with all fields `a, b, ...` of the drift and the inputs. If it is `n`, states near `x` can be told apart by the outputs for some input.
+
+- Domain: smooth fields. A smaller rank at one point proves nothing by itself.
+- Meaning: the directions on which all differentials vanish are candidates for motions that no output shows, for example a turn of everything.
+- Code: `dynamics.control.observability`, `.Observability`.
+- Source: [REF-HERMANN-KRENER-1977].
+
+### EQ-CTRL-LIE-004 — Relative degree and the feedback that makes outputs linear
+
+`r_j` is the smallest number with `L_g_i L_f^(r_j - 1) h_j(x) != 0` for some `i`, while these functions vanish near `x` for smaller orders. With `A_ji = L_g_i L_f^(r_j - 1) h_j` and `b_j = L_f^(r_j) h_j` the feedback `u = A^(-1) (v - b)` gives `d^(r_j) y_j/dt^(r_j) = v_j`.
+
+- Domain: `A` nonsingular at the state. If the first factor vanishes at the point only, the degree is not defined there.
+- Meaning: the outputs become chains of integrators. The `n - sum r_j` other coordinates move on their own and have to be stable; the program does not check this.
+- Code: `dynamics.control.relative_degree`, `.LinearizingFeedback`.
+- Source: [REF-ISIDORI-1995].
+
+### EQ-CTRL-LIE-005 — When a feedback makes the whole system linear
+
+With `G_i = span{ad_f^k g_j : k <= i}`: constant ranks near `x`, `G_(n-1)` of rank `n`, and `G_i` closed under brackets for `i <= n - 2`.
+
+- Domain: smooth fields. Constant ranks and closed spaces are identities between fields; they are compared in power series up to a finite order.
+- Meaning: a failure with rational numbers is a proof. A success is proved up to the order of the comparison.
+- Code: `dynamics.control.feedback_linearizability`.
+- Source: [REF-ISIDORI-1995].

@@ -18,6 +18,14 @@
     },
     "audit": "skipped"
   },
+  "one-sided-brackets": {
+    "guide": "nonlinear-control-structure",
+    "alt": "States after one second for 500 random inputs of two systems: with a square all of them are above the start, with a cube they lie on both sides",
+    "facts": {
+      "share": "52"
+    },
+    "audit": "skipped"
+  },
   "rates-between-attitudes": {
     "guide": "lie-groups",
     "alt": "Rate of a satellite about its first axis against time: the true rate, steps from turns with constant velocity between measured attitudes, and the rate of a smooth curve through them",

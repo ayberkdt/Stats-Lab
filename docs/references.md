@@ -11281,3 +11281,33 @@ David M. Rosen, Luca Carlone, Afonso S. Bandeira, and John J. Leonard. "SE-Sync:
 certifiably correct algorithm for synchronization over the special Euclidean group."
 *The International Journal of Robotics Research* 38(2-3), 95-125, 2019. DOI:
 [10.1177/0278364918784361](https://doi.org/10.1177/0278364918784361).
+
+## REF-HERMANN-KRENER-1977
+
+Robert Hermann and Arthur J. Krener. "Nonlinear controllability and observability."
+*IEEE Transactions on Automatic Control* 22(5), 728-740, 1977. DOI:
+[10.1109/TAC.1977.1101601](https://doi.org/10.1109/TAC.1977.1101601).
+
+## REF-ISIDORI-1995
+
+Alberto Isidori. *Nonlinear Control Systems*. 3rd edition. Communications and Control
+Engineering, Springer, 1995. DOI:
+[10.1007/978-1-84628-615-5](https://doi.org/10.1007/978-1-84628-615-5).
+
+## REF-SUSSMANN-1983
+
+Héctor J. Sussmann. "Lie Brackets and Local Controllability: A Sufficient Condition for
+Scalar-Input Systems." *SIAM Journal on Control and Optimization* 21(5), 686-713, 1983.
+DOI: [10.1137/0321042](https://doi.org/10.1137/0321042).
+
+## REF-SUSSMANN-1987
+
+H. J. Sussmann. "A General Theorem on Local Controllability." *SIAM Journal on Control
+and Optimization* 25(1), 158-194, 1987. DOI:
+[10.1137/0325011](https://doi.org/10.1137/0325011).
+
+## REF-SUSSMANN-JURDJEVIC-1972
+
+Héctor J. Sussmann and Velimir Jurdjevic. "Controllability of nonlinear systems."
+*Journal of Differential Equations* 12(1), 95-116, 1972. DOI:
+[10.1016/0022-0396(72)90007-1](https://doi.org/10.1016/0022-0396(72)90007-1).

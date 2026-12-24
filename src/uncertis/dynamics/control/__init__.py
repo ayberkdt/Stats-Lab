@@ -1,4 +1,4 @@
-"""Optimal control: trajectories, feedback and uncertainty.
+"""Optimal control, and the structure of nonlinear control systems.
 
 Four routes to an optimal control are provided, because each answers a different
 question. Collocation finds a trajectory from a poor first guess and handles
@@ -16,6 +16,10 @@ Main entry points:
     ``steer_distribution``: chance constraints and covariance steering.
     ``solve_discrete_riccati``, ``solve_continuous_riccati``: the
         linear-quadratic regulator.
+    ``ControlAffineSystem`` with ``accessibility``, ``small_time_controllability``,
+        ``observability``, ``relative_degree`` and ``feedback_linearizability``: what a
+        nonlinear system can reach and what its outputs show.
+    ``LinearizingFeedback``: the feedback that makes the outputs linear.
 
 Assumptions:
     Functions are written with operators and
@@ -25,11 +29,13 @@ Common pitfalls:
     - Collocation, Pontryagin's conditions and dynamic programming along a
       trajectory find local minima. A second first guess is a cheap test.
 
-Guide: docs/foundations/optimal-control.md
+Guide: docs/foundations/optimal-control.md; for the structure of nonlinear systems
+docs/foundations/nonlinear-control-structure.md (ADR-0642).
 
 References:
     [EQ-CTL-LQR-001], [EQ-CTL-DDP-001], [EQ-CTL-COL-001], [EQ-CTL-PMP-001],
-    [EQ-CTL-HJB-001], [EQ-CTL-STO-001], [REF-BRYSON-HO-1975], [REF-BETTS-2010].
+    [EQ-CTL-HJB-001], [EQ-CTL-STO-001], [EQ-CTRL-LIE-001], [REF-BRYSON-HO-1975],
+    [REF-BETTS-2010], [REF-ISIDORI-1995].
 
 """
 
@@ -48,6 +54,20 @@ from uncertis.dynamics.control.stochastic import (
     LinearStochasticSystem,
     steer_distribution,
 )
+from uncertis.dynamics.control.structure import (
+    Accessibility,
+    ControlAffineSystem,
+    FeedbackLinearizability,
+    LinearizingFeedback,
+    LocalControllability,
+    Observability,
+    RelativeDegree,
+    accessibility,
+    feedback_linearizability,
+    observability,
+    relative_degree,
+    small_time_controllability,
+)
 from uncertis.dynamics.control.tensor_feedback import (
     ClosedLoop,
     TensorFeedback,
@@ -60,19 +80,31 @@ from uncertis.dynamics.control.trajectory import (
 )
 
 __all__ = [
+    "Accessibility",
     "ChanceConstraint",
     "ClosedLoop",
+    "ControlAffineSystem",
     "ControlSolution",
     "DistributionPlan",
     "Extremal",
     "FeedbackLaw",
+    "FeedbackLinearizability",
     "LinearStochasticSystem",
+    "LinearizingFeedback",
+    "LocalControllability",
+    "Observability",
     "OptimalControlProblem",
     "OptimalTrajectory",
+    "RelativeDegree",
     "RiccatiSolution",
     "TensorFeedback",
+    "accessibility",
+    "feedback_linearizability",
+    "observability",
     "optimize_trajectory",
+    "relative_degree",
     "runge_kutta_step",
+    "small_time_controllability",
     "solve_by_collocation",
     "solve_continuous_riccati",
     "solve_discrete_riccati",
