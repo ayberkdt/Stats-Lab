@@ -1,0 +1,36 @@
+"""Models with few states in place of large linear systems, with a bound of the error.
+
+Guide: docs/foundations/large-linear-systems.md. The decisions are recorded in ADR-0652.
+
+Main entry points:
+    ``LinearSystem``: ``M x' = A x + B u``, ``y = C x + D u``, with its transfer
+        function and the standard deviation of its outputs under white noise.
+    ``balanced_truncation``: the states that matter between inputs and outputs. The
+        error of the transfer function is bounded at every frequency.
+    ``project``: the motion inside of a space of given functions, with the same kind of
+        bound.
+
+Assumptions:
+    Linear systems with constant coefficients that are stable. For sparse systems the
+    bound needs an energy ``x' M x`` that falls from every start.
+
+Common pitfalls:
+    - The bound compares two models with each other. It says nothing about the distance
+      of the large model from the real system.
+
+References:
+    [EQ-REDUCE-BT-001], [EQ-REDUCE-PROJ-001], [REF-ANTOULAS-2005].
+
+"""
+
+from uncertis.dynamics.reduction.balancing import ReducedModel, balanced_truncation
+from uncertis.dynamics.reduction.projection import Projection, project
+from uncertis.dynamics.reduction.systems import LinearSystem
+
+__all__ = [
+    "LinearSystem",
+    "Projection",
+    "ReducedModel",
+    "balanced_truncation",
+    "project",
+]

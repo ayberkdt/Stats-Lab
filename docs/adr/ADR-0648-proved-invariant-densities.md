@@ -2,7 +2,7 @@
 
 - Status: Accepted
 - Date: 2026-12-24
-- Builds on: ADR-0593, ADR-0600
+- Builds on: ADR-0619
 
 ## Context
 
@@ -30,7 +30,7 @@ the computation.
 
 The target, fixed before the code, was a width of at most `1e-2` with 4,096 intervals.
 
-`tools/groups_campaign.py --part densities`, 40 random piecewise linear maps with exact densities in
+`python -m tools.groups_campaign --part densities`, 40 random piecewise linear maps with exact densities in
 fractions, and three maps of the circle with the density of Poisson:
 
 | | equal cells, 4,096 | pieces at the jumps |

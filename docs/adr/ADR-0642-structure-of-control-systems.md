@@ -2,7 +2,7 @@
 
 - Status: Accepted
 - Date: 2026-12-24
-- Builds on: ADR-0560 (power series), ADR-0629 to ADR-0636 (fields and brackets), ADR-0637
+- Builds on: ADR-0560 (power series), ADR-0635 (fields and brackets), ADR-0637
 
 ## Context
 

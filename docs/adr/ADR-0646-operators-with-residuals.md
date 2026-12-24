@@ -33,7 +33,7 @@ Functions are real. Sines and cosines span the same space as complex exponential
 
 ## Measurements
 
-`tools/groups_campaign.py --part koopman`, 200 systems (rational rotations, linear maps, pairs of oscillators,
+`python -m tools.groups_campaign --part koopman`, 200 systems (rational rotations, linear maps, pairs of oscillators,
 mixing maps), each with a function that does not belong to the eigenfunctions:
 
 - 1,198 eigenvalues had a residual below `1e-6`. All of them were eigenvalues of the system.

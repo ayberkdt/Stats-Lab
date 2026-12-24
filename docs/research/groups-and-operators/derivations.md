@@ -517,3 +517,119 @@ takes the smallest.
 The bound increases with `r_0`; for a law inside of a ball the bound at the radius holds for every start and
 for the mean. For the covariance `|z^(2) - y_2| <= E_2`, and
 `|C - C'| <= E_2 + 2 |m| E_1 + E_1^2` with the computed mean `m`.
+
+## 20. Equations of low rank with a known residual (EQ-MATEQ-ADI-001 to EQ-MATEQ-ADI-003)
+
+`F X M + M X F' - M X G G' X M + R R' = 0`. With `F = A`, `G = 0`, `R = B` this is the equation of a covariance, with
+`F = A'`, `G = B`, `R = C'` that of the best feedback. Let `X_0` be symmetric with the residual `W W'`, that is,
+`F X_0 M + M X_0 F' - M X_0 G G' X_0 M + R R' = W W'`, and `K = M X_0 G`, `F_K = F - K G'`.
+
+**One step.** Take `N` with `F_K N = W E' - M N Gamma` for a small matrix `Gamma` whose eigenvalues have negative
+real parts, and `X_1 = X_0 + N S N'`. The residual changes by
+
+`F_K N S N' M + M N S N' F_K' - M N S (N'G)(N'G)' S N' M`
+`= W E' S N' M + M N S E W' - M N (Gamma S + S Gamma' + S (N'G)(N'G)' S) N' M`.
+
+If `T = S^(-1)` solves the small equation `Gamma' T + T Gamma + E E' + (N'G)(N'G)' = 0`, the last bracket is
+`-S E E' S`, and the residual is `W_1 W_1'` with `W_1 = W + M N S E`. `T` is positive definite, so `X_1 >= X_0`.
+Starting at `X_0 = 0` with `W = R`, the approximations grow and stay below the solution.
+
+- Real shift `p < 0`: `N = (F_K + p M)^(-1) W`, `Gamma = p`, `E = 1`.
+- Pair `p = a + i b`: `N = [Re V, Im V]` for `V = (F_K + p M)^(-1) W`, `Gamma = [[a, b], [-b, a]]`, `E = [1; 0]`. A
+  small `b` makes the second block small; it is multiplied by `|a/b|`.
+
+For `G = 0` this is the iteration of Li and White with the real form of Benner, Kürschner and Saak, for
+`G != 0` that of Benner, Bujanović, Kürschner and Saak. The form with the small equation covers all of them.
+
+**Inexact solutions.** If the computed `N` satisfies `F_K N = W E' - M N Gamma - D`, the residual gets the
+additional part `-(D S N' M + M N S D')`, of norm at most `2 |D| |M N S|`. `D` is computed in every step. In the same
+way the defect of the small equation enters with `|M N|^2`, and the errors of the sums with their usual
+bounds. The total is `doubt`. So the reported residual `|W|^2 + doubt` is a bound for the factor that is returned,
+not for an ideal one.
+
+**Shifts.** After a round of shifts without control the remainder is `W = prod_i (A - conj(p_i) M)(A + p_i M)^(-1) R`.
+For real eigenvalues in an interval the best numbers are known; for a power of two they follow from
+arithmetic and geometric means (Wachspress). Otherwise the next shift is the approximate eigenvalue where the
+product so far is largest (Penzl). A factorization costs about as much as ten solutions, and shifts are
+added while the total cost falls.
+
+**Error for a covariance.** Let `x' A x <= -a x' M x`. With `y = M^(1/2) x` the matrix `M^(-1/2) A M^(-1/2)` has the
+logarithmic norm `-a` at most. The error `E = X - Z Z'` solves the equation with the residual as its source, so
+`M^(1/2) E M^(1/2) = integral exp(A_y t) M^(-1/2)(W W' + rest) M^(-1/2) exp(A_y' t) dt`, and
+
+`-|rest|/(2 a) <= M^(1/2) E M^(1/2) <= (|W|^2 + |rest|)/(2 a)`, norms in the coordinates `y`.
+
+**Error for a feedback.** `D = X - Z Z'` satisfies `F_K D M + M D F_K' - M D G G' D M + W W' + rest = 0`, so it is at
+most the solution `L` without the quadratic term, and `x' L x = integral |W' x(t)|^2 dt` along the motion with the
+computed feedback. That motion need not lose energy at every time. Take
+`V = |x|^2 + h x' X_0 x` (in the coordinates `y`). From `d/dt x' X_0 x <= -|K' x|^2 + r |x|^2` with
+`r = |W|^2 + |rest|` and `d/dt |x|^2 <= -2 a |x|^2 + 2 |G| |x| |K' x|`, with `h = |G|^2/a`:
+
+`dV/dt <= -(a - h r) |x|^2`, hence `integral |x|^2 dt <= (1 + h |X_0|) |x_0|^2/(a - h r)`,
+
+and `X - Z Z' <= r (1 + h |X_0|)/(a - h r)`. **For every system whose energy falls without control the cost of the
+computed feedback is known to be close to the best one.** The number is large if `|G|^2 |X_0|/a` is large; it is
+multiplied by the residual, which can be made small.
+
+**Rate of decay.** If the elimination of Cholesky for a symmetric matrix `S` ends with positive pivots,
+then `S + dS = L L'` exactly with `|dS| <= g/(1 - g) tr(S)`, `g = (k + 1) u`, for at most `k` entries in a row of `L`
+(Rump). So a successful factorization of `H - a M - c` with `c` above this bound proves `H >= a M`.
+
+**Full matrices.** With `M^(-1) A = Q T Q*` the shifts are the eigenvalues, from the last one to the first.
+After the step with `t_kk` the row `k` of `W` is zero, because `T - t_kk` maps into the span of the first `k - 1`
+coordinates. A reflection of the columns of `W` leaves one column with an entry in the current row, and the
+equation is linear in `W W'`, so only this column takes the step. After `n` steps `W = 0`: the factor is
+exact up to rounding, and no square of a small number is formed. This is the method of Hammarling.
+
+## 21. A large system in a small space (EQ-REDUCE-PROJ-001, EQ-REDUCE-PROJ-002)
+
+`G(s) = C (s M - A)^(-1) B`. `V` has the columns of an orthonormal basis, `V' M V = 1`, and
+`a = V' A V`, `b = V' B`, `c = C V`. Let `x(s) = (s - a)^(-1) b` and `z(s)' = c (s - a)^(-1)`. The residuals are
+
+`R(s) = B - (s M - A) V x(s) = (B - M V b) + (A V - M V a) x(s)`,
+`S(s)' = C - z(s)' V' (s M - A) = (C - c V' M) + z(s)' (V' A - a V' M)`,
+
+because `s x = a x + b`. `V' R = 0`, and therefore
+
+`G(s) - c (s - a)^(-1) b = C (s M - A)^(-1) R(s) = S(s)' (s M - A)^(-1) R(s)`.
+
+Let `H = -(A + A')/2` be positive definite and `f = (i w M - A) x`. Then `x* H x = Re x* f`, so
+`|x|_H^2 <= |x|_H |f|_(H^-1)`, and for every frequency
+
+`|G(i w) - G_V(i w)| <= |S(i w)|_(H^-1) |R(i w)|_(H^-1)`.
+
+Nothing has to be known about eigenvalues, and no constant enters. If `M^(-1) B` and `M^(-1) C'` belong to the
+space, the constant parts of `R` and `S` vanish; otherwise the product would not go to zero for high
+frequencies, while the error does. The gain of `F' (i w - a)^(-1) b` with `F F' = (A V - M V a)' H^(-1) (A V - M V a)` is at
+most twice the sum of its singular values of Hankel (section 22 with no state left). Rough as this is, it
+costs one triangular form, and the product of two small numbers is far below what is needed.
+
+**Which space.** The bound is a product of one residual for the inputs and one for the outputs. A space
+that reproduces the outputs well but not the states has large residuals: for the plate of the guide,
+the balanced space of eight states has an error of `7e-11` and a bound of `3e-4`. The space of both factors of
+the Gramians has a bound of the same size as its error. The reduction therefore takes two steps: first
+this space, with the bound above; then balanced truncation of the small system, with its own bound.
+
+**Noise.** `M dx = A x dt + B dW` and the small system with the same `W`. The mean square of the difference is
+`1/(2 pi) integral |G - G_V|^2 dw <= sup_w |S(i w)|^2 1/(2 pi) integral |R(i w)|^2 dw`, and the last factor is
+`tr(F' P F)` with the covariance `P` of the small system.
+
+**Rounding.** `V' R` is not exactly zero, and `A V - M V a` is not exact. The products `V' R` are computed with
+correctly rounded sums; what is left enters with `|x| <= |b|/a_0` and `|z| <= |c|/a_0` for the decay rate `a_0`.
+Errors in the matrix `(A V - M V a)' H^(-1) (A V - M V a)` are bounded entry by entry, and a diagonal matrix that
+is larger than every matrix with such entries is added.
+
+## 22. Balanced truncation (EQ-REDUCE-BT-001, EQ-REDUCE-BT-002)
+
+`P = L L'` and `Q = N N'` solve the equations for inputs and for outputs. With `N' M L = U S V'` the matrices
+`T = L V S^(-1/2)` and `W = N U S^(-1/2)` satisfy `W' M T = 1` and turn both Gramians into `S`. Leaving out the last
+states gives a stable system with
+
+`sup_w |G(i w) - G_r(i w)| <= 2 (s_(r+1) + ... + s_n)`
+
+(Enns, Glover). With no state left the bound is twice the sum of all `s_i`, which was used in section 21. If
+the states that are left out follow at once, `0 = A_21 x + A_22 z + B_2 u`, the error is zero for constant inputs
+and the bound is the same (Liu and Anderson).
+
+The values `s_i` come from factors and not from `P Q`, so they are accurate down to about `1e-15 s_1`. What
+rounding adds to the bound is `64 n u s_1`.

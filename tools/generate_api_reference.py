@@ -40,6 +40,7 @@ GROUPS: tuple[tuple[str, str, tuple[str, ...]], ...] = (
             "numerics.geometry",
             "numerics.lie",
             "numerics.spectral",
+            "numerics.matrix_equations",
             "numerics.transforms",
             "numerics.verified",
         ),
@@ -57,6 +58,7 @@ GROUPS: tuple[tuple[str, str, tuple[str, ...]], ...] = (
             "dynamics.control",
             "dynamics.stochastic",
             "dynamics.operators",
+            "dynamics.reduction",
         ),
     ),
     (

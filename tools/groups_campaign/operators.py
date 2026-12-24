@@ -1,14 +1,4 @@
-"""Measure the methods for groups and operators against targets fixed in advance.
-
-The targets are in section 4 of ``docs/research/groups-and-operators/README.md``;
-they were written before the code. This script draws random problems and compares every
-result with a reference that does not use the code under test. A bound that is broken or
-a target that is missed is a violation, and the exit status is one::
-
-    PYTHONPATH=src python tools/groups_campaign.py --seed 1
-    PYTHONPATH=src python tools/groups_campaign.py --part densities --count 20
-
-Needs ``mpmath``, NumPy and SciPy for the references.
+"""Operators of dynamics: residuals, rates, densities and polynomial systems.
 
 References:
     [EQ-OPER-RES-001], [EQ-OPER-GAP-001], [EQ-OPER-ULAM-003], [EQ-CARL-002].
@@ -17,14 +7,10 @@ References:
 
 from __future__ import annotations
 
-import argparse
 import cmath
 import math
 import random
-import time
-from collections import Counter
-from collections.abc import Callable, Sequence
-from dataclasses import dataclass, field
+from collections.abc import Sequence
 from fractions import Fraction
 from typing import Any
 
@@ -32,6 +18,7 @@ import mpmath
 import numpy as np
 from scipy.integrate import solve_ivp
 
+from tools.groups_campaign._tally import Tally
 from uncertis.dynamics.operators import (
     ExpandingMap,
     carleman_system,
@@ -44,55 +31,6 @@ from uncertis.dynamics.operators import (
 from uncertis.dynamics.stochastic import DiffusionProcess
 from uncertis.numerics import admath
 from uncertis.numerics.quadrature.gauss import normal_gauss_rule, uniform_gauss_rule
-
-REFUSALS = (ValueError, ArithmeticError)
-SHOWN = 8
-
-
-@dataclass
-class Tally:
-    """Counts of one part of the campaign.
-
-    Attributes:
-        checks: Number of comparisons.
-        outcomes: Counts by name.
-        numbers: Measured numbers by name, of which the report gives quantiles.
-        violations: Descriptions of broken bounds and missed targets.
-
-    References:
-        [EQ-OPER-RES-001]. No equation is evaluated.
-
-    """
-
-    checks: int = 0
-    outcomes: Counter[str] = field(default_factory=Counter)
-    numbers: dict[str, list[float]] = field(default_factory=dict)
-    violations: list[str] = field(default_factory=list)
-
-    def expect(self, holds: Any, where: str) -> None:
-        """Count a comparison and note a failure.
-
-        References:
-            [EQ-OPER-RES-001]. No equation is evaluated.
-
-        """
-        self.checks += 1
-        if not holds:
-            self.violations.append(where)
-
-    def note(self, name: str, value: float) -> None:
-        """Store a measured number.
-
-        References:
-            [EQ-OPER-RES-001]. No equation is evaluated.
-
-        """
-        self.numbers.setdefault(name, []).append(float(value))
-
-
-# ---------------------------------------------------------------------------
-# Operators
-# ---------------------------------------------------------------------------
 
 
 def koopman(rng: random.Random, count: int) -> Tally:
@@ -599,51 +537,3 @@ def carleman(rng: random.Random, count: int) -> Tally:
         if gap > slack:
             tally.note("bound divided by error", found.error / gap)
     return tally
-
-
-PARTS: dict[str, tuple[Callable[[random.Random, int], Tally], int]] = {
-    "koopman": (koopman, 200),
-    "rates": (rates, 70),
-    "densities": (densities, 40),
-    "carleman": (carleman, 300),
-}
-
-
-def main(argv: Sequence[str] | None = None) -> int:
-    """Run the parts and report.
-
-    References:
-        [EQ-OPER-RES-001]. No equation is evaluated.
-
-    """
-    parser = argparse.ArgumentParser(description=str(__doc__).split("\n", 1)[0])
-    parser.add_argument("--part", action="append", choices=sorted(PARTS))
-    parser.add_argument("--count", type=int, help="problems per part")
-    parser.add_argument("--seed", type=int, default=0)
-    options = parser.parse_args(argv)
-    failed = False
-    for name in options.part or PARTS:
-        run, count = PARTS[name]
-        start = time.perf_counter()
-        tally = run(random.Random(f"{name}-{options.seed}"), options.count or count)
-        print(
-            f"{name}: {tally.checks} checks, {len(tally.violations)} violations, "
-            f"{time.perf_counter() - start:.0f} s"
-        )
-        for key, number in sorted(tally.outcomes.items()):
-            print(f"    {key}: {number}")
-        for key, values in tally.numbers.items():
-            values.sort()
-            middle = values[len(values) // 2]
-            print(
-                f"    {key}: least {values[0]:.2e}, median {middle:.2e}, "
-                f"largest {values[-1]:.2e} ({len(values)} numbers)"
-            )
-        for line in tally.violations[:SHOWN]:
-            print(f"    VIOLATION {line}")
-        failed = failed or bool(tally.violations)
-    return int(failed)
-
-
-if __name__ == "__main__":
-    raise SystemExit(main())

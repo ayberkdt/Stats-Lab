@@ -47067,3 +47067,116 @@ The mean values of the products obey the same linear system. For a start inside 
 - Meaning: no samples and no normal law.
 - Code: `dynamics.operators.CarlemanSystem.moments`.
 - Source: section 19 of `docs/research/groups-and-operators/derivations.md`.
+
+## Matrix equations
+
+Equations whose unknown is a matrix, for full matrices and for large sparse ones, in `numerics.matrix_equations`, and
+models with few states in place of large linear systems, in `dynamics.reduction`. `u` is the unit roundoff `2^-53`.
+
+### EQ-MATEQ-SYL-001 — Equations of Sylvester and Stein
+
+`A X + X B = C` and `X - A X B = C`. With `A = Q T Q*` and `B = U R U*` the unknown `Q* X U` follows column by column.
+
+- Domain: `A` and `-B` without a common eigenvalue; no product `a b = 1` of eigenvalues in the second equation.
+- Meaning: the separation is the smallest singular value of the linear map of `X`. It is estimated with the power method on the inverse.
+- Code: `numerics.matrix_equations.solve_sylvester`, `.solve_stein`.
+- Source: [REF-GOLUB-NASH-VAN-LOAN-1979], [REF-SIMONCINI-2016].
+
+### EQ-MATEQ-LYAP-001 — Factor of a covariance without the covariance
+
+`A X M' + M X A' + B B' = 0`, `X = L L'`. In triangular coordinates `v = (T + conj(t_kk))^(-1) w`, `z = (-2 Re t_kk)^(1/2) v`, `w <- w - 2 Re(t_kk) v` for `k = n, ..., 1`, with `w` the only column of `W` that has an entry in row `k` after a reflection.
+
+- Domain: real matrices, eigenvalues of `M^(-1) A` with negative real parts.
+- Meaning: small singular values of `L` keep their relative accuracy.
+- Code: `numerics.matrix_equations.lyapunov_factor`, `.StableForm`.
+- Source: [REF-HAMMARLING-1982]; section 20 of `docs/research/groups-and-operators/derivations.md`.
+
+### EQ-MATEQ-DECAY-001 — Rate at which energy falls
+
+`x' A x <= -a x' M x` if the factorization of Cholesky of `-(A + A')/2 - a M - c` ends with positive pivots, `c >= g/(1 - g) tr(S)`, `g = (k + 1) u`, for at most `k` entries in a row of the factor.
+
+- Domain: sparse or full matrices, `M` symmetric and positive definite.
+- Meaning: `|x(t)|_M <= exp(-a t) |x(0)|_M` for `M x' = A x`. A stable system may have no such rate.
+- Code: `numerics.matrix_equations.decay_rate`.
+- Source: [REF-RUMP-2006].
+
+### EQ-MATEQ-ADI-001 — One step for equations of Lyapunov and Riccati
+
+`X + N T^(-1) N'`, `W + M N T^(-1) E`, `K + M N T^(-1) N' G` with `(F - K G') N = W E' - M N Gamma` and `Gamma' T + T Gamma + E E' + (N' G)(N' G)' = 0`; `Gamma = p` for a real shift, `[[Re p, Im p], [-Im p, Re p]]` for a pair.
+
+- Domain: `F X M + M X F' - M X G G' X M + R R' = 0`, start `X = 0`, `W = R`, `K = 0`.
+- Meaning: the residual is `W W'` in every step, so the approximations are below the solution. The effect of inexact linear solutions is bounded with their gaps `D` by `2 |D| |M N T^(-1)|`.
+- Code: `numerics.matrix_equations.low_rank_lyapunov`, `.low_rank_riccati`.
+- Source: [REF-LI-WHITE-2002], [REF-BENNER-KURSCHNER-SAAK-2013], [REF-BENNER-ETAL-2018]; section 20 of `docs/research/groups-and-operators/derivations.md`.
+
+### EQ-MATEQ-ADI-002 — Shifts
+
+`min_p max_v prod_i |(v - conj(p_i))/(v + p_i)|` over the eigenvalues `v` of `M^(-1) A`.
+
+- Domain: eigenvalues are replaced by those of a projection on products with `A` and with its inverse.
+- Meaning: for real eigenvalues the best numbers follow from arithmetic and geometric means of the ends of the interval; otherwise each shift is the eigenvalue where the product so far is largest.
+- Code: `numerics.matrix_equations.shifted.shift_cycle`, `.reused_cycle`.
+- Source: [REF-WACHSPRESS-1988], [REF-LU-WACHSPRESS-1991], [REF-PENZL-1999].
+
+### EQ-MATEQ-ADI-003 — Bound of the error
+
+`0 <= M^(1/2) (X - Z Z') M^(1/2) <= r/(2 a)` without control, `<= r (1 + h |X_0|)/(a - h r)`, `h = |G|^2/a`, with control, up to the part of the residual that comes from rounding.
+
+- Domain: a rate `a` from EQ-MATEQ-DECAY-001; `r` is the norm of the residual, all norms in the coordinates `M^(1/2) x`.
+- Meaning: variances and costs between two numbers.
+- Code: `numerics.matrix_equations.LowRankSolution.quadratic`, `.error`.
+- Source: section 20 of `docs/research/groups-and-operators/derivations.md`.
+
+### EQ-MATEQ-LU-001 — Factors for several shifts
+
+`A + p M = L D U` in one order for all shifts `p`, with the pattern of the factor of Cholesky of `A + A' + M`.
+
+- Domain: any pivots that are not zero. If the energy falls and `Re p <= 0`, no pivot vanishes. Solutions are improved with their residuals, and a factorization with exchanges of rows takes over if that fails.
+- Meaning: the order is chosen for few entries only, also for complex shifts.
+- Code: `numerics.matrix_equations.ShiftedSystem`.
+- Source: [REF-DAVIS-2006], [REF-GOLUB-VANLOAN-2013].
+
+### EQ-REDUCE-SYS-001 — Linear system with inputs and outputs
+
+`G(s) = C (s M - A)^(-1) B + D` for `M x' = A x + B u`, `y = C x + D u`. For white noise `u` the output has the variance `C X C'` with `A X M' + M X A' + B B' = 0`.
+
+- Domain: stable systems for the variance, `D = 0`.
+- Meaning: for sparse systems the variance is between two bounds from EQ-MATEQ-ADI-003.
+- Code: `dynamics.reduction.LinearSystem`.
+- Source: [REF-ANTOULAS-2005].
+
+### EQ-REDUCE-PROJ-001 — Error of a projection at all frequencies
+
+`|G(i w) - G_V(i w)| <= |S(i w)|_(H^-1) |R(i w)|_(H^-1)`, `H = -(A + A')/2`, with the residuals `R = B - (i w M - A) V x`, `S' = C - z' V' (i w M - A)` for the solutions `x`, `z` of the small systems.
+
+- Domain: `H` positive definite. `V` has any columns; those of `M^(-1) B` and `M^(-1) C'` are added.
+- Meaning: the error is the product of a residual for the inputs and one for the outputs. Each is bounded by twice the sum of its singular values of Hankel.
+- Code: `dynamics.reduction.project`.
+- Source: section 21 of `docs/research/groups-and-operators/derivations.md`; bounds with other norms in [REF-HAASDONK-OHLBERGER-2011], [REF-FENG-ANTOULAS-BENNER-2017].
+
+### EQ-REDUCE-PROJ-002 — Error of a projection under noise
+
+`E |y - y_V|^2 <= sup_w |S(i w)|_(H^-1)^2 tr(F' P F)`, `F F' = (A V - M V a)' H^(-1) (A V - M V a)`, with the covariance `P` of the small system.
+
+- Domain: as for EQ-REDUCE-PROJ-001, both systems driven by the same white noise.
+- Meaning: the same number bounds `|y(t) - y_V(t)|` for every input with `integral |u|^2 dt <= 1`.
+- Code: `dynamics.reduction.project`, `.balanced_truncation`.
+- Source: section 21 of `docs/research/groups-and-operators/derivations.md`.
+
+### EQ-REDUCE-BT-001 — Balanced truncation
+
+`sup_w |G(i w) - G_r(i w)| <= 2 sum_(i > r) s_i` for the singular values `s_i` of `N' M L`, where `L L'` and `N N'` are the Gramians of the inputs and of the outputs.
+
+- Domain: stable systems, `s_r > s_(r+1)`.
+- Meaning: the states that are left out are hard to reach or hard to see. For sparse systems the bound of EQ-REDUCE-PROJ-001 for the space of both factors is added.
+- Code: `dynamics.reduction.balanced_truncation`.
+- Source: [REF-MOORE-1981], [REF-GLOVER-1984], [REF-ENNS-1984], [REF-GUGERCIN-ANTOULAS-2004].
+
+### EQ-REDUCE-BT-002 — States that follow at once
+
+`0 = A_21 x + A_22 z + B_2 u` for the states `z` that are left out.
+
+- Domain: balanced coordinates.
+- Meaning: the response to constant inputs is exact, and the bound of EQ-REDUCE-BT-001 holds.
+- Code: `dynamics.reduction.balanced_truncation` with `steady=True`.
+- Source: [REF-LIU-ANDERSON-1989].

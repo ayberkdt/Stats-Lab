@@ -15886,6 +15886,144 @@ DEFAULT_MUTANTS: tuple[Mutant, ...] = (
         meaning="terms just beyond the order are ignored",
     ),
     Mutant(
+        name="lyapunov_factor_without_the_update",
+        path="uncertis/numerics/matrix_equations/dense.py",
+        old="            w[i][width - 1] += rate * v[i]\n",
+        new="            w[i][width - 1] += 0.0 * v[i]\n",
+        tests=("test_matrix_equations.FactorTests.test_against_exact_solutions",),
+        origin="negative control of ADR-0650",
+        meaning="the remainder of the right-hand side is not reduced",
+    ),
+    Mutant(
+        name="decay_rate_without_the_guard_of_the_turning_part",
+        path="uncertis/numerics/matrix_equations/coercivity.py",
+        old="    return sparse_add(state, turned, alpha=-0.5, beta=-0.5)\n",
+        new="    return sparse_add(state, turned, alpha=-1.0, beta=0.0)\n",
+        tests=("test_matrix_equations.DecayTests",),
+        origin="negative control of ADR-0650",
+        meaning="the matrix is taken for its even part",
+    ),
+    Mutant(
+        name="decay_rate_that_is_only_an_estimate",
+        path="uncertis/numerics/matrix_equations/_definite.py",
+        old=(
+            "        if _positive(matrix, weights, bound, factor):\n            return "
+            "bound\n"
+        ),
+        new="        if bound > 0.0:\n            return estimate * (1.0 + loss)\n",
+        tests=("test_matrix_equations.DecayTests.test_rod",),
+        origin="negative control of ADR-0650",
+        meaning="the rate is not proved",
+    ),
+    Mutant(
+        name="low_rank_residual_without_the_gaps",
+        path="uncertis/numerics/matrix_equations/low_rank.py",
+        old="        self.doubt += 2.0 * lost * added\n",
+        new="        self.doubt += 0.0 * lost * added\n",
+        tests=("test_matrix_equations.LowRankTests",),
+        origin="negative control of ADR-0650",
+        meaning="inexact linear solutions are believed",
+    ),
+    Mutant(
+        name="low_rank_weight_without_the_control",
+        path="uncertis/numerics/matrix_equations/low_rank.py",
+        old=(
+            "            [math.fsum(row[i] * row[j] for row in through) for j in "
+            "range(width)]\n"
+        ),
+        new=(
+            "            [0.0 * math.fsum(row[i] * row[j] for row in through) for j in "
+            "range(width)]\n"
+        ),
+        tests=("test_matrix_equations.RiccatiTests.test_against_full_solver",),
+        origin="negative control of ADR-0650",
+        meaning="the quadratic term is missing",
+    ),
+    Mutant(
+        name="low_rank_error_with_twice_the_rate",
+        path="uncertis/numerics/matrix_equations/low_rank.py",
+        old="            return (1.0 + 1e-9) / (2.0 * rate)\n",
+        new="            return (1.0 + 1e-9) / (4.0 * rate)\n",
+        tests=("test_matrix_equations.LowRankTests",),
+        origin="negative control of ADR-0650",
+        meaning="the bound of the error is half of the right one",
+    ),
+    Mutant(
+        name="riccati_error_of_the_open_system",
+        path="uncertis/numerics/matrix_equations/low_rank.py",
+        old="        return (1.0 + strength * height / rate) / left * (1.0 + 1e-9)\n",
+        new="        return 0.5 / rate * 1e-3\n",
+        tests=("test_matrix_equations.RiccatiTests",),
+        origin="negative control of ADR-0650",
+        meaning="the cost of the computed feedback is not bounded",
+    ),
+    Mutant(
+        name="shifts_at_the_arithmetic_mean",
+        path="uncertis/numerics/matrix_equations/shifted.py",
+        old="    found = [math.sqrt(pairs[-1][0] * pairs[-1][1])]\n",
+        new="    found = [0.5 * (pairs[-1][0] + pairs[0][1])]\n",
+        tests=("test_matrix_equations.ShiftTests.test_best_numbers_for_an_interval",),
+        origin="negative control of ADR-0650",
+        meaning="the shifts are not the best ones",
+    ),
+    Mutant(
+        name="static_factor_transposed_like_the_matrix",
+        path="uncertis/numerics/matrix_equations/_static.py",
+        old=(
+            "        first, second = (self.up, self.low) if turned else (self.low, "
+            "self.up)\n"
+        ),
+        new="        first, second = (self.low, self.up)\n",
+        tests=("test_matrix_equations.ShiftTests.test_factors_without_exchanges",),
+        origin="negative control of ADR-0650",
+        meaning="the transposed system is solved with the matrix itself",
+    ),
+    Mutant(
+        name="projection_error_without_the_outputs",
+        path="uncertis/dynamics/reduction/projection.py",
+        old="    gain = gain_in * gain_out + state_out * inside + blurred * state_in\n",
+        new=(
+            "    gain = gain_in * gain_out * 1e-3 + state_out * inside + blurred * "
+            "state_in\n"
+        ),
+        tests=("test_model_reduction.SparseTests.test_projection_on_given_functions",),
+        origin="negative control of ADR-0652",
+        meaning="the bound is a thousandth of the product",
+    ),
+    Mutant(
+        name="balanced_bound_without_the_factor_two",
+        path="uncertis/dynamics/reduction/balancing.py",
+        old=(
+            "    tails = [2.0 * math.fsum(values[k:]) for k in range(len(values) + "
+            "1)]\n"
+        ),
+        new=(
+            "    tails = [1.0 * math.fsum(values[k:]) for k in range(len(values) + "
+            "1)]\n"
+        ),
+        tests=("test_model_reduction.BalancedTests",),
+        origin="negative control of ADR-0652",
+        meaning="the sum of the singular values is taken for the bound",
+    ),
+    Mutant(
+        name="balanced_steady_without_the_direct_part",
+        path="uncertis/dynamics/reduction/balancing.py",
+        old="        [row[keep:] for row in lower],\n",
+        new="        [[0.0 * v for v in row[keep:]] for row in lower],\n",
+        tests=("test_model_reduction.BalancedTests",),
+        origin="negative control of ADR-0652",
+        meaning="the response to constant inputs is not kept",
+    ),
+    Mutant(
+        name="noise_of_the_difference_without_the_small_model",
+        path="uncertis/dynamics/reduction/balancing.py",
+        old="        row = [*p, *(-v for v in q)]\n",
+        new="        row = [*p, *(0.0 * v for v in q)]\n",
+        tests=("test_model_reduction.SparseTests.test_noise_of_the_difference",),
+        origin="negative control of ADR-0652",
+        meaning="the deviation of the full output is given",
+    ),
+    Mutant(
         name="tensor_total_index_is_closed",
         path="uncertis/numerics/tensor/functions.py",
         old="        return 1.0 - (self.closed_index(others) if others else 0.0)\n",

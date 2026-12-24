@@ -267,6 +267,13 @@
    "rate_bounds": {"kind": "function", "signature": "(operator, *, beyond=None, tolerance=1e-08)", "stability": "experimental"},
    "relaxation_rate": {"kind": "function", "signature": "(drift, diffusivity, interval, *, ends=('open', 'open'), support=(-inf, inf))", "stability": "experimental"}
   },
+  "uncertis.dynamics.reduction": {
+   "LinearSystem": {"kind": "class", "signature": "(state, inputs, outputs, feedthrough=None, mass=None)", "stability": "experimental"},
+   "Projection": {"kind": "class", "signature": "(model, basis, gain_error, noise_error, form)", "stability": "experimental"},
+   "ReducedModel": {"kind": "class", "signature": "(model, singular_values, error, proved, noise_error, lift, restriction)", "stability": "experimental"},
+   "balanced_truncation": {"kind": "function", "signature": "(system, *, order=None, tolerance=None, steady=False)", "stability": "experimental"},
+   "project": {"kind": "function", "signature": "(system, space, *, solver=None)", "stability": "experimental"}
+  },
   "uncertis.dynamics.stochastic": {
    "DiffusionGrid": {"kind": "class", "signature": "(process, axes, *, edges='reflecting')", "stability": "experimental"},
    "DiffusionProcess": {"kind": "class", "signature": "(drift, noise, dimension, *, calculus='ito')", "stability": "experimental"},
@@ -5178,6 +5185,18 @@
    "use_backend": {"kind": "function", "signature": "(backend)", "stability": "stable"},
    "weighted_adjoint": {"kind": "function", "signature": "(operator, *, domain_metric, range_metric)", "stability": "stable"}
   },
+  "uncertis.numerics.matrix_equations": {
+   "LowRankSolution": {"kind": "class", "signature": "(factor, residual, error, gain, shifts, converged, _system, _doubt)", "stability": "experimental"},
+   "MatrixSolution": {"kind": "class", "signature": "(solution, residual, separation)", "stability": "experimental"},
+   "ShiftedSystem": {"kind": "class", "signature": "(state, mass=None)", "stability": "experimental"},
+   "StableForm": {"kind": "class", "signature": "(state, mass=None)", "stability": "experimental"},
+   "decay_rate": {"kind": "function", "signature": "(state, mass=None)", "stability": "experimental"},
+   "low_rank_lyapunov": {"kind": "function", "signature": "(state, inputs, *, mass=None, turned=False, decay=None, tolerance=1e-10, shifts=8, max_steps=200)", "stability": "experimental"},
+   "low_rank_riccati": {"kind": "function", "signature": "(state, inputs, outputs, *, mass=None, decay=None, tolerance=1e-10, shifts=8, max_steps=200)", "stability": "experimental"},
+   "lyapunov_factor": {"kind": "function", "signature": "(state, inputs, *, mass=None)", "stability": "experimental"},
+   "solve_stein": {"kind": "function", "signature": "(a, b, c)", "stability": "experimental"},
+   "solve_sylvester": {"kind": "function", "signature": "(a, b, c)", "stability": "experimental"}
+  },
   "uncertis.numerics.optimize": {
    "ADMMResult": {"kind": "class", "signature": "(solution, split, scaled_dual, objective, objective_history, primal_residual_norm, dual_residual_norm, primal_residual_history, dual_residual_history, iterations, stop_reason, converged, rho, rho_updates, operator_counts)", "stability": "stable"},
    "AdamResult": {"kind": "class", "signature": "(x, final_iterate, losses, iterations, gradient_evaluations, averaged_over)", "stability": "stable"},
@@ -7710,6 +7729,6 @@
    "source_inverse_problem": {"kind": "function", "signature": "(likelihood, graph, data, *, prior_mean, prior_sd, mean_model_id=None, data_transformation_id=None)", "stability": "provisional"}
   }
  },
- "public_names": 7597,
+ "public_names": 7612,
  "schema": 1
 }

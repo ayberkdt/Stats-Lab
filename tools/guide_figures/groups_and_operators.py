@@ -11,6 +11,8 @@
   eigenvalues, with the upper bound for all times.
 - ``koopman-and-transfer-operators``: the residuals of all eigenvalues of a matrix from
   data, for a system whose eigenvalues are known.
+- ``large-linear-systems``: errors of small models of a plate against their number of
+  states, for balanced states and for sine waves.
 
 References:
     [REF-UNCERTIS-REPORTING], [REF-MATPLOTLIB].
@@ -27,6 +29,7 @@ from typing import Any
 from matplotlib import ticker
 
 from uncertis.dynamics.operators import koopman_operator
+from uncertis.dynamics.reduction import LinearSystem, balanced_truncation, project
 from uncertis.inverse.filtering import GroupModel, GroupSensor, group_kalman_filter
 from uncertis.numerics.lie import (
     SE2,
@@ -43,6 +46,7 @@ from uncertis.numerics.linalg import (
     inverse_spd,
     matmul,
     quadratic_form,
+    sparse_poisson_2d,
     symmetric_eigen,
     transpose,
 )
@@ -594,6 +598,119 @@ def _false_eigenvalues() -> tuple[Any, dict[str, str]]:
     return axes.figure, facts
 
 
+def _plate(m: int) -> LinearSystem:
+    """Return the plate of the guide: a heater, and a sensor in another corner.
+
+    References:
+        [REF-UNCERTIS-REPORTING].
+
+    """
+    h = 1.0 / (m + 1)
+
+    def patch(left: float, right: float) -> list[float]:
+        """Return one for the nodes in a square on the diagonal, zero elsewhere.
+
+        References:
+            [REF-UNCERTIS-REPORTING].
+
+        """
+        inside = [float(left <= (i + 1) * h <= right) for i in range(m)]
+        return [a * b for a in inside for b in inside]
+
+    spot = patch(0.6, 0.9)
+    return LinearSystem(
+        sparse_poisson_2d(m).scale(-0.0432 / h**2),
+        [[v] for v in patch(0.1, 0.3)],
+        [[v / math.fsum(spot) for v in spot]],
+    )
+
+
+def _few_states() -> tuple[Any, dict[str, str]]:
+    """Draw errors of small models of a plate with 900 temperatures.
+
+    References:
+        [EQ-REDUCE-BT-001], [EQ-REDUCE-PROJ-001], [REF-UNCERTIS-REPORTING].
+
+    """
+    m = 30
+    system = _plate(m)
+    grid = [0.0, *(10.0 ** (0.25 * k) for k in range(-4, 13))]
+    exact = [system.transfer(1j * w)[0][0] for w in grid]
+
+    def measured(model: LinearSystem) -> float:
+        """Return the largest error at some frequencies.
+
+        References:
+            [REF-UNCERTIS-REPORTING].
+
+        """
+        return max(
+            abs(model.transfer(1j * w)[0][0] - g)
+            for w, g in zip(grid, exact, strict=True)
+        )
+
+    balanced, waves = [], []
+    for order in range(1, 7):
+        found = balanced_truncation(system, order=order)
+        balanced.append((order, found.error, measured(found.model)))
+    for reach in (2, 8, 13, 25, 50, 80):
+        space = [
+            [
+                math.sin(math.pi * k * i / (m + 1))
+                * math.sin(math.pi * n * j / (m + 1))
+                for i in range(1, m + 1)
+                for j in range(1, m + 1)
+            ]
+            for k in range(1, 9)
+            for n in range(1, 9)
+            if k * k + n * n <= reach
+        ]
+        part = project(system, space)
+        assert part.gain_error is not None
+        waves.append((part.model.size, part.gain_error, measured(part.model)))
+    facts = {
+        "nodes": str(m * m),
+        "balanced": f"{balanced[4][1] * 1e7:.0f}",
+        "waves": f"{waves[-1][1] * 1e4:.0f}",
+        "count": str(waves[-1][0]),
+    }
+    axes = theme.new_axes(figsize=SIZE)
+    good, bad = theme.role_colour("model"), theme.role_colour("observed")
+    axes.set_yscale("log")
+    axes.set_xscale("log")
+    axes.set_xlim(0.8, 100.0)
+    axes.set_ylim(3e-9, 1.0)
+    for part_, colour in ((balanced, good), (waves, bad)):
+        axes.plot(
+            [k for k, _, _ in part_],
+            [e for _, e, _ in part_],
+            color=colour,
+            linewidth=2.0,
+        )
+        theme.points(
+            axes,
+            [k for k, _, _ in part_],
+            [e for _, _, e in part_],
+            color=colour,
+            size=55.0,
+        )
+    theme.direct_labels(
+        axes, [(1.0, 1e-7, "balanced states", good), (12.0, 2e-2, "sine waves", bad)]
+    )
+    _log_axis(axes.yaxis, -8, 0, 2)
+    axes.xaxis.set_major_locator(ticker.FixedLocator([1, 2, 5, 10, 20, 50]))
+    axes.xaxis.set_major_formatter(ticker.FormatStrFormatter("%d"))
+    axes.xaxis.set_minor_locator(ticker.NullLocator())
+    theme.axis_labels(axes, "Number of states", "Error of the transfer function")
+    theme.title_block(
+        axes,
+        "Five balanced states do more than 54 sine waves",
+        f"Plate with {facts['nodes']} temperatures. Lines: bound for every frequency; "
+        "points: largest error at 18 frequencies",
+    )
+    return axes.figure, facts
+
+
 FIGURES: list[GuideFigure] = [
     GuideFigure(
         name="rates-between-attitudes",
@@ -653,5 +770,15 @@ FIGURES: list[GuideFigure] = [
             "0.005 to 0.14 lie elsewhere"
         ),
         draw=_false_eigenvalues,
+    ),
+    GuideFigure(
+        name="few-balanced-states",
+        guide="large-linear-systems",
+        alt=(
+            "Error of small models of a plate against their number of states: for "
+            "balanced states bound and error fall together, for sine waves the bound "
+            "falls slowly and lies far above the error"
+        ),
+        draw=_few_states,
     ),
 ]

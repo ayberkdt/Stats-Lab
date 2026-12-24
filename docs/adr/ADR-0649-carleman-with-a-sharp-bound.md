@@ -28,7 +28,7 @@ For a system at an equilibrium the cut of order `N` is the Taylor polynomial of 
 
 ## Measurements
 
-- `tools/groups_campaign.py --part carleman`: 300 random systems with 1 to 4 states, degree up to 4, a third
+- `python -m tools.groups_campaign --part carleman`: 300 random systems with 1 to 4 states, degree up to 4, a third
   of them with a constant term, against integration with a relative tolerance of `1e-12`: no violation. The
   bound divided by the error is 45 in the median. 28 calls were refused, all beyond the horizon.
 - For one state the bound is the error itself.

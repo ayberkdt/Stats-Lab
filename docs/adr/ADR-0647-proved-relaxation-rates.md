@@ -2,7 +2,7 @@
 
 - Status: Accepted
 - Date: 2026-12-24
-- Builds on: ADR-0593
+- Builds on: ADR-0619, ADR-0625
 
 ## Context
 
@@ -30,7 +30,7 @@ bounds.
 
 ## Measurements
 
-- `tools/groups_campaign.py --part rates`: 60 diffusions with known rates (normal, half normal, box, Jacobi,
+- `python -m tools.groups_campaign --part rates`: 60 diffusions with known rates (normal, half normal, box, Jacobi,
   Laguerre, hyperbolic secant): no violation. Relative width `5e-10` in the median, `2e-3` at most, for Jacobi
   processes whose interval stops at 0.999.
 - Double well `b = x - x^3` with `D = 0.5`: `0.42294464517` to `0.42294464540`. A matrix in the basis of an

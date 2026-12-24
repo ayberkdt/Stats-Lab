@@ -19,6 +19,17 @@
     },
     "audit": "skipped"
   },
+  "few-balanced-states": {
+    "guide": "large-linear-systems",
+    "alt": "Error of small models of a plate against their number of states: for balanced states bound and error fall together, for sine waves the bound falls slowly and lies far above the error",
+    "facts": {
+      "nodes": "900",
+      "balanced": "4",
+      "waves": "4",
+      "count": "56"
+    },
+    "audit": "skipped"
+  },
   "invented-heading": {
     "guide": "uncertainty-on-groups",
     "alt": "Uncertainty of a heading against the number of steps: the usual filter claims a falling value, the filter on the group a constant one, and the real error stays near the constant one",

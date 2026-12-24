@@ -11556,3 +11556,127 @@ Turbulence, Warwick 1980*, Lecture Notes in Mathematics, 366-381, 1981. DOI:
 Caroline Wormell. "Spectral Galerkin methods for transfer operators in uniformly
 expanding dynamics." *Numerische Mathematik* 142(2), 421-463, 2019. DOI:
 [10.1007/s00211-019-01031-z](https://doi.org/10.1007/s00211-019-01031-z).
+
+## REF-ANTOULAS-2005
+
+Athanasios C. Antoulas. *Approximation of Large-Scale Dynamical Systems*. Society for
+Industrial and Applied Mathematics, 2005. DOI:
+[10.1137/1.9780898718713](https://doi.org/10.1137/1.9780898718713).
+
+## REF-BENNER-ETAL-2018
+
+Peter Benner, Zvonimir Bujanović, Patrick Kürschner, and Jens Saak. "RADI: a low-rank
+ADI-type algorithm for large scale algebraic Riccati equations." *Numerische Mathematik*
+138(2), 301-330, 2018. DOI:
+[10.1007/s00211-017-0907-5](https://doi.org/10.1007/s00211-017-0907-5).
+
+## REF-BENNER-KURSCHNER-SAAK-2013
+
+Peter Benner, Patrick Kürschner, and Jens Saak. "Efficient handling of complex shift
+parameters in the low-rank Cholesky factor ADI method." *Numerical Algorithms* 62(2),
+225-251, 2013. DOI:
+[10.1007/s11075-012-9569-7](https://doi.org/10.1007/s11075-012-9569-7).
+
+## REF-BENNER-LI-PENZL-2008
+
+Peter Benner, Jing-Rebecca Li, and Thilo Penzl. "Numerical solution of large-scale
+Lyapunov equations, Riccati equations, and linear-quadratic optimal control problems."
+*Numerical Linear Algebra with Applications* 15(9), 755-777, 2008. DOI:
+[10.1002/nla.622](https://doi.org/10.1002/nla.622).
+
+## REF-DAVIS-2006
+
+Timothy A. Davis. *Direct Methods for Sparse Linear Systems*. Society for Industrial and
+Applied Mathematics, 2006. DOI:
+[10.1137/1.9780898718881](https://doi.org/10.1137/1.9780898718881).
+
+## REF-ENNS-1984
+
+Dale Enns. "Model reduction with balanced realizations: An error bound and a frequency
+weighted generalization." *The 23rd IEEE Conference on Decision and Control*, 127-132,
+1984. DOI: [10.1109/CDC.1984.272286](https://doi.org/10.1109/CDC.1984.272286).
+
+## REF-FENG-ANTOULAS-BENNER-2017
+
+Lihong Feng, Athanasios C. Antoulas, and Peter Benner. "Some a posteriori error bounds
+for reduced-order modelling of (non-)parametrized linear systems." *ESAIM: Mathematical
+Modelling and Numerical Analysis* 51(6), 2127-2158, 2017. DOI:
+[10.1051/m2an/2017014](https://doi.org/10.1051/m2an/2017014).
+
+## REF-GLOVER-1984
+
+Keith Glover. "All optimal Hankel-norm approximations of linear multivariable systems
+and their L-infinity error bounds." *International Journal of Control* 39(6), 1115-1193,
+1984. DOI: [10.1080/00207178408933239](https://doi.org/10.1080/00207178408933239).
+
+## REF-GOLUB-NASH-VAN-LOAN-1979
+
+G. Golub, S. Nash, and C. Van Loan. "A Hessenberg-Schur method for the problem AX + XB =
+C." *IEEE Transactions on Automatic Control* 24(6), 909-913, 1979. DOI:
+[10.1109/TAC.1979.1102170](https://doi.org/10.1109/TAC.1979.1102170).
+
+## REF-GUGERCIN-ANTOULAS-2004
+
+Serkan Gugercin and Athanasios C. Antoulas. "A Survey of Model Reduction by Balanced
+Truncation and Some New Results." *International Journal of Control* 77(8), 748-766,
+2004. DOI: [10.1080/00207170410001713448](https://doi.org/10.1080/00207170410001713448).
+
+## REF-HAASDONK-OHLBERGER-2011
+
+Bernard Haasdonk and Mario Ohlberger. "Efficient reduced models and a posteriori error
+estimation for parametrized dynamical systems by offline/online decomposition."
+*Mathematical and Computer Modelling of Dynamical Systems* 17(2), 145-161, 2011. DOI:
+[10.1080/13873954.2010.514703](https://doi.org/10.1080/13873954.2010.514703).
+
+## REF-HAMMARLING-1982
+
+S. J. Hammarling. "Numerical Solution of the Stable, Non-negative Definite Lyapunov
+Equation." *IMA Journal of Numerical Analysis* 2(3), 303-323, 1982. DOI:
+[10.1093/imanum/2.3.303](https://doi.org/10.1093/imanum/2.3.303).
+
+## REF-LI-WHITE-2002
+
+Jing-Rebecca Li and Jacob White. "Low Rank Solution of Lyapunov Equations." *SIAM
+Journal on Matrix Analysis and Applications* 24(1), 260-280, 2002. DOI:
+[10.1137/S0895479801384937](https://doi.org/10.1137/S0895479801384937).
+
+## REF-LIU-ANDERSON-1989
+
+Yi Liu and Brian D. O. Anderson. "Singular perturbation approximation of balanced
+systems." *International Journal of Control* 50(4), 1379-1405, 1989. DOI:
+[10.1080/00207178908953437](https://doi.org/10.1080/00207178908953437).
+
+## REF-LU-WACHSPRESS-1991
+
+An Lu and E. L. Wachspress. "Solution of Lyapunov equations by alternating direction
+implicit iteration." *Computers & Mathematics with Applications* 21(9), 43-58, 1991.
+DOI: [10.1016/0898-1221(91)90124-M](https://doi.org/10.1016/0898-1221(91)90124-M).
+
+## REF-MOORE-1981
+
+B. Moore. "Principal component analysis in linear systems: Controllability,
+observability, and model reduction." *IEEE Transactions on Automatic Control* 26(1),
+17-32, 1981. DOI: [10.1109/TAC.1981.1102568](https://doi.org/10.1109/TAC.1981.1102568).
+
+## REF-PENZL-1999
+
+Thilo Penzl. "A Cyclic Low-Rank Smith Method for Large Sparse Lyapunov Equations." *SIAM
+Journal on Scientific Computing* 21(4), 1401-1418, 1999. DOI:
+[10.1137/S1064827598347666](https://doi.org/10.1137/S1064827598347666).
+
+## REF-RUMP-2006
+
+S. M. Rump. "Verification of Positive Definiteness." *BIT Numerical Mathematics* 46(2),
+433-452, 2006. DOI:
+[10.1007/s10543-006-0056-1](https://doi.org/10.1007/s10543-006-0056-1).
+
+## REF-SIMONCINI-2016
+
+V. Simoncini. "Computational Methods for Linear Matrix Equations." *SIAM Review* 58(3),
+377-441, 2016. DOI: [10.1137/130912839](https://doi.org/10.1137/130912839).
+
+## REF-WACHSPRESS-1988
+
+Eugene L. Wachspress. "Iterative solution of the Lyapunov matrix equation." *Applied
+Mathematics Letters* 1(1), 87-90, 1988. DOI:
+[10.1016/0893-9659(88)90183-8](https://doi.org/10.1016/0893-9659(88)90183-8).

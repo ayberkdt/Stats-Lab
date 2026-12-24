@@ -1057,6 +1057,21 @@
       "title": "Graphs in Statistical Analysis",
       "year": 1973
     },
+    "REF-ANTOULAS-2005": {
+      "authors": "Athanasios C. Antoulas",
+      "bibliographic_check": {
+        "checked_at": "2026-12-24",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 11560,
+      "identifiers": {
+        "doi": "10.1137/1.9780898718713"
+      },
+      "kind": "book",
+      "title": "Approximation of Large-Scale Dynamical Systems",
+      "year": 2005
+    },
     "REF-AOUES-CHATEAUNEUF-2010": {
       "authors": "Younes Aoues and Alaa Chateauneuf",
       "bibliographic_check": {
@@ -2223,6 +2238,51 @@
       "open_access": "closed",
       "title": "The Control of the False Discovery Rate in Multiple Testing under Dependency",
       "year": 2001
+    },
+    "REF-BENNER-ETAL-2018": {
+      "authors": "Peter Benner, Zvonimir Bujanović, Patrick Kürschner, and Jens Saak",
+      "bibliographic_check": {
+        "checked_at": "2026-12-24",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 11566,
+      "identifiers": {
+        "doi": "10.1007/s00211-017-0907-5"
+      },
+      "kind": "article",
+      "title": "RADI: a low-rank ADI-type algorithm for large scale algebraic Riccati equations",
+      "year": 2018
+    },
+    "REF-BENNER-KURSCHNER-SAAK-2013": {
+      "authors": "Peter Benner, Patrick Kürschner, and Jens Saak",
+      "bibliographic_check": {
+        "checked_at": "2026-12-24",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 11573,
+      "identifiers": {
+        "doi": "10.1007/s11075-012-9569-7"
+      },
+      "kind": "article",
+      "title": "Efficient handling of complex shift parameters in the low-rank Cholesky factor ADI method",
+      "year": 2013
+    },
+    "REF-BENNER-LI-PENZL-2008": {
+      "authors": "Peter Benner, Jing-Rebecca Li, and Thilo Penzl",
+      "bibliographic_check": {
+        "checked_at": "2026-12-24",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 11580,
+      "identifiers": {
+        "doi": "10.1002/nla.622"
+      },
+      "kind": "article",
+      "title": "Numerical solution of large-scale Lyapunov equations, Riccati equations, and linear-quadratic optimal control problems",
+      "year": 2008
     },
     "REF-BERGER-SELLKE-1987": {
       "authors": "James O. Berger and Thomas Sellke",
@@ -6338,6 +6398,21 @@
       "title": "A Schur-Parlett Algorithm for Computing Matrix Functions",
       "year": 2003
     },
+    "REF-DAVIS-2006": {
+      "authors": "Timothy A. Davis",
+      "bibliographic_check": {
+        "checked_at": "2026-12-24",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 11587,
+      "identifiers": {
+        "doi": "10.1137/1.9780898718881"
+      },
+      "kind": "book",
+      "title": "Direct Methods for Sparse Linear Systems",
+      "year": 2006
+    },
     "REF-DAVIS-RABINOWITZ-1984": {
       "authors": "Philip J. Davis and Philip Rabinowitz",
       "bibliographic_check": {
@@ -7902,6 +7977,21 @@
       "title": "Autoregressive Conditional Heteroscedasticity with Estimates of the Variance of United Kingdom Inflation",
       "year": 1982
     },
+    "REF-ENNS-1984": {
+      "authors": "Dale Enns",
+      "bibliographic_check": {
+        "checked_at": "2026-12-24",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 11593,
+      "identifiers": {
+        "doi": "10.1109/CDC.1984.272286"
+      },
+      "kind": "article",
+      "title": "Model reduction with balanced realizations: An error bound and a frequency weighted generalization",
+      "year": 1984
+    },
     "REF-ENSZER-ETAL-2011": {
       "authors": "Joshua A. Enszer, Youdong Lin, Scott Ferson, George F. Corliss, and Mark A. Stadtherr",
       "bibliographic_check": {
@@ -8212,6 +8302,21 @@
       "kind": "book",
       "title": "Theory of Optimal Experiments",
       "year": 1972
+    },
+    "REF-FENG-ANTOULAS-BENNER-2017": {
+      "authors": "Lihong Feng, Athanasios C. Antoulas, and Peter Benner",
+      "bibliographic_check": {
+        "checked_at": "2026-12-24",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 11599,
+      "identifiers": {
+        "doi": "10.1051/m2an/2017014"
+      },
+      "kind": "article",
+      "title": "Some a posteriori error bounds for reduced-order modelling of (non-)parametrized linear systems",
+      "year": 2017
     },
     "REF-FERRARA-ETAL-2025": {
       "authors": "Francesca Ferrara, Lander W. Schillinger Arana, Florian Dörfler and Sarah H. Q. Li",
@@ -9503,6 +9608,21 @@
       "title": "Understanding the Difficulty of Training Deep Feedforward Neural Networks",
       "year": 2010
     },
+    "REF-GLOVER-1984": {
+      "authors": "Keith Glover",
+      "bibliographic_check": {
+        "checked_at": "2026-12-24",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 11606,
+      "identifiers": {
+        "doi": "10.1080/00207178408933239"
+      },
+      "kind": "article",
+      "title": "All optimal Hankel-norm approximations of linear multivariable systems and their L-infinity error bounds",
+      "year": 1984
+    },
     "REF-GNEITING-BALABDAOUI-RAFTERY-2007": {
       "authors": "Tilmann Gneiting, Fadoua Balabdaoui, and Adrian E. Raftery",
       "bibliographic_check": {
@@ -9699,6 +9819,21 @@
       "open_access": "closed",
       "title": "Calculating the Singular Values and Pseudo-Inverse of a Matrix",
       "year": 1965
+    },
+    "REF-GOLUB-NASH-VAN-LOAN-1979": {
+      "authors": "G. Golub, S. Nash, and C. Van Loan",
+      "bibliographic_check": {
+        "checked_at": "2026-12-24",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 11612,
+      "identifiers": {
+        "doi": "10.1109/TAC.1979.1102170"
+      },
+      "kind": "article",
+      "title": "A Hessenberg-Schur method for the problem AX + XB = C",
+      "year": 1979
     },
     "REF-GOLUB-PEREYRA-1973": {
       "authors": "Gene H. Golub and Victor Pereyra",
@@ -10174,6 +10309,21 @@
       "title": "Nonlinear Oscillations, Dynamical Systems, and Bifurcations of Vector Fields",
       "year": 1983
     },
+    "REF-GUGERCIN-ANTOULAS-2004": {
+      "authors": "Serkan Gugercin and Athanasios C. Antoulas",
+      "bibliographic_check": {
+        "checked_at": "2026-12-24",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 11618,
+      "identifiers": {
+        "doi": "10.1080/00207170410001713448"
+      },
+      "kind": "article",
+      "title": "A Survey of Model Reduction by Balanced Truncation and Some New Results",
+      "year": 2004
+    },
     "REF-GUSTAFSON-SCHEERES-2009": {
       "authors": "Eric D. Gustafson and Daniel J. Scheeres",
       "bibliographic_check": {
@@ -10274,6 +10424,21 @@
       "open_access": "green",
       "title": "An Adaptive Metropolis Algorithm",
       "year": 2001
+    },
+    "REF-HAASDONK-OHLBERGER-2011": {
+      "authors": "Bernard Haasdonk and Mario Ohlberger",
+      "bibliographic_check": {
+        "checked_at": "2026-12-24",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 11624,
+      "identifiers": {
+        "doi": "10.1080/13873954.2010.514703"
+      },
+      "kind": "article",
+      "title": "Efficient reduced models and a posteriori error estimation for parametrized dynamical systems by offline/online decomposition",
+      "year": 2011
     },
     "REF-HABERMAN-1973": {
       "authors": "Shelby J. Haberman",
@@ -10596,6 +10761,21 @@
       "kind": "book",
       "title": "Time Series Analysis",
       "year": 1994
+    },
+    "REF-HAMMARLING-1982": {
+      "authors": "S. J. Hammarling",
+      "bibliographic_check": {
+        "checked_at": "2026-12-24",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 11631,
+      "identifiers": {
+        "doi": "10.1093/imanum/2.3.303"
+      },
+      "kind": "article",
+      "title": "Numerical Solution of the Stable, Non-negative Definite Lyapunov Equation",
+      "year": 1982
     },
     "REF-HAMPEL-1974": {
       "authors": "Frank R. Hampel",
@@ -16063,6 +16243,21 @@
       "title": "3-D Inversion of Gravity Data",
       "year": 1998
     },
+    "REF-LI-WHITE-2002": {
+      "authors": "Jing-Rebecca Li and Jacob White",
+      "bibliographic_check": {
+        "checked_at": "2026-12-24",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 11637,
+      "identifiers": {
+        "doi": "10.1137/S0895479801384937"
+      },
+      "kind": "article",
+      "title": "Low Rank Solution of Lyapunov Equations",
+      "year": 2002
+    },
     "REF-LIEBERMAN-MILLER-HAMILTON-1967": {
       "authors": "G. J. Lieberman, R. G. Miller Jr. and M. A. Hamilton",
       "bibliographic_check": {
@@ -16363,6 +16558,21 @@
       "kind": "book",
       "title": "Statistical Analysis with Missing Data",
       "year": 2019
+    },
+    "REF-LIU-ANDERSON-1989": {
+      "authors": "Yi Liu and Brian D. O. Anderson",
+      "bibliographic_check": {
+        "checked_at": "2026-12-24",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 11643,
+      "identifiers": {
+        "doi": "10.1080/00207178908953437"
+      },
+      "kind": "article",
+      "title": "Singular perturbation approximation of balanced systems",
+      "year": 1989
     },
     "REF-LIU-CHEN-ARENDT-HUANG-2011": {
       "authors": "Yu Liu, Wei Chen, Paul Arendt, and Hong-Zhong Huang",
@@ -16680,6 +16890,21 @@
       "sha256": "4b0bea3d69cbcb044b4e6b754de87ad3dc6efe7e5f2606cb090bca0e00bbad4a",
       "title": "Learning nonlinear operators via DeepONet based on the universal approximation theorem of operators",
       "year": 2021
+    },
+    "REF-LU-WACHSPRESS-1991": {
+      "authors": "An Lu and E. L. Wachspress",
+      "bibliographic_check": {
+        "checked_at": "2026-12-24",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 11649,
+      "identifiers": {
+        "doi": "10.1016/0898-1221(91)90124-M"
+      },
+      "kind": "article",
+      "title": "Solution of Lyapunov equations by alternating direction implicit iteration",
+      "year": 1991
     },
     "REF-LUBICH-OSELEDETS-VANDEREYCKEN-2015": {
       "authors": "Christian Lubich, Ivan V. Oseledets, and Bart Vandereycken",
@@ -18153,6 +18378,21 @@
       "kind": "book",
       "title": "Introduction to Linear Regression Analysis",
       "year": 2021
+    },
+    "REF-MOORE-1981": {
+      "authors": "B. Moore",
+      "bibliographic_check": {
+        "checked_at": "2026-12-24",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 11655,
+      "identifiers": {
+        "doi": "10.1109/TAC.1981.1102568"
+      },
+      "kind": "article",
+      "title": "Principal component analysis in linear systems: Controllability, observability, and model reduction",
+      "year": 1981
     },
     "REF-MOORE-KEARFOTT-CLOUD-2009": {
       "authors": "Ramon E. Moore, R. Baker Kearfott, and Michael J. Cloud",
@@ -20568,6 +20808,21 @@
       "title": "A Generalized Inverse for Matrices",
       "year": 1955
     },
+    "REF-PENZL-1999": {
+      "authors": "Thilo Penzl",
+      "bibliographic_check": {
+        "checked_at": "2026-12-24",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 11661,
+      "identifiers": {
+        "doi": "10.1137/S1064827598347666"
+      },
+      "kind": "article",
+      "title": "A Cyclic Low-Rank Smith Method for Large Sparse Lyapunov Equations",
+      "year": 1999
+    },
     "REF-PEP-342": {
       "authors": "Guido van Rossum and Phillip J. Eby",
       "bibliographic_check": {
@@ -22924,6 +23179,21 @@
       "title": "On a Generalization of the Preconditioned Crank-Nicolson Metropolis Algorithm",
       "year": 2018
     },
+    "REF-RUMP-2006": {
+      "authors": "S. M. Rump",
+      "bibliographic_check": {
+        "checked_at": "2026-12-24",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 11667,
+      "identifiers": {
+        "doi": "10.1007/s10543-006-0056-1"
+      },
+      "kind": "article",
+      "title": "Verification of Positive Definiteness",
+      "year": 2006
+    },
     "REF-RUMP-2010": {
       "authors": "Siegfried M. Rump",
       "bibliographic_check": {
@@ -24199,6 +24469,21 @@
       "kind": "book",
       "title": "Optimal State Estimation: Kalman, H-infinity, and Nonlinear Approaches",
       "year": 2006
+    },
+    "REF-SIMONCINI-2016": {
+      "authors": "V. Simoncini",
+      "bibliographic_check": {
+        "checked_at": "2026-12-24",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 11673,
+      "identifiers": {
+        "doi": "10.1137/130912839"
+      },
+      "kind": "article",
+      "title": "Computational Methods for Linear Matrix Equations",
+      "year": 2016
     },
     "REF-SINGLETON-1969": {
       "authors": "R. C. Singleton",
@@ -26823,6 +27108,21 @@
       "kind": "book",
       "title": "Structural Reliability Using Finite Element Methods: An Appraisal of DARS (Directional Adaptive Response Surface Sampling)",
       "year": 2000
+    },
+    "REF-WACHSPRESS-1988": {
+      "authors": "Eugene L. Wachspress",
+      "bibliographic_check": {
+        "checked_at": "2026-12-24",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 11678,
+      "identifiers": {
+        "doi": "10.1016/0893-9659(88)90183-8"
+      },
+      "kind": "article",
+      "title": "Iterative solution of the Lyapunov matrix equation",
+      "year": 1988
     },
     "REF-WAHBA-1965": {
       "authors": "Grace Wahba",
