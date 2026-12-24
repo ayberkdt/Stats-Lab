@@ -16,6 +16,8 @@ Main entry points:
     ``TensorDiffusionGrid``: the same questions for more than two states.
     ``descend_free_energy``: nonlinear diffusion and interacting particles as a
         gradient flow in the space of densities.
+    ``StochasticField``, ``simulate_reaction``: diffusion equations with noise in space
+        and time, their laws and the likelihood of sensor readings.
 
 Assumptions:
     Gaussian white noise and smooth coefficients, written with operators and
@@ -26,15 +28,25 @@ Common pitfalls:
       else, if the noise depends on the state.
     - Scalar processes with known solutions are in ``uncertis.stats.processes``.
 
-Guide: docs/foundations/stochastic-dynamics.md
+Guide: docs/foundations/stochastic-dynamics.md, for fields
+docs/foundations/fields-with-noise.md
 
 References:
     [EQ-SDE-VEC-001], [EQ-SDE-VEC-002], [EQ-SDE-VEC-003], [EQ-SDE-GRID-001],
-    [EQ-SDE-STAB-001], [EQ-SDE-STAB-002], [EQ-SDE-JKO-001],
+    [EQ-SDE-STAB-001], [EQ-SDE-STAB-002], [EQ-SDE-JKO-001], [EQ-SPDE-MODE-001],
     [REF-KLOEDEN-PLATEN-1992], [REF-RISKEN-1996], [REF-PAVLIOTIS-2014].
 
 """
 
+from uncertis.dynamics.stochastic.fields import (
+    FieldLikelihood,
+    FieldNoise,
+    FieldPaths,
+    ReactionPaths,
+    StochasticField,
+    TruncatedValue,
+    simulate_reaction,
+)
 from uncertis.dynamics.stochastic.gradient_flow import (
     QuantileFlow,
     descend_free_energy,
@@ -57,13 +69,20 @@ __all__ = [
     "SCHEMES",
     "DiffusionGrid",
     "DiffusionProcess",
+    "FieldLikelihood",
+    "FieldNoise",
+    "FieldPaths",
     "GridDensity",
     "PathEnsemble",
     "QuantileFlow",
+    "ReactionPaths",
+    "StochasticField",
     "TensorDiffusionGrid",
+    "TruncatedValue",
     "almost_sure_rate",
     "decorrelated",
     "descend_free_energy",
     "mean_square_rate",
     "simulate_paths",
+    "simulate_reaction",
 ]

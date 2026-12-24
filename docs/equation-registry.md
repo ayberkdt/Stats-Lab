@@ -47488,3 +47488,53 @@ For `x' = A x + B w + d`, `|w_i| <= s_i`, and `p' = A'p`, `p(0) = c`: `max c'x(T
 - Meaning: `p` is a polynomial on every time step. Truncation and rounding errors are measured in a norm in which `A'` lets them shrink, or grow as little as possible, and enter the bound.
 - Code: `dynamics.reachability.worst_case_output`.
 - Source: the support function of reachable sets in [REF-LE-GUERNIC-GIRARD-2010]; the evaluation is in section 31 of `docs/research/groups-and-operators/derivations.md`.
+
+## Fields with noise in space and time
+
+Diffusion equations with noise on boxes, in `dynamics.stochastic`.
+
+### EQ-SPDE-MODE-001 — Diffusion with noise, one function after the other
+
+`du = (kappa Laplace(u) - decay u) dt + dW` on a box. For the normalized functions `e_k` of the Laplace operator with the eigenvalues `m_k`: `u = sum_k c_k e_k`, `dc_k = -a_k c_k dt + q_k^(1/2) db_k`, `a_k = kappa m_k + decay`, `q_k = strength^2 (1 + length^2 m_k)^(-smoothness)`. From rest `var c_k(t) = q_k (1 - exp(-2 a_k t))/(2 a_k)`, and `cov(c_k(t), c_k(t + h)) = exp(-a_k h) var c_k(t)`.
+
+- Domain: noise that is white in time and whose covariance in space is a function of the Laplace operator; values of zero, no flux or periodic at the border.
+- Meaning: laws and paths have no error in time. After a long time every variance is `q_k/(2 a_k)`; without decay an insulated or periodic field has no such law.
+- Not to be confused with a random force `F` that is constant in time: there `c_k = F_k/a_k` with the variance `q_k/a_k^2`.
+- Code: `dynamics.stochastic.StochasticField`.
+- Source: [REF-DA-PRATO-ZABCZYK-2014], [REF-LORD-POWELL-SHARDLOW-2014].
+
+### EQ-SPDE-TAIL-001 — Variance of the functions that are left out
+
+`sum q_k/(2 a_k)` over all functions with more waves in some direction than those that are kept is at most `sum_i sum_S 2^(1 + |S|)_periodic strength^2/(2 kappa length^(2 r)) g_S E_i^(|S| - 1 - 2 r)/((2 r + 1 - |S|) h_i prod_(j in S) h_j)`, `g_S = (pi^(1/2)/2)^|S| Gamma(r + 1 - |S|/2)/Gamma(r + 1)`. `h_j` is the step of the wave numbers, `E_i` the largest kept one in the direction `i`, and `S` runs over the other directions.
+
+- Domain: `d/2 - 1 < r <= smoothness`; the smallest bound over a few `r` is used.
+- Meaning: a pointwise variance or covariance has at most `prod_i (2/L_i)` times this error.
+- Code: `dynamics.stochastic.StochasticField.covariance`, `.mean_square`.
+- Source: comparison of sums with integrals, section 33 of `docs/research/groups-and-operators/derivations.md`.
+
+### EQ-SPDE-REG-001 — When a field with noise has values at points
+
+The variance at a point is finite exactly if `smoothness > d/2 - 1`. Then differences over a distance `h` have the size `h^a` for every `a < min(1, smoothness + 1 - d/2)`, and over a time `t` the size `t^(a/2)`.
+
+- Domain: `d` = 1, 2, 3 dimensions, bounded boxes.
+- Meaning: white noise gives a function on an interval only. In the plane a simulation on a grid converges to nothing that has values.
+- Code: `dynamics.stochastic.StochasticField.is_function`, `.regularity`.
+- Source: [REF-DA-PRATO-ZABCZYK-2014]; section 33 of `docs/research/groups-and-operators/derivations.md`.
+
+### EQ-SPDE-LIK-001 — Likelihood of sensor readings
+
+`y_ij = u(x_j, t_i) + e_ij` with normal errors. A Kalman filter for the coefficients with the exact transition `c(t + h) = exp(-a h) c(t) + ...` gives every forecast `f` with its variance `v`; the logarithm of the density is `-1/2 sum (log(2 pi v) + (y - f)^2/v)`.
+
+- Domain: any times. The functions that are left out add their variance at a point to that of the errors.
+- Meaning: exact for the kept functions; the rest is treated as independent in time and is reported relative to the variance of the errors.
+- Code: `dynamics.stochastic.StochasticField.log_likelihood`.
+- Source: [REF-LORD-POWELL-SHARDLOW-2014] for the process, EQ-FILT-KF-002 for the filter.
+
+### EQ-SPDE-EXP-001 — Step of a field with a reaction
+
+`du = (kappa Laplace(u) - decay u + f(u)) dt + g(u) dW`: `c' = exp(-a h) c + (1 - exp(-a h))/a F_k(u) + n_k`. For `g = 1` the noise `n_k` is normal with the variance `q_k (1 - exp(-2 a_k h))/(2 a_k)`; otherwise it is `exp(-a_k h)` times the coefficient of `g(u) dW`.
+
+- Domain: smooth `f` and `g` of at most linear growth; the calculus is that of Ito.
+- Meaning: for `g = 1` the error in time has the order one, although the paths have the exponent one quarter only. For other `g` the order is at most one half, and one quarter for white noise in space.
+- Code: `dynamics.stochastic.simulate_reaction`.
+- Source: [REF-JENTZEN-KLOEDEN-2009] for `g = 1`; the orders for other `g` are measured in ADR-0660.

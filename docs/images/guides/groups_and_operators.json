@@ -69,6 +69,16 @@
     },
     "audit": "skipped"
   },
+  "rough-and-smooth": {
+    "guide": "fields-with-noise",
+    "alt": "Temperature along a boom: with noise in time the outcomes are jagged, with a random force that stays constant they are smooth arcs of the same size",
+    "facts": {
+      "runs": "3",
+      "rough": "20",
+      "smooth": "2"
+    },
+    "audit": "skipped"
+  },
   "same-eigenvalues": {
     "guide": "matrix-functions",
     "alt": "Norm of the exponential against time for two matrices with the same eigenvalues: one falls from one, the other rises far above it before it decays, below an upper bound for all times",

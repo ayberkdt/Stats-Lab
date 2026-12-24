@@ -15,6 +15,7 @@ from collections.abc import Callable, Sequence
 from tools import groups_campaign
 from tools.groups_campaign import (
     equations,
+    fields,
     groups,
     integrals,
     laws,
@@ -50,6 +51,7 @@ PARTS: dict[str, tuple[Callable[[random.Random, int], Tally], int]] = {
     "safety": (safety.safety, 100),
     "barriers": (safety.barriers, 100),
     "noise": (safety.noise, 30),
+    "fields": (fields.fields, 100),
 }
 
 

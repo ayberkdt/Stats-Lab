@@ -11814,3 +11814,22 @@ Joseph K. Scott, Davide M. Raimondo, Giuseppe Roberto Marseglia, and Richard D. 
 "Constrained zonotopes: A new tool for set-based estimation and fault detection."
 *Automatica* 69, 126-136, 2016. DOI:
 [10.1016/j.automatica.2016.02.036](https://doi.org/10.1016/j.automatica.2016.02.036).
+
+## REF-DA-PRATO-ZABCZYK-2014
+
+Giuseppe Da Prato and Jerzy Zabczyk. *Stochastic Equations in Infinite Dimensions*.
+Cambridge University Press, 2014. DOI:
+[10.1017/CBO9781107295513](https://doi.org/10.1017/CBO9781107295513).
+
+## REF-JENTZEN-KLOEDEN-2009
+
+Arnulf Jentzen and Peter E. Kloeden. "Overcoming the order barrier in the numerical
+approximation of stochastic partial differential equations with additive space-time
+noise." *Proceedings of the Royal Society A* 465(2102), 649-667, 2009. DOI:
+[10.1098/rspa.2008.0325](https://doi.org/10.1098/rspa.2008.0325).
+
+## REF-LORD-POWELL-SHARDLOW-2014
+
+Gabriel J. Lord, Catherine E. Powell, and Tony Shardlow. *An Introduction to
+Computational Stochastic PDEs*. Cambridge University Press, 2014. DOI:
+[10.1017/CBO9781139017329](https://doi.org/10.1017/CBO9781139017329).

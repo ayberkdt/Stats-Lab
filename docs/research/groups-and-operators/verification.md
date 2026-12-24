@@ -35,6 +35,7 @@ one core). `--part` selects one row, another `--seed` draws other problems.
 | Convex, invariant and controllable sets | `sets` | 150 pairs of polyhedra, 75 + 30 invariant sets, 37 target sets | 5,938 | 0 | none was fixed |
 | Proofs of safety, worst forces, tubes | `safety` | 40 pendulums, 100 linear systems, 20 oscillators | 738 | 0 | none was fixed |
 | Bounds under noise, filters for inputs | `noise` | 30 processes, 210 filters | 270 | 0 | none was fixed |
+| Diffusion equations with noise | `fields` | 100 fields, 50 data sets, 10 reactions | 260 | 0 | none was fixed |
 
 ## Numbers behind the table
 

@@ -16500,6 +16500,91 @@ DEFAULT_MUTANTS: tuple[Mutant, ...] = (
         meaning="the largest value between two steps is missed",
     ),
     Mutant(
+        name="omitted_waves_without_a_bound",
+        path="uncertis/dynamics/stochastic/fields.py",
+        old="        return min(self._beyond(modes, r) for r in powers if r >= 0.0)\n",
+        new=(
+            "        return 0.0 * min(self._beyond(modes, r) for r in powers if r >= "
+            "0.0)\n"
+        ),
+        tests=("test_fields_with_noise.LawTests",),
+        origin="negative control of ADR-0660",
+        meaning="a short sum is presented as the variance",
+    ),
+    Mutant(
+        name="omitted_waves_in_one_direction",
+        path="uncertis/dynamics/stochastic/fields.py",
+        old="        sides = range(len(self.lengths))\n",
+        new="        sides = range(1)\n",
+        tests=("test_fields_with_noise.LawTests.test_bound_of_the_omitted_functions",),
+        origin="negative control of ADR-0660",
+        meaning="only waves along the first side are counted",
+    ),
+    Mutant(
+        name="noise_taken_for_a_constant_force",
+        path="uncertis/dynamics/stochastic/fields.py",
+        old="        return noise / (2.0 * rate)\n",
+        new="        return noise / (rate * rate)\n",
+        tests=("test_fields_with_noise.LawTests.test_covariance_of_a_rod",),
+        origin="negative control of ADR-0660",
+        meaning="the variance is that of a force that does not change",
+    ),
+    Mutant(
+        name="white_noise_on_a_plate_accepted",
+        path="uncertis/dynamics/stochastic/fields.py",
+        old="        return self._room > 0.0\n",
+        new="        return self._room > -1.0\n",
+        tests=("test_fields_with_noise.LawTests.test_fields_without_values",),
+        origin="negative control of ADR-0660",
+        meaning="an infinite variance is reported as a number",
+    ),
+    Mutant(
+        name="sensors_without_the_noise_between_readings",
+        path="uncertis/dynamics/stochastic/fields.py",
+        old="                    cover[i][i] += _variance(*spectrum[i], gap)\n",
+        new="                    cover[i][i] += 0.0 * _variance(*spectrum[i], gap)\n",
+        tests=("test_fields_with_noise.LikelihoodTests",),
+        origin="negative control of ADR-0660",
+        meaning="the field is thought to be known after the first readings",
+    ),
+    Mutant(
+        name="sensors_that_ignore_the_omitted_waves",
+        path="uncertis/dynamics/stochastic/fields.py",
+        old="                whole = noise + more\n",
+        new="                whole = noise + 0.0 * more\n",
+        tests=(
+            "test_fields_with_noise.LikelihoodTests.test_omitted_functions_count_as_errors",
+        ),
+        origin="negative control of ADR-0660",
+        meaning="fine waves are taken for an effect of the parameters",
+    ),
+    Mutant(
+        name="reaction_that_is_not_damped",
+        path="uncertis/dynamics/stochastic/fields.py",
+        old=(
+            "            [-math.expm1(-a * h) / a if a * h > 1e-300 else h for a, _ in "
+            "spectrum]\n"
+        ),
+        new="            [h if a * h > 1e-300 else h for a, _ in spectrum]\n",
+        tests=(
+            "test_fields_with_noise.PathTests.test_constant_source_has_no_error_in_time",
+        ),
+        origin="negative control of ADR-0660",
+        meaning="the source acts as if nothing decayed during the step",
+    ),
+    Mutant(
+        name="coarse_paths_with_other_noise",
+        path="uncertis/dynamics/stochastic/fields.py",
+        old=(
+            "        both = first * (small.fade if intensity is None else 1.0) + "
+            "second\n"
+        ),
+        new="        both = second * 1.4142135623730951\n",
+        tests=("test_fields_with_noise.PathTests.test_order_of_the_time_step",),
+        origin="negative control of ADR-0660",
+        meaning="the pairs of paths have nothing in common",
+    ),
+    Mutant(
         name="tensor_total_index_is_closed",
         path="uncertis/numerics/tensor/functions.py",
         old="        return 1.0 - (self.closed_index(others) if others else 0.0)\n",

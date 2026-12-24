@@ -299,16 +299,23 @@
   "uncertis.dynamics.stochastic": {
    "DiffusionGrid": {"kind": "class", "signature": "(process, axes, *, edges='reflecting')", "stability": "experimental"},
    "DiffusionProcess": {"kind": "class", "signature": "(drift, noise, dimension, *, calculus='ito')", "stability": "experimental"},
+   "FieldLikelihood": {"kind": "class", "signature": "(value, scores, unresolved)", "stability": "experimental"},
+   "FieldNoise": {"kind": "class", "signature": "(strength, length=1.0, smoothness=0.0)", "stability": "experimental"},
+   "FieldPaths": {"kind": "class", "signature": "(equation, times, modes, coefficients)", "stability": "experimental"},
    "GridDensity": {"kind": "class", "signature": "(values, error, bounded, converged, reason='')", "stability": "experimental"},
    "PathEnsemble": {"kind": "class", "signature": "(times, states, scheme)", "stability": "experimental"},
    "QuantileFlow": {"kind": "class", "signature": "(times, positions, energies)", "stability": "experimental"},
+   "ReactionPaths": {"kind": "class", "signature": "(equation, duration, steps, modes, final, coarse)", "stability": "experimental"},
    "SCHEMES": {"kind": "constant", "stability": "experimental", "type": "dict"},
+   "StochasticField": {"kind": "class", "signature": "(lengths, conductivity, noise, decay=0.0, boundary='zero')", "stability": "experimental"},
    "TensorDiffusionGrid": {"kind": "class", "signature": "(process, axes, *, edges='reflecting', tolerance=1e-10)", "stability": "experimental"},
+   "TruncatedValue": {"kind": "class", "signature": "(value, neglected)", "stability": "experimental"},
    "almost_sure_rate": {"kind": "function", "signature": "(matrix, noises, *, calculus='ito', cells=720)", "stability": "experimental"},
    "decorrelated": {"kind": "function", "signature": "(process)", "stability": "experimental"},
    "descend_free_energy": {"kind": "function", "signature": "(initial, duration, *, steps, potential=None, diffusion=0.0, exponent=1.0, interaction=None)", "stability": "experimental"},
    "mean_square_rate": {"kind": "function", "signature": "(matrix, noises, *, calculus='ito')", "stability": "experimental"},
-   "simulate_paths": {"kind": "function", "signature": "(process, initial, duration, *, steps, paths=1000, scheme='milstein', every=1, start=0.0, seed=None)", "stability": "experimental"}
+   "simulate_paths": {"kind": "function", "signature": "(process, initial, duration, *, steps, paths=1000, scheme='milstein', every=1, start=0.0, seed=None)", "stability": "experimental"},
+   "simulate_reaction": {"kind": "function", "signature": "(equation, reaction, duration, *, steps, modes=32, paths=100, initial=None, intensity=None, seed=None)", "stability": "experimental"}
   },
   "uncertis.engineering.aerospace": {
    "AllanFit": {"kind": "class", "signature": "(sigma_v, sigma_u, sigma_v_error, sigma_u_error, converged, stop_reason, residual_rms)", "stability": "experimental"},
@@ -7773,6 +7780,6 @@
    "source_inverse_problem": {"kind": "function", "signature": "(likelihood, graph, data, *, prior_mean, prior_sd, mean_model_id=None, data_transformation_id=None)", "stability": "provisional"}
   }
  },
- "public_names": 7650,
+ "public_names": 7657,
  "schema": 1
 }

@@ -15,6 +15,7 @@
   states, for balanced states and for sine waves.
 - ``integral-equations``: when a drifting sensor first leaves its limits, for a fixed
   limit and for one that tightens, with simulated sensors.
+- ``fields-with-noise``: a boom with noise and with a force that does not change.
 - ``safe-sets``: a docking in the plane of range and speed, with the line that no
   solution crosses.
 
@@ -29,6 +30,7 @@ import math
 import random
 from collections.abc import Callable, Sequence
 from fractions import Fraction
+from operator import mul
 from typing import Any
 
 from matplotlib import ticker
@@ -36,6 +38,7 @@ from matplotlib import ticker
 from uncertis.dynamics import BarrierCertificate, find_barrier
 from uncertis.dynamics.operators import koopman_operator
 from uncertis.dynamics.reduction import LinearSystem, balanced_truncation, project
+from uncertis.dynamics.stochastic import FieldNoise, StochasticField
 from uncertis.inverse.filtering import GroupModel, GroupSensor, group_kalman_filter
 from uncertis.numerics import admath
 from uncertis.numerics.lie import (
@@ -927,6 +930,80 @@ def _soft_docking() -> tuple[Any, dict[str, str]]:
     return axes.figure, facts
 
 
+# -- Fields with noise -----------------------------------------------------------
+
+
+def _rough_and_smooth() -> tuple[Any, dict[str, str]]:
+    """Draw outcomes for noise and for a constant random force of the same size.
+
+    References:
+        [EQ-SPDE-MODE-001], [REF-UNCERTIS-REPORTING].
+
+    """
+    count, length, runs = 700, 2.0, 3
+    boom = StochasticField((length,), 0.7, FieldNoise(0.3))
+    waves = [math.pi * (k + 1) / length for k in range(count)]
+    middle = 0.5 * length
+    wanted = boom.covariance((middle,), (middle,), modes=count).value
+    # The size of the force that gives the same variance in the middle.
+    raw = math.fsum((math.sin(w * middle) / w**2) ** 2 for w in waves)
+    size = math.sqrt(wanted / raw)
+    places = [length * k / 500 for k in range(501)]
+    shapes = [[math.sin(w * x) for w in waves] for x in places]
+    rng = random.Random(12)
+    axes = theme.new_axes(figsize=SIZE)
+    colours = {
+        "noise": theme.role_colour("model"),
+        "force": theme.role_colour("observed"),
+    }
+    for kind, colour in colours.items():
+        for _ in range(runs):
+            parts = [
+                rng.gauss(
+                    0.0, 0.3 / math.sqrt(1.4) / w if kind == "noise" else size / w**2
+                )
+                for w in waves
+            ]
+            line = [math.fsum(map(mul, row, parts)) for row in shapes]
+            axes.plot(
+                places,
+                line,
+                color=colour,
+                linewidth=1.0 if kind == "noise" else 2.2,
+                alpha=0.75 if kind == "noise" else 0.95,
+            )
+    near = 0.01 * length
+    change = {
+        "noise": 2.0
+        * (wanted - boom.covariance((middle,), (middle + near,), modes=2000).value),
+        "force": math.fsum(
+            (size * (math.sin(w * middle) - math.sin(w * (middle + near))) / w**2) ** 2
+            for w in waves
+        ),
+    }
+    axes.set_xlim(0.0, length)
+    axes.set_ylim(-0.4, 0.27)
+    theme.direct_labels(
+        axes,
+        [
+            (0.06, 0.225, "noise that acts anew at every moment", colours["noise"]),
+            (0.06, 0.19, "unknown force that stays constant", colours["force"]),
+        ],
+    )
+    theme.axis_labels(axes, "Position along the boom in metres", "Deviation in kelvins")
+    theme.title_block(
+        axes,
+        "The same variance, two kinds of randomness",
+        f"{runs} outcomes each after a long time, equal variance in the middle",
+    )
+    facts = {
+        "runs": str(runs),
+        "rough": f"{100.0 * math.sqrt(change['noise'] / wanted):.0f}",
+        "smooth": f"{100.0 * math.sqrt(change['force'] / wanted):.0f}",
+    }
+    return axes.figure, facts
+
+
 FIGURES: list[GuideFigure] = [
     GuideFigure(
         name="rates-between-attitudes",
@@ -1016,5 +1093,15 @@ FIGURES: list[GuideFigure] = [
             "lies beyond this line"
         ),
         draw=_soft_docking,
+    ),
+    GuideFigure(
+        name="rough-and-smooth",
+        guide="fields-with-noise",
+        alt=(
+            "Temperature along a boom: with noise in time the outcomes are jagged, "
+            "with a random force that stays constant they are smooth arcs of the same "
+            "size"
+        ),
+        draw=_rough_and_smooth,
     ),
 ]

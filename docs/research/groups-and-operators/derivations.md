@@ -887,3 +887,26 @@ minimum and `y_0` numbers for which all matrices are regular. For `0 < a <= 1` t
 regular, because the conditions are linear. The code takes the smallest `a` from a list for which the rounded
 numbers can be proved. The proof is made again from the polynomials of the user, in rational arithmetic, for
 each condition on its own.
+
+## 33. Fields with noise (EQ-SPDE-TAIL-001, EQ-SPDE-REG-001)
+
+**The rest.** `(1 + l^2 m)^(-s) <= (l^2 m)^(-r)` for `0 <= r <= s`, because `(1 + x)^(-s) <= (1 + x)^(-r) <= x^(-r)`. So a term is at
+most `C |w|^(-2 (r + 1))` with `C = strength^2/(2 kappa l^(2 r))`, where `w` is the vector of wave numbers `w_i = h_i n_i` with `h_i = pi/L_i`, or
+`2 pi/L_i` with two functions per number for periodic fields.
+
+A function that is left out has more waves than `n_i` in at least one direction `i`. In this direction the sum over
+`n > n_i` is at most the integral from `n_i` on, because the terms fall. In every other direction the number of waves is
+either zero, or the sum over all positive numbers is at most the integral from zero on. So for a set `S` of directions
+with waves
+
+`sum <= C 2^(1 + |S|)_periodic/(h_i prod h_j) integral_(E_i)^inf integral_((0, inf)^S) (y^2 + |z|^2)^(-(r + 1)) dz dy`.
+
+With `n = |S|` the inner integral is `y^(n - 2 r - 2) (pi^(1/2)/2)^n Gamma(r + 1 - n/2)/Gamma(r + 1)`, and the outer one gives
+`E_i^(n - 2 r - 1)/(2 r + 1 - n)`. Both are finite for all `S` exactly if `2 r + 2 > d`.
+
+**Values at points.** `|e_k(x)|^2 <= prod 2/L_i`, so the variance at a point is finite if `sum q_k/a_k` is. For white noise in
+the plane the sum grows like the logarithm of the number of functions. For the differences,
+`|e_k(x) - e_k(y)| <= C min(1, |w| |x - y|)`, and `min(1, x)^2 <= x^(2 a)` for `0 <= a <= 1`: the variance of `u(x) - u(y)` is at most
+`C |x - y|^(2 a) sum |w|^(2 a - 2 s - 2)`, which is finite for `a < s + 1 - d/2`. In time `1 - exp(-a_k t) <= (a_k t)^b` for `0 <= b <= 1`
+gives in the same way `t^b` for the variance with `b < s + 1 - d/2`, so half of the exponent for the size. Normal variables
+have all moments, so the theorem of Kolmogorov turns this into the size of single paths.

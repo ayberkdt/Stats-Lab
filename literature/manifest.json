@@ -6349,6 +6349,21 @@
       "title": "Predictive Model Assessment for Count Data",
       "year": 2009
     },
+    "REF-DA-PRATO-ZABCZYK-2014": {
+      "authors": "Giuseppe Da Prato and Jerzy Zabczyk",
+      "bibliographic_check": {
+        "checked_at": "2026-12-24",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 11818,
+      "identifiers": {
+        "doi": "10.1017/CBO9781107295513"
+      },
+      "kind": "book",
+      "title": "Stochastic Equations in Infinite Dimensions",
+      "year": 2014
+    },
     "REF-DA-VEIGA-2015": {
       "authors": "Sébastien Da Veiga",
       "bibliographic_check": {
@@ -13497,6 +13512,21 @@
       "title": "Markoff Chains as an Aid in the Study of Markoff Processes",
       "year": 1953
     },
+    "REF-JENTZEN-KLOEDEN-2009": {
+      "authors": "Arnulf Jentzen and Peter E. Kloeden",
+      "bibliographic_check": {
+        "checked_at": "2026-12-24",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 11824,
+      "identifiers": {
+        "doi": "10.1098/rspa.2008.0325"
+      },
+      "kind": "article",
+      "title": "Overcoming the order barrier in the numerical approximation of stochastic partial differential equations with additive space-time noise",
+      "year": 2009
+    },
     "REF-JIDLING-ETAL-2017": {
       "alternates": [
         {
@@ -16997,6 +17027,21 @@
       "open_access": "closed",
       "title": "Least-squares frequency analysis of unequally spaced data",
       "year": 1976
+    },
+    "REF-LORD-POWELL-SHARDLOW-2014": {
+      "authors": "Gabriel J. Lord, Catherine E. Powell, and Tony Shardlow",
+      "bibliographic_check": {
+        "checked_at": "2026-12-24",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 11831,
+      "identifiers": {
+        "doi": "10.1017/CBO9781139017329"
+      },
+      "kind": "book",
+      "title": "An Introduction to Computational Stochastic PDEs",
+      "year": 2014
     },
     "REF-LORENC-1986": {
       "authors": "A. C. Lorenc",
