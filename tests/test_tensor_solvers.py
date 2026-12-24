@@ -304,6 +304,53 @@ class AlternatingTests(unittest.TestCase):
         exact = eliminated(laplace(5), [1.0] * 5)
         self.assertLess(distance(entries(one.solution), exact), 1e-10)
 
+    def test_small_systems_without_a_structure_are_solved_as_a_whole(self) -> None:
+        """A condition number of 1e9 is no obstacle, and scales are kept."""
+        rng = random.Random(81)
+        shape = (4, 3, 5)
+        for backend in BACKENDS:
+            for scale in (1.0, 1e-150, 1e150):
+                parts = []
+                for n in shape:
+                    a = [[rng.gauss(0, 1) for _ in range(n)] for _ in range(n)]
+                    # One column nearly depends on the others.
+                    for row in a:
+                        row[0] = row[1] + 1e-3 * row[0]
+                    parts.append(a)
+                other = [
+                    [[rng.gauss(0, 1e-9) for _ in range(n)] for _ in range(n)]
+                    for n in shape
+                ]
+                matrix = TensorMatrix.sum_of_products([parts, other], shape)
+                exact = TensorTrain.from_vectors(
+                    [[rng.gauss(0, 1) for _ in range(n)] for n in shape]
+                )
+                with use_backend(backend), self.subTest(backend, scale=scale):
+                    scaled = matrix.scaled(scale)
+                    found = solve_tensor_system(
+                        scaled, scaled @ exact, tolerance=1e-11, structure="general"
+                    )
+                    self.assertTrue(found.converged)
+                    self.assertEqual(found.iterations, 0)
+                    self.assertIn("as a whole", found.reason)
+                    gap = (found.solution - exact).norm / exact.norm
+                    self.assertLess(gap, 1e-5)
+        # A limit of the ranks still needs the iteration.
+        with use_backend(BACKENDS[-1]):
+            full = TensorTrain.from_array(
+                [[rng.gauss(0, 1) for _ in range(6)] for _ in range(6)]
+            )
+            unit = TensorMatrix.kronecker_product(
+                [[[float(i == j) for j in range(6)] for i in range(6)]] * 2
+            )
+            low = solve_tensor_system(
+                unit, full, tolerance=1e-8, structure="general", max_rank=2
+            )
+            self.assertFalse(low.converged)
+            self.assertEqual(max(low.solution.ranks), 2)
+            best = full.truncated(None, max_rank=2).relative_error
+            self.assertAlmostEqual(low.residual, best, places=6)
+
     def test_both_backends_give_the_same_solution(self) -> None:
         """Arrays and lists differ only within the tolerance."""
         if len(BACKENDS) < 2:

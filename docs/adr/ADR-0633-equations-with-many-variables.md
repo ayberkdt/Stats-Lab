@@ -42,6 +42,9 @@ solution, but its error has to be known without a finer grid to compare with.
   `4e-9`, exit times and committors within `1e-13`.
 - Linear systems with quadratic cost and up to six states: values within `2.9e-11` of the
   Riccati solution.
+- Two masses in double wells, coupled by a spring (four states): 2.5 s for the degree four,
+  16 s for the degree six. The ranks are 25 and 47, where such tables can have 25 and 49 at
+  most. Three masses (six states) with the degree three: 95 s and the rank 63 of 64.
 
 ## Consequences
 
@@ -50,4 +53,7 @@ solution, but its error has to be known without a finer grid to compare with.
   symmetric form that would help; it is not implemented.
 - Noise that is zero in some directions, as in Langevin dynamics, has an error of first
   order in the size of the cells, as in `DiffusionGrid`.
+- The value functions of the coupled masses have full ranks. A train saves nothing there; it
+  is only a way to store a polynomial. A low rank is a property of a problem, not of a
+  method, and `TensorFeedback` reports the ranks.
 - Stochastic partial differential equations are not part of this work.

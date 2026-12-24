@@ -48,6 +48,9 @@ __all__ = ["TensorRankWarning", "TensorTrain", "Truncation"]
 
 Rows = Sequence[Sequence[float]]
 
+# Tables with more entries than this one are never formed.
+_LARGEST_TABLE = 5_000_000
+
 
 class TensorRankWarning(RuntimeWarning):
     """A rank limit made the error of a train larger than its tolerance.
@@ -376,18 +379,50 @@ class TensorTrain:
         return self + other.scaled(-1.0)
 
     @_equation("EQ-TEN-TT-001")
-    def product(self, other: TensorTrain) -> TensorTrain:
-        """Return the product entry by entry; the ranks are multiplied.
+    @_equation("EQ-TEN-TT-002")
+    def product(
+        self, other: TensorTrain, *, tolerance: float | None = None
+    ) -> TensorTrain:
+        """Return the product entry by entry.
+
+        Args:
+            other: A table of the same shape.
+            tolerance: Without it the ranks are multiplied and nothing is lost. With it
+                the product is truncated to this relative error. If a train with the
+                multiplied ranks would need more numbers than the table itself, the
+                table is formed instead.
 
         Raises:
-            ValueError: If the shapes differ.
+            ValueError: If the shapes differ or the tolerance is negative.
 
         References:
-            [EQ-TEN-TT-001]. The matrices are Kronecker products.
+            [EQ-TEN-TT-001], [EQ-TEN-TT-002]. The matrices are Kronecker products.
 
         """
         if other.shape != self.shape:
             raise ValueError("the tables have different shapes")
+        if tolerance is not None:
+            _check(tolerance, None)
+            ranks = [
+                1,
+                *(a * b for a, b in zip(self.ranks, other.ranks, strict=True)),
+                1,
+            ]
+            numbers = sum(
+                a * n * b for a, n, b in zip(ranks, self.shape, ranks[1:], strict=False)
+            )
+            total = math.prod(self.shape)
+            if numbers <= 4 * total or total > _LARGEST_TABLE:
+                return self.product(other).round(tolerance)
+            entries = zip(self._entries(), other._entries(), strict=True)
+            work, *_ = split_array(
+                active_kernels(),
+                [a * b for a, b in entries],
+                self.shape,
+                tolerance,
+                None,
+            )
+            return TensorTrain(work.nested())
         return TensorTrain(
             [
                 [
@@ -397,6 +432,22 @@ class TensorTrain:
                 for first, second in zip(self.cores, other.cores, strict=True)
             ]
         )
+
+    @_equation("EQ-TEN-TT-001")
+    def _entries(self) -> list[float]:
+        """Return all entries, the last index running fastest.
+
+        References:
+            [EQ-TEN-TT-001].
+
+        """
+        kernels = active_kernels()
+        work = Working.of(kernels, self.cores)
+        state = kernels.matrix([1.0], 1)
+        for block, n in zip(work.cores, work.shape, strict=True):
+            state = kernels.product(state, block)
+            state = kernels.folded(state, kernels.size(state)[0] * n)
+        return [math.ldexp(v, work.exponent) for v in kernels.numbers(state)]
 
     @_equation("EQ-TEN-TT-001")
     def inner(

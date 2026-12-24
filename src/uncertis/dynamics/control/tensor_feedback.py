@@ -277,7 +277,7 @@ class _Tables:
         """
         total = self.cost
         for weight, control in zip(self.weights, controls, strict=True):
-            total = total + control.product(control).scaled(weight)
+            total = total + control.product(control, tolerance=1e-13).scaled(weight)
         return total.round(1e-13)
 
     @_equation("EQ-CTL-TEN-001")
@@ -578,9 +578,6 @@ def solve_tensor_feedback(
             structure="general",
             start=None if values is None else values.product(roots),
         )
-        inverse = TensorTrain.from_vectors(
-            [[1.0 / r for r in row] for row in grid.roots]
-        )
         fresh = found.solution.product(inverse).round(1e-13)
         if found.residual > 1e-3:
             reason = f"a linear equation was not solved: {found.reason}"
@@ -651,6 +648,6 @@ def _leftover(
             second = finer.along(i, finer.slopes[i]).apply(slope, 1e-15).train
             total = total + second.scaled(0.5 * tables.noise[i] ** 2)
     for weight, control in zip(tables.weights, controls, strict=True):
-        total = total + control.product(control).scaled(-weight)
+        total = total + control.product(control, tolerance=1e-13).scaled(-weight)
     roots = TensorTrain.from_vectors(finer.roots)
     return total.product(roots).norm / tables.cost.product(roots).norm

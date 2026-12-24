@@ -265,6 +265,37 @@ class TruncationTests(unittest.TestCase):
                 train.truncated(*options)
 
 
+class TruncatedProductTests(unittest.TestCase):
+    """Products entry by entry whose ranks would be larger than the table."""
+
+    def test_both_ways_to_the_product(self) -> None:
+        """Ranks 1 to 9 against the products of all entries, at three scales."""
+        rng = random.Random(91)
+        shape = (3, 4, 3, 2)
+        for backend in BACKENDS:
+            for rank, scale in ((1, 1.0), (3, 1e-140), (9, 1e140), (9, 1.0)):
+                first, second = (
+                    random_train(rng, shape, rank).scaled(scale) for _ in range(2)
+                )
+                exact = [
+                    a * b for a, b in zip(entries(first), entries(second), strict=True)
+                ]
+                size = math.hypot(*exact)
+                with (
+                    use_backend(backend),
+                    self.subTest(backend, rank=rank, scale=scale),
+                ):
+                    for tolerance in (1e-13, 0.1):
+                        found = first.product(second, tolerance=tolerance)
+                        gap = math.dist(entries(found), exact) / size
+                        self.assertLessEqual(gap, tolerance + 2e-14)
+                        largest = [min(3, 24), min(12, 6), min(36, 2)]
+                        for own, limit in zip(found.ranks, largest, strict=True):
+                            self.assertLessEqual(own, limit)
+        with self.assertRaises(ValueError):
+            first.product(second, tolerance=-1.0)
+
+
 class KernelTests(unittest.TestCase):
     """The decomposition below all truncations."""
 

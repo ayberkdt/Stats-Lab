@@ -41,6 +41,13 @@ SI units of small quantities can have this size.
    is derived in closed form and does not contain the condition number.
 10. A certificate is separate from every solver. It uses integers of any length and
     covers all rounding errors.
+11. A system without a structure is solved with all unknowns at once if there are at most
+    200 of them in plain Python or 4,200 with NumPy. The normal equations square the ranks
+    and the condition number. A feedback with four states and the degree four, whose ranks
+    are 25, took 87 s with them; with this decision and the next one it takes 2.5 s. The
+    residual of the decomposed solution decides as before.
+12. `product` with a tolerance returns a truncated product. It forms the table if the
+    multiplied ranks would need more than four times its entries.
 
 ## Alternatives considered
 

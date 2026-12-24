@@ -45185,7 +45185,7 @@ the statement, and every routine is checked against full tables or closed forms.
 `T[i_1, ..., i_d] = G_1[i_1] G_2[i_2] ... G_d[i_d]` with matrices `G_k[i]` of size `r_(k-1) x r_k`, `r_0 = r_d = 1`. Sum: matrices in blocks on the diagonal, ranks added. Product by entries: Kronecker products, ranks multiplied. Contraction with vectors: the product of `sum_i v_k[i] G_k[i]`. Scalar product: `S_k = sum_i w_k[i] G_k[i]'S_(k-1) H_k[i]`.
 
 - Domain: any table; `r_k` is at least the rank of the table as a matrix with the first `k` indices as rows.
-- Meaning: `sum_k n_k r_(k-1) r_k` numbers describe `prod_k n_k` entries.
+- Meaning: `sum_k n_k r_(k-1) r_k` numbers describe `prod_k n_k` entries. If the multiplied ranks of a product need more numbers than the table has, a truncated product forms the table instead.
 - Code: `numerics.tensor.TensorTrain`.
 - Source: [REF-OSELEDETS-2011].
 
@@ -45491,7 +45491,7 @@ Upper bounds: `|A|_2 <= |A|_F`; `|A|_2 <= sqrt(|A|_1 |A|_inf)`; `|A|_2 <= |A'A|_
 
 With the cores to the left of position `k` orthonormal by columns and those to the right by rows, `x = P_k v` with the entries `v` of core `k` and `P_k'P_k = 1`. The small system is `P_k'A P_k v = P_k'b`. Its matrix is `sum_(a, b) L[., a, .] x A_k[a, ., ., b] x R[., b, .]` with the interfaces `L`, `R`, which follow from their neighbours by one core each.
 
-- Domain: `A` symmetric and positive definite, or with `x'A x > 0` for all `x`; otherwise the normal equations `A'A x = A'b`. A direction with `v'P'A P v <= 0` is reported as an error when the matrix was called definite.
+- Domain: `A` symmetric and positive definite, or with `x'A x > 0` for all `x`; otherwise the normal equations `A'A x = A'b`. Without a structure, up to 200 unknowns in plain Python and 4,200 with NumPy are solved for at once, and the solution is decomposed with EQ-TEN-TT-002. A direction with `v'P'A P v <= 0` is reported as an error when the matrix was called definite.
 - Meaning: for a definite matrix the eigenvalues of the small matrix lie between the smallest and the largest eigenvalue of `A`, and every step lowers `x'A x - 2 x'b`. For a coercive matrix the small systems are regular, since `v'P'A P v = x'A x`, but no quantity falls in every step.
 - Code: `numerics.tensor.solve_tensor_system`, `numerics.tensor.TensorMatrix.bilinear`.
 - Source: [REF-HOLTZ-ROHWEDDER-SCHNEIDER-2012]. Checked against elimination of the complete system.

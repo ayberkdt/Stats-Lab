@@ -23,8 +23,9 @@ Assumptions:
     positive definite; the small systems then have the same properties and never a
     larger condition number. ``"coercive"``: ``x'A x > 0`` for all ``x``, without
     symmetry; the small systems are regular, but the error is not monotone.
-    ``"general"``: any regular matrix; the normal equations are solved, which squares
-    ranks and condition number.
+    ``"general"``: any regular matrix. Up to 200 unknowns in plain Python and 4,200 with
+    NumPy the system is solved as a whole. For larger ones the normal equations are
+    solved, which squares ranks and condition number.
 
 Common pitfalls:
     - A small residual is not a small error. The error can be larger by the condition
@@ -58,7 +59,7 @@ from uncertis.numerics.tensor._acting import (
 )
 from uncertis.numerics.tensor._kernels import Block, Kernels, active_kernels
 from uncertis.numerics.tensor._local import IndefiniteError, LocalSystem
-from uncertis.numerics.tensor._sweeps import Working
+from uncertis.numerics.tensor._sweeps import Working, balanced, split_array
 from uncertis.numerics.tensor.matrix import TensorMatrix
 from uncertis.numerics.tensor.train import TensorTrain, Truncation, reduced
 
@@ -72,6 +73,8 @@ __all__ = [
 # The product of a matrix with its transpose has the squares of the ranks. A core with
 # more numbers than this one is not formed.
 _LARGEST_CORE = 200_000_000
+# Systems without a structure are solved with all unknowns at once up to these sizes.
+_COMPLETE = {"python": 200, "numpy": 4200}
 
 METHODS = ("amen", "mals", "als")
 STRUCTURES = ("definite", "coercive", "general")
@@ -290,7 +293,27 @@ def solve_tensor_system(
             zero, 0.0, 0.0, tolerance, True, 0, (), False, 0, "the right side is zero"
         )
     system, side = matrix, right.scaled(1.0 / size)
+    kernels = active_kernels()
     if structure == "general":
+        if math.prod(right.shape) <= _COMPLETE[kernels.name]:
+            solution = _completely(kernels, matrix, side, tolerance, max_rank)
+            if solution is not None:
+                solution = solution.scaled(size)
+                absolute = tensor_residual(matrix, solution, right)
+                if absolute <= tolerance * size:
+                    return TensorSolution(
+                        solution=solution,
+                        residual=absolute / size,
+                        residual_norm=absolute,
+                        tolerance=tolerance,
+                        converged=True,
+                        iterations=0,
+                        history=(),
+                        limited=False,
+                        products=0,
+                        reason="the system was solved as a whole",
+                    )
+                start = solution if start is None else start
         ranks = (1, *matrix.ranks, 1)
         numbers = max(
             n * m * (a * b) ** 2
@@ -306,7 +329,6 @@ def solve_tensor_system(
         adjoint = matrix.transposed()
         side = (adjoint @ side).round(1e-14)
         system = (adjoint @ matrix).round(1e-14)
-    kernels = active_kernels()
     if start is None:
         first = side.round(None, 2)
     else:
@@ -354,6 +376,93 @@ def solve_tensor_system(
         products=work.products,
         reason=reason,
     )
+
+
+@_equation("EQ-TEN-ALS-001")
+@_equation("EQ-TEN-TT-002")
+def _completely(
+    kernels: Kernels,
+    matrix: TensorMatrix,
+    side: TensorTrain,
+    tolerance: float,
+    max_rank: int | None,
+) -> TensorTrain | None:
+    """Solve a small system with all unknowns at once.
+
+    Args:
+        kernels: The kernels in use.
+        matrix: The matrix, with square cores.
+        side: The right side.
+        tolerance: The relative residual that is wanted.
+        max_rank: Largest rank, or ``None``.
+
+    Returns:
+        The solution as a train, or ``None`` if the matrix is singular in floating-point
+        arithmetic.
+
+    References:
+        [EQ-TEN-ALS-001], [EQ-TEN-TT-002]. The complete matrix and the complete right
+        side are formed, one core after the other.
+
+    """
+    # Both halves of the matrix first, so that no step is larger than the result.
+    half, blocks, shift = (len(matrix.cores) + 1) // 2, [], 0
+    for core in matrix.cores:
+        rank = len(core[0][0])
+        numbers = [v for a in range(rank) for row in core for m in row for v in m[a]]
+        block, own = balanced(kernels, kernels.matrix(numbers, rank))
+        blocks.append(block)
+        shift += own
+    left, size = kernels.matrix([1.0], 1), 1
+    for block, n in zip(blocks[:half], side.shape[:half], strict=True):
+        left = kernels.product(kernels.folded(left, size * size), block)
+        # (rows, columns, own row, own column, after): the middle ones change places.
+        after = kernels.size(block)[1] // n
+        left = kernels.exchanged(left, size, size, n, after)
+        size *= n
+    right, width = kernels.matrix([1.0], 1), 1
+    for block, n in zip(
+        reversed(blocks[half:]), reversed(side.shape[half:]), strict=True
+    ):
+        rank = kernels.size(block)[0]
+        right = kernels.product(kernels.folded(block, rank * n * n), right)
+        right = kernels.exchanged(right, rank * n, n, width, width)
+        right = kernels.folded(right, rank)
+        width *= n
+    full = kernels.product(kernels.folded(left, size * size), right)
+    full = kernels.exchanged(full, size, size, width, width)
+    full, own = balanced(kernels, kernels.folded(full, size * width))
+    shift, size = shift + own, size * width
+    known, vector = Working.of(kernels, side.cores), kernels.matrix([1.0], 1)
+    for block, n in zip(known.cores, known.shape, strict=True):
+        vector = kernels.product(vector, block)
+        vector = kernels.folded(vector, kernels.size(vector)[0] * n)
+    vector = kernels.folded(vector, 1)
+    try:
+        solve = kernels.solver(kernels.folded(full, 1))
+    except ZeroDivisionError:
+        return None
+    found = solve(vector)
+    # One step against the rounding errors of the factorization.
+    table = kernels.turned(kernels.folded(full, size))
+    rest = kernels.combined(vector, -1.0, kernels.product(found, table))
+    found = kernels.combined(found, 1.0, solve(rest))
+    numbers = kernels.numbers(found)
+    if not all(map(math.isfinite, numbers)):
+        return None
+    aim = tolerance
+    while True:
+        work, *_ = split_array(kernels, numbers, side.shape, aim, max_rank)
+        work.exponent += known.exponent - shift
+        solution = TensorTrain(work.nested())
+        if (
+            aim <= 1e-15
+            or max(work.ranks) == max_rank
+            or tensor_residual(matrix, solution, side) <= tolerance
+        ):
+            return solution
+        # A small error of the solution can be a large one of the residual.
+        aim = max(1e-15, 0.03 * aim)
 
 
 @_equation("EQ-TEN-ALS-003")
