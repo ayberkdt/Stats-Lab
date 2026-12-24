@@ -454,6 +454,21 @@
       "title": "Introduction to Numerical Continuation Methods",
       "year": 2003
     },
+    "REF-ALTHOFF-FREHSE-GIRARD-2021": {
+      "authors": "Matthias Althoff, Goran Frehse, and Antoine Girard",
+      "bibliographic_check": {
+        "checked_at": "2026-12-24",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 11758,
+      "identifiers": {
+        "doi": "10.1146/annurev-control-071420-081941"
+      },
+      "kind": "article",
+      "title": "Set Propagation Techniques for Reachability Analysis",
+      "year": 2021
+    },
     "REF-ALVAREZ-2018": {
       "authors": "Luis H. R. Alvarez E",
       "bibliographic_check": {
@@ -593,6 +608,21 @@
       "sha256": "1bd40eb210a1f9d21211912739fc254ddbc5885720251d4a39091d2ac242bdbe",
       "title": "Unexpected Improvements to Expected Improvement for Bayesian Optimization",
       "year": 2023
+    },
+    "REF-AMES-ETAL-2017": {
+      "authors": "Aaron D. Ames, Xiangru Xu, Jessy W. Grizzle, and Paulo Tabuada",
+      "bibliographic_check": {
+        "checked_at": "2026-12-24",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 11765,
+      "identifiers": {
+        "doi": "10.1109/TAC.2016.2638961"
+      },
+      "kind": "article",
+      "title": "Control Barrier Function Based Quadratic Programs for Safety Critical Systems",
+      "year": 2017
     },
     "REF-AMOS-1974": {
       "authors": "D. E. Amos",
@@ -2795,6 +2825,21 @@
       "open_access": "green",
       "title": "Potential Theory in Gravity and Magnetic Applications",
       "year": 1995
+    },
+    "REF-BLANCHINI-1999": {
+      "authors": "F. Blanchini",
+      "bibliographic_check": {
+        "checked_at": "2026-12-24",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 11772,
+      "identifiers": {
+        "doi": "10.1016/S0005-1098(99)00113-2"
+      },
+      "kind": "article",
+      "title": "Set invariance in control",
+      "year": 1999
     },
     "REF-BLAND-1977": {
       "authors": "Robert G. Bland",
@@ -14983,6 +15028,21 @@
       "title": "Optimization by Direct Search: New Perspectives on Some Classical and Modern Methods",
       "year": 2003
     },
+    "REF-KOLMANOVSKY-GILBERT-1998": {
+      "authors": "Ilya Kolmanovsky and Elmer G. Gilbert",
+      "bibliographic_check": {
+        "checked_at": "2026-12-24",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 11777,
+      "identifiers": {
+        "doi": "10.1155/S1024123X98000866"
+      },
+      "kind": "article",
+      "title": "Theory and computation of disturbance invariant sets for discrete-time linear systems",
+      "year": 1998
+    },
     "REF-KOLMOGOROV-1956": {
       "authors": "A. N. Kolmogorov",
       "bibliographic_check": {
@@ -15471,6 +15531,21 @@
       "open_access": null,
       "title": "Linear programming formulations of singular stochastic control problems: time-homogeneous problems",
       "year": 2017
+    },
+    "REF-KURZHANSKIY-VARAIYA-2007": {
+      "authors": "Alex A. Kurzhanskiy and Pravin Varaiya",
+      "bibliographic_check": {
+        "checked_at": "2026-12-24",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 11784,
+      "identifiers": {
+        "doi": "10.1109/TAC.2006.887900"
+      },
+      "kind": "article",
+      "title": "Ellipsoidal Techniques for Reachability Analysis of Discrete-Time Linear Systems",
+      "year": 2007
     },
     "REF-KUSHNER-DUPUIS-2001": {
       "authors": "Harold J. Kushner and Paul Dupuis",
@@ -15998,6 +16073,21 @@
       "sha256": "75fc04b02c202922c1055a1988e4ffd1b41858c06f24afdc927d5b23779aab94",
       "title": "Recursive Co-Kriging Model for Design of Computer Experiments with Multiple Levels of Fidelity",
       "year": 2014
+    },
+    "REF-LE-GUERNIC-GIRARD-2010": {
+      "authors": "Colas Le Guernic and Antoine Girard",
+      "bibliographic_check": {
+        "checked_at": "2026-12-24",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 11791,
+      "identifiers": {
+        "doi": "10.1016/j.nahs.2009.03.002"
+      },
+      "kind": "article",
+      "title": "Reachability analysis of linear systems using support functions",
+      "year": 2010
     },
     "REF-LEBRUN-DUTFOY-2009": {
       "authors": "Régis Lebrun and Anne Dutfoy",
@@ -21488,6 +21578,21 @@
       "title": "Approximations in elasticity based on the concept of function space",
       "year": 1947
     },
+    "REF-PRAJNA-JADBABAIE-PAPPAS-2007": {
+      "authors": "Stephen Prajna, Ali Jadbabaie, and George J. Pappas",
+      "bibliographic_check": {
+        "checked_at": "2026-12-24",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 11797,
+      "identifiers": {
+        "doi": "10.1109/TAC.2007.902736"
+      },
+      "kind": "article",
+      "title": "A Framework for Worst-Case and Stochastic Safety Verification Using Barrier Certificates",
+      "year": 2007
+    },
     "REF-PRITCHARD-ETAL-1999": {
       "authors": "J. K. Pritchard, M. T. Seielstad, A. Perez-Lezaun, and M. W. Feldman",
       "bibliographic_check": {
@@ -22223,6 +22328,21 @@
       "kind": "article",
       "title": "Chebyshev model arithmetic for factorable functions",
       "year": 2017
+    },
+    "REF-RAKOVIC-ETAL-2005": {
+      "authors": "S. V. Rakovic, E. C. Kerrigan, K. I. Kouramas, and D. Q. Mayne",
+      "bibliographic_check": {
+        "checked_at": "2026-12-24",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 11804,
+      "identifiers": {
+        "doi": "10.1109/TAC.2005.843854"
+      },
+      "kind": "article",
+      "title": "Invariant approximations of the minimal robust positively Invariant set",
+      "year": 2005
     },
     "REF-RAMDAS-ETAL-2023": {
       "authors": "Aaditya Ramdas, Peter Grünwald, Vladimir Vovk, and Glenn Shafer",
@@ -24181,6 +24301,21 @@
       "open_access": "closed",
       "title": "Multivariate Density Estimation: Theory, Practice, and Visualization",
       "year": 2015
+    },
+    "REF-SCOTT-ETAL-2016": {
+      "authors": "Joseph K. Scott, Davide M. Raimondo, Giuseppe Roberto Marseglia, and Richard D. Braatz",
+      "bibliographic_check": {
+        "checked_at": "2026-12-24",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 11811,
+      "identifiers": {
+        "doi": "10.1016/j.automatica.2016.02.036"
+      },
+      "kind": "article",
+      "title": "Constrained zonotopes: A new tool for set-based estimation and fault detection",
+      "year": 2016
     },
     "REF-SCOTT-TERRELL-1987": {
       "authors": "David W. Scott and George R. Terrell. Biased and unbiased cross-validation in density estimation",

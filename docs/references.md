@@ -11754,3 +11754,63 @@ auf Randwertaufgaben." *Acta Mathematica* 54, 185-204, 1930. DOI:
 Craig A. Tracy and Harold Widom. "Level-spacing distributions and the Airy kernel."
 *Communications in Mathematical Physics* 159(1), 151-174, 1994. DOI:
 [10.1007/BF02100489](https://doi.org/10.1007/BF02100489).
+
+## REF-ALTHOFF-FREHSE-GIRARD-2021
+
+Matthias Althoff, Goran Frehse, and Antoine Girard. "Set Propagation Techniques for
+Reachability Analysis." *Annual Review of Control, Robotics, and Autonomous Systems* 4,
+369-395, 2021. DOI:
+[10.1146/annurev-control-071420-081941](https://doi.org/10.1146/annurev-control-071420-081941).
+
+## REF-AMES-ETAL-2017
+
+Aaron D. Ames, Xiangru Xu, Jessy W. Grizzle, and Paulo Tabuada. "Control Barrier
+Function Based Quadratic Programs for Safety Critical Systems." *IEEE Transactions on
+Automatic Control* 62(8), 3861-3876, 2017. DOI:
+[10.1109/TAC.2016.2638961](https://doi.org/10.1109/TAC.2016.2638961).
+
+## REF-BLANCHINI-1999
+
+F. Blanchini. "Set invariance in control." *Automatica* 35(11), 1747-1767, 1999. DOI:
+[10.1016/S0005-1098(99)00113-2](https://doi.org/10.1016/S0005-1098(99)00113-2).
+
+## REF-KOLMANOVSKY-GILBERT-1998
+
+Ilya Kolmanovsky and Elmer G. Gilbert. "Theory and computation of disturbance invariant
+sets for discrete-time linear systems." *Mathematical Problems in Engineering* 4(4),
+317-367, 1998. DOI:
+[10.1155/S1024123X98000866](https://doi.org/10.1155/S1024123X98000866).
+
+## REF-KURZHANSKIY-VARAIYA-2007
+
+Alex A. Kurzhanskiy and Pravin Varaiya. "Ellipsoidal Techniques for Reachability
+Analysis of Discrete-Time Linear Systems." *IEEE Transactions on Automatic Control*
+52(1), 26-38, 2007. DOI:
+[10.1109/TAC.2006.887900](https://doi.org/10.1109/TAC.2006.887900).
+
+## REF-LE-GUERNIC-GIRARD-2010
+
+Colas Le Guernic and Antoine Girard. "Reachability analysis of linear systems using
+support functions." *Nonlinear Analysis: Hybrid Systems* 4(2), 250-262, 2010. DOI:
+[10.1016/j.nahs.2009.03.002](https://doi.org/10.1016/j.nahs.2009.03.002).
+
+## REF-PRAJNA-JADBABAIE-PAPPAS-2007
+
+Stephen Prajna, Ali Jadbabaie, and George J. Pappas. "A Framework for Worst-Case and
+Stochastic Safety Verification Using Barrier Certificates." *IEEE Transactions on
+Automatic Control* 52(8), 1415-1428, 2007. DOI:
+[10.1109/TAC.2007.902736](https://doi.org/10.1109/TAC.2007.902736).
+
+## REF-RAKOVIC-ETAL-2005
+
+S. V. Rakovic, E. C. Kerrigan, K. I. Kouramas, and D. Q. Mayne. "Invariant
+approximations of the minimal robust positively Invariant set." *IEEE Transactions on
+Automatic Control* 50(3), 406-410, 2005. DOI:
+[10.1109/TAC.2005.843854](https://doi.org/10.1109/TAC.2005.843854).
+
+## REF-SCOTT-ETAL-2016
+
+Joseph K. Scott, Davide M. Raimondo, Giuseppe Roberto Marseglia, and Richard D. Braatz.
+"Constrained zonotopes: A new tool for set-based estimation and fault detection."
+*Automatica* 69, 126-136, 2016. DOI:
+[10.1016/j.automatica.2016.02.036](https://doi.org/10.1016/j.automatica.2016.02.036).

@@ -13,7 +13,7 @@ import time
 from collections.abc import Callable, Sequence
 
 from tools import groups_campaign
-from tools.groups_campaign import equations, integrals, operators
+from tools.groups_campaign import equations, integrals, operators, safety
 from tools.groups_campaign._tally import Tally
 
 SHOWN = 8
@@ -26,6 +26,10 @@ PARTS: dict[str, tuple[Callable[[random.Random, int], Tally], int]] = {
     "equations": (equations.equations, 200),
     "reduction": (equations.reduction, 200),
     "integrals": (integrals.integrals, 120),
+    "sets": (safety.sets, 150),
+    "safety": (safety.safety, 100),
+    "barriers": (safety.barriers, 100),
+    "noise": (safety.noise, 30),
 }
 
 

@@ -20,6 +20,7 @@ Main entry points:
         ``observability``, ``relative_degree`` and ``feedback_linearizability``: what a
         nonlinear system can reach and what its outputs show.
     ``LinearizingFeedback``: the feedback that makes the outputs linear.
+    ``SafetyFilter``: the smallest change of an input that keeps limits of the state.
 
 Assumptions:
     Functions are written with operators and
@@ -30,7 +31,8 @@ Common pitfalls:
       trajectory find local minima. A second first guess is a cheap test.
 
 Guide: docs/foundations/optimal-control.md; for the structure of nonlinear systems
-docs/foundations/nonlinear-control-structure.md (ADR-0642).
+docs/foundations/nonlinear-control-structure.md (ADR-0642); for safety filters
+docs/foundations/safe-sets.md (ADR-0659).
 
 References:
     [EQ-CTL-LQR-001], [EQ-CTL-DDP-001], [EQ-CTL-COL-001], [EQ-CTL-PMP-001],
@@ -48,6 +50,7 @@ from uncertis.dynamics.control.riccati import (
     solve_continuous_riccati,
     solve_discrete_riccati,
 )
+from uncertis.dynamics.control.safety_filter import SafeInput, SafetyFilter
 from uncertis.dynamics.control.stochastic import (
     ChanceConstraint,
     DistributionPlan,
@@ -97,6 +100,8 @@ __all__ = [
     "OptimalTrajectory",
     "RelativeDegree",
     "RiccatiSolution",
+    "SafeInput",
+    "SafetyFilter",
     "TensorFeedback",
     "accessibility",
     "feedback_linearizability",

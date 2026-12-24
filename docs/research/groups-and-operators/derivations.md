@@ -779,3 +779,111 @@ solves for `h`. All exponents are combined before the exponential function is ta
 `1e-200` keeps its digits.
 
 For a start above the limit all signs change.
+
+## 29. Sets with proved bounds (EQ-SETS-SUPPORT-001 to EQ-SETS-CZ-002)
+
+**Bounds from multipliers.** For `A z = b` and `|z_j| <= w_j`
+
+`r'z = r'z - y'(A z - b) = b'y + sum_j (r_j - (A'y)_j) z_j <= b'y + sum_j w_j |r_j - (A'y)_j|`
+
+for every `y`. The best `y` gives equality. So an approximate `y` from any solver gives a bound that is valid and
+close, and only this one sum has to be evaluated with care. If the sum is negative for `r = 0`, there is no `z`.
+
+The products are rounded, and `math.fsum` rounds once more. A scalar product of `n` terms with the computed
+terms `t_i` differs from the computed sum by at most `2 u sum |t_i|` with `u = 2^(-53)`, plus `n` times the smallest
+positive number. These bounds are added to the terms.
+
+**Existence.** Let `e` be an approximate solution with room to all bounds. The equations that fail are solved
+exactly by changing as many variables: `A_B d = b - A e` is a square system, and the verified solver encloses its
+exact solution. If `e_B + d` stays in the box and the other conditions hold for all `d` in the enclosure, an exact
+solution exists.
+
+**Padding.** Rounding a linear image leaves an error `|dG| e + |dc|` in every coordinate, which is at most the sum
+of the errors of all entries. It is added to `p`. Errors in the conditions are added to `s`. Under a further map `M` the
+box `p` becomes `|M| p`. For a turn this grows by up to `n^(1/2)` in every step, without need. As soon as `p` is not
+negligible, it is written as `n` generators, whose image is exact.
+
+**Reduction.** Forgetting the bound of one variable, and replacing columns by boxes, only adds points. The
+variable is chosen by how far the other conditions let it leave the interval from -1 to 1, times the length of its
+column.
+
+## 30. Invariant sets (EQ-REACH-INV-001, EQ-REACH-INV-002)
+
+**The smallest set.** Every closed invariant set contains all sums `w_0 + A w_1 + A^2 w_2 + ...`, and these sums form
+an invariant set. Let `|x|_L = |L'x|` be a norm with `|A x|_L <= q |x|_L`, `q < 1`; `P = L L'` from the equation of Stein for
+`A/q_0` with a number `q_0` between the largest modulus of an eigenvalue and one gives such a norm. For
+`F = W + ... + A^(s-1) W + B_r`
+
+`A F + W = W + A W + ... + A^(s-1) W + A^s W + A B_r`, and `A^s W + A B_r` lies in `B_(m + q r)`.
+
+So `F` is invariant if `m + q r <= r`. The sum of all terms from `s` on lies in the same ball, because
+`sum_(k >= s) |A^k w|_L <= m/(1 - q) = r`. Therefore `F` contains the smallest set. In a direction `d` both differ by the ball
+and by the omitted rest, each at most `h_(B_r)(d)`.
+
+The computed matrices `M_k` replace `A^k`. With `|A M_k w - M_(k+1) w|_L <= e_k` for all `w` in `W` the same proof works for
+`m + sum_k e_k` in place of `m`. The ball is stored as an ellipsoid with a rounded matrix; its size in the norm is
+bounded again, and `r` gets the room for it.
+
+**The largest region.** `h'(A x + w) <= k` for all `w` is `(A'h)'x <= k - h_W(h)`. If this inequality is added to the
+region, or if it follows from the inequalities that are there, then `h'x <= k` holds one step later for every
+state of the region. When this is true for every inequality of the region, the region is invariant. An
+inequality follows from the others if the support function of the region in its direction is at most its
+level, and an upper bound of the support function proves it. The level of every new inequality is reduced by
+the rounding error of `A'h` over the box and by `1e-12` of its size, so the comparison has room.
+
+## 31. Unknown forces (EQ-REACH-WORST-001, EQ-REACH-TUBE-001)
+
+**Linear systems.** With `p' = A'p`, `p(0) = c` the solution of `x' = A x + B w + d` satisfies
+
+`c'x(T) = p(T)'x(0) + integral_0^T p(t)'(B w(T - t) + d) dt`,
+
+because the derivative of `p(T - s)'x(s)` with respect to `s` is `p(T - s)'(B w(s) + d)`. The largest value takes the
+support function of the initial set for the first term, and `|b_i'p(t)|` times the size of the force for every force
+under the integral. The maximum over all forces is attained, so the formula is no estimate.
+
+On a step the series `p(t_0 + s h) = sum_j s^j v_j`, `v_j = (h/j) A'v_(j-1)` is a polynomial. The integral of the size of a
+polynomial is exact where its sign does not change; the interval is divided until the parts that are left are
+negligible. After the last term the terms fall faster than a geometric series, which bounds the rest.
+
+All errors of `p` obey the same linear system. In the norm `|L'e|` with `L L' = P`, `(A - q)P + P(A - q)' = -1`, they grow at
+most like `exp(m t)`, where `m` is the largest eigenvalue of the even part of `L'A'L'^(-1)` and is computed with a proof. For a
+stable system `m` is negative, so the errors do not pile up, and the same number bounds everything that comes
+after the last step of a time span without end.
+
+The largest value over all times is found by dividing the time span: on a part the first sum is at most its value
+at the end, and `h_X(p + e) <= h_X(p) + h_X(e)`.
+
+**Nonlinear systems.**
+
+Let `x' = f(x) + w`, `y' = f(y)`, `x(0) = y(0)` and `z = x - y`. Then `z' = J z + w` with `J = integral_0^1 f'(y + t z) dt`. For the
+norm `|z|_L = |L'z|`
+
+`d/dt |z|_L <= m |z|_L + |w|_L`, `m = max eig (S + S')/2`, `S = L'J L'^(-1)`,
+
+because `d/dt |L'z|^2 = 2 (L'z)'S (L'z) + 2 (L'z)'L'w`. On a step of length `h` with constant `m` the right-hand side is
+linear, and its solution `r` with `r' = m r + |w|` is monotone, so the largest value is taken at an end.
+
+`J` is needed on the segment between `y` and `x`. The code guesses a radius `g` for the step, encloses `f'` on the
+boxes of `y` widened by `g`, and computes the radius that follows. If it is not larger than `g`, the guess was
+right: if `|z|` left `g` for the first time during the step, the bound would hold until then and exclude it.
+
+## 32. Barrier functions (EQ-DYN-BARRIER-001 to EQ-DYN-BARRIER-003)
+
+Let `B' + k B <= 0` along a solution while it is in the region. Then `exp(k t) B` does not rise, so `B(x(t))` is not
+positive if `B(x(0))` is not. Unsafe states have `B >= m > 0`. If the border of the region has `B >= m` as well and the
+start lies in the region, the solution cannot reach the border.
+
+`k = 0` is the usual condition. At an equilibrium in the region it forces `B' = 0`, so the matrices of the sums of
+squares are singular there and no proof with rational numbers survives rounding. With `k > 0` and `B < 0` at
+the equilibrium there is room. The search tries a few values of both signs in units of the fastest rate.
+
+**Noise.** For `dx = f dt + S dW` let `L B = grad B f + tr(S S'B'')/2 <= c` in the region, and let `t_0` be the first time at
+which an unsafe state or the border of the region is reached, or `T`. By the formula of Dynkin
+`E B(x(t_0)) <= B(x(0)) + c E t_0 <= g + c T`. `B` is never negative, and at least one if the unsafe states were reached, so
+the probability of this is at most `E B(x(t_0))`.
+
+**Numbers with a proof.** The smallest `g + c T` belongs to singular matrices. Let `y*` be the numbers of the
+minimum and `y_0` numbers for which all matrices are regular. For `0 < a <= 1` the matrices of `(1 - a) y* + a y_0` are
+regular, because the conditions are linear. The code takes the smallest `a` from a list for which the rounded
+numbers can be proved. The proof is made again from the polynomials of the user, in rational arithmetic, for
+each condition on its own.

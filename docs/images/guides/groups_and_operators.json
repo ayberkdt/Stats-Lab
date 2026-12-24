@@ -78,5 +78,15 @@
       "gap": "0.1"
     },
     "audit": "skipped"
+  },
+  "soft-docking": {
+    "guide": "safe-sets",
+    "alt": "Speed against range for a docking: solutions run from the start at 100 m to rest at zero, a line surrounds them, and the region of fast contacts lies beyond this line",
+    "facts": {
+      "runs": "12",
+      "contact": "100",
+      "fastest": "0.82"
+    },
+    "audit": "skipped"
   }
 }

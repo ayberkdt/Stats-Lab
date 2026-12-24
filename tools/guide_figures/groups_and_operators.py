@@ -15,6 +15,8 @@
   states, for balanced states and for sine waves.
 - ``integral-equations``: when a drifting sensor first leaves its limits, for a fixed
   limit and for one that tightens, with simulated sensors.
+- ``safe-sets``: a docking in the plane of range and speed, with the line that no
+  solution crosses.
 
 References:
     [REF-UNCERTIS-REPORTING], [REF-MATPLOTLIB].
@@ -26,10 +28,12 @@ from __future__ import annotations
 import math
 import random
 from collections.abc import Callable, Sequence
+from fractions import Fraction
 from typing import Any
 
 from matplotlib import ticker
 
+from uncertis.dynamics import BarrierCertificate, find_barrier
 from uncertis.dynamics.operators import koopman_operator
 from uncertis.dynamics.reduction import LinearSystem, balanced_truncation, project
 from uncertis.inverse.filtering import GroupModel, GroupSensor, group_kalman_filter
@@ -812,6 +816,117 @@ def _limit_that_tightens() -> tuple[Any, dict[str, str]]:
     return axes.figure, facts
 
 
+# -- Safe sets -------------------------------------------------------------------
+
+
+def _docking_barrier() -> BarrierCertificate:
+    """Return the function of the guide that proves a soft docking.
+
+    References:
+        [EQ-DYN-BARRIER-001], [REF-UNCERTIS-REPORTING].
+
+    """
+
+    def docking(z: Sequence[Any]) -> tuple[Any, ...]:
+        """Return the rates of range and speed.
+
+        References:
+            [REF-UNCERTIS-REPORTING].
+
+        """
+        r, v, w = z
+        return (v, -Fraction(4, 10000) * r - Fraction(4, 100) * v + w)
+
+    return find_barrier(
+        docking,
+        2,
+        start=[lambda x: 100 - (x[0] - 100) ** 2 - 2500 * x[1] ** 2],
+        unsafe=[lambda x: -x[0], lambda x: -x[1] - Fraction(1, 10)],
+        region=[
+            lambda z: 150**2 - z[0] ** 2 - 2500 * z[1] ** 2,
+            lambda z: Fraction(1, 10**8) - z[2] ** 2,
+        ],
+        unknowns=1,
+        contained=True,
+    )
+
+
+def _soft_docking() -> tuple[Any, dict[str, str]]:
+    """Draw range and speed of a docking with the line that no solution crosses.
+
+    References:
+        [EQ-DYN-BARRIER-001], [REF-UNCERTIS-REPORTING].
+
+    """
+    barrier = _docking_barrier()
+    # The largest contact speed on the line itself.
+    low, high = -0.3, 0.0
+    for _ in range(60):
+        middle = 0.5 * (low + high)
+        if barrier([0.0, middle]) > 0.0:
+            low = middle
+        else:
+            high = middle
+    paths, runs = [], 12
+    fastest = 0.0
+    for k in range(runs):
+        angle = 2.0 * math.pi * k / runs
+        x = [100.0 + 10.0 * math.cos(angle), 0.2 * math.sin(angle)]
+        push = 1e-4 if k % 2 else -1e-4
+        path = [tuple(x)]
+        for _ in range(600):
+            fastest = min(fastest, x[1])
+            rate = [x[1], -4e-4 * x[0] - 0.04 * x[1] + push]
+            x = [v + 0.5 * r for v, r in zip(x, rate, strict=True)]
+            path.append(tuple(x))
+        paths.append(path)
+    axes = theme.new_axes(figsize=SIZE)
+    good, bad = theme.role_colour("observed"), theme.role_colour("model")
+    for path in paths:
+        axes.plot(
+            [r for r, _ in path],
+            [v for _, v in path],
+            color=good,
+            linewidth=1.0,
+            alpha=0.8,
+        )
+    turns = [2.0 * math.pi * k / 100 for k in range(101)]
+    axes.fill(
+        [100.0 + 10.0 * math.cos(t) for t in turns],
+        [0.2 * math.sin(t) for t in turns],
+        color=good,
+        alpha=0.25,
+        linewidth=0.0,
+    )
+    axes.fill([-20.0, 0.0, 0.0, -20.0], [-1.6, -1.6, -0.1, -0.1], color=bad, alpha=0.3)
+    ranges = [-20.0 + 0.7 * k for k in range(201)]
+    speeds = [-1.6 + 0.012 * k for k in range(201)]
+    values = [[barrier([r, v]) for r in ranges] for v in speeds]
+    axes.contour(ranges, speeds, values, levels=[0.0], colors=[bad], linewidths=2.0)
+    axes.set_xlim(-20.0, 120.0)
+    axes.set_ylim(-1.6, 0.6)
+    theme.direct_labels(
+        axes,
+        [
+            (84.0, 0.32, "start", good),
+            (-17.0, -1.45, "too fast", bad),
+            (22.0, -1.25, "no solution crosses this line", bad),
+        ],
+    )
+    theme.axis_labels(axes, "Range in metres", "Speed in metres per second")
+    theme.title_block(
+        axes,
+        "A line that proves a soft docking",
+        f"Thin lines: {runs} solutions with the largest acceleration of either sign",
+    )
+    facts = {
+        "runs": str(runs),
+        "contact": f"{-1000.0 * high:.0f}",
+        "fastest": f"{-fastest:.2f}",
+    }
+    return axes.figure, facts
+
+
 FIGURES: list[GuideFigure] = [
     GuideFigure(
         name="rates-between-attitudes",
@@ -891,5 +1006,15 @@ FIGURES: list[GuideFigure] = [
             "and simulated sensors lie near both curves"
         ),
         draw=_limit_that_tightens,
+    ),
+    GuideFigure(
+        name="soft-docking",
+        guide="safe-sets",
+        alt=(
+            "Speed against range for a docking: solutions run from the start at 100 m "
+            "to rest at zero, a line surrounds them, and the region of fast contacts "
+            "lies beyond this line"
+        ),
+        draw=_soft_docking,
     ),
 ]

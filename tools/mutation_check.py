@@ -16221,6 +16221,285 @@ DEFAULT_MUTANTS: tuple[Mutant, ...] = (
         meaning="only one corner of the box is used",
     ),
     Mutant(
+        name="support_without_the_slack_of_the_conditions",
+        path="uncertis/numerics/sets/constrained.py",
+        old=(
+            "            s * abs(v) * (1.0 + 4.0 * _UNIT) for s, v in zip(self.slack, "
+            "y, strict=True)\n"
+        ),
+        new=(
+            "            0.0 * s * abs(v) for s, v in zip(self.slack, y, strict=True)\n"
+        ),
+        tests=("test_convex_sets.ConstrainedZonotopeTests",),
+        origin="negative control of ADR-0656",
+        meaning="a half-space cuts too much away",
+    ),
+    Mutant(
+        name="intersection_with_the_wrong_offset",
+        path="uncertis/numerics/sets/constrained.py",
+        old="            levels.append(b - a)\n",
+        new="            levels.append(a - b)\n",
+        tests=("test_convex_sets.ConstrainedZonotopeTests",),
+        origin="negative control of ADR-0656",
+        meaning="the second set is mirrored",
+    ),
+    Mutant(
+        name="reduced_set_called_exact",
+        path="uncertis/numerics/sets/constrained.py",
+        old="        return replace(found, relation=self.relation & Relation.OUTER)\n",
+        new="        return replace(found, relation=self.relation)\n",
+        tests=("test_convex_sets.ConstrainedZonotopeTests.test_reductions_are_larger",),
+        origin="negative control of ADR-0656",
+        meaning="a larger set is presented as the exact one",
+    ),
+    Mutant(
+        name="dropped_generators_leave_half_of_their_box",
+        path="uncertis/numerics/sets/constrained.py",
+        old=(
+            "                _total((p, *(abs(self.generators[k][i]) for k in gone)))\n"
+        ),
+        new=(
+            "                _total((p, *(0.5 * abs(self.generators[k][i]) for k in "
+            "gone)))\n"
+        ),
+        tests=("test_convex_sets.ConstrainedZonotopeTests.test_reductions_are_larger",),
+        origin="negative control of ADR-0656",
+        meaning="the simpler set does not contain the old one",
+    ),
+    Mutant(
+        name="solved_condition_without_its_slack",
+        path="uncertis/numerics/sets/constrained.py",
+        old="                fresh = [r * self.slack[i] for r in ratio]\n",
+        new="                fresh = [0.0 * r * self.slack[i] for r in ratio]\n",
+        tests=("test_convex_sets.ConstrainedZonotopeTests.test_reductions_are_larger",),
+        origin="negative control of ADR-0656",
+        meaning="an inequality is used as an equation",
+    ),
+    Mutant(
+        name="box_that_grows_under_turns",
+        path="uncertis/numerics/sets/constrained.py",
+        old="        if max(self.padding) > 1e-10 * size:\n",
+        new="        if max(self.padding) > 1e10 * size:\n",
+        tests=("test_convex_sets.ConstrainedZonotopeTests.test_rounding_goes_outward",),
+        origin="negative control of ADR-0656",
+        meaning="rounding errors are enclosed in a new box after every turn",
+    ),
+    Mutant(
+        name="points_accepted_without_a_proof",
+        path="uncertis/numerics/sets/constrained.py",
+        old="        if chosen is None:\n            return False\n",
+        new="        if chosen is None:\n            return True\n",
+        tests=("test_convex_sets.ConstrainedZonotopeTests",),
+        origin="negative control of ADR-0656",
+        meaning="a point outside of a flat set is taken for one inside",
+    ),
+    Mutant(
+        name="sum_of_ellipsoids_without_the_factor",
+        path="uncertis/numerics/sets/ellipsoid.py",
+        old=(
+            "            [_sum(total / w * e.shape[i][j] for w, e in used) for j in "
+            "range(n)]\n"
+        ),
+        new=(
+            "            [_sum(Interval(1.0) * e.shape[i][j] for _, e in used) for j "
+            "in range(n)]\n"
+        ),
+        tests=("test_convex_sets.EllipsoidTests.test_sums_are_covered",),
+        origin="negative control of ADR-0656",
+        meaning="the matrices are added as if the sets were independent errors",
+    ),
+    Mutant(
+        name="common_points_of_ellipsoids_scaled_twice",
+        path="uncertis/numerics/sets/ellipsoid.py",
+        old="        rest = 1.0 - s * (1.0 - s) * inner\n",
+        new="        rest = 1.0 - 2.0 * s * (1.0 - s) * inner\n",
+        tests=("test_convex_sets.EllipsoidTests.test_common_points_are_covered",),
+        origin="negative control of ADR-0656",
+        meaning="common points are cut off",
+    ),
+    Mutant(
+        name="controllable_sets_without_the_input",
+        path="uncertis/dynamics/reachability/linear.py",
+        old="    joined = [[*a, *b] for a, b in zip(rows, columns, strict=True)]\n",
+        new=(
+            "    joined = [[*a, *(0.0 * v for v in b)] for a, b in zip(rows, columns, "
+            "strict=True)]\n"
+        ),
+        tests=("test_reachability.LinearSetTests",),
+        origin="negative control of ADR-0657",
+        meaning="the target has to be reached without thrust",
+    ),
+    Mutant(
+        name="largest_region_without_the_disturbance",
+        path="uncertis/dynamics/reachability/invariant.py",
+        old="            level = k - loss - blur - 1e-12 * (abs(k) + abs(loss))\n",
+        new=(
+            "            level = k - 0.0 * loss - blur - 1e-12 * (abs(k) + abs(loss))\n"
+        ),
+        tests=("test_reachability.InvariantTests.test_largest_region",),
+        origin="negative control of ADR-0658",
+        meaning="limits hold without disturbances only",
+    ),
+    Mutant(
+        name="smallest_set_without_the_past",
+        path="uncertis/dynamics/reachability/invariant.py",
+        old="    region = SumOfImages((*parts, (None, ball)))\n",
+        new="    region = SumOfImages((*parts[:2], (None, ball)))\n",
+        tests=(
+            "test_reachability.InvariantTests.test_smallest_set_against_the_series",
+        ),
+        origin="negative control of ADR-0658",
+        meaning="only the last two disturbances count",
+    ),
+    Mutant(
+        name="excess_of_half_a_ball",
+        path="uncertis/dynamics/reachability/invariant.py",
+        old="        return 2.0 * self.region.parts[-1][1].support(direction)\n",
+        new="        return 0.5 * self.region.parts[-1][1].support(direction)\n",
+        tests=(
+            "test_reachability.InvariantTests.test_smallest_set_against_the_series",
+        ),
+        origin="negative control of ADR-0658",
+        meaning="the set is said to be closer to the smallest one than it is",
+    ),
+    Mutant(
+        name="safety_from_the_final_time_only",
+        path="uncertis/dynamics/reachability/nonlinear.py",
+        old=(
+            "    return tuple((s.start, s.end, tuple(s.enclosure)) for s in "
+            "flow.segments)\n"
+        ),
+        new=(
+            "    return tuple((s.start, s.end, tuple(s.enclosure)) for s in "
+            "flow.segments[-1:])\n"
+        ),
+        tests=("test_reachability.NonlinearTests",),
+        origin="negative control of ADR-0657",
+        meaning="a region that is crossed on the way is not seen",
+    ),
+    Mutant(
+        name="witness_that_meets_one_condition",
+        path="uncertis/dynamics/reachability/nonlinear.py",
+        old=(
+            "        return all(v.lo >= 0.0 for v in found), [v.midpoint for v in "
+            "found]\n"
+        ),
+        new=(
+            "        return any(v.lo >= 0.0 for v in found), [v.midpoint for v in "
+            "found]\n"
+        ),
+        tests=("test_reachability.NonlinearTests",),
+        origin="negative control of ADR-0657",
+        meaning="a state outside of the region is reported as unsafe",
+    ),
+    Mutant(
+        name="tube_that_ignores_how_solutions_separate",
+        path="uncertis/dynamics/reachability/nonlinear.py",
+        old="            rate = norm.growth(matrix)\n",
+        new="            rate = min(norm.growth(matrix), -1.0)\n",
+        tests=("test_reachability.NonlinearTests",),
+        origin="negative control of ADR-0657",
+        meaning="forces are forgotten too fast",
+    ),
+    Mutant(
+        name="barrier_that_need_not_be_about_the_system",
+        path="uncertis/dynamics/barriers.py",
+        old="            and _proves(self.falling, -rate, self.region)\n",
+        new="            and self.falling.verify()\n",
+        tests=("test_barriers.BarrierTests.test_wrong_proofs_are_rejected",),
+        origin="negative control of ADR-0659",
+        meaning="a proof for another system is accepted",
+    ),
+    Mutant(
+        name="barrier_without_borders_holds_forever",
+        path="uncertis/dynamics/barriers.py",
+        old=(
+            "        return len(self.border) == len(_of_states(self.region, "
+            "len(self.rates)))\n"
+        ),
+        new=(
+            "        return len(self.border) <= len(_of_states(self.region, "
+            "len(self.rates)))\n"
+        ),
+        tests=("test_barriers.BarrierTests",),
+        origin="negative control of ADR-0659",
+        meaning="the end of the examined region is forgotten",
+    ),
+    Mutant(
+        name="mean_rate_without_the_noise",
+        path="uncertis/dynamics/barriers.py",
+        old="            total = total + slope.derivative(j) * v * Fraction(1, 2)\n",
+        new="            total = total + slope.derivative(j) * v * Fraction(0)\n",
+        tests=("test_barriers.ReachProbabilityTests",),
+        origin="negative control of ADR-0659",
+        meaning="the bound is that of a system without noise",
+    ),
+    Mutant(
+        name="probability_bound_without_the_time",
+        path="uncertis/dynamics/barriers.py",
+        old="        limit = min(at_start + growth * self.span, Fraction(1))\n",
+        new="        limit = min(at_start + growth * 0, Fraction(1))\n",
+        tests=("test_barriers.ReachProbabilityTests",),
+        origin="negative control of ADR-0659",
+        meaning="the bound does not grow with the duration",
+    ),
+    Mutant(
+        name="filter_that_sees_unknown_speeds_too_late",
+        path="uncertis/dynamics/control/safety_filter.py",
+        old="            return change - self._loss(slope)\n",
+        new="            return change - 0.0 * self._loss(slope)\n",
+        tests=(
+            "test_barriers.SafetyFilterTests.test_unknown_speed_with_an_acceleration_as_the_input",
+        ),
+        origin="negative control of ADR-0659",
+        meaning="an unknown vector counts in the last derivative only",
+    ),
+    Mutant(
+        name="filter_with_the_wrong_side_of_the_limit",
+        path="uncertis/dynamics/control/safety_filter.py",
+        old=(
+            "                    levels.append(room + self.rate * value - "
+            "self._loss(slope))\n"
+        ),
+        new=(
+            "                    levels.append(room - self.rate * value - "
+            "self._loss(slope))\n"
+        ),
+        tests=("test_barriers.SafetyFilterTests",),
+        origin="negative control of ADR-0659",
+        meaning="the limit is approached only from outside",
+    ),
+    Mutant(
+        name="worst_force_that_never_changes_its_sign",
+        path="uncertis/dynamics/reachability/worst_case.py",
+        old="        if abs(local[0]) >= others:\n",
+        new="        if abs(local[0]) >= 0.0 * others:\n",
+        tests=("test_reachability.WorstCaseTests.test_closed_forms",),
+        origin="negative control of ADR-0657",
+        meaning="the force pushes in one direction during a step",
+    ),
+    Mutant(
+        name="time_without_end_cut_off",
+        path="uncertis/dynamics/reachability/worst_case.py",
+        old="        final = state.gathered + state.drifted + state.blur + rest[0]\n",
+        new=(
+            "        final = state.gathered + state.drifted + state.blur + 0.0 * "
+            "rest[0]\n"
+        ),
+        tests=("test_reachability.WorstCaseTests.test_closed_forms",),
+        origin="negative control of ADR-0657",
+        meaning="what happens after the last step is not counted",
+    ),
+    Mutant(
+        name="peak_at_the_ends_of_the_steps",
+        path="uncertis/dynamics/reachability/worst_case.py",
+        old="        peak = _peak(system, steps, tolerance)\n",
+        new="        peak = max(largest)\n",
+        tests=("test_reachability.WorstCaseTests.test_peak_between_the_ends",),
+        origin="negative control of ADR-0657",
+        meaning="the largest value between two steps is missed",
+    ),
+    Mutant(
         name="tensor_total_index_is_closed",
         path="uncertis/numerics/tensor/functions.py",
         old="        return 1.0 - (self.closed_index(others) if others else 0.0)\n",

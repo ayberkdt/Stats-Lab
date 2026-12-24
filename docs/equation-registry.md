@@ -47317,3 +47317,174 @@ With Gauss nodes `t_j` and weights `w_j`: `u_i = f_i + c sum_j w_j K(t_i, t_j) u
 - Meaning: the triangle `t <= x` becomes a square. A memory like `exp(-9 (x - t))` stays below one there; on the square of `x` and `t` it reaches `5e11` for `L = 3`.
 - Code: `numerics.integral_equations.MemoryKernel`.
 - Source: derivation in section 25 of `docs/research/groups-and-operators/derivations.md`.
+
+## Convex sets, reachability and barriers
+
+Sets with proved bounds in `numerics.sets`, what linear and nonlinear systems can reach in `dynamics.reachability`,
+functions that separate a system from unsafe states in `dynamics`, and filters for inputs in `dynamics.control`.
+
+### EQ-SETS-SUPPORT-001 — How far a set reaches in a direction
+
+`h_S(d) = max d'x` over `S`. `h_(M S + v)(d) = h_S(M'd) + d'v`, `h_(S + T) = h_S + h_T`, and `S` lies inside of `T` exactly if `h_S <= h_T` for all directions; for `T = {h_i'x <= k_i}` it is enough that `h_S(h_i) <= k_i`.
+
+- Domain: closed bounded convex sets.
+- Meaning: every number that the code returns is an upper bound with all rounding errors.
+- Code: `numerics.sets.ConvexSet`, `.SumOfImages`, `.HalfSpaces`.
+- Source: [REF-LE-GUERNIC-GIRARD-2010]; section 29 of `docs/research/groups-and-operators/derivations.md`.
+
+### EQ-SETS-LP-001 — Any multipliers bound a linear program
+
+For `A z = b`, `|z_j| <= w_j` and any `y`: `r'z <= b'y + sum_j w_j |r_j - (A'y)_j|`. If `b'y + sum_j w_j |(A'y)_j| < 0` for some `y`, there is no `z`.
+
+- Domain: any numbers.
+- Meaning: the linear program is solved approximately; the bound is evaluated with the exact sign of all rounding errors.
+- Code: `numerics.sets.ConstrainedZonotope.support`, `.is_empty`.
+- Source: [REF-BOYD-VANDENBERGHE-2004]; section 29 of `docs/research/groups-and-operators/derivations.md`.
+
+### EQ-SETS-LP-002 — A solution of equations in a box is proved to exist
+
+If `|A e - b| <= s` fails for a few equations, as many variables are changed by the solution of a square system in intervals. If the changed variables stay in the box and all other conditions hold, there is an exact solution.
+
+- Domain: the chosen columns are independent.
+- Code: `numerics.sets.ConstrainedZonotope.contains`, `.is_empty`.
+- Source: [REF-RUMP-2010]; section 29 of `docs/research/groups-and-operators/derivations.md`.
+
+### EQ-SETS-CZ-001 — Zonotopes with conditions
+
+`S = {c + G e + p o z : |e_j| <= 1, |z_i| <= 1, |A e - b| <= s}`. `M S + v = (M c + v, M G, A, b)`; `S + T` joins the columns of both `G` and puts both `A` side by side; `{x in S : M x in T}` adds the conditions `M G e - H f = d - M c`; `{x in S : h'x <= k}` adds one condition with the slack `(k - l)/2`, where `l` is the smallest `h'x`.
+
+- Domain: bounded polyhedra.
+- Meaning: `p` and `s` hold rounding errors and reductions. Without them the operations are exact.
+- Code: `numerics.sets.ConstrainedZonotope`.
+- Source: [REF-SCOTT-ETAL-2016]; the numbers `p` and `s` are an addition, section 29 of `docs/research/groups-and-operators/derivations.md`.
+
+### EQ-SETS-CZ-002 — Simpler sets around a set
+
+A condition is solved for one variable, `e_j = (b_i + s_i t - sum_l a_il e_l)/a_ij`, and the bound of this variable is forgotten. Columns with a small effect are replaced by boxes: `p_i` grows by `|g_i|` and `s_i` by `|a_i|`.
+
+- Domain: `a_ij` not zero.
+- Meaning: the result contains the set. The variable is the one whose bound follows most nearly from the condition.
+- Code: `numerics.sets.ConstrainedZonotope.reduced`.
+- Source: [REF-SCOTT-ETAL-2016], [REF-GIRARD-2005].
+
+### EQ-SETS-ELL-001 — Ellipsoids
+
+`E = c + Q^(1/2) B` with the unit ball `B`; `h_E(d) = d'c + (d'Q d)^(1/2)`; `M E + v` has the matrix `M Q M'`.
+
+- Domain: `Q` symmetric without negative eigenvalues.
+- Code: `numerics.sets.Ellipsoid`.
+- Source: [REF-KURZHANSKIY-VARAIYA-2007].
+
+### EQ-SETS-ELL-002 — An ellipsoid around a sum
+
+`Q = (sum_i w_i) sum_i Q_i/w_i` for any positive `w_i`. `w_i = (tr Q_i)^(1/2)` gives the smallest trace, `w_i = (d'Q_i d)^(1/2)` touches the sum in the direction `d`.
+
+- Domain: any ellipsoids; `w_i` is kept above a small share of the largest one.
+- Code: `numerics.sets.Ellipsoid.plus`.
+- Source: [REF-KURZHANSKIY-VARAIYA-2007].
+
+### EQ-SETS-ELL-003 — An ellipsoid around common points
+
+With `P_i = Q_i^(-1)`, `P = s P_1 + (1 - s) P_2`, `m = P^(-1) (s P_1 c_1 + (1 - s) P_2 c_2)` and `r = 1 - s (1 - s) (c_1 - c_2)'P_2 P^(-1) P_1 (c_1 - c_2)`, the common points lie in the ellipsoid with the center `m` and the matrix `r P^(-1)`. If `r < 0` there are none.
+
+- Domain: regular matrices, `0 < s < 1`.
+- Code: `numerics.sets.Ellipsoid.meet`.
+- Source: [REF-KURZHANSKIY-VARAIYA-2007].
+
+### EQ-REACH-LIN-001 — Reachable sets in discrete time
+
+`X_(k+1) = (A X_k + W) and L` for `x+ = A x + w`.
+
+- Domain: convex sets.
+- Meaning: exact until a set is reduced; then it contains the reachable states.
+- Code: `dynamics.reachability.forward_sets`.
+- Source: [REF-SCOTT-ETAL-2016], [REF-GIRARD-2005].
+
+### EQ-REACH-LIN-002 — From where a target can be reached
+
+`S_0 = T`, `S_(k+1) = {x in L : A x + B u in S_k for some u in U}`, the projection of `{(x, u) in L x U : (A, B)(x, u) in S_k}`.
+
+- Domain: convex sets. `A` need not be regular.
+- Meaning: exact, with a number of columns that grows with every step.
+- Code: `dynamics.reachability.controllable_sets`, `.ControllableSets.control`.
+- Source: [REF-SCOTT-ETAL-2016].
+
+### EQ-REACH-INV-001 — A set that disturbances do not lead out of
+
+`F = W + A W + ... + A^(s-1) W + B_r` with a ball `B_r = {|L'x| <= r}` in a norm with `|L'A x| <= q |L'x|`, `q < 1`. If `m` bounds `|L'A^s w|` over `W` and `r = m/(1 - q)`, then `A F + W` lies in `F`. `F` contains the smallest invariant set and exceeds it by at most `2 h_(B_r)(d)`.
+
+- Domain: eigenvalues of `A` inside of the unit circle; `W` may be flat.
+- Meaning: rounding of the powers of `A` enters `m`.
+- Code: `dynamics.reachability.smallest_invariant_set`.
+- Source: the idea of a finite sum with a scaled rest is that of [REF-RAKOVIC-ETAL-2005]; the ball and the proof are in section 30 of `docs/research/groups-and-operators/derivations.md`.
+
+### EQ-REACH-INV-002 — States from which limits are never broken
+
+`h'(A x + w) <= k` for all `w` in `W` is `(A'h)'x <= k - h_W(h)`. The chain of inequalities ends when the next one follows from the others.
+
+- Domain: bounded limits; the chain is finite for stable systems whose limits hold in the origin with room.
+- Meaning: a share of `1e-12` is taken from every level, so that the proof is safe against rounding. The region is a little smaller than the largest one.
+- Code: `dynamics.reachability.largest_invariant_region`.
+- Source: [REF-KOLMANOVSKY-GILBERT-1998]; section 30 of `docs/research/groups-and-operators/derivations.md`.
+
+### EQ-REACH-SAFE-001 — Proof or counterexample
+
+The initial set is divided until for every part the boxes of the verified flow have no state with `g_i(x) >= 0` for all `i`, or until the enclosure of one solution lies in the region at some time.
+
+- Domain: smooth systems.
+- Meaning: `SAFE` and `UNSAFE` are theorems, `UNDECIDED` is neither.
+- Code: `dynamics.reachability.verify_safety`.
+- Source: [REF-ALTHOFF-FREHSE-GIRARD-2021] for the problem; the boxes are those of EQ-VER-ODE-001.
+
+### EQ-REACH-TUBE-001 — Solutions with unknown forces
+
+For `x' = f(x) + w(t)` and the solution `y` without forces from the same start, `z = x - y` obeys `d|z|/dt <= m |z| + |w|` in the norm `|z| = (z'P z)^(1/2)`, where `m` is the largest eigenvalue of the even part of `L'J L'^(-1)` over all Jacobi matrices `J` in the tube. So `|z|` is at most `exp(m h) |z_0| + (exp(m h) - 1)/m |w|` after a step.
+
+- Domain: forces that are bounded and may change at any time.
+- Meaning: the tube in which `m` is computed contains the result, which is checked for every step.
+- Code: `dynamics.reachability.disturbed_tube`.
+- Source: derivation in section 31 of `docs/research/groups-and-operators/derivations.md`.
+
+### EQ-DYN-BARRIER-001 — A function that separates
+
+`B <= 0` at the start, `B >= m > 0` at the unsafe states, `grad B(x) f(x, w) + k B(x) <= 0` in a region for all `w`. Then no solution reaches an unsafe state before it leaves the region. If also `B >= m` on the border of the region, no solution leaves it.
+
+- Domain: polynomials; `k` is any number.
+- Meaning: each condition is a certificate with rational numbers [EQ-OPT-SOS-002].
+- Code: `dynamics.find_barrier`, `.BarrierCertificate`.
+- Source: [REF-PRAJNA-JADBABAIE-PAPPAS-2007]; section 32 of `docs/research/groups-and-operators/derivations.md`.
+
+### EQ-DYN-BARRIER-002 — A bound of the probability to reach unsafe states
+
+`B >= 0` in a region, `B >= 1` at the unsafe states, `B <= g` at the start and `grad B f + tr(S S' B'')/2 <= c` in the region for `dx = f dt + S dW`. Then unsafe states are reached before the time `T` and before the region is left with a probability of at most `g + c T`.
+
+- Domain: polynomial drift and noise, `c >= 0`.
+- Meaning: `g + c T` is minimized, then the numbers are moved a little towards the middle of all solutions, rounded to rational numbers and proved. The check starts from the drift, the noise and the regions of the user.
+- Code: `dynamics.bound_reach_probability`.
+- Source: [REF-PRAJNA-JADBABAIE-PAPPAS-2007]; section 32 of `docs/research/groups-and-operators/derivations.md`.
+
+### EQ-DYN-BARRIER-003 — Unknown coefficients in several sums of squares
+
+`P_k0 + sum_i y_i P_ki = s_k0 + sum_j s_kj g_kj` with sums of squares `s`. The dual problem has moments `z_k` with positive semidefinite moment matrices and one equation `sum_k <P_ki, z_k> = b_i` for every unknown number, whose multiplier is `y_i`. For homogeneous conditions the smallest eigenvalue of all matrices is maximized for a fixed sum of traces.
+
+- Domain: polynomials.
+- Code: `dynamics._certificates`.
+- Source: [REF-PARRILO-2003].
+
+### EQ-CTRL-SAFE-001 — The smallest change of an input that keeps limits
+
+`min |u - u_0|^2` subject to `grad h_j (f + G u) >= -k h_j + e(grad h_j)`, `u` within its bounds. `e(g)` is the largest `|g'v|` over the unknown vectors `v`: `|g| e` for `|v| <= e`, `sum_i |g_i| e_i` for `|v_i| <= e_i`. A limit whose derivative does not contain the input is followed by `h_1 = grad h f + k h - e(grad h)`, and so on.
+
+- Domain: `x' = f(x) + G(x) u + v`; the input changes continuously.
+- Meaning: `h' >= h_1 - k h` for every `v`. If `h_1` never becomes negative, neither does `h`, provided that both are not negative at the start. A computer that holds `u` for a time step keeps the limit only approximately.
+- Code: `dynamics.control.SafetyFilter`.
+- Source: [REF-AMES-ETAL-2017].
+
+### EQ-REACH-WORST-001 — The largest output under forces of bounded size
+
+For `x' = A x + B w + d`, `|w_i| <= s_i`, and `p' = A'p`, `p(0) = c`: `max c'x(T) = h_X(p(T)) + integral_0^T (sum_i s_i |b_i'p(t)| + d'p(t)) dt` with the support function `h_X` of the initial set. The force that acts the time `t` before the end is `s_i sign(b_i'p(t))`. For a stable system, `T = infinity`, `s_i = 1`, `d = 0` and `X = {0}` this is the largest ratio between the peaks of output and forces.
+
+- Domain: constant matrices, any measurable `w`.
+- Meaning: `p` is a polynomial on every time step. Truncation and rounding errors are measured in a norm in which `A'` lets them shrink, or grow as little as possible, and enter the bound.
+- Code: `dynamics.reachability.worst_case_output`.
+- Source: the support function of reachable sets in [REF-LE-GUERNIC-GIRARD-2010]; the evaluation is in section 31 of `docs/research/groups-and-operators/derivations.md`.

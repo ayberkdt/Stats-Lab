@@ -152,6 +152,7 @@
   },
   "uncertis.dynamics": {
    "AttractionRegion": {"kind": "class", "signature": "(level, certificate, excluded)", "stability": "experimental"},
+   "BarrierCertificate": {"kind": "class", "signature": "(function, rates, start, unsafe, region, decay, below, above, falling, border=(), inside=())", "stability": "experimental"},
    "Bifurcation": {"kind": "class", "signature": "(kind, equilibrium, coefficient=None, frequency=None, vector=None, other_direction=None)", "stability": "experimental"},
    "ContinuationError": {"kind": "class", "signature": "unavailable", "stability": "experimental"},
    "Curve": {"kind": "class", "signature": "(points, events, message)", "stability": "experimental"},
@@ -167,9 +168,12 @@
    "OrbitFamily": {"kind": "class", "signature": "(orbits, bifurcations, message)", "stability": "experimental"},
    "PeriodicOrbit": {"kind": "class", "signature": "(state, period, monodromy, multipliers, closure, parameters=())", "stability": "experimental"},
    "PoincareMap": {"kind": "class", "signature": "(flow, section, horizon, direction=0, parameters=())", "stability": "experimental"},
+   "ReachProbabilityBound": {"kind": "class", "signature": "(probability, function, at_start, growth, duration, rates, spread, start, unsafe, region, proofs)", "stability": "experimental"},
+   "bound_reach_probability": {"kind": "function", "signature": "(drift, diffusion, dimension, *, start, unsafe, duration, region=(), degree=4, order=None)", "stability": "experimental"},
    "continue_equilibria": {"kind": "function", "signature": "(function, state, parameter, *, parameter_range, direction=1.0, step=0.05, max_step=0.2, max_points=400, scale=None)", "stability": "experimental"},
    "continue_periodic_orbits": {"kind": "function", "signature": "(flow, orbit, *, parameter=0, parameter_range, direction=1.0, step=0.05, max_step=0.5, max_points=200, scale=None, stop=None)", "stability": "experimental"},
    "continue_symmetric_orbits": {"kind": "function", "signature": "(flow, orbit, signs, *, direction, step=0.01, max_step=0.05, max_points=100, stop=None, scale=None)", "stability": "experimental"},
+   "find_barrier": {"kind": "function", "signature": "(rhs, dimension, *, start, unsafe, region=(), unknowns=0, degree=4, order=None, decay=None, contained=False)", "stability": "experimental"},
    "find_equilibrium": {"kind": "function", "signature": "(function, guess, parameter=0.0, *, tolerance=1e-12, max_iterations=50)", "stability": "experimental"},
    "find_lyapunov_function": {"kind": "function", "signature": "(rhs, dimension, *, degree=2, region=(), order=None)", "stability": "experimental"},
    "find_periodic_orbit": {"kind": "function", "signature": "(flow, state, period, *, parameters=(), segments=None, fixed_period=False, tolerance=1e-12, max_iterations=40)", "stability": "experimental"},
@@ -203,6 +207,8 @@
    "OptimalTrajectory": {"kind": "class", "signature": "(states, controls, gains, costates, cost, gradient_norm, iterations, converged)", "stability": "experimental"},
    "RelativeDegree": {"kind": "class", "signature": "(degrees, decoupling, is_defined, internal, exact)", "stability": "experimental"},
    "RiccatiSolution": {"kind": "class", "signature": "(cost, gain, closed_loop, poles, residual, iterations)", "stability": "experimental"},
+   "SafeInput": {"kind": "class", "signature": "(value, changed, values, covered)", "stability": "experimental"},
+   "SafetyFilter": {"kind": "class", "signature": "(system, limits, *, rate, delay=1, uncertainty=0.0, effort=None)", "stability": "experimental"},
    "TensorFeedback": {"kind": "class", "signature": "(box, values, iterations, change, residual, converged, reason, _grid, _controls, _drift, _actuators, _cost, _weights, _discount)", "stability": "experimental"},
    "accessibility": {"kind": "function", "signature": "(system, point, *, depth=5)", "stability": "experimental"},
    "feedback_linearizability": {"kind": "function", "signature": "(system, point, *, order=4)", "stability": "experimental"},
@@ -266,6 +272,22 @@
    "metastable_sets": {"kind": "function", "signature": "(matrix, count, *, stationary=None)", "stability": "experimental"},
    "rate_bounds": {"kind": "function", "signature": "(operator, *, beyond=None, tolerance=1e-08)", "stability": "experimental"},
    "relaxation_rate": {"kind": "function", "signature": "(drift, diffusivity, interval, *, ends=('open', 'open'), support=(-inf, inf))", "stability": "experimental"}
+  },
+  "uncertis.dynamics.reachability": {
+   "ControllableSets": {"kind": "class", "signature": "(sets, _matrix, _effect, _controls)", "stability": "experimental"},
+   "DisturbedTube": {"kind": "class", "signature": "(segments, final, deviation)", "stability": "experimental"},
+   "InvariantRegion": {"kind": "class", "signature": "(region, steps, inside)", "stability": "experimental"},
+   "InvariantSet": {"kind": "class", "signature": "(region, steps, rate)", "stability": "experimental"},
+   "SafetyResult": {"kind": "class", "signature": "(verdict, witness, entered, parts, undecided, tube)", "stability": "experimental"},
+   "Verdict": {"kind": "class", "signature": "(value)", "stability": "experimental"},
+   "WorstCaseOutput": {"kind": "class", "signature": "(times, largest, peak, rounding, _steps, _sizes)", "stability": "experimental"},
+   "controllable_sets": {"kind": "function", "signature": "(matrix, effect, controls, target, steps, limits)", "stability": "experimental"},
+   "disturbed_tube": {"kind": "function", "signature": "(rhs, initial, duration, forces, *, weight=None, order=12)", "stability": "experimental"},
+   "forward_sets": {"kind": "function", "signature": "(matrix, initial, steps, *, disturbance=None, limits=None, generators=None, conditions=None)", "stability": "experimental"},
+   "largest_invariant_region": {"kind": "function", "signature": "(matrix, box, *, limits=None, disturbance=None, max_steps=200)", "stability": "experimental"},
+   "smallest_invariant_set": {"kind": "function", "signature": "(matrix, disturbance, *, tolerance=0.001, max_steps=500)", "stability": "experimental"},
+   "verify_safety": {"kind": "function", "signature": "(rhs, initial, unsafe, duration, *, max_parts=200, order=12)", "stability": "experimental"},
+   "worst_case_output": {"kind": "function", "signature": "(matrix, effect, output, sizes, duration, *, initial=None, constant=None, tolerance=0.0001, max_steps=20000)", "stability": "experimental"}
   },
   "uncertis.dynamics.reduction": {
    "LinearSystem": {"kind": "class", "signature": "(state, inputs, outputs, feedthrough=None, mass=None)", "stability": "experimental"},
@@ -5405,6 +5427,14 @@
    "solve_for_goal": {"kind": "function", "signature": "(form, mesh, goal, tolerance, *, parameters=(), max_unknowns=3000, fraction=0.6, guess=None)", "stability": "experimental"},
    "solve_weak_form": {"kind": "function", "signature": "(form, mesh, *, parameters=(), degree=1, guess=None, tolerance=1e-10)", "stability": "experimental"}
   },
+  "uncertis.numerics.sets": {
+   "ConstrainedZonotope": {"kind": "class", "signature": "(center, generators=(), conditions=(), levels=(), padding=(), slack=(), relation=Relation.EXACT)", "stability": "experimental"},
+   "ConvexSet": {"kind": "class", "signature": "()", "stability": "experimental"},
+   "Ellipsoid": {"kind": "class", "signature": "(center, shape, relation=Relation.EXACT)", "stability": "experimental"},
+   "HalfSpaces": {"kind": "class", "signature": "(normals, levels)", "stability": "experimental"},
+   "Relation": {"kind": "class", "signature": "(value)", "stability": "experimental"},
+   "SumOfImages": {"kind": "class", "signature": "(parts, shift=())", "stability": "experimental"}
+  },
   "uncertis.numerics.spectral": {
    "BranchCutError": {"kind": "class", "signature": "unavailable", "stability": "experimental"},
    "ExponentialAction": {"kind": "class", "signature": "(value, bound, products, steps, growth)", "stability": "experimental"},
@@ -7743,6 +7773,6 @@
    "source_inverse_problem": {"kind": "function", "signature": "(likelihood, graph, data, *, prior_mean, prior_sd, mean_model_id=None, data_transformation_id=None)", "stability": "provisional"}
   }
  },
- "public_names": 7624,
+ "public_names": 7650,
  "schema": 1
 }

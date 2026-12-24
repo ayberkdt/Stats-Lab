@@ -12,6 +12,6 @@ Needs ``mpmath``, NumPy and SciPy for the references.
 
 References:
     [EQ-OPER-RES-001], [EQ-OPER-GAP-001], [EQ-OPER-ULAM-003], [EQ-CARL-002],
-    [EQ-MATEQ-ADI-003], [EQ-REDUCE-BT-001].
+    [EQ-MATEQ-ADI-003], [EQ-REDUCE-BT-001], [EQ-SETS-LP-001], [EQ-DYN-BARRIER-001].
 
 """
