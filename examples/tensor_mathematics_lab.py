@@ -1,4 +1,4 @@
-"""Tensor mathematics laboratory: from an equation to a proved probability.
+"""Tensor mathematics laboratory: from an equation to bounds of a probability.
 
 A wall conducts heat, and its conductivity has four uncertain parts. The equation is
 solved for all values of the parameters at once, with a solution in tensor train form.
@@ -16,8 +16,9 @@ Definitions:
 
 Assumptions:
     - The conductivity stays above the number ``smallest``, which is checked by hand.
-    - The parameters are independent. The proof covers the calculation with the equation
-      and the laws, not their agreement with a real wall.
+    - The parameters are independent. The bounds cover the calculation with the equation
+      and the laws, not their agreement with a real wall. Rounding errors of the
+      equation enter with an allowance, so that these bounds are called ``bounded``.
 
 Equations:
     EQ-PDE-SEP-001: the Galerkin system for all parameters at once.
@@ -30,8 +31,8 @@ Equations:
 
 Diagnostics:
     - Mean value and deviation from direct integration of 200,000 walls lie inside of
-      the proved bounds, up to the sampling error.
-    - The sampled distribution lies inside of the proved band at every temperature.
+      the bounds, up to the sampling error.
+    - The sampled distribution lies inside of the band at every temperature.
     - The mean value of the formula with ten inputs from integrals over single inputs
       lies inside of its bounds.
 
@@ -115,11 +116,12 @@ def wall_response() -> CertifiedResponse:
     solution = solve_box_problem(problem, tolerance=1e-5, max_degree=24)
     quantity = solution.quantity([[1.0]])
     print(
-        f"equation: converged {solution.converged}, proved {quantity.proved}, "
+        f"equation: converged {solution.converged}, bounded {quantity.bounded}, "
         f"error of Q in the mean square at most {quantity.error:.1e}"
     )
     return response_from_coefficients(
-        quantity.coefficients, mean_square_error=ErrorPart("equation", quantity.error)
+        quantity.coefficients,
+        mean_square_error=ErrorPart("equation", quantity.error, "bounded"),
     )
 
 
@@ -165,7 +167,7 @@ def shown(name: str, value: CertifiedValue) -> None:
 
 @themed
 def band_figure(output: Path, response: CertifiedResponse, sample: list[float]) -> None:
-    """Draw proved bounds of the whole distribution and a sampled one.
+    """Draw bounds of the whole distribution and a sampled one.
 
     References:
         [EQ-CERT-TEN-002], [EQ-CERT-TEN-003], [REF-MATPLOTLIB].
@@ -181,13 +183,13 @@ def band_figure(output: Path, response: CertifiedResponse, sample: list[float]) 
         b.lower - noise <= s <= b.upper + noise
         for b, s in zip(bounds, share, strict=True)
     )
-    print(f"sampled distribution inside of the proved band: {inside}")
+    print(f"sampled distribution inside of the band: {inside}")
     axes = new_axes(figsize=(7.2, 4.4))
     palette = active_palette()
     lower, upper = [b.lower for b in bounds], [b.upper for b in bounds]
     band(axes, levels, lower, upper, color=palette.series[0])
     line(axes, levels, lower, color=palette.series[0])
-    line(axes, levels, upper, color=palette.series[0], label="proved bounds")
+    line(axes, levels, upper, color=palette.series[0], label="bounds")
     line(axes, levels, share, color=palette.muted, label="200,000 sampled walls")
     axis_labels(axes, "Mean temperature", "Probability of a higher one")
     title_block(

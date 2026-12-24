@@ -196,14 +196,14 @@ rod = BoxProblem(
 )
 solution = solve_box_problem(rod, tolerance=1e-5)
 mean_value = solution.quantity([[1.0]])
-print(solution.converged, mean_value.proved, mean_value.error < 1e-5)
+print(solution.converged, mean_value.bounded, mean_value.error < 1e-5)
 ```
 
 ```text
 True True True
 ```
 
-`proved` is true because the data are declared as polynomials of a degree and are such
+`bounded` is true because the data are declared as polynomials of a degree and are such
 polynomials. The error is one in the mean square over the parameters. What does this say
 about a probability? Not that it is known to five digits. The next step takes this into
 account:
@@ -212,15 +212,19 @@ account:
 from uncertis.uq.propagation import ErrorPart, response_from_coefficients
 
 response = response_from_coefficients(
-    mean_value.coefficients, mean_square_error=ErrorPart("equation", mean_value.error)
+    mean_value.coefficients,
+    mean_square_error=ErrorPart("equation", mean_value.error, "bounded"),
 )
 event = response.probability_above(0.1, count=6)
 print(event.kind, round(event.lower, 2), round(event.upper, 2))
 ```
 
 ```text
-proved 0.03 0.17
+bounded 0.03 0.17
 ```
+
+`bounded` says that a theorem stands behind the numbers, and that the rounding errors of the
+equation entered with an allowance. `proved` is kept for bounds that include all of them.
 
 Diffusions with several states and optimal feedback work in the same way; see
 [Stochastic dynamics](stochastic-dynamics.md) and [Optimal control](optimal-control.md).

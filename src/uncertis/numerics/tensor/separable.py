@@ -13,7 +13,7 @@ matrix ([EQ-TEN-EXP-002]). This makes a direct solver with an error bound that d
 not contain the condition number, and a preconditioner for problems with coupling.
 
 Main entry points:
-    ``exponential_sum``: weights and exponents for ``1/x`` with a proved error.
+    ``exponential_sum``: weights and exponents for ``1/x`` with a bound of the error.
     ``invert_kronecker_sum``: the inverse with its error bound.
 
 Assumptions:
@@ -103,7 +103,7 @@ def exponential_sum(ratio: float, tolerance: float = 1e-8) -> ExponentialSum:
         tolerance: Largest relative error, between ``1e-14`` and one.
 
     Returns:
-        The sum with its proved error. The number of terms grows with the logarithms
+        The sum with a bound of its error. The number of terms grows with the logarithms
         of the ratio and of the tolerance.
 
     Raises:
@@ -231,7 +231,7 @@ class SeparableInverse:
         """Return a bound of ``|x - B b| / |x|`` for ``A x = b`` and the inverse ``B``.
 
         The norm is Euclidean. With mass matrices it is ``sqrt(x'Mx)`` with their
-        product ``M``. The bound is the proved one of the exponential sum plus
+        product ``M``. The bound is that of the exponential sum plus
         :attr:`rounding`.
 
         References:

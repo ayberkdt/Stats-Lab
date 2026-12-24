@@ -31,7 +31,7 @@ class ClosedFormTests(unittest.TestCase):
                     BoxProblem([(0.0, s) for s in sides], source, data_degree=2),
                     tolerance=1e-8,
                 )
-                self.assertTrue(found.converged and found.proved)
+                self.assertTrue(found.converged and found.bounded)
                 point = [0.3 * s for s in sides]
                 exact = math.prod(p(x) for p, x in zip(parabolas, point, strict=True))
                 self.assertAlmostEqual(found(point) / exact, 1.0, delta=1e-8)
@@ -57,7 +57,7 @@ class ClosedFormTests(unittest.TestCase):
                 self.assertLess(gap, found.energy_error)
                 self.assertLess(found.energy_error, 60.0 * gap)
                 goal = found.goal([[1.0, 1.0]])
-                self.assertTrue(goal.proved)
+                self.assertTrue(goal.bounded)
                 self.assertLess(goal.interval[0], exact)
                 self.assertGreater(goal.interval[1], exact)
                 self.assertLess(goal.radius, 1e-3 * exact)
@@ -83,7 +83,7 @@ class ClosedFormTests(unittest.TestCase):
             BoxProblem([(0.0, 1.0)] * 3, source, reaction=2.0), tolerance=1e-4
         )
         self.assertTrue(found.converged)
-        self.assertFalse(found.proved)
+        self.assertFalse(found.bounded)
         exact = math.sin(0.4 * math.pi) ** 3
         self.assertAlmostEqual(found([0.4] * 3), exact, delta=1e-6)
         whole = solve_box_problem(
@@ -175,7 +175,7 @@ class UncertainCoefficientTests(unittest.TestCase):
         for backend in BACKENDS:
             with use_backend(backend):
                 found = solve_box_problem(problem, tolerance=1e-3)
-                self.assertTrue(found.converged and found.proved)
+                self.assertTrue(found.converged and found.bounded)
                 quantity = found.quantity([[1.0]])
                 self.assertLess(abs(quantity.mean - mean), quantity.error)
                 self.assertLess(

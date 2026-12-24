@@ -14,8 +14,9 @@ solution, but its error has to be known without a finer grid to compare with.
 ## Decision
 
 1. Elliptic equations on boxes: products of polynomials, a Galerkin system in train form,
-   and a bound of the error from the equation itself. The bound contains all errors. It is
-   called proved only if the data are declared as polynomials and are.
+   and a bound of the error from the equation itself. The bound contains all errors up to
+   rounding. It is called one (`bounded`) only if the data are declared as polynomials and
+   are.
 2. Linear quantities have an enclosure with the solution of the adjoint problem. As a
    function of uncertain parameters they have a mean and a standard deviation with a
    bound of the error.
@@ -24,7 +25,7 @@ solution, but its error has to be known without a finer grid to compare with.
    sum of large matrices. Totals are constant by construction.
 4. The error of a density in time has an upper bound. The growth that it needs comes from
    the tables of the rates. If a table is too large to be formed the growth is estimated,
-   and `proved` is false.
+   and `bounded` is false.
 5. Optimal control: policy iteration with polynomials. The residual is measured on a
    finer grid, and a simulated path shows what the feedback really costs.
 6. Reaction and diffusion are split, with exact exponentials for the diffusion.

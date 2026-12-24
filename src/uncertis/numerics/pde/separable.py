@@ -1,4 +1,4 @@
-"""Elliptic equations with many variables on a box, with a proved error.
+"""Elliptic equations with many variables on a box, with a bound of the error.
 
 ``-div(a grad u) + c u = f`` on a box with ``u = 0`` on its surface. The coefficient and
 the source may depend on further parameters with uniform laws, so that one solution
@@ -19,9 +19,9 @@ Main entry points:
         its mean and variance.
 
 Assumptions:
-    ``a >= smallest > 0`` and ``c >= 0``. The bounds are proved, up to rounding, if the
-    data are polynomials of the stated degree. Otherwise they are estimates, because the
-    data are replaced by polynomials.
+    ``a >= smallest > 0`` and ``c >= 0``. The bounds hold, up to rounding, if the data
+    are polynomials of the stated degree. Otherwise they are estimates, because the data
+    are replaced by polynomials.
 
 Common pitfalls:
     - The solution of an equation on a box is not smooth at edges and corners if the
@@ -572,7 +572,7 @@ class GoalEnclosure:
         value: The quantity of the computed solution with the correction from the
             adjoint problem.
         radius: Bound of the difference to the quantity of the true solution.
-        proved: Whether the bound is proved, up to rounding.
+        bounded: Whether this is a bound, up to rounding, and not an estimate.
 
     References:
         [EQ-PDE-SEP-003].
@@ -581,7 +581,7 @@ class GoalEnclosure:
 
     value: float
     radius: float
-    proved: bool
+    bounded: bool
 
     @property
     @_equation("EQ-PDE-SEP-003")
@@ -603,7 +603,7 @@ class ParametricQuantity:
         coefficients: Its coefficients for products of normalized Legendre
             polynomials, as a train.
         error: Bound of its error in the mean square over the parameters.
-        proved: Whether the bound is proved, up to rounding.
+        bounded: Whether this is a bound, up to rounding, and not an estimate.
 
     References:
         [EQ-PDE-SEP-003].
@@ -612,7 +612,7 @@ class ParametricQuantity:
 
     coefficients: TensorTrain = field(repr=False)
     error: float
-    proved: bool
+    bounded: bool
     _axes: tuple[_Axis, ...] = field(repr=False)
 
     @_equation("EQ-PDE-SEP-003")
@@ -667,7 +667,7 @@ class BoxSolution:
         energy: Norm ``(integral a |grad v|^2 + c v^2)^(1/2)`` of the solution.
         energy_error: Bound of the error in this norm.
         error: Bound of the error in the mean square.
-        proved: Whether the bounds are proved, up to rounding.
+        bounded: Whether these are bounds, up to rounding, and not estimates.
         converged: Whether ``energy_error`` is within the tolerance.
         algebraic: What the linear solver says about the system.
 
@@ -683,7 +683,7 @@ class BoxSolution:
     energy: float
     energy_error: float
     error: float
-    proved: bool
+    bounded: bool
     converged: bool
     algebraic: TensorSolution = field(repr=False)
     _system: _Discretization = field(repr=False)
@@ -739,7 +739,7 @@ class BoxSolution:
         return GoalEnclosure(
             value=right.inner(self.coefficients) + first.inner(system.weighted(nodal)),
             radius=constant * first.norm * second.norm,
-            proved=self.proved and gap == 0.0,
+            bounded=self.bounded and gap == 0.0,
         )
 
     @_equation("EQ-PDE-SEP-003")
@@ -801,7 +801,7 @@ class BoxSolution:
         return ParametricQuantity(
             coefficients=found,
             error=TensorTrain(roots).norm * self.error,
-            proved=self.proved,
+            bounded=self.bounded,
             _axes=tuple(axes[count:]),
         )
 
@@ -899,7 +899,7 @@ def solve_box_problem(
             energy=energy,
             energy_error=bound,
             error=constant * bound,
-            proved=system.exact,
+            bounded=system.exact,
             converged=bound <= tolerance * energy,
             algebraic=found,
             _system=system,

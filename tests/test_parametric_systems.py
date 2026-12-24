@@ -277,7 +277,7 @@ class ReportTests(unittest.TestCase):
             )
             response = response_from_coefficients(
                 value.coefficients,
-                mean_square_error=ErrorPart("equation", value.error),
+                mean_square_error=ErrorPart("equation", value.error, "bounded"),
             )
             event = response.probability_above(1.2, count=6)
         points = [(resistance(p), w) for p, w in grid(system, 9)]
@@ -285,7 +285,7 @@ class ReportTests(unittest.TestCase):
         spread = math.sqrt(math.fsum(w * (v - mean) ** 2 for v, w in points))
         self.assertIn(mean, response.mean())
         self.assertIn(spread, response.standard_deviation())
-        self.assertEqual(event.kind, "proved")
+        self.assertEqual(event.kind, "bounded")
         chance = math.fsum(w for v, w in points if v > 1.2)
         self.assertIn(chance, event)
         self.assertLess(event.width, 0.4)

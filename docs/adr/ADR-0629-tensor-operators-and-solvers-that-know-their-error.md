@@ -37,7 +37,7 @@ SI units of small quantities can have this size.
    equations, because a projection of a regular matrix can be singular.
 8. Conjugate gradients and GMRES on trains are provided as independent methods. They are
    slower by one to two orders of magnitude in the benchmarks.
-9. The inverse of a Kronecker sum is a sum of exponentials with a proved error. The bound
+9. The inverse of a Kronecker sum is a sum of exponentials with a bound of its error. The bound
    is derived in closed form and does not contain the condition number.
 10. A certificate is separate from every solver. It uses integers of any length and
     covers all rounding errors.

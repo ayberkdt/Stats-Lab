@@ -14,9 +14,9 @@ Main entry points:
     ``TensorTrain``, ``TensorMatrix``: algebra, norms, contraction and truncation of
         tables and of matrices between them.
     ``solve_tensor_system``, ``invert_kronecker_sum``: linear systems, the second one
-        with a proved error.
+        with a bound of its error.
     ``solve_parametric_system``: linear systems with many uncertain parameters, with a
-        proved error of the mean value.
+        bound of the error of the mean value.
     ``certify_solution``: a proof of an error in exact arithmetic.
     ``train_model``: a function of many variables with a proved error everywhere.
     ``evolve_linear_train``, ``evolve_train``, ``evolve_projected``: tables that change

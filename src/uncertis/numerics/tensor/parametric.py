@@ -14,7 +14,7 @@ two small numbers ([EQ-TEN-PAR-003]).
 
 Main entry points:
     ``ParametricSystem``: the matrices, the right side and the ranges.
-    ``solve_parametric_system``: the solution with its proved error.
+    ``solve_parametric_system``: the solution with a bound of its error.
     ``ParametricSolution.quantity``: a linear quantity as a function of the parameters,
         with a sharper bound for its mean value.
 
@@ -216,7 +216,7 @@ class ParametricSolution:
         system: The equation.
         coefficients: Coefficients of the scaled solution for products of Legendre
             polynomials. The first index counts the components.
-        error: Proved bound of the error.
+        error: Bound of the error, proved up to rounding.
         relative_error: The bound divided by the norm of the solution.
         lowest: The matrix for any parameters is at least this multiple of the one for
             the middle of all ranges.
@@ -358,7 +358,7 @@ def solve_parametric_system(
 
     Args:
         system: The equation.
-        tolerance: Largest proved error relative to the norm of the solution. The error
+        tolerance: Largest bound of the error relative to the norm of the solution. It
             of the mean value of a quantity is about its square.
         degree: Degree of the polynomials in every parameter at first.
         max_degree: Largest degree.

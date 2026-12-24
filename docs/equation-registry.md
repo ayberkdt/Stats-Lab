@@ -45820,13 +45820,13 @@ With `w(x) = prior(x) L(x) / p(x)`: `Z = E_p w`; `E_post f = E_p (w f) / E_p w`.
 - Code: `numerics.pde.BoxProblem`, `numerics.pde.solve_box_problem`, `numerics.pde.BoxSolution`.
 - Source: [REF-SHEN-1994] for the polynomials. Checked against closed forms with up to ten variables.
 
-### EQ-PDE-SEP-002 — A proved bound from the equation itself
+### EQ-PDE-SEP-002 — A bound from the equation itself
 
 For a polynomial `v` with `v = 0` on the surface let `R = f + div(a grad v) - c v`. Then `(integral a |grad (u - v)|^2 + c (u - v)^2)^(1/2) <= C |R| / smallest^(1/2)` and `|u - v| <= C^2 |R| / smallest` with `C = 1 / (pi (sum_i 1 / L_i^2)^(1/2))` and the norm of the mean square. With parameters both sides are means over them.
 
 - Domain: any `v` of this kind, whatever its errors. `R` is a polynomial if the data are; its norm is then exact with Gauss points.
 - Meaning: the bound contains the errors of the degrees, of the truncation and of the solver. For data that are not polynomials it is an estimate.
-- Code: `numerics.pde.BoxSolution.energy_error`, `.error`, `.proved`, `numerics.pde.BoxProblem.friedrichs`.
+- Code: `numerics.pde.BoxSolution.energy_error`, `.error`, `.bounded`, `numerics.pde.BoxProblem.friedrichs`.
 - Source: a case of the bounds of [REF-REPIN-2008], [REF-PRAGER-SYNGE-1947] with the flux `a grad v`; derivation in `docs/research/tensor-mathematics/derivations.md`, section 19.
 
 ### EQ-PDE-SEP-003 — Bounds for linear quantities

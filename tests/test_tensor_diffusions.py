@@ -54,7 +54,7 @@ class GeneratorTests(unittest.TestCase):
                 for a, b in zip(found[i], own, strict=True):
                     self.assertAlmostEqual(a / top, b / top, delta=1e-9)
                 self.assertAlmostEqual(math.fsum(found[i]), -full.lost[i], delta=1e-9)
-            self.assertTrue(grid.proved)
+            self.assertTrue(grid.bounded)
             rng = random.Random(5)
             for _ in range(50):
                 p = [rng.random() + 0.2 for _ in range(full.cells)]
@@ -78,7 +78,7 @@ class GeneratorTests(unittest.TestCase):
             with use_backend(backend):
                 states = grid.evolve(bell, (0.0, 0.2), tolerance=1e-4)
                 last = states[-1]
-                self.assertTrue(last.proved and last.converged)
+                self.assertTrue(last.bounded and last.converged)
                 self.assertAlmostEqual(grid.total(last.values), 1.0, delta=1e-13)
                 exact = full.evolve(bell, 0.2, steps=1500, second_order=True)
                 self.assertLess(math.dist(entries(last.values), exact), last.error)

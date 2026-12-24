@@ -16,7 +16,7 @@ Main entry points:
     ``Goal``, ``solve_for_goal``: one number with error estimate and gradient.
     ``evaluate_goal``: the number for a given solution.
     ``BoxProblem``, ``solve_box_problem``: equations with many variables or parameters
-        on a box, with a proved bound of the error.
+        on a box, with a bound of the error.
 
 Assumptions:
     Elliptic problems. Meshes have one or two dimensions and up to some ten thousand

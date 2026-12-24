@@ -77,7 +77,7 @@ class GridDensity:
         values: The values at the centers of the cells as a train.
         error: Bound or estimate of the error of ``values`` in the Euclidean norm of the
             cells, relative to the solution on the same grid.
-        proved: Whether ``error`` is a bound, up to rounding.
+        bounded: Whether ``error`` is a bound, up to rounding, and not an estimate.
         converged: Whether the tolerance was reached.
         reason: Why not, or an empty text.
 
@@ -88,7 +88,7 @@ class GridDensity:
 
     values: TensorTrain = field(repr=False)
     error: float
-    proved: bool
+    bounded: bool
     converged: bool
     reason: str = ""
 
@@ -123,8 +123,9 @@ class TensorDiffusionGrid:
         generator: The matrix ``L`` of the backward equation.
         forward: Its transposed matrix, for densities.
         growth: Upper bound of the growth of densities in the Euclidean norm.
-        proved: Whether ``growth`` is proved. It is an estimate from random cells if the
-            coefficients of one state depend on too many others for a complete table.
+        bounded: Whether ``growth`` is a bound. It is an estimate from random cells if
+            the coefficients of one state depend on too many others for a complete
+            table.
 
     References:
         [EQ-SDE-TEN-001], [EQ-SDE-GRID-001].
@@ -179,7 +180,7 @@ class TensorDiffusionGrid:
         self._fields = _axis_fields(process)
         self._tolerance = tolerance
         self.growth = 0.0
-        self.proved = True
+        self.bounded = True
         terms = [term for k in range(d) for term in self._terms(k, _active(process, k))]
         # The rounding is far below the tolerance; totals are kept by every method.
         self.generator = _assembled(terms, self.shape).round(1e-14)
@@ -270,7 +271,7 @@ class TensorDiffusionGrid:
             self.growth += 0.5 * largest + 2.0 * changed
         else:
             self.growth += 0.5 * self._sampled_balance(rate, shape, place, k)
-            self.proved = False
+            self.bounded = False
         return [
             _Term(active[0], self._cores(train, active, k, to), k, to)
             for train, to in zip(trains, (1, -1), strict=True)
@@ -517,7 +518,7 @@ class TensorDiffusionGrid:
             GridDensity(
                 values=state,
                 error=error,
-                proved=self.proved,
+                bounded=self.bounded,
                 converged=found.completed or k < len(found.states) - 1,
                 reason="" if k < len(found.states) - 1 else found.reason,
             )
@@ -562,7 +563,7 @@ class TensorDiffusionGrid:
         return GridDensity(
             values=found.states[-1],
             error=found.errors[-1],
-            proved=self.proved,
+            bounded=self.bounded,
             converged=found.completed,
             reason=found.reason,
         )
@@ -636,7 +637,7 @@ class TensorDiffusionGrid:
         return GridDensity(
             values=state,
             error=left,
-            proved=False,
+            bounded=False,
             converged=left <= tolerance,
             reason="" if left <= tolerance else reason,
         )
@@ -748,7 +749,7 @@ class TensorDiffusionGrid:
         return GridDensity(
             values=(found.values + b).round(1e-14),
             error=found.error,
-            proved=False,
+            bounded=False,
             converged=found.converged,
             reason=found.reason,
         )
@@ -808,7 +809,7 @@ class TensorDiffusionGrid:
         return GridDensity(
             values=found.solution,
             error=found.residual,
-            proved=False,
+            bounded=False,
             converged=found.converged,
             reason=found.reason,
         )
