@@ -413,6 +413,10 @@ from -1 to 1; `r` has room for the error that the scaled train may have. If the 
 `h` of the model has the distance `e` to `f`, then `|g(h) - g(f)| <= e sup |g'|` over an
 interval that contains the values of both.
 
+Any larger `r` is allowed too. The rounding errors of `f` are about `1e-16 |f|`, and for `y` they
+are divided by `r`. If `f` hardly varies this could be more than what the calculation tolerates,
+so `r` is at least `2^-22 (|f| + |c|)`.
+
 ## 25. The range of a function from its coefficients
 
 `p = C[0] + sum_k g_k(s_k) + h(s)` where `g_k` has the coefficients with `a_k >= 1` and
@@ -493,9 +497,8 @@ with all values of `g`. The bound of `g` from its own norm can be a poor one, si
 know the cancellations between the terms; `g = f - (f - g)` also lies in the range of `f`,
 enlarged by a bound of `|f - g|`. The intersection of both intervals is used. The mean square has
 no weights for the degrees, so the shares of section 22 are determined for `g` first; with equal
-shares the bound would grow with every variable. What the moments
-say about `g` is carried over to `f` with section 28: the event moves by `s_0`, which costs
-`s^2 / s_0^2`.
+shares the bound would grow with every variable. What the moments say about `g` is carried over
+to `f` with section 28: the event moves by `s_0`, which costs `s^2 / s_0^2`.
 
 ## 28. What an error at every point means for statistics
 
@@ -516,7 +519,9 @@ shorter train `G` with `E (H - G)^2 <= d^2`. Let `h = H - E H`, `k = G - E G`, a
 and `|h^4 - k^4| = |h - k| |h + k| (h^2 + k^2) <= |h - k| b^2 (|h| + |k|)`. The mean square of
 `h - k` is at most `d^2`, and the root of that of `h` is at most `sd G + d`. With the inequality of
 Cauchy and Schwarz the third central moments differ by at most `d b (2 sd G + d)` and the
-fourth ones by at most `d b^2 (2 sd G + d)`.
+fourth ones by at most `d b^2 (2 sd G + d)`. If the powers need more ranks or degrees than are
+allowed, the range and the deviation are left: `|E h^3| <= w E h^2` and
+`(E h^2)^2 <= E h^4 <= w^2 E h^2` for `|h| <= w`.
 
 A partial variance is `|A Q|^2` for an orthogonal projection `A`: onto the functions of some
 variables with the mean zero, or onto what is orthogonal to the functions of the others. So

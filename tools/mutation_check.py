@@ -15119,6 +15119,30 @@ DEFAULT_MUTANTS: tuple[Mutant, ...] = (
         ),
     ),
     Mutant(
+        name="train_model_scale_of_a_flat_function",
+        path="uncertis/numerics/tensor/enclosures.py",
+        old="_FLAT: Final = 2.0**-22\n",
+        new="_FLAT: Final = 0.0\n",
+        tests=("test_tensor_certified.StatisticsTests.test_functions_that_hardly_vary",),
+        origin="negative control of ADR-0634",
+        meaning=(
+            "a function that hardly varies is scaled with its tiny range, and its "
+            "rounding errors stop the calculation"
+        ),
+    ),
+    Mutant(
+        name="certified_simple_moment_too_narrow",
+        path="uncertis/uq/propagation/tensor_certified.py",
+        old="            high = (Interval(reach).square() * square).hi\n",
+        new="            high = (0.01 * Interval(reach).square() * square).hi\n",
+        tests=("test_tensor_certified.StatisticsTests.test_moments_of_a_function_that_is_too_steep",),
+        origin="negative control of ADR-0634",
+        meaning=(
+            "the bound of a fourth moment from range and deviation is a hundred times "
+            "too small"
+        ),
+    ),
+    Mutant(
         name="tensor_total_index_is_closed",
         path="uncertis/numerics/tensor/functions.py",
         old="        return 1.0 - (self.closed_index(others) if others else 0.0)\n",

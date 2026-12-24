@@ -58,7 +58,9 @@ whose recurrence passes through trains with large ranks.
     The series of a function can pass through larger ranks than the function has. If the limit
     is reached, smaller tolerances of the single steps are not tried, because they need more
     ranks. Larger ones are tried, and the train with the smallest error is kept.
-12. The plain Python kernels do a QR factorization with exchanges of columns before the
+12. A function that hardly varies is scaled with at least `2^-22` of the size of its values. The
+    first version refused functions of an argument whose relative change is below `1e-8`.
+13. The plain Python kernels do a QR factorization with exchanges of columns before the
     Jacobi method. The general singular value decomposition sets a column to zero in late
     sweeps if it is not longer than its rounding error.
 
@@ -85,6 +87,11 @@ One computer with two cores, NumPy kernels unless stated otherwise.
 - Circuit with six inputs: 0.4 s, error `9.6e-7`; with a smaller tolerance `9.7e-9`.
 - Flow through a borehole with eight inputs, written with the logarithm of the radius:
   error `5.0e-3` in 0.5 s and `7.4e-5` in 0.9 s, for values between 8 and 260.
+- `cos(2 (a + b c + d))` for four inputs from -1 to 1: error `9.0e-6` in 0.9 s with the limit
+  of 96 ranks, `2.4e-2` with 32. For six functions of this kind the larger limit made the
+  error 70 to 400,000 times smaller.
+- Heat flow through ten layers with twenty inputs: mean value within `1.2e-4` standard
+  deviations in 6 s and within `6.5e-6` in 73 s.
 - An event with a probability near 0.1 has the bounds 0.0276 and 0.2155 for the wing with
   twelve moments (0.7 s), and 0.068 and 0.139 with 48 moments (25 s). One near 0.001 has the
   upper bounds 0.0046 and 0.0021. With 20,000 points: 0.0953 and 0.1095, with a confidence of
@@ -108,10 +115,10 @@ One computer with two cores, NumPy kernels unless stated otherwise.
 ## Consequences
 
 - The polynomials of a function need more ranks than the function. For a sum of two waves in
-  twelve variables sixteen moments take 16 s; for four waves the limit of 64 ranks leaves
-  six moments, for eight waves four. The bounds of a probability near 0.01 are then 0.03,
-  0.07 and 0.09. A model with many ranks has a proved mean value, but no useful proved
-  probability.
+  twelve variables the recurrence ends with fourteen moments after 10 s; for four waves the
+  limit of 64 ranks leaves six moments, for eight waves four. The bounds of a probability
+  near 0.01 are then 0.03, 0.07 and 0.09. A model with many ranks has a proved mean value, but
+  no useful proved probability.
 - Bounds of probabilities from moments are far from sharp for rare events. That is a
   property of moments, not of the train: many laws have the same first sixteen moments. More
   moments help slowly, and their computation takes longer.

@@ -321,6 +321,50 @@ class StatisticsTests(unittest.TestCase):
                 gap = abs(rough.middle - value)
                 self.assertGreater(gap, 10 * rough.budget.size("errors of the model"))
 
+    def test_moments_of_a_function_that_is_too_steep(self) -> None:
+        """The square needs a degree that is not allowed: range and deviation remain."""
+        with use_backend(BACKENDS[-1]):
+            found = certify_response(
+                lambda x: admath.tanh(100.0 * x[0]), [Uniform(-1.0, 1.0)]
+            )
+            self.assertFalse(found.converged)
+            # The integral of the fourth power from zero to one.
+            for order, value in ((3, 0.0), (4, 1.0 - 4.0 / 300.0)):
+                moment = found.central_moment(order)
+                self.assertIn(value, moment)
+                self.assertEqual(moment.kind, "proved")
+                self.assertGreater(moment.budget.size("polynomials up to degree 2"), 1)
+            self.assertGreaterEqual(moment.lower, 0.0)
+
+    def test_functions_that_hardly_vary(self) -> None:
+        """A change in the twelfth digit, and none at all.
+
+        Relative to their range such functions are known badly. The bounds stay right,
+        and every statement can still be made.
+        """
+        laws = [Uniform(-1.0, 1.0)] * 2
+        # E exp(t x) = sinh(t) / t, and 1 + t^2 / 6 for a small t.
+        cases = (
+            (lambda x: 2.5 + 0.0 * x[0], 2.5, 0.0),
+            (lambda x: admath.exp(0.5 + 1e-12 * x[1]), math.exp(0.5), 1e-12),
+            (lambda x: 1.0 / (4.0 + 1e-10 * x[0] * x[1]), 0.25, 1e-10 / 16),
+            (lambda x: 1e6 + 0.01 * x[0] * x[1], 1e6, 0.01),
+        )
+        for k, (function, mean, size) in enumerate(cases):
+            with self.subTest(k=k):
+                found = certify_response(function, laws)
+                self.assertIn(mean, found.mean())
+                self.assertLess(found.mean().width, 1e-13 * mean + 4 * size)
+                for order, value in ((3, 0.0), (4, size**4 / 25.0)):
+                    moment = found.central_moment(order)
+                    if k > 1:
+                        self.assertIn(value, moment)
+                    self.assertLess(abs(moment.upper), 1e-6 * mean**order)
+                step = 1e-3 * mean
+                self.assertGreater(found.probability_above(mean - step).lower, 0.99)
+                self.assertLess(found.probability_above(mean + step).upper, 0.01)
+                self.assertIn(0.5, found.probability_above(mean))
+
     def test_a_limit_that_is_too_small_is_reported(self) -> None:
         """Without the rank that is needed the bounds hold, but are wide."""
         found = certify_response(

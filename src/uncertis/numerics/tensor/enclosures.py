@@ -114,6 +114,9 @@ Vector = list[float]
 
 # Longer series are avoided when a function can be checked by its inverse.
 _SHORT: Final = 24
+# A function that hardly varies is scaled as if its values had at least this half range,
+# relative to their size. Otherwise the rounding errors would grow with the scale.
+_FLAT: Final = 2.0**-22
 # Error in the mean square at which a polynomial of the values is of no use any more.
 _TOO_ROUGH: Final = 0.01
 # The same as LARGEST_TRAIN for the recurrence of these polynomials with its many steps.
@@ -786,6 +789,7 @@ class TrainModel(_TapeOperand):
         else:
             other = self
         radius *= 1.0 + 4.0 * tolerance + 2.0**-20
+        radius = max(radius, _FLAT * (other._form.largest + abs(centre)))
         own, slip = other._shifted(centre, radius, tolerance)
         # A product with y has at most this many degrees before it is compressed.
         rows, frames = _framed(plan, moments, own.shape, count)
@@ -1156,6 +1160,7 @@ class TrainModel(_TapeOperand):
             return self._number(known)
         centre = wide.midpoint
         radius = max(wide.hi - centre, centre - wide.lo) * (1.0 + 2.0**-20)
+        radius = max(radius, _FLAT * (self._form.largest + abs(centre)))
         if wide.lo > 0.0 or (wide.hi < 0.0 and name == "reciprocal"):
             terms = interpolated(
                 program, centre, radius, plan.tolerance, plan.max_degree
@@ -1237,7 +1242,9 @@ class TrainModel(_TapeOperand):
         shifted = joined(
             plan, [self._raw(factor), constant_train(plan, -centre * factor)]
         )
-        sharp = replace(plan, tolerance=min(plan.tolerance, 2.0**-26))
+        # A constant can need one rank more, also where the limit has been reached.
+        fine, most = min(plan.tolerance, 2.0**-26), plan.max_rank + 1
+        sharp = replace(plan, tolerance=fine, max_rank=most)
         own, slip = compressed(sharp, shifted, tolerance)
         extra = 4.0 * UNIT * (self._form.largest + abs(centre)) * factor * (1.0 + 1e-9)
         slip = slip + ModelError(rounding=extra)

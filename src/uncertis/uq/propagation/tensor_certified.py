@@ -409,8 +409,11 @@ class CertifiedResponse:
         Args:
             order: Three or four.
 
+        Returns:
+            The bounds. If the square of the model needs too many ranks or degrees they
+            follow from the range and the standard deviation, and the budget says so.
+
         Raises:
-            ArithmeticError: If the square of the model has too many ranks.
             ValueError: If the order is another one or if an error is known in the
                 mean square only.
 
@@ -426,13 +429,14 @@ class CertifiedResponse:
             raise ValueError("order must be three or four")
         if self.scatter is not None:
             raise ValueError("this needs a bound of the error at every point")
+        simple = self._simple_moment(order)
         budget, whole = self._budget(), self.model.bound()
         # The first shortening shall change less than the error of the model does.
         share = 1e-3 * budget.total / (whole.radius or 1.0)
         share = min(max(share, 1e-12), 1e-6)
         while len((law := self._law(2, share, share, _SQUARE)).means) < 5:
             if share >= 1e-4:
-                raise ArithmeticError("the square of the model has too many ranks")
+                return simple
             share *= 100.0
         one, first, second, third, fourth = law.means
         # Powers of y from T_1, ..., T_4, and the powers of y minus its mean value.
@@ -477,9 +481,35 @@ class CertifiedResponse:
             )
         )
         slack += rough
+        low, high = _down(found.lo - slack), _up(found.hi + slack)
         return CertifiedValue(
-            _down(found.lo - slack), _up(found.hi + slack), budget.kind, parts
+            max(low, simple.lower),
+            min(high, simple.upper),
+            budget.kind,
+            parts if high - low < simple.width else simple.budget,
         )
+
+    @_equation("EQ-CERT-TEN-001")
+    def _simple_moment(self, order: int) -> CertifiedValue:
+        """Return bounds of a central moment from the range and the deviation.
+
+        References:
+            [EQ-CERT-TEN-001]. ``|E h^3| <= b E h^2`` and
+            ``(E h^2)^2 <= E h^4 <= b^2 E h^2`` for ``|h| <= b``.
+
+        """
+        reach = _up(self.bounds().width)
+        spread = self.standard_deviation()
+        square = Interval(spread.lower, spread.upper).square()
+        if order == 3:
+            high = (reach * square).hi
+            low = -high
+        else:
+            high = (Interval(reach).square() * square).hi
+            low = square.square().lo
+        name = "polynomials up to degree 2"
+        part = ErrorPart(name, _up(0.5 * high - 0.5 * low), self._budget().kind)
+        return CertifiedValue(low, high, part.kind, ErrorBudget((part,)))
 
     @_equation("EQ-CERT-TEN-001")
     @_equation("EQ-TEN-ENC-006")
@@ -885,7 +915,8 @@ def _searched(
         if gain > 1.0:
             best = found
         # Smaller steps need more ranks. At the limit they cost time and bring nothing.
-        useless = gain < 2.0 or step <= smallest or max(found.ranks) >= limit
+        full = max(found.ranks, default=1) >= limit
+        useless = gain < 2.0 or step <= smallest or full
         if found.error.total <= wanted or useless:
             break
         ratio = wanted / found.error.total
