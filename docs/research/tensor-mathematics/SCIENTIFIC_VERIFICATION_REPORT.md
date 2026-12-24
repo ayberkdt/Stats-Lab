@@ -118,7 +118,8 @@ Two targets that were fixed before the work are discussed in the
 ## 6. Formal proofs
 
 `formal/StatsLabFormal/TensorErrors.lean` proves ten statements in exact arithmetic with
-Lean 4.33.1. It imports nothing. The axioms are the three standard ones.
+Lean 4.33.1. It imports nothing. The axioms are the three standard ones. The workflow
+`.github/workflows/formal.yml` repeats the check for every change in `formal/`.
 
 | Statement | Used by |
 |---|---|

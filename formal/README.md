@@ -57,6 +57,9 @@ MATHLIB_PACKAGES=/path/to/.lake/packages ./check.sh AxiomAudit.lean
 lean StatsLabFormal/TensorErrors.lean
 ```
 
+`.github/workflows/formal.yml` does this for every change in `formal/`, with a fixed version of Lean
+whose checksum is compared, and counts warnings such as an open goal as errors.
+
 Numerical cross-checks against the library (from the repository root):
 
 ```
