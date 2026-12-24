@@ -34,5 +34,15 @@
       "jump": "17"
     },
     "audit": "skipped"
+  },
+  "same-eigenvalues": {
+    "guide": "matrix-functions",
+    "alt": "Norm of the exponential against time for two matrices with the same eigenvalues: one falls from one, the other rises far above it before it decays, below an upper bound for all times",
+    "facts": {
+      "peak": "12.9",
+      "time": "6.2",
+      "gap": "0.1"
+    },
+    "audit": "skipped"
   }
 }

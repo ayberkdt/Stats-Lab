@@ -289,3 +289,65 @@ their matrix is invertible at the point, so also as a matrix of power series. If
 combination with functions as factors, these rows determine the factors, and the other rows must agree.
 A difference in any coefficient is a proof that `Y` is not such a combination. Agreement up to an order
 is agreement up to this order, no more.
+
+## 13. Which eigenvalues belong into one block (EQ-SPEC-FUN-001)
+
+The blocks of a function of a triangular matrix can go wrong in two ways. If two eigenvalues in
+different blocks are close, the equation `T_ii X - X T_jj = C` divides by a small number, and errors of
+`C` grow. If eigenvalues that are far apart are put into one block, the power series needs many terms,
+and large terms cancel. The usual choice is a fixed distance of 0.1. For functions that vary slowly,
+such as `1/(x - 7)` with eigenvalues of size one, this makes blocks that are too small: in matrices far
+from normal the errors of ten recursions multiply.
+
+The program follows the errors instead. Let `E` be a matrix of bounds for the moduli of the errors
+of `F` to first order.
+
+- One block: `E_ii = m u sum_k |c_k| |N|^k`, with moduli for all entries.
+- The right-hand side `C = F T - T F` of the known blocks has at most the error
+  `E |T| + |T| E + m u (|F| |T| + |T| |F|)`.
+- The solution of the triangular equation has at most the error `G` that solves the same recursion with
+  moduli, `|t_ii - t_jj| G_ij = (error of C)_ij + sum |t_ik| G_kj + sum G_ik |t_kj|`.
+
+These numbers are too large, because errors do not all have the same sign. But they are too large in the
+same way for all choices of the blocks, so they are fit for a comparison. Four choices are tried: a tenth
+of the reach of the power series, with and without the limit one for the reach, forty percent of it, and
+two percent. The reach is `1/max_k |c_k|^(1/k)` for `k` from 20 to 24. The smallest `|E|` wins. In 400
+random matrices the largest error in units of `n` times the condition times the rounding unit was
+2.8. With the first choice alone it was 7,800.
+
+## 14. The growth of the larger matrix (EQ-SPEC-ACT-002)
+
+With `z_j = c_j s^(j-1)/(j-1)!` one has `z_1' = 0` and `z_j' = (c_j/c_(j-1)) z_(j-1)`. The equation of `y` contains
+`t^j b_j/c_j`. For `c_j = c_1/2^(j-1)` the matrix of the `z_j` is one half of a shift, whose symmetric part
+has eigenvalues below `1/2`. The coupling has at most the norm `sum_j 2^(j-1) |t^j b_j|/c_1`, which is `1/2`
+for `c_1 = 2 sum_j 2^(j-1) |t^j b_j|`. The symmetric part of a block matrix with diagonal blocks `A` and
+`B` and a coupling `W` has at most the eigenvalue `max(m(A), m(B)) + |W|/2`. Together:
+`max(t m, 1/2) + 1/4`.
+
+## 15. A line that is covered by discs (EQ-SPEC-PSEUDO-002)
+
+Let `R = R(z)`. From `R(z + d) - R(z) = -d R(z) R(z + d)` one gets by insertion
+
+`R(z + d) = sum_(k=0)^(p-1) (-d)^k R^(k+1) + (-d)^p R^p R(z + d)`.
+
+Norms give `x <= sum_(k<p) |d|^k r_(k+1) + |d|^p r_p x` for `x = |R(z + d)|`, `r_k = |R^k|`, so
+
+`x <= sum_(k<p) |d|^k r_(k+1)/(1 - |d|^p r_p)` if `|d|^p r_p < 1`.
+
+This is an increasing function of `|d|`, so the largest `|d|` for which it stays below `1/e` is found by
+halving. With `p = 1` this is `|d| <= 1/r_1 - e`, the statement that a singular value changes at most by
+the distance. For a matrix far from normal `r_k` is much smaller than `r_1^k`, and the discs with `p = 6`
+are larger. For a chain of eight states 115 discs replaced 9,151.
+
+**Why the line is enough.** Every connected part of the set `{|R(z)| >= 1/e}` contains an eigenvalue,
+because `|R|` is subharmonic away from the eigenvalues and tends to zero far away. If the set does not
+meet the line and all eigenvalues are to its left, no part of the set is to its right.
+
+**Transfer functions.** With `C` on the left and `B` on the right:
+`C R(z + d) B = sum_(k<p) (-d)^k C R^(k+1) B + (-d)^p C R^p R(z + d) B`, and `|R(z + d) B|` is bounded by
+the first formula with `B`.
+
+**Growth in time.** For `a <= t <= b` both `|exp(t A)| <= |exp(a A)| exp(m (t - a))` and
+`|exp(t A)| <= |exp(b A)| exp(m' (b - t))` hold, with the growth rates of `A` and `-A`. The smaller one is
+largest where they are equal, at `s = (log(q/p) + m' h)/(m + m')` after `a`. If `|exp(T A)| < 1`, then
+`|exp((T + s) A)| < |exp(s A)|`, so the supremum is not beyond `T`.

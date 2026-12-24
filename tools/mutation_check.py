@@ -15628,6 +15628,120 @@ DEFAULT_MUTANTS: tuple[Mutant, ...] = (
         meaning="the root of two is taken as a rational number",
     ),
     Mutant(
+        name="spectral_one_choice_of_blocks",
+        path="uncertis/numerics/spectral/functions.py",
+        old="        if error < least or best is None:\n",
+        new="        if best is None:\n",
+        tests=("test_matrix_functions.FunctionTests.test_matrices_far_from_normal",),
+        origin="negative control of ADR-0643",
+        meaning="the first grouping of eigenvalues is used whatever its errors are",
+    ),
+    Mutant(
+        name="spectral_function_without_derivatives",
+        path="uncertis/numerics/spectral/functions.py",
+        old="        total = m.combined(total, power, terms[k])\n",
+        new="        total = m.combined(total, power, terms[k] if k > 1 else 0.0)\n",
+        tests=("test_matrix_functions.FunctionTests.test_blocks_of_jordan",),
+        origin="negative control of ADR-0643",
+        meaning="the first derivative is missing in a block",
+    ),
+    Mutant(
+        name="spectral_logarithm_on_the_cut",
+        path="uncertis/numerics/spectral/functions.py",
+        old="        if v.real <= 0.0 and abs(v.imag) <= small:\n",
+        new="        if False and v.real <= 0.0 and abs(v.imag) <= small:\n",
+        tests=("test_matrix_functions.FunctionTests.test_branch_cuts_are_reported",),
+        origin="negative control of ADR-0643",
+        meaning="a logarithm that does not exist is returned",
+    ),
+    Mutant(
+        name="spectral_condition_with_the_wrong_adjoint",
+        path="uncertis/numerics/spectral/functions.py",
+        old=(
+            "            function, x.coefficients[0].conjugate(), len(x.coefficients) "
+            "- 1\n"
+        ),
+        new="            function, x.coefficients[0], len(x.coefficients) - 1\n",
+        tests=("test_matrix_functions.ChangeTests",),
+        origin="negative control of ADR-0643",
+        meaning="the power method does not climb to the largest effect",
+    ),
+    Mutant(
+        name="spectral_projector_without_coupling",
+        path="uncertis/numerics/spectral/schur.py",
+        old=(
+            "    middle = [\n        [*(1.0 if i == j else 0.0 for j in range(k)), "
+            "*x[i]] for i in range(k)\n    ]"
+        ),
+        new=(
+            "    middle = [\n        [*(1.0 if i == j else 0.0 for j in range(k)), "
+            "*(0.0 * v for v in x[i])]\n        for i in range(k)\n    ]"
+        ),
+        tests=("test_matrix_functions.TriangularFormTests.test_projections",),
+        origin="negative control of ADR-0643",
+        meaning="the projection is orthogonal and does not commute with the matrix",
+    ),
+    Mutant(
+        name="exponential_bound_without_growth",
+        path="uncertis/numerics/spectral/actions.py",
+        old="            grown = math.exp(rate * max(later, 0.0))\n",
+        new="            grown = 1.0\n",
+        tests=("test_exponential_action.ActionTests.test_random_matrices",),
+        origin="negative control of ADR-0644",
+        meaning="errors are assumed not to grow",
+    ),
+    Mutant(
+        name="exponential_bound_forgets_earlier_steps",
+        path="uncertis/numerics/spectral/actions.py",
+        old="        bound = math.exp(rate * step) * bound + rest + noise\n",
+        new="        bound = rest + noise\n",
+        tests=("test_exponential_action.ActionTests.test_many_steps",),
+        origin="negative control of ADR-0644",
+        meaning="only the last step counts in the bound",
+    ),
+    Mutant(
+        name="exponential_integrator_of_order_three",
+        path="uncertis/numerics/spectral/actions.py",
+        old=(
+            "    cubic = [(16.0 * a - 2.0 * b) / step**2 for a, b in zip(first, "
+            "second, strict=True)]\n"
+        ),
+        new=(
+            "    cubic = [(16.0 * a - 1.0 * b) / step**2 for a, b in zip(first, "
+            "second, strict=True)]\n"
+        ),
+        tests=("test_exponential_action.IntegratorTests.test_order_four",),
+        origin="negative control of ADR-0644",
+        meaning="a weight of the integrator is wrong",
+    ),
+    Mutant(
+        name="pseudospectra_discs_too_large",
+        path="uncertis/numerics/spectral/pseudospectra.py",
+        old="        total = math.fsum(d**k * r for k, r in enumerate(sizes))\n",
+        new="        total = math.fsum(d**k * r for k, r in enumerate(sizes[:1]))\n",
+        tests=("test_pseudospectra",),
+        origin="negative control of ADR-0645",
+        meaning="the norm is assumed constant on a disc",
+    ),
+    Mutant(
+        name="transient_growth_from_samples",
+        path="uncertis/numerics/spectral/pseudospectra.py",
+        old="            bound = p * math.exp(rate * min(h, cross))\n",
+        new="            bound = p\n",
+        tests=("test_pseudospectra.GrowthTests",),
+        origin="negative control of ADR-0645",
+        meaning="the norm between two times is taken from the first one",
+    ),
+    Mutant(
+        name="abscissa_without_vertical_search",
+        path="uncertis/numerics/spectral/pseudospectra.py",
+        old="        } or {best.imag}\n",
+        new="        } and {best.imag}\n",
+        tests=("test_pseudospectra",),
+        origin="negative control of ADR-0645",
+        meaning="the search stays on the height of the eigenvalues",
+    ),
+    Mutant(
         name="tensor_total_index_is_closed",
         path="uncertis/numerics/tensor/functions.py",
         old="        return 1.0 - (self.closed_index(others) if others else 0.0)\n",

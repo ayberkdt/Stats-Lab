@@ -39,6 +39,7 @@ GROUPS: tuple[tuple[str, str, tuple[str, ...]], ...] = (
             "numerics.pde",
             "numerics.geometry",
             "numerics.lie",
+            "numerics.spectral",
             "numerics.transforms",
             "numerics.verified",
         ),

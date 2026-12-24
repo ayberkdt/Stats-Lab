@@ -304,6 +304,36 @@
       "title": "The Classical Moment Problem and Some Related Questions in Analysis",
       "year": 2020
     },
+    "REF-AL-MOHY-HIGHAM-2011": {
+      "authors": "Awad H. Al-Mohy and Nicholas J. Higham",
+      "bibliographic_check": {
+        "checked_at": "2026-12-24",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 11315,
+      "identifiers": {
+        "doi": "10.1137/100788860"
+      },
+      "kind": "article",
+      "title": "Computing the Action of the Matrix Exponential, with an Application to Exponential Integrators",
+      "year": 2011
+    },
+    "REF-AL-MOHY-HIGHAM-2012": {
+      "authors": "Awad H. Al-Mohy and Nicholas J. Higham",
+      "bibliographic_check": {
+        "checked_at": "2026-12-24",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 11321,
+      "identifiers": {
+        "doi": "10.1137/110852553"
+      },
+      "kind": "article",
+      "title": "Improved Inverse Scaling and Squaring Algorithms for the Matrix Logarithm",
+      "year": 2012
+    },
     "REF-ALBERT-ANDERSON-1984": {
       "authors": "A. Albert and J. A. Anderson",
       "bibliographic_check": {
@@ -1718,6 +1748,21 @@
       "title": "An Improved Algorithm for Discrete `l_1` Linear Approximation",
       "year": 1973
     },
+    "REF-BARTELS-STEWART-1972": {
+      "authors": "R. H. Bartels and G. W. Stewart",
+      "bibliographic_check": {
+        "checked_at": "2026-12-24",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 11327,
+      "identifiers": {
+        "doi": "10.1145/361573.361582"
+      },
+      "kind": "article",
+      "title": "Algorithm 432: Solution of the matrix equation AX + XB = C",
+      "year": 1972
+    },
     "REF-BARTLETT-1937": {
       "authors": "M. S. Bartlett",
       "bibliographic_check": {
@@ -2615,6 +2660,21 @@
       "title": "Probability Integration by Directional Simulation",
       "year": 1988
     },
+    "REF-BJORCK-HAMMARLING-1983": {
+      "authors": "Åke Björck and Sven Hammarling",
+      "bibliographic_check": {
+        "checked_at": "2026-12-24",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 11333,
+      "identifiers": {
+        "doi": "10.1016/0024-3795(83)80010-X"
+      },
+      "kind": "article",
+      "title": "A Schur method for the square root of a matrix",
+      "year": 1983
+    },
     "REF-BLACKMORE-ONO-WILLIAMS-2011": {
       "authors": "Lars Blackmore, Masahiro Ono, and Brian C. Williams",
       "bibliographic_check": {
@@ -2934,6 +2994,21 @@
       "title": "Das Gesetz der kleinen Zahlen",
       "year": 1898
     },
+    "REF-BOTCHEV-GRIMM-HOCHBRUCK-2013": {
+      "authors": "Mike A. Botchev, Volker Grimm, and Marlis Hochbruck",
+      "bibliographic_check": {
+        "checked_at": "2026-12-24",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 11339,
+      "identifiers": {
+        "doi": "10.1137/110820191"
+      },
+      "kind": "article",
+      "title": "Residual, Restarting, and Richardson Iteration for the Matrix Exponential",
+      "year": 2013
+    },
     "REF-BOUCHERON-LUGOSI-MASSART-2013": {
       "authors": "Stéphane Boucheron, Gábor Lugosi, and Pascal Massart",
       "bibliographic_check": {
@@ -3093,6 +3168,21 @@
       "kind": "article",
       "title": "On the experimental attainment of optimum conditions",
       "year": 1951
+    },
+    "REF-BOYD-BALAKRISHNAN-KABAMBA-1989": {
+      "authors": "S. Boyd, V. Balakrishnan, and P. Kabamba",
+      "bibliographic_check": {
+        "checked_at": "2026-12-24",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 11345,
+      "identifiers": {
+        "doi": "10.1007/BF02551385"
+      },
+      "kind": "article",
+      "title": "A bisection method for computing the H-infinity norm of a transfer matrix and related problems",
+      "year": 1989
     },
     "REF-BOYD-ETAL-2011": {
       "authors": "Stephen Boyd, Neal Parikh, Eric Chu, Borja Peleato, and Jonathan Eckstein",
@@ -3510,6 +3600,21 @@
       "title": "Applying dynamical systems theory to optimize libration point orbit stationkeeping maneuvers for WIND",
       "year": 2014
     },
+    "REF-BRUINSMA-STEINBUCH-1990": {
+      "authors": "N. A. Bruinsma and M. Steinbuch",
+      "bibliographic_check": {
+        "checked_at": "2026-12-24",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 11352,
+      "identifiers": {
+        "doi": "10.1016/0167-6911(90)90049-Z"
+      },
+      "kind": "article",
+      "title": "A fast algorithm to compute the H-infinity norm of a transfer function matrix",
+      "year": 1990
+    },
     "REF-BRUNTON-PROCTOR-KUTZ-2016": {
       "authors": "Steven L. Brunton, Joshua L. Proctor, and J. Nathan Kutz",
       "bibliographic_check": {
@@ -3700,6 +3805,21 @@
       "title": "Analysis Scheme in the Ensemble Kalman Filter",
       "year": 1998
     },
+    "REF-BURKE-LEWIS-OVERTON-2003": {
+      "authors": "J. V. Burke, A. S. Lewis, and M. L. Overton",
+      "bibliographic_check": {
+        "checked_at": "2026-12-24",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 11358,
+      "identifiers": {
+        "doi": "10.1093/imanum/23.3.359"
+      },
+      "kind": "article",
+      "title": "Robust stability and a criss-cross algorithm for pseudospectra",
+      "year": 2003
+    },
     "REF-BURKNER-ETAL-POSTERIOR": {
       "authors": "Paul-Christian Bürkner, Jonah Gabry, Matthew Kay, and Aki Vehtari",
       "bibliographic_check": {
@@ -3727,6 +3847,21 @@
       "kind": "book",
       "title": "Model Selection and Multimodel Inference: A Practical Information-Theoretic Approach",
       "year": 2002
+    },
+    "REF-BYERS-1988": {
+      "authors": "Ralph Byers",
+      "bibliographic_check": {
+        "checked_at": "2026-12-24",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 11364,
+      "identifiers": {
+        "doi": "10.1137/0909059"
+      },
+      "kind": "article",
+      "title": "A Bisection Method for Measuring the Distance of a Stable Matrix to the Unstable Matrices",
+      "year": 1988
     },
     "REF-CABRE-FONTICH-DELALLAVE-2005": {
       "authors": "Xavier Cabré, Ernest Fontich, and Rafael de la Llave",
@@ -6096,6 +6231,21 @@
       "identifiers": {},
       "kind": "book",
       "title": "Order Statistics",
+      "year": 2003
+    },
+    "REF-DAVIES-HIGHAM-2003": {
+      "authors": "Philip I. Davies and Nicholas J. Higham",
+      "bibliographic_check": {
+        "checked_at": "2026-12-24",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 11370,
+      "identifiers": {
+        "doi": "10.1137/S0895479802410815"
+      },
+      "kind": "article",
+      "title": "A Schur-Parlett Algorithm for Computing Matrix Functions",
       "year": 2003
     },
     "REF-DAVIS-RABINOWITZ-1984": {
@@ -10978,6 +11128,21 @@
       "title": "Accuracy and Stability of Numerical Algorithms",
       "year": 2002
     },
+    "REF-HIGHAM-2008": {
+      "authors": "Nicholas J. Higham",
+      "bibliographic_check": {
+        "checked_at": "2026-12-24",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 11376,
+      "identifiers": {
+        "doi": "10.1137/1.9780898717778"
+      },
+      "kind": "book",
+      "title": "Functions of Matrices: Theory and Computation",
+      "year": 2008
+    },
     "REF-HIGHAM-NCM-2002": {
       "authors": "Nicholas J. Higham",
       "bibliographic_check": {
@@ -11151,6 +11316,21 @@
       "kind": "book",
       "title": "Multiple Comparison Procedures",
       "year": 1987
+    },
+    "REF-HOCHBRUCK-OSTERMANN-2010": {
+      "authors": "Marlis Hochbruck and Alexander Ostermann",
+      "bibliographic_check": {
+        "checked_at": "2026-12-24",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 11382,
+      "identifiers": {
+        "doi": "10.1017/S0962492910000048"
+      },
+      "kind": "article",
+      "title": "Exponential integrators",
+      "year": 2010
     },
     "REF-HODGES-1958": {
       "authors": "J. L. Hodges Jr",
@@ -12940,6 +13120,21 @@
       "title": "Constructing Sobol Sequences with Better Two-Dimensional Projections",
       "year": 2008
     },
+    "REF-JOHNSON-1978": {
+      "authors": "Charles R. Johnson",
+      "bibliographic_check": {
+        "checked_at": "2026-12-24",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 11388,
+      "identifiers": {
+        "doi": "10.1137/0715039"
+      },
+      "kind": "article",
+      "title": "Numerical Determination of the Field of Values of a General Complex Matrix",
+      "year": 1978
+    },
     "REF-JOHNSON-KOTZ-BALAKRISHNAN-1995": {
       "authors": "Norman L. Johnson, Samuel Kotz, and N. Balakrishnan",
       "bibliographic_check": {
@@ -13471,6 +13666,21 @@
       },
       "kind": "article",
       "title": "Bayes Factors",
+      "year": 1995
+    },
+    "REF-KATO-1995": {
+      "authors": "Tosio Kato",
+      "bibliographic_check": {
+        "checked_at": "2026-12-24",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 11418,
+      "identifiers": {
+        "doi": "10.1007/978-3-642-66282-9"
+      },
+      "kind": "book",
+      "title": "Perturbation Theory for Linear Operators",
       "year": 1995
     },
     "REF-KATZ-ETAL-1978": {
@@ -18500,6 +18710,21 @@
       "title": "A Simple, Positive Semi-Definite, Heteroskedasticity and Autocorrelation Consistent Covariance Matrix",
       "year": 1987
     },
+    "REF-NIESEN-WRIGHT-2012": {
+      "authors": "Jitse Niesen and Will M. Wright",
+      "bibliographic_check": {
+        "checked_at": "2026-12-24",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 11394,
+      "identifiers": {
+        "doi": "10.1145/2168773.2168781"
+      },
+      "kind": "article",
+      "title": "Algorithm 919: A Krylov Subspace Algorithm for Evaluating the phi-Functions Appearing in Exponential Integrators",
+      "year": 2012
+    },
     "REF-NIKOLAYEV-SAVYOLOV-1997": {
       "authors": "Dmitry I. Nikolayev and Tatjana I. Savyolov",
       "bibliographic_check": {
@@ -22517,6 +22742,21 @@
       "title": "Estimating Expected Information Gains for Experimental Designs with Application to the Random Fatigue-Limit Model",
       "year": 2003
     },
+    "REF-SAAD-1992": {
+      "authors": "Y. Saad",
+      "bibliographic_check": {
+        "checked_at": "2026-12-24",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 11401,
+      "identifiers": {
+        "doi": "10.1137/0729014"
+      },
+      "kind": "article",
+      "title": "Analysis of Some Krylov Subspace Approximations to the Matrix Exponential Operator",
+      "year": 1992
+    },
     "REF-SAID-DICKEY-1984": {
       "authors": "Said E. Said and David A. Dickey",
       "bibliographic_check": {
@@ -23887,6 +24127,21 @@
       "title": "Derivative Based Global Sensitivity Measures and Their Link with Global Sensitivity Indices",
       "year": 2009
     },
+    "REF-SODERLIND-2006": {
+      "authors": "Gustaf Söderlind",
+      "bibliographic_check": {
+        "checked_at": "2026-12-24",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 11407,
+      "identifiers": {
+        "doi": "10.1007/s10543-006-0069-9"
+      },
+      "kind": "article",
+      "title": "The logarithmic norm. History and modern theory",
+      "year": 2006
+    },
     "REF-SOLA-ETAL-2018": {
       "authors": "Joan Solà, Jérémie Deray, and Dinesh Atchuthan",
       "bibliographic_check": {
@@ -25254,6 +25509,21 @@
       "kind": "book",
       "title": "Approximation Theory and Approximation Practice, Extended Edition",
       "year": 2019
+    },
+    "REF-TREFETHEN-EMBREE-2005": {
+      "authors": "Lloyd N. Trefethen and Mark Embree",
+      "bibliographic_check": {
+        "checked_at": "2026-12-24",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 11413,
+      "identifiers": {
+        "doi": "10.1515/9780691213101"
+      },
+      "kind": "book",
+      "title": "Spectra and Pseudospectra",
+      "year": 2005
     },
     "REF-TREMOLET-2006": {
       "authors": "Yannick Trémolet",

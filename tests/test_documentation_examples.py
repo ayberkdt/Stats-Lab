@@ -80,6 +80,7 @@ PACKAGE_GUIDES: dict[str, str] = {
     "numerics": "prerequisites/numerical-integration.md",
     "numerics.geometry": "foundations/tensor-calculus.md",
     "numerics.lie": "foundations/lie-groups.md",
+    "numerics.spectral": "foundations/matrix-functions.md",
     "numerics.linalg": "prerequisites/linear-algebra.md",
     "numerics.optimize": "prerequisites/optimization.md",
     "numerics.optimize.polynomial": "foundations/certified-optimization.md",

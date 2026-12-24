@@ -7,6 +7,8 @@
   heading of a vehicle that maps landmarks, as claimed by two filters and as it is.
 - ``nonlinear-control-structure``: states that random inputs reach, for a system in
   which one bracket pushes in one direction and for one in which it does not.
+- ``matrix-functions``: the norm of ``exp(t A)`` for two matrices with the same
+  eigenvalues, with the upper bound for all times.
 
 References:
     [REF-UNCERTIS-REPORTING], [REF-MATPLOTLIB].
@@ -38,8 +40,10 @@ from uncertis.numerics.linalg import (
     inverse_spd,
     matmul,
     quadratic_form,
+    symmetric_eigen,
     transpose,
 )
+from uncertis.numerics.spectral import transient_growth
 from uncertis.stats.directional import GroupNormal
 from uncertis.visualization import theme
 
@@ -451,6 +455,65 @@ def _one_sided() -> tuple[Any, dict[str, str]]:
     return axes.figure, facts
 
 
+# -- Functions of matrices ---------------------------------------------------------
+
+
+def _same_eigenvalues() -> tuple[Any, dict[str, str]]:
+    """Draw the norm of ``exp(t A)`` for a chain of states and for single states.
+
+    References:
+        [EQ-SPEC-PSEUDO-004].
+
+    """
+    count, gain = 8, 1.8
+    chain = [
+        [-1.0 if i == j else gain if j == i + 1 else 0.0 for j in range(count)]
+        for i in range(count)
+    ]
+    found = transient_growth(chain)
+    times = [0.1 * k for k in range(221)]
+    values = []
+    for t in times:
+        # The exponential of a chain is known; its norm comes from the largest
+        # eigenvalue of a symmetric matrix.
+        row = [math.exp(-t) * (gain * t) ** k / math.factorial(k) for k in range(count)]
+        full = [
+            [row[j - i] if j >= i else 0.0 for j in range(count)] for i in range(count)
+        ]
+        square = matmul(transpose(tuple(map(tuple, full))), tuple(map(tuple, full)))
+        values.append(math.sqrt(max(symmetric_eigen(square)[0])))
+    peak = found.lower
+    facts = {
+        "peak": f"{peak:.1f}",
+        "time": f"{float(found.point.real):.1f}",
+        "gap": f"{100.0 * (found.upper / found.lower - 1.0):.1f}",
+    }
+    axes = theme.new_axes(figsize=SIZE)
+    colour, calm = theme.role_colour("model"), theme.role_colour("context")
+    axes.set_xlim(0.0, 22.0)
+    axes.set_ylim(0.0, 15.0)
+    theme.line(axes, times, [math.exp(-t) for t in times], color=calm, width=2.6)
+    theme.line(axes, times, values, color=colour)
+    theme.reference_line(axes, y=found.upper, color=theme.role_colour("observed"))
+    theme.direct_labels(
+        axes,
+        [
+            (10.0, 7.7, "chain of eight states", colour),
+            (1.7, 1.0, "states without coupling", calm),
+            (12.0, 13.7, "upper bound for all times", theme.role_colour("observed")),
+        ],
+    )
+    axes.xaxis.set_major_locator(ticker.FixedLocator([0, 5, 10, 15, 20]))
+    axes.yaxis.set_major_locator(ticker.FixedLocator([0, 5, 10]))
+    theme.axis_labels(axes, "Time", "Largest growth of a state")
+    theme.title_block(
+        axes,
+        f"Same eigenvalues, but one system grows {facts['peak']}-fold before it decays",
+        "Norm of exp(t A) for two matrices whose eigenvalues are all equal to -1",
+    )
+    return axes.figure, facts
+
+
 FIGURES: list[GuideFigure] = [
     GuideFigure(
         name="rates-between-attitudes",
@@ -490,5 +553,15 @@ FIGURES: list[GuideFigure] = [
             "square all of them are above the start, with a cube they lie on both sides"
         ),
         draw=_one_sided,
+    ),
+    GuideFigure(
+        name="same-eigenvalues",
+        guide="matrix-functions",
+        alt=(
+            "Norm of the exponential against time for two matrices with the same "
+            "eigenvalues: one falls from one, the other rises far above it before it "
+            "decays, below an upper bound for all times"
+        ),
+        draw=_same_eigenvalues,
     ),
 ]

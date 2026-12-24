@@ -4847,6 +4847,7 @@
   },
   "uncertis.numerics.differential_algebra": {
    "Coefficient": {"kind": "constant", "stability": "experimental", "type": "UnionType"},
+   "ComplexSeries": {"kind": "class", "signature": "(coefficients)", "stability": "stable"},
    "DEFAULT_MAX_COEFFICIENTS": {"kind": "constant", "stability": "experimental", "type": "int"},
    "FLOW_METHODS": {"kind": "constant", "stability": "experimental", "type": "tuple"},
    "FLOW_METHOD_ORDERS": {"kind": "constant", "stability": "experimental", "type": "dict"},
@@ -4858,6 +4859,7 @@
    "TaylorMap": {"kind": "class", "signature": "(center, components)", "stability": "experimental"},
    "TruncatedSeries": {"kind": "class", "signature": "(basis, coefficients=None, *, exact=False)", "stability": "experimental"},
    "coefficient_count": {"kind": "function", "signature": "(dimension, order)", "stability": "experimental"},
+   "complex_expansion": {"kind": "function", "signature": "(function, center, order)", "stability": "stable"},
    "flow_expansion": {"kind": "function", "signature": "(rhs, y0, *, order, times=None, t0=0.0, step=None, steps=None, method='rk4', parameters=None, exact=False, max_degrees=None, max_coefficients=50000)", "stability": "experimental"},
    "flow_step_halving": {"kind": "function", "signature": "(rhs, y0, *, order, times=None, t0=0.0, step=None, steps=None, method='rk4', parameters=None, exact=False, max_degrees=None, max_coefficients=50000)", "stability": "experimental"},
    "gaussian_moments_of_map": {"kind": "function", "signature": "(taylor_map, covariance, *, max_moments=1000000)", "stability": "experimental"},
@@ -5347,6 +5349,37 @@
    "solve_box_problem": {"kind": "function", "signature": "(problem, *, tolerance=0.0001, degree=6, max_degree=48, max_rank=None)", "stability": "experimental"},
    "solve_for_goal": {"kind": "function", "signature": "(form, mesh, goal, tolerance, *, parameters=(), max_unknowns=3000, fraction=0.6, guess=None)", "stability": "experimental"},
    "solve_weak_form": {"kind": "function", "signature": "(form, mesh, *, parameters=(), degree=1, guess=None, tolerance=1e-10)", "stability": "experimental"}
+  },
+  "uncertis.numerics.spectral": {
+   "BranchCutError": {"kind": "class", "signature": "unavailable", "stability": "experimental"},
+   "ExponentialAction": {"kind": "class", "signature": "(value, bound, products, steps, growth)", "stability": "experimental"},
+   "FunctionCondition": {"kind": "class", "signature": "(relative, absolute, direction)", "stability": "experimental"},
+   "NumericalRange": {"kind": "class", "signature": "(inner, outer, abscissa)", "stability": "experimental"},
+   "RosenbrockSolution": {"kind": "class", "signature": "(times, states, steps, rejected, products)", "stability": "experimental"},
+   "SchurForm": {"kind": "class", "signature": "(unitary, triangular)", "stability": "experimental"},
+   "SpectralBounds": {"kind": "class", "signature": "(lower, upper, point, evaluations)", "stability": "experimental"},
+   "distance_to_instability": {"kind": "function", "signature": "(matrix, *, tolerance=0.001)", "stability": "experimental"},
+   "exponential_action": {"kind": "function", "signature": "(matrix, vector, time=1.0, *, tolerance=1e-10, growth=None, space=30)", "stability": "experimental"},
+   "exponential_rosenbrock": {"kind": "function", "signature": "(function, start, times, *, jacobian=None, tolerance=1e-06, first_step=None, space=30)", "stability": "experimental"},
+   "function_condition": {"kind": "function", "signature": "(function, matrix, *, steps=12)", "stability": "experimental"},
+   "function_derivative": {"kind": "function", "signature": "(function, matrix, change)", "stability": "experimental"},
+   "growth_rate_bound": {"kind": "function", "signature": "(matrix)", "stability": "experimental"},
+   "h_infinity_norm": {"kind": "function", "signature": "(a, b, c, d=None, *, tolerance=0.001)", "stability": "experimental"},
+   "kreiss_constant": {"kind": "function", "signature": "(matrix, *, tolerance=0.01)", "stability": "experimental"},
+   "matrix_function": {"kind": "function", "signature": "(function, matrix)", "stability": "experimental"},
+   "matrix_function_with_error": {"kind": "function", "signature": "(function, matrix)", "stability": "experimental"},
+   "matrix_logarithm": {"kind": "function", "signature": "(matrix)", "stability": "experimental"},
+   "matrix_power": {"kind": "function", "signature": "(matrix, exponent)", "stability": "experimental"},
+   "matrix_sign": {"kind": "function", "signature": "(matrix)", "stability": "experimental"},
+   "matrix_square_root": {"kind": "function", "signature": "(matrix)", "stability": "experimental"},
+   "numerical_range": {"kind": "function", "signature": "(matrix, *, directions=64)", "stability": "experimental"},
+   "phi_action": {"kind": "function", "signature": "(matrix, vectors, time=1.0, *, tolerance=1e-10, growth=None, space=30)", "stability": "experimental"},
+   "power_growth": {"kind": "function", "signature": "(matrix)", "stability": "experimental"},
+   "pseudospectral_abscissa": {"kind": "function", "signature": "(matrix, size, *, tolerance=0.001)", "stability": "experimental"},
+   "resolvent_norm": {"kind": "function", "signature": "(matrix, point)", "stability": "experimental"},
+   "schur_form": {"kind": "function", "signature": "(matrix, *, first=None)", "stability": "experimental"},
+   "spectral_projector": {"kind": "function", "signature": "(matrix, inside)", "stability": "experimental"},
+   "transient_growth": {"kind": "function", "signature": "(matrix, *, tolerance=0.001)", "stability": "experimental"}
   },
   "uncertis.numerics.tensor": {
    "AdjointSolution": {"kind": "class", "signature": "(value, correction, adjoint, primal, residual, adjoint_residual, converged)", "stability": "experimental"},
@@ -7649,6 +7682,6 @@
    "source_inverse_problem": {"kind": "function", "signature": "(likelihood, graph, data, *, prior_mean, prior_sd, mean_model_id=None, data_transformation_id=None)", "stability": "provisional"}
   }
  },
- "public_names": 7540,
+ "public_names": 7571,
  "schema": 1
 }

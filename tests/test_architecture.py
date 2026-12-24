@@ -19,6 +19,7 @@ LAYER = {
     "uncertis.numerics.pde": 0,
     "uncertis.numerics.geometry": 0,
     "uncertis.numerics.lie": 0,
+    "uncertis.numerics.spectral": 0,
     "uncertis.numerics.optimize": 1,
     "uncertis.numerics.optimize.polynomial": 1,
     "uncertis.uq.sampling": 1,

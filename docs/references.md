@@ -11311,3 +11311,112 @@ and Optimization* 25(1), 158-194, 1987. DOI:
 Héctor J. Sussmann and Velimir Jurdjevic. "Controllability of nonlinear systems."
 *Journal of Differential Equations* 12(1), 95-116, 1972. DOI:
 [10.1016/0022-0396(72)90007-1](https://doi.org/10.1016/0022-0396(72)90007-1).
+
+## REF-AL-MOHY-HIGHAM-2011
+
+Awad H. Al-Mohy and Nicholas J. Higham. "Computing the Action of the Matrix Exponential,
+with an Application to Exponential Integrators." *SIAM Journal on Scientific Computing*
+33(2), 488-511, 2011. DOI: [10.1137/100788860](https://doi.org/10.1137/100788860).
+
+## REF-AL-MOHY-HIGHAM-2012
+
+Awad H. Al-Mohy and Nicholas J. Higham. "Improved Inverse Scaling and Squaring
+Algorithms for the Matrix Logarithm." *SIAM Journal on Scientific Computing* 34(4),
+C153-C169, 2012. DOI: [10.1137/110852553](https://doi.org/10.1137/110852553).
+
+## REF-BARTELS-STEWART-1972
+
+R. H. Bartels and G. W. Stewart. "Algorithm 432: Solution of the matrix equation AX + XB
+= C." *Communications of the ACM* 15(9), 820-826, 1972. DOI:
+[10.1145/361573.361582](https://doi.org/10.1145/361573.361582).
+
+## REF-BJORCK-HAMMARLING-1983
+
+Åke Björck and Sven Hammarling. "A Schur method for the square root of a matrix."
+*Linear Algebra and its Applications* 52-53, 127-140, 1983. DOI:
+[10.1016/0024-3795(83)80010-X](https://doi.org/10.1016/0024-3795(83)80010-X).
+
+## REF-BOTCHEV-GRIMM-HOCHBRUCK-2013
+
+Mike A. Botchev, Volker Grimm, and Marlis Hochbruck. "Residual, Restarting, and
+Richardson Iteration for the Matrix Exponential." *SIAM Journal on Scientific Computing*
+35(3), A1376-A1397, 2013. DOI: [10.1137/110820191](https://doi.org/10.1137/110820191).
+
+## REF-BOYD-BALAKRISHNAN-KABAMBA-1989
+
+S. Boyd, V. Balakrishnan, and P. Kabamba. "A bisection method for computing the
+H-infinity norm of a transfer matrix and related problems." *Mathematics of Control,
+Signals, and Systems* 2(3), 207-219, 1989. DOI:
+[10.1007/BF02551385](https://doi.org/10.1007/BF02551385).
+
+## REF-BRUINSMA-STEINBUCH-1990
+
+N. A. Bruinsma and M. Steinbuch. "A fast algorithm to compute the H-infinity norm of a
+transfer function matrix." *Systems & Control Letters* 14(4), 287-293, 1990. DOI:
+[10.1016/0167-6911(90)90049-Z](https://doi.org/10.1016/0167-6911(90)90049-Z).
+
+## REF-BURKE-LEWIS-OVERTON-2003
+
+J. V. Burke, A. S. Lewis, and M. L. Overton. "Robust stability and a criss-cross
+algorithm for pseudospectra." *IMA Journal of Numerical Analysis* 23(3), 359-375, 2003.
+DOI: [10.1093/imanum/23.3.359](https://doi.org/10.1093/imanum/23.3.359).
+
+## REF-BYERS-1988
+
+Ralph Byers. "A Bisection Method for Measuring the Distance of a Stable Matrix to the
+Unstable Matrices." *SIAM Journal on Scientific and Statistical Computing* 9(5),
+875-881, 1988. DOI: [10.1137/0909059](https://doi.org/10.1137/0909059).
+
+## REF-DAVIES-HIGHAM-2003
+
+Philip I. Davies and Nicholas J. Higham. "A Schur-Parlett Algorithm for Computing Matrix
+Functions." *SIAM Journal on Matrix Analysis and Applications* 25(2), 464-485, 2003.
+DOI: [10.1137/S0895479802410815](https://doi.org/10.1137/S0895479802410815).
+
+## REF-HIGHAM-2008
+
+Nicholas J. Higham. *Functions of Matrices: Theory and Computation*. Society for
+Industrial and Applied Mathematics, 2008. DOI:
+[10.1137/1.9780898717778](https://doi.org/10.1137/1.9780898717778).
+
+## REF-HOCHBRUCK-OSTERMANN-2010
+
+Marlis Hochbruck and Alexander Ostermann. "Exponential integrators." *Acta Numerica* 19,
+209-286, 2010. DOI:
+[10.1017/S0962492910000048](https://doi.org/10.1017/S0962492910000048).
+
+## REF-JOHNSON-1978
+
+Charles R. Johnson. "Numerical Determination of the Field of Values of a General Complex
+Matrix." *SIAM Journal on Numerical Analysis* 15(3), 595-602, 1978. DOI:
+[10.1137/0715039](https://doi.org/10.1137/0715039).
+
+## REF-NIESEN-WRIGHT-2012
+
+Jitse Niesen and Will M. Wright. "Algorithm 919: A Krylov Subspace Algorithm for
+Evaluating the phi-Functions Appearing in Exponential Integrators." *ACM Transactions on
+Mathematical Software* 38(3), 1-19, 2012. DOI:
+[10.1145/2168773.2168781](https://doi.org/10.1145/2168773.2168781).
+
+## REF-SAAD-1992
+
+Y. Saad. "Analysis of Some Krylov Subspace Approximations to the Matrix Exponential
+Operator." *SIAM Journal on Numerical Analysis* 29(1), 209-228, 1992. DOI:
+[10.1137/0729014](https://doi.org/10.1137/0729014).
+
+## REF-SODERLIND-2006
+
+Gustaf Söderlind. "The logarithmic norm. History and modern theory." *BIT Numerical
+Mathematics* 46(3), 631-652, 2006. DOI:
+[10.1007/s10543-006-0069-9](https://doi.org/10.1007/s10543-006-0069-9).
+
+## REF-TREFETHEN-EMBREE-2005
+
+Lloyd N. Trefethen and Mark Embree. *Spectra and Pseudospectra*. Princeton University
+Press, 2005. DOI: [10.1515/9780691213101](https://doi.org/10.1515/9780691213101).
+
+## REF-KATO-1995
+
+Tosio Kato. *Perturbation Theory for Linear Operators*. Classics in Mathematics,
+Springer, 1995. DOI:
+[10.1007/978-3-642-66282-9](https://doi.org/10.1007/978-3-642-66282-9).

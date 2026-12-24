@@ -46730,3 +46730,140 @@ With `G_i = span{ad_f^k g_j : k <= i}`: constant ranks near `x`, `G_(n-1)` of ra
 - Meaning: a failure with rational numbers is a proof. A success is proved up to the order of the comparison.
 - Code: `dynamics.control.feedback_linearizability`.
 - Source: [REF-ISIDORI-1995].
+
+## Functions and spectra of matrices
+
+### EQ-DA-COMPLEX-001 — Power series in one variable with complex coefficients
+
+`f(z + h) = sum_k c_k h^k` with the arithmetic of truncated series. `y = exp(a)`: `k y_k = sum_j j a_j y_(k-j)`; `y = log(a)`: `a y' = a'`; `y = a^p`: `a y' = p a' y`; sine and cosine as a pair; inverse functions from the series of their derivatives.
+
+- Domain: functions that are analytic at `z`, on the principal branches of `cmath`.
+- Meaning: all derivatives at a complex number from the program of the function.
+- Code: `numerics.differential_algebra.ComplexSeries`, `.complex_expansion`.
+- Source: [REF-GRIEWANK-WALTHER-2008] for the recurrences.
+
+### EQ-SPEC-SCHUR-001 — Triangular form of a matrix
+
+`A = Q T Q*` with `Q* Q = I` and an upper triangular `T`. Reflections make `A` a Hessenberg matrix; steps `H - s = Q_k R_k`, `H <- R_k Q_k + s` with shifts from the last block make the entries below the diagonal zero. Neighbours on the diagonal are exchanged by one rotation.
+
+- Domain: every square matrix.
+- Meaning: the computed form is the exact one of a matrix that differs from `A` by some units of rounding.
+- Code: `numerics.spectral.schur_form`, `.SchurForm`.
+- Source: [REF-GOLUB-VANLOAN-2013].
+
+### EQ-SPEC-SCHUR-002 — Projection on an invariant space
+
+With the wanted eigenvalues first, `T = [[A, C], [0, B]]`, and `A X - X B = C` the projection is `P = Q [[I, X], [0, 0]] Q*`. `P^2 = P`, `A P = P A`. `sign(A) = 2 P - I` for the eigenvalues in the right half of the plane.
+
+- Domain: `A` and `B` without a common eigenvalue.
+- Meaning: the norm of `P` is large if the two groups of eigenvalues are hard to separate.
+- Code: `numerics.spectral.spectral_projector`, `.matrix_sign`.
+- Source: [REF-KATO-1995], [REF-BARTELS-STEWART-1972], [REF-HIGHAM-2008].
+
+### EQ-SPEC-FUN-001 — Function of a triangular matrix by blocks
+
+Close eigenvalues are put into one diagonal block `T_ii = c I + N`; `f(T_ii) = sum_k c_k N^k` with the Taylor coefficients of `f` at the mean `c`. The other blocks follow from `T F = F T`: `T_ii F_ij - F_ij T_jj = F_ii T_ij - T_ij F_jj + sum_(i<k<j) (F_ik T_kj - T_ik F_kj)`. The same steps with moduli and with one unit of rounding for every operation give an estimate of the rounding errors.
+
+- Domain: `f` analytic on discs around the groups. Two eigenvalues are close if their distance is below a share of the radius of the power series at both of them.
+- Meaning: four choices of the share are tried, and the one with the smallest estimate is used. The estimate does not contain the condition of the problem.
+- Code: `numerics.spectral.matrix_function`, `.matrix_function_with_error`.
+- Source: [REF-DAVIES-HIGHAM-2003], [REF-HIGHAM-2008]; the choice by the estimate in section 13 of `docs/research/groups-and-operators/derivations.md`.
+
+### EQ-SPEC-FUN-002 — Principal logarithm
+
+`log(A) = 2^k log(I + X)`, `I + X = A^(1/2^k)`, `log(I + X) = integral_0^1 X (I + s X)^(-1) ds` with a rule of Gauss. The diagonal comes from the logarithms of the eigenvalues.
+
+- Domain: no eigenvalue on the closed negative real axis.
+- Meaning: for `|X| <= 1/4` nine nodes give all digits.
+- Code: `numerics.spectral.matrix_logarithm`.
+- Source: [REF-AL-MOHY-HIGHAM-2012], [REF-HIGHAM-2008].
+
+### EQ-SPEC-FUN-003 — Principal square root and powers
+
+`R^2 = T` column by column: `r_jj = t_jj^(1/2)`, `r_ij = (t_ij - sum_(i<k<j) r_ik r_kj)/(r_ii + r_jj)`. Powers with whole exponents are products; others use EQ-SPEC-FUN-001 with `x^p`.
+
+- Domain: no eigenvalue on the negative real axis; zero at most once for the root.
+- Meaning: the computed root is the exact one of a matrix near `A`.
+- Code: `numerics.spectral.matrix_square_root`, `.matrix_power`.
+- Source: [REF-BJORCK-HAMMARLING-1983], [REF-HIGHAM-2008].
+
+### EQ-SPEC-FUN-004 — Derivative and condition of a function of a matrix
+
+`f(A + s E) = f(A) + s L(E) + O(s^2)`; `L(E)` is the upper right block of `f([[A, E], [0, A]])`. The condition is `max |L(E)| |A|/(|E| |f(A)|)` in the norm of Frobenius. The adjoint of `L` is the derivative of `z -> conj(f(conj z))` at `A*`.
+
+- Domain: `f` analytic at the eigenvalues.
+- Meaning: the relative error of `f(A)` that relative errors of `A` cause. The power method gives a lower bound.
+- Code: `numerics.spectral.function_derivative`, `.function_condition`.
+- Source: [REF-HIGHAM-2008].
+
+### EQ-SPEC-ACT-001 — Exponential times a vector with a bound of the error
+
+`A V = V H + h v e_m'` with an orthonormal basis `V` of `v, A v, ...`. `y_m(s) = b V exp(s H) e_1` satisfies `y_m' = A y_m - r(s)`, `r(s) = b h (e_m' exp(s H) e_1) v`. So `|exp(t A) v - y_m(t)| <= integral_0^t exp(m (t - s)) |r(s)| ds` with an upper bound `m` of the largest eigenvalue of `(A + A')/2`.
+
+- Domain: real matrices; `m` right for the operator.
+- Meaning: the integral is bounded with power series on short pieces, not sampled. Rounding errors enter with an allowance at every time.
+- Code: `numerics.spectral.exponential_action`, `.growth_rate_bound`.
+- Source: [REF-SAAD-1992], [REF-BOTCHEV-GRIMM-HOCHBRUCK-2013], [REF-SODERLIND-2006].
+
+### EQ-SPEC-ACT-002 — Functions of exponential integrators
+
+`y(t) = sum_k t^k phi_k(t A) b_k` solves `y' = A y + sum_(j>=1) s^(j-1)/(j-1)! b_j`, `y(0) = b_0`. With the unknowns `z_j = c_j s^(j-1)/(j-1)!` this is an equation `Y' = B Y` with a larger matrix.
+
+- Domain: every matrix.
+- Meaning: factors `c_j` that halve from one to the next keep the growth rate of the larger matrix below `max(t m, 1/2) + 1/4`.
+- Code: `numerics.spectral.phi_action`.
+- Source: [REF-AL-MOHY-HIGHAM-2011], [REF-NIESEN-WRIGHT-2012]; the factors in section 14 of `docs/research/groups-and-operators/derivations.md`.
+
+### EQ-SPEC-ACT-003 — Exponential integrator of the order four
+
+With `J = f'(u)` and `D(v) = f(v) - f(u) - J (v - u)`: `U_2 = u + (h/2) phi_1(h J/2) f(u)`, `U_3 = u + h phi_1(h J)(f(u) + D(U_2))`, `u_new = u + h phi_1(h J) f(u) + h phi_3(h J)(16 D(U_2) - 2 D(U_3)) + h phi_4(h J)(12 D(U_3) - 48 D(U_2))`. Without the last term the order is three.
+
+- Domain: smooth right-hand sides.
+- Meaning: the linear part at the start of the step is solved exactly, so it does not limit the step.
+- Code: `numerics.spectral.exponential_rosenbrock`.
+- Source: [REF-HOCHBRUCK-OSTERMANN-2010].
+
+### EQ-SPEC-PSEUDO-001 — Norm of the resolvent
+
+`|(z - A)^(-1)| = 1/s_min(z - A)`. `z` is an eigenvalue of `A + E` for some `|E| <= e` exactly if the norm is at least `1/e`.
+
+- Domain: every matrix, Euclidean norm.
+- Meaning: the distance of `z` from the spectra of all near matrices.
+- Code: `numerics.spectral.resolvent_norm`.
+- Source: [REF-TREFETHEN-EMBREE-2005].
+
+### EQ-SPEC-PSEUDO-002 — Upper bound on a line from discs
+
+`R(z + d) = sum_(k<p) (-d)^k R(z)^(k+1) + (-d)^p R(z)^p R(z + d)`. So `|R(z + d)| <= sum_(k<p) |d|^k |R^(k+1)|/(1 - |d|^p |R^p|)`. Discs in which this is below `1/e` cover a line; for `|z| > |A| + e` nothing is to be shown. If the resolvent is below `1/e` on `Re z = x` and all eigenvalues are to the left, all eigenvalues of `A + E`, `|E| <= e`, are to the left of `x`.
+
+- Domain: every matrix; the same expansion with `C` and `B` for transfer functions.
+- Meaning: a bound for the whole line, not for samples of it.
+- Code: `numerics.spectral.pseudospectral_abscissa`, `.distance_to_instability`, `.h_infinity_norm`.
+- Source: section 15 of `docs/research/groups-and-operators/derivations.md`; [REF-TREFETHEN-EMBREE-2005] for the connection of the components with the eigenvalues; [REF-BYERS-1988], [REF-BOYD-BALAKRISHNAN-KABAMBA-1989] for the quantities.
+
+### EQ-SPEC-PSEUDO-003 — Search for the rightmost point
+
+`e` is a singular value of `x + i y - A` exactly if `i y` is an eigenvalue of `[[A - x, e I], [-e I, x - A*]]`, and exactly if `x` is an eigenvalue of `[[A - i y, e I], [e I, A* + i y]]`. Searches along vertical and horizontal lines alternate.
+
+- Domain: every matrix.
+- Meaning: gives the lower bound, which is checked with the norm of the resolvent.
+- Code: `numerics.spectral.pseudospectral_abscissa`.
+- Source: [REF-BURKE-LEWIS-OVERTON-2003], [REF-BYERS-1988].
+
+### EQ-SPEC-PSEUDO-004 — Growth of exponentials and powers
+
+Between the times `a` and `b`: `|exp(t A)| <= min(|exp(a A)| exp(m (t - a)), |exp(b A)| exp(m' (b - t)))` with the growth rates `m` of `A` and `m'` of `-A`. If `|exp(T A)| < 1`, the supremum is reached before `T`. `K <= sup |exp(t A)| <= e n K` for `K = sup_(Re z > 0) Re(z) |(z - A)^(-1)|`.
+
+- Domain: eigenvalues with negative real parts; for powers inside the unit circle.
+- Meaning: intervals are halved until the largest bound is near the largest value.
+- Code: `numerics.spectral.transient_growth`, `.power_growth`, `.kreiss_constant`.
+- Source: [REF-TREFETHEN-EMBREE-2005].
+
+### EQ-SPEC-PSEUDO-005 — Numerical range between two polygons
+
+In the direction `u` the largest eigenvalue of `(conj(u) A + u A*)/2` is the largest `Re(conj(u) x* A x)`, and its eigenvector gives a point of the set. The points span an inner polygon, the half planes an outer one.
+
+- Domain: every matrix.
+- Meaning: the largest real part is the growth rate of `|exp(t A)|` at `t = 0`.
+- Code: `numerics.spectral.numerical_range`.
+- Source: [REF-JOHNSON-1978].
