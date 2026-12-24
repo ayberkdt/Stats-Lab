@@ -13,12 +13,32 @@ import time
 from collections.abc import Callable, Sequence
 
 from tools import groups_campaign
-from tools.groups_campaign import equations, integrals, operators, safety
+from tools.groups_campaign import (
+    equations,
+    groups,
+    integrals,
+    laws,
+    matrices,
+    operators,
+    safety,
+)
 from tools.groups_campaign._tally import Tally
 
 SHOWN = 8
 
 PARTS: dict[str, tuple[Callable[[random.Random, int], Tally], int]] = {
+    "algebras": (groups.algebras, 200),
+    "series": (groups.series, 1000),
+    "maps": (groups.maps, 2000),
+    "means": (groups.means, 500),
+    "harmonic": (groups.harmonic, 40),
+    "directions": (laws.directions, 100),
+    "products": (laws.products, 2),
+    "filters": (laws.filters, 200),
+    "networks": (laws.networks, 500),
+    "functions": (matrices.functions, 500),
+    "actions": (matrices.actions, 500),
+    "growth": (matrices.growth, 300),
     "koopman": (operators.koopman, 200),
     "rates": (operators.rates, 70),
     "densities": (operators.densities, 40),

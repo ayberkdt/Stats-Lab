@@ -11,6 +11,8 @@ a target that is missed is a violation, and the exit status is one::
 Needs ``mpmath``, NumPy and SciPy for the references.
 
 References:
+    [EQ-LIE-ALG-001], [EQ-LIE-BCH-002], [EQ-LIE-HARM-001], [EQ-DIR-BINGHAM-001],
+    [EQ-FILT-GROUP-001], [EQ-POSE-SYNC-002], [EQ-SPEC-FUN-001], [EQ-SPEC-ACT-001],
     [EQ-OPER-RES-001], [EQ-OPER-GAP-001], [EQ-OPER-ULAM-003], [EQ-CARL-002],
     [EQ-MATEQ-ADI-003], [EQ-REDUCE-BT-001], [EQ-SETS-LP-001], [EQ-DYN-BARRIER-001].
 
