@@ -1208,13 +1208,14 @@ equation and for inputs that are only known as intervals.
 ### A10 — Computing with tensor trains
 
 [Computing with tensor trains](foundations/tensor-computing.md): equations whose unknown is
-a table with many indices, tables with wrong entries, densities, and formulas with ten
-inputs whose error is proved.
+a table with many indices, tables with wrong entries, densities, networks with uncertain
+parts, and formulas with ten inputs whose error is proved.
 
 - Requires: A6, A8, A9
 - Lab: [`examples/tensor_mathematics_lab.py`](../examples/tensor_mathematics_lab.py)
-- Decision records: [ADR-0629](adr/ADR-0629-tensor-operators-and-solvers-that-know-their-error.md)
-  to [ADR-0634](adr/ADR-0634-functions-of-many-variables-with-a-proved-error.md)
+- Decision record: [ADR-0629](adr/ADR-0629-tensor-operators-and-solvers-that-know-their-error.md)
+  to [ADR-0634](adr/ADR-0634-functions-of-many-variables-with-a-proved-error.md),
+  [ADR-0636](adr/ADR-0636-linear-systems-with-uncertain-parameters.md)
 
 ### A11 — Tensor calculus
 

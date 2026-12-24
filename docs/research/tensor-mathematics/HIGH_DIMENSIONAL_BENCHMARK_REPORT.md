@@ -360,9 +360,9 @@ model and once with one that ignores a contact resistance.
 <!-- end -->
 
 The train is the most accurate method for means and quantiles, and the logarithm of its evidence
-is right to `4e-4`. It pays with 86,000 runs of the model. For a model that takes a second the normal
-approximation with nine runs is the sensible choice, and its means are within an eighth of a
-deviation. Four chains with 20,000 runs are in between and give no evidence.
+is right to `4e-4`. It pays with 86,000 runs of the model. For a model that takes a second the
+normal approximation with nine runs is the sensible choice, and its means are within an eighth
+of a deviation. Four chains with 20,000 runs are in between and give no evidence.
 
 All methods are calibrated: 88 % to 89 % of the intervals contain the truth, and with 400
 intervals the difference to 90 % is chance. With a wrong model all of them fall to 72 or 73 %.
@@ -398,5 +398,6 @@ python benchmarks/tensor_report.py
 ```
 
 The runs take some hours. `tensor_evidence.py` belongs to the
-[research opportunities](RESEARCH_OPPORTUNITIES.md), section 5. The results are in `benchmarks/results/tensor_*.json`. Peak memory
-was measured in a run of its own with `tracemalloc`, for the middle budget of every method.
+[research opportunities](RESEARCH_OPPORTUNITIES.md), section 5. The results are in
+`benchmarks/results/tensor_*.json`. Peak memory was measured in a run of its own with
+`tracemalloc`, for the middle budget of every method.
