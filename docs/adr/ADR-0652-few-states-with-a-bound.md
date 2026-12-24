@@ -18,9 +18,9 @@ and this is what programs usually report.
    Gramians. Its error is bounded at every frequency by a product of two residuals in the energy norm. The
    second one is balanced truncation of the small system, computed with full accuracy, where the theorem
    applies. The sum is the bound.
-3. A first version bounded the error of the balanced space directly. For the plate of the guide that bound was
-   four million times larger than the error, because the balanced space reproduces outputs and not states.
-   The two steps avoid this.
+3. A first version bounded the error of the balanced space directly. For a plate with 256 temperatures that
+   bound was four million times larger than the error, because the balanced space reproduces outputs and not
+   states. The two steps avoid this.
 4. `noise_error` bounds the standard deviation of the difference of both models under the same noise. Models that
    feed an uncertainty analysis need this number.
 5. `steady=True` keeps the response to constant inputs.
@@ -33,8 +33,8 @@ and this is what programs usually report.
   fine grid of frequencies was never above the bound.
 - Symmetric system with one input that is also the output: the error at rest equals the bound within
   `1e-13`, as the theorem says.
-- Plate with 900 temperatures, five states: bound `4.1e-7`. The space of the first step has 32 functions, and its
-  bound is `1e-12`.
+- Plate of the guide with 900 temperatures, five states: bound `4.1e-7`. The space of the first step has 32
+  functions, and its bound is `2.3e-11`.
 - Plate with 10,000 temperatures: 5 states, bound `1.9e-8` for a gain of `3.9e-4`, measured error `1.6e-8`, 27 s. With
   transport: 6 states, bound `9.4e-7`, measured `7.6e-7`, 72 s.
 

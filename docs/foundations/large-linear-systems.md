@@ -187,7 +187,7 @@ Three errors are different things, and only the first one is bounded here:
 
 In pure Python a plate with 10,000 temperatures takes about half a minute for the reduction and a quarter of
 a minute for one covariance or one feedback. With transport of heat by a moving fluid the matrix is no longer
-symmetric, and the times double. The numbers are in the
+symmetric, and the work takes two to three times as long. The numbers are in the
 [verification report](../research/groups-and-operators/verification.md).
 
 ## Common pitfalls

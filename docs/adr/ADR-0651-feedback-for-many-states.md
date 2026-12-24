@@ -25,9 +25,9 @@ covariance of a filter.
 - 10,000 temperatures, one heater, one sensor: 18 s, 27 columns. For a uniform start the cost is between
   `1.9598652321e-6` and `1.9598652362e-6`.
 - 45 random systems with up to 40 states against `scipy.linalg.solve_continuous_are`: gains agree within `3e-10`
-  relative, and all bounds hold. In eight cases SciPy reported eigenvalues too close to the imaginary axis; the
+  relative, and all bounds hold. In seven cases SciPy reported eigenvalues too close to the imaginary axis; the
   residual here was below `1e-10`.
-- In three cases with strong control the reported residual stayed above `1e-10` because of rounding, and
+- In four cases with strong control the reported residual stayed above `1e-10` because of rounding, and
   `converged` was false.
 
 ## Consequences

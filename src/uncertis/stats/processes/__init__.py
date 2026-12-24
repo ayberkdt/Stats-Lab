@@ -15,7 +15,9 @@ inputs (see :mod:`uncertis.uq.modeling.random_field`); ``score_diffusion`` owns
 variance-preserving and variance-exploding forward SDEs, denoising score
 matching, and reverse-time samplers (reverse SDE, predictor-corrector,
 probability-flow ODE); ``neural_sde`` owns SDEs with network coefficients
-fitted by Euler pseudo-likelihood.
+fitted by Euler pseudo-likelihood; ``first_passage`` owns the time at which a
+process first reaches a moving limit; ``quadratic_functionals`` owns the law of
+the integral of the square of a Gaussian process.
 
 Main entry points:
     ``MarkovChain``: finite discrete-time chain with classification,
@@ -29,6 +31,10 @@ Main entry points:
     ``CovarianceKernel``: stationary isotropic covariance kernel.
     ``karhunen_loeve_interval``: truncated Karhunen-Loeve expansion of a
         Gaussian field on an interval.
+    ``first_passage``: law of the time at which a Brownian motion or an
+        Ornstein-Uhlenbeck process first reaches a limit that may move.
+    ``SquaredPathLaw``: probabilities of the integral of the square of a
+        Gaussian process, with a small relative error in both tails.
     ``reverse_sde_sample``: reverse-time sampler of a score-based
         diffusion.
 
@@ -81,6 +87,7 @@ from uncertis.stats.processes.ctmc import (
     OccupancySolution,
     TransientSolution,
 )
+from uncertis.stats.processes.first_passage import FirstPassage, first_passage
 from uncertis.stats.processes.markov import AbsorptionAnalysis, MarkovChain
 from uncertis.stats.processes.neural_sde import (
     DIFFUSION_MODELS,
@@ -89,6 +96,7 @@ from uncertis.stats.processes.neural_sde import (
     VectorSamplePath,
     fit_neural_sde,
 )
+from uncertis.stats.processes.quadratic_functionals import SquaredPathLaw
 from uncertis.stats.processes.random_fields import (
     KERNEL_FAMILIES,
     QUADRATURE_RULES,
@@ -159,6 +167,7 @@ __all__ = [
     "CovarianceKernel",
     "DiffusionSample",
     "ExponentialKLMode",
+    "FirstPassage",
     "ForwardSDE",
     "GaussianScore",
     "GeometricBrownianMotion",
@@ -174,13 +183,14 @@ __all__ = [
     "SamplePath",
     "ScalarSDE",
     "ScoreNetwork",
-    "TrainedScore",
     "SemiMarkovAbsorption",
     "SemiMarkovEstimate",
     "SemiMarkovMonteCarlo",
     "SemiMarkovProcess",
     "SemiMarkovTransient",
     "SemiMarkovTransitionMatrix",
+    "SquaredPathLaw",
+    "TrainedScore",
     "TransientSolution",
     "VarianceExplodingSDE",
     "VariancePreservingSDE",
@@ -191,6 +201,7 @@ __all__ = [
     "empirical_order",
     "euler_maruyama",
     "exponential_kernel_kl_modes",
+    "first_passage",
     "fit_neural_sde",
     "gauss_legendre",
     "interval_rule",

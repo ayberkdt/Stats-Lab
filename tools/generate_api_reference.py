@@ -41,6 +41,7 @@ GROUPS: tuple[tuple[str, str, tuple[str, ...]], ...] = (
             "numerics.lie",
             "numerics.spectral",
             "numerics.matrix_equations",
+            "numerics.integral_equations",
             "numerics.transforms",
             "numerics.verified",
         ),

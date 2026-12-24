@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import importlib.util
+import itertools
 import math
 import random
 import unittest
@@ -301,6 +302,36 @@ class RangeTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             abs(y)
         self.assertLess(abs(-x).enclosure([1.5, 0.0]).midpoint - 1.5, 1e-9)
+
+    def test_products_of_few_variables_have_exact_ranges(self) -> None:
+        """A function that is linear in each variable is largest at a corner.
+
+        The way from ``x`` to ``x r`` never goes back, although ``x`` appears twice.
+        """
+
+        def way(p):  # type: ignore[no-untyped-def]
+            """Return ``x - (1 + (x - 1) r)`` for ``x`` from one to four."""
+            return p[0] - (1.0 + (p[0] - 1.0) * p[1])
+
+        model = train_model(way, [(1.0, 4.0), (0.0, 1.0)], tolerance=1e-12)
+        found = model.bound()
+        self.assertLessEqual(found.lo, 0.0)
+        self.assertGreaterEqual(found.hi, 3.0)
+        self.assertAlmostEqual(found.lo, 0.0, delta=1e-11)
+        self.assertAlmostEqual(found.hi, 3.0, delta=1e-11)
+        # Four variables, compared with all corners.
+        box = [(-1.0, 2.0), (0.5, 3.0), (-2.0, -1.0), (0.0, 1.0)]
+
+        def mixed(p):  # type: ignore[no-untyped-def]
+            """Return a function with interactions of all orders."""
+            return p[0] * p[1] * p[2] * p[3] - 2.0 * p[0] * p[2] + p[1] * p[3] - p[2]
+
+        found = train_model(mixed, box, tolerance=1e-12).bound()
+        exact = [mixed(corner) for corner in itertools.product(*box)]
+        self.assertAlmostEqual(found.lo, min(exact), delta=1e-10)
+        self.assertAlmostEqual(found.hi, max(exact), delta=1e-10)
+        self.assertLessEqual(found.lo, min(exact))
+        self.assertGreaterEqual(found.hi, max(exact))
 
 
 class MeanTests(unittest.TestCase):

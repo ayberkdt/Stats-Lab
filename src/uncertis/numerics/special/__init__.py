@@ -1,1 +1,1 @@
-"""Special-function helpers: digamma and double-double prefactors."""
+"""Special functions: digamma, the Airy function and double-double prefactors."""

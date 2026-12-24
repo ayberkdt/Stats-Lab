@@ -11680,3 +11680,77 @@ V. Simoncini. "Computational Methods for Linear Matrix Equations." *SIAM Review*
 Eugene L. Wachspress. "Iterative solution of the Lyapunov matrix equation." *Applied
 Mathematics Letters* 1(1), 87-90, 1988. DOI:
 [10.1016/0893-9659(88)90183-8](https://doi.org/10.1016/0893-9659(88)90183-8).
+
+## REF-ATKINSON-1997
+
+Kendall E. Atkinson. *The Numerical Solution of Integral Equations of the Second Kind*.
+Cambridge University Press, 1997. DOI:
+[10.1017/CBO9780511626340](https://doi.org/10.1017/CBO9780511626340).
+
+## REF-BORNEMANN-2010
+
+Folkmar Bornemann. "On the numerical evaluation of Fredholm determinants." *Mathematics
+of Computation* 79(270), 871-915, 2010. DOI:
+[10.1090/S0025-5718-09-02280-7](https://doi.org/10.1090/S0025-5718-09-02280-7).
+
+## REF-BRUNNER-2004
+
+Hermann Brunner. *Collocation Methods for Volterra Integral and Related Functional
+Differential Equations*. Cambridge University Press, 2004. DOI:
+[10.1017/CBO9780511543234](https://doi.org/10.1017/CBO9780511543234).
+
+## REF-BUONOCORE-NOBILE-RICCIARDI-1987
+
+A. Buonocore, A. G. Nobile, and L. M. Ricciardi. "A new integral equation for the
+evaluation of first-passage-time probability densities." *Advances in Applied
+Probability* 19(4), 784-800, 1987. DOI:
+[10.2307/1427102](https://doi.org/10.2307/1427102).
+
+## REF-CHEN-TANG-2010
+
+Yanping Chen and Tao Tang. "Convergence analysis of the Jacobi spectral-collocation
+methods for Volterra integral equations with a weakly singular kernel." *Mathematics of
+Computation* 79(269), 147-167, 2010. DOI:
+[10.1090/S0025-5718-09-02269-8](https://doi.org/10.1090/S0025-5718-09-02269-8).
+
+## REF-FERRARI-SPOHN-2005
+
+Patrik L. Ferrari and Herbert Spohn. "A determinantal formula for the GOE Tracy-Widom
+distribution." *Journal of Physics A: Mathematical and General* 38(33), L557-L561, 2005.
+DOI: [10.1088/0305-4470/38/33/L02](https://doi.org/10.1088/0305-4470/38/33/L02).
+
+## REF-JOHNSTONE-2001
+
+Iain M. Johnstone. "On the distribution of the largest eigenvalue in principal
+components analysis." *The Annals of Statistics* 29(2), 295-327, 2001. DOI:
+[10.1214/aos/1009210544](https://doi.org/10.1214/aos/1009210544).
+
+## REF-KAC-SIEGERT-1947
+
+M. Kac and A. J. F. Siegert. "An Explicit Representation of a Stationary Gaussian
+Process." *The Annals of Mathematical Statistics* 18(3), 438-442, 1947. DOI:
+[10.1214/aoms/1177730391](https://doi.org/10.1214/aoms/1177730391).
+
+## REF-KRESS-2014
+
+Rainer Kress. *Linear Integral Equations*. 3rd edition. Applied Mathematical Sciences,
+Springer, 2014. DOI:
+[10.1007/978-1-4614-9593-2](https://doi.org/10.1007/978-1-4614-9593-2).
+
+## REF-MA-2012
+
+Zongming Ma. "Accuracy of the Tracy-Widom limits for the extreme eigenvalues in white
+Wishart matrices." *Bernoulli* 18(1), 322-359, 2012. DOI:
+[10.3150/10-BEJ334](https://doi.org/10.3150/10-BEJ334).
+
+## REF-NYSTROM-1930
+
+E. J. Nyström. "Über die praktische Auflösung von Integralgleichungen mit Anwendungen
+auf Randwertaufgaben." *Acta Mathematica* 54, 185-204, 1930. DOI:
+[10.1007/BF02547521](https://doi.org/10.1007/BF02547521).
+
+## REF-TRACY-WIDOM-1994
+
+Craig A. Tracy and Harold Widom. "Level-spacing distributions and the Airy kernel."
+*Communications in Mathematical Physics* 159(1), 151-174, 1994. DOI:
+[10.1007/BF02100489](https://doi.org/10.1007/BF02100489).

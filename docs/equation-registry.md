@@ -45944,10 +45944,10 @@ A sum of trains is block diagonal. A product has the cores `sum_(i,j) A[i] x B[j
 
 ### EQ-TEN-ENC-004 — The range of a function from its coefficients
 
-`f = C[0] + sum_k g_k(x_k) + h(x) + error`: the constant, the terms with one variable and those with two and more. The range of every `g_k` follows from its values at `8 n` extreme points and the factor `1 / cos(pi / 16)`. The largest value of `h` is bounded as in EQ-TEN-ENC-001 with three Gram matrices per bond, for coefficients that depend on none, on one and on more variables so far. The result is intersected with the enclosure of the last operation.
+`f = C[0] + sum_k g_k(x_k) + h(x) + error`: the constant, the terms with one variable and those with two and more. The range of every `g_k` follows from its values at `8 n` extreme points and the factor `1 / cos(pi / 16)`. The largest value of `h` is bounded as in EQ-TEN-ENC-001 with three Gram matrices per bond, for coefficients that depend on none, on one and on more variables so far. The result is intersected with the enclosure of the last operation. A function that is linear in each of at most four variables, and does not depend on others, takes its extremes at corners of the box; its range is computed there.
 
 - Domain: any model.
-- Meaning: exact up to the last factor for sums of functions of one variable. What remains too large is the part of the interactions.
+- Meaning: exact up to the last factor for sums of functions of one variable, and exact for `x - x y`. What remains too large is the part of the interactions.
 - Code: `numerics.tensor.TrainModel.bound`.
 - Source: [REF-EHLICH-ZELLER-1964] for the factor; derivation in `docs/research/tensor-mathematics/derivations.md`, section 25.
 
@@ -47180,3 +47180,140 @@ models with few states in place of large linear systems, in `dynamics.reduction`
 - Meaning: the response to constant inputs is exact, and the bound of EQ-REDUCE-BT-001 holds.
 - Code: `dynamics.reduction.balanced_truncation` with `steady=True`.
 - Source: [REF-LIU-ANDERSON-1989].
+
+## Integral equations and laws from determinants
+
+Equations of Fredholm and Volterra in `numerics.integral_equations`, and laws of random matrices and random paths that
+follow from them. `K` is a kernel on the square `[a, b]^2`, `L = b - a`, and `u` is the unknown function.
+
+### EQ-INTEQ-CHEB-001 — Chebyshev series with intervals
+
+`2 T_i T_j = T_(i+j) + T_|i-j|`, `integral T_k = T_(k+1)/(2 (k+1)) - T_(k-1)/(2 (k-1))` for `k >= 2`, `integral_(-1)^1 T_i T_j = 1/(1 - (i+j)^2) + 1/(1 - (i-j)^2)` for `i + j` even and zero otherwise.
+
+- Domain: the variable lies between minus one and one; other intervals are mapped to it.
+- Meaning: with intervals for the coefficients every result contains the exact one.
+- Code: `numerics.integral_equations._series`.
+- Source: [REF-NIST-DLMF-ORTHOGONAL], [REF-MOORE-KEARFOTT-CLOUD-2009].
+
+### EQ-INTEQ-DEG-001 — A kernel as a short sum of products
+
+`K(x, t) = sum_k a_k(x) b_k(t) + E(x, t)` with `|E| <= e` everywhere. Without `E` the equation `u = f + c integral K u` has the solution `u = f + c sum_k w_k a_k`, where `(1 - c M) w = g`, `M_km = integral b_k a_m`, `g_k = integral b_k f`.
+
+- Domain: smooth kernels written with operators and elementary functions; the number `e` is proved [EQ-TEN-ENC-001].
+- Code: `numerics.integral_equations.SmoothKernel`.
+- Source: [REF-ATKINSON-1997], [REF-KRESS-2014]; section 23 of `docs/research/groups-and-operators/derivations.md`.
+
+### EQ-INTEQ-DEG-002 — Proved error of the solution
+
+`|u - v| <= R/(1 - R |c| L e) (r + |c| L e |v|)` in the maximum norm, with the solution `v` for the sum of products, `R = 1 + |c| L sum_km |a_k| |N_km| |b_m|`, `N = (1 - c M)^(-1)`, and the bound `r` for the expansion of `f`.
+
+- Domain: `R |c| L e < 1`. Otherwise no number is returned.
+- Meaning: the inequality also proves that the equation has exactly one solution.
+- Code: `numerics.integral_equations.SmoothKernel.solve`, `.EnclosedSolution`.
+- Source: [REF-KRESS-2014]; section 23 of `docs/research/groups-and-operators/derivations.md`.
+
+### EQ-INTEQ-DET-001 — Determinant of Fredholm with a proved error
+
+`det(1 - c K) = det(1 - c M) det(1 - T)`, `T = c (1 - c A)^(-1) E`, `A = sum_k a_k b_k`. With `q = |c| L e (1 + |c| L sum |a_k| |N_km| |b_m|) < 1` the second factor obeys `|log det(1 - T)| <= q + q^2/(2 (1 - q))`.
+
+- Domain: smooth kernels; `q < 1/2` in the code.
+- Meaning: the determinant vanishes exactly if `1/c` is an eigenvalue.
+- Code: `numerics.integral_equations.SmoothKernel.determinant`.
+- Source: [REF-BORNEMANN-2010]; section 24 of `docs/research/groups-and-operators/derivations.md`.
+
+### EQ-INTEQ-EIG-001 — Eigenvalues of a symmetric kernel with a proved error
+
+The matrix of `sum_k a_k b_k` in orthonormal polynomials of Legendre has eigenvalues `s_j`. The eigenvalues of `K` differ from them by at most `L e`. For computed `V` and `s` the matrix `S` adds `|S V - V diag(s)|_F + |V' V - 1|_F (|S|_F + max |s|)`.
+
+- Domain: symmetric kernels.
+- Code: `numerics.integral_equations.SmoothKernel.eigenvalues`.
+- Source: [REF-ATKINSON-1997]; section 24 of `docs/research/groups-and-operators/derivations.md`.
+
+### EQ-INTEQ-VOLT-001 — Equation of Volterra with a proved error
+
+For a polynomial `p` let `d = f + c integral_a^x K p - p`. Then `|u - p| <= max |d| v(x)` with `v(x) = 1 + |c| integral_a^x |K(x, t)| v(t) dt`.
+
+- Domain: kernels that are smooth for `t <= x`; what they do for `t > x` does not matter.
+- Meaning: `v` is bounded on short pieces by a triangular system, with bounds of `|K|` from intervals. The usual bound `exp(|c| L max |K|)` is often far larger.
+- Code: `numerics.integral_equations.MemoryKernel.solve`.
+- Source: [REF-BRUNNER-2004]; section 25 of `docs/research/groups-and-operators/derivations.md`.
+
+### EQ-INTEQ-NYS-001 — Kernels known at points
+
+With Gauss nodes `t_j` and weights `w_j`: `u_i = f_i + c sum_j w_j K(t_i, t_j) u_j`, `u(x) = f(x) + c sum_j w_j K(x, t_j) u_j`, `det(1 - c K) = det(1 - c w_i^(1/2) K(t_i, t_j) w_j^(1/2))`. For a kernel with a kink at `x = t` the matrix of the integrals with orthonormal polynomials takes the place of the values, each integral is split at the kink, and `det` is corrected with `exp(-c (tr K - tr A) - c^2 (tr K^2 - tr A^2)/2)`.
+
+- Domain: continuous kernels; errors are estimated from two resolutions.
+- Meaning: for smooth kernels the error falls faster than any power of the number of nodes.
+- Code: `numerics.integral_equations.SampledKernel`.
+- Source: [REF-NYSTROM-1930], [REF-ATKINSON-1997], [REF-BORNEMANN-2010].
+
+### EQ-INTEQ-VOLT-002 — Equation of Volterra with a power of the distance
+
+`u(x) = f(x) + c integral_a^x (x - t)^p K(x, t) u(t) dt`, `x = a + L z^q`. With `t = a + L (z r)^q` the integral is `L^(1+p) z^(q (1+p)) integral_0^1 (1 - r)^p ((1 - r^q)/(1 - r))^p q r^(q-1) K u dr`. The unknown is a polynomial in `z`; the equation holds at zeros of a Chebyshev polynomial.
+
+- Domain: `p > -1`. The error is estimated from two resolutions.
+- Meaning: near `x = a` solutions contain powers of `(x - a)^(1+p)`. If `q (1 + p)` is an integer these are smooth in `z`.
+- Code: `numerics.integral_equations.solve_volterra`.
+- Source: [REF-BRUNNER-2004], [REF-CHEN-TANG-2010]; section 25 of `docs/research/groups-and-operators/derivations.md`.
+
+### EQ-SPECIAL-AIRY-001 — The Airy function on the real line
+
+`y'' = x y`. For `x >= 0`: `Ai(x) = exp(s^3/3 - x s)/pi integral_0^inf exp(-s t^2) cos(t^3/3 + (x - s^2) t) dt` for any `s > 0`, with `s = max(1, x^(1/2))`. For `x < 0` power series around points on the way from zero.
+
+- Domain: real numbers above `-1000`.
+- Meaning: the trapezoidal rule converges like `exp(-c/h)` for the integral.
+- Code: `numerics.special.airy`.
+- Source: [REF-NIST-DLMF].
+
+### EQ-MVA-TW-001 — The largest eigenvalue of a large random matrix
+
+`F_1(x) = det(1 - B)`, `F_2(x) = det(1 - B^2)`, `F_4(x/2^(1/2)) = (det(1 - B) + det(1 + B))/2`, `(B g)(u) = integral_0^inf Ai(u + v + x) g(v) dv`. With `b(u) = Ai(u + x)`: `(log F_1)' = (Ai(x) + <b, (1 - B)^(-1) b>)/2`, `(log F_2)' = <b, (1 - B^2)^(-1) b>`.
+
+- Domain: real, complex and quaternion matrices for the index one, two and four. The scale of the last is that of [REF-BORNEMANN-2010].
+- Code: `stats.multivariate.TracyWidom`.
+- Source: [REF-TRACY-WIDOM-1994], [REF-FERRARI-SPOHN-2005], [REF-BORNEMANN-2010]; section 26 of `docs/research/groups-and-operators/derivations.md`.
+
+### EQ-MVA-TW-002 — Is the first principal component more than noise?
+
+`(n l/s^2 - m)/d` follows `F_1` for large `n` and `p`, with the largest eigenvalue `l` of the sample covariance, `m = ((n - 1/2)^(1/2) + (p - 1/2)^(1/2))^2` and `d = ((n - 1/2)^(1/2) + (p - 1/2)^(1/2)) ((n - 1/2)^(-1/2) + (p - 1/2)^(-1/2))^(1/3)`.
+
+- Domain: independent normal noise with the known variance `s^2`; `n` is one less than the number of observations when the mean was removed.
+- Meaning: a limit law. The level for small samples is slightly off; the guide has measured numbers.
+- Code: `stats.multivariate.largest_eigenvalue_test`.
+- Source: [REF-JOHNSTONE-2001], [REF-MA-2012].
+
+### EQ-PROC-ENERGY-001 — Energy of a Gaussian process
+
+`Q = integral_a^b X(t)^2 dt = sum_k m_k Z_k^2` with the eigenvalues `m_k` of the covariance function, so `E exp(-s Q) = det(1 + 2 s K)^(-1/2)`. Weights beyond the first `n` are replaced by a few with multiplicities that keep `sum m_k = integral K(t, t) dt` and `sum m_k^2 = integral integral K(s, t)^2`, under a power law for the rest.
+
+- Domain: mean zero, continuous covariance.
+- Meaning: the law of Cramer and von Mises and that of Anderson and Darling are special cases.
+- Code: `stats.processes.SquaredPathLaw`.
+- Source: [REF-KAC-SIEGERT-1947], [REF-ANDERSON-DARLING-1952]; section 27 of `docs/research/groups-and-operators/derivations.md`.
+
+### EQ-PROC-ENERGY-002 — Probabilities with a small relative error in both tails
+
+`P(Q > x) = -1/(2 pi i) integral exp(s x) E exp(-s Q)/s ds` along a parabola through the real point where `s x + log E exp(-s Q)` is smallest, left of the pole at zero; right of it the integral is `P(Q <= x)`.
+
+- Domain: `x > 0`. The trapezoidal rule is halved until two values agree.
+- Meaning: nothing is subtracted, so a probability of `1e-300` keeps its digits.
+- Code: `stats.processes.SquaredPathLaw.cdf`, `.sf`.
+- Source: [REF-IMHOF-1961] inverts the same transform along the imaginary axis; section 27 of `docs/research/groups-and-operators/derivations.md`.
+
+### EQ-PROC-PASSAGE-001 — First passage through a limit that moves
+
+`g(t) = -2 P(S(t), t | x_0, 0) + 2 integral_0^t g(s) P(S(t), t | S(s), s) ds` for a start below the limit `S`, with `P(S(t), t | y, s) = d/dt F(S(t), t | y, s) + k(t) f(S(t), t | y, s)` for the distribution function `F` and the density `f` of the process, and `k = (drift at S - S')/2`.
+
+- Domain: Brownian motion with drift and processes of Ornstein and Uhlenbeck; smooth limits.
+- Meaning: with this `k` the kernel vanishes like `(t - s)^(1/2)`. The unknown of the code is `g` divided by an envelope that holds the factor `exp(-c/t)` for short times.
+- Code: `stats.processes.first_passage`.
+- Source: [REF-BUONOCORE-NOBILE-RICCIARDI-1987]; section 28 of `docs/research/groups-and-operators/derivations.md`.
+
+### EQ-INTEQ-VOLT-003 — Integral over the past for a polynomial
+
+`integral_a^x K(x, t) p(t) dt = L s sum_k a_k(x) integral_0^1 b_k(r) p(s r) dr + E` with `t = a + (x - a) r`, `K(x, a + (x - a) r) = sum_k a_k(x) b_k(r) + e(x, r)`, `s = (x - a)/L`. For `p = sum p_m s^m` and `s^m = 2^(1 - 2 m) (C(2 m, m)/2 + sum_(j >= 1) C(2 m, m - j) T_j(2 s - 1))` the integrals are polynomials in `s` with coefficients that are computed with fractions.
+
+- Domain: `0 <= r <= 1`.
+- Meaning: the triangle `t <= x` becomes a square. A memory like `exp(-9 (x - t))` stays below one there; on the square of `x` and `t` it reaches `5e11` for `L = 3`.
+- Code: `numerics.integral_equations.MemoryKernel`.
+- Source: derivation in section 25 of `docs/research/groups-and-operators/derivations.md`.

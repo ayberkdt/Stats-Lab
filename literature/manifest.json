@@ -1233,6 +1233,21 @@
       "title": "Zero-Variance Principle for Monte Carlo Algorithms",
       "year": 1999
     },
+    "REF-ATKINSON-1997": {
+      "authors": "Kendall E. Atkinson",
+      "bibliographic_check": {
+        "checked_at": "2026-12-24",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 11684,
+      "identifiers": {
+        "doi": "10.1017/CBO9780511626340"
+      },
+      "kind": "book",
+      "title": "The Numerical Solution of Integral Equations of the Second Kind",
+      "year": 1997
+    },
     "REF-ATKINSON-DONEV-TOBIAS-2007": {
       "authors": "A. C. Atkinson, A. N. Donev, and R. D. Tobias",
       "bibliographic_check": {
@@ -3054,6 +3069,21 @@
       "title": "A New Uncertainty Importance Measure",
       "year": 2007
     },
+    "REF-BORNEMANN-2010": {
+      "authors": "Folkmar Bornemann",
+      "bibliographic_check": {
+        "checked_at": "2026-12-24",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 11690,
+      "identifiers": {
+        "doi": "10.1090/S0025-5718-09-02280-7"
+      },
+      "kind": "article",
+      "title": "On the numerical evaluation of Fredholm determinants",
+      "year": 2010
+    },
     "REF-BORTKIEWICZ-1898": {
       "authors": "L. von Bortkewitsch (Ladislaus von Bortkiewicz)",
       "bibliographic_check": {
@@ -3690,6 +3720,21 @@
       "title": "A fast algorithm to compute the H-infinity norm of a transfer function matrix",
       "year": 1990
     },
+    "REF-BRUNNER-2004": {
+      "authors": "Hermann Brunner",
+      "bibliographic_check": {
+        "checked_at": "2026-12-24",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 11696,
+      "identifiers": {
+        "doi": "10.1017/CBO9780511543234"
+      },
+      "kind": "book",
+      "title": "Collocation Methods for Volterra Integral and Related Functional Differential Equations",
+      "year": 2004
+    },
     "REF-BRUNTON-PROCTOR-KUTZ-2016": {
       "authors": "Steven L. Brunton, Joshua L. Proctor, and J. Nathan Kutz",
       "bibliographic_check": {
@@ -3834,6 +3879,21 @@
       "open_access": "bronze",
       "title": "Linear Smoothers and Additive Models",
       "year": 1989
+    },
+    "REF-BUONOCORE-NOBILE-RICCIARDI-1987": {
+      "authors": "A. Buonocore, A. G. Nobile, and L. M. Ricciardi",
+      "bibliographic_check": {
+        "checked_at": "2026-12-24",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 11702,
+      "identifiers": {
+        "doi": "10.2307/1427102"
+      },
+      "kind": "article",
+      "title": "A new integral equation for the evaluation of first-passage-time probability densities",
+      "year": 1987
     },
     "REF-BURDICK-BORROR-MONTGOMERY-2005": {
       "authors": "R. K. Burdick, C. M. Borror and D. C. Montgomery",
@@ -4784,6 +4844,21 @@
       "kind": "article",
       "title": "Maximum likelihood estimation of the Fisher-Bingham distribution via efficient calculation of its normalizing constant",
       "year": 2021
+    },
+    "REF-CHEN-TANG-2010": {
+      "authors": "Yanping Chen and Tao Tang",
+      "bibliographic_check": {
+        "checked_at": "2026-12-24",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 11709,
+      "identifiers": {
+        "doi": "10.1090/S0025-5718-09-02269-8"
+      },
+      "kind": "article",
+      "title": "Convergence analysis of the Jacobi spectral-collocation methods for Volterra integral equations with a weakly singular kernel",
+      "year": 2010
     },
     "REF-CHEN-WANG-1997": {
       "authors": "Mufa Chen and Fengyu Wang",
@@ -8342,6 +8417,21 @@
       "open_access": null,
       "title": "A Markov decision process framework for early maneuver decisions in satellite collision avoidance",
       "year": 2025
+    },
+    "REF-FERRARI-SPOHN-2005": {
+      "authors": "Patrik L. Ferrari and Herbert Spohn",
+      "bibliographic_check": {
+        "checked_at": "2026-12-24",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 11716,
+      "identifiers": {
+        "doi": "10.1088/0305-4470/38/33/L02"
+      },
+      "kind": "article",
+      "title": "A determinantal formula for the GOE Tracy-Widom distribution",
+      "year": 2005
     },
     "REF-FERRO-2014": {
       "authors": "Christopher A. T. Ferro",
@@ -13551,6 +13641,21 @@
       "title": "Accelerating Stochastic Gradient Descent using Predictive Variance Reduction",
       "year": 2013
     },
+    "REF-JOHNSTONE-2001": {
+      "authors": "Iain M. Johnstone",
+      "bibliographic_check": {
+        "checked_at": "2026-12-24",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 11722,
+      "identifiers": {
+        "doi": "10.1214/aos/1009210544"
+      },
+      "kind": "article",
+      "title": "On the distribution of the largest eigenvalue in principal components analysis",
+      "year": 2001
+    },
     "REF-JOLLIFFE-2002": {
       "authors": "I. T. Jolliffe",
       "bibliographic_check": {
@@ -13769,6 +13874,21 @@
       "open_access": "green",
       "title": "Mathematical Models and Methods in Applied Sciences",
       "year": 2000
+    },
+    "REF-KAC-SIEGERT-1947": {
+      "authors": "M. Kac and A. J. F. Siegert",
+      "bibliographic_check": {
+        "checked_at": "2026-12-24",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 11728,
+      "identifiers": {
+        "doi": "10.1214/aoms/1177730391"
+      },
+      "kind": "article",
+      "title": "An Explicit Representation of a Stationary Gaussian Process",
+      "year": 1947
     },
     "REF-KAILATH-1967": {
       "authors": "Thomas Kailath",
@@ -15112,6 +15232,21 @@
       "open_access": "closed",
       "title": "The Markov Moment Problem and Extremal Problems",
       "year": 1977
+    },
+    "REF-KRESS-2014": {
+      "authors": "Rainer Kress",
+      "bibliographic_check": {
+        "checked_at": "2026-12-24",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 11734,
+      "identifiers": {
+        "doi": "10.1007/978-1-4614-9593-2"
+      },
+      "kind": "book",
+      "title": "Linear Integral Equations",
+      "year": 2014
     },
     "REF-KRESSNER-TOBLER-2011": {
       "authors": "Daniel Kressner and Christine Tobler",
@@ -17058,6 +17193,21 @@
       "open_access": "bronze",
       "title": "A New Learning Function for Kriging and Its Applications to Solve Reliability Problems in Engineering",
       "year": 2015
+    },
+    "REF-MA-2012": {
+      "authors": "Zongming Ma",
+      "bibliographic_check": {
+        "checked_at": "2026-12-24",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 11740,
+      "identifiers": {
+        "doi": "10.3150/10-BEJ334"
+      },
+      "kind": "article",
+      "title": "Accuracy of the Tracy-Widom limits for the extreme eigenvalues in white Wishart matrices",
+      "year": 2012
     },
     "REF-MACCRIMMON-RYAVEC-1964": {
       "authors": "Kenneth R. MacCrimmon and Charles A. Ryavec",
@@ -19843,6 +19993,21 @@
       "open_access": "closed",
       "title": "Bayesian Confidence Intervals for Smoothing Splines",
       "year": 1988
+    },
+    "REF-NYSTROM-1930": {
+      "authors": "E. J. Nyström",
+      "bibliographic_check": {
+        "checked_at": "2026-12-24",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 11746,
+      "identifiers": {
+        "doi": "10.1007/BF02547521"
+      },
+      "kind": "article",
+      "title": "Über die praktische Auflösung von Integralgleichungen mit Anwendungen auf Randwertaufgaben",
+      "year": 1930
     },
     "REF-OAKLEY-OHAGAN-2004": {
       "authors": "Jeremy E. Oakley and Anthony O'Hagan",
@@ -26079,6 +26244,21 @@
       "kind": "article",
       "title": "Variational Learning of Inducing Variables in Sparse Gaussian Processes",
       "year": 2009
+    },
+    "REF-TRACY-WIDOM-1994": {
+      "authors": "Craig A. Tracy and Harold Widom",
+      "bibliographic_check": {
+        "checked_at": "2026-12-24",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 11752,
+      "identifiers": {
+        "doi": "10.1007/BF02100489"
+      },
+      "kind": "article",
+      "title": "Level-spacing distributions and the Airy kernel",
+      "year": 1994
     },
     "REF-TREFETHEN-2000": {
       "authors": "Lloyd N. Trefethen",

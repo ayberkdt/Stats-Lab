@@ -16024,6 +16024,203 @@ DEFAULT_MUTANTS: tuple[Mutant, ...] = (
         meaning="the deviation of the full output is given",
     ),
     Mutant(
+        name="integral_equation_that_ignores_the_rest_of_the_kernel",
+        path="uncertis/numerics/integral_equations/kernels.py",
+        old="        total = Interval(rest) + spread * s.height(series)\n",
+        new="        total = Interval(rest) + 0.0 * spread * s.height(series)\n",
+        tests=("test_integral_equations.SmoothKernelTests",),
+        origin="negative control of ADR-0653",
+        meaning="the bound only knows the error of the right-hand side",
+    ),
+    Mutant(
+        name="fredholm_determinant_without_the_rest_of_the_kernel",
+        path="uncertis/numerics/integral_equations/kernels.py",
+        old="        moved = small * (1.0 + abs(c) * resolvent)\n",
+        new="        moved = 0.0 * small * (1.0 + abs(c) * resolvent)\n",
+        tests=(
+            "test_integral_equations.SmoothKernelTests.test_error_covers_a_coarse_expansion",
+        ),
+        origin="negative control of ADR-0653",
+        meaning="the interval is that of the short sum",
+    ),
+    Mutant(
+        name="kernel_eigenvalues_without_the_rest_of_the_kernel",
+        path="uncertis/numerics/integral_equations/kernels.py",
+        old=(
+            "        radius = _sqrt(blur) + _spectral_error(middle, values, vectors) + "
+            "room\n"
+        ),
+        new=(
+            "        radius = _sqrt(blur) + _spectral_error(middle, values, vectors) + "
+            "0.0 * room\n"
+        ),
+        tests=(
+            "test_integral_equations.SmoothKernelTests.test_error_covers_a_coarse_expansion",
+        ),
+        origin="negative control of ADR-0653",
+        meaning="the interval is that of the short sum",
+    ),
+    Mutant(
+        name="volterra_residual_taken_for_the_error",
+        path="uncertis/numerics/integral_equations/memory.py",
+        old="            self.interval, (total * self._growth(c)).hi, tuple(series)\n",
+        new="            self.interval, (total * 0.1).hi, tuple(series)\n",
+        tests=(
+            "test_integral_equations.MemoryKernelTests.test_bound_does_not_trust_the_solver",
+        ),
+        origin="negative control of ADR-0653",
+        meaning="the error does not grow with the memory",
+    ),
+    Mutant(
+        name="split_kernel_determinant_without_the_second_trace",
+        path="uncertis/numerics/integral_equations/sampled.py",
+        old=(
+            "        rest = -c * (self.traces[0] - first) - 0.5 * c * c * "
+            "(self.traces[1] - second)\n"
+        ),
+        new="        rest = -c * (self.traces[0] - first) * 1.01 + 0.0 * second\n",
+        tests=("test_integral_equations.SampledKernelTests.test_brownian_motion",),
+        origin="negative control of ADR-0653",
+        meaning="the correction for the rest is off by one percent",
+    ),
+    Mutant(
+        name="volterra_weight_without_the_grading",
+        path="uncertis/numerics/integral_equations/volterra.py",
+        old=(
+            "        w / (1.0 + p) * q * r ** (q - 1) * math.fsum(r**k for k in "
+            "range(q)) ** p\n"
+        ),
+        new=(
+            "        w / (1.0 + p) * q * r ** (q - 1) * math.fsum(r**k for k in "
+            "range(1)) ** p\n"
+        ),
+        tests=("test_integral_equations.VolterraTests.test_equation_of_abel",),
+        origin="negative control of ADR-0654",
+        meaning="the change of variables lacks a factor",
+    ),
+    Mutant(
+        name="gauss_rule_with_a_shifted_diagonal",
+        path="uncertis/numerics/quadrature/gauss.py",
+        old=(
+            "        -p * p / ((2.0 * k + p) * (2.0 * k + p + 2.0)) for k in range(1, "
+            "count)\n"
+        ),
+        new=(
+            "        p * p / ((2.0 * k + p) * (2.0 * k + p + 2.0)) for k in range(1, "
+            "count)\n"
+        ),
+        tests=("test_integral_equations.GaussRuleTests",),
+        origin="negative control of ADR-0653",
+        meaning="the sign of the recurrence is wrong",
+    ),
+    Mutant(
+        name="tracy_widom_density_without_the_trace",
+        path="uncertis/stats/multivariate/tracy_widom.py",
+        old="    return minus, _airy(x) + first, both, second\n",
+        new="    return minus, first, both, second\n",
+        tests=(
+            "test_largest_eigenvalue_laws.TracyWidomTests.test_density_is_the_slope",
+        ),
+        origin="negative control of ADR-0655",
+        meaning="the slope lacks the kernel at its lower end",
+    ),
+    Mutant(
+        name="tracy_widom_tail_as_a_difference",
+        path="uncertis/stats/multivariate/tracy_widom.py",
+        old=(
+            "            return math.exp(minus), -math.expm1(minus), 0.5 * first * "
+            "math.exp(minus)\n"
+        ),
+        new=(
+            "            return math.exp(minus), 1.0 - math.exp(minus), 0.5 * first * "
+            "math.exp(minus)\n"
+        ),
+        tests=("test_largest_eigenvalue_laws.TracyWidomTests.test_reference_values",),
+        origin="negative control of ADR-0655",
+        meaning="small probabilities lose their digits",
+    ),
+    Mutant(
+        name="largest_eigenvalue_test_with_the_other_tail",
+        path="uncertis/stats/multivariate/tracy_widom.py",
+        old="    return LargestEigenvalueTest(statistic, law.sf(statistic), limit)\n",
+        new="    return LargestEigenvalueTest(statistic, law.cdf(statistic), limit)\n",
+        tests=("test_largest_eigenvalue_laws.LargestEigenvalueTests",),
+        origin="negative control of ADR-0655",
+        meaning="large eigenvalues look like noise",
+    ),
+    Mutant(
+        name="energy_of_a_process_without_the_rest",
+        path="uncertis/stats/processes/quadratic_functionals.py",
+        old=(
+            "        self._terms += _rest(max(one, 0.0), max(two, 0.0), "
+            "len(self.weights))\n"
+        ),
+        new="        self._terms += _rest(0.0, max(two, 0.0), len(self.weights))\n",
+        tests=("test_path_laws.SquaredPathLawTests",),
+        origin="negative control of ADR-0655",
+        meaning="the sum of the weights is too small",
+    ),
+    Mutant(
+        name="first_passage_with_a_double_drift_term",
+        path="uncertis/stats/processes/first_passage.py",
+        old="            factor = 0.5 * (rate - (level - y) / lag)\n",
+        new="            factor = 0.5 * (2.0 * rate - (level - y) / lag)\n",
+        tests=("test_path_laws.FirstPassageTests",),
+        origin="negative control of ADR-0654",
+        meaning="the limit moves twice as fast in the kernel",
+    ),
+    Mutant(
+        name="first_passage_without_its_error",
+        path="uncertis/stats/processes/first_passage.py",
+        old=(
+            "    found = FirstPassage(end, solution.error * top, 0.0, solution, "
+            "envelope)\n"
+        ),
+        new=(
+            "    found = FirstPassage(end, 1e-3 * solution.error * top, 0.0, solution, "
+            "envelope)\n"
+        ),
+        tests=(
+            "test_path_laws.FirstPassageTests.test_coarse_solution_reports_its_error",
+        ),
+        origin="negative control of ADR-0654",
+        meaning="a coarse density looks exact",
+    ),
+    Mutant(
+        name="memory_without_the_rest_of_the_kernel",
+        path="uncertis/numerics/integral_equations/memory.py",
+        old="        total = total + abs(c) * self._length * self.error * size\n",
+        new="        total = total + 0.0 * abs(c) * self._length * self.error * size\n",
+        tests=(
+            "test_integral_equations.MemoryKernelTests.test_error_covers_the_part_outside_of_the_sum",
+        ),
+        origin="negative control of ADR-0653",
+        meaning="the bound is that of the short sum",
+    ),
+    Mutant(
+        name="memory_integral_without_the_halved_constant",
+        path="uncertis/numerics/integral_equations/memory.py",
+        old=(
+            "            found[j] += share * math.comb(2 * m, m - j) * (2 if j else "
+            "1)\n"
+        ),
+        new="            found[j] += share * math.comb(2 * m, m - j) * 2\n",
+        tests=(
+            "test_integral_equations.MemoryKernelTests.test_solution_is_inside_the_enclosure",
+        ),
+        origin="negative control of ADR-0653",
+        meaning="the powers have a wrong constant term",
+    ),
+    Mutant(
+        name="range_from_one_corner",
+        path="uncertis/numerics/tensor/enclosures.py",
+        old="        for signs in product((-1.0, 1.0), repeat=len(moving)):\n",
+        new="        for signs in product((1.0,), repeat=len(moving)):\n",
+        tests=("test_train_models.RangeTests",),
+        origin="negative control of ADR-0653",
+        meaning="only one corner of the box is used",
+    ),
+    Mutant(
         name="tensor_total_index_is_closed",
         path="uncertis/numerics/tensor/functions.py",
         old="        return 1.0 - (self.closed_index(others) if others else 0.0)\n",

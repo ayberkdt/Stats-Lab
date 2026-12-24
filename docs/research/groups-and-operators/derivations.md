@@ -605,7 +605,7 @@ most twice the sum of its singular values of Hankel (section 22 with no state le
 costs one triangular form, and the product of two small numbers is far below what is needed.
 
 **Which space.** The bound is a product of one residual for the inputs and one for the outputs. A space
-that reproduces the outputs well but not the states has large residuals: for the plate of the guide,
+that reproduces the outputs well but not the states has large residuals: for a plate with 256 temperatures
 the balanced space of eight states has an error of `7e-11` and a bound of `3e-4`. The space of both factors of
 the Gramians has a bound of the same size as its error. The reduction therefore takes two steps: first
 this space, with the bound above; then balanced truncation of the small system, with its own bound.
@@ -633,3 +633,149 @@ and the bound is the same (Liu and Anderson).
 
 The values `s_i` come from factors and not from `P Q`, so they are accurate down to about `1e-15 s_1`. What
 rounding adds to the bound is `64 n u s_1`.
+
+## 23. A kernel as a short sum of products (EQ-INTEQ-DEG-001, EQ-INTEQ-DEG-002)
+
+`K = A + E` with `A(x, t) = sum_k a_k(x) b_k(t)` and `|E| <= e` on the square; the expansion and `e` come from
+EQ-TEN-ENC-001. In the maximum norm the operators obey `|E g| <= L e |g|`.
+
+**The equation for the sum.** `v = f + c A v` has the form `v = f + c sum_k w_k a_k` with `w_k = integral b_k v`.
+Inserting gives `w = g + c M w` with `M_km = integral b_k a_m` and `g_k = integral b_k f`. If `N = (1 - c M)^(-1)` exists,
+
+`(1 - c A)^(-1) g = g + c integral sum_km a_k(x) N_km b_m(t) g(t) dt`,
+
+which is checked by insertion. Its norm is at most `R = 1 + |c| L sum_km |a_k| |N_km| |b_m|`.
+
+**The error.** Let `u` solve `u = F + c K u`, where the expansion `f` of `F` has the error `r`. Subtracting the
+equation of `v` gives `(1 - c A - c E)(u - v) = (F - f) + c E v`. Since
+`(1 - c A - c E)^(-1) = (1 - (1 - c A)^(-1) c E)^(-1) (1 - c A)^(-1)`, its norm is at most `R/(1 - R |c| L e)` if the
+divisor is positive, and the inverse exists by the series of Neumann. This is EQ-INTEQ-DEG-002.
+
+**Rounding.** `M`, `g` and all series have intervals as coefficients. `N` and `w` come from a verified linear
+solver, so they hold for every matrix in the intervals.
+
+## 24. Determinants and eigenvalues (EQ-INTEQ-DET-001, EQ-INTEQ-EIG-001)
+
+`1 - c K = (1 - c A)(1 - T)` with `T = c (1 - c A)^(-1) E`, and the determinant of a product is the product of the
+determinants. For the sum of products `det(1 - c A) = det(1 - c M)`.
+
+The kernel of `T` is `c E(x, t) + c^2 integral sum_km a_k(x) N_km b_m(s) E(s, t) ds`, so it is at most `q/L` with
+`q = |c| L e (1 + |c| L sum_km |a_k| |N_km| |b_m|)`. Therefore `|tr T| <= q`, the norm of Hilbert and Schmidt is at
+most `q`, and `|tr T^j| <= q^j` for `j >= 2`. For `q < 1`
+
+`|log det(1 - T)| = |sum_j tr T^j/j| <= q + sum_(j >= 2) q^j/j <= q + q^2/(2 (1 - q))`.
+
+The matrix `1 - c M` is known in intervals. For its midpoint `D` and any matrix `D + G` in the intervals
+`det(D + G) = det(D) det(1 + D^(-1) G)`, and `|det(1 + X) - 1| <= (1 + |X|)^n - 1`, because every eigenvalue of `X` is at
+most `|X|`. The norm is the sum of the absolute values of all entries. `det(D)` is computed with fractions.
+
+**Eigenvalues.** In polynomials of Legendre with the norm one, `A` is a finite matrix. If `K` is symmetric,
+`K = (A + A')/2 + (E + E')/2`, and the second part has a norm of at most `L e`. By the theorem of Weyl the
+eigenvalues of `K` and of the first part differ by at most this number. The computed eigenvectors `V` of the
+symmetric matrix `S` are not exactly orthogonal. With `t = |V' V - 1|_F` the polar factor `Q` of `V` obeys `|V - Q| <= t`,
+so `|S Q - Q diag(s)| <= |S V - V diag(s)|_F + t (|S|_F + max |s|)`, and the theorem of Weyl applies to `Q diag(s) Q'`.
+
+## 25. Equations with a memory (EQ-INTEQ-VOLT-001 to EQ-INTEQ-VOLT-003)
+
+**The bound.** Let `d = f + c integral_a^x K p - p` for a polynomial `p`. The error `z = u - p` obeys
+`z = d + c integral_a^x K z`, so `|z(x)| <= |d| + |c| integral_a^x |K(x, t)| |z(t)| dt`. The function `|d| v` with
+`v = 1 + |c| integral_a^x |K| v` satisfies this with equality, and the iteration of both inequalities shows
+`|z| <= |d| v`.
+
+`v` may fall again when `K` becomes small, so it is not replaced by its value at the end. On pieces
+`I_1, ..., I_m` of equal length `h` let `k_ij` bound `|K|` on `I_i x I_j` and `V_i` bound `v` on `I_1, ..., I_i`. Then
+
+`V_i <= max(V_(i-1), (1 + |c| h sum_(j<i) k_ij V_j)/(1 - |c| h k_ii))`.
+
+`k_ij` comes from the kernel with intervals for `x` and `t`. For `K = 40 (1 - x)^4` on `[0, 1]` this gives `378`;
+`exp(max K)` is `2e17`.
+
+**The residual.** `d` contains the integral of `K p` over the past. With `t = a + (x - a) r` the kernel becomes a
+function on a square, `K(x, a + (x - a) r) = sum_k a_k(x) b_k(r) + e`, and `s = (x - a)/L` turns the integral into
+`L s sum_k a_k(x) q_k(s)` with `q_k(s) = integral_0^1 b_k(r) p(s r) dr`. If `p = sum_m p_m s^m`, then
+`q_k = sum_m p_m s^m integral_0^1 b_k(r) r^m dr`. The coefficients `p_m` of a polynomial of the degree 40 are of the
+order `1e29` and cancel, so these sums are taken with fractions. The way back to Chebyshev polynomials uses
+`s = cos^2(y/2)` for `2 s - 1 = cos y` and
+
+`cos^(2 m)(y/2) = 2^(1 - 2 m) (C(2 m, m)/2 + sum_(j=1)^m C(2 m, m - j) cos(j y))`.
+
+A first version expanded the kernel on the square of `x` and `t`. For `2 exp(-9 (x - t))` on an interval of the
+length three it had to represent numbers up to `1e12` that are never used, and the bound of the error was
+useless. With the triangle it is `1.5e-10`.
+
+**A power of the distance.** With `x = a + L z^q` and `t = a + L (z r)^q`
+
+`(x - t)^p dt = L^(1+p) z^(q p) (1 - r^q)^p z^q q r^(q-1) dr`, and `(1 - r^q)^p = (1 - r)^p (1 + r + ... + r^(q-1))^p`.
+
+The last factor is smooth on `[0, 1]`, so a Gauss rule with the weight `(1 - r)^p` converges fast. The solution
+near `x = a` is a series in powers of `x - a` and of `(x - a)^(1+p)`. In `z` these are powers of `z^q` and
+`z^(q (1+p))`. For `p = -1/2` and `q = 2` both are whole numbers.
+
+**Derivatives of fractional order.** The derivative of Caputo of the order `0 < s < 1` is
+`integral_0^x (x - t)^(-s) u'(t) dt/Gamma(1 - s)`. Integrating the equation `D^s u = g(x, u)` with the order `s` gives
+`u(x) = u(0) + integral_0^x (x - t)^(s-1) g dt/Gamma(s)`: the initial condition is the ordinary value `u(0)`. The
+derivative of Riemann and Liouville is the derivative of the integral of the order `1 - s`. Its equation gives
+`u(x) = w x^(s-1)/Gamma(s) + integral_0^x (x - t)^(s-1) g dt/Gamma(s)`, where `w` is the limit of the integral of the
+order `1 - s` at zero. The solution is infinite at zero unless `w = 0`. Both equations are equations of
+Volterra with `p = s - 1`; only the right-hand side differs.
+
+## 26. The largest eigenvalue (EQ-MVA-TW-001)
+
+`F_2(x) = det(1 - K_x)` with the kernel of Airy `K_x(u, v) = integral_0^inf Ai(u + x + w) Ai(w + v + x) dw = (B^2)(u, v)`
+[REF-TRACY-WIDOM-1994], and `F_1 = det(1 - B)` [REF-FERRARI-SPOHN-2005]. These statements are taken from the
+literature.
+
+**Slope.** With `u -> u - x/2` the kernel `B` becomes the fixed kernel `Ai(u + v)` on `(x/2, inf)`. For a fixed kernel
+`G` on `(s, inf)` the derivative of `log det(1 - G)` with respect to `s` is `R(s, s)` with `R = (1 - G)^(-1) G`: moving
+the lower end by `ds` removes the part `G(s, s) ds` of the trace, and in general the resolvent takes the place of
+`G`. With `ds = dx/2` and `R = G + G (1 - G)^(-1) G`
+
+`(log det(1 - B))' = (Ai(x) + <b, (1 - B)^(-1) b>)/2`, `(log det(1 + B))' = (-Ai(x) + <b, (1 + B)^(-1) b>)/2`,
+
+`b(u) = Ai(u + x)`. The sum of both is `<b, (1 - B^2)^(-1) b>`.
+
+**Digits in the tail.** For large `x` both `1 - F_1` and the entries of `B` are tiny. Elimination of `1 - B` step by
+step only needs `B`: with the pivot `1 - b_kk` the entries become `b_ij + b_ik b_kj/(1 - b_kk)`, and
+`log det(1 - B) = sum log(1 - b_kk)`. Nothing is subtracted from one, so `1 - F_1 = -expm1(log det(1 - B))` keeps its
+relative accuracy. `1 - B` and `1 - B^2` are positive definite, so no exchange of rows is needed.
+
+## 27. The energy of a process (EQ-PROC-ENERGY-001, EQ-PROC-ENERGY-002)
+
+`X = sum_k m_k^(1/2) Z_k g_k` with the eigenvalues `m_k` and eigenfunctions `g_k` of the covariance, so
+`Q = sum_k m_k Z_k^2` and `E exp(-s Q) = prod_k (1 + 2 s m_k)^(-1/2)`.
+
+**Contour.** For `Re s < 0` inside the region of convergence `P(Q > x) = E 1(Q > x)` and
+`1(y > x) = -1/(2 pi i) integral exp(s (x - y))/s ds` along a line left of zero, for `y != x`. Taking the mean gives
+EQ-PROC-ENERGY-002; right of zero the same integral is `P(Q <= x)`. The function `s x + log E exp(-s Q)` is convex on the
+real line and has one minimum. A path through this point in the imaginary direction has the largest modulus
+there. The path may be bent to the left, because all singularities lie on the real line at or below
+`-1/(2 m_1)`, and the parabola goes around them. The integrand then falls like a normal density, and the
+trapezoidal rule converges like `exp(-c/h)`.
+
+**The rest.** For `m_k = A k^(-v)`, `k > n`, a sum `sum g(m_k)` is close to `integral_n^inf g(A k^(-v)) dk`. With
+`y = (n/k)^(v-1)` this is `S integral_0^1 g(m(y))/m(y) dy`, where `S = A n^(1-v)/(v - 1)` is the sum of the weights and
+`m(y) = S (v - 1)/n y^(v/(v-1))`. The sum of the squares is `S^2 (v - 1)^2/(n (2 v - 1))`, which fixes `v`. A Gauss rule
+with 12 nodes gives 12 weights with multiplicities. This model is an assumption about the spectrum. The
+sum and the sum of the squares are right in any case.
+
+## 28. First passage through a moving limit (EQ-PROC-PASSAGE-001)
+
+Let `x_0 < S(0)` and let `g` be the density of the first passage. A path that is above `S(t)` at the time `t` has
+crossed before: `1 - F(S(t), t | x_0, 0) = integral_0^t g(s) (1 - F(S(t), t | S(s), s)) ds`. For `s -> t` the function `F`
+tends to `1/2`. Differentiating with respect to `t` gives
+
+`g(t) = -2 d/dt F(S(t), t | x_0, 0) + 2 integral_0^t g(s) d/dt F(S(t), t | S(s), s) ds`.
+
+Also `f(S(t), t | x_0, 0) = integral_0^t g(s) f(S(t), t | S(s), s) ds`. Any multiple `2 k(t)` of this equation may be added.
+
+**Choice of `k`.** With the equation of Kolmogorov `d/dt F(S(t), t | y, s) = (S' - m) f + v^2/2 f'` for the drift `m` at
+`S(t)` and the volatility `v`. For `y = S(s)` and `s -> t` the density has the variance `v^2 (t - s)` and
+`f' = -(S' - m)/v^2 f` up to smaller terms. So `d/dt F = (S' - m)/2 f + ...`, and `k = (m - S')/2` removes the part
+that grows like `(t - s)^(-1/2)`. What is left is of the order `(t - s)^(1/2)`, and the equation has one solution.
+
+**Short times.** `g` contains the factor `exp(-c/t)`, whose derivatives are large near zero. The code writes
+`g = h exp(-z^2/2)/((2 pi)^(1/2) d t)` with the distance `z` between mean and limit in units of the deviation `d`, and
+solves for `h`. All exponents are combined before the exponential function is taken, so a density of
+`1e-200` keeps its digits.
+
+For a start above the limit all signs change.

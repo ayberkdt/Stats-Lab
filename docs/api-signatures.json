@@ -4927,6 +4927,14 @@
    "tensor": {"kind": "function", "signature": "(chart, point, indices, components)", "stability": "experimental"},
    "vector_field": {"kind": "function", "signature": "(chart, function)", "stability": "experimental"}
   },
+  "uncertis.numerics.integral_equations": {
+   "EnclosedSolution": {"kind": "class", "signature": "(interval, error, _series)", "stability": "experimental"},
+   "MemoryKernel": {"kind": "class", "signature": "(kernel, interval, *, tolerance=1e-14, max_degree=60)", "stability": "experimental"},
+   "SampledKernel": {"kind": "class", "signature": "(kernel, interval, *, nodes=48, split=False)", "stability": "experimental"},
+   "SampledSolution": {"kind": "class", "signature": "(interval, error, _value)", "stability": "experimental"},
+   "SmoothKernel": {"kind": "class", "signature": "(kernel, interval, *, tolerance=1e-14, max_degree=60)", "stability": "experimental"},
+   "solve_volterra": {"kind": "function", "signature": "(kernel, right, interval, *, factor=1.0, power=0.0, grading=1, nodes=32)", "stability": "experimental"}
+  },
   "uncertis.numerics.lie": {
    "Classification": {"kind": "class", "signature": "(dimension, type, radical, nilradical, radical_kind, signature, invariant_metric)", "stability": "experimental"},
    "CurvePoint": {"kind": "class", "signature": "(element, velocity, acceleration)", "stability": "experimental"},
@@ -6446,6 +6454,7 @@
    "InverseWishart": {"kind": "class", "signature": "(scale, dof)", "stability": "provisional"},
    "LKJCholesky": {"kind": "class", "signature": "(dimension, eta=1.0)", "stability": "provisional"},
    "LKJCorrelation": {"kind": "class", "signature": "(dimension, eta=1.0)", "stability": "provisional"},
+   "LargestEigenvalueTest": {"kind": "class", "signature": "(statistic, p_value, threshold)", "stability": "provisional"},
    "Matrix": {"kind": "constant", "stability": "provisional", "type": "GenericAlias"},
    "MaximumBallProbability": {"kind": "class", "signature": "(scale, probability, evaluations)", "stability": "provisional"},
    "Multinomial": {"kind": "class", "signature": "(n, probabilities)", "stability": "provisional"},
@@ -6453,6 +6462,7 @@
    "MultivariateStudentT": {"kind": "class", "signature": "(location, scale_matrix, dof)", "stability": "provisional"},
    "NormalInverseWishart": {"kind": "class", "signature": "(location, kappa, scale, dof)", "stability": "provisional"},
    "NormalInverseWishartPosterior": {"kind": "class", "signature": "(prior, posterior, sample_size, sample_mean, scatter, log_marginal_likelihood)", "stability": "provisional"},
+   "TracyWidom": {"kind": "class", "signature": "(beta=1)", "stability": "provisional"},
    "TransformedDensity": {"kind": "class", "signature": "(base_log_pdf, inverse_map, jacobian_of_inverse=None, relative_step=1e-06)", "stability": "provisional"},
    "Vector": {"kind": "constant", "stability": "provisional", "type": "GenericAlias"},
    "Wishart": {"kind": "class", "signature": "(scale, dof)", "stability": "provisional"},
@@ -6462,6 +6472,7 @@
    "gaussian_ball_probability": {"kind": "function", "signature": "(mean, covariance, radius, *, tolerance=1e-10, max_terms=4000)", "stability": "provisional"},
    "gaussian_disc_probability": {"kind": "function", "signature": "(mean, covariance, radius, *, tolerance=1e-11)", "stability": "provisional"},
    "isotropic_gaussian_ball_probability": {"kind": "function", "signature": "(offset, sigma, radius, *, dimension=2)", "stability": "provisional"},
+   "largest_eigenvalue_test": {"kind": "function", "signature": "(eigenvalue, samples, variables, *, noise_variance)", "stability": "provisional"},
    "lkj_log_normalizer": {"kind": "function", "signature": "(dimension, eta)", "stability": "provisional"},
    "maximum_disc_probability": {"kind": "function", "signature": "(mean, covariance, radius, *, tolerance=1e-09)", "stability": "provisional"},
    "multivariate_log_gamma": {"kind": "function", "signature": "(a, dimension)", "stability": "provisional"},
@@ -6525,6 +6536,7 @@
    "DIFFUSION_MODELS": {"kind": "constant", "stability": "provisional", "type": "tuple"},
    "DiffusionSample": {"kind": "class", "signature": "(points, method, steps, end_time, score_evaluations)", "stability": "provisional"},
    "ExponentialKLMode": {"kind": "class", "signature": "(eigenvalue, frequency, parity, half_width)", "stability": "provisional"},
+   "FirstPassage": {"kind": "class", "signature": "(horizon, error, probability, _solution, _envelope)", "stability": "provisional"},
    "ForwardSDE": {"kind": "class", "signature": "(*args, **kwargs)", "stability": "provisional"},
    "GaussianScore": {"kind": "class", "signature": "(sde, mean, variance)", "stability": "provisional"},
    "GeometricBrownianMotion": {"kind": "class", "signature": "(drift, volatility)", "stability": "provisional"},
@@ -6550,6 +6562,7 @@
    "SemiMarkovProcess": {"kind": "class", "signature": "(states, transitions)", "stability": "provisional"},
    "SemiMarkovTransient": {"kind": "class", "signature": "(states, time, probabilities, error_estimate, steps)", "stability": "provisional"},
    "SemiMarkovTransitionMatrix": {"kind": "class", "signature": "(states, time, matrix, error_estimate, steps)", "stability": "provisional"},
+   "SquaredPathLaw": {"kind": "class", "signature": "(eigenvalues, *, trace=None, square_trace=None)", "stability": "provisional"},
    "TrainedScore": {"kind": "class", "signature": "(network, parameters, optimization, weighting, training_points)", "stability": "provisional"},
    "TransientSolution": {"kind": "class", "signature": "(states, time, probabilities, error_bound, truncation_error_bound, rounding_error_bound, uniformization_rate, method, terms)", "stability": "provisional"},
    "VarianceExplodingSDE": {"kind": "class", "signature": "(sigma_min=0.01, sigma_max=50.0)", "stability": "provisional"},
@@ -6561,6 +6574,7 @@
    "empirical_order": {"kind": "function", "signature": "(step_sizes, errors)", "stability": "provisional"},
    "euler_maruyama": {"kind": "function", "signature": "(sde, initial, horizon, steps, *, seed=None, increments=None)", "stability": "provisional"},
    "exponential_kernel_kl_modes": {"kind": "function", "signature": "(variance, correlation_length, half_width, count)", "stability": "provisional"},
+   "first_passage": {"kind": "function", "signature": "(process, boundary, initial, horizon, *, nodes=60)", "stability": "provisional"},
    "fit_neural_sde": {"kind": "function", "signature": "(model, paths, *, step=None, iterations=600, batch_size=128, learning_rate=0.02, tail_fraction=0.25, standardize=True, seed=0)", "stability": "provisional"},
    "gauss_legendre": {"kind": "function", "signature": "(order, lower=-1.0, upper=1.0)", "stability": "provisional"},
    "interval_rule": {"kind": "function", "signature": "(lower, upper, nodes, *, rule='gauss_legendre')", "stability": "provisional"},
@@ -7729,6 +7743,6 @@
    "source_inverse_problem": {"kind": "function", "signature": "(likelihood, graph, data, *, prior_mean, prior_sd, mean_model_id=None, data_transformation_id=None)", "stability": "provisional"}
   }
  },
- "public_names": 7612,
+ "public_names": 7624,
  "schema": 1
 }

@@ -55,6 +55,7 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass, replace
 from fractions import Fraction
 from functools import lru_cache
+from itertools import product
 from typing import Any, Final
 
 from uncertis._scimeta import equation as _equation
@@ -535,17 +536,50 @@ class TrainModel(_TapeOperand):
             [EQ-TEN-ENC-004].
 
         References:
-            [EQ-TEN-ENC-004]. The enclosure from the coefficients and the one from the
-            last operation are intersected.
+            [EQ-TEN-ENC-004]. The enclosures from the coefficients, from the last
+            operation and, for functions like ``x - x y``, from the corners of the box
+            are intersected.
 
         """
         if self._outline is None:
             self._outline = outline(self._plan, self._form)
             slack = self.error.total
             found = self._outline.bound() + _make(-slack, slack)
+            corners = self._at_corners()
+            if corners is not None:
+                found = found.intersection(corners) or found
             both = found.intersection(self._known)
             self._known = found if both is None else both
         return self._known
+
+    @_equation("EQ-TEN-ENC-004")
+    def _at_corners(self) -> Interval | None:
+        """Return the range of a function that is linear in each of a few variables.
+
+        Such a function takes its extremes at corners of the box. Without this
+        ``x - t`` with ``t = x y`` would seem to change its sign.
+
+        References:
+            [EQ-TEN-ENC-004].
+
+        """
+        shape = self._form.shape
+        moving = [k for k, n in enumerate(shape) if n == 2]
+        if max(shape) > 2 or not 1 <= len(moving) <= 4:
+            return None
+        one = _make(1.0, 1.0)
+        low, high = math.inf, -math.inf
+        for signs in product((-1.0, 1.0), repeat=len(moving)):
+            ends = dict(zip(moving, signs, strict=True))
+            vectors = [
+                [one, _make(ends[k], ends[k])] if k in ends else [one]
+                for k in range(len(shape))
+            ]
+            value, slip = self._contracted(vectors)
+            slack = (slip + self.error.total) * (1.0 + 1e-12)
+            corner = _make(value, value) + _make(-slack, slack)
+            low, high = min(low, corner.lo), max(high, corner.hi)
+        return _make(low, high)
 
     @_equation("EQ-TEN-ENC-001")
     def enclosure(self, point: Sequence[float]) -> Interval:

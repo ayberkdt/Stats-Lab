@@ -40,6 +40,18 @@
     },
     "audit": "skipped"
   },
+  "limit-that-tightens": {
+    "guide": "integral-equations",
+    "alt": "Density of the time at which a drifting sensor leaves its limits: for a limit that tightens its peak is about twice as high as for a fixed one, and simulated sensors lie near both curves",
+    "facts": {
+      "paths": "20,000",
+      "tighter": "32",
+      "tighter_end": "52",
+      "fixed": "14",
+      "fixed_end": "29"
+    },
+    "audit": "skipped"
+  },
   "one-sided-brackets": {
     "guide": "nonlinear-control-structure",
     "alt": "States after one second for 500 random inputs of two systems: with a square all of them are above the start, with a cube they lie on both sides",

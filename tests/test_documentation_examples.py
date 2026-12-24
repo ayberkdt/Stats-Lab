@@ -84,6 +84,7 @@ PACKAGE_GUIDES: dict[str, str] = {
     "numerics.lie": "foundations/lie-groups.md",
     "numerics.spectral": "foundations/matrix-functions.md",
     "numerics.matrix_equations": "foundations/large-linear-systems.md",
+    "numerics.integral_equations": "foundations/integral-equations.md",
     "numerics.linalg": "prerequisites/linear-algebra.md",
     "numerics.optimize": "prerequisites/optimization.md",
     "numerics.optimize.polynomial": "foundations/certified-optimization.md",

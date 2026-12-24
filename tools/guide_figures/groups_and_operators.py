@@ -13,6 +13,8 @@
   data, for a system whose eigenvalues are known.
 - ``large-linear-systems``: errors of small models of a plate against their number of
   states, for balanced states and for sine waves.
+- ``integral-equations``: when a drifting sensor first leaves its limits, for a fixed
+  limit and for one that tightens, with simulated sensors.
 
 References:
     [REF-UNCERTIS-REPORTING], [REF-MATPLOTLIB].
@@ -23,7 +25,7 @@ from __future__ import annotations
 
 import math
 import random
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from typing import Any
 
 from matplotlib import ticker
@@ -31,6 +33,7 @@ from matplotlib import ticker
 from uncertis.dynamics.operators import koopman_operator
 from uncertis.dynamics.reduction import LinearSystem, balanced_truncation, project
 from uncertis.inverse.filtering import GroupModel, GroupSensor, group_kalman_filter
+from uncertis.numerics import admath
 from uncertis.numerics.lie import (
     SE2,
     SO3,
@@ -52,6 +55,7 @@ from uncertis.numerics.linalg import (
 )
 from uncertis.numerics.spectral import transient_growth
 from uncertis.stats.directional import GroupNormal
+from uncertis.stats.processes import BrownianMotion, first_passage
 from uncertis.visualization import theme
 
 from . import GuideFigure
@@ -711,6 +715,103 @@ def _few_states() -> tuple[Any, dict[str, str]]:
     return axes.figure, facts
 
 
+# -- Integral equations ----------------------------------------------------------
+
+
+def _passages(
+    limit: Callable[[float], float], paths: int, end: float, seed: int
+) -> list[float]:
+    """Return when simulated sensors first reach a limit.
+
+    Between two times a path may reach the limit and return. The probability of this is
+    known for a limit that is a line on the step.
+
+    References:
+        [EQ-PROC-PASSAGE-001], [REF-UNCERTIS-REPORTING].
+
+    """
+    rng = random.Random(seed)
+    count, sigma = 200, 0.3
+    step = end / count
+    levels = [limit(k * step) for k in range(count + 1)]
+    found = []
+    for _ in range(paths):
+        x = 0.0
+        for k in range(count):
+            fresh = x + rng.gauss(0.0, sigma * math.sqrt(step))
+            before, after = levels[k] - x, levels[k + 1] - fresh
+            if after <= 0.0 or rng.random() < math.exp(
+                -2.0 * before * after / (sigma * sigma * step)
+            ):
+                found.append((k + 0.5) * step)
+                break
+            x = fresh
+    return found
+
+
+def _limit_that_tightens() -> tuple[Any, dict[str, str]]:
+    """Draw the density of the time at which a drifting sensor leaves its limits.
+
+    References:
+        [EQ-PROC-PASSAGE-001], [REF-UNCERTIS-REPORTING].
+
+    """
+    end, paths = 10.0, 20_000
+    drift = BrownianMotion(0.0, 0.3)
+
+    def falling(t: Any) -> Any:
+        """Return the limit that tightens from 1 to 0.5.
+
+        References:
+            [REF-UNCERTIS-REPORTING].
+
+        """
+        return 0.5 + 0.5 * admath.exp(-t / 3.0)
+
+    cases: list[tuple[str, Any, str]] = [
+        ("tighter limit", falling, theme.role_colour("observed")),
+        ("fixed limit", lambda t: 1.0 + 0.0 * t, theme.role_colour("model")),
+    ]
+    axes = theme.new_axes(figsize=SIZE)
+    facts = {"paths": f"{paths:,}"}
+    grid = [0.02 * k for k in range(1, 501)]
+    width = 0.5
+    for seed, (name, limit, colour) in enumerate(cases):
+        law = first_passage(drift, limit, 0.0, end)
+        axes.plot(grid, [law.density(t) for t in grid], color=colour, linewidth=2.0)
+        times = _passages(lambda t, f=limit: float(f(t)), paths, end, seed)
+        bins = [0] * round(end / width)
+        for t in times:
+            bins[min(int(t / width), len(bins) - 1)] += 1
+        theme.points(
+            axes,
+            [(k + 0.5) * width for k in range(len(bins))],
+            [n / (paths * width) for n in bins],
+            color=colour,
+            size=30.0,
+        )
+        key = name.split()[0]
+        facts[key] = f"{100.0 * law.cdf(5.0):.0f}"
+        facts[key + "_end"] = f"{100.0 * law.cdf(end):.0f}"
+    axes.set_xlim(0.0, end)
+    axes.set_ylim(0.0, 0.11)
+    theme.direct_labels(
+        axes,
+        [
+            (4.6, 0.079, "limit tightens from 1 to 0.5", cases[0][2]),
+            (5.0, 0.026, "limit stays at 1", cases[1][2]),
+        ],
+    )
+    theme.axis_labels(axes, "Time in years", "Density per year")
+    theme.title_block(
+        axes,
+        "A limit that tightens is reached much earlier",
+        f"Drifting sensor. Lines: integral equation; points: {facts['paths']} "
+        "simulated sensors in half-year bins",
+    )
+    return axes.figure, facts
+
+
 FIGURES: list[GuideFigure] = [
     GuideFigure(
         name="rates-between-attitudes",
@@ -780,5 +881,15 @@ FIGURES: list[GuideFigure] = [
             "falls slowly and lies far above the error"
         ),
         draw=_few_states,
+    ),
+    GuideFigure(
+        name="limit-that-tightens",
+        guide="integral-equations",
+        alt=(
+            "Density of the time at which a drifting sensor leaves its limits: for a "
+            "limit that tightens its peak is about twice as high as for a fixed one, "
+            "and simulated sensors lie near both curves"
+        ),
+        draw=_limit_that_tightens,
     ),
 ]
