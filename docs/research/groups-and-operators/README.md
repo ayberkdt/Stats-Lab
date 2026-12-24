@@ -135,6 +135,31 @@ another library, closed forms, or a different algorithm.
 | Integral equations | Closed-form solutions within `1e-10`; the Tracy-Widom distribution within `1e-10` of published values |
 | Barrier certificates | Every certificate is checked in rational arithmetic. No unsafe system among 100 is certified |
 
+### Further parts, fixed on 2026-12-25 before their code
+
+The first six steps are done and leave room. These parts were added, again with targets that
+were written down before the first line of code. A part that is not finished is named as such
+in the reports.
+
+What existed: nothing on conserved quantities, symmetries of differential equations, motion
+planning with brackets, linear predictors with inputs, persistent homology, effective
+properties of media, the Grassmann manifold or fractional derivatives (class 4). Used from
+this library: exact linear algebra and the classification of Lie algebras, polynomials with
+rational coefficients, enclosures of functions, sets and disturbed tubes, the solver for
+quadratic programs.
+
+| Class of problem | Target |
+|---|---|
+| Conserved quantities and symmetries of polynomial systems | Exact in rational numbers. Number of independent conserved quantities and type of the algebra right for at least 15 systems from the literature. Every conserved quantity is constant along solutions of a reference with 30 digits |
+| Closed sets of observables (exact Koopman models) | In 100 systems made from linear ones by random polynomial changes of coordinates the closed set is found and predicts the state within `1e-10`. Moments of at least 6 processes with noise within `1e-10` of closed forms |
+| Steering with brackets | At least 5 systems with 100 random pairs of start and goal each: the end lies within `1e-9` of the goal, or the call says that it failed; at least 95 of 100 succeed for every system |
+| Koopman predictors with inputs | 300 random solutions of at least 5 systems stay in the predicted tubes at every step. No constraint is violated in 100 closed-loop runs that the call declares safe |
+| Topology of sets of parameters | 200 random sets with known topology: no wrong Betti number, and at least 90 % decided |
+| Modes of a sample | At the level 95 % the number of laws with one mode that are given a second one stays inside the 99 % range of the binomial law in 200 samples |
+| Effective properties of periodic media | Both bounds contain the exact value in every case with a closed form. For smooth coefficients with contrast 10 on `128 x 128` cells the gap is at most 1 % |
+| Subspaces and models that depend on parameters | Exponential and logarithm on the Grassmann manifold within `1e-12` of the reference. The interpolated model is closer than the nearest given one for at least 90 % of 50 parameters |
+| Fractional derivatives | Mittag-Leffler function within `1e-12` of the reference relative to its size where it is not close to a zero. Solutions with known forms within `1e-8` |
+
 ## 5. Words for the strength of a result
 
 As in the step on tensors: **proved** only when all rounding errors are inside the bound;
