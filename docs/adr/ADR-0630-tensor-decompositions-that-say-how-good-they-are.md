@@ -25,9 +25,9 @@ one needs an answer to the question whether it has succeeded.
    fails. With thirty indices the errors of the bonds added up to several times the
    tolerance, and the method did not converge although the ranks were small.
 6. A train can be fitted to scattered entries, with weights and with a loss that ignores
-   wrong entries. Some entries are kept back. Success needs three things: a small error at
-   them, twice as many entries as unknowns, and enough entries for every value of every
-   index.
+   wrong entries. Some entries are kept back. Success needs four things: a small error at
+   them, twice as many entries as unknowns, enough entries for every value of every
+   index, and a second fit from disturbed cores that ends at the same table.
 7. The hierarchical Tucker form is provided for complete tables, to compare its ranks
    with those of a train. It has no algebra of its own.
 

@@ -14940,6 +14940,15 @@ DEFAULT_MUTANTS: tuple[Mutant, ...] = (
         meaning="lower indices are carried along with the wrong matrix",
     ),
     Mutant(
+        name="tensor_completion_without_a_second_fit",
+        path="uncertis/numerics/tensor/completion.py",
+        old="        return change <= 10.0 * tolerance or fit.unseen()\n",
+        new="        change = 0.0\n        return True\n",
+        tests=("test_tensor_decompositions.CompletionTests",),
+        origin="negative control of ADR-0630",
+        meaning="a part of the table that no known entry shows is reported as found",
+    ),
+    Mutant(
         name="tensor_total_index_is_closed",
         path="uncertis/numerics/tensor/functions.py",
         old="        return 1.0 - (self.closed_index(others) if others else 0.0)\n",

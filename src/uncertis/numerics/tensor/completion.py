@@ -8,6 +8,10 @@ predicted better.
 
 The entries that were kept back are the only honest measure of success. The error on
 the entries that were used falls with every new rank, whether the table is found or not.
+Even they do not see everything: a train can have a part that is zero at all known
+entries and large somewhere else. Therefore the fit is disturbed and repeated at the
+end. If the second fit ends at another table, the entries do not determine it, and
+``converged`` is false.
 
 Main entry points:
     ``complete_train``: the fit with its diagnosis.
@@ -19,6 +23,9 @@ Assumptions:
 Common pitfalls:
     - The number of entries must exceed the number of unknowns, by a factor of about
       three to five. ``undetermined`` lists the values of indices with too few entries.
+    - Entries at the same place count once.
+    - Success is a statement about most entries, not about all of them; see
+      ``wrong_share``.
     - Entries that are read on purpose are better chosen by
       :func:`~uncertis.numerics.tensor.interpolate_tensor`.
 
@@ -58,13 +65,17 @@ class CompletedTrain:
             it is computed from the median of the differences.
         tolerance: The relative error that was asked for.
         converged: Whether ``holdout_error`` is within the tolerance and the entries
-            determine the train: twice as many as unknowns, and enough for every value
-            of every index.
+            determine the train: twice as many as unknowns, enough for every value of
+            every index, and a second fit from disturbed cores that ends at the same
+            table.
         sweeps: Passes over all cores.
         history: Error at the entries that were kept back after every rank.
         unknowns: Number of free parameters of the train.
         undetermined: Pairs of an index and one of its values for which there were
             fewer entries than unknowns.
+        repeated_change: Relative change of the table when the cores are disturbed and
+            fitted again. A large value means that other tables fit as well.
+        kept_back: Number of places that were kept back.
         outliers: Positions of the entries that do not fit, for the robust fit.
 
     References:
@@ -81,7 +92,34 @@ class CompletedTrain:
     history: tuple[float, ...] = field(repr=False)
     unknowns: int
     undetermined: tuple[tuple[int, int], ...] = field(repr=False)
+    repeated_change: float
+    kept_back: int
     outliers: tuple[int, ...] = field(repr=False)
+
+    @_equation("EQ-TEN-FIT-001")
+    def wrong_share(self, confidence: float = 0.95) -> float:
+        """Return a bound of the share of entries that this fit predicts badly.
+
+        If a share ``p`` of all entries were wrong, ``h`` random places would all be
+        right with the probability ``(1 - p)^h``. The bound applies to a fit that has
+        converged, with known places that were chosen at random.
+
+        Args:
+            confidence: Probability with which the bound holds.
+
+        Raises:
+            ValueError: If the confidence is not between zero and one.
+
+        Equation:
+            [EQ-TEN-FIT-001].
+
+        References:
+            [EQ-TEN-FIT-001]. ``p = 1 - (1 - confidence)^(1 / h)``.
+
+        """
+        if not 0.0 < confidence < 1.0:
+            raise ValueError("confidence must be between zero and one")
+        return -math.expm1(math.log1p(-confidence) / self.kept_back)
 
 
 @_equation("EQ-TEN-FIT-001")
@@ -97,7 +135,7 @@ def complete_train(
     tolerance: float = 1e-6,
     holdout: float = 0.1,
     loss: str = "squares",
-    starts: int = 4,
+    starts: int = 12,
     max_sweeps: int = 100,
     seed: int = 0,
 ) -> CompletedTrain:
@@ -111,10 +149,11 @@ def complete_train(
             errors. Equal ones if ``None``.
         max_rank: Largest rank that is tried.
         tolerance: Relative error at the entries that are kept back.
-        holdout: Share of the entries that is kept back, between zero and one half.
+        holdout: Share of the known places that is kept back, between zero and one half.
         loss: ``"squares"``, or ``"huber"`` for data in which some entries are wrong.
         starts: Number of random starts for every rank, beside the one that continues
-            the last rank.
+            the last rank. A table with small ranks and many indices can need more of
+            them; the search ends with the first success.
         max_sweeps: Largest number of passes over the cores for one rank.
         seed: Seed for the entries that are kept back and for new directions.
 
@@ -140,10 +179,15 @@ def complete_train(
     integer_at_least(max_sweeps, "max_sweeps")
     integer_at_least(starts, "starts", 0)
     rng = random.Random(seed)
-    order = list(range(len(places)))
-    rng.shuffle(order)
-    count = max(1, round(holdout * len(order)))
-    kept, used = sorted(order[:count]), sorted(order[count:])
+    # An entry that is known twice is no test for itself: whole places are kept back.
+    where: dict[tuple[int, ...], list[int]] = {}
+    for k, place in enumerate(places):
+        where.setdefault(place, []).append(k)
+    groups = list(where.values())
+    rng.shuffle(groups)
+    count = max(1, round(holdout * len(groups)))
+    kept = sorted(k for group in groups[:count] for k in group)
+    used = sorted(k for group in groups[count:] for k in group)
     robust = loss == "huber"
     scale = _size([numbers[k] for k in used], robust) or max(map(abs, numbers)) or 1.0
     fit = _Fit(
@@ -173,10 +217,37 @@ def complete_train(
         gaps = [r * (p - q) for r, p, q in zip(roots, found, goals, strict=True)]
         return _size(gaps, robust) / unit
 
+    change = math.inf
+
+    @_equation("EQ-TEN-FIT-001")
+    def accepted() -> bool:
+        """Remove ranks that are not needed and look for other tables that fit.
+
+        Returns:
+            Whether the search can end. If a value of an index never occurs, another
+            start cannot help.
+
+        References:
+            [EQ-TEN-FIT-001]. The fit is disturbed and repeated.
+
+        """
+        nonlocal change
+        error = missed()
+        if error > tolerance:
+            return False
+        state = fit.copy()
+        if fit.reduce(10.0 * tolerance):
+            fit.settle(20, tolerance, patient=True)
+            if missed() > tolerance:
+                fit.restore(state)
+        change = fit.repeated(tolerance)
+        return change <= 10.0 * tolerance or fit.unseen()
+
     uneven = max(own) > 10.0 * min(own)
     best = (missed(), fit.copy())
     history: list[float] = []
     poor = 0
+    found = False
     for rank in range(1, max_rank + 1):
         # The best fit so far with one more direction, and new starts: least squares
         # with missing entries has local minima.
@@ -188,33 +259,44 @@ def complete_train(
                 fit.restore(best[1])
                 if not fit.grow(max_rank):
                     continue
-            else:
+            elif trial % 2 or rank == 1:
                 fit.scatter(rank)
+            else:
+                fit.scatter(1)
+                while max(fit.ranks) < rank:
+                    fit.settle(15, tolerance)
+                    if not fit.grow(rank):
+                        break
             # Weights of very different size make local minima; they come last.
             fit.temper(0.0)
             fit.settle(30, tolerance)
+            found = not uneven and accepted()
             trials.append((missed(), fit.copy()))
-            if trials[-1][0] <= max(tolerance, 0.01 * best[0]):
+            if found:
                 break
         fit.restore(min(trials, key=lambda t: t[0])[1] if trials else best[1])
-        for power in (0.5, 1.0) if uneven else (1.0,):
-            fit.temper(power)
-            fit.settle(max_sweeps, tolerance, patient=True)
+        if not found:
+            for power in (0.5, 1.0) if uneven else (1.0,):
+                fit.temper(power)
+                fit.settle(max_sweeps, tolerance, patient=True)
+            found = accepted()
         error = missed()
         history.append(error)
         poor = 0 if error < 0.7 * best[0] else poor + 1
-        if error < best[0]:
+        if error < best[0] or found:
             best = (error, fit.copy())
         # Three ranks without a gain are enough, and so are fewer entries than twice
         # the number of unknowns.
-        if best[0] <= tolerance or poor > 2 or 2 * fit.unknowns() > len(used):
+        if found or poor > 2 or 2 * fit.unknowns() > len(used):
             break
     fit.restore(best[1])
-    # Ranks that the fit does not need are removed, if the prediction stays good.
-    if fit.reduce(max(10.0 * tolerance, best[0])):
-        fit.settle(20, tolerance, patient=True)
-        if missed() > max(tolerance, best[0]):
-            fit.restore(best[1])
+    if not found:
+        # Ranks that the fit does not need are removed, if the prediction stays good.
+        if fit.reduce(max(10.0 * tolerance, best[0])):
+            fit.settle(20, tolerance, patient=True)
+            if missed() > max(tolerance, best[0]):
+                fit.restore(best[1])
+        change = fit.repeated(tolerance)
     error = missed()
     train = TensorTrain(fit.working().nested())
     gaps = [
@@ -229,11 +311,15 @@ def complete_train(
         fitted_error=fit.error(),
         holdout_error=error,
         tolerance=tolerance,
-        converged=error <= tolerance and fit.determined(),
+        converged=error <= tolerance
+        and change <= 10.0 * tolerance
+        and fit.determined(),
         sweeps=fit.sweeps,
         history=tuple(history),
         unknowns=fit.unknowns(),
         undetermined=tuple(fit.undetermined()),
+        repeated_change=change,
+        kept_back=count,
         outliers=outliers,
     )
 
@@ -850,6 +936,42 @@ class _Fit:
             for a, n, b in zip(self.ranks, self.shape, self.ranks[1:], strict=False)
         )
         return total - sum(r * r for r in self.ranks[1:-1])
+
+    @_equation("EQ-TEN-FIT-001")
+    def repeated(self, goal: float) -> float:
+        """Disturb the cores, fit again, and return the relative change of the table.
+
+        If a part of the table cannot be seen at any known entry, the second fit keeps
+        what the disturbance has done to it. The first fit is restored.
+
+        References:
+            [EQ-TEN-FIT-001].
+
+        """
+        kernels = self.kernels
+        state, sweeps = self.copy(), self.sweeps
+        first = TensorTrain(self.working().nested())
+        for k, core in enumerate(self.cores):
+            rows, columns = kernels.size(core)
+            size = kernels.norm(core) / math.sqrt(rows * columns)
+            noise = kernels.gaussian(self.rng, rows, columns)
+            self.cores[k] = kernels.combined(core, 0.03 * size, noise)
+        self.settle(60, goal, patient=True)
+        second = TensorTrain(self.working().nested())
+        self.restore(state)
+        self.sweeps = sweeps
+        size = first.norm
+        return (second - first).norm / size if size else math.inf
+
+    @_equation("EQ-TEN-FIT-001")
+    def unseen(self) -> bool:
+        """Return whether some value of an index has no entry.
+
+        References:
+            [EQ-TEN-FIT-001]. No equation is evaluated.
+
+        """
+        return not all(group for groups in self.groups for group in groups)
 
     @_equation("EQ-TEN-FIT-001")
     def determined(self) -> bool:

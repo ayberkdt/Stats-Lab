@@ -404,6 +404,64 @@ class CompletionTests(unittest.TestCase):
         self.assertIn((1, 3), found.undetermined)
         self.assertFalse(found.converged)
 
+    def test_a_part_that_no_entry_shows(self) -> None:
+        """A block of a matrix is free; every known entry fits and the check sees it."""
+        rng = random.Random(67)
+        n, rows, columns = 12, 3, 3
+        u, v, a, w = ([rng.uniform(0.5, 1.5) for _ in range(n)] for _ in range(4))
+        # Rows 0 to 2 are multiples of w, the others of v: rank two. Nothing is known
+        # where rows 0 to 2 meet columns 0 to 2.
+        full = [
+            [a[i] * w[j] if i < rows else u[i] * v[j] for j in range(n)]
+            for i in range(n)
+        ]
+        places = [
+            (i, j) for i in range(n) for j in range(n) if i >= rows or j >= columns
+        ]
+        values = [full[i][j] for i, j in places]
+        with use_backend("numpy" if "numpy" in BACKENDS else "python"):
+            found = complete_train(places, values, (n, n), starts=2, max_rank=3)
+            self.assertLess(found.holdout_error, 1e-6)
+            self.assertGreater(found.repeated_change, 1e-3)
+            self.assertFalse(found.converged)
+            # Two rows of three more entries fix the block.
+            more = [*places, *((i, j) for i in (0, 1) for j in range(columns))]
+            fixed = complete_train(
+                more, [full[i][j] for i, j in more], (n, n), max_rank=3
+            )
+            self.assertTrue(fixed.converged)
+            self.assertLess(fixed.repeated_change, 1e-5)
+            self.assertAlmostEqual(fixed.train[(2, 1)], full[2][1], places=5)
+        # With h places kept back a share p of wrong entries escapes with (1 - p)^h.
+        share = fixed.wrong_share(0.95)
+        self.assertAlmostEqual((1.0 - share) ** fixed.kept_back, 0.05, places=12)
+        with self.assertRaises(ValueError):
+            fixed.wrong_share(1.0)
+
+    def test_too_few_entries_for_a_claim(self) -> None:
+        """A good fit from fewer than two entries per unknown is not called found."""
+        rng, n = random.Random(0), 8
+        u, v, a, w = ([rng.uniform(0.5, 1.5) for _ in range(n)] for _ in range(4))
+        full = [
+            [u[i] * v[j] + a[i] * w[j] * (-1) ** i for j in range(n)] for i in range(n)
+        ]
+        places = rng.sample([(i, j) for i in range(n) for j in range(n)], 52)
+        found = complete_train(places, [full[i][j] for i, j in places], (n, n))
+        self.assertLess(found.holdout_error, 1e-6)
+        self.assertLess(found.repeated_change, 1e-5)
+        self.assertEqual(found.unknowns, 28)
+        self.assertLess(len(places) - found.kept_back, 2 * found.unknowns)
+        self.assertFalse(found.converged)
+
+    def test_places_that_occur_twice(self) -> None:
+        """An entry is no test for a copy of itself."""
+        train, places, values = self.data(68, 60)
+        found = complete_train(
+            places * 6, values * 6, self.SHAPE, starts=1, max_sweeps=10, max_rank=2
+        )
+        self.assertFalse(found.converged)
+        self.assertEqual(found.kept_back, round(0.1 * len(set(places))))
+
     def test_wrong_entries_are_found(self) -> None:
         """Every tenth entry is wrong; the robust fit ignores and names them."""
         train, places, values = self.data(63, 420)
