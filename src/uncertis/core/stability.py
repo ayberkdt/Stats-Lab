@@ -75,6 +75,7 @@ PACKAGE_STABILITY: Mapping[str, Stability] = MappingProxyType(
         "numerics.approximation": "experimental",
         "numerics.pde": "experimental",
         "numerics.geometry": "experimental",
+        "numerics.lie": "experimental",
         "dynamics": "experimental",
         "dynamics.geometric": "experimental",
         "dynamics.control": "experimental",

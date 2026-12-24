@@ -189,6 +189,21 @@
       "title": "Conjugate Unscented Transformation: Applications to Estimation and Control",
       "year": 2018
     },
+    "REF-AFSARI-2011": {
+      "authors": "Bijan Afsari",
+      "bibliographic_check": {
+        "checked_at": "2026-12-24",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 11030,
+      "identifiers": {
+        "doi": "10.1090/S0002-9939-2010-10541-5"
+      },
+      "kind": "article",
+      "title": "Riemannian L^p center of mass: Existence, uniqueness, and convexity",
+      "year": 2011
+    },
     "REF-AGRAWAL-GOYAL-2013": {
       "authors": "Shipra Agrawal and Navin Goyal",
       "bibliographic_check": {
@@ -1073,6 +1088,21 @@
       "title": "A Benchmark for the Bayesian Inversion of Coefficients in Partial Differential Equations",
       "year": 2023
     },
+    "REF-ARNAUDON-NIELSEN-2013": {
+      "authors": "Marc Arnaudon and Frank Nielsen",
+      "bibliographic_check": {
+        "checked_at": "2026-12-24",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 11036,
+      "identifiers": {
+        "doi": "10.1016/j.comgeo.2012.04.007"
+      },
+      "kind": "article",
+      "title": "On approximating the Riemannian 1-center",
+      "year": 2013
+    },
     "REF-ARTHUR-VASSILVITSKII-2007": {
       "authors": "David Arthur and Sergei Vassilvitskii",
       "bibliographic_check": {
@@ -1541,6 +1571,21 @@
       "title": "Randomize-Then-Optimize: A Method for Sampling from Posterior Distributions in Nonlinear Inverse Problems",
       "year": 2014
     },
+    "REF-BARFOOT-2024": {
+      "authors": "Timothy D. Barfoot",
+      "bibliographic_check": {
+        "checked_at": "2026-12-24",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 11042,
+      "identifiers": {
+        "doi": "10.1017/9781009299909"
+      },
+      "kind": "book",
+      "title": "State Estimation for Robotics",
+      "year": 2024
+    },
     "REF-BARLES-SOUGANIDIS-1991": {
       "authors": "G. Barles and P. E. Souganidis",
       "bibliographic_check": {
@@ -1596,6 +1641,21 @@
       "kind": "article",
       "title": "Small-Sample Degrees of Freedom with Multiple Imputation",
       "year": 1999
+    },
+    "REF-BARRAU-BONNABEL-2017": {
+      "authors": "Axel Barrau and Silvère Bonnabel",
+      "bibliographic_check": {
+        "checked_at": "2026-12-24",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 11047,
+      "identifiers": {
+        "doi": "10.1109/TAC.2016.2594085"
+      },
+      "kind": "article",
+      "title": "The Invariant Extended Kalman Filter as a Stable Observer",
+      "year": 2017
     },
     "REF-BARRODALE-ROBERTS-1973": {
       "authors": "I. Barrodale and F. D. K. Roberts",
@@ -2600,6 +2660,21 @@
       "open_access": "green",
       "title": "Agreement between methods of measurement with multiple observations per individual",
       "year": 2007
+    },
+    "REF-BLANES-CASAS-2004": {
+      "authors": "Sergio Blanes and Fernando Casas",
+      "bibliographic_check": {
+        "checked_at": "2026-12-24",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 11053,
+      "identifiers": {
+        "doi": "10.1016/j.laa.2003.09.010"
+      },
+      "kind": "article",
+      "title": "On the convergence and optimization of the Baker-Campbell-Hausdorff formula",
+      "year": 2004
     },
     "REF-BLANES-ETAL-2009": {
       "authors": "S. Blanes, F. Casas, J. A. Oteo, and J. Ros",
@@ -3957,6 +4032,36 @@
       "title": "Conduction of Heat in Solids",
       "year": 1959
     },
+    "REF-CASAS-MURUA-2009": {
+      "authors": "Fernando Casas and Ander Murua",
+      "bibliographic_check": {
+        "checked_at": "2026-12-24",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 11059,
+      "identifiers": {
+        "doi": "10.1063/1.3078418"
+      },
+      "kind": "article",
+      "title": "An efficient algorithm for computing the Baker-Campbell-Hausdorff series and some of its applications",
+      "year": 2009
+    },
+    "REF-CASAS-MURUA-NADINIC-2012": {
+      "authors": "Fernando Casas, Ander Murua, and Mladen Nadinic",
+      "bibliographic_check": {
+        "checked_at": "2026-12-24",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 11066,
+      "identifiers": {
+        "doi": "10.1016/j.cpc.2012.06.006"
+      },
+      "kind": "article",
+      "title": "Efficient computation of the Zassenhaus formula",
+      "year": 2012
+    },
     "REF-CASELLA-BERGER-2002": {
       "authors": "George Casella and Roger L. Berger",
       "bibliographic_check": {
@@ -4469,6 +4574,36 @@
       "open_access": "closed",
       "title": "Transitional Markov Chain Monte Carlo Method for Bayesian Model Updating, Model Class Selection, and Model Averaging",
       "year": 2007
+    },
+    "REF-CHIRIKJIAN-2012": {
+      "authors": "Gregory S. Chirikjian",
+      "bibliographic_check": {
+        "checked_at": "2026-12-24",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 11072,
+      "identifiers": {
+        "doi": "10.1007/978-0-8176-4944-9"
+      },
+      "kind": "book",
+      "title": "Stochastic Models, Information Theory, and Lie Groups, Volume 2",
+      "year": 2012
+    },
+    "REF-CHIRIKJIAN-KYATKIN-2000": {
+      "authors": "Gregory S. Chirikjian and Alexander B. Kyatkin",
+      "bibliographic_check": {
+        "checked_at": "2026-12-24",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 11078,
+      "identifiers": {
+        "doi": "10.1201/9781420041767"
+      },
+      "kind": "book",
+      "title": "Engineering Applications of Noncommutative Harmonic Analysis",
+      "year": 2000
     },
     "REF-CHIZAT-ETAL-2018": {
       "authors": "Lénaïc Chizat, Gabriel Peyré, Bernhard Schmitzer, and François-Xavier Vialard",
@@ -5961,6 +6096,21 @@
       "open_access": "bronze",
       "title": "On Calculating with B-splines",
       "year": 1972
+    },
+    "REF-DE-GRAAF-2000": {
+      "authors": "Willem A. de Graaf",
+      "bibliographic_check": {
+        "checked_at": "2026-12-24",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 11084,
+      "identifiers": {
+        "isbn": "9780444501165"
+      },
+      "kind": "book",
+      "title": "Lie Algebras: Theory and Algorithms",
+      "year": 2000
     },
     "REF-DE-LEEUW-HORNIK-MAIR-2009": {
       "authors": "Jan de Leeuw, Kurt Hornik, and Patrick Mair",
@@ -7872,6 +8022,21 @@
       "open_access": "closed",
       "title": "Measuring nominal scale agreement among many raters",
       "year": 1971
+    },
+    "REF-FLETCHER-ETAL-2009": {
+      "authors": "P. Thomas Fletcher, Suresh Venkatasubramanian, and Sarang Joshi",
+      "bibliographic_check": {
+        "checked_at": "2026-12-24",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 11089,
+      "identifiers": {
+        "doi": "10.1016/j.neuroimage.2008.10.052"
+      },
+      "kind": "article",
+      "title": "The geometric median on Riemannian manifolds with application to robust atlas estimation",
+      "year": 2009
     },
     "REF-FLIGNER-KILLEEN-1976": {
       "authors": "Michael A. Fligner and Timothy J. Killeen",
@@ -9866,6 +10031,21 @@
       "title": "The Bootstrap and Edgeworth Expansion",
       "year": 1992
     },
+    "REF-HALL-2015": {
+      "authors": "Brian C. Hall",
+      "bibliographic_check": {
+        "checked_at": "2026-12-24",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 11096,
+      "identifiers": {
+        "doi": "10.1007/978-3-319-13467-3"
+      },
+      "kind": "book",
+      "title": "Lie Groups, Lie Algebras, and Representations",
+      "year": 2015
+    },
     "REF-HALLER-2015": {
       "authors": "George Haller",
       "bibliographic_check": {
@@ -10202,6 +10382,21 @@
       "open_access": "closed",
       "title": "Kalman Filtering and Smoothing Solutions to Temporal Gaussian Process Regression Models",
       "year": 2010
+    },
+    "REF-HARTLEY-KAHL-2009": {
+      "authors": "Richard I. Hartley and Fredrik Kahl",
+      "bibliographic_check": {
+        "checked_at": "2026-12-24",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 11102,
+      "identifiers": {
+        "doi": "10.1007/s11263-008-0186-9"
+      },
+      "kind": "article",
+      "title": "Global Optimization through Rotation Space Search",
+      "year": 2009
     },
     "REF-HARVEY-1976": {
       "authors": "A. C. Harvey",
@@ -12933,6 +13128,21 @@
       "title": "A New Approach to Linear Filtering and Prediction Problems",
       "year": 1960
     },
+    "REF-KANG-PARK-1999": {
+      "authors": "I. G. Kang and F. C. Park",
+      "bibliographic_check": {
+        "checked_at": "2026-12-24",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 11166,
+      "identifiers": {
+        "doi": "10.1002/(SICI)1097-0207(19990910)46:1<45::AID-NME662>3.0.CO;2-K"
+      },
+      "kind": "article",
+      "title": "Cubic spline algorithms for orientation interpolation",
+      "year": 1999
+    },
     "REF-KANTER-1975": {
       "authors": "Marek Kanter",
       "bibliographic_check": {
@@ -13053,6 +13263,21 @@
       "open_access": "closed",
       "title": "A class of singular stochastic control problems",
       "year": 1983
+    },
+    "REF-KARCHER-1977": {
+      "authors": "H. Karcher",
+      "bibliographic_check": {
+        "checked_at": "2026-12-24",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 11108,
+      "identifiers": {
+        "doi": "10.1002/cpa.3160300502"
+      },
+      "kind": "article",
+      "title": "Riemannian center of mass and mollifier smoothing",
+      "year": 1977
     },
     "REF-KARLGAARD-KUTTY-SCHOENENBERGER-MUNK-2014": {
       "authors": "Christopher D. Karlgaard, Prasad Kutty, Mark Schoenenberger, and Michael M. Munk",
@@ -13588,6 +13813,21 @@
       "title": "changepoint: An R Package for Changepoint Analysis",
       "year": 2014
     },
+    "REF-KIM-KIM-SHIN-1995": {
+      "authors": "Myoung-Jun Kim, Myung-Soo Kim, and Sung Yong Shin",
+      "bibliographic_check": {
+        "checked_at": "2026-12-24",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 11114,
+      "identifiers": {
+        "doi": "10.1145/218380.218486"
+      },
+      "kind": "article",
+      "title": "A general construction scheme for unit quaternion curves with simple high order derivatives",
+      "year": 1995
+    },
     "REF-KING-HELE-1987": {
       "authors": "Desmond King-Hele",
       "bibliographic_check": {
@@ -13870,6 +14110,21 @@
       "kind": "article",
       "title": "Heteroclinic connections between periodic orbits and resonance transitions in celestial mechanics",
       "year": 2000
+    },
+    "REF-KOSTELEC-ROCKMORE-2008": {
+      "authors": "Peter J. Kostelec and Daniel N. Rockmore",
+      "bibliographic_check": {
+        "checked_at": "2026-12-24",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 11120,
+      "identifiers": {
+        "doi": "10.1007/s00041-008-9013-5"
+      },
+      "kind": "article",
+      "title": "FFTs on the Rotation Group",
+      "year": 2008
     },
     "REF-KOTZ-BALAKRISHNAN-JOHNSON-2000": {
       "authors": "Samuel Kotz, N. Balakrishnan, and Norman L. Johnson",
@@ -16341,6 +16596,21 @@
       "title": "Evaluating Kolmogorov's Distribution",
       "year": 2003
     },
+    "REF-MARSDEN-RATIU-1999": {
+      "authors": "Jerrold E. Marsden and Tudor S. Ratiu",
+      "bibliographic_check": {
+        "checked_at": "2026-12-24",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 11126,
+      "identifiers": {
+        "doi": "10.1007/978-0-387-21792-5"
+      },
+      "kind": "book",
+      "title": "Introduction to Mechanics and Symmetry",
+      "year": 1999
+    },
     "REF-MARSDEN-WEST-2001": {
       "authors": "J. E. Marsden and M. West",
       "bibliographic_check": {
@@ -18005,6 +18275,21 @@
       "title": "A Simple, Positive Semi-Definite, Heteroskedasticity and Autocorrelation Consistent Covariance Matrix",
       "year": 1987
     },
+    "REF-NIKOLAYEV-SAVYOLOV-1997": {
+      "authors": "Dmitry I. Nikolayev and Tatjana I. Savyolov",
+      "bibliographic_check": {
+        "checked_at": "2026-12-24",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 11132,
+      "identifiers": {
+        "doi": "10.1155/TSM.29.201"
+      },
+      "kind": "article",
+      "title": "Normal Distribution on the Rotation Group SO(3)",
+      "year": 1997
+    },
     "REF-NIST-DISTRIBUTIONS": {
       "authors": "NIST/SEMATECH",
       "bibliographic_check": {
@@ -19489,6 +19774,21 @@
       "open_access": "green",
       "title": "Optimal Model Management for Multifidelity Monte Carlo Estimation",
       "year": 2016
+    },
+    "REF-PENNEC-ARSIGNY-2013": {
+      "authors": "Xavier Pennec and Vincent Arsigny",
+      "bibliographic_check": {
+        "checked_at": "2026-12-24",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 11138,
+      "identifiers": {
+        "doi": "10.1007/978-3-642-30232-9_7"
+      },
+      "kind": "article",
+      "title": "Exponential Barycenters of the Canonical Cartan Connection and Invariant Means on Lie Groups",
+      "year": 2013
     },
     "REF-PENROSE-1955": {
       "authors": "Roger Penrose",
@@ -21026,6 +21326,21 @@
       "kind": "book",
       "title": "A Posteriori Estimates for Partial Differential Equations",
       "year": 2008
+    },
+    "REF-REUTENAUER-1993": {
+      "authors": "Christophe Reutenauer",
+      "bibliographic_check": {
+        "checked_at": "2026-12-24",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 11144,
+      "identifiers": {
+        "doi": "10.1093/oso/9780198536796.001.0001"
+      },
+      "kind": "book",
+      "title": "Free Lie Algebras",
+      "year": 1993
     },
     "REF-REZENDE-MOHAMED-2015": {
       "authors": "Danilo Jimenez Rezende and Shakir Mohamed",
@@ -22888,6 +23203,21 @@
       "title": "Maximum Likelihood Reconstruction for Emission Tomography",
       "year": 1982
     },
+    "REF-SHEPPERD-1978": {
+      "authors": "Stanley W. Shepperd",
+      "bibliographic_check": {
+        "checked_at": "2026-12-24",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 11149,
+      "identifiers": {
+        "doi": "10.2514/3.55767b"
+      },
+      "kind": "article",
+      "title": "Quaternion from Rotation Matrix",
+      "year": 1978
+    },
     "REF-SHERBROOKE-2004": {
       "authors": "Craig C. Sherbrooke",
       "bibliographic_check": {
@@ -23317,6 +23647,21 @@
       "title": "Derivative Based Global Sensitivity Measures and Their Link with Global Sensitivity Indices",
       "year": 2009
     },
+    "REF-SOLA-ETAL-2018": {
+      "authors": "Joan Solà, Jérémie Deray, and Dinesh Atchuthan",
+      "bibliographic_check": {
+        "checked_at": "2026-12-24",
+        "source": "export.arxiv.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 11154,
+      "identifiers": {
+        "arxiv": "1812.01537"
+      },
+      "kind": "article",
+      "title": "A micro Lie theory for state estimation in robotics",
+      "year": 2018
+    },
     "REF-SOLAK-ETAL-2002": {
       "authors": "Ercan Solak, Roderick Murray-Smith, William E. Leithead, Douglas J. Leith, and Carl Edward Rasmussen",
       "bibliographic_check": {
@@ -23331,6 +23676,21 @@
       "kind": "article",
       "title": "Derivative Observations in Gaussian Process Models of Dynamic Systems",
       "year": 2002
+    },
+    "REF-SOMMER-ETAL-2020": {
+      "authors": "Christiane Sommer, Vladyslav Usenko, David Schubert, Nikolaus Demmel, and Daniel Cremers",
+      "bibliographic_check": {
+        "checked_at": "2026-12-24",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 11159,
+      "identifiers": {
+        "doi": "10.1109/CVPR42600.2020.01116"
+      },
+      "kind": "article",
+      "title": "Efficient Derivative Computation for Cumulative B-Splines on Lie Groups",
+      "year": 2020
     },
     "REF-SONG-ETAL-2012": {
       "authors": "Le Song, Alex Smola, Arthur Gretton, Justin Bedo, and Karsten Borgwardt",

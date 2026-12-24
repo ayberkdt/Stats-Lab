@@ -24,7 +24,8 @@ GROUPS: tuple[tuple[str, str, tuple[str, ...]], ...] = (
         "Seeds, validation and records; special functions, quadrature, "
         "automatic differentiation, linear algebra, optimizers with conic and "
         "polynomial programs, tensor trains, approximation of functions, boundary "
-        "value problems and elliptic equations, tensor calculus on manifolds, "
+        "value problems and elliptic equations, tensor calculus on manifolds, Lie "
+        "algebras and groups, "
         "discrete Fourier transforms, and "
         "results with proved error bounds.",
         (
@@ -37,6 +38,7 @@ GROUPS: tuple[tuple[str, str, tuple[str, ...]], ...] = (
             "numerics.approximation",
             "numerics.pde",
             "numerics.geometry",
+            "numerics.lie",
             "numerics.transforms",
             "numerics.verified",
         ),

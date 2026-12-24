@@ -11026,3 +11026,145 @@ Numerical Analysis* 42(2), 800-825, 2004. DOI:
 Boris N. Khoromskij and Christoph Schwab. "Tensor-Structured Galerkin Approximation of
 Parametric and Stochastic Elliptic PDEs." *SIAM Journal on Scientific Computing* 33(1),
 364-385, 2011. DOI: [10.1137/100785715](https://doi.org/10.1137/100785715).
+
+## REF-AFSARI-2011
+
+Bijan Afsari. "Riemannian L^p center of mass: Existence, uniqueness, and convexity."
+*Proceedings of the American Mathematical Society* 139(2), 655-673, 2011. DOI:
+[10.1090/S0002-9939-2010-10541-5](https://doi.org/10.1090/S0002-9939-2010-10541-5).
+
+## REF-ARNAUDON-NIELSEN-2013
+
+Marc Arnaudon and Frank Nielsen. "On approximating the Riemannian 1-center."
+*Computational Geometry* 46(1), 93-104, 2013. DOI:
+[10.1016/j.comgeo.2012.04.007](https://doi.org/10.1016/j.comgeo.2012.04.007).
+
+## REF-BARFOOT-2024
+
+Timothy D. Barfoot. *State Estimation for Robotics*. 2nd edition. Cambridge University
+Press, 2024. DOI: [10.1017/9781009299909](https://doi.org/10.1017/9781009299909).
+
+## REF-BARRAU-BONNABEL-2017
+
+Axel Barrau and Silvère Bonnabel. "The Invariant Extended Kalman Filter as a Stable
+Observer." *IEEE Transactions on Automatic Control* 62(4), 1797-1812, 2017. DOI:
+[10.1109/TAC.2016.2594085](https://doi.org/10.1109/TAC.2016.2594085).
+
+## REF-BLANES-CASAS-2004
+
+Sergio Blanes and Fernando Casas. "On the convergence and optimization of the
+Baker-Campbell-Hausdorff formula." *Linear Algebra and its Applications* 378, 135-158,
+2004. DOI: [10.1016/j.laa.2003.09.010](https://doi.org/10.1016/j.laa.2003.09.010).
+
+## REF-CASAS-MURUA-2009
+
+Fernando Casas and Ander Murua. "An efficient algorithm for computing the
+Baker-Campbell-Hausdorff series and some of its applications." *Journal of Mathematical
+Physics* 50(3), 033513, 2009. DOI:
+[10.1063/1.3078418](https://doi.org/10.1063/1.3078418).
+
+## REF-CASAS-MURUA-NADINIC-2012
+
+Fernando Casas, Ander Murua, and Mladen Nadinic. "Efficient computation of the
+Zassenhaus formula." *Computer Physics Communications* 183(11), 2386-2391, 2012. DOI:
+[10.1016/j.cpc.2012.06.006](https://doi.org/10.1016/j.cpc.2012.06.006).
+
+## REF-CHIRIKJIAN-2012
+
+Gregory S. Chirikjian. *Stochastic Models, Information Theory, and Lie Groups, Volume
+2*. Applied and Numerical Harmonic Analysis, Birkhäuser, 2012. DOI:
+[10.1007/978-0-8176-4944-9](https://doi.org/10.1007/978-0-8176-4944-9).
+
+## REF-CHIRIKJIAN-KYATKIN-2000
+
+Gregory S. Chirikjian and Alexander B. Kyatkin. *Engineering Applications of
+Noncommutative Harmonic Analysis*. CRC Press, 2000. DOI:
+[10.1201/9781420041767](https://doi.org/10.1201/9781420041767).
+
+## REF-DE-GRAAF-2000
+
+Willem A. de Graaf. *Lie Algebras: Theory and Algorithms*. North-Holland Mathematical
+Library 56, Elsevier, 2000. ISBN 9780444501165.
+
+## REF-FLETCHER-ETAL-2009
+
+P. Thomas Fletcher, Suresh Venkatasubramanian, and Sarang Joshi. "The geometric median
+on Riemannian manifolds with application to robust atlas estimation." *NeuroImage*
+45(1), S143-S152, 2009. DOI:
+[10.1016/j.neuroimage.2008.10.052](https://doi.org/10.1016/j.neuroimage.2008.10.052).
+
+## REF-HALL-2015
+
+Brian C. Hall. *Lie Groups, Lie Algebras, and Representations*. 2nd edition. Graduate
+Texts in Mathematics, Springer, 2015. DOI:
+[10.1007/978-3-319-13467-3](https://doi.org/10.1007/978-3-319-13467-3).
+
+## REF-HARTLEY-KAHL-2009
+
+Richard I. Hartley and Fredrik Kahl. "Global Optimization through Rotation Space
+Search." *International Journal of Computer Vision* 82(1), 64-79, 2009. DOI:
+[10.1007/s11263-008-0186-9](https://doi.org/10.1007/s11263-008-0186-9).
+
+## REF-KARCHER-1977
+
+H. Karcher. "Riemannian center of mass and mollifier smoothing." *Communications on Pure
+and Applied Mathematics* 30(5), 509-541, 1977. DOI:
+[10.1002/cpa.3160300502](https://doi.org/10.1002/cpa.3160300502).
+
+## REF-KIM-KIM-SHIN-1995
+
+Myoung-Jun Kim, Myung-Soo Kim, and Sung Yong Shin. "A general construction scheme for
+unit quaternion curves with simple high order derivatives." *Proceedings of SIGGRAPH
+95*, 369-376, 1995. DOI: [10.1145/218380.218486](https://doi.org/10.1145/218380.218486).
+
+## REF-KOSTELEC-ROCKMORE-2008
+
+Peter J. Kostelec and Daniel N. Rockmore. "FFTs on the Rotation Group." *Journal of
+Fourier Analysis and Applications* 14(2), 145-179, 2008. DOI:
+[10.1007/s00041-008-9013-5](https://doi.org/10.1007/s00041-008-9013-5).
+
+## REF-MARSDEN-RATIU-1999
+
+Jerrold E. Marsden and Tudor S. Ratiu. *Introduction to Mechanics and Symmetry*. 2nd
+edition. Texts in Applied Mathematics, Springer, 1999. DOI:
+[10.1007/978-0-387-21792-5](https://doi.org/10.1007/978-0-387-21792-5).
+
+## REF-NIKOLAYEV-SAVYOLOV-1997
+
+Dmitry I. Nikolayev and Tatjana I. Savyolov. "Normal Distribution on the Rotation Group
+SO(3)." *Texture, Stress, and Microstructure* 29(3-4), 201-233, 1997. DOI:
+[10.1155/TSM.29.201](https://doi.org/10.1155/TSM.29.201).
+
+## REF-PENNEC-ARSIGNY-2013
+
+Xavier Pennec and Vincent Arsigny. "Exponential Barycenters of the Canonical Cartan
+Connection and Invariant Means on Lie Groups." *Matrix Information Geometry*, 123-166,
+2013. DOI: [10.1007/978-3-642-30232-9_7](https://doi.org/10.1007/978-3-642-30232-9_7).
+
+## REF-REUTENAUER-1993
+
+Christophe Reutenauer. *Free Lie Algebras*. Oxford University Press, 1993. DOI:
+[10.1093/oso/9780198536796.001.0001](https://doi.org/10.1093/oso/9780198536796.001.0001).
+
+## REF-SHEPPERD-1978
+
+Stanley W. Shepperd. "Quaternion from Rotation Matrix." *Journal of Guidance and
+Control* 1(3), 223-224, 1978. DOI: [10.2514/3.55767b](https://doi.org/10.2514/3.55767b).
+
+## REF-SOLA-ETAL-2018
+
+Joan Solà, Jérémie Deray, and Dinesh Atchuthan. "A micro Lie theory for state estimation
+in robotics." Preprint, 2018. [arXiv:1812.01537](https://arxiv.org/abs/1812.01537).
+
+## REF-SOMMER-ETAL-2020
+
+Christiane Sommer, Vladyslav Usenko, David Schubert, Nikolaus Demmel, and Daniel
+Cremers. "Efficient Derivative Computation for Cumulative B-Splines on Lie Groups."
+*IEEE/CVF Conference on Computer Vision and Pattern Recognition*, 11145-11153, 2020.
+DOI: [10.1109/CVPR42600.2020.01116](https://doi.org/10.1109/CVPR42600.2020.01116).
+
+## REF-KANG-PARK-1999
+
+I. G. Kang and F. C. Park. "Cubic spline algorithms for orientation interpolation."
+*International Journal for Numerical Methods in Engineering* 46(1), 45-64, 1999. DOI:
+[10.1002/(SICI)1097-0207(19990910)46:1<45::AID-NME662>3.0.CO;2-K](https://doi.org/10.1002/(SICI)1097-0207(19990910)46:1%3C45::AID-NME662%3E3.0.CO;2-K).

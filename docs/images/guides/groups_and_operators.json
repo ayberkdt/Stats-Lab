@@ -1,0 +1,11 @@
+{
+  "rates-between-attitudes": {
+    "guide": "lie-groups",
+    "alt": "Rate of a satellite about its first axis against time: the true rate, steps from turns with constant velocity between measured attitudes, and the rate of a smooth curve through them",
+    "facts": {
+      "worst": "1.1",
+      "jump": "17"
+    },
+    "audit": "skipped"
+  }
+}

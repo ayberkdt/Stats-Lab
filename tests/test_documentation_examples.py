@@ -79,6 +79,7 @@ PACKAGE_GUIDES: dict[str, str] = {
     "methodlab": "foundations/method-development.md",
     "numerics": "prerequisites/numerical-integration.md",
     "numerics.geometry": "foundations/tensor-calculus.md",
+    "numerics.lie": "foundations/lie-groups.md",
     "numerics.linalg": "prerequisites/linear-algebra.md",
     "numerics.optimize": "prerequisites/optimization.md",
     "numerics.optimize.polynomial": "foundations/certified-optimization.md",
