@@ -140,7 +140,7 @@ Carlo, LHS, Halton, Sobol). See ADR-0014 and
 | `dynamics.stochastic` | Systems of SDEs, generators on grids, exit times and rates, stability under noise, gradient flows of densities | Scalar processes with known laws (`stats.processes`), estimation from data |
 | `stats.generative` | Normalizing flows, energy-based models, score matching, Langevin sampling, normalizing-constant diagnostics | Shared networks, derivatives, and optimizers (`numerics`, `numerics.optimize`) |
 | `uq.propagation` | Design-based propagation, output distributions, proved bounds of probabilities, quantiles and means | Distribution implementations |
-| `inverse` | Observation/noise models, calibration problems, Kennedy-O'Hagan discrepancy, posterior prediction | Validation claims |
+| `inverse` | Observation/noise models, calibration problems, Kennedy-O'Hagan discrepancy, posterior prediction, networks of poses (`inverse.pose_graphs`) | Validation claims |
 | `engineering.reliability` | Limit states, FORM/SORM, multiple design points, IS, subset and line sampling, AK-MCS, AK-SS, systems | Generic probability foundations |
 | `uq.sensitivity` | Local derivatives, Sobol, Morris, ranking and screening | Input-distribution implementations |
 | `uq.surrogates` | PCE and GP emulators and the surrogate forward-model adapter | Analyses on the emulator |
@@ -150,7 +150,7 @@ Carlo, LHS, Halton, Sobol). See ADR-0014 and
 | `engineering.systems` | Structure functions on BDDs, cut sets, importance, CCF, component time models, MTTF, phased missions | Sampling-based reliability; nothing in `engineering.risk` imports it |
 | `engineering.cost` | Discounting, life-cycle cost models, cost-risk S-curves, schedule-risk networks, joint cost-schedule confidence | Risk measures and decision analysis (`engineering.risk`) |
 | `stats.conformal` | Distribution-free prediction intervals and coverage reports | Model fitting |
-| `inverse.filtering`, `inverse.assimilation` | State-space models, Kalman/EKF/UKF, particle filter, EnKF, 3D-Var | Plotting |
+| `inverse.filtering`, `inverse.assimilation` | State-space models, Kalman/EKF/UKF, particle filter, filters for rotations and poses, inertial navigation, EnKF, 3D-Var | Plotting |
 | `workflow` | Orchestration, stage records, reports | New numerical methods |
 | `methodlab` | The estimator contract and lineage, construction principles as combinators, certification checks with scoped verdicts, ADEMP simulation studies, candidate selection | Finished domain methods (they live in their domain package); claims of validity beyond the tested scope |
 | `stats.timeseries` | ACF/PACF, ARIMA likelihood and forecasts, smoothing | Generic filtering |

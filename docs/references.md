@@ -11242,3 +11242,42 @@ the Bromwich integral." *Mathematics of Computation* 76(259), 1341-1356, 2007. D
 Andrew T. A. Wood. "Simulation of the von Mises Fisher distribution." *Communications in
 Statistics - Simulation and Computation* 23(1), 157-164, 1994. DOI:
 [10.1080/03610919408813161](https://doi.org/10.1080/03610919408813161).
+
+## REF-BARRAU-BONNABEL-2018
+
+Axel Barrau and Silvère Bonnabel. "Invariant Kalman Filtering." *Annual Review of
+Control, Robotics, and Autonomous Systems* 1, 237-257, 2018. DOI:
+[10.1146/annurev-control-060117-105010](https://doi.org/10.1146/annurev-control-060117-105010).
+
+## REF-BROSSARD-ETAL-2020
+
+Martin Brossard, Axel Barrau, and Silvère Bonnabel. "A Code for Unscented Kalman
+Filtering on Manifolds (UKF-M)." *IEEE International Conference on Robotics and
+Automation*, 5701-5708, 2020. DOI:
+[10.1109/ICRA40945.2020.9197489](https://doi.org/10.1109/ICRA40945.2020.9197489).
+
+## REF-CRASSIDIS-MARKLEY-2003
+
+John L. Crassidis and F. Landis Markley. "Unscented Filtering for Spacecraft Attitude
+Estimation." *Journal of Guidance, Control, and Dynamics* 26(4), 536-542, 2003. DOI:
+[10.2514/2.5102](https://doi.org/10.2514/2.5102).
+
+## REF-FORSTER-ETAL-2017
+
+Christian Forster, Luca Carlone, Frank Dellaert, and Davide Scaramuzza. "On-Manifold
+Preintegration for Real-Time Visual-Inertial Odometry." *IEEE Transactions on Robotics*
+33(1), 1-21, 2017. DOI:
+[10.1109/TRO.2016.2597321](https://doi.org/10.1109/TRO.2016.2597321).
+
+## REF-ERIKSSON-ETAL-2018
+
+Anders Eriksson, Carl Olsson, Fredrik Kahl, and Tat-Jun Chin. "Rotation Averaging and
+Strong Duality." *IEEE/CVF Conference on Computer Vision and Pattern Recognition*,
+127-135, 2018. DOI: [10.1109/CVPR.2018.00021](https://doi.org/10.1109/CVPR.2018.00021).
+
+## REF-ROSEN-ETAL-2019
+
+David M. Rosen, Luca Carlone, Afonso S. Bandeira, and John J. Leonard. "SE-Sync: A
+certifiably correct algorithm for synchronization over the special Euclidean group."
+*The International Journal of Robotics Research* 38(2-3), 95-125, 2019. DOI:
+[10.1177/0278364918784361](https://doi.org/10.1177/0278364918784361).

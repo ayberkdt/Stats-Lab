@@ -46553,3 +46553,133 @@ The most likely `x` minimizes `sum_i r_i' C_i^(-1) r_i`, `r_i = log(m_i^(-1) x)`
 - Meaning: a small p-value says that the estimates contradict each other.
 - Code: `stats.directional.fuse`.
 - Source: [REF-BARFOOT-FURGALE-2014].
+
+## Filters whose state is a rotation, a pose or a product of them
+
+### EQ-FILT-GROUP-001 — Prediction of a state on a group
+
+State `X = m exp(e)`, `e ~ N(0, P)`. Step `X' = f(X, u) exp(w)`, `w ~ N(0, Q)`. `m' = f(m, u)`, `P' = A P A' + Q` with the derivative `A` of `log(f(m, u)^(-1) f(m exp(e), u))` at `e = 0`. If `f(X) = G F(X) B` with an automorphism `F`, the equation `e' = Ad(B^(-1)) F_* e` holds for errors of any size, and for errors in the base frame `e' = Ad(G) F_* e`.
+
+- Domain: transitions that are differentiable near the mean. The derivative comes from dual numbers.
+- Meaning: for inertial navigation, odometers and similar systems the error does not depend on the estimate.
+- Code: `inverse.filtering.group_kalman_filter`, `.GroupModel`, `.GroupFilterResult`.
+- Source: [REF-BARRAU-BONNABEL-2017], [REF-BARRAU-BONNABEL-2018]; section 8 of `docs/research/groups-and-operators/derivations.md`.
+
+### EQ-FILT-GROUP-002 — Correction in the frame of a sensor
+
+In the base frame `X = exp(e) m`, in the body frame `X = m exp(e)`, `P` is the covariance of `e` in the frame of the sensor. The new mean belongs to the minimum `d` of `e' P^(-1) e + (y - h(e))' R^(-1) (y - h(e))`. Steps of Gauss and Newton: `d <- P H' (H P H' + R)^(-1) (y - h(d) + H d)`, shortened if the sum grows. The covariance at the new mean, in the same frame, is `(I - K H) P (I - K H)' + K R K'` with `H` at the new mean.
+
+- Domain: `R` is not singular. With one step the derivative is taken at the old mean.
+- Meaning: if `h(exp(s n) X) = h(X)` for motions `n` of the frame, the information about `n` does not change. The covariance is not multiplied by the Jacobian of the move; with it the filter would invent information about `n`.
+- Code: `inverse.filtering.group_kalman_filter`, `.GroupSensor`.
+- Source: [REF-BARRAU-BONNABEL-2017], [REF-BARRAU-BONNABEL-2018]; section 8 of `docs/research/groups-and-operators/derivations.md`; measurements in ADR-0640.
+
+### EQ-FILT-GROUP-003 — Sigma points on a group
+
+Points `m` and `m` moved by `+-a L_i`, `a = s n^(1/2)`, `P = L L'`. Outer weights `1/(2 a^2)`, the center has `1 - 1/s^2` for means and `4 - 1/s^2 - s^2` for covariances. Images are written as small motions from the image of the center.
+
+- Domain: `s > 0`; errors small enough that the logarithms exist.
+- Meaning: means are right to the third order of the errors. The covariance is carried as in EQ-FILT-GROUP-002.
+- Code: `inverse.filtering.group_unscented_filter`.
+- Source: [REF-BROSSARD-ETAL-2020], [REF-CRASSIDIS-MARKLEY-2003].
+
+### EQ-FILT-GROUP-004 — Normalized error on a group
+
+`log(m^(-1) x)' P^(-1) log(m^(-1) x)` for the true state `x`. If the law is right, it has about a chi-square law with the dimension of the group.
+
+- Domain: `P` not singular. Exact for normal errors `e`.
+- Meaning: the mean over independent runs shows whether the covariance fits the errors. It is the same number in both frames.
+- Code: `inverse.filtering.GroupFilterResult.normalized_errors`.
+- Source: [REF-BAR-SHALOM-LI-KIRUBARAJAN-2001] for the test.
+
+### EQ-FILT-GROUP-005 — Weighted elements
+
+Elements `x_i` with weights `w_i`: `x_i <- f(x_i, u) exp(v_i)`, `v_i ~ N(0, Q)`, `w_i <- w_i p(y | x_i)`, normalized. The sum before the normalization estimates `p(y | earlier)`. The elements are drawn again when `1/sum w_i^2` is small.
+
+- Domain: every density of a reading.
+- Meaning: the only filter here for laws with several modes. All results have random errors.
+- Code: `inverse.filtering.group_particle_filter`.
+- Source: [REF-GORDON-SALMOND-SMITH-1993], [REF-CHIRIKJIAN-2012].
+
+### EQ-FILT-GROUP-006 — Smoother on a group
+
+From the last step backwards: `G = P_k A' (P_ahead)^(-1)`, the move `G log(m_ahead^(-1) m_later)`, the covariance `P_k + G (P_later - P_ahead) G'`, all in one frame.
+
+- Domain: predicted covariances that are not singular.
+- Meaning: laws of all states given all readings, up to the errors of linearization of the filter.
+- Code: `inverse.filtering.group_smoother`.
+- Source: [REF-RAUCH-TUNG-STRIEBEL-1965]; section 8 of `docs/research/groups-and-operators/derivations.md`.
+
+### EQ-FILT-INS-001 — Step of inertial navigation
+
+`R' = R [w]`, `v' = R f + g`, `p' = v` with constant `w`, `f`, `g` gives `X(t) = G F(X_0) B`: `G = (I, g t, g t^2/2)`, `F(R, v, p) = (R, v, p + t v)`, `B = (exp(w t), J_l(w t) f t, (I/2 + W (a - sin a)/a^3 + W^2 (cos a - 1 + a^2/2)/a^4) f t^2)`, `W = [w t]`, `a = |w t|`.
+
+- Domain: every angle; a frame that does not rotate; constant gravity.
+- Meaning: exact, so long steps do not need a small time step. For `a < 2` the two functions come from their series.
+- Code: `inverse.filtering.inertial_step`, `.InertialIncrement.applied`.
+- Source: [REF-BARRAU-BONNABEL-2017], [REF-FORSTER-ETAL-2017]; section 9 of `docs/research/groups-and-operators/derivations.md`.
+
+### EQ-FILT-INS-002 — Combined readings of an inertial sensor
+
+`B_12 = F_2(B_1) B_2`. Covariance of the error on the right: `S_12 = C S_1 C' + D N D'` with `C = Ad(B_2^(-1)) F_2*` and the derivative `D` of `B_2` with respect to rate and force. Derivative with respect to the biases: `C T_1 - D`.
+
+- Domain: noise that is independent from reading to reading.
+- Meaning: hundreds of readings become one control. Covariance and derivative are exact to the first order in the noise and in the change of the biases.
+- Code: `inverse.filtering.InertialIncrement`.
+- Source: [REF-FORSTER-ETAL-2017]; section 9 of `docs/research/groups-and-operators/derivations.md`.
+
+### EQ-FILT-INS-003 — Inertial model with biases
+
+State: extended pose and the biases `b` of rate and force. Step: EQ-FILT-INS-001 with the increment for the present biases. The biases walk: their variances grow by `t q^2`.
+
+- Domain: biases near those with which the readings were combined.
+- Meaning: the error equation depends on the attitude through the biases, so the property of EQ-FILT-GROUP-001 for errors of any size is lost with biases.
+- Code: `inverse.filtering.inertial_model`.
+- Source: [REF-BARRAU-BONNABEL-2018], [REF-FORSTER-ETAL-2017].
+
+## Networks of attitudes and poses
+
+### EQ-POSE-SYNC-001 — Cost of relative poses with equal errors in all directions
+
+`F = sum |R_j - R_i Q|^2/(2 a^2) + |t_j - t_i - R_i s|^2/p^2` over all links `i -> j` with the measured rotation `Q`, the measured position `s` and the standard deviations `a` and `p`. `F = tr(Z M Z')` for the matrix `Z` of all positions and rotations.
+
+- Domain: errors with the same size in all directions, independent from link to link. `|R_j - R_i Q|^2 = 4 (1 - cos t)`.
+- Meaning: minus two times the log-likelihood, up to a constant, for rotations with a matrix Fisher law and normal positions. For small errors it has about a chi-square law.
+- Code: `inverse.pose_graphs.synchronize`, `.RelativePose`, `.SynchronizedPoses`.
+- Source: [REF-ROSEN-ETAL-2019].
+
+### EQ-POSE-SYNC-002 — Proved lower bound of the cost of all poses
+
+`F >= sum_i tr(L_i) - 3 n e` for all rotations and positions, if `M - diag(0, L) + e diag(0, I)` has no negative eigenvalue; `L_i = sym(R_i' (Z M)_i)`. If `S + (w/n) diag(0, V'V) - r diag(0, I)` has none, every solution of the same or a lower cost is near the one that was found, up to a common motion.
+
+- Domain: every choice of symmetric `L_i`. The bound meets the cost if the errors of the angles are not too large.
+- Meaning: a proof with intervals that no poses are better than `F - bound`. The proof is about the given numbers, not about the true poses.
+- Code: `inverse.pose_graphs.SynchronizedPoses.lower_bound`, `.radius`, `.is_optimal`.
+- Source: [REF-ROSEN-ETAL-2019], [REF-ERIKSSON-ETAL-2018] for the dual problem; the slack `e`, the enclosures and the radius in section 10 of `docs/research/groups-and-operators/derivations.md`; [EQ-VER-LIN-002] for the eigenvalues.
+
+### EQ-POSE-SYNC-003 — Search for the best rotations
+
+Start: the three smallest eigenvectors of the matrix of the rotations, projected on rotations. Then Newton's method for `R_i exp(w_i)`. If a gap remains, the same problem with four and five rows, solved by moving one node at a time, and a projection back.
+
+- Domain: connected networks.
+- Meaning: the search gives good candidates; only the bound says how good they are.
+- Code: `inverse.pose_graphs.synchronize`.
+- Source: [REF-ROSEN-ETAL-2019]; derivatives in section 10 of `docs/research/groups-and-operators/derivations.md`.
+
+### EQ-POSE-ADJ-001 — Most likely elements of a network
+
+Minimum of `sum r' C^(-1) r` over links with `r = log(m^(-1) X_i^(-1) X_j)` and prior laws with `r = log(m^(-1) X_i)`. Derivatives: `J_r(r)^(-1)` for `X_j` and `-J_r(r)^(-1) Ad(X_j^(-1) X_i)` for `X_i`. With a constant `c` for outliers each square `d^2` of a link becomes `c^2 log(1 + d^2/c^2)`, and its weight is `1/(1 + d^2/c^2)`.
+
+- Domain: covariances that are not singular; all nodes connected. Without prior laws the first node is fixed.
+- Meaning: steps of Gauss and Newton with a sparse factorization, damped if the sum grows. The result is a minimum near the start.
+- Code: `inverse.pose_graphs.adjust_poses`, `.GroupLink`.
+- Source: [REF-BARFOOT-2024]; section 11 of `docs/research/groups-and-operators/derivations.md`.
+
+### EQ-POSE-ADJ-002 — Laws of single and relative elements of a network
+
+The covariance of the errors in the body frames is the inverse of the matrix of the last step. For `Y = X_i^(-1) X_j` the error is `b - Ad(Y^(-1)) a`.
+
+- Domain: linearized at the result.
+- Meaning: covariances relative to the prior laws or to the first node; relative poses of near nodes are often much more precise than single ones.
+- Code: `inverse.pose_graphs.AdjustedPoses.law`, `.relative`.
+- Source: [REF-BARFOOT-2024].

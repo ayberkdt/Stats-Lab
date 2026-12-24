@@ -15405,6 +15405,140 @@ DEFAULT_MUTANTS: tuple[Mutant, ...] = (
         meaning="the fused pose is not the most likely one",
     ),
     Mutant(
+        name="group_filter_turns_the_covariance",
+        path="uncertis/inverse/filtering/on_groups.py",
+        old="    place = _moved(mean, motion, frame)\n    if frame == \"base\":\n",
+        new=(
+            "    place = _moved(mean, motion, frame)\n    turn = "
+            "mean.group.left_jacobian if frame == \"base\" else "
+            "mean.group.right_jacobian\n    covariance = _turned(turn(motion), "
+            "covariance)\n    if frame == \"base\":\n"
+        ),
+        tests=(
+            "test_filters_on_groups.MappingTests",
+            "test_filters_on_groups.CorrectionTests.test_missing_direction_stays_unknown",
+        ),
+        origin="negative control of ADR-0640",
+        meaning="the filter invents information about directions that no sensor sees",
+    ),
+    Mutant(
+        name="group_filter_noise_before_the_step",
+        path="uncertis/inverse/filtering/on_groups.py",
+        old=(
+            "        return GroupNormal(mean, add(_turned(slope, law.covariance), "
+            "noise)), slope\n"
+        ),
+        new=(
+            "        return GroupNormal(mean, _turned(slope, add(law.covariance, "
+            "noise))), slope\n"
+        ),
+        tests=("test_filters_on_groups.LinearTests",),
+        origin="negative control of ADR-0640",
+        meaning="the noise of a step is carried by the step",
+    ),
+    Mutant(
+        name="group_filter_iteration_forgets_the_prior_law",
+        path="uncertis/inverse/filtering/on_groups.py",
+        old=(
+            "        whole = tuple(g + s for g, s in zip(gap, matvec(slope, move), "
+            "strict=True))\n"
+        ),
+        new="        whole = gap\n",
+        tests=("test_filters_on_groups.CorrectionTests",),
+        origin="negative control of ADR-0640",
+        meaning="repeated linearization does not find the most likely state",
+    ),
+    Mutant(
+        name="group_smoother_without_the_predicted_covariance",
+        path="uncertis/inverse/filtering/on_groups.py",
+        old="        change = add(after, scale_matrix(before, -1.0))\n",
+        new="        change = after\n",
+        tests=(
+            "test_filters_on_groups.LinearTests",
+            "test_filters_on_groups.SmootherTests",
+        ),
+        origin="negative control of ADR-0640",
+        meaning="the smoothed covariance is too large",
+    ),
+    Mutant(
+        name="group_sigma_points_without_the_center",
+        path="uncertis/inverse/filtering/on_groups.py",
+        old=(
+            "        object.__setattr__(self, \"center\", 4.0 - 1.0 / self.spread**2 - "
+            "self.spread**2)\n"
+        ),
+        new="        object.__setattr__(self, \"center\", 1.0)\n",
+        tests=("test_filters_on_groups.LinearTests",),
+        origin="negative control of ADR-0640",
+        meaning="the weight of the center in the covariance is wrong",
+    ),
+    Mutant(
+        name="inertial_position_with_two_terms",
+        path="uncertis/inverse/filtering/inertial.py",
+        old="        0.5 * p + third * a + fourth * b\n",
+        new="        0.5 * p + third * a\n",
+        tests=("test_inertial_navigation.StepTests",),
+        origin="negative control of ADR-0640",
+        meaning="the position misses the last term of the rotation",
+    ),
+    Mutant(
+        name="inertial_flow_without_velocity",
+        path="uncertis/inverse/filtering/inertial.py",
+        old="        rows[6 + i][3 + i] = duration\n",
+        new="        rows[6 + i][3 + i] = 0.0 * duration\n",
+        tests=("test_inertial_navigation.IncrementTests",),
+        origin="negative control of ADR-0640",
+        meaning="errors of the velocity do not reach the position",
+    ),
+    Mutant(
+        name="inertial_bias_has_the_wrong_sign",
+        path="uncertis/inverse/filtering/inertial.py",
+        old=(
+            "            add(matmul(carry, self.bias_slope), scale_matrix(slope, "
+            "-1.0)),\n"
+        ),
+        new="            add(matmul(carry, self.bias_slope), slope),\n",
+        tests=("test_inertial_navigation.IncrementTests",),
+        origin="negative control of ADR-0640",
+        meaning="a correction of the biases moves the increment the wrong way",
+    ),
+    Mutant(
+        name="pose_bound_without_the_slack",
+        path="uncertis/inverse/pose_graphs/certified.py",
+        old="                bound = trace - 3.0 * Interval(slack) * self.count\n",
+        new="                bound = trace - 0.0 * Interval(slack) * self.count\n",
+        tests=("test_pose_graphs.SynchronizationTests",),
+        origin="negative control of ADR-0641",
+        meaning="poses are called the best ones without a proof",
+    ),
+    Mutant(
+        name="pose_relative_law_without_correlation",
+        path="uncertis/inverse/pose_graphs/least_squares.py",
+        old=(
+            "            (*(-v for v in back[i]), *(1.0 if i == j else 0.0 for j in "
+            "range(n)))\n"
+        ),
+        new=(
+            "            (*(0.0 * v for v in back[i]), *(1.0 if i == j else 0.0 for j "
+            "in range(n)))\n"
+        ),
+        tests=("test_pose_graphs.AdjustmentTests",),
+        origin="negative control of ADR-0641",
+        meaning="the law of a relative pose is that of a single one",
+    ),
+    Mutant(
+        name="pose_outliers_keep_their_weight",
+        path="uncertis/inverse/pose_graphs/least_squares.py",
+        old=(
+            "                weight = scale_matrix(weight, 1.0 / (1.0 + square / "
+            "self.outliers**2))\n"
+        ),
+        new="                weight = scale_matrix(weight, 1.0)\n",
+        tests=("test_pose_graphs.AdjustmentTests.test_wrong_links",),
+        origin="negative control of ADR-0641",
+        meaning="wrong links pull the poses with full weight",
+    ),
+    Mutant(
         name="tensor_total_index_is_closed",
         path="uncertis/numerics/tensor/functions.py",
         old="        return 1.0 - (self.closed_index(others) if others else 0.0)\n",

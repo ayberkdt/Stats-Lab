@@ -87,6 +87,8 @@ PACKAGE_STABILITY: Mapping[str, Stability] = MappingProxyType(
 MODULE_STABILITY: Mapping[str, Stability] = MappingProxyType(
     {
         "inverse.filtering.extended_score": "experimental",
+        "inverse.filtering.inertial": "experimental",
+        "inverse.filtering.on_groups": "experimental",
         "inverse.filtering.state_space_dual_derivatives": "experimental",
         "core.campaign_report": "experimental",
         "core.parallel_executor": "experimental",
@@ -97,6 +99,7 @@ MODULE_STABILITY: Mapping[str, Stability] = MappingProxyType(
         "inverse.gaussian.laplace": "experimental",
         "inverse.gaussian.qoi_covariance": "experimental",
         "inverse.adjoint.reduced": "experimental",
+        "inverse.pose_graphs": "experimental",
         "numerics.linalg.amg": "experimental",
         "numerics.linalg.banded": "experimental",
         "numerics.linalg.covariance_preconditioner": "experimental",

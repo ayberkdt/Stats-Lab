@@ -3,7 +3,8 @@
 - ``lie-groups``: the rate of a turn between measured attitudes, from turns with a
   constant velocity and from the smooth curve.
 - ``uncertainty-on-groups``: positions of a vehicle after 100 uncertain steps, with the
-  ellipse of their covariance and the region of the normal law on the poses.
+  ellipse of their covariance and the region of the normal law on the poses; the
+  heading of a vehicle that maps landmarks, as claimed by two filters and as it is.
 
 References:
     [REF-UNCERTIS-REPORTING], [REF-MATPLOTLIB].
@@ -14,12 +15,29 @@ from __future__ import annotations
 
 import math
 import random
+from collections.abc import Sequence
 from typing import Any
 
 from matplotlib import ticker
 
-from uncertis.numerics.lie import SE2, SO3, GroupElement, interpolating_spline
-from uncertis.numerics.linalg import inverse_spd, quadratic_form
+from uncertis.inverse.filtering import GroupModel, GroupSensor, group_kalman_filter
+from uncertis.numerics.lie import (
+    SE2,
+    SO3,
+    DirectProduct,
+    GroupElement,
+    PlanarMotions,
+    Translations,
+    interpolating_spline,
+)
+from uncertis.numerics.linalg import (
+    Matrix,
+    add,
+    inverse_spd,
+    matmul,
+    quadratic_form,
+    transpose,
+)
 from uncertis.stats.directional import GroupNormal
 from uncertis.visualization import theme
 
@@ -60,9 +78,7 @@ def _rates() -> tuple[Any, dict[str, str]]:
         rate = b.minus(a)[0] / (t - s)
         steps_x += [s, t]
         steps_y += [rate, rate]
-    jump = max(
-        abs(b - a) for a, b in zip(steps_y[1:-1:2], steps_y[2::2], strict=True)
-    )
+    jump = max(abs(b - a) for a, b in zip(steps_y[1:-1:2], steps_y[2::2], strict=True))
     degrees = 180.0 / math.pi
     facts = {"worst": f"{worst * degrees:.1f}", "jump": f"{jump * degrees:.0f}"}
     axes = theme.new_axes(figsize=SIZE)
@@ -209,6 +225,174 @@ def _bent_cloud() -> tuple[Any, dict[str, str]]:
     return axes.figure, facts
 
 
+_MARKS = ((3.0, 6.0), (-3.0, 6.0), (-3.0, 0.0), (3.0, 0.0))
+_START_ERRORS = (math.radians(5.0), 0.3, 0.3)
+_STEP_ERRORS = (math.radians(1.0), 0.03, 0.03)
+_CAMERA_ERROR = 0.1
+
+
+def _diagonal(values: Sequence[float]) -> Matrix:
+    """Return a diagonal matrix.
+
+    References:
+        [EQ-FILT-GROUP-001].
+
+    """
+    return tuple(
+        tuple(v if i == j else 0.0 for j in range(len(values)))
+        for i, v in enumerate(values)
+    )
+
+
+def _camera(x: GroupElement) -> list[Any]:
+    """Return the positions of the landmarks as seen from the vehicle.
+
+    References:
+        [EQ-FILT-GROUP-002].
+
+    """
+    c, s, east, north, *rest = x.data
+    seen: list[Any] = []
+    for k in range(len(_MARKS)):
+        a, b = rest[2 * k] - east, rest[2 * k + 1] - north
+        seen += [c * a + s * b, c * b - s * a]
+    return seen
+
+
+def _mapping_models() -> tuple[GroupModel, GroupModel]:
+    """Return the vehicle with its landmarks on the group and in usual coordinates.
+
+    References:
+        [EQ-FILT-GROUP-001], [EQ-FILT-GROUP-002].
+
+    """
+    count = len(_MARKS)
+    group = PlanarMotions(1 + count)
+    plain = DirectProduct(SE2, Translations(2 * count))
+    start = (1.0, 0.0, 0.0, 0.0, *(c for mark in _MARKS for c in mark))
+    own = _diagonal((0.0, 0.0, 0.0, *(_CAMERA_ERROR**2,) * (2 * count)))
+    process = _diagonal((*(v * v for v in _STEP_ERRORS), *(0.0,) * (2 * count)))
+    noise = _diagonal((_CAMERA_ERROR**2,) * (2 * count))
+    models = []
+    for space, frame in ((group, "base"), (plain, "body")):
+        # A common error of the start moves the vehicle and all landmarks.
+        rows = [[1.0, 0.0, 0.0]]
+        for k, (a, b) in enumerate(((0.0, 0.0), *_MARKS)):
+            turn = (-b, a) if frame == "body" and k else (0.0, 0.0)
+            rows += [[turn[0], 1.0, 0.0], [turn[1], 0.0, 1.0]]
+        common = tuple(map(tuple, rows))
+        spread = _diagonal([v * v for v in _START_ERRORS])
+        covariance = add(matmul(matmul(common, spread), transpose(common)), own)
+        mean = GroupElement(space, start)
+        law = GroupNormal(mean, covariance)
+        if frame == "base":
+            back = mean.inverse().adjoint()
+            law = GroupNormal(mean, matmul(matmul(back, covariance), transpose(back)))
+        sensor = GroupSensor(_camera, noise, frame)
+        models.append(GroupModel(law, _drive, process, {"camera": sensor}))
+    return models[0], models[1]
+
+
+def _drive(state: GroupElement, step: GroupElement) -> GroupElement:
+    """Return the state after a step of the vehicle.
+
+    References:
+        [EQ-FILT-GROUP-001].
+
+    """
+    return state @ GroupElement(state.group, step.data)
+
+
+def _invented_heading() -> tuple[Any, dict[str, str]]:
+    """Draw the uncertainty of the heading that two filters claim, and the real error.
+
+    References:
+        [EQ-FILT-GROUP-002].
+
+    """
+    right, usual = _mapping_models()
+    steps, runs = 60, 60
+    size = right.group.dimension
+    move = GroupElement(
+        right.group,
+        (*SE2.exp((math.radians(12.0), 0.6, 0.0)).data, *(0.0,) * (size - 3)),
+    )
+    claimed = {"right": [0.0] * (steps + 1), "usual": [0.0] * (steps + 1)}
+    errors = {"right": [0.0] * (steps + 1), "usual": [0.0] * (steps + 1)}
+    for seed in range(runs):
+        rng = random.Random(seed)
+        truth = [right.initial.sample(1, seed)[0]]
+        seen = []
+        for _ in range(steps):
+            slip = (*(rng.gauss(0.0, s) for s in _STEP_ERRORS), *(0.0,) * (size - 3))
+            truth.append((truth[-1] @ move).plus(slip))
+            seen.append(
+                {
+                    "camera": tuple(
+                        v + rng.gauss(0.0, _CAMERA_ERROR) for v in _camera(truth[-1])
+                    )
+                }
+            )
+        for name, model in (("right", right), ("usual", usual)):
+            found = group_kalman_filter(model, seen, [move] * steps, iterations=1)
+            laws = found.filtered
+            for k, (law, x) in enumerate(zip(laws, truth, strict=True)):
+                claimed[name][k] += law.covariance[0][0] / runs
+                gap = SE2.element(law.mean.data[:4]).between(SE2.element(x.data[:4]))
+                errors[name][k] += gap.log()[0] ** 2 / runs
+    curves = {
+        (kind, name): [math.degrees(math.sqrt(v)) for v in values]
+        for kind, group in (("claimed", claimed), ("real", errors))
+        for name, values in group.items()
+    }
+    facts = {
+        "right": f"{curves['claimed', 'right'][-1]:.1f}",
+        "usual": f"{curves['claimed', 'usual'][-1]:.1f}",
+        "real": f"{curves['real', 'usual'][-1]:.1f}",
+    }
+    axes = theme.new_axes(figsize=SIZE)
+    grid = list(range(steps + 1))
+    calm, colour = theme.role_colour("context"), theme.role_colour("model")
+    mark = theme.role_colour("observed")
+    axes.set_xlim(0.0, 78.0)
+    axes.set_ylim(0.0, 8.0)
+    theme.line(axes, grid, curves["real", "usual"], color=calm, width=3.0)
+    theme.line(axes, grid, curves["claimed", "usual"], color=mark)
+    theme.line(axes, grid, curves["claimed", "right"], color=colour)
+    theme.direct_labels(
+        axes,
+        [
+            (
+                61.0,
+                curves["real", "usual"][-1] + 0.7,
+                "real error of\nthe usual filter",
+                calm,
+            ),
+            (
+                61.0,
+                curves["claimed", "right"][-1] - 0.5,
+                "claimed by the\nfilter on the group",
+                colour,
+            ),
+            (
+                61.0,
+                curves["claimed", "usual"][-1],
+                "claimed by\nthe usual filter",
+                mark,
+            ),
+        ],
+    )
+    axes.xaxis.set_major_locator(ticker.FixedLocator([0, 20, 40, 60]))
+    axes.yaxis.set_major_locator(ticker.FixedLocator([0, 2, 4, 6, 8]))
+    theme.axis_labels(axes, "Step", "Standard deviation of the heading, degrees")
+    theme.title_block(
+        axes,
+        "The usual filter believes that it learns the heading; nothing measures it",
+        f"Vehicle on a circle among four unknown landmarks · {runs} simulated runs",
+    )
+    return axes.figure, facts
+
+
 FIGURES: list[GuideFigure] = [
     GuideFigure(
         name="rates-between-attitudes",
@@ -229,5 +413,15 @@ FIGURES: list[GuideFigure] = [
             "that follows it"
         ),
         draw=_bent_cloud,
+    ),
+    GuideFigure(
+        name="invented-heading",
+        guide="uncertainty-on-groups",
+        alt=(
+            "Uncertainty of a heading against the number of steps: the usual filter "
+            "claims a falling value, the filter on the group a constant one, and the "
+            "real error stays near the constant one"
+        ),
+        draw=_invented_heading,
     ),
 ]

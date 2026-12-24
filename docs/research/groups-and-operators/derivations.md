@@ -137,3 +137,129 @@ matrix it is zero, because `A` is then a multiple of the unit matrix as well.
 The products of the term with four letters and `x + y` have five letters and vanish. The next order is
 the sixth.
 
+
+## 8. Filters on groups (EQ-FILT-GROUP-001, EQ-FILT-GROUP-002)
+
+**Two frames, one law.** `exp(u) m = m exp(Ad(m^(-1)) u)`. The error `u` in the base frame and the
+error `v` in the body frame differ by a matrix that depends on the mean only. So the linearized
+prediction and the gain are the same in both frames.
+
+**Systems whose error is linear.** Let `f(X) = G F(X) B` with fixed elements `G` and `B` and an
+automorphism `F` of the group. Then
+
+- `f(exp(u) m) f(m)^(-1) = G F(exp(u)) G^(-1) = exp(Ad(G) F_* u)`,
+- `f(m)^(-1) f(m exp(v)) = B^(-1) F(exp(v)) B = exp(Ad(B^(-1)) F_* v)`
+
+for errors of any size. The matrix contains neither the state nor its estimate. This is the
+property that Barrau and Bonnabel call group affine. Without noise a normal law of the error stays
+exactly normal.
+
+**After a correction.** The filter moves the mean to `exp(d) m`. An old error `u` and a new error `w`
+describe the same element if `exp(u) = exp(w) exp(d)`, so `u = d + J_l(d)^(-1) w + O(w^2)`. The usual
+rule of differentials gives the new covariance `J_l(d) P J_l(d)'`. With the body frame it is
+`J_r(d) P J_r(d)'`, and because of `Ad(exp d) J_r(d) = J_l(d)` this is the same law. With this rule the
+frame would not matter at all.
+
+**Why the rule is not used.** Suppose that the reading does not change when a motion of the base frame
+is applied, `h(exp(s n) X) = h(X)` for all `X` and `s`. Then `H n = 0` at every estimate, if `H` is the
+derivative with respect to errors in the base frame, and the information matrix satisfies
+
+`(P^(-1) + H' R^(-1) H) n = P^(-1) n`.
+
+The reading adds nothing about `n`. This is right: the exact density after the reading is the old
+density times a function that is constant along `exp(s n) X`. If `P` is kept as the covariance in the
+base frame at the new mean, this statement is true for the whole run, because `n` is the same vector
+at every estimate. With the rule of differentials the information about `n` becomes
+`n' J_l(d)^(-T) P^(-1) J_l(d)^(-1) n`, and `J_l(d)^(-1) n` differs from `n` whenever `[d, n]` is not zero.
+Then every correction turns the unknown direction by a random small angle into directions that are
+known, and after many steps the filter believes that it knows `n`. For readings with
+`h(X exp(s n)) = h(X)` the same holds in the body frame.
+
+For directions that the sensor sees, the two rules differ by terms of the order of `d`, which are as
+large as the skewness of the exact density that no normal law has. Which rule is better there has to be
+measured. Divergences of Kullback and Leibler from the exact posterior after three readings, computed by
+integration, are in ADR-0640. The frame of the sensor without the rule was the best choice in every
+case.
+
+**Smoother (EQ-FILT-GROUP-006).** In a frame let `e_(k+1) = A_k e_k + w` be the linear equation of the
+filter, with `e_k` measured from the filtered mean and `e_(k+1)` from the predicted mean. The smoothed
+mean at `k + 1` has the coordinates `d` with respect to the predicted mean. The linear recursion of
+Rauch, Tung and Striebel gives the move `G d`, `G = P_k A_k' (P_(k+1)^-)^(-1)`, and the covariance
+`P_k + G (P_(k+1)^s - P_(k+1)^-) G'`. The covariances are carried in the frame as above.
+
+## 9. Inertial navigation (EQ-FILT-INS-001, EQ-FILT-INS-002)
+
+`R' = R [w]`, `v' = R f + g`, `p' = v` with constant `w`, `f` and `g` has the solution
+
+- `R(t) = R_0 exp(w t)`,
+- `v(t) = v_0 + g t + R_0 J f t` with `J = integral_0^1 exp(s w t) ds`, the left Jacobian,
+- `p(t) = p_0 + v_0 t + g t^2/2 + R_0 K f t^2` with `K = integral_0^1 (1 - s) exp(s w t) ds`.
+
+With `W = [w t]` and `a = |w t|`: `K = I/2 + W (a - sin a)/a^3 + W^2 (cos a - 1 + a^2/2)/a^4`.
+
+As a product: `X(t) = G F(X_0) B`. `G = (I, g t, g t^2/2)`, `B = (exp(w t), J f t, K f t^2)`, and
+`F(R, v, p) = (R, v, p + t v)`. `F` is an automorphism of the group of extended poses:
+`F(X Y) = F(X) F(Y)`, since the position of `X Y` is `R_X p_Y + p_X` and its velocity `R_X v_Y + v_X`. So
+section 8 applies.
+
+Two steps give `G_2 F_2(G_1) . F_2 F_1(X) . F_2(B_1) B_2`. The body parts therefore combine as
+`B_12 = F_2(B_1) B_2`, without the state and without gravity. If `B_1` has the error `exp(e_1)` on its
+right, then `F_2(B_1 exp(e_1)) B_2 = F_2(B_1) B_2 exp(Ad(B_2^(-1)) F_2* e_1)`. This is the recursion of
+the covariance, and with the errors replaced by the change of the biases it is the recursion of the
+derivative with respect to them.
+
+## 10. Best poses with a proof (EQ-POSE-SYNC-001, EQ-POSE-SYNC-002)
+
+**The quadratic form.** Let `Z = [t_1 ... t_(n-1) R_0 ... R_(n-1)]` with three rows and `t_0 = 0`. For a
+link from `i` to `j` with the measured rotation `Q` and position `s`,
+
+- `k |R_j - R_i Q|^2 = k (|R_i|^2 + |R_j|^2 - 2 tr(R_i Q R_j'))`, because `Q Q' = I`;
+- `w |t_j - t_i - R_i s|^2 = w |Z c|^2` with a vector `c` that has the entries `1`, `-1` and `-s`.
+
+So the cost is `F = tr(Z M Z')` with a positive semidefinite matrix `M`. With `k = 1/(2 a^2)` and
+`w = 1/p^2`, where `a` and `p` are standard deviations, `F` is minus two times the logarithm of the
+likelihood up to a constant: `|R_j - R_i Q|^2 = 4 (1 - cos t)`, which is `2 t^2` for small angles.
+
+**The lower bound.** Let `L = diag(L_0, ..., L_(n-1))` with symmetric blocks of size three. For orthogonal
+`R_i`: `tr(R_i L_i R_i') = tr(L_i)` and `sum_i |R_i|^2 = 3 n`. If `S + e diag(0, I)` has no negative
+eigenvalue, where `S = M - diag(0, L)`, then
+
+`F = tr(Z S Z') + sum_i tr(L_i) >= -3 n e + sum_i tr(L_i)`
+
+for every choice of rotations and positions. Any `L` gives a valid bound. The best choice at a minimum
+is `L_i = sym(R_i' (Z M)_i)`: then `Z S = 0`, so `F(Z) = sum_i tr(L_i)`, and the bound meets the cost if
+`S` has no negative eigenvalue. In the program `M` is a matrix of intervals that contain the exact
+numbers, `L` consists of floats, and the absence of negative eigenvalues is proved with the
+factorization of `EQ-VER-LIN-002`. The result is a theorem about the given floats.
+
+**More rows.** The bound is the dual of the problem in which `Z` may have more than three rows, with
+orthonormal columns in each block. That problem has far fewer wrong minima. If the first bound does
+not meet the cost, the program solves it with four and five rows. The multipliers from there give a
+better bound, and the projection on three rows gives a new start.
+
+**Uniqueness.** Let `V` be the three rows of the rotations that were found, `V V' = n I`. If
+`S + (w/n) diag(0, V'V) - r diag(0, I)` has no negative eigenvalue and `U` is another solution with
+`F(U) <= F(V)`, then
+
+`3 n r <= tr(U S U') + (w/n) |U_R V'|^2 <= d + (w/n) |U_R V'|^2`, `d = F(V) - sum_i tr(L_i)`.
+
+The singular values `s_1, s_2, s_3` of `U_R V'` are at most `n`. With `s_1^2 + s_2^2 + s_3^2 >= 3 n^2 (1 - q)`,
+`q = 1 - r/w + d/(3 n w)`, each of them is at least `n (1 - 3 q)^(1/2)`. For the best common motion `G`,
+`sum_i |U_i - G V_i|^2 = 6 n - 2 (s_1 + s_2 + s_3) <= 6 n (1 - (1 - 3 q)^(1/2))`. If the best orthogonal `G` were a
+reflection, one of the summands would be at least four, which the bound excludes. Each summand is
+`8 sin^2(t_i/2)`, which gives the angle.
+
+**Newton's method.** With `R_i -> R_i exp(w_i)`, `B_i = R_i' (Z M)_i` and `tr(K [w]) = -w . v(K)`,
+`v(K) = (K_32 - K_23, K_13 - K_31, K_21 - K_12)`, the gradient is `2 v(B_i)`. The second derivatives need
+`tr(E [a] C [b])`. The product of two totally antisymmetric symbols is a determinant of Kronecker
+symbols; its six terms give
+
+`tr(E [a] C [b]) = a' W b`, `W = (<E, C> - tr E tr C) I - E C' + tr(E) C' + tr(C) E - C' E`.
+
+## 11. Networks with full covariances (EQ-POSE-ADJ-001)
+
+The error of a link is `r = log(m^(-1) X_i^(-1) X_j)`. With `X_j exp(b)` it becomes `r + J_r(r)^(-1) b`. With
+`X_i exp(a)` the product is `exp(-a) X_i^(-1) X_j = X_i^(-1) X_j exp(-Ad(X_j^(-1) X_i) a)`, so the derivative is
+`-J_r(r)^(-1) Ad(X_j^(-1) X_i)`. The normal equations have a block for every link, and the inverse of their
+matrix is the covariance of all errors in the body frames. For `Y = X_i^(-1) X_j` the error is
+`b - Ad(Y^(-1)) a`, which gives the covariance of a relative pose from the joint covariance of `a` and `b`.

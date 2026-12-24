@@ -2064,6 +2064,11 @@
    "GaussianMixturePropagation": {"kind": "class", "signature": "(mixture, nonlinearity, depths, levels, evaluations)", "stability": "provisional"},
    "GaussianMixtureState": {"kind": "class", "signature": "(weights, means, covariances)", "stability": "provisional"},
    "GaussianState": {"kind": "class", "signature": "(mean, covariance)", "stability": "provisional"},
+   "GroupFilterResult": {"kind": "class", "signature": "(filtered, predicted, innovations, innovation_covariances, log_likelihood_terms, transitions, method)", "stability": "experimental"},
+   "GroupModel": {"kind": "class", "signature": "(initial, transition, process_covariance, sensors)", "stability": "experimental"},
+   "GroupSensor": {"kind": "class", "signature": "(reading, covariance, frame='base', log_density=None)", "stability": "experimental"},
+   "INERTIAL_STATE": {"kind": "constant", "stability": "experimental", "type": "DirectProduct"},
+   "InertialIncrement": {"kind": "class", "signature": "(element, covariance, duration, bias_slope, rate_bias, force_bias)", "stability": "experimental"},
    "KalmanConditioningWarning": {"kind": "class", "signature": "unavailable", "stability": "provisional"},
    "KalmanFilterResult": {"kind": "class", "signature": "(filtered, predicted, cross_covariances, innovations, innovation_covariances, gains, log_likelihood_terms, method, min_noise_ratio=None, information_form_steps=(), degraded_steps=())", "stability": "provisional"},
    "LORENZ63_STEP": {"kind": "constant", "stability": "provisional", "type": "float"},
@@ -2104,6 +2109,12 @@
    "gain_from_cross_covariance": {"kind": "function", "signature": "(cross, innovation_covariance)", "stability": "provisional"},
    "gaussian_log_density": {"kind": "function", "signature": "(residual, covariance)", "stability": "provisional"},
    "gaussian_remainder_bound": {"kind": "function", "signature": "(curvature, covariance)", "stability": "provisional"},
+   "group_kalman_filter": {"kind": "function", "signature": "(model, observations, controls=None, *, iterations=5)", "stability": "experimental"},
+   "group_particle_filter": {"kind": "function", "signature": "(model, observations, controls=None, *, particles=1000, seed, threshold=0.5)", "stability": "experimental"},
+   "group_smoother": {"kind": "function", "signature": "(result, *, frame='base')", "stability": "experimental"},
+   "group_unscented_filter": {"kind": "function", "signature": "(model, observations, controls=None, *, spread=1.0)", "stability": "experimental"},
+   "inertial_model": {"kind": "function", "signature": "(initial, sensors, gravity, *, rate_walk=0.0, force_walk=0.0)", "stability": "experimental"},
+   "inertial_step": {"kind": "function", "signature": "(state, rate, force, duration, gravity)", "stability": "experimental"},
    "innovation_whiteness_test": {"kind": "function", "signature": "(innovations, covariances, *, max_lag=20, confidence=0.95)", "stability": "provisional"},
    "kalman_filter": {"kind": "function", "signature": "(model, observations, *, controls=None)", "stability": "provisional"},
    "kalman_predict": {"kind": "function", "signature": "(model, state, control=None)", "stability": "provisional"},
@@ -2141,6 +2152,14 @@
    "unscented_kalman_filter": {"kind": "function", "signature": "(model, observations, *, weights=None, controls=None)", "stability": "provisional"},
    "unscented_transform": {"kind": "function", "signature": "(function, mean, covariance, *, weights=None)", "stability": "provisional"},
    "unscented_update": {"kind": "function", "signature": "(model, predicted, observation, weights=None)", "stability": "provisional"}
+  },
+  "uncertis.inverse.pose_graphs": {
+   "AdjustedPoses": {"kind": "class", "signature": "(elements, statistic, degrees_of_freedom, weights, iterations, converged, _factor, _offset)", "stability": "provisional"},
+   "GroupLink": {"kind": "class", "signature": "(first, second, law)", "stability": "provisional"},
+   "RelativePose": {"kind": "class", "signature": "(first, second, measured, angle_deviation, position_deviation=inf)", "stability": "provisional"},
+   "SynchronizedPoses": {"kind": "class", "signature": "(elements, cost, lower_bound, radius, degrees_of_freedom, dimension, iterations)", "stability": "provisional"},
+   "adjust_poses": {"kind": "function", "signature": "(links, *, priors=None, start=None, outliers=None, max_iterations=100, tolerance=1e-10)", "stability": "provisional"},
+   "synchronize": {"kind": "function", "signature": "(measurements, *, max_iterations=200, seed=0)", "stability": "provisional"}
   },
   "uncertis.measurement": {
    "AccuracyStatement": {"kind": "class", "signature": "(half_width, distribution, provenance, coverage_factor=None)", "stability": "experimental"},
@@ -7618,6 +7637,6 @@
    "source_inverse_problem": {"kind": "function", "signature": "(likelihood, graph, data, *, prior_mean, prior_sd, mean_model_id=None, data_transformation_id=None)", "stability": "provisional"}
   }
  },
- "public_names": 7511,
+ "public_names": 7528,
  "schema": 1
 }

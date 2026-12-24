@@ -8,6 +8,16 @@
     },
     "audit": "skipped"
   },
+  "invented-heading": {
+    "guide": "uncertainty-on-groups",
+    "alt": "Uncertainty of a heading against the number of steps: the usual filter claims a falling value, the filter on the group a constant one, and the real error stays near the constant one",
+    "facts": {
+      "right": "5.1",
+      "usual": "3.0",
+      "real": "5.7"
+    },
+    "audit": "skipped"
+  },
   "rates-between-attitudes": {
     "guide": "lie-groups",
     "alt": "Rate of a satellite about its first axis against time: the true rate, steps from turns with constant velocity between measured attitudes, and the rate of a smooth curve through them",

@@ -1687,6 +1687,21 @@
       "title": "The Invariant Extended Kalman Filter as a Stable Observer",
       "year": 2017
     },
+    "REF-BARRAU-BONNABEL-2018": {
+      "authors": "Axel Barrau and Silvère Bonnabel",
+      "bibliographic_check": {
+        "checked_at": "2026-12-24",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 11246,
+      "identifiers": {
+        "doi": "10.1146/annurev-control-060117-105010"
+      },
+      "kind": "article",
+      "title": "Invariant Kalman Filtering",
+      "year": 2018
+    },
     "REF-BARRODALE-ROBERTS-1973": {
       "authors": "I. Barrodale and F. D. K. Roberts",
       "bibliographic_check": {
@@ -3393,6 +3408,21 @@
       "kind": "book",
       "title": "Close proximity spacecraft maneuvers near irregularly shaped small bodies: hovering, translation, and descent",
       "year": 2006
+    },
+    "REF-BROSSARD-ETAL-2020": {
+      "authors": "Martin Brossard, Axel Barrau, and Silvère Bonnabel",
+      "bibliographic_check": {
+        "checked_at": "2026-12-24",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 11252,
+      "identifiers": {
+        "doi": "10.1109/ICRA40945.2020.9197489"
+      },
+      "kind": "article",
+      "title": "A Code for Unscented Kalman Filtering on Manifolds (UKF-M)",
+      "year": 2020
     },
     "REF-BROWN-1910": {
       "authors": "W. Brown",
@@ -5514,6 +5544,21 @@
       "title": "Randomization of Number Theoretic Methods for Multiple Integration",
       "year": 1976
     },
+    "REF-CRASSIDIS-MARKLEY-2003": {
+      "authors": "John L. Crassidis and F. Landis Markley",
+      "bibliographic_check": {
+        "checked_at": "2026-12-24",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 11259,
+      "identifiers": {
+        "doi": "10.2514/2.5102"
+      },
+      "kind": "article",
+      "title": "Unscented Filtering for Spacecraft Attitude Estimation",
+      "year": 2003
+    },
     "REF-CRAVEN-WAHBA-1979": {
       "authors": "Peter Craven and Grace Wahba",
       "bibliographic_check": {
@@ -7602,6 +7647,21 @@
       "title": "Probability bounds analysis for nonlinear dynamic process models",
       "year": 2011
     },
+    "REF-ERIKSSON-ETAL-2018": {
+      "authors": "Anders Eriksson, Carl Olsson, Fredrik Kahl, and Tat-Jun Chin",
+      "bibliographic_check": {
+        "checked_at": "2026-12-24",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 11272,
+      "identifiers": {
+        "doi": "10.1109/CVPR.2018.00021"
+      },
+      "kind": "article",
+      "title": "Rotation Averaging and Strong Duality",
+      "year": 2018
+    },
     "REF-ESA-CDM-2021": {
       "authors": "Thomas Uriot, Dario Izzo, Jose Martinez-Heras, Francesca Letizia, Jan Siminski and Klaus Merz",
       "bibliographic_check": {
@@ -8170,6 +8230,21 @@
       "open_access": "bronze",
       "title": "Generation of Finite Difference Formulas on Arbitrarily Spaced Grids",
       "year": 1988
+    },
+    "REF-FORSTER-ETAL-2017": {
+      "authors": "Christian Forster, Luca Carlone, Frank Dellaert, and Davide Scaramuzza",
+      "bibliographic_check": {
+        "checked_at": "2026-12-24",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 11265,
+      "identifiers": {
+        "doi": "10.1109/TRO.2016.2597321"
+      },
+      "kind": "article",
+      "title": "On-Manifold Preintegration for Real-Time Visual-Inertial Odometry",
+      "year": 2017
     },
     "REF-FOSTER-ESTES-1992": {
       "authors": "J. L. Foster and H. S. Estes",
@@ -21888,6 +21963,21 @@
       "retrieved_at": "2026-12-20",
       "sha256": "e9483113d0563a6b274810c2ab70face7e876e06d4e7687b58d74ff07bdc9ee1",
       "title": "Conformalized Quantile Regression",
+      "year": 2019
+    },
+    "REF-ROSEN-ETAL-2019": {
+      "authors": "David M. Rosen, Luca Carlone, Afonso S. Bandeira, and John J. Leonard",
+      "bibliographic_check": {
+        "checked_at": "2026-12-24",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 11278,
+      "identifiers": {
+        "doi": "10.1177/0278364918784361"
+      },
+      "kind": "article",
+      "title": "SE-Sync: A certifiably correct algorithm for synchronization over the special Euclidean group",
       "year": 2019
     },
     "REF-ROSENBAUM-RUBIN-1983": {
