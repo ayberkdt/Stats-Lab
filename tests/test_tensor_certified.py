@@ -7,6 +7,7 @@ import math
 import random
 import unittest
 from statistics import NormalDist
+from unittest.mock import patch
 
 from uncertis.numerics import admath
 from uncertis.numerics.linalg import use_backend
@@ -15,6 +16,7 @@ from uncertis.numerics.verified import Interval
 from uncertis.stats.distributions import Exponential, LogNormal, Normal, Uniform
 from uncertis.uq.modeling import IntervalInput
 from uncertis.uq.propagation import (
+    CertifiedResponse,
     ErrorBudget,
     ErrorPart,
     certify_response,
@@ -228,6 +230,96 @@ class StatisticsTests(unittest.TestCase):
         first, _ = rough.sensitivity_indices()[0]
         self.assertIn(1 / 5, first)
         self.assertGreater(first.width, 0.02)
+
+    @unittest.skipUnless("numpy" in BACKENDS, "needs NumPy")
+    def test_functions_whose_series_need_many_ranks(self) -> None:
+        """Four inputs in two pairs: the series passes through ranks above 32.
+
+        With NumPy the usual limit is high enough. With a lower one the result says
+        that it has not converged, and a smaller tolerance does not make it worse.
+        """
+        laws = [Uniform(-1.0, 1.0)] * 4
+
+        def function(x):
+            """Return a wave whose phase is a sum of products."""
+            return admath.exp(x[0] * x[2] + x[1] * x[3])
+
+        # E exp(x z + y w) = (integral of sinh(x) / x from 0 to 1)^2.
+        exact = (
+            math.fsum(
+                1.0 / ((2 * k + 1) * math.factorial(2 * k + 1)) for k in range(12)
+            )
+            ** 2
+        )
+        with use_backend("numpy"):
+            whole = certify_response(function, laws, tolerance=1e-4)
+            low = [
+                certify_response(function, laws, tolerance=t, max_rank=32)
+                for t in (1e-2, 1e-4, 1e-6, 1e-8)
+            ]
+        self.assertTrue(whole.converged)
+        self.assertIn(exact, whole.mean())
+        self.assertLess(whole.mean().width, 1e-3)
+        for found in low:
+            self.assertFalse(found.converged)
+            self.assertIn(exact, found.mean())
+            self.assertLess(found.model.error.total, 0.2)
+        # Here larger steps have a larger error, and the better train is kept.
+        with use_backend("numpy"):
+            kept = certify_response(
+                lambda x: admath.cos(2 * (x[0] + x[1] * x[2] + x[3])),
+                laws,
+                tolerance=1e-5,
+                max_rank=32,
+            )
+        self.assertLess(kept.model.error.total, 0.03)
+
+    @unittest.skipUnless("numpy" in BACKENDS, "needs NumPy")
+    def test_moments_of_a_function_with_many_ranks(self) -> None:
+        """The square of a train with fifty ranks would have 2,500 of them.
+
+        It is formed from a shorter train. ``E exp(k (x z + y w))`` is the square of a
+        series, and the central moments follow from it.
+        """
+
+        def raw(k: int) -> float:
+            """Return the mean value of the power ``k`` of the function."""
+            return (
+                math.fsum(
+                    k ** (2 * j) / ((2 * j + 1) * math.factorial(2 * j + 1))
+                    for j in range(30)
+                )
+                ** 2
+            )
+
+        one, two, three, four = map(raw, (1, 2, 3, 4))
+        exact = {
+            3: three - 3 * one * two + 2 * one**3,
+            4: four - 4 * one * three + 6 * one**2 * two - 3 * one**4,
+        }
+        own = CertifiedResponse._law
+
+        def coarse(response, count, tolerance, _, max_rank):
+            """Return the moments after a shortening by a hundredth of the range."""
+            return own(response, count, tolerance, 0.01, max_rank)
+
+        with use_backend("numpy"):
+            found = certify_response(
+                lambda x: admath.exp(x[0] * x[2] + x[1] * x[3]),
+                [Uniform(-1.0, 1.0)] * 4,
+                tolerance=1e-4,
+            )
+            self.assertGreater(max(found.model.ranks), 50)
+            for order, value in exact.items():
+                sharp = found.central_moment(order)
+                self.assertIn(value, sharp)
+                self.assertLess(sharp.width, 2e-4)
+                with patch.object(CertifiedResponse, "_law", coarse):
+                    rough = found.central_moment(order)
+                self.assertIn(value, rough)
+                # Without the part for the shortening the bounds would be wrong.
+                gap = abs(rough.middle - value)
+                self.assertGreater(gap, 10 * rough.budget.size("errors of the model"))
 
     def test_a_limit_that_is_too_small_is_reported(self) -> None:
         """Without the rank that is needed the bounds hold, but are wide."""

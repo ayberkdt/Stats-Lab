@@ -6999,7 +6999,7 @@
    "certify_mean": {"kind": "function", "signature": "(model, inputs, *, tolerance=1e-06, limits=None, outside=1e-12, order=5, max_models=5000)", "stability": "provisional"},
    "certify_probability": {"kind": "function", "signature": "(model, inputs, threshold=0.0, *, tolerance=0.001, order=5, max_boxes=50000, max_models=5000)", "stability": "provisional"},
    "certify_quantile": {"kind": "function", "signature": "(model, inputs, probability, *, tolerance=0.001, order=5, max_boxes=50000, max_models=5000)", "stability": "provisional"},
-   "certify_response": {"kind": "function", "signature": "(model, inputs, *, tolerance=1e-06, outside=1e-09, known_errors=(), max_rank=32, max_degree=60)", "stability": "provisional"},
+   "certify_response": {"kind": "function", "signature": "(model, inputs, *, tolerance=1e-06, outside=1e-09, known_errors=(), max_rank=None, max_degree=60)", "stability": "provisional"},
    "compare_designs": {"kind": "function", "signature": "(model, quantity, size, *, designs=('mc', 'lhs', 'halton', 'sobol'), replicates=10, seed=None)", "stability": "provisional"},
    "compliance_probability": {"kind": "function", "signature": "(values, limit, *, sense='upper', confidence=0.95)", "stability": "provisional"},
    "confidence_of_contingency": {"kind": "function", "signature": "(samples, estimate, contingency, *, confidence=0.95)", "stability": "provisional"},

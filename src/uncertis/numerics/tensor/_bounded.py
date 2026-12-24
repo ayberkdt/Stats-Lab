@@ -50,6 +50,7 @@ from uncertis.numerics.verified.interval import Interval, _make
 __all__ = [
     "ADDED",
     "LARGEST",
+    "LARGEST_TRAIN",
     "SAFE",
     "STEEPEST",
     "TINY",
@@ -88,6 +89,9 @@ Vector = list[float]
 UNIT: Final = 2.0**-53
 # Computed norms of at most so many numbers are multiplied by the factor.
 LARGEST: Final = 2**25
+# Numbers that a train may have before it is compressed. Copies of it exist at the same
+# time, so that eight bytes for each of 100 million numbers are a few gigabytes.
+LARGEST_TRAIN: Final = {"python": 20_000_000, "numpy": 100_000_000}
 SAFE: Final = 1.0 + 2.0**-26
 # More than what underflow can change in a norm of numbers up to one.
 TINY: Final = 1e-150
@@ -400,19 +404,29 @@ def joined(plan: Plan, parts: Sequence[Raw]) -> Raw:
 def multiplied(plan: Plan, first: Raw, second: Raw) -> Raw:
     """Return the train of the product of two functions.
 
+    Raises:
+        ArithmeticError: If the product has too many numbers.
+
     References:
         [EQ-TEN-ENC-002]. ``T_i T_j = (T_(i+j) + T_|i-j|) / 2`` in every variable.
 
     """
     kernels, checked = plan.kernels, Checked(plan.kernels)
+    joints = [a * b for a, b in zip(first.ranks, second.ranks, strict=True)]
+    numbers = [
+        a * (n + m - 1) * b
+        for a, b, n, m in zip(
+            joints, joints[1:], first.shape, second.shape, strict=False
+        )
+    ]
+    if max(numbers) > LARGEST or sum(numbers) > LARGEST_TRAIN[kernels.name]:
+        raise ArithmeticError("the ranks of a model have become too large")
     cores, shape, ranks, shares, slips = [], [], [1], [], []
     for k in range(len(plan.box)):
         a, b = first.ranks[k], second.ranks[k]
         c, d = first.ranks[k + 1], second.ranks[k + 1]
         n, m = first.shape[k], second.shape[k]
         size = n + m - 1
-        if a * b * size * c * d > LARGEST:
-            raise ArithmeticError("the ranks of a model have become too large")
         left, right = first.cores[k], second.cores[k]
         lengths = [
             [checked.size(kernels.taken(faces, [j])) for j in range(count)]

@@ -54,6 +54,7 @@ from typing import Any, Final
 
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import source as _source
+from uncertis.numerics.linalg import get_backend
 from uncertis.numerics.optimize.polynomial import bound_exceedance
 from uncertis.numerics.tensor import (
     TensorTrain,
@@ -87,7 +88,9 @@ Model = Callable[[Sequence[Any]], Any]
 Moments = tuple[Interval, ...]
 
 # From the strongest statement to the weakest one.
-KINDS: Final = ("proved", "statistical", "estimated", "assumed")
+KINDS: Final = ("proved", "bounded", "statistical", "estimated", "assumed")
+# Largest rank of the square of a model for its third and fourth moments.
+_SQUARE: Final = 128
 
 
 @dataclass(frozen=True, slots=True)
@@ -97,8 +100,10 @@ class ErrorPart:
     Attributes:
         name: Where it comes from, for example ``"truncation"`` or ``"time step"``.
         size: A number that is not negative.
-        kind: ``"proved"``, ``"statistical"`` (holds with a stated confidence),
-            ``"estimated"`` or ``"assumed"``.
+        kind: ``"proved"`` (holds with all rounding errors), ``"bounded"`` (follows from
+            a theorem, but was evaluated with an allowance for rounding errors),
+            ``"statistical"`` (holds with a stated confidence), ``"estimated"`` or
+            ``"assumed"``.
 
     References:
         [EQ-CERT-TEN-004].
@@ -375,7 +380,29 @@ class CertifiedResponse:
         high = math.sqrt(max(0.0, found.hi)) * (1.0 + 1e-15)
         return self._value(Interval(low, high), floor=0.0)
 
+    @_equation("EQ-TEN-ENC-007")
+    def _law(
+        self, count: int, tolerance: float, scatter: float, max_rank: int
+    ) -> ValueMoments:
+        """Return the moments of the values of the train, and keep them.
+
+        References:
+            [EQ-TEN-ENC-007].
+
+        """
+        key = count, tolerance, scatter, max_rank
+        if key not in self._laws:
+            self._laws[key] = self.model.value_moments(
+                self._moments,
+                count,
+                tolerance=tolerance,
+                scatter=scatter,
+                max_rank=max_rank,
+            )
+        return self._laws[key]
+
     @_equation("EQ-CERT-TEN-001")
+    @_equation("EQ-TEN-ENC-007")
     def central_moment(self, order: int) -> CertifiedValue:
         """Return bounds of the mean value of ``(Q - E Q)^order``.
 
@@ -383,6 +410,7 @@ class CertifiedResponse:
             order: Three or four.
 
         Raises:
+            ArithmeticError: If the square of the model has too many ranks.
             ValueError: If the order is another one or if an error is known in the
                 mean square only.
 
@@ -390,48 +418,65 @@ class CertifiedResponse:
             [EQ-CERT-TEN-001].
 
         References:
-            [EQ-CERT-TEN-001]. The moment of the train, and the terms of the power of a
-            sum that contain the error.
+            [EQ-CERT-TEN-001], [EQ-TEN-ENC-007]. The moments of a train that is near in
+            the mean square, and the terms with the errors in the power of a sum.
 
         """
         if order not in (3, 4):
             raise ValueError("order must be three or four")
         if self.scatter is not None:
             raise ValueError("this needs a bound of the error at every point")
-        rows, train = self._moments, self._centred().polynomial_part()
-        shift = train.integral(rows)
-        second = train.product_integral(train, rows)
-        squared = train * train
-        third = squared.product_integral(train, rows)
-        spread = max(0.0, (second - shift.square()).hi)
-        deviation = math.sqrt(spread) * (1.0 + 1e-15)
-        budget = self._budget()
-        e = budget.total
+        budget, whole = self._budget(), self.model.bound()
+        # The first shortening shall change less than the error of the model does.
+        share = 1e-3 * budget.total / (whole.radius or 1.0)
+        share = min(max(share, 1e-12), 1e-6)
+        while len((law := self._law(2, share, share, _SQUARE)).means) < 5:
+            if share >= 1e-4:
+                raise ArithmeticError("the square of the model has too many ranks")
+            share *= 100.0
+        one, first, second, third, fourth = law.means
+        # Powers of y from T_1, ..., T_4, and the powers of y minus its mean value.
+        square = 0.5 * (second + one)
+        cube = 0.25 * (third + 3.0 * first)
+        variance = square - first.square()
+        found = cube - 3.0 * first * square + 2.0 * first**3
+        e = law.distance + math.fsum(part.size for part in self.known_errors)
+        s = law.scatter
+        deviation = law.radius * math.sqrt(max(0.0, variance.hi)) * (1.0 + 1e-15)
+        # Both functions minus their mean values, at any point.
+        reach = 2.0 * (law.radius + whole.radius + self.model.error.total + e)
+        rough = s * reach * (2.0 * deviation + s)
+        deviation += s
+        spread = deviation**2
         if order == 3:
-            found = third - 3.0 * shift * second + 2.0 * shift**3
             slack = 6.0 * e * spread + 6.0 * e**2 * deviation + 2.0 * e**3
         else:
-            fourth = squared.product_integral(squared, rows)
+            fourth = 0.125 * (fourth + 4.0 * second + 3.0 * one)
             found = (
                 fourth
-                - 4.0 * shift * third
-                + 6.0 * shift.square() * second
-                - 3.0 * shift**4
+                - 4.0 * first * cube
+                + 6.0 * first.square() * square
+                - 3.0 * first**4
             )
-            cubic = math.sqrt(spread * max(0.0, found.hi)) * (1.0 + 1e-15)
+            rough *= reach
+            top = law.radius**4 * max(0.0, found.hi) + rough
+            cubic = math.sqrt(spread * top) * (1.0 + 1e-15)
             slack = (
                 8.0 * e * cubic
                 + 24.0 * e**2 * spread
                 + 16.0 * e**3 * deviation
                 + 4.0 * e**4
             )
-        slack *= 1.0 + 1e-12
+        slack, rough = slack * (1.0 + 1e-12), rough * (1.0 + 1e-12)
+        found = Interval(law.radius) ** order * found
         parts = ErrorBudget(
             (
                 ErrorPart("errors of the model", slack, budget.kind),
+                ErrorPart("mean square error", rough),
                 ErrorPart("moments of the laws", found.radius),
             )
         )
+        slack += rough
         return CertifiedValue(
             _down(found.lo - slack), _up(found.hi + slack), budget.kind, parts
         )
@@ -523,18 +568,9 @@ class CertifiedResponse:
             raise ValueError("threshold must be a finite number")
         if not 0.0 <= scatter <= 0.1:
             raise ValueError("scatter must be between zero and 0.1")
-        key = count, tolerance, scatter, max_rank
-        if key not in self._laws:
-            spread = self.standard_deviation().middle
-            share = scatter * spread / (self.model.bound().radius or 1.0)
-            self._laws[key] = self.model.value_moments(
-                self._moments,
-                count,
-                tolerance=tolerance,
-                scatter=min(share, 0.01),
-                max_rank=max_rank,
-            )
-        law = self._laws[key]
+        spread = self.standard_deviation().middle
+        share = min(scatter * spread / (self.model.bound().radius or 1.0), 0.01)
+        law = self._law(count, tolerance, share, max_rank)
         distance = law.distance + math.fsum(part.size for part in self.known_errors)
         known = self.scatter
         rough = ErrorPart(
@@ -782,6 +818,94 @@ def _law_moments(base: _Base, low: float, high: float, count: int) -> Moments:
 
 
 @_equation("EQ-CERT-TEN-001")
+def _usual_ranks() -> tuple[int, ...]:
+    """Return the limits of the ranks that are tried if the caller gives none.
+
+    References:
+        [EQ-CERT-TEN-001]. No equation is evaluated. A rank of 96 takes seconds with
+        NumPy and hours in plain Python. If a product of such trains is too large, the
+        smaller limit is used.
+
+    """
+    return (96, 32) if get_backend().name == "numpy" else (32,)
+
+
+@_equation("EQ-CERT-TEN-001")
+def _searched(
+    function: Callable[[Sequence[Any]], Any],
+    box: Sequence[Pair],
+    tolerance: float,
+    limit: int,
+    max_degree: int,
+) -> tuple[TrainModel | None, Exception | None]:
+    """Return the train that has the smallest error, or is good enough.
+
+    Args:
+        function: The model of the standard variables.
+        box: The intervals of the variables.
+        tolerance: Wanted error relative to half of the range of the values.
+        limit: Largest rank of a train.
+        max_degree: Largest degree in one variable.
+
+    Returns:
+        The train, or ``None`` with the last reason why there is none.
+
+    References:
+        [EQ-CERT-TEN-001]. The tolerance of the single steps is chosen by trial.
+
+    """
+    best: TrainModel | None = None
+    reason: Exception | None = None
+
+    @_equation("EQ-CERT-TEN-001")
+    def attempt(step: float) -> TrainModel:
+        """Return the train for one tolerance of the single steps.
+
+        References:
+            [EQ-CERT-TEN-001]. No equation is evaluated.
+
+        """
+        return train_model(
+            function, box, tolerance=step, max_rank=limit, max_degree=max_degree
+        )
+
+    largest, smallest = 1e-4, 1e-13
+    step = first = min(0.01 * tolerance, largest)
+    for _ in range(8):
+        try:
+            found = attempt(step)
+        except (ArithmeticError, ValueError) as problem:
+            reason = problem
+            if best is not None or step <= smallest:
+                break
+            step = max(0.01 * step, smallest)
+            continue
+        wanted = tolerance * found.bound().radius
+        gain = math.inf if best is None else best.error.total / found.error.total
+        if gain > 1.0:
+            best = found
+        # Smaller steps need more ranks. At the limit they cost time and bring nothing.
+        useless = gain < 2.0 or step <= smallest or max(found.ranks) >= limit
+        if found.error.total <= wanted or useless:
+            break
+        ratio = wanted / found.error.total
+        step = max(0.1 * step * max(0.01, ratio), smallest)
+    # If a limit of the ranks is in the way, larger steps can have a smaller error.
+    while (
+        best is None or best.error.total > tolerance * best.bound().radius
+    ) and 100.0 * first <= largest:
+        first *= 100.0
+        try:
+            found = attempt(first)
+        except (ArithmeticError, ValueError):
+            continue
+        if best is not None and found.error.total >= best.error.total:
+            break
+        best = found
+    return best, reason
+
+
+@_equation("EQ-CERT-TEN-001")
 @_source("REF-RAJYAGURU-ETAL-2017", where=None, relation="background")
 def certify_response(
     model: Model,
@@ -790,7 +914,7 @@ def certify_response(
     tolerance: float = 1e-6,
     outside: float = 1e-9,
     known_errors: Sequence[ErrorPart] = (),
-    max_rank: int = 32,
+    max_rank: int | None = None,
     max_degree: int = 60,
 ) -> CertifiedResponse:
     """Return a model of uncertain inputs as a train with a proved error.
@@ -804,7 +928,10 @@ def certify_response(
             values.
         outside: Probability that may be left out of the box of the inputs.
         known_errors: Bounds of further errors of the model that hold at every point.
-        max_rank: Largest rank of a train.
+        max_rank: Largest rank of a train, by default 32 in plain Python and 96 with
+            NumPy (32 if a product of two trains is too large then). If the limit is
+            reached the error grows quickly, and ``converged`` is false. A larger limit
+            costs time.
         max_degree: Largest degree in one variable.
 
     Returns:
@@ -845,28 +972,11 @@ def certify_response(
         return model([law.physical(v) for law, v in zip(laws, z, strict=True)])
 
     best: TrainModel | None = None
-    wanted = math.inf
     reason: Exception | None = None
-    step, smallest = min(0.01 * tolerance, 1e-4), 1e-13
-    for _ in range(8):
-        try:
-            found = train_model(
-                composed, box, tolerance=step, max_rank=max_rank, max_degree=max_degree
-            )
-        except (ArithmeticError, ValueError) as problem:
-            reason = problem
-            if best is not None or step <= smallest:
-                break
-            step = max(0.01 * step, smallest)
-            continue
-        wanted = tolerance * found.bound().radius
-        gain = math.inf if best is None else best.error.total / found.error.total
-        if gain > 1.0:
-            best = found
-        if found.error.total <= wanted or gain < 2.0 or step <= smallest:
+    for limit in _usual_ranks() if max_rank is None else (max_rank,):
+        best, reason = _searched(composed, box, tolerance, limit, max_degree)
+        if best is not None:
             break
-        ratio = wanted / found.error.total
-        step = max(0.1 * step * max(0.01, ratio), smallest)
     left_out = math.fsum(_outside(law) for law in laws)
     if best is None:
         raise ArithmeticError(f"the model has no train with a bound: {reason}")
@@ -943,10 +1053,10 @@ def response_from_coefficients(
             square is one.
         error: Bound of the error at every point.
         mean_square_error: Bound of the error in the mean square.
-        max_rank: Largest rank of a train, by default 32 or the largest rank of the
-            coefficients if it is higher. A smaller limit cuts the coefficients. All
-            bounds count what was cut, and ``converged`` is false if it is more than a
-            millionth of their norm.
+        max_rank: Largest rank of a train, by default as in ``certify_response`` or the
+            largest rank of the coefficients if it is higher. A smaller limit cuts the
+            coefficients. All bounds count what was cut, and ``converged`` is false if
+            it is more than a millionth of their norm.
         max_degree: Largest degree in one variable.
 
     Returns:
@@ -968,7 +1078,7 @@ def response_from_coefficients(
         _as_input(Uniform(-1.0, 1.0), k, 1.0) for k in range(len(coefficients.shape))
     ]
     if max_rank is None:
-        max_rank = max(32, *coefficients.ranks, 1)
+        max_rank = max((_usual_ranks()[0], *coefficients.ranks))
     model = train_model_from_coefficients(
         coefficients,
         [(-1.0, 1.0)] * len(coefficients.shape),

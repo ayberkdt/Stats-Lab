@@ -491,7 +491,9 @@ A train that is good at every point can have many more ranks than one that is go
 mean square. Let `g` be a shorter train with `E (f - g)^2 <= s^2`. The recurrence needs an interval
 with all values of `g`. The bound of `g` from its own norm can be a poor one, since it does not
 know the cancellations between the terms; `g = f - (f - g)` also lies in the range of `f`,
-enlarged by a bound of `|f - g|`. The intersection of both intervals is used. What the moments
+enlarged by a bound of `|f - g|`. The intersection of both intervals is used. The mean square has
+no weights for the degrees, so the shares of section 22 are determined for `g` first; with equal
+shares the bound would grow with every variable. What the moments
 say about `g` is carried over to `f` with section 28: the event moves by `s_0`, which costs
 `s^2 / s_0^2`.
 
@@ -507,6 +509,14 @@ the mean square, so `|sd Q - sd H| <= |Q - H| <= e`. Let `h = H - E H`, `s = sd 
 `E (h + g)^4 - E h^4 = 4 E h^3 g + 6 E h^2 g^2 + 4 E h g^3 + E g^4`, at most
 `4 (2 e) (s m_4^(1/2)) + 6 (2 e)^2 s^2 + 4 (2 e)^2 (s e) + (2 e)^2 e^2`, with
 `E |h|^3 <= (E h^2 E h^4)^(1/2)`.
+
+The powers of `H` are not formed from `H` itself, whose ranks they would square, but from a
+shorter train `G` with `E (H - G)^2 <= d^2`. Let `h = H - E H`, `k = G - E G`, and let `b` bound
+`|h| + |k|` at every point. Then `|h^3 - k^3| = |h - k| |h^2 + h k + k^2| <= |h - k| b (|h| + |k|)`
+and `|h^4 - k^4| = |h - k| |h + k| (h^2 + k^2) <= |h - k| b^2 (|h| + |k|)`. The mean square of
+`h - k` is at most `d^2`, and the root of that of `h` is at most `sd G + d`. With the inequality of
+Cauchy and Schwarz the third central moments differ by at most `d b (2 sd G + d)` and the
+fourth ones by at most `d b^2 (2 sd G + d)`.
 
 A partial variance is `|A Q|^2` for an orthogonal projection `A`: onto the functions of some
 variables with the mean zero, or onto what is orthogonal to the functions of the others. So

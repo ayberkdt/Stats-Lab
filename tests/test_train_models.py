@@ -420,6 +420,21 @@ class MeanTests(unittest.TestCase):
             self.assertLessEqual(law.centre - law.radius, 0.0)
             self.assertGreaterEqual(law.centre + law.radius, 3.0)
 
+    def test_many_variables_after_the_first_shortening(self) -> None:
+        """The shorter train is written anew without a loss at any point.
+
+        The mean square has no weights for the degrees. With equal weights the bound of
+        the largest value grows with every variable, here to twenty times the function.
+        """
+        model = train_model(
+            lambda x: admath.cos(sum(x) / 4), [(-1.0, 1.0)] * 16, tolerance=1e-3
+        )
+        law = model.value_moments([flat_moments(200)] * 16, 1, scatter=1e-6)
+        self.assertGreater(law.scatter, 0.0)
+        self.assertLess(law.distance, 1.01 * model.error.total)
+        # Half of the length of an interval with all values of the cosine.
+        self.assertLess(law.radius, 1.0 + 2.0 * model.error.total)
+
     def test_a_limit_of_the_ranks_ends_the_recurrence(self) -> None:
         """``T_k(x + 2 y)`` has the rank ``k + 1``: with rank three it stops early."""
         rows = [flat_moments(161)] * 2
@@ -435,7 +450,7 @@ class MeanTests(unittest.TestCase):
                 self.assertGreaterEqual(Fraction(found.hi), value)
                 self.assertLess(found.width, 0.1)
         # The same happens if a train would need too many numbers.
-        with patch.dict(enclosures._LARGEST_TRAIN, dict.fromkeys(BACKENDS, 500)):
+        with patch.dict(enclosures._LARGEST_STEP, dict.fromkeys(BACKENDS, 500)):
             short = model.value_moments(rows, 8)
         self.assertGreaterEqual(len(short.means), 5)
         self.assertLess(len(short.means), 17)

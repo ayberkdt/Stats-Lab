@@ -45989,7 +45989,7 @@ For `f > 0` and any `g`: `|g - 1/f| <= sup |g f - 1| / min f`; with `q = sup |f 
 
 ### EQ-CERT-TEN-001 — What an error at every point means for the statistics
 
-`Q` is the model and `H` its train with `|Q - H| <= e` on the box. Then `|E Q - E H| <= e`, `|sd Q - sd H| <= e`, and with `s = sd H` and the fourth central moment `m_4` of `H`: `|m_3(Q) - m_3(H)| <= 6 e s^2 + 6 e^2 s + 2 e^3` and `|m_4(Q) - m_4(H)| <= 8 e s m_4^(1/2) + 24 e^2 s^2 + 16 e^3 s + 4 e^4`. The root of a partial variance changes by at most `e`, as a projection does not enlarge a mean square; quotients of these roots give the indices of Sobol.
+`Q` is the model and `H` its train with `|Q - H| <= e` on the box. Then `|E Q - E H| <= e`, `|sd Q - sd H| <= e`, and with `s = sd H` and the fourth central moment `m_4` of `H`: `|m_3(Q) - m_3(H)| <= 6 e s^2 + 6 e^2 s + 2 e^3` and `|m_4(Q) - m_4(H)| <= 8 e s m_4^(1/2) + 24 e^2 s^2 + 16 e^3 s + 4 e^4`. If the powers are formed from a shorter train `G` with `E (H - G)^2 <= d^2`, and `|H - E H| + |G - E G| <= b`, then `|m_3(H) - m_3(G)| <= d b (2 sd G + d)` and `|m_4(H) - m_4(G)| <= d b^2 (2 sd G + d)`. The root of a partial variance changes by at most `e`, as a projection does not enlarge a mean square; quotients of these roots give the indices of Sobol.
 
 - Domain: independent inputs, restricted to a box that leaves out a stated probability.
 - Meaning: proved bounds of mean value, standard deviation, moments and sensitivity indices of a formula. The error of the box is stated apart.
@@ -46016,7 +46016,7 @@ For `f > 0` and any `g`: `|g - 1/f| <= sup |g f - 1| / min f`; with `q = sup |f 
 
 ### EQ-CERT-TEN-004 — Parts of an error and what they are worth
 
-`|error| <= sum_i |part_i|`. Every part has a kind: proved, statistical, estimated or assumed. The kind of the sum is the weakest one among its parts that are not zero.
+`|error| <= sum_i |part_i|`. Every part has a kind: proved, bounded, statistical, estimated or assumed. Bounded means that the bound follows from a theorem and was evaluated with an allowance for rounding errors. The kind of the sum is the weakest one among its parts that are not zero.
 
 - Domain: parts with names; sizes that are not negative.
 - Meaning: a number is called proved only if nothing else entered it.

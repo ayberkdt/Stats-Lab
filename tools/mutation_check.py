@@ -15061,7 +15061,7 @@ DEFAULT_MUTANTS: tuple[Mutant, ...] = (
     Mutant(
         name="certified_given_coefficients_are_cut",
         path="uncertis/uq/propagation/tensor_certified.py",
-        old="        max_rank = max(32, *coefficients.ranks, 1)\n",
+        old="        max_rank = max((_usual_ranks()[0], *coefficients.ranks))\n",
         new="        max_rank = 32\n",
         tests=("test_tensor_certified.ProbabilityTests",),
         origin="negative control of ADR-0634",
@@ -15075,6 +15075,48 @@ DEFAULT_MUTANTS: tuple[Mutant, ...] = (
         tests=("test_tensor_certified.ProbabilityTests",),
         origin="negative control of ADR-0634",
         meaning="a train that was cut by a rank limit is called converged",
+    ),
+    Mutant(
+        name="certified_best_train_is_the_last_one",
+        path="uncertis/uq/propagation/tensor_certified.py",
+        old=(
+            "        if best is not None and found.error.total >= best.error.total:\n  "
+            "          break\n        best = found\n"
+        ),
+        new="        best = found\n",
+        tests=("test_tensor_certified.StatisticsTests",),
+        origin="negative control of ADR-0634",
+        meaning="larger steps replace a train with a smaller error",
+    ),
+    Mutant(
+        name="train_model_shares_of_the_long_train",
+        path="uncertis/numerics/tensor/enclosures.py",
+        old=(
+            "            raw = replace(as_raw(plan, short, radius), shares=guess)\n    "
+            "        form, slip = compressed(replace(plan, tolerance=1e-15), raw)\n"
+        ),
+        new=(
+            "            raw = as_raw(plan, short, radius)\n            form, slip = "
+            "compressed(plan, raw, 0.0)\n"
+        ),
+        tests=("test_train_models.MeanTests.test_many_variables_after_the_first_shortening",),
+        origin="negative control of ADR-0634",
+        meaning=(
+            "the shorter train keeps equal shares of the degrees, and its largest "
+            "value is bounded far too high"
+        ),
+    ),
+    Mutant(
+        name="certified_moment_without_the_mean_square_part",
+        path="uncertis/uq/propagation/tensor_certified.py",
+        old="        rough = s * reach * (2.0 * deviation + s)\n",
+        new="        rough = 0.0 * s * reach * (2.0 * deviation + s)\n",
+        tests=("test_tensor_certified.StatisticsTests.test_moments_of_a_function_with_many_ranks",),
+        origin="negative control of ADR-0634",
+        meaning=(
+            "a third or fourth moment does not count what the shortening of the train "
+            "has changed"
+        ),
     ),
     Mutant(
         name="tensor_total_index_is_closed",

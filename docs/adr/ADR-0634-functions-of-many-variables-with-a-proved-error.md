@@ -49,11 +49,16 @@ whose recurrence passes through trains with large ranks.
 9. Before the moments of the values are computed a train is shortened in the mean square.
    The bounds of a probability count this error as decision 7 says. The ranks of the
    polynomials have a limit of their own. If it is reached, fewer moments are used, and
-   the budget names the degree.
+   the budget names the degree. The third and the fourth central moment come from the same
+   recurrence: the square of a train with 96 ranks would have 9,216.
 10. A train of coefficients that the caller supplies is not cut. The limit of the ranks is
     raised to its ranks; the first version cut trains with more than 32 ranks, and its
     bounds were right and useless.
-11. The plain Python kernels do a QR factorization with exchanges of columns before the
+11. The limit of the ranks is 32 in plain Python and 96 with NumPy, if the caller gives none.
+    The series of a function can pass through larger ranks than the function has. If the limit
+    is reached, smaller tolerances of the single steps are not tried, because they need more
+    ranks. Larger ones are tried, and the train with the smallest error is kept.
+12. The plain Python kernels do a QR factorization with exchanges of columns before the
     Jacobi method. The general singular value decomposition sets a column to zero in late
     sweeps if it is not longer than its rounding error.
 

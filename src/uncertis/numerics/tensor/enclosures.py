@@ -63,6 +63,7 @@ from uncertis.numerics.autodiff.forward import AutodiffUnsupportedError, _TapeOp
 from uncertis.numerics.autodiff.graph import UNARY_FUNCTIONS
 from uncertis.numerics.tensor._bounded import (
     LARGEST,
+    LARGEST_TRAIN,
     SAFE,
     UNIT,
     Checked,
@@ -87,7 +88,7 @@ from uncertis.numerics.tensor._bounded import (
     paired,
 )
 from uncertis.numerics.tensor._kernels import active_kernels
-from uncertis.numerics.tensor._shares import by_degree, face
+from uncertis.numerics.tensor._shares import better_shares, by_degree, face
 from uncertis.numerics.tensor.cross import interpolate_tensor
 from uncertis.numerics.tensor.train import TensorTrain
 from uncertis.numerics.verified.affine import scalar_program
@@ -115,9 +116,8 @@ Vector = list[float]
 _SHORT: Final = 24
 # Error in the mean square at which a polynomial of the values is of no use any more.
 _TOO_ROUGH: Final = 0.01
-# Numbers that a train may have before it is compressed in the recurrence for these
-# polynomials. Some copies of it exist at the same time.
-_LARGEST_TRAIN: Final = {"python": 2_000_000, "numpy": 100_000_000}
+# The same as LARGEST_TRAIN for the recurrence of these polynomials with its many steps.
+_LARGEST_STEP: Final = {"python": 2_000_000, "numpy": LARGEST_TRAIN["numpy"]}
 _INVERTED: Final[dict[str, Callable[[float], float]]] = {
     "reciprocal": lambda value: 1.0 / value,
     "sqrt": lambda value: 1.0 / math.sqrt(value),
@@ -199,7 +199,7 @@ def _polynomials(
                 joints, own.shape, second.shape, joints[1:], strict=False
             )
         ]
-        if max(sizes) > LARGEST or sum(sizes) > _LARGEST_TRAIN[plan.kernels.name]:
+        if max(sizes) > LARGEST or sum(sizes) > _LARGEST_STEP[plan.kernels.name]:
             break
         parts = [multiplied(plan, twice, as_raw(plan, second))]
         parts.append(as_raw(plan, first, -1.0))
@@ -767,12 +767,18 @@ class TrainModel(_TapeOperand):
                 plan, as_raw(plan, own, 1.0 / radius), frames, scatter
             )
             everything = _make(-math.inf, math.inf)
-            form, slip = compressed(plan, as_raw(plan, short, radius), 0.0)
+            # Nothing is dropped here. The new bound of the largest value needs shares
+            # of the degrees, which the mean square does not have.
+            guess = better_shares(
+                plan.kernels, short.cores, short.ranks, short.shares, passes=3
+            )
+            raw = replace(as_raw(plan, short, radius), shares=guess)
+            form, slip = compressed(replace(plan, tolerance=1e-15), raw)
             other = TrainModel(plan, form, slip, everything)
             exact = TrainModel(plan, own, ModelError(), everything)
-            wide, whole = wide - (exact - other).bound(), other.bound()
+            wide, direct = wide - (exact - other).bound(), other.bound()
             # Both intervals contain all values of the new train.
-            wide = _make(max(wide.lo, whole.lo), min(wide.hi, whole.hi))
+            wide = _make(max(wide.lo, direct.lo), min(wide.hi, direct.hi))
             away = away + slip.total
             lost = drop * radius * (1.0 + 1e-12)
             centre = wide.midpoint
