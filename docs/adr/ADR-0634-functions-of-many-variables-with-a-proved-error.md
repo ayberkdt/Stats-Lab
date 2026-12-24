@@ -99,6 +99,11 @@ One computer with two cores, NumPy kernels unless stated otherwise.
   property of moments, not of the train: many laws have the same first sixteen moments. More
   moments help slowly, and their computation takes longer.
 - The normal and lognormal inputs of the borehole function reach a pole at a well with a
+- The polynomials of a function need more ranks than the function. For a sum of two waves in
+  twelve variables sixteen moments take 16 s; for four waves the limit of 64 ranks leaves
+  six moments, for eight waves four. The bounds of a probability near 0.01 are then 0.03,
+  0.07 and 0.09. A model with many ranks has a proved mean value, but no useful proved
+  probability.
   radius of zero. With one in a thousand of the probability outside of the box the error is
   0.33 for values around 74, and `converged` is false. With one in a million no train has a
   bound, and the call raises an error.

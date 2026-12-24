@@ -7,12 +7,14 @@ import math
 import random
 import unittest
 from fractions import Fraction
+from unittest.mock import patch
 
 from uncertis.numerics import admath
 from uncertis.numerics.autodiff.forward import AutodiffUnsupportedError
 from uncertis.numerics.linalg import use_backend
 from uncertis.numerics.tensor import (
     TensorTrain,
+    enclosures,
     train_model,
     train_model_from_coefficients,
     train_model_variables,
@@ -432,6 +434,13 @@ class MeanTests(unittest.TestCase):
                 self.assertLessEqual(Fraction(found.lo), value)
                 self.assertGreaterEqual(Fraction(found.hi), value)
                 self.assertLess(found.width, 0.1)
+        # The same happens if a train would need too many numbers.
+        with patch.dict(enclosures._LARGEST_TRAIN, dict.fromkeys(BACKENDS, 500)):
+            short = model.value_moments(rows, 8)
+        self.assertGreaterEqual(len(short.means), 5)
+        self.assertLess(len(short.means), 17)
+        for own, whole in zip(short.means, law.means, strict=False):
+            self.assertLessEqual(max(own.lo, whole.lo), min(own.hi, whole.hi))
 
     def test_moments_that_do_not_fit_are_refused(self) -> None:
         """Too few moments, and settings that make no sense."""

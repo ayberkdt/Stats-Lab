@@ -62,6 +62,7 @@ from uncertis._scimeta import source as _source
 from uncertis.numerics.autodiff.forward import AutodiffUnsupportedError, _TapeOperand
 from uncertis.numerics.autodiff.graph import UNARY_FUNCTIONS
 from uncertis.numerics.tensor._bounded import (
+    LARGEST,
     SAFE,
     UNIT,
     Checked,
@@ -114,6 +115,9 @@ Vector = list[float]
 _SHORT: Final = 24
 # Error in the mean square at which a polynomial of the values is of no use any more.
 _TOO_ROUGH: Final = 0.01
+# Numbers that a train may have before it is compressed in the recurrence for these
+# polynomials. Some copies of it exist at the same time.
+_LARGEST_TRAIN: Final = {"python": 2_000_000, "numpy": 100_000_000}
 _INVERTED: Final[dict[str, Callable[[float], float]]] = {
     "reciprocal": lambda value: 1.0 / value,
     "sqrt": lambda value: 1.0 / math.sqrt(value),
@@ -146,6 +150,126 @@ class ValueMoments:
     distance: float
     means: tuple[Interval, ...]
     scatter: float = 0.0
+
+
+@_equation("EQ-TEN-ENC-007")
+def _polynomials(
+    plan: Plan,
+    own: Form,
+    frames: Sequence[Frame],
+    count: int,
+    tolerance: float,
+    max_rank: int,
+) -> tuple[list[Form], list[float]]:
+    """Return Chebyshev polynomials of a train.
+
+    Args:
+        plan: The settings.
+        own: The train, with values between -1 and 1.
+        frames: Orthogonal polynomials for every variable.
+        count: The largest degree.
+        tolerance: What every step may drop in the mean square.
+        max_rank: Largest rank of a polynomial.
+
+    Returns:
+        The polynomials with the degrees 0, 1, ... in the coordinates of the frames, and
+        bounds of their errors in the mean square. There are fewer than ``count + 1`` if
+        the next one would be too large or too rough.
+
+    References:
+        [EQ-TEN-ENC-007].
+
+    """
+    forms = [one_form(plan), own]
+    # The same functions in the other coordinates, and what the change of them costs.
+    turned = [averaged(plan, as_raw(plan, form), frames, 0.0) for form in forms]
+    framed = [form for *_, form, _ in turned]
+    apart = [drop + gap for _, drop, _, gap in turned]
+    errors, drops = [0.0, 0.0], [0.0, 0.0]
+    twice, wider = as_raw(plan, own, 2.0), replace(plan, max_rank=max_rank)
+    for k in range(2, count + 1):
+        first, second = forms[-2], forms[-1]
+        joints = [
+            a * b + c
+            for a, b, c in zip(own.ranks, second.ranks, first.ranks, strict=True)
+        ]
+        sizes = [
+            a * (n + m - 1) * b
+            for a, n, m, b in zip(
+                joints, own.shape, second.shape, joints[1:], strict=False
+            )
+        ]
+        if max(sizes) > LARGEST or sum(sizes) > _LARGEST_TRAIN[plan.kernels.name]:
+            break
+        parts = [multiplied(plan, twice, as_raw(plan, second))]
+        parts.append(as_raw(plan, first, -1.0))
+        form, drop, other, gap = averaged(wider, joined(plan, parts), frames, tolerance)
+        drops.append(drop)
+        # The polynomial U_j multiplies a drop j steps later; it is j + 1 at most.
+        error = math.fsum((k - i + 1.0) * v for i, v in enumerate(drops)) * SAFE
+        if drop > tolerance and error > _TOO_ROUGH:
+            # The limit of the ranks, not the tolerance, decides about the error.
+            break
+        errors.append(error)
+        forms.append(form)
+        framed.append(other)
+        apart.append(gap)
+    return framed, [(a + b) * SAFE for a, b in zip(errors, apart, strict=True)]
+
+
+@_equation("EQ-TEN-ENC-006")
+@_equation("EQ-TEN-ENC-007")
+def _averages(
+    plan: Plan,
+    framed: Sequence[Form],
+    errors: Sequence[float],
+    frames: Sequence[Frame],
+    whole: Interval,
+) -> tuple[Interval, ...]:
+    """Return mean values of Chebyshev polynomials up to twice the largest degree.
+
+    Args:
+        plan: The settings.
+        framed: The polynomials ``T_0, ..., T_n`` in the coordinates of the frames.
+        errors: Bounds of their errors in the mean square.
+        frames: Orthogonal polynomials for every variable.
+        whole: The mean value of one.
+
+    References:
+        [EQ-TEN-ENC-006], [EQ-TEN-ENC-007]. ``2 T_i T_j = T_(i+j) + T_|i-j|``, and the
+        inequality of Cauchy and Schwarz for the errors.
+
+    """
+    kernels = plan.kernels
+
+    def product(i: int, j: int) -> Interval:
+        """Return the mean value of a product of two of the trains."""
+        a, b = framed[i], framed[j]
+        grams = [
+            (
+                leading(kernels, kernels.first_rows(frame.gram, n), m),
+                frame.doubt,
+                frame.loss**2,
+            )
+            for frame, n, m in zip(frames, a.shape, b.shape, strict=True)
+        ]
+        value, slip = paired(plan, a, b, grams)
+        return _make(value, value) + _make(-slip, slip)
+
+    lengths = [math.sqrt(max(0.0, product(k, k).hi)) * SAFE for k in range(len(framed))]
+
+    def exact(i: int, j: int) -> Interval:
+        """Return the mean value of a product of two of the exact polynomials."""
+        slack = errors[i] * (lengths[j] + errors[j]) + errors[j] * lengths[i]
+        return product(i, j) + _make(-slack * SAFE, slack * SAFE)
+
+    first = exact(1, 0)
+    means = [whole, first]
+    for k in range(1, len(framed)):
+        if k > 1:
+            means.append(2.0 * exact(k - 1, k) - first)
+        means.append(2.0 * exact(k, k) - whole)
+    return tuple(means)
 
 
 @_equation("EQ-TEN-ENC-007")
@@ -657,85 +781,13 @@ class TrainModel(_TapeOperand):
         own, slip = other._shifted(centre, radius, tolerance)
         # A product with y has at most this many degrees before it is compressed.
         rows, frames = _framed(plan, moments, own.shape, count)
-        forms = [one_form(plan), own]
-        errors, drops = [0.0, 0.0], [0.0, 0.0]
-        # The same functions with coefficients of orthogonal polynomials. Mean values of
-        # products of these have small rounding errors for any number of variables.
-        turned = [averaged(plan, as_raw(plan, form), frames, 0.0) for form in forms]
-        framed = [form for *_, form, _ in turned]
-        apart = [drop + slip for _, drop, _, slip in turned]
-        twice = as_raw(plan, own, 2.0)
-        wider = replace(plan, max_rank=max_rank)
-        for k in range(2, count + 1):
-            last = as_raw(plan, forms[-2], -1.0)
-            try:
-                raw = joined(
-                    plan, [multiplied(plan, twice, as_raw(plan, forms[-1])), last]
-                )
-                form, drop, other_form, gap = averaged(wider, raw, frames, tolerance)
-            except ArithmeticError:
-                # The train before it is compressed is too large.
-                break
-            drops.append(drop)
-            # The polynomial U_j multiplies a drop j steps later; it is j + 1 at most.
-            error = math.fsum((k - i + 1.0) * v for i, v in enumerate(drops)) * SAFE
-            if drop > tolerance and error > _TOO_ROUGH:
-                # The limit of the ranks, not the tolerance, decides about the error.
-                break
-            errors.append(error)
-            forms.append(form)
-            framed.append(other_form)
-            apart.append(gap)
-        errors = [(a + b) * SAFE for a, b in zip(errors, apart, strict=True)]
-        count = len(errors) - 1
-        kernels = plan.kernels
-
-        @_equation("EQ-TEN-ENC-006")
-        def mean_of(i: int, j: int) -> Interval:
-            """Return the mean value of a product of two of the functions.
-
-            References:
-                [EQ-TEN-ENC-006].
-
-            """
-            a, b = framed[i], framed[j]
-            grams = [
-                (
-                    leading(kernels, kernels.first_rows(frame.gram, n), m),
-                    frame.doubt,
-                    frame.loss**2,
-                )
-                for frame, n, m in zip(frames, a.shape, b.shape, strict=True)
-            ]
-            value, error = paired(plan, a, b, grams)
-            return _make(value, value) + _make(-error, error)
-
-        def with_errors(i: int, j: int) -> Interval:
-            """Return the mean value for the exact polynomials.
-
-            References:
-                [EQ-TEN-ENC-007]. The inequality of Cauchy and Schwarz for the errors.
-
-            """
-            slack = (
-                errors[i] * (lengths[j] + errors[j]) + errors[j] * lengths[i]
-            ) * SAFE
-            return mean_of(i, j) + _make(-slack, slack)
-
-        lengths = [
-            math.sqrt(max(0.0, mean_of(k, k).hi)) * SAFE for k in range(count + 1)
-        ]
+        framed, errors = _polynomials(plan, own, frames, count, tolerance, max_rank)
         whole = _make(1.0, 1.0)
         for row in rows:
             whole = whole * row[0]
-        first = with_errors(1, 0)
-        means = [whole, first]
-        for k in range(1, count + 1):
-            if k > 1:
-                means.append(2.0 * with_errors(k - 1, k) - first)
-            means.append(2.0 * with_errors(k, k) - whole)
+        means = _averages(plan, framed, errors, frames, whole)
         distance = (away + slip.times(radius).total) * (1.0 + 1e-12)
-        return ValueMoments(centre, radius, distance, tuple(means), lost)
+        return ValueMoments(centre, radius, distance, means, lost)
 
     @_equation("EQ-TEN-ENC-006")
     @_source("REF-HIGHAM-2002", where=None, relation="background")
