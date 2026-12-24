@@ -368,6 +368,71 @@ class MeanTests(unittest.TestCase):
                         self.assertGreaterEqual(Fraction(found.hi), value)
                         self.assertLess(found.width, width)
 
+    def test_moments_for_a_law_that_is_not_uniform(self) -> None:
+        """The law with the density ``1 / (pi sqrt(1 - s^2))`` in both variables.
+
+        Its moments ``E s^(2m)`` are ``binom(2m, m) / 4^m``. The coordinates belong to a
+        mixture with the uniform law, and the mean values must not.
+        """
+        rows = [[Interval(1.0), *[Interval(0.0)] * 160]] * 2
+        for backend in BACKENDS:
+            with use_backend(backend):
+                model = train_model(lambda x: x[0] + 2 * x[1], [(-1.0, 1.0)] * 2)
+                law = model.value_moments(rows, 5, tolerance=1e-10)
+            for k, found in enumerate(law.means):
+                value = arcsine_moment(k, law.centre, law.radius)
+                with self.subTest(k=k, backend=backend):
+                    self.assertLessEqual(Fraction(found.lo), value)
+                    self.assertGreaterEqual(Fraction(found.hi), value)
+                    self.assertLess(found.width, 1e-6)
+
+    def test_the_first_shortening_is_part_of_the_error(self) -> None:
+        """A small term is dropped, and its mean square is in ``scatter``.
+
+        ``g = P_2(2x - 1) P_2(2y - 1)`` has the mean square ``1 / 25``. Without it the
+        law of the values is that of ``x + 2 y``.
+        """
+        rows, share = [flat_moments(241)] * 2, 1e-3
+
+        def function(x):
+            """Return the sum with a small interaction."""
+            first, second = (1 - 6 * v + 6 * v * v for v in x)
+            return x[0] + 2 * x[1] + share * first * second
+
+        for backend in BACKENDS:
+            with use_backend(backend):
+                model = train_model(function, [(0.0, 1.0)] * 2)
+                law = model.value_moments(rows, 5, scatter=5e-3)
+                plain = model.value_moments(rows, 5)
+            self.assertEqual(plain.scatter, 0.0)
+            self.assertGreaterEqual(law.scatter, 0.2 * share)
+            self.assertLess(law.scatter, 0.3 * share)
+            self.assertLess(law.distance, 1e-9)
+            for k, found in enumerate(law.means):
+                value = trapezium_moment(k, law.centre, law.radius)
+                with self.subTest(k=k, backend=backend):
+                    self.assertLessEqual(Fraction(found.lo), value)
+                    self.assertGreaterEqual(Fraction(found.hi), value)
+                    self.assertLess(found.width, 1e-4)
+            # All values of the shorter train are in the range that is stated.
+            self.assertLessEqual(law.centre - law.radius, 0.0)
+            self.assertGreaterEqual(law.centre + law.radius, 3.0)
+
+    def test_a_limit_of_the_ranks_ends_the_recurrence(self) -> None:
+        """``T_k(x + 2 y)`` has the rank ``k + 1``: with rank three it stops early."""
+        rows = [flat_moments(161)] * 2
+        model = train_model(lambda x: x[0] + 2 * x[1], [(0.0, 1.0)] * 2)
+        law = model.value_moments(rows, 8, max_rank=3)
+        self.assertGreaterEqual(len(law.means), 5)
+        self.assertLess(len(law.means), 17)
+        self.assertEqual(len(model.value_moments(rows, 8, max_rank=9).means), 17)
+        for k, found in enumerate(law.means):
+            value = trapezium_moment(k, law.centre, law.radius)
+            with self.subTest(k=k):
+                self.assertLessEqual(Fraction(found.lo), value)
+                self.assertGreaterEqual(Fraction(found.hi), value)
+                self.assertLess(found.width, 0.1)
+
     def test_moments_that_do_not_fit_are_refused(self) -> None:
         """Too few moments, and settings that make no sense."""
         model = train_model(lambda x: x[0] ** 4, [(0.0, 1.0)])
@@ -379,9 +444,46 @@ class MeanTests(unittest.TestCase):
             model.value_moments([flat_moments(200)], 0)
         with self.assertRaises(ValueError):
             model.value_moments([flat_moments(200)], 3, tolerance=0.1)
+        with self.assertRaises(ValueError):
+            model.value_moments([flat_moments(200)], 3, scatter=0.1)
+        with self.assertRaises(ValueError):
+            model.value_moments([flat_moments(200)], 3, max_rank=0)
         other = train_model(lambda x: x[0], [(0.0, 2.0)])
         with self.assertRaises(ValueError):
             model.product_integral(other, [flat_moments(200)])
+
+
+def arcsine_moment(k, centre, radius) -> Fraction:
+    """Return ``E T_k((x + 2 y - centre) / radius)`` for the law of a cosine."""
+
+    def power(j) -> Fraction:
+        """Return the mean value of ``x^j``."""
+        return Fraction(math.comb(j, j // 2), 2**j) if j % 2 == 0 else Fraction(0)
+
+    # Mean values of the powers of x + 2 y, then of y = (x + 2 y - c) / r.
+    sums = [
+        sum(
+            math.comb(j, i) * power(i) * 2 ** (j - i) * power(j - i)
+            for i in range(j + 1)
+        )
+        for j in range(k + 1)
+    ]
+    middle, size = Fraction(centre), Fraction(radius)
+    shifted = [
+        sum(math.comb(j, i) * sums[i] * (-middle) ** (j - i) for i in range(j + 1))
+        / size**j
+        for j in range(k + 1)
+    ]
+    # Powers in T_k from the recurrence.
+    last, found = [Fraction(1)], [Fraction(0), Fraction(1)]
+    if k == 0:
+        return shifted[0]
+    for _ in range(k - 1):
+        fresh = [Fraction(0), *(2 * v for v in found)]
+        for i, v in enumerate(last):
+            fresh[i] -= v
+        last, found = found, fresh
+    return sum((a * b for a, b in zip(found, shifted, strict=True)), Fraction(0))
 
 
 def trapezium_moment(k, centre, radius) -> Fraction:

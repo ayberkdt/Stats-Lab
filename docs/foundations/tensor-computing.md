@@ -325,14 +325,15 @@ print(checked.kind, round(checked.lower, 3), round(checked.upper, 3))
 ```text
 proved 268.0752 268.0752
 0.4116
-proved 0.013 0.127
+proved 0.014 0.127
 statistical 0.044 0.059
 ```
 
 The first bounds of the probability are proved without a sample, but they are wide: they
 use the moments of the weight only, and many laws have the same moments. The second bounds
 come from random points and hold with a probability of 0.999. `budget` lists the parts of
-an error and their kinds.
+an error and their kinds. It also names the degree of the polynomials that was reached: if
+their ranks would exceed `max_rank`, fewer moments are used, and the bounds are wider.
 
 ## Common pitfalls
 

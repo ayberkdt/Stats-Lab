@@ -338,6 +338,40 @@ class ProbabilityTests(unittest.TestCase):
         plain = response_from_coefficients(train, error=ErrorPart("equation", size))
         self.assertLess(plain.probability_above(level, count=12).upper, value.upper)
 
+    def test_a_shorter_train_is_counted(self) -> None:
+        """A term that is dropped before the moments has a part in the budget.
+
+        ``P(x + y z / 100 > t) = (1 - t) / 2``, because the product has the mean zero
+        and does not move the event out of the interval of ``x``.
+        """
+        laws = [Uniform(-1.0, 1.0)] * 3
+        found = certify_response(lambda x: x[0] + 0.01 * x[1] * x[2], laws)
+        exact = 0.5 * (1.0 - 0.8)
+        whole = found.probability_above(0.8, count=12, scatter=0.0)
+        short = found.probability_above(0.8, count=12, scatter=0.02)
+        for value in (whole, short):
+            self.assertEqual(value.kind, "proved")
+            self.assertLessEqual(value.lower, exact)
+            self.assertGreaterEqual(value.upper, exact)
+        name = "mean square error"
+        self.assertNotIn(name, [part.name for part in whole.budget.parts])
+        # The term has the mean square (0.01 / 3)^2, which costs a few per cent here.
+        self.assertGreater(short.budget.size(name), 0.01)
+        self.assertGreater(short.upper, whole.upper)
+
+    def test_the_degree_that_was_reached_is_stated(self) -> None:
+        """``P(x + y + z > 2) = 1 / 48`` with ranks for few polynomials."""
+        found = certify_response(sum, [Uniform(-1.0, 1.0)] * 3)
+        whole = found.probability_above(2.0, count=9)
+        few = found.probability_above(2.0, count=9, max_rank=3)
+        for value in (whole, few):
+            self.assertLessEqual(value.lower, 1 / 48)
+            self.assertGreaterEqual(value.upper, 1 / 48)
+        self.assertEqual(whole.budget.parts[0].name, "polynomials up to degree 18")
+        name = few.budget.parts[0].name
+        self.assertRegex(name, "^polynomials up to degree [4-9]$")
+        self.assertGreater(few.upper, whole.upper)
+
     def test_the_shift_for_an_error_in_the_mean_square(self) -> None:
         """With the exact law of the train the worst function is still contained."""
         level = 0.8

@@ -14724,12 +14724,12 @@ DEFAULT_MUTANTS: tuple[Mutant, ...] = (
         name="train_model_moments_without_errors",
         path="uncertis/numerics/tensor/enclosures.py",
         old=(
-            "                math.fsum((k - i + 1.0) * v for i, v in enumerate(drops)) "
-            "* SAFE\n"
+            "            error = math.fsum((k - i + 1.0) * v for i, v in "
+            "enumerate(drops)) * SAFE\n"
         ),
         new=(
-            "                0.0 * math.fsum((k - i + 1.0) * v for i, v in "
-            "enumerate(drops)) * SAFE\n"
+            "            error = 0.0 * math.fsum((k - i + 1.0) * v for i, v in "
+            "enumerate(drops))\n"
         ),
         tests=("test_train_models.MeanTests", "test_tensor_certified.ProbabilityTests"),
         origin="negative control of ADR-0634",
@@ -15000,6 +15000,42 @@ DEFAULT_MUTANTS: tuple[Mutant, ...] = (
         tests=("test_parametric_systems.SolutionTests",),
         origin="negative control of ADR-0636",
         meaning="the sign of the error of the energy is wrong",
+    ),
+    Mutant(
+        name="train_model_shortening_is_not_counted",
+        path="uncertis/numerics/tensor/enclosures.py",
+        old="            lost = drop * radius * (1.0 + 1e-12)\n",
+        new="            lost = 0.5 * drop * radius\n",
+        tests=("test_train_models.MeanTests",),
+        origin="negative control of ADR-0634",
+        meaning="half of what the first shortening of a train drops is not reported",
+    ),
+    Mutant(
+        name="train_model_moments_of_the_mixture",
+        path="uncertis/numerics/tensor/_bounded.py",
+        old=(
+            "        0.5 * (row[i + j] + row[abs(i - j)]) for i in range(size) for j "
+            "in range(size)\n"
+        ),
+        new=(
+            "        0.5 * (mixed[i + j] + mixed[abs(i - j)]) for i in range(size) for "
+            "j in range(size)\n"
+        ),
+        tests=("test_train_models.MeanTests",),
+        origin="negative control of ADR-0634",
+        meaning="mean values belong to the law with the share of the uniform one",
+    ),
+    Mutant(
+        name="certified_shortening_is_not_counted",
+        path="uncertis/uq/propagation/tensor_certified.py",
+        old="            law.scatter + (known.size if known is not None else 0.0),\n",
+        new=(
+            "            0.0 * law.scatter + (known.size if known is not None else "
+            "0.0),\n"
+        ),
+        tests=("test_tensor_certified.ProbabilityTests",),
+        origin="negative control of ADR-0634",
+        meaning="a train is shortened before the moments and the event does not move",
     ),
     Mutant(
         name="tensor_solver_direct_solution_is_not_checked",

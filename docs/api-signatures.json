@@ -5313,7 +5313,7 @@
    "Truncation": {"kind": "class", "signature": "(train, relative_error, tolerance, norm, limited, ranks_before, singular_values)", "stability": "experimental"},
    "TruncationDerivative": {"kind": "class", "signature": "(change, gap, amplification)", "stability": "experimental"},
    "TuckerForm": {"kind": "class", "signature": "(core, factors, spectra, error, tolerance=0.0, limited=(), iterations=0)", "stability": "experimental"},
-   "ValueMoments": {"kind": "class", "signature": "(centre, radius, distance, means)", "stability": "experimental"},
+   "ValueMoments": {"kind": "class", "signature": "(centre, radius, distance, means, scatter=0.0)", "stability": "experimental"},
    "adjoint_solution": {"kind": "function", "signature": "(matrix, right, solution, functional, *, tolerance=1e-08, structure='definite', max_rank=None)", "stability": "experimental"},
    "approximate_density": {"kind": "function", "signature": "(log_target, ranges=None, *, base=None, tolerance=0.05, parts=8, order=4, floor=None, starts=(), max_rank=40, samples=400, refinements=3, seed=0)", "stability": "experimental"},
    "canonical_decomposition": {"kind": "function", "signature": "(array, rank, *, nonnegative=False, starts=4, tolerance=1e-10, max_iterations=500, seed=0)", "stability": "experimental"},

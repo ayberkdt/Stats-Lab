@@ -45971,10 +45971,10 @@ For `f > 0` and any `g`: `|g - 1/f| <= sup |g f - 1| / min f`; with `q = sup |f 
 
 ### EQ-TEN-ENC-007 — Moments of the values of a function
 
-`y = (f - c) / r`, `T_(k+1)(y) = 2 y T_k(y) - T_(k-1)(y)` with trains. A step that drops `d_i` in the mean square leaves an error of `T_k(y)` of at most `sum_(i<=k) (k - i + 1) d_i`, because `d_i` is multiplied by `U_(k-i)(y)`. Then `E T_(2k)(y) = 2 E T_k(y)^2 - 1` and `E T_(2k+1)(y) = 2 E T_k(y) T_(k+1)(y) - E T_1(y)`. The truncation takes place in coefficients of orthogonal polynomials for the law `0.99 P + 0.01 (uniform)`, where the Euclidean norm of the coefficients is the mean square.
+`y = (f - c) / r`, `T_(k+1)(y) = 2 y T_k(y) - T_(k-1)(y)` with trains. A step that drops `d_i` in the mean square leaves an error of `T_k(y)` of at most `sum_(i<=k) (k - i + 1) d_i`, because `d_i` is multiplied by `U_(k-i)(y)`. Then `E T_(2k)(y) = 2 E T_k(y)^2 - 1` and `E T_(2k+1)(y) = 2 E T_k(y) T_(k+1)(y) - E T_1(y)`. The truncation takes place in coefficients of orthogonal polynomials for the law `0.99 P + 0.01 (uniform)`, where the Euclidean norm of the coefficients is the mean square. The products are averaged in the same coefficients with the matrix `E q_i q_j` for the law `P` itself. At the start `f` may be replaced by a shorter train `g` with `E (f - g)^2 <= s^2`; the range of `g` is that of `f`, enlarged by a bound of `|f - g|`.
 
 - Domain: independent variables with known moments.
-- Meaning: twice as many moments as trains, each with a bound of its error. The mean square allows much smaller ranks than the largest value.
+- Meaning: twice as many moments as trains, each with a bound of its error. The mean square allows much smaller ranks than the largest value. If a limit of the ranks makes the error of a polynomial larger than 0.01, the recurrence ends there: there are fewer moments, and all of them are proved.
 - Code: `numerics.tensor.TrainModel.value_moments`, `numerics.tensor.ValueMoments`.
 - Source: [REF-NIST-DLMF-ORTHOGONAL] for the recurrences; derivation in `docs/research/tensor-mathematics/derivations.md`, section 27. Checked against four million samples.
 
@@ -46010,7 +46010,7 @@ For `f > 0` and any `g`: `|g - 1/f| <= sup |g f - 1| / min f`; with `q = sup |f 
 `E (Q - H)^2 <= d^2` gives for every `s > 0`: `P(Q > t) <= P(H >= t - s) + d^2 / s^2`. For a density `f` near `t` the sum of `f s` and `d^2 / s^2` is smallest with `d^2 / s^2 = (d f / 2)^(2/3)`; three shifts near this one are tried.
 
 - Domain: any law. No assumption about the density of `Q` near the threshold.
-- Meaning: what an estimate in the mean square, for example from EQ-PDE-SEP-003, proves for a probability. The bound of mean value and standard deviation is `d`.
+- Meaning: what an estimate in the mean square, for example from EQ-PDE-SEP-003, proves for a probability. The bound of mean value and standard deviation is `d`. The first shortening of a train in EQ-TEN-ENC-007 is an error of this kind too.
 - Code: `uq.propagation.response_from_coefficients`, `uq.propagation.CertifiedResponse.probability_above`.
 - Source: the inequality of Chebyshev.
 

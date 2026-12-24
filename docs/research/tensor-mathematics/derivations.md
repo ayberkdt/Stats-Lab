@@ -477,6 +477,24 @@ law, times `1 / 0.99` per variable, is an upper bound; its matrix `G` is well co
 enough. If the computed `L` satisfies `|G - L L'| <= r`, then
 `c' G c <= (1 + r |L^(-1)|^2) |L' c|^2`.
 
+The mean value of a product of two trains is a product of matrices from the left:
+`S_k = sum_ij M_ij A_i' S_(k-1) B_j` with `M_ij = E q_i q_j` for the law `P` and the orthonormal
+functions `q` of the mixture. Let `A` and `B` be the cores as matrices with the columns of the
+right ranks. The sum is `A' (S_(k-1) x M) B` with a Kronecker product up to the order of the
+rows, so an error `D` of `S_(k-1)` in the spectral norm becomes `|A| |M| |B| |D|` at most. After a
+truncation from the left `|A|` and `|B|` are one up to rounding errors, and `|M| <= 1.01`. In
+Chebyshev coefficients the same product has a factor per variable that is larger than one
+by the sum over the degrees, and for twelve variables the bound of the rounding errors was
+larger than the mean values.
+
+A train that is good at every point can have many more ranks than one that is good in the
+mean square. Let `g` be a shorter train with `E (f - g)^2 <= s^2`. The recurrence needs an interval
+with all values of `g`. The largest value of `g` from its own norm would be a poor one, since a
+bound for a train of low rank does not know the cancellations; `g = f - (f - g)` lies in the
+range of `f`, enlarged by a bound of `|f - g|`, and the difference is small. What the moments
+say about `g` is carried over to `f` with section 28: the event moves by `s_0`, which costs
+`s^2 / s_0^2`.
+
 ## 28. What an error at every point means for statistics
 
 `|Q - H| <= e`. `|E Q - E H| <= e`. The standard deviation is the distance to the constants in

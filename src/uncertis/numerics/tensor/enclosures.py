@@ -66,6 +66,7 @@ from uncertis.numerics.tensor._bounded import (
     UNIT,
     Checked,
     Form,
+    Frame,
     ModelError,
     Outline,
     Plan,
@@ -77,9 +78,12 @@ from uncertis.numerics.tensor._bounded import (
     gamma,
     joined,
     known_frame,
+    leading,
+    limit_of,
     multiplied,
     one_form,
     outline,
+    paired,
 )
 from uncertis.numerics.tensor._kernels import active_kernels
 from uncertis.numerics.tensor._shares import by_degree, face
@@ -108,6 +112,8 @@ Vector = list[float]
 
 # Longer series are avoided when a function can be checked by its inverse.
 _SHORT: Final = 24
+# Error in the mean square at which a polynomial of the values is of no use any more.
+_TOO_ROUGH: Final = 0.01
 _INVERTED: Final[dict[str, Callable[[float], float]]] = {
     "reciprocal": lambda value: 1.0 / value,
     "sqrt": lambda value: 1.0 / math.sqrt(value),
@@ -119,13 +125,16 @@ _INVERTED: Final[dict[str, Callable[[float], float]]] = {
 class ValueMoments:
     """Mean values of Chebyshev polynomials of the values of a function.
 
-    The function is ``centre + radius y`` with ``y`` from -1 to 1, up to ``distance``.
+    The function is ``centre + radius y`` with ``y`` from -1 to 1, up to a difference
+    with two parts: one is ``distance`` at most everywhere, the other one is ``scatter``
+    at most in the mean square.
 
     Attributes:
         centre: The middle of the values.
         radius: Half of the length of an interval that contains them.
-        distance: Bound of the largest difference to the function.
+        distance: Bound of the largest value of the first part of the difference.
         means: Enclosures of the mean values of ``T_0(y), T_1(y), ...``.
+        scatter: Bound of the second part in the mean square.
 
     References:
         [EQ-TEN-ENC-007].
@@ -136,6 +145,36 @@ class ValueMoments:
     radius: float
     distance: float
     means: tuple[Interval, ...]
+    scatter: float = 0.0
+
+
+@_equation("EQ-TEN-ENC-007")
+def _framed(
+    plan: Plan,
+    moments: Sequence[Sequence[Interval]],
+    shape: Sequence[int],
+    count: int,
+) -> tuple[list[Sequence[Interval]], list[Frame]]:
+    """Return the mean values and the frames for the products of a recurrence.
+
+    Args:
+        plan: The settings.
+        moments: Mean values of Chebyshev polynomials for every variable.
+        shape: Number of degrees of the first train.
+        count: Number of steps.
+
+    References:
+        [EQ-TEN-ENC-007]. A product with the first train has at most
+        ``max_degree + n`` degrees before it is compressed.
+
+    """
+    sizes = [min(count * (n - 1) + 1, max(plan.max_degree, n - 1) + n) for n in shape]
+    rows: list[Sequence[Interval]] = [*_fitting(moments, [2 * n - 1 for n in sizes])]
+    frames = [
+        known_frame(plan.kernels, row, size)
+        for row, size in zip(rows, sizes, strict=True)
+    ]
+    return rows, frames
 
 
 @lru_cache(maxsize=512)
@@ -430,7 +469,7 @@ class TrainModel(_TapeOperand):
             moved = kernels.folded(moved, n)
             state, second = checked.product(middle, moved)
             size = checked.size(middle)
-            limit = self._limit(form, k, checked)
+            limit = limit_of(form, k, checked)
             limit *= max(1.0, *(v.magnitude for v in vector))
             slip = (
                 slip * limit
@@ -553,6 +592,8 @@ class TrainModel(_TapeOperand):
         count: int,
         *,
         tolerance: float = 1e-7,
+        scatter: float = 0.0,
+        max_rank: int = 64,
     ) -> ValueMoments:
         """Return mean values of Chebyshev polynomials of the values of the function.
 
@@ -564,9 +605,17 @@ class TrainModel(_TapeOperand):
                 times the largest degree that the settings allow.
             count: Number of trains; mean values up to the degree ``2 count`` follow.
             tolerance: What one step of the recurrence may drop, at most 0.01.
+            scatter: Error in the mean square that may be made at first, as a share of
+                the radius of the values. A train that is good everywhere can have many
+                more ranks than one that is good on average.
+            max_rank: Largest rank of the polynomials of the values. If one of them
+                needs more, the recurrence ends before it, and there are fewer mean
+                values than asked for. Those that are returned are enclosed as well as
+                before.
 
         Raises:
-            ValueError: If ``count`` is not positive or ``tolerance`` is out of range.
+            ValueError: If ``count`` or ``max_rank`` is not positive, or if
+                ``tolerance`` or ``scatter`` is out of range.
 
         Equation:
             [EQ-TEN-ENC-007].
@@ -575,81 +624,118 @@ class TrainModel(_TapeOperand):
             [EQ-TEN-ENC-007]. ``T_(k+1)(y) = 2 y T_k(y) - T_(k-1)(y)``.
 
         """
-        if count < 1 or not 0.0 < tolerance <= 0.01:
-            raise ValueError("count or tolerance is out of range")
+        if count < 1 or max_rank < 1:
+            raise ValueError("count and max_rank must be positive")
+        if not 0.0 < tolerance <= 0.01 or not 0.0 <= scatter <= 0.01:
+            raise ValueError("tolerance or scatter is out of range")
         plan = self._plan
-        slack = self.error.total
-        wide = self.bound() + _make(-slack, slack)
+        away = self.error.total
+        wide = self.bound() + _make(-away, away)
         centre = wide.midpoint
         radius = max(wide.hi - centre, centre - wide.lo) or 1.0
-        radius *= 1.0 + 4.0 * tolerance + 2.0**-20
-        own, slip = self._shifted(centre, radius, tolerance)
-        # A product with y has at most this many degrees before it is compressed.
-        sizes = [
-            min(count * (n - 1) + 1, max(plan.max_degree, n - 1) + n) for n in own.shape
-        ]
-        rows = _fitting(moments, [2 * size - 1 for size in sizes])
-        frames = [
-            known_frame(plan.kernels, row, size)
-            for row, size in zip(rows, sizes, strict=True)
-        ]
-        unit = _make(-1.0, 1.0)
-        found = [
-            TrainModel(plan, form, ModelError(), unit) for form in (one_form(plan), own)
-        ]
-        errors, drops = [0.0, 0.0], [0.0, 0.0]
-        twice = as_raw(plan, own, 2.0)
-        for k in range(2, count + 1):
-            raw = joined(
-                plan,
-                [
-                    multiplied(plan, twice, as_raw(plan, found[-1]._form)),
-                    as_raw(plan, found[-2]._form, -1.0),
-                ],
+        lost = 0.0
+        own = self._form
+        rows, frames = _framed(plan, moments, own.shape, count)
+        if scatter > 0.0:
+            # Fewer ranks first. The new train leaves the old bounds a little: by what
+            # its difference to the old one can be at any point.
+            short, drop, *_ = averaged(
+                plan, as_raw(plan, own, 1.0 / radius), frames, scatter
             )
-            form, drop = averaged(plan, raw, frames, tolerance)
+            everything = _make(-math.inf, math.inf)
+            form, slip = compressed(plan, as_raw(plan, short, radius), 0.0)
+            other = TrainModel(plan, form, slip, everything)
+            exact = TrainModel(plan, own, ModelError(), everything)
+            wide = wide - (exact - other).bound()
+            away = away + slip.total
+            lost = drop * radius * (1.0 + 1e-12)
+            centre = wide.midpoint
+            radius = max(wide.hi - centre, centre - wide.lo) or 1.0
+        else:
+            other = self
+        radius *= 1.0 + 4.0 * tolerance + 2.0**-20
+        own, slip = other._shifted(centre, radius, tolerance)
+        # A product with y has at most this many degrees before it is compressed.
+        rows, frames = _framed(plan, moments, own.shape, count)
+        forms = [one_form(plan), own]
+        errors, drops = [0.0, 0.0], [0.0, 0.0]
+        # The same functions with coefficients of orthogonal polynomials. Mean values of
+        # products of these have small rounding errors for any number of variables.
+        turned = [averaged(plan, as_raw(plan, form), frames, 0.0) for form in forms]
+        framed = [form for *_, form, _ in turned]
+        apart = [drop + slip for _, drop, _, slip in turned]
+        twice = as_raw(plan, own, 2.0)
+        wider = replace(plan, max_rank=max_rank)
+        for k in range(2, count + 1):
+            last = as_raw(plan, forms[-2], -1.0)
+            try:
+                raw = joined(
+                    plan, [multiplied(plan, twice, as_raw(plan, forms[-1])), last]
+                )
+                form, drop, other_form, gap = averaged(wider, raw, frames, tolerance)
+            except ArithmeticError:
+                # The train before it is compressed is too large.
+                break
             drops.append(drop)
             # The polynomial U_j multiplies a drop j steps later; it is j + 1 at most.
-            errors.append(
-                math.fsum((k - i + 1.0) * v for i, v in enumerate(drops)) * SAFE
-            )
-            found.append(TrainModel(plan, form, ModelError(), unit))
-        none: frozenset[int] = frozenset()
-        first = self._mean_of(found[1], found[0], rows, none)
-        means = [self._mean_of(found[0], found[0], rows, none), first]
-        lengths = [1.0]
+            error = math.fsum((k - i + 1.0) * v for i, v in enumerate(drops)) * SAFE
+            if drop > tolerance and error > _TOO_ROUGH:
+                # The limit of the ranks, not the tolerance, decides about the error.
+                break
+            errors.append(error)
+            forms.append(form)
+            framed.append(other_form)
+            apart.append(gap)
+        errors = [(a + b) * SAFE for a, b in zip(errors, apart, strict=True)]
+        count = len(errors) - 1
+        kernels = plan.kernels
+
+        @_equation("EQ-TEN-ENC-006")
+        def mean_of(i: int, j: int) -> Interval:
+            """Return the mean value of a product of two of the functions.
+
+            References:
+                [EQ-TEN-ENC-006].
+
+            """
+            a, b = framed[i], framed[j]
+            grams = [
+                (
+                    leading(kernels, kernels.first_rows(frame.gram, n), m),
+                    frame.doubt,
+                    frame.loss**2,
+                )
+                for frame, n, m in zip(frames, a.shape, b.shape, strict=True)
+            ]
+            value, error = paired(plan, a, b, grams)
+            return _make(value, value) + _make(-error, error)
+
+        def with_errors(i: int, j: int) -> Interval:
+            """Return the mean value for the exact polynomials.
+
+            References:
+                [EQ-TEN-ENC-007]. The inequality of Cauchy and Schwarz for the errors.
+
+            """
+            slack = (
+                errors[i] * (lengths[j] + errors[j]) + errors[j] * lengths[i]
+            ) * SAFE
+            return mean_of(i, j) + _make(-slack, slack)
+
+        lengths = [
+            math.sqrt(max(0.0, mean_of(k, k).hi)) * SAFE for k in range(count + 1)
+        ]
+        whole = _make(1.0, 1.0)
+        for row in rows:
+            whole = whole * row[0]
+        first = with_errors(1, 0)
+        means = [whole, first]
         for k in range(1, count + 1):
-            square = self._mean_of(found[k], found[k], rows, none)
-            lengths.append(math.sqrt(max(0.0, square.hi)) * SAFE)
-            slack = errors[k] * (2.0 * lengths[k] + errors[k]) * SAFE
-            means.append(2.0 * (square + _make(-slack, slack)) - means[0])
             if k > 1:
-                both = self._mean_of(found[k - 1], found[k], rows, none)
-                slack = (
-                    errors[k - 1] * (lengths[k] + errors[k])
-                    + errors[k] * lengths[k - 1]
-                ) * SAFE
-                odd = 2.0 * (both + _make(-slack, slack)) - first
-                means.insert(2 * k - 1, odd)
-        distance = (self.error.total + slip.times(radius).total) * (1.0 + 1e-12)
-        return ValueMoments(centre, radius, distance, tuple(means))
-
-    @staticmethod
-    @_equation("EQ-TEN-ENC-006")
-    def _mean_of(
-        first: TrainModel,
-        second: TrainModel,
-        rows: Sequence[Sequence[Interval]],
-        alone: frozenset[int],
-    ) -> Interval:
-        """Return the mean value of a product of two polynomials.
-
-        References:
-            [EQ-TEN-ENC-006].
-
-        """
-        value, slip = first._paired(second, rows, alone)
-        return _make(value, value) + _make(-slip, slip)
+                means.append(2.0 * with_errors(k - 1, k) - first)
+            means.append(2.0 * with_errors(k, k) - whole)
+        distance = (away + slip.times(radius).total) * (1.0 + 1e-12)
+        return ValueMoments(centre, radius, distance, tuple(means), lost)
 
     @_equation("EQ-TEN-ENC-006")
     @_source("REF-HIGHAM-2002", where=None, relation="background")
@@ -665,11 +751,9 @@ class TrainModel(_TapeOperand):
             [EQ-TEN-ENC-006], [REF-HIGHAM-2002].
 
         """
-        kernels, checked = self._plan.kernels, Checked(self._plan.kernels)
-        first, second = self._form, other._form
-        state, slip = kernels.matrix([1.0], 1), 0.0
+        kernels, grams = self._plan.kernels, []
         for k, row in enumerate(moments):
-            n, m = first.shape[k], second.shape[k]
+            n, m = self._form.shape[k], other._form.shape[k]
             table = [
                 row[i] * row[j] if k in alone else 0.5 * (row[i + j] + row[abs(i - j)])
                 for i in range(n)
@@ -677,43 +761,8 @@ class TrainModel(_TapeOperand):
             ]
             gram = kernels.matrix([v.midpoint for v in table], n)
             doubt = math.hypot(*(v.radius for v in table)) * SAFE
-            a, c, d = first.ranks[k], first.ranks[k + 1], second.ranks[k + 1]
-            # state (a, b) times (b, j, d), then the sum over j, then (a, i, c).
-            moved, one = checked.product(state, second.cores[k])
-            faces = by_degree(kernels, moved, a, m, d)
-            mixed, two = checked.product(gram, faces)
-            tall = kernels.folded(
-                kernels.exchanged(first.cores[k], a, first.shape[k], 1, c), a * n
-            )
-            # (i, a, d) -> (a, i, d).
-            ready = kernels.folded(
-                kernels.exchanged(kernels.folded(mixed, 1), 1, n, a, d), a * n
-            )
-            fresh, three = checked.product(kernels.turned(tall), ready)
-            size, length = checked.size(tall), checked.size(gram)
-            left = self._limit(first, k, checked)
-            right = self._limit(second, k, checked)
-            top = max(1.0, *(v.magnitude for v in row))
-            slip = (
-                slip * left * right * top
-                + size * ((length + doubt) * one + two + doubt * checked.size(faces))
-                + three
-            ) * SAFE
-            state = fresh
-        return kernels.numbers(state)[0], slip
-
-    @staticmethod
-    @_equation("EQ-TEN-ENC-001")
-    def _limit(form: Form, k: int, checked: Checked) -> float:
-        """Return a bound of the spectral norm of a core at any point.
-
-        References:
-            [EQ-TEN-ENC-001].
-
-        """
-        if k < len(form.cores) - 1:
-            return form.heights[k] * form.stretch[k] * (1.0 + 1e-9)
-        return checked.size(form.cores[k]) * math.sqrt(form.shape[k])
+            grams.append((gram, doubt, max(1.0, *(v.magnitude for v in row))))
+        return paired(self._plan, self._form, other._form, grams)
 
     # Arithmetic.
 

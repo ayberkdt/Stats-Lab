@@ -257,7 +257,7 @@ class CertifiedResponse:
     _moments: tuple[Moments, ...] = field(repr=False)
     _draws: tuple[Callable[[random.Random], float], ...] = field(repr=False)
     # Moments of the values, which do not depend on a threshold.
-    _laws: dict[tuple[int, float], ValueMoments] = field(
+    _laws: dict[tuple[int, float, float, int], ValueMoments] = field(
         default_factory=dict, repr=False, compare=False
     )
 
@@ -482,7 +482,13 @@ class CertifiedResponse:
     @_equation("EQ-CERT-TEN-003")
     @_source("REF-BERTSIMAS-POPESCU-2005", where=None, relation="background")
     def probability_above(
-        self, threshold: float, *, count: int = 8, tolerance: float = 1e-6
+        self,
+        threshold: float,
+        *,
+        count: int = 8,
+        tolerance: float = 1e-6,
+        scatter: float = 1e-5,
+        max_rank: int = 64,
     ) -> CertifiedValue:
         """Return bounds of the probability that the model exceeds a threshold.
 
@@ -496,6 +502,12 @@ class CertifiedResponse:
                 bounds roughly and takes about eight times as long. The mean values
                 are kept, so that further thresholds are cheap.
             tolerance: What the train of every polynomial may drop in the mean square.
+            scatter: Error in the mean square that a first shortening of the train may
+                make, as a share of the standard deviation. It saves a lot of time; its
+                part of the bounds is in the budget. Zero leaves the train as it is.
+            max_rank: Largest rank of the polynomials. If one of them needs more, the
+                bounds follow from the polynomials before it. They hold all the same,
+                and the budget names the degree that was reached.
 
         Raises:
             ValueError: If an argument is out of range.
@@ -509,13 +521,27 @@ class CertifiedResponse:
         """
         if not math.isfinite(threshold):
             raise ValueError("threshold must be a finite number")
-        key = count, tolerance
+        if not 0.0 <= scatter <= 0.1:
+            raise ValueError("scatter must be between zero and 0.1")
+        key = count, tolerance, scatter, max_rank
         if key not in self._laws:
+            spread = self.standard_deviation().middle
+            share = scatter * spread / (self.model.bound().radius or 1.0)
             self._laws[key] = self.model.value_moments(
-                self._moments, count, tolerance=tolerance
+                self._moments,
+                count,
+                tolerance=tolerance,
+                scatter=min(share, 0.01),
+                max_rank=max_rank,
             )
         law = self._laws[key]
         distance = law.distance + math.fsum(part.size for part in self.known_errors)
+        known = self.scatter
+        rough = ErrorPart(
+            "mean square error",
+            law.scatter + (known.size if known is not None else 0.0),
+            known.kind if known is not None and known.size > 0.0 else "proved",
+        )
         middle, radius = law.centre, law.radius
 
         @_equation("EQ-CERT-TEN-002")
@@ -543,20 +569,21 @@ class CertifiedResponse:
 
         square = 0.5 * (law.means[0] + law.means[2]) - law.means[1] ** 2
         width = radius * math.sqrt(max(0.0, square.midpoint))
-        high, reason = _scattered(above, threshold, -1.0, self.scatter, width)
-        low, other = _scattered(below, threshold, 1.0, self.scatter, width)
+        high, reason = _scattered(above, threshold, -1.0, rough, width)
+        low, other = _scattered(below, threshold, 1.0, rough, width)
         upper = min(1.0, _up(high + self.outside))
         lower = max(0.0, _down(1.0 - low - self.outside))
         chance = reason + other
         parts = [ErrorPart("outside of the box", self.outside)]
-        if self.scatter is not None:
-            parts.append(ErrorPart("mean square error", chance, self.scatter.kind))
+        if rough.size > 0.0:
+            parts.append(ErrorPart("mean square error", chance, rough.kind))
         parts += [
             ErrorPart(part.name, 0.0 if part.kind == "proved" else part.size, part.kind)
             for part in self.known_errors
         ]
         gap = max(0.0, upper - lower - self.outside - chance)
-        budget = ErrorBudget((ErrorPart("polynomials", gap), *parts))
+        name = f"polynomials up to degree {len(law.means) - 1}"
+        budget = ErrorBudget((ErrorPart(name, gap), *parts))
         return CertifiedValue(lower, upper, budget.kind, budget)
 
     @_equation("EQ-CERT-TEN-002")

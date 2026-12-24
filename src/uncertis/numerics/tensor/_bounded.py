@@ -813,6 +813,8 @@ class Frame:
         backward: Its inverse up to rounding.
         loss: The mean square of a function is at most the square of this number times
             the sum of the squares of its coefficients.
+        gram: Mean values of the products of these polynomials for the law itself.
+        doubt: Bound of the error of ``gram`` in the Frobenius norm.
 
     References:
         [EQ-TEN-ENC-007].
@@ -822,6 +824,8 @@ class Frame:
     forward: Block
     backward: Block
     loss: float
+    gram: Block
+    doubt: float
 
 
 # Share of the uniform law that is added to the law of a variable. Without it the
@@ -887,7 +891,19 @@ def framed(kernels: Kernels, row: Sequence[Interval], size: int) -> Frame:
         raise ArithmeticError("the polynomials of a law are not known well enough")
     eta = left * (scale / (1.0 - gap)) ** 2
     loss = math.sqrt((1.0 + eta) / (1.0 - ADDED)) * (1.0 + 1e-12)
-    return Frame(kernels.turned(factor), kernels.turned(back), loss)
+    # Products for the law without the uniform part.
+    plain = [
+        0.5 * (row[i + j] + row[abs(i - j)]) for i in range(size) for j in range(size)
+    ]
+    half, one = checked.product(back, kernels.matrix([v.midpoint for v in plain], size))
+    products, two = checked.product(half, kernels.turned(back))
+    height = math.hypot(*(v.magnitude for v in plain)) * SAFE
+    radius = math.hypot(*(v.radius for v in plain)) * SAFE
+    # The exact inverse is ``back`` times a matrix that differs from one by nearly
+    # ``gap`` at most.
+    wrong = (radius + 3.0 * gap * height) / (1.0 - gap) ** 2
+    error = (one * scale + two + wrong * scale * scale) * SAFE
+    return Frame(kernels.turned(factor), kernels.turned(back), loss, products, error)
 
 
 @lru_cache(maxsize=64)
@@ -940,8 +956,12 @@ def turned_to(
 @_equation("EQ-TEN-ENC-007")
 def averaged(
     plan: Plan, raw: Raw, frames: Sequence[Frame], tolerance: float
-) -> tuple[Form, float]:
+) -> tuple[Form, float, Form, float]:
     """Return a shorter train and a bound of the difference in the mean square.
+
+    Returns:
+        The train and the bound; then nearly the same function with coefficients of the
+        orthogonal polynomials, and a bound of the difference of these two.
 
     References:
         [EQ-TEN-ENC-002], [EQ-TEN-ENC-007].
@@ -976,7 +996,69 @@ def averaged(
         [v + 1e-9 for v in form.stretch],
         math.inf,
     )
-    return found, (error.total + slip * (1.0 + 1e-6)) * loss
+    slip *= (1.0 + 1e-6) * loss
+    return found, error.total * loss + slip, form, slip
+
+
+@_equation("EQ-TEN-ENC-006")
+@_source("REF-HIGHAM-2002", where=None, relation="background")
+def paired(
+    plan: Plan,
+    first: Form,
+    second: Form,
+    grams: Sequence[tuple[Block, float, float]],
+) -> tuple[float, float]:
+    """Return the mean value of a product of two functions and a bound of its error.
+
+    Args:
+        plan: The settings.
+        first: Coefficients of the first function.
+        second: Coefficients of the second one.
+        grams: For every variable the mean values of the products of its polynomials,
+            a bound of their error in the Frobenius norm, and a bound of their spectral
+            norm.
+
+    References:
+        [EQ-TEN-ENC-006], [REF-HIGHAM-2002].
+
+    """
+    kernels, checked = plan.kernels, Checked(plan.kernels)
+    state, slip = kernels.matrix([1.0], 1), 0.0
+    for k, (gram, doubt, top) in enumerate(grams):
+        n, m = first.shape[k], second.shape[k]
+        a, c, d = first.ranks[k], first.ranks[k + 1], second.ranks[k + 1]
+        # state (a, b) times (b, j, d), then the sum over j, then (a, i, c).
+        moved, one = checked.product(state, second.cores[k])
+        faces = by_degree(kernels, moved, a, m, d)
+        mixed, two = checked.product(gram, faces)
+        tall = kernels.folded(kernels.exchanged(first.cores[k], a, n, 1, c), a * n)
+        # (i, a, d) -> (a, i, d).
+        ready = kernels.folded(
+            kernels.exchanged(kernels.folded(mixed, 1), 1, n, a, d), a * n
+        )
+        fresh, three = checked.product(kernels.turned(tall), ready)
+        size, length = checked.size(tall), checked.size(gram)
+        left, right = (limit_of(form, k, checked) for form in (first, second))
+        slip = (
+            slip * left * right * top
+            + size * ((length + doubt) * one + two + doubt * checked.size(faces))
+            + three
+        ) * SAFE
+        state = fresh
+    return kernels.numbers(state)[0], slip
+
+
+@_equation("EQ-TEN-ENC-001")
+def limit_of(form: Form, k: int, checked: Checked) -> float:
+    """Return a bound of the spectral norm of a core at any point.
+
+    References:
+        [EQ-TEN-ENC-001].
+
+    """
+    if k < len(form.cores) - 1:
+        return form.heights[k] * form.stretch[k] * (1.0 + 1e-9)
+    return checked.size(form.cores[k]) * math.sqrt(form.shape[k])
 
 
 @_equation("EQ-TEN-ENC-001")

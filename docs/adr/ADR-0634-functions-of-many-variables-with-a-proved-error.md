@@ -46,9 +46,13 @@ whose recurrence passes through trains with large ranks.
    point.
 8. Errors are lists of parts with names and kinds. The weakest kind decides what the sum is
    called.
-9. The plain Python kernels do a QR factorization with exchanges of columns before the
-   Jacobi method. The general singular value decomposition sets a column to zero in late
-   sweeps if it is not longer than its rounding error.
+9. Before the moments of the values are computed a train is shortened in the mean square.
+   The bounds of a probability count this error as decision 7 says. The ranks of the
+   polynomials have a limit of their own. If it is reached, fewer moments are used, and
+   the budget names the degree.
+10. The plain Python kernels do a QR factorization with exchanges of columns before the
+    Jacobi method. The general singular value decomposition sets a column to zero in late
+    sweeps if it is not longer than its rounding error.
 
 ## Alternatives
 
@@ -74,7 +78,7 @@ One computer with two cores, NumPy kernels unless stated otherwise.
 - Flow through a borehole with eight inputs, written with the logarithm of the radius:
   error `5.0e-3` in 0.5 s and `7.4e-5` in 0.9 s, for values between 8 and 260.
 - An event with a probability near 0.1 has the bounds 0.0276 and 0.2155 for the wing with
-  twelve moments (0.5 s), and 0.068 and 0.139 with 48 moments (38 s). One near 0.001 has the
+  twelve moments (0.7 s), and 0.068 and 0.139 with 48 moments (25 s). One near 0.001 has the
   upper bounds 0.0046 and 0.0021. With 20,000 points: 0.0953 and 0.1095, with a confidence of
   0.999.
 - A rod with eight uncertain parameters: 5 s for the equation, 18 s for the first probability
