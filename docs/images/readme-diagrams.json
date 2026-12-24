@@ -15,7 +15,8 @@
         "numerics.verified",
         "numerics.tensor",
         "numerics.approximation",
-        "numerics.pde"
+        "numerics.pde",
+        "numerics.geometry"
       ],
       "1": [
         "numerics.optimize",

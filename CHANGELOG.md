@@ -14,6 +14,60 @@ evaluations of a model it does not own. Each records in its decision record whic
 sources were opened and which were confirmed bibliographically only, with
 the mathematics re-derived.
 
+### Added (tensor mathematics, ADR-0629 to ADR-0636, experimental)
+
+Tables, equations and laws with many variables, stored as products of small matrices. Every
+result says how large its error is and of which kind this statement is. Standard library only;
+NumPy is optional and faster. The reports are in `docs/research/tensor-mathematics/`.
+
+- `numerics.tensor.TensorMatrix`: matrices whose rows are numbered by many indices.
+  `solve_tensor_system` with three alternating methods, conjugate gradients and GMRES;
+  `converged` rests on the residual of the returned train. `invert_kronecker_sum` has a bound
+  of its error, `certify_solution` a proof with all rounding errors (ADR-0629).
+- Decompositions with random vectors, nonnegative parts and trees; functions and operators
+  on grids with `2^L` points; `complete_train` for scattered, inaccurate or wrong entries
+  (ADR-0630).
+- The tangent space of trains with fixed ranks, optimization on it, evolution of tables with
+  `evolve_linear_train`, `evolve_train`, `evolve_projected` and `evolve_split`, derivatives of
+  contractions, solutions and truncations; `numerics.optimize.FixedRankMatrices` (ADR-0631).
+- `TensorDensity`: a density as the square of a train, with exact margins, conditional laws,
+  quantiles and samples. `inverse.tensor_posterior` for Bayesian inversion,
+  `uq.modeling.joint_input_from_density` for uncertain inputs (ADR-0632).
+- `numerics.pde.solve_box_problem`: elliptic equations with ten variables or uncertain
+  parameters and a bound of the error. `dynamics.stochastic.TensorDiffusionGrid`: densities,
+  exit times and committors for several states. `dynamics.control.solve_tensor_feedback`:
+  optimal feedback for up to six states (ADR-0633).
+- `numerics.tensor.train_model`: functions of ten and more variables with a proved error.
+  `uq.propagation.certify_response` gives proved bounds of mean value, deviation, moments,
+  Sobol indices and probabilities, with a budget of the errors.
+  `numerics.optimize.polynomial.bound_exceedance` and `numerics.verified.verified_series`
+  (ADR-0634).
+- `numerics.geometry`: tensors with charts, connection, curvature, differential forms,
+  geodesics; exact with fractions as coordinates (ADR-0635).
+- `numerics.tensor.solve_parametric_system`: linear systems with many uncertain parameters,
+  solved for all values at once with a bound of the error (ADR-0636).
+- Two guides, "Computing with Tensor Trains" and "Tensor Calculus", and the laboratory
+  `tensor_mathematics_lab`. Ten statements about errors are proved in Lean
+  (`formal/StatsLabFormal/TensorErrors.lean`).
+- `tools/tensor_campaign.py` attacks the bounds with random problems and independent
+  references. `benchmarks/tensor_*.py` measure targets that were fixed before the work and
+  compare the methods with others, also where the others are better.
+
+### Changed (tensor trains, ADR-0629, ADR-0630)
+
+- `TensorTrain.round` and `from_array` warn with `TensorRankWarning` if a rank limit breaks the
+  tolerance. `tolerance=None` states that only the rank matters. `max_rank` is `None` by default.
+- `canonical_decomposition` computes its error from a difference. Errors below `1e-8` are now
+  visible.
+- `interpolate_tensor` makes its pivots smaller when the test at random entries fails.
+- The singular value decomposition in plain Python sets columns below their rounding errors
+  to zero in late sweeps instead of giving up.
+
+### Fixed (tensor trains, ADR-0629)
+
+- Tables with entries below about `1e-154` or above `1e154` were cut to rank one, because
+  squares left the range of the floats.
+
 ### Added (applied mathematics, ADR-0619 to ADR-0628, experimental)
 
 A programme with one idea: a function is written once, with operators and

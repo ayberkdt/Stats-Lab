@@ -1,7 +1,8 @@
-"""Figures of the guides on tensor calculus and tensor computing (ADR-0629 to ADR-0635).
+"""Figures of the guides on tensor calculus and tensor computing (ADR-0629 to ADR-0636).
 
 - ``tensor-calculus``: geodesics of a torus that leave one point;
-- ``tensor-computing``: the proved error of a function train and the largest one found.
+- ``tensor-computing``: the proved error of a function train and the largest one found,
+  and the error of three methods against the runs of a model.
 
 References:
     [REF-UNCERTIS-REPORTING], [REF-MATPLOTLIB].
@@ -11,9 +12,11 @@ References:
 from __future__ import annotations
 
 import functools
+import json
 import math
 import random
 from collections.abc import Sequence
+from pathlib import Path
 from typing import Any
 
 from matplotlib import ticker
@@ -243,6 +246,109 @@ def _proved_errors() -> tuple[Any, dict[str, str]]:
     return axes.figure, facts
 
 
+# Error against the runs of a model, for functions of different ranks.
+
+_STORED = Path(__file__).resolve().parents[2] / "benchmarks" / "results"
+_WAVES = (1, 2, 4, 8, 16)
+
+
+@functools.cache
+def _errors_and_runs() -> dict[str, list[tuple[float, float]]]:
+    """Return runs with errors of the standard deviation from the stored benchmark.
+
+    For the points the errors are geometric means over the five functions, because
+    they do not depend on the rank. For the train the best fit of every function
+    counts, in the order of the ranks.
+
+    References:
+        [EQ-TEN-TT-001].
+
+    """
+    path = _STORED / "tensor_uncertainty.json"
+    results = json.loads(path.read_text(encoding="utf-8"))["results"]
+    best = [
+        min(results[f"waves-{m}"]["train"], key=lambda row: row["sd"]) for m in _WAVES
+    ]
+    found = {"train": [(row["runs"], row["sd"]) for row in best]}
+    for method in ("sobol-points", "monte-carlo"):
+        rows = zip(*(results[f"waves-{m}"][method] for m in _WAVES), strict=True)
+        found[method] = [
+            (
+                same[0]["runs"],
+                math.exp(math.fsum(math.log(r["sd"]) for r in same) / len(same)),
+            )
+            for same in rows
+        ]
+    return found
+
+
+def _runs_for(rows: Sequence[tuple[float, float]], goal: float) -> float:
+    """Return the runs for an error, on straight lines between logarithms.
+
+    References:
+        [EQ-TEN-TT-001].
+
+    """
+    for (a, high), (b, low) in zip(rows, rows[1:], strict=False):
+        if high > goal >= low:
+            share = math.log(high / goal) / math.log(high / low)
+            return a * (b / a) ** share
+    raise ValueError("the error is outside of the table")
+
+
+def _error_against_runs() -> tuple[Any, dict[str, str]]:
+    """Draw the errors of three methods against the runs.
+
+    References:
+        [EQ-TEN-TT-001].
+
+    """
+    found = _errors_and_runs()
+    train = found["train"]
+    cheap = _runs_for(found["sobol-points"], 0.01)
+    facts = {
+        "small_rank": f"{train[0][0]:,.0f}",
+        "large_rank": f"{train[-1][0]:,.0f}",
+        "points": f"{round(cheap, -2):,.0f}",
+    }
+    axes = theme.new_axes(figsize=SIZE)
+    axes.set_xscale("log")
+    axes.set_yscale("log")
+    axes.set_xlim(1e2, 6e5)
+    axes.set_ylim(1e-11, 3e-1)
+    items = []
+    for method, role, text in (
+        ("monte-carlo", "context", "random points"),
+        ("sobol-points", "observed", "Sobol points"),
+    ):
+        colour = theme.role_colour(role)
+        x, y = zip(*found[method], strict=True)
+        theme.line(axes, x, y, color=colour)
+        items.append((x[-1], y[-1], text, colour))
+    colour = theme.role_colour("model")
+    x, y = zip(*train, strict=True)
+    theme.points(axes, x, y, color=colour)
+    for m, (runs, error) in zip(_WAVES, train, strict=True):
+        name = f"function train, rank {2 * m}" if m == 1 else f"rank {2 * m}"
+        # The last label would stand on a line of the grid.
+        lift = 7.0 if m == _WAVES[-1] else 0.0
+        axes.annotate(
+            name, (runs, error), xytext=(8.0, lift),
+            textcoords="offset points", ha="left", va="center",
+            fontsize=theme.ANNOTATION_SIZE, fontweight="bold", color=colour,
+        )  # fmt: skip
+    _log_axis(axes.xaxis, 2, 5, 1)
+    _log_axis(axes.yaxis, -10, -2, 2)
+    theme.direct_labels(axes, items)
+    theme.axis_labels(axes, "Runs of the model", "Relative error")
+    theme.title_block(
+        axes,
+        "The rank decides whether a train is worth it",
+        "Error of the standard deviation · sums of waves in twelve variables",
+    )
+    return axes.figure, facts
+
+
 FIGURES = [
     GuideFigure(
         name="geodesics-on-a-torus",
@@ -262,5 +368,15 @@ FIGURES = [
             "thousand points against the tolerance, on logarithmic axes"
         ),
         draw=_proved_errors,
+    ),
+    GuideFigure(
+        name="error-against-runs",
+        guide="tensor-computing",
+        alt=(
+            "Error of the standard deviation against the runs of a model, on "
+            "logarithmic axes: lines for random and Sobol points, and one dot for each "
+            "of five function trains with ranks from 2 to 32"
+        ),
+        draw=_error_against_runs,
     ),
 ]

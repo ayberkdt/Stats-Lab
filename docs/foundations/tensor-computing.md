@@ -339,6 +339,30 @@ come from random points and hold with a probability of 0.999. `budget` lists the
 an error and their kinds. It also names the degree of the polynomials that was reached: if
 their ranks would exceed `max_rank`, fewer moments are used, and the bounds are wider.
 
+## 8. When is a train worth it?
+
+Small ranks are a property of the model, not of the method. The figure shows functions that
+are equally smooth: sums of waves in random directions of twelve variables. Only the rank
+differs.
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="../images/guides/error-against-runs-dark.png"><img alt="Error of the standard deviation against the runs of a model, on logarithmic axes: lines for random and Sobol points, and one dot for each of five function trains with ranks from 2 to 32" src="../images/guides/error-against-runs.png"></picture>
+
+*Every dot is a function train for a function of another rank. It needs 1,550 runs at the
+rank 2 and 219,775 at the rank 32, and is right to eight digits then. Sobol points reach one
+per cent with about 1,200 runs, whatever the rank is.*
+
+| Situation | Method |
+| --- | --- |
+| some hundred runs of a smooth model | `fit_sparse_polynomial_chaos`, a Gaussian process |
+| some thousand runs, small ranks, high accuracy | `fit_function_train` |
+| the model is a formula and a proof is wanted | `certify_response` |
+| the model is a linear system with uncertain parts | `solve_parametric_system` |
+| an accuracy of one per cent is enough, or the ranks are large | scrambled Sobol points |
+
+The ranks of a fit are in `train.ranks`. If they grow with every smaller tolerance, use
+points. More comparisons, with the cases that a train loses, are in the
+[benchmark report](../research/tensor-mathematics/HIGH_DIMENSIONAL_BENCHMARK_REPORT.md).
+
 ## Common pitfalls
 
 - **The order of the indices.** Ranks depend on it. Put variables that interact next to each

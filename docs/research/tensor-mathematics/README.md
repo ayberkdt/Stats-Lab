@@ -82,4 +82,21 @@ fractional calculus) are not part of this branch.
 
 ## 5. Reports
 
-Written at the end of the branch, next to this file.
+Written at the end of the branch, next to this file. The sections above were not changed.
+
+| Report | Content |
+|---|---|
+| [Capability matrix](APPLIED_MATHEMATICS_CAPABILITY_MATRIX.md) | what exists now, what it promises, and against what it was checked |
+| [Architecture](TENSOR_COMPUTING_ARCHITECTURE.md) | layers, kernels, how errors are accounted for, rules for new parts |
+| [Benchmark report](HIGH_DIMENSIONAL_BENCHMARK_REPORT.md) | the targets of section 4 and four comparisons, with the cases where other methods are better |
+| [Verification report](SCIENTIFIC_VERIFICATION_REPORT.md) | campaigns, negative controls, defects that were found, formal proofs, sources |
+| [Known limitations](KNOWN_MATHEMATICAL_LIMITATIONS.md) | what the methods cannot do or cannot promise |
+| [Research opportunities](RESEARCH_OPPORTUNITIES.md) | open questions, nearest known work, counterexamples |
+| [Derivations](derivations.md) | the formulas, in 34 sections |
+
+Of the fourteen targets thirteen are met and one is missed: the error of the method with
+fixed ranks changes by more than a factor of three in ten of 24 cases when a singular value
+becomes small. It falls in eight of them and grows in two, from `5e-10` to `2e-9`; see section 1
+of the benchmark report.
+In the first run completion missed its target too, with 89 of 100 tables and one false claim.
+The method was changed (ADR-0630), the target was not.

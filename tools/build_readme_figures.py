@@ -185,7 +185,7 @@ def plain_diagram(layers: dict[int, list[str]], dark: bool, path: Path) -> list[
     }
     family = next((f for f in ("Source Sans 3", "Inter") if f in bold), "DejaVu Sans")
     rows = [
-        (layer, names[k : k + PLAIN_PER_ROW], k == 0)
+        (layer, names[k : k + PLAIN_PER_ROW])
         for layer, names in sorted(layers.items(), reverse=True)
         for k in range(0, len(names), PLAIN_PER_ROW)
     ]
@@ -216,12 +216,10 @@ def plain_diagram(layers: dict[int, list[str]], dark: bool, path: Path) -> list[
         **text,
     )
     checked = []
-    for number, (layer, names, first) in enumerate(rows):
+    for number, (layer, names) in enumerate(rows):
         y = top + step_y * number
-        if first:
-            axes.text(
-                0.32, y + 0.22, f"Layer {layer}", fontsize=8.5, color=muted, **text
-            )
+        # A layer with many packages has two rows, and both carry its number.
+        axes.text(0.32, y + 0.22, f"Layer {layer}", fontsize=8.5, color=muted, **text)
         for column, name in enumerate(names):
             domain, _, leaf = name.rpartition(".")
             border, fill = colours[DOMAIN_COLOUR.get(name.split(".", 1)[0], 1)]

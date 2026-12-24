@@ -9,6 +9,11 @@ Every snippet below was executed; the block after it is its exact output, and
 `tests/test_documentation_examples.py` runs all of them again. Snippets share one
 namespace and run from top to bottom.
 
+Equations whose unknown is a table, laws of probability, and functions with a proved error are
+the subject of [Computing with tensor trains](tensor-computing.md). When a train is worth it, and
+when random points are better, is measured in the
+[benchmark report](../research/tensor-mathematics/HIGH_DIMENSIONAL_BENCHMARK_REPORT.md).
+
 Background: [EQ-TEN-TT-001] to [EQ-TEN-CP-001] in the
 [equation registry](../equation-registry.md), decisions in
 [ADR-0624](../adr/ADR-0624-tensor-trains-for-many-inputs.md). The basic paper is

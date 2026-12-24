@@ -22,6 +22,7 @@ Background: [EQ-SDE-VEC-001] to [EQ-SDE-JKO-001] in the
 | How does the density change, where does it end? | `DiffusionGrid.evolve`, `.stationary` |
 | How long until the system leaves a region? | `DiffusionGrid.mean_exit_time` |
 | Which of two states will be reached first? | `DiffusionGrid.committor` |
+| The same questions for three states and more | `TensorDiffusionGrid`, best with NumPy |
 | Is a linear system with a noisy parameter stable? | `mean_square_rate`, `almost_sure_rate` |
 | How does a gas or a crowd spread? | `descend_free_energy` |
 
@@ -179,6 +180,13 @@ print([round(m, 2) for m in mean], round(2 * math.exp(-math.pi / 4), 2))
 After a quarter turn the mean lies on the second axis, as it must. The small
 difference to the exact distance is the error of the grid and of the implicit steps;
 `second_order=True` removes most of the latter.
+
+Four states with 32 cells each would need a million cells. `TensorDiffusionGrid` answers the
+same questions and keeps the matrix and the densities as tensor trains; see
+[Computing with tensor trains](tensor-computing.md). Select NumPy for it. In its largest test, a
+linear process with four states and 64 cells for each, mean and covariance after half a unit
+of time were right within 0.7 per cent. Its densities can have small negative values, no larger
+than the reported error.
 
 ## 5. A gas in a porous medium
 
