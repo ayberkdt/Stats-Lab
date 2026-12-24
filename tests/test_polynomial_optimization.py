@@ -12,12 +12,14 @@ from uncertis.numerics import admath
 from uncertis.numerics.optimize.polynomial import (
     CertificateError,
     Polynomial,
+    bound_exceedance,
     bound_probability,
     certify_nonnegative,
     minimize_polynomial,
     monomials,
 )
 from uncertis.numerics.optimize.polynomial.sums_of_squares import semidefinite_exactly
+from uncertis.numerics.verified import Interval
 
 
 def camel(x):
@@ -316,6 +318,95 @@ class ProbabilityTests(unittest.TestCase):
             bound_probability({(1,): 1, (2,): 0.5}, [lambda x: x[0]])
         with self.assertRaisesRegex(ValueError, "twice the order"):
             bound_probability({(1,): 0}, [lambda x: x[0]])
+
+
+def chebyshev_means(moments) -> list[Interval]:
+    """Return mean values of Chebyshev polynomials from exact raw moments."""
+    last, now = [Fraction(0)], [Fraction(1)]
+    rows = [now, [Fraction(0), Fraction(1)]]
+    while len(rows) < len(moments):
+        last, now = rows[-2], rows[-1]
+        fresh = [Fraction(0), *(2 * v for v in now)]
+        for k, v in enumerate(last):
+            fresh[k] -= v
+        rows.append(fresh)
+    return [
+        Interval(sum(c * Fraction(m) for c, m in zip(row, moments, strict=False)))
+        for row in rows[: len(moments)]
+    ]
+
+
+class ExceedanceTests(unittest.TestCase):
+    """The bound from intervals of moments."""
+
+    def test_one_and_two_moments(self) -> None:
+        """Markov's bound on (-1, 1), and Cantelli's if its law fits."""
+        for mean, level in ((Fraction(-1, 2), 0.25), (Fraction(0), 0.5)):
+            found = bound_exceedance(chebyshev_means([1, mean]), level)
+            exact = float(mean + 1) / (level + 1)
+            self.assertGreaterEqual(found, exact)
+            self.assertAlmostEqual(found, exact, delta=1e-6)
+        # Mean 0 and variance 1/25: the points 1/2 and -2/25 lie in the interval.
+        found = bound_exceedance(chebyshev_means([1, 0, Fraction(1, 25)]), 0.5)
+        exact = 0.04 / (0.04 + 0.25)
+        self.assertGreaterEqual(found, exact)
+        self.assertAlmostEqual(found, exact, delta=2e-4)
+
+    def test_the_other_method_gives_the_same_bound(self) -> None:
+        """Moments of three laws, up to the order six, with squares of polynomials."""
+        laws = {
+            "uniform": [Fraction(1, k + 1) if k % 2 == 0 else 0 for k in range(7)],
+            # Density 3/4 (1 - y^2) and the law of (2 u^3 - 1) with uniform u.
+            "bell": [
+                Fraction(3, (k + 1) * (k + 3)) if k % 2 == 0 else 0 for k in range(7)
+            ],
+            "skewed": [
+                sum(
+                    Fraction(math.comb(k, j) * 2**j * (-1) ** (k - j), 3 * j + 1)
+                    for j in range(k + 1)
+                )
+                for k in range(7)
+            ],
+        }
+        inside = [lambda x: 1 - x[0] ** 2]
+        for name, moments in laws.items():
+            for level in (0.5, 0.875):
+                found = bound_exceedance(chebyshev_means(moments), level)
+                other = bound_probability(
+                    {(k,): m for k, m in enumerate(moments) if k},
+                    [lambda x, level=level: x[0] - Fraction(level)],
+                    support=inside,
+                )
+                with self.subTest(name=name, level=level):
+                    self.assertAlmostEqual(found, other.value, delta=2e-4)
+
+    def test_more_moments_and_errors_of_moments(self) -> None:
+        """The bound falls with their number and grows with their errors."""
+        means = [
+            Interval(Fraction(1, 1 - k * k)) if k % 2 == 0 else Interval(0.0)
+            for k in range(21)
+        ]
+        values = [bound_exceedance(means[: n + 1], 0.8) for n in (2, 6, 12, 20)]
+        self.assertEqual(values, sorted(values, reverse=True))
+        self.assertGreater(values[-1], 0.1)
+        self.assertLess(values[-1], 0.18)
+        wider = [
+            means[0],
+            *(Interval(v.midpoint - 1e-3, v.midpoint + 1e-3) for v in means[1:]),
+        ]
+        rough = bound_exceedance(wider, 0.8)
+        self.assertGreater(rough, values[-1])
+        # Every law with moments in the intervals has the bound: here other moments.
+        shifted = [means[0], *(v + 0.9e-3 * (-1) ** k for k, v in enumerate(means[1:]))]
+        self.assertGreaterEqual(rough, bound_exceedance(shifted, 0.8) - 1e-6)
+
+    def test_levels_at_the_ends(self) -> None:
+        """Outside of the interval nothing has to be solved."""
+        means = [Interval(1.0), Interval(0.0)]
+        self.assertEqual(bound_exceedance(means, -1.0), 1.0)
+        self.assertEqual(bound_exceedance(means, 1.5), 0.0)
+        with self.assertRaises(ValueError):
+            bound_exceedance([Interval(1.0)], 0.0)
 
 
 class StabilityTests(unittest.TestCase):

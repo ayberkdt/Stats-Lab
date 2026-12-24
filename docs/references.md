@@ -10953,3 +10953,34 @@ S. V. Dolgov, B. N. Khoromskij, and I. V. Oseledets. "Fast Solution of Parabolic
 Problems in the Tensor Train/Quantized Tensor Train Format with Initial Application to
 the Fokker-Planck Equation." *SIAM Journal on Scientific Computing* 34(6), A3016-A3038,
 2012. DOI: [10.1137/120864210](https://doi.org/10.1137/120864210).
+
+## REF-BRISEBARRE-JOLDES-2010
+
+Nicolas Brisebarre and Mioara Joldeş. "Chebyshev interpolation polynomial-based tools
+for rigorous computing." *Proceedings of the 2010 International Symposium on Symbolic
+and Algebraic Computation*, 147-154, 2010. DOI:
+[10.1145/1837934.1837966](https://doi.org/10.1145/1837934.1837966).
+
+## REF-CLENSHAW-1955
+
+C. W. Clenshaw. "A note on the summation of Chebyshev series." *Mathematics of
+Computation* 9(51), 118-120, 1955. DOI:
+[10.1090/S0025-5718-1955-0071856-0](https://doi.org/10.1090/S0025-5718-1955-0071856-0).
+
+## REF-EHLICH-ZELLER-1964
+
+H. Ehlich and K. Zeller. "Schwankung von Polynomen zwischen Gitterpunkten."
+*Mathematische Zeitschrift* 86(1), 41-44, 1964. DOI:
+[10.1007/BF01111276](https://doi.org/10.1007/BF01111276).
+
+## REF-RAJYAGURU-ETAL-2017
+
+Jai Rajyaguru, Mario E. Villanueva, Boris Houska, and Benoît Chachuat. "Chebyshev model
+arithmetic for factorable functions." *Journal of Global Optimization* 68(2), 413-438,
+2017. DOI: [10.1007/s10898-016-0474-9](https://doi.org/10.1007/s10898-016-0474-9).
+
+## REF-DRMAC-VESELIC-2008
+
+Zlatko Drmač and Krešimir Veselić. "New Fast and Accurate Jacobi SVD Algorithm. I."
+*SIAM Journal on Matrix Analysis and Applications* 29(4), 1322-1342, 2008. DOI:
+[10.1137/050639193](https://doi.org/10.1137/050639193).

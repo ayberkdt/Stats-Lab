@@ -16,6 +16,7 @@ Main entry points:
     ``solve_tensor_system``, ``invert_kronecker_sum``: linear systems, the second one
         with a proved error.
     ``certify_solution``: a proof of an error in exact arithmetic.
+    ``train_model``: a function of many variables with a proved error everywhere.
     ``evolve_linear_train``, ``evolve_train``, ``evolve_projected``: tables that change
         with time.
     ``TangentSpace``, ``minimize_on_trains``: directions and minima with fixed ranks.
@@ -88,6 +89,14 @@ from uncertis.numerics.tensor.dynamics import (
     evolve_split,
     evolve_train,
 )
+from uncertis.numerics.tensor.enclosures import (
+    ModelError,
+    TrainModel,
+    ValueMoments,
+    train_model,
+    train_model_from_coefficients,
+    train_model_variables,
+)
 from uncertis.numerics.tensor.functions import FunctionTrain, fit_function_train
 from uncertis.numerics.tensor.hierarchical import (
     HierarchicalForm,
@@ -139,6 +148,7 @@ __all__ = [
     "LayeredDensity",
     "LayeredMargin",
     "MarginalLaw",
+    "ModelError",
     "Perturbation",
     "PiecewiseGrid",
     "PiecewiseLaw",
@@ -157,9 +167,11 @@ __all__ = [
     "TensorTrain",
     "TrainEvolution",
     "TrainMinimum",
+    "TrainModel",
     "Truncation",
     "TruncationDerivative",
     "TuckerForm",
+    "ValueMoments",
     "adjoint_solution",
     "approximate_density",
     "canonical_decomposition",
@@ -193,6 +205,9 @@ __all__ = [
     "tensor_gmres",
     "tensor_residual",
     "train_decomposition",
+    "train_model",
+    "train_model_from_coefficients",
+    "train_model_variables",
     "truncation_derivative",
     "tucker_decomposition",
 ]

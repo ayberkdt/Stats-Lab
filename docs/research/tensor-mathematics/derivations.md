@@ -332,3 +332,169 @@ the axis the entry `(i, i + 1)` is the matrix `U[i]` of the table `u`, and the e
 transposed equation. The truncation of a density changes the sum by its error; this is
 repaired by the shortest way (section on `conserving_truncation` in EQ-TEN-DYN-004), which
 moves the density towards the exact one.
+
+## 22. The largest value of a function from a Euclidean norm
+
+Let `p(s) = sum_a C[a] T_a1(s_1) ... T_ad(s_d)` with `|T_j| <= 1`, and let `w_k[j] >= 1` be
+weights. With the inequality of Cauchy and Schwarz for the products `(w C)[a]` and
+`T_a(s) / w[a]`:
+
+`|p(s)|^2 <= |w o C|^2 prod_k sum_j T_j(s_k)^2 / w_k[j]^2 <= |w o C|^2 prod_k M_k`
+
+with `M_k = sum_j m_k[j]` and the shares `m = 1 / w^2`. A truncation controls `|w o C|`,
+because a train with the weights in its cores has the same ranks.
+
+How good is it? The bound is the smallest value of `(sum_a m[a]) (sum_a C[a]^2 / m[a])` over
+products `m`. For any `m`, and with equality for `m` proportional to `|C|`, this is at least
+`(sum_a |C[a]|)^2`. So:
+
+- For a product `C = c_1 x ... x c_d` the best shares are `|c_k|`, and the bound is
+  `sum_a |C[a]|`, the best one that uses the sizes of the coefficients only.
+- For a sum of functions of one variable with the coefficients `c_k[j]`, `j >= 1`, and
+  `S = sum |c_k[j]|` take `m_k[0] = 1` and `m_k[j] = |c_k[j]| / S`. Then
+  `prod_k (1 + sum_j |c_k[j]| / S) <= e` and `sum C^2 / m = S^2`. The bound is at most
+  `e^(1/2) S`, whatever the number of variables is.
+- With all weights equal to one the factor is `(n_1 ... n_d)^(1/2)`. With 10 coefficients
+  for each of ten variables this is `10^5`.
+
+For the shares of one variable the others are fixed. The product is
+`(sum_j m_j M_j) (sum_j E_j / m_j)` with positive numbers `M_j` and `E_j`, and is smallest for
+`m_j` proportional to `(E_j / M_j)^(1/2)`. As a function of all `log m_k[j]` the logarithm of
+the bound is a sum of two functions of the form `log sum exp (linear)`, so it is convex, and
+going through the variables one after the other makes it smaller in every step. If all
+variables are changed at once, the sequence can oscillate; this was observed.
+
+## 23. Truncation with a bound that needs no correct factorization
+
+Let the weights be part of the cores. A train with the cores `C_1, ..., C_d` is changed in
+the core `k` by `D`. The coefficients change by `L_k D R_k`, where `L_k` contains the products
+of the cores in front of `k` as rows and `R_k` those behind it as columns, so that
+`|L_k D R_k| <= |L_k|_2 |D| |R_k|_2`.
+
+`|L_k|_2`: if `L_k' L_k <= S_k` in the order of symmetric matrices, then
+`L_(k+1)' L_(k+1) = sum_j C_k[j]' L_k' L_k C_k[j] <= sum_j C_k[j]' S_k C_k[j]`. The computed
+matrix differs from this sum by a matrix with a norm of at most `h`; adding `h` to the
+diagonal gives a valid `S_(k+1)`. The spectral norm of a symmetric matrix is at most its
+largest sum of absolute values in a row. If the core is known up to `D_k`, then
+`(C + D)' S (C + D) <= (1 + u) C' S C + (1 + 1/u) D' S D` for every `u > 0`.
+
+For a matrix `R` with rows that should be orthonormal: `|R|_2^2 = |R R'|_2 <= 1 + |R R' - 1|`.
+
+Each step replaces a matrix `M` by a product `A B` that has been computed somehow. The norm
+of `M - A B` is computed from the numbers themselves. With numbers rounded to the nearest a
+product of matrices with the inner size `n` has an error of at most
+`g_n |A| |B|` with `g_n = n u / (1 - n u)` and `u = 2^(-53)`, in any order of the additions
+[REF-HIGHAM-2002]; `1.01 (n + 2) u` is used. So the bound is valid for every
+factorization, and it is small if the factorization is good.
+
+If the degrees `j > n` of the variable `k` are left out, this part of the function is bounded
+with `|T_j| <= 1` and without the weights of this variable; the parts of the single degrees
+are added. With the weights they would count too much, since the weights of high degrees are
+large.
+
+The sum of two trains is exact. The product of two cores has at most three additions per
+number after the products; the error of the slice `t` is bounded with the norms of the slices
+`i` and `j` that contribute to it. A bound for the whole core would not be good enough,
+because the slices are multiplied by different weights afterwards.
+
+## 24. Errors in the recurrence of Clenshaw add up
+
+`b_k = a_k + 2 y b_(k+1) - b_(k+2) + d_k` for `k = n, ..., 1` and
+`p = a_0 + y b_1 - b_2 + d_0`, where `d_k` is a function of `x`. The recurrence is linear, and
+`d_k` stands where `a_k` stands. Without the errors `p = sum_k a_k T_k(y)`, so with them
+`p = sum_k (a_k + d_k) T_k(y)`. For `|y| <= 1`: `|p - sum a_k T_k(y)| <= sum_k sup |d_k|`.
+
+The errors of the functions `b_k` themselves are larger: `d_m` reaches `b_k` with the factor
+`U_(m-k)(y)`, which is `m - k + 1` at the ends. The last step cancels it:
+`y U_(m-1) - U_(m-2) = T_m`.
+
+The argument is `y = (f - c) / r`. The polynomial of the model must not leave the interval
+from -1 to 1; `r` has room for the error that the scaled train may have. If the polynomial
+`h` of the model has the distance `e` to `f`, then `|g(h) - g(f)| <= e sup |g'|` over an
+interval that contains the values of both.
+
+## 25. The range of a function from its coefficients
+
+`p = C[0] + sum_k g_k(s_k) + h(s)` where `g_k` has the coefficients with `a_k >= 1` and
+`a_i = 0` for all other variables, and `h` has the coefficients with two indices or more
+above zero. The range of a sum of functions of different variables is the sum of the ranges.
+
+For a polynomial `q` of the degree `n` and the points `cos(pi i / N)`, `i = 0, ..., N`, with
+`N > n`: `sup |q| <= max_i |q(cos(pi i / N))| / cos(pi n / (2 N))` [REF-EHLICH-ZELLER-1964].
+The reason: let `|q(cos x)|` have its largest value `M` at `x_0`. By a theorem of Riesz a
+trigonometric polynomial of the degree `n` stays above `M cos(n (x - x_0))` for
+`|x - x_0| <= pi / (2 n)`, and one of the angles `pi i / N` is within `pi / (2 N)` of `x_0`.
+The bound is used for `q` minus the middle of the values at the points, with `N = 8 n`.
+
+For `h` the bound of section 22 needs the sums over all index sets with two and more indices
+above zero. Let `S_0`, `S_1` and `S_2` be the Gram matrices of the coefficients in front of a
+bond that have none, one, and two or more such indices, and let `Z` be the slice of degree
+zero of the next core and `W` the other slices. The index sets are disjoint, so
+
+`S_0 <- Z' S_0 Z`, `S_1 <- Z' S_1 Z + sum W' S_0 W`,
+`S_2 <- Z' S_2 Z + sum W' S_2 W + sum W' S_1 W`,
+
+and the same recurrence with the shares gives the sums of the shares. At the end
+`sup |h| <= (mass_2 S_2)^(1/2)`. The best shares follow as in section 22, with different
+factors `M_j` for the degree zero and the others.
+
+## 26. Functions that are proved by their inverse
+
+For `f` and any `g`, `|g - 1/f| = |g f - 1| / |f|`.
+
+For `f > 0` and any `g`, with `q = f e^(-g) - 1` and `|q| < 1`:
+`g - log f = -log(1 + q)`, and `|log(1 + q)| <= |q| / (1 - |q|)`.
+
+For `f > 0` and `w > 0`, with `q = w^2 f - 1`:
+`f w - f^(1/2) = f^(1/2) (f^(1/2) w - 1) = f^(1/2) q / (f^(1/2) w + 1)`, which is at most
+`f^(1/2) |q|`. If `|q| < 1` everywhere then `w` has no zero on the box, and as `w` is
+continuous one point shows its sign.
+
+The residual is a model with a bound of its own. Newton's steps are
+`g <- g - g (g f - 1)`, `w <- w - w (w^2 f - 1) / 2` and `g <- g + (f e^(-g) - 1)`; each of them
+squares the residual, up to the truncation. They change trains with small ranks, while the
+recurrence of section 24 has to pass through the functions `b_k`, whose ranks are large if the
+argument comes close to a singularity.
+
+If `f` is known up to `e` then `1/f`, `log f` and `f^(1/2)` change by at most
+`e / m^2`, `e / m` and `e / (2 m^(1/2))` with the smallest value `m` of `|f|`.
+
+## 27. Polynomials of the values in the mean square
+
+`t_(k+1) = 2 y t_k - t_(k-1) + d_(k+1)` with `t_0 = 1` and `t_1 = y`. The difference
+`t_k - T_k(y)` solves the same recurrence with zeros at the start, so it is
+`sum_(i=2)^k U_(k-i)(y) d_i`. With `|U_m| <= m + 1` the norm in the mean square is at most
+`sum_i (k - i + 1) |d_i|`.
+
+From `t = T + z`: `E T^2 = E t^2 - 2 E t z + E z^2`, so `|E T^2 - E t^2| <= 2 |t| |z| + |z|^2`. In
+the same way `|E T S - E t s| <= |z| |s| + |z| |v| + |v| |t|` with `s = S + v`.
+
+Let `G_ij = E T_i T_j` for the law of one variable and `G = L L'`. The functions with the
+coefficients `L^(-T)` are orthonormal, and a function with the Chebyshev coefficients `c` has
+the mean square `|L' c|^2`. For a law with thin tails on a long interval `G` is nearly singular.
+`P <= (1 / 0.99) (0.99 P + 0.01 R)` with the uniform law `R`, so the mean square for the mixed
+law, times `1 / 0.99` per variable, is an upper bound; its matrix `G` is well conditioned
+enough. If the computed `L` satisfies `|G - L L'| <= r`, then
+`c' G c <= (1 + r |L^(-1)|^2) |L' c|^2`.
+
+## 28. What an error at every point means for statistics
+
+`|Q - H| <= e`. `|E Q - E H| <= e`. The standard deviation is the distance to the constants in
+the mean square, so `|sd Q - sd H| <= |Q - H| <= e`. Let `h = H - E H`, `s = sd H`,
+`m_4 = E h^4` and `g = (Q - E Q) - h`. Then `|g| <= 2 e` at every point and `E g^2 <= e^2`.
+
+`E (h + g)^3 - E h^3 = 3 E h^2 g + 3 E h g^2 + E g^3`, at most
+`3 (2 e) s^2 + 3 (2 e) (s e) + (2 e) e^2`.
+
+`E (h + g)^4 - E h^4 = 4 E h^3 g + 6 E h^2 g^2 + 4 E h g^3 + E g^4`, at most
+`4 (2 e) (s m_4^(1/2)) + 6 (2 e)^2 s^2 + 4 (2 e)^2 (s e) + (2 e)^2 e^2`, with
+`E |h|^3 <= (E h^2 E h^4)^(1/2)`.
+
+A partial variance is `|A Q|^2` for an orthogonal projection `A`: onto the functions of some
+variables with the mean zero, or onto what is orthogonal to the functions of the others. So
+its root changes by at most `|A (Q - H)| <= e`.
+
+For an event: if `Q > t` then `H > t - e`. The indicator of an event is not a continuous
+function of `Q`; a bound of `|Q - H|` in the mean square alone gives nothing for the
+probability without either an assumption about the density near `t` or a second term:
+`P(Q > t) <= P(H > t - s) + P(|Q - H| >= s) <= P(H > t - s) + d^2 / s^2`.

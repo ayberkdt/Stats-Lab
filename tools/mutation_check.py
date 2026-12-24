@@ -14640,6 +14640,192 @@ DEFAULT_MUTANTS: tuple[Mutant, ...] = (
         meaning="a column that is needed is left out of a sparse core",
     ),
     Mutant(
+        name="train_model_forgets_what_it_drops",
+        path="uncertis/numerics/tensor/_bounded.py",
+        old="        truncation += min(cut, lost) * reach\n",
+        new="        truncation += 0.0 * min(cut, lost) * reach\n",
+        tests=("test_train_models.ErrorTests",),
+        origin="negative control of ADR-0634",
+        meaning="singular values are dropped without a trace in the error",
+    ),
+    Mutant(
+        name="train_model_bound_without_weights",
+        path="uncertis/numerics/tensor/_bounded.py",
+        old="    largest *= math.ldexp(math.prod(heights), exponent)\n",
+        new="    largest *= math.ldexp(1.0, exponent)\n",
+        tests=("test_train_models",),
+        origin="negative control of ADR-0634",
+        meaning="the largest value is bounded by a Euclidean norm without its factor",
+    ),
+    Mutant(
+        name="train_model_forgets_errors_of_the_recurrence",
+        path="uncertis/numerics/tensor/enclosures.py",
+        old=(
+            "            fresh, slip = compressed(plan, joined(plan, parts), "
+            "absolute)\n            error = error + slip\n"
+        ),
+        new=(
+            "            fresh, slip = compressed(plan, joined(plan, parts), "
+            "absolute)\n"
+        ),
+        tests=("test_train_models.ErrorTests",),
+        origin="negative control of ADR-0634",
+        meaning="the truncations in the recurrence of Clenshaw are not counted",
+    ),
+    Mutant(
+        name="train_model_forgets_the_series",
+        path="uncertis/numerics/tensor/enclosures.py",
+        old="            series=series.error\n",
+        new="            series=0.001 * series.error\n",
+        tests=("test_train_models.ErrorTests",),
+        origin="negative control of ADR-0634",
+        meaning="what a series leaves out is not counted",
+    ),
+    Mutant(
+        name="train_model_product_with_one_error",
+        path="uncertis/numerics/tensor/enclosures.py",
+        old=(
+            "            self.error.times(its)\n            + "
+            "operand.error.times(own)\n"
+        ),
+        new=(
+            "            self.error.times(0.0 * its)\n            + "
+            "operand.error.times(0.0 * own)\n"
+        ),
+        tests=("test_train_models.ErrorTests",),
+        origin="negative control of ADR-0634",
+        meaning="a product does not inherit the errors of its factors",
+    ),
+    Mutant(
+        name="train_model_logarithm_without_residual",
+        path="uncertis/numerics/tensor/enclosures.py",
+        old="            error, slope = residual / (1.0 - residual) * up, up / low\n",
+        new="            error, slope = 1e-6 * residual, up / low\n",
+        tests=("test_train_models.ErrorTests",),
+        origin="negative control of ADR-0634",
+        meaning="the residual of the inverse function is ignored",
+    ),
+    Mutant(
+        name="train_model_interactions_are_lost",
+        path="uncertis/numerics/tensor/_bounded.py",
+        old=(
+            "            masses[2] * (first + others) + masses[1] * others,\n        "
+            "]\n        block = kernels.times_columns"
+        ),
+        new=(
+            "            masses[2] * (first + others) + 0.01 * masses[1] * others,\n   "
+            "     ]\n        block = kernels.times_columns"
+        ),
+        tests=("test_train_models.RangeTests",),
+        origin="negative control of ADR-0634",
+        meaning="the bound of the terms with two variables is too small",
+    ),
+    Mutant(
+        name="train_model_moments_without_errors",
+        path="uncertis/numerics/tensor/enclosures.py",
+        old=(
+            "                math.fsum((k - i + 1.0) * v for i, v in enumerate(drops)) "
+            "* SAFE\n"
+        ),
+        new=(
+            "                0.0 * math.fsum((k - i + 1.0) * v for i, v in "
+            "enumerate(drops)) * SAFE\n"
+        ),
+        tests=("test_train_models.MeanTests", "test_tensor_certified.ProbabilityTests"),
+        origin="negative control of ADR-0634",
+        meaning="moments of the values are given without the error of the recurrence",
+    ),
+    Mutant(
+        name="train_model_square_with_half_of_the_error",
+        path="uncertis/numerics/tensor/enclosures.py",
+        old="            slack = 2.0 * first * size + first * first\n",
+        new="            slack = first * size + first * first\n",
+        tests=("test_train_models.MeanTests",),
+        origin="negative control of ADR-0634",
+        meaning="the mean square changes by twice the error, not once",
+    ),
+    Mutant(
+        name="verified_series_with_half_of_the_error",
+        path="uncertis/numerics/verified/chebyshev.py",
+        old="        error = max(error, (_peak(excess) + doubt) * (1.0 + 1e-12))\n",
+        new="        error = max(error, 0.5 * (_peak(excess) + doubt))\n",
+        tests=("test_verified_chebyshev.SeriesTests",),
+        origin="negative control of ADR-0634",
+        meaning="the bound of a series is half of its error",
+    ),
+    Mutant(
+        name="smallest_value_ignores_the_vertex",
+        path="uncertis/numerics/verified/chebyshev.py",
+        old="        if c > 0.0 and abs(b) < 2.0 * c:\n",
+        new="        if c > 1e300 and abs(b) < 2.0 * c:\n",
+        tests=("test_verified_chebyshev.SmallestValueTests",),
+        origin="negative control of ADR-0634",
+        meaning="the minimum of a parabola between the ends of a piece is not seen",
+    ),
+    Mutant(
+        name="exceedance_without_the_missing_part",
+        path="uncertis/numerics/optimize/polynomial/probability_bounds.py",
+        old="        value = (mean + missing * total + 1e-15 * size) * (1.0 + 1e-15)\n",
+        new="        value = mean\n",
+        tests=("test_polynomial_optimization.ExceedanceTests",),
+        origin="negative control of ADR-0634",
+        meaning=(
+            "the polynomial is below the indicator between the points and this is not "
+            "repaired"
+        ),
+    ),
+    Mutant(
+        name="certified_event_moves_the_wrong_way",
+        path="uncertis/uq/propagation/tensor_certified.py",
+        old="            scaled = (Interval(level) - distance - middle) / radius\n",
+        new="            scaled = (Interval(level) + distance - middle) / radius\n",
+        tests=("test_tensor_certified.ProbabilityTests",),
+        origin="negative control of ADR-0634",
+        meaning="the error of the train makes the upper bound smaller",
+    ),
+    Mutant(
+        name="certified_mean_square_as_a_bound",
+        path="uncertis/uq/propagation/tensor_certified.py",
+        old="        shift = scatter.size / math.sqrt(chance) * (1.0 + 1e-12)\n",
+        new="        shift = scatter.size * (1.0 + 1e-12)\n",
+        tests=("test_tensor_certified.ProbabilityTests",),
+        origin="negative control of ADR-0634",
+        meaning="an error in the mean square is used like an error at every point",
+    ),
+    Mutant(
+        name="certified_fourth_moment_error_too_small",
+        path="uncertis/uq/propagation/tensor_certified.py",
+        old="                8.0 * e * cubic\n",
+        new="                1.0 * e * cubic\n",
+        tests=("test_tensor_certified.StatisticsTests",),
+        origin="negative control of ADR-0634",
+        meaning="the error of the fourth moment has a wrong factor",
+    ),
+    Mutant(
+        name="certified_indices_without_errors",
+        path="uncertis/uq/propagation/tensor_certified.py",
+        old=(
+            "            first = centred.product_integral(centred, rows, alone=others) "
+            "- shift\n"
+        ),
+        new=(
+            "            first = centred.product_integral(centred, rows, "
+            "alone=others[:-1]) - shift\n"
+        ),
+        tests=("test_tensor_certified.StatisticsTests",),
+        origin="negative control of ADR-0634",
+        meaning="the first index contains a second input",
+    ),
+    Mutant(
+        name="kernel_drops_more_than_rounding_errors",
+        path="uncertis/numerics/tensor/_kernels.py",
+        old="        limit = 2.0**-51 * math.hypot(*a.data)\n",
+        new="        limit = 2.0**-30 * math.hypot(*a.data)\n",
+        tests=("test_tensor_operators.KernelTests",),
+        origin="negative control of ADR-0634",
+        meaning="the factorization before the Jacobi method stops too early",
+    ),
+    Mutant(
         name="tensor_total_index_is_closed",
         path="uncertis/numerics/tensor/functions.py",
         old="        return 1.0 - (self.closed_index(others) if others else 0.0)\n",

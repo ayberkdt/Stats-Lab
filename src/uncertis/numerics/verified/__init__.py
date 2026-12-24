@@ -11,6 +11,8 @@ Main entry points:
     ``AffineForm``, ``Zonotope``: enclosures that keep linear dependence;
         ``linear_reachable_sets`` for linear systems with bounded inputs.
     ``TaylorModel``, ``taylor_model``: a polynomial with a proved error.
+    ``verified_series``: a function of one variable as a Chebyshev series with a proved
+        error.
     ``verified_solve``, ``verified_inverse``, ``verified_eigenpair``,
     ``smallest_eigenvalue_bound``: linear algebra.
     ``verify_zero``, ``find_all_zeros``: existence, uniqueness and completeness
@@ -43,6 +45,11 @@ from uncertis.numerics.verified.affine import (
     AffineForm,
     Zonotope,
     linear_reachable_sets,
+)
+from uncertis.numerics.verified.chebyshev import (
+    VerifiedSeries,
+    smallest_value,
+    verified_series,
 )
 from uncertis.numerics.verified.global_minimum import (
     CertifiedMinimum,
@@ -104,6 +111,7 @@ __all__ = [
     "VerifiedFlow",
     "VerifiedFlowMap",
     "VerifiedIntegral",
+    "VerifiedSeries",
     "ZeroCertificate",
     "ZeroSearch",
     "Zonotope",
@@ -112,6 +120,7 @@ __all__ = [
     "find_all_zeros",
     "linear_reachable_sets",
     "smallest_eigenvalue_bound",
+    "smallest_value",
     "taylor_model",
     "taylor_model_variables",
     "verified_crossing",
@@ -120,6 +129,7 @@ __all__ = [
     "verified_flow_map",
     "verified_integral",
     "verified_inverse",
+    "verified_series",
     "verified_solve",
     "verify_periodic_orbit",
     "verify_shooting",

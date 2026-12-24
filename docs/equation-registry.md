@@ -19597,7 +19597,10 @@ Then `sigma_j = ||a_j||` and `u_j = a_j / sigma_j`. A wide matrix uses
   convergence `A V` has orthogonal columns, so their norms are the singular
   values. An exactly zero column gives `sigma_j = 0`, whose `u_j` completes
   an orthonormal set (Gram-Schmidt on coordinate vectors). Signs are fixed
-  only up to a joint flip of `u_j` and `v_j`.
+  only up to a joint flip of `u_j` and `v_j`. Columns that are only rounding
+  errors can become shorter for many sweeps. From sweep 24 on the rounding
+  error of every column is followed, and a column that is not longer than its
+  error is set to zero.
 - Code: `numerics.linalg.singular_value_decomposition`,
   `numerics.linalg.SingularValueDecomposition.reconstruct`,
   `numerics.linalg.SingularValueDecomposition.condition_number`.
@@ -45888,3 +45891,134 @@ Residual: `q + f . grad V - sum_j w_j u_j^2 + (1/2) sum_i s_i^2 V_ii - r V` with
 - Meaning: the residual shows whether the degree is sufficient. It is no proof of optimality. Without noise the cost of a path that ends at the origin is an upper bound of the optimal cost.
 - Code: `dynamics.control.TensorFeedback.residual`, `.closed_loop`, `dynamics.control.ClosedLoop`.
 - Source: the definition of the optimal cost.
+
+## Functions of many variables with a proved error
+
+Chebyshev series, trains of Chebyshev coefficients with a bound of their error, and the
+statements about uncertain responses that follow from them (ADR-0634).
+
+### EQ-VER-CHEB-001 — A Chebyshev series that is checked afterwards
+
+`|g(x) - sum_(k<=n) a_k T_k(y)| <= e` for all `x = c + r y`, `-1 <= y <= 1`. The numbers `a_k` come from an interpolation at the points `cos(pi (i + 1/2) / N)` and need not be right. On a piece `y = m + h t` the sum is a polynomial `q(t)`, found with the recurrence of Clenshaw. The Taylor polynomial of `g` at the middle of the piece has the order 16 and the rest `|g_17| (r h)^17`, with the coefficient `g_17` in interval arithmetic on the whole piece. The error on the piece is at most `max |Taylor - q| + rest + rounding`. The maximum of the difference is that of its values at `4 N` extreme points of a Chebyshev polynomial times `1 / cos(pi / 8)`. Pieces are halved until the rest is small compared with the tolerance.
+
+- Domain: functions with enclosures of their Taylor coefficients on the interval.
+- Meaning: the bound is close to the true error, because the interpolation is not estimated from derivatives of high order. The largest value and the slope are bounded on the way.
+- Code: `numerics.verified.verified_series`, `numerics.verified.VerifiedSeries`.
+- Source: [REF-BRISEBARRE-JOLDES-2010] for the idea of a check afterwards, [REF-TREFETHEN-2019] for the interpolation, [REF-EHLICH-ZELLER-1964] for the maximum, [REF-CLENSHAW-1955]. Checked with 40 digits.
+
+### EQ-VER-CHEB-002 — The smallest value of a Chebyshev sum
+
+On a piece the sum is `a + b t + c t^2 + rest` with `-1 <= t <= 1`. The minimum of the parabola minus the absolute values of the other coefficients is a lower bound. Pieces are halved until the rest is small or the piece cannot contain the minimum.
+
+- Domain: any finite sum on a part of the interval from -1 to 1.
+- Meaning: a proved lower bound that is within about `1e-10` times the size of the sum.
+- Code: `numerics.verified.smallest_value`.
+- Source: a decision of ADR-0634; the local polynomials are those of EQ-VER-CHEB-001.
+
+### EQ-TEN-ENC-001 — A function as a train with a proved error
+
+`|f(x) - sum_a C[a] T_a1(s_1) ... T_ad(s_d)| <= e` for every point of a box, with the scaled variables `s_k` from -1 to 1 and a train `C`. For any weights `w_k[j] >= 1`: `sup |sum_a C[a] T_a| <= prod_k (sum_j w_k[j]^(-2))^(1/2) |w o C|`, with the Euclidean norm and the product `w` of the weights. The shares `m_k[j] = w_k[j]^(-2)` that make the bound smallest solve `m_k[j] = (E_k[j] / M_k[j])^(1/2)` up to a factor, with the sums `E` and `M` over all other variables. One variable after the other is improved.
+
+- Domain: boxes; any train.
+- Meaning: the inequality of Cauchy and Schwarz with weights. A Euclidean norm, which is what a truncation controls, bounds the largest value. For a product of functions of one variable the best bound is the sum of the absolute values of the coefficients, for a sum of them at most `e^(1/2)` times this sum, whatever the number of variables is. Without weights the factor would grow exponentially.
+- Code: `numerics.tensor.TrainModel`, `numerics.tensor.train_model_variables`, `numerics.tensor.train_model_from_coefficients`.
+- Source: derivation in `docs/research/tensor-mathematics/derivations.md`, section 22. Models with polynomials and a bound are those of [REF-RAJYAGURU-ETAL-2017], there with all coefficients.
+
+### EQ-TEN-ENC-002 — Sums, products and truncations with a proved error
+
+A sum of trains is block diagonal. A product has the cores `sum_(i,j) A[i] x B[j]` over the pairs with `T_t` in `T_i T_j = (T_(i+j) + T_|i-j|) / 2`. The truncation makes the cores orthogonal from the right and takes singular values from the left. With a bound `F_k` of the spectral norm of what stands in front of the core `k` and `G_k` of what stands behind it, a change `D` of the core changes the train by at most `F_k |D| G_k` in the norm of EQ-TEN-ENC-001. After every step the difference that it has made is computed, `|M - U R|`, and a bound of the rounding error of this computation is added: `1.01 n 2^(-53) |A| |B|` for a matrix product with the inner size `n`. `F_k` comes from an upper bound of the Gram matrix in the order of symmetric matrices.
+
+- Domain: numbers in the range of the floats, matrices with at most `2^25` entries.
+- Meaning: a factorization with a wrong result makes the bound larger, not false. Singular values below the rounding errors are dropped, because they are noise.
+- Code: `numerics.tensor.TrainModel` (`+`, `-`, `*`, whole powers).
+- Source: [REF-HIGHAM-2002] for the rounding errors; derivation in `docs/research/tensor-mathematics/derivations.md`, section 23. Checked with random expressions and 40 digits.
+
+### EQ-TEN-ENC-003 — A function of a model
+
+`g(f)` with the series `sum_k a_k T_k(y)` of EQ-VER-CHEB-001 for the argument `y = (f - c) / r`, `|y| <= 1`. The recurrence `b_k = a_k + 2 y b_(k+1) - b_(k+2)` is evaluated with trains, and every step is truncated with an error `d_k`. The result differs from the sum by `sum_k d_k T_k(y)`, so that its error is at most `sum_k |d_k|`. With the error `e` of the argument and the bound `L` of the slope of `g` the total is `e L + (error of the series) + sum_k |d_k|`.
+
+- Domain: functions of `admath` that are smooth on the values of the argument.
+- Meaning: errors of the steps are added and not amplified, although the recurrence has growing solutions.
+- Code: `numerics.tensor.train_model`, functions of `admath` with a `numerics.tensor.TrainModel`.
+- Source: [REF-CLENSHAW-1955] for the recurrence; derivation in `docs/research/tensor-mathematics/derivations.md`, section 24.
+
+### EQ-TEN-ENC-004 — The range of a function from its coefficients
+
+`f = C[0] + sum_k g_k(x_k) + h(x) + error`: the constant, the terms with one variable and those with two and more. The range of every `g_k` follows from its values at `8 n` extreme points and the factor `1 / cos(pi / 16)`. The largest value of `h` is bounded as in EQ-TEN-ENC-001 with three Gram matrices per bond, for coefficients that depend on none, on one and on more variables so far. The result is intersected with the enclosure of the last operation.
+
+- Domain: any model.
+- Meaning: exact up to the last factor for sums of functions of one variable. What remains too large is the part of the interactions.
+- Code: `numerics.tensor.TrainModel.bound`.
+- Source: [REF-EHLICH-ZELLER-1964] for the factor; derivation in `docs/research/tensor-mathematics/derivations.md`, section 25.
+
+### EQ-TEN-ENC-005 — Quotients, roots and logarithms that are checked with the inverse
+
+For `f > 0` and any `g`: `|g - 1/f| <= sup |g f - 1| / min f`; with `q = sup |f e^(-g) - 1| < 1`: `|g - log f| <= q / (1 - q)`; for `w > 0` with `q = sup |w^2 f - 1|`: `|f w - f^(1/2)| <= q (max f)^(1/2)`. `g` and `w` come from cross interpolation on a grid of Chebyshev points and from steps of Newton's method, which square the residual. A power is `e^(p log f)`.
+
+- Domain: arguments without a zero.
+- Meaning: replaces series with more than 24 terms, whose recurrence would pass through trains with large ranks. The proof uses the residual alone.
+- Code: `numerics.tensor.TrainModel` (`/`, `**`, `admath.sqrt`, `admath.log`).
+- Source: a decision of ADR-0634; derivation in `docs/research/tensor-mathematics/derivations.md`, section 26. The interpolation is EQ-TEN-CROSS-001.
+
+### EQ-TEN-ENC-006 — Mean values of a model
+
+`E f = sum_a C[a] prod_k E T_ak(s_k)` for independent variables, and `E T_i T_j = (E T_(i+j) + E T_|i-j|) / 2` for the mean value of a product of two models. If the functions are averaged over some variables before the product, the table is `E T_i E T_j` there. For the uniform law `E T_j = 1 / (1 - j^2)` for even `j`, otherwise zero. For other laws the density is a series of EQ-VER-CHEB-001, whose products with `T_j` are integrated exactly. An error `e` of the model changes `E f` by at most `e` and `E f^2` by at most `2 e |f| + e^2`.
+
+- Domain: independent variables on the box.
+- Meaning: sums without a grid and without samples; the error is that of the model and of the moments.
+- Code: `numerics.tensor.TrainModel.integral`, `numerics.tensor.TrainModel.product_integral`.
+- Source: the product of two cosines. Checked against function trains, quadrature and closed forms.
+
+### EQ-TEN-ENC-007 — Moments of the values of a function
+
+`y = (f - c) / r`, `T_(k+1)(y) = 2 y T_k(y) - T_(k-1)(y)` with trains. A step that drops `d_i` in the mean square leaves an error of `T_k(y)` of at most `sum_(i<=k) (k - i + 1) d_i`, because `d_i` is multiplied by `U_(k-i)(y)`. Then `E T_(2k)(y) = 2 E T_k(y)^2 - 1` and `E T_(2k+1)(y) = 2 E T_k(y) T_(k+1)(y) - E T_1(y)`. The truncation takes place in coefficients of orthogonal polynomials for the law `0.99 P + 0.01 (uniform)`, where the Euclidean norm of the coefficients is the mean square.
+
+- Domain: independent variables with known moments.
+- Meaning: twice as many moments as trains, each with a bound of its error. The mean square allows much smaller ranks than the largest value.
+- Code: `numerics.tensor.TrainModel.value_moments`, `numerics.tensor.ValueMoments`.
+- Source: [REF-NIST-DLMF-ORTHOGONAL] for the recurrences; derivation in `docs/research/tensor-mathematics/derivations.md`, section 27. Checked against four million samples.
+
+### EQ-OPT-MOM-004 — A bound of a probability from uncertain moments
+
+`P(y >= u) <= E q(y) + m E 1` for `q = sum_k c_k T_k`, if `q >= -m` on `-1 <= y <= 1` and `q >= 1 - m` for `y >= u`. With `E T_k(y)` in the interval `t_k +- r_k` the mean value of `q` is at most `sum_k c_k t_k + |c_k| r_k`. A linear program makes this sum small under the conditions at finitely many points; points where they fail are added. The missing part `m` is bounded with EQ-VER-CHEB-002.
+
+- Domain: a quantity between -1 and 1.
+- Meaning: the bound holds for every law with these moments, whatever the linear program returns. Up to the errors it is the best one that uses these moments only.
+- Code: `numerics.optimize.polynomial.bound_exceedance`.
+- Source: [REF-BERTSIMAS-POPESCU-2005]. Checked against EQ-OPT-MOM-003 and against closed forms.
+
+### EQ-CERT-TEN-001 — What an error at every point means for the statistics
+
+`Q` is the model and `H` its train with `|Q - H| <= e` on the box. Then `|E Q - E H| <= e`, `|sd Q - sd H| <= e`, and with `s = sd H` and the fourth central moment `m_4` of `H`: `|m_3(Q) - m_3(H)| <= 6 e s^2 + 6 e^2 s + 2 e^3` and `|m_4(Q) - m_4(H)| <= 8 e s m_4^(1/2) + 24 e^2 s^2 + 16 e^3 s + 4 e^4`. The root of a partial variance changes by at most `e`, as a projection does not enlarge a mean square; quotients of these roots give the indices of Sobol.
+
+- Domain: independent inputs, restricted to a box that leaves out a stated probability.
+- Meaning: proved bounds of mean value, standard deviation, moments and sensitivity indices of a formula. The error of the box is stated apart.
+- Code: `uq.propagation.certify_response`, `uq.propagation.CertifiedResponse`.
+- Source: derivation in `docs/research/tensor-mathematics/derivations.md`, section 28. Checked against function trains, quadrature and closed forms.
+
+### EQ-CERT-TEN-002 — Probabilities from moments, without a sample
+
+`P(Q > t) <= P(H >= t - e) + p_out`, and the first term is bounded with EQ-OPT-MOM-004 and the moments of EQ-TEN-ENC-007; the lower bound follows from the same for the opposite event. With `N` random points, of which `a` have `H - e > t` and `b` have `H + e > t` or lie outside of the box, the limits of Clopper and Pearson for `a` and `b` contain the probability with the stated confidence.
+
+- Domain: as for EQ-CERT-TEN-001.
+- Meaning: a bound of the largest error of a train cannot be used for a probability directly; here it moves the threshold. The bounds from moments are proved, but far from sharp for rare events. Those from points are sharper and statistical.
+- Code: `uq.propagation.CertifiedResponse.probability_above`, `uq.propagation.CertifiedResponse.sampled_probability`.
+- Source: [REF-CLOPPER-PEARSON-1934] for the second statement; the first one is elementary.
+
+### EQ-CERT-TEN-003 — Probabilities with an error in the mean square
+
+`E (Q - H)^2 <= d^2` gives for every `s > 0`: `P(Q > t) <= P(H >= t - s) + d^2 / s^2`. The shift is chosen so that the second term is a small share of the first.
+
+- Domain: any law. No assumption about the density of `Q` near the threshold.
+- Meaning: what an estimate in the mean square, for example from EQ-PDE-SEP-003, proves for a probability. The bound of mean value and standard deviation is `d`.
+- Code: `uq.propagation.response_from_coefficients`, `uq.propagation.CertifiedResponse.probability_above`.
+- Source: the inequality of Chebyshev.
+
+### EQ-CERT-TEN-004 — Parts of an error and what they are worth
+
+`|error| <= sum_i |part_i|`. Every part has a kind: proved, statistical, estimated or assumed. The kind of the sum is the weakest one among its parts that are not zero.
+
+- Domain: parts with names; sizes that are not negative.
+- Meaning: a number is called proved only if nothing else entered it.
+- Code: `uq.propagation.ErrorPart`, `uq.propagation.ErrorBudget`, `uq.propagation.CertifiedValue`.
+- Source: the triangle inequality, and a decision of ADR-0634.

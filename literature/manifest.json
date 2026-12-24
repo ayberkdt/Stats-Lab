@@ -3171,6 +3171,21 @@
       "title": "Econometrica",
       "year": 1979
     },
+    "REF-BRISEBARRE-JOLDES-2010": {
+      "authors": "Nicolas Brisebarre and Mioara Joldeş",
+      "bibliographic_check": {
+        "checked_at": "2026-12-23",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 10957,
+      "identifiers": {
+        "doi": "10.1145/1837934.1837966"
+      },
+      "kind": "article",
+      "title": "Chebyshev interpolation polynomial-based tools for rigorous computing",
+      "year": 2010
+    },
     "REF-BROCKER-SMITH-2007": {
       "authors": "Jochen Bröcker and Leonard A. Smith",
       "bibliographic_check": {
@@ -4762,6 +4777,21 @@
       "open_access": "closed",
       "title": "Combining Probability Distributions from Experts in Risk Analysis",
       "year": 1999
+    },
+    "REF-CLENSHAW-1955": {
+      "authors": "C. W. Clenshaw",
+      "bibliographic_check": {
+        "checked_at": "2026-12-23",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 10964,
+      "identifiers": {
+        "doi": "10.1090/S0025-5718-1955-0071856-0"
+      },
+      "kind": "article",
+      "title": "A note on the summation of Chebyshev series",
+      "year": 1955
     },
     "REF-CLEVELAND-1979": {
       "authors": "William S. Cleveland",
@@ -6651,6 +6681,21 @@
       "title": "On the Computation of the Bivariate Normal Integral",
       "year": 1990
     },
+    "REF-DRMAC-VESELIC-2008": {
+      "authors": "Zlatko Drmač and Krešimir Veselić",
+      "bibliographic_check": {
+        "checked_at": "2026-12-23",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 10982,
+      "identifiers": {
+        "doi": "10.1137/050639193"
+      },
+      "kind": "article",
+      "title": "New Fast and Accurate Jacobi SVD Algorithm. I",
+      "year": 2008
+    },
     "REF-DU-CHEN-2004": {
       "authors": "Xiaoping Du and Wei Chen",
       "bibliographic_check": {
@@ -7060,6 +7105,21 @@
       "kind": "book",
       "title": "An Introduction to the Bootstrap",
       "year": 1993
+    },
+    "REF-EHLICH-ZELLER-1964": {
+      "authors": "H. Ehlich and K. Zeller",
+      "bibliographic_check": {
+        "checked_at": "2026-12-23",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 10970,
+      "identifiers": {
+        "doi": "10.1007/BF01111276"
+      },
+      "kind": "article",
+      "title": "Schwankung von Polynomen zwischen Gitterpunkten",
+      "year": 1964
     },
     "REF-EHRLICH-RASBERRY-1998": {
       "authors": "C. D. Ehrlich and S. D. Rasberry",
@@ -20588,6 +20648,21 @@
       "open_access": "bronze",
       "title": "Physics-informed neural networks: A deep learning framework for solving forward and inverse problems involving nonlinear partial differential equations",
       "year": 2019
+    },
+    "REF-RAJYAGURU-ETAL-2017": {
+      "authors": "Jai Rajyaguru, Mario E. Villanueva, Boris Houska, and Benoît Chachuat",
+      "bibliographic_check": {
+        "checked_at": "2026-12-23",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 10976,
+      "identifiers": {
+        "doi": "10.1007/s10898-016-0474-9"
+      },
+      "kind": "article",
+      "title": "Chebyshev model arithmetic for factorable functions",
+      "year": 2017
     },
     "REF-RAMDAS-ETAL-2023": {
       "authors": "Aaditya Ramdas, Peter Grünwald, Vladimir Vovk, and Glenn Shafer",

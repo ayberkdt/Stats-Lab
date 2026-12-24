@@ -2,7 +2,7 @@
 
 - Status: Accepted
 - Date: 2026-12-24
-- Builds on: ADR-0621, ADR-0625, ADR-0626, ADR-0629, ADR-0631
+- Builds on: ADR-0622, ADR-0625, ADR-0626, ADR-0629, ADR-0631
 
 ## Context
 

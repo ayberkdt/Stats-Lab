@@ -8,8 +8,15 @@ moments ([EQ-OPT-MOM-003]). The answer is a polynomial ``q`` with ``q >= 1`` on
 the event and ``q >= 0`` on the support; its mean, which the moments give, is the
 bound. Both inequalities are proved in rational arithmetic.
 
+If the moments are known with an error, or if there are many of them, the program with
+exact numbers is not suited. For a bounded quantity ``bound_exceedance`` takes mean
+values of Chebyshev polynomials as intervals and finds the polynomial with a linear
+program ([EQ-OPT-MOM-004]).
+
 Main entry points:
     ``bound_probability``: an upper bound with its polynomial and two proofs.
+    ``bound_exceedance``: the same for ``P(y >= level)`` with ``y`` from -1 to 1 and
+        moments that are intervals.
 
 Assumptions:
     The moments are exact. A bound from estimated moments is a statement about
@@ -21,7 +28,8 @@ Common pitfalls:
       which must again be described by polynomial inequalities.
 
 References:
-    [EQ-OPT-MOM-003], [REF-BERTSIMAS-POPESCU-2005], [REF-LASSERRE-2001].
+    [EQ-OPT-MOM-003], [EQ-OPT-MOM-004], [REF-BERTSIMAS-POPESCU-2005],
+    [REF-LASSERRE-2001].
 
 """
 
@@ -34,7 +42,7 @@ from fractions import Fraction
 
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import source as _source
-from uncertis.numerics.optimize.convex.conic import solve_conic
+from uncertis.numerics.optimize.convex.conic import solve_conic, solve_linear_program
 from uncertis.numerics.optimize.polynomial.algebra import Polynomial, monomials
 from uncertis.numerics.optimize.polynomial.sums_of_squares import (
     CertificateError,
@@ -46,8 +54,9 @@ from uncertis.numerics.optimize.polynomial.sums_of_squares import (
     semidefinite_exactly,
     substituted,
 )
+from uncertis.numerics.verified import Interval, smallest_value
 
-__all__ = ["ProbabilityBound", "bound_probability"]
+__all__ = ["ProbabilityBound", "bound_exceedance", "bound_probability"]
 
 Index = tuple[int, ...]
 
@@ -379,3 +388,78 @@ def _dual_polynomial(
         grams=draft.grams,
         factors=(),
     )
+
+
+@_equation("EQ-OPT-MOM-004")
+@_source("REF-BERTSIMAS-POPESCU-2005", where=None, relation="background")
+def bound_exceedance(means: Sequence[Interval], level: float) -> float:
+    """Return an upper bound of ``P(y >= level)`` for a quantity between -1 and 1.
+
+    Args:
+        means: Enclosures of the mean values of the Chebyshev polynomials
+            ``T_0(y), T_1(y), ..., T_n(y)``. The first one is the total probability.
+        level: The level.
+
+    Returns:
+        A proved bound. With exact mean values it is close to the best one that holds
+        for all laws with these values.
+
+    Raises:
+        ValueError: If there are fewer than two mean values.
+
+    Equation:
+        [EQ-OPT-MOM-004].
+
+    References:
+        [EQ-OPT-MOM-004], [REF-BERTSIMAS-POPESCU-2005]. A linear program gives a
+        polynomial that is above the indicator at some points. Its smallest value
+        between the points is bounded, and what is missing is added.
+
+    """
+    n = len(means) - 1
+    if n < 1:
+        raise ValueError("at least two mean values are needed")
+    total = max(0.0, means[0].hi)
+    if level <= -1.0:
+        return total
+    if level > 1.0:
+        return 0.0
+    count = 5 * n
+    points = {math.cos(math.pi * i / count) for i in range(count + 1)} | {level}
+    middle = [v.midpoint for v in means]
+    doubt = [v.radius for v in means]
+    best = total
+    for _ in range(8):
+        rows, limits = [], []
+        for y in sorted(points):
+            angle = math.acos(max(-1.0, min(1.0, y)))
+            wave = [-math.cos(k * angle) for k in range(n + 1)]
+            rows.append(wave + [0.0] * n)
+            limits.append(-1.0 if y >= level else 0.0)
+        # The absolute values of the coefficients multiply the errors of the moments.
+        for k in range(1, n + 1):
+            for sign in (1.0, -1.0):
+                row = [0.0] * (2 * n + 1)
+                row[k], row[n + k] = sign, -1.0
+                rows.append(row)
+                limits.append(0.0)
+        found = solve_linear_program(
+            middle + doubt[1:], upper=rows, upper_level=limits, tolerance=1e-9
+        )
+        numbers = [float(v) for v in found.x[: n + 1]]
+        if not all(map(math.isfinite, numbers)):
+            break
+        missing, low = 0.0, []
+        for start, goal in ((-1.0, 0.0), (level, 1.0)):
+            floor, places = smallest_value(numbers, start, 1.0)
+            missing = max(missing, goal - floor)
+            low += [y for value, y in places if value < goal + 1e-3]
+        mean = math.fsum(m * c for m, c in zip(middle, numbers, strict=True))
+        mean += math.fsum(r * abs(c) for r, c in zip(doubt, numbers, strict=True))
+        size = math.fsum(map(abs, numbers))
+        value = (mean + missing * total + 1e-15 * size) * (1.0 + 1e-15)
+        best = min(best, max(0.0, value))
+        if missing <= 1e-3 * max(best, 1e-9):
+            break
+        points.update(low)
+    return best

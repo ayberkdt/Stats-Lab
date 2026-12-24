@@ -47,6 +47,7 @@ __all__ = [
     "PythonKernels",
     "active_kernels",
     "exponent_of",
+    "kernels_named",
 ]
 
 # A matrix of the active implementation: ``Dense`` or a NumPy array.
@@ -250,6 +251,17 @@ class Kernels(Protocol):
         """
 
     @_source("REF-GOLUB-VANLOAN-2013", where=None, relation="background")
+    def widest(self, a: Block) -> float:
+        """Return the largest sum of absolute values of a row or a column.
+
+        The spectral norm is not larger.
+
+        References:
+            [REF-GOLUB-VANLOAN-2013]. No numbered equation is evaluated.
+
+        """
+
+    @_source("REF-GOLUB-VANLOAN-2013", where=None, relation="background")
     def beside(self, a: Block, b: Block) -> Block:
         """Return the matrix ``[a, b]``.
 
@@ -397,6 +409,57 @@ class Kernels(Protocol):
             [REF-GOLUB-VANLOAN-2013]. No numbered equation is evaluated.
 
         """
+
+
+@_source("REF-GOLUB-VANLOAN-2013", where=None, relation="background")
+def _reflector(x: list[float]) -> list[float]:
+    """Return the vector of the reflection that clears a column, or an empty list.
+
+    Its square is two, so that the reflection is ``1 - x x'``.
+
+    References:
+        [REF-GOLUB-VANLOAN-2013]. No numbered equation is evaluated.
+
+    """
+    length = math.hypot(*x)
+    if not length:
+        return []
+    x = [v / length for v in x]
+    x[0] += math.copysign(1.0, x[0])
+    size = math.sqrt(2.0 * abs(x[0]))
+    return [v / size * math.sqrt(2.0) for v in x]
+
+
+@_source("REF-GOLUB-VANLOAN-2013", where=None, relation="background")
+def _reflect(x: list[float], column: list[float], start: int) -> None:
+    """Apply a reflection to a column from an index on.
+
+    References:
+        [REF-GOLUB-VANLOAN-2013]. No numbered equation is evaluated.
+
+    """
+    tail = column[start:]
+    s = _dot(x, tail)
+    column[start:] = [t - s * v for t, v in zip(tail, x, strict=True)]
+
+
+@_source("REF-GOLUB-VANLOAN-2013", where=None, relation="background")
+def _basis(vectors: Sequence[list[float]], size: int) -> list[list[float]]:
+    """Return the first columns of a product of reflections.
+
+    References:
+        [REF-GOLUB-VANLOAN-2013]. No numbered equation is evaluated.
+
+    """
+    basis = []
+    for j in range(len(vectors)):
+        column = [0.0] * size
+        column[j] = 1.0
+        for k in range(j, -1, -1):
+            if vectors[k]:
+                _reflect(vectors[k], column, k)
+        basis.append(column)
+    return basis
 
 
 class PythonKernels:
@@ -575,6 +638,18 @@ class PythonKernels:
         return math.hypot(*a.data)
 
     @_source("REF-GOLUB-VANLOAN-2013", where=None, relation="background")
+    def widest(self, a: Dense) -> float:
+        """Return the largest sum of absolute values of a row or a column.
+
+        References:
+            [REF-GOLUB-VANLOAN-2013]. No numbered equation is evaluated.
+
+        """
+        n, data = a.columns, [abs(v) for v in a.data]
+        rows = max(math.fsum(data[r : r + n]) for r in range(0, len(data), n))
+        return max(rows, *(math.fsum(data[c::n]) for c in range(n)))
+
+    @_source("REF-GOLUB-VANLOAN-2013", where=None, relation="background")
     def beside(self, a: Dense, b: Dense) -> Dense:
         """Return the matrix ``[a, b]``.
 
@@ -639,61 +714,85 @@ class PythonKernels:
         work = [a.data[c::n] for c in range(n)]
         vectors: list[list[float]] = []
         for k in range(count):
-            x = work[k][k:]
-            length = math.hypot(*x)
-            if length:
-                x = [v / length for v in x]
-                x[0] += math.copysign(1.0, x[0])
-                size = math.sqrt(2.0 * abs(x[0]))
-                x = [v / size * math.sqrt(2.0) for v in x]
+            x = _reflector(work[k][k:])
+            if x:
                 for column in work[k:]:
-                    tail = column[k:]
-                    s = _dot(x, tail)
-                    column[k:] = [t - s * v for t, v in zip(tail, x, strict=True)]
-            else:
-                x = []
+                    _reflect(x, column, k)
             vectors.append(x)
         upper = [work[c][r] if r <= c else 0.0 for r in range(count) for c in range(n)]
-        basis: list[list[float]] = []
-        for j in range(count):
-            column = [0.0] * m
-            column[j] = 1.0
-            for k in range(j, -1, -1):
-                x = vectors[k]
-                if x:
-                    tail = column[k:]
-                    s = _dot(x, tail)
-                    column[k:] = [t - s * v for t, v in zip(tail, x, strict=True)]
-            basis.append(column)
+        basis = _basis(vectors, m)
         rows = list(chain.from_iterable(zip(*basis, strict=True)))
         return Dense(rows, m), Dense(upper, count)
 
     @_source("REF-GOLUB-VANLOAN-2013", where=None, relation="background")
+    @_source("REF-DRMAC-VESELIC-2008", where=None, relation="background")
     def svd(self, a: Dense) -> tuple[Dense, list[float], Dense]:
         """Return ``u, s, v'`` with descending singular values.
 
-        A matrix that is much longer than wide is reduced by a QR factorization
-        first.
+        A QR factorization with exchanges of columns comes first. What it leaves out
+        is below the rounding errors, so that singular values of this size can be
+        missing. The Jacobi method then needs few passes.
 
         References:
-            [REF-GOLUB-VANLOAN-2013]. No numbered equation is evaluated.
+            [REF-GOLUB-VANLOAN-2013], [REF-DRMAC-VESELIC-2008]. No numbered equation
+            is evaluated.
 
         """
         if a.rows < a.columns:
             v, values, u = self.svd(self.turned(a))
             return self.turned(u), values, self.turned(v)
-        q = None
-        if 2 * a.rows > 3 * a.columns:
-            q, a = self.qr(a)
-        n = a.columns
+        q, r = self._pivoted(a)
+        n, count = r.columns, r.rows
+        # a = q r and r' = u s v', so that a = (q v) s u'.
         found = singular_value_decomposition(
-            tuple(tuple(a.data[r : r + n]) for r in range(0, len(a.data), n))
+            tuple(tuple(r.data[c::n]) for c in range(n))
         )
-        left = Dense(list(chain.from_iterable(found.u)), a.rows)
-        right = Dense(list(chain.from_iterable(zip(*found.v, strict=True))), n)
-        if q is not None:
-            left = self.product(q, left)
-        return left, list(found.singular_values), right
+        middle = Dense(list(chain.from_iterable(found.v)), count)
+        right = Dense(list(chain.from_iterable(zip(*found.u, strict=True))), count)
+        return self.product(q, middle), list(found.singular_values), right
+
+    @_source("REF-GOLUB-VANLOAN-2013", where=None, relation="background")
+    def _pivoted(self, a: Dense) -> tuple[Dense, Dense]:
+        """Return ``q, r`` with orthonormal columns in ``q``, as few as are needed.
+
+        The longest column that is left is eliminated next, until all of them together
+        are shorter than the rounding error of the matrix.
+
+        References:
+            [REF-GOLUB-VANLOAN-2013]. No numbered equation is evaluated.
+
+        """
+        shift = exponent_of(self.largest(a))
+        if abs(shift) > 200:
+            q, r = self._pivoted(self.scaled(a, math.ldexp(1.0, -shift)))
+            return q, self.scaled(r, math.ldexp(1.0, shift))
+        m, n = a.rows, a.columns
+        work = [a.data[c::n] for c in range(n)]
+        order = list(range(n))
+        limit = 2.0**-51 * math.hypot(*a.data)
+        vectors: list[list[float]] = []
+        for k in range(min(m, n)):
+            lengths = [math.hypot(*column[k:]) for column in work[k:]]
+            if k and math.hypot(*lengths) <= limit:
+                break
+            best = k + lengths.index(max(lengths))
+            work[k], work[best] = work[best], work[k]
+            order[k], order[best] = order[best], order[k]
+            x = _reflector(work[k][k:])
+            if x:
+                for column in work[k:]:
+                    _reflect(x, column, k)
+            vectors.append(x)
+        count = len(vectors)
+        upper = [[0.0] * n for _ in range(count)]
+        for place, (c, column) in enumerate(zip(order, work, strict=True)):
+            for k in range(min(count, place + 1)):
+                upper[k][c] = column[k]
+        basis = _basis(vectors, m)
+        return (
+            Dense(list(chain.from_iterable(zip(*basis, strict=True))), m),
+            Dense(list(chain.from_iterable(upper)), count),
+        )
 
     @_source("REF-GOLUB-VANLOAN-2013", where=None, relation="background")
     def eigh(self, a: Dense) -> tuple[list[float], Dense]:
@@ -1112,6 +1211,17 @@ class NumPyKernels:
         return math.ldexp(float(self._np.linalg.norm(self._np.ldexp(a, -shift))), shift)
 
     @_source("REF-GOLUB-VANLOAN-2013", where=None, relation="background")
+    def widest(self, a: Block) -> float:
+        """Return the largest sum of absolute values of a row or a column.
+
+        References:
+            [REF-GOLUB-VANLOAN-2013]. No numbered equation is evaluated.
+
+        """
+        sizes = self._np.abs(a)
+        return float(max(sizes.sum(axis=0).max(), sizes.sum(axis=1).max()))
+
+    @_source("REF-GOLUB-VANLOAN-2013", where=None, relation="background")
     def beside(self, a: Block, b: Block) -> Block:
         """Return the matrix ``[a, b]``.
 
@@ -1318,6 +1428,17 @@ class NumPyKernels:
 
 
 @_source("REF-GOLUB-VANLOAN-2013", where=None, relation="background")
+def kernels_named(name: str) -> Kernels:
+    """Return the kernels with the name ``"python"`` or ``"numpy"``.
+
+    References:
+        [REF-GOLUB-VANLOAN-2013]. No numbered equation is evaluated.
+
+    """
+    return NumPyKernels() if name == NumPyKernels.name else PythonKernels()
+
+
+@_source("REF-GOLUB-VANLOAN-2013", where=None, relation="background")
 def active_kernels() -> Kernels:
     """Return the kernels of the selected dense backend.
 
@@ -1325,6 +1446,4 @@ def active_kernels() -> Kernels:
         [REF-GOLUB-VANLOAN-2013]. No numbered equation is evaluated.
 
     """
-    if get_backend().name == NUMPY_BACKEND:
-        return NumPyKernels()
-    return PythonKernels()
+    return kernels_named("numpy" if get_backend().name == NUMPY_BACKEND else "python")

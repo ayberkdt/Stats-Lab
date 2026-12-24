@@ -16,6 +16,7 @@ from uncertis.numerics.tensor import (
     TensorTrain,
     train_decomposition,
 )
+from uncertis.numerics.tensor._kernels import Dense, PythonKernels
 
 BACKENDS = ("python", "numpy") if importlib.util.find_spec("numpy") else ("python",)
 
@@ -262,6 +263,54 @@ class TruncationTests(unittest.TestCase):
         for options in ((-1.0, None), (math.nan, None), (0.1, 0)):
             with self.assertRaises(ValueError):
                 train.truncated(*options)
+
+
+class KernelTests(unittest.TestCase):
+    """The decomposition below all truncations."""
+
+    def test_matrices_with_a_small_numerical_rank(self) -> None:
+        """Rounding errors are left out, everything else is exact.
+
+        The matrices have 48 columns and between one and thirty singular values above
+        the rounding errors.
+        """
+        kernels = PythonKernels()
+        n = 48
+        rng = random.Random(8)
+        tables = {
+            "logarithm": lambda i, j: math.log(1e-3 + (i + 1) * (j + 1) / n**2),
+            "exponential": lambda i, j: math.exp(-i * j / n),
+            "one": lambda i, j: (i + 1.0) * (j - 7.5),
+            "random": lambda i, j: rng.gauss(0.0, 1.0),
+            "small": lambda i, j: 1e-290 * rng.gauss(0.0, 1.0),
+            "large": lambda i, j: 1e290 / (1 + i + j),
+            "zero": lambda i, j: 0.0,
+        }
+        for name, entry in tables.items():
+            for rows in (n, 9):
+                a = Dense([entry(i, j) for i in range(rows) for j in range(n)], rows)
+                size = max(map(abs, a.data)) or 1.0
+                u, values, v = kernels.svd(a)
+                with self.subTest(name=name, rows=rows):
+                    self.assertEqual(list(values), sorted(values, reverse=True))
+                    back = kernels.product(kernels.times_columns(u, values), v)
+                    gap = max(
+                        abs(x - y) for x, y in zip(a.data, back.data, strict=True)
+                    )
+                    self.assertLess(gap / size, 2e-14)
+                    for basis in (u, kernels.turned(v)):
+                        square = kernels.product(kernels.turned(basis), basis)
+                        for i in range(square.rows):
+                            for j in range(square.columns):
+                                self.assertAlmostEqual(
+                                    square.data[i * square.columns + j],
+                                    float(i == j),
+                                    12,
+                                )
+                    if name == "one":
+                        self.assertEqual(len(values), 1)
+                    if name in ("random", "small"):
+                        self.assertEqual(len(values), rows)
 
 
 class MatrixTests(unittest.TestCase):

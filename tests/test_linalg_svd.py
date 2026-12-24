@@ -12,6 +12,7 @@ from __future__ import annotations
 import math
 import random
 import unittest
+from unittest import mock
 
 from uncertis.numerics.linalg import (
     SingularValueDecomposition,
@@ -22,6 +23,7 @@ from uncertis.numerics.linalg import (
     symmetric_eigen,
     transpose,
 )
+from uncertis.numerics.linalg import svd as svd_module
 
 # R: A <- matrix(c(4, 1, -2, 2, 1, 3, 0, -1, 2, 0, 5, 1), nrow = 4)
 A_ROWS = ((4.0, 1.0, 2.0), (1.0, 3.0, 0.0), (-2.0, 0.0, 5.0), (2.0, -1.0, 1.0))
@@ -274,6 +276,35 @@ class SingularValueDecompositionTests(unittest.TestCase):
         for row, expected_row in zip(inverse, expected, strict=True):
             for value, numerator in zip(row, expected_row, strict=True):
                 self.assertAlmostEqual(value, numerator / 36.0, delta=1e-13)
+
+    def test_columns_of_rounding_errors_end_the_sweeps(self) -> None:
+        """Columns below their own errors become zero in late sweeps.
+
+        A matrix of 121 columns, most of them rounding errors, needed more than 60
+        sweeps before. Here the rule starts early, so that a small matrix shows it.
+        """
+        n = 32
+        matrix = [
+            [math.log(1e-3 + (i + 0.5) * (j + 0.5) / n**2) for j in range(n)]
+            for i in range(n)
+        ]
+        full = singular_value_decomposition(matrix)
+        with mock.patch.object(svd_module, "_LATE", 3):
+            short = singular_value_decomposition(matrix)
+        top = full.singular_values[0]
+        self.assertGreater(sum(v == 0.0 for v in short.singular_values), 5)
+        self.assertLessEqual(short.sweeps, full.sweeps)
+        for a, b in zip(full.singular_values, short.singular_values, strict=True):
+            self.assertLess(abs(a - b), 1e-14 * top)
+        for basis in (short.u, short.v):
+            columns = list(zip(*basis, strict=True))
+            for i, x in enumerate(columns):
+                for j, y in enumerate(columns):
+                    dot = math.fsum(a * b for a, b in zip(x, y, strict=True))
+                    self.assertAlmostEqual(dot, float(i == j), 13)
+        for row, back in zip(matrix, short.reconstruct(), strict=True):
+            for a, b in zip(row, back, strict=True):
+                self.assertLess(abs(a - b), 1e-13 * top)
 
     def test_exactly_rank_deficient_tall_matrix(self) -> None:
         """Duplicate columns and a zero row give an exact zero and a full basis."""

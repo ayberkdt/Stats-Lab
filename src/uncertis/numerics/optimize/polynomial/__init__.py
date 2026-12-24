@@ -11,6 +11,7 @@ Main entry points:
         minimizers and a certificate.
     ``certify_nonnegative``: a proof of an inequality.
     ``bound_probability``: the best bound for an event from moments.
+    ``bound_exceedance``: a bound from moments that are intervals.
     ``Polynomial``: exact arithmetic with polynomials.
 
 Assumptions:
@@ -38,6 +39,7 @@ from uncertis.numerics.optimize.polynomial.minimum import (
 )
 from uncertis.numerics.optimize.polynomial.probability_bounds import (
     ProbabilityBound,
+    bound_exceedance,
     bound_probability,
 )
 from uncertis.numerics.optimize.polynomial.sums_of_squares import (
@@ -52,6 +54,7 @@ __all__ = [
     "Polynomial",
     "PolynomialMinimum",
     "ProbabilityBound",
+    "bound_exceedance",
     "bound_probability",
     "certify_nonnegative",
     "minimize_polynomial",

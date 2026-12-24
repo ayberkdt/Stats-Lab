@@ -18,6 +18,11 @@ Main entry points:
     ``certify_probability``, ``certify_quantile``, ``certify_mean``: bounds that
         are proved, for models written with operators and
         :class:`~uncertis.numerics.admath`, also with differential equations.
+    ``certify_response``: proved bounds of mean value, standard deviation,
+        moments, sensitivity indices and probabilities for formulas with ten
+        inputs and more; ``response_from_coefficients`` does the same for a
+        quantity of a differential equation with uncertain coefficients. The
+        parts of their errors are in an ``ErrorBudget``.
     ``propagate_samples``: explicit named realizations through a forward
         model.
     ``expectation_by_quadrature``: one-dimensional expectation on explicit
@@ -126,6 +131,14 @@ from uncertis.uq.propagation.study import (
     replicate_interval,
     summarize,
 )
+from uncertis.uq.propagation.tensor_certified import (
+    CertifiedResponse,
+    CertifiedValue,
+    ErrorBudget,
+    ErrorPart,
+    certify_response,
+    response_from_coefficients,
+)
 from uncertis.uq.propagation.tolerance import (
     NormalityPrice,
     NormalToleranceBound,
@@ -147,6 +160,12 @@ from uncertis.uq.propagation.wilks import (
 )
 
 __all__ = [
+    "response_from_coefficients",
+    "certify_response",
+    "ErrorPart",
+    "ErrorBudget",
+    "CertifiedValue",
+    "CertifiedResponse",
     "CertifiedBounds",
     "ComplianceProbability",
     "ContingencyBudget",
