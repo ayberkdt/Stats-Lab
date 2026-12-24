@@ -58,6 +58,7 @@ from uncertis.numerics.optimize.polynomial import bound_exceedance
 from uncertis.numerics.tensor import (
     TensorTrain,
     TrainModel,
+    ValueMoments,
     train_model,
     train_model_from_coefficients,
 )
@@ -255,6 +256,10 @@ class CertifiedResponse:
     scatter: ErrorPart | None
     _moments: tuple[Moments, ...] = field(repr=False)
     _draws: tuple[Callable[[random.Random], float], ...] = field(repr=False)
+    # Moments of the values, which do not depend on a threshold.
+    _laws: dict[tuple[int, float], ValueMoments] = field(
+        default_factory=dict, repr=False, compare=False
+    )
 
     # Parts of the errors.
 
@@ -488,7 +493,8 @@ class CertifiedResponse:
         Args:
             threshold: The threshold.
             count: Half of the degree. Twice the number halves the distance of the
-                bounds roughly and takes about eight times as long.
+                bounds roughly and takes about eight times as long. The mean values
+                are kept, so that further thresholds are cheap.
             tolerance: What the train of every polynomial may drop in the mean square.
 
         Raises:
@@ -503,7 +509,12 @@ class CertifiedResponse:
         """
         if not math.isfinite(threshold):
             raise ValueError("threshold must be a finite number")
-        law = self.model.value_moments(self._moments, count, tolerance=tolerance)
+        key = count, tolerance
+        if key not in self._laws:
+            self._laws[key] = self.model.value_moments(
+                self._moments, count, tolerance=tolerance
+            )
+        law = self._laws[key]
         distance = law.distance + math.fsum(part.size for part in self.known_errors)
         middle, radius = law.centre, law.radius
 
@@ -530,8 +541,10 @@ class CertifiedResponse:
             turned = tuple(-v if k % 2 else v for k, v in enumerate(law.means))
             return bound_exceedance(turned, -scaled.hi)
 
-        high, reason = _scattered(above, threshold, -1.0, self.scatter)
-        low, other = _scattered(below, threshold, 1.0, self.scatter)
+        square = 0.5 * (law.means[0] + law.means[2]) - law.means[1] ** 2
+        width = radius * math.sqrt(max(0.0, square.midpoint))
+        high, reason = _scattered(above, threshold, -1.0, self.scatter, width)
+        low, other = _scattered(below, threshold, 1.0, self.scatter, width)
         upper = min(1.0, _up(high + self.outside))
         lower = max(0.0, _down(1.0 - low - self.outside))
         chance = reason + other
@@ -658,24 +671,34 @@ def _scattered(
     threshold: float,
     sign: float,
     scatter: ErrorPart | None,
+    width: float,
 ) -> tuple[float, float]:
     """Return a bound of a probability for a value with an error in the mean square.
+
+    Args:
+        tail: Bounds of the probability for the value without the error.
+        threshold: The threshold.
+        sign: Direction in which the threshold must be moved.
+        scatter: The error, if there is one.
+        width: Standard deviation of the value, for the choice of the shift.
 
     Returns:
         The bound and the part of it that comes from this error.
 
     References:
-        [EQ-CERT-TEN-003]. The inequality of Chebyshev for the error, with the best of a
-        few shifts of the threshold.
+        [EQ-CERT-TEN-003]. The inequality of Chebyshev for the error, with the best of
+        three shifts of the threshold. For a density ``f`` the sum of ``f s`` and
+        ``(e / s)^2`` is smallest where the second one is ``(e f / 2)^(2/3)``.
 
     """
     first = tail(threshold)
     if scatter is None or scatter.size == 0.0 or first >= 1.0:
         return first, 0.0
     best = 1.0, 0.0
-    for share in (0.03, 0.003):
+    guess = (0.5 * scatter.size * first / max(width, scatter.size)) ** (2.0 / 3.0)
+    for factor in (0.25, 1.0, 4.0):
         # The error exceeds the shift with this chance at most.
-        chance = max(share * first, 1e-15)
+        chance = max(factor * guess, 1e-15)
         shift = scatter.size / math.sqrt(chance) * (1.0 + 1e-12)
         found = _up(tail(threshold + sign * shift) + _up(chance))
         if found < best[0]:

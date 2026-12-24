@@ -45980,12 +45980,12 @@ For `f > 0` and any `g`: `|g - 1/f| <= sup |g f - 1| / min f`; with `q = sup |f 
 
 ### EQ-OPT-MOM-004 — A bound of a probability from uncertain moments
 
-`P(y >= u) <= E q(y) + m E 1` for `q = sum_k c_k T_k`, if `q >= -m` on `-1 <= y <= 1` and `q >= 1 - m` for `y >= u`. With `E T_k(y)` in the interval `t_k +- r_k` the mean value of `q` is at most `sum_k c_k t_k + |c_k| r_k`. A linear program makes this sum small under the conditions at finitely many points; points where they fail are added. The missing part `m` is bounded with EQ-VER-CHEB-002.
+`P(y >= u) <= E q(y) + m E 1` for `q = sum_k c_k T_k`, if `q >= -m` on `-1 <= y <= 1` and `q >= 1 - m` for `y >= u`. With `E T_k(y)` in the interval `t_k +- r_k` the mean value of `q` is at most `sum_k c_k t_k + |c_k| r_k`. For exact moments the best `q` touches the indicator at the nodes of a discrete law with the same moments and a mass at `u`. The other nodes are the zeros of `K(y, u) = T(y)' G^(-1) T(u)` with the matrix `G` of the mean values `E w T_i T_j`; `w` is one or has the factors `1 + y` and `1 - y` for masses at the ends. For moments with errors `(1 - s) t_k` takes the place of `t_k` for `k >= 1`, which mixes in a share `s` of the law with the density `1 / (pi (1 - y^2)^(1/2))`; `s` is a small multiple of the errors, the best one of a few. The missing part `m` is bounded with EQ-VER-CHEB-002.
 
 - Domain: a quantity between -1 and 1.
-- Meaning: the bound holds for every law with these moments, whatever the linear program returns. Up to the errors it is the best one that uses these moments only.
+- Meaning: the bound holds for every law with these moments, whatever polynomial was found. For exact moments it is the best one that uses these moments only.
 - Code: `numerics.optimize.polynomial.bound_exceedance`.
-- Source: [REF-BERTSIMAS-POPESCU-2005]. Checked against EQ-OPT-MOM-003 and against closed forms.
+- Source: [REF-AKHIEZER-2020] for the discrete law, [REF-BERTSIMAS-POPESCU-2005] for bounds from moments; derivation in `docs/research/tensor-mathematics/derivations.md`, section 33. Checked against EQ-OPT-MOM-003, against linear programs and against closed forms.
 
 ### EQ-CERT-TEN-001 — What an error at every point means for the statistics
 
@@ -46007,7 +46007,7 @@ For `f > 0` and any `g`: `|g - 1/f| <= sup |g f - 1| / min f`; with `q = sup |f 
 
 ### EQ-CERT-TEN-003 — Probabilities with an error in the mean square
 
-`E (Q - H)^2 <= d^2` gives for every `s > 0`: `P(Q > t) <= P(H >= t - s) + d^2 / s^2`. The shift is chosen so that the second term is a small share of the first.
+`E (Q - H)^2 <= d^2` gives for every `s > 0`: `P(Q > t) <= P(H >= t - s) + d^2 / s^2`. For a density `f` near `t` the sum of `f s` and `d^2 / s^2` is smallest with `d^2 / s^2 = (d f / 2)^(2/3)`; three shifts near this one are tried.
 
 - Domain: any law. No assumption about the density of `Q` near the threshold.
 - Meaning: what an estimate in the mean square, for example from EQ-PDE-SEP-003, proves for a probability. The bound of mean value and standard deviation is `d`.

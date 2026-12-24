@@ -349,13 +349,16 @@ class ProbabilityTests(unittest.TestCase):
         for size in (1e-6, 1e-4, 1e-3, 1e-2):
             s = (2.0 * size**2) ** (1 / 3)
             found, chance = _scattered(
-                tail, level, -1.0, ErrorPart("equation", size, "proved")
+                tail, level, -1.0, ErrorPart("equation", size, "proved"), 3**-0.5
             )
+            # The smallest value of f s + (e / s)^2 for the density f = 1/2.
+            least = 3.0 * (0.25 * size) ** (2 / 3)
             with self.subTest(size=size):
                 self.assertGreaterEqual(found, 0.5 * (1.0 - level + s))
-                self.assertLess(found, 0.5 * (1.0 - level) + 4.0 * s + 1e-3)
+                self.assertGreaterEqual(found, tail(level) + least)
+                self.assertLess(found, tail(level) + 1.3 * least)
                 self.assertGreater(chance, 0.0)
-        self.assertEqual(_scattered(tail, level, -1.0, None), (tail(level), 0.0))
+        self.assertEqual(_scattered(tail, level, -1.0, None, 1.0), (tail(level), 0.0))
 
 
 class ReportTests(unittest.TestCase):

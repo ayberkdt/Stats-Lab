@@ -37,8 +37,10 @@ whose recurrence passes through trains with large ranks.
    replaced by a constant.
 6. `certify_response` gives proved bounds of mean value, standard deviation, central moments
    and sensitivity indices for ten inputs and more. For probabilities it uses the moments of
-   the values and the polynomial above an indicator that a linear program finds; a second
-   method uses random points and is called statistical.
+   the values and a polynomial above an indicator. Its form is known: it touches the
+   indicator at the nodes of a discrete law with the same moments. What it proves is
+   computed afterwards, so that rounding errors in it are harmless. A second method uses
+   random points and is called statistical.
 7. An error that is known in the mean square only, as for equations with uncertain
    coefficients, moves the threshold and adds a term. It is never used as if it held at every
    point.
@@ -56,6 +58,10 @@ whose recurrence passes through trains with large ranks.
   between the points.
 - The known extremal statement with a semidefinite program, `bound_probability`. It needs
   exact moments. It is used to check the new bound.
+- A linear program for the polynomial. The first version had one. In plain Python it takes
+  one to four seconds for sixteen moments, the known form takes 0.05 to 0.15 s and gives the
+  same bound within 2 %, if the errors of the moments are below `1e-3`. The program is now
+  the independent check in the tests.
 
 ## Measurements
 
@@ -67,11 +73,12 @@ One computer with two cores, NumPy kernels unless stated otherwise.
 - Circuit with six inputs: 0.4 s, error `9.6e-7`; with a smaller tolerance `9.7e-9`.
 - Flow through a borehole with eight inputs, written with the logarithm of the radius:
   error `5.0e-3` in 0.5 s and `7.4e-5` in 0.9 s, for values between 8 and 260.
-- An event with a probability near 0.1 has the bounds 0.027 and 0.216 for the wing, one near
-  0.001 has the upper bound 0.0046. With 20,000 points: 0.0953 and 0.1095, with a
-  confidence of 0.999.
-- A rod with eight uncertain parameters: from the equation to a proved bound of a
-  probability in 27 s.
+- An event with a probability near 0.1 has the bounds 0.0276 and 0.2155 for the wing with
+  twelve moments (0.5 s), and 0.068 and 0.139 with 48 moments (38 s). One near 0.001 has the
+  upper bounds 0.0046 and 0.0021. With 20,000 points: 0.0953 and 0.1095, with a confidence of
+  0.999.
+- A rod with eight uncertain parameters: 5 s for the equation, 18 s for the first probability
+  and 0.4 s for each further one. A probability near 0.1 is between 0.056 and 0.155.
 - 23,000 random expressions with one to five variables, tolerances from `1e-13` to `1e-3` and
   limits of ranks down to two: no value was farther from the polynomial than the error, and
   none was outside of the bound of the values, in arithmetic with 40 digits. The largest
@@ -85,7 +92,8 @@ One computer with two cores, NumPy kernels unless stated otherwise.
 ## Consequences
 
 - Bounds of probabilities from moments are far from sharp for rare events. That is a
-  property of moments, not of the train: many laws have the same first sixteen moments.
+  property of moments, not of the train: many laws have the same first sixteen moments. More
+  moments help slowly, and their computation takes longer.
 - The normal and lognormal inputs of the borehole function reach a pole at a well with a
   radius of zero. With one in a thousand of the probability outside of the box the error is
   0.33 for values around 74, and `converged` is false. With one in a million no train has a

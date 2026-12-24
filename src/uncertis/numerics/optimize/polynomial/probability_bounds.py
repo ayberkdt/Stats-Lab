@@ -10,8 +10,9 @@ bound. Both inequalities are proved in rational arithmetic.
 
 If the moments are known with an error, or if there are many of them, the program with
 exact numbers is not suited. For a bounded quantity ``bound_exceedance`` takes mean
-values of Chebyshev polynomials as intervals and finds the polynomial with a linear
-program ([EQ-OPT-MOM-004]).
+values of Chebyshev polynomials as intervals. The best polynomial for exact values is
+known from a discrete law with the same moments; what it proves for the intervals is
+computed afterwards ([EQ-OPT-MOM-004]).
 
 Main entry points:
     ``bound_probability``: an upper bound with its polynomial and two proofs.
@@ -42,7 +43,9 @@ from fractions import Fraction
 
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import source as _source
-from uncertis.numerics.optimize.convex.conic import solve_conic, solve_linear_program
+from uncertis.numerics.approximation import ChebyshevSeries
+from uncertis.numerics.linalg import cholesky, cholesky_solve, lu_solve
+from uncertis.numerics.optimize.convex.conic import solve_conic
 from uncertis.numerics.optimize.polynomial.algebra import Polynomial, monomials
 from uncertis.numerics.optimize.polynomial.sums_of_squares import (
     CertificateError,
@@ -391,6 +394,7 @@ def _dual_polynomial(
 
 
 @_equation("EQ-OPT-MOM-004")
+@_source("REF-AKHIEZER-2020", where=None, relation="background")
 @_source("REF-BERTSIMAS-POPESCU-2005", where=None, relation="background")
 def bound_exceedance(means: Sequence[Interval], level: float) -> float:
     """Return an upper bound of ``P(y >= level)`` for a quantity between -1 and 1.
@@ -411,9 +415,10 @@ def bound_exceedance(means: Sequence[Interval], level: float) -> float:
         [EQ-OPT-MOM-004].
 
     References:
-        [EQ-OPT-MOM-004], [REF-BERTSIMAS-POPESCU-2005]. A linear program gives a
-        polynomial that is above the indicator at some points. Its smallest value
-        between the points is bounded, and what is missing is added.
+        [EQ-OPT-MOM-004], [REF-BERTSIMAS-POPESCU-2005], [REF-AKHIEZER-2020]. A
+        polynomial that touches the indicator at the nodes of a discrete law with
+        nearly the same moments. A small share of a smooth law is mixed in, as much as
+        the errors of the moments ask for. Its choice changes the bound, not its proof.
 
     """
     n = len(means) - 1
@@ -424,42 +429,121 @@ def bound_exceedance(means: Sequence[Interval], level: float) -> float:
         return total
     if level > 1.0:
         return 0.0
-    count = 5 * n
-    points = {math.cos(math.pi * i / count) for i in range(count + 1)} | {level}
-    middle = [v.midpoint for v in means]
-    doubt = [v.radius for v in means]
+    first, *others = (v.midpoint for v in means)
+    share = max(1e-12, *(v.radius for v in means))
     best = total
-    for _ in range(8):
-        rows, limits = [], []
-        for y in sorted(points):
-            angle = math.acos(max(-1.0, min(1.0, y)))
-            wave = [-math.cos(k * angle) for k in range(n + 1)]
-            rows.append(wave + [0.0] * n)
-            limits.append(-1.0 if y >= level else 0.0)
-        # The absolute values of the coefficients multiply the errors of the moments.
-        for k in range(1, n + 1):
-            for sign in (1.0, -1.0):
-                row = [0.0] * (2 * n + 1)
-                row[k], row[n + k] = sign, -1.0
-                rows.append(row)
-                limits.append(0.0)
-        found = solve_linear_program(
-            middle + doubt[1:], upper=rows, upper_level=limits, tolerance=1e-9
+    while share < 0.25:
+        # The mean values of the law with the density 1 / (pi sqrt(1 - y^2)) are zero.
+        mixed = [first, *((1.0 - share) * v for v in others)]
+        found = min(
+            (_proved(numbers, means, level) for numbers in _touching(mixed, level)),
+            default=math.inf,
         )
-        numbers = [float(v) for v in found.x[: n + 1]]
-        if not all(map(math.isfinite, numbers)):
+        if best < total and found >= best:
             break
-        missing, low = 0.0, []
-        for start, goal in ((-1.0, 0.0), (level, 1.0)):
-            floor, places = smallest_value(numbers, start, 1.0)
-            missing = max(missing, goal - floor)
-            low += [y for value, y in places if value < goal + 1e-3]
-        mean = math.fsum(m * c for m, c in zip(middle, numbers, strict=True))
-        mean += math.fsum(r * abs(c) for r, c in zip(doubt, numbers, strict=True))
-        size = math.fsum(map(abs, numbers))
-        value = (mean + missing * total + 1e-15 * size) * (1.0 + 1e-15)
-        best = min(best, max(0.0, value))
-        if missing <= 1e-3 * max(best, 1e-9):
-            break
-        points.update(low)
+        best = min(best, found)
+        share *= 4.0
     return best
+
+
+@_equation("EQ-OPT-MOM-004")
+@_source("REF-AKHIEZER-2020", where=None, relation="background")
+def _touching(middle: Sequence[float], level: float) -> list[list[float]]:
+    """Return polynomials that touch the indicator at the nodes of a discrete law.
+
+    The law has the given moments and a mass at the level. If all its nodes lie in the
+    interval, no polynomial with the same degree gives a smaller bound.
+
+    Args:
+        middle: Mean values of the Chebyshev polynomials.
+        level: The level, between -1 and 1.
+
+    Returns:
+        Coefficients of Chebyshev polynomials, for laws without and with masses at the
+        ends of the interval.
+
+    References:
+        [EQ-OPT-MOM-004], [REF-AKHIEZER-2020]. The other nodes are the zeros of the
+        kernel of the orthogonal polynomials.
+
+    """
+    n = len(middle) - 1
+
+    def waves(y: float, count: int) -> list[float]:
+        """Return the values of Chebyshev polynomials."""
+        angle = math.acos(max(-1.0, min(1.0, y)))
+        return [math.cos(k * angle) for k in range(count)]
+
+    def slopes(y: float) -> list[float]:
+        """Return the derivatives of Chebyshev polynomials."""
+        found, last, value = [0.0], 0.0, 1.0
+        for k in range(1, n + 1):
+            found.append(k * value)
+            last, value = value, 2.0 * y * value - last
+        return found
+
+    chosen = []
+    # Masses at the lower and at the upper end.
+    for low, high in ((0, 0), (1, 1)) if n % 2 == 0 else ((1, 0), (0, 1)):
+        size = (n - low - high) // 2 + 1
+        if size < 1:
+            continue
+        # Moments with the factors 1 + y and 1 - y, which vanish at the ends.
+        rows = list(middle)
+        for used, sign in ((low, 1.0), (high, -1.0)):
+            if used:
+                rows = [
+                    rows[k] + 0.5 * sign * (rows[k + 1] + rows[abs(k - 1)])
+                    for k in range(len(rows) - 1)
+                ]
+        gram = tuple(
+            tuple(0.5 * (rows[i + j] + rows[abs(i - j)]) for j in range(size))
+            for i in range(size)
+        )
+        try:
+            kernel = cholesky_solve(cholesky(gram), tuple(waves(level, size)))
+            nodes = ChebyshevSeries(-1.0, 1.0, kernel).roots() if size > 1 else ()
+            if len(nodes) != size - 1:
+                continue
+            table, right = [waves(level, n + 1)], [1.0]
+            for y in nodes:
+                table += [waves(y, n + 1), slopes(y)]
+                right += [float(y > level), 0.0]
+            if low:
+                table.append(waves(-1.0, n + 1))
+                right.append(0.0)
+            if high:
+                table.append(waves(1.0, n + 1))
+                right.append(1.0)
+            found = lu_solve(tuple(map(tuple, table)), tuple(right))
+        except (ArithmeticError, ValueError):
+            # The moments are not those of a law, or two nodes are too close.
+            continue
+        chosen.append(list(found))
+    return chosen
+
+
+@_equation("EQ-OPT-MOM-004")
+@_equation("EQ-VER-CHEB-002")
+def _proved(numbers: Sequence[float], means: Sequence[Interval], level: float) -> float:
+    """Return the bound that a polynomial proves.
+
+    Args:
+        numbers: Coefficients of Chebyshev polynomials.
+        means: Enclosures of their mean values.
+        level: The level.
+
+    References:
+        [EQ-OPT-MOM-004], [EQ-VER-CHEB-002]. Where the polynomial is below the
+        indicator, the largest distance is added.
+
+    """
+    missing = max(
+        0.0, *(g - smallest_value(numbers, y, 1.0)[0] for y, g in ((-1, 0), (level, 1)))
+    )
+    mean = math.fsum(v.midpoint * c for v, c in zip(means, numbers, strict=True))
+    mean += math.fsum(v.radius * abs(c) for v, c in zip(means, numbers, strict=True))
+    size = math.fsum(map(abs, numbers))
+    total = max(0.0, means[0].hi)
+    value = (mean + missing * total + 1e-15 * size) * (1.0 + 1e-15)
+    return max(0.0, value)

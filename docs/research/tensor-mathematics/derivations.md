@@ -539,3 +539,41 @@ The derivative of the length of a geodesic with respect to its end is the unit v
 direction there. So the length has an error of about the component of the gap in this
 direction, at most `r |v|`. It is not squared, as it is for the value of a function near a
 minimum: the ends differ.
+
+## 33. The best polynomial for an event
+
+Let `P` be a law on the interval from -1 to 1 whose moments up to the degree `n = 2 M - 2` are
+known, and `u` a level. Let `p_k` be its orthogonal polynomials and
+`K(y, u) = sum_(k < M) p_k(y) p_k(u)`. For every polynomial `r` of the degree `M - 2` at most
+`E (y - u) K(y, u) r(y) = 0`, since `K` picks out the value at `u` of a polynomial of the
+degree `M - 1`. So `(y - u) K(y, u)` is orthogonal to all polynomials of the degree `M - 2`,
+and as for Gauss rules its `M` zeros `x_i` are the nodes of a discrete law with positive
+weights `w_i = 1 / K(x_i, x_i)` that has the same moments up to `2 M - 2`. One node is `u`.
+
+Let `q` have the degree `2 M - 2` with `q = 1` and `q' = 0` at the nodes above `u`, `q = 0` and
+`q' = 0` at those below, and `q(u) = 1`. These are `2 M - 1` conditions. If `q` is not below the
+indicator of `y >= u`, then for every law with these moments
+`P(y >= u) <= E q = sum_i w_i q(x_i) = sum_(x_i >= u) w_i`. For the discrete law itself this
+is an equality. So no better bound follows from these moments, if all nodes lie in the
+interval.
+
+If a node lies outside, the law must have masses at the ends. The interior nodes then belong
+to the measure `(1 - y^2) dP`, whose moments are known up to `n - 2`; at the ends only the
+value of `q` is prescribed. For odd `n` one end has a mass, with the factor `1 + y` or `1 - y`.
+In coefficients of Chebyshev polynomials `K(y, u) = T(y)' G^(-1) T(u)` with
+`G_ij = E T_i T_j`, because the coefficients of the `p_k` are the columns of `L^(-T)` for
+`G = L L'`.
+
+Moments with errors `r_k` are a different matter: the coefficients `c_k` of `q` grow with the
+degree, and `sum_k |c_k| r_k` is added to the bound. The best `q` then belongs to a law whose
+moments differ from the given ones by at most `r_k`. The calculation looks for it along one
+line only: the moments `(1 - s) t_k` for `k >= 1` belong to the mixture of the law with a
+share `s` of the law with the density `1 / (pi (1 - y^2)^(1/2))`, for which `E T_k = 0`. Its
+nodes keep away from each other and from the ends, and the coefficients fall. The same helps
+for a law with fewer than `M` values, whose matrix `G` is singular. Shares from the largest
+error upwards are tried, each four times the one before, until the bound grows. Against the
+linear program for all coefficients the result was at most 2 % larger in the cases of the
+test and up to 21 % larger for errors of `1e-2` and an event of the probability 0.02.
+
+That `q` is not below the indicator is not assumed in the calculation. Its smallest value is
+bounded on both parts of the interval, and what is missing is added to the bound.

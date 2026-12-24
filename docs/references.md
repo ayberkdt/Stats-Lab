@@ -11007,3 +11007,9 @@ Springer, 2018. DOI:
 
 Robert M. Wald. *General Relativity*. University of Chicago Press, 1984. DOI:
 [10.7208/chicago/9780226870373.001.0001](https://doi.org/10.7208/chicago/9780226870373.001.0001).
+
+## REF-AKHIEZER-2020
+
+N. I. Akhiezer. *The Classical Moment Problem and Some Related Questions in Analysis*.
+Classics in Applied Mathematics. Society for Industrial and Applied Mathematics, 2020.
+DOI: [10.1137/1.9781611976397](https://doi.org/10.1137/1.9781611976397).

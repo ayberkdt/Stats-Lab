@@ -14765,8 +14765,8 @@ DEFAULT_MUTANTS: tuple[Mutant, ...] = (
     Mutant(
         name="exceedance_without_the_missing_part",
         path="uncertis/numerics/optimize/polynomial/probability_bounds.py",
-        old="        value = (mean + missing * total + 1e-15 * size) * (1.0 + 1e-15)\n",
-        new="        value = mean\n",
+        old="    value = (mean + missing * total + 1e-15 * size) * (1.0 + 1e-15)\n",
+        new="    value = mean\n",
         tests=("test_polynomial_optimization.ExceedanceTests",),
         origin="negative control of ADR-0634",
         meaning=(

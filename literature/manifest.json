@@ -274,6 +274,21 @@
       "title": "Probability of Collision Between Space Objects",
       "year": 2000
     },
+    "REF-AKHIEZER-2020": {
+      "authors": "N. I. Akhiezer",
+      "bibliographic_check": {
+        "checked_at": "2026-12-23",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 11011,
+      "identifiers": {
+        "doi": "10.1137/1.9781611976397"
+      },
+      "kind": "book",
+      "title": "The Classical Moment Problem and Some Related Questions in Analysis",
+      "year": 2020
+    },
     "REF-ALBERT-ANDERSON-1984": {
       "authors": "A. Albert and J. A. Anderson",
       "bibliographic_check": {
