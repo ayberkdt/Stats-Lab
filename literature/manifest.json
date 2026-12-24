@@ -564,6 +564,21 @@
       "title": "Unexpected Improvements to Expected Improvement for Bayesian Optimization",
       "year": 2023
     },
+    "REF-AMOS-1974": {
+      "authors": "D. E. Amos",
+      "bibliographic_check": {
+        "checked_at": "2026-12-24",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 11172,
+      "identifiers": {
+        "doi": "10.1090/S0025-5718-1974-0333287-7"
+      },
+      "kind": "article",
+      "title": "Computation of modified Bessel functions and their ratios",
+      "year": 1974
+    },
     "REF-ANDERSON-1982": {
       "authors": "Brian D. O. Anderson",
       "bibliographic_check": {
@@ -1585,6 +1600,21 @@
       "kind": "book",
       "title": "State Estimation for Robotics",
       "year": 2024
+    },
+    "REF-BARFOOT-FURGALE-2014": {
+      "authors": "Timothy D. Barfoot and Paul T. Furgale",
+      "bibliographic_check": {
+        "checked_at": "2026-12-24",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 11178,
+      "identifiers": {
+        "doi": "10.1109/TRO.2014.2298059"
+      },
+      "kind": "article",
+      "title": "Associating Uncertainty With Three-Dimensional Poses for Use in Estimation Problems",
+      "year": 2014
     },
     "REF-BARLES-SOUGANIDIS-1991": {
       "authors": "G. Barles and P. E. Souganidis",
@@ -4484,6 +4514,21 @@
       "sha256": "32195e2c86f3886279395e93b8b99f2e5d242cb6306eaf2b239ed68b66bce151",
       "title": "Neural Ordinary Differential Equations",
       "year": 2018
+    },
+    "REF-CHEN-TANAKA-2021": {
+      "authors": "Yici Chen and Ken'ichiro Tanaka",
+      "bibliographic_check": {
+        "checked_at": "2026-12-24",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 11184,
+      "identifiers": {
+        "doi": "10.1007/s11222-021-10015-9"
+      },
+      "kind": "article",
+      "title": "Maximum likelihood estimation of the Fisher-Bingham distribution via efficient calculation of its normalizing constant",
+      "year": 2021
     },
     "REF-CHERNOZHUKOV-ET-AL-2018": {
       "authors": "Victor Chernozhukov, Denis Chetverikov, Mert Demirer, Esther Duflo, Christian Hansen, Whitney Newey, and James Robins",
@@ -13591,6 +13636,21 @@
       "title": "Bayesian Calibration of Computer Models",
       "year": 2001
     },
+    "REF-KENT-GANEIBER-MARDIA-2018": {
+      "authors": "John T. Kent, Asaad M. Ganeiber, and Kanti V. Mardia",
+      "bibliographic_check": {
+        "checked_at": "2026-12-24",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 11191,
+      "identifiers": {
+        "doi": "10.1080/10618600.2017.1390468"
+      },
+      "kind": "article",
+      "title": "A New Unified Approach for the Simulation of a Wide Class of Directional Distributions",
+      "year": 2018
+    },
     "REF-KERNER-1966": {
       "authors": "Immo O. Kerner",
       "bibliographic_check": {
@@ -14440,6 +14500,21 @@
       "title": "Automatic Differentiation Variational Inference",
       "year": 2017
     },
+    "REF-KUME-WOOD-2005": {
+      "authors": "A. Kume and Andrew T. A. Wood",
+      "bibliographic_check": {
+        "checked_at": "2026-12-24",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 11198,
+      "identifiers": {
+        "doi": "10.1093/biomet/92.2.465"
+      },
+      "kind": "article",
+      "title": "Saddlepoint approximations for the Bingham and Fisher-Bingham normalising constants",
+      "year": 2005
+    },
     "REF-KUPERBERG-2006": {
       "authors": "Greg Kuperberg",
       "bibliographic_check": {
@@ -15140,6 +15215,21 @@
       },
       "kind": "book",
       "title": "Introduction to Riemannian Manifolds",
+      "year": 2018
+    },
+    "REF-LEE-2018B": {
+      "authors": "Taeyoung Lee",
+      "bibliographic_check": {
+        "checked_at": "2026-12-24",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 11204,
+      "identifiers": {
+        "doi": "10.1109/TAC.2018.2797162"
+      },
+      "kind": "article",
+      "title": "Bayesian Attitude Estimation With the Matrix Fisher Distribution on SO(3)",
       "year": 2018
     },
     "REF-LEE-WHITELEY-2018": {
@@ -16349,6 +16439,21 @@
       "title": "Journal of Sound and Vibration",
       "year": 1977
     },
+    "REF-MARDIA-JUPP-1999": {
+      "authors": "Kanti V. Mardia and Peter E. Jupp",
+      "bibliographic_check": {
+        "checked_at": "2026-12-24",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 11210,
+      "identifiers": {
+        "doi": "10.1002/9780470316979"
+      },
+      "kind": "book",
+      "title": "Directional Statistics",
+      "year": 1999
+    },
     "REF-MARDIA-KENT-BIBBY-1979": {
       "authors": "Kanti V. Mardia, John T. Kent, and John M. Bibby",
       "bibliographic_check": {
@@ -16407,6 +16512,21 @@
       "open_access": "closed",
       "title": "Fundamentals of Spacecraft Attitude Determination and Control",
       "year": 2014
+    },
+    "REF-MARKLEY-MORTARI-2000": {
+      "authors": "F. Landis Markley and Daniele Mortari",
+      "bibliographic_check": {
+        "checked_at": "2026-12-24",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 11216,
+      "identifiers": {
+        "doi": "10.1007/BF03546284"
+      },
+      "kind": "article",
+      "title": "Quaternion Attitude Estimation Using Vector Observations",
+      "year": 2000
     },
     "REF-MARONNA-MARTIN-YOHAI-2006": {
       "authors": "Ricardo A. Maronna, R. Douglas Martin, and Victor J. Yohai",
@@ -25954,6 +26074,21 @@
       "title": "Structural Reliability Using Finite Element Methods: An Appraisal of DARS (Directional Adaptive Response Surface Sampling)",
       "year": 2000
     },
+    "REF-WAHBA-1965": {
+      "authors": "Grace Wahba",
+      "bibliographic_check": {
+        "checked_at": "2026-12-24",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 11222,
+      "identifiers": {
+        "doi": "10.1137/1007077"
+      },
+      "kind": "article",
+      "title": "A Least Squares Estimate of Satellite Attitude",
+      "year": 1965
+    },
     "REF-WAHBA-1983": {
       "authors": "Grace Wahba",
       "bibliographic_check": {
@@ -26070,6 +26205,21 @@
       "sha256": "a53a762372fae4059f905a0c877aa76536c708efe5bc30000897bcd5b1bbe369",
       "title": "Hamiltonian Monte Carlo Methods for Subset Simulation in Reliability Analysis",
       "year": 2019
+    },
+    "REF-WANG-CHIRIKJIAN-2008": {
+      "authors": "Yunfeng Wang and Gregory S. Chirikjian",
+      "bibliographic_check": {
+        "checked_at": "2026-12-24",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 11227,
+      "identifiers": {
+        "doi": "10.1177/0278364908097583"
+      },
+      "kind": "article",
+      "title": "Nonparametric Second-order Theory of Error Propagation on Motion Groups",
+      "year": 2008
     },
     "REF-WANG-RAMDAS-2022": {
       "authors": "Ruodu Wang and Aaditya Ramdas",
@@ -26256,6 +26406,21 @@
       "kind": "article",
       "open_access": "closed",
       "title": "An Abelian limit approach to a singular ergodic control problem",
+      "year": 2007
+    },
+    "REF-WEIDEMAN-TREFETHEN-2007": {
+      "authors": "J. A. C. Weideman and L. N. Trefethen",
+      "bibliographic_check": {
+        "checked_at": "2026-12-24",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 11234,
+      "identifiers": {
+        "doi": "10.1090/S0025-5718-07-01945-X"
+      },
+      "kind": "article",
+      "title": "Parabolic and hyperbolic contours for computing the Bromwich integral",
       "year": 2007
     },
     "REF-WEISS-NIST1436": {
@@ -26763,6 +26928,21 @@
       "open_access": "green",
       "title": "The Misuse of the Vuong Test for Non-Nested Models to Test for Zero-Inflation",
       "year": 2015
+    },
+    "REF-WOOD-1994": {
+      "authors": "Andrew T. A. Wood",
+      "bibliographic_check": {
+        "checked_at": "2026-12-24",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 11240,
+      "identifiers": {
+        "doi": "10.1080/03610919408813161"
+      },
+      "kind": "article",
+      "title": "Simulation of the von Mises Fisher distribution",
+      "year": 1994
     },
     "REF-WOOD-2010": {
       "authors": "Simon N. Wood",

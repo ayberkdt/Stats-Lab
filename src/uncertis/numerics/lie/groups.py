@@ -47,6 +47,7 @@ References:
 
 from __future__ import annotations
 
+import itertools
 import math
 from collections.abc import Sequence
 from dataclasses import dataclass
@@ -166,6 +167,24 @@ class GroupElement:
 
         """
         return self.group._logarithm(self.data)
+
+    @_equation("EQ-LIE-GROUP-003")
+    def logs(self, turns: int = 1) -> tuple[tuple[Any, ...], ...]:
+        """Return several vectors ``v`` with ``exp(v)`` equal to this element.
+
+        They differ by full turns about the same axis. The first one is that of
+        :meth:`log`, except at a half turn, where one of both comes first.
+
+        Args:
+            turns: Largest number of full turns that are added or taken away.
+
+        References:
+            [EQ-LIE-GROUP-003]. No other equation is evaluated.
+
+        """
+        if turns < 0:
+            raise ValueError("the number of turns must not be negative")
+        return self.group._logarithms(self.data, turns)
 
     @_equation("EQ-LIE-GROUP-002")
     @_source("REF-SOLA-ETAL-2018", where=None, relation="background")
@@ -393,6 +412,17 @@ class LieGroup:
         """
         return self._inverse_jacobian(tuple(-v for v in self._vector(vector)))
 
+    @_equation("EQ-LIE-GROUP-002")
+    @_source("REF-CHIRIKJIAN-2012", where=None, relation="background")
+    def jacobian_determinant(self, vector: Numbers) -> Any:
+        """Return the determinant of both Jacobians, the change of volume of ``exp``.
+
+        References:
+            [EQ-LIE-GROUP-002], [REF-CHIRIKJIAN-2012].
+
+        """
+        return self._determinant(self._vector(vector))
+
     @_equation("EQ-LIE-GROUP-001")
     def hat(self, vector: Numbers) -> Matrix:
         """Return a vector of the algebra as a matrix.
@@ -549,6 +579,26 @@ class LieGroup:
 
         References:
             [EQ-LIE-GROUP-001]. No equation is evaluated.
+
+        """
+        raise NotImplementedError
+
+    @_equation("EQ-LIE-GROUP-003")
+    def _logarithms(self, a: Numbers, turns: int) -> tuple[tuple[Any, ...], ...]:
+        """Return the logarithms with some full turns more or less.
+
+        References:
+            [EQ-LIE-GROUP-003]. No equation is evaluated.
+
+        """
+        raise NotImplementedError
+
+    @_equation("EQ-LIE-GROUP-002")
+    def _determinant(self, v: tuple[Any, ...]) -> Any:
+        """Return the determinant of the Jacobian.
+
+        References:
+            [EQ-LIE-GROUP-002]. No equation is evaluated.
 
         """
         raise NotImplementedError
@@ -842,6 +892,45 @@ class SpatialMotions(LieGroup):
         scale = 1.0 / admath.sqrt(square)
         return (*(scale * v for v in data[:4]), *data[4:])
 
+    def _logarithms(self, a: Numbers, turns: int) -> tuple[tuple[Any, ...], ...]:
+        """Return the logarithms with some full turns more or less.
+
+        References:
+            [EQ-LIE-GROUP-003]. No other equation is evaluated.
+
+        """
+        w, q = a[0], tuple(a[1:4])
+        if w < 0:
+            w, q = -w, tuple(-c for c in q)
+        square = q[0] * q[0] + q[1] * q[1] + q[2] * q[2]
+        first = self._from_half(tuple(a), w, q, square)
+        found = [first]
+        length = admath.sqrt(square)
+        axis = (1.0, 0.0, 0.0) if length <= 0.0 else tuple(c / length for c in q)
+        angle = 2.0 * admath.atan2(length, w)
+        for k in range(1, turns + 1):
+            for full in (-2.0 * math.pi * k, 2.0 * math.pi * k):
+                omega = tuple((angle + full) * c for c in axis)
+                parts = list(omega)
+                if self.vectors:
+                    family = cosine_family(_square(omega), 5)
+                    if abs(family[2]) < 1e-14:
+                        continue
+                    d = half_cotangent(family)
+                    for i in range(4, self.size, 3):
+                        parts += _curved(omega, a[i : i + 3], -0.5, d)
+                found.append(tuple(parts))
+        return tuple(found)
+
+    def _determinant(self, v: tuple[Any, ...]) -> Any:
+        """Return the determinant of the Jacobian.
+
+        References:
+            [EQ-LIE-GROUP-002]. No other equation is evaluated.
+
+        """
+        return (2.0 * cosine_family(_square(v[:3]), 3)[2]) ** (1 + self.vectors)
+
 
 class Rotations(SpatialMotions):
     """The rotations of the space, stored as unit quaternions.
@@ -1126,6 +1215,32 @@ class PlanarMotions(LieGroup):
         scale = 1.0 / admath.sqrt(square)
         return (scale * data[0], scale * data[1], *data[2:])
 
+    def _logarithms(self, a: Numbers, turns: int) -> tuple[tuple[Any, ...], ...]:
+        """Return the logarithms with some full turns more or less.
+
+        References:
+            [EQ-LIE-GROUP-003]. No other equation is evaluated.
+
+        """
+        angle = admath.atan2(a[1], a[0])
+        found = [self._from_angle(a, angle)]
+        for k in range(1, turns + 1):
+            for full in (-2.0 * math.pi * k, 2.0 * math.pi * k):
+                turned = angle + full
+                if self.vectors and abs(cosine_family(turned * turned, 3)[2]) < 1e-14:
+                    continue
+                found.append(self._from_angle(a, turned))
+        return tuple(found)
+
+    def _determinant(self, v: tuple[Any, ...]) -> Any:
+        """Return the determinant of the Jacobian.
+
+        References:
+            [EQ-LIE-GROUP-002]. No other equation is evaluated.
+
+        """
+        return (2.0 * cosine_family(v[0] * v[0], 3)[2]) ** self.vectors
+
 
 class Translations(LieGroup):
     """Vectors with addition, for example the bias of a sensor.
@@ -1284,6 +1399,24 @@ class Translations(LieGroup):
         entries = self._vector(vector)
         zeros = (0.0,) * self.dimension
         return (*((*zeros, x) for x in entries), (*zeros, 0.0))
+
+    def _logarithms(self, a: Numbers, turns: int) -> tuple[tuple[Any, ...], ...]:
+        """Return the logarithms with some full turns more or less.
+
+        References:
+            [EQ-LIE-GROUP-003]. No other equation is evaluated.
+
+        """
+        return (tuple(a),)
+
+    def _determinant(self, v: tuple[Any, ...]) -> Any:
+        """Return the determinant of the Jacobian.
+
+        References:
+            [EQ-LIE-GROUP-002]. No other equation is evaluated.
+
+        """
+        return 1.0
 
 
 class DirectProduct(LieGroup):
@@ -1523,6 +1656,34 @@ class DirectProduct(LieGroup):
         """
         pairs = zip(self.parts, self._stored(data), strict=True)
         return tuple(v for p, x in pairs for v in p._cleaned(tuple(x)))
+
+    def _logarithms(self, a: Numbers, turns: int) -> tuple[tuple[Any, ...], ...]:
+        """Return the logarithms with some full turns more or less.
+
+        References:
+            [EQ-LIE-GROUP-003]. No other equation is evaluated.
+
+        """
+        choices = [
+            p._logarithms(x, turns)
+            for p, x in zip(self.parts, self._stored(a), strict=True)
+        ]
+        return tuple(
+            tuple(v for piece in pieces for v in piece)
+            for pieces in itertools.product(*choices)
+        )
+
+    def _determinant(self, v: tuple[Any, ...]) -> Any:
+        """Return the determinant of the Jacobian.
+
+        References:
+            [EQ-LIE-GROUP-002]. No other equation is evaluated.
+
+        """
+        total: Any = 1.0
+        for p, x in zip(self.parts, self._pieces(v), strict=True):
+            total = total * p._determinant(x)
+        return total
 
 
 SO2 = PlanarMotions(0)

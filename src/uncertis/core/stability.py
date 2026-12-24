@@ -59,6 +59,7 @@ PACKAGE_STABILITY: Mapping[str, Stability] = MappingProxyType(
         "workflow": "provisional",
         "visualization": "provisional",
         "stats.information": "experimental",
+        "stats.directional": "experimental",
         "stats.causal": "experimental",
         "measurement.design": "experimental",
         "stats.conformal": "experimental",

@@ -101,3 +101,39 @@ registry. For the other elements `d_i(c exp u) >= d_i(c) - r` is used. The gradi
 is zero, so near the mean the linear term is small and the cells can be excluded early.
 Inside the ball around the mean in which all `d_i` stay below `pi` the sum is convex along the
 geodesics from the mean, so no point there is better.
+
+## 6. The diffused rotation as a sum of normal laws (EQ-DIR-DIFFUSED-001)
+
+Let `n = 2 l + 1`, so `l (l + 1) = (n^2 - 1)/4`, and let `h = t/2`. The Fourier series becomes
+`exp(v/8)/sin h * sum_(n odd, n > 0) n exp(-n^2 v/8) sin(n h)`. The terms are even in `n`, so the sum is
+half the sum over all odd numbers, which is `-S'(h)/2` with `S(h) = sum_(n odd) exp(-n^2 v/8) cos(n h)`.
+Poisson's sum formula for the odd numbers gives
+
+`S(h) = (2 pi/v)^(1/2) sum_k (-1)^k exp(-2 (h - pi k)^2/v)`,
+
+and the derivative is the formula of the registry, because `2 (h - pi k)^2/v = (t - 2 pi k)^2/(2 v)`. The
+terms of `k` and `-k` together are
+`2 exp(-((2 pi k)^2 + t^2)/(2 v)) (t cosh(a) - 2 pi k sinh(a))` with `a = 2 pi k t/v`, which has no
+cancellation for small `t`.
+
+## 7. Moments of a product of normal elements (EQ-DIR-NORMAL-002)
+
+`m_1 exp(v_1) m_2 exp(v_2) = m_1 m_2 exp(Ad(m_2^(-1)) v_1) exp(v_2)`. Let `x ~ N(0, P)` and
+`y ~ N(0, Q)` be the two vectors. Up to four letters
+
+`z = x + y + [x, y]/2 + [x, [x, y]]/12 + [y, [y, x]]/12 - [y, [x, [x, y]]]/24`.
+
+**Mean.** Terms with an odd number of `x` or of `y` have the mean zero. Only the last term has two of
+each: `E [y, [x, [x, y]]] = E [y, A y]` with `A = E ad(x) ad(x)`, since `x` and `y` are independent. In
+coordinates `E [y, A y]_k = sum_ij c_ij^k (Q A')_ij`. For the rotations with `P` a multiple of the unit
+matrix it is zero, because `A` is then a multiple of the unit matrix as well.
+
+**Covariance.** The products of the fourth order are
+
+- `E [x, y][x, y]'/4`, where `[x, y] = ad(x) y` gives `sum_ab P_ab ad(e_a) Q ad(e_b)'`;
+- `E [x, [x, y]] y'/12 = A(P) Q/12` and its transpose, and the same with `x` and `y` exchanged. The
+  products `[x, [x, y]] x'` contain `y` once and vanish.
+
+The products of the term with four letters and `x + y` have five letters and vanish. The next order is
+the sixth.
+

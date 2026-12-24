@@ -5643,6 +5643,15 @@
    "variance": {"kind": "function", "signature": "(values, *, ddof=0)", "stability": "stable"},
    "z_scores": {"kind": "function", "signature": "(values, *, ddof=0)", "stability": "stable"}
   },
+  "uncertis.stats.directional": {
+   "Bingham": {"kind": "class", "signature": "(matrix)", "stability": "experimental"},
+   "DiffusedRotation": {"kind": "class", "signature": "(mean, variance)", "stability": "experimental"},
+   "FusedNormal": {"kind": "class", "signature": "(law, statistic, degrees_of_freedom, p_value, iterations, converged)", "stability": "experimental"},
+   "GroupNormal": {"kind": "class", "signature": "(mean, covariance)", "stability": "experimental"},
+   "MatrixFisher": {"kind": "class", "signature": "(matrix)", "stability": "experimental"},
+   "VonMisesFisher": {"kind": "class", "signature": "(mean, concentration)", "stability": "experimental"},
+   "fuse": {"kind": "function", "signature": "(estimates, *, tolerance=1e-12, max_iterations=50)", "stability": "experimental"}
+  },
   "uncertis.stats.distributions": {
    "Affine": {"kind": "class", "signature": "(base, loc=0.0, scale=1.0)", "stability": "stable"},
    "Bernoulli": {"kind": "class", "signature": "(p)", "stability": "stable"},
@@ -7609,6 +7618,6 @@
    "source_inverse_problem": {"kind": "function", "signature": "(likelihood, graph, data, *, prior_mean, prior_sd, mean_model_id=None, data_transformation_id=None)", "stability": "provisional"}
   }
  },
- "public_names": 7504,
+ "public_names": 7511,
  "schema": 1
 }

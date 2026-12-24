@@ -2,6 +2,8 @@
 
 - ``lie-groups``: the rate of a turn between measured attitudes, from turns with a
   constant velocity and from the smooth curve.
+- ``uncertainty-on-groups``: positions of a vehicle after 100 uncertain steps, with the
+  ellipse of their covariance and the region of the normal law on the poses.
 
 References:
     [REF-UNCERTIS-REPORTING], [REF-MATPLOTLIB].
@@ -11,11 +13,14 @@ References:
 from __future__ import annotations
 
 import math
+import random
 from typing import Any
 
 from matplotlib import ticker
 
-from uncertis.numerics.lie import SO3, GroupElement, interpolating_spline
+from uncertis.numerics.lie import SE2, SO3, GroupElement, interpolating_spline
+from uncertis.numerics.linalg import inverse_spd, quadratic_form
+from uncertis.stats.directional import GroupNormal
 from uncertis.visualization import theme
 
 from . import GuideFigure
@@ -91,6 +96,119 @@ def _rates() -> tuple[Any, dict[str, str]]:
     return axes.figure, facts
 
 
+# -- Uncertain poses --------------------------------------------------------------
+
+
+def _bent_cloud() -> tuple[Any, dict[str, str]]:
+    """Draw positions after 100 uncertain steps and two regions of 90 percent.
+
+    References:
+        [EQ-DIR-NORMAL-001], [EQ-DIR-NORMAL-002].
+
+    """
+    spread = ((0.03**2, 0.0, 0.0), (0.0, 0.12**2, 0.0), (0.0, 0.0, 0.12**2))
+    step = GroupNormal(SE2.exp((0.0, 1.0, 0.0)), spread)
+    law = step
+    for _ in range(99):
+        law = law.product(step)
+    rng = random.Random(11)
+    ends = []
+    for _ in range(1200):
+        pose = SE2.identity()
+        for _ in range(100):
+            errors = (rng.gauss(0.0, s) for s in (0.03, 0.12, 0.12))
+            pose = pose @ step.mean.plus(tuple(errors))
+        ends.append(tuple(pose.act((0.0, 0.0))))
+    # The density of the position is the integral of that of the pose over the heading.
+    xs = [60.0 + 45.0 * i / 90 for i in range(91)]
+    ys = [-66.0 + 132.0 * j / 88 for j in range(89)]
+    turns = [-1.4 + 2.8 * k / 40 for k in range(41)]
+    inverse = inverse_spd(law.covariance)
+    back = law.mean.inverse()
+    table = []
+    for y in ys:
+        row = []
+        for x in xs:
+            total = 0.0
+            for turn in turns:
+                pose = GroupElement(SE2, (math.cos(turn), math.sin(turn), x, y))
+                v = (back @ pose).log()
+                size = quadratic_form(inverse, tuple(v))
+                if size < 40.0:
+                    volume = SE2.jacobian_determinant(v)
+                    total += math.exp(-0.5 * size) / volume
+            row.append(total)
+        table.append(row)
+    ranked = sorted((v for row in table for v in row), reverse=True)
+    whole, part, level = math.fsum(ranked), 0.0, 0.0
+    for value in ranked:
+        part += value
+        if part >= 0.9 * whole:
+            level = value
+            break
+
+    def inside(p: tuple[float, ...]) -> bool:
+        """Return whether a position is in the region of the law on the poses.
+
+        References:
+            [EQ-DIR-NORMAL-001].
+
+        """
+        i = min(max(round((p[0] - xs[0]) / (xs[1] - xs[0])), 0), len(xs) - 1)
+        j = min(max(round((p[1] - ys[0]) / (ys[1] - ys[0])), 0), len(ys) - 1)
+        return table[j][i] >= level
+
+    n = len(ends)
+    mean = [math.fsum(p[k] for p in ends) / n for k in range(2)]
+    moment = tuple(
+        tuple(
+            math.fsum((p[a] - mean[a]) * (p[b] - mean[b]) for p in ends) / n
+            for b in range(2)
+        )
+        for a in range(2)
+    )
+    tight = inverse_spd(moment)
+    size = -2.0 * math.log(0.1)
+    major, minor = math.sqrt(moment[1][1] * size), math.sqrt(moment[0][0] * size)
+    ellipse = [
+        (mean[0] + minor * math.cos(a), mean[1] + major * math.sin(a))
+        for a in (2.0 * math.pi * k / 200 for k in range(201))
+    ]
+    in_ellipse = sum(
+        1
+        for p in ends
+        if quadratic_form(tight, (p[0] - mean[0], p[1] - mean[1])) <= size
+    )
+    facts = {
+        "bent": f"{100.0 * sum(map(inside, ends)) / n:.0f}",
+        "ellipse": f"{100.0 * in_ellipse / n:.0f}",
+    }
+    axes = theme.new_axes(figsize=SIZE)
+    calm, colour = theme.role_colour("context"), theme.role_colour("model")
+    mark = theme.role_colour("observed")
+    axes.set_xlim(74.0, 112.0)
+    axes.set_ylim(-60.0, 60.0)
+    theme.points(axes, *zip(*ends, strict=True), color=calm, size=9.0, alpha=0.55)
+    axes.contour(xs, ys, table, levels=[level], colors=[colour], linewidths=2.2)
+    theme.line(axes, *map(list, zip(*ellipse, strict=True)), color=mark)
+    theme.direct_labels(
+        axes,
+        [
+            (102.5, -26.0, "ellipse of\nmean and\ncovariance", mark),
+            (76.0, 20.0, "normal law\non the poses", colour),
+        ],
+    )
+    axes.xaxis.set_major_locator(ticker.FixedLocator([80, 90, 100, 110]))
+    theme.axis_labels(axes, "Distance ahead, metres", "Distance to the side, metres")
+    theme.title_block(
+        axes,
+        "Uncertain headings bend the cloud of positions; a law on the poses bends too",
+        "End of 100 steps of one metre with errors of 1.7° and 12 cm in each · regions "
+        "of 90 percent",
+    )
+    return axes.figure, facts
+
+
 FIGURES: list[GuideFigure] = [
     GuideFigure(
         name="rates-between-attitudes",
@@ -101,5 +219,15 @@ FIGURES: list[GuideFigure] = [
             "the rate of a smooth curve through them"
         ),
         draw=_rates,
+    ),
+    GuideFigure(
+        name="bent-cloud",
+        guide="uncertainty-on-groups",
+        alt=(
+            "Crescent-shaped cloud of 1,200 positions after 100 uncertain steps, with "
+            "an upright ellipse that reaches beyond its outer edge and a bent region "
+            "that follows it"
+        ),
+        draw=_bent_cloud,
     ),
 ]

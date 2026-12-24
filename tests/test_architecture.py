@@ -34,6 +34,7 @@ LAYER = {
     "uncertis.uq": 2,
     "uncertis.stats.processes": 2,
     "uncertis.stats.information": 2,
+    "uncertis.stats.directional": 2,
     "uncertis.uq.monte_carlo": 3,
     "uncertis.uq.modeling": 3,
     "uncertis.uq.propagation": 4,

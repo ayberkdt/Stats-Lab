@@ -15190,8 +15190,13 @@ DEFAULT_MUTANTS: tuple[Mutant, ...] = (
     Mutant(
         name="lie_group_logarithm_takes_the_long_way",
         path="uncertis/numerics/lie/groups.py",
-        old="        if w < 0:\n            w, q = -w, tuple(-c for c in q)\n",
-        new="",
+        old=(
+            "            w, q = -w, tuple(-c for c in q)\n        return "
+            "self._from_half(tuple(a), w, q, square)\n"
+        ),
+        new=(
+            "            pass\n        return self._from_half(tuple(a), w, q, square)\n"
+        ),
         tests=("test_lie_groups.CutLocusTests",),
         origin="negative control of ADR-0638",
         meaning="the sign of a quaternion changes the logarithm",
@@ -15273,6 +15278,131 @@ DEFAULT_MUTANTS: tuple[Mutant, ...] = (
         tests=("test_lie_harmonic.DiffusionTests.test_moments_against_linear_equations",),
         origin="negative control of ADR-0638",
         meaning="the density drifts against the angular velocity",
+    ),
+    Mutant(
+        name="directional_bessel_expansion_cut",
+        path="uncertis/stats/directional/_bessel.py",
+        old="            part = part * square + c\n",
+        new="            part = part * square\n",
+        tests=("test_directional_laws.BesselTests",),
+        origin="negative control of ADR-0639",
+        meaning=(
+            "the uniform expansion of the Bessel function keeps its first term only"
+        ),
+    ),
+    Mutant(
+        name="bingham_constant_with_few_points",
+        path="uncertis/stats/directional/sphere.py",
+        old="    count = 12 + 2 * d + d // 2\n",
+        new="    count = 4 + d // 2\n",
+        tests=("test_directional_laws.DirectionTests.test_constants_of_bingham",),
+        origin="negative control of ADR-0639",
+        meaning="the integral along the parabola uses too few points",
+    ),
+    Mutant(
+        name="bingham_samples_without_rejection",
+        path="uncertis/stats/directional/sphere.py",
+        old=(
+            "                if -flat + 0.5 * d * math.log(wide) - top >= "
+            "math.log(u):\n"
+        ),
+        new=(
+            "                if -flat + 0.5 * d * math.log(wide) - top >= math.log(u) "
+            "- 50.0:\n"
+        ),
+        tests=("test_directional_laws.DirectionTests.test_samples_of_bingham",),
+        origin="negative control of ADR-0639",
+        meaning=(
+            "directions of the angular Gaussian law pass as directions of the Bingham "
+            "law"
+        ),
+    ),
+    Mutant(
+        name="matrix_fisher_evidence_without_the_constant",
+        path="uncertis/stats/directional/rotations.py",
+        old="        return law, law.log_constant - self.log_constant - lost\n",
+        new="        return law, law.log_constant - self.log_constant\n",
+        tests=("test_directional_laws.RotationTests.test_measured_direction",),
+        origin="negative control of ADR-0639",
+        meaning="the density of the measured direction is not normalized",
+    ),
+    Mutant(
+        name="matrix_fisher_directions_swapped",
+        path="uncertis/stats/directional/rotations.py",
+        old="        b, r = (_direction(v) for v in (body, reference))\n",
+        new="        r, b = (_direction(v) for v in (body, reference))\n",
+        tests=("test_directional_laws.RotationTests.test_measured_direction",),
+        origin="negative control of ADR-0639",
+        meaning="the attitude is mixed up with its inverse",
+    ),
+    Mutant(
+        name="diffused_rotation_adds_deviations",
+        path="uncertis/stats/directional/rotations.py",
+        old=(
+            "        return DiffusedRotation(self.mean @ other.mean, self.variance + "
+            "other.variance)\n"
+        ),
+        new=(
+            "        return DiffusedRotation(\n            self.mean @ other.mean,\n   "
+            "         (math.sqrt(self.variance) + math.sqrt(other.variance)) ** 2,\n   "
+            "     )\n"
+        ),
+        tests=("test_directional_laws.RotationTests.test_diffused_rotation",),
+        origin="negative control of ADR-0639",
+        meaning="standard deviations are added instead of variances",
+    ),
+    Mutant(
+        name="group_normal_density_without_volume",
+        path="uncertis/stats/directional/group_normal.py",
+        old="                parts.append(-0.5 * square - math.log(volume))\n",
+        new="                parts.append(-0.5 * square)\n",
+        tests=("test_directional_laws.NormalTests.test_density_integrates_to_one",),
+        origin="negative control of ADR-0639",
+        meaning="the volume of the exponential map is forgotten in the density",
+    ),
+    Mutant(
+        name="group_normal_product_without_shift",
+        path="uncertis/stats/directional/group_normal.py",
+        old="        shift[k] -= v * moved[j][i] / 24.0\n",
+        new="        shift[k] -= 0.0 * v * moved[j][i] / 24.0\n",
+        tests=("test_directional_laws.NormalTests.test_products_against_exact_convolutions",),
+        origin="negative control of ADR-0639",
+        meaning="the mean of a product is taken as the product of the means",
+    ),
+    Mutant(
+        name="group_normal_product_in_the_wrong_frame",
+        path="uncertis/stats/directional/group_normal.py",
+        old=(
+            "        first = _turned(other.mean.inverse().adjoint(), self.covariance)\n"
+        ),
+        new="        first = _turned(other.mean.adjoint(), self.covariance)\n",
+        tests=("test_directional_laws.NormalTests.test_products_against_exact_convolutions",),
+        origin="negative control of ADR-0639",
+        meaning="the first covariance is carried into the wrong frame",
+    ),
+    Mutant(
+        name="group_normal_product_without_square_of_the_bracket",
+        path="uncertis/stats/directional/group_normal.py",
+        old="            0.25 * square[i][j]\n",
+        new="            0.0 * square[i][j]\n",
+        tests=("test_directional_laws.NormalTests.test_fourth_order_in_other_groups",),
+        origin="negative control of ADR-0639",
+        meaning="the formula of the fourth order misses the square of the bracket",
+    ),
+    Mutant(
+        name="fusion_without_the_jacobian",
+        path="uncertis/stats/directional/group_normal.py",
+        old=(
+            "            jacobian = group.inverse_right_jacobian(rest)\n            "
+            "weighted"
+        ),
+        new=(
+            "            jacobian = group.inverse_right_jacobian((0.0,) * n)\n         "
+            "   weighted"
+        ),
+        tests=("test_directional_laws.NormalTests.test_the_fused_pose_has_the_smallest_sum_of_squares",),
+        origin="negative control of ADR-0639",
+        meaning="the fused pose is not the most likely one",
     ),
     Mutant(
         name="tensor_total_index_is_closed",

@@ -11168,3 +11168,77 @@ DOI: [10.1109/CVPR42600.2020.01116](https://doi.org/10.1109/CVPR42600.2020.01116
 I. G. Kang and F. C. Park. "Cubic spline algorithms for orientation interpolation."
 *International Journal for Numerical Methods in Engineering* 46(1), 45-64, 1999. DOI:
 [10.1002/(SICI)1097-0207(19990910)46:1<45::AID-NME662>3.0.CO;2-K](https://doi.org/10.1002/(SICI)1097-0207(19990910)46:1%3C45::AID-NME662%3E3.0.CO;2-K).
+
+## REF-AMOS-1974
+
+D. E. Amos. "Computation of modified Bessel functions and their ratios." *Mathematics of
+Computation* 28(125), 239-251, 1974. DOI:
+[10.1090/S0025-5718-1974-0333287-7](https://doi.org/10.1090/S0025-5718-1974-0333287-7).
+
+## REF-BARFOOT-FURGALE-2014
+
+Timothy D. Barfoot and Paul T. Furgale. "Associating Uncertainty With Three-Dimensional
+Poses for Use in Estimation Problems." *IEEE Transactions on Robotics* 30(3), 679-693,
+2014. DOI: [10.1109/TRO.2014.2298059](https://doi.org/10.1109/TRO.2014.2298059).
+
+## REF-CHEN-TANAKA-2021
+
+Yici Chen and Ken'ichiro Tanaka. "Maximum likelihood estimation of the Fisher-Bingham
+distribution via efficient calculation of its normalizing constant." *Statistics and
+Computing* 31(4), 40, 2021. DOI:
+[10.1007/s11222-021-10015-9](https://doi.org/10.1007/s11222-021-10015-9).
+
+## REF-KENT-GANEIBER-MARDIA-2018
+
+John T. Kent, Asaad M. Ganeiber, and Kanti V. Mardia. "A New Unified Approach for the
+Simulation of a Wide Class of Directional Distributions." *Journal of Computational and
+Graphical Statistics* 27(2), 291-301, 2018. DOI:
+[10.1080/10618600.2017.1390468](https://doi.org/10.1080/10618600.2017.1390468).
+
+## REF-KUME-WOOD-2005
+
+A. Kume and Andrew T. A. Wood. "Saddlepoint approximations for the Bingham and
+Fisher-Bingham normalising constants." *Biometrika* 92(2), 465-476, 2005. DOI:
+[10.1093/biomet/92.2.465](https://doi.org/10.1093/biomet/92.2.465).
+
+## REF-LEE-2018B
+
+Taeyoung Lee. "Bayesian Attitude Estimation With the Matrix Fisher Distribution on
+SO(3)." *IEEE Transactions on Automatic Control* 63(10), 3377-3392, 2018. DOI:
+[10.1109/TAC.2018.2797162](https://doi.org/10.1109/TAC.2018.2797162).
+
+## REF-MARDIA-JUPP-1999
+
+Kanti V. Mardia and Peter E. Jupp. *Directional Statistics*. Wiley Series in Probability
+and Statistics, Wiley, 1999. DOI:
+[10.1002/9780470316979](https://doi.org/10.1002/9780470316979).
+
+## REF-MARKLEY-MORTARI-2000
+
+F. Landis Markley and Daniele Mortari. "Quaternion Attitude Estimation Using Vector
+Observations." *The Journal of the Astronautical Sciences* 48(2-3), 359-380, 2000. DOI:
+[10.1007/BF03546284](https://doi.org/10.1007/BF03546284).
+
+## REF-WAHBA-1965
+
+Grace Wahba. "A Least Squares Estimate of Satellite Attitude." *SIAM Review* 7(3), 409,
+1965. DOI: [10.1137/1007077](https://doi.org/10.1137/1007077).
+
+## REF-WANG-CHIRIKJIAN-2008
+
+Yunfeng Wang and Gregory S. Chirikjian. "Nonparametric Second-order Theory of Error
+Propagation on Motion Groups." *The International Journal of Robotics Research*
+27(11-12), 1258-1273, 2008. DOI:
+[10.1177/0278364908097583](https://doi.org/10.1177/0278364908097583).
+
+## REF-WEIDEMAN-TREFETHEN-2007
+
+J. A. C. Weideman and L. N. Trefethen. "Parabolic and hyperbolic contours for computing
+the Bromwich integral." *Mathematics of Computation* 76(259), 1341-1356, 2007. DOI:
+[10.1090/S0025-5718-07-01945-X](https://doi.org/10.1090/S0025-5718-07-01945-X).
+
+## REF-WOOD-1994
+
+Andrew T. A. Wood. "Simulation of the von Mises Fisher distribution." *Communications in
+Statistics - Simulation and Computation* 23(1), 157-164, 1994. DOI:
+[10.1080/03610919408813161](https://doi.org/10.1080/03610919408813161).

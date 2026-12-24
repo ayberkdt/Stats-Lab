@@ -91,6 +91,7 @@ PACKAGE_GUIDES: dict[str, str] = {
     "stats.causal": "foundations/causal-inference.md",
     "stats.conformal": "foundations/conformal-prediction.md",
     "stats.descriptive": "foundations/descriptive-statistics.md",
+    "stats.directional": "foundations/uncertainty-on-groups.md",
     "stats.distributions": "foundations/continuous-distribution-catalog.md",
     "stats.generative": "foundations/generative-models.md",
     "stats.inference": "foundations/hypothesis-testing-and-bootstrap.md",

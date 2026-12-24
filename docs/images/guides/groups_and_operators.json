@@ -1,4 +1,13 @@
 {
+  "bent-cloud": {
+    "guide": "uncertainty-on-groups",
+    "alt": "Crescent-shaped cloud of 1,200 positions after 100 uncertain steps, with an upright ellipse that reaches beyond its outer edge and a bent region that follows it",
+    "facts": {
+      "bent": "95",
+      "ellipse": "91"
+    },
+    "audit": "skipped"
+  },
   "rates-between-attitudes": {
     "guide": "lie-groups",
     "alt": "Rate of a satellite about its first axis against time: the true rate, steps from turns with constant velocity between measured attitudes, and the rate of a smooth curve through them",

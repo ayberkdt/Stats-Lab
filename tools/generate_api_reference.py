@@ -70,6 +70,7 @@ GROUPS: tuple[tuple[str, str, tuple[str, ...]], ...] = (
             "stats.multivariate",
             "stats.processes",
             "stats.information",
+            "stats.directional",
             "stats.inference",
             "stats.timeseries",
             "stats.causal",

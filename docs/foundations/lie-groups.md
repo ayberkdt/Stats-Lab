@@ -19,7 +19,8 @@ Background: [EQ-LIE-ALG-001] to [EQ-LIE-HARM-005] in the
 [ADR-0637](../adr/ADR-0637-lie-algebras-with-exact-arithmetic.md) and
 [ADR-0638](../adr/ADR-0638-rotations-and-poses.md). The textbooks are [REF-HALL-2015] for
 the algebra, [REF-SOLA-ETAL-2018] and [REF-BARFOOT-2024] for rotations and poses, and
-[REF-CHIRIKJIAN-KYATKIN-2000] for Fourier series.
+[REF-CHIRIKJIAN-KYATKIN-2000] for Fourier series. Laws of uncertain attitudes and poses are
+the subject of [another guide](uncertainty-on-groups.md).
 
 ## 1. An algebra is a table of brackets
 

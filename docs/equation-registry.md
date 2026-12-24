@@ -46434,3 +46434,122 @@ For angles `(a, b, c)` with `g = Rz(a) Ry(b) Rz(c)`: `integral f = sum_k w_k mea
 - Meaning: every entry costs a few operations.
 - Code: `numerics.lie.rotation_representation`.
 - Source: [REF-KOSTELEC-ROCKMORE-2008]; the real form is elementary.
+
+## Laws of directions, rotations and poses
+
+### EQ-DIR-BESSEL-001 — Bessel functions for normalizing constants
+
+The mean of `exp(x u)` over the unit sphere with `d = 2 m + 2` dimensions, `u` one coordinate, is `Gamma(m + 1) (2/x)^m I_m(x) = sum_k (x^2/4)^k / (k! (m+1)_k)`. With `R = (m^2 + x^2)^(1/2)`: `log I_m(x) = R - m asinh(m/x) - log(2 pi R)/2 + log(1 + sum_k R^(-k) sum_j c_kj (m/R)^(2j))`, where `u_k(t) = t^k sum_j c_kj t^(2j)` are the polynomials of Debye.
+
+- Domain: `m >= 0`, `x >= 0`. The series is used if `R < 40` or `x^2 < 100 (m + 1)`, the expansion with 14 terms otherwise.
+- Meaning: no number leaves the range of the floats. `I_(m+1)/I_m` and one minus this quotient come from differences of the terms that are written without cancellation. Against 50 digits the errors are `4e-15`, `2e-14` and `6e-14` for `x` from `1e-6` to `1e6`.
+- Code: `stats.directional.VonMisesFisher` through `stats.directional._bessel`.
+- Source: [REF-AMOS-1974] for the use of quotients; the expansion of Debye in the form that stays valid for `m = 0`.
+
+### EQ-DIR-VMF-001 — Law of von Mises and Fisher
+
+`p(x) = exp(k m . x) / c`, `c = Gamma(d/2) (2/k)^(d/2-1) I_(d/2-1)(k)`, with respect to the uniform probability measure on the unit sphere of `d` dimensions. `E x = A m` with `A = I_(d/2)(k)/I_(d/2-1)(k)`, `E x x' = (A/k) I + (1 - d A/k) m m'`. The product of two densities has `k m = k_1 m_1 + k_2 m_2`, and its mean is `c(k)/(c(k_1) c(k_2))`.
+
+- Domain: `k >= 0`; `k = 0` is the uniform law with the density one.
+- Meaning: for a small error of `s` radian in each direction `k` is about `1/s^2`. The mean of the product is the evidence when one factor is a likelihood. `m . x` is computed from `|x - m|^2`, so densities near the mean keep their digits.
+- Code: `stats.directional.VonMisesFisher`.
+- Source: [REF-MARDIA-JUPP-1999]; [REF-WOOD-1994] for the samples.
+
+### EQ-DIR-VMF-002 — Largest likelihood for a direction
+
+`m` is the direction of the mean of the data and `k` solves `A(k) = |mean|`. Newton's method uses `1 - A` and `dA/dk = 1 - A^2 - (d - 1) A/k`.
+
+- Domain: data that neither cancel nor are all equal; both cases raise an error.
+- Meaning: `1 - |mean|` is computed as `sum w |x - m|^2 / 2`, so the concentration keeps its digits for data that are close together.
+- Code: `stats.directional.VonMisesFisher.fit`.
+- Source: [REF-MARDIA-JUPP-1999].
+
+### EQ-DIR-BINGHAM-001 — Law of Bingham and its constant
+
+`p(x) = exp(x' A x) / c(A)` with respect to the uniform probability measure on the unit sphere. With `g_i = l_max - l_i` for the eigenvalues `l_i` of `A`: `c = exp(l_max) Gamma(d/2)/(2 pi i) integral exp(z) prod_i (z + g_i)^(-1/2) dz` along the parabola `z = m (i u + 1)^2`. The mean squares along the axes are the same integral with the additional factor `1/(2 (z + g_i))`.
+
+- Domain: every symmetric matrix. All singular points `-g_i` lie on the negative real axis, which the parabola encloses, so the trapezoidal rule converges geometrically with a rate that does not depend on the concentrations.
+- Meaning: `x` and `-x` have the same density. The constant and the second moments are right to about `3e-14` for `g_i` from `0` to `1e8` with 22 points for quaternions.
+- Code: `stats.directional.Bingham`.
+- Source: [REF-MARDIA-JUPP-1999] for the law, [REF-KUME-WOOD-2005] for the integral, [REF-WEIDEMAN-TREFETHEN-2007] for the parabola and its parameters.
+
+### EQ-DIR-BINGHAM-002 — Parameters from second moments
+
+The parameters with `E x x' = S` maximize the concave function `trace(A S) - log c(A)`. In the axes of `S` Newton's method solves `E x_i^2 = s_i`, with the matrix `E x_i^2 x_j^2 - E x_i^2 E x_j^2` from the same integral and shorter steps far from the maximum.
+
+- Domain: `S` with the trace one and positive eigenvalues; otherwise the maximum does not exist and the call raises an error.
+- Meaning: this is the law with the largest likelihood for data with the mean products `S`.
+- Code: `stats.directional.Bingham.from_second_moment`, `stats.directional.Bingham.fit`.
+- Source: [REF-MARDIA-JUPP-1999]; [REF-CHEN-TANAKA-2021] for exact derivatives of the constant.
+
+### EQ-DIR-BINGHAM-003 — Samples of a Bingham law
+
+A normal vector with the precision `I + 2 G / b`, scaled to length one, is accepted with the probability `exp(-x' G x) (x' (I + 2 G/b) x)^(d/2) / M`, `M = exp(-(d - b)/2) (d/b)^(d/2)`. The best `b` solves `sum_i 1/(b + 2 g_i) = 1`.
+
+- Domain: every Bingham law.
+- Meaning: the accepted share does not go to zero for large concentrations.
+- Code: `stats.directional.Bingham.sample`, `stats.directional.MatrixFisher.sample`.
+- Source: [REF-KENT-GANEIBER-MARDIA-2018].
+
+### EQ-DIR-FISHER-001 — Matrix Fisher law of a rotation
+
+`p(R) = exp(trace(F' R)) / c(F)` with respect to the Haar probability measure. For the unit quaternion `q = (w, v)` of `R`: `trace(F' R) = q' K q` with `K = [[trace F, z'], [z, F + F' - trace(F) I]]`, `z = (F_32 - F_23, F_13 - F_31, F_21 - F_12)`. So `q` has a Bingham law with the matrix `K` and `c(F) = c(K)`. `E q q' = (I + K(E R))/4`. Near the mode `R_0` the vector `log(R_0' R)` has about the covariance `(trace(S) I - S)^(-1)`, `S = R_0' F`.
+
+- Domain: every matrix `F`; zero is the uniform law.
+- Meaning: constant, moments, samples and fits follow from those of the Bingham law in four dimensions. The covariance for small angles is an estimate.
+- Code: `stats.directional.MatrixFisher`.
+- Source: [REF-MARDIA-JUPP-1999], [REF-LEE-2018B]; [REF-MARKLEY-MORTARI-2000] for the matrix `K`. Checked with Fourier series on the rotations.
+
+### EQ-DIR-FISHER-002 — Measured directions and an attitude at rest
+
+The direction `r` is seen from the body as `b` with the density `exp(k b . R' r)/c_3(k)`. If the law before has the matrix `F`, the law after has `F + k r b'`, and the evidence is `c(F + k r b')/(c(F) c_3(k))`.
+
+- Domain: independent errors with the law of von Mises and Fisher; the attitude does not move between the measurements.
+- Meaning: Bayes' rule without any approximation. With the uniform law before, the mode is the solution of Wahba's problem with the weights `k`.
+- Code: `stats.directional.MatrixFisher.with_direction`.
+- Source: [REF-LEE-2018B], [REF-WAHBA-1965], [REF-MARKLEY-MORTARI-2000].
+
+### EQ-DIR-DIFFUSED-001 — Diffused rotation as a sum of normal laws
+
+The density of EQ-LIE-HARM-003 for `C t = v I` depends on the angle `t` only: `sum_l (2 l + 1) exp(-l (l+1) v/2) sin((l + 1/2) t)/sin(t/2) = exp(v/8) (2 pi/v)^(1/2) / (v sin(t/2)) sum_k (-1)^k (t - 2 pi k) exp(-(t - 2 pi k)^2/(2 v))`. The angle has the density `p(t) (1 - cos t)/pi`.
+
+- Domain: `v > 0`. The first form is used for `v > 1`, the second one below.
+- Meaning: both sums need few terms. Terms of `k` and `-k` are joined so that nothing cancels near `t = 0`. For `v <= 1` samples are normal rotation vectors that are kept with the probability of the quotient of both densities over 1.28 times its value at zero.
+- Code: `stats.directional.DiffusedRotation`.
+- Source: [REF-NIKOLAYEV-SAVYOLOV-1997]; the equality is Poisson's sum formula, section 6 of `docs/research/groups-and-operators/derivations.md`.
+
+### EQ-DIR-NORMAL-001 — Normal law around an element
+
+`X = m exp(v)` with `v ~ N(0, C)`. With respect to the Haar measure that is the volume of `v` near zero the density is `sum_v N(v; 0, C)/|det J(v)|` over all `v` with `m exp(v) = x`. For `k` vectors that turn with a rotation by the angle `t`: `det J = (2 (1 - cos t)/t^2)^(k+1)` in space and `(2 (1 - cos t)/t^2)^k` in the plane. An error in the base frame, `X = exp(u) m`, has the covariance `Ad(m) C Ad(m)'`.
+
+- Domain: groups of rotations, motions and translations. The Haar measure is the same from both sides.
+- Meaning: the inverse and products with fixed elements are again such laws, exactly. Densities near a full turn from the mean are not bounded; for wide laws the Fourier series are the right tool.
+- Code: `stats.directional.GroupNormal`.
+- Source: [REF-CHIRIKJIAN-2012], [REF-BARFOOT-FURGALE-2014].
+
+### EQ-DIR-NORMAL-002 — Moments of a product of the second and fourth order
+
+`X Y = m_1 m_2 exp(x) exp(y)` with `x = Ad(m_2^(-1)) v_1 ~ N(0, P)` and `y = v_2 ~ N(0, Q)`. With `A(P) = E ad(x) ad(x)`: `E z = -E [y, A(P) y]/24 + O(6)` and `E z z' = P + Q + E [x, y][x, y]'/4 + (A(P) Q + Q A(P)' + A(Q) P + P A(Q)')/12 + O(6)` for `z = log(exp(x) exp(y))`.
+
+- Domain: independent `X` and `Y`; `O(6)` means sixth powers of the standard deviations.
+- Meaning: the second order is `P + Q`. Against exact convolutions on the rotations the errors fall with the fourth and with the sixth power.
+- Code: `stats.directional.GroupNormal.product`, `.relative`.
+- Source: [REF-BARFOOT-FURGALE-2014], [REF-WANG-CHIRIKJIAN-2008]; for every Lie algebra and with the shift of the mean in `docs/research/groups-and-operators/derivations.md`, section 7.
+
+### EQ-DIR-NORMAL-003 — Image of a point
+
+Mean and covariance of `X p` are those of the Taylor polynomial of `v -> m exp(v) p` of a chosen order for the normal vector `v`.
+
+- Domain: small rotations; the order says which powers are right.
+- Meaning: the moments of the polynomial are exact ([EQ-DA-MOMENT-001]).
+- Code: `stats.directional.GroupNormal.image`.
+- Source: [REF-BARFOOT-FURGALE-2014] for the problem.
+
+### EQ-DIR-NORMAL-004 — Fusion of independent estimates
+
+The most likely `x` minimizes `sum_i r_i' C_i^(-1) r_i`, `r_i = log(m_i^(-1) x)`. The step of Gauss and Newton solves `sum_i J_i' C_i^(-1) J_i d = -sum_i J_i' C_i^(-1) r_i` with `J_i = J_r(r_i)^(-1)`. The sum at the minimum has about a chi-square law with `(n - 1) dim` degrees of freedom if the covariances are right.
+
+- Domain: independent estimates with covariances that are not singular. The law of the statistic is exact for small errors only.
+- Meaning: a small p-value says that the estimates contradict each other.
+- Code: `stats.directional.fuse`.
+- Source: [REF-BARFOOT-FURGALE-2014].
