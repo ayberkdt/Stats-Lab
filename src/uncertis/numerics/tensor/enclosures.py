@@ -770,7 +770,9 @@ class TrainModel(_TapeOperand):
             form, slip = compressed(plan, as_raw(plan, short, radius), 0.0)
             other = TrainModel(plan, form, slip, everything)
             exact = TrainModel(plan, own, ModelError(), everything)
-            wide = wide - (exact - other).bound()
+            wide, whole = wide - (exact - other).bound(), other.bound()
+            # Both intervals contain all values of the new train.
+            wide = _make(max(wide.lo, whole.lo), min(wide.hi, whole.hi))
             away = away + slip.total
             lost = drop * radius * (1.0 + 1e-12)
             centre = wide.midpoint
@@ -1570,7 +1572,7 @@ def train_model_from_coefficients(
     polynomials: str = "chebyshev",
     error: float = 0.0,
     tolerance: float = 1e-10,
-    max_rank: int = 64,
+    max_rank: int | None = None,
     max_degree: int = 40,
 ) -> TrainModel:
     """Return the model of a function that is given by a train of coefficients.
@@ -1583,7 +1585,8 @@ def train_model_from_coefficients(
             mean square is one.
         error: Bound of the largest error that the train has already.
         tolerance: What one operation may drop, relative to the size of its result.
-        max_rank: Largest rank.
+        max_rank: Largest rank, by default 64 or the largest rank of the train if it is
+            higher. A smaller limit cuts the train, and the error says how much.
         max_degree: Largest degree per variable. It is raised to that of the train.
 
     Raises:
@@ -1603,6 +1606,8 @@ def train_model_from_coefficients(
         raise ValueError("error must be a finite number that is not negative")
     if len(coefficients.shape) != len(box):
         raise ValueError("the box needs one interval per variable")
+    if max_rank is None:
+        max_rank = max(64, *coefficients.ranks, 1)
     first = train_model_variables(
         box,
         tolerance=tolerance,

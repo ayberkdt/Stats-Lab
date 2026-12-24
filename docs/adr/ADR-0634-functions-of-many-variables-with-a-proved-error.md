@@ -50,7 +50,10 @@ whose recurrence passes through trains with large ranks.
    The bounds of a probability count this error as decision 7 says. The ranks of the
    polynomials have a limit of their own. If it is reached, fewer moments are used, and
    the budget names the degree.
-10. The plain Python kernels do a QR factorization with exchanges of columns before the
+10. A train of coefficients that the caller supplies is not cut. The limit of the ranks is
+    raised to its ranks; the first version cut trains with more than 32 ranks, and its
+    bounds were right and useless.
+11. The plain Python kernels do a QR factorization with exchanges of columns before the
     Jacobi method. The general singular value decomposition sets a column to zero in late
     sweeps if it is not longer than its rounding error.
 

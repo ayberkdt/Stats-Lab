@@ -489,9 +489,9 @@ larger than the mean values.
 
 A train that is good at every point can have many more ranks than one that is good in the
 mean square. Let `g` be a shorter train with `E (f - g)^2 <= s^2`. The recurrence needs an interval
-with all values of `g`. The largest value of `g` from its own norm would be a poor one, since a
-bound for a train of low rank does not know the cancellations; `g = f - (f - g)` lies in the
-range of `f`, enlarged by a bound of `|f - g|`, and the difference is small. What the moments
+with all values of `g`. The bound of `g` from its own norm can be a poor one, since it does not
+know the cancellations between the terms; `g = f - (f - g)` also lies in the range of `f`,
+enlarged by a bound of `|f - g|`. The intersection of both intervals is used. What the moments
 say about `g` is carried over to `f` with section 28: the event moves by `s_0`, which costs
 `s^2 / s_0^2`.
 

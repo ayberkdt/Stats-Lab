@@ -14612,7 +14612,10 @@ DEFAULT_MUTANTS: tuple[Mutant, ...] = (
     Mutant(
         name="tensor_feedback_without_control_cost",
         path="uncertis/dynamics/control/tensor_feedback.py",
-        old="            total = total + control.product(control).scaled(weight)\n",
+        old=(
+            "            total = total + control.product(control, "
+            "tolerance=1e-13).scaled(weight)\n"
+        ),
         new=(
             "            total = total + control.product(control).scaled(0.0 * "
             "weight)\n"
@@ -14724,11 +14727,11 @@ DEFAULT_MUTANTS: tuple[Mutant, ...] = (
         name="train_model_moments_without_errors",
         path="uncertis/numerics/tensor/enclosures.py",
         old=(
-            "            error = math.fsum((k - i + 1.0) * v for i, v in "
-            "enumerate(drops)) * SAFE\n"
+            "        error = math.fsum((k - i + 1.0) * v for i, v in enumerate(drops)) "
+            "* SAFE\n"
         ),
         new=(
-            "            error = 0.0 * math.fsum((k - i + 1.0) * v for i, v in "
+            "        error = 0.0 * math.fsum((k - i + 1.0) * v for i, v in "
             "enumerate(drops))\n"
         ),
         tests=("test_train_models.MeanTests", "test_tensor_certified.ProbabilityTests"),
@@ -15054,6 +15057,24 @@ DEFAULT_MUTANTS: tuple[Mutant, ...] = (
         tests=("test_tensor_operators.TruncatedProductTests",),
         origin="negative control of ADR-0629",
         meaning="the table of a product has the squares of the first factor",
+    ),
+    Mutant(
+        name="certified_given_coefficients_are_cut",
+        path="uncertis/uq/propagation/tensor_certified.py",
+        old="        max_rank = max(32, *coefficients.ranks, 1)\n",
+        new="        max_rank = 32\n",
+        tests=("test_tensor_certified.ProbabilityTests",),
+        origin="negative control of ADR-0634",
+        meaning="a train with more than 32 ranks is cut before it is used",
+    ),
+    Mutant(
+        name="certified_cut_coefficients_have_converged",
+        path="uncertis/uq/propagation/tensor_certified.py",
+        old="        converged=model.error.total <= 1e-6 * coefficients.norm,\n",
+        new="        converged=True,\n",
+        tests=("test_tensor_certified.ProbabilityTests",),
+        origin="negative control of ADR-0634",
+        meaning="a train that was cut by a rank limit is called converged",
     ),
     Mutant(
         name="tensor_total_index_is_closed",

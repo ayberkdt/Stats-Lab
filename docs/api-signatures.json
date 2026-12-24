@@ -5349,7 +5349,7 @@
    "tensor_residual": {"kind": "function", "signature": "(matrix, solution, right)", "stability": "experimental"},
    "train_decomposition": {"kind": "function", "signature": "(array, *, tolerance=1e-12, max_rank=None, method='svd', seed=0)", "stability": "experimental"},
    "train_model": {"kind": "function", "signature": "(function, box, *, tolerance=1e-10, max_rank=64, max_degree=40)", "stability": "experimental"},
-   "train_model_from_coefficients": {"kind": "function", "signature": "(coefficients, box, *, polynomials='chebyshev', error=0.0, tolerance=1e-10, max_rank=64, max_degree=40)", "stability": "experimental"},
+   "train_model_from_coefficients": {"kind": "function", "signature": "(coefficients, box, *, polynomials='chebyshev', error=0.0, tolerance=1e-10, max_rank=None, max_degree=40)", "stability": "experimental"},
    "train_model_variables": {"kind": "function", "signature": "(box, *, tolerance=1e-10, max_rank=64, max_degree=40)", "stability": "experimental"},
    "truncation_derivative": {"kind": "function", "signature": "(table, direction, rank, *, smallest_gap=1e-08)", "stability": "experimental"},
    "tucker_decomposition": {"kind": "function", "signature": "(array, *, tolerance=1e-10, max_ranks=None, sweeps=0)", "stability": "experimental"}
@@ -7019,7 +7019,7 @@
    "quantify_margin": {"kind": "function", "signature": "(requirement, estimate, *, samples=None, standard_uncertainty=None, mean=None, probability=0.95, confidence=0.95, method='wilks', coverage_factor=None)", "stability": "provisional"},
    "quantify_margin_mixed": {"kind": "function", "signature": "(requirement, estimate, uncertainty, *, probability=0.95)", "stability": "provisional"},
    "replicate_interval": {"kind": "function", "signature": "(estimates, *, confidence=0.95, label='mean')", "stability": "provisional"},
-   "response_from_coefficients": {"kind": "function", "signature": "(coefficients, *, error=None, mean_square_error=None, max_rank=32, max_degree=60)", "stability": "provisional"},
+   "response_from_coefficients": {"kind": "function", "signature": "(coefficients, *, error=None, mean_square_error=None, max_rank=None, max_degree=60)", "stability": "provisional"},
    "summarize": {"kind": "function", "signature": "(values, probabilities=(0.05, 0.5, 0.95))", "stability": "provisional"},
    "wilks_bound": {"kind": "function", "signature": "(values, probability, confidence, *, sided='upper')", "stability": "provisional"},
    "wilks_rank": {"kind": "function", "signature": "(size, probability, confidence, *, sided='upper')", "stability": "provisional"},

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import importlib.util
 import math
+import random
 import unittest
 from statistics import NormalDist
 
@@ -337,6 +338,30 @@ class ProbabilityTests(unittest.TestCase):
         # The same train with an error at every point has the smaller bound.
         plain = response_from_coefficients(train, error=ErrorPart("equation", size))
         self.assertLess(plain.probability_above(level, count=12).upper, value.upper)
+
+    def test_given_coefficients_are_not_cut(self) -> None:
+        """Forty ranks are kept, and a limit that cuts them is reported."""
+        rng = random.Random(5)
+        ranks, shape = (1, 7, 40, 7, 1), (7, 7, 7, 7)
+        train = TensorTrain(
+            [
+                [
+                    [[rng.gauss(0.0, 1.0) for _ in range(b)] for _ in range(a)]
+                    for _ in range(n)
+                ]
+                for a, n, b in zip(ranks, shape, ranks[1:], strict=False)
+            ]
+        ).scaled(1e-3)
+        exact, size = train[0, 0, 0, 0], train.norm
+        whole = response_from_coefficients(train)
+        self.assertTrue(whole.converged)
+        self.assertEqual(max(whole.model.ranks), 40)
+        self.assertIn(exact, whole.mean())
+        self.assertLess(whole.mean().width, 1e-9 * size)
+        cut = response_from_coefficients(train, max_rank=5)
+        self.assertFalse(cut.converged)
+        self.assertIn(exact, cut.mean())
+        self.assertGreater(cut.mean().width, 0.1 * size)
 
     def test_a_shorter_train_is_counted(self) -> None:
         """A term that is dropped before the moments has a part in the budget.

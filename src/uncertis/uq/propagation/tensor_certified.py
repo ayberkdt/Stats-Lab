@@ -929,7 +929,7 @@ def response_from_coefficients(
     *,
     error: ErrorPart | None = None,
     mean_square_error: ErrorPart | None = None,
-    max_rank: int = 32,
+    max_rank: int | None = None,
     max_degree: int = 60,
 ) -> CertifiedResponse:
     """Return the response of a train of Legendre coefficients.
@@ -943,7 +943,10 @@ def response_from_coefficients(
             square is one.
         error: Bound of the error at every point.
         mean_square_error: Bound of the error in the mean square.
-        max_rank: Largest rank of a train.
+        max_rank: Largest rank of a train, by default 32 or the largest rank of the
+            coefficients if it is higher. A smaller limit cuts the coefficients. All
+            bounds count what was cut, and ``converged`` is false if it is more than a
+            millionth of their norm.
         max_degree: Largest degree in one variable.
 
     Returns:
@@ -964,6 +967,8 @@ def response_from_coefficients(
     laws = [
         _as_input(Uniform(-1.0, 1.0), k, 1.0) for k in range(len(coefficients.shape))
     ]
+    if max_rank is None:
+        max_rank = max(32, *coefficients.ranks, 1)
     model = train_model_from_coefficients(
         coefficients,
         [(-1.0, 1.0)] * len(coefficients.shape),
@@ -975,7 +980,7 @@ def response_from_coefficients(
     return CertifiedResponse(
         model=model,
         outside=0.0,
-        converged=True,
+        converged=model.error.total <= 1e-6 * coefficients.norm,
         known_errors=() if error is None else (error,),
         scatter=mean_square_error,
         _moments=tuple(_rows(law, 4 * max_degree + 1) for law in laws),
