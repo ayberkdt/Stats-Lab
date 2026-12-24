@@ -42,7 +42,7 @@ requirements point only backwards, and that every named laboratory exists.
    Carlo, gradient-based MCMC, probabilistic programming, generative models,
    score-based diffusion, developing and certifying a new method, engineering
    infrastructure, and mathematical infrastructure.
-7. [Applied mathematics](#track-a--applied-mathematics) (A1-A9): results with a
+7. [Applied mathematics](#track-a--applied-mathematics) (A1-A11): results with a
    proof, nonlinear dynamics, structure-preserving integration, control, global
    optimization, tensor methods, noise, differential equations, and proved bounds
    of probabilities.
@@ -1204,6 +1204,26 @@ equation and for inputs that are only known as intervals.
 - Requires: A1, U14
 - Lab: [`examples/certified_uncertainty_lab.py`](../examples/certified_uncertainty_lab.py)
 - Decision record: [ADR-0627](adr/ADR-0627-certified-propagation-of-uncertainty.md)
+
+### A10 — Computing with tensor trains
+
+[Computing with tensor trains](foundations/tensor-computing.md): equations whose unknown is
+a table with many indices, tables with wrong entries, densities, and formulas with ten
+inputs whose error is proved.
+
+- Requires: A6, A8, A9
+- Lab: [`examples/tensor_mathematics_lab.py`](../examples/tensor_mathematics_lab.py)
+- Decision records: [ADR-0629](adr/ADR-0629-tensor-operators-and-solvers-that-know-their-error.md)
+  to [ADR-0634](adr/ADR-0634-functions-of-many-variables-with-a-proved-error.md)
+
+### A11 — Tensor calculus
+
+[Tensor calculus](foundations/tensor-calculus.md): tensors with upper and lower indices,
+covariant derivatives, curvature, differential forms and geodesics in any coordinates.
+
+- Requires: A1
+- Lab: none; numbers asserted in [`tests/test_geometry_metrics.py`](../tests/test_geometry_metrics.py)
+- Decision record: [ADR-0635](adr/ADR-0635-geometric-tensors-from-power-series.md)
 
 ## Status
 

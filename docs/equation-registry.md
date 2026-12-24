@@ -46022,3 +46022,134 @@ For `f > 0` and any `g`: `|g - 1/f| <= sup |g f - 1| / min f`; with `q = sup |f 
 - Meaning: a number is called proved only if nothing else entered it.
 - Code: `uq.propagation.ErrorPart`, `uq.propagation.ErrorBudget`, `uq.propagation.CertifiedValue`.
 - Source: the triangle inequality, and a decision of ADR-0634.
+
+## Tensor calculus on manifolds
+
+Tensors as geometric objects, with derivatives from local power series (ADR-0635). Indices
+that occur twice are summed. Upper indices are written first after `^`, lower ones after `_`.
+
+### EQ-GEO-TENSOR-001 — Components in other coordinates
+
+For a change of coordinates `y(x)` with the matrix `A^a_i = d y^a / d x^i` and its inverse `B^i_a = d x^i / d y^a`: `T'^(a..)_(b..) = A^a_i ... B^j_b ... T^(i..)_(j..)`. Every upper index has a factor `A`, every lower one a factor `B`.
+
+- Domain: maps whose matrix of derivatives is regular at the point.
+- Meaning: the rule that makes a list of numbers a tensor. The value on vectors and covectors and all contractions do not depend on the coordinates.
+- Code: `numerics.geometry.Tensor.transformed`, `numerics.geometry.TensorField.transformed`, `numerics.geometry.CoordinateMap`.
+- Source: [REF-LEE-2012]. Checked exactly with rational maps.
+
+### EQ-GEO-TENSOR-002 — Algebra of tensors at a point
+
+Product `(S T)^(..)_(..) = S^(..)_(..) T^(..)_(..)`, contraction `T^k_k` of an upper and a lower index, symmetric part `1/k! sum_p T_(p(i1)..p(ik))` and antisymmetric part with the signs of the permutations, value `T(w, v) = T^i_j w_i v^j`.
+
+- Domain: tensors at the same point of the same chart.
+- Meaning: operations whose result is a tensor. Sums of different kinds, contractions of two lower indices and tensors at different points raise an error.
+- Code: `numerics.geometry.Tensor`, `numerics.geometry.TensorField`.
+- Source: [REF-LEE-2012].
+
+### EQ-GEO-FIELD-001 — Fields as local power series
+
+A field near a point `p` is `T(p + d) = sum_a c_a d^a` up to a wanted order, by evaluating its function with truncated power series. A derivative lowers the order by one, so an operation with `m` derivatives asks its arguments for the order `k + m`. A field on the target of a map `f` is inserted as `T(f(p + d))`, with `f(p + d) - f(p)` as the argument of the series. The pullback of a field with lower indices is `(f*T)_(i..) = T_(a..)(f(x)) d f^a / d x^i ...`.
+
+- Domain: functions of operators and `admath` that are smooth at the point.
+- Meaning: derivatives of any order without a difference quotient and without symbolic algebra. For rational functions and fractions there is no rounding at all.
+- Code: `numerics.geometry.TensorField`, `numerics.geometry.pullback`.
+- Source: [REF-BERZ-1999] for the arithmetic, [REF-LEE-2012] for the pullback. The series are those of EQ-DA-SERIES-001.
+
+### EQ-GEO-FIELD-002 — Lie derivative
+
+`(L_X T)^(a..)_(b..) = X^k d_k T^(a..)_(b..) - T^(k..)_(b..) d_k X^a - ... + T^(a..)_(k..) d_b X^k + ...`. For a vector field `L_X Y = [X, Y]` with `[X, Y]^a = X^k d_k Y^a - Y^k d_k X^a`.
+
+- Domain: fields on the same chart.
+- Meaning: the change of a field along the flow of `X`. No metric is needed. A metric with `L_X g = 0` does not change under the flow.
+- Code: `numerics.geometry.lie_derivative`, `numerics.geometry.lie_bracket`.
+- Source: [REF-LEE-2012]. Checked with the identities of Jacobi and Cartan in fractions.
+
+### EQ-GEO-FORM-001 — Wedge product and interior product
+
+A form of the degree `k` has the components `w_I` for increasing lists `I`. `(v ^ w)_I = sum sign(J, K) v_J w_K` over all divisions of `I` into increasing lists `J` and `K`. `(i_X w)_J = X^k w_(k J)`. A tensor with lower indices has the antisymmetric part `1/k! sum_p sign(p) T_(p(I))`.
+
+- Domain: forms on the same chart.
+- Meaning: `v ^ w = (-1)^(jk) w ^ v`, and `(a ^ b)(u, v) = a(u) b(v) - a(v) b(u)` for forms of the degree one, without a factorial.
+- Code: `numerics.geometry.DifferentialForm.wedge`, `.contracted_with`, `.from_field`, `.field`.
+- Source: [REF-LEE-2012].
+
+### EQ-GEO-FORM-002 — Exterior derivative, pullback and Stokes
+
+`(d w)_(i0..ik) = sum_j (-1)^j d_(ij) w_(i0..ik without ij)`. `(f*w)_J = sum_I w_I(f(x)) det(d f^I / d x^J)`. The integral of a form of the degree `k` over the image of a box with `k` parameters is the integral of the only component of its pullback, computed with products of Gauss rules. `integral over S of d w = integral over the boundary of S of w`.
+
+- Domain: smooth forms and maps.
+- Meaning: `d d = 0`, `d (v ^ w) = d v ^ w + (-1)^j v ^ d w`, `f* d = d f*`. In space `d` is the gradient, the curl and the divergence for the degrees zero, one and two.
+- Code: `numerics.geometry.DifferentialForm.derivative`, `.pullback`, `.integral`.
+- Source: [REF-LEE-2012]. The error of an integral is the difference of two rules, an estimate.
+
+### EQ-GEO-FORM-003 — Hodge dual and codifferential
+
+`(*w)_J = |det g|^(1/2) sign(I, J) w^I` with the increasing list `I` of the indices that are not in `J`, and `w^I = sum_K det(g^(IK)) w_K`. `delta w = sign(det g) (-1)^(n (k + 1) + 1) * d * w` for the degree `k` in `n` dimensions.
+
+- Domain: a metric on the chart; the orientation is that of the coordinates.
+- Meaning: `a ^ *b = <a, b> *1`. For the degree one `delta w` is the negative divergence of the vector field with the same components. The equations of Maxwell are `d F = 0` and `delta F = J`.
+- Code: `numerics.geometry.Metric.hodge`, `numerics.geometry.Metric.codifferential`.
+- Source: [REF-LEE-2018], [REF-WALD-1984]. Checked against the divergence.
+
+### EQ-GEO-METRIC-001 — Metric, inverse and induced metric
+
+`<u, v> = g_ij u^i v^j`, `v_i = g_ij v^j`, `v^i = g^ij v_j` with the inverse matrix `g^ij`. The square of a tensor contracts all indices with `g`. The volume of the unit cell of the coordinates is `|det g|^(1/2)`. A map `f` into a space with the metric `h` induces `g_ij = h_ab d_i f^a d_j f^b`.
+
+- Domain: symmetric matrices that are not singular at the point, with any signature.
+- Meaning: lengths and angles in any coordinates. Lengths of vectors do not depend on the chart.
+- Code: `numerics.geometry.Metric`.
+- Source: [REF-LEE-2018].
+
+### EQ-GEO-METRIC-002 — Connection of Levi-Civita and covariant derivative
+
+`G^k_ij = g^km (d_i g_jm + d_j g_im - d_m g_ij) / 2`. `(D_k T)^(a..)_(b..) = d_k T^(a..)_(b..) + G^a_km T^(m..)_(b..) + ... - G^m_kb T^(a..)_(m..) - ...`. In other coordinates `G'^c_ab = (d_k y^c G^k_ij - d_i d_j y^c) (d x^i / d y^a) (d x^j / d y^b)`.
+
+- Domain: metrics with one derivative.
+- Meaning: the derivative that is a tensor and for which `D g = 0`. The symbols themselves are not a tensor.
+- Code: `numerics.geometry.Metric.christoffel`, `numerics.geometry.Metric.covariant_derivative`, `numerics.geometry.ConnectionCoefficients`.
+- Source: [REF-LEE-2018]; derivation of the rule for the symbols in `docs/research/tensor-mathematics/derivations.md`, section 30.
+
+### EQ-GEO-METRIC-003 — Curvature
+
+`R^i_jkl = d_k G^i_lj - d_l G^i_kj + G^i_km G^m_lj - G^i_lm G^m_kj`, `R_jl = R^i_jil`, `R = g^jl R_jl`, `E_ij = R_ij - g_ij R / 2`. Sectional curvature `R(u, v, u, v) / (<u, u> <v, v> - <u, v>^2)`. With `P = (R_ij - g_ij R / (2 (n - 1))) / (n - 2)` the part without traces is `W_ijkl = R_ijkl - (g_ik P_jl + g_jl P_ik - g_il P_jk - g_jk P_il)`.
+
+- Domain: metrics with two derivatives.
+- Meaning: `D_b D_a V^c - D_a D_b V^c = R^c_dba V^d`. A space of constant curvature `K` has `R_ijkl = K (g_ik g_jl - g_il g_jk)`. `D_i E^i_j = 0`.
+- Code: `numerics.geometry.Metric.riemann`, `.ricci`, `.scalar_curvature`, `.einstein`, `.weyl`, `.sectional_curvature`.
+- Source: [REF-LEE-2018], [REF-WALD-1984]. Checked exactly with the metrics of Schwarzschild and Kerr, whose square of the curvature is given in [REF-HENRY-2000], and with random rational metrics.
+
+### EQ-GEO-METRIC-004 — Gradient, divergence and Laplacian
+
+`(grad f)^i = g^ij d_j f`, `div X = D_i X^i = |det g|^(-1/2) d_i (|det g|^(1/2) X^i)`, `div T = D_i T^(i..)`, `Laplacian f = div grad f`.
+
+- Domain: any coordinates and dimension.
+- Meaning: the operators of vector analysis. Components in curvilinear coordinates are not the physical ones.
+- Code: `numerics.geometry.Metric.gradient`, `.divergence`, `.laplacian`.
+- Source: [REF-LEE-2018]. Checked with harmonic functions and in two charts.
+
+### EQ-GEO-GEODESIC-001 — Geodesics
+
+`x''^k + G^k_ij(x) x'^i x'^j = 0`. `<x', x'>` is constant, and the length is its root times the interval of the parameter. The metric and its first derivatives are recorded once; the linear system for `x''` is part of the recorded program, by elimination for definite metrics and by the rule of Cramer for others. The integration is EQ-ODE-TAYLOR-001.
+
+- Domain: metrics that are given by functions of `admath` without branches.
+- Meaning: straightest curves, free motion on a surface, and the paths of masses and light in general relativity. The change of `<x', x'>` is not used in the integration and shows its error.
+- Code: `numerics.geometry.GeodesicFlow.geodesic`, `numerics.geometry.Geodesic`.
+- Source: [REF-LEE-2018]. Checked with great circles, straight lines in spherical coordinates, circular orbits and the deflection of light.
+
+### EQ-GEO-GEODESIC-002 — Exponential map and logarithm
+
+`exp_p(v) = x(1)` for the geodesic with `x(0) = p` and `x'(0) = v`. `log_p(q) = v` with `exp_p(v) = q` by Newton's method with the derivative `d x(1) / d v` from the variational equation. Steps are halved if the distance to `q` does not fall; if this fails, `q` is moved from `p` to its place in several steps.
+
+- Domain: points that a geodesic within the chart connects.
+- Meaning: `|v|` is the length of the geodesic that was found. It is the distance if no shorter one exists; behind a conjugate point this is not so.
+- Code: `numerics.geometry.GeodesicFlow.exponential`, `.logarithm`, `.distance`, `numerics.geometry.GeodesicSegment`.
+- Source: [REF-LEE-2018]. Checked with the hyperbolic plane, positive matrices and distances on the ellipsoid of the earth from GeographicLib 2.1.
+
+### EQ-GEO-GEODESIC-003 — Parallel transport
+
+`w'^k = -G^k_ij(x) x'^i w^j` along a curve `x(t)`. The equation is linear, so its solutions are `w(t) = Q(t) w(0)`; upper indices of a tensor are multiplied by `Q` and lower ones by the inverse of its transpose.
+
+- Domain: geodesics and curves that are given by functions of `admath`.
+- Meaning: all scalar products are kept. Around a closed curve the vector comes back turned; on the unit sphere by the area that is enclosed.
+- Code: `numerics.geometry.GeodesicFlow.transport`, `.transport_along`.
+- Source: [REF-LEE-2018]. Checked with circles of latitude.

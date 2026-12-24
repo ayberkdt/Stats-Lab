@@ -9,7 +9,7 @@ stability label in `core.stability.PACKAGE_STABILITY`:
 | Domain | Areas |
 |---|---|
 | `core` | validation, protocols, random streams, records, stability labels |
-| `numerics` | special functions and quadrature (root); `numerics.linalg`, `numerics.optimize` with `numerics.optimize.polynomial`, `numerics.transforms`, `numerics.verified`, `numerics.tensor`, `numerics.approximation`, `numerics.pde` |
+| `numerics` | special functions and quadrature (root); `numerics.linalg`, `numerics.optimize` with `numerics.optimize.polynomial`, `numerics.transforms`, `numerics.verified`, `numerics.tensor`, `numerics.approximation`, `numerics.pde`, `numerics.geometry` |
 | `dynamics` | long-time behaviour, orbits, bifurcations, manifolds, stability proofs (root); `dynamics.geometric`, `dynamics.control`, `dynamics.stochastic` |
 | `stats` | `probability`, `distributions`, `descriptive`, `multivariate`, `processes`, `information`, `inference`, `timeseries`, `causal`, `conformal`, `generative` |
 | `uq` | vocabulary, budgets and verification (root); `modeling`, `sampling`, `monte_carlo`, `propagation`, `sensitivity`, `surrogates`, `validation` |
@@ -36,7 +36,7 @@ cycles.
 
 | Layer | Packages | Role |
 |---|---|---|
-| 0 | `core`, `numerics`, `numerics.linalg`, `numerics.transforms`, `numerics.verified`, `numerics.tensor`, `numerics.approximation`, `numerics.pde` | validation, protocols, random streams, quadrature, dense linear algebra, discrete Fourier transforms, results with proved error bounds, tensor trains, functions as series and boundary value problems, goal-oriented finite elements |
+| 0 | `core`, `numerics`, `numerics.linalg`, `numerics.transforms`, `numerics.verified`, `numerics.tensor`, `numerics.approximation`, `numerics.pde`, `numerics.geometry` | validation, protocols, random streams, quadrature, dense linear algebra, discrete Fourier transforms, results with proved error bounds, tensor trains, functions as series and boundary value problems, goal-oriented finite elements, tensor calculus on manifolds |
 | 1 | `stats.probability`, `stats.descriptive`, `stats.distributions`, `numerics.optimize`, `numerics.optimize.polynomial`, `dynamics`, `dynamics.geometric`, `uq.sampling` | probability rules, descriptive and order statistics, distribution families, solvers, polynomial programs with certificates, nonlinear dynamics, structure-preserving integration, space-filling designs |
 | 2 | `stats.inference`, `stats.multivariate`, `uq`, `stats.processes`, `stats.information`, `dynamics.control`, `dynamics.stochastic` | optimal control; systems driven by noise; estimation, regression, survival, Bayesian computation, multivariate laws, stochastic processes, information measures, UQ vocabulary and verification |
 | 3 | `uq.monte_carlo`, `uq.modeling`, `stats.causal`, `stats.generative` | estimators and work accounting; **the central `ProbabilisticModel`**; causal graphs and effect estimation; normalizing flows and energy-based models |
@@ -71,7 +71,7 @@ cycles.
          |
    (0)  core · numerics · numerics.linalg · numerics.transforms
         numerics.verified · numerics.tensor · numerics.approximation
-        numerics.pde
+        numerics.pde · numerics.geometry
 ```
 
 The diagram lists every package once, on its layer; the arrows mean "may
@@ -126,9 +126,10 @@ Carlo, LHS, Halton, Sobol). See ADR-0014 and
 | `uq.modeling` | Joint input laws, Nataf, `ProbabilisticModel`, evaluation counting | Analysis methods |
 | `stats.causal` | Causal graphs, identification, discrete interventions, IPW/AIPW, E-values | Simulator-based analyses |
 | `numerics.verified` | Outward rounded intervals with proved elementary functions, affine forms, zonotopes and Taylor models; linear systems, zeros, minima, integrals, flows and Poincare maps with proved bounds; existence proofs | Estimated errors, probability |
-| `numerics.tensor` | Tensor trains, interpolation of tables and functions from few entries, Tucker and canonical forms | Probability models (`uq.surrogates` holds the adapter) |
+| `numerics.tensor` | Tensor trains, interpolation of tables and functions from few entries, other decompositions, linear systems and differential equations with solutions in train form, densities, models of functions with a proved error | Probability models (`uq.surrogates` and `uq.modeling` hold the adapters), geometric tensors (`numerics.geometry`) |
 | `numerics.approximation` | Chebyshev series of functions of one variable, all roots and extrema, boundary value problems | Fits to noisy data (`stats.inference`) |
-| `numerics.pde` | Meshes with bisection, weak forms, goals with error estimates and adjoint gradients | Flow simulation, time stepping, priors for unknown fields (`inverse`) |
+| `numerics.geometry` | Charts, tensors with upper and lower indices, forms, metrics, connections, curvature, geodesics and transport | Tables with small ranks (`numerics.tensor`), optimization on manifolds (`numerics.optimize`), the geometry of statistical models (`stats.information`) |
+| `numerics.pde` | Meshes with bisection, weak forms, goals with error estimates and adjoint gradients, elliptic equations on boxes with many variables | Flow simulation, time stepping, priors for unknown fields (`inverse`) |
 | `numerics.optimize.polynomial` | Sums of squares, moment relaxations, certificates in rational arithmetic, bounds of probabilities from moments | Numerical local optimization |
 | `dynamics` | Lyapunov exponents, equilibria, periodic orbits, bifurcations, manifolds, transport, Lyapunov functions | Particular physical systems (`engineering`), filters (`inverse`) |
 | `dynamics.geometric` | Symplectic, variational and Lie group integrators, backward error analysis, normal forms | General integrators (`numerics`) |
@@ -174,8 +175,11 @@ packages (importer to imported):
   validation helpers of `core`; `numerics.transforms` imports the operator and
   covariance-factor base classes of `numerics.linalg`, and nothing of
   `numerics.linalg` imports `numerics.transforms`;
-- layer 0: `numerics.tensor`, `numerics.approximation` and `numerics.pde` import
-  `core`, `numerics` (recorded programs) and `numerics.linalg`, and not each other;
+- layer 0: `numerics.tensor`, `numerics.approximation`, `numerics.pde` and
+  `numerics.geometry` import `core`, `numerics` (recorded programs, power series) and
+  `numerics.linalg`. `numerics.tensor` also imports `numerics.verified` (intervals for
+  proved errors), and `numerics.pde` imports `numerics.tensor` (equations with many
+  variables);
 - layer 1: `dynamics` to `numerics.optimize` and `numerics.optimize.polynomial` (Lyapunov
   functions), `dynamics.geometric` to `dynamics`, `numerics.optimize.polynomial` to
   `numerics.optimize` (conic programs);

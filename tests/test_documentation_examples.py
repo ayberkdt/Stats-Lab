@@ -78,6 +78,7 @@ PACKAGE_GUIDES: dict[str, str] = {
     "measurement.design": "foundations/experimental-design.md",
     "methodlab": "foundations/method-development.md",
     "numerics": "prerequisites/numerical-integration.md",
+    "numerics.geometry": "foundations/tensor-calculus.md",
     "numerics.linalg": "prerequisites/linear-algebra.md",
     "numerics.optimize": "prerequisites/optimization.md",
     "numerics.optimize.polynomial": "foundations/certified-optimization.md",

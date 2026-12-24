@@ -10984,3 +10984,26 @@ arithmetic for factorable functions." *Journal of Global Optimization* 68(2), 41
 Zlatko Drmač and Krešimir Veselić. "New Fast and Accurate Jacobi SVD Algorithm. I."
 *SIAM Journal on Matrix Analysis and Applications* 29(4), 1322-1342, 2008. DOI:
 [10.1137/050639193](https://doi.org/10.1137/050639193).
+
+## REF-HENRY-2000
+
+Richard Conn Henry. "Kretschmann Scalar for a Kerr-Newman Black Hole." *The
+Astrophysical Journal* 535(1), 350-353, 2000. DOI:
+[10.1086/308819](https://doi.org/10.1086/308819).
+
+## REF-LEE-2012
+
+John M. Lee. *Introduction to Smooth Manifolds*. Graduate Texts in Mathematics.
+Springer, 2012. DOI:
+[10.1007/978-1-4419-9982-5](https://doi.org/10.1007/978-1-4419-9982-5).
+
+## REF-LEE-2018
+
+John M. Lee. *Introduction to Riemannian Manifolds*. Graduate Texts in Mathematics.
+Springer, 2018. DOI:
+[10.1007/978-3-319-91755-9](https://doi.org/10.1007/978-3-319-91755-9).
+
+## REF-WALD-1984
+
+Robert M. Wald. *General Relativity*. University of Chicago Press, 1984. DOI:
+[10.7208/chicago/9780226870373.001.0001](https://doi.org/10.7208/chicago/9780226870373.001.0001).

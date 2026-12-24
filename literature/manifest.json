@@ -10354,6 +10354,21 @@
       "title": "Detecting Global Optimality and Extracting Solutions in GloptiPoly",
       "year": 2005
     },
+    "REF-HENRY-2000": {
+      "authors": "Richard Conn Henry",
+      "bibliographic_check": {
+        "checked_at": "2026-12-23",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 10988,
+      "identifiers": {
+        "doi": "10.1086/308819"
+      },
+      "kind": "article",
+      "title": "Kretschmann Scalar for a Kerr-Newman Black Hole",
+      "year": 2000
+    },
     "REF-HERMANS-BEGY-LOUPPE-2020": {
       "authors": "Joeri Hermans, Volodimir Begy, and Gilles Louppe",
       "bibliographic_check": {
@@ -14796,6 +14811,36 @@
       "open_access": "bronze",
       "title": "A Well-Conditioned Estimator for Large-Dimensional Covariance Matrices",
       "year": 2004
+    },
+    "REF-LEE-2012": {
+      "authors": "John M. Lee",
+      "bibliographic_check": {
+        "checked_at": "2026-12-23",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 10994,
+      "identifiers": {
+        "doi": "10.1007/978-1-4419-9982-5"
+      },
+      "kind": "book",
+      "title": "Introduction to Smooth Manifolds",
+      "year": 2012
+    },
+    "REF-LEE-2018": {
+      "authors": "John M. Lee",
+      "bibliographic_check": {
+        "checked_at": "2026-12-23",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 11000,
+      "identifiers": {
+        "doi": "10.1007/978-3-319-91755-9"
+      },
+      "kind": "book",
+      "title": "Introduction to Riemannian Manifolds",
+      "year": 2018
     },
     "REF-LEE-WHITELEY-2018": {
       "authors": "Anthony Lee and Nick Whiteley",
@@ -25519,6 +25564,21 @@
       "open_access": "closed",
       "title": "Bayesian 'Confidence Intervals' for the Cross-Validated Smoothing Spline",
       "year": 1983
+    },
+    "REF-WALD-1984": {
+      "authors": "Robert M. Wald",
+      "bibliographic_check": {
+        "checked_at": "2026-12-23",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 11006,
+      "identifiers": {
+        "doi": "10.7208/chicago/9780226870373.001.0001"
+      },
+      "kind": "book",
+      "title": "General Relativity",
+      "year": 1984
     },
     "REF-WALTER-2015": {
       "authors": "Clément Walter",

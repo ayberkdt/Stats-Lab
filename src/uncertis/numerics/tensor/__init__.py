@@ -36,7 +36,7 @@ Common pitfalls:
     - A limit for the ranks can break a tolerance. ``Truncation.met`` and
       ``TensorSolution.converged`` say whether it did.
 
-Guide: docs/foundations/tensor-trains.md
+Guide: docs/foundations/tensor-trains.md and docs/foundations/tensor-computing.md
 
 References:
     [EQ-TEN-TT-001], [EQ-TEN-CROSS-001], [EQ-TEN-FUN-001], [REF-OSELEDETS-2011],

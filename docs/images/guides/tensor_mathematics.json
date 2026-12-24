@@ -1,0 +1,19 @@
+{
+  "geodesics-on-a-torus": {
+    "guide": "tensor-calculus",
+    "alt": "Geodesics that leave one point of the outer equator of a torus in seventeen directions, in the angle around the tube against the way along the equator",
+    "facts": {
+      "first": "5.44"
+    },
+    "audit": "skipped"
+  },
+  "train-model-errors": {
+    "guide": "tensor-computing",
+    "alt": "Proved bound of the error of a function train and the largest error at a thousand points against the tolerance, on logarithmic axes",
+    "facts": {
+      "least": "3.4",
+      "most": "5.2"
+    },
+    "audit": "skipped"
+  }
+}

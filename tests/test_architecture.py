@@ -17,6 +17,7 @@ LAYER = {
     "uncertis.numerics.tensor": 0,
     "uncertis.numerics.approximation": 0,
     "uncertis.numerics.pde": 0,
+    "uncertis.numerics.geometry": 0,
     "uncertis.numerics.optimize": 1,
     "uncertis.numerics.optimize.polynomial": 1,
     "uncertis.uq.sampling": 1,

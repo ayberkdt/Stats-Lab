@@ -199,7 +199,8 @@ ten times as many with three, and thirty times as many with four.
 - **Independent inputs.** Dependence is written into the model:
   `x2 = 0.6 * z1 + 0.8 * z2`.
 - **Few inputs.** Use a sensitivity analysis first and keep the two to four inputs that
-  matter; put the others into intervals.
+  matter; put the others into intervals. For a smooth formula with more inputs use
+  `certify_response`; see [Computing with tensor trains](tensor-computing.md).
 - **Functions of `math`** do not know Taylor models. Use `uncertis.numerics.admath`.
 - **Branches** such as `if x > 0` cannot be decided for a whole box. The boxes at the
   branch stay undecided and make the result wide, but not wrong.

@@ -498,3 +498,44 @@ For an event: if `Q > t` then `H > t - e`. The indicator of an event is not a co
 function of `Q`; a bound of `|Q - H|` in the mean square alone gives nothing for the
 probability without either an assumption about the density near `t` or a second term:
 `P(Q > t) <= P(H > t - s) + P(|Q - H| >= s) <= P(H > t - s) + d^2 / s^2`.
+
+## 29. How many orders a derivative costs
+
+Let `f` be known near a point as a polynomial of the degree `k` in the displacement, with
+the error `O(|d|^(k+1))`. Its derivative is known up to the degree `k - 1`. So the metric up
+to the order `k + 1` gives the Christoffel symbols up to `k`, these give the curvature up to
+`k - 1`, and its covariant derivative needs one more. Sums and products of polynomials that
+are known to different orders are known to the smaller one. Every field asks its arguments
+for the order that it needs; the value at the point itself needs the order zero. For the
+derivative of the curvature the metric is expanded to the third order.
+
+The chain rule for a map `f` with `f(p) = q`: if `T` is known near `q` up to the order `k`,
+then `T(f(p + d))` is known up to `k`, because `f(p + d) - q` has no term of the order zero.
+The derivatives of `f` that a pullback multiplies need `f` to the order `k + 1`.
+
+## 30. The rule for Christoffel symbols
+
+Let a curve `x(t)` be a geodesic. In other coordinates `y^c(x)`:
+`y'^c = d_k y^c x'^k` and `y''^c = d_k y^c x''^k + d_i d_j y^c x'^i x'^j`. With
+`x''^k = -G^k_ij x'^i x'^j` this is `-(d_k y^c G^k_ij - d_i d_j y^c) x'^i x'^j`, and with
+`x'^i = (d x^i / d y^a) y'^a` it has the form `-G'^c_ab y'^a y'^b` with the symbols of
+EQ-GEO-METRIC-002. As this holds for all directions and the symbols are symmetric, the rule
+follows. The second derivatives of the map do not depend on `G`: from symbols that are zero
+come others that are not.
+
+## 31. The sign of the codifferential
+
+For forms with compact support and `<a, b> *1 = a ^ *b`:
+`integral d a ^ *b = (-1)^k integral a ^ d *b` for the degree `k - 1` of `a`, by the theorem
+of Stokes. With `** = (-1)^(j (n - j)) sign(det g)` on forms of the degree `j = n - k + 1`,
+`d * b = (-1)^((k - 1)(n - k + 1)) sign(det g) * (* d * b)`. The sum of the exponents
+`k + (k - 1)(n - k + 1)` is even or odd together with `n (k + 1) + 1`, because
+`(k - 1)(1 - k) + k` is even or odd together with `1`. This gives EQ-GEO-FORM-003.
+
+## 32. The length of a geodesic and the error of the end
+
+`logarithm` stops when the end `x(1)` is within `r` of `q` relative to the size of the step.
+The derivative of the length of a geodesic with respect to its end is the unit vector of its
+direction there. So the length has an error of about the component of the gap in this
+direction, at most `r |v|`. It is not squared, as it is for the value of a function near a
+minimum: the ends differ.

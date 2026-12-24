@@ -14826,6 +14826,120 @@ DEFAULT_MUTANTS: tuple[Mutant, ...] = (
         meaning="the factorization before the Jacobi method stops too early",
     ),
     Mutant(
+        name="geometry_lower_index_changes_like_an_upper_one",
+        path="uncertis/numerics/geometry/tensors.py",
+        old=(
+            "            [forward if kind == UP else lower for kind in self.indices],\n"
+        ),
+        new="            [forward for kind in self.indices],\n",
+        tests=("test_geometry_fields.TensorTests",),
+        origin="negative control of ADR-0635",
+        meaning="covectors are transformed like vectors",
+    ),
+    Mutant(
+        name="geometry_contraction_of_equal_kinds",
+        path="uncertis/numerics/geometry/tensors.py",
+        old="    if indices[first] == indices[second]:\n",
+        new="    if indices[first] == indices[second] == \"never\":\n",
+        tests=("test_geometry_fields.TensorTests",),
+        origin="negative control of ADR-0635",
+        meaning="two lower indices are contracted without a metric",
+    ),
+    Mutant(
+        name="geometry_lie_derivative_without_index_terms",
+        path="uncertis/numerics/geometry/fields.py",
+        old="                        terms.append(times(other, slopes[k][i]))\n",
+        new="                        terms.append(times(0, slopes[k][i]))\n",
+        tests=(
+            "test_geometry_fields.FormTests",
+            "test_geometry_metrics.CurvatureTests",
+        ),
+        origin="negative control of ADR-0635",
+        meaning=(
+            "the terms of the lower indices are missing in the Lie derivative"
+        ),
+    ),
+    Mutant(
+        name="geometry_exterior_derivative_without_signs",
+        path="uncertis/numerics/geometry/forms.py",
+        old="                        -1 if j % 2 else 1,\n",
+        new="                        1,\n",
+        tests=("test_geometry_fields.FormTests",),
+        origin="negative control of ADR-0635",
+        meaning="the derivative of a form is not alternating",
+    ),
+    Mutant(
+        name="geometry_christoffel_without_one_term",
+        path="uncertis/numerics/geometry/metrics.py",
+        old="                                times(-1, slopes[i][j][m]),\n",
+        new="                                times(0, slopes[i][j][m]),\n",
+        tests=("test_geometry_metrics.ConnectionTests",),
+        origin="negative control of ADR-0635",
+        meaning="a term of the connection is missing",
+    ),
+    Mutant(
+        name="geometry_curvature_without_products",
+        path="uncertis/numerics/geometry/metrics.py",
+        old=(
+            "                        *(times(symbol(i, k, p), symbol(p, m, j)) for p "
+            "in range(n)),\n"
+        ),
+        new="                        *(times(0, symbol(p, m, j)) for p in range(n)),\n",
+        tests=("test_geometry_metrics.CurvatureTests",),
+        origin="negative control of ADR-0635",
+        meaning="the products of the connection are missing in the curvature",
+    ),
+    Mutant(
+        name="geometry_symbols_change_like_a_tensor",
+        path="uncertis/numerics/geometry/metrics.py",
+        old="                            -entries.number(slope(first[c][i], j)),\n",
+        new="                            0 * entries.number(slope(first[c][i], j)),\n",
+        tests=("test_geometry_metrics.ConnectionTests",),
+        origin="negative control of ADR-0635",
+        meaning=(
+            "the second derivatives are missing in the rule for Christoffel symbols"
+        ),
+    ),
+    Mutant(
+        name="geometry_codifferential_with_a_wrong_sign",
+        path="uncertis/numerics/geometry/metrics.py",
+        old="        plain = -1 if (n * (k + 1) + 1) % 2 else 1\n",
+        new="        plain = 1 if (n * (k + 1) + 1) % 2 else -1\n",
+        tests=("test_geometry_metrics.ConnectionTests",),
+        origin="negative control of ADR-0635",
+        meaning="the codifferential is the divergence, not its negative",
+    ),
+    Mutant(
+        name="geodesic_with_a_wrong_factor",
+        path="uncertis/numerics/geometry/geodesics.py",
+        old="            right.append(-0.5 * admath.fsum(terms))\n",
+        new="            right.append(-0.45 * admath.fsum(terms))\n",
+        tests=("test_geometry_geodesics.CurveTests",),
+        origin="negative control of ADR-0635",
+        meaning="geodesics are bent too little",
+    ),
+    Mutant(
+        name="geodesic_success_without_a_look_at_the_end",
+        path="uncertis/numerics/geometry/geodesics.py",
+        old=(
+            "        return GeodesicSegment(curve.start, curve, best[0], best[0] <= "
+            "tolerance, used)\n"
+        ),
+        new="        return GeodesicSegment(curve.start, curve, best[0], True, used)\n",
+        tests=("test_geometry_geodesics.DistanceTests",),
+        origin="negative control of ADR-0635",
+        meaning="success is reported whatever the residual is",
+    ),
+    Mutant(
+        name="transport_of_covectors_like_vectors",
+        path="uncertis/numerics/geometry/geodesics.py",
+        old="            [rows if kind == UP else lower for kind in value.indices],\n",
+        new="            [rows for kind in value.indices],\n",
+        tests=("test_geometry_geodesics.TransportTests",),
+        origin="negative control of ADR-0635",
+        meaning="lower indices are carried along with the wrong matrix",
+    ),
+    Mutant(
         name="tensor_total_index_is_closed",
         path="uncertis/numerics/tensor/functions.py",
         old="        return 1.0 - (self.closed_index(others) if others else 0.0)\n",

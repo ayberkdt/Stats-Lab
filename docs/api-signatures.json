@@ -4836,6 +4836,29 @@
    "series_variables": {"kind": "function", "signature": "(center, order, *, max_degrees=None, exact=False, max_coefficients=50000)", "stability": "experimental"},
    "taylor_expand": {"kind": "function", "signature": "(function, center, order, *, max_degrees=None, exact=False, max_coefficients=50000)", "stability": "experimental"}
   },
+  "uncertis.numerics.geometry": {
+   "Chart": {"kind": "class", "signature": "(name, coordinates, valid=None)", "stability": "experimental"},
+   "ConnectionCoefficients": {"kind": "class", "signature": "(chart, point, symbols)", "stability": "experimental"},
+   "CoordinateMap": {"kind": "class", "signature": "(source, target, function, inverse=None)", "stability": "experimental"},
+   "DifferentialForm": {"kind": "class", "signature": "(chart, degree, function)", "stability": "experimental"},
+   "FormIntegral": {"kind": "class", "signature": "(value, error, evaluations)", "stability": "experimental"},
+   "Geodesic": {"kind": "class", "signature": "(start, end, duration, square, drift, _solution)", "stability": "experimental"},
+   "GeodesicFlow": {"kind": "class", "signature": "(metric, *, tolerance=1e-16)", "stability": "experimental"},
+   "GeodesicSegment": {"kind": "class", "signature": "(velocity, geodesic, residual, converged, iterations)", "stability": "experimental"},
+   "Metric": {"kind": "class", "signature": "(chart, function)", "stability": "experimental"},
+   "Tensor": {"kind": "class", "signature": "(chart, point, indices, components)", "stability": "experimental"},
+   "TensorField": {"kind": "class", "signature": "(chart, indices, function)", "stability": "experimental"},
+   "cartesian": {"kind": "function", "signature": "(dimension, names=None)", "stability": "experimental"},
+   "cylindrical_map": {"kind": "function", "signature": "()", "stability": "experimental"},
+   "lie_bracket": {"kind": "function", "signature": "(first, second)", "stability": "experimental"},
+   "lie_derivative": {"kind": "function", "signature": "(vector, field)", "stability": "experimental"},
+   "polar_map": {"kind": "function", "signature": "()", "stability": "experimental"},
+   "pullback": {"kind": "function", "signature": "(change, field)", "stability": "experimental"},
+   "scalar_field": {"kind": "function", "signature": "(chart, function)", "stability": "experimental"},
+   "spherical_map": {"kind": "function", "signature": "()", "stability": "experimental"},
+   "tensor": {"kind": "function", "signature": "(chart, point, indices, components)", "stability": "experimental"},
+   "vector_field": {"kind": "function", "signature": "(chart, function)", "stability": "experimental"}
+  },
   "uncertis.numerics.linalg": {
    "AMGLevel": {"kind": "class", "signature": "(level, size, nnz, strong_entries, coarse_size, prolongator_nnz, omega, spectral_bound, unsmoothed_rows, galerkin_multiply_adds, fallback_rows=0)", "stability": "experimental"},
    "AMGPreconditioner": {"kind": "class", "signature": "(data, matrices, prolongators, levels, cost, coarse_lower, sweeps, theta, smoothed, symmetrized, stalled)", "stability": "experimental"},
@@ -6937,7 +6960,7 @@
   },
   "uncertis.uq.propagation": {
    "CertifiedBounds": {"kind": "class", "signature": "(lower, upper, outside, open, boxes, models, converged)", "stability": "provisional"},
-   "CertifiedResponse": {"kind": "class", "signature": "(model, outside, converged, known_errors, scatter, _moments, _draws)", "stability": "provisional"},
+   "CertifiedResponse": {"kind": "class", "signature": "(model, outside, converged, known_errors, scatter, _moments, _draws, _laws=<_HAS_DEFAULT_FACTORY_CLASS>)", "stability": "provisional"},
    "CertifiedValue": {"kind": "class", "signature": "(lower, upper, kind, budget, confidence=1.0)", "stability": "provisional"},
    "ComplianceProbability": {"kind": "class", "signature": "(successes, trials, probability, interval, lower_bound, confidence, requirement)", "stability": "provisional"},
    "ContingencyBudget": {"kind": "class", "signature": "(basic_estimate, growth_fraction, growth_allowance, predicted, margin_fraction, margin_basis, system_margin, allocation)", "stability": "provisional"},
@@ -7538,6 +7561,6 @@
    "source_inverse_problem": {"kind": "function", "signature": "(likelihood, graph, data, *, prior_mean, prior_sd, mean_model_id=None, data_transformation_id=None)", "stability": "provisional"}
   }
  },
- "public_names": 7437,
+ "public_names": 7458,
  "schema": 1
 }
