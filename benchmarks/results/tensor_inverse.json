@@ -1,0 +1,104 @@
+{
+ "schema": "uncertis-tensor-inverse/1",
+ "environment": {
+  "python": "3.13.18",
+  "numpy": "2.5.5",
+  "machine": "x86_64",
+  "cores": 2,
+  "threads": "1"
+ },
+ "methods": {
+  "laplace": "Normal approximation",
+  "chains": "Adaptive Metropolis",
+  "particles": "Tempered sequential Monte Carlo",
+  "train": "Tensor train with weights"
+ },
+ "cases": 20,
+ "repeats": 100,
+ "accuracy": {
+  "laplace": {
+   "mean": 0.12467,
+   "largest_mean": 0.17823,
+   "covariance": 0.04414,
+   "largest_covariance": 0.10731,
+   "quantiles": 0.2005,
+   "largest_quantiles": 0.2824,
+   "evidence": 0.024904,
+   "largest_evidence": 0.07996,
+   "runs": 8.6,
+   "seconds": 0.0068551
+  },
+  "chains": {
+   "mean": 0.05428,
+   "largest_mean": 0.11505,
+   "covariance": 0.073355,
+   "largest_covariance": 0.1218,
+   "quantiles": 0.12177,
+   "largest_quantiles": 0.18087,
+   "runs": 20004.0,
+   "seconds": 0.16427
+  },
+  "particles": {
+   "mean": 0.18918,
+   "largest_mean": 0.44171,
+   "covariance": 0.2284,
+   "largest_covariance": 0.36506,
+   "quantiles": 0.34763,
+   "largest_quantiles": 0.50929,
+   "evidence": 0.31974,
+   "largest_evidence": 0.89696,
+   "runs": 29750.0,
+   "seconds": 0.48643
+  },
+  "train": {
+   "mean": 0.033209,
+   "largest_mean": 0.060347,
+   "covariance": 0.058749,
+   "largest_covariance": 0.095303,
+   "quantiles": 0.093334,
+   "largest_quantiles": 0.13162,
+   "evidence": 0.00036463,
+   "largest_evidence": 0.0010822,
+   "runs": 86270.0,
+   "seconds": 5.9357,
+   "effective_size": 1998.9,
+   "not_converged": 0
+  }
+ },
+ "calibration": {
+  "laplace": {
+   "coverage": 0.8775,
+   "failed": 0
+  },
+  "chains": {
+   "coverage": 0.89,
+   "failed": 0
+  },
+  "particles": {
+   "coverage": 0.8875,
+   "failed": 0
+  },
+  "train": {
+   "coverage": 0.8875,
+   "failed": 0
+  }
+ },
+ "wrong_model": {
+  "laplace": {
+   "coverage": 0.725,
+   "failed": 0
+  },
+  "chains": {
+   "coverage": 0.725,
+   "failed": 0
+  },
+  "particles": {
+   "coverage": 0.7175,
+   "failed": 0
+  },
+  "train": {
+   "coverage": 0.7275,
+   "failed": 0
+  }
+ }
+}

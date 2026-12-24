@@ -33,9 +33,12 @@ one needs an answer to the question whether it has succeeded.
 
 ## Measurements
 
-- 60 random tables with three to five indices, ranks one to three and five times as many
-  random entries as unknowns: 55 were found, 5 were reported as not found. Two hundred
-  tables with too few entries: no success was claimed.
+- 100 random tables with three to five indices, ranks one to three and five times as many
+  random entries as unknowns: all were found, and no claim was false. Two hundred tables
+  with too few entries: no success was claimed (`benchmarks/tensor_targets.py`).
+- The first version found 89 of them, and one of its claims was false: a part of the train
+  vanished at all known entries, and 3 % of the other ones were wrong. This is the reason
+  for the second fit in point 6.
 - One table had an error of `1e-7` at the entries that were kept back and of 5 % over
   all. The train had too many unknowns for the number of entries. This is the reason for
   the second condition in point 6.

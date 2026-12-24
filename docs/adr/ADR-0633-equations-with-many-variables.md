@@ -43,9 +43,9 @@ solution, but its error has to be known without a finer grid to compare with.
   `4e-9`, exit times and committors within `1e-13`.
 - Linear systems with quadratic cost and up to six states: values within `2.9e-11` of the
   Riccati solution.
-- Two masses in double wells, coupled by a spring (four states): 2.5 s for the degree four,
-  16 s for the degree six. The ranks are 25 and 47, where such tables can have 25 and 49 at
-  most. Three masses (six states) with the degree three: 95 s and the rank 63 of 64.
+- Two masses in double wells, coupled by a spring (four states): 1.4 s for the degree four,
+  18 s for the degree six. The ranks are 25 and 47, where such tables can have 25 and 49 at
+  most. Three masses (six states) with the degree three: 46 s and the rank 63 of 64.
 
 ## Consequences
 

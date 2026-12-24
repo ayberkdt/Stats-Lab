@@ -1,0 +1,70 @@
+{
+ "schema": "uncertis-tensor-evidence/1",
+ "environment": {
+  "python": "3.13.18",
+  "numpy": "2.5.5",
+  "machine": "x86_64",
+  "cores": 2,
+  "threads": "1"
+ },
+ "cases": [
+  {
+   "noise": 0.4,
+   "tolerance": 1e-06,
+   "evidence": 0.009798301632791228,
+   "posterior_mean": 0.8259059984036762,
+   "evidence_bounds": [
+    0.009798290069628911,
+    0.009798313196012334
+   ],
+   "seconds": 20.339455984001688,
+   "largest_rank": 26,
+   "converged": true,
+   "posterior_mean_bounds": [
+    0.8259043335415844,
+    0.8259076632599348
+   ],
+   "reference_inside": true
+  },
+  {
+   "noise": 0.2,
+   "tolerance": 1e-06,
+   "evidence": 0.00469686647585432,
+   "posterior_mean": 0.9085247170195628,
+   "evidence_bounds": [
+    0.004695123809191566,
+    0.004698609142334436
+   ],
+   "seconds": 156.6635819689982,
+   "largest_rank": 37,
+   "converged": false,
+   "posterior_mean_bounds": [
+    0.9076308420218996,
+    0.9094192558715267
+   ],
+   "reference_inside": true
+  },
+  {
+   "noise": 0.1,
+   "tolerance": 1e-06,
+   "evidence": 0.0012506960149540921,
+   "posterior_mean": 0.9639434908299828,
+   "evidence_bounds": [
+    -0.09900469341740158,
+    0.10150610735882876
+   ],
+   "seconds": 160.605807027001,
+   "largest_rank": 34,
+   "converged": false,
+   "reference_inside": true
+  },
+  {
+   "noise": 0.05,
+   "tolerance": 1e-06,
+   "evidence": 0.00019267486255009753,
+   "posterior_mean": 0.9111281898656733,
+   "reason": "the model has no train with a bound: the ranks of a model have become too large",
+   "seconds": 165.36199358599697
+  }
+ ]
+}
