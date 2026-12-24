@@ -32,24 +32,24 @@ matrix stale until it is regenerated.
 
 ## Summary
 
-132 rows over 47 Lean files. 37 rows list no independent test (9 of them have a consumer).
+139 rows over 48 Lean files. 37 rows list no independent test (9 of them have a consumer).
 
 | Relation | Rows |
 |---|---|
-| same formula evaluated in floating point | 31 |
-| algebraic identity behind the implementation | 62 |
+| same formula evaluated in floating point | 33 |
+| algebraic identity behind the implementation | 67 |
 | property of the stored constants | 4 |
 | bound used in documentation only | 7 |
 | no consumer | 28 |
 
 | Gap | Rows |
 |---|---|
-| real arithmetic, not floating point | 129 |
+| real arithmetic, not floating point | 136 |
 | approximation or truncation not covered | 16 |
 | algorithm convergence not covered | 3 |
 | model validity not covered | 27 |
-| hypothesis not checked at run time | 8 |
-| statement narrower than the documented claim | 33 |
+| hypothesis not checked at run time | 9 |
+| statement narrower than the documented claim | 35 |
 | none identified | 2 |
 
 | Lean file | Rows | `sorry` or `admit` outside comments |
@@ -96,6 +96,7 @@ matrix stale until it is regenerated.
 | `StationKeepingPareto.lean` | 1 | no |
 | `StationKeepingSpiral.lean` | 1 | no |
 | `SuccessRun.lean` | 4 | no |
+| `TensorErrors.lean` | 7 | no |
 | `TwoBodyConservation.lean` | 5 | no |
 | `VelocityHold.lean` | 4 | no |
 | `VelocityTargeting.lean` | 3 | no |
@@ -429,6 +430,18 @@ matrix stale until it is regenerated.
 | `SuccessRun.sampleSize_mono_confidence`<br>`SuccessRun.sampleSize_mono_reliability`<br>(in axiom audit: 2 of 2)<br>ADR-0474 | The zero-failure sample size does not decrease when the confidence or the reliability target increases.<br><br>Note: The listed test checks four values, not monotonicity. | - 0 < R < 1<br>- confidences below 1 | `success_run_sample_size`<br>`src/uncertis/engineering/reliability/data.py`<br>EQ-REL-DATA-004<br>Relation: algebraic identity behind the implementation. | `test_reliability_data_allocation.py::DemonstrationTests.test_success_run` | - real arithmetic, not floating point |
 | `SuccessRun.clopperPearson_le_iff`<br>`SuccessRun.clopperPearson_antitone`<br>(in axiom audit: 2 of 2)<br>ADR-0474 | The zero-failure upper bound 1 - (1 - c)^(1/n) is at most eps exactly when (1 - eps)^n <= 1 - c, and it decreases in n. | - c < 1<br>- eps <= 1<br>- n > 0 | `zero_failure_sample_size`<br>`src/uncertis/stats/inference/testing/confidence.py`<br>EQ-INF-CI-ZERO-001<br>Relation: same formula evaluated in floating point. | `test_robust_counterparts.py::ZeroFailureTests.test_mi58_threshold_exact_integer_arithmetic`<br>`test_robust_counterparts.py::ZeroFailureTests.test_mi58_clopper_pearson_bound_at_the_threshold`<br>`test_robust_counterparts.py::ZeroFailureTests.test_known_success_run_values_and_agreement_with_the_reliability_count` | - real arithmetic, not floating point<br>- approximation or truncation not covered |
 | `SuccessRun.binomCdf_antitone`<br>`SuccessRun.binomCdf_zero`<br>`SuccessRun.binomCdf_succ`<br>`SuccessRun.passes_of_le`<br>(in axiom audit: 4 of 4)<br>ADR-0474 | With r allowed failures the binomial cdf is non-increasing in the number of trials, so the set of passing sizes is closed upward and bisection finds the least one.<br><br>Note: The module evaluates the cdf in floating point and a rounding error near the threshold is not covered; the listed test fixes four published sizes. | - 0 <= p <= 1 | `success_run_sample_size`<br>`src/uncertis/engineering/reliability/data.py`<br>EQ-REL-DATA-004<br>Relation: algebraic identity behind the implementation. | `test_reliability_data_allocation.py::DemonstrationTests.test_success_run` | - real arithmetic, not floating point<br>- approximation or truncation not covered |
+
+## TensorErrors.lean
+
+| Theorem | Claim | Hypotheses | Consumer | Tests | Gaps |
+|---|---|---|---|---|---|
+| `TensorErrors.product_of_trains`<br>(in axiom audit: 1 of 1)<br>ADR-0629 | One step of the row vectors of two trains, multiplied entry by entry, is one step of the train whose matrices are Kronecker products. | - finite sums in a commutative ring | `TensorTrain.product`<br>`src/uncertis/numerics/tensor/train.py`<br>EQ-TEN-TT-001<br>Relation: algebraic identity behind the implementation. | `test_tensor_operators.py::TruncatedProductTests.test_both_ways_to_the_product` | - real arithmetic, not floating point |
+| `TensorErrors.truncation_errors_add`<br>(in axiom audit: 1 of 1)<br>ADR-0629 | The square of a sum of errors that are orthogonal to each other is the sum of their squares.<br><br>Note: That the parts dropped at the bonds of a train are orthogonal is a paper proof. | - a form that is additive in both arguments<br>- different errors are orthogonal to each other | `TensorTrain.truncated`<br>`src/uncertis/numerics/tensor/train.py`<br>EQ-TEN-TT-002<br>Relation: algebraic identity behind the implementation. | `test_tensor_operators.py::TruncationTests.test_the_reported_error_is_the_true_one` | - real arithmetic, not floating point<br>- hypothesis not checked at run time |
+| `TensorErrors.recurrence_error_size`<br>`TensorErrors.recurrence_error`<br>`TensorErrors.second_kind_between`<br>(in axiom audit: 3 of 3)<br>ADR-0634 | A recurrence of Chebyshev polynomials with a disturbance d_i in every step misses the polynomial of degree k by at most the sum of (k - i + 1) \|d_i\|.<br><br>Note: The bounds of the disturbances come from the code and are not in Lean. | - values between -1 and 1<br>- a size with the triangle inequality in which a factor between -c and c counts c at most, as the mean square and the largest value | `TrainModel.value_moments`<br>`src/uncertis/numerics/tensor/enclosures.py`<br>EQ-TEN-ENC-007<br>Relation: same formula evaluated in floating point. | `test_train_models.py::MeanTests.test_moments_of_the_values`<br>`test_train_models.py::MeanTests.test_a_limit_of_the_ranks_ends_the_recurrence` | - real arithmetic, not floating point |
+| `TensorErrors.goal_error`<br>`TensorErrors.goal_error_size`<br>(in axiom audit: 2 of 2)<br>ADR-0636 | An output plus the residual at an approximate adjoint solution misses the exact output by the form of both errors, which is at most the product of two residuals over the lower bound of the matrix. | - a bilinear form<br>- both equations have solutions<br>- the inequality of Cauchy and Schwarz for the last step | `ParametricSolution.quantity`<br>`src/uncertis/numerics/tensor/parametric.py`<br>EQ-TEN-PAR-003<br>Relation: algebraic identity behind the implementation. | `test_parametric_systems.py::SolutionTests.test_random_systems` | - real arithmetic, not floating point |
+| `TensorErrors.error_from_residual`<br>(in axiom audit: 1 of 1)<br>ADR-0636 | If a form is at least a times the square of the error and at most the product of error and residual, then a times the error is at most the residual.<br><br>Note: The lower bound itself is computed with directed rounding, not in Lean. | - lengths that are not negative | `solve_parametric_system`<br>`src/uncertis/numerics/tensor/parametric.py`<br>EQ-TEN-PAR-002<br>Relation: algebraic identity behind the implementation. | `test_parametric_systems.py::SolutionTests.test_random_systems` | - real arithmetic, not floating point |
+| `TensorErrors.event_with_square_error`<br>(in axiom audit: 1 of 1)<br>ADR-0634 | P(Q > t) is at most P(H >= t - s) plus the mean square of Q - H over s^2.<br><br>Note: For laws that are not discrete the same inequality is integrated on paper. | - a law on finitely many points<br>- s > 0 | `CertifiedResponse.probability_above`<br>`src/uncertis/uq/propagation/tensor_certified.py`<br>EQ-CERT-TEN-003<br>Relation: same formula evaluated in floating point. | `test_tensor_certified.py::ProbabilityTests.test_an_error_in_the_mean_square` | - real arithmetic, not floating point<br>- statement narrower than the documented claim |
+| `TensorErrors.event_from_polynomial`<br>(in axiom audit: 1 of 1)<br>ADR-0634 | If q is at least -m on [-1, 1] and at least 1 - m from the level on, the probability to reach the level is at most the mean of q plus m.<br><br>Note: The bound m of the polynomial is proved in interval arithmetic. | - a law on finitely many points of [-1, 1] | `bound_exceedance`<br>`src/uncertis/numerics/optimize/polynomial/probability_bounds.py`<br>EQ-OPT-MOM-004<br>Relation: algebraic identity behind the implementation. | `test_polynomial_optimization.py::ExceedanceTests.test_the_other_method_gives_the_same_bound` | - real arithmetic, not floating point<br>- statement narrower than the documented claim |
 
 ## TwoBodyConservation.lean
 

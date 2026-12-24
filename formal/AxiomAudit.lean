@@ -50,6 +50,7 @@ import StatsLabFormal.StationKeepingPareto
 import StatsLabFormal.StationKeepingSpiral
 import StatsLabFormal.StationKeepingCertificate
 import StatsLabFormal.StationKeepingImpulse
+import StatsLabFormal.TensorErrors
 
 #print axioms StatsLab.Cubature.plane21_exact
 #print axioms StatsLab.Cubature.T6.exact
@@ -396,3 +397,13 @@ import StatsLabFormal.StationKeepingImpulse
 #print axioms StatsLab.StationKeepingFixes.dual_floor
 #print axioms StatsLab.StationKeepingFixes.centre_step
 #print axioms StatsLab.StationKeepingFixes.mean_size
+#print axioms StatsLab.TensorErrors.product_of_trains
+#print axioms StatsLab.TensorErrors.truncation_errors_add
+#print axioms StatsLab.TensorErrors.recurrence_error
+#print axioms StatsLab.TensorErrors.second_kind_between
+#print axioms StatsLab.TensorErrors.recurrence_error_size
+#print axioms StatsLab.TensorErrors.goal_error
+#print axioms StatsLab.TensorErrors.goal_error_size
+#print axioms StatsLab.TensorErrors.error_from_residual
+#print axioms StatsLab.TensorErrors.event_with_square_error
+#print axioms StatsLab.TensorErrors.event_from_polynomial

@@ -3,21 +3,21 @@
   "command": "python tools/build_proof_matrix.py --write",
   "sha256_note": "SHA-256 of the Lean file with LF line endings",
   "summary": {
-    "records": 132,
+    "records": 139,
     "by_relation": {
-      "same formula evaluated in floating point": 31,
-      "algebraic identity behind the implementation": 62,
+      "same formula evaluated in floating point": 33,
+      "algebraic identity behind the implementation": 67,
       "property of the stored constants": 4,
       "bound used in documentation only": 7,
       "no consumer": 28
     },
     "by_gap": {
-      "real arithmetic, not floating point": 129,
+      "real arithmetic, not floating point": 136,
       "approximation or truncation not covered": 16,
       "algorithm convergence not covered": 3,
       "model validity not covered": 27,
-      "hypothesis not checked at run time": 8,
-      "statement narrower than the documented claim": 33,
+      "hypothesis not checked at run time": 9,
+      "statement narrower than the documented claim": 35,
       "none identified": 2
     },
     "without_independent_test": 37,
@@ -272,6 +272,11 @@
       "sha256": "56040abab0d9217520c25648e18eff16ff0c76c4cf5ae0c4e461ad72c2096fe0",
       "lean_has_sorry_or_admit": false,
       "records": 4
+    },
+    "formal/StatsLabFormal/TensorErrors.lean": {
+      "sha256": "408a2d7e9e1af8c8cd86772bde8a51eee87861a2faf674864db100f8b03b2b94",
+      "lean_has_sorry_or_admit": false,
+      "records": 7
     },
     "formal/StatsLabFormal/TwoBodyConservation.lean": {
       "sha256": "ca920af744bbd1b923c93d127980a4cdc914d4e53ffae1ec732fff02923814a8",
@@ -4882,6 +4887,264 @@
         "StatsLab.SuccessRun.binomCdf_zero",
         "StatsLab.SuccessRun.binomCdf_succ",
         "StatsLab.SuccessRun.passes_of_le"
+      ],
+      "not_in_axiom_audit": []
+    },
+    {
+      "theorem": "StatsLab.TensorErrors.product_of_trains",
+      "also": [],
+      "lean_file": "formal/StatsLabFormal/TensorErrors.lean",
+      "lean_sha256": "408a2d7e9e1af8c8cd86772bde8a51eee87861a2faf674864db100f8b03b2b94",
+      "lean_has_sorry_or_admit": false,
+      "claim": "One step of the row vectors of two trains, multiplied entry by entry, is one step of the train whose matrices are Kronecker products.",
+      "hypotheses": [
+        "finite sums in a commutative ring"
+      ],
+      "adr": [
+        "ADR-0629"
+      ],
+      "equation": "EQ-TEN-TT-001",
+      "consumer": {
+        "file": "src/uncertis/numerics/tensor/train.py",
+        "name": "TensorTrain.product"
+      },
+      "relation": "algebraic identity behind the implementation",
+      "tests": [
+        {
+          "file": "tests/test_tensor_operators.py",
+          "name": "TruncatedProductTests.test_both_ways_to_the_product"
+        }
+      ],
+      "gap": [
+        "real arithmetic, not floating point"
+      ],
+      "note": null,
+      "listed_in_axiom_audit": [
+        "StatsLab.TensorErrors.product_of_trains"
+      ],
+      "not_in_axiom_audit": []
+    },
+    {
+      "theorem": "StatsLab.TensorErrors.truncation_errors_add",
+      "also": [],
+      "lean_file": "formal/StatsLabFormal/TensorErrors.lean",
+      "lean_sha256": "408a2d7e9e1af8c8cd86772bde8a51eee87861a2faf674864db100f8b03b2b94",
+      "lean_has_sorry_or_admit": false,
+      "claim": "The square of a sum of errors that are orthogonal to each other is the sum of their squares.",
+      "hypotheses": [
+        "a form that is additive in both arguments",
+        "different errors are orthogonal to each other"
+      ],
+      "adr": [
+        "ADR-0629"
+      ],
+      "equation": "EQ-TEN-TT-002",
+      "consumer": {
+        "file": "src/uncertis/numerics/tensor/train.py",
+        "name": "TensorTrain.truncated"
+      },
+      "relation": "algebraic identity behind the implementation",
+      "tests": [
+        {
+          "file": "tests/test_tensor_operators.py",
+          "name": "TruncationTests.test_the_reported_error_is_the_true_one"
+        }
+      ],
+      "gap": [
+        "real arithmetic, not floating point",
+        "hypothesis not checked at run time"
+      ],
+      "note": "That the parts dropped at the bonds of a train are orthogonal is a paper proof.",
+      "listed_in_axiom_audit": [
+        "StatsLab.TensorErrors.truncation_errors_add"
+      ],
+      "not_in_axiom_audit": []
+    },
+    {
+      "theorem": "StatsLab.TensorErrors.recurrence_error_size",
+      "also": [
+        "StatsLab.TensorErrors.recurrence_error",
+        "StatsLab.TensorErrors.second_kind_between"
+      ],
+      "lean_file": "formal/StatsLabFormal/TensorErrors.lean",
+      "lean_sha256": "408a2d7e9e1af8c8cd86772bde8a51eee87861a2faf674864db100f8b03b2b94",
+      "lean_has_sorry_or_admit": false,
+      "claim": "A recurrence of Chebyshev polynomials with a disturbance d_i in every step misses the polynomial of degree k by at most the sum of (k - i + 1) |d_i|.",
+      "hypotheses": [
+        "values between -1 and 1",
+        "a size with the triangle inequality in which a factor between -c and c counts c at most, as the mean square and the largest value"
+      ],
+      "adr": [
+        "ADR-0634"
+      ],
+      "equation": "EQ-TEN-ENC-007",
+      "consumer": {
+        "file": "src/uncertis/numerics/tensor/enclosures.py",
+        "name": "TrainModel.value_moments"
+      },
+      "relation": "same formula evaluated in floating point",
+      "tests": [
+        {
+          "file": "tests/test_train_models.py",
+          "name": "MeanTests.test_moments_of_the_values"
+        },
+        {
+          "file": "tests/test_train_models.py",
+          "name": "MeanTests.test_a_limit_of_the_ranks_ends_the_recurrence"
+        }
+      ],
+      "gap": [
+        "real arithmetic, not floating point"
+      ],
+      "note": "The bounds of the disturbances come from the code and are not in Lean.",
+      "listed_in_axiom_audit": [
+        "StatsLab.TensorErrors.recurrence_error_size",
+        "StatsLab.TensorErrors.recurrence_error",
+        "StatsLab.TensorErrors.second_kind_between"
+      ],
+      "not_in_axiom_audit": []
+    },
+    {
+      "theorem": "StatsLab.TensorErrors.goal_error",
+      "also": [
+        "StatsLab.TensorErrors.goal_error_size"
+      ],
+      "lean_file": "formal/StatsLabFormal/TensorErrors.lean",
+      "lean_sha256": "408a2d7e9e1af8c8cd86772bde8a51eee87861a2faf674864db100f8b03b2b94",
+      "lean_has_sorry_or_admit": false,
+      "claim": "An output plus the residual at an approximate adjoint solution misses the exact output by the form of both errors, which is at most the product of two residuals over the lower bound of the matrix.",
+      "hypotheses": [
+        "a bilinear form",
+        "both equations have solutions",
+        "the inequality of Cauchy and Schwarz for the last step"
+      ],
+      "adr": [
+        "ADR-0636"
+      ],
+      "equation": "EQ-TEN-PAR-003",
+      "consumer": {
+        "file": "src/uncertis/numerics/tensor/parametric.py",
+        "name": "ParametricSolution.quantity"
+      },
+      "relation": "algebraic identity behind the implementation",
+      "tests": [
+        {
+          "file": "tests/test_parametric_systems.py",
+          "name": "SolutionTests.test_random_systems"
+        }
+      ],
+      "gap": [
+        "real arithmetic, not floating point"
+      ],
+      "note": null,
+      "listed_in_axiom_audit": [
+        "StatsLab.TensorErrors.goal_error",
+        "StatsLab.TensorErrors.goal_error_size"
+      ],
+      "not_in_axiom_audit": []
+    },
+    {
+      "theorem": "StatsLab.TensorErrors.error_from_residual",
+      "also": [],
+      "lean_file": "formal/StatsLabFormal/TensorErrors.lean",
+      "lean_sha256": "408a2d7e9e1af8c8cd86772bde8a51eee87861a2faf674864db100f8b03b2b94",
+      "lean_has_sorry_or_admit": false,
+      "claim": "If a form is at least a times the square of the error and at most the product of error and residual, then a times the error is at most the residual.",
+      "hypotheses": [
+        "lengths that are not negative"
+      ],
+      "adr": [
+        "ADR-0636"
+      ],
+      "equation": "EQ-TEN-PAR-002",
+      "consumer": {
+        "file": "src/uncertis/numerics/tensor/parametric.py",
+        "name": "solve_parametric_system"
+      },
+      "relation": "algebraic identity behind the implementation",
+      "tests": [
+        {
+          "file": "tests/test_parametric_systems.py",
+          "name": "SolutionTests.test_random_systems"
+        }
+      ],
+      "gap": [
+        "real arithmetic, not floating point"
+      ],
+      "note": "The lower bound itself is computed with directed rounding, not in Lean.",
+      "listed_in_axiom_audit": [
+        "StatsLab.TensorErrors.error_from_residual"
+      ],
+      "not_in_axiom_audit": []
+    },
+    {
+      "theorem": "StatsLab.TensorErrors.event_with_square_error",
+      "also": [],
+      "lean_file": "formal/StatsLabFormal/TensorErrors.lean",
+      "lean_sha256": "408a2d7e9e1af8c8cd86772bde8a51eee87861a2faf674864db100f8b03b2b94",
+      "lean_has_sorry_or_admit": false,
+      "claim": "P(Q > t) is at most P(H >= t - s) plus the mean square of Q - H over s^2.",
+      "hypotheses": [
+        "a law on finitely many points",
+        "s > 0"
+      ],
+      "adr": [
+        "ADR-0634"
+      ],
+      "equation": "EQ-CERT-TEN-003",
+      "consumer": {
+        "file": "src/uncertis/uq/propagation/tensor_certified.py",
+        "name": "CertifiedResponse.probability_above"
+      },
+      "relation": "same formula evaluated in floating point",
+      "tests": [
+        {
+          "file": "tests/test_tensor_certified.py",
+          "name": "ProbabilityTests.test_an_error_in_the_mean_square"
+        }
+      ],
+      "gap": [
+        "real arithmetic, not floating point",
+        "statement narrower than the documented claim"
+      ],
+      "note": "For laws that are not discrete the same inequality is integrated on paper.",
+      "listed_in_axiom_audit": [
+        "StatsLab.TensorErrors.event_with_square_error"
+      ],
+      "not_in_axiom_audit": []
+    },
+    {
+      "theorem": "StatsLab.TensorErrors.event_from_polynomial",
+      "also": [],
+      "lean_file": "formal/StatsLabFormal/TensorErrors.lean",
+      "lean_sha256": "408a2d7e9e1af8c8cd86772bde8a51eee87861a2faf674864db100f8b03b2b94",
+      "lean_has_sorry_or_admit": false,
+      "claim": "If q is at least -m on [-1, 1] and at least 1 - m from the level on, the probability to reach the level is at most the mean of q plus m.",
+      "hypotheses": [
+        "a law on finitely many points of [-1, 1]"
+      ],
+      "adr": [
+        "ADR-0634"
+      ],
+      "equation": "EQ-OPT-MOM-004",
+      "consumer": {
+        "file": "src/uncertis/numerics/optimize/polynomial/probability_bounds.py",
+        "name": "bound_exceedance"
+      },
+      "relation": "algebraic identity behind the implementation",
+      "tests": [
+        {
+          "file": "tests/test_polynomial_optimization.py",
+          "name": "ExceedanceTests.test_the_other_method_gives_the_same_bound"
+        }
+      ],
+      "gap": [
+        "real arithmetic, not floating point",
+        "statement narrower than the documented claim"
+      ],
+      "note": "The bound m of the polynomial is proved in interval arithmetic.",
+      "listed_in_axiom_audit": [
+        "StatsLab.TensorErrors.event_from_polynomial"
       ],
       "not_in_axiom_audit": []
     },

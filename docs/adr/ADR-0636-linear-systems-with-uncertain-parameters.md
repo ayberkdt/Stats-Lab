@@ -55,6 +55,9 @@ One computer with two cores, NumPy kernels.
   resistance is 1.9717717 with a proved error of `4.8e-6`, in 47 s. The standard deviation is
   0.185. A Monte Carlo estimate would need more than `1e9` runs for the same error.
 - Twelve conductors: `4.4e-6` in 1.8 s, `4.0e-8` in 9.4 s.
+- The error of an output as a product of two errors, and the step from a residual to an
+  error, are proved in Lean for exact arithmetic
+  (`formal/StatsLabFormal/TensorErrors.lean`).
 
 ## Consequences
 

@@ -3089,4 +3089,164 @@ RECORDS: list[dict[str, Any]] = [
             "StatsLab.Virial.virial_periodic",
         ],
     ),
+    # TensorErrors ------------------------------------------------------------------
+    _r(
+        "StatsLab.TensorErrors.product_of_trains",
+        "TensorErrors.lean",
+        "One step of the row vectors of two trains, multiplied entry by entry, is one "
+        "step of the train whose matrices are Kronecker products.",
+        ["finite sums in a commutative ring"],
+        [629],
+        _c(SRC + "numerics/tensor/train.py", "TensorTrain.product"),
+        ALGEBRA,
+        [REAL],
+        equation="EQ-TEN-TT-001",
+        tests=[
+            _c(
+                T + "test_tensor_operators.py",
+                "TruncatedProductTests.test_both_ways_to_the_product",
+            )
+        ],
+    ),
+    _r(
+        "StatsLab.TensorErrors.truncation_errors_add",
+        "TensorErrors.lean",
+        "The square of a sum of errors that are orthogonal to each other is the sum of "
+        "their squares.",
+        [
+            "a form that is additive in both arguments",
+            "different errors are orthogonal to each other",
+        ],
+        [629],
+        _c(SRC + "numerics/tensor/train.py", "TensorTrain.truncated"),
+        ALGEBRA,
+        [REAL, HYP],
+        equation="EQ-TEN-TT-002",
+        tests=[
+            _c(
+                T + "test_tensor_operators.py",
+                "TruncationTests.test_the_reported_error_is_the_true_one",
+            )
+        ],
+        note="That the parts dropped at the bonds of a train are orthogonal is a paper "
+        "proof.",
+    ),
+    _r(
+        "StatsLab.TensorErrors.recurrence_error_size",
+        "TensorErrors.lean",
+        "A recurrence of Chebyshev polynomials with a disturbance d_i in every step "
+        "misses the polynomial of degree k by at most the sum of (k - i + 1) |d_i|.",
+        [
+            "values between -1 and 1",
+            "a size with the triangle inequality in which a factor between -c and c "
+            "counts c at most, as the mean square and the largest value",
+        ],
+        [634],
+        _c(SRC + "numerics/tensor/enclosures.py", "TrainModel.value_moments"),
+        SAME,
+        [REAL],
+        equation="EQ-TEN-ENC-007",
+        tests=[
+            _c(
+                T + "test_train_models.py",
+                "MeanTests.test_moments_of_the_values",
+            ),
+            _c(
+                T + "test_train_models.py",
+                "MeanTests.test_a_limit_of_the_ranks_ends_the_recurrence",
+            ),
+        ],
+        also=[
+            "StatsLab.TensorErrors.recurrence_error",
+            "StatsLab.TensorErrors.second_kind_between",
+        ],
+        note="The bounds of the disturbances come from the code and are not in Lean.",
+    ),
+    _r(
+        "StatsLab.TensorErrors.goal_error",
+        "TensorErrors.lean",
+        "An output plus the residual at an approximate adjoint solution misses the "
+        "exact output by the form of both errors, which is at most the product of two "
+        "residuals over the lower bound of the matrix.",
+        [
+            "a bilinear form",
+            "both equations have solutions",
+            "the inequality of Cauchy and Schwarz for the last step",
+        ],
+        [636],
+        _c(SRC + "numerics/tensor/parametric.py", "ParametricSolution.quantity"),
+        ALGEBRA,
+        [REAL],
+        equation="EQ-TEN-PAR-003",
+        tests=[
+            _c(
+                T + "test_parametric_systems.py",
+                "SolutionTests.test_random_systems",
+            )
+        ],
+        also=["StatsLab.TensorErrors.goal_error_size"],
+    ),
+    _r(
+        "StatsLab.TensorErrors.error_from_residual",
+        "TensorErrors.lean",
+        "If a form is at least a times the square of the error and at most the product "
+        "of error and residual, then a times the error is at most the residual.",
+        ["lengths that are not negative"],
+        [636],
+        _c(SRC + "numerics/tensor/parametric.py", "solve_parametric_system"),
+        ALGEBRA,
+        [REAL],
+        equation="EQ-TEN-PAR-002",
+        tests=[
+            _c(
+                T + "test_parametric_systems.py",
+                "SolutionTests.test_random_systems",
+            )
+        ],
+        note="The lower bound itself is computed with directed rounding, not in Lean.",
+    ),
+    _r(
+        "StatsLab.TensorErrors.event_with_square_error",
+        "TensorErrors.lean",
+        "P(Q > t) is at most P(H >= t - s) plus the mean square of Q - H over s^2.",
+        ["a law on finitely many points", "s > 0"],
+        [634],
+        _c(
+            SRC + "uq/propagation/tensor_certified.py",
+            "CertifiedResponse.probability_above",
+        ),
+        SAME,
+        [REAL, NARROW],
+        equation="EQ-CERT-TEN-003",
+        tests=[
+            _c(
+                T + "test_tensor_certified.py",
+                "ProbabilityTests.test_an_error_in_the_mean_square",
+            )
+        ],
+        note="For laws that are not discrete the same inequality is integrated on "
+        "paper.",
+    ),
+    _r(
+        "StatsLab.TensorErrors.event_from_polynomial",
+        "TensorErrors.lean",
+        "If q is at least -m on [-1, 1] and at least 1 - m from the level on, the "
+        "probability to reach the level is at most the mean of q plus m.",
+        ["a law on finitely many points of [-1, 1]"],
+        [634],
+        _c(
+            SRC + "numerics/optimize/polynomial/probability_bounds.py",
+            "bound_exceedance",
+        ),
+        ALGEBRA,
+        [REAL, NARROW],
+        equation="EQ-OPT-MOM-004",
+        tests=[
+            _c(
+                T + "test_polynomial_optimization.py",
+                "ExceedanceTests.test_the_other_method_gives_the_same_bound",
+            )
+        ],
+        note="The bound m of the polynomial is proved in interval arithmetic.",
+    ),
 ]
