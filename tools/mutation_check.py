@@ -15742,6 +15742,150 @@ DEFAULT_MUTANTS: tuple[Mutant, ...] = (
         meaning="the search stays on the height of the eigenvalues",
     ),
     Mutant(
+        name="koopman_residual_without_the_leaving_part",
+        path="uncertis/dynamics/operators/compression.py",
+        old="        return math.hypot(length(stay), length(image(self.leaving, v)))\n",
+        new=(
+            "        return math.hypot(length(stay), 0.0 * length(image(self.leaving, "
+            "v)))\n"
+        ),
+        tests=(
+            "test_koopman_operators.ResidualTests.test_rotation_with_a_foreign_function",
+        ),
+        origin="negative control of ADR-0646",
+        meaning="every eigenvalue of the matrix looks exact",
+    ),
+    Mutant(
+        name="koopman_forecast_without_errors",
+        path="uncertis/dynamics/operators/compression.py",
+        old="                error += length(image(self.leaving, v))\n",
+        new="                error = length(image(self.leaving, v))\n",
+        tests=("test_koopman_operators.ForecastTests.test_doubling_map",),
+        origin="negative control of ADR-0646",
+        meaning="only the last step enters the bound",
+    ),
+    Mutant(
+        name="spectral_density_adjoint_without_conjugate",
+        path="uncertis/dynamics/operators/compression.py",
+        old="        turned = z.conjugate()\n",
+        new="        turned = z\n",
+        tests=("test_koopman_operators.DensityTests",),
+        origin="negative control of ADR-0646",
+        meaning="the adjoint equation belongs to another angle",
+    ),
+    Mutant(
+        name="known_rate_bound_with_the_wrong_position",
+        path="uncertis/dynamics/operators/rates.py",
+        old="            found[position - i] = number + 1.0 / value\n",
+        new="            found[position - i + 1] = number + 1.0 / value\n",
+        tests=("test_koopman_operators.RateTests.test_normal_law",),
+        origin="negative control of ADR-0646",
+        meaning="lower bounds are given to the next rate",
+    ),
+    Mutant(
+        name="relaxation_rate_with_jumps_up",
+        path="uncertis/dynamics/operators/relaxation.py",
+        old="<= (right[1] * left[2]).lo\n",
+        new="<= math.inf * (1.0 + abs((right[1] * left[2]).lo))\n",
+        tests=(
+            "test_relaxation_rate.InterfaceTests.test_no_proof_above_the_rate",
+        ),
+        origin="negative control of ADR-0647",
+        meaning="the two parts of the proof need not fit",
+    ),
+    Mutant(
+        name="relaxation_rate_from_inside_only",
+        path="uncertis/dynamics/operators/relaxation.py",
+        old="            lowest = min(lowest, low)\n",
+        new="            lowest = max(lowest, low)\n",
+        tests=("test_relaxation_rate.InterfaceTests.test_short_interval",),
+        origin="negative control of ADR-0647",
+        meaning="the part outside of the interval is not checked",
+    ),
+    Mutant(
+        name="variation_without_open_ends",
+        path="uncertis/dynamics/operators/expanding.py",
+        old="            factor = 2.0 if open_ends else 1.0\n",
+        new="            factor = 1.0\n",
+        tests=("test_invariant_densities.MapTests.test_variation",),
+        origin="negative control of ADR-0648",
+        meaning="jumps at the ends of images are forgotten",
+    ),
+    Mutant(
+        name="memory_without_the_coarse_grid",
+        path="uncertis/dynamics/operators/_transfer.py",
+        old="            half * weight + self.shrink[steps],\n",
+        new="            self.shrink[steps],\n",
+        tests=("test_invariant_densities",),
+        origin="negative control of ADR-0648",
+        meaning="the matrix is taken for the operator",
+    ),
+    Mutant(
+        name="density_error_without_waiting_steps",
+        path="uncertis/dynamics/operators/_transfer.py",
+        old="                size, change = found[0] + wait * mass, found[1]\n",
+        new="                size, change = found[0], found[1]\n",
+        tests=("test_invariant_densities.MemoryTests",),
+        origin="negative control of ADR-0648",
+        meaning="the first steps do not add to the error",
+    ),
+    Mutant(
+        name="time_average_without_later_steps",
+        path="uncertis/dynamics/operators/invariant.py",
+        old="        found = 2.0 * total - square\n",
+        new="        found = square\n",
+        tests=("test_invariant_densities.TimeAverageTests.test_known_variances",),
+        origin="negative control of ADR-0648",
+        meaning="successive points are taken as independent",
+    ),
+    Mutant(
+        name="density_mean_with_the_whole_spread_halved_twice",
+        path="uncertis/dynamics/operators/invariant.py",
+        old=(
+            "            Interval(self.error) * 0.5 * (Interval(values.hi) - "
+            "values.lo) + slack\n"
+        ),
+        new=(
+            "            Interval(self.error) * 0.0 * (Interval(values.hi) - "
+            "values.lo) + slack\n"
+        ),
+        tests=("test_invariant_densities",),
+        origin="negative control of ADR-0648",
+        meaning="means have no error from the density",
+    ),
+    Mutant(
+        name="metastable_bound_without_symmetric_part",
+        path="uncertis/dynamics/operators/partitions.py",
+        old=(
+            "            0.5 * (roots[i] * rows[i][j] / roots[j] + roots[j] * "
+            "rows[j][i] / roots[i])\n"
+        ),
+        new="            0.5 * (rows[i][j] + rows[j][i])\n",
+        tests=(
+            "test_dynamical_partitions.MetastableTests.test_bound_is_reached_without_memory",
+        ),
+        origin="negative control of ADR-0646",
+        meaning="the stationary law is forgotten in the bound",
+    ),
+    Mutant(
+        name="carleman_bound_with_half_of_the_squares",
+        path="uncertis/dynamics/operators/carleman.py",
+        old="        q = self.sizes[2] * radius * share\n",
+        new="        q = 0.5 * self.sizes[2] * radius * share\n",
+        tests=("test_carleman.BoundTests.test_scalar_equation",),
+        origin="negative control of ADR-0649",
+        meaning="the nonlinear part counts half",
+    ),
+    Mutant(
+        name="carleman_cut_without_the_outside",
+        path="uncertis/dynamics/operators/carleman.py",
+        old="                    if m != 1 and j + m - 1 > n\n",
+        new="                    if m != 1 and j + m - 1 > n + 1\n",
+        tests=("test_carleman",),
+        origin="negative control of ADR-0649",
+        meaning="terms just beyond the order are ignored",
+    ),
+    Mutant(
         name="tensor_total_index_is_closed",
         path="uncertis/numerics/tensor/functions.py",
         old="        return 1.0 - (self.closed_index(others) if others else 0.0)\n",

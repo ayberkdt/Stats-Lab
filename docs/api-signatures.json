@@ -239,6 +239,34 @@
    "symplectic_defect": {"kind": "function", "signature": "(expansion)", "stability": "experimental"},
    "symplectic_map": {"kind": "function", "signature": "(system, coordinates, momenta, *, step, count, order=3, method='suzuki4', max_coefficients=50000)", "stability": "experimental"}
   },
+  "uncertis.dynamics.operators": {
+   "BoxTransitions": {"kind": "class", "signature": "(matrix, samples, lost, lower, upper, shape)", "stability": "experimental"},
+   "CarlemanMoments": {"kind": "class", "signature": "(mean, covariance, mean_error, covariance_error)", "stability": "experimental"},
+   "CarlemanSolution": {"kind": "class", "signature": "(state, error, truncation, exponential)", "stability": "experimental"},
+   "CarlemanSystem": {"kind": "class", "signature": "(vector_field, center, *, degree, order)", "stability": "experimental"},
+   "CoherentSets": {"kind": "class", "signature": "(before, after, kept, total, bound, singular_values)", "stability": "experimental"},
+   "CompressedOperator": {"kind": "class", "signature": "(functions, change, matrix, leaving, generator, points, dropped, dependence)", "stability": "experimental"},
+   "ExpandingMap": {"kind": "class", "signature": "(branches, *, domain=(0.0, 1.0))", "stability": "experimental"},
+   "Forecast": {"kind": "class", "signature": "(coefficients, error)", "stability": "experimental"},
+   "InvariantDensity": {"kind": "class", "signature": "(system, basis)", "stability": "experimental"},
+   "MetastableSets": {"kind": "class", "signature": "(labels, memberships, stay, total, bound, masses)", "stability": "experimental"},
+   "OperatorMode": {"kind": "class", "signature": "(value, residual, coefficients)", "stability": "experimental"},
+   "RateBound": {"kind": "class", "signature": "(upper, residual, lower, coefficients)", "stability": "experimental"},
+   "RelaxationRate": {"kind": "class", "signature": "(lower, upper, bottleneck, cells)", "stability": "experimental"},
+   "ResidualCheck": {"kind": "class", "signature": "(residual, squared, standard_error, batches)", "stability": "experimental"},
+   "SpectralDensity": {"kind": "class", "signature": "(angles, values, errors, smoothing, order)", "stability": "experimental"},
+   "box_transitions": {"kind": "function", "signature": "(step, lower, upper, shape, *, samples=100, seed=0)", "stability": "experimental"},
+   "carleman_system": {"kind": "function", "signature": "(vector_field, center, *, degree=2, order=4)", "stability": "experimental"},
+   "check_mode": {"kind": "function", "signature": "(operator, mode, current, successor, *, batches=20)", "stability": "experimental"},
+   "coherent_sets": {"kind": "function", "signature": "(matrix, count=2, *, masses=None)", "stability": "experimental"},
+   "delay_vectors": {"kind": "function", "signature": "(series, count, *, spacing=1)", "stability": "experimental"},
+   "generator_operator": {"kind": "function", "signature": "(functions, motion, points, *, weights=None, tolerance=1e-10)", "stability": "experimental"},
+   "invariant_density": {"kind": "function", "signature": "(system, *, degree=None, cells=4096)", "stability": "experimental"},
+   "koopman_operator": {"kind": "function", "signature": "(functions, current, successor, *, weights=None, tolerance=1e-10)", "stability": "experimental"},
+   "metastable_sets": {"kind": "function", "signature": "(matrix, count, *, stationary=None)", "stability": "experimental"},
+   "rate_bounds": {"kind": "function", "signature": "(operator, *, beyond=None, tolerance=1e-08)", "stability": "experimental"},
+   "relaxation_rate": {"kind": "function", "signature": "(drift, diffusivity, interval, *, ends=('open', 'open'), support=(-inf, inf))", "stability": "experimental"}
+  },
   "uncertis.dynamics.stochastic": {
    "DiffusionGrid": {"kind": "class", "signature": "(process, axes, *, edges='reflecting')", "stability": "experimental"},
    "DiffusionProcess": {"kind": "class", "signature": "(drift, noise, dimension, *, calculus='ito')", "stability": "experimental"},
@@ -7248,7 +7276,7 @@
    "DerivativeGaussianProcess": {"kind": "class", "signature": "(kernel, signal_variance, length_scales, value_noise, gradient_noise, points, values, gradient_points, gradients, output_mean, log_marginal_likelihood, converged, evaluations)", "stability": "provisional"},
    "DerivativeKernelBlocks": {"kind": "class", "signature": "(value, gradient_x, gradient_y, hessian)", "stability": "provisional"},
    "DetectionStudy": {"kind": "class", "signature": "(points, alpha, thresholds)", "stability": "provisional"},
-   "EDMDResult": {"kind": "class", "signature": "(dictionary, koopman_matrix, eigenvalues, eigenvectors, state_map, relative_residual, regularization)", "stability": "provisional"},
+   "EDMDResult": {"kind": "class", "signature": "(dictionary, koopman_matrix, eigenvalues, eigenvectors, state_map, relative_residual, regularization, residuals=())", "stability": "provisional"},
    "EmulatorValidation": {"kind": "class", "signature": "(standardized_errors, mahalanobis, mahalanobis_expected, mahalanobis_p_value, mahalanobis_reference, pivot_order, pivoted_errors, full_rank, coverage, coverage_level, flags, passed)", "stability": "provisional"},
    "EnsembleSINDyResult": {"kind": "class", "signature": "(dictionary, inclusion_probability, coefficient_mean, coefficient_median, interval_lower, interval_upper, conditional_median, selected, inclusion_cutoff, interval_level, models, failed, mode)", "stability": "provisional"},
    "FaultedSeries": {"kind": "class", "signature": "(values, kind, size, onset, affected)", "stability": "provisional"},
@@ -7682,6 +7710,6 @@
    "source_inverse_problem": {"kind": "function", "signature": "(likelihood, graph, data, *, prior_mean, prior_sd, mean_model_id=None, data_transformation_id=None)", "stability": "provisional"}
   }
  },
- "public_names": 7571,
+ "public_names": 7597,
  "schema": 1
 }

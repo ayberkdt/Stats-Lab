@@ -10,7 +10,7 @@ stability label in `core.stability.PACKAGE_STABILITY`:
 |---|---|
 | `core` | validation, protocols, random streams, records, stability labels |
 | `numerics` | special functions and quadrature (root); `numerics.linalg`, `numerics.optimize` with `numerics.optimize.polynomial`, `numerics.transforms`, `numerics.verified`, `numerics.tensor`, `numerics.approximation`, `numerics.pde`, `numerics.geometry`, `numerics.lie`, `numerics.spectral` |
-| `dynamics` | long-time behaviour, orbits, bifurcations, manifolds, stability proofs (root); `dynamics.geometric`, `dynamics.control`, `dynamics.stochastic` |
+| `dynamics` | long-time behaviour, orbits, bifurcations, manifolds, stability proofs (root); `dynamics.geometric`, `dynamics.control`, `dynamics.stochastic`, `dynamics.operators` |
 | `stats` | `probability`, `distributions`, `descriptive`, `multivariate`, `processes`, `information`, `directional`, `inference`, `timeseries`, `causal`, `conformal`, `generative` |
 | `uq` | vocabulary, budgets and verification (root); `modeling`, `sampling`, `monte_carlo`, `propagation`, `sensitivity`, `surrogates`, `validation` |
 | `inverse` | calibration and identification (root); `inverse.filtering`, `inverse.assimilation` |
@@ -38,7 +38,7 @@ cycles.
 |---|---|---|
 | 0 | `core`, `numerics`, `numerics.linalg`, `numerics.transforms`, `numerics.verified`, `numerics.tensor`, `numerics.approximation`, `numerics.pde`, `numerics.geometry`, `numerics.lie`, `numerics.spectral` | validation, protocols, random streams, quadrature, dense linear algebra, discrete Fourier transforms, results with proved error bounds, tensor trains, functions as series and boundary value problems, goal-oriented finite elements, tensor calculus on manifolds, Lie algebras and groups |
 | 1 | `stats.probability`, `stats.descriptive`, `stats.distributions`, `numerics.optimize`, `numerics.optimize.polynomial`, `dynamics`, `dynamics.geometric`, `uq.sampling` | probability rules, descriptive and order statistics, distribution families, solvers, polynomial programs with certificates, nonlinear dynamics, structure-preserving integration, space-filling designs |
-| 2 | `stats.inference`, `stats.multivariate`, `uq`, `stats.processes`, `stats.information`, `stats.directional`, `dynamics.control`, `dynamics.stochastic` | optimal control; systems driven by noise; laws of directions, rotations and poses; estimation, regression, survival, Bayesian computation, multivariate laws, stochastic processes, information measures, UQ vocabulary and verification |
+| 2 | `stats.inference`, `stats.multivariate`, `uq`, `stats.processes`, `stats.information`, `stats.directional`, `dynamics.control`, `dynamics.stochastic`, `dynamics.operators` | optimal control; systems driven by noise; linear operators of nonlinear systems; laws of directions, rotations and poses; estimation, regression, survival, Bayesian computation, multivariate laws, stochastic processes, information measures, UQ vocabulary and verification |
 | 3 | `uq.monte_carlo`, `uq.modeling`, `stats.causal`, `stats.generative` | estimators and work accounting; **the central `ProbabilisticModel`**; causal graphs and effect estimation; normalizing flows and energy-based models |
 | 4 | `uq.propagation`, `inverse` | forward propagation; calibration (with model discrepancy) and posterior prediction |
 | 5 | `engineering.reliability`, `uq.sensitivity`, `uq.surrogates`, `uq.validation`, `measurement`, `measurement.design` | failure probability, sensitivity indices, emulators, validation evidence, physical measurement, experimental design |
@@ -64,7 +64,7 @@ cycles.
          |
    (2)  stats.inference · stats.multivariate · uq · stats.processes
         stats.information · stats.directional · dynamics.control
-        dynamics.stochastic
+        dynamics.stochastic · dynamics.operators
          |
    (1)  stats.probability · stats.descriptive · stats.distributions
         numerics.optimize · numerics.optimize.polynomial · uq.sampling
@@ -138,6 +138,7 @@ Carlo, LHS, Halton, Sobol). See ADR-0014 and
 | `dynamics` | Lyapunov exponents, equilibria, periodic orbits, bifurcations, manifolds, transport, Lyapunov functions | Particular physical systems (`engineering`), filters (`inverse`) |
 | `dynamics.geometric` | Symplectic, variational and Lie group integrators, backward error analysis, normal forms | General integrators (`numerics`) |
 | `dynamics.control` | Riccati equations, direct and indirect trajectory optimization, dynamic programming, steering of distributions | Missions and vehicles (`engineering.aerospace`) |
+| `dynamics.operators` | Operators of Koopman and generators on chosen functions with residuals, proved relaxation rates and invariant densities, sets that are left rarely, Carleman linearization with a bound | Fits of matrices and sparse models to data (`uq.surrogates`), Markov chains (`stats.processes`) |
 | `dynamics.stochastic` | Systems of SDEs, generators on grids, exit times and rates, stability under noise, gradient flows of densities | Scalar processes with known laws (`stats.processes`), estimation from data |
 | `stats.generative` | Normalizing flows, energy-based models, score matching, Langevin sampling, normalizing-constant diagnostics | Shared networks, derivatives, and optimizers (`numerics`, `numerics.optimize`) |
 | `uq.propagation` | Design-based propagation, output distributions, proved bounds of probabilities, quantiles and means | Distribution implementations |
@@ -187,7 +188,8 @@ packages (importer to imported):
 - layer 1: `dynamics` to `numerics.optimize` and `numerics.optimize.polynomial` (Lyapunov
   functions), `dynamics.geometric` to `dynamics`, `numerics.optimize.polynomial` to
   `numerics.optimize` (conic programs);
-- layer 2: `dynamics.stochastic` to `dynamics.control` (matrix helpers of the Riccati solver);
+- layer 2: `dynamics.stochastic` to `dynamics.control` (matrix helpers of the Riccati solver),
+  `dynamics.operators` to `dynamics.stochastic` (diffusions);
 - layer 1: `stats.distributions` to `numerics.optimize`, `stats.probability` to
   `stats.distributions`, `uq.sampling` to `stats.distributions`, `stats.descriptive` to
   `stats.distributions` and to `numerics.optimize`;

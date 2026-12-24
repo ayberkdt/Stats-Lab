@@ -8,6 +8,17 @@
     },
     "audit": "skipped"
   },
+  "false-eigenvalues": {
+    "guide": "koopman-and-transfer-operators",
+    "alt": "Residual against the value for fifteen eigenvalues of a matrix: nine at the level of rounding lie on known eigenvalues, six with residuals from 0.005 to 0.14 lie elsewhere",
+    "facts": {
+      "own": "9",
+      "all": "15",
+      "least": "0.005",
+      "largest": "0.14"
+    },
+    "audit": "skipped"
+  },
   "invented-heading": {
     "guide": "uncertainty-on-groups",
     "alt": "Uncertainty of a heading against the number of steps: the usual filter claims a falling value, the filter on the group a constant one, and the real error stays near the constant one",

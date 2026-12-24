@@ -9,6 +9,8 @@
   which one bracket pushes in one direction and for one in which it does not.
 - ``matrix-functions``: the norm of ``exp(t A)`` for two matrices with the same
   eigenvalues, with the upper bound for all times.
+- ``koopman-and-transfer-operators``: the residuals of all eigenvalues of a matrix from
+  data, for a system whose eigenvalues are known.
 
 References:
     [REF-UNCERTIS-REPORTING], [REF-MATPLOTLIB].
@@ -24,6 +26,7 @@ from typing import Any
 
 from matplotlib import ticker
 
+from uncertis.dynamics.operators import koopman_operator
 from uncertis.inverse.filtering import GroupModel, GroupSensor, group_kalman_filter
 from uncertis.numerics.lie import (
     SE2,
@@ -48,7 +51,7 @@ from uncertis.stats.directional import GroupNormal
 from uncertis.visualization import theme
 
 from . import GuideFigure
-from .applied_mathematics import SIZE
+from .applied_mathematics import SIZE, _log_axis
 
 # -- Lie groups -----------------------------------------------------------------
 
@@ -514,6 +517,83 @@ def _same_eigenvalues() -> tuple[Any, dict[str, str]]:
     return axes.figure, facts
 
 
+# -- Operators of dynamics ------------------------------------------------------------
+
+
+def _false_eigenvalues() -> tuple[Any, dict[str, str]]:
+    """Draw residuals of the eigenvalues of a matrix from data.
+
+    References:
+        [EQ-OPER-RES-001].
+
+    """
+    draw = random.Random(1)
+    states = [(draw.uniform(-1.0, 1.0), draw.uniform(-1.0, 1.0)) for _ in range(600)]
+    centers = [
+        (-0.6, -0.5),
+        (0.6, -0.5),
+        (0.0, 0.0),
+        (-0.6, 0.5),
+        (0.6, 0.5),
+        (0.1, -0.8),
+    ]
+    powers = [(i, j) for i in range(5) for j in range(3) if i + 2 * j <= 4]
+    exact = sorted(0.9**i * 0.5**j for i, j in powers)
+    operator = koopman_operator(
+        lambda s: (
+            [s[0] ** i * s[1] ** j for i, j in powers]
+            + [math.exp(-6.0 * ((s[0] - a) ** 2 + (s[1] - b) ** 2)) for a, b in centers]
+        ),
+        states,
+        lambda s: (0.9 * s[0], 0.5 * s[1] + 0.3 * s[0] ** 2),
+    )
+    own, foreign = [], []
+    for mode in operator.modes():
+        near = min(abs(mode.value - v) for v in exact)
+        (own if near < 1e-9 else foreign).append((mode.value.real, mode.residual))
+    facts = {
+        "own": str(len(own)),
+        "all": str(len(own) + len(foreign)),
+        "least": f"{min(r for _, r in foreign):.3f}",
+        "largest": f"{max(r for _, r in foreign):.2f}",
+    }
+    axes = theme.new_axes(figsize=SIZE)
+    good, bad = theme.role_colour("model"), theme.role_colour("observed")
+    axes.set_yscale("log")
+    axes.set_xlim(-0.15, 1.08)
+    axes.set_ylim(1e-17, 3.0)
+    axes.grid(False)
+    for value in exact:
+        axes.axvline(
+            value,
+            color=theme.role_colour("context"),
+            linewidth=0.8,
+            alpha=0.35,
+            zorder=0,
+        )
+    for part, colour in ((own, good), (foreign, bad)):
+        theme.points(
+            axes, [x for x, _ in part], [r for _, r in part], color=colour, size=70.0
+        )
+    theme.direct_labels(
+        axes,
+        [
+            (-0.14, 6e-16, "belong to the system", good),
+            (-0.14, 2e-3, "belong only to the matrix", bad),
+        ],
+    )
+    _log_axis(axes.yaxis, -15, 0, 5)
+    axes.xaxis.set_major_locator(ticker.FixedLocator([0.0, 0.25, 0.5, 0.75, 1.0]))
+    theme.axis_labels(axes, "Eigenvalue of the matrix (real part)", "Residual")
+    theme.title_block(
+        axes,
+        f"{facts['own']} of {facts['all']} eigenvalues belong to the system, and the "
+        "residual shows which",
+        "Matrix from 600 pairs of states; grey lines mark the known eigenvalues",
+    )
+    return axes.figure, facts
+
+
 FIGURES: list[GuideFigure] = [
     GuideFigure(
         name="rates-between-attitudes",
@@ -563,5 +643,15 @@ FIGURES: list[GuideFigure] = [
             "decays, below an upper bound for all times"
         ),
         draw=_same_eigenvalues,
+    ),
+    GuideFigure(
+        name="false-eigenvalues",
+        guide="koopman-and-transfer-operators",
+        alt=(
+            "Residual against the value for fifteen eigenvalues of a matrix: nine at "
+            "the level of rounding lie on known eigenvalues, six with residuals from "
+            "0.005 to 0.14 lie elsewhere"
+        ),
+        draw=_false_eigenvalues,
     ),
 ]

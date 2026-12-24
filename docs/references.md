@@ -11420,3 +11420,139 @@ Press, 2005. DOI: [10.1515/9780691213101](https://doi.org/10.1515/9780691213101)
 Tosio Kato. *Perturbation Theory for Linear Operators*. Classics in Mathematics,
 Springer, 1995. DOI:
 [10.1007/978-3-642-66282-9](https://doi.org/10.1007/978-3-642-66282-9).
+
+## REF-BAKRY-EMERY-1985
+
+D. Bakry and M. Émery. "Diffusions hypercontractives." *Séminaire de Probabilités XIX
+1983/84*, Lecture Notes in Mathematics, 177-206, 1985. DOI:
+[10.1007/BFb0075847](https://doi.org/10.1007/BFb0075847).
+
+## REF-CHEN-2001
+
+Mufa Chen. "Variational formulas and approximation theorems for the first eigenvalue in
+dimension one." *Science in China Series A: Mathematics* 44(4), 409-418, 2001. DOI:
+[10.1007/BF02881877](https://doi.org/10.1007/BF02881877).
+
+## REF-CHEN-WANG-1997
+
+Mufa Chen and Fengyu Wang. "General formula for lower bound of the first eigenvalue on
+Riemannian manifolds." *Science in China Series A: Mathematics* 40(4), 384-394, 1997.
+DOI: [10.1007/BF02911438](https://doi.org/10.1007/BF02911438).
+
+## REF-COLBROOK-2023
+
+Matthew J. Colbrook. "The mpEDMD Algorithm for Data-Driven Computations of
+Measure-Preserving Dynamical Systems." *SIAM Journal on Numerical Analysis* 61(3),
+1585-1608, 2023. DOI: [10.1137/22M1521407](https://doi.org/10.1137/22M1521407).
+
+## REF-COLBROOK-AYTON-SZOKE-2023
+
+Matthew J. Colbrook, Lorna J. Ayton, and Máté Szőke. "Residual dynamic mode
+decomposition: robust and verified Koopmanism." *Journal of Fluid Mechanics* 955, A21,
+2023. DOI: [10.1017/jfm.2022.1052](https://doi.org/10.1017/jfm.2022.1052).
+
+## REF-COLBROOK-TOWNSEND-2024
+
+Matthew J. Colbrook and Alex Townsend. "Rigorous data-driven computation of spectral
+properties of Koopman operators for dynamical systems." *Communications on Pure and
+Applied Mathematics* 77(1), 221-283, 2024. DOI:
+[10.1002/cpa.22125](https://doi.org/10.1002/cpa.22125).
+
+## REF-DELLNITZ-JUNGE-1999
+
+Michael Dellnitz and Oliver Junge. "On the Approximation of Complicated Dynamical
+Behavior." *SIAM Journal on Numerical Analysis* 36(2), 491-515, 1999. DOI:
+[10.1137/S0036142996313002](https://doi.org/10.1137/S0036142996313002).
+
+## REF-DEUFLHARD-WEBER-2005
+
+Peter Deuflhard and Marcus Weber. "Robust Perron cluster analysis in conformation
+dynamics." *Linear Algebra and its Applications* 398, 161-184, 2005. DOI:
+[10.1016/j.laa.2004.10.026](https://doi.org/10.1016/j.laa.2004.10.026).
+
+## REF-FORETS-POULY-2017
+
+Marcelo Forets and Amaury Pouly. "Explicit Error Bounds for Carleman Linearization."
+arXiv preprint, 2017. [arXiv:1711.02552](https://arxiv.org/abs/1711.02552).
+
+## REF-FROYLAND-ETAL-2010
+
+Gary Froyland, Naratip Santitissadeekorn, and Adam Monahan. "Transport in time-dependent
+dynamical systems: Finite-time coherent sets." *Chaos* 20(4), 043116, 2010. DOI:
+[10.1063/1.3502450](https://doi.org/10.1063/1.3502450).
+
+## REF-GALATOLO-ETAL-2023
+
+Stefano Galatolo, Maurizio Monge, Isaia Nisoli, and Federico Poloni. "A general
+framework for the rigorous computation of invariant densities and the coarse-fine
+strategy." arXiv preprint, 2023. [arXiv:2212.05017](https://arxiv.org/abs/2212.05017).
+
+## REF-GALATOLO-NISOLI-2014
+
+Stefano Galatolo and Isaia Nisoli. "An Elementary Approach to Rigorous Approximation of
+Invariant Measures." *SIAM Journal on Applied Dynamical Systems* 13(2), 958-985, 2014.
+DOI: [10.1137/130911044](https://doi.org/10.1137/130911044).
+
+## REF-HUISINGA-SCHMIDT-2006
+
+Wilhelm Huisinga and Bernd Schmidt. "Metastability and Dominant Eigenvalues of Transfer
+Operators." *New Algorithms for Macromolecular Simulation*, 167-182, 2006. DOI:
+[10.1007/3-540-31618-3_11](https://doi.org/10.1007/3-540-31618-3_11).
+
+## REF-KATO-1949
+
+Tosio Kato. "On the Upper and Lower Bounds of Eigenvalues." *Journal of the Physical
+Society of Japan* 4(4-6), 334-339, 1949. DOI:
+[10.1143/JPSJ.4.334](https://doi.org/10.1143/JPSJ.4.334).
+
+## REF-KLUS-ETAL-2020
+
+Stefan Klus, Feliks Nüske, Sebastian Peitz, Jan-Hendrik Niemann, Cecilia Clementi, and
+Christof Schütte. "Data-driven approximation of the Koopman generator: Model reduction,
+system identification, and control." *Physica D: Nonlinear Phenomena* 406, 132416, 2020.
+DOI: [10.1016/j.physd.2020.132416](https://doi.org/10.1016/j.physd.2020.132416).
+
+## REF-KOOPMAN-1931
+
+B. O. Koopman. "Hamiltonian Systems and Transformation in Hilbert Space." *Proceedings
+of the National Academy of Sciences* 17(5), 315-318, 1931. DOI:
+[10.1073/pnas.17.5.315](https://doi.org/10.1073/pnas.17.5.315).
+
+## REF-LASOTA-YORKE-1973
+
+A. Lasota and James A. Yorke. "On the existence of invariant measures for piecewise
+monotonic transformations." *Transactions of the American Mathematical Society* 186,
+481-488, 1973. DOI:
+[10.1090/S0002-9947-1973-0335758-1](https://doi.org/10.1090/S0002-9947-1973-0335758-1).
+
+## REF-LI-1976
+
+Tien-Yien Li. "Finite approximation for the Frobenius-Perron operator. A solution to
+Ulam's conjecture." *Journal of Approximation Theory* 17(2), 177-186, 1976. DOI:
+[10.1016/0021-9045(76)90037-X](https://doi.org/10.1016/0021-9045(76)90037-X).
+
+## REF-LIU-ETAL-2021
+
+Jin-Peng Liu, Herman Øie Kolden, Hari K. Krovi, Nuno F. Loureiro, Konstantina Trivisa,
+and Andrew M. Childs. "Efficient quantum algorithm for dissipative nonlinear
+differential equations." *Proceedings of the National Academy of Sciences* 118(35),
+e2026805118, 2021. DOI:
+[10.1073/pnas.2026805118](https://doi.org/10.1073/pnas.2026805118).
+
+## REF-MEZIC-2005
+
+Igor Mezić. "Spectral Properties of Dynamical Systems, Model Reduction and
+Decompositions." *Nonlinear Dynamics* 41(1-3), 309-325, 2005. DOI:
+[10.1007/s11071-005-2824-x](https://doi.org/10.1007/s11071-005-2824-x).
+
+## REF-TAKENS-1981
+
+Floris Takens. "Detecting strange attractors in turbulence." *Dynamical Systems and
+Turbulence, Warwick 1980*, Lecture Notes in Mathematics, 366-381, 1981. DOI:
+[10.1007/BFb0091924](https://doi.org/10.1007/BFb0091924).
+
+## REF-WORMELL-2019
+
+Caroline Wormell. "Spectral Galerkin methods for transfer operators in uniformly
+expanding dynamics." *Numerische Mathematik* 142(2), 421-463, 2019. DOI:
+[10.1007/s00211-019-01031-z](https://doi.org/10.1007/s00211-019-01031-z).

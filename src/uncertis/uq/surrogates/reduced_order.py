@@ -74,6 +74,7 @@ import math
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from functools import partial
+from operator import mul
 
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
@@ -2196,9 +2197,14 @@ class EDMDResult:
         state_map: ``N x n`` matrix ``C`` with ``x ~ C' psi(x)``.
         relative_residual: ``||Psi_X K - Psi_Y||_F / ||Psi_Y||_F``.
         regularization: Tikhonov weight used.
+        residuals: For each eigenpair ``||Psi_Y xi - lambda Psi_X xi||`` divided by
+            ``||Psi_X xi||``: how far the eigenfunction is from one of the exact
+            operator on the data. An eigenvalue of ``K`` with a residual that is not
+            small need not belong to the system. See ``dynamics.operators`` for
+            residuals on new data and for the smallest residual at a given number.
 
     References:
-        [EQ-SUR-ROM-008].
+        [EQ-SUR-ROM-008], [EQ-OPER-RES-001].
 
     """
 
@@ -2209,6 +2215,7 @@ class EDMDResult:
     state_map: Matrix
     relative_residual: float
     regularization: float
+    residuals: Vector = ()
 
     @_equation("EQ-SUR-ROM-008")
     @_source(
@@ -2362,6 +2369,15 @@ def fit_edmd(
         ]
     )
     values, vectors = eigen_general(koopman)
+    residuals = []
+    for value, vector in zip(values, vectors, strict=True):
+        before = [sum(map(mul, row, vector), 0j) for row in psi_x]
+        after = [sum(map(mul, row, vector), 0j) for row in psi_y]
+        length = math.sqrt(math.fsum(abs(a) ** 2 for a in before))
+        gap = math.fsum(
+            abs(c - value * a) ** 2 for a, c in zip(before, after, strict=True)
+        )
+        residuals.append(math.sqrt(gap) / length if length > 0.0 else math.inf)
     return EDMDResult(
         dictionary,
         koopman,
@@ -2370,6 +2386,7 @@ def fit_edmd(
         state_map,
         residual / scale if scale > 0.0 else residual,
         lam,
+        tuple(residuals),
     )
 
 

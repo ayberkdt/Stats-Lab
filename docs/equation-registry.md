@@ -46867,3 +46867,203 @@ In the direction `u` the largest eigenvalue of `(conj(u) A + u A*)/2` is the lar
 - Meaning: the largest real part is the growth rate of `|exp(t A)|` at `t = 0`.
 - Code: `numerics.spectral.numerical_range`.
 - Source: [REF-JOHNSON-1978].
+
+## Operators of dynamics
+
+### EQ-OPER-GAL-001 — An operator on the span of some functions
+
+`K q_j = sum_i q_i M_ij + e_j` for an orthonormal basis `q` of the span in `L^2(mu)`, `e_j` orthogonal to the span, `<e_i, e_j> = (S^T S)_ij`. With points `x_k`, weights `w_k` and images `(K q)(x_k)` the products are weighted sums; `S` is the triangular factor of the columns `e_j`.
+
+- Domain: functions with finite values at the points. A function that depends on earlier ones is dropped and reported.
+- Meaning: `|(K - z) g|^2 = |(M - z) v|^2 + |S v|^2` for `g = sum_j v_j q_j`. `M` is the matrix of EDMD in an orthonormal basis, `S` is what EDMD forgets.
+- Code: `dynamics.operators.koopman_operator`, `.CompressedOperator`.
+- Source: [REF-COLBROOK-TOWNSEND-2024], [REF-KOOPMAN-1931]; section 16 of `docs/research/groups-and-operators/derivations.md`.
+
+### EQ-OPER-RES-001 — Residual of an approximate eigenvalue
+
+`res(z, g) = |(K - z) g|/|g|`; for an eigenvector of `M` it is `|S v|/|v|`. The smallest residual at `z` is the smallest singular value of `[M - z; S]`, bounded from below by `trace(H^k)^(-1/(2k))` with `H` the inverse of the matrix of squares.
+
+- Domain: linear operators on `L^2(mu)`.
+- Meaning: for a normal operator there is a point of the spectrum within the residual. For others `z` is in the pseudospectrum of this size.
+- Code: `dynamics.operators.CompressedOperator.modes`, `.best_mode`, `.residual_floor`, `.least_residual`; `uq.surrogates.EDMDResult.residuals`.
+- Source: [REF-COLBROOK-TOWNSEND-2024].
+
+### EQ-OPER-RES-002 — Residual on new data
+
+`R^2 = sum_k |g(y_k) - z g(x_k)|^2 / sum_k |g(x_k)|^2`; its standard error is that of the batch sums of `|g(y) - z g(x)|^2 - R^2 |g(x)|^2` divided by `sum |g(x)|^2`. Upper limit with Student's law for the number of batches minus one.
+
+- Domain: data that were not used to find `z` and `g`.
+- Meaning: the error of the data, apart from the error of the finite space. For a map with noise the residual contains the variance of the noise.
+- Code: `dynamics.operators.check_mode`.
+- Source: section 16 of `docs/research/groups-and-operators/derivations.md`.
+
+### EQ-OPER-MP-001 — Nearest operator that conserves the measure
+
+For maps `M = U H` is replaced by the orthogonal factor `U`, for generators `M` by `(M - M^T)/2`. Among the functions of a repeated eigenvalue those with the least residuals are taken. Defect of conservation: `|M^T M + S^T S - I|` for maps, `|M + M^T|` for generators.
+
+- Domain: maps or flows that conserve `mu`.
+- Meaning: eigenvalues on the unit circle or on the imaginary axis; the residual is still that of the operator.
+- Code: `dynamics.operators.CompressedOperator.modes`, `.conservation_defect`.
+- Source: [REF-COLBROOK-2023].
+
+### EQ-OPER-PRED-001 — Error of a forecast
+
+`|K^n g - (P K)^n g| <= sum_(k<n) |S M^k v|` for `|K| <= 1`; for generators `|exp(t L) g - exp(t P L) g| <= integral_0^t |S exp(s M) v| ds`.
+
+- Domain: `mu` is conserved.
+- Meaning: the root of the mean square error if the present state has the law `mu`. For a diffusion the forecast is the conditional mean.
+- Code: `dynamics.operators.CompressedOperator.forecast`.
+- Source: section 16 of `docs/research/groups-and-operators/derivations.md`.
+
+### EQ-OPER-DENS-001 — Smoothed spectral density
+
+`rho_s(t) = (1/2 pi) (2 Re <(1 - z K)^(-1) g, g> - |g|^2)`, `z = exp(-s - i t)`; of order `m`: `sum_(k=1)^m (-1)^(k-1) C(m, k) rho_(k s)`. Error at most `|r| |g|/(pi (1 - |z|))` per term, or `|r| |r'|/(pi (1 - |z|))` with the adjoint equation if `K` can be inverted.
+
+- Domain: maps that conserve `mu`.
+- Meaning: how the mean square of `g` is spread over the angles per step. Eigenvalues are peaks of the width `s`.
+- Code: `dynamics.operators.CompressedOperator.spectral_density`.
+- Source: [REF-COLBROOK-AYTON-SZOKE-2023]; the bounds in section 16 of `docs/research/groups-and-operators/derivations.md`.
+
+### EQ-OPER-GEN-001 — Generator on functions
+
+`(L g)(x) = b(x) . grad g(x) + (1/2) sum_ij (sigma sigma^T)_ij d_i d_j g(x)`, with exact derivatives from truncated series.
+
+- Domain: smooth functions, coefficients that do not depend on the time, calculus of Ito.
+- Meaning: rates per unit of time; `sigma = 0` for flows.
+- Code: `dynamics.operators.generator_operator`.
+- Source: [REF-KLUS-ETAL-2020].
+
+### EQ-OPER-RATE-001 — Rates of a reversible process
+
+`A = <q, -L q>`, `B = |(-L - nu) q|^2`. The eigenvalues of `A` are upper bounds of the rates in order; within the residual of each there is a point of the spectrum; if the rate at position `k` is at least `nu`, then `l_(k-i) >= nu + 1/t_i` for the negative eigenvalues `t_1 <= t_2 <= ...` of `(A - nu) x = t B x`.
+
+- Domain: reversible diffusions, products integrated exactly.
+- Meaning: lower bounds need one known number; without it only the residual is there.
+- Code: `dynamics.operators.rate_bounds`.
+- Source: [REF-KATO-1949] for bounds from residuals; section 16 of `docs/research/groups-and-operators/derivations.md`.
+
+### EQ-OPER-GAP-001 — Slowest rate of a diffusion on a line from below
+
+`L f = D f'' + b f'`, `(D pi)' = b pi`. If `g > 0`, `l = D g' + b g` and `l/g` jumps only downward, the rate is at least `inf(-l'/g)`. Inside: `f' > 0`, `Q' = -f pi`, `g = Q/(D pi)`, `-l'/g = f' D pi/Q`. Outside: `g' = h g`, `-l'/g = -b' - (b + D') h - D h^2`.
+
+- Domain: one state, smooth `b` and `D > 0`, ends that are reflecting or not reached.
+- Meaning: a proved lower bound, all rounding errors included; equality for the slowest function.
+- Code: `dynamics.operators.relaxation_rate`.
+- Source: [REF-CHEN-WANG-1997], [REF-CHEN-2001], [REF-BAKRY-EMERY-1985]; an elementary proof in section 17 of `docs/research/groups-and-operators/derivations.md`.
+
+### EQ-OPER-GAP-002 — Slowest rate of a diffusion on a line from above
+
+`rate <= integral_a^b D f'^2 pi dx / (integral_a^b f^2 pi - (integral_a^b f pi)^2 / integral_a^b pi)` for every `f` that is constant outside of `[a, b]`.
+
+- Domain: as for EQ-OPER-GAP-001.
+- Meaning: a proved upper bound; quadratic in the error of `f`.
+- Code: `dynamics.operators.relaxation_rate`.
+- Source: section 17 of `docs/research/groups-and-operators/derivations.md`.
+
+### EQ-OPER-ULAM-001 — Variation of densities under an expanding map
+
+`Var(L f) <= kappa Var(f) + B |f|_1` with `kappa = max_i s_i (1 + [e_i > 0])`, `B = max_i ((1 + [e_i > 0]) d_i + e_i s_i/|I_i|)`, `s_i = sup 1/|T'|`, `d_i = sup |T''|/T'^2`, `e_i` the number of ends of the image of branch `i` inside of the interval. For iterated maps the same with the pieces of the iterate.
+
+- Domain: finitely many monotone branches with bounded second derivatives.
+- Meaning: densities stay of bounded variation; proved with intervals.
+- Code: `dynamics.operators.ExpandingMap.variation_constants`.
+- Source: [REF-LASOTA-YORKE-1973]; section 18 of `docs/research/groups-and-operators/derivations.md`.
+
+### EQ-OPER-ULAM-002 — Matrix of Ulam
+
+`P_ij = |I_i n T^(-1) I_j|/|I_i|` for equal cells `I_i`; `max_(sum u = 0) |u P^k|_1/|u|_1 <= max_i |P^k_i - c|_1` for every vector `c`.
+
+- Domain: maps as in EQ-OPER-ULAM-001.
+- Meaning: the preimages of the ends of the cells are enclosed; the sum of the errors in a row is part of the result.
+- Code: `dynamics.operators.ExpandingMap`, `.invariant_density`.
+- Source: [REF-LI-1976].
+
+### EQ-OPER-ULAM-003 — Memory of an expanding map
+
+`(|L^N h|_1, Var(L^N h)) <= M_N (|h|_1, Var(h))` for `h` with mean zero, `M_N = [[a_N + (c/2) sum_(j<N) (B_(j+1) + B_j), (c/2) sum_(j<N) (A_(j+1) + A_j)], [B_N, A_N]]`; `h = r + L h` gives `(|h|_1, Var h) <= (1 - M_N)^(-1) (N |r|_1, sum_(j<N) (A_j Var(r) + B_j |r|_1))`, after `W` steps with `L^W r` in place of `r`.
+
+- Domain: maps for which some `M_N` has a spectral radius below one; others are refused.
+- Meaning: a proved bound of `(1 - L)^(-1)` on functions with mean zero, from a coarse grid.
+- Code: `dynamics.operators.invariant_density`, `.InvariantDensity.mixing_factor`.
+- Source: [REF-GALATOLO-NISOLI-2014], [REF-GALATOLO-ETAL-2023]; section 18 of `docs/research/groups-and-operators/derivations.md`.
+
+### EQ-OPER-ULAM-004 — Invariant density with a proved error
+
+`f = L f`, `integral f = 1`; `|f - g|_1` from EQ-OPER-ULAM-003 with `r = L g - g`. `g` is one polynomial, polynomials on pieces that end at the computed jumps of `f`, or a step function on equal cells.
+
+- Domain: as above.
+- Meaning: all rounding errors are inside. For smooth covering maps the error is about `1e-13`.
+- Code: `dynamics.operators.invariant_density`.
+- Source: [REF-GALATOLO-NISOLI-2014], [REF-WORMELL-2019]; the pieces in section 18 of `docs/research/groups-and-operators/derivations.md`.
+
+### EQ-OPER-ULAM-005 — Mean values and the exponent of Lyapunov
+
+`|integral phi f - integral phi g| <= (max phi - min phi) |f - g|_1/2`; the exponent is the mean of `log |T'|`.
+
+- Domain: functions that are smooth on every branch.
+- Meaning: means over long orbits for almost every start.
+- Code: `dynamics.operators.InvariantDensity.mean`, `.probability`, `.lyapunov_exponent`.
+- Source: section 18 of `docs/research/groups-and-operators/derivations.md`.
+
+### EQ-OPER-ULAM-006 — Variance of time averages
+
+`sigma^2 = Var(phi) + 2 sum_(k>=1) Cov(phi, phi o T^k) = 2 integral phi w - integral phi^2 f` for `phi` of mean zero and `w = phi f + L w`.
+
+- Domain: smooth `phi`.
+- Meaning: the mean of `phi` over `n` steps has nearly the variance `sigma^2/n`.
+- Code: `dynamics.operators.InvariantDensity.time_average_variance`.
+- Source: section 18 of `docs/research/groups-and-operators/derivations.md`.
+
+### EQ-OPER-SET-001 — Sets that a chain rarely leaves
+
+`sum_(k=1)^m P(stay in A_k) <= sum_(k=1)^m lambda_k`, with the largest eigenvalues of `(P + P*)/2`, `P*_ij = pi_j P_ji/pi_i`. Memberships are the combinations of the slowest functions that are one at the corners of their simplex.
+
+- Domain: chains with a positive stationary law; reversibility is not needed for the bound.
+- Meaning: the bound holds for every division into `m` sets; the division is found by a heuristic.
+- Code: `dynamics.operators.metastable_sets`.
+- Source: [REF-HUISINGA-SCHMIDT-2006], [REF-DEUFLHARD-WEBER-2005].
+
+### EQ-OPER-SET-002 — Sets that a flow carries along
+
+`sum_(k=1)^m mass(A_k to B_k)/(p(A_k) q(B_k))^(1/2) <= sum_(k=1)^m sigma_k` with the largest singular values of `p_i^(1/2) P_ij q_j^(-1/2)`, `q = p P`.
+
+- Domain: shares between two divisions into boxes, positive masses `p`.
+- Meaning: as for EQ-OPER-SET-001, for a time span without return.
+- Code: `dynamics.operators.coherent_sets`.
+- Source: [REF-FROYLAND-ETAL-2010].
+
+### EQ-OPER-SET-003 — Shares between boxes from samples
+
+`P_ij` is the share of the points of box `i` that land in box `j`, with the standard error `(P (1 - P)/n)^(1/2)`.
+
+- Domain: random points in every box. Points that leave the region are counted.
+- Meaning: the boxes add a diffusion of about their size per step.
+- Code: `dynamics.operators.box_transitions`.
+- Source: [REF-DELLNITZ-JUNGE-1999].
+
+### EQ-CARL-001 — Polynomial equations as linear ones
+
+`(z^(j))' = sum_m A_(j,m) z^(j+m-1)` for `z' = sum_m F_m z^(m)`, cut after `j = N`; unknowns are the monomials `(j!/a!)^(1/2) z^a`.
+
+- Domain: polynomial vector fields with constant coefficients.
+- Meaning: `C(n + N, N) - 1` unknowns; the solution of the linear system comes with its own bound.
+- Code: `dynamics.operators.carleman_system`, `.CarlemanSystem.solution`.
+- Source: [REF-FORETS-POULY-2017], [REF-LIU-ETAL-2021].
+
+### EQ-CARL-002 — Error of the cut
+
+`|z^(j) - y_j| <= E_j`, the error of the same cut for `r' = mu(F_1) r + sum_(m != 1) |F_m| r^m`, `r(0) = |z(0)|`. For squares only `E_1 = exp(mu t) r(0) q^N/(1 - q)`, `q = |F_2| r(0) (exp(mu t) - 1)/mu`.
+
+- Domain: times before `r` becomes infinite; the call refuses others.
+- Meaning: equality for one state with a positive nonlinear part.
+- Code: `dynamics.operators.CarlemanSystem.solution`, `.horizon`.
+- Source: [REF-FORETS-POULY-2017] for `mu = |F_1|`; the comparison in section 19 of `docs/research/groups-and-operators/derivations.md`.
+
+### EQ-CARL-003 — Mean and covariance through a polynomial equation
+
+The mean values of the products obey the same linear system. For a start inside of a ball the error of the mean is at most `E_1`, that of the covariance `E_2 + 2 |m| E_1 + E_1^2`.
+
+- Domain: known mean values of all products up to the order.
+- Meaning: no samples and no normal law.
+- Code: `dynamics.operators.CarlemanSystem.moments`.
+- Source: section 19 of `docs/research/groups-and-operators/derivations.md`.

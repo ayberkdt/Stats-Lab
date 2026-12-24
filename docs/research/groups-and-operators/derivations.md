@@ -351,3 +351,169 @@ the first formula with `B`.
 `|exp(t A)| <= |exp(b A)| exp(m' (b - t))` hold, with the growth rates of `A` and `-A`. The smaller one is
 largest where they are equal, at `s = (log(q/p) + m' h)/(m + m')` after `a`. If `|exp(T A)| < 1`, then
 `|exp((T + s) A)| < |exp(s A)|`, so the supremum is not beyond `T`.
+
+## 16. An operator on a few functions (EQ-OPER-GAL-001, EQ-OPER-RES-001)
+
+Let `V` be the span of `N` functions, `q_1, ..., q_n` an orthonormal basis of `V` in `L^2(mu)` and `K` a
+linear operator. Write `K q_j = sum_i q_i M_ij + e_j` with `e_j` orthogonal to `V`, and factor
+`<e_i, e_j> = (S^T S)_ij`. For `g = sum_j v_j q_j`
+
+`(K - z) g = sum_i q_i ((M - z) v)_i + sum_j v_j e_j`, so `|(K - z) g|^2 = |(M - z) v|^2 + |S v|^2`.
+
+The matrix of extended dynamic mode decomposition is `M`. An eigenvector of `M` makes the first term
+zero; the residual is `|S v|/|v|`. The smallest residual at `z` is the smallest singular value of `M - z`
+stacked on `S`. Two numbers `z, w` differ in it by at most `|z - w|`, so values on a grid bound it on a line.
+
+**What a small residual means.** If `K` is normal, `|(K - z)^(-1)|` is one over the distance of `z` to the
+spectrum, so there is a point of the spectrum within the residual. If `K` is not normal, `z` is in the
+pseudospectrum of this size and nothing more.
+
+**Data.** For fixed `z` and `g` the square of the residual is a quotient of two means. The mean of
+`d_k = |g(y_k) - z g(x_k)|^2 - R^2 |g(x_k)|^2` is zero at the true `R^2`, so its standard error divided by the mean
+of `|g|^2` is that of `R^2` to first order. The sums of `d_k` over consecutive batches allow for dependence
+that is short compared with a batch (EQ-OPER-RES-002).
+
+**Forecasts (EQ-OPER-PRED-001).** With `P` the projection on `V`: `K^n g - (P K)^n g` is the sum over
+`k < n` of `K^(n-1-k) (1 - P) K (P K)^k g`. If `|K| <= 1`, its norm is at most `sum_k |S M^k v|`. For a
+semigroup the sum becomes `integral_0^t |S exp(s M) v| ds`. The integrand changes at most with the rate
+`|S M| |v|`, because `<v, M v> <= 0`; the trapezoidal rule with this rate gives an upper bound.
+
+**Densities (EQ-OPER-DENS-001).** For a map that conserves `mu` let `a_n = <K^n g, g>`, `a_(-n) = a_n`, and
+`rho_s(t) = (1/2 pi) sum_n exp(-s |n|) exp(-i n t) a_n = (1/2 pi) (2 Re <(1 - z K)^(-1) g, g> - |g|^2)` with
+`z = exp(-s - i t)`. This is the spectral density smoothed with the kernel of Poisson. Since
+`exp(-s |n|)` is a power series in `s`, the sum `sum_(k=1)^m (-1)^(k-1) C(m, k) rho_(k s)` has an error of
+order `s^m` for smooth densities. For any `u` in `V` with `r = g - (1 - z K) u`,
+`|<(1 - z K)^(-1) g - u, g>| <= |r| |g|/(1 - |z|)`. If `K` is unitary, take also `w` with
+`r' = g - (1 - conj(z) K*) w`; then `<(1 - z K)^(-1) r, g> = <r, w> + <r, (1 - conj(z) K*)^(-1) r'>`. The first
+term is computed, the second is at most `|r| |r'|/(1 - |z|)`, and `|r'| = |K g - (K - conj(z)) w|` is known from
+`M` and `S`.
+
+**Rates (EQ-OPER-RATE-001).** Let `H = -L` be symmetric with the rates `l_0 <= l_1 <= ...`. The eigenvalues
+of `A = <q, H q>` are upper bounds in the same order. Suppose `l_k >= nu`. The operator `(H - nu)^(-1)` has at
+most `k` negative eigenvalues, the most negative one being `1/(l_(k-1) - nu)`. Its Ritz values on the
+functions `(H - nu) q` solve `(A - nu) x = t B x` with `B = <(H - nu) q, (H - nu) q>`, and Ritz values are upper
+bounds: `1/(l_(k-i) - nu) <= t_i`, so `l_(k-i) >= nu + 1/t_i` for the negative `t_1 <= t_2 <= ...`.
+
+**Divisions (EQ-OPER-SET-001, EQ-OPER-SET-002).** The indicator functions of the sets of a division, divided by
+the roots of their masses, are orthonormal in `L^2(pi)`. The probability to stay in a set is the quadratic
+form of `P` there, and only the symmetric part of `P` counts. The sum over `m` orthonormal functions is at
+most the sum of the `m` largest eigenvalues. For two divisions of the masses `p` and `q = p P`, the numbers
+`mass(A_k to B_k)/(p(A_k) q(B_k))^(1/2)` are entries of `D_p^(1/2) P D_q^(-1/2)` for two orthonormal families, and
+their sum is at most the sum of the `m` largest singular values.
+
+## 17. The slowest rate on a line (EQ-OPER-GAP-001, EQ-OPER-GAP-002)
+
+`L f = D f'' + b f'` with the stationary density `pi`, `(D pi)' = b pi`. Write `N = D pi`.
+
+**An identity.** Let `g > 0` and `l = D g' + b g = (N g)'/pi`. For a smooth `f` whose slope has compact
+support put `f' = g p`. Then `L f = (N g p)'/pi = l p + D g p'` and
+
+`integral (L f)^2 pi = integral (l^2 p^2 + 2 l D g p p' + D^2 g^2 p'^2) pi`.
+
+The middle term is `integral l N g (p^2)' = -integral (l' N g + l^2 pi) p^2`. The squares of `l` cancel:
+
+`integral (L f)^2 pi = integral (-l'/g) D f'^2 pi + integral D^2 g^2 p'^2 pi`.
+
+If `-l'/g >= l_*` everywhere, then `|L f|^2 >= l_* <-L f, f>` for these `f`. They form a core if the ends
+are not reached, so the spectrum of `-L` is `{0}` and a part of `[l_*, infinity)`. At a reflecting end `f' = 0`
+and the boundary term vanishes too. A downward jump of `l/g` adds a positive multiple of a point mass to
+`-l'/g`; so jumps down are allowed and jumps up are not. This is a formula of Chen and Wang; the proof
+here is elementary.
+
+**Inside.** Take an increasing `f` and `Q' = -f pi`, `g = Q/N`. Then `l = Q'/pi = -f` and `-l'/g = f' N/Q`. All
+quantities are sums of positive terms, so the relative error stays near the rounding error also for
+`l_* = 1e-100`. With `f` the slowest function the quotient is constant and equal to the rate.
+
+**Outside.** For `g' = h g` with a constant `h` one gets `-l'/g = -b' - (b + D') h - D h^2`. With `h = 0` this is
+the criterion of Bakry and Emery, `-b' >= l_*`. If `b'` tends to zero, `h = -b/(2 D)` gives nearly
+`b^2/(4 D)`.
+
+**Joints.** `l/g = -f N/Q` inside and `D h + b` outside. At the left end `D h + b >= -f N/Q` holds if
+`Q >= -f N/(D h + b)`; the free constant of `Q` is chosen so, and on the right in the same way. Where the
+parts from the left and from the right meet, `f_1/Q_1 <= f_2/Q_2` is needed. It holds if the number used
+for the solution is slightly below the rate; the program tries losses from `1e-10` upward.
+
+**From above.** For every `f` the rate is at most `integral D f'^2 pi / Var(f)`. With `f` constant outside of the
+interval the numerator lives inside. The denominator is not smaller than the variance inside alone:
+`integral (f - c)^2 pi` over the line is at least that over the interval for every `c`.
+
+## 18. Invariant densities with proof (EQ-OPER-ULAM-001 to EQ-OPER-ULAM-006)
+
+**Variation.** `L f = sum_i (f/|T'|) o T_i^(-1)` on the images of the branches. On branch `i` the variation of
+`u = f/|T'|` is at most `s_i Var_i(f) + d_i integral_i |f|` with `s = sup 1/|T'|`, `d = sup |T''|/T'^2`. If `e` ends of
+the image lie inside of the interval, the values of `u` there are jumps of the sum. For some `c` in the
+branch `|u(c)|` is at most its mean, and `|u(end)| <= |u(end) - u(c)| + |u(c)|`. Together the jumps add at
+most `Var_i(u) + (e/|I_i|) integral_i |u|`. So `kappa = max s_i (1 + [e > 0])` and
+`B = max((1 + [e > 0]) d_i + e s_i/|I_i|)`. If `kappa` is not below one, the same constants of an iterated map are
+used. Two ends that agree up to rounding leave a piece that may not exist. It has no length, and its
+values at the ends are at most `s sup|f| <= s (Var f + |f|_1/|I|)`; it adds `2 s` to `kappa`.
+
+**Coarse grid.** Let `p` replace a function by its means on cells of length `c`, and `L_c = p L p`. Then
+`|u - p u|_1 <= (c/2) Var(u)`, so `|(L - L_c) u|_1 <= (c/2) (Var(L u) + Var(u))`, and
+
+`|L^N h|_1 <= |L_c^N h|_1 + (c/2) sum_(j<N) (Var(L^(j+1) h) + Var(L^j h))`.
+
+For `h` with mean zero `|L_c^N h|_1 <= a_N |h|_1`, where `a_N` is the largest distance of a row of the matrix
+power to a fixed vector. With `Var(L^j h) <= A_j Var(h) + B_j |h|_1` one gets a matrix `M_N` of order two with
+`(|L^N h|_1, Var(L^N h)) <= M_N (|h|_1, Var(h))`.
+
+**Inverse.** `h = r + L h` gives `h = sum_(j<N) L^j r + L^N h`, so
+`(|h|_1, Var h) <= (1 - M_N)^(-1) (N |r|_1, sum_j (A_j Var(r) + B_j |r|_1))` if the spectral radius of `M_N` is below
+one. Better: `h = sum_(j<W) L^j r + L^W h`, and `L^W h` obeys the same equation with `L^W r`, whose variation is
+at most `A_W Var(r) + B_W |r|_1`. After some steps only `|r|_1` counts. So `r` may have spikes and jumps of
+order one, as long as its mean size is small.
+
+**What is left over.** `h = f - g` with `r = L g - g`.
+
+- Step functions: `r = (1 - p) L g + (p L g - g)`; the first part has at most the size `(c/2) Var(L g)`.
+- One polynomial: `r` and `r'` are bounded on cells with Taylor models. The inverse branch is a
+  polynomial `q` with `|T(q(y)) - y| <= e`; the exact point is within `e sup 1/|T'|`.
+- Pieces: the density jumps at the images of the ends of the branches, at the images of these points,
+  and so on; each step divides the jump by the slope. The pieces of `g` end at the computed points. Between
+  two neighbouring points where `r` may jump it is smooth and is bounded as before. Next to them there are
+  strips as narrow as the rounding errors, and there `r` is bounded by its supremum. The strips cost
+  nothing in the mean, and their variation is forgotten.
+
+**Mean values.** `integral phi (f - g)` with `integral (f - g) = 0` is at most half of the spread of `phi` times
+`|f - g|_1`.
+
+**Time averages.** With `phi` of mean zero under `f` the variance is `sum_(k in Z) Cov(phi, phi o T^|k|)`, and
+`Cov(phi, phi o T^k) = integral phi L^k(phi f)`. With `w = phi f + L w` this is `2 integral phi w - integral phi^2 f`. The
+computed `w` satisfies its equation up to what is left over and up to the errors of `f` and of the mean
+value; the difference has mean zero after a multiple of `f` is added, which does not change the result.
+
+## 19. Carleman linearization with a sharp bound (EQ-CARL-001 to EQ-CARL-003)
+
+`z' = sum_m F_m z^(m)`, where `z^(m)` is the product `z x ... x z`. The products `z^(j)` obey
+`(z^(j))' = sum_m A_(j,m) z^(j+m-1)`, where `A_(j,m)` is the sum over the `j` places of `F_m` at one place. In an
+orthonormal basis of the symmetric products the norm of `z^(j)` is `|z|^j`, the norm of `A_(j,m)` is at most
+`j |F_m|`, and the logarithmic norm of `A_(j,1)` is at most `j mu`, `mu = mu(F_1)`. The monomials with the
+weights `(j!/a!)^(1/2)` are such a basis.
+
+Let `y_j` solve the system cut after `N` and `e_j = z^(j) - y_j`. Then `e_j(0) = 0` and
+
+`|e_j|' <= j mu |e_j| + sum_(m, j+m-1 <= N) j |F_m| |e_(j+m-1)| + sum_(m, j+m-1 > N) j |F_m| |z|^(j+m-1)`.
+
+The scalar equation `r' = mu r + sum_(m != 1) |F_m| r^m`, `r(0) = |z(0)|`, has `|z| <= r`. Cut it in the same way, and
+let `E_j` be the error for the power `j`. `E` satisfies the system above with equality and `r` in place of
+`|z|`. All couplings are positive, so `|e_j| <= E_j` for all times: **the error is at most that of the same
+cut for the scalar equation.** For one state with a positive nonlinear part this is an equality.
+
+For squares only the scalar solution is `exp(mu t) r_0/(1 - q)` with `q = |F_2| r_0 (exp(mu t) - 1)/mu`. The cut
+system is triangular, so `y_1` is a polynomial in `|F_2|` of degree `N - 1`, and it agrees with the expansion of
+the exact solution up to there. Hence `E_1 = exp(mu t) r_0 q^N/(1 - q)`. With `mu = |F_1|` this is the bound of
+Forets and Pouly; for `mu < 0` and `t -> infinity` the condition `q < 1` is `|F_2| r_0 < |mu|`, the condition of Liu
+and others for dissipative systems.
+
+In general `E` is computed from above. On a short step `r` is monotone, so it is at most the larger of its
+ends; the coupled system with constant coefficients has a matrix exponential with positive entries after
+a shift, and its series is summed from above.
+
+**Coordinates.** The bound depends on the norm. Coordinates of eigenvectors, and of the equation of
+Lyapunov, may give `mu < 0` where the given ones do not. The program computes the bound in all of them and
+takes the smallest.
+
+**Mean values.** The cut system is linear in the products of the start, so it carries their mean values.
+The bound increases with `r_0`; for a law inside of a ball the bound at the radius holds for every start and
+for the mean. For the covariance `|z^(2) - y_2| <= E_2`, and
+`|C - C'| <= E_2 + 2 |m| E_1 + E_1^2` with the computed mean `m`.

@@ -56,6 +56,7 @@ GROUPS: tuple[tuple[str, str, tuple[str, ...]], ...] = (
             "dynamics.geometric",
             "dynamics.control",
             "dynamics.stochastic",
+            "dynamics.operators",
         ),
     ),
     (
