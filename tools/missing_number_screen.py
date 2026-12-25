@@ -31,6 +31,7 @@ listed with the reason in ``docs/research/missing-number-screen-expected.txt``, 
     python tools/missing_number_screen.py --jobs 2 --log screen.jsonl \
         --expect docs/research/missing-number-screen-expected.txt
 
+The time and memory limits need a POSIX system; the tool does not run on Windows.
 A run over all test files takes about half an hour on two processors. With ``--log`` it
 goes on where it was stopped. With ``--infinite`` numbers are also replaced by infinity.
 These cases are printed for reading and do not change the exit status: an infinite span,

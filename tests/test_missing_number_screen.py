@@ -27,6 +27,9 @@ from pathlib import Path
 from typing import Any
 from unittest import mock
 
+if importlib.util.find_spec("resource") is None:
+    raise unittest.SkipTest("the screen needs the timers and limits of a POSIX system")
+
 ROOT = Path(__file__).resolve().parents[1]
 EXPECTED = ROOT / "docs" / "research" / "missing-number-screen-expected.txt"
 _TOOL = ROOT / "tools" / "missing_number_screen.py"
