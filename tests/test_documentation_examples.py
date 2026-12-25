@@ -89,6 +89,7 @@ PACKAGE_GUIDES: dict[str, str] = {
     "numerics.integral_equations": "foundations/integral-equations.md",
     "numerics.sets": "foundations/safe-sets.md",
     "numerics.topology": "foundations/shape-of-sets.md",
+    "numerics.fractional": "foundations/memory-and-fractional-derivatives.md",
     "numerics.linalg": "prerequisites/linear-algebra.md",
     "numerics.optimize": "prerequisites/optimization.md",
     "numerics.optimize.polynomial": "foundations/certified-optimization.md",

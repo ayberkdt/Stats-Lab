@@ -44,6 +44,7 @@ GROUPS: tuple[tuple[str, str, tuple[str, ...]], ...] = (
             "numerics.integral_equations",
             "numerics.sets",
             "numerics.topology",
+            "numerics.fractional",
             "numerics.transforms",
             "numerics.verified",
         ),

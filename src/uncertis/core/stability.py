@@ -82,6 +82,7 @@ PACKAGE_STABILITY: Mapping[str, Stability] = MappingProxyType(
         "numerics.integral_equations": "experimental",
         "numerics.sets": "experimental",
         "numerics.topology": "experimental",
+        "numerics.fractional": "experimental",
         "dynamics": "experimental",
         "dynamics.geometric": "experimental",
         "dynamics.control": "experimental",

@@ -122,6 +122,16 @@
     },
     "audit": "skipped"
   },
+  "rubber-isolates": {
+    "guide": "memory-and-fractional-derivatives",
+    "alt": "Vibration that passes the mounts against the frequency: both curves have one peak at the resonance, and far above it the curve of the damper falls more slowly than that of the rubber",
+    "facts": {
+      "order": "0.3",
+      "resonance": "20",
+      "ratio": "3.9"
+    },
+    "audit": "skipped"
+  },
   "same-eigenvalues": {
     "guide": "matrix-functions",
     "alt": "Norm of the exponential against time for two matrices with the same eigenvalues: one falls from one, the other rises far above it before it decays, below an upper bound for all times",

@@ -1,7 +1,7 @@
 """Models with few states in place of large linear systems, with a bound of the error.
 
-Guide: docs/foundations/large-linear-systems.md. The decisions are recorded in ADR-0652
-and ADR-0667.
+Guide: docs/foundations/large-linear-systems.md. The decisions are recorded in ADR-0652,
+ADR-0667 and ADR-0668.
 
 Main entry points:
     ``LinearSystem``: ``M x' = A x + B u``, ``y = C x + D u``, with its transfer
@@ -12,6 +12,8 @@ Main entry points:
         bound.
     ``reduce_family``: one space and small models with a bound for all values of
         parameters; ``SpaceFamily`` interpolates spaces without a bound.
+    ``memory_states``, ``with_memory``: springs, dampers and flows with memory as
+        ordinary states.
 
 Assumptions:
     Linear systems with constant coefficients that are stable. For sparse systems the
@@ -27,6 +29,11 @@ References:
 """
 
 from uncertis.dynamics.reduction.balancing import ReducedModel, balanced_truncation
+from uncertis.dynamics.reduction.memory import (
+    MemoryStates,
+    memory_states,
+    with_memory,
+)
 from uncertis.dynamics.reduction.parametric import (
     ModelFamily,
     SpaceFamily,
@@ -37,11 +44,14 @@ from uncertis.dynamics.reduction.systems import LinearSystem
 
 __all__ = [
     "LinearSystem",
+    "MemoryStates",
     "ModelFamily",
     "Projection",
     "ReducedModel",
     "SpaceFamily",
     "balanced_truncation",
+    "memory_states",
     "project",
     "reduce_family",
+    "with_memory",
 ]

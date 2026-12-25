@@ -11932,3 +11932,20 @@ Alan Edelman, Tomás A. Arias, and Steven T. Smith. "The Geometry of Algorithms 
 Orthogonality Constraints." *SIAM Journal on Matrix Analysis and Applications* 20(2),
 303-353, 1998. DOI:
 [10.1137/S0895479895290954](https://doi.org/10.1137/S0895479895290954).
+
+## REF-DIETHELM-2010
+
+Kai Diethelm. *The Analysis of Fractional Differential Equations*. Lecture Notes in
+Mathematics, Springer, 2010. DOI:
+[10.1007/978-3-642-14574-2](https://doi.org/10.1007/978-3-642-14574-2).
+
+## REF-GARRAPPA-2015
+
+Roberto Garrappa. "Numerical Evaluation of Two and Three Parameter Mittag-Leffler
+Functions." *SIAM Journal on Numerical Analysis* 53(3), 1350-1369, 2015. DOI:
+[10.1137/140971191](https://doi.org/10.1137/140971191).
+
+## REF-LUBICH-1986
+
+Ch. Lubich. "Discretized Fractional Calculus." *SIAM Journal on Mathematical Analysis*
+17(3), 704-719, 1986. DOI: [10.1137/0517050](https://doi.org/10.1137/0517050).

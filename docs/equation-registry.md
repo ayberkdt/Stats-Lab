@@ -47883,3 +47883,80 @@ For the recorded operations `v_n = v_a o v_b` one block of code per operation: `
 - Meaning: the bounds are the same numbers as those of the class. Only the objects and the search for methods are missing. End points of elementary functions are remembered, because cells of one division share them.
 - Code: `numerics.verified.compiled_enclosure`.
 - Source: section 38 of `docs/research/groups-and-operators/derivations.md`.
+
+## Memory and derivatives of any order
+
+Integrals, derivatives and equations of fractional order in `numerics.fractional`, and memory as ordinary states in
+`dynamics.reduction`.
+
+### EQ-FRAC-DEF-001 — Integral and derivative of fractional order
+
+`(J^a f)(t) = 1/Gamma(a) integral_0^t (t - s)^(a - 1) f(s) ds` with `J^a J^b = J^(a + b)`. Derivative of Caputo for `0 < a < 1`: `D^a f = J^(1 - a) f'`, or `1/Gamma(1 - a) (t^(-a) (f(t) - f(0)) + a integral_0^t (f(t) - f(s)) (t - s)^(-a - 1) ds)`.
+
+- Domain: functions with a continuous derivative on `[0, t]`. The second form needs no derivative of `f`.
+- Meaning: the past counts with a weight that falls like a power, so it is never forgotten.
+- Code: `numerics.fractional.fractional_integral`, `numerics.fractional.fractional_derivative`.
+- Source: [REF-DIETHELM-2010]; section 41 of `docs/research/groups-and-operators/derivations.md`.
+
+### EQ-FRAC-DEF-002 — Two derivatives and their starting values
+
+Riemann and Liouville: `D^a f = d/dt (J^(1 - a) f) = D_C^a f + f(0) t^(-a)/Gamma(1 - a)` with the derivative `D_C` of Caputo. For `D^a x = l x`: `x = x(0) E_a(l t^a)` with Caputo, `x = c t^(a - 1) E_(a,a)(l t^a)` with Riemann and Liouville, where `c` is the limit of `J^(1 - a) x` at zero.
+
+- Domain: `0 < a < 1`.
+- Meaning: an equation with Caputo's derivative starts from the value `x(0)`. With the other one the solution is infinite at the start unless `c = 0`, and `c` is not a value that an instrument shows. The derivatives agree if `f(0) = 0`.
+- Code: argument `kind` of `numerics.fractional.fractional_derivative`.
+- Source: [REF-DIETHELM-2010]; section 41 of `docs/research/groups-and-operators/derivations.md`.
+
+### EQ-FRAC-GL-001 — Derivative of samples and its noise
+
+`D_n = h^(-a) sum_(k=0)^n g_k x_(n-k)` with `g_0 = 1`, `g_k = g_(k-1) (k - 1 - a)/k`, the coefficients of `(1 - z)^a`. For Caputo `x_0` is subtracted from every sample. For independent errors with the deviation `s` the deviation of `D_n` is `s h^(-a) (sum_(k<n) g_k^2 + (g_n - sum_(k<=n) g_k)^2)^(1/2)`, and without the subtraction `s h^(-a) (sum_(k<=n) g_k^2)^(1/2)`, which tends to `s h^(-a) Gamma(1 + 2 a)^(1/2)/Gamma(1 + a)`.
+
+- Domain: even steps `h`; `a <= 1`. The error is proportional to `h` for smooth functions at a fixed time.
+- Meaning: the sum of Grunwald and Letnikov, whose limit is the derivative of Riemann and Liouville. A smaller step makes the noise larger, like `h^(-a)`.
+- Code: `numerics.fractional.sampled_derivative`.
+- Source: [REF-LUBICH-1986]; the noise in section 41 of `docs/research/groups-and-operators/derivations.md`.
+
+### EQ-FRAC-ML-001 — Function of Mittag-Leffler
+
+`E_(a,b)(z) = sum_k z^k/Gamma(a k + b) = 1/(2 pi i) integral exp(s) s^(a - b)/(s^a - z) ds + 1/a sum_p p^(1 - b) exp(p)` with the roots `p^a = z` to the right of the contour `s = m (1 + i u)^2`. The sum with the step `h` in `u` has an error like `exp(-2 pi c/h)` times the integrand on the line moved by `c`.
+
+- Domain: `0 < a <= 2`, `b > 0`, complex `z`. For `b - a = 0, -1, ...` and `|z| > 1` the code uses `E_(a,b)(z) = E_(a,b-a)(z)/z`; for whole `a` and `b <= a` it is a sum of exponentials.
+- Meaning: `t^(b - 1) E_(a,b)(l t^a)` has the transform `s^(a - b)/(s^a - l)`. For `a < 1` and negative `l` it falls like a power of the time and not like an exponential.
+- Code: `numerics.fractional.mittag_leffler`.
+- Source: [REF-GARRAPPA-2015]; section 41 of `docs/research/groups-and-operators/derivations.md`.
+
+### EQ-FRAC-IVP-001 — Equations with memory as integral equations
+
+`D_C^(a_i) x_i = f_i(t, x)`, `x_i(0)` given, is the same as `x_i(t) = x_i(0) + 1/Gamma(a_i) integral_0^t (t - s)^(a_i - 1) f_i(s, x(s)) ds`.
+
+- Domain: `0 < a_i <= 1`, continuous `f`. Orders between one and two use the ordinary derivative as another component; `D^a x` is a component `w` with `D^(1 - a) w = x'`, `w(0) = 0`.
+- Meaning: solutions contain the powers `t^(sum n_i a_i + n)`, so they have no Taylor series at the start.
+- Code: `numerics.fractional.solve_fractional`.
+- Source: [REF-DIETHELM-2010]; section 42 of `docs/research/groups-and-operators/derivations.md`.
+
+### EQ-FRAC-IVP-002 — Polynomials in a root of the time
+
+The interval has pieces of one length `L`. On the first one `x` is a polynomial in `(t/L)^(1/q)`, where all `q a_i` are at least three and nearly whole; on the others it is a polynomial in `t`. The equations hold at the zeros of a Chebyshev polynomial in every piece. The integrals over the piece itself use the weight `(1 - r)^(a - 1)`, those over earlier pieces a rule that is refined towards their end. At a named time at which `f` jumps the interval is divided, and both parts begin with a piece of the first kind.
+
+- Domain: `f` smooth between the named times. The number of pieces is doubled until two solutions agree within the tolerance.
+- Meaning: the error falls faster than any power of the number of nodes. The difference of two solutions is an estimate and not a bound.
+- Code: `numerics.fractional.solve_fractional`, `numerics.fractional.FractionalSolution`.
+- Source: [REF-BRUNNER-2004] for collocation; section 42 of `docs/research/groups-and-operators/derivations.md`.
+
+### EQ-REDUCE-MEM-001 — Memory as ordinary states
+
+`s^(-b) = sin(pi b)/pi integral exp((1 - b) y)/(s + exp(y)) dy`. The sum over `y_j = y_0 + j h` for all whole `j` has on the imaginary axis at most the relative error `sum_(k>=1) 2 sin(pi b) cosh(pi x_k/2)/|sin(pi (1 - b + i x_k))|` with `x_k = 2 pi k/h`. The terms below and above the grid are geometric series of `w r^p`; two states with the same moments `p = 0, ..., 3` take the place of the slow ones, and two states with a constant for `p = -1, ..., -5` that of the fast ones. What is left over is at most `(m_4 + sum w r^4)/|s|^5` and `(m_(-6) + sum w/r^6) |s|^5`.
+
+- Domain: `0 < b < 1`. The bound holds for all frequencies of a band that is chosen in advance.
+- Meaning: `h` is about `pi^2` divided by the logarithm of the accuracy, so every decade of the band needs a number of states in proportion to the number of digits.
+- Code: `dynamics.reduction.memory_states`.
+- Source: [REF-BEYLKIN-MONZON-2005] for sums of exponentials; the bound on the imaginary axis in section 43 of `docs/research/groups-and-operators/derivations.md`.
+
+### EQ-REDUCE-MEM-002 — A linear system with memory
+
+`M x' = A x + E y + B u` with `y = J^b (F x)` becomes `M x' = (A + d E F) x + E sum_j w_j z_j + B u`, `z_j' = F x - r_j z_j`.
+
+- Domain: the memory is empty at the start. A force `-c D^a x` has `b = 1 - a`, `F x = x'`.
+- Meaning: an ordinary linear system, so its smaller models, its noise and its feedback need no new theory. The relative error `e` of the memory changes a closed loop with the gain `L` by at most `e |L|/(|1 + L| - e |L|)`.
+- Code: `dynamics.reduction.with_memory`.
+- Source: section 43 of `docs/research/groups-and-operators/derivations.md`.

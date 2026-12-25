@@ -7138,6 +7138,21 @@
       "title": "Algorithm 708: Significant Digit Computation of the Incomplete Beta Function Ratios",
       "year": 1992
     },
+    "REF-DIETHELM-2010": {
+      "authors": "Kai Diethelm",
+      "bibliographic_check": {
+        "checked_at": "2026-12-25",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 11936,
+      "identifiers": {
+        "doi": "10.1007/978-3-642-14574-2"
+      },
+      "kind": "book",
+      "title": "The Analysis of Fractional Differential Equations",
+      "year": 2010
+    },
     "REF-DINH-SOHL-DICKSTEIN-BENGIO-2017": {
       "authors": "Laurent Dinh, Jascha Sohl-Dickstein, and Samy Bengio",
       "bibliographic_check": {
@@ -9315,6 +9330,21 @@
       "kind": "article",
       "title": "Bayesian Optimization with Inequality Constraints",
       "year": 2014
+    },
+    "REF-GARRAPPA-2015": {
+      "authors": "Roberto Garrappa",
+      "bibliographic_check": {
+        "checked_at": "2026-12-25",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 11942,
+      "identifiers": {
+        "doi": "10.1137/140971191"
+      },
+      "kind": "article",
+      "title": "Numerical Evaluation of Two and Three Parameter Mittag-Leffler Functions",
+      "year": 2015
     },
     "REF-GARREAU-JITKRITTUM-KANAGAWA-2017": {
       "authors": "Damien Garreau, Wittawat Jitkrittum, and Motonobu Kanagawa",
@@ -17355,6 +17385,21 @@
       "kind": "article",
       "title": "Solution of Lyapunov equations by alternating direction implicit iteration",
       "year": 1991
+    },
+    "REF-LUBICH-1986": {
+      "authors": "Ch. Lubich",
+      "bibliographic_check": {
+        "checked_at": "2026-12-25",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 11948,
+      "identifiers": {
+        "doi": "10.1137/0517050"
+      },
+      "kind": "article",
+      "title": "Discretized Fractional Calculus",
+      "year": 1986
     },
     "REF-LUBICH-OSELEDETS-VANDEREYCKEN-2015": {
       "authors": "Christian Lubich, Ivan V. Oseledets, and Bart Vandereycken",

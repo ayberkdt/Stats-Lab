@@ -24,6 +24,8 @@
   solution crosses.
 - ``effective-properties``: conductivity across fibres against their share, between
   calculated bounds, simple bounds and by Maxwell's rule.
+- ``memory-and-fractional-derivatives``: how much vibration rubber mounts let through,
+  against a damper with the same loss at the resonance.
 - ``shape-of-sets``: the three regions of speed ratio and damping in which a machine
   with an absorber moves too much, as cells that prove them.
 
@@ -47,7 +49,13 @@ from uncertis.dynamics import BarrierCertificate, find_barrier
 from uncertis.dynamics.control import ControlAffineSystem, steer
 from uncertis.dynamics.geometric import HamiltonianSystem, integrate_symplectic
 from uncertis.dynamics.operators import koopman_operator, lifted_predictor
-from uncertis.dynamics.reduction import LinearSystem, balanced_truncation, project
+from uncertis.dynamics.reduction import (
+    LinearSystem,
+    balanced_truncation,
+    memory_states,
+    project,
+    with_memory,
+)
 from uncertis.dynamics.stochastic import FieldNoise, StochasticField
 from uncertis.inverse.filtering import GroupModel, GroupSensor, group_kalman_filter
 from uncertis.numerics import admath
@@ -1287,6 +1295,62 @@ def _mixing_rules() -> tuple[Any, dict[str, str]]:
     return axes.figure, facts
 
 
+def _rubber() -> tuple[Any, dict[str, str]]:
+    """Draw what rubber mounts and a damper let through.
+
+    References:
+        [EQ-REDUCE-MEM-001], [EQ-REDUCE-MEM-002], [REF-UNCERTIS-REPORTING].
+
+    """
+    order, loss, turn = 0.3, 0.35, 2.0 * math.pi * 20.0
+    k = turn**2
+    c = loss * k / turn**order
+    base = LinearSystem([[0.0, 1.0], [-k, 0.0]], [[0.0], [-1.0]], [[1.0, 0.0]])
+    memory = memory_states(1.0 - order, (1.0, 1e5), 1e-4)
+    full = with_memory(base, memory, [[0.0], [-c]], [[0.0, 1.0]])
+    rubber = LinearSystem(full.state, full.inputs, [full.state[1]])
+    # The damper and the spring that give the same force at the resonance.
+    stiff = k + c * turn**order * math.cos(0.5 * math.pi * order)
+    drag = c * turn ** (order - 1.0) * math.sin(0.5 * math.pi * order)
+    plain = [[0.0, 1.0], [-stiff, -drag]]
+    damper = LinearSystem(plain, [[0.0], [-1.0]], [plain[1]])
+    places = [5.0 * 10.0 ** (0.005 * j) for j in range(522)]
+    curves = [
+        [abs(system.transfer(2j * math.pi * f)[0][0]) for f in places]
+        for system in (rubber, damper)
+    ]
+    axes = theme.new_axes(figsize=SIZE)
+    colours = [theme.role_colour(r) for r in ("model", "observed")]
+    for curve, colour, style in zip(curves, colours, ("-", "--"), strict=True):
+        axes.plot(places, curve, color=colour, linestyle=style, linewidth=2.0)
+    axes.set_xscale("log")
+    axes.set_yscale("log")
+    axes.set_xlim(5.0, 2000.0)
+    axes.set_ylim(1e-4, 20.0)
+    axes.xaxis.set_major_locator(ticker.FixedLocator([5, 20, 100, 500, 2000]))
+    axes.xaxis.set_major_formatter(ticker.FormatStrFormatter("%g"))
+    axes.xaxis.set_minor_formatter(ticker.NullFormatter())
+    theme.direct_labels(
+        axes,
+        [(150.0, 0.006, "rubber", colours[0]), (560.0, 0.022, "damper", colours[1])],
+    )
+    theme.axis_labels(axes, "Frequency in Hz", "Vibration that gets through")
+    theme.title_block(
+        axes,
+        "Rubber stays soft where a damper becomes hard",
+        "Instrument on mounts with the same loss at the resonance",
+    )
+    far = [
+        abs(system.transfer(2j * math.pi * 1000.0)[0][0]) for system in (rubber, damper)
+    ]
+    facts = {
+        "order": f"{order:.1f}",
+        "resonance": f"{turn / (2.0 * math.pi):.0f}",
+        "ratio": f"{far[1] / far[0]:.1f}",
+    }
+    return axes.figure, facts
+
+
 def _parking() -> tuple[Any, dict[str, str]]:
     """Draw the path of a car that moves one length sideways.
 
@@ -1493,6 +1557,16 @@ FIGURES: list[GuideFigure] = [
             "Maxwell's rule follows it only for small shares"
         ),
         draw=_mixing_rules,
+    ),
+    GuideFigure(
+        name="rubber-isolates",
+        guide="memory-and-fractional-derivatives",
+        alt=(
+            "Vibration that passes the mounts against the frequency: both curves have "
+            "one peak at the resonance, and far above it the curve of the damper falls "
+            "more slowly than that of the rubber"
+        ),
+        draw=_rubber,
     ),
     GuideFigure(
         name="parking-by-brackets",

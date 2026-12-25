@@ -1141,3 +1141,71 @@ number of systems, and `converged` says so. The projected system is small, its b
 **What was measured.** For a woven plate with 900 temperatures the bound of a projection on the interpolated space was a hundred times
 larger than its error, because the residuals of four functions are large. For the union of three spaces with 48 functions the bound was `5e-6`, and models with three or
 four states had bounds that were 1.2 to 2 times their error.
+
+## 41. Derivatives of fractional order (EQ-FRAC-DEF-001 to EQ-FRAC-ML-001)
+
+**Differences in place of the derivative.** Write `f'(s) = -d/ds (f(t) - f(s))` in `J^(1-a) f'` and integrate by parts. The end `s = t` gives nothing,
+because `f(t) - f(s)` falls like `t - s` and `(t - s)^(-a)` grows more slowly. The start gives `t^(-a) (f(t) - f(0))`, and the
+derivative of the weight gives `a (t - s)^(-a-1)`. The quotient `(f(t) - f(s))/(t - s)` is smooth, so a Gauss rule with the
+weight `(t - s)^(-a)` converges fast.
+
+**The term between both derivatives.** `J^(1-a) f = J^(1-a) (f(0) + J f') = f(0) t^(1-a)/Gamma(2-a) + J J^(1-a) f'`. The ordinary derivative of this
+is `f(0) t^(-a)/Gamma(1-a) + D_C^a f`. For an equation `D^a x = l x` the transform is `s^a X - s^(a-1) x(0) = l X` with Caputo and
+`s^a X - c = l X` with the other derivative, where `c` is the limit of `J^(1-a) x`. So `X` is `s^(a-1)/(s^a - l)` times `x(0)`, or
+`1/(s^a - l)` times `c`. The first is finite at `t = 0`, the second one behaves like `c t^(a-1)/Gamma(a)`.
+
+**Noise of a sum of Grunwald.** For Caputo the sample `x_0` enters as the oldest sample with the weight `g_n` and as the base of all differences with
+`-sum g_k`; all others enter once. Independent errors add their squares. Without the base the sum of all squares is
+`sum_k g_k^2 = Gamma(1+2a)/Gamma(1+a)^2`, the coefficient of `z^0` in `(1-z)^a (1-1/z)^a`.
+
+**Contour.** On the parabola `s = m (1 + i u)^2` a singularity `p` lies on the line with the imaginary part `1 - (phi(p)/m)^(1/2)`, where
+`phi(p) = (|p| + Re p)/2` is the crossing of the parabola through `p`. This is why the code sorts the roots by `phi`: between two
+neighbours the integrand is analytic in a strip, and the sum over even steps converges like `exp(-2 pi c/h)`. The integrand is
+large if `m` is large, and then rounding errors are large, too. The contour with the smallest integrand at the crossing is close to
+the saddle point and gives a result without cancellation. If `1/Gamma(b-a)` is zero, the leading part of the integrand,
+`-exp(s) s^(a-b)/z`, has no singularity and its integral vanishes; this is a cancellation, and `E_(a,b)(z) = E_(a,b-a)(z)/z` avoids it.
+
+## 42. Equations with memory (EQ-FRAC-IVP-001, EQ-FRAC-IVP-002)
+
+Applying `J^a` to `D_C^a x = f` gives the integral equation, because `J^a J^(1-a) x' = J x' = x - x(0)`. For `x' = v` and `w = J^(1-a) v` the
+second relation is the integral equation of `D_C^(1-a) w = v` with `w(0) = 0`. So a term `D^a x` of any order below one needs one component.
+
+If `f` is analytic, the solution near the start is a double series in `t` and the powers `t^(a_i)`. In `z = (t/L)^(1/q)` with whole `q a_i` it is
+an ordinary power series, and polynomials in `z` converge exponentially. With other `a_i` the smallest power that is not whole is at
+least `z^3`, and the products of such powers are smoother. On later pieces the distance to the start is at least the length of the
+piece, so the solution is analytic in an ellipse with the sum of half axes `3 + 8^(1/2) = 5.8`, and `n` nodes give an error like
+`5.8^(-n)`.
+
+An integral over the piece itself has the kernel `(t - s)^(a-1)`. With `s = L (z r)^q` the kernel is `(1 - r)^(a-1)` times a smooth
+function of `r`. The integrals over earlier pieces depend only on the difference of the numbers of the pieces, except for the first
+one, so they are computed once for each difference.
+
+If `f` jumps at `t_1`, the solution behaves behind `t_1` as it does behind the start, with powers of `t - t_1`. The interval is divided there, and
+the integral over everything before `t_1` is added to the known part. Close to `t_1` the distance of a node from the earlier piece
+can be as small as `10^(-100)`. It is computed from the time since the switch and not from the difference of two times, because
+a difference in double precision would be zero, and an integral of a small order still feels that distance.
+
+## 43. Memory as states (EQ-REDUCE-MEM-001, EQ-REDUCE-MEM-002)
+
+**Mixture.** `integral_0^inf r^(-b)/(s + r) dr = pi s^(-b)/sin(pi b)` for `|arg s| < pi`. With `r = exp(y)` the integrand is
+`F(y) = exp((1-b) y)/(s + exp(y))`.
+
+**Even sums.** By the formula of Poisson `h sum_j F(y_0 + j h)` is the sum of `exp(i x_k y_0)` times the integrals of `F(y) exp(i x_k y)` over all whole `k`,
+with `x_k = 2 pi k/h`. The integral is the one above with `1 - b + i x_k` in place of `1 - b`: `pi s^(-b + i x_k)/sin(pi (1 - b + i x_k))`.
+The term `k = 0` is the wanted value. On the imaginary axis `|s^(i x)| = exp(-x arg s) = exp(-+ pi x/2)`. Relative to the wanted
+value the terms `k` and `-k` together have at most the size `sin(pi b) 2 cosh(pi x_k/2)/|sin(pi (1-b+i x_k))|`, which is close to
+`2 sin(pi b) exp(-pi x_k/2) = 2 sin(pi b) exp(-pi^2 k/h)`. It does not depend on the frequency.
+
+**Slow and fast rates.** For `r` far below `|s|`, `1/(s + r) = 1/s - r/s^2 + r^2/s^3 - r^3/s^4 + r^4/(s^4 (s + r))`. For `r` far above, with `q = 1/r`,
+`1/(s + r) = q - s q^2 + s^2 q^3 - s^3 q^4 + s^4 q^5 - s^5 q^5/(s + r)`. On the imaginary axis `|s + r|` is at least `|s|` and at least `r`. The
+terms that are left out of the grid are geometric series, so their moments are known exactly. A Gauss rule with two nodes has the same
+first four moments, and with it only the last terms of both formulas are left. For the fast rates the rule belongs to the measure
+`w q^2` in `q`, and a constant repairs the moment `m_(-1)`; it is not negative, because a Gauss rule for `1/q` is too small. The nodes lie
+between the rates that they replace, so all states are stable, and all weights are positive.
+
+**Rounding.** All terms `w/(i w' + r)` lie in one quarter of the plane, so the size of the sum is at least the sum of the sizes divided by the
+root of two, and rounding errors are not amplified.
+
+**A closed loop.** With the memory `K (1 + d)`, `|d| <= e`, in place of `K`, a loop with the gain `L` has `1/(1 + L + L d)` in place of `1/(1 + L)`. The
+relative change is `L d/(1 + L + L d)`, at most `e |L|/(|1 + L| - e |L|)` as long as the denominator is positive. Close to a sharp resonance
+`|1 + L|` is small, and the same memory gives a larger error.

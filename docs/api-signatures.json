@@ -299,13 +299,16 @@
   },
   "uncertis.dynamics.reduction": {
    "LinearSystem": {"kind": "class", "signature": "(state, inputs, outputs, feedthrough=None, mass=None)", "stability": "experimental"},
+   "MemoryStates": {"kind": "class", "signature": "(order, rates, weights, direct, band, error)", "stability": "experimental"},
    "ModelFamily": {"kind": "class", "signature": "(space, chosen, bound, converged, _build)", "stability": "experimental"},
    "Projection": {"kind": "class", "signature": "(model, basis, gain_error, noise_error, form)", "stability": "experimental"},
    "ReducedModel": {"kind": "class", "signature": "(model, singular_values, error, proved, noise_error, lift, restriction)", "stability": "experimental"},
    "SpaceFamily": {"kind": "class", "signature": "(parameters, spaces, tests=None)", "stability": "experimental"},
    "balanced_truncation": {"kind": "function", "signature": "(system, *, order=None, tolerance=None, steady=False)", "stability": "experimental"},
+   "memory_states": {"kind": "function", "signature": "(order, band, accuracy=0.0001)", "stability": "experimental"},
    "project": {"kind": "function", "signature": "(system, space, *, solver=None)", "stability": "experimental"},
-   "reduce_family": {"kind": "function", "signature": "(build, candidates, tolerance, *, directions=8, largest=10)", "stability": "experimental"}
+   "reduce_family": {"kind": "function", "signature": "(build, candidates, tolerance, *, directions=8, largest=10)", "stability": "experimental"},
+   "with_memory": {"kind": "function", "signature": "(system, memory, into, seen)", "stability": "experimental"}
   },
   "uncertis.dynamics.stochastic": {
    "DiffusionGrid": {"kind": "class", "signature": "(process, axes, *, edges='reflecting')", "stability": "experimental"},
@@ -4967,6 +4970,15 @@
    "series_variables": {"kind": "function", "signature": "(center, order, *, max_degrees=None, exact=False, max_coefficients=50000)", "stability": "experimental"},
    "taylor_expand": {"kind": "function", "signature": "(function, center, order, *, max_degrees=None, exact=False, max_coefficients=50000)", "stability": "experimental"}
   },
+  "uncertis.numerics.fractional": {
+   "FractionalSolution": {"kind": "class", "signature": "(duration, error, pieces, _marks, _grid, _values)", "stability": "experimental"},
+   "SampledDerivative": {"kind": "class", "signature": "(values, gains)", "stability": "experimental"},
+   "fractional_derivative": {"kind": "function", "signature": "(function, order, at, *, start=0.0, kind='caputo', nodes=40)", "stability": "experimental"},
+   "fractional_integral": {"kind": "function", "signature": "(function, order, at, *, start=0.0, nodes=40)", "stability": "experimental"},
+   "mittag_leffler": {"kind": "function", "signature": "(argument, order, second=1.0)", "stability": "experimental"},
+   "sampled_derivative": {"kind": "function", "signature": "(samples, step, order, *, kind='caputo')", "stability": "experimental"},
+   "solve_fractional": {"kind": "function", "signature": "(right, orders, start, duration, *, switches=(), tolerance=1e-09, nodes=12, largest=256)", "stability": "experimental"}
+  },
   "uncertis.numerics.geometry": {
    "Chart": {"kind": "class", "signature": "(name, coordinates, valid=None)", "stability": "experimental"},
    "ConnectionCoefficients": {"kind": "class", "signature": "(chart, point, symbols)", "stability": "experimental"},
@@ -7838,6 +7850,6 @@
    "source_inverse_problem": {"kind": "function", "signature": "(likelihood, graph, data, *, prior_mean, prior_sd, mean_model_id=None, data_transformation_id=None)", "stability": "provisional"}
   }
  },
- "public_names": 7711,
+ "public_names": 7721,
  "schema": 1
 }
