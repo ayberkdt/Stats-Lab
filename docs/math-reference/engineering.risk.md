@@ -218,7 +218,7 @@ After `n` readings of noise standard deviation `r` the posterior standard deviat
 - Meaning: the standard deviation of the likelihood scales with the measured value `m`, so `h` is not a normalized generative model in `m`; `C` differs from one (1.00497 for the lognormal prior of the air-quality example) and the risks are divided by it. With `w = q / m` the likelihood mass of a range of `m` is a difference of one function of `w` that does not depend on `q`, which makes the double integral a single quadrature. The acceptance limit for a target producer risk is found by root finding.
 - Code: `engineering.risk.conformity.scalar.global_conformity_risks_relative_noise`, `engineering.risk.conformity.scalar.specific_conformity_risks_relative_noise`, `engineering.risk.conformity.scalar.acceptance_limit_for_producer_risk`, `engineering.risk.conformity.scalar.PriorConformityRisks`, `engineering.risk.conformity.scalar.PriorSpecificRisks`.
 - Source: [REF-JCGM-GUM-5-2026] for the model, [REF-JCGM-106-2012] for the risk definitions; the substitution `w = q / m` is derived here.
-  - [REF-JCGM-GUM-5-2026](../references.md#ref-jcgm-gum-5-2026): JCGM. *Guide to the expression of uncertainty in measurement — Part 5: Examples*. JCGM GUM-5:2026. DOI: [10.59161/YNLY8209](https://doi.org/10.59161/YNLY8209). Example 12 (bottle homogeneity, a negative ANOVA between-bottle component) is reproduced from its printed data; its Bayesian hierarchical alternative is not implemented here. Examples 7 (weight calibration, second-order terms), 13 (platinum resistance thermometer, implicit model with ten correlated temperatures) and 16 (comparison loss, zero first-order uncertainty) are reproduced by the GUM evaluation module.
+  - [REF-JCGM-GUM-5-2026](../references.md#ref-jcgm-gum-5-2026): JCGM. *Guide to the expression of uncertainty in measurement — Part 5: Examples*. JCGM GUM-5:2026. Joint Committee for Guides in Metrology, 2026. DOI: [10.59161/YNLY8209](https://doi.org/10.59161/YNLY8209). Example 12 (bottle homogeneity, a negative ANOVA between-bottle component) is reproduced from its printed data; its Bayesian hierarchical alternative is not implemented here. Examples 7 (weight calibration, second-order terms), 13 (platinum resistance thermometer, implicit model with ten correlated temperatures) and 16 (comparison loss, zero first-order uncertainty) are reproduced by the GUM evaluation module.
   - [REF-JCGM-106-2012](../references.md#ref-jcgm-106-2012): JCGM 106:2012. *Evaluation of Measurement Data — The Role of Measurement Uncertainty in Conformity Assessment*. Joint Committee for Guides in Metrology, 2012. The terms of clause 3.3 were read. Sections 7.4, 7.6, 7.7, 9.3 and 9.5.2 to 9.5.6 and Annexes A.4 and A.5 (expressions (11) to (14), (17) to (24) and (A.7) to (A.17)) with the resistor, ball-bearing and motor-oil examples were read from the text extraction of <https://www.bipm.org/documents/20126/2071204/JCGM_106_2012_E.pdf>; the graphical values of Figures 7 and 17 are printed approximately. DOI: [10.59161/JCGM106-2012](https://doi.org/10.59161/JCGM106-2012).
 - Registry: [EQ-MEAS-CONF-003](../equation-registry.md#eq-meas-conf-003--global-and-specific-risks-with-a-population-prior-and-relative-noise)
 
@@ -563,9 +563,9 @@ States `conforming` and `nonconforming` with probabilities `(1 - p, p)`, `p = P(
 - Domain: normal prior `N(mu_0, v_0)`, observation noise variance `r > 0`, exact conjugate posterior sampling, inner sample `M >= 1`, outer sample `N >= 1`.
 - Meaning: the maximum of a noisy inner mean is biased upward, with bias about `s^2 phi(mu/tau) / (2 tau M)`; deciding with one inner sample and valuing with an independent one is biased downward by the same order. The exact EVSI lies between them. At `M = 1` the naive expectation is the EVPI. For the fixture of EQ-MEAS-VOI-001 (`mu_0 = 0.3`, `v_0 = 1`, `r = 0.5`) the exact EVSI is 0.1974781 and the expectations at `M = 4` are 0.2160190 and 0.1798663.
 - Code: `engineering.risk.decision.partial_evpi.nested_monte_carlo_evsi`, `engineering.risk.decision.partial_evpi.nested_evsi_expectation`, `engineering.risk.decision.partial_evpi.nested_evsi_bias_study`, `engineering.risk.decision.partial_evpi.NestedEvsi`, `engineering.risk.decision.partial_evpi.NestedEvsiExpectation`, `engineering.risk.decision.partial_evpi.NestedEvsiBiasRow`.
-- Source: structure of the estimator in [REF-ADES-LU-CLAXTON-2004]; the bias of nested estimators is the subject of [REF-RAINFORTH-2018] (not read here); the closed forms follow from the joint normal law of the posterior mean and the inner mean and are derived here.
+- Source: structure of the estimator in [REF-ADES-LU-CLAXTON-2004]; the bias of nested estimators is the subject of [REF-RAINFORTH-ETAL-2018]; the closed forms follow from the joint normal law of the posterior mean and the inner mean and are derived here.
   - [REF-ADES-LU-CLAXTON-2004](../references.md#ref-ades-lu-claxton-2004): A. E. Ades, G. Lu and K. Claxton. "Expected value of sample information calculations in medical decision modeling." *Medical Decision Making* 24(2), 207–227, 2004. Metadata checked against Crossref. DOI: [10.1177/0272989X04263162](https://doi.org/10.1177/0272989X04263162).
-  - [REF-RAINFORTH-2018](../references.md#ref-rainforth-2018): T. Rainforth, R. Cornish, H. Yang, A. Warrington and F. Wood. "On nesting Monte Carlo estimators." *Proceedings of the 35th International Conference on Machine Learning*, PMLR 80, 4267-4276, 2018. Cited only because the roadmap names it for the bias of nested Monte Carlo estimators. The roadmap ledger lists the entry from a catalogue search snippet and marks it not read, and so it was not read here; the bias of the maximum of a noisy inner mean is derived in the equation record. URL: <https://proceedings.mlr.press/v80/rainforth18a.html>.
+  - [REF-RAINFORTH-ETAL-2018](../references.md#ref-rainforth-etal-2018): Tom Rainforth, Rob Cornish, Hongseok Yang, Andrew Warrington, and Frank Wood. "On Nesting Monte Carlo Estimators." *Proceedings of the 35th International Conference on Machine Learning*, PMLR 80, 4267-4276, 2018. arXiv: [1709.06181](https://arxiv.org/abs/1709.06181). URL: <https://proceedings.mlr.press/v80/rainforth18a/rainforth18a.pdf>. Read from the text extraction of the PDF (main paper, 11 PDF pages; the supplement with Appendices A to I and their proofs is not part of the extraction and was not read). Used for Theorem 1 (mean squared error of the nested estimator of order `1/N + 1/M` when `f` is Lipschitz), Theorem 3 with its bounds (5) to (8) and the statement that the nested estimate is biased in general. In the two-column extraction the printed equations (5) to (8) are partly garbled (subscripts, hats and some constants are lost), so only their structure is quoted here, not their constants. The page numbers cited in this repository are PDF pages: Theorems 1, 2 and 3 start on PDF page 3 and Theorem 3 continues on page 4. They correspond to PMLR pages 4269 and 4270 if the PDF starts at page 4267, which was not checked against a printed page number.
 - See also:
   - [EQ-MEAS-VOI-001](engineering.risk.md#eq-meas-voi-001--evpi-and-evsi-for-a-normal-acceptreject-choice) EVPI and EVSI for a normal accept/reject choice (register Meaning)
 - Registry: [EQ-MEAS-VOI-008](../equation-registry.md#eq-meas-voi-008--nested-monte-carlo-evsi-and-its-bias)
@@ -660,7 +660,7 @@ States `conforming` and `nonconforming` with probabilities `(1 - p, p)`, `p = P(
   the maximum-likelihood fit reuses [EQ-INF-MLE-GEN-001].
 - Code: `engineering.risk.block_maxima`, `engineering.risk.fit_gev`.
 - Source: [REF-COLES-2001, Sections 3.1 and 3.3], [REF-SMITH-1985].
-  - [REF-COLES-2001](../references.md#ref-coles-2001): Stuart Coles. *An Introduction to Statistical Modeling of Extreme Values*. Springer, 2001.
+  - [REF-COLES-2001](../references.md#ref-coles-2001): Stuart Coles. *An Introduction to Statistical Modeling of Extreme Values*. Springer, 2001. DOI: [10.1007/978-1-4471-3675-0](https://doi.org/10.1007/978-1-4471-3675-0).
   - [REF-SMITH-1985](../references.md#ref-smith-1985): Richard L. Smith. "Maximum Likelihood Estimation in a Class of Nonregular Cases." *Biometrika* 72(1), 67-90, 1985. DOI: [10.1093/biomet/72.1.67](https://doi.org/10.1093/biomet/72.1.67).
 - Builds on:
   - [EQ-DIST-GEV-001](stats.distributions.md#eq-dist-gev-001--generalized-extreme-value-distribution) Generalized extreme value distribution (register formula)
@@ -679,7 +679,7 @@ States `conforming` and `nonconforming` with probabilities `(1 - p, p)`, `p = P(
   (the `T`-block return level), `z_T = F^-1(1 - 1/T)`.
 - Code: `engineering.risk.gev_return_level`, `engineering.risk.GEVFit.return_level`.
 - Source: [REF-COLES-2001, Section 3.3].
-  - [REF-COLES-2001](../references.md#ref-coles-2001): Stuart Coles. *An Introduction to Statistical Modeling of Extreme Values*. Springer, 2001.
+  - [REF-COLES-2001](../references.md#ref-coles-2001): Stuart Coles. *An Introduction to Statistical Modeling of Extreme Values*. Springer, 2001. DOI: [10.1007/978-1-4471-3675-0](https://doi.org/10.1007/978-1-4471-3675-0).
 - Registry: [EQ-EVA-RL-001](../equation-registry.md#eq-eva-rl-001--gev-return-level)
 
 ### EQ-EVA-RL-002 — Delta-method return-level interval
@@ -695,7 +695,7 @@ States `conforming` and `nonconforming` with probabilities `(1 - p, p)`, `p = P(
 - Code: `engineering.risk.gev_return_level_gradient`, `engineering.risk.GEVFit.return_level`,
   `engineering.risk.PeaksOverThresholdFit.return_level`.
 - Source: [REF-COLES-2001, Sections 2.6 and 3.3].
-  - [REF-COLES-2001](../references.md#ref-coles-2001): Stuart Coles. *An Introduction to Statistical Modeling of Extreme Values*. Springer, 2001.
+  - [REF-COLES-2001](../references.md#ref-coles-2001): Stuart Coles. *An Introduction to Statistical Modeling of Extreme Values*. Springer, 2001. DOI: [10.1007/978-1-4471-3675-0](https://doi.org/10.1007/978-1-4471-3675-0).
 - Used by:
   - [EQ-EVA-POT-002](engineering.risk.md#eq-eva-pot-002--delta-method-pot-return-level-interval) Delta-method POT return-level interval (code `engineering.risk.hazard.extremes.PeaksOverThresholdFit.return_level` via `engineering.risk.hazard.extremes._delta_return_level`)
 - See also:
@@ -716,7 +716,7 @@ is `{z : 2 (l_max - l_p(z)) <= chi2_1(1 - alpha)}`,
 - Code: `engineering.risk.GEVFit.profile_log_likelihood`,
   `engineering.risk.GEVFit.profile_return_level`.
 - Source: [REF-COLES-2001, Sections 2.6 and 3.3], [REF-BRENT-1973].
-  - [REF-COLES-2001](../references.md#ref-coles-2001): Stuart Coles. *An Introduction to Statistical Modeling of Extreme Values*. Springer, 2001.
+  - [REF-COLES-2001](../references.md#ref-coles-2001): Stuart Coles. *An Introduction to Statistical Modeling of Extreme Values*. Springer, 2001. DOI: [10.1007/978-1-4471-3675-0](https://doi.org/10.1007/978-1-4471-3675-0).
   - [REF-BRENT-1973](../references.md#ref-brent-1973): Richard P. Brent. *Algorithms for Minimization without Derivatives*. Prentice-Hall, 1973.
 - Builds on:
   - [EQ-DIST-GEV-001](stats.distributions.md#eq-dist-gev-001--generalized-extreme-value-distribution) Generalized extreme value distribution (code `engineering.risk.hazard.extremes._profile_maximum.<locals>.objective` via `engineering.risk.hazard.extremes._gev_negative_log_likelihood`)
@@ -739,7 +739,7 @@ is `{z : 2 (l_max - l_p(z)) <= chi2_1(1 - alpha)}`,
   [REF-COLES-2001, Section 4.3], [REF-SMITH-1985].
   - [REF-PICKANDS-1975](../references.md#ref-pickands-1975): James Pickands III. "Statistical Inference Using Extreme Order Statistics." *The Annals of Statistics* 3(1), 119-131, 1975. DOI: [10.1214/aos/1176343003](https://doi.org/10.1214/aos/1176343003).
   - [REF-BALKEMA-DEHAAN-1974](../references.md#ref-balkema-dehaan-1974): A. A. Balkema and L. de Haan. "Residual Life Time at Great Age." *The Annals of Probability* 2(5), 792-804, 1974. DOI: [10.1214/aop/1176996548](https://doi.org/10.1214/aop/1176996548).
-  - [REF-COLES-2001](../references.md#ref-coles-2001): Stuart Coles. *An Introduction to Statistical Modeling of Extreme Values*. Springer, 2001.
+  - [REF-COLES-2001](../references.md#ref-coles-2001): Stuart Coles. *An Introduction to Statistical Modeling of Extreme Values*. Springer, 2001. DOI: [10.1007/978-1-4471-3675-0](https://doi.org/10.1007/978-1-4471-3675-0).
   - [REF-SMITH-1985](../references.md#ref-smith-1985): Richard L. Smith. "Maximum Likelihood Estimation in a Class of Nonregular Cases." *Biometrika* 72(1), 67-90, 1985. DOI: [10.1093/biomet/72.1.67](https://doi.org/10.1093/biomet/72.1.67).
 - Builds on:
   - [EQ-EVA-PWM-001](engineering.risk.md#eq-eva-pwm-001--pwm--l-moment-estimator-of-the-gpd) PWM / L-moment estimator of the GPD (code `engineering.risk.hazard.extremes.fit_gpd` via `engineering.risk.hazard.extremes._gpd_pwm_parameters`)
@@ -792,7 +792,7 @@ limits `e(u) +/- z_(1-alpha/2) s_u/sqrt(n_u)`; under a GPD above `u_0`,
   approximately linear.
 - Code: `engineering.risk.mean_residual_life`.
 - Source: [REF-COLES-2001, Section 4.3].
-  - [REF-COLES-2001](../references.md#ref-coles-2001): Stuart Coles. *An Introduction to Statistical Modeling of Extreme Values*. Springer, 2001.
+  - [REF-COLES-2001](../references.md#ref-coles-2001): Stuart Coles. *An Introduction to Statistical Modeling of Extreme Values*. Springer, 2001. DOI: [10.1007/978-1-4471-3675-0](https://doi.org/10.1007/978-1-4471-3675-0).
 - Registry: [EQ-EVA-MRL-001](../equation-registry.md#eq-eva-mrl-001--mean-residual-life)
 
 ### EQ-EVA-STAB-001 — Threshold stability of GPD parameters
@@ -805,7 +805,7 @@ limits `e(u) +/- z_(1-alpha/2) s_u/sqrt(n_u)`; under a GPD above `u_0`,
   are constant within their intervals.
 - Code: `engineering.risk.threshold_stability`.
 - Source: [REF-COLES-2001, Section 4.3].
-  - [REF-COLES-2001](../references.md#ref-coles-2001): Stuart Coles. *An Introduction to Statistical Modeling of Extreme Values*. Springer, 2001.
+  - [REF-COLES-2001](../references.md#ref-coles-2001): Stuart Coles. *An Introduction to Statistical Modeling of Extreme Values*. Springer, 2001. DOI: [10.1007/978-1-4471-3675-0](https://doi.org/10.1007/978-1-4471-3675-0).
 - Registry: [EQ-EVA-STAB-001](../equation-registry.md#eq-eva-stab-001--threshold-stability-of-gpd-parameters)
 
 ### EQ-EVA-RATE-001 — Exceedance-rate model
@@ -819,7 +819,7 @@ a Poisson count.
 - Meaning: frequency part of the POT model, combined with the GPD severity.
 - Code: `engineering.risk.ExceedanceRate`, `engineering.risk.exceedance_rate`.
 - Source: [REF-COLES-2001, Section 4.3].
-  - [REF-COLES-2001](../references.md#ref-coles-2001): Stuart Coles. *An Introduction to Statistical Modeling of Extreme Values*. Springer, 2001.
+  - [REF-COLES-2001](../references.md#ref-coles-2001): Stuart Coles. *An Introduction to Statistical Modeling of Extreme Values*. Springer, 2001. DOI: [10.1007/978-1-4471-3675-0](https://doi.org/10.1007/978-1-4471-3675-0).
 - Registry: [EQ-EVA-RATE-001](../equation-registry.md#eq-eva-rate-001--exceedance-rate-model)
 
 ### EQ-EVA-POT-001 — POT return level
@@ -834,7 +834,7 @@ a Poisson count.
 - Code: `engineering.risk.pot_return_level`, `engineering.risk.PeaksOverThresholdFit.return_level`,
   `engineering.risk.PeaksOverThresholdFit.annual_exceedance_rate`.
 - Source: [REF-COLES-2001, Section 4.3].
-  - [REF-COLES-2001](../references.md#ref-coles-2001): Stuart Coles. *An Introduction to Statistical Modeling of Extreme Values*. Springer, 2001.
+  - [REF-COLES-2001](../references.md#ref-coles-2001): Stuart Coles. *An Introduction to Statistical Modeling of Extreme Values*. Springer, 2001. DOI: [10.1007/978-1-4471-3675-0](https://doi.org/10.1007/978-1-4471-3675-0).
 - Used by:
   - [EQ-EVA-POT-002](engineering.risk.md#eq-eva-pot-002--delta-method-pot-return-level-interval) Delta-method POT return-level interval (register Domain; code `engineering.risk.hazard.extremes.PeaksOverThresholdFit.return_level` via `engineering.risk.hazard.extremes._log_m_zeta`)
 - Registry: [EQ-EVA-POT-001](../equation-registry.md#eq-eva-pot-001--pot-return-level)
@@ -849,7 +849,7 @@ a Poisson count.
 - Meaning: Wald interval for the `N`-year level.
 - Code: `engineering.risk.PeaksOverThresholdFit.return_level`.
 - Source: [REF-COLES-2001, Section 4.3].
-  - [REF-COLES-2001](../references.md#ref-coles-2001): Stuart Coles. *An Introduction to Statistical Modeling of Extreme Values*. Springer, 2001.
+  - [REF-COLES-2001](../references.md#ref-coles-2001): Stuart Coles. *An Introduction to Statistical Modeling of Extreme Values*. Springer, 2001. DOI: [10.1007/978-1-4471-3675-0](https://doi.org/10.1007/978-1-4471-3675-0).
 - Builds on:
   - [EQ-EVA-POT-001](engineering.risk.md#eq-eva-pot-001--pot-return-level) POT return level (register Domain; code `engineering.risk.hazard.extremes.PeaksOverThresholdFit.return_level` via `engineering.risk.hazard.extremes._log_m_zeta`)
   - [EQ-EVA-RL-002](engineering.risk.md#eq-eva-rl-002--delta-method-return-level-interval) Delta-method return-level interval (code `engineering.risk.hazard.extremes.PeaksOverThresholdFit.return_level` via `engineering.risk.hazard.extremes._delta_return_level`)
@@ -867,7 +867,7 @@ estimate of the extremal index is `theta = n_clusters/n_exceedances`.
 - Code: `engineering.risk.decluster_runs`, `engineering.risk.DeclusteredExceedances.extremal_index`,
   `engineering.risk.fit_pot`.
 - Source: [REF-COLES-2001, Section 5.3].
-  - [REF-COLES-2001](../references.md#ref-coles-2001): Stuart Coles. *An Introduction to Statistical Modeling of Extreme Values*. Springer, 2001.
+  - [REF-COLES-2001](../references.md#ref-coles-2001): Stuart Coles. *An Introduction to Statistical Modeling of Extreme Values*. Springer, 2001. DOI: [10.1007/978-1-4471-3675-0](https://doi.org/10.1007/978-1-4471-3675-0).
 - Registry: [EQ-EVA-DECL-001](../equation-registry.md#eq-eva-decl-001--runs-declustering-and-the-extremal-index)
 
 ## `uncertis.engineering.risk.hazard.fragility`
@@ -913,7 +913,7 @@ estimate of the extremal index is `theta = n_clusters/n_exceedances`.
   the summands disaggregate it by intensity.
 - Code: `engineering.risk.annual_failure_frequency`, `engineering.risk.HazardConvolution`.
 - Source: [REF-BAKER-BRADLEY-STAFFORD-2021], [REF-CORNELL-ETAL-2002].
-  - [REF-BAKER-BRADLEY-STAFFORD-2021](../references.md#ref-baker-bradley-stafford-2021): Jack W. Baker, Brendon A. Bradley, and Peter J. Stafford. *Seismic Hazard and Risk Analysis*. Cambridge University Press, 2021.
+  - [REF-BAKER-BRADLEY-STAFFORD-2021](../references.md#ref-baker-bradley-stafford-2021): Jack W. Baker, Brendon A. Bradley, and Peter J. Stafford. *Seismic Hazard and Risk Analysis*. Cambridge University Press, 2021. DOI: [10.1017/9781108425056](https://doi.org/10.1017/9781108425056).
   - [REF-CORNELL-ETAL-2002](../references.md#ref-cornell-etal-2002): C. Allin Cornell, Fatemeh Jalayer, Ronald O. Hamburger, and Douglas A. Foutch. "Probabilistic Basis for 2000 SAC Federal Emergency Management Agency Steel Moment Frame Guidelines." *Journal of Structural Engineering* 128(4), 526-533, 2002. DOI: [10.1061/(asce)0733-9445(2002)128:4(526)](https://doi.org/10.1061/(asce)0733-9445(2002)128:4(526)).
 - Registry: [EQ-RISK-CONV-001](../equation-registry.md#eq-risk-conv-001--risk-convolution-with-a-hazard-curve)
 
@@ -1274,7 +1274,7 @@ with a `1e-10` tolerance.
   `engineering.risk.EventTree.consequence_exceedance_frequency`.
 - Source: [REF-KAPLAN-GARRICK-1981], [REF-BAKER-BRADLEY-STAFFORD-2021].
   - [REF-KAPLAN-GARRICK-1981](../references.md#ref-kaplan-garrick-1981): Stanley Kaplan and B. John Garrick. "On the Quantitative Definition of Risk." *Risk Analysis* 1(1), 11-27, 1981. DOI: [10.1111/j.1539-6924.1981.tb01350.x](https://doi.org/10.1111/j.1539-6924.1981.tb01350.x).
-  - [REF-BAKER-BRADLEY-STAFFORD-2021](../references.md#ref-baker-bradley-stafford-2021): Jack W. Baker, Brendon A. Bradley, and Peter J. Stafford. *Seismic Hazard and Risk Analysis*. Cambridge University Press, 2021.
+  - [REF-BAKER-BRADLEY-STAFFORD-2021](../references.md#ref-baker-bradley-stafford-2021): Jack W. Baker, Brendon A. Bradley, and Peter J. Stafford. *Seismic Hazard and Risk Analysis*. Cambridge University Press, 2021. DOI: [10.1017/9781108425056](https://doi.org/10.1017/9781108425056).
 - Builds on:
   - [EQ-RISK-ET-001](engineering.risk.md#eq-risk-et-001--event-tree-sequence-frequency) Event-tree sequence frequency (code `engineering.risk.safety.event_tree.EventTree.consequence_exceedance_frequency` via `engineering.risk.safety.event_tree.EventTree.sequences`)
 - Used by:
@@ -1293,7 +1293,7 @@ with a `1e-10` tolerance.
 - Code: `engineering.risk.return_period`, `engineering.risk.poisson_exceedance_probability`,
   `engineering.risk.HazardConvolution.return_period`.
 - Source: [REF-BAKER-BRADLEY-STAFFORD-2021].
-  - [REF-BAKER-BRADLEY-STAFFORD-2021](../references.md#ref-baker-bradley-stafford-2021): Jack W. Baker, Brendon A. Bradley, and Peter J. Stafford. *Seismic Hazard and Risk Analysis*. Cambridge University Press, 2021.
+  - [REF-BAKER-BRADLEY-STAFFORD-2021](../references.md#ref-baker-bradley-stafford-2021): Jack W. Baker, Brendon A. Bradley, and Peter J. Stafford. *Seismic Hazard and Risk Analysis*. Cambridge University Press, 2021. DOI: [10.1017/9781108425056](https://doi.org/10.1017/9781108425056).
 - Registry: [EQ-RISK-RP-001](../equation-registry.md#eq-risk-rp-001--return-period-and-poisson-exceedance-probability)
 
 ### EQ-RISK-BOOT-001 — Percentile bootstrap interval
@@ -1306,7 +1306,7 @@ type-7 empirical `(1 - gamma)/2` and `(1 + gamma)/2` quantiles of `{T(L*_b)}`.
   unreliable when `n (1 - alpha)` is small.
 - Code: `engineering.risk.bootstrap_risk_interval`.
 - Source: [REF-EFRON-TIBSHIRANI-1993, Chapter 13].
-  - [REF-EFRON-TIBSHIRANI-1993](../references.md#ref-efron-tibshirani-1993): Bradley Efron and Robert J. Tibshirani. *An Introduction to the Bootstrap*. Chapman & Hall, 1993.
+  - [REF-EFRON-TIBSHIRANI-1993](../references.md#ref-efron-tibshirani-1993): Bradley Efron and Robert J. Tibshirani. *An Introduction to the Bootstrap*. Chapman & Hall, 1993. DOI: [10.1201/9780429246593](https://doi.org/10.1201/9780429246593).
 - Builds on:
   - [EQ-RISK-CVAR-001](engineering.risk.md#eq-risk-cvar-001--conditional-value-at-risk-expected-shortfall) Conditional value-at-risk (expected shortfall) (code `engineering.risk.measures.loss_measures.bootstrap_risk_interval` via `engineering.risk.measures.loss_measures._equal_weight_measure`)
   - [EQ-RISK-VAR-001](engineering.risk.md#eq-risk-var-001--value-at-risk-lower-quantile) Value-at-risk (lower quantile) (code `engineering.risk.measures.loss_measures.bootstrap_risk_interval` via `engineering.risk.measures.loss_measures._equal_weight_measure`)
@@ -2014,7 +2014,7 @@ Birnbaum `I_B = Q(1_i) - Q(0_i)`; Fussell-Vesely
 - Code: `engineering.risk.risk_priority_number`, `engineering.risk.FailureMode.rpn`,
   `engineering.risk.Fmeca.rpn_ranking`.
 - Source: [REF-BOWLES-2003].
-  - [REF-BOWLES-2003](../references.md#ref-bowles-2003): John B. Bowles. "An Assessment of RPN Prioritization in a Failure Modes Effects and Criticality Analysis." *Proceedings of the Annual Reliability and Maintainability Symposium (RAMS)*, IEEE, 2003.
+  - [REF-BOWLES-2003](../references.md#ref-bowles-2003): John B. Bowles. "An Assessment of RPN Prioritization in a Failure Modes Effects and Criticality Analysis." *Proceedings of the Annual Reliability and Maintainability Symposium (RAMS)*, IEEE, 2003. DOI: [10.1109/RAMS.2003.1182019](https://doi.org/10.1109/RAMS.2003.1182019).
 - Registry: [EQ-RISK-FMECA-003](../equation-registry.md#eq-risk-fmeca-003--risk-priority-number)
 
 ## `uncertis.engineering.risk.safety.fn_curves`
@@ -2197,7 +2197,7 @@ largest round averages form `S_{r+1}`.
   cost of one LinUCB round at `O(d^2)` per arm.
 - Code: `engineering.risk.LinUCB.update`, `engineering.risk.LinUCB.inverse_design`.
 - Source: [REF-GOLUB-VANLOAN-2013]; derivation above.
-  - [REF-GOLUB-VANLOAN-2013](../references.md#ref-golub-vanloan-2013): Gene H. Golub and Charles F. Van Loan. *Matrix Computations*. 4th edition. Johns Hopkins University Press, 2013.
+  - [REF-GOLUB-VANLOAN-2013](../references.md#ref-golub-vanloan-2013): Gene H. Golub and Charles F. Van Loan. *Matrix Computations*. 4th edition. Johns Hopkins University Press, 2013. DOI: [10.56021/9781421407944](https://doi.org/10.56021/9781421407944).
 - Registry: [EQ-RISK-LINUCB-002](../equation-registry.md#eq-risk-linucb-002--rank-one-update-of-the-inverse-design-matrix)
 
 ### EQ-RISK-LINUCB-003 — Pseudo-regret in a linear environment
@@ -2214,7 +2214,7 @@ largest round averages form `S_{r+1}`.
   `engineering.risk.LinearBanditRun.final_regret`.
 - Source: [REF-LI-ETAL-2010]; [REF-AGRAWAL-GOYAL-2013].
   - [REF-LI-ETAL-2010](../references.md#ref-li-etal-2010): Lihong Li, Wei Chu, John Langford, and Robert E. Schapire. "A Contextual-Bandit Approach to Personalized News Article Recommendation." In *Proceedings of the 19th International Conference on World Wide Web* (WWW 2010), 661-670, 2010. DOI: [10.1145/1772690.1772758](https://doi.org/10.1145/1772690.1772758). LinUCB with disjoint linear models.
-  - [REF-AGRAWAL-GOYAL-2013](../references.md#ref-agrawal-goyal-2013): Shipra Agrawal and Navin Goyal. "Thompson Sampling for Contextual Bandits with Linear Payoffs." *Proceedings of the 30th International Conference on Machine Learning*, PMLR 28(3), 127-135, 2013. Thompson sampling with a Gaussian sampling distribution for linear payoffs.
+  - [REF-AGRAWAL-GOYAL-2013](../references.md#ref-agrawal-goyal-2013): Shipra Agrawal and Navin Goyal. "Thompson Sampling for Contextual Bandits with Linear Payoffs." *Proceedings of the 30th International Conference on Machine Learning*, PMLR 28(3), 127-135, 2013. arXiv: [1209.3352](https://arxiv.org/abs/1209.3352). Thompson sampling with a Gaussian sampling distribution for linear payoffs.
 - Used by:
   - [EQ-RISK-LINUCB-001](engineering.risk.md#eq-risk-linucb-001--linucb-estimate-and-upper-confidence-score) LinUCB estimate and upper confidence score (code `engineering.risk.sequential.contextual_bandits.simulate_linear_bandit` via `engineering.risk.sequential.contextual_bandits._unit_contexts`)
 - Registry: [EQ-RISK-LINUCB-003](../equation-registry.md#eq-risk-linucb-003--pseudo-regret-in-a-linear-environment)
@@ -2236,7 +2236,7 @@ largest round averages form `S_{r+1}`.
   `engineering.risk.LinearThompsonSampling.sample_parameter`,
   `engineering.risk.LinearThompsonSampling.select`.
 - Source: [REF-AGRAWAL-GOYAL-2013].
-  - [REF-AGRAWAL-GOYAL-2013](../references.md#ref-agrawal-goyal-2013): Shipra Agrawal and Navin Goyal. "Thompson Sampling for Contextual Bandits with Linear Payoffs." *Proceedings of the 30th International Conference on Machine Learning*, PMLR 28(3), 127-135, 2013. Thompson sampling with a Gaussian sampling distribution for linear payoffs.
+  - [REF-AGRAWAL-GOYAL-2013](../references.md#ref-agrawal-goyal-2013): Shipra Agrawal and Navin Goyal. "Thompson Sampling for Contextual Bandits with Linear Payoffs." *Proceedings of the 30th International Conference on Machine Learning*, PMLR 28(3), 127-135, 2013. arXiv: [1209.3352](https://arxiv.org/abs/1209.3352). Thompson sampling with a Gaussian sampling distribution for linear payoffs.
 - Registry: [EQ-RISK-LINTS-001](../equation-registry.md#eq-risk-lints-001--linear-thompson-sampling)
 
 ## `uncertis.engineering.risk.sequential.markov_decision`
@@ -2253,7 +2253,7 @@ largest round averages form `S_{r+1}`.
   state with reward 1 gives `V = 1 / (1 - gamma)`.
 - Code: `engineering.risk.FiniteMDP`, `engineering.risk.policy_evaluation`.
 - Source: [REF-NORRIS-1997].
-  - [REF-NORRIS-1997](../references.md#ref-norris-1997): J. R. Norris. *Markov Chains*. Cambridge Series in Statistical and Probabilistic Mathematics. Cambridge University Press, 1997.
+  - [REF-NORRIS-1997](../references.md#ref-norris-1997): J. R. Norris. *Markov Chains*. Cambridge Series in Statistical and Probabilistic Mathematics. Cambridge University Press, 1997. DOI: [10.1017/CBO9780511810633](https://doi.org/10.1017/CBO9780511810633).
 - Builds on:
   - [EQ-LINALG-003](numerics.linalg.md#eq-linalg-003--back-substitution) Back substitution (code `engineering.risk.sequential.markov_decision.policy_evaluation` via `numerics.linalg.dense.lu_solve_probability_scale`)
   - [EQ-LINALG-004](numerics.linalg.md#eq-linalg-004--gaussian-elimination-with-partial-pivoting) Gaussian elimination with partial pivoting (code `engineering.risk.sequential.markov_decision.policy_evaluation` via `numerics.linalg.dense.lu_solve_probability_scale`)
@@ -2275,7 +2275,7 @@ largest round averages form `S_{r+1}`.
 - Code: `engineering.risk.action_values`, `engineering.risk.greedy_policy`, `engineering.risk.bellman_residual`,
   `engineering.risk.MDPSolution`.
 - Source: [REF-NORRIS-1997].
-  - [REF-NORRIS-1997](../references.md#ref-norris-1997): J. R. Norris. *Markov Chains*. Cambridge Series in Statistical and Probabilistic Mathematics. Cambridge University Press, 1997.
+  - [REF-NORRIS-1997](../references.md#ref-norris-1997): J. R. Norris. *Markov Chains*. Cambridge Series in Statistical and Probabilistic Mathematics. Cambridge University Press, 1997. DOI: [10.1017/CBO9780511810633](https://doi.org/10.1017/CBO9780511810633).
 - Builds on:
   - [EQ-RISK-MDP-001](engineering.risk.md#eq-risk-mdp-001--policy-evaluation) Policy evaluation (register Domain)
 - Used by:
@@ -2298,7 +2298,7 @@ largest round averages form `S_{r+1}`.
 - Source: [REF-PUTERMAN-1994, Chapter 6]; [REF-NORRIS-1997, Section 5.4];
   the bound is derived in `engineering.risk.sequential.markov_decision`.
   - [REF-PUTERMAN-1994](../references.md#ref-puterman-1994): Martin L. Puterman. *Markov Decision Processes: Discrete Stochastic Dynamic Programming*. Wiley Series in Probability and Mathematical Statistics. John Wiley & Sons, 1994. [doi:10.1002/9780470316887](https://doi.org/10.1002/9780470316887). Cited for discounted Markov decision problems (Chapter 6): value iteration with its stopping rule and policy iteration.
-  - [REF-NORRIS-1997](../references.md#ref-norris-1997): J. R. Norris. *Markov Chains*. Cambridge Series in Statistical and Probabilistic Mathematics. Cambridge University Press, 1997.
+  - [REF-NORRIS-1997](../references.md#ref-norris-1997): J. R. Norris. *Markov Chains*. Cambridge Series in Statistical and Probabilistic Mathematics. Cambridge University Press, 1997. DOI: [10.1017/CBO9780511810633](https://doi.org/10.1017/CBO9780511810633).
 - Builds on:
   - [EQ-RISK-MDP-001](engineering.risk.md#eq-risk-mdp-001--policy-evaluation) Policy evaluation (register Domain)
   - [EQ-RISK-MDP-002](engineering.risk.md#eq-risk-mdp-002--action-values-greedy-policy-and-bellman-optimality) Action values, greedy policy, and Bellman optimality (code `engineering.risk.sequential.markov_decision.value_iteration` via `engineering.risk.sequential.markov_decision._backup`)
@@ -2319,7 +2319,7 @@ is strictly better; stop when `pi_{k+1} = pi_k`.
 - Code: `engineering.risk.policy_iteration`.
 - Source: [REF-PUTERMAN-1994, Chapter 6]; [REF-NORRIS-1997, Section 5.4].
   - [REF-PUTERMAN-1994](../references.md#ref-puterman-1994): Martin L. Puterman. *Markov Decision Processes: Discrete Stochastic Dynamic Programming*. Wiley Series in Probability and Mathematical Statistics. John Wiley & Sons, 1994. [doi:10.1002/9780470316887](https://doi.org/10.1002/9780470316887). Cited for discounted Markov decision problems (Chapter 6): value iteration with its stopping rule and policy iteration.
-  - [REF-NORRIS-1997](../references.md#ref-norris-1997): J. R. Norris. *Markov Chains*. Cambridge Series in Statistical and Probabilistic Mathematics. Cambridge University Press, 1997.
+  - [REF-NORRIS-1997](../references.md#ref-norris-1997): J. R. Norris. *Markov Chains*. Cambridge Series in Statistical and Probabilistic Mathematics. Cambridge University Press, 1997. DOI: [10.1017/CBO9780511810633](https://doi.org/10.1017/CBO9780511810633).
 - Builds on:
   - [EQ-RISK-MDP-001](engineering.risk.md#eq-risk-mdp-001--policy-evaluation) Policy evaluation (register Domain, formula; code `engineering.risk.sequential.markov_decision.policy_iteration` via `engineering.risk.sequential.markov_decision.policy_evaluation`)
   - [EQ-RISK-MDP-002](engineering.risk.md#eq-risk-mdp-002--action-values-greedy-policy-and-bellman-optimality) Action values, greedy policy, and Bellman optimality (code `engineering.risk.sequential.markov_decision.policy_iteration` via `engineering.risk.sequential.markov_decision._backup`)
@@ -2335,7 +2335,7 @@ for `t = N - 1, ..., 0`.
   an optimal stage-dependent policy.
 - Code: `engineering.risk.backward_induction`, `engineering.risk.FiniteHorizonSolution`.
 - Source: [REF-NORRIS-1997].
-  - [REF-NORRIS-1997](../references.md#ref-norris-1997): J. R. Norris. *Markov Chains*. Cambridge Series in Statistical and Probabilistic Mathematics. Cambridge University Press, 1997.
+  - [REF-NORRIS-1997](../references.md#ref-norris-1997): J. R. Norris. *Markov Chains*. Cambridge Series in Statistical and Probabilistic Mathematics. Cambridge University Press, 1997. DOI: [10.1017/CBO9780511810633](https://doi.org/10.1017/CBO9780511810633).
 - Registry: [EQ-RISK-MDP-005](../equation-registry.md#eq-risk-mdp-005--finite-horizon-backward-induction)
 
 ### EQ-RISK-MDP-006 — Error bounds from the Bellman residual
@@ -2354,7 +2354,7 @@ With `rho = |T V - V|_inf` and `pi` greedy for `V`:
   [REF-PUTERMAN-1994, Chapter 6] and [REF-NORRIS-1997, Section 5.4] for the
   setting.
   - [REF-PUTERMAN-1994](../references.md#ref-puterman-1994): Martin L. Puterman. *Markov Decision Processes: Discrete Stochastic Dynamic Programming*. Wiley Series in Probability and Mathematical Statistics. John Wiley & Sons, 1994. [doi:10.1002/9780470316887](https://doi.org/10.1002/9780470316887). Cited for discounted Markov decision problems (Chapter 6): value iteration with its stopping rule and policy iteration.
-  - [REF-NORRIS-1997](../references.md#ref-norris-1997): J. R. Norris. *Markov Chains*. Cambridge Series in Statistical and Probabilistic Mathematics. Cambridge University Press, 1997.
+  - [REF-NORRIS-1997](../references.md#ref-norris-1997): J. R. Norris. *Markov Chains*. Cambridge Series in Statistical and Probabilistic Mathematics. Cambridge University Press, 1997. DOI: [10.1017/CBO9780511810633](https://doi.org/10.1017/CBO9780511810633).
 - Builds on:
   - [EQ-RISK-MDP-002](engineering.risk.md#eq-risk-mdp-002--action-values-greedy-policy-and-bellman-optimality) Action values, greedy policy, and Bellman optimality (code `engineering.risk.sequential.markov_decision.bellman_residual` via `engineering.risk.sequential.markov_decision._backup`)
 - See also:

@@ -275,7 +275,7 @@ with local partials `c_ij = d phi_i / d v_j`, seed `vbar_y = 1` (or
 - Source: [REF-GRIEWANK-WALTHER-2008, Chapters 3 and 4],
   [REF-BAYDIN-ETAL-2018, Section 3.2].
   - [REF-GRIEWANK-WALTHER-2008](../references.md#ref-griewank-walther-2008): Andreas Griewank and Andrea Walther. *Evaluating Derivatives: Principles and Techniques of Algorithmic Differentiation*. 2nd edition. Society for Industrial and Applied Mathematics (SIAM), Philadelphia, 2008. DOI: [10.1137/1.9780898717761](https://doi.org/10.1137/1.9780898717761).
-  - [REF-BAYDIN-ETAL-2018](../references.md#ref-baydin-etal-2018): Atılım Güneş Baydin, Barak A. Pearlmutter, Alexey Andreyevich Radul, and Jeffrey Mark Siskind. "Automatic Differentiation in Machine Learning: a Survey." *Journal of Machine Learning Research* 18(153), 1-43, 2018.
+  - [REF-BAYDIN-ETAL-2018](../references.md#ref-baydin-etal-2018): Atılım Güneş Baydin, Barak A. Pearlmutter, Alexey Andreyevich Radul, and Jeffrey Mark Siskind. "Automatic Differentiation in Machine Learning: a Survey." *Journal of Machine Learning Research* 18(153), 1-43, 2018. arXiv: [1502.05767](https://arxiv.org/abs/1502.05767).
 - Also names: [`stats.inference`](stats.inference.md)
 - Builds on:
   - [EQ-CAL-CORR-002](inverse.md#eq-cal-corr-002--correlated-gaussian-calibration-log-likelihood) Correlated Gaussian calibration log-likelihood (code `inverse.nonlinear.calibration.CalibrationProblem._traced_standard_log_posterior` via `inverse.nonlinear.calibration.CalibrationProblem.standard_log_posterior`)
@@ -606,7 +606,7 @@ extra digits carried in `v`.
   [REF-HIGHAM-2002, Section 1.7].
   - [REF-LENTZ-1976](../references.md#ref-lentz-1976): William J. Lentz. "Generating Bessel Functions in Mie Scattering Calculations Using Continued Fractions." *Applied Optics* 15(3), 668-671, 1976. DOI: [10.1364/AO.15.000668](https://doi.org/10.1364/AO.15.000668).
   - [REF-THOMPSON-BARNETT-1986](../references.md#ref-thompson-barnett-1986): I. J. Thompson and A. R. Barnett. "Coulomb and Bessel Functions of Complex Arguments and Order." *Journal of Computational Physics* 64(2), 490-509, 1986. DOI: [10.1016/0021-9991(86)90046-X](https://doi.org/10.1016/0021-9991(86)90046-X). Source of the modified Lentz method (tiny-number replacement of vanishing denominators).
-  - [REF-HIGHAM-2002](../references.md#ref-higham-2002): Nicholas J. Higham. *Accuracy and Stability of Numerical Algorithms*. 2nd edition. Society for Industrial and Applied Mathematics (SIAM), 2002.
+  - [REF-HIGHAM-2002](../references.md#ref-higham-2002): Nicholas J. Higham. *Accuracy and Stability of Numerical Algorithms*. 2nd edition. Society for Industrial and Applied Mathematics (SIAM), 2002. DOI: [10.1137/1.9780898718027](https://doi.org/10.1137/1.9780898718027).
 - Used by:
   - [EQ-NUM-REFERENCE-002](numerics.md#eq-num-reference-002--error-function-series-and-laplace-continued-fraction) Error function series and Laplace continued fraction (code `numerics.benchmark.reference._erfc_value` via `numerics.benchmark.reference._complement`)
 - See also:
@@ -975,7 +975,7 @@ The Euler operator `E = sum_i dx_i d/dx_i` multiplies a term of degree `m` by `m
   ADR-0422); classical and not read in this work, with
   [REF-NOCEDAL-WRIGHT-2006] and [REF-GRIEWANK-WALTHER-2008] as general
   references.
-  - [REF-NOCEDAL-WRIGHT-2006](../references.md#ref-nocedal-wright-2006): Jorge Nocedal and Stephen J. Wright. *Numerical Optimization*. 2nd edition. Springer, 2006.
+  - [REF-NOCEDAL-WRIGHT-2006](../references.md#ref-nocedal-wright-2006): Jorge Nocedal and Stephen J. Wright. *Numerical Optimization*. 2nd edition. Springer, 2006. DOI: [10.1007/978-0-387-40065-5](https://doi.org/10.1007/978-0-387-40065-5).
   - [REF-GRIEWANK-WALTHER-2008](../references.md#ref-griewank-walther-2008): Andreas Griewank and Andrea Walther. *Evaluating Derivatives: Principles and Techniques of Algorithmic Differentiation*. 2nd edition. Society for Industrial and Applied Mathematics (SIAM), Philadelphia, 2008. DOI: [10.1137/1.9780898717761](https://doi.org/10.1137/1.9780898717761).
 - Used by:
   - [EQ-IMPL-KKT-002](numerics.md#eq-impl-kkt-002--adjoint-gradient-of-an-outer-goal-through-a-kkt-point) Adjoint gradient of an outer goal through a KKT point (register Domain, Source)
@@ -1023,7 +1023,7 @@ from alternating solves with `K` and `K'` on sign vectors of 1-norm one.
 - Source: derived here (the normwise scaling follows [EQ-IMPL-CERT-001]); the
   alternating-solve idea is classical and was not read in this work
   ([REF-GOLUB-VANLOAN-2013]); no published method is claimed under its name.
-  - [REF-GOLUB-VANLOAN-2013](../references.md#ref-golub-vanloan-2013): Gene H. Golub and Charles F. Van Loan. *Matrix Computations*. 4th edition. Johns Hopkins University Press, 2013.
+  - [REF-GOLUB-VANLOAN-2013](../references.md#ref-golub-vanloan-2013): Gene H. Golub and Charles F. Van Loan. *Matrix Computations*. 4th edition. Johns Hopkins University Press, 2013. DOI: [10.56021/9781421407944](https://doi.org/10.56021/9781421407944).
 - Builds on:
   - [EQ-IMPL-CERT-001](numerics.md#eq-impl-cert-001--residuals-that-certify-an-implicit-derivative) Residuals that certify an implicit derivative (register Source)
 - Registry: [EQ-IMPL-KKT-003](../equation-registry.md#eq-impl-kkt-003--scaled-residuals-and-the-condition-estimate-of-a-solution-derivative)
@@ -1061,7 +1061,7 @@ Row `i` is active if `-g_i/p_i <= tau` and `nu_i/d_i > tau`, inactive if
   `numerics.implicit.kkt.ActiveSetClassification`.
 - Source: derived here (strict complementarity is the textbook hypothesis,
   [REF-NOCEDAL-WRIGHT-2006], not read in this work).
-  - [REF-NOCEDAL-WRIGHT-2006](../references.md#ref-nocedal-wright-2006): Jorge Nocedal and Stephen J. Wright. *Numerical Optimization*. 2nd edition. Springer, 2006.
+  - [REF-NOCEDAL-WRIGHT-2006](../references.md#ref-nocedal-wright-2006): Jorge Nocedal and Stephen J. Wright. *Numerical Optimization*. 2nd edition. Springer, 2006. DOI: [10.1007/978-0-387-40065-5](https://doi.org/10.1007/978-0-387-40065-5).
 - Registry: [EQ-IMPL-KKT-005](../equation-registry.md#eq-impl-kkt-005--active-set-classification-by-scaled-margins)
 
 ### EQ-IMPL-KKT-006 — Finite-difference re-solve study
@@ -1750,7 +1750,7 @@ Runge-Kutta `k_2 = f(t_n + h/2, y_n + h k_1 / 2)`,
 - Source: [REF-HAIRER-NORSETT-WANNER-1993, Section II.1];
   [REF-HAIRER-WANNER-1996, Section IV.2] for the stability region.
   - [REF-HAIRER-NORSETT-WANNER-1993](../references.md#ref-hairer-norsett-wanner-1993): Ernst Hairer, Syvert P. Nørsett, and Gerhard Wanner. *Solving Ordinary Differential Equations I: Nonstiff Problems*. Second revised edition. Springer Series in Computational Mathematics 8. Springer, Berlin, Heidelberg, 1993. ISBN 978-3-540-56670-0. DOI: [10.1007/978-3-540-78862-1](https://doi.org/10.1007/978-3-540-78862-1).
-  - [REF-HAIRER-WANNER-1996](../references.md#ref-hairer-wanner-1996): Ernst Hairer and Gerhard Wanner. *Solving Ordinary Differential Equations II: Stiff and Differential-Algebraic Problems*. Second revised edition. Springer Series in Computational Mathematics 14. Springer, Berlin, Heidelberg, 1996. ISBN 978-3-540-60452-5. Section IV.2 gives the stability analysis of explicit Runge-Kutta methods, including the stability region `|1 + h lambda| <= 1` of explicit Euler.
+  - [REF-HAIRER-WANNER-1996](../references.md#ref-hairer-wanner-1996): Ernst Hairer and Gerhard Wanner. *Solving Ordinary Differential Equations II: Stiff and Differential-Algebraic Problems*. Second revised edition. Springer Series in Computational Mathematics 14. Springer, Berlin, Heidelberg, 1996. ISBN 978-3-540-60452-5. DOI: [10.1007/978-3-642-05221-7](https://doi.org/10.1007/978-3-642-05221-7). Section IV.2 gives the stability analysis of explicit Runge-Kutta methods, including the stability region `|1 + h lambda| <= 1` of explicit Euler.
 - Used by:
   - [EQ-GEN-FM-002](stats.generative.md#eq-gen-fm-002--conditional-flow-matching-loss-and-the-sampling-ode) Conditional flow-matching loss and the sampling ODE (register Source; code `stats.generative.flow_matching.integrate_flow` via `numerics.ode.fixed_step.integrate_fixed_step`)
   - [EQ-GEN-FM-004](stats.generative.md#eq-gen-fm-004--log-density-by-the-instantaneous-change-of-variables) Log-density by the instantaneous change of variables (register Meaning; code `stats.generative.flow_matching.flow_log_density` via `numerics.ode.fixed_step.integrate_fixed_step`)
@@ -1868,7 +1868,7 @@ where `h=(b-a)/n`.
   evaluations.
 - Code: `numerics.composite_trapezoid`.
 - Source: [REF-DAVIS-RABINOWITZ-1984, Chapter 2].
-  - [REF-DAVIS-RABINOWITZ-1984](../references.md#ref-davis-rabinowitz-1984): Philip J. Davis and Philip Rabinowitz. *Methods of Numerical Integration*. 2nd edition. Academic Press, 1984. ISBN 978-0-12-206360-2.
+  - [REF-DAVIS-RABINOWITZ-1984](../references.md#ref-davis-rabinowitz-1984): Philip J. Davis and Philip Rabinowitz. *Methods of Numerical Integration*. 2nd edition. Academic Press, 1984. ISBN 978-0-12-206360-2. DOI: [10.1016/C2013-0-10566-1](https://doi.org/10.1016/C2013-0-10566-1).
 - Used by:
   - [EQ-NUM-SIMP-001](numerics.md#eq-num-simp-001--composite-simpson-rule) Composite Simpson rule (register Domain)
 - Registry: [EQ-NUM-TRAP-001](../equation-registry.md#eq-num-trap-001--composite-trapezoid-rule)
@@ -1883,7 +1883,7 @@ where `h=(b-a)/n`.
   exact arithmetic.
 - Code: `numerics.composite_simpson`.
 - Source: [REF-DAVIS-RABINOWITZ-1984, Chapter 2].
-  - [REF-DAVIS-RABINOWITZ-1984](../references.md#ref-davis-rabinowitz-1984): Philip J. Davis and Philip Rabinowitz. *Methods of Numerical Integration*. 2nd edition. Academic Press, 1984. ISBN 978-0-12-206360-2.
+  - [REF-DAVIS-RABINOWITZ-1984](../references.md#ref-davis-rabinowitz-1984): Philip J. Davis and Philip Rabinowitz. *Methods of Numerical Integration*. 2nd edition. Academic Press, 1984. ISBN 978-0-12-206360-2. DOI: [10.1016/C2013-0-10566-1](https://doi.org/10.1016/C2013-0-10566-1).
 - Builds on:
   - [EQ-NUM-TRAP-001](numerics.md#eq-num-trap-001--composite-trapezoid-rule) Composite trapezoid rule (register Domain)
 - Registry: [EQ-NUM-SIMP-001](../equation-registry.md#eq-num-simp-001--composite-simpson-rule)
@@ -1924,7 +1924,7 @@ abs_tol)`.
 - Meaning: the most accurate rule with `n` nodes. The weights add to one.
 - Code: `numerics.uniform_gauss_rule`, `numerics.normal_gauss_rule`.
 - Source: the classical theory of orthogonal polynomials; [REF-GOLUB-VANLOAN-2013] for the connection with eigenvalues. Checked by the moments of both laws.
-  - [REF-GOLUB-VANLOAN-2013](../references.md#ref-golub-vanloan-2013): Gene H. Golub and Charles F. Van Loan. *Matrix Computations*. 4th edition. Johns Hopkins University Press, 2013.
+  - [REF-GOLUB-VANLOAN-2013](../references.md#ref-golub-vanloan-2013): Gene H. Golub and Charles F. Van Loan. *Matrix Computations*. 4th edition. Johns Hopkins University Press, 2013. DOI: [10.56021/9781421407944](https://doi.org/10.56021/9781421407944).
 - Used by:
   - [EQ-TEN-PDF-001](numerics.tensor.md#eq-ten-pdf-001--polynomials-on-the-parts-of-an-interval) Polynomials on the parts of an interval (register Source)
 - Registry: [EQ-QUAD-GAUSS-001](../equation-registry.md#eq-quad-gauss-001--gauss-rules-for-mean-values)
@@ -2032,7 +2032,7 @@ errors of a few `2^-104`; `exp(x_h + x_l) = exp(x_h) (1 + x_l)`.
   `stats.distributions._continuous.standardized_double_double`.
 - Source: [REF-DEKKER-1971] and [REF-HIGHAM-2002, Section 4.3].
   - [REF-DEKKER-1971](../references.md#ref-dekker-1971): T. J. Dekker. "A Floating-Point Technique for Extending the Available Precision." *Numerische Mathematik* 18(3), 224-242, 1971. The exact product of two floats by splitting (with Veltkamp's splitting), the exact sum, and double-length addition, multiplication, and division. DOI: [10.1007/BF01397083](https://doi.org/10.1007/BF01397083).
-  - [REF-HIGHAM-2002](../references.md#ref-higham-2002): Nicholas J. Higham. *Accuracy and Stability of Numerical Algorithms*. 2nd edition. Society for Industrial and Applied Mathematics (SIAM), 2002.
+  - [REF-HIGHAM-2002](../references.md#ref-higham-2002): Nicholas J. Higham. *Accuracy and Stability of Numerical Algorithms*. 2nd edition. Society for Industrial and Applied Mathematics (SIAM), 2002. DOI: [10.1137/1.9780898718027](https://doi.org/10.1137/1.9780898718027).
 - Also names: [`stats.distributions`](stats.distributions.md)
 - Used by:
   - [EQ-DIST-NORM-007](stats.distributions.md#eq-dist-norm-007--normal-cdf-survival-and-log-tails-from-a-double-double-z) Normal CDF, survival, and log tails from a double-double z (register formula; code `stats.distributions._continuous.standardized_double_double` via `numerics.special._double_double.two_product`)

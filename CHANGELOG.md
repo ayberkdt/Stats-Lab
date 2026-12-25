@@ -14,6 +14,17 @@ evaluations of a model it does not own. Each records in its decision record whic
 sources were opened and which were confirmed bibliographically only, with
 the mathematics re-derived.
 
+### Changed (bibliography, ADR-0672)
+
+- 1,465 of 1,542 references are confirmed against an external record, before 1,209 of 1,544:
+  109 entries got their DOI, 12 their arXiv identifier, and 127 works without either are
+  compared with library and index catalogues (`literature/catalogue.json`). The other 77 are
+  documentation pages, standards, data sets and a few reports, and stay marked `unchecked`.
+- `tools/literature.py refresh` rereads the bibliography after an edit without a network. The
+  year of an entry is the year that closes the citation, not that of a reissue or a note.
+- Two works had two keys. `REF-RAINFORTH-2018` is now `REF-RAINFORTH-ETAL-2018`, and
+  `REF-JOHNSON-KOTZ-BALAKRISHNAN-1995` is `REF-JKB-1995`.
+
 ### Added (Lie groups, operators and sets, ADR-0637 to ADR-0671, experimental)
 
 Rotations and poses, linear operators for nonlinear systems, large linear systems, sets with

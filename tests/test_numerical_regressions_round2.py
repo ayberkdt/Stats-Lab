@@ -357,7 +357,7 @@ def _noncentral_t_series(t: float, nu: float, delta: float) -> float:
     ``q_j = delta e^-l l^j / (sqrt 2 Gamma(j + 3/2))``, ``l = delta^2/2``.
 
     References:
-        [REF-JOHNSON-KOTZ-BALAKRISHNAN-1995].
+        [REF-JKB-1995].
 
     """
     x = t * t / (t * t + nu)

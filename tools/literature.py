@@ -9,6 +9,7 @@ manifest is committed, because the redistribution terms of most copies do not
 allow publishing them again.
 
     python tools/literature.py resolve [--only KEY ...]
+    python tools/literature.py refresh
     python tools/literature.py fetch [--only KEY ...]
     python tools/literature.py documents [--only KEY ...]
     python tools/literature.py verify
@@ -23,6 +24,16 @@ and first author all agree. Open-access copies come from the arXiv
 identifier, from Semantic Scholar's open-access record, or from a direct PDF
 link to a public agency or open proceedings. Each phase is saved before the
 next starts; a refused or failed service marks its records ``unavailable``.
+
+Many books, reports and older papers have neither a DOI nor an arXiv
+identifier. ``literature/catalogue.json`` holds what a library or index
+catalogue (Open Library, DBLP, Semantic Scholar, OpenAlex) says about them,
+as read by hand; ``resolve`` compares such an entry with that record by the
+same rule as a Crossref record. ``refresh`` does only the offline part: it
+reads the bibliography again, applies the catalogue records, and keeps the
+check of every entry whose title, authors, year and identifiers are as they
+were. An entry that changed becomes ``unchecked`` and is named, so that
+``resolve --only KEY`` can ask the service again.
 
 ``fetch`` downloads each recorded open-access PDF that is missing, keeps it
 only if it starts with a PDF header, and records its digest the first time;
@@ -67,6 +78,7 @@ BIBLIOGRAPHY = ROOT / "docs" / "references.md"
 ARCHIVE = ROOT / "literature"
 MANIFEST = ARCHIVE / "manifest.json"
 REVIEWED = ARCHIVE / "reviewed.json"
+CATALOGUE = ARCHIVE / "catalogue.json"
 SCHEMA = "uncertis-literature/1"
 
 AGENT = "literature-archive/1.0"
@@ -97,6 +109,8 @@ DOI = re.compile(r"\b(10\.\d{4,9}/[^\s\]\)>,;\"]+[^\s\]\)>,;.\"])")
 DOI_LINK_TEXT = re.compile(
     r"(?:DOI:?\s*\[|\[DOI:?\s*)(10\.\d{4,9}/[^\]\s]+)\]", re.IGNORECASE
 )
+# One DOI names an R package across its versions and is dated by the first one.
+PACKAGE_DOI = re.compile(r"10\.32614/CRAN\.package\.", re.IGNORECASE)
 DOI_PLAIN = re.compile(r"(?:DOI:?\s*|doi\.org/)(10\.\d{4,9}/[^\s\]]+)", re.IGNORECASE)
 ARXIV = re.compile(
     r"(?:arXiv[: ]\s*|arxiv\.org/(?:abs|pdf)/)"
@@ -106,7 +120,14 @@ ARXIV = re.compile(
 ISBN = re.compile(r"ISBN(?:-1[03])?:?\s*((?:97[89][- ]?)?(?:\d[- ]?){9}[\dXx])")
 URL = re.compile(r"https://[^\s\)\]>]+")
 YEAR = re.compile(r"(?<![\w./:–-])(1[5-9]\d\d|20\d\d)(?![\d/–-])")
-CITATION_YEAR = re.compile(r"(?<![\w./:–-])(1[5-9]\d\d|20\d\d)[a-z]?\)?\.(?:\s|$)")
+# A year that closes the citation: a full stop or semicolon follows it, also after
+# a venue in italics ("Proceedings (NIPS 2013)*."), or a note in parentheses
+# ("1990 (Routledge reissue 2017)"). A comma ("1995, 299-317") counts only if no
+# other year closes the citation: "Technical Note 1900, 2015." has a number first.
+CITATION_YEAR = re.compile(
+    r"(?<![\w./:–-])(1[5-9]\d\d|20\d\d)[a-z]?(?:\)?\*?[.;](?:\s|$)|\s\()"
+)
+YEAR_BEFORE_COMMA = re.compile(r"(?<![\w./:–-])(1[5-9]\d\d|20\d\d)[a-z]?,")
 QUOTED = re.compile(r"[\"“]([^\"”]{3,})[\"”]")
 ITALIC = re.compile(r"(?<!\*)\*([^*\n][^*]*?)\*(?!\*)")
 
@@ -213,12 +234,18 @@ def parse_entry(key: str, entry: str) -> dict[str, Any]:
     title = title.strip().rstrip(".").strip()
     authors = plain[:title_start].strip().rstrip(".").strip()
     title_end = title_start + len(title)
-    # The first year after the title belongs to the citation; later years are
-    # usually dates of notes such as "checked against Crossref (2026-12-08)".
-    years = [int(year) for year in CITATION_YEAR.findall(plain[title_end:])]
-    years = years or [int(year) for year in YEAR.findall(plain[title_end:])]
-    if not years:
-        years = [int(year) for year in YEAR.findall(plain)]
+    # The first year after the title that closes a citation belongs to the work;
+    # later years are dates of notes such as "checked against Crossref
+    # (2026-12-08)" or of a reissue. A year inside a sentence ("citing Student
+    # (1908)", "since 1972") is not a date of the work, so an undated web page
+    # has no year. Author-date entries name the year before the title.
+    after, before = plain[title_end:], plain[:title_start]
+    found = (
+        CITATION_YEAR.findall(after)
+        or YEAR_BEFORE_COMMA.findall(after)
+        or CITATION_YEAR.findall(before)
+    )
+    years = [int(year) for year in found]
     identifiers: dict[str, str] = {}
     doi = _primary_doi(flat)
     if doi:
@@ -265,9 +292,7 @@ def read_bibliography(path: Path = BIBLIOGRAPHY) -> dict[str, dict[str, Any]]:
         key = match[1]
         if key in entries:
             raise ValueError(f"duplicate bibliography key: {key}")
-        record = parse_entry(key, content[match.end() : end].strip())
-        record["line"] = content.count("\n", 0, match.start()) + 1
-        entries[key] = record
+        entries[key] = parse_entry(key, content[match.end() : end].strip())
     return entries
 
 
@@ -306,13 +331,17 @@ def check_record(
     *,
     other_years: Iterable[int] = (),
     preprint: bool = False,
+    publisher: str = "",
 ) -> tuple[str, list[str]]:
     """Compare an entry with an external record; return a status and the mismatches.
 
     ``other_years`` are further dates of the same record (print and online
-    publication); the entry may give any of them. For a ``preprint`` the entry
-    may give the later year of the published version. An external year that
-    the entry text names (a reissue or republication) also agrees.
+    publication); the entry may give any of them. For a ``preprint``, that is a
+    record of an earlier version, the entry may give the later year of the
+    published version or of the package release it cites. An external year that
+    the entry text names (a reissue or republication) also agrees. An entry may
+    name the institution that published the work instead of the person a
+    catalogue lists, if its text writes the ``publisher`` in full.
     """
     problems = []
     external = normalize_title(title)
@@ -332,8 +361,13 @@ def check_record(
             problems.append(f"year: {year}")
     families = _family_names(authors[:1])
     local = _spellings(entry["authors"].lower())
+    institution = normalize_title(publisher)
+    by_institution = len(institution) >= 8 and institution in normalize_title(
+        entry.get("text", "")
+    )
     if (
         families
+        and not by_institution
         and any(local)
         and not any(
             spelling in written for spelling in families[0] for written in local
@@ -460,8 +494,12 @@ def datacite_by_doi(doi: str) -> dict | None:
         ),
         "year": attributes.get("publicationYear"),
         "authors": [
-            creator.get("name", "") for creator in attributes.get("creators") or ()
+            f"{creator.get('givenName') or ''} {creator['familyName']}".strip()
+            if creator.get("familyName")
+            else creator.get("name", "")
+            for creator in attributes.get("creators") or ()
         ],
+        "publisher": attributes.get("publisher") or "",
         "source": "api.datacite.org",
     }
 
@@ -772,17 +810,23 @@ def _check(entry: dict[str, Any], external: dict | None, source: str) -> dict:
     today = _today()
     if external is None:
         return {"status": "unresolved", "checked_at": today, "source": source}
+    earlier_version = (
+        external.get("preprint", False)
+        or external["source"] == "export.arxiv.org"
+        or PACKAGE_DOI.match(entry["identifiers"].get("doi", "")) is not None
+    )
     status, problems = check_record(
         entry,
         external["title"],
         external["year"],
         external["authors"],
         other_years=external.get("other_years", ()),
-        preprint=external["source"] == "export.arxiv.org",
+        preprint=earlier_version,
+        publisher=external.get("publisher", ""),
     )
     check: dict[str, Any] = {
         "status": status,
-        "checked_at": today,
+        "checked_at": external.get("read_at", today),
         "source": external["source"],
     }
     if external.get("alias_of"):
@@ -814,6 +858,84 @@ def load_reviewed() -> dict[str, dict[str, Any]]:
     return entries
 
 
+def load_catalogue() -> dict[str, dict[str, Any]]:
+    """Return the catalogue records that were read by hand, by bibliography key.
+
+    ``literature/catalogue.json`` holds, for a work without a DOI or an arXiv
+    identifier, what a library or index catalogue says about it: ``title``,
+    ``years`` (all years the record lists, possibly none), ``authors`` (the first
+    one is compared; empty if the record names none), ``source`` and ``read_at``.
+    ``found_by`` says how the record was found, for example by ISBN;
+    ``preprint`` marks a record of an earlier version of the published work.
+    """
+    if not CATALOGUE.exists():
+        return {}
+    data: dict[str, Any] = json.loads(CATALOGUE.read_text(encoding="utf-8"))
+    records: dict[str, dict[str, Any]] = data["records"]
+    return records
+
+
+def catalogue_check(entry: dict[str, Any], record: dict[str, Any]) -> dict:
+    """Compare an entry with its catalogue record as with a Crossref record."""
+    years = sorted(record["years"])
+    external = {
+        "title": record["title"],
+        "year": years[0] if years else None,
+        "other_years": years,
+        "authors": record["authors"],
+        "publisher": record.get("publisher", ""),
+        "preprint": record.get("preprint", False),
+        "source": record["source"],
+        "read_at": record["read_at"],
+    }
+    return _check(entry, external, record["source"])
+
+
+FIELDS = ("kind", "title", "authors", "year", "identifiers")
+UNCHECKED = {"status": "unchecked", "checked_at": None, "source": None}
+
+
+def _has_service(entry: dict[str, Any]) -> bool:
+    """Say whether Crossref, DataCite or arXiv can be asked about an entry."""
+    return bool({"doi", "arxiv"} & set(entry["identifiers"]))
+
+
+def refresh() -> int:
+    """Bring the manifest up to date with the bibliography without a network.
+
+    Prints the entries whose check was lost because they changed, and returns 1
+    if there are any.
+    """
+    entries = read_bibliography()
+    manifest = load_manifest()
+    records: dict[str, dict] = manifest["references"]
+    catalogue = load_catalogue()
+    for key in sorted(set(records) - set(entries)):
+        print(f"REMOVED  {key}")
+        del records[key]
+    lost = 0
+    for key, entry in entries.items():
+        record = records.setdefault(key, {})
+        fields = {field: entry[field] for field in FIELDS}
+        before = record.get("bibliographic_check", UNCHECKED)
+        same = all(record.get(field) == value for field, value in fields.items())
+        record.update(fields)
+        if key in catalogue and not _has_service(entry):
+            record["bibliographic_check"] = catalogue_check(entry, catalogue[key])
+        elif not same or "bibliographic_check" not in record:
+            record["bibliographic_check"] = dict(UNCHECKED)
+        after = record["bibliographic_check"]
+        if _has_service(entry) and after["status"] == "unchecked":
+            print(f"CHANGED  {key}: run resolve --only {key}")
+            lost += 1
+        elif before["status"] == "confirmed" != after["status"]:
+            print(f"LOST     {key}: {after['status']} {after.get('mismatches', '')}")
+            lost += 1
+    save_manifest(manifest)
+    report()
+    return 1 if lost else 0
+
+
 def _unavailable(source: str, reason: str) -> dict:
     return {
         "status": "unavailable",
@@ -828,6 +950,7 @@ def resolve(only: set[str] | None = None, *, title_search: bool = True) -> int:
     entries = read_bibliography()
     manifest = load_manifest()
     records: dict[str, dict] = manifest["references"]
+    catalogue = load_catalogue()
     for key in list(records):
         if key not in entries:
             del records[key]
@@ -838,20 +961,11 @@ def resolve(only: set[str] | None = None, *, title_search: bool = True) -> int:
         if title_search or "doi" in entry["identifiers"]:
             for field in ("suggested_doi", "suggested_by"):
                 record.pop(field, None)
-        record.update(
-            {
-                "kind": entry["kind"],
-                "title": entry["title"],
-                "authors": entry["authors"],
-                "year": entry["year"],
-                "identifiers": entry["identifiers"],
-                "bibliography_line": entry["line"],
-                "bibliographic_check": {
-                    "status": "unchecked",
-                    "checked_at": None,
-                    "source": None,
-                },
-            }
+        record.update({field: entry[field] for field in FIELDS})
+        record["bibliographic_check"] = (
+            catalogue_check(entry, catalogue[key])
+            if key in catalogue and not _has_service(entry)
+            else dict(UNCHECKED)
         )
     manifest["generated_from"] = "docs/references.md"
     save_manifest(manifest)
@@ -909,7 +1023,9 @@ def resolve(only: set[str] | None = None, *, title_search: bool = True) -> int:
         candidates = [
             key
             for key in selected
-            if entries[key]["kind"] == "article" and not entries[key]["identifiers"]
+            if entries[key]["kind"] == "article"
+            and not entries[key]["identifiers"]
+            and key not in catalogue
         ]
         print(f"crossref title search: {len(candidates)} articles", flush=True)
         for number, key in enumerate(candidates, 1):
@@ -1233,7 +1349,15 @@ def main(argv: list[str]) -> int:
     parser = argparse.ArgumentParser(description=(__doc__ or "").splitlines()[0])
     parser.add_argument(
         "command",
-        choices=("resolve", "alternates", "fetch", "documents", "verify", "report"),
+        choices=(
+            "resolve",
+            "refresh",
+            "alternates",
+            "fetch",
+            "documents",
+            "verify",
+            "report",
+        ),
     )
     parser.add_argument("--only", nargs="+", metavar="KEY")
     parser.add_argument(
@@ -1250,6 +1374,8 @@ def main(argv: list[str]) -> int:
     only = set(arguments.only) if arguments.only else None
     if arguments.command == "resolve":
         return resolve(only, title_search=not arguments.no_title_search)
+    if arguments.command == "refresh":
+        return refresh()
     if arguments.command == "alternates":
         return alternates(only, openalex=not arguments.no_openalex)
     if arguments.command == "fetch":

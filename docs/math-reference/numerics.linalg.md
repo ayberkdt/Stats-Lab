@@ -183,8 +183,8 @@ is the plain factorization [EQ-LINALG-001].
   `numerics.linalg.CholeskyFactorization.jitter`.
 - Source: [REF-GOLUB-VANLOAN-2013, Section 4.2] and
   [REF-HIGHAM-2002, Chapter 10].
-  - [REF-GOLUB-VANLOAN-2013](../references.md#ref-golub-vanloan-2013): Gene H. Golub and Charles F. Van Loan. *Matrix Computations*. 4th edition. Johns Hopkins University Press, 2013.
-  - [REF-HIGHAM-2002](../references.md#ref-higham-2002): Nicholas J. Higham. *Accuracy and Stability of Numerical Algorithms*. 2nd edition. Society for Industrial and Applied Mathematics (SIAM), 2002.
+  - [REF-GOLUB-VANLOAN-2013](../references.md#ref-golub-vanloan-2013): Gene H. Golub and Charles F. Van Loan. *Matrix Computations*. 4th edition. Johns Hopkins University Press, 2013. DOI: [10.56021/9781421407944](https://doi.org/10.56021/9781421407944).
+  - [REF-HIGHAM-2002](../references.md#ref-higham-2002): Nicholas J. Higham. *Accuracy and Stability of Numerical Algorithms*. 2nd edition. Society for Industrial and Applied Mathematics (SIAM), 2002. DOI: [10.1137/1.9780898718027](https://doi.org/10.1137/1.9780898718027).
 - Builds on:
   - [EQ-LINALG-001](numerics.linalg.md#eq-linalg-001--cholesky-factorization) Cholesky factorization (register formula)
 - Registry: [EQ-LINALG-010](../equation-registry.md#eq-linalg-010--explicitly-shifted-cholesky-factorization)
@@ -217,8 +217,8 @@ With unit roundoff `u = 2^-53` and `gamma_k = k u / (1 - k u)`:
   `numerics.linalg.NumPyBackend` against `numerics.linalg.PythonBackend`).
 - Source: [REF-HIGHAM-2002, Chapters 3, 7, 8, and 10] and
   [REF-GOLUB-VANLOAN-2013, Section 8.1].
-  - [REF-HIGHAM-2002](../references.md#ref-higham-2002): Nicholas J. Higham. *Accuracy and Stability of Numerical Algorithms*. 2nd edition. Society for Industrial and Applied Mathematics (SIAM), 2002.
-  - [REF-GOLUB-VANLOAN-2013](../references.md#ref-golub-vanloan-2013): Gene H. Golub and Charles F. Van Loan. *Matrix Computations*. 4th edition. Johns Hopkins University Press, 2013.
+  - [REF-HIGHAM-2002](../references.md#ref-higham-2002): Nicholas J. Higham. *Accuracy and Stability of Numerical Algorithms*. 2nd edition. Society for Industrial and Applied Mathematics (SIAM), 2002. DOI: [10.1137/1.9780898718027](https://doi.org/10.1137/1.9780898718027).
+  - [REF-GOLUB-VANLOAN-2013](../references.md#ref-golub-vanloan-2013): Gene H. Golub and Charles F. Van Loan. *Matrix Computations*. 4th edition. Johns Hopkins University Press, 2013. DOI: [10.56021/9781421407944](https://doi.org/10.56021/9781421407944).
 - Used by:
   - [EQ-LINALG-FACT-001](numerics.linalg.md#eq-linalg-fact-001--normwise-backward-error-of-a-computed-solution) Normwise backward error of a computed solution (register Source)
 - Registry: [EQ-LINALG-012](../equation-registry.md#eq-linalg-012--agreement-bound-between-backward-stable-backends)
@@ -233,7 +233,7 @@ With unit roundoff `u = 2^-53` and `gamma_k = k u / (1 - k u)`:
 - Meaning: entries appear only inside the band. The elements grow at most by a factor of two, so that no pivoting is needed.
 - Code: `numerics.linalg.DominantFactor`.
 - Source: [REF-GOLUB-VANLOAN-2013, Section 4.1]. Checked against a solver with pivoting.
-  - [REF-GOLUB-VANLOAN-2013](../references.md#ref-golub-vanloan-2013): Gene H. Golub and Charles F. Van Loan. *Matrix Computations*. 4th edition. Johns Hopkins University Press, 2013.
+  - [REF-GOLUB-VANLOAN-2013](../references.md#ref-golub-vanloan-2013): Gene H. Golub and Charles F. Van Loan. *Matrix Computations*. 4th edition. Johns Hopkins University Press, 2013. DOI: [10.56021/9781421407944](https://doi.org/10.56021/9781421407944).
 - Registry: [EQ-LINALG-BAND-001](../equation-registry.md#eq-linalg-band-001--elimination-for-dominant-matrices)
 
 ### EQ-LINALG-BAND-002 — Elimination for Markov chains without subtraction
@@ -271,7 +271,7 @@ A matrix with `a_(ij) <= 0` beside the diagonal and the row sums `e_i >= 0` has 
 - Meaning: `Sigma^-1 v` costs one `r x r` Cholesky solve plus `O(n r)` work. When some `d_i = 0` the code solves the dense matrix instead and raises `ValueError` if it is singular; no regularization is added. For `D = I`, `F = (1, 1)^T`, `W = 4` the inverse is `[[5, -4], [-4, 5]] / 9`.
 - Code: `numerics.linalg.covariance_like.LowRankPlusDiagonalCovariance.solve`.
 - Source: the Sherman-Morrison-Woodbury identity as given in standard matrix texts, for example [REF-GOLUB-VANLOAN-2013]; the section was not opened in this work, and the identity is verified numerically against the dense solve in `tests/test_measurement_protocols.py`.
-  - [REF-GOLUB-VANLOAN-2013](../references.md#ref-golub-vanloan-2013): Gene H. Golub and Charles F. Van Loan. *Matrix Computations*. 4th edition. Johns Hopkins University Press, 2013.
+  - [REF-GOLUB-VANLOAN-2013](../references.md#ref-golub-vanloan-2013): Gene H. Golub and Charles F. Van Loan. *Matrix Computations*. 4th edition. Johns Hopkins University Press, 2013. DOI: [10.56021/9781421407944](https://doi.org/10.56021/9781421407944).
 - Builds on:
   - [EQ-LINALG-001](numerics.linalg.md#eq-linalg-001--cholesky-factorization) Cholesky factorization (code `numerics.linalg.covariance_like.LowRankPlusDiagonalCovariance.solve` via `numerics.linalg.dense.solve_spd`)
   - [EQ-LINALG-002](numerics.linalg.md#eq-linalg-002--forward-substitution) Forward substitution (code `numerics.linalg.covariance_like.LowRankPlusDiagonalCovariance.solve` via `numerics.linalg.dense.solve_spd`)
@@ -291,7 +291,7 @@ A matrix with `a_(ij) <= 0` beside the diagonal and the row sums `e_i >= 0` has 
 - Meaning: the log-determinant of the observation covariance in a Gaussian likelihood without forming the `n x n` matrix. For `D = I`, `F = (1, 1)^T`, `W = 4` it is `log 9 = 2.19722`.
 - Code: `numerics.linalg.covariance_like.LowRankPlusDiagonalCovariance.log_det`.
 - Source: the matrix determinant lemma as given in standard matrix texts, for example [REF-GOLUB-VANLOAN-2013]; the section was not opened in this work, and the identity is verified numerically against the dense Cholesky log-determinant in `tests/test_measurement_protocols.py`.
-  - [REF-GOLUB-VANLOAN-2013](../references.md#ref-golub-vanloan-2013): Gene H. Golub and Charles F. Van Loan. *Matrix Computations*. 4th edition. Johns Hopkins University Press, 2013.
+  - [REF-GOLUB-VANLOAN-2013](../references.md#ref-golub-vanloan-2013): Gene H. Golub and Charles F. Van Loan. *Matrix Computations*. 4th edition. Johns Hopkins University Press, 2013. DOI: [10.56021/9781421407944](https://doi.org/10.56021/9781421407944).
 - Builds on:
   - [EQ-LINALG-006](numerics.linalg.md#eq-linalg-006--log-determinant-from-a-cholesky-factor) Log-determinant from a Cholesky factor (code `numerics.linalg.covariance_like.LowRankPlusDiagonalCovariance.log_det` via `numerics.linalg.dense.log_det_spd`)
   - [EQ-MEAS-OBS-002](numerics.linalg.md#eq-meas-obs-002--woodbury-solve-for-a-low-rank-plus-diagonal-covariance) Woodbury solve for a low-rank-plus-diagonal covariance (register Domain)
@@ -333,7 +333,7 @@ for `z ~ N(0, I)`.
 - Code: `numerics.linalg.DiagonalCovariance`, `numerics.linalg.ScaledIdentityCovariance`,
   `numerics.linalg.DenseCovariance`, `numerics.linalg.BlockDiagonalCovariance`.
 - Source: [REF-GOLUB-VANLOAN-2013, Section 4.2], [REF-TARANTOLA-2005].
-  - [REF-GOLUB-VANLOAN-2013](../references.md#ref-golub-vanloan-2013): Gene H. Golub and Charles F. Van Loan. *Matrix Computations*. 4th edition. Johns Hopkins University Press, 2013.
+  - [REF-GOLUB-VANLOAN-2013](../references.md#ref-golub-vanloan-2013): Gene H. Golub and Charles F. Van Loan. *Matrix Computations*. 4th edition. Johns Hopkins University Press, 2013. DOI: [10.56021/9781421407944](https://doi.org/10.56021/9781421407944).
   - [REF-TARANTOLA-2005](../references.md#ref-tarantola-2005): Albert Tarantola. *Inverse Problem Theory and Methods for Model Parameter Estimation*. Society for Industrial and Applied Mathematics, 2005. DOI: [10.1137/1.9780898717921](https://doi.org/10.1137/1.9780898717921).
 - Registry: [EQ-LINALG-COV-001](../equation-registry.md#eq-linalg-cov-001--covariance-factor-whitening-and-log-determinant)
 
@@ -433,7 +433,7 @@ positive diagonal.
 - Code: `numerics.linalg.cholesky`, `numerics.linalg.cholesky_semidefinite`, and every
   Gaussian consumer (`stats.multivariate`, `stats.inference`, `inverse.filtering`).
 - Source: [REF-GOLUB-VANLOAN-2013, Section 4.2].
-  - [REF-GOLUB-VANLOAN-2013](../references.md#ref-golub-vanloan-2013): Gene H. Golub and Charles F. Van Loan. *Matrix Computations*. 4th edition. Johns Hopkins University Press, 2013.
+  - [REF-GOLUB-VANLOAN-2013](../references.md#ref-golub-vanloan-2013): Gene H. Golub and Charles F. Van Loan. *Matrix Computations*. 4th edition. Johns Hopkins University Press, 2013. DOI: [10.56021/9781421407944](https://doi.org/10.56021/9781421407944).
 - Also names: [`inverse.filtering`](inverse.filtering.md), [`stats.inference`](stats.inference.md), [`stats.multivariate`](stats.multivariate.md)
 - Used by:
   - [EQ-AERO-RECON-004](engineering.aerospace.md#eq-aero-recon-004--batch-map-estimate-in-whitened-coordinates) Batch MAP estimate in whitened coordinates (code `engineering.aerospace.entry_reconstruction._prior_factor` via `numerics.linalg.dense.cholesky`)
@@ -454,7 +454,7 @@ positive diagonal.
 - Meaning: solves `Lx=b` one component at a time.
 - Code: `numerics.linalg.solve_lower` and `numerics.linalg.cholesky_solve`.
 - Source: [REF-GOLUB-VANLOAN-2013, Section 3.1].
-  - [REF-GOLUB-VANLOAN-2013](../references.md#ref-golub-vanloan-2013): Gene H. Golub and Charles F. Van Loan. *Matrix Computations*. 4th edition. Johns Hopkins University Press, 2013.
+  - [REF-GOLUB-VANLOAN-2013](../references.md#ref-golub-vanloan-2013): Gene H. Golub and Charles F. Van Loan. *Matrix Computations*. 4th edition. Johns Hopkins University Press, 2013. DOI: [10.56021/9781421407944](https://doi.org/10.56021/9781421407944).
 - Used by:
   - [EQ-INV-TEKI-002](inverse.md#eq-inv-teki-002--observation-space-and-ensemble-space-woodbury-solves) Observation-space and ensemble-space (Woodbury) solves (code `inverse.ensemble.regularized_eki._make_solver.<locals>.ensemble_space` via `numerics.linalg.dense.cholesky_solve`)
   - [EQ-LINALG-011](numerics.linalg.md#eq-linalg-011--inverse-from-a-cholesky-factor) Inverse from a Cholesky factor (register formula; code `numerics.linalg.dense._inverse_from_cholesky` via `numerics.linalg.dense._inverse_from_cholesky_reference`; code `numerics.linalg.dense._inverse_from_cholesky_reference` via `numerics.linalg.dense.cholesky_solve`)
@@ -476,7 +476,7 @@ positive diagonal.
 - Meaning: solves `Ux=b`; paired with [EQ-LINALG-002] it solves `LL'x=b`.
 - Code: `numerics.linalg.solve_upper`, `numerics.linalg.cholesky_solve`, `numerics.linalg.solve_spd`.
 - Source: [REF-GOLUB-VANLOAN-2013, Section 3.1].
-  - [REF-GOLUB-VANLOAN-2013](../references.md#ref-golub-vanloan-2013): Gene H. Golub and Charles F. Van Loan. *Matrix Computations*. 4th edition. Johns Hopkins University Press, 2013.
+  - [REF-GOLUB-VANLOAN-2013](../references.md#ref-golub-vanloan-2013): Gene H. Golub and Charles F. Van Loan. *Matrix Computations*. 4th edition. Johns Hopkins University Press, 2013. DOI: [10.56021/9781421407944](https://doi.org/10.56021/9781421407944).
 - Used by:
   - [EQ-INV-TEKI-002](inverse.md#eq-inv-teki-002--observation-space-and-ensemble-space-woodbury-solves) Observation-space and ensemble-space (Woodbury) solves (code `inverse.ensemble.regularized_eki._make_solver.<locals>.ensemble_space` via `numerics.linalg.dense.cholesky_solve`)
   - [EQ-LINALG-004](numerics.linalg.md#eq-linalg-004--gaussian-elimination-with-partial-pivoting) Gaussian elimination with partial pivoting (code `numerics.linalg.dense._lu_solve_with_floor` via `numerics.linalg.dense.solve_upper`)
@@ -506,7 +506,7 @@ remaining pivot magnitude before subtracting multiples of it.
   guaranteed, such as Newton steps on nonsymmetric Jacobians.
 - Code: `numerics.linalg.lu_solve`.
 - Source: [REF-GOLUB-VANLOAN-2013, Section 3.4].
-  - [REF-GOLUB-VANLOAN-2013](../references.md#ref-golub-vanloan-2013): Gene H. Golub and Charles F. Van Loan. *Matrix Computations*. 4th edition. Johns Hopkins University Press, 2013.
+  - [REF-GOLUB-VANLOAN-2013](../references.md#ref-golub-vanloan-2013): Gene H. Golub and Charles F. Van Loan. *Matrix Computations*. 4th edition. Johns Hopkins University Press, 2013. DOI: [10.56021/9781421407944](https://doi.org/10.56021/9781421407944).
 - Builds on:
   - [EQ-LINALG-003](numerics.linalg.md#eq-linalg-003--back-substitution) Back substitution (code `numerics.linalg.dense._lu_solve_with_floor` via `numerics.linalg.dense.solve_upper`)
 - Used by:
@@ -584,7 +584,7 @@ tolerance `tol >= 0` (`tol = 0` demands exact symmetry).
   curvature analysis (SORM), spectral conditioning, and covariance geometry.
 - Code: `numerics.linalg.symmetric_eigen`.
 - Source: [REF-GOLUB-VANLOAN-2013, Section 8.5].
-  - [REF-GOLUB-VANLOAN-2013](../references.md#ref-golub-vanloan-2013): Gene H. Golub and Charles F. Van Loan. *Matrix Computations*. 4th edition. Johns Hopkins University Press, 2013.
+  - [REF-GOLUB-VANLOAN-2013](../references.md#ref-golub-vanloan-2013): Gene H. Golub and Charles F. Van Loan. *Matrix Computations*. 4th edition. Johns Hopkins University Press, 2013. DOI: [10.56021/9781421407944](https://doi.org/10.56021/9781421407944).
 - Used by:
   - [EQ-CAL-FISHER-001](inverse.md#eq-cal-fisher-001--fisher-information-identifiability-spectrum) Fisher-information identifiability spectrum (code `inverse.nonlinear.calibration.fisher_identifiability` via `numerics.linalg.dense.symmetric_eigen`)
   - [EQ-DA-ETKF-001](inverse.assimilation.md#eq-da-etkf-001--ensemble-transform-kalman-analysis-symmetric-square-root) Ensemble transform Kalman analysis (symmetric square root) (code `inverse.assimilation.square_root._local_weights` via `inverse.assimilation.square_root._transform_weights`; code `inverse.assimilation.square_root._transform_weights` via `numerics.linalg.dense.symmetric_eigen`)
@@ -613,7 +613,7 @@ tolerance `tol >= 0` (`tol = 0` demands exact symmetry).
 - Meaning: stable Gaussian normalizing constants without forming `det A`.
 - Code: `numerics.linalg.log_det_spd`.
 - Source: [REF-GOLUB-VANLOAN-2013, Section 4.2].
-  - [REF-GOLUB-VANLOAN-2013](../references.md#ref-golub-vanloan-2013): Gene H. Golub and Charles F. Van Loan. *Matrix Computations*. 4th edition. Johns Hopkins University Press, 2013.
+  - [REF-GOLUB-VANLOAN-2013](../references.md#ref-golub-vanloan-2013): Gene H. Golub and Charles F. Van Loan. *Matrix Computations*. 4th edition. Johns Hopkins University Press, 2013. DOI: [10.56021/9781421407944](https://doi.org/10.56021/9781421407944).
 - Used by:
   - [EQ-MEAS-DES-107](measurement.design.md#eq-meas-des-107--exhaustive-d-and-a-designs-among-candidate-points) Exhaustive D and A designs among candidate points (code `measurement.design.information.heteroscedastic._criterion_value` via `numerics.linalg.dense.log_det_spd`)
   - [EQ-MEAS-OBS-003](numerics.linalg.md#eq-meas-obs-003--log-determinant-by-the-matrix-determinant-lemma) Log-determinant by the matrix determinant lemma (code `numerics.linalg.covariance_like.LowRankPlusDiagonalCovariance.log_det` via `numerics.linalg.dense.log_det_spd`)
@@ -631,7 +631,7 @@ tolerance `tol >= 0` (`tol = 0` demands exact symmetry).
 - Code: `numerics.linalg.sandwich`.
 - Source: [REF-GOLUB-VANLOAN-2013, Section 1.1] and
   [REF-BISHOP-2006, Section 3.3].
-  - [REF-GOLUB-VANLOAN-2013](../references.md#ref-golub-vanloan-2013): Gene H. Golub and Charles F. Van Loan. *Matrix Computations*. 4th edition. Johns Hopkins University Press, 2013.
+  - [REF-GOLUB-VANLOAN-2013](../references.md#ref-golub-vanloan-2013): Gene H. Golub and Charles F. Van Loan. *Matrix Computations*. 4th edition. Johns Hopkins University Press, 2013. DOI: [10.56021/9781421407944](https://doi.org/10.56021/9781421407944).
   - [REF-BISHOP-2006](../references.md#ref-bishop-2006): Christopher M. Bishop. *Pattern Recognition and Machine Learning*. Springer, 2006. ISBN 978-0-387-31073-2.
 - Used by:
   - [EQ-MVN-DELTA-001](stats.multivariate.md#eq-mvn-delta-001--first-order-delta-method-moment-propagation) First-order (delta-method) moment propagation (register Meaning; code `stats.multivariate.transforms.delta_method` via `numerics.linalg.dense.sandwich`)
@@ -651,7 +651,7 @@ tolerance `tol >= 0` (`tol = 0` demands exact symmetry).
   `stats.multivariate.TransformedDensity.log_abs_det_jacobian`.
 - Source: [REF-GOLUB-VANLOAN-2013, Section 3.4] and
   [REF-STRANG-2016, Chapter 5].
-  - [REF-GOLUB-VANLOAN-2013](../references.md#ref-golub-vanloan-2013): Gene H. Golub and Charles F. Van Loan. *Matrix Computations*. 4th edition. Johns Hopkins University Press, 2013.
+  - [REF-GOLUB-VANLOAN-2013](../references.md#ref-golub-vanloan-2013): Gene H. Golub and Charles F. Van Loan. *Matrix Computations*. 4th edition. Johns Hopkins University Press, 2013. DOI: [10.56021/9781421407944](https://doi.org/10.56021/9781421407944).
   - [REF-STRANG-2016](../references.md#ref-strang-2016): Gilbert Strang. *Introduction to Linear Algebra*. 5th edition. Wellesley-Cambridge Press, 2016.
 - Also names: [`stats.multivariate`](stats.multivariate.md)
 - Registry: [EQ-LINALG-008](../equation-registry.md#eq-linalg-008--determinant-from-a-partial-pivot-lu-factorization)
@@ -671,8 +671,8 @@ substitution [EQ-LINALG-002] on the columns of `I` (equivalently, column
   `numerics.linalg.DenseBackend.inverse_spd`.
 - Source: [REF-GOLUB-VANLOAN-2013, Sections 3.1 and 4.2] and
   [REF-HIGHAM-2002, Chapter 14].
-  - [REF-GOLUB-VANLOAN-2013](../references.md#ref-golub-vanloan-2013): Gene H. Golub and Charles F. Van Loan. *Matrix Computations*. 4th edition. Johns Hopkins University Press, 2013.
-  - [REF-HIGHAM-2002](../references.md#ref-higham-2002): Nicholas J. Higham. *Accuracy and Stability of Numerical Algorithms*. 2nd edition. Society for Industrial and Applied Mathematics (SIAM), 2002.
+  - [REF-GOLUB-VANLOAN-2013](../references.md#ref-golub-vanloan-2013): Gene H. Golub and Charles F. Van Loan. *Matrix Computations*. 4th edition. Johns Hopkins University Press, 2013. DOI: [10.56021/9781421407944](https://doi.org/10.56021/9781421407944).
+  - [REF-HIGHAM-2002](../references.md#ref-higham-2002): Nicholas J. Higham. *Accuracy and Stability of Numerical Algorithms*. 2nd edition. Society for Industrial and Applied Mathematics (SIAM), 2002. DOI: [10.1137/1.9780898718027](https://doi.org/10.1137/1.9780898718027).
 - Builds on:
   - [EQ-LINALG-002](numerics.linalg.md#eq-linalg-002--forward-substitution) Forward substitution (register formula; code `numerics.linalg.dense._inverse_from_cholesky` via `numerics.linalg.dense._inverse_from_cholesky_reference`; code `numerics.linalg.dense._inverse_from_cholesky_reference` via `numerics.linalg.dense.cholesky_solve`)
   - [EQ-LINALG-003](numerics.linalg.md#eq-linalg-003--back-substitution) Back substitution (code `numerics.linalg.dense._inverse_from_cholesky` via `numerics.linalg.dense.solve_upper`; code `numerics.linalg.dense._inverse_from_cholesky_reference` via `numerics.linalg.dense.cholesky_solve`)
@@ -824,7 +824,7 @@ solves `(D + w U)' s = w (2 - w) r`, then `(D + w L)' z = D s`.
 - Meaning: Sylvester's law of inertia (congruence `L^-1 P A P' L^-T = D` preserves the signs of the eigenvalues) gives the inertia from the blocks. A 2x2 pivot chosen by the rule has `|a| sigma < alpha lambda^2` and `|c| < alpha sigma` with `|b| = lambda <= sigma`, hence `|a c| < alpha^2 lambda^2 < b^2` and `det E < 0`: one positive and one negative eigenvalue. The size of the entries of the reduced matrices is reported as `growth`; no bound on it is claimed here.
 - Code: `numerics.linalg.kkt.symmetric_indefinite_factorization`, `numerics.linalg.kkt.SymmetricIndefiniteFactorization`, `numerics.linalg.kkt.solve_symmetric_indefinite`.
 - Source: the pivoting rule and the constant `(1 + sqrt 17) / 8` are the classical Bunch-Kaufman ones, classical, not read in this work (cited only through [REF-GOLUB-VANLOAN-2013] as the general reference for the factorization); the block elimination, the determinant sign of a 2x2 pivot and the inertia count are derived here (ADR-0386). Checked in `tests/test_kkt_equality_qp.py` by exact `Fraction` reconstruction of `P A P'` from the factors and against an independent congruence diagonalization for the inertia.
-  - [REF-GOLUB-VANLOAN-2013](../references.md#ref-golub-vanloan-2013): Gene H. Golub and Charles F. Van Loan. *Matrix Computations*. 4th edition. Johns Hopkins University Press, 2013.
+  - [REF-GOLUB-VANLOAN-2013](../references.md#ref-golub-vanloan-2013): Gene H. Golub and Charles F. Van Loan. *Matrix Computations*. 4th edition. Johns Hopkins University Press, 2013. DOI: [10.56021/9781421407944](https://doi.org/10.56021/9781421407944).
 - Registry: [EQ-LINALG-KKT-001](../equation-registry.md#eq-linalg-kkt-001--symmetric-indefinite-factorization-with-1x1-and-2x2-pivots-and-its-inertia)
 
 ### EQ-LINALG-KKT-002 — Saddle-point matrix, its operator and the Schur complement
@@ -881,7 +881,7 @@ With `T` square and invertible (`M^-1 = T'T` for a symmetric positive definite p
   step sizes based on it need a safety margin.
 - Code: `numerics.linalg.power_iteration`.
 - Source: [REF-GOLUB-VANLOAN-2013, Section 8.2].
-  - [REF-GOLUB-VANLOAN-2013](../references.md#ref-golub-vanloan-2013): Gene H. Golub and Charles F. Van Loan. *Matrix Computations*. 4th edition. Johns Hopkins University Press, 2013.
+  - [REF-GOLUB-VANLOAN-2013](../references.md#ref-golub-vanloan-2013): Gene H. Golub and Charles F. Van Loan. *Matrix Computations*. 4th edition. Johns Hopkins University Press, 2013. DOI: [10.56021/9781421407944](https://doi.org/10.56021/9781421407944).
 - Registry: [EQ-LINALG-KRY-001](../equation-registry.md#eq-linalg-kry-001--power-iteration-for-the-spectral-norm)
 
 ### EQ-LINALG-KRY-002 — Symmetric Lanczos tridiagonalization and Ritz pairs
@@ -898,7 +898,7 @@ With `T` square and invertible (`M^-1 = T'T` for a symmetric positive definite p
 - Code: `numerics.linalg.lanczos_eigenpairs`.
 - Source: [REF-LANCZOS-1950], [REF-GOLUB-VANLOAN-2013, Section 10.1].
   - [REF-LANCZOS-1950](../references.md#ref-lanczos-1950): Cornelius Lanczos. "An Iteration Method for the Solution of the Eigenvalue Problem of Linear Differential and Integral Operators." *Journal of Research of the National Bureau of Standards* 45(4), 255-282, 1950. Cited for the symmetric Lanczos tridiagonalization. Metadata checked against Crossref (2026-11-26; Crossref lists the first page only). DOI: [10.6028/jres.045.026](https://doi.org/10.6028/jres.045.026).
-  - [REF-GOLUB-VANLOAN-2013](../references.md#ref-golub-vanloan-2013): Gene H. Golub and Charles F. Van Loan. *Matrix Computations*. 4th edition. Johns Hopkins University Press, 2013.
+  - [REF-GOLUB-VANLOAN-2013](../references.md#ref-golub-vanloan-2013): Gene H. Golub and Charles F. Van Loan. *Matrix Computations*. 4th edition. Johns Hopkins University Press, 2013. DOI: [10.56021/9781421407944](https://doi.org/10.56021/9781421407944).
 - Used by:
   - [EQ-IMPL-KKT-009](numerics.md#eq-impl-kkt-009--operator-route-krylov-solves-singularity-witness-and-condition-lower-bound) Operator route: Krylov solves, singularity witness and condition lower bound (code `numerics.implicit.kkt._extreme_singular_probe` via `numerics.linalg.krylov.lanczos_eigenpairs`)
 - Registry: [EQ-LINALG-KRY-002](../equation-registry.md#eq-linalg-kry-002--symmetric-lanczos-tridiagonalization-and-ritz-pairs)
@@ -1147,7 +1147,7 @@ For `dx = F x dt + dw` with `E[dw dw'] = Q_c dt` and a step `h`: `x(t + h) = A x
 - Meaning: meant for the state dimension of a model, not for the number of observations: the dense system has `O(n^2)` unknowns and costs `O(n^6)` operations.
 - Code: `numerics.linalg.solve_continuous_lyapunov`, `numerics.linalg.stationary_covariance`, `numerics.linalg.lyapunov_residual`.
 - Source: the stationary covariance of a linear stochastic differential equation is treated in [REF-SARKKA-2013] (not consulted for this record); the condition of unique solvability is the spectrum of the Kronecker sum `F (x) I + I (x) F`, whose eigenvalues are the pairwise sums. Checked in rational arithmetic by the residual.
-  - [REF-SARKKA-2013](../references.md#ref-sarkka-2013): Simo Särkkä. *Bayesian Filtering and Smoothing*. Institute of Mathematical Statistics Textbooks. Cambridge University Press, 2013. The author's PDF, made available with the publisher's permission for personal use: <https://users.aalto.fi/~ssarkka/pub/cup_book_online_20131111.pdf>.
+  - [REF-SARKKA-2013](../references.md#ref-sarkka-2013): Simo Särkkä. *Bayesian Filtering and Smoothing*. Institute of Mathematical Statistics Textbooks. Cambridge University Press, 2013. DOI: [10.1017/CBO9781139344203](https://doi.org/10.1017/CBO9781139344203). The author's PDF, made available with the publisher's permission for personal use: <https://users.aalto.fi/~ssarkka/pub/cup_book_online_20131111.pdf>.
 - Builds on:
   - [EQ-LINALG-LTI-002](numerics.linalg.md#eq-linalg-lti-002--discretization-of-a-linear-stochastic-differential-equation) Discretization of a linear stochastic differential equation (register formula)
 - Used by:
@@ -1314,7 +1314,7 @@ eigenvectors from `(A - (lambda + delta) I) v_(k+1) = v_k`, three steps,
 - Code: `numerics.linalg.nonsymmetric.eigen_nonsymmetric`,
   `uq.surrogates.reduced_order.eigen_general`.
 - Source: [REF-GOLUB-VANLOAN-2013, Sections 7.4-7.5] and [REF-WILKINSON-1965].
-  - [REF-GOLUB-VANLOAN-2013](../references.md#ref-golub-vanloan-2013): Gene H. Golub and Charles F. Van Loan. *Matrix Computations*. 4th edition. Johns Hopkins University Press, 2013.
+  - [REF-GOLUB-VANLOAN-2013](../references.md#ref-golub-vanloan-2013): Gene H. Golub and Charles F. Van Loan. *Matrix Computations*. 4th edition. Johns Hopkins University Press, 2013. DOI: [10.56021/9781421407944](https://doi.org/10.56021/9781421407944).
   - [REF-WILKINSON-1965](../references.md#ref-wilkinson-1965): James H. Wilkinson. *The Algebraic Eigenvalue Problem*. Oxford University Press, 1965. Cited for shifted QR iteration, Wilkinson shifts and inverse iteration for eigenvectors. The book has no DOI; title, author and year confirmed through a review indexed by Crossref (DOI 10.1137/1008125) on 2026-11-27.
 - Also names: [`uq.surrogates`](uq.surrogates.md)
 - Builds on:
@@ -1353,7 +1353,7 @@ eigenvectors from `(A - (lambda + delta) I) v_(k+1) = v_k`, three steps,
   `numerics.linalg.OperatorBase.rmatvec`, `numerics.linalg.adjoint_test`, `numerics.linalg.materialize`,
   `numerics.linalg.CountingOperator`.
 - Source: [REF-GOLUB-VANLOAN-2013, Section 1.1], [REF-GAZZOLA-HANSEN-NAGY-2019].
-  - [REF-GOLUB-VANLOAN-2013](../references.md#ref-golub-vanloan-2013): Gene H. Golub and Charles F. Van Loan. *Matrix Computations*. 4th edition. Johns Hopkins University Press, 2013.
+  - [REF-GOLUB-VANLOAN-2013](../references.md#ref-golub-vanloan-2013): Gene H. Golub and Charles F. Van Loan. *Matrix Computations*. 4th edition. Johns Hopkins University Press, 2013. DOI: [10.56021/9781421407944](https://doi.org/10.56021/9781421407944).
   - [REF-GAZZOLA-HANSEN-NAGY-2019](../references.md#ref-gazzola-hansen-nagy-2019): Silvia Gazzola, Per Christian Hansen, and James G. Nagy. "IR Tools: A MATLAB Package of Iterative Regularization Methods and Large-Scale Test Problems." *Numerical Algorithms* 81(3), 773-811, 2019. Cited for matrix-free operators, iterative regularization by early stopping, hybrid projection methods and their test problems. No code was copied. Metadata checked against Crossref (2026-11-26). DOI: [10.1007/s11075-018-0570-7](https://doi.org/10.1007/s11075-018-0570-7).
 - Used by:
   - [EQ-DERIVCAP-001](numerics.md#eq-derivcap-001--adjoint-test-of-a-jvpvjp-pair-and-symmetry-test-of-an-hvp) Adjoint test of a JVP/VJP pair and symmetry test of an HVP (register Source)
@@ -1374,7 +1374,7 @@ eigenvectors from `(A - (lambda + delta) I) v_(k+1) = v_k`, three steps,
   `numerics.linalg.ComposedOperator`, `numerics.linalg.VStackOperator`, `numerics.linalg.HStackOperator`,
   `numerics.linalg.BlockDiagonalOperator`, `numerics.linalg.TransposedOperator`.
 - Source: [REF-GOLUB-VANLOAN-2013, Section 1.1].
-  - [REF-GOLUB-VANLOAN-2013](../references.md#ref-golub-vanloan-2013): Gene H. Golub and Charles F. Van Loan. *Matrix Computations*. 4th edition. Johns Hopkins University Press, 2013.
+  - [REF-GOLUB-VANLOAN-2013](../references.md#ref-golub-vanloan-2013): Gene H. Golub and Charles F. Van Loan. *Matrix Computations*. 4th edition. Johns Hopkins University Press, 2013. DOI: [10.56021/9781421407944](https://doi.org/10.56021/9781421407944).
 - Registry: [EQ-LINALG-OP-002](../equation-registry.md#eq-linalg-op-002--transposes-of-sums-products-and-stacks)
 
 ### EQ-LINALG-OP-003 — Scaled first differences and the forward-difference image gradient
@@ -1443,7 +1443,7 @@ the leverages are `h_i = sum_j Q_ij^2`.
   `numerics.linalg.HouseholderQR.gram_inverse`, `numerics.linalg.HouseholderQR.hat_diagonal`.
 - Source: [REF-HOUSEHOLDER-1958], [REF-GOLUB-VANLOAN-2013, Sections 5.1-5.3].
   - [REF-HOUSEHOLDER-1958](../references.md#ref-householder-1958): A. S. Householder. "Unitary Triangularization of a Nonsymmetric Matrix." *Journal of the ACM* 5(4), 339-342, 1958. DOI: [10.1145/320941.320947](https://doi.org/10.1145/320941.320947).
-  - [REF-GOLUB-VANLOAN-2013](../references.md#ref-golub-vanloan-2013): Gene H. Golub and Charles F. Van Loan. *Matrix Computations*. 4th edition. Johns Hopkins University Press, 2013.
+  - [REF-GOLUB-VANLOAN-2013](../references.md#ref-golub-vanloan-2013): Gene H. Golub and Charles F. Van Loan. *Matrix Computations*. 4th edition. Johns Hopkins University Press, 2013. DOI: [10.56021/9781421407944](https://doi.org/10.56021/9781421407944).
 - Builds on:
   - [EQ-LINALG-003](numerics.linalg.md#eq-linalg-003--back-substitution) Back substitution (code `numerics.linalg.qr.HouseholderQR.solve` via `numerics.linalg.dense.solve_upper`)
 - Used by:
@@ -1500,7 +1500,7 @@ With a diagonal `a_i`, vectors `u_i`, `v_j` of length `r` and matrices `T_k` of 
 - Code: `numerics.linalg.SymmetricSemiseparable.factor`, `numerics.linalg.SemiseparableLDL`.
 - Source: derived here (ADR-0562) by matching `(L D L')_ij` with [EQ-LINALG-SEMISEP-001] for `i >= j`. A Cholesky factorization of semiseparable-plus-diagonal covariance matrices in linear time is the subject of [REF-FOREMAN-MACKEY-2017], not read: the recursion here was not taken from it. Backward stability of the Cholesky factorization is a standard result, see [REF-HIGHAM-2002] (not consulted for this record). Checked against a dense factorization in rational arithmetic.
   - [REF-FOREMAN-MACKEY-2017](../references.md#ref-foreman-mackey-2017): Daniel Foreman-Mackey, Eric Agol, Sivaram Ambikasaran, and Ruth Angus. "Fast and Scalable Gaussian Process Modeling with Applications to Astronomical Time Series." *The Astronomical Journal* 154(6), 220, 2017. DOI: [10.3847/1538-3881/aa9332](https://doi.org/10.3847/1538-3881/aa9332). Cited for attribution of Gaussian process likelihoods in linear time from the semiseparable structure of the covariance matrix. Metadata checked against Crossref (2026-12-08). The article itself was not consulted: [EQ-LINALG-SEMISEP-003] and [EQ-SUR-SSGP-007] are derived in the equation registry and no code of the software described there was used or read.
-  - [REF-HIGHAM-2002](../references.md#ref-higham-2002): Nicholas J. Higham. *Accuracy and Stability of Numerical Algorithms*. 2nd edition. Society for Industrial and Applied Mathematics (SIAM), 2002.
+  - [REF-HIGHAM-2002](../references.md#ref-higham-2002): Nicholas J. Higham. *Accuracy and Stability of Numerical Algorithms*. 2nd edition. Society for Industrial and Applied Mathematics (SIAM), 2002. DOI: [10.1137/1.9780898718027](https://doi.org/10.1137/1.9780898718027).
 - Builds on:
   - [EQ-LINALG-SEMISEP-001](numerics.linalg.md#eq-linalg-semisep-001--symmetric-semiseparable-plus-diagonal-matrix-in-generator-form) Symmetric semiseparable-plus-diagonal matrix in generator form (register Source)
 - Used by:
@@ -1516,7 +1516,7 @@ Forward substitution `L z = b`: `z_i = b_i - u_i' f_i`, `f_1 = 0`, `f_(i+1) = T_
 - Meaning: `O(n r^2)` operations per right-hand side after the factorization. The determinant of a large matrix overflows or underflows in floating point; the sum of the logarithms does not.
 - Code: `numerics.linalg.SemiseparableLDL.solve`, `numerics.linalg.SemiseparableLDL.solve_lower`, `numerics.linalg.SemiseparableLDL.determinant`, `numerics.linalg.SemiseparableLDL.log_determinant`, `numerics.linalg.SemiseparableLDL.inertia`.
 - Source: derived here (ADR-0562) from [EQ-LINALG-SEMISEP-003]; the inertia statement is Sylvester's law of inertia, a standard result, see [REF-GOLUB-VANLOAN-2013] (not consulted for this record). Checked against dense solves and determinants in rational arithmetic.
-  - [REF-GOLUB-VANLOAN-2013](../references.md#ref-golub-vanloan-2013): Gene H. Golub and Charles F. Van Loan. *Matrix Computations*. 4th edition. Johns Hopkins University Press, 2013.
+  - [REF-GOLUB-VANLOAN-2013](../references.md#ref-golub-vanloan-2013): Gene H. Golub and Charles F. Van Loan. *Matrix Computations*. 4th edition. Johns Hopkins University Press, 2013. DOI: [10.56021/9781421407944](https://doi.org/10.56021/9781421407944).
 - Builds on:
   - [EQ-LINALG-SEMISEP-003](numerics.linalg.md#eq-linalg-semisep-003--l-d-l-factorization-on-the-generators) `L D L'` factorization on the generators (register Domain, Source)
 - Used by:
@@ -1531,7 +1531,7 @@ For a symmetric positive definite `A = L D L'` with unit lower triangular `L`: `
 - Meaning: a large ratio proves ill conditioning; a small ratio proves nothing.
 - Code: `numerics.linalg.SemiseparableLDL.condition_lower_bound`.
 - Source: derived here (ADR-0562). With `A_j` the leading block of order `j`, `D_j` is the Schur complement of `A_(j-1)` in `A_j`, so `D_j <= a_j <= lambda_max(A)`; and `1 / D_j = e_j' A_j^-1 e_j <= 1 / lambda_min(A_j) <= 1 / lambda_min(A)` by eigenvalue interlacing for leading blocks of a symmetric matrix, a standard result, see [REF-GOLUB-VANLOAN-2013] (not consulted for this record).
-  - [REF-GOLUB-VANLOAN-2013](../references.md#ref-golub-vanloan-2013): Gene H. Golub and Charles F. Van Loan. *Matrix Computations*. 4th edition. Johns Hopkins University Press, 2013.
+  - [REF-GOLUB-VANLOAN-2013](../references.md#ref-golub-vanloan-2013): Gene H. Golub and Charles F. Van Loan. *Matrix Computations*. 4th edition. Johns Hopkins University Press, 2013. DOI: [10.56021/9781421407944](https://doi.org/10.56021/9781421407944).
 - Registry: [EQ-LINALG-SEMISEP-005](../equation-registry.md#eq-linalg-semisep-005--lower-bound-of-the-condition-number-from-the-pivots)
 
 ## `uncertis.numerics.linalg.sparse`
@@ -1809,7 +1809,7 @@ Then `sigma_j = ||a_j||` and `u_j = a_j / sigma_j`. A wide matrix uses
 - Source: [REF-HESTENES-1958]; [REF-GOLUB-VANLOAN-2013, Sections 8.5-8.6]
   (Jacobi rotations and computing the SVD).
   - [REF-HESTENES-1958](../references.md#ref-hestenes-1958): Magnus R. Hestenes. "Inversion of Matrices by Biorthogonalization and Related Results." *Journal of the Society for Industrial and Applied Mathematics* 6(1), 51-90, 1958. Biorthogonalization of the columns of a matrix, the origin to which the one-sided Jacobi singular value decomposition is usually attributed. DOI: [10.1137/0106005](https://doi.org/10.1137/0106005).
-  - [REF-GOLUB-VANLOAN-2013](../references.md#ref-golub-vanloan-2013): Gene H. Golub and Charles F. Van Loan. *Matrix Computations*. 4th edition. Johns Hopkins University Press, 2013.
+  - [REF-GOLUB-VANLOAN-2013](../references.md#ref-golub-vanloan-2013): Gene H. Golub and Charles F. Van Loan. *Matrix Computations*. 4th edition. Johns Hopkins University Press, 2013. DOI: [10.56021/9781421407944](https://doi.org/10.56021/9781421407944).
 - Used by:
   - [EQ-INV-REG-002](inverse.md#eq-inv-reg-002--tikhonov-filter-factors) Tikhonov filter factors (register Domain)
   - [EQ-INV-REG-007](inverse.md#eq-inv-reg-007--discrete-picard-coefficients) Discrete Picard coefficients (register Domain)
@@ -1833,7 +1833,7 @@ Then `sigma_j = ||a_j||` and `u_j = a_j / sigma_j`. A wide matrix uses
   `numerics.linalg.SingularValueDecomposition.rank`.
 - Source: [REF-PENROSE-1955]; [REF-GOLUB-VANLOAN-2013, Section 5.5].
   - [REF-PENROSE-1955](../references.md#ref-penrose-1955): Roger Penrose. "A Generalized Inverse for Matrices." *Mathematical Proceedings of the Cambridge Philosophical Society* 51(3), 406-413, 1955. The unique generalized inverse of any rectangular matrix defined by four equations (the Moore-Penrose pseudo-inverse). DOI: [10.1017/S0305004100030401](https://doi.org/10.1017/S0305004100030401).
-  - [REF-GOLUB-VANLOAN-2013](../references.md#ref-golub-vanloan-2013): Gene H. Golub and Charles F. Van Loan. *Matrix Computations*. 4th edition. Johns Hopkins University Press, 2013.
+  - [REF-GOLUB-VANLOAN-2013](../references.md#ref-golub-vanloan-2013): Gene H. Golub and Charles F. Van Loan. *Matrix Computations*. 4th edition. Johns Hopkins University Press, 2013. DOI: [10.56021/9781421407944](https://doi.org/10.56021/9781421407944).
 - Builds on:
   - [EQ-LINALG-SVD-001](numerics.linalg.md#eq-linalg-svd-001--thin-svd-by-one-sided-jacobi-rotations) Thin SVD by one-sided Jacobi rotations (register Domain)
 - Registry: [EQ-LINALG-SVD-002](../equation-registry.md#eq-linalg-svd-002--truncated-pseudo-inverse-and-numerical-rank)

@@ -139,7 +139,7 @@ the weights `w` by Adam [EQ-OPT-ADAM-002] on mini-batches.
 - Meaning: infinitely smooth stationary prior with one length scale per input.
 - Code: `uq.surrogates.kernel_value`.
 - Source: [REF-RASMUSSEN-WILLIAMS-2006, Section 4.2].
-  - [REF-RASMUSSEN-WILLIAMS-2006](../references.md#ref-rasmussen-williams-2006): Carl Edward Rasmussen and Christopher K. I. Williams. *Gaussian Processes for Machine Learning*. MIT Press, 2006. The authors' electronic edition: <https://gaussianprocess.org/gpml/chapters/RW.pdf>.
+  - [REF-RASMUSSEN-WILLIAMS-2006](../references.md#ref-rasmussen-williams-2006): Carl Edward Rasmussen and Christopher K. I. Williams. *Gaussian Processes for Machine Learning*. MIT Press, 2006. DOI: [10.7551/mitpress/3206.001.0001](https://doi.org/10.7551/mitpress/3206.001.0001). The authors' electronic edition: <https://gaussianprocess.org/gpml/chapters/RW.pdf>.
 - Used by:
   - [EQ-SUR-GP-002](uq.surrogates.md#eq-sur-gp-002--matern-52-ard-kernel) Matern-5/2 ARD kernel (register Domain)
   - [EQ-SUR-GP-008](uq.surrogates.md#eq-sur-gp-008--matern-32-ard-kernel) Matern-3/2 ARD kernel (register Domain)
@@ -155,7 +155,7 @@ the weights `w` by Adam [EQ-OPT-ADAM-002] on mini-batches.
   the squared exponential for simulator outputs.
 - Code: `uq.surrogates.kernel_value`.
 - Source: [REF-RASMUSSEN-WILLIAMS-2006, Section 4.2].
-  - [REF-RASMUSSEN-WILLIAMS-2006](../references.md#ref-rasmussen-williams-2006): Carl Edward Rasmussen and Christopher K. I. Williams. *Gaussian Processes for Machine Learning*. MIT Press, 2006. The authors' electronic edition: <https://gaussianprocess.org/gpml/chapters/RW.pdf>.
+  - [REF-RASMUSSEN-WILLIAMS-2006](../references.md#ref-rasmussen-williams-2006): Carl Edward Rasmussen and Christopher K. I. Williams. *Gaussian Processes for Machine Learning*. MIT Press, 2006. DOI: [10.7551/mitpress/3206.001.0001](https://doi.org/10.7551/mitpress/3206.001.0001). The authors' electronic edition: <https://gaussianprocess.org/gpml/chapters/RW.pdf>.
 - Builds on:
   - [EQ-SUR-GP-001](uq.surrogates.md#eq-sur-gp-001--squared-exponential-ard-kernel) Squared-exponential ARD kernel (register Domain)
 - Used by:
@@ -174,7 +174,7 @@ before and de-standardized after.
 - Code: `uq.surrogates.GaussianProcessRegression.predict_with_variance`,
   `uq.surrogates.GaussianProcessRegression.predict`.
 - Source: [REF-RASMUSSEN-WILLIAMS-2006, Algorithm 2.1].
-  - [REF-RASMUSSEN-WILLIAMS-2006](../references.md#ref-rasmussen-williams-2006): Carl Edward Rasmussen and Christopher K. I. Williams. *Gaussian Processes for Machine Learning*. MIT Press, 2006. The authors' electronic edition: <https://gaussianprocess.org/gpml/chapters/RW.pdf>.
+  - [REF-RASMUSSEN-WILLIAMS-2006](../references.md#ref-rasmussen-williams-2006): Carl Edward Rasmussen and Christopher K. I. Williams. *Gaussian Processes for Machine Learning*. MIT Press, 2006. DOI: [10.7551/mitpress/3206.001.0001](https://doi.org/10.7551/mitpress/3206.001.0001). The authors' electronic edition: <https://gaussianprocess.org/gpml/chapters/RW.pdf>.
 - Used by:
   - [EQ-DES-BO-006](measurement.design.md#eq-des-bo-006--joint-gp-posterior-draw-on-a-finite-set) Joint GP posterior draw on a finite set (code `measurement.design.bayesian.optimization.gaussian_process_joint_posterior` via `uq.surrogates.gaussian_process.GaussianProcessRegression.predict`)
 - Registry: [EQ-SUR-GP-003](../equation-registry.md#eq-sur-gp-003--gp-predictive-mean-and-variance)
@@ -194,7 +194,7 @@ exponential) or `(5/3) sigma_f^2 (Delta_i/ell_i)^2 (1 + sqrt(5) r) exp(-sqrt(5) 
 - Code: `uq.surrogates.gaussian_process_log_marginal_likelihood`,
   `uq.surrogates.fit_gaussian_process`.
 - Source: [REF-RASMUSSEN-WILLIAMS-2006, Section 5.4].
-  - [REF-RASMUSSEN-WILLIAMS-2006](../references.md#ref-rasmussen-williams-2006): Carl Edward Rasmussen and Christopher K. I. Williams. *Gaussian Processes for Machine Learning*. MIT Press, 2006. The authors' electronic edition: <https://gaussianprocess.org/gpml/chapters/RW.pdf>.
+  - [REF-RASMUSSEN-WILLIAMS-2006](../references.md#ref-rasmussen-williams-2006): Carl Edward Rasmussen and Christopher K. I. Williams. *Gaussian Processes for Machine Learning*. MIT Press, 2006. DOI: [10.7551/mitpress/3206.001.0001](https://doi.org/10.7551/mitpress/3206.001.0001). The authors' electronic edition: <https://gaussianprocess.org/gpml/chapters/RW.pdf>.
 - Builds on:
   - [EQ-SUR-GP-007](uq.surrogates.md#eq-sur-gp-007--precision-entries-from-the-inverse-cholesky-factor) Precision entries from the inverse Cholesky factor (code `uq.surrogates.gaussian_process.gaussian_process_log_marginal_likelihood` via `uq.surrogates.gaussian_process._inverse_factor_columns`)
 - Used by:
@@ -211,7 +211,7 @@ exponential) or `(5/3) sigma_f^2 (Delta_i/ell_i)^2 (1 + sqrt(5) r) exp(-sqrt(5) 
 - Meaning: cross-validation residuals without refitting.
 - Code: `uq.surrogates.GaussianProcessRegression.leave_one_out`.
 - Source: [REF-RASMUSSEN-WILLIAMS-2006, Section 5.4].
-  - [REF-RASMUSSEN-WILLIAMS-2006](../references.md#ref-rasmussen-williams-2006): Carl Edward Rasmussen and Christopher K. I. Williams. *Gaussian Processes for Machine Learning*. MIT Press, 2006. The authors' electronic edition: <https://gaussianprocess.org/gpml/chapters/RW.pdf>.
+  - [REF-RASMUSSEN-WILLIAMS-2006](../references.md#ref-rasmussen-williams-2006): Carl Edward Rasmussen and Christopher K. I. Williams. *Gaussian Processes for Machine Learning*. MIT Press, 2006. DOI: [10.7551/mitpress/3206.001.0001](https://doi.org/10.7551/mitpress/3206.001.0001). The authors' electronic edition: <https://gaussianprocess.org/gpml/chapters/RW.pdf>.
 - Registry: [EQ-SUR-GP-005](../equation-registry.md#eq-sur-gp-005--gp-closed-form-leave-one-out)
 
 ### EQ-SUR-GP-006 — Regularized GP hyperparameter estimation
@@ -244,7 +244,7 @@ searched through `theta_j = l_j + (u_j - l_j) sin^2(phi_j / 2)`, so
   `engineering.reliability.ak_mcs`.
 - Source: [REF-RASMUSSEN-WILLIAMS-2006, Sections 5.2 and 5.4],
   [REF-ANDRIANAKIS-CHALLENOR-2012].
-  - [REF-RASMUSSEN-WILLIAMS-2006](../references.md#ref-rasmussen-williams-2006): Carl Edward Rasmussen and Christopher K. I. Williams. *Gaussian Processes for Machine Learning*. MIT Press, 2006. The authors' electronic edition: <https://gaussianprocess.org/gpml/chapters/RW.pdf>.
+  - [REF-RASMUSSEN-WILLIAMS-2006](../references.md#ref-rasmussen-williams-2006): Carl Edward Rasmussen and Christopher K. I. Williams. *Gaussian Processes for Machine Learning*. MIT Press, 2006. DOI: [10.7551/mitpress/3206.001.0001](https://doi.org/10.7551/mitpress/3206.001.0001). The authors' electronic edition: <https://gaussianprocess.org/gpml/chapters/RW.pdf>.
   - [REF-ANDRIANAKIS-CHALLENOR-2012](../references.md#ref-andrianakis-challenor-2012): Ioannis Andrianakis and Peter G. Challenor. "The Effect of the Nugget on Gaussian Process Emulators of Computer Models." *Computational Statistics & Data Analysis* 56(12), 4215-4228, 2012. DOI: [10.1016/j.csda.2012.04.020](https://doi.org/10.1016/j.csda.2012.04.020).
 - Also names: [`engineering.reliability`](engineering.reliability.md)
 - Registry: [EQ-SUR-GP-006](../equation-registry.md#eq-sur-gp-006--regularized-gp-hyperparameter-estimation)
@@ -263,8 +263,8 @@ number is `||K||_1 ||K^-1||_1`.
   `uq.surrogates.GaussianProcessRegression`.
 - Source: [REF-GOLUB-VANLOAN-2013, Sections 2.6 and 3.1],
   [REF-RASMUSSEN-WILLIAMS-2006, Section 5.4].
-  - [REF-GOLUB-VANLOAN-2013](../references.md#ref-golub-vanloan-2013): Gene H. Golub and Charles F. Van Loan. *Matrix Computations*. 4th edition. Johns Hopkins University Press, 2013.
-  - [REF-RASMUSSEN-WILLIAMS-2006](../references.md#ref-rasmussen-williams-2006): Carl Edward Rasmussen and Christopher K. I. Williams. *Gaussian Processes for Machine Learning*. MIT Press, 2006. The authors' electronic edition: <https://gaussianprocess.org/gpml/chapters/RW.pdf>.
+  - [REF-GOLUB-VANLOAN-2013](../references.md#ref-golub-vanloan-2013): Gene H. Golub and Charles F. Van Loan. *Matrix Computations*. 4th edition. Johns Hopkins University Press, 2013. DOI: [10.56021/9781421407944](https://doi.org/10.56021/9781421407944).
+  - [REF-RASMUSSEN-WILLIAMS-2006](../references.md#ref-rasmussen-williams-2006): Carl Edward Rasmussen and Christopher K. I. Williams. *Gaussian Processes for Machine Learning*. MIT Press, 2006. DOI: [10.7551/mitpress/3206.001.0001](https://doi.org/10.7551/mitpress/3206.001.0001). The authors' electronic edition: <https://gaussianprocess.org/gpml/chapters/RW.pdf>.
 - Used by:
   - [EQ-SUR-GP-004](uq.surrogates.md#eq-sur-gp-004--gp-log-marginal-likelihood-and-gradient) GP log marginal likelihood and gradient (code `uq.surrogates.gaussian_process.gaussian_process_log_marginal_likelihood` via `uq.surrogates.gaussian_process._inverse_factor_columns`)
   - [EQ-SUR-UK-001](uq.surrogates.md#eq-sur-uk-001--universal-kriging-trend-and-process-variance) Universal kriging trend and process variance (code `uq.surrogates.pc_kriging._fit` via `uq.surrogates.pc_kriging.UniversalKriging.__post_init__`)
@@ -283,7 +283,7 @@ number is `||K||_1 ||K^-1||_1`.
 - Code: `uq.surrogates.kernel_value`, `uq.surrogates.fit_gaussian_process`
   (`kernel="matern32"`), `uq.surrogates.fit_universal_kriging`.
 - Source: [REF-RASMUSSEN-WILLIAMS-2006, Section 4.2].
-  - [REF-RASMUSSEN-WILLIAMS-2006](../references.md#ref-rasmussen-williams-2006): Carl Edward Rasmussen and Christopher K. I. Williams. *Gaussian Processes for Machine Learning*. MIT Press, 2006. The authors' electronic edition: <https://gaussianprocess.org/gpml/chapters/RW.pdf>.
+  - [REF-RASMUSSEN-WILLIAMS-2006](../references.md#ref-rasmussen-williams-2006): Carl Edward Rasmussen and Christopher K. I. Williams. *Gaussian Processes for Machine Learning*. MIT Press, 2006. DOI: [10.7551/mitpress/3206.001.0001](https://doi.org/10.7551/mitpress/3206.001.0001). The authors' electronic edition: <https://gaussianprocess.org/gpml/chapters/RW.pdf>.
 - Builds on:
   - [EQ-SUR-GP-001](uq.surrogates.md#eq-sur-gp-001--squared-exponential-ard-kernel) Squared-exponential ARD kernel (register Domain)
 - Used by:
@@ -300,7 +300,7 @@ number is `||K||_1 ||K^-1||_1`.
 - Meaning: sums and (Schur) products of kernels are kernels; the gradient with respect to the log parameters is exact and feeds the marginal-likelihood gradient. A white component cannot be a product factor.
 - Code: `uq.surrogates.gp_advanced.Kernel`.
 - Source: [REF-RASMUSSEN-WILLIAMS-2006, Section 4.2].
-  - [REF-RASMUSSEN-WILLIAMS-2006](../references.md#ref-rasmussen-williams-2006): Carl Edward Rasmussen and Christopher K. I. Williams. *Gaussian Processes for Machine Learning*. MIT Press, 2006. The authors' electronic edition: <https://gaussianprocess.org/gpml/chapters/RW.pdf>.
+  - [REF-RASMUSSEN-WILLIAMS-2006](../references.md#ref-rasmussen-williams-2006): Carl Edward Rasmussen and Christopher K. I. Williams. *Gaussian Processes for Machine Learning*. MIT Press, 2006. DOI: [10.7551/mitpress/3206.001.0001](https://doi.org/10.7551/mitpress/3206.001.0001). The authors' electronic edition: <https://gaussianprocess.org/gpml/chapters/RW.pdf>.
 - Used by:
   - [EQ-SUR-GPX-003](uq.surrogates.md#eq-sur-gpx-003--composite-kernel-log-marginal-likelihood-and-gradient) Composite-kernel log marginal likelihood and gradient (register Meaning; code `uq.surrogates.gp_advanced.Kernel.matrix_gradients`)
 - Registry: [EQ-SUR-GPX-001](../equation-registry.md#eq-sur-gpx-001--kernel-algebra-and-exact-kernel-gradients)
@@ -313,7 +313,7 @@ number is `||K||_1 ||K^-1||_1`.
 - Meaning: periodic structure of period `p`, a scale mixture of squared exponentials (tends to the SE kernel as `a -> infinity`), a random affine function, and observation noise. Gradients with respect to the log parameters: periodic `(k, 4 k sin^2(u)/l^2, 2 k u sin(2u)/l^2)` with `u = pi r/p`; RQ `(k, 2 a k w/(1+w), a k (w/(1+w) - log(1+w)))` with `w = r^2/(2 a l^2)`.
 - Code: `uq.surrogates.gp_advanced.PeriodicKernel`.
 - Source: [REF-RASMUSSEN-WILLIAMS-2006, Chapter 4].
-  - [REF-RASMUSSEN-WILLIAMS-2006](../references.md#ref-rasmussen-williams-2006): Carl Edward Rasmussen and Christopher K. I. Williams. *Gaussian Processes for Machine Learning*. MIT Press, 2006. The authors' electronic edition: <https://gaussianprocess.org/gpml/chapters/RW.pdf>.
+  - [REF-RASMUSSEN-WILLIAMS-2006](../references.md#ref-rasmussen-williams-2006): Carl Edward Rasmussen and Christopher K. I. Williams. *Gaussian Processes for Machine Learning*. MIT Press, 2006. DOI: [10.7551/mitpress/3206.001.0001](https://doi.org/10.7551/mitpress/3206.001.0001). The authors' electronic edition: <https://gaussianprocess.org/gpml/chapters/RW.pdf>.
 - Registry: [EQ-SUR-GPX-002](../equation-registry.md#eq-sur-gpx-002--periodic-rational-quadratic-linear-and-white-kernels)
 
 ### EQ-SUR-GPX-003 — Composite-kernel log marginal likelihood and gradient
@@ -324,7 +324,7 @@ number is `||K||_1 ||K^-1||_1`.
 - Meaning: type-II maximum likelihood for any kernel built with the algebra of [EQ-SUR-GPX-001]; the same formula as [EQ-SUR-GP-004] for the generalized kernel. The 1-norm condition number of `K` is reported.
 - Code: `uq.surrogates.gp_advanced.fit_kernel_gp`.
 - Source: [REF-RASMUSSEN-WILLIAMS-2006, Section 5.4].
-  - [REF-RASMUSSEN-WILLIAMS-2006](../references.md#ref-rasmussen-williams-2006): Carl Edward Rasmussen and Christopher K. I. Williams. *Gaussian Processes for Machine Learning*. MIT Press, 2006. The authors' electronic edition: <https://gaussianprocess.org/gpml/chapters/RW.pdf>.
+  - [REF-RASMUSSEN-WILLIAMS-2006](../references.md#ref-rasmussen-williams-2006): Carl Edward Rasmussen and Christopher K. I. Williams. *Gaussian Processes for Machine Learning*. MIT Press, 2006. DOI: [10.7551/mitpress/3206.001.0001](https://doi.org/10.7551/mitpress/3206.001.0001). The authors' electronic edition: <https://gaussianprocess.org/gpml/chapters/RW.pdf>.
 - Builds on:
   - [EQ-SUR-GPX-001](uq.surrogates.md#eq-sur-gpx-001--kernel-algebra-and-exact-kernel-gradients) Kernel algebra and exact kernel gradients (register Meaning; code `uq.surrogates.gp_advanced.Kernel.matrix_gradients`)
 - See also:
@@ -339,7 +339,7 @@ For `k = s^2 phi(q)`, `q = sum_i (D_i/l_i)^2`, `D = x - y`: `cov(d_i f(x), f(y))
 - Meaning: covariances between a smooth GP and its gradient; in 1-D for the SE kernel `d^2k/dx dy = k (1/l^2 - D^2/l^4)`. Verified against finite differences.
 - Code: `uq.surrogates.gp_advanced.derivative_kernel_blocks`.
 - Source: [REF-RASMUSSEN-WILLIAMS-2006, Chapter 9], [REF-SOLAK-ETAL-2002].
-  - [REF-RASMUSSEN-WILLIAMS-2006](../references.md#ref-rasmussen-williams-2006): Carl Edward Rasmussen and Christopher K. I. Williams. *Gaussian Processes for Machine Learning*. MIT Press, 2006. The authors' electronic edition: <https://gaussianprocess.org/gpml/chapters/RW.pdf>.
+  - [REF-RASMUSSEN-WILLIAMS-2006](../references.md#ref-rasmussen-williams-2006): Carl Edward Rasmussen and Christopher K. I. Williams. *Gaussian Processes for Machine Learning*. MIT Press, 2006. DOI: [10.7551/mitpress/3206.001.0001](https://doi.org/10.7551/mitpress/3206.001.0001). The authors' electronic edition: <https://gaussianprocess.org/gpml/chapters/RW.pdf>.
   - [REF-SOLAK-ETAL-2002](../references.md#ref-solak-etal-2002): Ercan Solak, Roderick Murray-Smith, William E. Leithead, Douglas J. Leith, and Carl Edward Rasmussen. "Derivative Observations in Gaussian Process Models of Dynamic Systems." In *Advances in Neural Information Processing Systems 15* (NIPS 2002). Cited for joint GP observations of function values and derivatives through the derivative kernel blocks. Record read on the publisher's page on 2026-11-27; no DOI. Page numbers are omitted because the sources disagree. <https://papers.neurips.cc/paper_files/paper/2002/hash/5b8e4fd39d9786228649a8a8bec4e008-Abstract.html>.
 - Used by:
   - [EQ-SUR-GPX-005](uq.surrogates.md#eq-sur-gpx-005--joint-posterior-of-values-and-gradients) Joint posterior of values and gradients (register formula)
@@ -353,7 +353,7 @@ For `k = s^2 phi(q)`, `q = sum_i (D_i/l_i)^2`, `D = x - y`: `cov(d_i f(x), f(y))
 - Meaning: exact gradient observations constrain the shape of `f` and shrink the predictive variance of both `f` and `grad f`; with no gradient data this is the ordinary GP.
 - Code: `uq.surrogates.gp_advanced.fit_derivative_gp`.
 - Source: [REF-RASMUSSEN-WILLIAMS-2006, Chapter 9], [REF-SOLAK-ETAL-2002].
-  - [REF-RASMUSSEN-WILLIAMS-2006](../references.md#ref-rasmussen-williams-2006): Carl Edward Rasmussen and Christopher K. I. Williams. *Gaussian Processes for Machine Learning*. MIT Press, 2006. The authors' electronic edition: <https://gaussianprocess.org/gpml/chapters/RW.pdf>.
+  - [REF-RASMUSSEN-WILLIAMS-2006](../references.md#ref-rasmussen-williams-2006): Carl Edward Rasmussen and Christopher K. I. Williams. *Gaussian Processes for Machine Learning*. MIT Press, 2006. DOI: [10.7551/mitpress/3206.001.0001](https://doi.org/10.7551/mitpress/3206.001.0001). The authors' electronic edition: <https://gaussianprocess.org/gpml/chapters/RW.pdf>.
   - [REF-SOLAK-ETAL-2002](../references.md#ref-solak-etal-2002): Ercan Solak, Roderick Murray-Smith, William E. Leithead, Douglas J. Leith, and Carl Edward Rasmussen. "Derivative Observations in Gaussian Process Models of Dynamic Systems." In *Advances in Neural Information Processing Systems 15* (NIPS 2002). Cited for joint GP observations of function values and derivatives through the derivative kernel blocks. Record read on the publisher's page on 2026-11-27; no DOI. Page numbers are omitted because the sources disagree. <https://papers.neurips.cc/paper_files/paper/2002/hash/5b8e4fd39d9786228649a8a8bec4e008-Abstract.html>.
 - Builds on:
   - [EQ-SUR-GPX-004](uq.surrogates.md#eq-sur-gpx-004--derivative-kernel-blocks) Derivative kernel blocks (register formula)
@@ -367,7 +367,7 @@ For `k = s^2 phi(q)`, `q = sum_i (D_i/l_i)^2`, `D = x - y`: `cov(d_i f(x), f(y))
 - Meaning: mean and covariance of the latent gradient of a fitted exact GP; the mean equals the derivative of the predictive mean.
 - Code: `uq.surrogates.gp_advanced.gaussian_process_gradient`.
 - Source: [REF-RASMUSSEN-WILLIAMS-2006, Chapter 9].
-  - [REF-RASMUSSEN-WILLIAMS-2006](../references.md#ref-rasmussen-williams-2006): Carl Edward Rasmussen and Christopher K. I. Williams. *Gaussian Processes for Machine Learning*. MIT Press, 2006. The authors' electronic edition: <https://gaussianprocess.org/gpml/chapters/RW.pdf>.
+  - [REF-RASMUSSEN-WILLIAMS-2006](../references.md#ref-rasmussen-williams-2006): Carl Edward Rasmussen and Christopher K. I. Williams. *Gaussian Processes for Machine Learning*. MIT Press, 2006. DOI: [10.7551/mitpress/3206.001.0001](https://doi.org/10.7551/mitpress/3206.001.0001). The authors' electronic edition: <https://gaussianprocess.org/gpml/chapters/RW.pdf>.
 - Registry: [EQ-SUR-GPX-006](../equation-registry.md#eq-sur-gpx-006--predictive-derivative-of-a-plain-gp)
 
 ### EQ-SUR-GPX-007 — Sparse GP prior with inducing variables
@@ -421,7 +421,7 @@ For `k = s^2 phi(q)`, `q = sum_i (D_i/l_i)^2`, `D = x - y`: `cov(d_i f(x), f(y))
 - Code: `uq.surrogates.gp_advanced.sparse_gp_cost`.
 - Source: [REF-QUINONERO-CANDELA-RASMUSSEN-2005], [REF-GOLUB-VANLOAN-2013, Section 4.2].
   - [REF-QUINONERO-CANDELA-RASMUSSEN-2005](../references.md#ref-quinonero-candela-rasmussen-2005): Joaquin Quiñonero-Candela and Carl Edward Rasmussen. "A Unifying View of Sparse Approximate Gaussian Process Regression." *Journal of Machine Learning Research* 6(65), 1939-1959, 2005. Cited for the DTC/FITC marginal likelihoods and predictive laws and for the `O(n m^2)` cost of sparse GP regression. Record read on the publisher's page on 2026-11-27; no DOI. <https://www.jmlr.org/papers/v6/quinonero-candela05a.html>.
-  - [REF-GOLUB-VANLOAN-2013](../references.md#ref-golub-vanloan-2013): Gene H. Golub and Charles F. Van Loan. *Matrix Computations*. 4th edition. Johns Hopkins University Press, 2013.
+  - [REF-GOLUB-VANLOAN-2013](../references.md#ref-golub-vanloan-2013): Gene H. Golub and Charles F. Van Loan. *Matrix Computations*. 4th edition. Johns Hopkins University Press, 2013. DOI: [10.56021/9781421407944](https://doi.org/10.56021/9781421407944).
 - Registry: [EQ-SUR-GPX-010](../equation-registry.md#eq-sur-gpx-010--sparse-versus-exact-cost-model)
 
 ### EQ-SUR-GPX-011 — Most-likely heteroscedastic GP
@@ -484,7 +484,7 @@ With `L = sum_m a_m d^m/dx^m`, `D_m = d^m k/d D^m = s^2 (-1/l)^m He_m(D/l) exp(-
 - Meaning: the nominal-behaviour GP (orbital periodic component plus trend plus white noise) conditioned on the last `w` samples predicts the next observation; for a correct model the `z_t` are approximately independent standard normal, which is what makes a simple threshold interpretable. The prior mean `m` is a constant. The sliding window is *not* the full-history GP: it forgets samples older than `w`, so a slowly drifting fault can be absorbed.
 - Code: `uq.surrogates.gp_anomaly.sliding_window_scores`.
 - Source: [REF-RASMUSSEN-WILLIAMS-2006].
-  - [REF-RASMUSSEN-WILLIAMS-2006](../references.md#ref-rasmussen-williams-2006): Carl Edward Rasmussen and Christopher K. I. Williams. *Gaussian Processes for Machine Learning*. MIT Press, 2006. The authors' electronic edition: <https://gaussianprocess.org/gpml/chapters/RW.pdf>.
+  - [REF-RASMUSSEN-WILLIAMS-2006](../references.md#ref-rasmussen-williams-2006): Carl Edward Rasmussen and Christopher K. I. Williams. *Gaussian Processes for Machine Learning*. MIT Press, 2006. DOI: [10.7551/mitpress/3206.001.0001](https://doi.org/10.7551/mitpress/3206.001.0001). The authors' electronic edition: <https://gaussianprocess.org/gpml/chapters/RW.pdf>.
 - Registry: [EQ-SUR-GPANOM-001](../equation-registry.md#eq-sur-gpanom-001--one-step-ahead-predictive-law-and-standardized-residual)
 
 ### EQ-SUR-GPANOM-002 — Negative log predictive density
@@ -495,7 +495,7 @@ Gaussian: `-log p(y_t) = 1/2 log(2 pi s_t^2) + z_t^2 / 2`. Student-t with `nu` d
 - Meaning: a proper scoring rule that penalizes both a large residual and an over-confident (small) predictive variance; for the Student-t model `s_t` is the *scale*, with predictive variance `s_t^2 nu / (nu - 2)` for `nu > 2`.
 - Code: `uq.surrogates.gp_anomaly.sliding_window_scores`.
 - Source: [REF-RASMUSSEN-WILLIAMS-2006], [REF-SHAH-WILSON-GHAHRAMANI-2014].
-  - [REF-RASMUSSEN-WILLIAMS-2006](../references.md#ref-rasmussen-williams-2006): Carl Edward Rasmussen and Christopher K. I. Williams. *Gaussian Processes for Machine Learning*. MIT Press, 2006. The authors' electronic edition: <https://gaussianprocess.org/gpml/chapters/RW.pdf>.
+  - [REF-RASMUSSEN-WILLIAMS-2006](../references.md#ref-rasmussen-williams-2006): Carl Edward Rasmussen and Christopher K. I. Williams. *Gaussian Processes for Machine Learning*. MIT Press, 2006. DOI: [10.7551/mitpress/3206.001.0001](https://doi.org/10.7551/mitpress/3206.001.0001). The authors' electronic edition: <https://gaussianprocess.org/gpml/chapters/RW.pdf>.
   - [REF-SHAH-WILSON-GHAHRAMANI-2014](../references.md#ref-shah-wilson-ghahramani-2014): Amar Shah, Andrew Gordon Wilson, and Zoubin Ghahramani. "Student-t Processes as Alternatives to Gaussian Processes." *Proceedings of the 17th International Conference on Artificial Intelligence and Statistics (AISTATS)*, PMLR 33, 877-885, 2014. Cited for the Student-t process marginal likelihood and the data-dependent predictive covariance scaling. Preprint record: Metadata checked against DataCite (2026-11-27). Metadata checked against Crossref (2026-11-26). DOI: [10.48550/arXiv.1402.4306](https://doi.org/10.48550/arXiv.1402.4306).
 - Registry: [EQ-SUR-GPANOM-002](../equation-registry.md#eq-sur-gpanom-002--negative-log-predictive-density)
 
@@ -518,7 +518,7 @@ Gaussian: `-log p(y_t) = 1/2 log(2 pi s_t^2) + z_t^2 / 2`. Student-t with `nu` d
 - Meaning: the guarantee is marginal over the draw of the calibration set and the new score, and needs exchangeability. Telemetry is a time series: one-step-ahead residuals of a correct model are approximately independent but not exchangeable in general, so the guarantee is approximate and the realized false-alarm rate must be measured on fresh nominal data (`false_alarm_rate`), as the tests do. A distribution-shifting or autocorrelated channel needs adaptive or weighted conformal methods (see [REF-GIBBS-CANDES-2021]).
 - Code: `uq.surrogates.gp_anomaly.conformal_threshold`.
 - Source: [REF-VOVK-GAMMERMAN-SHAFER-2005], [REF-LEI-ETAL-2018].
-  - [REF-VOVK-GAMMERMAN-SHAFER-2005](../references.md#ref-vovk-gammerman-shafer-2005): Vladimir Vovk, Alex Gammerman, and Glenn Shafer. *Algorithmic Learning in a Random World*. Springer, 2005.
+  - [REF-VOVK-GAMMERMAN-SHAFER-2005](../references.md#ref-vovk-gammerman-shafer-2005): Vladimir Vovk, Alex Gammerman, and Glenn Shafer. *Algorithmic Learning in a Random World*. Springer, 2005. DOI: [10.1007/b106715](https://doi.org/10.1007/b106715).
   - [REF-LEI-ETAL-2018](../references.md#ref-lei-etal-2018): Jing Lei, Max G'Sell, Alessandro Rinaldo, Ryan J. Tibshirani, and Larry Wasserman. "Distribution-Free Predictive Inference for Regression." *Journal of the American Statistical Association* 113(523), 1094-1111, 2018. DOI: [10.1080/01621459.2017.1307116](https://doi.org/10.1080/01621459.2017.1307116).
 - Registry: [EQ-SUR-GPANOM-004](../equation-registry.md#eq-sur-gpanom-004--split-conformal-alarm-threshold)
 
@@ -530,7 +530,7 @@ Gaussian: `-log p(y_t) = 1/2 log(2 pi s_t^2) + z_t^2 / 2`. Student-t with `nu` d
 - Meaning: two-sided threshold on `|z|` with per-sample false-alarm rate `alpha` *if* the stated predictive law is correct. It inherits every model error (a mis-estimated noise scale, heavy-tailed noise); the tests measure by how much the realized rate departs from `alpha`.
 - Code: `uq.surrogates.gp_anomaly.gaussian_threshold`.
 - Source: [REF-RASMUSSEN-WILLIAMS-2006], [REF-SHAH-WILSON-GHAHRAMANI-2014].
-  - [REF-RASMUSSEN-WILLIAMS-2006](../references.md#ref-rasmussen-williams-2006): Carl Edward Rasmussen and Christopher K. I. Williams. *Gaussian Processes for Machine Learning*. MIT Press, 2006. The authors' electronic edition: <https://gaussianprocess.org/gpml/chapters/RW.pdf>.
+  - [REF-RASMUSSEN-WILLIAMS-2006](../references.md#ref-rasmussen-williams-2006): Carl Edward Rasmussen and Christopher K. I. Williams. *Gaussian Processes for Machine Learning*. MIT Press, 2006. DOI: [10.7551/mitpress/3206.001.0001](https://doi.org/10.7551/mitpress/3206.001.0001). The authors' electronic edition: <https://gaussianprocess.org/gpml/chapters/RW.pdf>.
   - [REF-SHAH-WILSON-GHAHRAMANI-2014](../references.md#ref-shah-wilson-ghahramani-2014): Amar Shah, Andrew Gordon Wilson, and Zoubin Ghahramani. "Student-t Processes as Alternatives to Gaussian Processes." *Proceedings of the 17th International Conference on Artificial Intelligence and Statistics (AISTATS)*, PMLR 33, 877-885, 2014. Cited for the Student-t process marginal likelihood and the data-dependent predictive covariance scaling. Preprint record: Metadata checked against DataCite (2026-11-27). Metadata checked against Crossref (2026-11-26). DOI: [10.48550/arXiv.1402.4306](https://doi.org/10.48550/arXiv.1402.4306).
 - Registry: [EQ-SUR-GPANOM-005](../equation-registry.md#eq-sur-gpanom-005--analytic-gaussian-and-student-t-alarm-thresholds)
 
@@ -554,8 +554,8 @@ Window factor `L L' = K + N`. Appending a sample: `l = L^-1 k_new` (one forward 
 - Meaning: bounded cost per sample (`O(w^2)`) instead of `O(n^3)`; it is a sliding-window GP, not an `O(1)` state-space filter. `batch_window_predict` recomputes the same law densely for verification.
 - Code: `uq.surrogates.gp_anomaly.SlidingWindowGP`.
 - Source: [REF-GOLUB-VANLOAN-2013], [REF-RASMUSSEN-WILLIAMS-2006].
-  - [REF-GOLUB-VANLOAN-2013](../references.md#ref-golub-vanloan-2013): Gene H. Golub and Charles F. Van Loan. *Matrix Computations*. 4th edition. Johns Hopkins University Press, 2013.
-  - [REF-RASMUSSEN-WILLIAMS-2006](../references.md#ref-rasmussen-williams-2006): Carl Edward Rasmussen and Christopher K. I. Williams. *Gaussian Processes for Machine Learning*. MIT Press, 2006. The authors' electronic edition: <https://gaussianprocess.org/gpml/chapters/RW.pdf>.
+  - [REF-GOLUB-VANLOAN-2013](../references.md#ref-golub-vanloan-2013): Gene H. Golub and Charles F. Van Loan. *Matrix Computations*. 4th edition. Johns Hopkins University Press, 2013. DOI: [10.56021/9781421407944](https://doi.org/10.56021/9781421407944).
+  - [REF-RASMUSSEN-WILLIAMS-2006](../references.md#ref-rasmussen-williams-2006): Carl Edward Rasmussen and Christopher K. I. Williams. *Gaussian Processes for Machine Learning*. MIT Press, 2006. DOI: [10.7551/mitpress/3206.001.0001](https://doi.org/10.7551/mitpress/3206.001.0001). The authors' electronic edition: <https://gaussianprocess.org/gpml/chapters/RW.pdf>.
 - Registry: [EQ-SUR-GPANOM-007](../equation-registry.md#eq-sur-gpanom-007--sliding-window-cholesky-update-in-ow2)
 
 ### EQ-SUR-GPANOM-008 — Synthetic channel, fault models and rolling baseline
@@ -567,7 +567,7 @@ Channel: `y_i = sum_j a_j sin(2 pi j t_i / P + phi_j) + x_i + e_i`, with `x` a M
 - Code: `uq.surrogates.gp_anomaly.inject_fault`.
 - Source: [REF-PAGE-1954], [REF-RASMUSSEN-WILLIAMS-2006], [REF-SARKKA-ALVAREZ-LAWRENCE-2019].
   - [REF-PAGE-1954](../references.md#ref-page-1954): E. S. Page. "Continuous Inspection Schemes." *Biometrika* 41(1-2), 100-115, 1954. The cumulative-sum (CUSUM) scheme. DOI: [10.1093/biomet/41.1-2.100](https://doi.org/10.1093/biomet/41.1-2.100).
-  - [REF-RASMUSSEN-WILLIAMS-2006](../references.md#ref-rasmussen-williams-2006): Carl Edward Rasmussen and Christopher K. I. Williams. *Gaussian Processes for Machine Learning*. MIT Press, 2006. The authors' electronic edition: <https://gaussianprocess.org/gpml/chapters/RW.pdf>.
+  - [REF-RASMUSSEN-WILLIAMS-2006](../references.md#ref-rasmussen-williams-2006): Carl Edward Rasmussen and Christopher K. I. Williams. *Gaussian Processes for Machine Learning*. MIT Press, 2006. DOI: [10.7551/mitpress/3206.001.0001](https://doi.org/10.7551/mitpress/3206.001.0001). The authors' electronic edition: <https://gaussianprocess.org/gpml/chapters/RW.pdf>.
   - [REF-SARKKA-ALVAREZ-LAWRENCE-2019](../references.md#ref-sarkka-alvarez-lawrence-2019): Simo Sarkka, Mauricio A. Alvarez, and Neil D. Lawrence. "Gaussian Process Latent Force Models for Learning and Stochastic Control of Physical Systems." *IEEE Transactions on Automatic Control* 64(7), 2953-2960, 2019. Cited for the state-space (stochastic differential equation) form of latent force models that gives exact GP regression in linear time. Metadata checked against Crossref (2026-11-27). DOI: [10.1109/tac.2018.2874749](https://doi.org/10.1109/tac.2018.2874749).
 - Registry: [EQ-SUR-GPANOM-008](../equation-registry.md#eq-sur-gpanom-008--synthetic-channel-fault-models-and-rolling-baseline)
 
@@ -581,7 +581,7 @@ Channel: `y_i = sum_j a_j sin(2 pi j t_i / P + phi_j) + x_i + e_i`, with `x` a M
 - Meaning: Gaussian-process hyperparameters receive a prior and are sampled by slice sampling instead of being set to the type-II maximum-likelihood value. A kernel matrix that is not positive definite is a zero-density state and is counted in `failed_factorizations`.
 - Code: `uq.surrogates.gp_bayes.fit_bayesian_gp`.
 - Source: [REF-RASMUSSEN-WILLIAMS-2006], [REF-NEAL-2003].
-  - [REF-RASMUSSEN-WILLIAMS-2006](../references.md#ref-rasmussen-williams-2006): Carl Edward Rasmussen and Christopher K. I. Williams. *Gaussian Processes for Machine Learning*. MIT Press, 2006. The authors' electronic edition: <https://gaussianprocess.org/gpml/chapters/RW.pdf>.
+  - [REF-RASMUSSEN-WILLIAMS-2006](../references.md#ref-rasmussen-williams-2006): Carl Edward Rasmussen and Christopher K. I. Williams. *Gaussian Processes for Machine Learning*. MIT Press, 2006. DOI: [10.7551/mitpress/3206.001.0001](https://doi.org/10.7551/mitpress/3206.001.0001). The authors' electronic edition: <https://gaussianprocess.org/gpml/chapters/RW.pdf>.
   - [REF-NEAL-2003](../references.md#ref-neal-2003): Radford M. Neal. "Slice Sampling." *The Annals of Statistics* 31(3), 705-767, 2003. Univariate slice sampling with the stepping-out (Figure 3) and shrinkage (Figure 5) procedures. DOI: [10.1214/aos/1056562461](https://doi.org/10.1214/aos/1056562461).
 - Registry: [EQ-SUR-GPB-001](../equation-registry.md#eq-sur-gpb-001--hyperparameter-posterior-of-a-gaussian-process)
 
@@ -593,7 +593,7 @@ Channel: `y_i = sum_j a_j sin(2 pi j t_i / P + phi_j) + x_i + e_i`, with `x` a M
 - Meaning: law of total variance for the predictive mixture; the second term is the variance caused by hyperparameter uncertainty and is absent from the type-II ML predictive variance. Quantiles are those of the mixture CDF, not of a Gaussian with the total variance.
 - Code: `uq.surrogates.gp_bayes.BayesianGPRegression.predict`.
 - Source: [REF-RASMUSSEN-WILLIAMS-2006].
-  - [REF-RASMUSSEN-WILLIAMS-2006](../references.md#ref-rasmussen-williams-2006): Carl Edward Rasmussen and Christopher K. I. Williams. *Gaussian Processes for Machine Learning*. MIT Press, 2006. The authors' electronic edition: <https://gaussianprocess.org/gpml/chapters/RW.pdf>.
+  - [REF-RASMUSSEN-WILLIAMS-2006](../references.md#ref-rasmussen-williams-2006): Carl Edward Rasmussen and Christopher K. I. Williams. *Gaussian Processes for Machine Learning*. MIT Press, 2006. DOI: [10.7551/mitpress/3206.001.0001](https://doi.org/10.7551/mitpress/3206.001.0001). The authors' electronic edition: <https://gaussianprocess.org/gpml/chapters/RW.pdf>.
 - Registry: [EQ-SUR-GPB-002](../equation-registry.md#eq-sur-gpb-002--posterior-predictive-mixture-of-a-bayesian-gp)
 
 ### EQ-SUR-GPB-003 — Mahalanobis distance of validation errors and its reference law
@@ -663,7 +663,7 @@ Channel: `y_i = sum_j a_j sin(2 pi j t_i / P + phi_j) + x_i + e_i`, with `x` a M
 - Meaning: Gaussian approximation of the latent posterior at its mode `f_hat`; `log q` approximates the log marginal likelihood and is used to select the kernel hyperparameters.
 - Code: `uq.surrogates.gp_bayes.fit_laplace_gp_classifier`.
 - Source: [REF-RASMUSSEN-WILLIAMS-2006].
-  - [REF-RASMUSSEN-WILLIAMS-2006](../references.md#ref-rasmussen-williams-2006): Carl Edward Rasmussen and Christopher K. I. Williams. *Gaussian Processes for Machine Learning*. MIT Press, 2006. The authors' electronic edition: <https://gaussianprocess.org/gpml/chapters/RW.pdf>.
+  - [REF-RASMUSSEN-WILLIAMS-2006](../references.md#ref-rasmussen-williams-2006): Carl Edward Rasmussen and Christopher K. I. Williams. *Gaussian Processes for Machine Learning*. MIT Press, 2006. DOI: [10.7551/mitpress/3206.001.0001](https://doi.org/10.7551/mitpress/3206.001.0001). The authors' electronic edition: <https://gaussianprocess.org/gpml/chapters/RW.pdf>.
 - Registry: [EQ-SUR-GPB-007](../equation-registry.md#eq-sur-gpb-007--laplace-approximation-of-the-gp-classification-posterior)
 
 ### EQ-SUR-GPB-008 — Laplace predictive class probability
@@ -674,7 +674,7 @@ Channel: `y_i = sum_j a_j sin(2 pi j t_i / P + phi_j) + x_i + e_i`, with `x` a M
 - Meaning: averaging the logistic over the latent predictive law pulls the class probability towards 1/2 where the latent uncertainty is large; far from the data it returns to the prior value 1/2.
 - Code: `uq.surrogates.gp_bayes.LaplaceGPClassifier.predict_proba`.
 - Source: [REF-RASMUSSEN-WILLIAMS-2006].
-  - [REF-RASMUSSEN-WILLIAMS-2006](../references.md#ref-rasmussen-williams-2006): Carl Edward Rasmussen and Christopher K. I. Williams. *Gaussian Processes for Machine Learning*. MIT Press, 2006. The authors' electronic edition: <https://gaussianprocess.org/gpml/chapters/RW.pdf>.
+  - [REF-RASMUSSEN-WILLIAMS-2006](../references.md#ref-rasmussen-williams-2006): Carl Edward Rasmussen and Christopher K. I. Williams. *Gaussian Processes for Machine Learning*. MIT Press, 2006. DOI: [10.7551/mitpress/3206.001.0001](https://doi.org/10.7551/mitpress/3206.001.0001). The authors' electronic edition: <https://gaussianprocess.org/gpml/chapters/RW.pdf>.
 - Registry: [EQ-SUR-GPB-008](../equation-registry.md#eq-sur-gpb-008--laplace-predictive-class-probability)
 
 ### EQ-SUR-GPB-009 — Student-t process marginal likelihood
@@ -782,7 +782,7 @@ With `s = sqrt(2) l`, `P(E, a, b) = e^E (erf(a) + erf(b))`: `Cov(y_d(t), y_d'(t'
 - Code: `uq.surrogates.latent_force.latent_force_log_likelihood`.
 - Source: [REF-ALVAREZ-LUENGO-LAWRENCE-2013], [REF-RASMUSSEN-WILLIAMS-2006].
   - [REF-ALVAREZ-LUENGO-LAWRENCE-2013](../references.md#ref-alvarez-luengo-lawrence-2013): Mauricio A. Alvarez, David Luengo, and Neil D. Lawrence. "Linear Latent Force Models Using Gaussian Processes." *IEEE Transactions on Pattern Analysis and Machine Intelligence* 35(11), 2693-2705, 2013. Cited for the latent force model (a linear ODE driven by a Gaussian-process force) and its induced covariance functions. Metadata checked against Crossref (2026-11-27). DOI: [10.1109/tpami.2013.86](https://doi.org/10.1109/tpami.2013.86).
-  - [REF-RASMUSSEN-WILLIAMS-2006](../references.md#ref-rasmussen-williams-2006): Carl Edward Rasmussen and Christopher K. I. Williams. *Gaussian Processes for Machine Learning*. MIT Press, 2006. The authors' electronic edition: <https://gaussianprocess.org/gpml/chapters/RW.pdf>.
+  - [REF-RASMUSSEN-WILLIAMS-2006](../references.md#ref-rasmussen-williams-2006): Carl Edward Rasmussen and Christopher K. I. Williams. *Gaussian Processes for Machine Learning*. MIT Press, 2006. DOI: [10.7551/mitpress/3206.001.0001](https://doi.org/10.7551/mitpress/3206.001.0001). The authors' electronic edition: <https://gaussianprocess.org/gpml/chapters/RW.pdf>.
 - Builds on:
   - [EQ-SUR-LFM-003](uq.surrogates.md#eq-sur-lfm-003--output-output-covariance-four-erf-pairs) Output-output covariance (four erf pairs) (register Domain; code `uq.surrogates.latent_force._joint_covariance` via `uq.surrogates.latent_force._output_tilde`; code `uq.surrogates.latent_force._output_tilde_grad` via `uq.surrogates.latent_force._exp_erfc`)
 - Registry: [EQ-SUR-LFM-004](../equation-registry.md#eq-sur-lfm-004--latent-force-marginal-likelihood-and-exact-gradient)
@@ -795,7 +795,7 @@ With `s = sqrt(2) l`, `P(E, a, b) = e^E (erf(a) + erf(b))`: `Cov(y_d(t), y_d'(t'
 - Meaning: exact Gaussian conditioning of the jointly Gaussian pair `(y, f)`, so the force is inferred with uncertainty; far from the data it reverts to the prior `N(0, 1)`. `S_c f` (the force felt by channel `c`) has mean `S_c E f` and variance `S_c^2 Var f`.
 - Code: `uq.surrogates.latent_force.LatentForceModel`.
 - Source: [REF-RASMUSSEN-WILLIAMS-2006], [REF-ALVAREZ-LUENGO-LAWRENCE-2013].
-  - [REF-RASMUSSEN-WILLIAMS-2006](../references.md#ref-rasmussen-williams-2006): Carl Edward Rasmussen and Christopher K. I. Williams. *Gaussian Processes for Machine Learning*. MIT Press, 2006. The authors' electronic edition: <https://gaussianprocess.org/gpml/chapters/RW.pdf>.
+  - [REF-RASMUSSEN-WILLIAMS-2006](../references.md#ref-rasmussen-williams-2006): Carl Edward Rasmussen and Christopher K. I. Williams. *Gaussian Processes for Machine Learning*. MIT Press, 2006. DOI: [10.7551/mitpress/3206.001.0001](https://doi.org/10.7551/mitpress/3206.001.0001). The authors' electronic edition: <https://gaussianprocess.org/gpml/chapters/RW.pdf>.
   - [REF-ALVAREZ-LUENGO-LAWRENCE-2013](../references.md#ref-alvarez-luengo-lawrence-2013): Mauricio A. Alvarez, David Luengo, and Neil D. Lawrence. "Linear Latent Force Models Using Gaussian Processes." *IEEE Transactions on Pattern Analysis and Machine Intelligence* 35(11), 2693-2705, 2013. Cited for the latent force model (a linear ODE driven by a Gaussian-process force) and its induced covariance functions. Metadata checked against Crossref (2026-11-27). DOI: [10.1109/tpami.2013.86](https://doi.org/10.1109/tpami.2013.86).
 - Builds on:
   - [EQ-SUR-LFM-002](uq.surrogates.md#eq-sur-lfm-002--output-force-covariance-erf-form) Output-force covariance (erf form) (register formula)
@@ -812,7 +812,7 @@ With `s = sqrt(2) l`, `P(E, a, b) = e^E (erf(a) + erf(b))`: `Cov(y_d(t), y_d'(t'
 - Meaning: the Matern process is the first component of a linear time-invariant SDE, so coupling it to a linear ODE gives a linear-Gaussian state-space model. The Lyapunov residual and the kernel `[P_inf exp(F tau)']_(0,0)` are checked in the tests.
 - Code: `uq.surrogates.latent_force.matern_state_space`.
 - Source: [REF-RASMUSSEN-WILLIAMS-2006], [REF-SARKKA-ALVAREZ-LAWRENCE-2019].
-  - [REF-RASMUSSEN-WILLIAMS-2006](../references.md#ref-rasmussen-williams-2006): Carl Edward Rasmussen and Christopher K. I. Williams. *Gaussian Processes for Machine Learning*. MIT Press, 2006. The authors' electronic edition: <https://gaussianprocess.org/gpml/chapters/RW.pdf>.
+  - [REF-RASMUSSEN-WILLIAMS-2006](../references.md#ref-rasmussen-williams-2006): Carl Edward Rasmussen and Christopher K. I. Williams. *Gaussian Processes for Machine Learning*. MIT Press, 2006. DOI: [10.7551/mitpress/3206.001.0001](https://doi.org/10.7551/mitpress/3206.001.0001). The authors' electronic edition: <https://gaussianprocess.org/gpml/chapters/RW.pdf>.
   - [REF-SARKKA-ALVAREZ-LAWRENCE-2019](../references.md#ref-sarkka-alvarez-lawrence-2019): Simo Sarkka, Mauricio A. Alvarez, and Neil D. Lawrence. "Gaussian Process Latent Force Models for Learning and Stochastic Control of Physical Systems." *IEEE Transactions on Automatic Control* 64(7), 2953-2960, 2019. Cited for the state-space (stochastic differential equation) form of latent force models that gives exact GP regression in linear time. Metadata checked against Crossref (2026-11-27). DOI: [10.1109/tac.2018.2874749](https://doi.org/10.1109/tac.2018.2874749).
 - Registry: [EQ-SUR-LFM-006](../equation-registry.md#eq-sur-lfm-006--matern-force-as-a-linear-sde)
 
@@ -930,7 +930,7 @@ kernel in `x` with variance `s_delta^2`; `2 d + 3` log hyperparameters
 - Code: `uq.surrogates.nonlinear_multifidelity.nargp_kernel`.
 - Source: [REF-PERDIKARIS-ETAL-2017], [REF-RASMUSSEN-WILLIAMS-2006].
   - [REF-PERDIKARIS-ETAL-2017](../references.md#ref-perdikaris-etal-2017): Paris Perdikaris, Maziar Raissi, Andreas Damianou, Neil D. Lawrence, and George Em Karniadakis. "Nonlinear information fusion algorithms for data-efficient multi-fidelity modelling." *Proceedings of the Royal Society A* 473(2198), 20160751, 2017. Cited for the nonlinear autoregressive multi-fidelity GP (NARGP): a Gaussian process on the augmented input `(x, f_(t-1)(x))` with the structured kernel `k_rho k_f + k_delta`, fitted recursively and propagated through the levels by Monte Carlo. Metadata checked against Crossref (2026-11-27). DOI: [10.1098/rspa.2016.0751](https://doi.org/10.1098/rspa.2016.0751).
-  - [REF-RASMUSSEN-WILLIAMS-2006](../references.md#ref-rasmussen-williams-2006): Carl Edward Rasmussen and Christopher K. I. Williams. *Gaussian Processes for Machine Learning*. MIT Press, 2006. The authors' electronic edition: <https://gaussianprocess.org/gpml/chapters/RW.pdf>.
+  - [REF-RASMUSSEN-WILLIAMS-2006](../references.md#ref-rasmussen-williams-2006): Carl Edward Rasmussen and Christopher K. I. Williams. *Gaussian Processes for Machine Learning*. MIT Press, 2006. DOI: [10.7551/mitpress/3206.001.0001](https://doi.org/10.7551/mitpress/3206.001.0001). The authors' electronic edition: <https://gaussianprocess.org/gpml/chapters/RW.pdf>.
 - Used by:
   - [EQ-SUR-NARGP-001](uq.surrogates.md#eq-sur-nargp-001--nonlinear-autoregressive-fidelity-recursion) Nonlinear autoregressive fidelity recursion (code `uq.surrogates.nonlinear_multifidelity.fit_nargp` via `uq.surrogates.nonlinear_multifidelity.nargp_kernel`)
   - [EQ-SUR-NARGP-003](uq.surrogates.md#eq-sur-nargp-003--training-input-from-the-lower-posterior-mean) Training input from the lower posterior mean (code `uq.surrogates.nonlinear_multifidelity.fit_nargp` via `uq.surrogates.nonlinear_multifidelity.nargp_kernel`)
@@ -1079,7 +1079,7 @@ The concentrated log-likelihood is
 - Source: [REF-SCHOBI-SUDRET-WIART-2015]; the trace form of the gradient as
   in [REF-RASMUSSEN-WILLIAMS-2006, Section 5.4].
   - [REF-SCHOBI-SUDRET-WIART-2015](../references.md#ref-schobi-sudret-wiart-2015): Roland Schöbi, Bruno Sudret, and Joe Wiart. "Polynomial-Chaos-Based Kriging." *International Journal for Uncertainty Quantification* 5(2), 171-193, 2015. Universal kriging whose trend is a sparse set of orthonormal polynomials selected by least-angle regression, in a sequential and an optimal variant, with the generalized least-squares trend, the profiled process variance, the concentrated likelihood, the bordered-matrix prediction variance, and the closed-form leave-one-out error. DOI: [10.1615/Int.J.UncertaintyQuantification.2015012467](https://doi.org/10.1615/Int.J.UncertaintyQuantification.2015012467). Preprint: [arXiv:1502.03939](https://arxiv.org/abs/1502.03939).
-  - [REF-RASMUSSEN-WILLIAMS-2006](../references.md#ref-rasmussen-williams-2006): Carl Edward Rasmussen and Christopher K. I. Williams. *Gaussian Processes for Machine Learning*. MIT Press, 2006. The authors' electronic edition: <https://gaussianprocess.org/gpml/chapters/RW.pdf>.
+  - [REF-RASMUSSEN-WILLIAMS-2006](../references.md#ref-rasmussen-williams-2006): Carl Edward Rasmussen and Christopher K. I. Williams. *Gaussian Processes for Machine Learning*. MIT Press, 2006. DOI: [10.7551/mitpress/3206.001.0001](https://doi.org/10.7551/mitpress/3206.001.0001). The authors' electronic edition: <https://gaussianprocess.org/gpml/chapters/RW.pdf>.
 - Builds on:
   - [EQ-SUR-GP-007](uq.surrogates.md#eq-sur-gp-007--precision-entries-from-the-inverse-cholesky-factor) Precision entries from the inverse Cholesky factor (code `uq.surrogates.pc_kriging._fit` via `uq.surrogates.pc_kriging.UniversalKriging.__post_init__`; code `uq.surrogates.pc_kriging._objective` via `uq.surrogates.gaussian_process._inverse_factor_columns`)
 - Used by:
@@ -1196,7 +1196,7 @@ with `u = u(t; w)`, collocation points `t_i` (uniform grid), conditions
 - Source: [REF-RAISSI-PERDIKARIS-KARNIADAKIS-2019],
   [REF-NOCEDAL-WRIGHT-2006].
   - [REF-RAISSI-PERDIKARIS-KARNIADAKIS-2019](../references.md#ref-raissi-perdikaris-karniadakis-2019): Maziar Raissi, Paris Perdikaris, and George E. Karniadakis. "Physics-informed neural networks: A deep learning framework for solving forward and inverse problems involving nonlinear partial differential equations." *Journal of Computational Physics* 378, 686-707, 2019. Cited for training a network on the residual of a differential equation at collocation points plus conditions and data, and for estimating unknown equation parameters jointly (inverse problem). Metadata checked against Crossref (2026-11-26). DOI: [10.1016/j.jcp.2018.10.045](https://doi.org/10.1016/j.jcp.2018.10.045).
-  - [REF-NOCEDAL-WRIGHT-2006](../references.md#ref-nocedal-wright-2006): Jorge Nocedal and Stephen J. Wright. *Numerical Optimization*. 2nd edition. Springer, 2006.
+  - [REF-NOCEDAL-WRIGHT-2006](../references.md#ref-nocedal-wright-2006): Jorge Nocedal and Stephen J. Wright. *Numerical Optimization*. 2nd edition. Springer, 2006. DOI: [10.1007/978-0-387-40065-5](https://doi.org/10.1007/978-0-387-40065-5).
 - Used by:
   - [EQ-SUR-PIML-003](uq.surrogates.md#eq-sur-piml-003--inverse-pinn-joint-weights-and-physical-parameters) Inverse PINN (joint weights and physical parameters) (register formula; code `uq.surrogates.physics_informed.fit_pinn_1d` via `uq.surrogates.physics_informed.fit_pinn_1d.<locals>.loss`)
 - Registry: [EQ-SUR-PIML-002](../equation-registry.md#eq-sur-piml-002--physics-informed-loss-with-explicit-weights)
@@ -1313,9 +1313,9 @@ the decimal text of `alpha`; `q = s_(k)` the `k`-th smallest score, `+inf` if
 - Code: `uq.surrogates.physics_informed.split_conformal_halfwidth`.
 - Source: [REF-VOVK-GAMMERMAN-SHAFER-2005], [REF-LEI-ETAL-2018],
   [REF-ANGELOPOULOS-BATES-2023].
-  - [REF-VOVK-GAMMERMAN-SHAFER-2005](../references.md#ref-vovk-gammerman-shafer-2005): Vladimir Vovk, Alex Gammerman, and Glenn Shafer. *Algorithmic Learning in a Random World*. Springer, 2005.
+  - [REF-VOVK-GAMMERMAN-SHAFER-2005](../references.md#ref-vovk-gammerman-shafer-2005): Vladimir Vovk, Alex Gammerman, and Glenn Shafer. *Algorithmic Learning in a Random World*. Springer, 2005. DOI: [10.1007/b106715](https://doi.org/10.1007/b106715).
   - [REF-LEI-ETAL-2018](../references.md#ref-lei-etal-2018): Jing Lei, Max G'Sell, Alessandro Rinaldo, Ryan J. Tibshirani, and Larry Wasserman. "Distribution-Free Predictive Inference for Regression." *Journal of the American Statistical Association* 113(523), 1094-1111, 2018. DOI: [10.1080/01621459.2017.1307116](https://doi.org/10.1080/01621459.2017.1307116).
-  - [REF-ANGELOPOULOS-BATES-2023](../references.md#ref-angelopoulos-bates-2023): Anastasios N. Angelopoulos and Stephen Bates. "Conformal Prediction: A Gentle Introduction." *Foundations and Trends in Machine Learning* 16(4), 2023.
+  - [REF-ANGELOPOULOS-BATES-2023](../references.md#ref-angelopoulos-bates-2023): Anastasios N. Angelopoulos and Stephen Bates. "Conformal Prediction: A Gentle Introduction." *Foundations and Trends in Machine Learning* 16(4), 2023. DOI: [10.1561/2200000101](https://doi.org/10.1561/2200000101).
 - Used by:
   - [EQ-SUR-PIML-006](uq.surrogates.md#eq-sur-piml-006--residual-discrepancy-learning-with-conformal-intervals) Residual (discrepancy) learning with conformal intervals (register formula; code `uq.surrogates.physics_informed.fit_residual_hybrid` via `uq.surrogates.physics_informed.split_conformal_halfwidth`)
 - See also:
@@ -1530,7 +1530,7 @@ information matrix `Psi' Psi` is never formed for the solve).
   `uq.surrogates.reduced_order.PODBasis`.
 - Source: [REF-SIROVICH-1987] and [REF-GOLUB-VANLOAN-2013, Section 8.6].
   - [REF-SIROVICH-1987](../references.md#ref-sirovich-1987): Lawrence Sirovich. "Turbulence and the Dynamics of Coherent Structures. Part I: Coherent Structures." *Quarterly of Applied Mathematics* 45(3), 561-571, 1987. Cited for the snapshot method of proper orthogonal decomposition. Metadata checked against Crossref (2026-11-26). DOI: [10.1090/qam/910462](https://doi.org/10.1090/qam/910462).
-  - [REF-GOLUB-VANLOAN-2013](../references.md#ref-golub-vanloan-2013): Gene H. Golub and Charles F. Van Loan. *Matrix Computations*. 4th edition. Johns Hopkins University Press, 2013.
+  - [REF-GOLUB-VANLOAN-2013](../references.md#ref-golub-vanloan-2013): Gene H. Golub and Charles F. Van Loan. *Matrix Computations*. 4th edition. Johns Hopkins University Press, 2013. DOI: [10.56021/9781421407944](https://doi.org/10.56021/9781421407944).
 - Used by:
   - [EQ-SUR-ROM-002](uq.surrogates.md#eq-sur-rom-002--eckart-young-projection-error) Eckart-Young projection error (register Domain)
   - [EQ-SUR-ROM-007](uq.surrogates.md#eq-sur-rom-007--exact-dynamic-mode-decomposition) Exact dynamic mode decomposition (register Domain; code `uq.surrogates.reduced_order.fit_dmd` via `uq.surrogates.reduced_order._select_rank`)
@@ -1549,7 +1549,7 @@ closer to `X_c` in the Frobenius norm.
   `uq.surrogates.reduced_order.PODBasis.reconstruction_error`.
 - Source: [REF-ECKART-YOUNG-1936] and [REF-GOLUB-VANLOAN-2013, Section 8.6].
   - [REF-ECKART-YOUNG-1936](../references.md#ref-eckart-young-1936): Carl Eckart and Gale Young. "The Approximation of One Matrix by Another of Lower Rank." *Psychometrika* 1(3), 211-218, 1936. Cited for the best low-rank approximation and its error in terms of the discarded singular values. Metadata checked against Crossref (2026-11-26). DOI: [10.1007/BF02288367](https://doi.org/10.1007/BF02288367).
-  - [REF-GOLUB-VANLOAN-2013](../references.md#ref-golub-vanloan-2013): Gene H. Golub and Charles F. Van Loan. *Matrix Computations*. 4th edition. Johns Hopkins University Press, 2013.
+  - [REF-GOLUB-VANLOAN-2013](../references.md#ref-golub-vanloan-2013): Gene H. Golub and Charles F. Van Loan. *Matrix Computations*. 4th edition. Johns Hopkins University Press, 2013. DOI: [10.56021/9781421407944](https://doi.org/10.56021/9781421407944).
 - Builds on:
   - [EQ-SUR-ROM-001](uq.surrogates.md#eq-sur-rom-001--pod-basis-and-energy-based-truncation-rule) POD basis and energy-based truncation rule (register Domain)
 - Registry: [EQ-SUR-ROM-002](../equation-registry.md#eq-sur-rom-002--eckart-young-projection-error)
@@ -1601,7 +1601,7 @@ the minimizer solves the augmented least-squares problem with extra rows
   [REF-GOLUB-VANLOAN-2013, Section 5.3].
   - [REF-PEHERSTORFER-WILLCOX-2016](../references.md#ref-peherstorfer-willcox-2016): Benjamin Peherstorfer and Karen Willcox. "Data-Driven Operator Inference for Nonintrusive Projection-Based Model Reduction." *Computer Methods in Applied Mechanics and Engineering* 306, 196-215, 2016. Cited for operator inference of reduced polynomial operators by least squares. Metadata checked against Crossref (2026-11-26). DOI: [10.1016/j.cma.2016.03.025](https://doi.org/10.1016/j.cma.2016.03.025).
   - [REF-TIKHONOV-1963](../references.md#ref-tikhonov-1963): Andrei N. Tikhonov. "On the Solution of Ill-Posed Problems and the Method of Regularization." *Doklady Akademii Nauk SSSR* 151(3), 501-504, 1963 (in Russian); English translation "Solution of Incorrectly Formulated Problems and the Regularization Method," *Soviet Mathematics Doklady* 4, 1035-1038, 1963. The penalized least-squares regularization named after him.
-  - [REF-GOLUB-VANLOAN-2013](../references.md#ref-golub-vanloan-2013): Gene H. Golub and Charles F. Van Loan. *Matrix Computations*. 4th edition. Johns Hopkins University Press, 2013.
+  - [REF-GOLUB-VANLOAN-2013](../references.md#ref-golub-vanloan-2013): Gene H. Golub and Charles F. Van Loan. *Matrix Computations*. 4th edition. Johns Hopkins University Press, 2013. DOI: [10.56021/9781421407944](https://doi.org/10.56021/9781421407944).
 - See also:
   - [EQ-SUR-ROM-003](uq.surrogates.md#eq-sur-rom-003--intrusive-pod-galerkin-reduced-model) Intrusive POD-Galerkin reduced model (register Meaning)
 - Registry: [EQ-SUR-ROM-004](../equation-registry.md#eq-sur-rom-004--operator-inference-by-regularized-least-squares)
@@ -1760,7 +1760,7 @@ selected coefficient: the median of the non-zero `xi^b_ji` where
   [REF-EFRON-TIBSHIRANI-1993].
   - [REF-FASEL-ETAL-2022](../references.md#ref-fasel-etal-2022): Urban Fasel, J. Nathan Kutz, Bingni W. Brunton, and Steven L. Brunton. "Ensemble-SINDy: Robust Sparse Model Discovery in the Low-Data, High-Noise Limit, with Active Learning and Control." *Proceedings of the Royal Society A* 478(2260), 20210904, 2022. Cited for bagging SINDy models and inclusion probabilities. Metadata checked against Crossref (2026-11-26). DOI: [10.1098/rspa.2021.0904](https://doi.org/10.1098/rspa.2021.0904).
   - [REF-BRUNTON-PROCTOR-KUTZ-2016](../references.md#ref-brunton-proctor-kutz-2016): Steven L. Brunton, Joshua L. Proctor, and J. Nathan Kutz. "Discovering Governing Equations from Data by Sparse Identification of Nonlinear Dynamical Systems." *Proceedings of the National Academy of Sciences* 113(15), 3932-3937, 2016. Cited for SINDy and sequentially thresholded least squares. Metadata checked against Crossref (2026-11-26). DOI: [10.1073/pnas.1517384113](https://doi.org/10.1073/pnas.1517384113).
-  - [REF-EFRON-TIBSHIRANI-1993](../references.md#ref-efron-tibshirani-1993): Bradley Efron and Robert J. Tibshirani. *An Introduction to the Bootstrap*. Chapman & Hall, 1993.
+  - [REF-EFRON-TIBSHIRANI-1993](../references.md#ref-efron-tibshirani-1993): Bradley Efron and Robert J. Tibshirani. *An Introduction to the Bootstrap*. Chapman & Hall, 1993. DOI: [10.1201/9780429246593](https://doi.org/10.1201/9780429246593).
 - Builds on:
   - [EQ-SUR-ROM-010](uq.surrogates.md#eq-sur-rom-010--sequentially-thresholded-least-squares-sindy) Sequentially thresholded least squares (SINDy) (register Domain)
 - Registry: [EQ-SUR-ROM-011](../equation-registry.md#eq-sur-rom-011--ensemble-sindy-inclusion-probabilities-and-intervals)
@@ -1856,7 +1856,7 @@ For `dx = F x dt + dw` with stable `F`, stationary covariance `P` ([EQ-LINALG-LT
 - Code: `uq.surrogates.StateSpaceKernel`, `uq.surrogates.StateSpaceKernel.covariance`, `uq.surrogates.StateSpaceModel`.
 - Source: the state-space form of temporal Gaussian process regression is the subject of [REF-HARTIKAINEN-SARKKA-2010], not read. The formula follows from `Cov(x(t + tau), x(t)) = exp(F tau) P` for `tau >= 0`, derived here (ADR-0562). Checked against the closed-form Matern covariance as given in [REF-RASMUSSEN-WILLIAMS-2006] and against its Bessel form in multiprecision.
   - [REF-HARTIKAINEN-SARKKA-2010](../references.md#ref-hartikainen-sarkka-2010): Jouni Hartikainen and Simo Särkkä. "Kalman Filtering and Smoothing Solutions to Temporal Gaussian Process Regression Models." *2010 IEEE International Workshop on Machine Learning for Signal Processing*, 379-384, 2010. DOI: [10.1109/MLSP.2010.5589113](https://doi.org/10.1109/MLSP.2010.5589113). Cited for attribution of Gaussian process regression on a line by a Kalman filter and smoother on a state-space form of the kernel, and of the state-space form of the Matern family. Metadata checked against Crossref (2026-12-08; the record spells the second author "Sarkka"). The article itself was not consulted: [EQ-SUR-SSGP-001] to [EQ-SUR-SSGP-006] are derived in the equation registry and checked against the dense formulas.
-  - [REF-RASMUSSEN-WILLIAMS-2006](../references.md#ref-rasmussen-williams-2006): Carl Edward Rasmussen and Christopher K. I. Williams. *Gaussian Processes for Machine Learning*. MIT Press, 2006. The authors' electronic edition: <https://gaussianprocess.org/gpml/chapters/RW.pdf>.
+  - [REF-RASMUSSEN-WILLIAMS-2006](../references.md#ref-rasmussen-williams-2006): Carl Edward Rasmussen and Christopher K. I. Williams. *Gaussian Processes for Machine Learning*. MIT Press, 2006. DOI: [10.7551/mitpress/3206.001.0001](https://doi.org/10.7551/mitpress/3206.001.0001). The authors' electronic edition: <https://gaussianprocess.org/gpml/chapters/RW.pdf>.
 - Builds on:
   - [EQ-LINALG-LTI-003](numerics.linalg.md#eq-linalg-lti-003--continuous-lyapunov-equation-and-stationary-covariance) Continuous Lyapunov equation and stationary covariance (register formula)
 - Used by:
@@ -1872,7 +1872,7 @@ For `nu = p + 1/2`, variance `sigma^2`, length scale `ell` and `lambda = sqrt(2 
 - Meaning: the transition matrix is a finite sum with no matrix exponential routine and no truncation. Its entries grow with `p` and `lambda`, and its absolute rounding error grows with them.
 - Code: `uq.surrogates.matern_kernel`, `uq.surrogates.StateSpaceKernel.state_space`, `uq.surrogates.StateSpaceKernel.transition`.
 - Source: the spectral density of the Matern process ([REF-RASMUSSEN-WILLIAMS-2006], not consulted for this record) is proportional to `(lambda^2 + omega^2)^-(p + 1)`, whose stable factor has the denominator `(lambda + i omega)^(p + 1)`; this gives the companion form, which is the one of [REF-HARTIKAINEN-SARKKA-2010], not read. The closed-form transition is derived here (ADR-0562) from the nilpotency of `N`. Checked against the Bessel form of the kernel in multiprecision and against [EQ-LINALG-LTI-001].
-  - [REF-RASMUSSEN-WILLIAMS-2006](../references.md#ref-rasmussen-williams-2006): Carl Edward Rasmussen and Christopher K. I. Williams. *Gaussian Processes for Machine Learning*. MIT Press, 2006. The authors' electronic edition: <https://gaussianprocess.org/gpml/chapters/RW.pdf>.
+  - [REF-RASMUSSEN-WILLIAMS-2006](../references.md#ref-rasmussen-williams-2006): Carl Edward Rasmussen and Christopher K. I. Williams. *Gaussian Processes for Machine Learning*. MIT Press, 2006. DOI: [10.7551/mitpress/3206.001.0001](https://doi.org/10.7551/mitpress/3206.001.0001). The authors' electronic edition: <https://gaussianprocess.org/gpml/chapters/RW.pdf>.
   - [REF-HARTIKAINEN-SARKKA-2010](../references.md#ref-hartikainen-sarkka-2010): Jouni Hartikainen and Simo Särkkä. "Kalman Filtering and Smoothing Solutions to Temporal Gaussian Process Regression Models." *2010 IEEE International Workshop on Machine Learning for Signal Processing*, 379-384, 2010. DOI: [10.1109/MLSP.2010.5589113](https://doi.org/10.1109/MLSP.2010.5589113). Cited for attribution of Gaussian process regression on a line by a Kalman filter and smoother on a state-space form of the kernel, and of the state-space form of the Matern family. Metadata checked against Crossref (2026-12-08; the record spells the second author "Sarkka"). The article itself was not consulted: [EQ-SUR-SSGP-001] to [EQ-SUR-SSGP-006] are derived in the equation registry and checked against the dense formulas.
 - Builds on:
   - [EQ-LINALG-LTI-001](numerics.linalg.md#eq-linalg-lti-001--matrix-exponential-by-scaling-taylor-polynomial-and-squaring) Matrix exponential by scaling, Taylor polynomial and squaring (register Source)
@@ -1914,7 +1914,7 @@ With the times sorted, `m_0 = 0`, `C_0 = P` and, for a gap `d_k` with `A_k = exp
 - Code: `uq.surrogates.state_space_gp_log_likelihood`, `uq.surrogates.state_space_gp_log_likelihood_gradient`.
 - Source: the filter is that of [REF-KALMAN-1960] and the prediction error decomposition of the likelihood is standard, see [REF-SARKKA-2013] (neither consulted for this record); the Joseph form of the update is standard. Application to Gaussian process regression: [REF-HARTIKAINEN-SARKKA-2010], not read. The form of the predicted covariance is derived here (ADR-0562) from `Q = P - A P A'`. Checked against the dense Gaussian log density in multiprecision.
   - [REF-KALMAN-1960](../references.md#ref-kalman-1960): R. E. Kalman. "A New Approach to Linear Filtering and Prediction Problems." *Transactions of the ASME, Journal of Basic Engineering* 82(1), 35-45, 1960. DOI: [10.1115/1.3662552](https://doi.org/10.1115/1.3662552).
-  - [REF-SARKKA-2013](../references.md#ref-sarkka-2013): Simo Särkkä. *Bayesian Filtering and Smoothing*. Institute of Mathematical Statistics Textbooks. Cambridge University Press, 2013. The author's PDF, made available with the publisher's permission for personal use: <https://users.aalto.fi/~ssarkka/pub/cup_book_online_20131111.pdf>.
+  - [REF-SARKKA-2013](../references.md#ref-sarkka-2013): Simo Särkkä. *Bayesian Filtering and Smoothing*. Institute of Mathematical Statistics Textbooks. Cambridge University Press, 2013. DOI: [10.1017/CBO9781139344203](https://doi.org/10.1017/CBO9781139344203). The author's PDF, made available with the publisher's permission for personal use: <https://users.aalto.fi/~ssarkka/pub/cup_book_online_20131111.pdf>.
   - [REF-HARTIKAINEN-SARKKA-2010](../references.md#ref-hartikainen-sarkka-2010): Jouni Hartikainen and Simo Särkkä. "Kalman Filtering and Smoothing Solutions to Temporal Gaussian Process Regression Models." *2010 IEEE International Workshop on Machine Learning for Signal Processing*, 379-384, 2010. DOI: [10.1109/MLSP.2010.5589113](https://doi.org/10.1109/MLSP.2010.5589113). Cited for attribution of Gaussian process regression on a line by a Kalman filter and smoother on a state-space form of the kernel, and of the state-space form of the Matern family. Metadata checked against Crossref (2026-12-08; the record spells the second author "Sarkka"). The article itself was not consulted: [EQ-SUR-SSGP-001] to [EQ-SUR-SSGP-006] are derived in the equation registry and checked against the dense formulas.
 - Used by:
   - [EQ-SUR-SSGP-006](uq.surrogates.md#eq-sur-ssgp-006--posterior-of-the-latent-process-by-the-rauch-tung-striebel-smoother) Posterior of the latent process by the Rauch-Tung-Striebel smoother (register Domain; code `uq.surrogates.state_space_gp.state_space_gp_posterior` via `uq.surrogates.state_space_gp._run_filter`)
@@ -1930,8 +1930,8 @@ Backward from the last time: `G_k = C_k A_(k+1)' (C_(k+1)^-)^-1`, `m_k^s = m_k +
 - Code: `uq.surrogates.state_space_gp_posterior`, `uq.surrogates.StateSpaceGPPosterior`.
 - Source: the smoother of [REF-RAUCH-TUNG-STRIEBEL-1965], as given in [REF-SARKKA-2013] (neither consulted for this record). Checked against the dense posterior formulas of Gaussian process regression ([REF-RASMUSSEN-WILLIAMS-2006]) in multiprecision.
   - [REF-RAUCH-TUNG-STRIEBEL-1965](../references.md#ref-rauch-tung-striebel-1965): H. E. Rauch, F. Tung, and C. T. Striebel. "Maximum Likelihood Estimates of Linear Dynamic Systems." *AIAA Journal* 3(8), 1445-1450, 1965. DOI: [10.2514/3.3166](https://doi.org/10.2514/3.3166).
-  - [REF-SARKKA-2013](../references.md#ref-sarkka-2013): Simo Särkkä. *Bayesian Filtering and Smoothing*. Institute of Mathematical Statistics Textbooks. Cambridge University Press, 2013. The author's PDF, made available with the publisher's permission for personal use: <https://users.aalto.fi/~ssarkka/pub/cup_book_online_20131111.pdf>.
-  - [REF-RASMUSSEN-WILLIAMS-2006](../references.md#ref-rasmussen-williams-2006): Carl Edward Rasmussen and Christopher K. I. Williams. *Gaussian Processes for Machine Learning*. MIT Press, 2006. The authors' electronic edition: <https://gaussianprocess.org/gpml/chapters/RW.pdf>.
+  - [REF-SARKKA-2013](../references.md#ref-sarkka-2013): Simo Särkkä. *Bayesian Filtering and Smoothing*. Institute of Mathematical Statistics Textbooks. Cambridge University Press, 2013. DOI: [10.1017/CBO9781139344203](https://doi.org/10.1017/CBO9781139344203). The author's PDF, made available with the publisher's permission for personal use: <https://users.aalto.fi/~ssarkka/pub/cup_book_online_20131111.pdf>.
+  - [REF-RASMUSSEN-WILLIAMS-2006](../references.md#ref-rasmussen-williams-2006): Carl Edward Rasmussen and Christopher K. I. Williams. *Gaussian Processes for Machine Learning*. MIT Press, 2006. DOI: [10.7551/mitpress/3206.001.0001](https://doi.org/10.7551/mitpress/3206.001.0001). The authors' electronic edition: <https://gaussianprocess.org/gpml/chapters/RW.pdf>.
 - Builds on:
   - [EQ-SUR-SSGP-005](uq.surrogates.md#eq-sur-ssgp-005--likelihood-of-a-state-space-gaussian-process-by-the-kalman-filter) Likelihood of a state-space Gaussian process by the Kalman filter (register Domain; code `uq.surrogates.state_space_gp.state_space_gp_posterior` via `uq.surrogates.state_space_gp._run_filter`)
 - Registry: [EQ-SUR-SSGP-006](../equation-registry.md#eq-sur-ssgp-006--posterior-of-the-latent-process-by-the-rauch-tung-striebel-smoother)

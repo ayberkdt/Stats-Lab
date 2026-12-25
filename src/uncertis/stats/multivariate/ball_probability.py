@@ -56,7 +56,7 @@ elongated covariances.
 
 References:
     [REF-RUBEN-1962], [REF-SHEIL-OMUIRCHEARTAIGH-1977], [REF-IMHOF-1961],
-    [REF-JOHNSON-KOTZ-BALAKRISHNAN-1995], [REF-FOSTER-ESTES-1992],
+    [REF-JKB-1995], [REF-FOSTER-ESTES-1992],
     [REF-ALFANO-2005], [REF-ALFANO-2005B], [REF-NASA-CARA-HANDBOOK].
 
 """
@@ -167,7 +167,7 @@ def _validated_gaussian(
 
 
 @_equation("EQ-MVN-DISC-001")
-@_source("REF-JOHNSON-KOTZ-BALAKRISHNAN-1995", where=None, relation="background")
+@_source("REF-JKB-1995", where=None, relation="background")
 def _normal_interval(lower: float, upper: float) -> float:
     """Return ``Phi(upper) - Phi(lower)`` without cancellation in the tails.
 
@@ -175,7 +175,7 @@ def _normal_interval(lower: float, upper: float) -> float:
     ``erfc`` so that an interval deep in a tail keeps full relative accuracy.
 
     References:
-        [REF-JOHNSON-KOTZ-BALAKRISHNAN-1995]. Evaluates [EQ-MVN-DISC-001].
+        [REF-JKB-1995]. Evaluates [EQ-MVN-DISC-001].
 
     """
     if upper <= lower:
@@ -309,7 +309,7 @@ def gaussian_disc_probability(
 
 
 @_equation("EQ-MVN-RICE-001")
-@_source("REF-JOHNSON-KOTZ-BALAKRISHNAN-1995", where=None, relation="background")
+@_source("REF-JKB-1995", where=None, relation="background")
 def _log_poisson_mode_weight(mu: float, mode: int) -> float:
     """Return ``log(exp(-mu) mu^m / m!)`` at the mode ``m = floor(mu)``.
 
@@ -322,7 +322,7 @@ def _log_poisson_mode_weight(mu: float, mode: int) -> float:
     gone.
 
     References:
-        [REF-JOHNSON-KOTZ-BALAKRISHNAN-1995]. Evaluates [EQ-MVN-RICE-001].
+        [REF-JKB-1995]. Evaluates [EQ-MVN-RICE-001].
 
     """
     if mode < 30:
@@ -338,7 +338,7 @@ def _log_poisson_mode_weight(mu: float, mode: int) -> float:
 
 
 @_equation("EQ-MVN-RICE-001")
-@_source("REF-JOHNSON-KOTZ-BALAKRISHNAN-1995", where=None, relation="background")
+@_source("REF-JKB-1995", where=None, relation="background")
 def _poisson_chi_square(
     x: float, dimension: int, noncentrality: float, tolerance: float
 ) -> tuple[float, float, int]:
@@ -355,7 +355,7 @@ def _poisson_chi_square(
     relative accuracy was measured against a 40-digit reference.
 
     References:
-        [REF-JOHNSON-KOTZ-BALAKRISHNAN-1995]. Evaluates [EQ-MVN-RICE-001].
+        [REF-JKB-1995]. Evaluates [EQ-MVN-RICE-001].
 
     """
     mu = 0.5 * noncentrality
@@ -367,7 +367,7 @@ def _poisson_chi_square(
         """Return the central chi-square CDF of ``dimension + 2 j`` at ``x``.
 
         References:
-            [REF-JOHNSON-KOTZ-BALAKRISHNAN-1995]. Evaluates [EQ-MVN-RICE-001].
+            [REF-JKB-1995]. Evaluates [EQ-MVN-RICE-001].
 
         """
         return float(ChiSquare(float(dimension + 2 * j)).cdf(x))
@@ -411,7 +411,7 @@ def _poisson_chi_square(
 
 
 @_equation("EQ-MVN-RICE-001")
-@_source("REF-JOHNSON-KOTZ-BALAKRISHNAN-1995", where=None, relation="background")
+@_source("REF-JKB-1995", where=None, relation="background")
 @_scientific_method(
     "uncertis.noncentral_chi_square_cdf",
     operation="stats.distribution.chi_square_probability",
@@ -445,7 +445,7 @@ def noncentral_chi_square_cdf(
         [EQ-MVN-RICE-001].
 
     References:
-        [REF-JOHNSON-KOTZ-BALAKRISHNAN-1995].
+        [REF-JKB-1995].
 
     """
     if isinstance(degrees_of_freedom, bool) or not isinstance(degrees_of_freedom, int):
@@ -462,7 +462,7 @@ def noncentral_chi_square_cdf(
 
 
 @_equation("EQ-MVN-RICE-001")
-@_source("REF-JOHNSON-KOTZ-BALAKRISHNAN-1995", where=None, relation="background")
+@_source("REF-JKB-1995", where=None, relation="background")
 @_scientific_method(
     "uncertis.isotropic_gaussian_ball_probability",
     operation="stats.multivariate.ball_probability",
@@ -501,7 +501,7 @@ def isotropic_gaussian_ball_probability(
         [EQ-MVN-RICE-001].
 
     References:
-        [REF-JOHNSON-KOTZ-BALAKRISHNAN-1995].
+        [REF-JKB-1995].
 
     """
     if isinstance(dimension, bool) or not isinstance(dimension, int):

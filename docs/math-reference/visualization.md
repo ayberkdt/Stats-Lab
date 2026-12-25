@@ -153,7 +153,7 @@ pointwise band of [EQ-VIZ-PITBAND-001] at level `1 - alpha/B` in every bin:
   `visualization.hierarchical_plots.plot_pit_histogram`.
 - Source: [REF-LEHMANN-ROMANO-2005, Chapter 9],
   [REF-GNEITING-BALABDAOUI-RAFTERY-2007].
-  - [REF-LEHMANN-ROMANO-2005](../references.md#ref-lehmann-romano-2005): E. L. Lehmann and Joseph P. Romano. *Testing Statistical Hypotheses*. 3rd edition. Springer, 2005.
+  - [REF-LEHMANN-ROMANO-2005](../references.md#ref-lehmann-romano-2005): E. L. Lehmann and Joseph P. Romano. *Testing Statistical Hypotheses*. 3rd edition. Springer, 2005. DOI: [10.1007/0-387-27605-X](https://doi.org/10.1007/0-387-27605-X).
   - [REF-GNEITING-BALABDAOUI-RAFTERY-2007](../references.md#ref-gneiting-balabdaoui-raftery-2007): Tilmann Gneiting, Fadoua Balabdaoui, and Adrian E. Raftery. "Probabilistic Forecasts, Calibration and Sharpness." *Journal of the Royal Statistical Society: Series B* 69(2), 243-268, 2007. DOI: [10.1111/j.1467-9868.2007.00587.x](https://doi.org/10.1111/j.1467-9868.2007.00587.x).
 - Builds on:
   - [EQ-INF-MT-001](stats.inference.md#eq-inf-mt-001--bonferroni-and-holm-adjusted-p-values) Bonferroni and Holm adjusted p-values (register Meaning; code `visualization.hierarchical_plots.simultaneous_binomial_band`)

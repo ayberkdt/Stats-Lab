@@ -142,7 +142,7 @@ degenerate law returns its atom rather than the end of its nominal support.
 - Code: `stats.distributions.DiscreteDistribution`.
 - Source: [REF-COVER-THOMAS-2006, Chapter 2], [REF-JKB-2005, Chapter 1].
   - [REF-COVER-THOMAS-2006](../references.md#ref-cover-thomas-2006): Thomas M. Cover and Joy A. Thomas. *Elements of Information Theory*. 2nd edition. Wiley, 2006. DOI: [10.1002/047174882X](https://doi.org/10.1002/047174882X).
-  - [REF-JKB-2005](../references.md#ref-jkb-2005): Norman L. Johnson, Adrienne W. Kemp, and Samuel Kotz. *Univariate Discrete Distributions*. 3rd edition, Wiley, Hoboken, 2005.
+  - [REF-JKB-2005](../references.md#ref-jkb-2005): Norman L. Johnson, Adrienne W. Kemp, and Samuel Kotz. *Univariate Discrete Distributions*. 3rd edition, Wiley, Hoboken, 2005. DOI: [10.1002/0471715816](https://doi.org/10.1002/0471715816).
 - Registry: [EQ-DIST-BASE-004](../equation-registry.md#eq-dist-base-004--discrete-entropy-and-central-moments)
 
 ### EQ-DIST-BASE-006 — Log tails below the switch probability
@@ -299,7 +299,7 @@ subnormal).
 - Code: `stats.distributions._continuous.density_from_log`, the `pdf` methods of the
   continuous families.
 - Source: [REF-HIGHAM-2002, Section 2.1], [REF-PYTHON-MATH].
-  - [REF-HIGHAM-2002](../references.md#ref-higham-2002): Nicholas J. Higham. *Accuracy and Stability of Numerical Algorithms*. 2nd edition. Society for Industrial and Applied Mathematics (SIAM), 2002.
+  - [REF-HIGHAM-2002](../references.md#ref-higham-2002): Nicholas J. Higham. *Accuracy and Stability of Numerical Algorithms*. 2nd edition. Society for Industrial and Applied Mathematics (SIAM), 2002. DOI: [10.1137/1.9780898718027](https://doi.org/10.1137/1.9780898718027).
   - [REF-PYTHON-MATH](../references.md#ref-python-math): Python Software Foundation. "Mathematical functions." *Python 3 documentation*. [https://docs.python.org/3/library/math.html](https://docs.python.org/3/library/math.html).
 - Registry: [EQ-DIST-BASE-005](../equation-registry.md#eq-dist-base-005--density-from-its-logarithm-with-saturation)
 
@@ -786,7 +786,7 @@ Mean `(low + lam mode + high)/(lam + 2)`, variance
   values.
 - Code: `stats.distributions.Triangular.pdf`, `stats.distributions.Triangular.log_pdf`.
 - Source: [REF-KOTZ-VANDORP-2004, Chapter 1].
-  - [REF-KOTZ-VANDORP-2004](../references.md#ref-kotz-vandorp-2004): Samuel Kotz and Johan René van Dorp. *Beyond Beta: Other Continuous Families of Distributions with Bounded Support and Applications*. World Scientific, 2004.
+  - [REF-KOTZ-VANDORP-2004](../references.md#ref-kotz-vandorp-2004): Samuel Kotz and Johan René van Dorp. *Beyond Beta: Other Continuous Families of Distributions with Bounded Support and Applications*. World Scientific, 2004. DOI: [10.1142/5720](https://doi.org/10.1142/5720).
 - Registry: [EQ-DIST-TRI-001](../equation-registry.md#eq-dist-tri-001--triangular-density)
 
 ### EQ-DIST-TRI-002 — Triangular CDF and survival function
@@ -799,7 +799,7 @@ complement only on the far side of the mode.
 - Meaning: piecewise-quadratic tails evaluated from the nearer endpoint.
 - Code: `stats.distributions.Triangular.cdf`, `stats.distributions.Triangular.sf`.
 - Source: [REF-KOTZ-VANDORP-2004, Chapter 1].
-  - [REF-KOTZ-VANDORP-2004](../references.md#ref-kotz-vandorp-2004): Samuel Kotz and Johan René van Dorp. *Beyond Beta: Other Continuous Families of Distributions with Bounded Support and Applications*. World Scientific, 2004.
+  - [REF-KOTZ-VANDORP-2004](../references.md#ref-kotz-vandorp-2004): Samuel Kotz and Johan René van Dorp. *Beyond Beta: Other Continuous Families of Distributions with Bounded Support and Applications*. World Scientific, 2004. DOI: [10.1142/5720](https://doi.org/10.1142/5720).
 - Registry: [EQ-DIST-TRI-002](../equation-registry.md#eq-dist-tri-002--triangular-cdf-and-survival-function)
 
 ### EQ-DIST-TRI-003 — Triangular quantile
@@ -812,7 +812,7 @@ complement only on the far side of the mode.
 - Code: `stats.distributions.Triangular.quantile`, `stats.distributions.Triangular.isf`,
   `stats.distributions.Triangular.sample`.
 - Source: [REF-KOTZ-VANDORP-2004, Chapter 1].
-  - [REF-KOTZ-VANDORP-2004](../references.md#ref-kotz-vandorp-2004): Samuel Kotz and Johan René van Dorp. *Beyond Beta: Other Continuous Families of Distributions with Bounded Support and Applications*. World Scientific, 2004.
+  - [REF-KOTZ-VANDORP-2004](../references.md#ref-kotz-vandorp-2004): Samuel Kotz and Johan René van Dorp. *Beyond Beta: Other Continuous Families of Distributions with Bounded Support and Applications*. World Scientific, 2004. DOI: [10.1142/5720](https://doi.org/10.1142/5720).
 - Registry: [EQ-DIST-TRI-003](../equation-registry.md#eq-dist-tri-003--triangular-quantile)
 
 ### EQ-DIST-TRI-004 — Triangular moments
@@ -824,7 +824,7 @@ complement only on the far side of the mode.
 - Meaning: the second form avoids cancellation far from the origin.
 - Code: `stats.distributions.Triangular.mean`, `stats.distributions.Triangular.variance`.
 - Source: [REF-KOTZ-VANDORP-2004, Chapter 1].
-  - [REF-KOTZ-VANDORP-2004](../references.md#ref-kotz-vandorp-2004): Samuel Kotz and Johan René van Dorp. *Beyond Beta: Other Continuous Families of Distributions with Bounded Support and Applications*. World Scientific, 2004.
+  - [REF-KOTZ-VANDORP-2004](../references.md#ref-kotz-vandorp-2004): Samuel Kotz and Johan René van Dorp. *Beyond Beta: Other Continuous Families of Distributions with Bounded Support and Applications*. World Scientific, 2004. DOI: [10.1142/5720](https://doi.org/10.1142/5720).
 - Registry: [EQ-DIST-TRI-004](../equation-registry.md#eq-dist-tri-004--triangular-moments)
 
 ### EQ-DIST-TRI-005 — Triangular shape and entropy
@@ -837,7 +837,7 @@ Skewness `sqrt 2 (a+b-2c)(2a-b-c)(a-2b+c) / (5 (a^2+b^2+c^2-ab-ac-bc)^(3/2))`
 - Meaning: closed forms that avoid quadrature across the kink at the mode.
 - Code: `stats.distributions.Triangular`.
 - Source: [REF-KOTZ-VANDORP-2004, Chapter 1].
-  - [REF-KOTZ-VANDORP-2004](../references.md#ref-kotz-vandorp-2004): Samuel Kotz and Johan René van Dorp. *Beyond Beta: Other Continuous Families of Distributions with Bounded Support and Applications*. World Scientific, 2004.
+  - [REF-KOTZ-VANDORP-2004](../references.md#ref-kotz-vandorp-2004): Samuel Kotz and Johan René van Dorp. *Beyond Beta: Other Continuous Families of Distributions with Bounded Support and Applications*. World Scientific, 2004. DOI: [10.1142/5720](https://doi.org/10.1142/5720).
 - Registry: [EQ-DIST-TRI-005](../equation-registry.md#eq-dist-tri-005--triangular-shape-and-entropy)
 
 ## `uncertis.stats.distributions.bounded.truncated_normal`
@@ -1027,7 +1027,7 @@ Step: `F_n(x) = #{x_i <= x}/n`, `Q(p) = x_(ceil(n p))`. Linear:
 - Code: `stats.distributions.Empirical`.
 - Source: [REF-HYNDMAN-FAN-1996], [REF-VAN-DER-VAART-1998, Chapter 19].
   - [REF-HYNDMAN-FAN-1996](../references.md#ref-hyndman-fan-1996): Rob J. Hyndman and Yanan Fan. "Sample Quantiles in Statistical Packages." *The American Statistician* 50(4), 361-365, 1996. DOI: [10.1080/00031305.1996.10473566](https://doi.org/10.1080/00031305.1996.10473566).
-  - [REF-VAN-DER-VAART-1998](../references.md#ref-van-der-vaart-1998): A. W. van der Vaart. *Asymptotic Statistics*. Cambridge University Press, Cambridge, 1998.
+  - [REF-VAN-DER-VAART-1998](../references.md#ref-van-der-vaart-1998): A. W. van der Vaart. *Asymptotic Statistics*. Cambridge University Press, Cambridge, 1998. DOI: [10.1017/CBO9780511802256](https://doi.org/10.1017/CBO9780511802256).
 - Used by:
   - [EQ-DIST-EMPIRICAL-002](stats.distributions.md#eq-dist-empirical-002--moments-of-the-interpolated-empirical-law) Moments of the interpolated empirical law (register Domain)
   - [EQ-DIST-EMPIRICAL-003](stats.distributions.md#eq-dist-empirical-003--entropy-of-the-interpolated-empirical-law) Entropy of the interpolated empirical law (register Domain)
@@ -1095,10 +1095,10 @@ with `mu = a + 1/lambda - (b - a)/(exp(lambda (b - a)) - 1)`.
   `stats.distributions.derived.maximum_entropy.MaximumEntropy`.
 - Source: [REF-JAYNES-1957], [REF-MEAD-PAPANICOLAOU-1984],
   [REF-COVER-THOMAS-2006, Chapter 12], [REF-JUNK-2000].
-  - [REF-JAYNES-1957](../references.md#ref-jaynes-1957): E. T. Jaynes. Information theory and statistical mechanics. *Physical Review*, 106(4):620-630, 1957. The maximum-entropy principle and the exponential form of the least-informative law under expectation constraints. DOI: [10.1103/PhysRev.106.620](https://doi.org/10.1103/PhysRev.106.620).
-  - [REF-MEAD-PAPANICOLAOU-1984](../references.md#ref-mead-papanicolaou-1984): Lawrence R. Mead and N. Papanicolaou. Maximum entropy in the problem of moments. *Journal of Mathematical Physics*, 25(8):2404-2417, 1984. The convex potential whose minimizer gives the Lagrange multipliers of a maximum-entropy density with prescribed moments. DOI: [10.1063/1.526446](https://doi.org/10.1063/1.526446).
+  - [REF-JAYNES-1957](../references.md#ref-jaynes-1957): E. T. Jaynes. "Information theory and statistical mechanics." *Physical Review*, 106(4):620-630, 1957. The maximum-entropy principle and the exponential form of the least-informative law under expectation constraints. DOI: [10.1103/PhysRev.106.620](https://doi.org/10.1103/PhysRev.106.620).
+  - [REF-MEAD-PAPANICOLAOU-1984](../references.md#ref-mead-papanicolaou-1984): Lawrence R. Mead and N. Papanicolaou. "Maximum entropy in the problem of moments." *Journal of Mathematical Physics*, 25(8):2404-2417, 1984. The convex potential whose minimizer gives the Lagrange multipliers of a maximum-entropy density with prescribed moments. DOI: [10.1063/1.526446](https://doi.org/10.1063/1.526446).
   - [REF-COVER-THOMAS-2006](../references.md#ref-cover-thomas-2006): Thomas M. Cover and Joy A. Thomas. *Elements of Information Theory*. 2nd edition. Wiley, 2006. DOI: [10.1002/047174882X](https://doi.org/10.1002/047174882X).
-  - [REF-JUNK-2000](../references.md#ref-junk-2000): Michael Junk. Maximum entropy for reduced moment problems. *Mathematical Models and Methods in Applied Sciences*, 10(7):1001-1025, 2000. Moment vectors on unbounded domains for which the maximum entropy is not attained. DOI: [10.1142/S0218202500000513](https://doi.org/10.1142/S0218202500000513).
+  - [REF-JUNK-2000](../references.md#ref-junk-2000): Michael Junk. "Maximum entropy for reduced moment problems." *Mathematical Models and Methods in Applied Sciences*, 10(7):1001-1025, 2000. Moment vectors on unbounded domains for which the maximum entropy is not attained. DOI: [10.1142/S0218202500000513](https://doi.org/10.1142/S0218202500000513).
 - Registry: [EQ-DIST-MAXENT-001](../equation-registry.md#eq-dist-maxent-001--maximum-entropy-density-and-its-convex-dual)
 
 ### EQ-DIST-MAXENT-002 — Interior of the truncated moment space
@@ -1122,8 +1122,8 @@ standardized moments `E[((X - c)/s)^k]`, obtained by binomial expansion.
   [REF-WILKINS-1944], [REF-BHATIA-DAVIS-2000].
   - [REF-SCHMUDGEN-2017](../references.md#ref-schmudgen-2017): Konrad Schmüdgen. *The Moment Problem*. Graduate Texts in Mathematics. Springer, 2017. Truncated Hamburger, Stieltjes, and Hausdorff moment problems and their Hankel-matrix conditions. DOI: [10.1007/978-3-319-64546-9](https://doi.org/10.1007/978-3-319-64546-9).
   - [REF-KREIN-NUDELMAN-1977](../references.md#ref-krein-nudelman-1977): M. G. Kreĭn and A. A. Nudel'man. *The Markov Moment Problem and Extremal Problems*. Translations of Mathematical Monographs 50. American Mathematical Society, 1977. Positivity conditions for truncated moment sequences on an interval. DOI: [10.1090/mmono/050](https://doi.org/10.1090/mmono/050).
-  - [REF-WILKINS-1944](../references.md#ref-wilkins-1944): J. Ernest Wilkins. A note on skewness and kurtosis. *The Annals of Mathematical Statistics*, 15(3):333-335, 1944. The bound of the kurtosis by the squared skewness plus one. DOI: [10.1214/aoms/1177731243](https://doi.org/10.1214/aoms/1177731243).
-  - [REF-BHATIA-DAVIS-2000](../references.md#ref-bhatia-davis-2000): Rajendra Bhatia and Chandler Davis. A better bound on the variance. *The American Mathematical Monthly*, 107(4):353-357, 2000. The bound `Var X <= (b - mu)(mu - a)` for a law on `[a, b]`. DOI: [10.1080/00029890.2000.12005203](https://doi.org/10.1080/00029890.2000.12005203).
+  - [REF-WILKINS-1944](../references.md#ref-wilkins-1944): J. Ernest Wilkins. "A note on skewness and kurtosis." *The Annals of Mathematical Statistics*, 15(3):333-335, 1944. The bound of the kurtosis by the squared skewness plus one. DOI: [10.1214/aoms/1177731243](https://doi.org/10.1214/aoms/1177731243).
+  - [REF-BHATIA-DAVIS-2000](../references.md#ref-bhatia-davis-2000): Rajendra Bhatia and Chandler Davis. "A better bound on the variance." *The American Mathematical Monthly*, 107(4):353-357, 2000. The bound `Var X <= (b - mu)(mu - a)` for a law on `[a, b]`. DOI: [10.1080/00029890.2000.12005203](https://doi.org/10.1080/00029890.2000.12005203).
 - Registry: [EQ-DIST-MAXENT-002](../equation-registry.md#eq-dist-maxent-002--interior-of-the-truncated-moment-space)
 
 ## `uncertis.stats.distributions.derived.mixture`
@@ -1139,7 +1139,7 @@ standardized moments `E[((X - c)/s)^k]`, obtained by binomial expansion.
 - Meaning: multimodal or contaminated input laws.
 - Code: `stats.distributions.Mixture`.
 - Source: [REF-MCLACHLAN-PEEL-2000, Chapter 1], [REF-BRENT-1973, Chapter 4].
-  - [REF-MCLACHLAN-PEEL-2000](../references.md#ref-mclachlan-peel-2000): Geoffrey McLachlan and David Peel. *Finite Mixture Models*. Wiley, 2000. ISBN 978-0-471-00626-8.
+  - [REF-MCLACHLAN-PEEL-2000](../references.md#ref-mclachlan-peel-2000): Geoffrey McLachlan and David Peel. *Finite Mixture Models*. Wiley, 2000. ISBN 978-0-471-00626-8. DOI: [10.1002/0471721182](https://doi.org/10.1002/0471721182).
   - [REF-BRENT-1973](../references.md#ref-brent-1973): Richard P. Brent. *Algorithms for Minimization without Derivatives*. Prentice-Hall, 1973.
 - Used by:
   - [EQ-DIST-MIXTURE-002](stats.distributions.md#eq-dist-mixture-002--higher-central-moments-and-entropy-of-a-mixture) Higher central moments and entropy of a mixture (register Domain)
@@ -1164,7 +1164,7 @@ split at every finite support end and median of the components.
 - Code: `stats.distributions.Mixture._central_moment`, `stats.distributions.Mixture.entropy`.
 - Source: [REF-MCLACHLAN-PEEL-2000, Chapter 1], [REF-COVER-THOMAS-2006,
   Chapter 8], [REF-PIESSENS-QUADPACK-1983].
-  - [REF-MCLACHLAN-PEEL-2000](../references.md#ref-mclachlan-peel-2000): Geoffrey McLachlan and David Peel. *Finite Mixture Models*. Wiley, 2000. ISBN 978-0-471-00626-8.
+  - [REF-MCLACHLAN-PEEL-2000](../references.md#ref-mclachlan-peel-2000): Geoffrey McLachlan and David Peel. *Finite Mixture Models*. Wiley, 2000. ISBN 978-0-471-00626-8. DOI: [10.1002/0471721182](https://doi.org/10.1002/0471721182).
   - [REF-COVER-THOMAS-2006](../references.md#ref-cover-thomas-2006): Thomas M. Cover and Joy A. Thomas. *Elements of Information Theory*. 2nd edition. Wiley, 2006. DOI: [10.1002/047174882X](https://doi.org/10.1002/047174882X).
   - [REF-PIESSENS-QUADPACK-1983](../references.md#ref-piessens-quadpack-1983): Robert Piessens, Elise de Doncker-Kapenga, Christoph W. Überhuber, and David K. Kahaner. *QUADPACK: A Subroutine Package for Automatic Integration*. Springer Series in Computational Mathematics 1. Springer, 1983. DOI: [10.1007/978-3-642-61786-7](https://doi.org/10.1007/978-3-642-61786-7). The double-precision routine `dqk15.f` (Netlib, `netlib.org/quadpack`) holds the 33-digit G7-K15 constants used here.
 - Builds on:
@@ -1368,7 +1368,7 @@ with `k = floor(x)` and support clipping; `S(x) = I_p(k+1, n-k)`.
 - Meaning: equally likely integer outcomes.
 - Code: `stats.distributions.DiscreteUniform`.
 - Source: [REF-JKB-2005].
-  - [REF-JKB-2005](../references.md#ref-jkb-2005): Norman L. Johnson, Adrienne W. Kemp, and Samuel Kotz. *Univariate Discrete Distributions*. 3rd edition, Wiley, Hoboken, 2005.
+  - [REF-JKB-2005](../references.md#ref-jkb-2005): Norman L. Johnson, Adrienne W. Kemp, and Samuel Kotz. *Univariate Discrete Distributions*. 3rd edition, Wiley, Hoboken, 2005. DOI: [10.1002/0471715816](https://doi.org/10.1002/0471715816).
 - Registry: [EQ-DIST-DUNIF-001](../equation-registry.md#eq-dist-dunif-001--discrete-uniform-law)
 
 ## `uncertis.stats.distributions.discrete.geometric`
@@ -1451,7 +1451,7 @@ the side of the mode `floor((n+1)(K+1)/(N+2))`.
 - Meaning: successes in draws without replacement.
 - Code: `stats.distributions.Hypergeometric`.
 - Source: [REF-JKB-2005, Chapter 6].
-  - [REF-JKB-2005](../references.md#ref-jkb-2005): Norman L. Johnson, Adrienne W. Kemp, and Samuel Kotz. *Univariate Discrete Distributions*. 3rd edition, Wiley, Hoboken, 2005.
+  - [REF-JKB-2005](../references.md#ref-jkb-2005): Norman L. Johnson, Adrienne W. Kemp, and Samuel Kotz. *Univariate Discrete Distributions*. 3rd edition, Wiley, Hoboken, 2005. DOI: [10.1002/0471715816](https://doi.org/10.1002/0471715816).
 - Registry: [EQ-DIST-HYPERGEOM-001](../equation-registry.md#eq-dist-hypergeom-001--hypergeometric-law)
 
 ### EQ-DIST-HYPERGEOM-002 — Hypergeometric moments
@@ -1462,7 +1462,7 @@ Mean `n K / N`, variance `n K (N-K)(N-n) / (N^2 (N-1))`.
 - Meaning: closed-form moments.
 - Code: `stats.distributions.Hypergeometric`.
 - Source: [REF-JKB-2005, Chapter 6].
-  - [REF-JKB-2005](../references.md#ref-jkb-2005): Norman L. Johnson, Adrienne W. Kemp, and Samuel Kotz. *Univariate Discrete Distributions*. 3rd edition, Wiley, Hoboken, 2005.
+  - [REF-JKB-2005](../references.md#ref-jkb-2005): Norman L. Johnson, Adrienne W. Kemp, and Samuel Kotz. *Univariate Discrete Distributions*. 3rd edition, Wiley, Hoboken, 2005. DOI: [10.1002/0471715816](https://doi.org/10.1002/0471715816).
 - Registry: [EQ-DIST-HYPERGEOM-002](../equation-registry.md#eq-dist-hypergeom-002--hypergeometric-moments)
 
 ## `uncertis.stats.distributions.discrete.negative_binomial`
@@ -1629,7 +1629,7 @@ Mean `n K / N`, variance `n K (N-K)(N-n) / (N^2 (N-1))`.
   `stats.distributions.GeneralizedExtremeValue.cdf`,
   `stats.distributions.GeneralizedExtremeValue.sf`.
 - Source: [REF-COLES-2001, Section 3.1].
-  - [REF-COLES-2001](../references.md#ref-coles-2001): Stuart Coles. *An Introduction to Statistical Modeling of Extreme Values*. Springer, 2001.
+  - [REF-COLES-2001](../references.md#ref-coles-2001): Stuart Coles. *An Introduction to Statistical Modeling of Extreme Values*. Springer, 2001. DOI: [10.1007/978-1-4471-3675-0](https://doi.org/10.1007/978-1-4471-3675-0).
 - Used by:
   - [EQ-DIST-BASE-006](stats.distributions.md#eq-dist-base-006--log-tails-below-the-switch-probability) Log tails below the switch probability (code `stats.distributions.extreme.gev.GeneralizedExtremeValue._log_cdf_deep` via `stats.distributions.extreme.gev.GeneralizedExtremeValue._reduced`; code `stats.distributions.extreme.gev.GeneralizedExtremeValue._log_sf_deep` via `stats.distributions.extreme.gev.GeneralizedExtremeValue._reduced`)
   - [EQ-EVA-BM-001](engineering.risk.md#eq-eva-bm-001--block-maxima-and-the-gev-likelihood) Block maxima and the GEV likelihood (register formula)
@@ -1649,7 +1649,7 @@ working precision.
   `stats.distributions.GeneralizedExtremeValue.isf`,
   `stats.distributions.GeneralizedExtremeValue.sample`.
 - Source: [REF-COLES-2001, Section 3.1].
-  - [REF-COLES-2001](../references.md#ref-coles-2001): Stuart Coles. *An Introduction to Statistical Modeling of Extreme Values*. Springer, 2001.
+  - [REF-COLES-2001](../references.md#ref-coles-2001): Stuart Coles. *An Introduction to Statistical Modeling of Extreme Values*. Springer, 2001. DOI: [10.1007/978-1-4471-3675-0](https://doi.org/10.1007/978-1-4471-3675-0).
 - Registry: [EQ-DIST-GEV-002](../equation-registry.md#eq-dist-gev-002--gev-quantile-return-level)
 
 ### EQ-DIST-GEV-003 — GEV moments with a stable Gumbel limit
@@ -1668,7 +1668,7 @@ working precision.
 - Code: `stats.distributions.GeneralizedExtremeValue.mean`,
   `stats.distributions.GeneralizedExtremeValue.variance`.
 - Source: [REF-COLES-2001, Section 3.1] and [REF-NIST-DLMF-GAMMA, Section 5.7].
-  - [REF-COLES-2001](../references.md#ref-coles-2001): Stuart Coles. *An Introduction to Statistical Modeling of Extreme Values*. Springer, 2001.
+  - [REF-COLES-2001](../references.md#ref-coles-2001): Stuart Coles. *An Introduction to Statistical Modeling of Extreme Values*. Springer, 2001. DOI: [10.1007/978-1-4471-3675-0](https://doi.org/10.1007/978-1-4471-3675-0).
   - [REF-NIST-DLMF-GAMMA](../references.md#ref-nist-dlmf-gamma): NIST Digital Library of Mathematical Functions, Chapters 5 and 8, "Gamma Function" and "Incomplete Gamma and Related Functions." National Institute of Standards and Technology. [Chapter 5](https://dlmf.nist.gov/5) and [Chapter 8](https://dlmf.nist.gov/8).
 - Registry: [EQ-DIST-GEV-003](../equation-registry.md#eq-dist-gev-003--gev-moments-with-a-stable-gumbel-limit)
 
@@ -1694,7 +1694,7 @@ working precision), `z = (x - mu)/sigma >= 0`; `F(x) = -expm1(-y)`,
   [REF-COLES-2001, Section 4.2].
   - [REF-PICKANDS-1975](../references.md#ref-pickands-1975): James Pickands III. "Statistical Inference Using Extreme Order Statistics." *The Annals of Statistics* 3(1), 119-131, 1975. DOI: [10.1214/aos/1176343003](https://doi.org/10.1214/aos/1176343003).
   - [REF-BALKEMA-DEHAAN-1974](../references.md#ref-balkema-dehaan-1974): A. A. Balkema and L. de Haan. "Residual Life Time at Great Age." *The Annals of Probability* 2(5), 792-804, 1974. DOI: [10.1214/aop/1176996548](https://doi.org/10.1214/aop/1176996548).
-  - [REF-COLES-2001](../references.md#ref-coles-2001): Stuart Coles. *An Introduction to Statistical Modeling of Extreme Values*. Springer, 2001.
+  - [REF-COLES-2001](../references.md#ref-coles-2001): Stuart Coles. *An Introduction to Statistical Modeling of Extreme Values*. Springer, 2001. DOI: [10.1007/978-1-4471-3675-0](https://doi.org/10.1007/978-1-4471-3675-0).
 - Registry: [EQ-DIST-GPD-001](../equation-registry.md#eq-dist-gpd-001--generalized-pareto-distribution)
 
 ### EQ-DIST-GPD-002 — GPD quantile and inverse survival
@@ -1709,7 +1709,7 @@ working precision.
 - Code: `stats.distributions.GeneralizedPareto.quantile`,
   `stats.distributions.GeneralizedPareto.isf`, `stats.distributions.GeneralizedPareto.sample`.
 - Source: [REF-COLES-2001, Section 4.2].
-  - [REF-COLES-2001](../references.md#ref-coles-2001): Stuart Coles. *An Introduction to Statistical Modeling of Extreme Values*. Springer, 2001.
+  - [REF-COLES-2001](../references.md#ref-coles-2001): Stuart Coles. *An Introduction to Statistical Modeling of Extreme Values*. Springer, 2001. DOI: [10.1007/978-1-4471-3675-0](https://doi.org/10.1007/978-1-4471-3675-0).
 - Registry: [EQ-DIST-GPD-002](../equation-registry.md#eq-dist-gpd-002--gpd-quantile-and-inverse-survival)
 
 ### EQ-DIST-GPD-003 — GPD moments and entropy
@@ -1745,7 +1745,7 @@ Maximum: `F(x) = exp(-exp(-z))`, `S(x) = -expm1(-exp(-z))`,
   [REF-COLES-2001, Chapter 3].
   - [REF-JKB-1995](../references.md#ref-jkb-1995): Norman L. Johnson, Samuel Kotz, and N. Balakrishnan. *Continuous Univariate Distributions*, Volume 2. 2nd edition. Wiley, 1995.
   - [REF-NIST-DISTRIBUTIONS](../references.md#ref-nist-distributions): NIST/SEMATECH. *e-Handbook of Statistical Methods*, Section 1.3.6, "Probability Distributions." National Institute of Standards and Technology. [https://www.itl.nist.gov/div898/handbook/eda/section3/eda36.htm](https://www.itl.nist.gov/div898/handbook/eda/section3/eda36.htm).
-  - [REF-COLES-2001](../references.md#ref-coles-2001): Stuart Coles. *An Introduction to Statistical Modeling of Extreme Values*. Springer, 2001.
+  - [REF-COLES-2001](../references.md#ref-coles-2001): Stuart Coles. *An Introduction to Statistical Modeling of Extreme Values*. Springer, 2001. DOI: [10.1007/978-1-4471-3675-0](https://doi.org/10.1007/978-1-4471-3675-0).
 - Registry: [EQ-DIST-GUM-001](../equation-registry.md#eq-dist-gum-001--gumbel-laws-for-maxima-and-minima)
 
 ### EQ-DIST-GUM-002 — Gumbel quantile

@@ -9,7 +9,7 @@ standard error. The tests never call R.
 
 References:
     [REF-RUBEN-1962], [REF-SHEIL-OMUIRCHEARTAIGH-1977], [REF-IMHOF-1961],
-    [REF-JOHNSON-KOTZ-BALAKRISHNAN-1995], [REF-FOSTER-ESTES-1992],
+    [REF-JKB-1995], [REF-FOSTER-ESTES-1992],
     [REF-ALFANO-2005], [REF-ALFANO-2005B],
     [REF-NASA-CARA-HANDBOOK]. Checks [EQ-MVN-DISC-001],
     [EQ-MVN-RICE-001], [EQ-MVN-BALL-001], [EQ-MVN-SMALLDISC-001],
@@ -64,7 +64,7 @@ class IsotropicClosedFormTests(unittest.TestCase):
     """The noncentral chi-square form against R and basic identities.
 
     References:
-        [REF-JOHNSON-KOTZ-BALAKRISHNAN-1995]. Checks [EQ-MVN-RICE-001].
+        [REF-JKB-1995]. Checks [EQ-MVN-RICE-001].
 
     """
 
@@ -72,7 +72,7 @@ class IsotropicClosedFormTests(unittest.TestCase):
         """Pinned ``pchisq`` values with a noncentrality parameter agree.
 
         References:
-            [REF-JOHNSON-KOTZ-BALAKRISHNAN-1995]. Checks [EQ-MVN-RICE-001].
+            [REF-JKB-1995]. Checks [EQ-MVN-RICE-001].
 
         """
         pins = (
@@ -99,7 +99,7 @@ class IsotropicClosedFormTests(unittest.TestCase):
         """Offset 5, sigma 2, radius 2 gives the pinned Rice probability.
 
         References:
-            [REF-JOHNSON-KOTZ-BALAKRISHNAN-1995]. Checks [EQ-MVN-RICE-001].
+            [REF-JKB-1995]. Checks [EQ-MVN-RICE-001].
 
         """
         # pchisq(2^2 / 2^2, 2, ncp = (5/2)^2)
@@ -123,7 +123,7 @@ class IsotropicClosedFormTests(unittest.TestCase):
         ``mu +- (12 sqrt(mu) + 50)``.
 
         References:
-            [REF-JOHNSON-KOTZ-BALAKRISHNAN-1995]. Checks [EQ-MVN-RICE-001].
+            [REF-JKB-1995]. Checks [EQ-MVN-RICE-001].
 
         """
         rows = (
@@ -176,7 +176,7 @@ class IsotropicClosedFormTests(unittest.TestCase):
         """With zero offset the probability is ``1 - exp(-R^2 / (2 s^2))``.
 
         References:
-            [REF-JOHNSON-KOTZ-BALAKRISHNAN-1995]. Checks [EQ-MVN-RICE-001].
+            [REF-JKB-1995]. Checks [EQ-MVN-RICE-001].
 
         """
         result = isotropic_gaussian_ball_probability(0.0, 1.5, 2.0)
@@ -188,7 +188,7 @@ class IsotropicClosedFormTests(unittest.TestCase):
         """Monotonicity in the radius and in the offset.
 
         References:
-            [REF-JOHNSON-KOTZ-BALAKRISHNAN-1995]. Checks [EQ-MVN-RICE-001].
+            [REF-JKB-1995]. Checks [EQ-MVN-RICE-001].
 
         """
         radii = [
@@ -231,7 +231,7 @@ class DiscQuadratureTests(unittest.TestCase):
     """The two-dimensional quadrature against independent forms.
 
     References:
-        [REF-FOSTER-ESTES-1992], [REF-JOHNSON-KOTZ-BALAKRISHNAN-1995]. Checks
+        [REF-FOSTER-ESTES-1992], [REF-JKB-1995]. Checks
     [EQ-MVN-DISC-001].
 
     """
@@ -240,7 +240,7 @@ class DiscQuadratureTests(unittest.TestCase):
         """Quadrature equals the Rice closed form over a grid of cases.
 
         References:
-            [REF-JOHNSON-KOTZ-BALAKRISHNAN-1995]. Checks [EQ-MVN-DISC-001],
+            [REF-JKB-1995]. Checks [EQ-MVN-DISC-001],
             [EQ-MVN-RICE-001].
 
         """
@@ -462,7 +462,7 @@ class RubenSeriesTests(unittest.TestCase):
         """Isotropic covariance recovers the pinned noncentral chi-square.
 
         References:
-            [REF-JOHNSON-KOTZ-BALAKRISHNAN-1995]. Checks [EQ-MVN-BALL-001],
+            [REF-JKB-1995]. Checks [EQ-MVN-BALL-001],
             [EQ-MVN-RICE-001].
 
         """

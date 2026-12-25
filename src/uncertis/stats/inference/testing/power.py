@@ -492,7 +492,7 @@ def z_test_power(
 @_equation("EQ-INF-POWER-002")
 @_source("REF-COHEN-1988", where="Chapter 2", relation="background")
 @_source(
-    "REF-JOHNSON-KOTZ-BALAKRISHNAN-1995",
+    "REF-JKB-1995",
     where="noncentral t chapter",
     relation="background",
 )
@@ -532,7 +532,7 @@ def t_test_power(
 
     References:
         [REF-COHEN-1988, Chapter 2],
-        [REF-JOHNSON-KOTZ-BALAKRISHNAN-1995, noncentral t chapter].
+        [REF-JKB-1995, noncentral t chapter].
 
     """
     d, n, level, side, kind = _check_power_inputs(

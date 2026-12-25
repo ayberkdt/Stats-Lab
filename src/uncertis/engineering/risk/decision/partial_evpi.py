@@ -26,7 +26,7 @@ against them.
 
 References:
     [REF-HOWARD-1966], [REF-ADES-LU-CLAXTON-2004],
-    [REF-STRONG-OAKLEY-BRENNAN-2014], [REF-RAINFORTH-2018],
+    [REF-STRONG-OAKLEY-BRENNAN-2014], [REF-RAINFORTH-ETAL-2018],
     [REF-JCGM-106-2012].
 
 """
@@ -428,7 +428,7 @@ class NestedEvsi:
         seed: Seed of the generator.
 
     References:
-        [EQ-MEAS-VOI-008], [REF-RAINFORTH-2018], [REF-ADES-LU-CLAXTON-2004].
+        [EQ-MEAS-VOI-008], [REF-RAINFORTH-ETAL-2018], [REF-ADES-LU-CLAXTON-2004].
 
     """
 
@@ -499,7 +499,7 @@ def _normal_setup(
 
 @_equation("EQ-MEAS-VOI-008")
 @_source("REF-ADES-LU-CLAXTON-2004", where=None, relation="background")
-@_source("REF-RAINFORTH-2018", where=None, relation="background")
+@_source("REF-RAINFORTH-ETAL-2018", where=None, relation="background")
 @_scientific_method(
     "uncertis.nested_monte_carlo_evsi", operation="engineering.risk.evsi_estimation"
 )
@@ -541,7 +541,7 @@ def nested_monte_carlo_evsi(
         ValueError: If a size or a variance is invalid.
 
     References:
-        [EQ-MEAS-VOI-008], [REF-RAINFORTH-2018], [REF-ADES-LU-CLAXTON-2004].
+        [EQ-MEAS-VOI-008], [REF-RAINFORTH-ETAL-2018], [REF-ADES-LU-CLAXTON-2004].
 
     """
     n = _check_size(outer, "outer")
@@ -695,7 +695,7 @@ class NestedEvsiBiasRow:
 
 
 @_equation("EQ-MEAS-VOI-008")
-@_source("REF-RAINFORTH-2018", where=None, relation="background")
+@_source("REF-RAINFORTH-ETAL-2018", where=None, relation="background")
 @_scientific_method(
     "uncertis.nested_evsi_bias_study",
     operation="engineering.decision.value_of_information",
@@ -737,7 +737,7 @@ def nested_evsi_bias_study(
         ValueError: If a size is invalid.
 
     References:
-        [EQ-MEAS-VOI-008], [REF-RAINFORTH-2018].
+        [EQ-MEAS-VOI-008], [REF-RAINFORTH-ETAL-2018].
 
     """
     reps = _check_size(replications, "replications")

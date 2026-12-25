@@ -318,7 +318,7 @@ one absorbing state `FAIL`, and `F(t) = Pr(X_t = FAIL)` with
   [REF-NORRIS-1997, Sections 2.1-2.8].
   - [REF-DUGAN-BAVUSO-BOYD-1992](../references.md#ref-dugan-bavuso-boyd-1992): Joanne Bechta Dugan, Salvatore J. Bavuso, and Mark A. Boyd. "Dynamic Fault-Tree Models for Fault-Tolerant Computer Systems." *IEEE Transactions on Reliability* 41(3), 363-377, 1992. doi:10.1109/24.159800.
   - [REF-NASA-FTH-2002](../references.md#ref-nasa-fth-2002): Michael Stamatelatos, William Vesely, Joanne Dugan, Joseph Fragola, Joseph Minarick III, and Jan Railsback. *Fault Tree Handbook with Aerospace Applications*, Version 1.1. NASA Office of Safety and Mission Assurance, Washington, DC, August 2002. Chapter 8, "Dynamic Fault Tree Analysis".
-  - [REF-NORRIS-1997](../references.md#ref-norris-1997): J. R. Norris. *Markov Chains*. Cambridge Series in Statistical and Probabilistic Mathematics. Cambridge University Press, 1997.
+  - [REF-NORRIS-1997](../references.md#ref-norris-1997): J. R. Norris. *Markov Chains*. Cambridge Series in Statistical and Probabilistic Mathematics. Cambridge University Press, 1997. DOI: [10.1017/CBO9780511810633](https://doi.org/10.1017/CBO9780511810633).
 - Used by:
   - [EQ-SYS-DFT-002](engineering.systems.md#eq-sys-dft-002--mean-time-to-the-top-event) Mean time to the top event (register Domain)
   - [EQ-SYS-DFT-003](engineering.systems.md#eq-sys-dft-003--event-time-simulation-of-the-gate-semantics) Event-time simulation of the gate semantics (register Domain)
@@ -336,7 +336,7 @@ event is then avoided forever with positive probability).
   subtraction-free elimination of EQ-PROC-CTMC-006.
 - Code: `engineering.systems.DynamicFaultTree.mttf`.
 - Source: [REF-NORRIS-1997, Section 3.3], [REF-DUGAN-BAVUSO-BOYD-1992].
-  - [REF-NORRIS-1997](../references.md#ref-norris-1997): J. R. Norris. *Markov Chains*. Cambridge Series in Statistical and Probabilistic Mathematics. Cambridge University Press, 1997.
+  - [REF-NORRIS-1997](../references.md#ref-norris-1997): J. R. Norris. *Markov Chains*. Cambridge Series in Statistical and Probabilistic Mathematics. Cambridge University Press, 1997. DOI: [10.1017/CBO9780511810633](https://doi.org/10.1017/CBO9780511810633).
   - [REF-DUGAN-BAVUSO-BOYD-1992](../references.md#ref-dugan-bavuso-boyd-1992): Joanne Bechta Dugan, Salvatore J. Bavuso, and Mark A. Boyd. "Dynamic Fault-Tree Models for Fault-Tolerant Computer Systems." *IEEE Transactions on Reliability* 41(3), 363-377, 1992. doi:10.1109/24.159800.
 - Builds on:
   - [EQ-SYS-DFT-001](engineering.systems.md#eq-sys-dft-001--dynamic-fault-tree-as-an-absorbing-markov-chain) Dynamic fault tree as an absorbing Markov chain (register Domain)
@@ -496,7 +496,7 @@ further parameters distributed, each corner gives an empirical CDF `F_c` of
   inside the intervals.
 - Code: `engineering.systems.ccf_interval_bounds`, `engineering.systems.CCFIntervalBounds`.
 - Source: [REF-FERSON-ET-AL-2003], [REF-MOSLEH-ETAL-1998].
-  - [REF-FERSON-ET-AL-2003](../references.md#ref-ferson-et-al-2003): Scott Ferson, Vladik Kreinovich, Lev Ginzburg, Davis S. Myers, and Kari Sentz. *Constructing Probability Boxes and Dempster-Shafer Structures*. Sandia National Laboratories Report SAND2002-4015, 2003.
+  - [REF-FERSON-ET-AL-2003](../references.md#ref-ferson-et-al-2003): Scott Ferson, Vladik Kreinovich, Lev Ginzburg, Davis S. Myers, and Kari Sentz. *Constructing Probability Boxes and Dempster-Shafer Structures*. Sandia National Laboratories Report SAND2002-4015, 2003. DOI: [10.2172/809606](https://doi.org/10.2172/809606).
   - [REF-MOSLEH-ETAL-1998](../references.md#ref-mosleh-etal-1998): A. Mosleh, D. M. Rasmuson, and F. M. Marshall. *Guidelines on Modeling Common-Cause Failures in Probabilistic Risk Assessment*. NUREG/CR-5485 (INEEL/EXT-97-01327), U.S. Nuclear Regulatory Commission, 1998.
 - Registry: [EQ-SYS-ECCF-004](../equation-registry.md#eq-sys-eccf-004--interval-ccf-parameters-monotone-bounds-and-probability-box)
 
@@ -534,7 +534,7 @@ i.e. the number of critical vectors for `i` over `2^(n-1)`.
   `i` is failed; risk decrease if `i` is perfect.
 - Code: `engineering.systems.importance_measures`, `engineering.systems.SystemModel.importance`.
 - Source: [REF-FUSSELL-1975], [REF-RAUSAND-HOYLAND-2004].
-  - [REF-FUSSELL-1975](../references.md#ref-fussell-1975): J. B. Fussell. "How to Hand-Calculate System Reliability and Safety Characteristics." *IEEE Transactions on Reliability* R-24(3), 169-174, 1975.
+  - [REF-FUSSELL-1975](../references.md#ref-fussell-1975): J. B. Fussell. "How to Hand-Calculate System Reliability and Safety Characteristics." *IEEE Transactions on Reliability* R-24(3), 169-174, 1975. DOI: [10.1109/TR.1975.5215142](https://doi.org/10.1109/TR.1975.5215142).
   - [REF-RAUSAND-HOYLAND-2004](../references.md#ref-rausand-hoyland-2004): Marvin Rausand and Arnljot Høyland. *System Reliability Theory: Models, Statistical Methods, and Applications*. 2nd edition. Wiley, 2004.
 - Builds on:
   - [EQ-SYS-IMP-001](engineering.systems.md#eq-sys-imp-001--birnbaum-criticality-and-structural-importance) Birnbaum, criticality, and structural importance (register Domain; code `engineering.systems.importance.importance_measures` via `engineering.systems.importance._ratio`)
@@ -586,7 +586,7 @@ zero (down states absorbing).
   `.steady_state_failure_frequency`, `.mean_up_time`, `.mean_down_time`,
   `.mean_time_between_failures`, `.mean_time_to_repair`.
 - Source: [REF-BILLINTON-ALLAN-1992] and [REF-RAUSAND-HOYLAND-2004].
-  - [REF-BILLINTON-ALLAN-1992](../references.md#ref-billinton-allan-1992): Roy Billinton and Ronald N. Allan. *Reliability Evaluation of Engineering Systems: Concepts and Techniques*. 2nd edition. Plenum Press, 1992.
+  - [REF-BILLINTON-ALLAN-1992](../references.md#ref-billinton-allan-1992): Roy Billinton and Ronald N. Allan. *Reliability Evaluation of Engineering Systems: Concepts and Techniques*. 2nd edition. Plenum Press, 1992. DOI: [10.1007/978-1-4899-0685-4](https://doi.org/10.1007/978-1-4899-0685-4).
   - [REF-RAUSAND-HOYLAND-2004](../references.md#ref-rausand-hoyland-2004): Marvin Rausand and Arnljot Høyland. *System Reliability Theory: Models, Statistical Methods, and Applications*. 2nd edition. Wiley, 2004.
 - Registry: [EQ-SYS-MKV-003](../equation-registry.md#eq-sys-mkv-003--failure-frequency-and-mean-updown-times)
 
@@ -602,7 +602,7 @@ zero (down states absorbing).
   `.expected_downtime`, `.expected_failures`.
 - Source: [REF-TRIVEDI-2002] and [REF-BILLINTON-ALLAN-1992].
   - [REF-TRIVEDI-2002](../references.md#ref-trivedi-2002): Kishor S. Trivedi. *Probability and Statistics with Reliability, Queuing, and Computer Science Applications*. 2nd edition. John Wiley & Sons, 2002.
-  - [REF-BILLINTON-ALLAN-1992](../references.md#ref-billinton-allan-1992): Roy Billinton and Ronald N. Allan. *Reliability Evaluation of Engineering Systems: Concepts and Techniques*. 2nd edition. Plenum Press, 1992.
+  - [REF-BILLINTON-ALLAN-1992](../references.md#ref-billinton-allan-1992): Roy Billinton and Ronald N. Allan. *Reliability Evaluation of Engineering Systems: Concepts and Techniques*. 2nd edition. Plenum Press, 1992. DOI: [10.1007/978-1-4899-0685-4](https://doi.org/10.1007/978-1-4899-0685-4).
 - Builds on:
   - [EQ-PROC-CTMC-004](stats.processes.md#eq-proc-ctmc-004--accumulated-reward-and-occupancy) Accumulated reward and occupancy (register formula)
 - Registry: [EQ-SYS-MKV-004](../equation-registry.md#eq-sys-mkv-004--interval-availability-downtime-and-expected-failures)
@@ -617,7 +617,7 @@ zero (down states absorbing).
 - Code: `engineering.systems.single_repairable_unit`.
 - Source: [REF-TRIVEDI-2002] and [REF-BILLINTON-ALLAN-1992].
   - [REF-TRIVEDI-2002](../references.md#ref-trivedi-2002): Kishor S. Trivedi. *Probability and Statistics with Reliability, Queuing, and Computer Science Applications*. 2nd edition. John Wiley & Sons, 2002.
-  - [REF-BILLINTON-ALLAN-1992](../references.md#ref-billinton-allan-1992): Roy Billinton and Ronald N. Allan. *Reliability Evaluation of Engineering Systems: Concepts and Techniques*. 2nd edition. Plenum Press, 1992.
+  - [REF-BILLINTON-ALLAN-1992](../references.md#ref-billinton-allan-1992): Roy Billinton and Ronald N. Allan. *Reliability Evaluation of Engineering Systems: Concepts and Techniques*. 2nd edition. Plenum Press, 1992. DOI: [10.1007/978-1-4899-0685-4](https://doi.org/10.1007/978-1-4899-0685-4).
 - Registry: [EQ-SYS-MKV-005](../equation-registry.md#eq-sys-mkv-005--single-repairable-unit)
 
 ### EQ-SYS-MKV-006 — Repairable k-out-of-n birth-death model
@@ -633,7 +633,7 @@ up iff `n - j >= k`. With `c >= n`, `pi_j = C(n, j) (1 - a)^j a^(n - j)`,
 - Code: `engineering.systems.repairable_k_out_of_n`.
 - Source: [REF-TRIVEDI-2002] and [REF-BILLINTON-ALLAN-1992].
   - [REF-TRIVEDI-2002](../references.md#ref-trivedi-2002): Kishor S. Trivedi. *Probability and Statistics with Reliability, Queuing, and Computer Science Applications*. 2nd edition. John Wiley & Sons, 2002.
-  - [REF-BILLINTON-ALLAN-1992](../references.md#ref-billinton-allan-1992): Roy Billinton and Ronald N. Allan. *Reliability Evaluation of Engineering Systems: Concepts and Techniques*. 2nd edition. Plenum Press, 1992.
+  - [REF-BILLINTON-ALLAN-1992](../references.md#ref-billinton-allan-1992): Roy Billinton and Ronald N. Allan. *Reliability Evaluation of Engineering Systems: Concepts and Techniques*. 2nd edition. Plenum Press, 1992. DOI: [10.1007/978-1-4899-0685-4](https://doi.org/10.1007/978-1-4899-0685-4).
 - Registry: [EQ-SYS-MKV-006](../equation-registry.md#eq-sys-mkv-006--repairable-k-out-of-n-birth-death-model)
 
 ### EQ-SYS-MKV-007 — Standby and load-sharing closed forms
@@ -671,7 +671,7 @@ One active unit, `s` spares, no repair, switch success `p`. Cold, `p = 1`:
 - Code: `engineering.systems.parallel_redundant_pair`, `engineering.systems.repairable_k_out_of_n`.
 - Source: [REF-TRIVEDI-2002] and [REF-BILLINTON-ALLAN-1992].
   - [REF-TRIVEDI-2002](../references.md#ref-trivedi-2002): Kishor S. Trivedi. *Probability and Statistics with Reliability, Queuing, and Computer Science Applications*. 2nd edition. John Wiley & Sons, 2002.
-  - [REF-BILLINTON-ALLAN-1992](../references.md#ref-billinton-allan-1992): Roy Billinton and Ronald N. Allan. *Reliability Evaluation of Engineering Systems: Concepts and Techniques*. 2nd edition. Plenum Press, 1992.
+  - [REF-BILLINTON-ALLAN-1992](../references.md#ref-billinton-allan-1992): Roy Billinton and Ronald N. Allan. *Reliability Evaluation of Engineering Systems: Concepts and Techniques*. 2nd edition. Plenum Press, 1992. DOI: [10.1007/978-1-4899-0685-4](https://doi.org/10.1007/978-1-4899-0685-4).
 - Registry: [EQ-SYS-MKV-008](../equation-registry.md#eq-sys-mkv-008--mttf-of-a-repairable-1-out-of-2-system)
 
 ## `uncertis.engineering.systems.phased`
@@ -829,7 +829,7 @@ over minimal cut sets `K_j` and minimal path sets `P_r`.
 - Code: `engineering.systems.SystemStructure.bounds`.
 - Source: [REF-ESARY-PROSCHAN-1963], [REF-BARLOW-PROSCHAN-1975],
   [REF-ESARY-PROSCHAN-WALKUP-1967].
-  - [REF-ESARY-PROSCHAN-1963](../references.md#ref-esary-proschan-1963): J. D. Esary and F. Proschan. "Coherent Structures of Non-Identical Components." *Technometrics* 5(2), 191-209, 1963.
+  - [REF-ESARY-PROSCHAN-1963](../references.md#ref-esary-proschan-1963): J. D. Esary and F. Proschan. "Coherent Structures of Non-Identical Components." *Technometrics* 5(2), 191-209, 1963. DOI: [10.1080/00401706.1963.10490075](https://doi.org/10.1080/00401706.1963.10490075).
   - [REF-BARLOW-PROSCHAN-1975](../references.md#ref-barlow-proschan-1975): Richard E. Barlow and Frank Proschan. *Statistical Theory of Reliability and Life Testing: Probability Models*. Holt, Rinehart and Winston, New York, 1975.
   - [REF-ESARY-PROSCHAN-WALKUP-1967](../references.md#ref-esary-proschan-walkup-1967): J. D. Esary, F. Proschan, and D. W. Walkup. "Association of Random Variables, with Applications." *The Annals of Mathematical Statistics* 38(5), 1466-1474, 1967. doi:10.1214/aoms/1177698701.
 - Used by:

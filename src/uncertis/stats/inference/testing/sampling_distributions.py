@@ -519,7 +519,7 @@ def f_sf(value: float, numerator_df: float, denominator_df: float) -> float:
 @_equation("EQ-INF-DIST-NCT-002")
 @_source("REF-DAVIS-RABINOWITZ-1984", where="Chapters 2 and 6", relation="background")
 @_source(
-    "REF-JOHNSON-KOTZ-BALAKRISHNAN-1995",
+    "REF-JKB-1995",
     where="noncentral t chapter",
     relation="background",
 )
@@ -560,7 +560,7 @@ def noncentral_t_cdf(
         [EQ-INF-DIST-NCT-001], [EQ-INF-DIST-NCT-002].
 
     References:
-        [REF-JOHNSON-KOTZ-BALAKRISHNAN-1995, noncentral t chapter],
+        [REF-JKB-1995, noncentral t chapter],
         [REF-DAVIS-RABINOWITZ-1984, Chapters 2 and 6].
 
     """

@@ -27,7 +27,7 @@ outside `[L, U]`, else not refuted.
   `methodlab.MethodCard.verdict`, `methodlab.check_coverage`.
 - Source: [REF-SCHUIRMANN-1987]; [REF-LEHMANN-ROMANO-2005].
   - [REF-SCHUIRMANN-1987](../references.md#ref-schuirmann-1987): Donald J. Schuirmann. "A Comparison of the Two One-Sided Tests Procedure and the Power Approach for Assessing the Equivalence of Average Bioavailability." *Journal of Pharmacokinetics and Biopharmaceutics* 15(6), 657-680, 1987. DOI: [10.1007/bf01068419](https://doi.org/10.1007/bf01068419).
-  - [REF-LEHMANN-ROMANO-2005](../references.md#ref-lehmann-romano-2005): E. L. Lehmann and Joseph P. Romano. *Testing Statistical Hypotheses*. 3rd edition. Springer, 2005.
+  - [REF-LEHMANN-ROMANO-2005](../references.md#ref-lehmann-romano-2005): E. L. Lehmann and Joseph P. Romano. *Testing Statistical Hypotheses*. 3rd edition. Springer, 2005. DOI: [10.1007/0-387-27605-X](https://doi.org/10.1007/0-387-27605-X).
 - Used by:
   - [EQ-MLAB-MCSE-001](methodlab.md#eq-mlab-mcse-001--monte-carlo-standard-error-of-a-replicate-mean) Monte Carlo standard error of a replicate mean (code `methodlab.certify._wald` via `methodlab.certify.interval_verdict`)
   - [EQ-MLAB-MCSE-002](methodlab.md#eq-mlab-mcse-002--standard-error-of-a-sample-variance-without-normality) Standard error of a sample variance without normality (code `methodlab.certify.check_variance` via `methodlab.certify._wald`)
@@ -57,7 +57,7 @@ outside `[L, U]`, else not refuted.
 - Code: `methodlab.check_convergence_rate`.
 - Source: [REF-OBERKAMPF-ROY-2010] (observed order of accuracy);
   [REF-MORRIS-WHITE-CROWTHER-2019, Table 6].
-  - [REF-OBERKAMPF-ROY-2010](../references.md#ref-oberkampf-roy-2010): William L. Oberkampf and Christopher J. Roy. *Verification and Validation in Scientific Computing*. Cambridge University Press, 2010.
+  - [REF-OBERKAMPF-ROY-2010](../references.md#ref-oberkampf-roy-2010): William L. Oberkampf and Christopher J. Roy. *Verification and Validation in Scientific Computing*. Cambridge University Press, 2010. DOI: [10.1017/CBO9780511760396](https://doi.org/10.1017/CBO9780511760396).
   - [REF-MORRIS-WHITE-CROWTHER-2019](../references.md#ref-morris-white-crowther-2019): Tim P. Morris, Ian R. White, and Michael J. Crowther. "Using Simulation Studies to Evaluate Statistical Methods." *Statistics in Medicine* 38(11), 2074-2102, 2019. DOI: [10.1002/sim.8086](https://doi.org/10.1002/sim.8086). The ADEMP structure; Table 6 lists the performance measures and their Monte Carlo standard errors.
 - Builds on:
   - [EQ-MLAB-MCSE-001](methodlab.md#eq-mlab-mcse-001--monte-carlo-standard-error-of-a-replicate-mean) Monte Carlo standard error of a replicate mean (code `methodlab.certify.check_convergence_rate` via `methodlab.certify._wald`)
@@ -179,7 +179,7 @@ at `p_n` proportional to `sqrt(m_n / c_n)`, where `m_n = E[Delta_n^2]`.
   removes the share `R^2` of the variance.
 - Code: `methodlab.control_variate_estimator`.
 - Source: [REF-GLASSERMAN-2003, Section 4.1].
-  - [REF-GLASSERMAN-2003](../references.md#ref-glasserman-2003): Paul Glasserman. *Monte Carlo Methods in Financial Engineering*. Applications of Mathematics 53. Springer, 2003.
+  - [REF-GLASSERMAN-2003](../references.md#ref-glasserman-2003): Paul Glasserman. *Monte Carlo Methods in Financial Engineering*. Applications of Mathematics 53. Springer, 2003. DOI: [10.1007/978-0-387-21617-1](https://doi.org/10.1007/978-0-387-21617-1).
 - Registry: [EQ-MLAB-CV-001](../equation-registry.md#eq-mlab-cv-001--control-variate-with-frozen-coefficients)
 
 ### EQ-MLAB-ANTI-001 — Antithetic pair on the unit cube
@@ -192,7 +192,7 @@ at `p_n` proportional to `sqrt(m_n / c_n)`, where `m_n = E[Delta_n^2]`.
   draws exactly when `rho < 0`.
 - Code: `methodlab.antithetic_estimator`.
 - Source: [REF-GLASSERMAN-2003, Section 4.2].
-  - [REF-GLASSERMAN-2003](../references.md#ref-glasserman-2003): Paul Glasserman. *Monte Carlo Methods in Financial Engineering*. Applications of Mathematics 53. Springer, 2003.
+  - [REF-GLASSERMAN-2003](../references.md#ref-glasserman-2003): Paul Glasserman. *Monte Carlo Methods in Financial Engineering*. Applications of Mathematics 53. Springer, 2003. DOI: [10.1007/978-0-387-21617-1](https://doi.org/10.1007/978-0-387-21617-1).
 - Registry: [EQ-MLAB-ANTI-001](../equation-registry.md#eq-mlab-anti-001--antithetic-pair-on-the-unit-cube)
 
 ### EQ-MLAB-JACK-001 — Jackknife bias correction
@@ -218,7 +218,7 @@ at `p_n` proportional to `sqrt(m_n / c_n)`, where `m_n = E[Delta_n^2]`.
   `mean_b theta*_b - theta_hat`.
 - Code: `methodlab.bootstrap_bias_corrected`.
 - Source: [REF-EFRON-TIBSHIRANI-1993, Chapter 10].
-  - [REF-EFRON-TIBSHIRANI-1993](../references.md#ref-efron-tibshirani-1993): Bradley Efron and Robert J. Tibshirani. *An Introduction to the Bootstrap*. Chapman & Hall, 1993.
+  - [REF-EFRON-TIBSHIRANI-1993](../references.md#ref-efron-tibshirani-1993): Bradley Efron and Robert J. Tibshirani. *An Introduction to the Bootstrap*. Chapman & Hall, 1993. DOI: [10.1201/9780429246593](https://doi.org/10.1201/9780429246593).
 - Registry: [EQ-MLAB-BOOT-001](../equation-registry.md#eq-mlab-boot-001--bootstrap-bias-correction)
 
 ### EQ-MLAB-IF-001 — Empirical influence value
@@ -248,7 +248,7 @@ at `p_n` proportional to `sqrt(m_n / c_n)`, where `m_n = E[Delta_n^2]`.
   statistic.
 - Code: `methodlab.empirical_influence`.
 - Source: [REF-EFRON-TIBSHIRANI-1993]; [REF-HAMPEL-1974].
-  - [REF-EFRON-TIBSHIRANI-1993](../references.md#ref-efron-tibshirani-1993): Bradley Efron and Robert J. Tibshirani. *An Introduction to the Bootstrap*. Chapman & Hall, 1993.
+  - [REF-EFRON-TIBSHIRANI-1993](../references.md#ref-efron-tibshirani-1993): Bradley Efron and Robert J. Tibshirani. *An Introduction to the Bootstrap*. Chapman & Hall, 1993. DOI: [10.1201/9780429246593](https://doi.org/10.1201/9780429246593).
   - [REF-HAMPEL-1974](../references.md#ref-hampel-1974): Frank R. Hampel. "The Influence Curve and Its Role in Robust Estimation." *Journal of the American Statistical Association* 69(346), 383-393, 1974. DOI: [10.1080/01621459.1974.10482962](https://doi.org/10.1080/01621459.1974.10482962).
 - Builds on:
   - [EQ-MLAB-IF-001](methodlab.md#eq-mlab-if-001--empirical-influence-value) Empirical influence value (register Domain)
@@ -352,7 +352,7 @@ estimate `s^2 c_bar` from `R` replicates:
 - Code: `methodlab.ReplicateSummary.work_normalized_variance`,
   `methodlab.check_efficiency_gain`, `methodlab.rank_by_efficiency`.
 - Source: [REF-GLASSERMAN-2003, Section 1.1.3].
-  - [REF-GLASSERMAN-2003](../references.md#ref-glasserman-2003): Paul Glasserman. *Monte Carlo Methods in Financial Engineering*. Applications of Mathematics 53. Springer, 2003.
+  - [REF-GLASSERMAN-2003](../references.md#ref-glasserman-2003): Paul Glasserman. *Monte Carlo Methods in Financial Engineering*. Applications of Mathematics 53. Springer, 2003. DOI: [10.1007/978-0-387-21617-1](https://doi.org/10.1007/978-0-387-21617-1).
 - Registry: [EQ-MLAB-WNV-001](../equation-registry.md#eq-mlab-wnv-001--work-normalized-variance)
 
 ## `uncertis.methodlab.racing`

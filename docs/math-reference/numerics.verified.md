@@ -190,7 +190,7 @@ If the Cholesky factorization of `A - s I` in floating point runs to the end, th
 - Meaning: positive definiteness is proved by one floating-point factorization, without interval operations. This turns an approximate solution of a semidefinite program into a proof ([EQ-VER-LIN-001] is not needed).
 - Code: `numerics.verified.smallest_eigenvalue_bound`.
 - Source: the backward error of the factorization is in [REF-HIGHAM-2002] (Theorem 10.3), its use as a proof in [REF-RUMP-2010] (not consulted for this record). Checked against eigenvalues with 40 digits.
-  - [REF-HIGHAM-2002](../references.md#ref-higham-2002): Nicholas J. Higham. *Accuracy and Stability of Numerical Algorithms*. 2nd edition. Society for Industrial and Applied Mathematics (SIAM), 2002.
+  - [REF-HIGHAM-2002](../references.md#ref-higham-2002): Nicholas J. Higham. *Accuracy and Stability of Numerical Algorithms*. 2nd edition. Society for Industrial and Applied Mathematics (SIAM), 2002. DOI: [10.1137/1.9780898718027](https://doi.org/10.1137/1.9780898718027).
   - [REF-RUMP-2010](../references.md#ref-rump-2010): Siegfried M. Rump. "Verification methods: Rigorous results using floating-point arithmetic." *Acta Numerica* 19, 287-449, 2010. DOI: [10.1017/S096249291000005X](https://doi.org/10.1017/S096249291000005X).
 - Used by:
   - [EQ-POSE-SYNC-002](inverse.md#eq-pose-sync-002--proved-lower-bound-of-the-cost-of-all-poses) Proved lower bound of the cost of all poses (register Source)
