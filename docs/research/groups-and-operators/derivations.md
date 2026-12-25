@@ -978,6 +978,58 @@ model without products puts all but its mean value into the residual. This part 
 become small with more functions. With products it is a combination of the functions as long as its degree is below that
 of the dictionary, and only the functions of the highest degree keep a residual.
 
+## 36. Shape of sets and modes of a sample (EQ-TOP-CELL-001 to EQ-STAT-MODES-002)
+
+**One piece per cell.** Let `S = {f <= 0}` and `df/dx_j >= 0` on a box `B`. For `x` in `S` and `B` and `0 <= s <= 1` the point with
+`x_j` replaced by `x_j - s (x_j - a_j)` lies in `B`, and `f` is not larger there. So `(x, s)` runs through `S` in `B`: this is a deformation
+of `S` in `B` onto `S` in the side `x_j = a_j`, and it leaves the side fixed. The side is a box with one dimension less, and the
+argument is repeated. It ends in a box `B*` on which the sign of `f` is known. If `f <= 0`, the set in `B*` is all of `B*`, which
+can be shrunk to a point; if `f > 0`, it is empty, and then so was `S` in `B`. A single step may use any direction whose slope
+keeps its sign on the current side, also one whose slope changes sign on the whole cell. For `{f < 0}` the same steps apply,
+because they do not raise `f`.
+
+**Parts.** The sets `S_i = S in B_i` are closed, finitely many, connected or empty, and cover `S`. If `S_i` and `S_k` have a common point,
+their union is connected. Conversely the unions over the groups of touching cells are closed and disjoint, so no two groups
+belong to the same part. Cells that share only an edge or a corner need no test: around a point that belongs to both,
+the cells that contain it are connected by sides, and each of these sides contains the point. For a cell that lies
+inside of `S` the whole side belongs to `S`. If some contacts are not decided, joining all of them gives groups that are certainly separate, and
+every group with a proved point contains at least one part: a lower bound.
+
+**Counting.** For closed sets `X`, `Y` the Mayer-Vietoris sequence gives `chi(X or Y) = chi(X) + chi(Y) - chi(X and Y)`. With `X`, `Y` the
+set in the two halves of a box, `X and Y` is the set in their common side, a box again, so `chi` follows by recursion down to
+the pieces above. The numbers are those of Cech cohomology, which needs no assumption on the border of `S`; for a set with a
+regular border they are the usual ones. By Alexander duality the highest number `b_(d-1)` of a compact set in `R^d` is the
+number of bounded parts of its complement. A part of the box without `S` belongs to the unbounded one exactly when it meets
+the border of the box. In space this leaves one unknown number, `b_1 = b_0 + b_2 - chi`. In the plane nothing is left, and
+`b_0 - b_1 = chi` compares three calculations on different divisions.
+
+**What is proved.** Values and slopes are enclosed with outward rounding, comparisons of coordinates are exact because
+neighbouring cells share the same numbers, and all other steps are counting. If `f` has a zero with a zero slope inside of the
+box, no cell around it is ever decided; the search then stops at the limit of cells or of their size and says so.
+
+**Levels.** Let `K_t` be the union of the closed cells whose corners have values `<= t`, and let `f` change by at most `e` on every cell.
+A point `x` in `K_t` lies in a cell with a corner `c`, `f(c) <= t`, so `f(x) <= t + e`. A point with `f(x) <= t` lies in a cell all of whose
+corners have values `<= t + e`. The two families contain each other after a shift by `e`, and the stability theorem bounds the
+distance of the diagrams by `e`. A pair that is matched with nothing has a length of at most `2 e`. Replacing `f` by `min(f, c)` does
+not increase differences, so the change matters only where values below the last level of interest occur.
+
+**Pairs on a grid.** Parts are joined along edges by rising level, and the younger one ends. In the highest dimension the same is
+done with the rest for falling levels, with one additional cell for the outside. In space the loops remain: columns of
+squares that close no cavity are eliminated modulo two. For points the columns are treated from the last to the first, so
+that a set of points that already ends a feature is never reduced; and at the distance `min_i max_k d(i, k)` one point is joined with all
+others, the whole is a cone, and nothing is left to compute.
+
+**Modes.** Inside of the band of radius `r` around `F_n` lies `F` with probability at least `1 - a`, for every law and every `n`. On this event the
+number of modes of `F` is at least the smallest number of any distribution function in the band. A continuous `G` lies in
+the band exactly when `i/n - r <= G(x_i) <= (i - 1)/n + r` for all `i`. Among all lines through these gates the shortest one has the
+smallest number of changes between convex and concave. The two points far outside with the values 0 and 1 add the slope
+zero of the tails. `D_k` is the radius at which the number falls to `k`; it was compared with the solution of linear programs over all
+positions of the changes.
+
+The number of values that show a second mode follows: if the distance of `F` to the laws with one mode is `D`, a radius below `D/2` is
+sufficient, `n >= 2 log(2/a)/D^2`. The test of [EQ-STAT-MODES-002] needs about an eighth of that, because it uses that the distance
+of a sample with one mode is much smaller than the radius of the band.
+
 ## 38. Enclosures as straight code (EQ-VER-COMP-001)
 
 Nothing new is proved here; the point is that nothing changes. The recorded program is a list of operations in an order in which every

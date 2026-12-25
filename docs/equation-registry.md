@@ -47682,6 +47682,91 @@ With `M_k = A + sum_j u_(k,j) N_j` and steps `h`: `z_(k+1) = exp(h M_k) z_k`, `z
 - Code: `dynamics.operators.LiftedController`.
 - Source: [REF-MAYNE-SERON-RAKOVIC-2005] for limits that are moved inwards; section 35 of `docs/research/groups-and-operators/derivations.md`.
 
+## Shape of sets and samples
+
+Numbers of parts, holes and cavities of sets of parameters with a proof, features of all level sets, separate regions of an event, and modes of a sample, in `numerics.topology`, `uq.propagation` and `stats.descriptive`.
+
+### EQ-TOP-CELL-001 — A set in a cell is empty or in one piece
+
+`S = {f <= 0}`, `B` a box. If `df/dx_j >= 0` on `B`, then `S` in `B` shrinks to `S` in the side `x_j = min` of `B` along the direction `j`; for `df/dx_j <= 0` to the opposite side. If `f <= 0` on the last box, `S` in `B` can be shrunk to a point; if `f > 0` there, it is empty.
+
+- Domain: `f` with continuous first derivatives that are enclosed by interval arithmetic; the value also by the mean value form.
+- Meaning: moving a point against a slope that keeps its sign does not raise `f`, so the point stays in `S`. One dimension is removed at a time, down to a box or a corner on which the sign of `f` is known. For `{f < 0}` the same holds with strict signs.
+- Code: `numerics.topology.set_parts`.
+- Source: [REF-MOORE-KEARFOTT-CLOUD-2009] for the enclosures; section 36 of `docs/research/groups-and-operators/derivations.md`.
+
+### EQ-TOP-CELL-002 — Parts of a set from cells that touch
+
+For cells `B_1, ..., B_n` that cover the box, each with `S` in one piece or empty: `S` in `B_i` and `S` in `B_k` belong to the same part if `S` meets the common side of `B_i` and `B_k`. The parts of `S` are the connected groups of cells. `sum |B_i|, B_i in S <= |part| <= sum |B_i|` over the cells of a part.
+
+- Domain: closed cells; all contacts decided. With undecided contacts the groups that are joined by all of them give a proved lower bound of the number.
+- Meaning: the pieces are closed and finitely many, so they are connected exactly when a chain of common points connects them.
+- Code: `numerics.topology.set_parts`.
+- Source: section 36 of `docs/research/groups-and-operators/derivations.md`.
+
+### EQ-TOP-CELL-003 — Tunnels and cavities by counting
+
+`chi(S in B) = chi(S in B') + chi(S in B'') - chi(S in B' and B'')` for a box divided into `B'` and `B''`, with `chi = 1` for a piece of [EQ-TOP-CELL-001] and `0` for the empty set. `b_0` is the number of parts, `b_(d-1)` the number of parts of the rest that do not reach the border, and `chi = b_0 - b_1` in the plane, `chi = b_0 - b_1 + b_2` in space.
+
+- Domain: one to three variables for all numbers; `b_0`, `b_(d-1)` and `chi` for more.
+- Meaning: `chi` is additive for closed sets, and what a compact set encloses is a bounded part of the rest. In the plane the three counts are not independent, and their agreement is checked.
+- Code: `numerics.topology.set_shape`.
+- Source: Mayer-Vietoris sequence and Alexander duality, stated in section 36 of `docs/research/groups-and-operators/derivations.md`; [REF-DELANOUE-JAULIN-COTTENCEAU-2006] for the nearest known method.
+
+### EQ-TOP-PERS-001 — Features of the level sets of a function
+
+`K_t` = all cells of a grid whose corners have values `<= t`. Pairs `(birth, death)` of parts, loops and cavities of `K_t` for rising `t`. If `f` changes by at most `e` on every cell, then `{f <= t} in K_(t+e)` and `K_t in {f <= t+e}`, and the pairs of `f` differ from those of the grid by at most `e`.
+
+- Domain: one to three axes; coefficients modulo two.
+- Meaning: every pair with `death - birth > 2 e` belongs to a feature of `f` itself. With a confidence band instead of a proved change the statement is statistical.
+- Code: `numerics.topology.grid_persistence`, `numerics.topology.function_persistence`.
+- Source: [REF-EDELSBRUNNER-LETSCHER-ZOMORODIAN-2002] and [REF-ZOMORODIAN-CARLSSON-2005] for the pairs, [REF-COHEN-STEINER-ETAL-2007] for the stability, [REF-FASY-ETAL-2014] for confidence bands.
+
+### EQ-TOP-PERS-002 — Features of a set of points
+
+A group of points is joined at the largest distance of two of its members. Pairs `(birth, death)` of parts, loops and cavities for a rising distance, up to the distance at which one point is joined with all others.
+
+- Domain: points with a distance; coefficients modulo two.
+- Meaning: beyond the last distance the whole is a cone and has no features. The columns are reduced from the last to the first, which leaves out most of the work.
+- Code: `numerics.topology.point_persistence`.
+- Source: [REF-ZOMORODIAN-CARLSSON-2005]; section 36 of `docs/research/groups-and-operators/derivations.md`.
+
+### EQ-TOP-PERS-003 — Distance of two diagrams
+
+`d(D, D') = min over matchings of max over pairs |p - p'|_inf`, where a feature may also be matched with its shortest change to length zero, `(death - birth) / 2`.
+
+- Domain: diagrams with finitely many pairs. Different numbers of endless features give an infinite distance.
+- Meaning: `d <= max |f - f'|` for the diagrams of two functions.
+- Code: `numerics.topology.bottleneck_distance`.
+- Source: [REF-COHEN-STEINER-ETAL-2007].
+
+### EQ-CERT-REGION-001 — Separate regions of an event with their probabilities
+
+`{z : g(x(z)) <= t}` in a box `Q` of standard variables with `P(Z not in Q) <= q`. For each part: `sum P(B_i), B_i inside <= P(part) <= sum P(B_i)` over all of its cells; `P(event)` lies between the sum of the lower bounds and the sum of the upper bounds plus `q`.
+
+- Domain: independent normal, lognormal, uniform and exponential inputs; `x(z)` increases in every variable, so the parts are the same in both spaces.
+- Meaning: the number of regions is proved for the box. Regions that are separate there may meet outside, where the probability is at most `q`.
+- Code: `uq.propagation.certify_regions`.
+- Source: [EQ-TOP-CELL-002] with masses that are enclosed as in [EQ-CERT-PROB-001].
+
+### EQ-STAT-MODES-001 — Lower bound of the number of modes
+
+`P(sup |F_n - F| <= r) >= 1 - a` for `r = sqrt(log(2/a) / (2 n))` and every law `F`. The number of modes of `F` is then at least the smallest number of modes of all distribution functions `G` with `sup |F_n - G| <= r`, which the string between the walls of the band attains.
+
+- Domain: independent values of a continuous law; every `n`.
+- Meaning: a statement with a confidence and without a limit of large samples. Only a lower bound is possible, because every law is near to one with more modes.
+- Code: `stats.descriptive.count_modes`.
+- Source: [REF-MASSART-1990] for the band, [REF-DONOHO-1988] for one-sided statements, [REF-DAVIES-KOVAC-2004] for the string.
+
+### EQ-STAT-MODES-002 — Distance to the laws with one mode
+
+`D_k = min { sup |F_n - G| : G has at most k modes }`. The share of uniform samples of the same size with `D_1` at least as large is the p-value of one mode, `(r + 1) / (R + 1)` for `r` of `R` samples.
+
+- Domain: as in [EQ-STAT-MODES-001]. More than 1000 values are compared with uniform samples of 1000 values and the distance times `sqrt(n / 1000)`.
+- Meaning: the uniform law is the hardest law with one mode; for others the test rejects less often than its level. That it is the hardest is proved for large samples only.
+- Code: `stats.descriptive.count_modes`.
+- Source: [REF-HARTIGAN-HARTIGAN-1985].
+
 ## Enclosures as straight code
 
 Interval arithmetic for formulas that are evaluated on many boxes, in `numerics.verified`.

@@ -5584,6 +5584,19 @@
    "truncation_derivative": {"kind": "function", "signature": "(table, direction, rank, *, smallest_gap=1e-08)", "stability": "experimental"},
    "tucker_decomposition": {"kind": "function", "signature": "(array, *, tolerance=1e-10, max_ranks=None, sweeps=0)", "stability": "experimental"}
   },
+  "uncertis.numerics.topology": {
+   "PersistenceDiagram": {"kind": "class", "signature": "(features, error=0.0, descending=False)", "stability": "experimental"},
+   "SetPart": {"kind": "class", "signature": "(point, hull, least, most, at_border, cells)", "stability": "experimental"},
+   "SetParts": {"kind": "class", "signature": "(parts, complete, undecided, unassigned, evaluated)", "stability": "experimental"},
+   "SetShape": {"kind": "class", "signature": "(parts, holes, euler, numbers, evaluated)", "stability": "experimental"},
+   "TopologicalFeature": {"kind": "class", "signature": "(dimension, birth, death, place)", "stability": "experimental"},
+   "bottleneck_distance": {"kind": "function", "signature": "(first, second, dimension)", "stability": "experimental"},
+   "function_persistence": {"kind": "function", "signature": "(function, box, cells, *, descending=False, last=None)", "stability": "experimental"},
+   "grid_persistence": {"kind": "function", "signature": "(values, *, descending=False, error=0.0)", "stability": "experimental"},
+   "point_persistence": {"kind": "function", "signature": "(points, *, distances=False, dimension=1, largest=inf)", "stability": "experimental"},
+   "set_parts": {"kind": "function", "signature": "(function, box, *, strict=False, weights=None, gap=0.05, max_cells=20000)", "stability": "experimental"},
+   "set_shape": {"kind": "function", "signature": "(function, box, *, max_cells=40000)", "stability": "experimental"}
+  },
   "uncertis.numerics.transforms": {
    "ACCURACIES": {"kind": "constant", "stability": "experimental", "type": "tuple"},
    "BACKENDS": {"kind": "constant", "stability": "experimental", "type": "tuple"},
@@ -5780,6 +5793,7 @@
    "LedoitWolfResult": {"kind": "class", "signature": "(covariance, shrinkage, target_scale, dispersion, sample_error, raw_sample_error, sample_covariance, location, observations, dimension)", "stability": "stable"},
    "LogWeightAccumulator": {"kind": "class", "signature": "(log_weights=(), *, nonfinite='raise')", "stability": "experimental"},
    "MedianOfMeansResult": {"kind": "class", "signature": "(estimate, block_means, block_sizes, blocks, observations, assignment, failure_probability_bound)", "stability": "stable"},
+   "ModeCount": {"kind": "class", "signature": "(at_least, confidence, modes, distances, p_value, size)", "stability": "stable"},
    "ModelCallCounter": {"kind": "class", "signature": "(failure_classes=())", "stability": "experimental"},
    "MultivariateKernelDensity": {"kind": "class", "signature": "(points, factor, covariance, selection, _lower, _whitened, _log_det, _shifts=())", "stability": "stable"},
    "NEWCOMB_PASSAGE_TIMES": {"kind": "constant", "stability": "stable", "type": "DataSet"},
@@ -5796,6 +5810,7 @@
    "catoni_mean": {"kind": "function", "signature": "(values, *, scale=None, variance_bound=None, delta=0.05, tolerance=None, max_iterations=200)", "stability": "stable"},
    "catoni_scale": {"kind": "function", "signature": "(observations, variance_bound, delta)", "stability": "stable"},
    "chatterjee_correlation": {"kind": "function", "signature": "(x, y, *, seed=None)", "stability": "stable"},
+   "count_modes": {"kind": "function", "signature": "(sample, confidence=0.95, *, distances=3, replicates=999, seed=None)", "stability": "stable"},
    "covariance": {"kind": "function", "signature": "(x_values, y_values, *, ddof=0)", "stability": "stable"},
    "dataset_by_key": {"kind": "function", "signature": "(key)", "stability": "stable"},
    "distance_correlation": {"kind": "function", "signature": "(x, y, *, permutations=0, seed=None)", "stability": "stable"},
@@ -7220,6 +7235,8 @@
    "EpistemicStatistic": {"kind": "class", "signature": "(name, values, lower, upper, argmin, argmax)", "stability": "provisional"},
    "ErrorBudget": {"kind": "class", "signature": "(parts)", "stability": "provisional"},
    "ErrorPart": {"kind": "class", "signature": "(name, size, kind='proved')", "stability": "provisional"},
+   "EventRegion": {"kind": "class", "signature": "(point, box, lower, upper, at_border, cells)", "stability": "provisional"},
+   "EventRegions": {"kind": "class", "signature": "(regions, complete, outside, undecided, cells)", "stability": "provisional"},
    "MarginAssessment": {"kind": "class", "signature": "(requirement, estimate, sides, probability, confidence, method, size)", "stability": "provisional"},
    "MarginSide": {"kind": "class", "signature": "(side, limit, margin, bound, uncertainty, confidence_ratio, aleatory_uncertainty=None, epistemic_uncertainty=None)", "stability": "provisional"},
    "Milestone": {"kind": "class", "signature": "(label, estimate, standard_uncertainty=None, samples=None, planned_value=None, planned_margin=None)", "stability": "provisional"},
@@ -7246,6 +7263,7 @@
    "certify_mean": {"kind": "function", "signature": "(model, inputs, *, tolerance=1e-06, limits=None, outside=1e-12, order=5, max_models=5000)", "stability": "provisional"},
    "certify_probability": {"kind": "function", "signature": "(model, inputs, threshold=0.0, *, tolerance=0.001, order=5, max_boxes=50000, max_models=5000)", "stability": "provisional"},
    "certify_quantile": {"kind": "function", "signature": "(model, inputs, probability, *, tolerance=0.001, order=5, max_boxes=50000, max_models=5000)", "stability": "provisional"},
+   "certify_regions": {"kind": "function", "signature": "(model, inputs, threshold=0.0, *, outside=1e-09, gap=0.1, max_cells=20000)", "stability": "provisional"},
    "certify_response": {"kind": "function", "signature": "(model, inputs, *, tolerance=1e-06, outside=1e-09, known_errors=(), max_rank=None, max_degree=60)", "stability": "provisional"},
    "compare_designs": {"kind": "function", "signature": "(model, quantity, size, *, designs=('mc', 'lhs', 'halton', 'sobol'), replicates=10, seed=None)", "stability": "provisional"},
    "compliance_probability": {"kind": "function", "signature": "(values, limit, *, sense='upper', confidence=0.95)", "stability": "provisional"},
@@ -7812,6 +7830,6 @@
    "source_inverse_problem": {"kind": "function", "signature": "(likelihood, graph, data, *, prior_mean, prior_sd, mean_model_id=None, data_transformation_id=None)", "stability": "provisional"}
   }
  },
- "public_names": 7687,
+ "public_names": 7703,
  "schema": 1
 }

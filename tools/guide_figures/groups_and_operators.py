@@ -21,6 +21,8 @@
   energy.
 - ``safe-sets``: a docking in the plane of range and speed, with the line that no
   solution crosses.
+- ``shape-of-sets``: the three regions of speed ratio and damping in which a machine
+  with an absorber moves too much, as cells that prove them.
 
 References:
     [REF-UNCERTIS-REPORTING], [REF-MATPLOTLIB].
@@ -67,7 +69,9 @@ from uncertis.numerics.linalg import (
 )
 from uncertis.numerics.spectral import transient_growth
 from uncertis.stats.directional import GroupNormal
+from uncertis.stats.distributions import LogNormal, Normal
 from uncertis.stats.processes import BrownianMotion, first_passage
+from uncertis.uq.propagation import certify_regions
 from uncertis.visualization import theme
 
 from . import GuideFigure
@@ -1136,6 +1140,82 @@ def _turned_orbit() -> tuple[Any, dict[str, str]]:
     return axes.figure, facts
 
 
+def _three_regions() -> tuple[Any, dict[str, str]]:
+    """Draw the cells of three separate regions of an event.
+
+    References:
+        [EQ-CERT-REGION-001], [REF-UNCERTIS-REPORTING].
+
+    """
+    tuned = 1.0 / 1.05
+
+    def margin(x: Sequence[Any]) -> Any:
+        """Return the margin of the machine with an absorber."""
+        speed, damping = x
+        s, c = speed**2, (2.0 * damping * speed) ** 2
+        above = c + (s - tuned**2) ** 2
+        below = c * (s * 1.05 - 1.0) ** 2
+        below = below + (0.05 * tuned**2 * s - (s - 1.0) * (s - tuned**2)) ** 2
+        return 81.0 * below - above
+
+    laws = [Normal(1.0, 0.05), LogNormal(math.log(0.1), 0.4)]
+    found = certify_regions(margin, laws, outside=1e-6, gap=0.05)
+    axes = theme.new_axes(figsize=SIZE)
+    colours = [theme.role_colour(r) for r in ("model", "observed", "reference")]
+    for region, colour in zip(found.regions, colours, strict=True):
+        for (sides, tops), inside in region.cells:
+            low, high = max(tops[0], 0.02), min(tops[1], 0.6)
+            if high <= low:
+                continue
+            axes.fill(
+                [sides[0], sides[1], sides[1], sides[0]],
+                [low, low, high, high],
+                color=colour,
+                alpha=0.75 if inside else 0.25,
+                linewidth=0.0,
+            )
+    rng = random.Random(2)
+    count = 300
+    axes.plot(
+        [rng.gauss(1.0, 0.05) for _ in range(count)],
+        [0.1 * math.exp(rng.gauss(0.0, 0.4)) for _ in range(count)],
+        linestyle="none",
+        marker=".",
+        markersize=3.0,
+        color=theme.role_colour("context"),
+        alpha=0.7,
+    )
+    axes.set_yscale("log")
+    axes.set_xlim(0.8, 1.2)
+    axes.set_ylim(0.02, 0.6)
+    axes.set_yticks([0.02, 0.05, 0.1, 0.2, 0.5])
+    axes.yaxis.set_major_formatter(ticker.FuncFormatter(lambda v, _: f"{v:g}"))
+    axes.yaxis.set_minor_formatter(ticker.NullFormatter())
+    texts = [f"{100.0 * r.lower:.1f} %" for r in found.regions]
+    theme.direct_labels(
+        axes,
+        [
+            (1.035, 0.36, f"locked absorber, {texts[0]}", colours[0]),
+            (1.1, 0.064, f"upper resonance, {texts[1]}", colours[1]),
+            (0.803, 0.064, "lower resonance, 0.04 %", colours[2]),
+        ],
+    )
+    theme.axis_labels(axes, "Speed over resonance", "Damping of the absorber")
+    theme.title_block(
+        axes,
+        "Three regions, and a proof that there is no fourth",
+        f"Cells that prove them, and {count} machines at random",
+    )
+    facts = {
+        "regions": str(len(found)),
+        "machines": str(count),
+        "first": f"{100.0 * found.regions[0].lower:.1f}",
+        "second": f"{100.0 * found.regions[1].lower:.1f}",
+        "third": f"{100.0 * found.regions[2].lower:.2f}",
+    }
+    return axes.figure, facts
+
+
 FIGURES: list[GuideFigure] = [
     GuideFigure(
         name="rates-between-attitudes",
@@ -1254,5 +1334,15 @@ FIGURES: list[GuideFigure] = [
             "products the radius falls"
         ),
         draw=_sharp_tubes,
+    ),
+    GuideFigure(
+        name="three-regions",
+        guide="shape-of-sets",
+        alt=(
+            "Speed ratio against absorber damping with three separate coloured "
+            "regions: one at high damping, two narrow ones at low damping, and random "
+            "machines around the middle"
+        ),
+        draw=_three_regions,
     ),
 ]

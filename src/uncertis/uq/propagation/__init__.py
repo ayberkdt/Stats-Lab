@@ -18,6 +18,8 @@ Main entry points:
     ``certify_probability``, ``certify_quantile``, ``certify_mean``: bounds that
         are proved, for models written with operators and
         :class:`~uncertis.numerics.admath`, also with differential equations.
+    ``certify_regions``: the separate regions of the inputs that lead to an event,
+        their proved number, and bounds of the probability of each.
     ``certify_response``: proved bounds of mean value, standard deviation,
         moments, sensitivity indices and probabilities for formulas with ten
         inputs and more; ``response_from_coefficients`` does the same for a
@@ -119,6 +121,11 @@ from uncertis.uq.propagation.mixed import (
     ProbabilityBox,
     nested_propagation,
 )
+from uncertis.uq.propagation.regions import (
+    EventRegion,
+    EventRegions,
+    certify_regions,
+)
 from uncertis.uq.propagation.study import (
     DESIGNS,
     OutputDistribution,
@@ -172,6 +179,8 @@ __all__ = [
     "ContingencyLevel",
     "DESIGNS",
     "EpistemicStatistic",
+    "EventRegion",
+    "EventRegions",
     "MarginAssessment",
     "MarginSide",
     "Milestone",
@@ -198,6 +207,7 @@ __all__ = [
     "certify_mean",
     "certify_probability",
     "certify_quantile",
+    "certify_regions",
     "compare_designs",
     "compliance_probability",
     "confidence_of_contingency",

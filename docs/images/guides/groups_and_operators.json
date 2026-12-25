@@ -120,5 +120,17 @@
       "fastest": "0.82"
     },
     "audit": "skipped"
+  },
+  "three-regions": {
+    "guide": "shape-of-sets",
+    "alt": "Speed ratio against absorber damping with three separate coloured regions: one at high damping, two narrow ones at low damping, and random machines around the middle",
+    "facts": {
+      "regions": "3",
+      "machines": "300",
+      "first": "1.4",
+      "second": "0.8",
+      "third": "0.04"
+    },
+    "audit": "skipped"
   }
 }

@@ -11846,3 +11846,52 @@ D. Q. Mayne, M. M. Seron, and S. V. Raković. "Robust model predictive control o
 constrained linear systems with bounded disturbances." *Automatica* 41(2), 219-224,
 2005. DOI:
 [10.1016/j.automatica.2004.08.019](https://doi.org/10.1016/j.automatica.2004.08.019).
+
+## REF-COHEN-STEINER-ETAL-2007
+
+David Cohen-Steiner, Herbert Edelsbrunner, and John Harer. "Stability of Persistence
+Diagrams." *Discrete & Computational Geometry* 37(1), 103-120, 2007. DOI:
+[10.1007/s00454-006-1276-5](https://doi.org/10.1007/s00454-006-1276-5).
+
+## REF-DAVIES-KOVAC-2004
+
+P. Laurie Davies and Arne Kovac. "Densities, spectral densities and modality." *The
+Annals of Statistics* 32(3), 1093-1136, 2004. DOI:
+[10.1214/009053604000000364](https://doi.org/10.1214/009053604000000364).
+
+## REF-DELANOUE-JAULIN-COTTENCEAU-2006
+
+Nicolas Delanoue, Luc Jaulin, and Bertrand Cottenceau. "Using interval arithmetic to
+prove that a set is path-connected." *Theoretical Computer Science* 351(1), 119-128,
+2006. DOI: [10.1016/j.tcs.2005.09.055](https://doi.org/10.1016/j.tcs.2005.09.055).
+
+## REF-DONOHO-1988
+
+David L. Donoho. "One-Sided Inference about Functionals of a Density." *The Annals of
+Statistics* 16(4), 1390-1420, 1988. DOI:
+[10.1214/aos/1176351045](https://doi.org/10.1214/aos/1176351045).
+
+## REF-EDELSBRUNNER-LETSCHER-ZOMORODIAN-2002
+
+Herbert Edelsbrunner, David Letscher, and Afra Zomorodian. "Topological Persistence and
+Simplification." *Discrete & Computational Geometry* 28(4), 511-533, 2002. DOI:
+[10.1007/s00454-002-2885-2](https://doi.org/10.1007/s00454-002-2885-2).
+
+## REF-FASY-ETAL-2014
+
+Brittany Terese Fasy, Fabrizio Lecci, Alessandro Rinaldo, Larry Wasserman, Sivaraman
+Balakrishnan, and Aarti Singh. "Confidence sets for persistence diagrams." *The Annals
+of Statistics* 42(6), 2301-2339, 2014. DOI:
+[10.1214/14-AOS1252](https://doi.org/10.1214/14-AOS1252).
+
+## REF-HARTIGAN-HARTIGAN-1985
+
+John A. Hartigan and Pamela M. Hartigan. "The Dip Test of Unimodality." *The Annals of
+Statistics* 13(1), 70-84, 1985. DOI:
+[10.1214/aos/1176346577](https://doi.org/10.1214/aos/1176346577).
+
+## REF-ZOMORODIAN-CARLSSON-2005
+
+Afra Zomorodian and Gunnar Carlsson. "Computing Persistent Homology." *Discrete &
+Computational Geometry* 33(2), 249-274, 2005. DOI:
+[10.1007/s00454-004-1146-y](https://doi.org/10.1007/s00454-004-1146-y).

@@ -16879,6 +16879,155 @@ DEFAULT_MUTANTS: tuple[Mutant, ...] = (
         meaning="an old plan is repeated and not continued",
     ),
     Mutant(
+        name="any_slope_leads_to_a_side",
+        path="uncertis/numerics/topology/parts.py",
+        old="                if a < b and (g.lo >= 0.0 or g.hi <= 0.0)\n",
+        new="                if a < b\n",
+        tests=("test_shape_of_sets.PartsTests.test_one_disc",),
+        origin="negative control of ADR-0663",
+        meaning="a set is pushed across a slope that changes its sign",
+    ),
+    Mutant(
+        name="set_pushed_to_the_wrong_side",
+        path="uncertis/numerics/topology/parts.py",
+        old="(-g.mignitude * (b - a), j, a if g.lo >= 0.0 else b)\n",
+        new="(-g.mignitude * (b - a), j, b if g.lo >= 0.0 else a)\n",
+        tests=("test_shape_of_sets.PartsTests.test_one_disc",),
+        origin="negative control of ADR-0663",
+        meaning="the side with the larger values decides",
+    ),
+    Mutant(
+        name="contacts_without_a_common_point",
+        path="uncertis/numerics/topology/parts.py",
+        old="        elif met:\n            groups.join(cell.place, other.place)\n",
+        new=(
+            "        elif met is not None:\n            groups.join(cell.place, "
+            "other.place)\n"
+        ),
+        tests=("test_shape_of_sets.PartsTests.test_a_narrow_gap",),
+        origin="negative control of ADR-0663",
+        meaning="cells that touch are always one part",
+    ),
+    Mutant(
+        name="open_contacts_are_forgotten",
+        path="uncertis/numerics/topology/parts.py",
+        old="        if met is None:\n            doubts.append((cell, other))\n",
+        new="        if met is None:\n            pass\n",
+        tests=("test_shape_of_sets.PartsTests.test_cones_that_meet_in_a_side",),
+        origin="negative control of ADR-0663",
+        meaning="parts that may be connected are counted as two",
+    ),
+    Mutant(
+        name="open_cells_are_forgotten",
+        path="uncertis/numerics/topology/parts.py",
+        old=(
+            "    undecided = len(open_ones) + sum(cell.state == _OPEN for cell in "
+            "cells)\n"
+        ),
+        new="    undecided = len(open_ones)\n",
+        tests=("test_shape_of_sets.PartsTests.test_a_point_stays_open",),
+        origin="negative control of ADR-0663",
+        meaning="a cell that was never decided is not mentioned",
+    ),
+    Mutant(
+        name="sizes_without_the_edge",
+        path="uncertis/numerics/topology/parts.py",
+        old="        most[k].append(-amount)\n",
+        new="        most[k].append(0.0 * amount)\n",
+        tests=("test_shape_of_sets.PartsTests.test_one_disc",),
+        origin="negative control of ADR-0663",
+        meaning="the upper bound holds only for the cells inside",
+    ),
+    Mutant(
+        name="holes_that_reach_the_border",
+        path="uncertis/numerics/topology/parts.py",
+        old=(
+            "    holes = tuple(part for part in rest.parts if part.at_border is "
+            "False)\n"
+        ),
+        new="    holes = rest.parts\n",
+        tests=("test_shape_of_sets.ShapeTests.test_plane",),
+        origin="negative control of ADR-0663",
+        meaning="the outside is counted as a hole",
+    ),
+    Mutant(
+        name="zero_belongs_to_the_open_set",
+        path="uncertis/numerics/topology/parts.py",
+        old="        if value.lo > 0.0 or (value.lo == 0.0 and self.strict):\n",
+        new="        if value.lo > 0.0:\n",
+        tests=("test_shape_of_sets.PartsTests.test_strict_sets_and_zero",),
+        origin="negative control of ADR-0663",
+        meaning="the border belongs to the set and to the rest",
+    ),
+    Mutant(
+        name="change_inside_of_cells_is_forgotten",
+        path="uncertis/numerics/topology/persistence.py",
+        old="    error = math.nextafter(change + rounding, math.inf)\n",
+        new="    error = math.nextafter(rounding, math.inf)\n",
+        tests=("test_shape_of_sets.PersistenceTests.test_error_covers_the_change",),
+        origin="negative control of ADR-0663",
+        meaning="values at the corners stand for the whole cell",
+    ),
+    Mutant(
+        name="older_part_ends",
+        path="uncertis/numerics/topology/persistence.py",
+        old="        old, young = sorted((a, b), key=grid.key)\n",
+        new="        young, old = sorted((a, b), key=grid.key)\n",
+        tests=("test_shape_of_sets.PersistenceTests.test_random_grids",),
+        origin="negative control of ADR-0663",
+        meaning="the part that appeared first disappears",
+    ),
+    Mutant(
+        name="features_never_shrink_to_nothing",
+        path="uncertis/numerics/topology/persistence.py",
+        old="        [i for i in rows if alone[0][i] > bound],\n",
+        new="        list(rows),\n",
+        tests=(
+            "test_shape_of_sets.PersistenceTests.test_distance_with_unmatched_features",
+        ),
+        origin="negative control of ADR-0663",
+        meaning="short features need a partner",
+    ),
+    Mutant(
+        name="event_without_the_outside",
+        path="uncertis/uq/propagation/regions.py",
+        old=(
+            "            [*(r.upper for r in self.regions), self.outside, "
+            "self.undecided]\n"
+        ),
+        new="            [*(r.upper for r in self.regions), self.undecided]\n",
+        tests=("test_shape_of_sets.RegionTests.test_threshold_and_outside",),
+        origin="negative control of ADR-0663",
+        meaning="inputs that were not examined are taken for safe",
+    ),
+    Mutant(
+        name="band_with_one_side",
+        path="uncertis/stats/descriptive/modality.py",
+        old="    radius = math.sqrt(math.log(2.0 / (1.0 - confidence)) / (2.0 * n))\n",
+        new="    radius = math.sqrt(math.log(1.0 / (1.0 - confidence)) / (2.0 * n))\n",
+        tests=("test_shape_of_sets.ModeTests.test_radius",),
+        origin="negative control of ADR-0663",
+        meaning="the confidence of a band with two sides is taken for that of one side",
+    ),
+    Mutant(
+        name="p_value_can_be_zero",
+        path="uncertis/stats/descriptive/modality.py",
+        old="    return (farther + 1) / (replicates + 1)\n",
+        new="    return farther / replicates\n",
+        tests=("test_shape_of_sets.ModeTests.test_two_groups",),
+        origin="negative control of ADR-0663",
+        meaning="simulated samples never contain the observed one",
+    ),
+    Mutant(
+        name="long_samples_without_scaling",
+        path="uncertis/stats/descriptive/modality.py",
+        old="    radius = distance * math.sqrt(size / count) * (1.0 - 1e-6)\n",
+        new="    radius = distance * (1.0 - 1e-6)\n",
+        tests=("test_shape_of_sets.ModeTests.test_large_samples_are_scaled",),
+        origin="negative control of ADR-0663",
+        meaning="the distance of a long sample is compared with that of a short one",
+    ),
+    Mutant(
         name="translated_sum_without_rounding",
         path="uncertis/numerics/verified/compiled.py",
         old=(

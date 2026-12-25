@@ -23,6 +23,7 @@ from tools.groups_campaign import (
     operators,
     predictions,
     safety,
+    shapes,
     symmetry,
 )
 from tools.groups_campaign._tally import Tally
@@ -57,6 +58,10 @@ PARTS: dict[str, tuple[Callable[[random.Random, int], Tally], int]] = {
     "conserved": (symmetry.conserved, 25),
     "models": (symmetry.models, 100),
     "predictions": (predictions.predictions, 300),
+    "topology": (shapes.topology, 200),
+    "features": (shapes.features, 200),
+    "regions": (shapes.regions, 60),
+    "modes": (shapes.modes, 200),
 }
 
 

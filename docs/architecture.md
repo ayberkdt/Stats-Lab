@@ -9,7 +9,7 @@ stability label in `core.stability.PACKAGE_STABILITY`:
 | Domain | Areas |
 |---|---|
 | `core` | validation, protocols, random streams, records, stability labels |
-| `numerics` | special functions and quadrature (root); `numerics.linalg`, `numerics.optimize` with `numerics.optimize.polynomial`, `numerics.transforms`, `numerics.verified`, `numerics.tensor`, `numerics.approximation`, `numerics.pde`, `numerics.geometry`, `numerics.lie`, `numerics.spectral`, `numerics.matrix_equations`, `numerics.integral_equations`, `numerics.sets` |
+| `numerics` | special functions and quadrature (root); `numerics.linalg`, `numerics.optimize` with `numerics.optimize.polynomial`, `numerics.transforms`, `numerics.verified`, `numerics.tensor`, `numerics.approximation`, `numerics.pde`, `numerics.geometry`, `numerics.lie`, `numerics.spectral`, `numerics.matrix_equations`, `numerics.integral_equations`, `numerics.sets`, `numerics.topology` |
 | `dynamics` | long-time behaviour, orbits, bifurcations, manifolds, stability proofs (root); `dynamics.geometric`, `dynamics.control`, `dynamics.stochastic`, `dynamics.operators`, `dynamics.reduction`, `dynamics.reachability`, `dynamics.symmetry` |
 | `stats` | `probability`, `distributions`, `descriptive`, `multivariate`, `processes`, `information`, `directional`, `inference`, `timeseries`, `causal`, `conformal`, `generative` |
 | `uq` | vocabulary, budgets and verification (root); `modeling`, `sampling`, `monte_carlo`, `propagation`, `sensitivity`, `surrogates`, `validation` |
@@ -36,7 +36,7 @@ cycles.
 
 | Layer | Packages | Role |
 |---|---|---|
-| 0 | `core`, `numerics`, `numerics.linalg`, `numerics.transforms`, `numerics.verified`, `numerics.tensor`, `numerics.approximation`, `numerics.pde`, `numerics.geometry`, `numerics.lie`, `numerics.spectral`, `numerics.matrix_equations`, `numerics.integral_equations`, `numerics.sets` | validation, protocols, random streams, quadrature, dense linear algebra, discrete Fourier transforms, results with proved error bounds, tensor trains, functions as series and boundary value problems, goal-oriented finite elements, tensor calculus on manifolds, Lie algebras and groups, matrix and integral equations, convex sets with proved bounds |
+| 0 | `core`, `numerics`, `numerics.linalg`, `numerics.transforms`, `numerics.verified`, `numerics.tensor`, `numerics.approximation`, `numerics.pde`, `numerics.geometry`, `numerics.lie`, `numerics.spectral`, `numerics.matrix_equations`, `numerics.integral_equations`, `numerics.sets`, `numerics.topology` | validation, protocols, random streams, quadrature, dense linear algebra, discrete Fourier transforms, results with proved error bounds, tensor trains, functions as series and boundary value problems, goal-oriented finite elements, tensor calculus on manifolds, Lie algebras and groups, matrix and integral equations, convex sets with proved bounds, parts and holes of sets |
 | 1 | `stats.probability`, `stats.descriptive`, `stats.distributions`, `numerics.optimize`, `numerics.optimize.polynomial`, `dynamics`, `dynamics.geometric`, `uq.sampling` | probability rules, descriptive and order statistics, distribution families, solvers, polynomial programs with certificates, nonlinear dynamics, structure-preserving integration, space-filling designs |
 | 2 | `stats.inference`, `stats.multivariate`, `uq`, `stats.processes`, `stats.information`, `stats.directional`, `dynamics.control`, `dynamics.stochastic`, `dynamics.operators`, `dynamics.reduction`, `dynamics.reachability`, `dynamics.symmetry` | optimal control; systems driven by noise; linear operators of nonlinear systems; models with few states; states that a system can reach; what a system conserves; laws of directions, rotations and poses; estimation, regression, survival, Bayesian computation, multivariate laws, stochastic processes, information measures, UQ vocabulary and verification |
 | 3 | `uq.monte_carlo`, `uq.modeling`, `stats.causal`, `stats.generative` | estimators and work accounting; **the central `ProbabilisticModel`**; causal graphs and effect estimation; normalizing flows and energy-based models |
@@ -75,7 +75,7 @@ cycles.
         numerics.verified · numerics.tensor · numerics.approximation
         numerics.pde · numerics.geometry · numerics.lie · numerics.spectral
         numerics.matrix_equations · numerics.integral_equations
-        numerics.sets
+        numerics.sets · numerics.topology
 ```
 
 The diagram lists every package once, on its layer; the arrows mean "may
@@ -139,6 +139,7 @@ Carlo, LHS, Halton, Sobol). See ADR-0014 and
 | `numerics.spectral` | Triangular form, functions of matrices with their conditions, exponentials of large matrices with a bound, pseudospectra, growth and gains with two bounds | Eigenvalues of data matrices and factorizations (`numerics.linalg`), operators of dynamical systems (`dynamics`) |
 | `numerics.integral_equations` | Equations of Fredholm and Volterra, determinants and eigenvalues of kernels, with a proof for smooth kernels | Equations of the first kind (`inverse.linear`), expansions of random fields (`stats.processes`) |
 | `numerics.sets` | Polyhedra, ellipsoids and sums of sets with labels, support functions with proof, intersections, simpler sets around a set | Boxes, affine forms and Taylor models (`numerics.verified`), general linear programs (`numerics.optimize`) |
+| `numerics.topology` | Numbers of parts, tunnels and cavities of `{f <= 0}` with proof, features of all level sets, features of points, distance of diagrams | Probabilities of the parts (`uq.propagation`), modes of a sample (`stats.descriptive`), clusters of data |
 | `numerics.pde` | Meshes with bisection, weak forms, goals with error estimates and adjoint gradients, elliptic equations on boxes with many variables | Flow simulation, time stepping, priors for unknown fields (`inverse`) |
 | `numerics.optimize.polynomial` | Sums of squares, moment relaxations, certificates in rational arithmetic, bounds of probabilities from moments | Numerical local optimization |
 | `dynamics` | Lyapunov exponents, equilibria, periodic orbits, bifurcations, manifolds, transport, Lyapunov and barrier functions | Particular physical systems (`engineering`), filters (`inverse`) |

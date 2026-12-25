@@ -5501,6 +5501,21 @@
       "title": "Statistical Power Analysis for the Behavioral Sciences",
       "year": 1988
     },
+    "REF-COHEN-STEINER-ETAL-2007": {
+      "authors": "David Cohen-Steiner, Herbert Edelsbrunner, and John Harer",
+      "bibliographic_check": {
+        "checked_at": "2026-12-25",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 11850,
+      "identifiers": {
+        "doi": "10.1007/s00454-006-1276-5"
+      },
+      "kind": "article",
+      "title": "Stability of Persistence Diagrams",
+      "year": 2007
+    },
     "REF-COLBROOK-2023": {
       "authors": "Matthew J. Colbrook",
       "bibliographic_check": {
@@ -6533,6 +6548,21 @@
       "title": "A Schur-Parlett Algorithm for Computing Matrix Functions",
       "year": 2003
     },
+    "REF-DAVIES-KOVAC-2004": {
+      "authors": "P. Laurie Davies and Arne Kovac",
+      "bibliographic_check": {
+        "checked_at": null,
+        "source": null,
+        "status": "unchecked"
+      },
+      "bibliography_line": 11856,
+      "identifiers": {
+        "doi": "10.1214/009053604000000364"
+      },
+      "kind": "article",
+      "title": "Densities, spectral densities and modality",
+      "year": 2004
+    },
     "REF-DAVIS-2006": {
       "authors": "Timothy A. Davis",
       "bibliographic_check": {
@@ -6751,6 +6781,21 @@
       "sha256": "f37098a7a70f18b300062ccfbeedd657c2e053746419a22efb38386f545f4633",
       "title": "A Floating-Point Technique for Extending the Available Precision",
       "year": 1971
+    },
+    "REF-DELANOUE-JAULIN-COTTENCEAU-2006": {
+      "authors": "Nicolas Delanoue, Luc Jaulin, and Bertrand Cottenceau",
+      "bibliographic_check": {
+        "checked_at": null,
+        "source": null,
+        "status": "unchecked"
+      },
+      "bibliography_line": 11862,
+      "identifiers": {
+        "doi": "10.1016/j.tcs.2005.09.055"
+      },
+      "kind": "article",
+      "title": "Using interval arithmetic to prove that a set is path-connected",
+      "year": 2006
     },
     "REF-DELATHAUWER-ETAL-2000": {
       "authors": "Lieven De Lathauwer, Bart De Moor, and Joos Vandewalle",
@@ -7341,6 +7386,21 @@
       "title": "Alternating Minimal Energy Methods for Linear Systems in Higher Dimensions",
       "year": 2014
     },
+    "REF-DONOHO-1988": {
+      "authors": "David L. Donoho",
+      "bibliographic_check": {
+        "checked_at": null,
+        "source": null,
+        "status": "unchecked"
+      },
+      "bibliography_line": 11868,
+      "identifiers": {
+        "doi": "10.1214/aos/1176351045"
+      },
+      "kind": "article",
+      "title": "One-Sided Inference about Functionals of a Density",
+      "year": 1988
+    },
     "REF-DORFLER-1996": {
       "authors": "Willy Dörfler",
       "bibliographic_check": {
@@ -7766,6 +7826,21 @@
       "open_access": "closed",
       "title": "The Approximation of One Matrix by Another of Lower Rank",
       "year": 1936
+    },
+    "REF-EDELSBRUNNER-LETSCHER-ZOMORODIAN-2002": {
+      "authors": "Herbert Edelsbrunner, David Letscher, and Afra Zomorodian",
+      "bibliographic_check": {
+        "checked_at": "2026-12-25",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 11874,
+      "identifiers": {
+        "doi": "10.1007/s00454-002-2885-2"
+      },
+      "kind": "article",
+      "title": "Topological Persistence and Simplification",
+      "year": 2002
     },
     "REF-EFRON-1977": {
       "authors": "Bradley Efron",
@@ -8424,6 +8499,21 @@
       "sha256": "17a0044c8d5a46f1888776aea19c9dbdc05f02a8ea79200b4b8d15a5c8650fc6",
       "title": "Ensemble-SINDy: Robust Sparse Model Discovery in the Low-Data, High-Noise Limit, with Active Learning and Control",
       "year": 2022
+    },
+    "REF-FASY-ETAL-2014": {
+      "authors": "Brittany Terese Fasy, Fabrizio Lecci, Alessandro Rinaldo, Larry Wasserman, Sivaraman Balakrishnan, and Aarti Singh",
+      "bibliographic_check": {
+        "checked_at": "2026-12-25",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 11880,
+      "identifiers": {
+        "doi": "10.1214/14-AOS1252"
+      },
+      "kind": "article",
+      "title": "Confidence sets for persistence diagrams",
+      "year": 2014
     },
     "REF-FEDOROV-1972": {
       "authors": "V. V. Fedorov",
@@ -11146,6 +11236,21 @@
       "sha256": "c6705a2bad0a8b56e992009d1588dd6c7c2c4d657e253a11811dcee0315be791",
       "title": "Array Programming with NumPy",
       "year": 2020
+    },
+    "REF-HARTIGAN-HARTIGAN-1985": {
+      "authors": "John A. Hartigan and Pamela M. Hartigan",
+      "bibliographic_check": {
+        "checked_at": null,
+        "source": null,
+        "status": "unchecked"
+      },
+      "bibliography_line": 11887,
+      "identifiers": {
+        "doi": "10.1214/aos/1176346577"
+      },
+      "kind": "article",
+      "title": "The Dip Test of Unimodality",
+      "year": 1985
     },
     "REF-HARTIKAINEN-SARKKA-2010": {
       "authors": "Jouni Hartikainen and Simo Särkkä",
@@ -28878,6 +28983,21 @@
       "open_access": "hybrid",
       "title": "Impacts of Initial Estimate and Observation Availability on Convective-Scale Data Assimilation with an Ensemble Kalman Filter",
       "year": 2004
+    },
+    "REF-ZOMORODIAN-CARLSSON-2005": {
+      "authors": "Afra Zomorodian and Gunnar Carlsson",
+      "bibliographic_check": {
+        "checked_at": "2026-12-25",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 11893,
+      "identifiers": {
+        "doi": "10.1007/s00454-004-1146-y"
+      },
+      "kind": "article",
+      "title": "Computing Persistent Homology",
+      "year": 2005
     },
     "REF-ZOU-HASTIE-2005": {
       "authors": "Hui Zou and Trevor Hastie",
