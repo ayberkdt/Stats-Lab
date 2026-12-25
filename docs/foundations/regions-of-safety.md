@@ -57,7 +57,7 @@ it moves back. Between the two sets a thin strip stays undecided.
 <picture><source media="(prefers-color-scheme: dark)" srcset="../images/guides/still-to-be-saved-dark.png"><img alt="Rate against angle of a pole: a slanted band of states that can be saved, states beyond it that fall, a thin undecided strip between them, one path that leaves the band and one that stays inside" src="../images/guides/still-to-be-saved.png"></picture>
 
 *Rate against angle of the pole. Between 41 and 48 percent of all states within the limits can be saved; the strip between the two colours is
-undecided. With random commands the pole breaks a limit after 2.5 seconds. The guard of section 2 changes 228 of 600 commands and keeps both limits
+undecided. With random commands the pole breaks a limit after 2.5 seconds. The guard of section 2 changes about 40% of 600 commands and keeps both limits
 for a minute.*
 
 ## 2. A guard for any controller
@@ -89,7 +89,7 @@ def driven(guarded):
                 state = [state[0] + 0.005 * state[1], state[1] + 0.005 * rate]
         if abs(state[0]) > 1.0 or abs(state[1]) > 1.2:
             return f"a limit was broken in period {step}"
-    return f"kept both limits, {changed} of 600 commands changed"
+    return f"kept both limits, about {round(changed / 600, 1):.0%} of the commands changed"
 
 
 print("alone:  ", driven(guarded=False))
@@ -98,7 +98,7 @@ print("guarded:", driven(guarded=True))
 
 ```text
 alone:   a limit was broken in period 24
-guarded: kept both limits, 228 of 600 commands changed
+guarded: kept both limits, about 40% of the commands changed
 ```
 
 Some inputs have a `duration` of two or four periods. The proof then needs the input for all of this time, and the guard has to hold it. A state that

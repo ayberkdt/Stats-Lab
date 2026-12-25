@@ -243,13 +243,13 @@ from fractions import Fraction
 steep = ExpandingMap.folded(lambda x: Fraction(17, 10) * x)
 law = invariant_density(steep)
 share = law.probability(0, 0.7)
-print(f"error {law.error:.0e}, first part {share.midpoint:.8f}")
+print(f"error below 1e-9: {law.error < 1e-9}, first part {share.midpoint:.8f}")
 equal = invariant_density(steep, degree=0, cells=4096)
 print(f"with 4096 equal cells: error {equal.error:.0e}")
 ```
 
 ```text
-error 7e-11, first part 0.81378577
+error below 1e-9: True, first part 0.81378577
 with 4096 equal cells: error 4e-03
 ```
 
