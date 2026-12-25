@@ -387,6 +387,25 @@ class CalibrationTests(StoredValueMixin):
             math.isclose(deming_slope(sxx, syy, sxy, 1.0), closed, rel_tol=RTOL)
         )
 
+    def test_deming_slope_of_extreme_ratios(self) -> None:
+        """A large ratio tends to the least squares line; its square overflowed to 0."""
+        for sign in (1.0, -1.0):
+            for ratio in (1e30, 1e200, 1e300, 1.7e308, math.inf):
+                with self.subTest(sign=sign, ratio=ratio):
+                    slope = deming_slope(2.0, 8.1, sign * 4.0, ratio)
+                    self.assertTrue(math.isclose(slope, sign * 2.0, rel_tol=RTOL))
+            for ratio in (1e-30, 1e-300):
+                with self.subTest(sign=sign, ratio=ratio):
+                    slope = deming_slope(2.0, 8.1, sign * 4.0, ratio)
+                    self.assertTrue(math.isclose(slope, sign * 8.1 / 4.0, rel_tol=RTOL))
+        # Both forms agree where they meet, and with the axes swapped.
+        below, above = (deming_slope(2.0, 8.1, 3.0, r) for r in (1.0, 1.0 + 2**-52))
+        self.assertTrue(math.isclose(below, above, rel_tol=RTOL))
+        swapped = deming_slope(8.1, 2.0, 3.0, 0.25)
+        self.assertTrue(
+            math.isclose(deming_slope(2.0, 8.1, 3.0, 4.0), 1.0 / swapped, rel_tol=RTOL)
+        )
+
     def test_fx_05_inverse_first_order(self) -> None:
         """FX-05-INVERSE: first order."""
         cov = ((0.01, -0.004), (-0.004, 0.0064))

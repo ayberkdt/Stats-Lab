@@ -634,8 +634,14 @@ def deming_slope(sxx: float, szz: float, sxz: float, variance_ratio: float) -> f
         raise ValueError("zero cross-product: the Deming slope is not identified")
     if math.isinf(lam):
         return sxz / sxx
+    if lam > 1.0:  # divided by the ratio: the square of a large one overflows
+        d = szz / lam - sxx
+        root = math.hypot(d, 2.0 * sxz / math.sqrt(lam))
+        if d >= 0.0:
+            return lam * (d + root) / (2.0 * sxz)
+        return 2.0 * sxz / (root - d)
     d = szz - lam * sxx
-    root = math.sqrt(d * d + 4.0 * lam * sxz * sxz)
+    root = math.hypot(d, 2.0 * math.sqrt(lam) * sxz)
     if d >= 0.0:
         return (d + root) / (2.0 * sxz)
     return 2.0 * lam * sxz / (root - d)
