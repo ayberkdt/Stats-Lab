@@ -129,7 +129,6 @@ _P0 = 101325.0  # Pa
 _R0_GEOPOTENTIAL = 6356766.0  # m, effective Earth radius for geopotential altitude
 _GAMMA_AIR = 1.4
 _AIR_R = _R_STAR / _M_AIR  # J/(kg K) specific gas constant, 287.053
-_SEA_LEVEL_TEMPERATURE = 288.15  # K
 _TOP_GEOPOTENTIAL = 84852.0  # m, geopotential altitude of the 86 km geometric limit
 
 # (base geopotential altitude m, base temperature K, lapse rate K/m)

@@ -156,7 +156,6 @@ _METHODS = ("nested", "lower-bound", "laplace")
 _TOLERANCE = 1e-12
 _PIVOT_FLOOR = 1e-10
 _RIDGE = 1e-9
-_SINGULAR_PENALTY = 1e6
 _MAX_ENUMERATION = 200_000
 _MAX_DISTINCT_POINTS = 14
 

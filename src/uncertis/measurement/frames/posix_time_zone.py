@@ -68,7 +68,6 @@ _DAY = 86400
 _DEFAULT_RULE_TIME = 7200
 _MAX_OFFSET_HOURS = 24
 _MAX_RULE_HOURS = 167
-_CUMULATIVE_DAYS = (0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334)
 _NAME = re.compile(r"<([A-Za-z0-9+-]{3,})>|([A-Za-z]{3,})")
 _OFFSET = re.compile(r"([+-]?)(\d{1,2})(?::(\d{2})(?::(\d{2}))?)?")
 _TIME = re.compile(r"([+-]?)(\d{1,3})(?::(\d{2})(?::(\d{2}))?)?")

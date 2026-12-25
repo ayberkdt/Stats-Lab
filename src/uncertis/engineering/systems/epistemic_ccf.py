@@ -322,27 +322,6 @@ def _law_of(value: object, *, name: str) -> object:
 
 
 @_equation("EQ-SYS-MOM-002")
-def _point_moment(value: float) -> MixedMoment:
-    """Return ``(j, k) -> v^j (1 - v)^k`` for a point mass at ``v``.
-
-    References:
-        [EQ-SYS-MOM-002]. No further equation is evaluated.
-
-    """
-
-    def moment(j: int, k: int) -> float:
-        """Return the point-mass mixed moment.
-
-        References:
-            [EQ-SYS-MOM-002]. No further equation is evaluated.
-
-        """
-        return value**j * (1.0 - value) ** k
-
-    return moment
-
-
-@_equation("EQ-SYS-MOM-002")
 @_source("REF-APOSTOLAKIS-KAPLAN-1981", where=None, relation="background")
 @_source("REF-PIESSENS-QUADPACK-1983", where=None, relation="background")
 def _law_moment(law: object) -> MixedMoment:

@@ -92,7 +92,6 @@ FLOW_METHODS = ("euler", "heun", "rk4")
 FLOW_METHOD_ORDERS = {"euler": 1, "heun": 2, "rk4": 4}
 """Order of consistency of each method."""
 
-_STAGES = {"euler": 1, "heun": 2, "rk4": 4}
 
 
 @dataclass(frozen=True)

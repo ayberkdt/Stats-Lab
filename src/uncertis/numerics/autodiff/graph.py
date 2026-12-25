@@ -82,7 +82,6 @@ UNARY_FUNCTIONS: Final = (
     "erf",
     "erfc",
 )
-_ARITHMETIC = ("add", "sub", "mul", "div", "neg", "sqr", "pow", "abs", "sign", "atan2")
 
 
 @_source("REF-GRIEWANK-WALTHER-2008", where=None, relation="background")

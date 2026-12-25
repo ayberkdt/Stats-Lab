@@ -22,8 +22,6 @@ from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.numerics.linalg import Vector
 from uncertis.stats.information.transport import _points, _weights
 
-_MASS_TOLERANCE = 1e-9
-
 
 @_source("REF-PEYRE-CUTURI-2019", where=None, relation="background")
 def _exponent(p: object) -> float:
