@@ -84,6 +84,7 @@ from typing import Literal
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
+from uncertis.core._checks import finite_entries, known_number
 from uncertis.numerics.linalg.dense import Matrix, Vector
 from uncertis.numerics.optimize._objective_unit import UNIT_ONE, ObjectiveUnit
 from uncertis.numerics.optimize.results import OptimizationResult
@@ -291,6 +292,8 @@ class NonlinearProblem:
             raise ValueError("bounds must not be NaN")
         if any(a > b for a, b in zip(lo, up, strict=True)):
             raise ValueError("a lower bound exceeds its upper bound")
+        if math.inf in lo or -math.inf in up:
+            raise ValueError("no number lies between two equal infinite bounds")
         object.__setattr__(self, "lower", lo)
         object.__setattr__(self, "upper", up)
         object.__setattr__(
@@ -1043,6 +1046,14 @@ def nlp_kkt_residual(
         [EQ-OPT-NLP-001].
 
     """
+    for given in (
+        x,
+        equality_multipliers,
+        inequality_multipliers,
+        lower_multipliers or (),
+        upper_multipliers or (),
+    ):
+        finite_entries(given, "point and multipliers")
     counted = CountedProblem(problem)
     point = tuple(float(v) for v in x)
     n = problem.dimension
@@ -1176,6 +1187,7 @@ def check_problem_derivatives(
         [EQ-OPT-NLP-001], [REF-NOCEDAL-WRIGHT-2006].
 
     """
+    known_number(tolerance, "tolerance")
     counted = CountedProblem(problem)
     n = problem.dimension
     point = tuple(float(v) for v in x)

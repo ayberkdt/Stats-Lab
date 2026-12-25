@@ -37,6 +37,7 @@ from fractions import Fraction
 
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import source as _source
+from uncertis.core._checks import known_number
 from uncertis.numerics.linalg import symmetric_eigen
 from uncertis.numerics.linalg.nonsymmetric import eigen_nonsymmetric
 from uncertis.numerics.optimize.convex.conic import solve_conic
@@ -144,6 +145,7 @@ def minimize_polynomial(
         [REF-HENRION-LASSERRE-2005].
 
     """
+    known_number(tolerance, "tolerance")
     p = as_polynomial(objective, dimension)
     limits = [as_polynomial(g, dimension) for g in inequalities]
     levels = [as_polynomial(h, dimension) for h in equalities]

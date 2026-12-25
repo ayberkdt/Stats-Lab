@@ -8,6 +8,7 @@ from collections.abc import Sequence
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
+from uncertis.core._checks import integer_at_least, non_negative_real, positive_real
 from uncertis.numerics.linalg import Vector, as_vector, norm
 from uncertis.numerics.optimize._common import _EPS, ScalarFunction
 from uncertis.numerics.optimize.results import OptimizationResult
@@ -16,6 +17,7 @@ from uncertis.numerics.optimize.unconstrained.bounds import Bounds, BoxTransform
 # Beyond 1/eps times the start scale a coordinate no longer resolves unit
 # steps, so the relative simplex tests carry no information there.
 _DIVERGENCE_FACTOR = 1.0 / _EPS
+_SMALLEST = 8.0 * _EPS  # relative size of a simplex without room for a step
 
 # A claimed convergence is confirmed by restarts from a fresh simplex; this is
 # the largest number of restarts before the claim is declared unconfirmed.
@@ -92,6 +94,9 @@ def minimize_nelder_mead(
         [REF-JAMES-ROOS-1975].
 
     """
+    integer_at_least(max_evaluations, "max_evaluations", 0)
+    non_negative_real(tolerance, "tolerance")
+    positive_real(initial_step, "initial_step")
     start = as_vector(x0, name="x0")
     if not start:
         raise ValueError("x0 must be non-empty")
@@ -155,7 +160,9 @@ def minimize_nelder_mead(
             )
             status = "unconfirmed"
         if status != "tolerance":
-            if claimed is not None and status == "unconfirmed":
+            if claimed is not None and (
+                status == "unconfirmed" or claimed[1] <= value
+            ):
                 point, value = claimed
             return OptimizationResult(
                 point, value, math.nan, iterations, counter[0], False, message
@@ -254,7 +261,7 @@ def _iterate(
 
     ``counter[0]`` is the running total of objective evaluations, shared by
     all runs. Returns ``(point, value, iterations, status, message)`` where
-    ``status`` is ``"tolerance"``, ``"diverged"`` or ``"limit"``.
+    ``status`` is ``"tolerance"``, ``"diverged"``, ``"failed"`` or ``"limit"``.
 
     References:
         [EQ-OPT-NM-001], [REF-NELDER-MEAD-1965].
@@ -279,18 +286,31 @@ def _iterate(
                 f"{divergence_bound:.3g} in which the relative tests are "
                 "meaningful (the objective appears unbounded below)",
             )
-        if abs(values[-1] - values[0]) <= tolerance * max(1.0, abs(values[0])):
-            spread = max(
+        near = abs(values[-1] - values[0]) <= tolerance * max(1.0, abs(values[0]))
+        if near or math.isinf(values[-1]):
+            size_now = max(
                 norm(tuple(a - b for a, b in zip(v, simplex[0], strict=True)))
                 for v in simplex
             )
-            if spread <= math.sqrt(tolerance) * max(1.0, norm(simplex[0])):
+            scale = max(1.0, norm(simplex[0]))
+            if near and size_now <= math.sqrt(tolerance) * scale:
                 return (
                     simplex[0],
                     values[0],
                     iterations,
                     "tolerance",
                     "simplex tolerance met",
+                )
+            # Next to points without a value the values of a small simplex never agree.
+            floor = math.sqrt(tolerance) if math.isinf(values[0]) else _SMALLEST
+            if not near and size_now <= floor * scale:
+                return (
+                    simplex[0],
+                    values[0],
+                    iterations,
+                    "failed",
+                    "the simplex shrank to one point, but not every vertex has a "
+                    "finite value",
                 )
         iterations += 1
         centroid = tuple(

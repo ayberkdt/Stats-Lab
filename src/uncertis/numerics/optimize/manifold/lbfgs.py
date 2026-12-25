@@ -84,6 +84,7 @@ from dataclasses import dataclass
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
+from uncertis.core._checks import known_number
 from uncertis.core._checks import positive_real as _positive
 from uncertis.core.validation import require_finite_real
 from uncertis.numerics.linalg import Vector, as_vector
@@ -239,6 +240,7 @@ def check_vector_transport(
         [EQ-OPT-RIEM-012].
 
     """
+    known_number(tolerance, "tolerance")
     xv = tuple(x)
     manifold.check_point(xv)
     for name, vec in (("v", v), ("w1", w1), ("w2", w2)):

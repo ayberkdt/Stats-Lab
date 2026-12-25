@@ -372,13 +372,14 @@ def sample_ids(
         [REF-STEELE-LEA-FLOOD-2014]. No mathematical equation is evaluated.
 
     """
+    stream = _resolve_stream(seed)
     n = _positive_int(n, "n")
     for name, value in (("epoch", epoch), ("start", start), ("count", count)):
         if isinstance(value, bool) or not isinstance(value, int) or value < 0:
             raise ValueError(f"{name} must be a non-negative integer")
     if count == 0:
         return ()
-    root = _resolve_stream(seed).child("variance_reduced", "ids", epoch)
+    root = stream.child("variance_reduced", "ids", epoch)
     out: list[int] = []
     stop = start + count
     for block in range(start // _BLOCK, (stop - 1) // _BLOCK + 1):

@@ -159,6 +159,7 @@ from typing import Literal
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
+from uncertis.core._checks import known_number
 from uncertis.core._dense import dot as _dot
 from uncertis.core._dense import infinity_norm as _norm_inf
 from uncertis.numerics.implicit.scaling import ConstraintScaling, VariableScaling
@@ -1703,6 +1704,8 @@ def minimize_interior_point(  # noqa: C901 - one auditable loop
         [EQ-OPT-NLP-002], [EQ-OPT-NLP-003], [REF-NOCEDAL-WRIGHT-2006].
 
     """
+    known_number(activity_tolerance, "activity_tolerance")
+    known_number(licq_tolerance, "licq_tolerance")
     if not (math.isfinite(tolerance) and tolerance > 0.0):
         raise ValueError("tolerance must be positive and finite")
     if isinstance(max_iterations, bool) or not isinstance(max_iterations, int):
