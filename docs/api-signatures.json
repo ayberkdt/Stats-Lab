@@ -1473,6 +1473,7 @@
    "AdaptiveSolution": {"kind": "class", "signature": "(times, states, final_state, tableau_name, accepted_steps, rejected_steps, rejected_sizes, rhs_evaluations, rtol, atol, max_error_estimate, unresolved_components=())", "stability": "experimental"},
    "AdaptiveStepError": {"kind": "class", "signature": "unavailable", "stability": "experimental"},
    "AdjointGradient": {"kind": "class", "signature": "(objective, gradient, residual)", "stability": "provisional"},
+   "AdjustedPoses": {"kind": "class", "signature": "(elements, statistic, degrees_of_freedom, weights, iterations, converged, _factor, _offset)", "stability": "experimental"},
    "ApproximationErrorCostReport": {"kind": "class", "signature": "(setup_fine_evaluations, setup_coarse_evaluations, setup_cost, posterior_evaluations, posterior_cost, total_cost, fine_only_cost, saving, break_even_evaluations, cost_source)", "stability": "provisional"},
    "ApproximationErrorModel": {"kind": "class", "signature": "(mean, covariance, parameter_mean, cross_covariance, shrinkage_policy, shrinkage_intensity, training_size, validation_size, training_indices, validation_indices, sample_rank, validation_mahalanobis_mean, validation_exceedance_fraction, chi_square_quantile, fine_evaluations, coarse_evaluations)", "stability": "provisional"},
    "AristoffBangerthForward": {"kind": "class", "signature": "(fine_cells_per_cell=4)", "stability": "provisional"},
@@ -1588,6 +1589,7 @@
    "GreedyDesign": {"kind": "class", "signature": "(selected, marginal_gains, cumulative_eig, base_eig, first_step_gains, dense_eig, telescoping_error, rank_one_eig, rank_one_error)", "stability": "provisional"},
    "GridDensity": {"kind": "class", "signature": "(grid, density)", "stability": "provisional"},
    "GridPosteriorError": {"kind": "class", "signature": "(kl_divergence, mean_exact, mean_surrogate, mean_error, std_exact, std_surrogate, std_error, grid_points)", "stability": "provisional"},
+   "GroupLink": {"kind": "class", "signature": "(first, second, law)", "stability": "experimental"},
    "HatBasis": {"kind": "class", "signature": "(n, length)", "stability": "provisional"},
    "HeatCoefficientModel": {"kind": "class", "signature": "(interior_nodes, time_steps, final_time, sensors, observation_steps, initial_condition, *, basis_size=3, basis=None)", "stability": "provisional"},
    "HeatEquation1D": {"kind": "class", "signature": "(cells, *, length=1.0, diffusivity=1.0, final_time=1.0, steps=10, scheme='implicit_euler', observation='final', sensors=None, times=None)", "stability": "provisional"},
@@ -1731,6 +1733,7 @@
    "RegularizationPath": {"kind": "class", "signature": "(regularizations, estimates, misfits, penalty_norms, degrees_of_freedom, degrees_of_freedom_errors, gcv, upre, discrepancy_gaps, curvature, log_evidence, errors, trace_method, observations, target)", "stability": "provisional"},
    "RegularizationSelection": {"kind": "class", "signature": "(criterion, index, regularization, estimate, status, values)", "stability": "provisional"},
    "RegularizedFactorization": {"kind": "class", "signature": "(operator, noise, penalty_rows, regularization, shape, factor_counts, factor)", "stability": "provisional"},
+   "RelativePose": {"kind": "class", "signature": "(first, second, measured, angle_deviation, position_deviation=inf)", "stability": "experimental"},
    "ResidualModel": {"kind": "class", "signature": "(state_size, parameter_size, residual, state_solve, state_product, parameter_transpose_product, parameter_product=None, solve_state=None, initial_state=None, residual_scale=None, name='residual model')", "stability": "experimental"},
    "ResolutionOperator": {"kind": "class", "signature": "(matrix, mass_matrix, integral_vector, constant_coefficients, constant_defect, trace, length, panels)", "stability": "provisional"},
    "ResolutionProbe": {"kind": "class", "signature": "(column_indices, columns, column_records, row_indices, rows, row_records, kernels, trace, trace_method, solve_count, total_cg_iterations, max_relative_residual, nonconverged_count, all_converged, forward_counts, factor_counts, seconds)", "stability": "provisional"},
@@ -1774,6 +1777,7 @@
    "SteadyTest": {"kind": "class", "signature": "(power, boundary, label='')", "stability": "provisional"},
    "StudentTLaw": {"kind": "class", "signature": "(scale, degrees_of_freedom)", "stability": "provisional"},
    "SummaryOODDetector": {"kind": "class", "signature": "(mean, factor, threshold, quantile, training_size, heuristic='heuristic: no coverage guarantee, detects only distant summaries')", "stability": "provisional"},
+   "SynchronizedPoses": {"kind": "class", "signature": "(elements, cost, lower_bound, radius, degrees_of_freedom, dimension, iterations)", "stability": "experimental"},
    "SyntheticIHCPData": {"kind": "class", "signature": "(clean, noisy, noise_std, truth, seed)", "stability": "provisional"},
    "SyntheticLikelihoodGrid": {"kind": "class", "signature": "(grid, density, mean, standard_deviation, mean_log_likelihood_variance, singular_points, status, approximate=True)", "stability": "provisional"},
    "SyntheticLikelihoodResult": {"kind": "class", "signature": "(log_likelihood, log_likelihood_variance, mean, covariance, simulations, replicates, status, approximate=True)", "stability": "provisional"},
@@ -1824,6 +1828,7 @@
    "adaptive_inflation": {"kind": "function", "signature": "(ensemble, predictions, data, noise, *, lower=1.0, upper=10.0)", "stability": "provisional"},
    "adaptive_integrate": {"kind": "function", "signature": "(rhs, theta, y0, t_end, *, t0=0.0, tableau=<ButcherTableau>, rtol=1e-06, atol=1e-09, initial_step=None, max_step=None, min_step=None, max_steps=100000, land_on=(), safety=0.9, min_factor=0.2, max_factor=5.0)", "stability": "experimental"},
    "adjoint_gradient": {"kind": "function", "signature": "(model, x, data, noise)", "stability": "provisional"},
+   "adjust_poses": {"kind": "function", "signature": "(links, *, priors=None, start=None, outliers=None, max_iterations=100, tolerance=1e-10)", "stability": "experimental"},
    "affine_residual_model": {"kind": "function", "signature": "(a, b, *, constant=None, solver=None, absolute_a=None, absolute_b=None)", "stability": "experimental"},
    "approximation_error_cost": {"kind": "function", "signature": "(error_model, model, *, posterior_evaluations=0)", "stability": "provisional"},
    "assess_excitation": {"kind": "function", "signature": "(kind, inertia, torques, dt, *, noise_std, prior_mean, prior_std, initial_rate=(0.0, 0.0, 0.0), estimate_disturbance=False, substeps=1)", "stability": "provisional"},
@@ -2104,6 +2109,7 @@
    "subspace_angles": {"kind": "function", "signature": "(basis_a, basis_b)", "stability": "provisional"},
    "surrogate_mean_forward": {"kind": "function", "signature": "(surrogate, input_dimension, *, step=None)", "stability": "provisional"},
    "svgd_posterior": {"kind": "function", "signature": "(log_density, gradient, dimension, *, particles=60, iterations=300, step_size=0.1, bandwidth=None, initial_scale=1.0, tolerance=0.0, to_physical=None, seed=0)", "stability": "provisional"},
+   "synchronize": {"kind": "function", "signature": "(measurements, *, max_iterations=200, seed=0)", "stability": "experimental"},
    "synthetic_ablator_slab": {"kind": "function", "signature": "(*, back_coefficient=0.0)", "stability": "provisional"},
    "synthetic_expansion_data": {"kind": "function", "signature": "(truth='cpl', *, redshifts=None, count=16, z_max=1.4, sigma=0.05, offset=0.1, omega_m=0.3, h0=70.0, seed=None)", "stability": "provisional"},
    "synthetic_expansion_history_benchmark": {"kind": "function", "signature": "(*, truth='lcdm', redshifts=None, bins=8, sigma_mu=None, relative_noise=None, nuisance=(), omega_m=0.3, h0=70.0, offset=0.15, count=30, z_max=1.5, panels=4, prior_sd=0.5, seed=11)", "stability": "provisional"},
@@ -2273,12 +2279,12 @@
    "unscented_update": {"kind": "function", "signature": "(model, predicted, observation, weights=None)", "stability": "provisional"}
   },
   "uncertis.inverse.pose_graphs": {
-   "AdjustedPoses": {"kind": "class", "signature": "(elements, statistic, degrees_of_freedom, weights, iterations, converged, _factor, _offset)", "stability": "provisional"},
-   "GroupLink": {"kind": "class", "signature": "(first, second, law)", "stability": "provisional"},
-   "RelativePose": {"kind": "class", "signature": "(first, second, measured, angle_deviation, position_deviation=inf)", "stability": "provisional"},
-   "SynchronizedPoses": {"kind": "class", "signature": "(elements, cost, lower_bound, radius, degrees_of_freedom, dimension, iterations)", "stability": "provisional"},
-   "adjust_poses": {"kind": "function", "signature": "(links, *, priors=None, start=None, outliers=None, max_iterations=100, tolerance=1e-10)", "stability": "provisional"},
-   "synchronize": {"kind": "function", "signature": "(measurements, *, max_iterations=200, seed=0)", "stability": "provisional"}
+   "AdjustedPoses": {"kind": "class", "signature": "(elements, statistic, degrees_of_freedom, weights, iterations, converged, _factor, _offset)", "stability": "experimental"},
+   "GroupLink": {"kind": "class", "signature": "(first, second, law)", "stability": "experimental"},
+   "RelativePose": {"kind": "class", "signature": "(first, second, measured, angle_deviation, position_deviation=inf)", "stability": "experimental"},
+   "SynchronizedPoses": {"kind": "class", "signature": "(elements, cost, lower_bound, radius, degrees_of_freedom, dimension, iterations)", "stability": "experimental"},
+   "adjust_poses": {"kind": "function", "signature": "(links, *, priors=None, start=None, outliers=None, max_iterations=100, tolerance=1e-10)", "stability": "experimental"},
+   "synchronize": {"kind": "function", "signature": "(measurements, *, max_iterations=200, seed=0)", "stability": "experimental"}
   },
   "uncertis.measurement": {
    "AccuracyStatement": {"kind": "class", "signature": "(half_width, distribution, provenance, coverage_factor=None)", "stability": "experimental"},
@@ -4699,6 +4705,7 @@
    "CapabilityCheck": {"kind": "class", "signature": "(ok, missing)", "stability": "experimental"},
    "CapabilityError": {"kind": "class", "signature": "(capability, reason, message)", "stability": "experimental"},
    "CheckedLinearSolve": {"kind": "class", "signature": "(solution, error_bound, evidence)", "stability": "stable"},
+   "ComplexSeries": {"kind": "class", "signature": "(coefficients)", "stability": "experimental"},
    "ConstraintScaling": {"kind": "class", "signature": "(row_scales, objective_scale=1.0)", "stability": "experimental"},
    "DEQuadrature": {"kind": "class", "signature": "(value, error_estimate, evaluations, converged=True, skipped_nodes=0)", "stability": "stable"},
    "DataProfile": {"kind": "class", "signature": "(solvers, budgets, problems)", "stability": "stable"},
@@ -4827,6 +4834,7 @@
    "column_coloring": {"kind": "function", "signature": "(pattern, *, order='largest_first')", "stability": "experimental"},
    "compare_gradients": {"kind": "function", "signature": "(first, second, points, *, floor=0.0)", "stability": "experimental"},
    "compare_to_reference": {"kind": "function", "signature": "(function, reference, points, *, digits=40)", "stability": "stable"},
+   "complex_expansion": {"kind": "function", "signature": "(function, center, order)", "stability": "experimental"},
    "composite_simpson": {"kind": "function", "signature": "(function, lower, upper, *, intervals)", "stability": "stable"},
    "composite_trapezoid": {"kind": "function", "signature": "(function, lower, upper, *, intervals)", "stability": "stable"},
    "data_profile": {"kind": "function", "signature": "(evaluations, dimensions=None)", "stability": "stable"},
@@ -4954,7 +4962,7 @@
   },
   "uncertis.numerics.differential_algebra": {
    "Coefficient": {"kind": "constant", "stability": "experimental", "type": "UnionType"},
-   "ComplexSeries": {"kind": "class", "signature": "(coefficients)", "stability": "stable"},
+   "ComplexSeries": {"kind": "class", "signature": "(coefficients)", "stability": "experimental"},
    "DEFAULT_MAX_COEFFICIENTS": {"kind": "constant", "stability": "experimental", "type": "int"},
    "FLOW_METHODS": {"kind": "constant", "stability": "experimental", "type": "tuple"},
    "FLOW_METHOD_ORDERS": {"kind": "constant", "stability": "experimental", "type": "dict"},
@@ -4966,7 +4974,7 @@
    "TaylorMap": {"kind": "class", "signature": "(center, components)", "stability": "experimental"},
    "TruncatedSeries": {"kind": "class", "signature": "(basis, coefficients=None, *, exact=False)", "stability": "experimental"},
    "coefficient_count": {"kind": "function", "signature": "(dimension, order)", "stability": "experimental"},
-   "complex_expansion": {"kind": "function", "signature": "(function, center, order)", "stability": "stable"},
+   "complex_expansion": {"kind": "function", "signature": "(function, center, order)", "stability": "experimental"},
    "flow_expansion": {"kind": "function", "signature": "(rhs, y0, *, order, times=None, t0=0.0, step=None, steps=None, method='rk4', parameters=None, exact=False, max_degrees=None, max_coefficients=50000)", "stability": "experimental"},
    "flow_step_halving": {"kind": "function", "signature": "(rhs, y0, *, order, times=None, t0=0.0, step=None, steps=None, method='rk4', parameters=None, exact=False, max_degrees=None, max_coefficients=50000)", "stability": "experimental"},
    "gaussian_moments_of_map": {"kind": "function", "signature": "(taylor_map, covariance, *, max_moments=1000000)", "stability": "experimental"},
@@ -7856,6 +7864,6 @@
    "source_inverse_problem": {"kind": "function", "signature": "(likelihood, graph, data, *, prior_mean, prior_sd, mean_model_id=None, data_transformation_id=None)", "stability": "provisional"}
   }
  },
- "public_names": 7727,
+ "public_names": 7735,
  "schema": 1
 }

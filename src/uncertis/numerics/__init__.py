@@ -86,8 +86,10 @@ Main entry points:
     ``TruncatedSeries``, ``taylor_expand``: Taylor coefficients of a
         program to a chosen order in several variables, and ``TaylorMap``
         for a vector function with checked composition; no bound on the
-        truncation error (experimental; ADR-0560). The whole vocabulary
-        is in ``uncertis.numerics.differential_algebra``.
+        truncation error (experimental; ADR-0560). ``complex_expansion``
+        gives the coefficients of an analytic function at a complex
+        number (experimental; ADR-0643). The whole vocabulary is in
+        ``uncertis.numerics.differential_algebra``.
     ``flow_expansion``, ``gaussian_moments_of_map``: the Taylor map of
         the discrete flow of an explicit one-step integrator in the
         initial state and in parameters (``FlowExpansion``), and the
@@ -242,10 +244,12 @@ from uncertis.numerics.checked import (
     solve_linear_checked,
 )
 from uncertis.numerics.differential_algebra import (
+    ComplexSeries,
     FlowExpansion,
     MonomialBasis,
     TaylorMap,
     TruncatedSeries,
+    complex_expansion,
     flow_expansion,
     gaussian_moments_of_map,
     monomial_basis,
@@ -492,6 +496,7 @@ __all__ = [
     "value_and_vjp",
     "value_gradient_and_hessian",
     "vector_jacobian_product",
+    "ComplexSeries",
     "FlowExpansion",
     "MonomialBasis",
     "SparsityPattern",
@@ -499,6 +504,7 @@ __all__ = [
     "TruncatedSeries",
     "acyclic_coloring",
     "column_coloring",
+    "complex_expansion",
     "flow_expansion",
     "gaussian_moments_of_map",
     "hessian_sparsity",

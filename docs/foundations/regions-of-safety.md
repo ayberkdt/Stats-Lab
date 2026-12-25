@@ -138,8 +138,10 @@ degrees the car still moves towards the wall, and turning on is the shorter way 
 `keep_out` takes functions of the state that must stay negative, such as `lambda x: 0.25 - x[0]**2 - x[1]**2` for a disc with the radius one half. A car in
 the plane has three states; with 32 cells per state its answer takes 20 seconds.
 
-A system without inputs is given `inputs=[None]`. The answer is then the largest set that no solution leaves. Around a stable equilibrium it is its
-basin of attraction within the limits.
+An input can be anything that the function of the system understands. With names such as `"coast"` and `"burn"` the controller switches between two sets of equations.
+
+A system without inputs is given `inputs=[None]`. The answer is then the largest set that no solution leaves. If all solutions in it end in one equilibrium, it is the
+basin of attraction of this equilibrium within the limits.
 
 ## 4. How long does it take?
 
@@ -198,6 +200,8 @@ because every decision adds about one cell of uncertainty.
   torque, or another actuator, is another system.
 - **Forces work in both directions.** A safe state is safe against all of them. An unsafe state may survive if the forces are kind.
 - **The proofs are about the equations.** An error of the model has to be part of `forces`, with the size of the error in the rates of change.
+- **A kink in the equations stops the proof.** Dry friction changes its sign with the speed, and cells where this happens stay undecided. Give the friction as an unknown force of its
+  largest size instead.
 - **The number of cells grows with the number of states.** Two are easy and three take minutes. For four or more use the tools for linear systems or
   barrier functions, or leave out what matters little.
 - **The equations are also used a little outside of the limits**, because a motion that leaves them is followed to the end of a step. A square root of a state whose
