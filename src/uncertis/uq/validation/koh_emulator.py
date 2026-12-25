@@ -96,7 +96,8 @@ from dataclasses import dataclass
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
-from uncertis.core.random_streams import RandomStream, resolve_stream
+from uncertis.core._checks import integer_at_least, known_number
+from uncertis.core.random_streams import RandomStream, check_seed, resolve_stream
 from uncertis.core.validation import require_finite_real
 from uncertis.numerics.linalg import Matrix, Vector, as_vector, cholesky, solve_lower
 from uncertis.stats.inference import (
@@ -662,6 +663,9 @@ class KOHEmulatorCalibration:
             [REF-KENNEDY-OHAGAN-2001], [REF-RASMUSSEN-WILLIAMS-2006].
 
         """
+        known_number(emulator_nugget, "emulator_nugget")
+        integer_at_least(emulator_restarts, "emulator_restarts", 0)
+        check_seed(seed)
         controls = _matrix_rows(simulator_controls, "simulator_controls")
         parameters = _matrix_rows(simulator_parameters, "simulator_parameters")
         outputs = as_vector(simulator_outputs, name="simulator_outputs")
@@ -1241,6 +1245,9 @@ class KOHEmulatorCalibration:
             [REF-NEAL-2003], [REF-CHING-CHEN-2007].
 
         """
+        integer_at_least(particles, "particles", 0)
+        known_number(rhat_limit, "rhat_limit")
+        known_number(min_ess, "min_ess")
         if sampler not in SAMPLERS:
             raise ValueError(f"sampler must be one of {SAMPLERS}")
         stream = resolve_stream(seed)
@@ -1456,6 +1463,8 @@ class KOHEmulatorCalibration:
             [REF-KENNEDY-OHAGAN-2001], [REF-HIGDON-ETAL-2004].
 
         """
+        if noise_sd is not None:
+            known_number(noise_sd, "noise_sd")
         if result.names != self.names:
             raise ValueError("result belongs to a different calibration")
         new_x = _matrix_rows(controls, "controls")

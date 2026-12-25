@@ -46,6 +46,7 @@ from collections.abc import Callable, Sequence
 
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
+from uncertis.core._checks import finite_real
 from uncertis.uq.pbox.intervals import CdfBounds, PBox, pbox_condense, pbox_negate
 
 __all__ = [
@@ -500,7 +501,7 @@ def dependency_bounds(
             [EQ-MEAS-GUM-051]. The function is evaluated.
 
         """
-        return func(a if dx > 0 else -a, b if dy > 0 else -b)
+        return finite_real(func(a if dx > 0 else -a, b if dy > 0 else -b), "func")
 
     same = dx * dy > 0
     aligned = (dependence == "pqd" and same) or (dependence == "nqd" and not same)

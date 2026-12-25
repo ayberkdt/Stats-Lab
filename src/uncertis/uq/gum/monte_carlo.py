@@ -48,6 +48,7 @@ from uncertis.core import (
     require_probability,
     resolve_stream,
 )
+from uncertis.core._checks import known_number
 from uncertis.core._checks import positive_integer as _positive_integer
 from uncertis.numerics import integrate
 from uncertis.numerics.linalg import cholesky, cholesky_semidefinite, cholesky_solve
@@ -1134,10 +1135,14 @@ class DensityRegion:
         Returns:
             ``True`` if it is inside one of the intervals.
 
+        Raises:
+            ValueError: If a number is missing.
+
         References:
             [EQ-MEAS-GUM-008]. No mathematical equation is evaluated.
 
         """
+        known_number(value, "value")
         return any(lo <= value <= hi for lo, hi in self.intervals)
 
 

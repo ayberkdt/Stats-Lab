@@ -62,6 +62,7 @@ from operator import mul
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
+from uncertis.core._checks import integer_at_least
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.numerics.linalg import Vector, as_vector, cholesky, solve_spd
 from uncertis.stats.distributions import Normal, StudentT
@@ -1751,8 +1752,8 @@ def inject_fault(
         math.isfinite(size) and size > 0.0 and math.isfinite(scale) and scale > 0.0
     ):
         raise ValueError("size and scale must be finite and positive")
-    if duration < 1 or drift_length < 1:
-        raise ValueError("duration and drift_length must be at least 1")
+    integer_at_least(duration, "duration")
+    integer_at_least(drift_length, "drift_length")
     amplitude = size * scale
     rng = resolve_stream(seed).child("gpanom-fault", kind).generator()
     out: list[float] = []

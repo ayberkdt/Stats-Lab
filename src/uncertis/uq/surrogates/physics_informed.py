@@ -81,6 +81,7 @@ from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core._checks import finite_real as _finite
+from uncertis.core._checks import integer_at_least
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.numerics import MLP, admath, integrate_fixed_step
 from uncertis.numerics import reverse_value_and_gradient as _reverse_value_and_gradient
@@ -1736,6 +1737,8 @@ def fit_residual_hybrid(
         [REF-LEI-ETAL-2018, arXiv:1604.04173, Algorithm 2].
 
     """
+    integer_at_least(ensemble_members, "ensemble_members", 0)
+    integer_at_least(ensemble_iterations, "ensemble_iterations", 0)
     if physics is not None and not callable(physics):
         raise TypeError("physics must be callable or None")
     if learner not in _RESIDUAL_LEARNERS:
@@ -1927,6 +1930,8 @@ def compare_physics_ml_hybrid(
         [EQ-SUR-PIML-006], [REF-KENNEDY-OHAGAN-2001].
 
     """
+    integer_at_least(ensemble_members, "ensemble_members", 0)
+    integer_at_least(ensemble_iterations, "ensemble_iterations", 0)
     if learner == "none":
         raise ValueError("the comparison needs a learner ('gp' or 'ensemble')")
     if not test_sets:

@@ -38,7 +38,8 @@ from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core._checks import confidence_level as _check_confidence
-from uncertis.core.random_streams import RandomStream, resolve_stream
+from uncertis.core._checks import integer_at_least
+from uncertis.core.random_streams import RandomStream, check_seed, resolve_stream
 from uncertis.core.validation import require_finite_real
 from uncertis.numerics.linalg import Vector
 from uncertis.stats.descriptive import (
@@ -642,6 +643,8 @@ class OutputDistribution:
             [REF-EFRON-TIBSHIRANI-1993, Chapter 13].
 
         """
+        integer_at_least(resamples, "resamples", 0)
+        check_seed(seed)
         level = _check_confidence(confidence)
         size = len(self.values)
         variance = self.mean_estimate.sample_variance

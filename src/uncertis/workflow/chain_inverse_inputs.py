@@ -63,6 +63,7 @@ from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
+from uncertis.core._checks import finite_entries, known_number, seeded_generator
 from uncertis.inverse import NonlinearBayesProblem
 from uncertis.measurement import MeasurementChain
 from uncertis.numerics.linalg import (
@@ -257,6 +258,8 @@ def input_sensitivities(
         [EQ-MEAS-INST-040].
 
     """
+    known_number(dt, "dt")
+    finite_entries((theta, q), "theta and q")
     if not step > 0.0 or not math.isfinite(step):
         raise ValueError("step must be positive and finite")
     m = len(q)
@@ -652,10 +655,14 @@ class ChainInputInverse:
         Returns:
             The record covariance of the marginal view.
 
+        Raises:
+            ValueError: If a number is missing or infinite.
+
         References:
             [EQ-MEAS-INST-040].
 
         """
+        finite_entries(theta, "theta")
         extra = input_noise_covariance(self.inputs, self.sensitivities(theta))
         r = self.noise_matrix()
         return tuple(
@@ -876,7 +883,7 @@ class ChainInputInverse:
         """
         if draws < 2:
             raise ValueError("draws must be at least 2")
-        rng = random.Random(seed)
+        rng = seeded_generator(seed)
         r_inv = _spd_inverse(self.noise_matrix())
         begin = tuple(self.prior_mean if start is None else start)
         sample: list[Vector] = []
@@ -952,7 +959,7 @@ class ChainInputInverse:
         r = prop.noise_covariance
         r_inv = _spd_inverse(r)
         plain_solver = self._solver(self._nominal, r_inv)
-        rng = random.Random(seed)
+        rng = seeded_generator(seed)
         errors: list[list[Vector]] = [[], [], []]
         for _ in range(replications):
             w = self._draw_inputs(rng)

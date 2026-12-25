@@ -38,6 +38,7 @@ from statistics import median
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis.core import require_finite_real
+from uncertis.core._checks import known_number
 from uncertis.uq.bayesian.nonnormal import ErrorLaw, LocationPrior
 from uncertis.uq.bayesian.scale_priors import gauss_legendre_rule
 
@@ -891,6 +892,9 @@ class ReadingPosterior:
             The normalized density (zero outside the support, infinite at an
             end point of the arcsine support).
 
+        Raises:
+            ValueError: If a number is missing.
+
         Equation:
             [EQ-MEAS-GUM-100], [EQ-MEAS-GUM-101], [EQ-MEAS-GUM-102].
 
@@ -898,6 +902,7 @@ class ReadingPosterior:
             [EQ-MEAS-GUM-100], [EQ-MEAS-GUM-101], [EQ-MEAS-GUM-102].
 
         """
+        known_number(x, "x")
         m = self.model
         if m.bounded and not m.lo < x < m.hi:
             return (
@@ -917,6 +922,9 @@ class ReadingPosterior:
         Returns:
             ``P(mu <= x | readings)``.
 
+        Raises:
+            ValueError: If a number is missing.
+
         Equation:
             [EQ-MEAS-GUM-104].
 
@@ -924,6 +932,7 @@ class ReadingPosterior:
             [EQ-MEAS-GUM-104].
 
         """
+        known_number(x, "x")
         m = self.model
         if m.bounded:
             if x <= m.lo:

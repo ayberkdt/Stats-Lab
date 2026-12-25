@@ -49,9 +49,10 @@ from dataclasses import dataclass, field
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
+from uncertis.core._checks import integer_at_least
 from uncertis.core._checks import integer_at_least as _require_count
 from uncertis.core._checks import positive_real as _require_positive
-from uncertis.core.random_streams import RandomStream, resolve_stream
+from uncertis.core.random_streams import RandomStream, check_seed, resolve_stream
 from uncertis.core.validation import require_finite_real
 from uncertis.numerics.linalg import Vector, as_vector
 from uncertis.numerics.optimize import minimize_bfgs
@@ -2924,6 +2925,7 @@ def fit_derivative_gp(
         [REF-RASMUSSEN-WILLIAMS-2006, Chapter 9], [REF-SOLAK-ETAL-2002].
 
     """
+    integer_at_least(max_iterations, "max_iterations", 0)
     if kernel not in KERNELS:
         raise ValueError(f"kernel must be one of {KERNELS}")
     x = _require_points(points, "points")
@@ -3164,6 +3166,7 @@ def select_inducing_points(
         [REF-TITSIAS-2009], [REF-SNELSON-GHAHRAMANI-2006].
 
     """
+    check_seed(seed)
     x = _require_points(points, "points")
     m = _require_count(count, "count")
     if method not in ("kmeans", "subset"):
@@ -3514,6 +3517,10 @@ def fit_sparse_gp(
         [REF-SNELSON-GHAHRAMANI-2006].
 
     """
+    integer_at_least(max_iterations, "max_iterations", 0)
+    if num_inducing is not None:
+        integer_at_least(num_inducing, "num_inducing", 0)
+    check_seed(seed)
     if not isinstance(kernel, Kernel):
         raise TypeError("kernel must be a Kernel")
     if kernel.has_white:
@@ -5130,6 +5137,7 @@ def fit_operator_gp(
         [REF-RAISSI-ETAL-2017, arXiv:1701.02440, Eq. (3)].
 
     """
+    integer_at_least(max_iterations, "max_iterations", 0)
     if not isinstance(operator, LinearDifferentialOperator):
         raise TypeError("operator must be a LinearDifferentialOperator")
     xl = as_vector(operator_points, name="operator_points")

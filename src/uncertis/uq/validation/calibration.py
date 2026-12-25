@@ -43,6 +43,8 @@ from uncertis.core import (
     require_probability,
     resolve_stream,
 )
+from uncertis.core._checks import integer_at_least
+from uncertis.core.random_streams import check_seed
 from uncertis.core.validation import require_non_negative_integer
 from uncertis.stats.descriptive import median, quantile
 from uncertis.stats.inference import (
@@ -649,6 +651,8 @@ def reliability_diagram(
         [REF-BROCKER-SMITH-2007], [REF-MURPHY-1973].
 
     """
+    integer_at_least(resamples, "resamples", 0)
+    check_seed(seed)
     forecasts, observed = _probability_forecasts(probabilities, outcomes)
     edges = reliability_bin_edges(bins)
     last = len(edges) - 2

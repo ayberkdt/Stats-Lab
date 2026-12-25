@@ -47,6 +47,7 @@ from dataclasses import dataclass, replace
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
+from uncertis.core._checks import integer_at_least
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.uq.modeling import ProbabilisticModel
 from uncertis.uq.sensitivity.regression_based import _validated_sample, model_sample
@@ -621,6 +622,7 @@ def chatterjee_indices(
         [REF-PHIPSON-SMYTH-2010].
 
     """
+    integer_at_least(permutations, "permutations", 0)
     columns, y, labels = _validated_sample(inputs, outputs, names)
     n = len(y)
     if n < 8:

@@ -39,6 +39,7 @@ from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core._checks import confidence_probability as _require_confidence
+from uncertis.core._checks import finite_entries, integer_at_least
 from uncertis.core.validation import (
     require_finite_real,
     require_non_negative_finite_real,
@@ -835,6 +836,7 @@ def stein_polynomial_controls(
         [REF-OATES-GIROLAMI-CHOPIN-2017, Section 2.2.2].
 
     """
+    finite_entries((point, score), "point and score")
     if isinstance(degree, bool) or degree not in (1, 2):
         raise ValueError("degree must be 1 or 2")
     x = tuple(float(value) for value in point)
@@ -1001,6 +1003,7 @@ def estimate_zero_variance(
         [REF-OATES-GIROLAMI-CHOPIN-2017, arXiv:1410.2392, Section 2.2.2].
 
     """
+    integer_at_least(folds, "folds", 0)
     if isinstance(degree, bool) or degree not in (1, 2):
         raise ValueError("degree must be 1 or 2")
     penalty = require_non_negative_finite_real(ridge, name="ridge")
@@ -1806,6 +1809,7 @@ def estimate_control_functional(
         Eq. (3)) and 2.3.4].
 
     """
+    integer_at_least(cv_folds, "cv_folds", 0)
     name, _, beta = _require_kernel(kernel, 1.0, exponent)
     shift = _require_regularization(regularization)
     if standard_error not in ("iid", "mcmc"):
@@ -1931,6 +1935,7 @@ def estimate_control_functional_weights(
         [REF-GORHAM-MACKEY-2017, Proposition 2].
 
     """
+    integer_at_least(cv_folds, "cv_folds", 0)
     name, _, beta = _require_kernel(kernel, 1.0, exponent)
     shift = _require_regularization(regularization)
     sample = _evaluate_sample(samples, score, integrand)

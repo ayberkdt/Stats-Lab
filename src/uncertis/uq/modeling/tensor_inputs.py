@@ -29,6 +29,7 @@ from collections.abc import Sequence
 from typing import ClassVar
 
 from uncertis._scimeta import equation as _equation
+from uncertis.core._checks import integer_at_least
 from uncertis.numerics.linalg import Vector
 from uncertis.numerics.quadrature.gauss import uniform_gauss_rule
 from uncertis.numerics.tensor import TensorDensity
@@ -177,6 +178,9 @@ class TensorCopula(Copula):
         """
         if self.joint.floor <= 0.0:
             raise ValueError("the tail dependence needs a density with a floor")
+        for k in (i, j):
+            if integer_at_least(k, "a variable", 0) >= self.dimension:
+                raise ValueError(f"there are only {self.dimension} variables")
         if i == j:
             raise ValueError("two different variables are needed")
         return 0.0, 0.0

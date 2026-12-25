@@ -54,6 +54,7 @@ from uncertis._scimeta import source as _source
 from uncertis.core.validation import (
     require_finite_real,
     require_non_negative_integer,
+    require_probability,
 )
 from uncertis.numerics.linalg import Vector
 from uncertis.numerics.optimize import minimize_bfgs
@@ -446,6 +447,9 @@ class PairCopula(Copula):
         Returns:
             Conditional probability, clamped into ``[1e-300, 1 - 2^-53]``.
 
+        Raises:
+            ValueError: If an argument lies outside ``[0, 1]``.
+
         Equation:
             [EQ-MOD-VINE-001].
 
@@ -453,6 +457,8 @@ class PairCopula(Copula):
             [REF-AAS-CZADO-FRIGESSI-BAKKEN-2009], [REF-NELSEN-2006, Section 2.4].
 
         """
+        for value in (first, second):
+            require_probability(value, name="an argument")
         flip_first, flip_second = self._flips
         value = self._base_h(_reflect(second, flip_second), _reflect(first, flip_first))
         return _reflect(value, flip_second)
@@ -477,6 +483,9 @@ class PairCopula(Copula):
         Returns:
             Conditional probability, clamped into ``[1e-300, 1 - 2^-53]``.
 
+        Raises:
+            ValueError: If an argument lies outside ``[0, 1]``.
+
         Equation:
             [EQ-MOD-VINE-001].
 
@@ -484,6 +493,8 @@ class PairCopula(Copula):
             [REF-AAS-CZADO-FRIGESSI-BAKKEN-2009], [REF-NELSEN-2006, Section 2.4].
 
         """
+        for value in (first, second):
+            require_probability(value, name="an argument")
         flip_first, flip_second = self._flips
         value = self._base_h(_reflect(first, flip_first), _reflect(second, flip_second))
         return _reflect(value, flip_first)
@@ -506,6 +517,9 @@ class PairCopula(Copula):
         Returns:
             ``u_2``, clamped into ``[1e-300, 1 - 2^-53]``.
 
+        Raises:
+            ValueError: If an argument lies outside ``[0, 1]``.
+
         Equation:
             [EQ-MOD-VINE-001].
 
@@ -513,6 +527,8 @@ class PairCopula(Copula):
             [REF-AAS-CZADO-FRIGESSI-BAKKEN-2009], [REF-NELSEN-2006, Section 2.4].
 
         """
+        for value in (first, probability):
+            require_probability(value, name="an argument")
         flip_first, flip_second = self._flips
         value = self._base_h_inverse(
             _reflect(probability, flip_second), _reflect(first, flip_first)
@@ -537,6 +553,9 @@ class PairCopula(Copula):
         Returns:
             ``u_1``, clamped into ``[1e-300, 1 - 2^-53]``.
 
+        Raises:
+            ValueError: If an argument lies outside ``[0, 1]``.
+
         Equation:
             [EQ-MOD-VINE-001].
 
@@ -544,6 +563,8 @@ class PairCopula(Copula):
             [REF-AAS-CZADO-FRIGESSI-BAKKEN-2009], [REF-NELSEN-2006, Section 2.4].
 
         """
+        for value in (probability, second):
+            require_probability(value, name="an argument")
         flip_first, flip_second = self._flips
         value = self._base_h_inverse(
             _reflect(probability, flip_first), _reflect(second, flip_second)

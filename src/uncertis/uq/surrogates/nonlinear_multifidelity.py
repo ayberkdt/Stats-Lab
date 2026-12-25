@@ -551,6 +551,7 @@ class NonlinearMultiFidelityGP:
             [REF-PERDIKARIS-ETAL-2017].
 
         """
+        stream = resolve_stream(seed)  # also for the lowest level
         if isinstance(samples, bool) or not isinstance(samples, int):
             raise TypeError("samples must be an integer")
         if samples < 2:
@@ -562,7 +563,7 @@ class NonlinearMultiFidelityGP:
             return NargpPrediction(
                 plug_mean, plug_variance, 0.0, 0.0, samples, plug_mean, plug_variance, 1
             )
-        generator = resolve_stream(seed).child("nargp-mc").generator()
+        generator = stream.child("nargp-mc").generator()
         first_mean, first_variance = self.levels[0].predict_with_variance(point)
         means: list[float] = []
         variances: list[float] = []

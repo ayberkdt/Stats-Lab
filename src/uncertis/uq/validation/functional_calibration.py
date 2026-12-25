@@ -107,6 +107,7 @@ from dataclasses import dataclass
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
+from uncertis.core._checks import integer_at_least
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import require_finite_real
 from uncertis.numerics.linalg import (
@@ -1742,6 +1743,7 @@ class FunctionalCalibration:
             [REF-NEAL-2003], [REF-CHING-CHEN-2007].
 
         """
+        integer_at_least(particles, "particles", 0)
         if sampler not in SAMPLERS:
             raise ValueError(f"sampler must be one of {SAMPLERS}")
         stream = resolve_stream(seed)

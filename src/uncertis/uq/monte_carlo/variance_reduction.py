@@ -15,6 +15,7 @@ from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import coerce_finite_sample
 from uncertis.core._checks import confidence_probability as _confidence_level
+from uncertis.core._checks import seeded_generator
 from uncertis.core.validation import (
     require_finite_real,
     require_non_negative_finite_real,
@@ -362,7 +363,7 @@ def estimate_antithetic_uniform(
     checked_pairs = require_non_negative_integer(pairs, name="pairs")
     if checked_pairs < 2:
         raise ValueError("pairs must be at least two")
-    generator = random.Random(seed)
+    generator = seeded_generator(seed)
     contributions: list[float] = []
     for index in range(checked_pairs):
         uniform = generator.random()
@@ -572,7 +573,7 @@ def estimate_stratified_uniform(
     checked_confidence = _confidence_level(confidence)
     strata = len(checked_allocations)
     weight = 1.0 / strata
-    generator = random.Random(seed)
+    generator = seeded_generator(seed)
     means: list[float] = []
     variances: list[float] = []
     for stratum, allocation in enumerate(checked_allocations):
@@ -687,7 +688,7 @@ def estimate_importance_sampling(
     checked_size = require_non_negative_integer(sample_size, name="sample_size")
     if checked_size < 2:
         raise ValueError("sample_size must be at least two")
-    generator = random.Random(seed)
+    generator = seeded_generator(seed)
     contributions: list[float] = []
     weights: list[float] = []
     for index in range(checked_size):

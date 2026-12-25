@@ -47,6 +47,7 @@ from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import RandomStream, require_finite_real, resolve_stream
+from uncertis.core._checks import count_at_least, finite_real, known_number
 from uncertis.stats.distributions import StudentT, Triangular, Uniform
 from uncertis.uq.gum.functional import Curve, FunctionalPropagation
 from uncertis.uq.gum.monte_carlo import (
@@ -701,10 +702,14 @@ class Interval:
         Returns:
             ``lo <= x <= hi``.
 
+        Raises:
+            ValueError: If a number is missing.
+
         References:
             [EQ-MEAS-GUM-041]. No mathematical equation is evaluated.
 
         """
+        known_number(x, "x")
         return self.lo <= x <= self.hi
 
     @_equation("EQ-MEAS-GUM-042")
@@ -1358,7 +1363,7 @@ def monotonicity_violations(
             previous: float | None = None
             for i in range(points):
                 x[axis] = b[axis].lo + b[axis].width * i / (points - 1)
-                value = float(f(x))
+                value = finite_real(f(x), "f")
                 if previous is not None:
                     tol = 1e-12 * max(1.0, abs(value), abs(previous))
                     if direction * (value - previous) < -tol:
@@ -1509,8 +1514,7 @@ def refine_range(
     tol = require_finite_real(tolerance, name="tolerance")
     if tol < 0.0:
         raise ValueError("tolerance must be nonnegative")
-    if isinstance(max_evaluations, bool) or max_evaluations < 8:
-        raise ValueError("max_evaluations must be an integer of at least 8")
+    count_at_least(max_evaluations, "max_evaluations", 8)
 
     def negated(boxes: Sequence[Interval]) -> Interval:
         """Return ``-f`` so that the maximum is found as a minimum.
@@ -1655,6 +1659,9 @@ class PBox:
         Returns:
             ``(#{upper_i <= x} / n, #{lower_i <= x} / n)``.
 
+        Raises:
+            ValueError: If a number is missing.
+
         Equation:
             [EQ-MEAS-GUM-043].
 
@@ -1662,6 +1669,7 @@ class PBox:
             [EQ-MEAS-GUM-043].
 
         """
+        known_number(x, "x")
         n = self.n
         return bisect_right(self.upper, x) / n, bisect_right(self.lower, x) / n
 

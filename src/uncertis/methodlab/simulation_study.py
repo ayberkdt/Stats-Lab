@@ -37,6 +37,7 @@ from typing import Generic, TypeVar
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
+from uncertis.core._checks import known_number
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import (
     require_finite_real,
@@ -422,6 +423,9 @@ def performance_measures(
     if intervals is not None:
         if len(intervals) != count:
             raise ValueError("intervals needs one entry per estimate")
+        for ends in intervals:
+            for end in ends:
+                known_number(end, "intervals")
         hits = sum(1 for low, high in intervals if low <= target <= high)
         centred = sum(1 for low, high in intervals if low <= mean <= high)
         for label, number in (

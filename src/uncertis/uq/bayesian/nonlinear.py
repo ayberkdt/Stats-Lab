@@ -42,6 +42,7 @@ from uncertis.core import (
     require_finite_real,
     resolve_stream,
 )
+from uncertis.core._checks import integer_at_least, known_number
 from uncertis.uq.bayesian.scale_priors import (
     ScaleMixturePosterior,
     ScalePrior,
@@ -155,10 +156,14 @@ class PiecewiseLinearCdf:
         Returns:
             ``P(Y <= y)``, right-continuous.
 
+        Raises:
+            ValueError: If a number is missing.
+
         References:
             [EQ-MEAS-GUM-064].
 
         """
+        known_number(y, "y")
         if y < self._ys[0]:
             return 0.0
         k = bisect.bisect_right(self._ys, y) - 1
@@ -544,6 +549,12 @@ def propagate_quadrature(
         [EQ-MEAS-GUM-061].
 
     """
+    if cells is not None:
+        integer_at_least(cells, "cells", 0)
+    known_number(panel_width, "panel_width")
+    integer_at_least(order, "order", 0)
+    known_number(tolerance, "tolerance")
+    integer_at_least(max_evaluations, "max_evaluations", 0)
     posts = _check_inputs(inputs, 2)
     finite_variance = all(p.standard_deviation is not None for p in posts)
     want = moments and finite_variance

@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import math
-import random
 import statistics
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass
@@ -12,6 +11,7 @@ from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import coerce_finite_sample
+from uncertis.core._checks import integer_at_least, seeded_generator
 from uncertis.core.validation import (
     require_finite_real,
     require_non_negative_finite_real,
@@ -325,6 +325,8 @@ def estimate_mean_streaming(
         [REF-ROBERT-CASELLA-2004, Chapters 3-4], [REF-WELFORD-1962].
 
     """
+    integer_at_least(min_samples, "min_samples", 0)
+    integer_at_least(check_every, "check_every", 0)
     checked_confidence = require_probability(confidence, name="confidence")
     if checked_confidence in (0.0, 1.0):
         raise ValueError("confidence must be strictly between zero and one")
@@ -420,7 +422,7 @@ def estimate_uniform_integral(
     if checked_size < 2:
         raise ValueError("sample_size must be at least two")
     width = checked_upper - checked_lower
-    generator = random.Random(seed)
+    generator = seeded_generator(seed)
     contributions = tuple(
         width
         * require_finite_real(

@@ -44,7 +44,7 @@ from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core._checks import positive_int as _require_positive_integer
-from uncertis.core.random_streams import RandomStream, resolve_stream
+from uncertis.core.random_streams import RandomStream, check_seed, resolve_stream
 from uncertis.core.validation import require_finite_real
 from uncertis.uq.sampling.designs import SamplingDesign
 
@@ -216,6 +216,7 @@ def rank1_lattice(
         [REF-CRANLEY-PATTERSON-1976], [REF-L-ECUYER-2018].
 
     """
+    check_seed(seed)
     n = _require_positive_integer(size, name="size")
     z = _generating_vector(n, generating_vector)
     if not shift:

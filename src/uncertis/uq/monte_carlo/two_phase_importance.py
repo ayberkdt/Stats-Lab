@@ -64,6 +64,7 @@ from typing import TypeVar
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
+from uncertis.core._checks import seeded_generator
 from uncertis.core.validation import (
     require_finite_real,
     require_non_negative_finite_real,
@@ -561,7 +562,7 @@ def estimate_two_phase_importance(
     support_calls = check_selection_support(
         declared, low_fidelity, high_fidelity, selection_probability
     )
-    generator = random.Random(seed)
+    generator = seeded_generator(seed)
     contributions: list[float] = []
     weights: list[float] = []
     floor = 1.0

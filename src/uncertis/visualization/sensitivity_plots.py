@@ -20,6 +20,7 @@ from typing import Any
 
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import source as _source
+from uncertis.core._checks import known_number
 from uncertis.core.validation import require_finite_real
 from uncertis.stats.descriptive import quantile, ranks
 from uncertis.stats.inference.smoothing.smoothing import loess
@@ -390,6 +391,7 @@ def plot_input_scatter(
         [REF-CLEVELAND-1979], [REF-HELTON-ETAL-2006, Section 6], [REF-MATPLOTLIB].
 
     """
+    known_number(span, "span")
     if smoother not in ("lowess", None):
         raise ValueError("smoother must be 'lowess' or None")
     inputs = _columns(samples, names)

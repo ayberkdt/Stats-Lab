@@ -46,7 +46,7 @@ from dataclasses import dataclass
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
-from uncertis.core.random_streams import RandomStream, resolve_stream
+from uncertis.core.random_streams import RandomStream, check_seed, resolve_stream
 from uncertis.core.validation import require_finite_real
 from uncertis.numerics import AutodiffUnsupportedError
 from uncertis.numerics.linalg import Matrix, Vector, symmetric_eigen
@@ -397,6 +397,7 @@ def active_subspace_from_gradients(
         [REF-GOLUB-VANLOAN-2013, Section 2.5.3], [REF-EFRON-TIBSHIRANI-1993].
 
     """
+    check_seed(seed)
     rows = tuple(
         tuple(
             require_finite_real(v, name=f"gradients[{m}][{i}]") for i, v in enumerate(g)
