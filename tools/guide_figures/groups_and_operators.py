@@ -21,6 +21,8 @@
   energy.
 - ``safe-sets``: a docking in the plane of range and speed, with the line that no
   solution crosses.
+- ``effective-properties``: conductivity across fibres against their share, between
+  calculated bounds, simple bounds and by Maxwell's rule.
 - ``shape-of-sets``: the three regions of speed ratio and damping in which a machine
   with an absorber moves too much, as cells that prove them.
 
@@ -67,6 +69,7 @@ from uncertis.numerics.linalg import (
     symmetric_eigen,
     transpose,
 )
+from uncertis.numerics.pde import effective_property
 from uncertis.numerics.spectral import transient_growth
 from uncertis.stats.directional import GroupNormal
 from uncertis.stats.distributions import LogNormal, Normal
@@ -1216,6 +1219,73 @@ def _three_regions() -> tuple[Any, dict[str, str]]:
     return axes.figure, facts
 
 
+def _mixing_rules() -> tuple[Any, dict[str, str]]:
+    """Draw the conductivity across fibres and what mixing rules give for it.
+
+    References:
+        [EQ-PDE-PERIOD-001], [REF-UNCERTIS-REPORTING].
+
+    """
+    fibre, pixels = 20.0, 64
+    factor = (fibre - 1.0) / (fibre + 1.0)
+    centers = [(k + 0.5) / pixels - 0.5 for k in range(pixels)]
+    rows = []
+    for share in (0.01, 0.1, 0.2, 0.3, 0.4, 0.5, 0.55, 0.6, 0.65, 0.7, 0.74):
+        radius = math.sqrt(share / math.pi)
+        picture = [
+            [fibre if math.hypot(x, y) < radius else 1.0 for y in centers]
+            for x in centers
+        ]
+        real = sum(v > 1.0 for row in picture for v in row) / pixels**2
+        found = effective_property(picture)
+        low, high = found.along([1.0, 0.0])
+        rule = (1.0 + real * factor) / (1.0 - real * factor)
+        rows.append((real, found.harmonic[0], found.mean[1], low, high, rule))
+    axes = theme.new_axes(figsize=SIZE)
+    shares = [100.0 * r[0] for r in rows]
+    simple, model, reference = (
+        theme.role_colour(r) for r in ("context", "model", "observed")
+    )
+    axes.fill_between(
+        shares,
+        [r[1] for r in rows],
+        [r[2] for r in rows],
+        color=simple,
+        alpha=0.18,
+        linewidth=0.0,
+    )
+    axes.fill_between(
+        shares, [r[3] for r in rows], [r[4] for r in rows], color=model, linewidth=1.6
+    )
+    axes.plot(
+        shares, [r[5] for r in rows], color=reference, linestyle="--", linewidth=1.8
+    )
+    axes.set_xlim(0.0, 75.0)
+    axes.set_ylim(0.0, 12.0)
+    theme.direct_labels(
+        axes,
+        [
+            (41.0, 7.6, "between harmonic and arithmetic mean", simple),
+            (47.0, 4.6, "calculated bounds", model),
+            (60.0, 2.75, "Maxwell's rule", reference),
+        ],
+    )
+    theme.axis_labels(axes, "Share of fibres in percent", "Conductivity over the resin")
+    theme.title_block(
+        axes,
+        "Mixing rules leave a wide field, two calculations close it",
+        "Heat across fibres that conduct 20 times as well as the resin",
+    )
+    third, last = (min(rows, key=lambda r: abs(r[0] - v)) for v in (0.3, 0.7))
+    facts = {
+        "contrast": f"{fibre:.0f}",
+        "gap": f"{math.ceil(100.0 * max((r[4] - r[3]) / r[4] for r in rows)):d}",
+        "small": f"{100.0 * (1.0 - third[5] / (0.5 * (third[3] + third[4]))):.0f}",
+        "large": f"{100.0 * (1.0 - last[5] / (0.5 * (last[3] + last[4]))):.0f}",
+    }
+    return axes.figure, facts
+
+
 FIGURES: list[GuideFigure] = [
     GuideFigure(
         name="rates-between-attitudes",
@@ -1344,5 +1414,15 @@ FIGURES: list[GuideFigure] = [
             "machines around the middle"
         ),
         draw=_three_regions,
+    ),
+    GuideFigure(
+        name="mixing-rules",
+        guide="effective-properties",
+        alt=(
+            "Conductivity across fibres against their share: the band of the mean "
+            "values is wide, the calculated bounds form one narrow curve, and "
+            "Maxwell's rule follows it only for small shares"
+        ),
+        draw=_mixing_rules,
     ),
 ]

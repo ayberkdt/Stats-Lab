@@ -16677,6 +16677,21 @@
       "title": "Statistical Investigation of the Fatigue Life of Deep-Groove Ball Bearings",
       "year": 1956
     },
+    "REF-LIFSON-JACKSON-1962": {
+      "authors": "Shneior Lifson and Julius L. Jackson",
+      "bibliographic_check": {
+        "checked_at": "2026-12-25",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 11899,
+      "identifiers": {
+        "doi": "10.1063/1.1732899"
+      },
+      "kind": "article",
+      "title": "On the Self-Diffusion of Ions in a Polyelectrolyte Solution",
+      "year": 1962
+    },
     "REF-LILLIEFORS-1967": {
       "authors": "Hubert W. Lilliefors",
       "bibliographic_check": {
@@ -21026,6 +21041,21 @@
       "kind": "book",
       "title": "Stochastic Processes and Applications: Diffusion Processes, the Fokker-Planck and Langevin Equations",
       "year": 2014
+    },
+    "REF-PAVLIOTIS-STUART-2008": {
+      "authors": "Grigorios A. Pavliotis and Andrew M. Stuart",
+      "bibliographic_check": {
+        "checked_at": "2026-12-25",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 11905,
+      "identifiers": {
+        "doi": "10.1007/978-0-387-73829-1"
+      },
+      "kind": "book",
+      "title": "Multiscale Methods: Averaging and Homogenization",
+      "year": 2008
     },
     "REF-PAWEL-KOOK-REEVE-2024": {
       "authors": "Samuel Pawel, Lucas Kook, and Kelly Reeve",

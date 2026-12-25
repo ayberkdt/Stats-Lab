@@ -17,6 +17,8 @@ Main entry points:
     ``evaluate_goal``: the number for a given solution.
     ``BoxProblem``, ``solve_box_problem``: equations with many variables or parameters
         on a box, with a bound of the error.
+    ``effective_property``: conductivity, stiffness or diffusion of a periodic medium as
+        seen from far, between an upper and a lower bound.
 
 Assumptions:
     Elliptic problems. Meshes have one or two dimensions and up to some ten thousand
@@ -42,6 +44,7 @@ from uncertis.numerics.pde.goal import (
     solve_for_goal,
 )
 from uncertis.numerics.pde.mesh import SimplexMesh, interval_mesh, rectangle_mesh
+from uncertis.numerics.pde.periodic import EffectiveProperty, effective_property
 from uncertis.numerics.pde.separable import (
     BoxProblem,
     BoxSolution,
@@ -58,6 +61,8 @@ from uncertis.numerics.pde.weak_form import (
 
 __all__ = [
     "BoxProblem",
+    "EffectiveProperty",
+    "effective_property",
     "BoxSolution",
     "FiniteElementSolution",
     "Goal",

@@ -1030,6 +1030,43 @@ The number of values that show a second mode follows: if the distance of `F` to 
 sufficient, `n >= 2 log(2/a)/D^2`. The test of [EQ-STAT-MODES-002] needs about an eighth of that, because it uses that the distance
 of a sample with one mode is much smaller than the radius of the band.
 
+## 37. Effective properties (EQ-PDE-PERIOD-001 to EQ-PDE-PERIOD-004)
+
+**Two principles.** The effective matrix `A` of `-div(a grad u) = f` with a rapidly repeating coefficient is defined by the potentials that solve
+`div(a (e + grad p)) = 0` on one period: `A e = <a (e + grad p)>`. For any periodic `w`
+
+`<a |e + grad w|^2> = <a |e + grad p|^2> + <a |grad(w - p)|^2>`,
+
+because the mixed term `<a (e + grad p) . grad(w - p)>` vanishes after an integration by parts. The first term is `e . A e`. For a flux `q` with
+`div q = 0` and `<q> = A e` the difference `q - a (e + grad p)` has the mean value zero and no loss, so its product with `e + grad p` has the mean
+value zero, and `<|q|^2/a> = e . A e + <|q - a (e + grad p)|^2/a>`. With `j = A e` the first term is `j . A^(-1) j`.
+
+**Matrices.** For a direction `x` insert `w = sum x_i p_i` into the first principle: `x . A x <= x . U x`. For the second take `q = sum c_i q_i`, which has
+the mean value `J c`: `(J c) . A^(-1) (J c) <= c . V c`. With `c = J^(-1) y` this is `A^(-1) <= J^(-T) V J^(-1)`, and taking inverses turns the order around:
+`A >= J V^(-1) J'`.
+
+**Errors of the solver.** Nothing was assumed about `p_i` and `q_i` except that the first are periodic and the second have no loss. Potentials
+that are continuous on a grid always qualify. The fluxes come from an iteration and lose the residual `s`, which has the mean value zero.
+`s = div_h grad_h g` is solved exactly with Fourier transforms, and `F - grad_h g` has no loss up to rounding. The energies differ from the
+smallest ones by the square of the error of the solver, so an accuracy of `1e-5` is enough.
+
+**The coefficient between the points.** On a cell Taylor's formula gives `|a(x) - a(c) - grad a(c) . (x - c)| <= r`. For the upper bound `a` is
+replaced by the plane plus `r`. For a function with kinks the plane has the middle of the range of the slopes, and the mean value theorem gives
+half of the width of the range times half of the cell for `r`. Since `|e + grad w|^2 >= 0`, the integral does not become smaller. This is true for every
+direction at the same time, so the matrices keep their order. For the lower bound the same is done with `1/a` as a function of its own.
+
+**Integrals.** In direction `j` the slope of a potential that is linear in every variable does not depend on `x_j` and is linear in each
+other variable. Write it as a sum of products of centred variables `t_k` in `[-1/2, 1/2]`. These products are orthogonal,
+`<t_k^2> = 1/12`, and a factor `t_k` from the plane couples the terms that differ by `t_k`. A flux in direction `j` is linear in `x_j` only.
+
+**Checks.** Layers in any direction, two materials in a checkerboard (`sqrt(a_1 a_2)`), products `f(x) g(y)`, media that are equal to their own
+reciprocal after a shift (effective value one), and in the plane the relation `A(1/a) = R A(a)^(-1) R'` with a quarter turn `R`, which
+holds for every medium.
+
+**Diffusion.** The generator of `dX = -D grad V dt + sqrt(2 D) dW` is `D exp(V) div(exp(-V) grad .)`. The spreading over long times follows from the
+same equation on the period with `a = exp(-V)`, and the density of the position within the period is `exp(-V)/<exp(-V)>`, which gives the
+division by the mean value. In one variable the harmonic mean `1/<exp(V)>` is the effective value of `exp(-V)`.
+
 ## 38. Enclosures as straight code (EQ-VER-COMP-001)
 
 Nothing new is proved here; the point is that nothing changes. The recorded program is a list of operations in an order in which every

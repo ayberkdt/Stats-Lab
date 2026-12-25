@@ -5449,6 +5449,7 @@
   "uncertis.numerics.pde": {
    "BoxProblem": {"kind": "class", "signature": "(box, source, coefficient=None, reaction=0.0, parameters=(), smallest=1.0, data_degree=None)", "stability": "experimental"},
    "BoxSolution": {"kind": "class", "signature": "(problem, coefficients, degrees, residual, energy, energy_error, error, bounded, converged, algebraic, _system)", "stability": "experimental"},
+   "EffectiveProperty": {"kind": "class", "signature": "(lower, upper, mean, harmonic, cells, iterations, potentials)", "stability": "experimental"},
    "FiniteElementSolution": {"kind": "class", "signature": "(space, values, states, parameters, iterations)", "stability": "experimental"},
    "Goal": {"kind": "class", "signature": "(volume=None, boundary=<_HAS_DEFAULT_FACTORY_CLASS>, through=<_HAS_DEFAULT_FACTORY_CLASS>)", "stability": "experimental"},
    "GoalEnclosure": {"kind": "class", "signature": "(value, radius, bounded)", "stability": "experimental"},
@@ -5457,6 +5458,7 @@
    "ParametricQuantity": {"kind": "class", "signature": "(coefficients, error, bounded, _axes)", "stability": "experimental"},
    "SimplexMesh": {"kind": "class", "signature": "(points, cells, labels=None, *, curves=None)", "stability": "experimental"},
    "WeakForm": {"kind": "class", "signature": "(flux, source=None, *, fixed=None, boundary=None, states=1, parameters=0)", "stability": "experimental"},
+   "effective_property": {"kind": "function", "signature": "(coefficient, cells=None, *, period=None, accuracy=1e-05)", "stability": "experimental"},
    "evaluate_goal": {"kind": "function", "signature": "(solution, form, goal)", "stability": "experimental"},
    "interval_mesh": {"kind": "function", "signature": "(low, high, cells)", "stability": "experimental"},
    "rectangle_mesh": {"kind": "function", "signature": "(low, high, cells)", "stability": "experimental"},
@@ -7830,6 +7832,6 @@
    "source_inverse_problem": {"kind": "function", "signature": "(likelihood, graph, data, *, prior_mean, prior_sd, mean_model_id=None, data_transformation_id=None)", "stability": "provisional"}
   }
  },
- "public_names": 7703,
+ "public_names": 7705,
  "schema": 1
 }

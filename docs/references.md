@@ -11895,3 +11895,15 @@ Statistics* 13(1), 70-84, 1985. DOI:
 Afra Zomorodian and Gunnar Carlsson. "Computing Persistent Homology." *Discrete &
 Computational Geometry* 33(2), 249-274, 2005. DOI:
 [10.1007/s00454-004-1146-y](https://doi.org/10.1007/s00454-004-1146-y).
+
+## REF-LIFSON-JACKSON-1962
+
+Shneior Lifson and Julius L. Jackson. "On the Self-Diffusion of Ions in a
+Polyelectrolyte Solution." *The Journal of Chemical Physics* 36(9), 2410-2414, 1962.
+DOI: [10.1063/1.1732899](https://doi.org/10.1063/1.1732899).
+
+## REF-PAVLIOTIS-STUART-2008
+
+Grigorios A. Pavliotis and Andrew M. Stuart. *Multiscale Methods: Averaging and
+Homogenization*. Springer, 2008. DOI:
+[10.1007/978-0-387-73829-1](https://doi.org/10.1007/978-0-387-73829-1).

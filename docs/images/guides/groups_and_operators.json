@@ -63,6 +63,17 @@
     },
     "audit": "skipped"
   },
+  "mixing-rules": {
+    "guide": "effective-properties",
+    "alt": "Conductivity across fibres against their share: the band of the mean values is wide, the calculated bounds form one narrow curve, and Maxwell's rule follows it only for small shares",
+    "facts": {
+      "contrast": "20",
+      "gap": "2",
+      "small": "1",
+      "large": "16"
+    },
+    "audit": "skipped"
+  },
   "one-sided-brackets": {
     "guide": "nonlinear-control-structure",
     "alt": "States after one second for 500 random inputs of two systems: with a square all of them are above the start, with a cube they lie on both sides",
