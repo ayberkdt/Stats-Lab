@@ -110,7 +110,7 @@ one core, one of them for the sets in space). `--part` selects one row, another 
 - The estimate of the noise of a sampled derivative took a first sample that happens to be zero for an exact one (ADR-0668).
 - About thirty functions gave an answer although a number was infinite or missing or a list had the wrong length. One of them returned
   a negative variance for a negative time. 267 calls were made 3,186 times with one wrong number each; the table of `tests/test_wrong_numbers.py` keeps
-  111 of them (ADR-0671).
+  111 of them and five calls of older functions (ADR-0671).
 - The test for a zero of a function between two samples missed short visits of an unsafe corner. The witness is now
   searched between the samples as well (ADR-0657).
 

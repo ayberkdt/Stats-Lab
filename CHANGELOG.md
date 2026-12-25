@@ -72,13 +72,16 @@ a comparison with simpler methods, also where those are as good.
 - `python -m tools.groups_campaign` attacks the bounds with random problems and independent
   references. `benchmarks/groups_and_operators.py` runs the comparisons.
 
-### Changed (verified numerics and stability, ADR-0659, ADR-0665)
+### Changed (verified numerics, stability and geometric integration, ADR-0659, ADR-0665, ADR-0671)
 
 - `certify_minimum` and the search for zeros of systems use straight code for the enclosures. A
   proved minimum among 760 local ones takes 0.3 seconds instead of 1.5; easy functions take the
   same time. The bounds are the same numbers.
 - `find_lyapunov_function` uses the solver of the barrier functions. Its certificates are checked
   in rational arithmetic as before.
+- `rotation_logarithm` refuses matrices that are no rotations. `rotation_exponential`,
+  `integrate_gauss`, `integrate_on_group` and `smallest_value` refuse numbers that are infinite
+  or missing (ADR-0671).
 
 ### Added (tensor mathematics, ADR-0629 to ADR-0636, experimental)
 

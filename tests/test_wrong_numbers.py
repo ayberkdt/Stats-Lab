@@ -26,6 +26,12 @@ from typing import Any, NamedTuple
 from uncertis import dynamics
 from uncertis.core._checks import finite_entries, interval_ends, largest_error
 from uncertis.dynamics import control, operators, reachability, reduction, symmetry
+from uncertis.dynamics.geometric import (
+    integrate_gauss,
+    integrate_on_group,
+    rotation_exponential,
+    rotation_logarithm,
+)
 from uncertis.dynamics.stochastic import FieldNoise, StochasticField, simulate_reaction
 from uncertis.inverse import filtering, pose_graphs
 from uncertis.numerics import (
@@ -42,6 +48,7 @@ from uncertis.numerics import (
 from uncertis.numerics.lie import SE2, SE3, SE23, SO3
 from uncertis.numerics.optimize import Grassmann
 from uncertis.numerics.pde import effective_property
+from uncertis.numerics.verified import smallest_value
 from uncertis.stats import directional
 from uncertis.stats.descriptive import count_modes
 from uncertis.stats.multivariate import TracyWidom, largest_eigenvalue_test
@@ -485,6 +492,27 @@ EQUATIONS: Trials = {
     "a picture": Trial(effective_property, ([[1.0, 10.0], [10.0, 1.0]],)),
 }
 
+#: Functions from before the packages above.
+OLDER: Trials = {
+    "a smallest value": Trial(smallest_value, ([1.0, 0.5, 0.2],)),
+    "a rotation vector": Trial(rotation_exponential, (TURN,)),
+    "a rotation matrix": Trial(
+        rotation_logarithm, ([[1.0, 0.0, 0.0], [0.0, 1.0, 0.0], [0.0, 0.0, 1.0]],)
+    ),
+    "steps with Gauss points": Trial(
+        lambda x, h, v: integrate_gauss(
+            lambda _, s: (v * s[1], -s[0]), x, step=h, count=5
+        ),
+        ([1.0, 0.0], 0.1, 1.0),
+    ),
+    "steps on a group": Trial(
+        lambda x, h, v: integrate_on_group(
+            lambda *_: ((0.0, -v), (v, 0.0)), x, step=h, count=5
+        ),
+        ([[1.0, 0.0], [0.0, 1.0]], 0.1, 1.0),
+    ),
+}
+
 FIELD = StochasticField((1.0,), 0.1, FieldNoise(1.0, 0.1, 1.0))
 
 FIELDS: Trials = {
@@ -576,6 +604,10 @@ class WrongNumberTests(unittest.TestCase):
         """Integral equations, derivatives of any order, topology and mixtures."""
         self.refuse(EQUATIONS)
 
+    def test_older_functions(self) -> None:
+        """Bounds of polynomials and the integration on groups."""
+        self.refuse(OLDER)
+
     @unittest.skipUnless(HAS_NUMPY, "NumPy is not installed")
     def test_fields(self) -> None:
         """Fields with noise."""
@@ -658,6 +690,19 @@ class SilentErrorTests(unittest.TestCase):
         """The diagonal of a matrix of distances is zero."""
         with self.assertRaisesRegex(ValueError, "itself"):
             topology.point_persistence([[1.0, 2.0], [2.0, 0.0]], distances=True)
+
+    def test_logarithm_of_other_matrices(self) -> None:
+        """Only a rotation has a vector: no reflection, no stretch, not zero."""
+        turn = rotation_exponential(TURN)
+        self.assertLess(math.dist(rotation_logarithm(turn), TURN), 1e-15)
+        for wrong in (
+            [[-v for v in row] for row in turn],
+            [[1.001 * v for v in row] for row in turn],
+            [[0.0] * 3 for _ in range(3)],
+            [[1.0, 0.0], [0.0, 1.0]],
+        ):
+            with self.assertRaisesRegex(ValueError, "not a rotation"):
+                rotation_logarithm(wrong)
 
     def test_reason_of_a_failure(self) -> None:
         """An equation with memory names what went wrong."""

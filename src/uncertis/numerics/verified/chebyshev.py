@@ -36,7 +36,7 @@ from typing import Any, Final
 
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import source as _source
-from uncertis.core._checks import integer_at_least, positive_real
+from uncertis.core._checks import finite_entries, integer_at_least, positive_real
 from uncertis.numerics.autodiff.graph import Program, trace_program
 from uncertis.numerics.autodiff.recurrences import univariate_coefficients
 from uncertis.numerics.verified.interval import (
@@ -378,7 +378,8 @@ def smallest_value(
         smallest one first. The pairs are not proved.
 
     Raises:
-        ValueError: If the interval is not part of the one from -1 to 1.
+        ValueError: If the interval is not part of the one from -1 to 1, or a
+            coefficient is not finite.
 
     Equation:
         [EQ-VER-CHEB-002].
@@ -390,6 +391,7 @@ def smallest_value(
     """
     if not -1.0 <= lower <= upper <= 1.0:
         raise ValueError("the interval must lie between -1 and 1")
+    finite_entries(coefficients, "coefficients")
     size = math.fsum(map(abs, coefficients))
     accuracy = 1e-10 * max(1.0, size) + 1e-10
     top, floor = math.inf, math.inf

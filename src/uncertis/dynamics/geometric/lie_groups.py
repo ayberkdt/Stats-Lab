@@ -40,7 +40,7 @@ from typing import cast
 
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import source as _source
-from uncertis.core._checks import integer_at_least, positive_real
+from uncertis.core._checks import finite_entries, integer_at_least, positive_real
 from uncertis.dynamics.geometric.hamiltonian import SYMPLECTIC_METHODS
 from uncertis.numerics.linalg import matrix_exponential
 
@@ -56,6 +56,8 @@ __all__ = [
 Matrix = tuple[tuple[float, ...], ...]
 Rows = Sequence[Sequence[float]]
 Generator = Callable[[float, Matrix], Rows]
+
+_CYCLES = ((0, 1, 2), (1, 2, 0), (2, 0, 1))
 
 
 @_source("REF-ISERLES-ETAL-2000", where=None, relation="background")
@@ -127,6 +129,7 @@ def rotation_exponential(vector: Sequence[float]) -> Matrix:
 
     """
     x, y, z = (float(v) for v in vector)
+    finite_entries((x, y, z), "vector")
     square = x * x + y * y + z * z
     angle = math.sqrt(square)
     if angle < 1e-2:
@@ -143,6 +146,28 @@ def rotation_exponential(vector: Sequence[float]) -> Matrix:
 
 
 @_equation("EQ-GEO-LIE-002")
+def _is_rotation(r: Rows) -> bool:
+    """Return whether a matrix is a rotation up to ``1e-6``.
+
+    Every row of a rotation is the cross product of the two others. This also holds for
+    the zero matrix, so the length of one row is checked as well.
+
+    References:
+        [EQ-GEO-LIE-002]. No other equation is evaluated.
+
+    """
+    if len(r) != 3 or any(len(row) != 3 for row in r):
+        return False
+    if not abs(math.hypot(*r[0]) - 1.0) <= 1e-6:
+        return False
+    return all(
+        abs(r[i][j] - (r[k][m] * r[n][q] - r[k][q] * r[n][m])) <= 1e-6
+        for i, k, n in _CYCLES
+        for j, m, q in _CYCLES
+    )
+
+
+@_equation("EQ-GEO-LIE-002")
 @_source("REF-ISERLES-ETAL-2000", where=None, relation="background")
 def rotation_logarithm(rotation: Rows) -> tuple[float, float, float]:
     """Return the rotation vector of a rotation matrix.
@@ -153,6 +178,9 @@ def rotation_logarithm(rotation: Rows) -> tuple[float, float, float]:
     Args:
         rotation: An orthogonal 3 x 3 matrix with determinant one.
 
+    Raises:
+        ValueError: If the matrix differs from a rotation by more than ``1e-6``.
+
     Equation:
         [EQ-GEO-LIE-002].
 
@@ -161,6 +189,8 @@ def rotation_logarithm(rotation: Rows) -> tuple[float, float, float]:
 
     """
     r = rotation
+    if not _is_rotation(r):
+        raise ValueError("the matrix is not a rotation")
     axis = [
         0.5 * (r[2][1] - r[1][2]),
         0.5 * (r[0][2] - r[2][0]),
@@ -223,6 +253,7 @@ def integrate_on_group(
     if step == 0.0 or not math.isfinite(step):
         raise ValueError("step must be finite and not zero")
     y: Matrix = tuple(tuple(float(v) for v in row) for row in initial)
+    finite_entries(y, "initial")
     gap = integer_at_least(every, "every")
     times, values = [start], [y]
     for k in range(1, integer_at_least(count, "count") + 1):
@@ -247,6 +278,8 @@ def integrate_on_group(
         if k % gap == 0:
             times.append(start + k * step)
             values.append(y)
+    if not all(math.isfinite(v) for row in y for v in row):
+        raise ArithmeticError("the generator was not finite on the way")
     return tuple(times), tuple(values)
 
 

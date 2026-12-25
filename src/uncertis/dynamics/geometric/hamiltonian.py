@@ -44,7 +44,7 @@ from typing import Any, Final
 
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import source as _source
-from uncertis.core._checks import integer_at_least
+from uncertis.core._checks import finite_entries, integer_at_least
 from uncertis.numerics.autodiff.graph import Program, trace_program
 
 __all__ = [
@@ -492,8 +492,8 @@ def integrate_gauss(
         The times and the states of the records.
 
     Raises:
-        ArithmeticError: If the iteration does not converge; the step is too
-            large for it.
+        ArithmeticError: If the iteration does not converge, because the step is too
+            large for it, or if the right-hand side is not finite.
         ValueError: If an argument is out of range.
 
     Equation:
@@ -506,6 +506,7 @@ def integrate_gauss(
     nodes, matrix, weights = _gauss_tableau(stages)
     if step == 0.0 or not math.isfinite(step):
         raise ValueError("step must be finite and not zero")
+    finite_entries(initial, "initial")
     y = _Sum(initial)
     n = len(y.value)
     gap = integer_at_least(every, "every")
@@ -556,4 +557,6 @@ def integrate_gauss(
         if k % gap == 0:
             times.append(start + k * step)
             states.append(tuple(y.value))
+    if not all(map(math.isfinite, y.value)):
+        raise ArithmeticError("the right-hand side was not finite on the way")
     return tuple(times), tuple(states)
