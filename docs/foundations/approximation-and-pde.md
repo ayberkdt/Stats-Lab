@@ -26,7 +26,7 @@ from uncertis.numerics.approximation import approximate
 
 signal = approximate(lambda t: math.exp(-0.3 * t) * math.sin(2 * t * t), 0, 5)
 print(signal.degree)
-print(f"{abs(signal(3.3) - math.exp(-0.99) * math.sin(2 * 3.3**2)):.0e}")
+print(abs(signal(3.3) - math.exp(-0.99) * math.sin(2 * 3.3**2)) < 1e-13)
 
 print(len(signal.roots()), "zeros, the last at", round(signal.roots()[-1], 6))
 (where_low, low), (where_high, high) = signal.extrema()
@@ -36,7 +36,7 @@ print("integral", round(signal.integral(), 10))
 
 ```text
 75
-7e-16
+True
 16 zeros, the last at 4.854065
 largest value 0.769365 at 0.861378
 integral 0.3623906988

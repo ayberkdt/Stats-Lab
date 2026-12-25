@@ -60,13 +60,13 @@ crystal = Bingham(((-40.0, 0.0, 0.0), (0.0, -3.0, 0.0), (0.0, 0.0, 0.0)))
 print([abs(round(c, 6)) for c in crystal.mode])
 print([round(crystal.second_moment()[i][i], 6) for i in range(3)])
 rebuilt = Bingham.from_second_moment(crystal.second_moment())
-print(f"{crystal.divergence(rebuilt):.0e}")
+print(crystal.divergence(rebuilt) < 1e-12)
 ```
 
 ```text
 [0.0, 0.0, 1.0]
 [0.012699, 0.201684, 0.785617]
-4e-15
+True
 ```
 
 The constant of this law is an integral without a closed form. Common programs replace it
