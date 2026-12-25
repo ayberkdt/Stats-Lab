@@ -21,6 +21,7 @@ from dataclasses import dataclass
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
+from uncertis.core._checks import known_labels
 from uncertis.core.validation import require_finite_real
 from uncertis.numerics.linalg import (
     Matrix,
@@ -62,6 +63,7 @@ def _labelled_rows(
     tags = tuple(labels)
     if not rows or len(rows) != len(tags):
         raise ValueError("data and labels must be non-empty and of equal length")
+    known_labels(tags, "labels")
     width = len(rows[0])
     if width < 1 or any(len(row) != width for row in rows):
         raise ValueError("rows must be non-empty and of equal length")

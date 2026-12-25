@@ -366,10 +366,11 @@ class Geometric(DiscreteDistribution):
             [EQ-DIST-GEOM-002].
 
         """
+        stream = resolve_stream(seed)  # also where no number is drawn
         checked_size = require_non_negative_integer(size, name="size")
         if self.p == 1.0:
             return (0,) * checked_size
-        generator = resolve_stream(seed).generator()
+        generator = stream.generator()
         log_failure = math.log1p(-self.p)
         return tuple(
             math.floor(math.log1p(-generator.random()) / log_failure)

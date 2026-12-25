@@ -32,7 +32,7 @@ from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import coerce_finite_sample
-from uncertis.core._checks import clamp_probability
+from uncertis.core._checks import clamp_probability, integer_at_least
 from uncertis.core.validation import require_finite_real, require_probability
 from uncertis.stats.descriptive import median, ranks
 from uncertis.stats.inference.testing._hypothesis import (
@@ -228,6 +228,7 @@ def kruskal_wallis_test(
         [REF-KRUSKAL-WALLIS-1952], [REF-HOLLANDER-WOLFE-CHICKEN-2014, Chapter 6].
 
     """
+    integer_at_least(max_exact, "max_exact", 0)
     samples = _groups(groups)
     if method not in ("auto", "exact", "chi-square"):
         raise ValueError("method must be 'auto', 'exact', or 'chi-square'")

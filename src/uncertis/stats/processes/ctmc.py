@@ -43,6 +43,7 @@ from types import MappingProxyType
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
+from uncertis.core._checks import integer_at_least
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import require_finite_real
 from uncertis.numerics.linalg import Matrix, Vector, as_matrix
@@ -1865,6 +1866,7 @@ class ContinuousTimeMarkovChain:
             [REF-REIBMAN-TRIVEDI-1988, Section 3.1], [REF-FOX-GLYNN-1988].
 
         """
+        integer_at_least(max_terms, "max_terms", 0)
         start = self.distribution(initial)
         checked = tuple(_require_time(time) for time in times)
         accuracy = _require_tolerance(tolerance)
@@ -1978,6 +1980,7 @@ class ContinuousTimeMarkovChain:
             [REF-REIBMAN-TRIVEDI-1988], [REF-GRASSMANN-1977].
 
         """
+        integer_at_least(max_terms, "max_terms", 0)
         start = self.distribution(initial)
         horizon = _require_time(t)
         accuracy = _require_tolerance(tolerance)

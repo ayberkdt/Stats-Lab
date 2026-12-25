@@ -21,6 +21,7 @@ from dataclasses import dataclass
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
+from uncertis.core._checks import known_labels
 from uncertis.core._scalar import logistic
 from uncertis.numerics.linalg import Matrix, Vector, as_matrix, inverse_spd
 from uncertis.stats.inference.estimation.fitting import information_criteria
@@ -63,6 +64,7 @@ def _encode_categories(
 
     """
     values = tuple(response)
+    known_labels(values, "response")
     if levels is None:
         try:
             ordered = sorted(set(values))  # type: ignore[type-var]

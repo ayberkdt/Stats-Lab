@@ -26,6 +26,7 @@ from dataclasses import dataclass
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
+from uncertis.core._checks import known_number
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import (
     require_finite_real,
@@ -596,6 +597,10 @@ def gaussian_kde_multivariate(
         [REF-SCOTT-2015], [REF-DUIN-1976].
 
     """
+    if lower is not None:
+        known_number(lower, "lower")
+    if upper is not None:
+        known_number(upper, "upper")
     rows = _points(points)
     n, d = len(rows), len(rows[0])
     unit, shifts = _unit_columns(rows)

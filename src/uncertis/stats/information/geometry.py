@@ -28,6 +28,7 @@ from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real, require_probability
+from uncertis.core._checks import integer_at_least, integer_seed, known_number
 from uncertis.core._checks import positive_real as _positive
 from uncertis.numerics import trigamma
 from uncertis.numerics.linalg import (
@@ -674,6 +675,12 @@ def numerical_fisher_information(
         Section 1], [REF-AMARI-2016].
 
     """
+    integer_at_least(samples, "samples", 0)
+    if seed is not None:
+        integer_seed(seed)
+    known_number(tail_mass, "tail_mass")
+    integer_at_least(intervals, "intervals", 0)
+    known_number(z_max, "z_max")
     theta = as_vector(parameters, name="parameters")
     if not theta:
         raise ValueError("parameters must not be empty")

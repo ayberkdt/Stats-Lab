@@ -19,7 +19,7 @@ from dataclasses import dataclass
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
-from uncertis.core.random_streams import RandomStream, resolve_stream
+from uncertis.core.random_streams import RandomStream, check_seed, resolve_stream
 from uncertis.core.validation import (
     coerce_finite_sample,
     require_finite_real,
@@ -112,6 +112,7 @@ def chatterjee_correlation(
         [REF-CHATTERJEE-2021, arXiv:1909.10140, Section 1, Eq. (1.1)].
 
     """
+    check_seed(seed)
     xs = coerce_finite_sample(x, name="x")
     ys = coerce_finite_sample(y, name="y")
     n = len(xs)
@@ -379,6 +380,7 @@ def distance_correlation(
         [REF-SZEKELY-RIZZO-BAKIROV-2007, arXiv:0803.4101, Eq. (2.8)].
 
     """
+    check_seed(seed)
     xs = _observations(x, name="x")
     ys = _observations(y, name="y")
     n = len(xs)

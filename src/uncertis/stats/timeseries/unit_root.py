@@ -42,6 +42,7 @@ from dataclasses import dataclass
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
+from uncertis.core._checks import integer_at_least
 from uncertis.core.random_streams import RandomStream
 from uncertis.core.validation import (
     coerce_finite_sample,
@@ -513,6 +514,8 @@ def adf_test(
         [REF-MACKINNON-2010], [REF-SCHWERT-1989].
 
     """
+    if max_lags is not None:
+        integer_at_least(max_lags, "max_lags", 0)
     data = coerce_finite_sample(series, name="series")
     name = _regression_name(regression, _ADF_REGRESSIONS)
     if criterion not in ("aic", "bic"):

@@ -31,6 +31,7 @@ from typing import Any
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
+from uncertis.core._checks import known_number
 from uncertis.core._checks import nonzero_count as _positive_integer
 from uncertis.core._checks import positive_real as _positive
 from uncertis.core.random_streams import RandomStream, resolve_stream
@@ -714,6 +715,8 @@ def fit_neural_sde(
         [REF-KINGMA-BA-2015, arXiv:1412.6980, Algorithm 1].
 
     """
+    if step is not None:
+        known_number(step, "step")
     d = model.dimension
     transitions: list[Transition] = []
     for path in paths:

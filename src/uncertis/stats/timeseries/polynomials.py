@@ -29,6 +29,7 @@ from dataclasses import dataclass
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
+from uncertis.core._checks import known_number
 from uncertis.core.validation import (
     coerce_finite_sample,
     require_non_negative_integer,
@@ -157,6 +158,7 @@ def polynomial_roots(
         [REF-KERNER-1966], [REF-GOLUB-VANLOAN-2013, Section 7.4].
 
     """
+    known_number(tolerance, "tolerance")
     values = list(_coefficients(coefficients, "coefficients"))
     while values and values[-1] == 0.0:
         values.pop()

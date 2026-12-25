@@ -34,6 +34,7 @@ from dataclasses import dataclass
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
+from uncertis.core._checks import known_number
 from uncertis.core._scalar import logistic as _logistic
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import (
@@ -241,6 +242,8 @@ def garch_log_likelihood(
         [REF-BOLLERSLEV-1986], [REF-BOLLERSLEV-1987].
 
     """
+    if shape is not None:
+        known_number(shape, "shape")
     data = coerce_finite_sample(series, name="series")
     if len(data) < 2:
         raise ValueError("series must contain at least two observations")
@@ -962,6 +965,8 @@ def simulate_garch(
         [REF-BOLLERSLEV-1986], [REF-BOLLERSLEV-1987].
 
     """
+    if shape is not None:
+        known_number(shape, "shape")
     w = require_finite_real(omega, name="omega")
     a = coerce_finite_sample(tuple(alpha), name="alpha") if alpha else ()
     b = coerce_finite_sample(tuple(beta), name="beta") if beta else ()

@@ -33,6 +33,7 @@ from typing import Literal
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
+from uncertis.core._checks import known_number
 from uncertis.core.random_streams import RandomStream
 from uncertis.numerics.linalg import Matrix, Vector, as_matrix, as_vector
 from uncertis.stats.inference import (
@@ -795,6 +796,8 @@ def bootstrap_effect(
         [REF-HERNAN-ROBINS-2020, Chapter 13].
 
     """
+    if trim is not None:
+        known_number(trim, "trim")
     if method not in ("regression", "ipw", "aipw"):
         raise ValueError("method must be 'regression', 'ipw', or 'aipw'")
     if interval not in ("percentile", "basic", "normal"):

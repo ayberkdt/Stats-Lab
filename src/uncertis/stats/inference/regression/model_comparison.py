@@ -29,6 +29,7 @@ from typing import Literal
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
+from uncertis.core._checks import known_labels
 from uncertis.numerics.linalg import as_vector
 from uncertis.stats.inference.regression.linear_models import (
     DesignMatrix,
@@ -466,6 +467,7 @@ def factorial_design(
     for name, values in factors.items():
         if ":" in name:
             raise ValueError("factor names must not contain ':'")
+        known_labels(values, f"factor {name!r}")
         text = [str(v) for v in values]
         levels = sorted(set(text))
         if len(levels) < 2:

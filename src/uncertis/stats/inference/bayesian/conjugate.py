@@ -8,7 +8,6 @@ marginal and predictive laws.
 from __future__ import annotations
 
 import math
-import random
 from collections.abc import Iterable
 from dataclasses import dataclass, field
 
@@ -16,6 +15,7 @@ from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import coerce_finite_sample
+from uncertis.core._checks import seeded_generator
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import (
     require_finite_real,
@@ -206,7 +206,7 @@ class PosteriorPredictive:
 
         """
         checked_size = require_non_negative_integer(size, name="size")
-        generator = random.Random(seed)
+        generator = seeded_generator(seed)
         samples: list[Vector] = []
         for _ in range(checked_size):
             independent = tuple(generator.gauss(0.0, 1.0) for _ in self.mean)

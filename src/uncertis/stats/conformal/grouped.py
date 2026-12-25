@@ -26,6 +26,7 @@ from dataclasses import dataclass, field
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
+from uncertis.core._checks import known_labels
 from uncertis.numerics.linalg import Vector, as_vector
 from uncertis.stats.conformal.quantile import (
     _alpha_fraction,
@@ -139,6 +140,9 @@ class MondrianConformalRegressor:
             ``q_g``; ``+inf`` for a small group and for a label with no
             calibration point.
 
+        Raises:
+            ValueError: If a label is missing.
+
         Equation:
             [EQ-CONF-011].
 
@@ -146,6 +150,7 @@ class MondrianConformalRegressor:
             [REF-VOVK-GAMMERMAN-SHAFER-2005].
 
         """
+        known_labels((group,), "group")
         position = self.lookup.get(group)
         return math.inf if position is None else self.groups[position].quantile
 

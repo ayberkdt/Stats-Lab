@@ -38,7 +38,8 @@ from typing import Literal
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
-from uncertis.core.random_streams import RandomStream, resolve_stream
+from uncertis.core._checks import integer_at_least, known_number
+from uncertis.core.random_streams import RandomStream, check_seed, resolve_stream
 from uncertis.core.validation import require_finite_real, require_probability
 from uncertis.numerics.linalg import Matrix, Vector, as_vector, householder_qr, lu_solve
 from uncertis.stats.descriptive import quantile as sample_quantile
@@ -498,6 +499,9 @@ def fit_quantile_regression(
         [REF-EFRON-TIBSHIRANI-1993, Chapter 9].
 
     """
+    integer_at_least(replicates, "replicates", 0)
+    known_number(confidence, "confidence")
+    check_seed(seed)
     rows, names, _ = _coerce_design(design, column_names)
     y = as_vector(response, name="response")
     n, p = len(rows), len(rows[0])

@@ -25,6 +25,7 @@ from dataclasses import dataclass
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
+from uncertis.core._checks import integer_at_least, known_number
 from uncertis.core._checks import non_negative_real as _non_negative
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import require_finite_real
@@ -841,6 +842,8 @@ def elastic_net_path(
         [REF-FRIEDMAN-HASTIE-TIBSHIRANI-2010, Section 2.5].
 
     """
+    integer_at_least(n_penalties, "n_penalties", 0)
+    known_number(penalty_min_ratio, "penalty_min_ratio")
     mix = _validate_alpha(alpha)
     limit, tol = _validate_iterations(max_iterations, tolerance)
     rows, names = _predictor_rows(predictors, column_names)

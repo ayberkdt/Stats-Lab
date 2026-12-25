@@ -32,6 +32,7 @@ from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import RandomStream, require_finite_real, resolve_stream
+from uncertis.core._checks import finite_entries
 from uncertis.core._checks import positive_real as _positive
 from uncertis.core._scalar import fsum_mean as _mean
 from uncertis.core.validation import require_non_negative_integer
@@ -730,6 +731,9 @@ def poisson_zero_rao_blackwell(sample: Sample) -> float:
     Returns:
         Rao-Blackwellized estimate (the UMVUE of ``exp(-lambda)``).
 
+    Raises:
+        ValueError: If a number is missing or infinite.
+
     Equation:
         [EQ-EST-007].
 
@@ -738,6 +742,7 @@ def poisson_zero_rao_blackwell(sample: Sample) -> float:
         Chapter 2].
 
     """
+    finite_entries(sample, "sample")
     if not sample:
         raise ValueError("sample must not be empty")
     size = len(sample)
@@ -936,6 +941,7 @@ def check_sufficiency(
         float(log_likelihood(theta, sample_a)) - float(log_likelihood(theta, sample_b))
         for theta in grid
     ]
+    finite_entries(ratios, "log_likelihood")
     spread = max(ratios) - min(ratios)
     consistent: bool | None = (spread <= tol) if same else None
     return SufficiencyCheck(t_a, t_b, same, spread, consistent)

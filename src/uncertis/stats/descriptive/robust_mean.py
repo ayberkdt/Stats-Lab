@@ -24,7 +24,8 @@ from dataclasses import dataclass
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
-from uncertis.core.random_streams import RandomStream, resolve_stream
+from uncertis.core._checks import known_number
+from uncertis.core.random_streams import RandomStream, check_seed, resolve_stream
 from uncertis.core.validation import (
     coerce_finite_sample,
     require_finite_real,
@@ -230,6 +231,7 @@ def median_of_means(
         [REF-LUGOSI-MENDELSON-2019, arXiv:1906.04280, Section 2.1].
 
     """
+    check_seed(seed)
     sample = coerce_finite_sample(values)
     n = len(sample)
     if (blocks is None) == (delta is None):
@@ -536,6 +538,8 @@ def catoni_mean(
         [REF-CATONI-2012, arXiv:1009.2048, Section 2], [REF-BRENT-1973].
 
     """
+    if variance_bound is not None:
+        known_number(variance_bound, "variance_bound")
     sample = coerce_finite_sample(values)
     n = len(sample)
     stop: float | None = None
