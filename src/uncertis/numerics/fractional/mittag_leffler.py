@@ -26,13 +26,27 @@ _CROSSINGS = tuple(0.06 * 1.19**k for k in range(40))
 
 
 @overload
-def mittag_leffler(argument: float, order: float, second: float = 1.0) -> float: ...
+def mittag_leffler(  # noqa: D418 - the documentation contract needs one
+    argument: float, order: float, second: float = 1.0
+) -> float:
+    """Return a real number for a real argument.
+
+    References:
+        [EQ-FRAC-ML-001]. The implementation holds the documentation.
+
+    """
 
 
 @overload
-def mittag_leffler(
+def mittag_leffler(  # noqa: D418 - the documentation contract needs one
     argument: complex, order: float, second: float = 1.0
-) -> float | complex: ...
+) -> float | complex:
+    """Return a complex number for a complex argument.
+
+    References:
+        [EQ-FRAC-ML-001]. The implementation holds the documentation.
+
+    """
 
 
 @_equation("EQ-FRAC-ML-001")

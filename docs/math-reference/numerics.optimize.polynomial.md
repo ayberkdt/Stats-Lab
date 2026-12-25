@@ -122,4 +122,6 @@ The entries are rounded to multiples of `2^(-k)`. The difference of both sides i
   - [REF-PEYRL-PARRILO-2008](../references.md#ref-peyrl-parrilo-2008): Helfried Peyrl and Pablo A. Parrilo. "Computing sum of squares decompositions with rational coefficients." *Theoretical Computer Science* 409(2), 269-281, 2008. DOI: [10.1016/j.tcs.2008.09.025](https://doi.org/10.1016/j.tcs.2008.09.025).
 - Used by:
   - [EQ-GEO-NF-001](dynamics.geometric.md#eq-geo-nf-001--birkhoff-normal-form) Birkhoff normal form (register Source)
+- See also:
+  - [EQ-DYN-BARRIER-001](dynamics.md#eq-dyn-barrier-001--a-function-that-separates) A function that separates (register Meaning)
 - Registry: [EQ-OPT-SOS-002](../equation-registry.md#eq-opt-sos-002--a-proof-in-rational-numbers)

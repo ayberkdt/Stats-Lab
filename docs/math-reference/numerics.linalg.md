@@ -486,6 +486,7 @@ positive diagonal.
   - [EQ-MEAS-FUS-045](measurement.md#eq-meas-fus-045--per-reading-student-t-weights-inside-a-correlated-block) Per-reading Student-t weights inside a correlated block (code `measurement.estimation.fusion_correlated._weighted_fit` via `numerics.linalg.dense.solve_spd`)
   - [EQ-MEAS-OBS-002](numerics.linalg.md#eq-meas-obs-002--woodbury-solve-for-a-low-rank-plus-diagonal-covariance) Woodbury solve for a low-rank-plus-diagonal covariance (code `numerics.linalg.covariance_like.LowRankPlusDiagonalCovariance.solve` via `numerics.linalg.dense.solve_spd`)
   - [EQ-MLAB-RICH-001](methodlab.md#eq-mlab-rich-001--extrapolation-weights-for-a-known-bias-expansion) Extrapolation weights for a known bias expansion (code `methodlab.combinators.extrapolation_weights` via `numerics.linalg.dense.lu_solve`)
+  - [EQ-OPER-SET-001](dynamics.operators.md#eq-oper-set-001--sets-that-a-chain-rarely-leaves) Sets that a chain rarely leaves (code `dynamics.operators.partitions._stationary` via `numerics.linalg.dense.lu_solve`)
   - [EQ-RISK-MDP-001](engineering.risk.md#eq-risk-mdp-001--policy-evaluation) Policy evaluation (code `engineering.risk.sequential.markov_decision.policy_evaluation` via `numerics.linalg.dense.lu_solve_probability_scale`)
 - See also:
   - [EQ-LINALG-002](numerics.linalg.md#eq-linalg-002--forward-substitution) Forward substitution (register Meaning)
@@ -510,6 +511,7 @@ remaining pivot magnitude before subtracting multiples of it.
   - [EQ-LINALG-003](numerics.linalg.md#eq-linalg-003--back-substitution) Back substitution (code `numerics.linalg.dense._lu_solve_with_floor` via `numerics.linalg.dense.solve_upper`)
 - Used by:
   - [EQ-MLAB-RICH-001](methodlab.md#eq-mlab-rich-001--extrapolation-weights-for-a-known-bias-expansion) Extrapolation weights for a known bias expansion (code `methodlab.combinators.extrapolation_weights` via `numerics.linalg.dense.lu_solve`)
+  - [EQ-OPER-SET-001](dynamics.operators.md#eq-oper-set-001--sets-that-a-chain-rarely-leaves) Sets that a chain rarely leaves (code `dynamics.operators.partitions._stationary` via `numerics.linalg.dense.lu_solve`)
   - [EQ-RISK-MDP-001](engineering.risk.md#eq-risk-mdp-001--policy-evaluation) Policy evaluation (code `engineering.risk.sequential.markov_decision.policy_evaluation` via `numerics.linalg.dense.lu_solve_probability_scale`)
 - See also:
   - [EQ-IMPL-CERT-001](numerics.md#eq-impl-cert-001--residuals-that-certify-an-implicit-derivative) Residuals that certify an implicit derivative (register Meaning)
@@ -1567,6 +1569,7 @@ position in input order.
   Experimental.
 - Used by:
   - [EQ-CTL-COL-001](dynamics.control.md#eq-ctl-col-001--hermite-simpson-collocation) Hermite-Simpson collocation (code `dynamics.control.direct._Grid.problem.<locals>.hessian` via `numerics.linalg.sparse.from_triplets`; code `dynamics.control.direct._Grid.problem.<locals>.jacobian` via `numerics.linalg.sparse.from_triplets`)
+  - [EQ-POSE-ADJ-001](inverse.md#eq-pose-adj-001--most-likely-elements-of-a-network) Most likely elements of a network (code `inverse.pose_graphs.least_squares._Network.assembled` via `numerics.linalg.sparse.from_triplets`)
 - Registry: [EQ-LINALG-SPARSE-001](../equation-registry.md#eq-linalg-sparse-001--canonical-compressed-storage-and-triplet-assembly)
 
 ### EQ-LINALG-SPARSE-002 — Products and transpose of compressed matrices

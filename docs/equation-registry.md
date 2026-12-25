@@ -47273,6 +47273,7 @@ follow from them. `K` is a kernel on the square `[a, b]^2`, `L = b - a`, and `u`
 `K(x, t) = sum_k a_k(x) b_k(t) + E(x, t)` with `|E| <= e` everywhere. Without `E` the equation `u = f + c integral K u` has the solution `u = f + c sum_k w_k a_k`, where `(1 - c M) w = g`, `M_km = integral b_k a_m`, `g_k = integral b_k f`.
 
 - Domain: smooth kernels written with operators and elementary functions; the number `e` is proved [EQ-TEN-ENC-001].
+- Meaning: the integral equation becomes a small linear system, and the part left out of the kernel is known by a proved number.
 - Code: `numerics.integral_equations.SmoothKernel`.
 - Source: [REF-ATKINSON-1997], [REF-KRESS-2014]; section 23 of `docs/research/groups-and-operators/derivations.md`.
 
@@ -47282,7 +47283,7 @@ follow from them. `K` is a kernel on the square `[a, b]^2`, `L = b - a`, and `u`
 
 - Domain: `R |c| L e < 1`. Otherwise no number is returned.
 - Meaning: the inequality also proves that the equation has exactly one solution.
-- Code: `numerics.integral_equations.SmoothKernel.solve`, `.EnclosedSolution`.
+- Code: `numerics.integral_equations.SmoothKernel.solve`, `numerics.integral_equations.EnclosedSolution`.
 - Source: [REF-KRESS-2014]; section 23 of `docs/research/groups-and-operators/derivations.md`.
 
 ### EQ-INTEQ-DET-001 — Determinant of Fredholm with a proved error
@@ -47299,6 +47300,7 @@ follow from them. `K` is a kernel on the square `[a, b]^2`, `L = b - a`, and `u`
 The matrix of `sum_k a_k b_k` in orthonormal polynomials of Legendre has eigenvalues `s_j`. The eigenvalues of `K` differ from them by at most `L e`. For computed `V` and `s` the matrix `S` adds `|S V - V diag(s)|_F + |V' V - 1|_F (|S|_F + max |s|)`.
 
 - Domain: symmetric kernels.
+- Meaning: eigenvalues of an operator on functions from a small matrix; the distance to the true ones has a bound.
 - Code: `numerics.integral_equations.SmoothKernel.eigenvalues`.
 - Source: [REF-ATKINSON-1997]; section 24 of `docs/research/groups-and-operators/derivations.md`.
 
@@ -47343,6 +47345,7 @@ With Gauss nodes `t_j` and weights `w_j`: `u_i = f_i + c sum_j w_j K(t_i, t_j) u
 `F_1(x) = det(1 - B)`, `F_2(x) = det(1 - B^2)`, `F_4(x/2^(1/2)) = (det(1 - B) + det(1 + B))/2`, `(B g)(u) = integral_0^inf Ai(u + v + x) g(v) dv`. With `b(u) = Ai(u + x)`: `(log F_1)' = (Ai(x) + <b, (1 - B)^(-1) b>)/2`, `(log F_2)' = <b, (1 - B^2)^(-1) b>`.
 
 - Domain: real, complex and quaternion matrices for the index one, two and four. The scale of the last is that of [REF-BORNEMANN-2010].
+- Meaning: the distribution of the centred and scaled largest eigenvalue, from determinants of an integral operator.
 - Code: `stats.multivariate.TracyWidom`.
 - Source: [REF-TRACY-WIDOM-1994], [REF-FERRARI-SPOHN-2005], [REF-BORNEMANN-2010]; section 26 of `docs/research/groups-and-operators/derivations.md`.
 
@@ -47419,6 +47422,7 @@ For `A z = b`, `|z_j| <= w_j` and any `y`: `r'z <= b'y + sum_j w_j |r_j - (A'y)_
 If `|A e - b| <= s` fails for a few equations, as many variables are changed by the solution of a square system in intervals. If the changed variables stay in the box and all other conditions hold, there is an exact solution.
 
 - Domain: the chosen columns are independent.
+- Meaning: rounding leaves a small defect in the equations; the check shows that a point without any defect lies close by.
 - Code: `numerics.sets.ConstrainedZonotope.contains`, `.is_empty`.
 - Source: [REF-RUMP-2010]; section 29 of `docs/research/groups-and-operators/derivations.md`.
 
@@ -47445,6 +47449,7 @@ A condition is solved for one variable, `e_j = (b_i + s_i t - sum_l a_il e_l)/a_
 `E = c + Q^(1/2) B` with the unit ball `B`; `h_E(d) = d'c + (d'Q d)^(1/2)`; `M E + v` has the matrix `M Q M'`.
 
 - Domain: `Q` symmetric without negative eigenvalues.
+- Meaning: the center and one matrix describe the set; the support function gives its extent in every direction.
 - Code: `numerics.sets.Ellipsoid`.
 - Source: [REF-KURZHANSKIY-VARAIYA-2007].
 
@@ -47453,6 +47458,7 @@ A condition is solved for one variable, `e_j = (b_i + s_i t - sum_l a_il e_l)/a_
 `Q = (sum_i w_i) sum_i Q_i/w_i` for any positive `w_i`. `w_i = (tr Q_i)^(1/2)` gives the smallest trace, `w_i = (d'Q_i d)^(1/2)` touches the sum in the direction `d`.
 
 - Domain: any ellipsoids; `w_i` is kept above a small share of the largest one.
+- Meaning: the sum of ellipsoids is not an ellipsoid; this one contains it.
 - Code: `numerics.sets.Ellipsoid.plus`.
 - Source: [REF-KURZHANSKIY-VARAIYA-2007].
 
@@ -47461,6 +47467,7 @@ A condition is solved for one variable, `e_j = (b_i + s_i t - sum_l a_il e_l)/a_
 With `P_i = Q_i^(-1)`, `P = s P_1 + (1 - s) P_2`, `m = P^(-1) (s P_1 c_1 + (1 - s) P_2 c_2)` and `r = 1 - s (1 - s) (c_1 - c_2)'P_2 P^(-1) P_1 (c_1 - c_2)`, the common points lie in the ellipsoid with the center `m` and the matrix `r P^(-1)`. If `r < 0` there are none.
 
 - Domain: regular matrices, `0 < s < 1`.
+- Meaning: the intersection of two ellipsoids is not an ellipsoid; this one contains it.
 - Code: `numerics.sets.Ellipsoid.meet`.
 - Source: [REF-KURZHANSKIY-VARAIYA-2007].
 
@@ -47541,6 +47548,7 @@ For `x' = f(x) + w(t)` and the solution `y` without forces from the same start, 
 `P_k0 + sum_i y_i P_ki = s_k0 + sum_j s_kj g_kj` with sums of squares `s`. The dual problem has moments `z_k` with positive semidefinite moment matrices and one equation `sum_k <P_ki, z_k> = b_i` for every unknown number, whose multiplier is `y_i`. For homogeneous conditions the smallest eigenvalue of all matrices is maximized for a fixed sum of traces.
 
 - Domain: polynomials.
+- Meaning: one program finds the unknown coefficients together with the proofs that several polynomials are not negative.
 - Code: `dynamics._certificates`.
 - Source: [REF-PARRILO-2003].
 

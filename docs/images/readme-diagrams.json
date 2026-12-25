@@ -16,7 +16,14 @@
         "numerics.tensor",
         "numerics.approximation",
         "numerics.pde",
-        "numerics.geometry"
+        "numerics.geometry",
+        "numerics.lie",
+        "numerics.spectral",
+        "numerics.matrix_equations",
+        "numerics.integral_equations",
+        "numerics.sets",
+        "numerics.topology",
+        "numerics.fractional"
       ],
       "1": [
         "numerics.optimize",
@@ -31,11 +38,16 @@
       "2": [
         "dynamics.control",
         "dynamics.stochastic",
+        "dynamics.operators",
+        "dynamics.reduction",
+        "dynamics.reachability",
+        "dynamics.symmetry",
         "stats.inference",
         "stats.multivariate",
         "uq",
         "stats.processes",
-        "stats.information"
+        "stats.information",
+        "stats.directional"
       ],
       "3": [
         "uq.monte_carlo",

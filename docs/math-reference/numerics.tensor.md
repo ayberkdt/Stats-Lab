@@ -322,6 +322,7 @@ The projection of EQ-TEN-MAN-001 is a sum of `2 d - 1` terms with the signs plus
 - Source: derivation in `docs/research/tensor-mathematics/derivations.md`, section 22. Models with polynomials and a bound are those of [REF-RAJYAGURU-ETAL-2017], there with all coefficients.
   - [REF-RAJYAGURU-ETAL-2017](../references.md#ref-rajyaguru-etal-2017): Jai Rajyaguru, Mario E. Villanueva, Boris Houska, and Benoît Chachuat. "Chebyshev model arithmetic for factorable functions." *Journal of Global Optimization* 68(2), 413-438, 2017. DOI: [10.1007/s10898-016-0474-9](https://doi.org/10.1007/s10898-016-0474-9).
 - Used by:
+  - [EQ-INTEQ-DEG-001](numerics.integral_equations.md#eq-inteq-deg-001--a-kernel-as-a-short-sum-of-products) A kernel as a short sum of products (register Domain)
   - [EQ-TEN-ENC-002](numerics.tensor.md#eq-ten-enc-002--sums-products-and-truncations-with-a-proved-error) Sums, products and truncations with a proved error (register formula)
   - [EQ-TEN-ENC-004](numerics.tensor.md#eq-ten-enc-004--the-range-of-a-function-from-its-coefficients) The range of a function from its coefficients (register formula)
 - Registry: [EQ-TEN-ENC-001](../equation-registry.md#eq-ten-enc-001--a-function-as-a-train-with-a-proved-error)
@@ -354,10 +355,10 @@ A sum of trains is block diagonal. A product has the cores `sum_(i,j) A[i] x B[j
 
 ### EQ-TEN-ENC-004 — The range of a function from its coefficients
 
-`f = C[0] + sum_k g_k(x_k) + h(x) + error`: the constant, the terms with one variable and those with two and more. The range of every `g_k` follows from its values at `8 n` extreme points and the factor `1 / cos(pi / 16)`. The largest value of `h` is bounded as in EQ-TEN-ENC-001 with three Gram matrices per bond, for coefficients that depend on none, on one and on more variables so far. The result is intersected with the enclosure of the last operation.
+`f = C[0] + sum_k g_k(x_k) + h(x) + error`: the constant, the terms with one variable and those with two and more. The range of every `g_k` follows from its values at `8 n` extreme points and the factor `1 / cos(pi / 16)`. The largest value of `h` is bounded as in EQ-TEN-ENC-001 with three Gram matrices per bond, for coefficients that depend on none, on one and on more variables so far. The result is intersected with the enclosure of the last operation. A function that is linear in each of at most four variables, and does not depend on others, takes its extremes at corners of the box; its range is computed there.
 
 - Domain: any model.
-- Meaning: exact up to the last factor for sums of functions of one variable. What remains too large is the part of the interactions.
+- Meaning: exact up to the last factor for sums of functions of one variable, and exact for `x - x y`. What remains too large is the part of the interactions.
 - Code: `numerics.tensor.TrainModel.bound`.
 - Source: [REF-EHLICH-ZELLER-1964] for the factor; derivation in `docs/research/tensor-mathematics/derivations.md`, section 25.
   - [REF-EHLICH-ZELLER-1964](../references.md#ref-ehlich-zeller-1964): H. Ehlich and K. Zeller. "Schwankung von Polynomen zwischen Gitterpunkten." *Mathematische Zeitschrift* 86(1), 41-44, 1964. DOI: [10.1007/BF01111276](https://doi.org/10.1007/BF01111276).
