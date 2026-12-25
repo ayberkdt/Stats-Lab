@@ -1,6 +1,7 @@
 """Models with few states in place of large linear systems, with a bound of the error.
 
-Guide: docs/foundations/large-linear-systems.md. The decisions are recorded in ADR-0652.
+Guide: docs/foundations/large-linear-systems.md. The decisions are recorded in ADR-0652
+and ADR-0667.
 
 Main entry points:
     ``LinearSystem``: ``M x' = A x + B u``, ``y = C x + D u``, with its transfer
@@ -9,6 +10,8 @@ Main entry points:
         error of the transfer function is bounded at every frequency.
     ``project``: the motion inside of a space of given functions, with the same kind of
         bound.
+    ``reduce_family``: one space and small models with a bound for all values of
+        parameters; ``SpaceFamily`` interpolates spaces without a bound.
 
 Assumptions:
     Linear systems with constant coefficients that are stable. For sparse systems the
@@ -24,13 +27,21 @@ References:
 """
 
 from uncertis.dynamics.reduction.balancing import ReducedModel, balanced_truncation
+from uncertis.dynamics.reduction.parametric import (
+    ModelFamily,
+    SpaceFamily,
+    reduce_family,
+)
 from uncertis.dynamics.reduction.projection import Projection, project
 from uncertis.dynamics.reduction.systems import LinearSystem
 
 __all__ = [
     "LinearSystem",
+    "ModelFamily",
     "Projection",
     "ReducedModel",
+    "SpaceFamily",
     "balanced_truncation",
     "project",
+    "reduce_family",
 ]

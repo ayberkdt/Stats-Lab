@@ -26,6 +26,7 @@ from tools.groups_campaign import (
     safety,
     shapes,
     steering,
+    subspaces,
     symmetry,
 )
 from tools.groups_campaign._tally import Tally
@@ -61,6 +62,7 @@ PARTS: dict[str, tuple[Callable[[random.Random, int], Tally], int]] = {
     "models": (symmetry.models, 100),
     "predictions": (predictions.predictions, 300),
     "steering": (steering.steering, 100),
+    "subspaces": (subspaces.subspaces, 50),
     "media": (media.media, 100),
     "topology": (shapes.topology, 200),
     "features": (shapes.features, 200),

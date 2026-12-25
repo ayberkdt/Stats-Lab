@@ -299,10 +299,13 @@
   },
   "uncertis.dynamics.reduction": {
    "LinearSystem": {"kind": "class", "signature": "(state, inputs, outputs, feedthrough=None, mass=None)", "stability": "experimental"},
+   "ModelFamily": {"kind": "class", "signature": "(space, chosen, bound, converged, _build)", "stability": "experimental"},
    "Projection": {"kind": "class", "signature": "(model, basis, gain_error, noise_error, form)", "stability": "experimental"},
    "ReducedModel": {"kind": "class", "signature": "(model, singular_values, error, proved, noise_error, lift, restriction)", "stability": "experimental"},
+   "SpaceFamily": {"kind": "class", "signature": "(parameters, spaces, tests=None)", "stability": "experimental"},
    "balanced_truncation": {"kind": "function", "signature": "(system, *, order=None, tolerance=None, steady=False)", "stability": "experimental"},
-   "project": {"kind": "function", "signature": "(system, space, *, solver=None)", "stability": "experimental"}
+   "project": {"kind": "function", "signature": "(system, space, *, solver=None)", "stability": "experimental"},
+   "reduce_family": {"kind": "function", "signature": "(build, candidates, tolerance, *, directions=8, largest=10)", "stability": "experimental"}
   },
   "uncertis.dynamics.stochastic": {
    "DiffusionGrid": {"kind": "class", "signature": "(process, axes, *, edges='reflecting')", "stability": "experimental"},
@@ -5290,6 +5293,7 @@
    "FilterStatistics": {"kind": "class", "signature": "(f_steps, h_steps, filter_augmentations, filter_resets, filter_rejections, condition_rejections, max_filter_size, restoration_entries, restoration_exits, restoration_failures, restoration_steps, restoration_rejected)", "stability": "experimental"},
    "FixedRankMatrices": {"kind": "class", "signature": "(rows, columns, rank, *, tolerance=1e-09)", "stability": "stable"},
    "GradientCheck": {"kind": "class", "signature": "(directional_derivative, differences, errors, best_error, relative_error)", "stability": "experimental"},
+   "Grassmann": {"kind": "class", "signature": "(rows, columns, *, tolerance=1e-09)", "stability": "stable"},
    "HessianManifold": {"kind": "class", "signature": "(*args, **kwargs)", "stability": "experimental"},
    "InequalityKKTResidual": {"kind": "class", "signature": "(stationarity, equality_violation, inequality_violation, dual_sign_violation, complementarity, stationarity_scale, equality_scale, inequality_scale, dual_scale, complementarity_scale, scaled_stationarity, scaled_equality, scaled_inequality, scaled_dual_sign, scaled_complementarity, objective, lagrangian)", "stability": "experimental"},
    "InfeasibilityCertificate": {"kind": "class", "signature": "(equality, inequality, gap, stationarity, verification, exact_equality=(), exact_inequality=(), box_radius=inf)", "stability": "experimental"},
@@ -7834,6 +7838,6 @@
    "source_inverse_problem": {"kind": "function", "signature": "(likelihood, graph, data, *, prior_mean, prior_sd, mean_model_id=None, data_transformation_id=None)", "stability": "provisional"}
   }
  },
- "public_names": 7707,
+ "public_names": 7711,
  "schema": 1
 }

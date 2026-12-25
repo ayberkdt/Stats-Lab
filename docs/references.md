@@ -11919,3 +11919,16 @@ Mechanical Control Systems." *SIAM Journal on Control and Optimization* 35(3), 7
 R. M. Murray and S. S. Sastry. "Nonholonomic motion planning: steering using sinusoids."
 *IEEE Transactions on Automatic Control* 38(5), 700-716, 1993. DOI:
 [10.1109/9.277235](https://doi.org/10.1109/9.277235).
+
+## REF-AMSALLEM-FARHAT-2008
+
+David Amsallem and Charbel Farhat. "Interpolation Method for Adapting Reduced-Order
+Models and Application to Aeroelasticity." *AIAA Journal* 46(7), 1803-1813, 2008. DOI:
+[10.2514/1.35374](https://doi.org/10.2514/1.35374).
+
+## REF-EDELMAN-ARIAS-SMITH-1998
+
+Alan Edelman, Tomás A. Arias, and Steven T. Smith. "The Geometry of Algorithms with
+Orthogonality Constraints." *SIAM Journal on Matrix Analysis and Applications* 20(2),
+303-353, 1998. DOI:
+[10.1137/S0895479895290954](https://doi.org/10.1137/S0895479895290954).

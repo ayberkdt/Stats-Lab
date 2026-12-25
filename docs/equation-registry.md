@@ -26717,6 +26717,33 @@ tridiagonal solves (`HeatSolveCounts`).
 - Code: `numerics.optimize.manifold.lbfgs.riemannian_lbfgs`, `numerics.optimize.manifold.lbfgs.check_vector_transport`, `numerics.optimize.unconstrained.lbfgs.two_loop_direction`.
 - Source: [REF-NOCEDAL-WRIGHT-2006, Section 7.2] for the Euclidean recursion (classical, not read); the Riemannian form follows the idea of Huang, Gallivan and Absil (2015), not read; the pair bookkeeping is derived here.
 
+### EQ-OPT-GRASS-001 — Subspaces and the shortest ways between them
+
+Points: spaces of the columns of `X` with `X'X = 1`, `n x p`. Tangent vectors: `X'V = 0`, metric `tr U'V`. `exp_X(V) = X W cos(S) W' + U sin(S) W'` for `V = U S W'`. Derivatives of a function of the space with the gradient `G` and the second derivative `H` for matrices: `(1 - X X') G` and `(1 - X X') H[V] - V X'G`. Parallel transport along the way: the part in the directions of `U` turns with the way, the rest stays.
+
+- Domain: `1 <= p <= n`; functions that do not depend on the choice of the basis.
+- Meaning: a manifold of the dimension `p (n - p)`. The matrix only describes the space.
+- Code: `numerics.optimize.Grassmann`.
+- Source: [REF-EDELMAN-ARIAS-SMITH-1998].
+
+### EQ-OPT-GRASS-002 — Angles, distance and the way between two spaces
+
+`X'Y = P C Q'` with `C = cos(T)`; the columns of `Y Q - X P C` have the lengths `sin(T)`. `log_X(Y) = (Y Q - X P C) (T / sin T) P'` with `T = atan2(sin, cos)`, and `d(X, Y) = |T|`.
+
+- Domain: all angles below 90 degrees; at a right angle the shortest way is not unique.
+- Meaning: sines are accurate for small angles and cosines for large ones, so both are used.
+- Code: `numerics.optimize.Grassmann.logarithm`, `.principal_angles`, `.distance`.
+- Source: [REF-EDELMAN-ARIAS-SMITH-1998] for the manifold; section 40 of `docs/research/groups-and-operators/derivations.md`.
+
+### EQ-OPT-GRASS-003 — Mean value of subspaces
+
+`M` with `sum_k w_k log_M(X_k) = 0`, by `M <- exp_M(sum_k w_k log_M(X_k) / sum_k w_k)`.
+
+- Domain: spaces within 45 degrees of one space, for which the minimum of `sum_k w_k d(M, X_k)^2` is unique.
+- Meaning: the space with the smallest sum of squared distances.
+- Code: `numerics.optimize.Grassmann.mean`.
+- Source: section 40 of `docs/research/groups-and-operators/derivations.md`.
+
 ### EQ-INV-NTR-001 — Penalized least-squares objective and gradient
 
 `Phi(x) = 1/2 ||W (G(x) - y)||^2 + lambda^2/2 ||L (x - x_ref)||^2`, `grad Phi(x) = J(x)' W'W r(x) + lambda^2 L'L (x - x_ref)`, with `r = G - y`, `J = G'(x)`, `W'W = Gamma^-1`.
@@ -47198,6 +47225,25 @@ models with few states in place of large linear systems, in `dynamics.reduction`
 - Meaning: the response to constant inputs is exact, and the bound of EQ-REDUCE-BT-001 holds.
 - Code: `dynamics.reduction.balanced_truncation` with `steady=True`.
 - Source: [REF-LIU-ANDERSON-1989].
+
+### EQ-REDUCE-PARAM-001 — Spaces between parameters
+
+`V(m) = exp_B(sum_i w_i(m) log_B(V_i))` for spaces `V_i` at the parameters `m_i` and one of them, `B`, in the middle. The weights solve `sum_i w_i |m_i - m_k|^3 + c + b . m_k = |m - m_k|^3` for all `k` with `sum_i w_i = 1`, `sum_i w_i m_i = m`.
+
+- Models: `(W' M V)^-1 W' A V`, `(W' M V)^-1 W' B`, `C V` with `V = V(m)` and with `W(m)` for the spaces of the tests, or `W = V`.
+- Domain: spaces of one dimension with angles below 90 degrees to `B`. Parameters are divided by their ranges.
+- Meaning: entries of bases cannot be averaged, because every rotation of a basis describes the same space. In the tangent space of `B` they can. For one parameter the weights are those of the natural cubic spline. The error of the models is not bounded; unstable models are refused.
+- Code: `dynamics.reduction.SpaceFamily`.
+- Source: [REF-AMSALLEM-FARHAT-2008]; section 40 of `docs/research/groups-and-operators/derivations.md`.
+
+### EQ-REDUCE-PARAM-002 — One space for all parameters
+
+`S = span(V_1, ..., V_k)` with the balanced states of `k` systems. The next system is the candidate `m` with the largest bound `e_S(m)` of [EQ-REDUCE-PROJ-001], until `max_m e_S(m) <= tol`. For new parameters: `|G - G_r| <= e_S(m) + e_r(m)` with the projected system and its balanced truncation.
+
+- Domain: systems whose energy falls from every start, for all parameters that are used.
+- Meaning: the choice of the systems is a heuristic, the bound is not. It is computed again for every new set of parameters, so nothing depends on how well the candidates cover the range.
+- Code: `dynamics.reduction.reduce_family`, `dynamics.reduction.ModelFamily.at`.
+- Source: [REF-HAASDONK-OHLBERGER-2011] for bounds of projected systems; section 40 of `docs/research/groups-and-operators/derivations.md`.
 
 ## Integral equations and laws from determinants
 

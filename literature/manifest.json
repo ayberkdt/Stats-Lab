@@ -639,6 +639,21 @@
       "title": "Computation of modified Bessel functions and their ratios",
       "year": 1974
     },
+    "REF-AMSALLEM-FARHAT-2008": {
+      "authors": "David Amsallem and Charbel Farhat",
+      "bibliographic_check": {
+        "checked_at": "2026-12-25",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 11923,
+      "identifiers": {
+        "doi": "10.2514/1.35374"
+      },
+      "kind": "article",
+      "title": "Interpolation Method for Adapting Reduced-Order Models and Application to Aeroelasticity",
+      "year": 2008
+    },
     "REF-ANDERSON-1982": {
       "authors": "Brian D. O. Anderson",
       "bibliographic_check": {
@@ -7826,6 +7841,21 @@
       "open_access": "closed",
       "title": "The Approximation of One Matrix by Another of Lower Rank",
       "year": 1936
+    },
+    "REF-EDELMAN-ARIAS-SMITH-1998": {
+      "authors": "Alan Edelman, Tomás A. Arias, and Steven T. Smith",
+      "bibliographic_check": {
+        "checked_at": "2026-12-25",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 11929,
+      "identifiers": {
+        "doi": "10.1137/S0895479895290954"
+      },
+      "kind": "article",
+      "title": "The Geometry of Algorithms with Orthogonality Constraints",
+      "year": 1998
     },
     "REF-EDELSBRUNNER-LETSCHER-ZOMORODIAN-2002": {
       "authors": "Herbert Edelsbrunner, David Letscher, and Afra Zomorodian",

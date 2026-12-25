@@ -1108,3 +1108,36 @@ steps with whatever it has.
 
 **A proof.** The plan is a formula for the inputs. `verified_flow` applied to `rates` encloses the end point for the inputs as they are
 stored, and the distance to the goal is then proved and not measured.
+
+## 40. Subspaces and models for all parameters (EQ-OPT-GRASS-001 to EQ-REDUCE-PARAM-002)
+
+**Angles.** The singular value decomposition `X'Y = P C Q'` turns both bases so that corresponding columns `x_k`, `y_k` have the products
+`x_i . y_k = c_k` for `i = k` and zero otherwise. Then `y_k - c_k x_k` is orthogonal to the first space and has the length `s_k = sqrt(1 - c_k^2)`, and the shortest
+way turns every `x_k` into `y_k` in the plane of both. The logarithm is the sum of the unit vectors in these directions times
+the angles. If several cosines agree to all digits, for example for small angles, the turned columns are not unique and the
+directions are not orthogonal to each other. The formula divides by the lengths only in the ratio `t/sin t`, which is then one up to
+rounding, so the result keeps an absolute error of the size of rounding. The difference `Y Q - X P C` is formed twice, because the first one
+loses digits.
+
+**Mean value.** The derivative of `sum w_k d(M, X_k)^2/2` is `-sum w_k log_M(X_k)`. The iteration is a step of descent with the length one. For
+spaces within 45 degrees of one space the minimum is unique.
+
+**Interpolation.** The logarithms of all given spaces at one of them are vectors in one linear space, and a weighted sum of them is again a
+tangent vector. If the weights depend linearly on the values that are interpolated and reproduce them at the nodes, the
+family passes through all given spaces. The weights come from cubes of distances and a linear function. For one parameter this is
+the natural cubic spline. Nothing bounds the error of the space.
+
+**Two spaces.** A balanced model has one space for its states and another one that weighs the equations. For the rods of the campaign the
+smallest cosine of the angles between both is only 0.02 to 0.05. A projection that uses the first space for both purposes loses a
+factor of ten in accuracy, so both spaces are interpolated. The price is that the pair can stop to fit: the inverse of `W' M V` grows,
+and the model can be unstable although the large system is not. This is a question of finitely many eigenvalues and is checked.
+
+**One space for all.** For a space `S` that contains the inputs and outputs the error of the projected system is at most a product of two
+residuals ([EQ-REDUCE-PROJ-001]). It vanishes for a system whose balanced states of all orders belong to `S`, and it changes
+continuously with the parameters. Collecting the space where the bound is largest is a greedy search. It can stop at the limit of the
+number of systems, and `converged` says so. The projected system is small, its balanced truncation has the bound of
+[EQ-REDUCE-BT-001], and the errors add up by the triangle inequality for transfer functions.
+
+**What was measured.** For a woven plate with 900 temperatures the bound of a projection on the interpolated space was a hundred times
+larger than its error, because the residuals of four functions are large. For the union of three spaces with 48 functions the bound was `5e-6`, and models with three or
+four states had bounds that were 1.2 to 2 times their error.

@@ -17231,6 +17231,96 @@ DEFAULT_MUTANTS: tuple[Mutant, ...] = (
         meaning="the waves fit only into a duration of one",
     ),
     Mutant(
+        name="subspace_logarithm_with_sines",
+        path="uncertis/numerics/optimize/manifold/grassmann.py",
+        old=(
+            "            shares.append(math.atan2(sine, c) / sine if sine > 0.0 else "
+            "1.0)\n"
+        ),
+        new="            shares.append(1.0)\n",
+        tests=(
+            "test_models_for_all_parameters.GrassmannTests.test_known_angles",
+            "test_models_for_all_parameters.GrassmannTests.test_there_and_back",
+        ),
+        origin="negative control of ADR-0667",
+        meaning="the sine of an angle is taken for the angle",
+    ),
+    Mutant(
+        name="subspace_rest_formed_once",
+        path="uncertis/numerics/optimize/manifold/grassmann.py",
+        old="        away = _outside(xm, _outside(xm, turned))\n",
+        new="        away = _outside(xm, turned)\n",
+        tests=("test_models_for_all_parameters.GrassmannTests.test_there_and_back",),
+        origin="negative control of ADR-0667",
+        meaning="tiny ways lose digits because the rest is formed only once",
+    ),
+    Mutant(
+        name="subspace_transport_leaves_the_way",
+        path="uncertis/numerics/optimize/manifold/grassmann.py",
+        old=(
+            "            if sine <= 1e-300:\n                continue\n            u = "
+            "[a / sine for a in column]\n"
+        ),
+        new=(
+            "            if sine <= 1e300:\n                continue\n            u = "
+            "[a / sine for a in column]\n"
+        ),
+        tests=("test_models_for_all_parameters.GrassmannTests.test_transport",),
+        origin="negative control of ADR-0667",
+        meaning="the part along the way does not turn with it",
+    ),
+    Mutant(
+        name="family_weights_of_squares",
+        path="uncertis/dynamics/reduction/parametric.py",
+        old="        here = [self._far(at, q) ** 3 for q in self.parameters]\n",
+        new="        here = [self._far(at, q) ** 2 for q in self.parameters]\n",
+        tests=("test_models_for_all_parameters.SpaceFamilyTests.test_weights",),
+        origin="negative control of ADR-0667",
+        meaning="the shares are not those of the spline",
+    ),
+    Mutant(
+        name="family_ignores_the_tests",
+        path="uncertis/dynamics/reduction/parametric.py",
+        old=(
+            "        tests = lift if self._tests is None else "
+            "self._tests.space(parameters)\n"
+        ),
+        new="        tests = lift\n",
+        tests=(
+            "test_models_for_all_parameters.InterpolatedModelTests.test_given_models",
+            "test_models_for_all_parameters.InterpolatedModelTests.test_between",
+        ),
+        origin="negative control of ADR-0667",
+        meaning="the space weighs the equations although tests are given",
+    ),
+    Mutant(
+        name="family_returns_unstable_models",
+        path="uncertis/dynamics/reduction/parametric.py",
+        old="            if _stable(state):\n",
+        new="            if state:\n",
+        tests=("test_models_for_all_parameters.InterpolatedModelTests.test_refusals",),
+        origin="negative control of ADR-0667",
+        meaning="a model that grows is returned for a stable system",
+    ),
+    Mutant(
+        name="family_without_the_error_of_the_space",
+        path="uncertis/dynamics/reduction/parametric.py",
+        old="            error=small.error + lost,\n",
+        new="            error=small.error,\n",
+        tests=("test_models_for_all_parameters.ModelFamilyTests.test_error_of_the_space",),
+        origin="negative control of ADR-0667",
+        meaning="the bound forgets the projection",
+    ),
+    Mutant(
+        name="family_collected_where_the_bound_is_small",
+        path="uncertis/dynamics/reduction/parametric.py",
+        old="        here = max(waiting, key=lambda k: bounds[k])\n",
+        new="        here = min(waiting, key=lambda k: bounds[k])\n",
+        tests=("test_models_for_all_parameters.ModelFamilyTests.test_choice",),
+        origin="negative control of ADR-0667",
+        meaning="the next system is the one that is already good",
+    ),
+    Mutant(
         name="tensor_total_index_is_closed",
         path="uncertis/numerics/tensor/functions.py",
         old="        return 1.0 - (self.closed_index(others) if others else 0.0)\n",

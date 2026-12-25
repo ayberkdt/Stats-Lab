@@ -173,7 +173,83 @@ separation 0.072
 
 `1` and `-(-0.9)` are close, so an error of 0.01 in `C` can change `X` by 0.14.
 
-## 6. What the bound does not say
+## 6. Models for all values of a parameter
+
+An uncertainty study needs the plate for many materials. Let it be woven, with a conductivity along its fibres that is one to six times
+the one across. Models for a few ratios cannot be averaged, because their states have no fixed meaning. `reduce_family` collects
+one space for all ratios instead, always where the bound of the error is largest:
+
+```python
+from uncertis.dynamics.reduction import reduce_family
+from uncertis.numerics.linalg import from_triplets
+
+
+def woven(ratio, m=16):
+    step, entries = 1 / (m + 1), []
+    for i in range(m):
+        for j in range(m):
+            k = m * i + j
+            for a, b, share in ((i - 1, j, 1.0), (i + 1, j, 1.0),
+                                (i, j - 1, ratio), (i, j + 1, ratio)):
+                entries.append((k, k, -share))
+                if 0 <= a < m and 0 <= b < m:
+                    entries.append((k, m * a + b, share))
+    matrix = from_triplets((m * m, m * m), entries).scale(0.0432 / step**2)
+    side = [(i + 1) * step for i in range(m)]
+    warm = [[float(x < 0.35 and y < 0.35)] for x in side for y in side]
+    seen = [float(x > 0.6 and y > 0.6) for x in side for y in side]
+    return LinearSystem(matrix, warm, [[v / sum(seen) for v in seen]])
+
+
+family = reduce_family(woven, [1.0, 1.5, 2.2, 3.2, 4.5, 6.0], 1e-4)
+print("collected at", family.chosen, " functions:", len(family.space))
+for ratio in (1.2, 2.7, 5.2):
+    small = family.at(ratio, tolerance=2e-4)
+    print(f"ratio {ratio}: {small.order} states, error below {small.error:.0e}")
+```
+
+```text
+collected at (3.2, 1.0)  functions: 32
+ratio 1.2: 3 states, error below 1e-04
+ratio 2.7: 3 states, error below 5e-05
+ratio 5.2: 2 states, error below 2e-04
+```
+
+Each model has its own bound, computed for its own ratio. So nothing depends on how well the six candidates cover the range; a
+ratio for which the space is not good enough is reported. The decision is recorded in
+[ADR-0667](../adr/ADR-0667-models-for-all-parameters.md).
+
+`SpaceFamily` is the faster way. It moves between the spaces of a few balanced models on the manifold of subspaces (`Grassmann` in
+`numerics.optimize`). A new model costs a few products with the large matrix and no factorization:
+
+```python
+from uncertis.dynamics.reduction import SpaceFamily
+
+ratios = [1.0, 2.0, 3.5, 6.0]
+given = [balanced_truncation(woven(r), order=3) for r in ratios]
+between = SpaceFamily(ratios, [m.lift for m in given], [m.restriction for m in given])
+plate = woven(2.7)
+
+
+def error(model):
+    return max(abs(model.transfer(1j * w)[0][0] - plate.transfer(1j * w)[0][0])
+               for w in (0.0, 0.1, 0.3, 1.0, 3.0, 10.0))
+
+
+print(f"interpolated: {error(between.model(plate, 2.7)):.0e}")
+print(f"model made for 3.5: {error(given[2].model):.0e}")
+```
+
+```text
+interpolated: 5e-05
+model made for 3.5: 1e-03
+```
+
+Nothing is proved about these models, and they need enough given ones. In a test with three kinds of rods they beat the nearest given model
+for 149 of 150 random parameters. With fewer given models they did so only for 57 of 100, and 13 of the others were refused because they
+were unstable.
+
+## 7. What the bound does not say
 
 Three errors are different things, and only the first one is bounded here:
 
