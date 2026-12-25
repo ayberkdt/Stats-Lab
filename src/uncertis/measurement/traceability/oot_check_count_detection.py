@@ -127,6 +127,7 @@ from operator import mul
 
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
+from uncertis.core._checks import positive_real as _positive
 from uncertis.core._scalar import logistic as _expit
 from uncertis.core._scalar import logit as _logit
 from uncertis.measurement.traceability.oot_covariates_modes import _covariance
@@ -139,7 +140,6 @@ from uncertis.measurement.traceability.oot_frailty_imperfect import (
     ImperfectCheckCosts,
     ImperfectCheckedCycle,
     OptimalImperfectCheckedAge,
-    _positive,
     _probability,
 )
 from uncertis.measurement.traceability.oot_noisy_replacement import (

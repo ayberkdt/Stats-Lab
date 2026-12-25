@@ -85,6 +85,7 @@ from functools import cache
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis.core import require_finite_real
+from uncertis.core._checks import positive_real as _positive
 from uncertis.measurement.traceability.drift_nonlinear import DriftHistory
 from uncertis.measurement.traceability.oot_cure_checked import (
     _golden,
@@ -95,7 +96,6 @@ from uncertis.measurement.traceability.oot_frailty_imperfect import (
     ImperfectCheckCosts,
     ImperfectCheckedCycle,
     OptimalImperfectCheckedAge,
-    _positive,
     _probability,
 )
 from uncertis.measurement.traceability.oot_interval_brownian import (

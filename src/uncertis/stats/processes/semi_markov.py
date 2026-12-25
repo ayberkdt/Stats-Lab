@@ -55,7 +55,6 @@ from uncertis.stats.processes.ctmc import ContinuousTimeMarkovChain, CTMCPath
 State = Hashable
 
 _ROW_SUM_TOLERANCE = 1e-10
-_DISTRIBUTION_TOLERANCE = 1e-10
 _DEFAULT_STEPS = 256
 _MAX_STEPS = 20_000
 

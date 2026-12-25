@@ -75,7 +75,6 @@ __all__ = [
 ]
 
 _INV_SQRT_2PI = 1.0 / math.sqrt(2.0 * math.pi)
-_NAMES = ("s0", "rate", "sd")
 _FLOOR = 1e-300
 
 

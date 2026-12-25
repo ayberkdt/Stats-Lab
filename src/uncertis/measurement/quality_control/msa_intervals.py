@@ -51,6 +51,7 @@ from uncertis.core import (
     require_finite_real,
     resolve_stream,
 )
+from uncertis.core._checks import open_level as _level
 from uncertis.core._scalar import sorted_quantile as _percentile
 from uncertis.measurement.quality_control.monitors import CusumMonitor, EwmaMonitor
 from uncertis.measurement.quality_control.msa import (
@@ -88,29 +89,6 @@ __all__ = [
 ]
 
 _NORMAL = NormalDist()
-
-
-@_equation("EQ-MEAS-MSA-011")
-def _level(level: float) -> float:
-    """Validate a coverage probability strictly inside ``(0, 1)``.
-
-    Args:
-        level: Coverage probability.
-
-    Returns:
-        ``level`` as a float.
-
-    Raises:
-        ValueError: If ``level`` is not strictly between 0 and 1.
-
-    References:
-        [EQ-MEAS-MSA-011]. No mathematical equation is evaluated.
-
-    """
-    p = require_finite_real(level, name="level")
-    if not 0.0 < p < 1.0:
-        raise ValueError("level must lie strictly between 0 and 1")
-    return p
 
 
 # ---------------------------------------------------------- consensus: tau^2

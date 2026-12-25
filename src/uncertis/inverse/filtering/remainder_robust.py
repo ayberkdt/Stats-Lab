@@ -49,6 +49,7 @@ from dataclasses import dataclass
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
+from uncertis.core._checks import non_negative_real as _non_negative
 from uncertis.core.validation import require_finite_real
 from uncertis.numerics.linalg import Matrix, Vector
 from uncertis.numerics.optimize.root_finding import brent_root
@@ -102,20 +103,6 @@ class RemainderRobustUpdate:
     covariance: Matrix
     gain: Vector
     usable: bool
-
-
-@_equation("EQ-FILT-REM-001")
-def _non_negative(value: float, *, name: str) -> float:
-    """Return a finite non-negative number.
-
-    References:
-        [EQ-FILT-REM-001]. No equation is evaluated.
-
-    """
-    number = require_finite_real(value, name=name)
-    if number < 0.0:
-        raise ValueError(f"{name} must be non-negative")
-    return number
 
 
 @_equation("EQ-FILT-REM-003")

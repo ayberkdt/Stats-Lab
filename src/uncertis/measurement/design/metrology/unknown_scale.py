@@ -119,6 +119,13 @@ from uncertis.measurement.design.bayesian.expected_gain import (
 )
 from uncertis.measurement.design.metrology._shared import point as _point
 from uncertis.measurement.design.metrology.gain import MeasurementAwareDesignProblem
+from uncertis.measurement.design.metrology.gain_estimators import (
+    _better,
+    _greedy_start,
+)
+from uncertis.measurement.design.metrology.gain_estimators import (
+    _exchange_search as _exchange,
+)
 from uncertis.measurement.design.optimal.classical import ExactDesign
 from uncertis.numerics.linalg import (
     Matrix,
@@ -1231,19 +1238,6 @@ Score = tuple[int, float]
 
 
 @_equation("EQ-MEAS-DES-084")
-def _better(new: Score, old: Score) -> bool:
-    """Return whether ``new`` improves ``old`` by more than the tolerance.
-
-    References:
-        [EQ-MEAS-DES-084]. No equation is evaluated.
-
-    """
-    if new[0] != old[0]:
-        return new[0] > old[0]
-    return new[1] > old[1] + _TOLERANCE * max(1.0, abs(old[1]))
-
-
-@_equation("EQ-MEAS-DES-084")
 def _criterion_value(moment: Matrix, name: str) -> float:
     """Return the D or A criterion of a normalized information matrix.
 
@@ -1357,71 +1351,6 @@ def _scorer(
         return counter[0]
 
     return score, evaluations
-
-
-@_equation("EQ-MEAS-DES-084")
-def _greedy_start(
-    candidates: int, runs: int, score: Callable[[Sequence[int]], Score]
-) -> list[int]:
-    """Build ``runs`` indices by adding the run that raises the score most.
-
-    References:
-        [EQ-MEAS-DES-084]. No equation is evaluated.
-
-    """
-    chosen: list[int] = []
-    for _ in range(runs):
-        best_c = 0
-        best_s: Score | None = None
-        for c in range(candidates):
-            value = score([*chosen, c])
-            if best_s is None or _better(value, best_s):
-                best_c, best_s = c, value
-        chosen.append(best_c)
-    return chosen
-
-
-@_equation("EQ-MEAS-DES-084")
-@_source("REF-FEDOROV-1972", where=None, relation="background")
-def _exchange(
-    candidates: int,
-    start: Sequence[int],
-    score: Callable[[Sequence[int]], Score],
-    max_passes: int,
-) -> tuple[list[int], Score, int, int, bool]:
-    """Best-improvement exchange of single runs for other candidates.
-
-    References:
-        [EQ-MEAS-DES-084], [REF-FEDOROV-1972].
-
-    """
-    current = list(start)
-    value = score(current)
-    passes = swaps = 0
-    converged = False
-    while passes < max_passes:
-        passes += 1
-        firsts: dict[int, int] = {}
-        for position, c in enumerate(current):
-            firsts.setdefault(c, position)
-        best_move: tuple[int, int] | None = None
-        best_value = value
-        for position in firsts.values():
-            for c in range(candidates):
-                if c == current[position]:
-                    continue
-                trial = list(current)
-                trial[position] = c
-                trial_value = score(trial)
-                if _better(trial_value, best_value):
-                    best_move, best_value = (position, c), trial_value
-        if best_move is None:
-            converged = True
-            break
-        current[best_move[0]] = best_move[1]
-        value = best_value
-        swaps += 1
-    return current, value, passes, swaps, converged
 
 
 @_equation("EQ-MEAS-DES-084")

@@ -121,7 +121,6 @@ __all__ = [
     "symbolic_cholesky",
 ]
 
-_EPS = 2.0**-52
 """Machine epsilon of binary64."""
 
 _DEFAULT_PIVOT_TOLERANCE = 1e-12

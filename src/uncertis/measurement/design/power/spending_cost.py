@@ -38,10 +38,11 @@ from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real, require_probability
 from uncertis.core._checks import count_at_least as _count
+from uncertis.core._checks import non_negative_real as _nonneg
+from uncertis.core._checks import positive_real as _positive
 from uncertis.measurement.design.power.sample_size import (
     _NORMAL,
     _panel_nodes,
-    _positive,
     sequential_crossing_probability,
 )
 from uncertis.stats.distributions import FisherF, StudentT
@@ -360,30 +361,6 @@ def alpha_spending_boundaries(
         achieved,
         achieved[-1],
     )
-
-
-@_equation("EQ-MEAS-PLAN-009")
-def _nonneg(value: float, name: str) -> float:
-    """Validate a finite non-negative float.
-
-    Args:
-        value: Candidate.
-        name: Argument name for the error message.
-
-    Returns:
-        The value as a float.
-
-    Raises:
-        ValueError: If negative or not finite.
-
-    References:
-        [EQ-MEAS-PLAN-009]. No mathematical equation is evaluated.
-
-    """
-    v = require_finite_real(value, name=name)
-    if v < 0.0:
-        raise ValueError(f"{name} must be non-negative")
-    return v
 
 
 @_equation("EQ-MEAS-PLAN-009")

@@ -94,13 +94,13 @@ from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis.core import require_finite_real
 from uncertis.core._checks import count_at_least as _check_count
+from uncertis.core._checks import positive_real as _check_positive
 from uncertis.core.random_streams import derive_seed
 from uncertis.measurement.quality_control.monitor_baseline_ar1 import (
     Ar1Fit,
     _check_alpha,
     _check_grid,
     _check_phi,
-    _check_positive,
     _check_series,
     _fit_core,
     _log_interp,

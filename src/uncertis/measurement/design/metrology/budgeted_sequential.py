@@ -59,6 +59,9 @@ from uncertis.measurement.design.optimal.classical import (
     ExactDesign,
     d_efficiency,
 )
+from uncertis.measurement.design.optimal.classical import (
+    _safe_log_det as _log_det_or_floor,
+)
 from uncertis.numerics.linalg import (
     Matrix,
     Vector,
@@ -438,20 +441,6 @@ class NuisanceInformationGain:
 
 
 @_equation("EQ-MEAS-DES-009")
-def _diagonal(values: Sequence[float]) -> Matrix:
-    """Return a diagonal matrix.
-
-    References:
-        [EQ-MEAS-DES-009]. No equation is evaluated.
-
-    """
-    n = len(values)
-    return tuple(
-        tuple(values[i] if i == j else 0.0 for j in range(n)) for i in range(n)
-    )
-
-
-@_equation("EQ-MEAS-DES-009")
 @_source(
     "REF-CHALONER-VERDINELLI-1995",
     where="Sections 2.1-2.2, p. 277",
@@ -673,20 +662,6 @@ class BudgetedExchangeResult:
     passes: int
     swaps: int
     converged: bool
-
-
-@_equation("EQ-MEAS-DES-010")
-def _log_det_or_floor(matrix: Matrix) -> float:
-    """Return ``log det`` of an SPD matrix, or minus infinity.
-
-    References:
-        [EQ-MEAS-DES-010]. No new equation is introduced.
-
-    """
-    try:
-        return log_det_spd(matrix)
-    except ValueError:
-        return -math.inf
 
 
 @_equation("EQ-MEAS-DES-003")

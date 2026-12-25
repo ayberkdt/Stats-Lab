@@ -59,10 +59,10 @@ from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import RandomStream, require_finite_real, resolve_stream
+from uncertis.core._checks import open_level as _level
 from uncertis.measurement.calibration.calibration import ols_line
 from uncertis.measurement.calibration.calibration_bayes import (
     _count,
-    _level,
     _line_covariance,
     _line_data,
     _uncertainties,

@@ -60,6 +60,7 @@ from typing import Literal
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
+from uncertis.core._checks import open_level as _validate_level
 from uncertis.core._dense import symmetric_part as _symmetrized
 from uncertis.core._dense import zeros as _dense_zero
 from uncertis.core.random_streams import RandomStream, resolve_stream
@@ -95,7 +96,6 @@ from uncertis.stats.inference.regression.linear_models import (
     _coerce_design,
     _factorize,
     _positive_weights,
-    _validate_level,
 )
 from uncertis.stats.inference.testing.sampling_distributions import (
     chi_square_sf,
@@ -116,7 +116,6 @@ _KR_SCALING_WINDOW = 1e-2
 _SINGULAR_TOLERANCE = 1e-4
 _MAX_QUADRATURE_ORDER = 64
 _LOG_SQRT_PI = 0.5 * math.log(math.pi)
-_LOG_TWO_PI = math.log(2.0 * math.pi)
 
 
 class MixedModelConvergenceWarning(UserWarning):

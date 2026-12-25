@@ -61,6 +61,7 @@ from statistics import NormalDist
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis.core import require_finite_real
+from uncertis.core._checks import positive_real as _positive
 from uncertis.measurement.estimation.bias_dynamics import MeanRevertingBiasModel
 from uncertis.numerics.linalg import inverse_spd
 from uncertis.numerics.linalg.dense import Matrix, Vector
@@ -444,30 +445,6 @@ def _checked(
     if any(g <= 0.0 for g in gaps):
         raise ValueError("times must be strictly increasing")
     return gaps, tuple(a - b for a, b in zip(y, ref, strict=True)), r
-
-
-@_equation("EQ-MEAS-FUS-102")
-def _positive(value: float, name: str) -> float:
-    """Return ``value`` if it is finite and positive.
-
-    Args:
-        value: The candidate.
-        name: Name used in the message.
-
-    Returns:
-        The value as a float.
-
-    Raises:
-        ValueError: If it is not finite and positive.
-
-    References:
-        [EQ-MEAS-FUS-102]. No mathematical equation is evaluated.
-
-    """
-    v = require_finite_real(value, name=name)
-    if v <= 0.0:
-        raise ValueError(f"{name} must be positive")
-    return v
 
 
 @_equation("EQ-MEAS-FUS-014")

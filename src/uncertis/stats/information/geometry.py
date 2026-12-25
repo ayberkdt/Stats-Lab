@@ -28,6 +28,7 @@ from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real, require_probability
+from uncertis.core._checks import positive_real as _positive
 from uncertis.numerics import trigamma
 from uncertis.numerics.linalg import (
     Matrix,
@@ -55,34 +56,6 @@ from uncertis.stats.information._quantile_quadrature import (
 from uncertis.stats.information.differential import _spd
 
 _SQRT_TWO = math.sqrt(2.0)
-
-
-@_source(
-    "REF-UNCERTIS-VALIDATION",
-    where="docs/references.md#ref-uncertis-validation",
-    relation="background",
-)
-def _positive(value: float, *, name: str) -> float:
-    """Validate a positive finite parameter.
-
-    Args:
-        value: Candidate parameter.
-        name: Parameter name.
-
-    Returns:
-        The parameter as a float.
-
-    Raises:
-        ValueError: If it is not positive and finite.
-
-    References:
-        Project validation policy [REF-UNCERTIS-VALIDATION]. No equation is evaluated.
-
-    """
-    number = require_finite_real(value, name=name)
-    if not number > 0.0:
-        raise ValueError(f"{name} must be positive")
-    return number
 
 
 @_source(

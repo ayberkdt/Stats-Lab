@@ -66,6 +66,7 @@ from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core._checks import count_at_least as _positive_int
 from uncertis.core._checks import finite_real as _finite_real
+from uncertis.core._checks import non_negative_real as _non_negative_real
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.inverse.benchmarks.catalog import (
     BenchmarkCase,
@@ -144,24 +145,6 @@ _NORMAL = Normal(0.0, 1.0)
 # ---------------------------------------------------------------------------
 # Shared validation
 # ---------------------------------------------------------------------------
-
-
-@_source(
-    "REF-UNCERTIS-VALIDATION",
-    where="docs/references.md#ref-uncertis-validation",
-    relation="background",
-)
-def _non_negative_real(value: object, name: str) -> float:
-    """Validate a finite real number that is at least zero.
-
-    References:
-        Project validation policy [REF-UNCERTIS-VALIDATION].
-
-    """
-    number = _finite_real(value, name)
-    if number < 0.0:
-        raise ValueError(f"{name} must be non-negative")
-    return number
 
 
 @_source(

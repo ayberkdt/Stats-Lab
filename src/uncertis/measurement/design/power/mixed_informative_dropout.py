@@ -52,6 +52,8 @@ from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis.core import require_finite_real, require_probability
 from uncertis.core._checks import count_at_least as _count
+from uncertis.core._checks import non_negative_real as _nonneg
+from uncertis.core._checks import positive_real as _positive
 from uncertis.core._scalar import logistic as _expit
 from uncertis.measurement.design.power.mixed_unbalanced import (
     MarDropout,
@@ -61,8 +63,7 @@ from uncertis.measurement.design.power.mixed_unbalanced import (
     _reml_analysis,
     _row,
 )
-from uncertis.measurement.design.power.sample_size import _positive
-from uncertis.measurement.design.power.spending_cost import _nonneg, _summarize
+from uncertis.measurement.design.power.spending_cost import _summarize
 from uncertis.uq.modeling import gauss_hermite
 
 __all__ = [

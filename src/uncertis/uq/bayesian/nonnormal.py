@@ -73,7 +73,6 @@ _TAIL_TOLERANCE = 1e-13
 _W_MAX = 50.0
 _SCAN_POINTS = 1000
 _EDGE = 1e-12
-_SQRT_PI = math.sqrt(math.pi)
 _EDGE_ROOM = 0.5
 
 

@@ -141,6 +141,7 @@ from dataclasses import dataclass
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis.core import require_finite_real
+from uncertis.core._checks import positive_real as _positive_finite
 from uncertis.measurement.traceability.oot_frailty_imperfect import (
     FrailtyWeibullFit,
     fit_frailty_weibull,
@@ -246,30 +247,6 @@ def _checks(checks: Sequence[float]) -> tuple[float, ...]:
     if grid[0] <= 0.0 or any(b <= a for a, b in zip(grid, grid[1:], strict=False)):
         raise ValueError("check times must be positive and strictly increasing")
     return grid
-
-
-@_equation("EQ-MEAS-TRC-142")
-def _positive_finite(value: float, name: str) -> float:
-    """Return a finite positive float.
-
-    Args:
-        value: The candidate.
-        name: Name used in the message.
-
-    Returns:
-        The value.
-
-    Raises:
-        ValueError: If it is NaN, infinite or not positive.
-
-    References:
-        [EQ-MEAS-TRC-142]. No mathematical equation is evaluated.
-
-    """
-    x = require_finite_real(value, name=name)
-    if x <= 0.0:
-        raise ValueError(f"{name} must be positive")
-    return x
 
 
 @_equation("EQ-MEAS-TRC-142")

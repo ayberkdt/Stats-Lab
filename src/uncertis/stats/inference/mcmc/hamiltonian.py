@@ -113,6 +113,7 @@ from uncertis.stats.inference.mcmc.core import (
     MarkovChain,
     MCMCResult,
     ParameterSummary,
+    _initial_points,
     convergence_warnings,
     emit_convergence_warnings,
 )
@@ -1810,36 +1811,6 @@ def _run_hamiltonian_chain(
         target.evaluator.fallback_reason,
     )
     return chain, statistics
-
-
-@_source("REF-GELMAN-RUBIN-1992", where=None, relation="background")
-def _initial_points(
-    initial: Sequence[float] | Sequence[Sequence[float]], chains: int
-) -> tuple[Vector, ...]:
-    """Normalize one shared start or one start per chain.
-
-    References:
-        [REF-GELMAN-RUBIN-1992]. No equation is evaluated.
-
-    """
-    items: list[object] = list(initial)
-    if not items:
-        raise ValueError("initial must be non-empty")
-    nested = [
-        item
-        for item in items
-        if isinstance(item, Sequence) and not isinstance(item, str)
-    ]
-    if len(nested) == len(items):
-        points = tuple(as_vector(item, name="initial point") for item in nested)
-        if len(points) != chains:
-            raise ValueError("provide one initial point per chain")
-        dimension = len(points[0])
-        if dimension == 0 or any(len(point) != dimension for point in points):
-            raise ValueError("initial points must share a positive dimension")
-        return points
-    point = as_vector(items, name="initial")
-    return tuple(point for _ in range(chains))
 
 
 @_source("REF-HOFFMAN-GELMAN-2014", where=None, relation="background")

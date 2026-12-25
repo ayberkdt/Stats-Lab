@@ -31,7 +31,7 @@ from dataclasses import dataclass
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
-from uncertis.core import require_finite_real
+from uncertis.core._checks import open_level as _level
 from uncertis.measurement.quality_control.msa_destructive_operators import (
     DestructiveOperatorStudy,
     destructive_operator_study,
@@ -59,29 +59,6 @@ _QUANTITIES = (
     "total",
     "operator_interaction_within",
 )
-
-
-@_equation("EQ-MEAS-MSA-052")
-def _level(level: float) -> float:
-    """Validate a coverage probability strictly inside ``(0, 1)``.
-
-    Args:
-        level: Candidate coverage probability.
-
-    Returns:
-        The level as a float.
-
-    Raises:
-        ValueError: If it is not strictly between 0 and 1.
-
-    References:
-        [EQ-MEAS-MSA-052]. No mathematical equation is evaluated.
-
-    """
-    p = require_finite_real(level, name="level")
-    if not 0.0 < p < 1.0:
-        raise ValueError("level must lie strictly between 0 and 1")
-    return p
 
 
 @_equation("EQ-MEAS-MSA-043")

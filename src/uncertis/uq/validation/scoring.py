@@ -42,6 +42,7 @@ from uncertis.core import (
     require_finite_real,
     require_probability,
 )
+from uncertis.core._checks import positive_real as _positive
 from uncertis.core._scalar import normal_cdf as _big_phi
 from uncertis.numerics.quadrature.double_exponential import (
     tanh_sinh,
@@ -70,24 +71,6 @@ def _phi(z: float) -> float:
 
     """
     return _INV_SQRT_TWO_PI * math.exp(-0.5 * z * z)
-
-
-@_source(
-    "REF-UNCERTIS-VALIDATION",
-    where="docs/references.md#ref-uncertis-validation",
-    relation="background",
-)
-def _positive(value: object, *, name: str) -> float:
-    """Validate a finite, strictly positive real parameter.
-
-    References:
-        Project validation policy [REF-UNCERTIS-VALIDATION]. No equation is evaluated.
-
-    """
-    checked = require_finite_real(value, name=name)
-    if checked <= 0.0:
-        raise ValueError(f"{name} must be positive")
-    return checked
 
 
 # ---------------------------------------------------------------------------

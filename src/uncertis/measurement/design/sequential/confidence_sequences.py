@@ -44,13 +44,13 @@ from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real, require_probability
 from uncertis.core._checks import count_at_least as _count
+from uncertis.core._checks import positive_real as _positive
 from uncertis.measurement.design.blocking.protocols import (
     ExperimentProtocol,
     _canonical_json,
     _sha256,
 )
 from uncertis.measurement.design.power.sample_size import (
-    _positive,
     group_sequential_boundaries,
     normal_assurance,
 )

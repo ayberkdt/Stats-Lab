@@ -101,7 +101,7 @@ from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis.core import require_finite_real
 from uncertis.core._checks import count_at_least as _count
-from uncertis.measurement.design.power.sample_size import _positive
+from uncertis.core._checks import positive_real as _positive
 from uncertis.measurement.design.sequential.confidence_sequences import _open_alpha
 from uncertis.measurement.design.universal_inference.one_sided import (
     UniversalProcess,

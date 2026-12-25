@@ -50,7 +50,9 @@ from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
+from uncertis.core._checks import open_level as _level
 from uncertis.measurement.quality_control._shared import wald as _wald
+from uncertis.measurement.quality_control.msa_unbalanced_nested import _check_variances
 from uncertis.numerics.linalg import cholesky, inverse_spd
 from uncertis.stats.distributions import Normal
 
@@ -88,29 +90,6 @@ class _Group:
     tree: Any
     flat: list[float]
     units: list[list[list[int]]]
-
-
-@_equation("EQ-MEAS-MSA-075")
-def _level(level: float) -> float:
-    """Validate a coverage probability strictly inside ``(0, 1)``.
-
-    Args:
-        level: Coverage probability.
-
-    Returns:
-        ``level`` as a float.
-
-    Raises:
-        ValueError: If ``level`` is not strictly between 0 and 1.
-
-    References:
-        [EQ-MEAS-MSA-075]. No mathematical equation is evaluated.
-
-    """
-    p = require_finite_real(level, name="level")
-    if not 0.0 < p < 1.0:
-        raise ValueError("level must lie strictly between 0 and 1")
-    return p
 
 
 @_equation("EQ-MEAS-MSA-073")
@@ -252,33 +231,6 @@ def _names(stages: int) -> tuple[str, ...]:
 
     """
     return tuple(f"stage {k}" for k in range(1, stages)) + ("repeatability",)
-
-
-@_equation("EQ-MEAS-MSA-073")
-def _check_variances(variances: Sequence[float], stages: int) -> list[float]:
-    """Validate the variance vector of a layout.
-
-    Args:
-        variances: Candidate variances, top stage first.
-        stages: Number of stages.
-
-    Returns:
-        The variances as floats.
-
-    Raises:
-        ValueError: If the length is wrong, a variance is negative or the
-            repeatability is not positive.
-
-    References:
-        [EQ-MEAS-MSA-073]. No mathematical equation is evaluated.
-
-    """
-    if len(variances) != stages:
-        raise ValueError(f"{stages} variances are required")
-    v = [require_finite_real(x, name="variance") for x in variances]
-    if any(x < 0.0 for x in v) or v[-1] <= 0.0:
-        raise ValueError("variances must be non-negative, repeatability positive")
-    return v
 
 
 @_equation("EQ-MEAS-MSA-073")

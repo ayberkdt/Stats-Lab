@@ -63,8 +63,9 @@ from typing import Literal
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
-from uncertis.core import require_finite_real, require_probability
+from uncertis.core import require_finite_real
 from uncertis.core._checks import count_at_least as _count
+from uncertis.core._checks import open_level as _unit_interval
 from uncertis.measurement.design.power.sample_size import _NORMAL, _panel_nodes
 from uncertis.measurement.design.sequential.futility import (
     OperatingCharacteristics,
@@ -96,30 +97,6 @@ __all__ = [
 
 _TOLERANCE = 1e-9
 _EXP_LIMIT = 700.0
-
-
-@_equation("EQ-MEAS-PLAN-040")
-def _unit_interval(value: float, name: str) -> float:
-    """Validate a probability strictly between zero and one.
-
-    Args:
-        value: Candidate.
-        name: Argument name for the error message.
-
-    Returns:
-        The value as a float.
-
-    Raises:
-        ValueError: If it is not in the open unit interval.
-
-    References:
-        [EQ-MEAS-PLAN-040]. No mathematical equation is evaluated.
-
-    """
-    p = require_probability(value, name=name)
-    if not 0.0 < p < 1.0:
-        raise ValueError(f"{name} must lie strictly between 0 and 1")
-    return p
 
 
 @_equation("EQ-MEAS-PLAN-040")

@@ -40,6 +40,7 @@ from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real, require_probability
+from uncertis.core._checks import positive_real as _positive
 from uncertis.stats.distributions import Binomial, FisherF, StudentT
 from uncertis.stats.distributions._special import regularized_beta
 from uncertis.stats.inference import t_test_power
@@ -65,31 +66,6 @@ __all__ = [
 ]
 
 _NORMAL = NormalDist()
-
-
-@_source("REF-NIST-SEMATECH-SAMPLE-SIZE", where=None, relation="background")
-def _positive(value: object, name: str) -> float:
-    """Return ``value`` as a positive finite float.
-
-    Args:
-        value: Candidate.
-        name: Name used in the error message.
-
-    Returns:
-        The value.
-
-    Raises:
-        ValueError: If the value is not positive.
-
-    References:
-        [REF-NIST-SEMATECH-SAMPLE-SIZE]. No mathematical equation is
-        evaluated.
-
-    """
-    v = require_finite_real(value, name=name)
-    if v <= 0.0:
-        raise ValueError(f"{name} must be positive")
-    return v
 
 
 @_equation("EQ-MEAS-PLAN-001")

@@ -57,6 +57,9 @@ from uncertis.numerics.linalg import (
 )
 from uncertis.numerics.linalg.dense import Matrix, Vector
 
+#: Points and weights of a rule for a normal law with a mean and a covariance.
+Nodes = Callable[[Vector, Matrix], tuple[list[Vector], Vector]]
+
 __all__ = [
     "CubatureFiltered",
     "CubatureSmoothed",
@@ -278,6 +281,21 @@ def _weights(dimension: int) -> Vector:
 
 @_source(
     "REF-SARKKA-2012-BOOKLET",
+    where="Equation (3.184), p. 75",
+    relation="background",
+)
+def _third_degree(mean: Vector, covariance: Matrix) -> tuple[list[Vector], Vector]:
+    """Return the ``2n`` points and weights of the rule of degree three.
+
+    References:
+        [REF-SARKKA-2012-BOOKLET, Equation (3.184), p. 75].
+
+    """
+    return _cubature_points(mean, covariance), _weights(len(mean))
+
+
+@_source(
+    "REF-SARKKA-2012-BOOKLET",
     where="Equations (3.192)-(3.195) and (4.40)-(4.42)",
     relation="background",
 )
@@ -286,6 +304,7 @@ def _predict(
     mean: Vector,
     covariance: Matrix,
     q: Matrix,
+    nodes: Nodes,
 ) -> tuple[Vector, Matrix, Matrix]:
     """Cubature prediction through ``f`` with additive noise ``Q``.
 
@@ -294,6 +313,7 @@ def _predict(
         mean: Filtered mean ``m_k``.
         covariance: Filtered covariance ``P_k``.
         q: Process covariance.
+        nodes: Points and weights of the rule for ``N(m, P)``.
 
     Returns:
         ``(m^-_(k+1), P^-_(k+1), D_(k+1))``.
@@ -307,11 +327,10 @@ def _predict(
 
     """
     n = len(mean)
-    points = _cubature_points(mean, covariance)
+    points, w = nodes(mean, covariance)
     images = [_vector(f(p), "f(x)") for p in points]
     if len(images[0]) != n:
         raise ValueError("f must return a vector of the state dimension")
-    w = _weights(n)
     mu, spread, cross = _moments(points, images, mean, w, w)
     pred = tuple(tuple(spread[i][j] + q[i][j] for j in range(n)) for i in range(n))
     return mu, pred, cross
@@ -328,6 +347,7 @@ def _update(
     covariance: Matrix,
     r: Matrix,
     y: Vector,
+    nodes: Nodes,
 ) -> tuple[Vector, Matrix, float]:
     """Cubature measurement update with additive noise ``R``.
 
@@ -337,6 +357,7 @@ def _update(
         covariance: Predicted covariance ``P_k^-``.
         r: Observation covariance.
         y: Observation ``y_k``.
+        nodes: Points and weights of the rule for ``N(m, P)``.
 
     Returns:
         ``(m_k, P_k, log N(y; mu, S))``.
@@ -349,12 +370,11 @@ def _update(
 
     """
     n = len(mean)
-    points = _cubature_points(mean, covariance)
+    points, w = nodes(mean, covariance)
     images = [_vector(h(p), "h(x)") for p in points]
     m = len(images[0])
     if m != len(y) or len(r) != m:
         raise ValueError("h, R and the observation must share one dimension")
-    w = _weights(n)
     mu, spread, cross = _moments(points, images, mean, w, w)
     s = tuple(tuple(spread[i][j] + r[i][j] for j in range(m)) for i in range(m))
     gain = _right_divide(cross, s)
@@ -452,6 +472,7 @@ def _forward(
     transition: Callable[[Vector], Sequence[float]],
     observe: Callable[[Vector], Sequence[float]],
     model: _Model,
+    nodes: Nodes,
 ) -> CubatureFiltered:
     """Run Algorithm 3.27 over all observations.
 
@@ -459,6 +480,7 @@ def _forward(
         transition: Map ``f``.
         observe: Map ``h``.
         model: The validated model.
+        nodes: Points and weights of the rule for ``N(m, P)``.
 
     Returns:
         Filtered and predicted moments and the log-likelihood.
@@ -476,7 +498,7 @@ def _forward(
     p_covs: list[Matrix] = []
     total = 0.0
     for obs in model.data:
-        pm, pc, _ = _predict(transition, f_means[-1], f_covs[-1], model.q)
+        pm, pc, _ = _predict(transition, f_means[-1], f_covs[-1], model.q, nodes)
         pc = _symmetric(pc)
         p_means.append(pm)
         p_covs.append(pc)
@@ -484,12 +506,91 @@ def _forward(
             f_means.append(pm)
             f_covs.append(pc)
         else:
-            mk, pk, term = _update(observe, pm, pc, model.r, _vector(obs, "obs"))
+            mk, pk, term = _update(observe, pm, pc, model.r, _vector(obs, "obs"), nodes)
             f_means.append(mk)
             f_covs.append(pk)
             total += term
     return CubatureFiltered(
         tuple(f_means), tuple(f_covs), tuple(p_means), tuple(p_covs), total
+    )
+
+
+@_source(
+    "REF-SARKKA-2012-BOOKLET",
+    where="Section 4.3.3, Algorithm 4.8, pp. 106-107",
+    relation="background",
+)
+def _smoothed(
+    transition: Callable[[Vector], Sequence[float]],
+    observe: Callable[[Vector], Sequence[float]],
+    model: _Model,
+    nodes: Nodes,
+) -> CubatureSmoothed:
+    """Run the filter and the backward recursion of Algorithm 4.8.
+
+    Args:
+        transition: Map ``f``.
+        observe: Map ``h``.
+        model: The validated model.
+        nodes: Points and weights of the rule for ``N(m, P)``.
+
+    Returns:
+        Filtered, predicted and smoothed moments, the gains and the log-likelihood.
+
+    Raises:
+        ValueError: If a covariance loses positive (semi)definiteness.
+
+    References:
+        [REF-SARKKA-2012-BOOKLET, Algorithm 4.8, Equations (4.40)-(4.43),
+        pp. 106-107].
+
+    """
+    forward = _forward(transition, observe, model, nodes)
+    n = len(model.m0)
+    steps = len(model.data)
+    s_means: list[Vector] = [forward.filtered_means[steps]]
+    s_covs: list[Matrix] = [forward.filtered_covariances[steps]]
+    gains: list[Matrix] = []
+    for k in range(steps - 1, -1, -1):
+        mean_k, cov_k = forward.filtered_means[k], forward.filtered_covariances[k]
+        pm, pc, cross = _predict(transition, mean_k, cov_k, model.q, nodes)
+        pc = _symmetric(pc)
+        gain = _right_divide(cross, pc)
+        shift = tuple(a - b for a, b in zip(s_means[0], pm, strict=True))
+        mean_s = tuple(
+            mean_k[i] + math.fsum(gain[i][j] * shift[j] for j in range(n))
+            for i in range(n)
+        )
+        diff = tuple(
+            tuple(s_covs[0][i][j] - pc[i][j] for j in range(n)) for i in range(n)
+        )
+        gd = tuple(
+            tuple(
+                math.fsum(gain[i][a] * diff[a][b] for a in range(n)) for b in range(n)
+            )
+            for i in range(n)
+        )
+        cov_s = _symmetric(
+            tuple(
+                tuple(
+                    cov_k[i][j] + math.fsum(gd[i][a] * gain[j][a] for a in range(n))
+                    for j in range(n)
+                )
+                for i in range(n)
+            )
+        )
+        s_means.insert(0, mean_s)
+        s_covs.insert(0, cov_s)
+        gains.insert(0, gain)
+    return CubatureSmoothed(
+        forward.filtered_means,
+        forward.filtered_covariances,
+        forward.predicted_means,
+        forward.predicted_covariances,
+        tuple(s_means),
+        tuple(s_covs),
+        tuple(gains),
+        forward.log_likelihood,
     )
 
 
@@ -555,7 +656,7 @@ def cubature_kalman_filter(
         initial_covariance,
         observations,
     )
-    return _forward(transition, observe, model)
+    return _forward(transition, observe, model, _third_degree)
 
 
 @_equation("EQ-MEAS-FUS-041")
@@ -620,50 +721,4 @@ def cubature_rts_smoother(
         initial_covariance,
         observations,
     )
-    forward = _forward(transition, observe, model)
-    n = len(model.m0)
-    steps = len(model.data)
-    s_means: list[Vector] = [forward.filtered_means[steps]]
-    s_covs: list[Matrix] = [forward.filtered_covariances[steps]]
-    gains: list[Matrix] = []
-    for k in range(steps - 1, -1, -1):
-        mean_k, cov_k = forward.filtered_means[k], forward.filtered_covariances[k]
-        pm, pc, cross = _predict(transition, mean_k, cov_k, model.q)
-        pc = _symmetric(pc)
-        gain = _right_divide(cross, pc)
-        shift = tuple(a - b for a, b in zip(s_means[0], pm, strict=True))
-        mean_s = tuple(
-            mean_k[i] + math.fsum(gain[i][j] * shift[j] for j in range(n))
-            for i in range(n)
-        )
-        diff = tuple(
-            tuple(s_covs[0][i][j] - pc[i][j] for j in range(n)) for i in range(n)
-        )
-        gd = tuple(
-            tuple(
-                math.fsum(gain[i][a] * diff[a][b] for a in range(n)) for b in range(n)
-            )
-            for i in range(n)
-        )
-        cov_s = _symmetric(
-            tuple(
-                tuple(
-                    cov_k[i][j] + math.fsum(gd[i][a] * gain[j][a] for a in range(n))
-                    for j in range(n)
-                )
-                for i in range(n)
-            )
-        )
-        s_means.insert(0, mean_s)
-        s_covs.insert(0, cov_s)
-        gains.insert(0, gain)
-    return CubatureSmoothed(
-        forward.filtered_means,
-        forward.filtered_covariances,
-        forward.predicted_means,
-        forward.predicted_covariances,
-        tuple(s_means),
-        tuple(s_covs),
-        tuple(gains),
-        forward.log_likelihood,
-    )
+    return _smoothed(transition, observe, model, _third_degree)

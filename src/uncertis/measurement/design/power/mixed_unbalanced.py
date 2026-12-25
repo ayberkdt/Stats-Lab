@@ -52,12 +52,9 @@ from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis.core import require_finite_real, require_probability
 from uncertis.core._checks import count_at_least as _count
-from uncertis.measurement.design.power.sample_size import _positive
-from uncertis.measurement.design.power.spending_cost import (
-    SimulatedPower,
-    _nonneg,
-    _summarize,
-)
+from uncertis.core._checks import non_negative_real as _nonneg
+from uncertis.core._checks import positive_real as _positive
+from uncertis.measurement.design.power.spending_cost import SimulatedPower, _summarize
 from uncertis.numerics.linalg import Matrix, inverse_spd
 from uncertis.stats.inference import (
     MixedModelConvergenceWarning,

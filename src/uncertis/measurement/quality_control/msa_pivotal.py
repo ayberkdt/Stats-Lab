@@ -107,12 +107,12 @@ from uncertis.core import (
     require_finite_real,
     resolve_stream,
 )
+from uncertis.core._checks import open_level as _level
 from uncertis.core._scalar import sorted_quantile as _percentile
 from uncertis.measurement.quality_control.msa import (
     CrossedGaugeStudy,
     crossed_gauge_study,
 )
-from uncertis.measurement.quality_control.msa_intervals import _level
 
 __all__ = [
     "CrossedPivotalIntervals",

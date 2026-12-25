@@ -82,6 +82,7 @@ from dataclasses import dataclass
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
+from uncertis.core._checks import positive_real as _positive
 from uncertis.core.validation import (
     require_finite_real,
 )
@@ -123,24 +124,6 @@ __all__ = [
     "shared_offset_information_gain",
     "shared_offset_information_limit",
 ]
-
-
-@_source(
-    "REF-UNCERTIS-API",
-    where="docs/references.md#ref-uncertis-api",
-    relation="background",
-)
-def _positive(value: float, name: str) -> float:
-    """Return a strictly positive finite real.
-
-    References:
-        Project API policy [REF-UNCERTIS-API]. No equation is evaluated.
-
-    """
-    number = require_finite_real(value, name=name)
-    if number <= 0.0:
-        raise ValueError(f"{name} must be positive")
-    return number
 
 
 # ---------------------------------------------------------------------------

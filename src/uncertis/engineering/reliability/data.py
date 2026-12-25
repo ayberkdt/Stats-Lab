@@ -41,6 +41,7 @@ from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real, require_probability
+from uncertis.core._checks import positive_real as _positive
 from uncertis.core.validation import require_non_negative_integer
 from uncertis.stats.distributions import Beta, Binomial, ChiSquare, Gamma
 from uncertis.stats.inference.testing.confidence import (
@@ -74,34 +75,6 @@ def _confidence(value: object) -> float:
     if level in (0.0, 1.0):
         raise ValueError("confidence must lie strictly between zero and one")
     return level
-
-
-@_source(
-    "REF-UNCERTIS-VALIDATION",
-    where="docs/references.md#ref-uncertis-validation",
-    relation="background",
-)
-def _positive(value: object, *, name: str) -> float:
-    """Validate a finite positive real.
-
-    Args:
-        value: Candidate value.
-        name: Field name for error messages.
-
-    Returns:
-        The value.
-
-    Raises:
-        ValueError: If it is not positive.
-
-    References:
-        Project validation policy [REF-UNCERTIS-VALIDATION]. No equation is evaluated.
-
-    """
-    result = require_finite_real(value, name=name)
-    if result <= 0.0:
-        raise ValueError(f"{name} must be positive")
-    return result
 
 
 @_equation("EQ-DIST-CHI2-001")

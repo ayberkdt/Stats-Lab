@@ -93,7 +93,6 @@ FLOW_METHOD_ORDERS = {"euler": 1, "heun": 2, "rk4": 4}
 """Order of consistency of each method."""
 
 
-
 @dataclass(frozen=True)
 class FlowExpansion:
     """The Taylor map of a discrete flow, with its mesh and its counts.

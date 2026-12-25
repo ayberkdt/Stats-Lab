@@ -62,6 +62,7 @@ from functools import lru_cache
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
+from uncertis.core._checks import positive_real as _positive
 from uncertis.core._dense import dot as _dot
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import require_finite_real
@@ -377,28 +378,6 @@ def _matrix3(
     if len(matrix) != 3:
         raise ValueError(f"{name} must be 3 x 3")
     return matrix
-
-
-@_source(
-    "REF-UNCERTIS-VALIDATION",
-    where="docs/references.md#ref-uncertis-validation",
-    relation="background",
-)
-def _positive(value: float, name: str) -> float:
-    """Return a positive finite real.
-
-    Raises:
-        TypeError: If ``value`` is not real.
-        ValueError: If it is not finite and positive.
-
-    References:
-        Project validation policy [REF-UNCERTIS-VALIDATION]. No equation.
-
-    """
-    number = require_finite_real(value, name=name)
-    if number <= 0.0:
-        raise ValueError(f"{name} must be positive")
-    return number
 
 
 @_source("REF-GOLUB-VANLOAN-2013", where="Chapter 1", relation="background")

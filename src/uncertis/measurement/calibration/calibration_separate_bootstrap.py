@@ -71,13 +71,17 @@ from dataclasses import dataclass
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis.core import RandomStream, require_finite_real, resolve_stream
+from uncertis.measurement.calibration.calibration_gain_eiv import _flatten
+from uncertis.measurement.calibration.calibration_matrix_gain import (
+    _covariance as _symmetric,
+)
+from uncertis.measurement.calibration.calibration_matrix_gain import (
+    _rows,
+    _vector,
+)
 from uncertis.measurement.calibration.calibration_separate_covariance import (
     SeparateCovarianceFit,
-    _flatten,
     _gauss_vector,
-    _rows,
-    _symmetric,
-    _vector,
     separate_covariance_fit,
 )
 from uncertis.numerics.linalg import cholesky_semidefinite, inverse_spd, matvec

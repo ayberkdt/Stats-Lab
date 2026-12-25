@@ -29,35 +29,8 @@ from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real, require_probability
+from uncertis.core._checks import non_negative_real as _non_negative
 from uncertis.engineering.risk import DecisionProblem
-
-
-@_source(
-    "REF-UNCERTIS-VALIDATION",
-    where="docs/references.md#ref-uncertis-validation",
-    relation="background",
-)
-def _non_negative(value: object, *, name: str) -> float:
-    """Validate a finite non-negative real.
-
-    Args:
-        value: Candidate value.
-        name: Field name for error messages.
-
-    Returns:
-        The value.
-
-    Raises:
-        ValueError: If it is negative.
-
-    References:
-        Project validation policy [REF-UNCERTIS-VALIDATION]. No equation is evaluated.
-
-    """
-    result = require_finite_real(value, name=name)
-    if result < 0.0:
-        raise ValueError(f"{name} must be non-negative")
-    return result
 
 
 @_equation("EQ-COST-UNREL-001")

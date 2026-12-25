@@ -17,70 +17,14 @@ from typing import Protocol
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
+from uncertis.core._checks import non_negative_real as _non_negative
 from uncertis.core._checks import nonzero_count as _positive_integer
+from uncertis.core._checks import positive_real as _positive
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import (
     require_finite_real,
     require_non_negative_integer,
 )
-
-
-@_source(
-    "REF-UNCERTIS-VALIDATION",
-    where="docs/references.md#ref-uncertis-validation",
-    relation="background",
-)
-def _positive(value: object, *, name: str) -> float:
-    """Validate a strictly positive finite real.
-
-    Args:
-        value: Candidate value.
-        name: Parameter name for error messages.
-
-    Returns:
-        The value as a float.
-
-    Raises:
-        TypeError: If the value is not real.
-        ValueError: If the value is non-finite or not positive.
-
-    References:
-        Project validation policy [REF-UNCERTIS-VALIDATION]. No equation is evaluated.
-
-    """
-    number = require_finite_real(value, name=name)
-    if number <= 0.0:
-        raise ValueError(f"{name} must be positive")
-    return number
-
-
-@_source(
-    "REF-UNCERTIS-VALIDATION",
-    where="docs/references.md#ref-uncertis-validation",
-    relation="background",
-)
-def _non_negative(value: object, *, name: str) -> float:
-    """Validate a non-negative finite real.
-
-    Args:
-        value: Candidate value.
-        name: Parameter name for error messages.
-
-    Returns:
-        The value as a float.
-
-    Raises:
-        TypeError: If the value is not real.
-        ValueError: If the value is non-finite or negative.
-
-    References:
-        Project validation policy [REF-UNCERTIS-VALIDATION]. No equation is evaluated.
-
-    """
-    number = require_finite_real(value, name=name)
-    if number < 0.0:
-        raise ValueError(f"{name} must be non-negative")
-    return number
 
 
 @dataclass(frozen=True, slots=True)

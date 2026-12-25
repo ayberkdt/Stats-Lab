@@ -14,6 +14,14 @@ evaluations of a model it does not own. Each records in its decision record whic
 sources were opened and which were confirmed bibliographically only, with
 the mathematics re-derived.
 
+### Changed (clean-up)
+
+- Links and names follow the repository, now `ayberkdt/uncertis`.
+- 129 private functions that repeated another one are replaced by it, most of them checks of
+  arguments, and the three cubature smoothers share their recursion: 3,100 lines less. 23 private
+  definitions without a use are removed. No public name changed. A few messages now say "zero and
+  one" instead of "0 and 1".
+
 ### Changed (bibliography, ADR-0672)
 
 - 1,465 of 1,542 references are confirmed against an external record, before 1,209 of 1,544:

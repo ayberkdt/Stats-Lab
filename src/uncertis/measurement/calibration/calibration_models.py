@@ -58,6 +58,7 @@ from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import RandomStream, require_finite_real, resolve_stream
+from uncertis.core._checks import open_level as _check_level
 from uncertis.core._scalar import logistic as _sigmoid
 from uncertis.measurement.calibration.calibration import ols_line
 from uncertis.measurement.calibration.detection import FiellerSet, fieller_set
@@ -119,35 +120,6 @@ def _positive(values: Sequence[float], name: str) -> tuple[float, ...]:
     if any(v <= 0.0 for v in out):
         raise ValueError(f"{name} must be positive")
     return out
-
-
-@_source(
-    "REF-JCGM-100-2008",
-    where="Section 6.2.2",
-    review="locator_checked",
-    relation="background",
-    note="Locator read in the archived open-access copy (www.bipm.org).",
-)
-def _check_level(level: float) -> float:
-    """Return a coverage level strictly inside ``(0, 1)``.
-
-    Args:
-        level: Candidate level.
-
-    Returns:
-        The level as a float.
-
-    Raises:
-        ValueError: If the level is outside ``(0, 1)``.
-
-    References:
-        [REF-JCGM-100-2008, Section 6.2.2]. No mathematical equation is evaluated.
-
-    """
-    p = require_finite_real(level, name="level")
-    if not 0.0 < p < 1.0:
-        raise ValueError("level must lie strictly between zero and one")
-    return p
 
 
 # ---------------------------------------------------------------------------

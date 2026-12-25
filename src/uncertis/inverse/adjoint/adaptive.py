@@ -97,10 +97,10 @@ from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.numerics.autodiff.forward import AutodiffUnsupportedError
 from uncertis.numerics.autodiff.reverse import (
-    reverse_value_and_gradient,
     vector_jacobian_product,
 )
 from uncertis.numerics.gradient_provider import GradientResult
+from uncertis.numerics.ode.adjoint import _cost_gradient
 
 ParametricRhs = Callable[[float, Sequence[Any], Sequence[Any]], Sequence[Any]]
 """``f(t, x, theta)`` returning a sequence of length ``n``."""
@@ -1484,29 +1484,6 @@ def _node_index(mesh: list[float], objective: TrajectoryObjective) -> dict[int, 
             raise ValueError(f"observation time {time!r} is not a node of the mesh")
         out[position[time]] = time
     return out
-
-
-@_equation("EQ-AD-REVERSE-001")
-@_equation("EQ-NUM-ODE-007")
-def _cost_gradient(
-    function: Callable[[Sequence[Any]], Any], point: list[float]
-) -> tuple[float, ...]:
-    """Return the gradient of a cost on the reverse tape.
-
-    Raises:
-        AutodiffUnsupportedError: If the cost cannot be traced.
-
-    References:
-        [EQ-NUM-ODE-007], [EQ-AD-REVERSE-001].
-
-    """
-    try:
-        return reverse_value_and_gradient(function, point)[1]
-    except AutodiffUnsupportedError as error:
-        raise AutodiffUnsupportedError(
-            "a cost function cannot be traced by reverse mode (write it with "
-            f"arithmetic operators and admath): {error}"
-        ) from error
 
 
 @_source(

@@ -50,6 +50,7 @@ from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real, require_probability
+from uncertis.core._checks import positive_real as _positive
 from uncertis.core._scalar import fsum_mean as _mean
 from uncertis.measurement.quality_control.interlaboratory import (
     ConsensusFit,
@@ -117,34 +118,6 @@ def _real(value: float, name: str) -> float:
 
     """
     return require_finite_real(value, name=name)
-
-
-@_source(
-    "REF-UNCERTIS-VALIDATION",
-    where="docs/references.md#ref-uncertis-validation",
-    relation="background",
-)
-def _positive(value: float, name: str) -> float:
-    """Validate a finite strictly positive real number.
-
-    Args:
-        value: Value to validate.
-        name: Argument name for the error message.
-
-    Returns:
-        The value as a float.
-
-    Raises:
-        ValueError: If the value is not strictly positive.
-
-    References:
-        [REF-UNCERTIS-VALIDATION]. No mathematical equation is evaluated.
-
-    """
-    result = _real(value, name)
-    if result <= 0.0:
-        raise ValueError(f"{name} must be positive")
-    return result
 
 
 @_equation("EQ-MEAS-MSA-008")

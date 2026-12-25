@@ -86,6 +86,7 @@ from uncertis.inverse.function_space.representation import (
     _composite_rule,
     _IntervalBasis,
 )
+from uncertis.inverse.gaussian.linear import _require_noise
 from uncertis.numerics.linalg import (
     BlockDiagonalCovariance,
     CallbackOperator,
@@ -141,34 +142,6 @@ _ORTHONORMALITY_TOLERANCE = 1e-8
 # ---------------------------------------------------------------------------
 # Shared helpers
 # ---------------------------------------------------------------------------
-
-
-@_equation("EQ-INV-LIS-001")
-def _require_noise(noise: object, size: int) -> CovarianceFactor:
-    """Return ``noise`` after checking type and dimension.
-
-    Args:
-        noise: Candidate covariance factor.
-        size: Required dimension.
-
-    Returns:
-        The covariance factor.
-
-    Raises:
-        TypeError: If ``noise`` is not a covariance factor.
-        ValueError: If the dimension differs from ``size``.
-
-    References:
-        [EQ-INV-LIS-001].
-
-    """
-    if not isinstance(
-        noise, (DiagonalCovariance, DenseCovariance, BlockDiagonalCovariance)
-    ):
-        raise TypeError("noise must be a uncertis.numerics.linalg covariance factor")
-    if noise.dimension != size:
-        raise ValueError(f"noise has dimension {noise.dimension}, expected {size}")
-    return noise
 
 
 @_equation("EQ-INV-LIS-001")

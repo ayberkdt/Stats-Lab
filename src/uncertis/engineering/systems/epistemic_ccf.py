@@ -56,7 +56,12 @@ from uncertis.engineering.systems.ccf import (
     expand_common_cause,
 )
 from uncertis.engineering.systems.structure import SystemStructure
-from uncertis.engineering.systems.system import SystemModel
+from uncertis.engineering.systems.system import (
+    SystemModel,
+)
+from uncertis.engineering.systems.system import (
+    _measure as _resolve_measure,
+)
 from uncertis.numerics import integrate
 from uncertis.stats.distributions import Beta
 from uncertis.uq.modeling import IntervalInput, RandomInput
@@ -383,28 +388,6 @@ def _law_moment(law: object) -> MixedMoment:
         return cache[key]
 
     return numeric
-
-
-@_source(
-    "REF-UNCERTIS-VALIDATION",
-    where="docs/references.md#ref-uncertis-validation",
-    relation="background",
-)
-def _resolve_measure(value: object) -> Measure:
-    """Validate a measure name.
-
-    Raises:
-        ValueError: If the measure is unknown.
-
-    References:
-        Project validation policy [REF-UNCERTIS-VALIDATION]. No equation is evaluated.
-
-    """
-    if value == "reliability":
-        return "reliability"
-    if value == "availability":
-        return "availability"
-    raise ValueError("measure must be 'reliability' or 'availability'")
 
 
 @_source(

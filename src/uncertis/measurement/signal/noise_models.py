@@ -44,6 +44,7 @@ from typing import Protocol
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis.core import require_finite_real
+from uncertis.core._checks import positive_real as _positive
 from uncertis.measurement.signal.instruments import QuantizedReading, Quantizer
 
 __all__ = [
@@ -62,30 +63,6 @@ __all__ = [
     "sample_with_jitter",
     "sinusoid_jitter_mse",
 ]
-
-
-@_equation("EQ-MEAS-NOISE-001")
-def _positive(value: float, name: str) -> float:
-    """Return ``value`` as a positive finite float.
-
-    Args:
-        value: Number to check.
-        name: Name used in the error message.
-
-    Returns:
-        The value as a float.
-
-    Raises:
-        ValueError: If the value is not finite and positive.
-
-    References:
-        [EQ-MEAS-NOISE-001]. No mathematical equation is evaluated.
-
-    """
-    x = require_finite_real(value, name=name)
-    if x <= 0.0:
-        raise ValueError(f"{name} must be positive")
-    return x
 
 
 @_equation("EQ-MEAS-NOISE-001")

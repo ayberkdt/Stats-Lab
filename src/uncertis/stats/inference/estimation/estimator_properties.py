@@ -32,6 +32,7 @@ from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import RandomStream, require_finite_real, resolve_stream
+from uncertis.core._checks import positive_real as _positive
 from uncertis.core._scalar import fsum_mean as _mean
 from uncertis.core.validation import require_non_negative_integer
 from uncertis.numerics.linalg import Matrix, inverse_spd
@@ -49,34 +50,6 @@ IntervalProcedure = Callable[[Sample], tuple[float, float]]
 MLEFamily = Literal[
     "bernoulli", "poisson", "normal_mean", "normal_variance", "exponential_rate"
 ]
-
-
-@_source(
-    "REF-UNCERTIS-VALIDATION",
-    where="docs/references.md#ref-uncertis-validation",
-    relation="background",
-)
-def _positive(value: object, *, name: str) -> float:
-    """Validate a strictly positive finite real.
-
-    Args:
-        value: Candidate value.
-        name: Parameter name.
-
-    Returns:
-        The value as a float.
-
-    Raises:
-        ValueError: If the value is not positive.
-
-    References:
-        Project validation policy [REF-UNCERTIS-VALIDATION]. No equation is evaluated.
-
-    """
-    number = require_finite_real(value, name=name)
-    if number <= 0.0:
-        raise ValueError(f"{name} must be positive")
-    return number
 
 
 @_source(

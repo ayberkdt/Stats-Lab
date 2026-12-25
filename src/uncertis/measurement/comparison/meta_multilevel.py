@@ -47,6 +47,7 @@ from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
+from uncertis.core._checks import open_level as _level
 from uncertis.numerics.linalg import (
     cholesky,
     cholesky_semidefinite,
@@ -359,29 +360,6 @@ def _within_score(
         dw += s2 / (g * g)
     if restricted:
         value -= dw / total
-    return value
-
-
-@_equation("EQ-MEAS-INT-050")
-def _level(level: float) -> float:
-    """Validate a confidence level.
-
-    Args:
-        level: Candidate level.
-
-    Returns:
-        The level as a float.
-
-    Raises:
-        ValueError: If it is not strictly between 0 and 1.
-
-    References:
-        [EQ-MEAS-INT-050]. No mathematical equation is evaluated.
-
-    """
-    value = require_finite_real(level, name="level")
-    if not 0.0 < value < 1.0:
-        raise ValueError("level must lie strictly between 0 and 1")
     return value
 
 

@@ -34,6 +34,7 @@ from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
+from uncertis.core._checks import open_level as _level
 from uncertis.measurement.quality_control.msa_intervals import (
     ComponentInterval,
     NestedGaugeStudy,
@@ -54,29 +55,6 @@ __all__ = [
 ]
 
 _SCAN = 40
-
-
-@_equation("EQ-MEAS-MSA-030")
-def _level(level: float) -> float:
-    """Validate a coverage probability strictly inside ``(0, 1)``.
-
-    Args:
-        level: Coverage probability.
-
-    Returns:
-        ``level`` as a float.
-
-    Raises:
-        ValueError: If ``level`` is not strictly between 0 and 1.
-
-    References:
-        [EQ-MEAS-MSA-030]. No mathematical equation is evaluated.
-
-    """
-    p = require_finite_real(level, name="level")
-    if not 0.0 < p < 1.0:
-        raise ValueError("level must lie strictly between 0 and 1")
-    return p
 
 
 @_equation("EQ-MEAS-MSA-030")

@@ -43,6 +43,7 @@ from functools import lru_cache
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
+from uncertis.core._checks import positive_int as _require_positive_integer
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import require_finite_real
 from uncertis.uq.sampling.designs import SamplingDesign
@@ -66,30 +67,6 @@ def _is_prime(value: int) -> bool:
     if value % 2 == 0:
         return False
     return all(value % d for d in range(3, math.isqrt(value) + 1, 2))
-
-
-@_source(
-    "REF-UNCERTIS-VALIDATION",
-    where="docs/references.md#ref-uncertis-validation",
-    relation="background",
-)
-def _require_positive_integer(value: object, *, name: str) -> int:
-    """Validate and return a positive integer.
-
-    Raises:
-        TypeError: If ``value`` is not an integer.
-        ValueError: If ``value < 1``.
-
-    References:
-        Project validation policy [REF-UNCERTIS-VALIDATION]. No equation is
-        evaluated.
-
-    """
-    if isinstance(value, bool) or not isinstance(value, int):
-        raise TypeError(f"{name} must be an integer")
-    if value < 1:
-        raise ValueError(f"{name} must be positive")
-    return value
 
 
 @_equation("EQ-SAMP-LATTICE-003")

@@ -87,9 +87,9 @@ from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.inverse.function_space.subspaces import (
     CovarianceFactor,
     _require_factor,
-    _require_noise,
     _weights,
 )
+from uncertis.inverse.gaussian.linear import _require_noise
 from uncertis.numerics.linalg import (
     CallbackOperator,
     CountingOperator,

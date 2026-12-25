@@ -36,6 +36,7 @@ from typing import Any
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
+from uncertis.core._checks import count_at_least as _positive_int
 from uncertis.core._checks import positive_float as _positive_real
 from uncertis.inverse.filtering.state_space import NonlinearStateSpace
 from uncertis.numerics import integrate_fixed_step, jacobian
@@ -139,23 +140,6 @@ def lorenz96_rhs(
         (state[(i + 1) % size] - state[i - 2]) * state[i - 1] - state[i] + forcing
         for i in range(size)
     )
-
-
-@_source("REF-HAIRER-NORSETT-WANNER-1993", where="Section II.1", relation="background")
-def _positive_int(value: int, name: str, minimum: int = 1) -> int:
-    """Return an integer of at least ``minimum``.
-
-    Raises:
-        ValueError: If ``value`` is not such an integer.
-
-    References:
-        [REF-HAIRER-NORSETT-WANNER-1993, Section II.1]. No equation is
-        evaluated.
-
-    """
-    if isinstance(value, bool) or not isinstance(value, int) or value < minimum:
-        raise ValueError(f"{name} must be an integer of at least {minimum}")
-    return value
 
 
 @_source("REF-GOLUB-VANLOAN-2013", where="Section 1.1", relation="background")

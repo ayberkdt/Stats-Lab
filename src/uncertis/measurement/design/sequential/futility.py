@@ -43,6 +43,7 @@ from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real, require_probability
 from uncertis.core._checks import count_at_least as _count
+from uncertis.core._checks import non_negative_real as _nonneg
 from uncertis.measurement.design.power.sample_size import (
     _NORMAL,
     _panel_nodes,
@@ -51,7 +52,6 @@ from uncertis.measurement.design.power.sample_size import (
 )
 from uncertis.measurement.design.power.spending_cost import (
     _fraction,
-    _nonneg,
     obrien_fleming_spending,
     pocock_spending,
 )

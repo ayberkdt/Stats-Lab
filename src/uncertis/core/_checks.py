@@ -427,7 +427,7 @@ def nonzero_count(value: object, *, name: str) -> int:
     where="docs/references.md#ref-uncertis-validation",
     relation="background",
 )
-def open_level(value: float, *, name: str) -> float:
+def open_level(value: float, name: str = "level") -> float:
     """Return a finite level strictly inside ``(0, 1)``.
 
     Raises:

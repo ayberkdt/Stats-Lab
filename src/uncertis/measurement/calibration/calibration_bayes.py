@@ -55,6 +55,7 @@ from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import RandomStream, require_finite_real, resolve_stream
+from uncertis.core._checks import open_level as _level
 from uncertis.measurement.calibration.calibration import deming_slope, ols_line
 from uncertis.measurement.calibration.calibration_nonlinear import (
     calibration_inverse_interval,
@@ -138,29 +139,6 @@ def _centred_sums(
     szz = math.fsum((v - mz) ** 2 for v in zs)
     sxz = math.fsum((p - mx) * (q - mz) for p, q in zip(xs, zs, strict=True))
     return mx, mz, sxx, szz, sxz
-
-
-@_equation("EQ-MEAS-CAL-026")
-def _level(value: float) -> float:
-    """Validate a credible or confidence level.
-
-    Args:
-        value: Level.
-
-    Returns:
-        The level as a float strictly between zero and one.
-
-    Raises:
-        ValueError: If the level is not in ``(0, 1)``.
-
-    References:
-        [EQ-MEAS-CAL-026]. No mathematical equation is evaluated.
-
-    """
-    lv = require_finite_real(value, name="level")
-    if not 0.0 < lv < 1.0:
-        raise ValueError("level must lie strictly between zero and one")
-    return lv
 
 
 @_equation("EQ-MEAS-CAL-026")

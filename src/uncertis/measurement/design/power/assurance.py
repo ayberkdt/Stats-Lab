@@ -38,8 +38,10 @@ from statistics import NormalDist
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
-from uncertis.core import require_finite_real, require_probability
+from uncertis.core import require_finite_real
 from uncertis.core._checks import count_at_least as _count
+from uncertis.core._checks import open_level as _open_level
+from uncertis.core._checks import positive_real as _positive
 from uncertis.stats.distributions._special import regularized_gamma_p
 from uncertis.stats.inference import student_t_quantile
 
@@ -65,54 +67,6 @@ _NORMAL = NormalDist()
 _MAX_REPLICATIONS = 2_000_000
 _MAX_SCAN = 1_000_000
 _LOSS_RANGE = 30.0
-
-
-@_equation("EQ-MEAS-PLAN-018")
-def _positive(value: object, name: str) -> float:
-    """Return ``value`` as a positive finite float.
-
-    Args:
-        value: Candidate.
-        name: Name used in the error message.
-
-    Returns:
-        The value.
-
-    Raises:
-        ValueError: If it is not a positive finite number.
-
-    References:
-        [EQ-MEAS-PLAN-018]. No mathematical equation is evaluated.
-
-    """
-    x = require_finite_real(value, name=name)
-    if x <= 0.0:
-        raise ValueError(f"{name} must be positive")
-    return x
-
-
-@_equation("EQ-MEAS-PLAN-018")
-def _open_level(value: float, name: str) -> float:
-    """Return a level strictly inside ``(0, 1)``.
-
-    Args:
-        value: Candidate level.
-        name: Argument name for the error message.
-
-    Returns:
-        The level.
-
-    Raises:
-        ValueError: If it is not strictly between zero and one.
-
-    References:
-        [EQ-MEAS-PLAN-018]. No mathematical equation is evaluated.
-
-    """
-    p = require_probability(value, name=name)
-    if not 0.0 < p < 1.0:
-        raise ValueError(f"{name} must lie strictly between 0 and 1")
-    return p
 
 
 @dataclass(frozen=True)

@@ -49,6 +49,8 @@ from dataclasses import dataclass, field
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
+from uncertis.core._checks import integer_at_least as _require_count
+from uncertis.core._checks import positive_real as _require_positive
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import require_finite_real
 from uncertis.numerics.linalg import Vector, as_vector
@@ -79,50 +81,6 @@ Matrix2 = list[list[float]]
 # ---------------------------------------------------------------------------
 # validation and dense helpers
 # ---------------------------------------------------------------------------
-
-
-@_source(
-    "REF-UNCERTIS-VALIDATION",
-    where="docs/references.md#ref-uncertis-validation",
-    relation="background",
-)
-def _require_positive(value: float, name: str) -> float:
-    """Return ``value`` as a finite positive float.
-
-    Raises:
-        ValueError: If the value is not finite and positive.
-
-    References:
-        Project validation policy [REF-UNCERTIS-VALIDATION]. No equation.
-
-    """
-    number = require_finite_real(value, name=name)
-    if number <= 0.0:
-        raise ValueError(f"{name} must be positive")
-    return number
-
-
-@_source(
-    "REF-UNCERTIS-VALIDATION",
-    where="docs/references.md#ref-uncertis-validation",
-    relation="background",
-)
-def _require_count(value: int, name: str, minimum: int = 1) -> int:
-    """Return ``value`` as an integer at least ``minimum``.
-
-    Raises:
-        TypeError: If the value is not an integer.
-        ValueError: If it is smaller than ``minimum``.
-
-    References:
-        Project validation policy [REF-UNCERTIS-VALIDATION]. No equation.
-
-    """
-    if isinstance(value, bool) or not isinstance(value, int):
-        raise TypeError(f"{name} must be an integer")
-    if value < minimum:
-        raise ValueError(f"{name} must be at least {minimum}")
-    return value
 
 
 @_source(

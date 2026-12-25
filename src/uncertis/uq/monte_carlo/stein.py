@@ -38,11 +38,11 @@ from typing import Literal
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
+from uncertis.core._checks import confidence_probability as _require_confidence
 from uncertis.core.validation import (
     require_finite_real,
     require_non_negative_finite_real,
     require_non_negative_integer,
-    require_probability,
 )
 from uncertis.numerics.linalg import (
     Matrix,
@@ -628,33 +628,6 @@ def _evaluate_sample(
                 )
             )
     return _SteinSample(points, tuple(values), tuple(scores), dimension)
-
-
-@_source(
-    "REF-UNCERTIS-VALIDATION",
-    where="docs/references.md#ref-uncertis-validation",
-    relation="background",
-)
-def _require_confidence(confidence: float) -> float:
-    """Validate a two-sided confidence level strictly inside ``(0, 1)``.
-
-    Args:
-        confidence: Nominal confidence level.
-
-    Returns:
-        The validated level.
-
-    Raises:
-        ValueError: If the level is not strictly between zero and one.
-
-    References:
-        [REF-UNCERTIS-VALIDATION]. No equation is evaluated.
-
-    """
-    level = require_probability(confidence, name="confidence")
-    if level in (0.0, 1.0):
-        raise ValueError("confidence must be strictly between zero and one")
-    return level
 
 
 @_equation("EQ-MC-SE-001")

@@ -392,25 +392,6 @@ def evaluate_discrete_policy(
     return walk((), list(problem.prior))
 
 
-@_equation("EQ-MEAS-CONF-030")
-def _draw(cumulative: Sequence[float], rng: random.Random) -> int:
-    """Return an index drawn with the probabilities behind ``cumulative``.
-
-    Args:
-        cumulative: Cumulative weights, non-decreasing.
-        rng: Source of randomness.
-
-    Returns:
-        The first index whose cumulative weight exceeds a uniform draw.
-
-    References:
-        [EQ-MEAS-CONF-030]. No mathematical equation is evaluated.
-
-    """
-    index = bisect_right(cumulative, rng.random() * cumulative[-1])
-    return min(index, len(cumulative) - 1)
-
-
 @dataclass(frozen=True)
 class SimulatedCost:
     """Mean realised cost of a simulated policy with its standard error.

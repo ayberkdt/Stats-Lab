@@ -43,6 +43,7 @@ from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
+from uncertis.core._checks import positive_integer as _check_size
 from uncertis.engineering.risk.decision.value_of_information import (
     _check_cost,
     _integral,
@@ -440,29 +441,6 @@ class NestedEvsi:
     outer: int
     inner: int
     seed: int
-
-
-@_equation("EQ-MEAS-VOI-008")
-def _check_size(value: int, name: str) -> int:
-    """Validate a positive integer size.
-
-    Args:
-        value: Candidate.
-        name: Argument name for the message.
-
-    Returns:
-        The value.
-
-    Raises:
-        ValueError: If not a positive integer.
-
-    References:
-        [EQ-MEAS-VOI-008]. No mathematical equation is evaluated.
-
-    """
-    if isinstance(value, bool) or not isinstance(value, int) or value < 1:
-        raise ValueError(f"{name} must be a positive integer")
-    return value
 
 
 @_equation("EQ-MEAS-VOI-001")

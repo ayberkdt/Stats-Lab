@@ -54,6 +54,7 @@ from typing import Final
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
+from uncertis.core._checks import finite_real as _real
 from uncertis.core._scalar import logsumexp as _logsumexp
 from uncertis.core._scalar import softplus as _softplus
 from uncertis.core.random_streams import RandomStream, resolve_stream
@@ -122,26 +123,6 @@ _GL_WEIGHTS: Final = (
     0.2369268850561891,
 )
 _NARROW_INTERVAL: Final = 0.1
-
-
-@_source(
-    "REF-UNCERTIS-VALIDATION",
-    where="docs/references.md#ref-uncertis-validation",
-    relation="background",
-)
-def _real(value: float, name: str) -> float:
-    """Return a finite real number or raise.
-
-    References:
-        Project validation policy [REF-UNCERTIS-VALIDATION].
-
-    """
-    if isinstance(value, bool) or not isinstance(value, (int, float)):
-        raise TypeError(f"{name} must be a real number")
-    number = float(value)
-    if not math.isfinite(number):
-        raise ValueError(f"{name} must be finite")
-    return number
 
 
 @_source(

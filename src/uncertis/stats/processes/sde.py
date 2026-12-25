@@ -22,9 +22,10 @@ from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core._checks import nonzero_count as _positive_integer
+from uncertis.core._checks import positive_real as _positive
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import require_finite_real
-from uncertis.stats.processes.continuous import SamplePath, _positive, uniform_grid
+from uncertis.stats.processes.continuous import SamplePath, uniform_grid
 
 SCHEMES = ("euler_maruyama", "milstein")
 

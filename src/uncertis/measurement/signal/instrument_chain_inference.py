@@ -50,6 +50,8 @@ from statistics import NormalDist
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis.core import require_finite_real
+from uncertis.core._checks import non_negative_real as _nonnegative
+from uncertis.core._checks import positive_real as _positive
 
 __all__ = [
     "AgingFilterResult",
@@ -73,54 +75,6 @@ __all__ = [
 ]
 
 _LOG_2PI = math.log(2.0 * math.pi)
-
-
-@_equation("EQ-MEAS-INST-020")
-def _positive(value: float, name: str) -> float:
-    """Return ``value`` as a finite positive float.
-
-    Args:
-        value: Number to check.
-        name: Argument name for the message.
-
-    Returns:
-        The value.
-
-    Raises:
-        ValueError: If the value is not finite and positive.
-
-    References:
-        [EQ-MEAS-INST-020]. No mathematical equation is evaluated.
-
-    """
-    v = require_finite_real(value, name=name)
-    if v <= 0.0:
-        raise ValueError(f"{name} must be positive")
-    return v
-
-
-@_equation("EQ-MEAS-INST-022")
-def _nonnegative(value: float, name: str) -> float:
-    """Return ``value`` as a finite non-negative float.
-
-    Args:
-        value: Number to check.
-        name: Argument name for the message.
-
-    Returns:
-        The value.
-
-    Raises:
-        ValueError: If the value is negative or not finite.
-
-    References:
-        [EQ-MEAS-INST-022]. No mathematical equation is evaluated.
-
-    """
-    v = require_finite_real(value, name=name)
-    if v < 0.0:
-        raise ValueError(f"{name} must not be negative")
-    return v
 
 
 @_equation("EQ-MEAS-INST-021")

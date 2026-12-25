@@ -107,6 +107,7 @@ from uncertis.core import (
     require_probability,
     resolve_stream,
 )
+from uncertis.core._checks import nonblank_string as _name
 from uncertis.engineering.cost.cost_risk import (
     JointConfidenceLevel,
     cost_for_joint_confidence,
@@ -151,26 +152,6 @@ def _is_law(value: object) -> bool:
     return not isinstance(value, bool | int | float)
 
 
-@_source(
-    "REF-UNCERTIS-VALIDATION",
-    where="docs/references.md#ref-uncertis-validation",
-    relation="background",
-)
-def _name(value: object, *, what: str) -> str:
-    """Return a validated non-empty name.
-
-    References:
-        Project validation policy [REF-UNCERTIS-VALIDATION].
-        No mathematical equation is evaluated.
-
-    """
-    if not isinstance(value, str):
-        raise TypeError(f"{what} must be a string")
-    if not value.strip():
-        raise ValueError(f"{what} must not be empty")
-    return value
-
-
 @dataclass(frozen=True, slots=True)
 class Precedence:
     """One precedence relation to a predecessor activity.
@@ -212,7 +193,7 @@ class Precedence:
             No mathematical equation is evaluated.
 
         """
-        _name(self.activity, what="predecessor name")
+        _name(self.activity, name="predecessor name")
         if self.kind not in RELATION_KINDS:
             raise ValueError(f"kind must be one of {RELATION_KINDS}")
         object.__setattr__(self, "lag", require_finite_real(self.lag, name="lag"))
@@ -261,7 +242,7 @@ class Activity:
             No mathematical equation is evaluated.
 
         """
-        _name(self.name, what="name")
+        _name(self.name, name="name")
         if _is_law(self.duration):
             RandomInput(self.name, self.duration)  # type: ignore[arg-type]
         else:
@@ -1086,7 +1067,7 @@ class ScheduleRiskEvent:
         """
         if not isinstance(self.risk, Risk):
             raise TypeError("risk must be a Risk")
-        _name(self.activity, what="activity")
+        _name(self.activity, name="activity")
 
     @_equation("EQ-COST-SRA-003")
     @_source("REF-GAO-16-89G", where=None, relation="background")

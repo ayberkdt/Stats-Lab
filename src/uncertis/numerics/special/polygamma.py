@@ -12,7 +12,7 @@ import sys
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
-from uncertis.core.validation import require_finite_real
+from uncertis.core._checks import positive_real as _validated_positive
 
 #: The Euler-Mascheroni constant ``gamma = lim_(n->inf) (1 + 1/2 + ... + 1/n
 #: - log n) = -psi(1)`` (DLMF 5.2.3), correctly rounded to a float.
@@ -37,31 +37,6 @@ _TRIGAMMA_COEFFICIENTS = (
     5.0 / 66.0,
     -691.0 / 2730.0,
 )
-
-
-@_source("REF-PYTHON-MATH", where=None, relation="background")
-def _validated_positive(value: object, *, name: str) -> float:
-    """Return a finite positive float or raise.
-
-    Args:
-        value: Candidate argument.
-        name: Argument name for error messages.
-
-    Returns:
-        Validated positive float.
-
-    Raises:
-        TypeError: If ``value`` is not real.
-        ValueError: If ``value`` is non-finite or not positive.
-
-    References:
-        [REF-PYTHON-MATH]. No mathematical equation is evaluated.
-
-    """
-    checked = require_finite_real(value, name=name)
-    if checked <= 0.0:
-        raise ValueError(f"{name} must be positive")
-    return checked
 
 
 @_source("REF-NIST-DLMF-GAMMA", where="Section 5.11", relation="background")

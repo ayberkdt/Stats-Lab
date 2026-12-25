@@ -41,7 +41,6 @@ from uncertis.stats.inference.testing.sampling_distributions import (
 )
 
 Design = Literal["one-sample", "two-sample", "paired"]
-_DESIGNS: tuple[str, ...] = ("one-sample", "two-sample", "paired")
 
 
 @_source("REF-COHEN-1988", where="Chapter 2", relation="background")

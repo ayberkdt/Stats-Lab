@@ -28,14 +28,16 @@ from uncertis._scimeta import source as _source
 from uncertis.core._checks import count_at_least as _require_count
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import require_finite_real
-from uncertis.engineering.reliability.adaptive import _require_limit_state
 from uncertis.engineering.reliability.improved_cross_entropy import (
     ICE_TARGET_CV,
     _log_smooth_indicator,
     _stopping_cv,
     smoothing_scale,
 )
-from uncertis.engineering.reliability.model_based import ModelLimitState
+from uncertis.engineering.reliability.model_based import (
+    ModelLimitState,
+    _require_limit_state,
+)
 from uncertis.numerics.linalg import Vector
 
 

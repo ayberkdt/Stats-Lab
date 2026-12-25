@@ -160,7 +160,6 @@ _CONVERGED = "converged"
 CONDITION_METHOD = (
     "1-norm lower bound in exact arithmetic by alternating solves with K and K'"
 )
-_EPS = 2.220446049250313e-16
 _STATIONARITY_NOISE_FLOOR = 1e-8
 
 __all__ = [

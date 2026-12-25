@@ -86,6 +86,8 @@ from dataclasses import dataclass
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis.core import require_finite_real
+from uncertis.core._checks import non_negative_real as _non_negative
+from uncertis.core._checks import positive_real as _positive
 from uncertis.core._scalar import logistic as _expit
 from uncertis.measurement.traceability.oot_covariates_modes import (
     _central_hessian,
@@ -121,54 +123,6 @@ _BIG = 700.0
 _MAX_CHECKS = 2_000_000
 
 Matrix = tuple[tuple[float, ...], ...]
-
-
-@_equation("EQ-MEAS-TRC-060")
-def _positive(value: float, name: str) -> float:
-    """Validate a finite positive number.
-
-    Args:
-        value: Candidate value.
-        name: Name used in the error message.
-
-    Returns:
-        The value as a float.
-
-    Raises:
-        ValueError: If the value is not finite and positive.
-
-    References:
-        [EQ-MEAS-TRC-060]. No mathematical equation is evaluated.
-
-    """
-    x = require_finite_real(value, name=name)
-    if x <= 0.0:
-        raise ValueError(f"{name} must be positive")
-    return x
-
-
-@_equation("EQ-MEAS-TRC-062")
-def _non_negative(value: float, name: str) -> float:
-    """Validate a finite non-negative number.
-
-    Args:
-        value: Candidate value.
-        name: Name used in the error message.
-
-    Returns:
-        The value as a float.
-
-    Raises:
-        ValueError: If the value is not finite or is negative.
-
-    References:
-        [EQ-MEAS-TRC-062]. No mathematical equation is evaluated.
-
-    """
-    x = require_finite_real(value, name=name)
-    if x < 0.0:
-        raise ValueError(f"{name} must be non-negative")
-    return x
 
 
 # ------------------------------------------------- covariate paths and hazard

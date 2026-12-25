@@ -29,6 +29,7 @@ from typing import Literal
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
+from uncertis.core._checks import positive_real as _positive
 from uncertis.core.validation import (
     require_finite_real,
     require_non_negative_integer,
@@ -48,34 +49,6 @@ _SQRT_TWO_PI = math.sqrt(2.0 * math.pi)
 _GRID_POINTS = 1601
 _GOLDEN_STEPS = 60
 _INTEGER_TOLERANCE = 1e-9
-
-
-@_source(
-    "REF-UNCERTIS-VALIDATION",
-    where="docs/references.md#ref-uncertis-validation",
-    relation="background",
-)
-def _positive(value: object, *, name: str) -> float:
-    """Validate a strictly positive finite real.
-
-    Args:
-        value: Candidate value.
-        name: Parameter name used in error messages.
-
-    Returns:
-        The value as a float.
-
-    Raises:
-        ValueError: If the value is not positive.
-
-    References:
-        Project validation policy [REF-UNCERTIS-VALIDATION]. No equation is evaluated.
-
-    """
-    number = require_finite_real(value, name=name)
-    if number <= 0.0:
-        raise ValueError(f"{name} must be positive")
-    return number
 
 
 @_source(

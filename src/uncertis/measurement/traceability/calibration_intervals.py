@@ -61,6 +61,7 @@ from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
+from uncertis.core._checks import positive_real as _positive
 
 __all__ = [
     "OIML_D10_METHODS",
@@ -144,30 +145,6 @@ class StaircaseStep:
     interval_after: float
     clipped: bool
     requires_review: bool = True
-
-
-@_equation("EQ-MEAS-TRC-009")
-def _positive(value: float, name: str) -> float:
-    """Return a finite positive real.
-
-    Args:
-        value: Value to check.
-        name: Argument name for the error message.
-
-    Returns:
-        The value as a float.
-
-    Raises:
-        ValueError: If it is not finite and positive.
-
-    References:
-        [EQ-MEAS-TRC-009]. No mathematical equation is evaluated.
-
-    """
-    number = require_finite_real(value, name=name)
-    if number <= 0.0:
-        raise ValueError(f"{name} must be positive")
-    return number
 
 
 @_equation("EQ-MEAS-TRC-009")

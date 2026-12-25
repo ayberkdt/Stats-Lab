@@ -29,6 +29,7 @@ from uncertis.core.validation import require_finite_real
 from uncertis.engineering.reliability.model_based import (
     FORMResult,
     ModelLimitState,
+    _require_limit_state,
     form_hlrf,
 )
 from uncertis.numerics.linalg import (
@@ -57,23 +58,6 @@ class NoFailureObservedWarning(UserWarning):
         [REF-MELCHERS-BECK-2018, Chapter 5]. No equation is evaluated.
 
     """
-
-
-@_source(
-    "REF-UNCERTIS-VALIDATION",
-    where="docs/references.md#ref-uncertis-validation",
-    relation="background",
-)
-def _require_limit_state(limit_state: object) -> ModelLimitState:
-    """Return the argument when it is a :class:`ModelLimitState`.
-
-    References:
-        Project validation policy [REF-UNCERTIS-VALIDATION]. No equation is evaluated.
-
-    """
-    if not isinstance(limit_state, ModelLimitState):
-        raise TypeError("limit_state must be a ModelLimitState")
-    return limit_state
 
 
 @_equation("EQ-MC-MEAN-001")

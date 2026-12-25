@@ -51,6 +51,7 @@ from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
+from uncertis.core._checks import positive_real as _positive
 from uncertis.measurement.signal.signal import dft, stability_estimate
 from uncertis.measurement.signal.spectral import allan_confidence_interval
 
@@ -68,30 +69,6 @@ __all__ = [
 _EPS = 2.220446049250313e-16
 _DEVIATION_ESTIMATORS = ("avar", "oavar", "mvar", "hvar", "ohvar", "totvar")
 _MAX_QUADRATIC_N = 250
-
-
-@_equation("EQ-MEAS-SIG-018")
-def _positive(value: float, name: str) -> float:
-    """Return a positive finite float.
-
-    Args:
-        value: Candidate value.
-        name: Argument name for diagnostics.
-
-    Returns:
-        The value as a float.
-
-    Raises:
-        ValueError: If it is not finite and positive.
-
-    References:
-        [EQ-MEAS-SIG-018]. No mathematical equation is evaluated.
-
-    """
-    out = require_finite_real(value, name=name)
-    if out <= 0.0:
-        raise ValueError(f"{name} must be positive")
-    return out
 
 
 # ------------------------------------------------------- Slepian tapers

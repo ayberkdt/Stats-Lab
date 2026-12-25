@@ -89,6 +89,7 @@ from typing import TypeAlias
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
+from uncertis.core._checks import positive_real as _positive
 from uncertis.core._scalar import log_beta as _log_beta
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import (
@@ -181,34 +182,6 @@ def _open_probability(value: object, *, name: str) -> float:
     result = require_probability(value, name=name)
     if result in (0.0, 1.0):
         raise ValueError(f"{name} must lie strictly between zero and one")
-    return result
-
-
-@_source(
-    "REF-UNCERTIS-VALIDATION",
-    where="docs/references.md#ref-uncertis-validation",
-    relation="background",
-)
-def _positive(value: object, *, name: str) -> float:
-    """Validate a finite positive real.
-
-    Args:
-        value: Candidate value.
-        name: Field name for error messages.
-
-    Returns:
-        The value as a float.
-
-    Raises:
-        ValueError: If the value is not positive.
-
-    References:
-        Project validation policy [REF-UNCERTIS-VALIDATION].
-
-    """
-    result = require_finite_real(value, name=name)
-    if result <= 0.0:
-        raise ValueError(f"{name} must be positive")
     return result
 
 
