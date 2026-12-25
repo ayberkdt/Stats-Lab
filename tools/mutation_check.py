@@ -17174,6 +17174,63 @@ DEFAULT_MUTANTS: tuple[Mutant, ...] = (
         meaning="a product with zero is moved off zero",
     ),
     Mutant(
+        name="steering_reports_every_plan_as_reached",
+        path="uncertis/dynamics/control/steering.py",
+        old="    reached = miss <= goal_error\n",
+        new="    reached = miss < math.inf\n",
+        tests=("test_steering.SteeringTests.test_goal_that_cannot_be_reached",),
+        origin="negative control of ADR-0666",
+        meaning="a plan that ends elsewhere is called a success",
+    ),
+    Mutant(
+        name="steering_without_the_last_correction",
+        path="uncertis/dynamics/control/steering.py",
+        old=(
+            "            c = tuple(a + b for a, b in zip(c, _shortest(slope, rest), "
+            "strict=True))\n"
+        ),
+        new="            c = tuple(c)\n",
+        tests=(
+            "test_steering.SteeringTests.test_vehicle",
+            "test_steering.SteeringTests.test_parking_with_a_proof",
+        ),
+        origin="negative control of ADR-0666",
+        meaning="the end point of the coarse integration is taken for the true one",
+    ),
+    Mutant(
+        name="effort_with_wrong_sizes",
+        path="uncertis/dynamics/control/steering.py",
+        old="            t * (1.0 if j == 0 else math.sqrt(2.0))\n",
+        new="            t\n",
+        tests=("test_steering.SteeringTests.test_effort_is_the_integral",),
+        origin="negative control of ADR-0666",
+        meaning="waves count half of what a constant counts",
+    ),
+    Mutant(
+        name="effort_may_rise",
+        path="uncertis/dynamics/control/steering.py",
+        old=(
+            "            if max(map(abs, left)) <= accuracy and lower <= effort - 0.5 "
+            "* hoped:\n"
+        ),
+        new="            if max(map(abs, left)) <= accuracy:\n",
+        tests=("test_steering.SteeringTests.test_known_optimum",),
+        origin="negative control of ADR-0666",
+        meaning="a step is accepted although the effort does not fall",
+    ),
+    Mutant(
+        name="waves_ignore_the_duration",
+        path="uncertis/dynamics/control/steering.py",
+        old="        angle = 2.0 * math.pi * k / duration * time\n",
+        new="        angle = 2.0 * math.pi * k * time\n",
+        tests=(
+            "test_steering.SteeringTests.test_known_optimum",
+            "test_steering.SteeringTests.test_effort_is_the_integral",
+        ),
+        origin="negative control of ADR-0666",
+        meaning="the waves fit only into a duration of one",
+    ),
+    Mutant(
         name="tensor_total_index_is_closed",
         path="uncertis/numerics/tensor/functions.py",
         old="        return 1.0 - (self.closed_index(others) if others else 0.0)\n",

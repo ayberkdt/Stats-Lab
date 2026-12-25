@@ -16532,6 +16532,21 @@
       "title": "Generating Random Correlation Matrices Based on Vines and Extended Onion Method",
       "year": 2009
     },
+    "REF-LEWIS-MURRAY-1997": {
+      "authors": "Andrew D. Lewis and Richard M. Murray",
+      "bibliographic_check": {
+        "checked_at": "2026-12-25",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 11911,
+      "identifiers": {
+        "doi": "10.1137/S0363012995287155"
+      },
+      "kind": "article",
+      "title": "Configuration Controllability of Simple Mechanical Control Systems",
+      "year": 1997
+    },
     "REF-LI-1976": {
       "authors": "Tien-Yien Li",
       "bibliographic_check": {
@@ -19172,6 +19187,21 @@
       "sha256": "698e770baa31540272b483083f6186db2727660af69bf54ad3c56478ab88def4",
       "title": "Elliptical Slice Sampling",
       "year": 2010
+    },
+    "REF-MURRAY-SASTRY-1993": {
+      "authors": "R. M. Murray and S. S. Sastry",
+      "bibliographic_check": {
+        "checked_at": "2026-12-25",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 11917,
+      "identifiers": {
+        "doi": "10.1109/9.277235"
+      },
+      "kind": "article",
+      "title": "Nonholonomic motion planning: steering using sinusoids",
+      "year": 1993
     },
     "REF-NADARAYA-1964": {
       "authors": "E. A. Nadaraya",

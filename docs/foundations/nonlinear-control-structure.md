@@ -15,10 +15,10 @@ Every snippet below was executed; the block after it is its exact output, and
 `tests/test_documentation_examples.py` runs all of them again. Snippets share one
 namespace and run from top to bottom.
 
-Background: [EQ-CTRL-LIE-001] to [EQ-CTRL-LIE-005] in the
-[equation registry](../equation-registry.md) and
-[ADR-0642](../adr/ADR-0642-structure-of-control-systems.md). The textbook is
-[REF-ISIDORI-1995].
+Background: [EQ-CTRL-LIE-001] to [EQ-CTRL-LIE-005], [EQ-CTRL-STEER-001] and [EQ-CTRL-STEER-002] in the
+[equation registry](../equation-registry.md),
+[ADR-0642](../adr/ADR-0642-structure-of-control-systems.md) and
+[ADR-0666](../adr/ADR-0666-inputs-that-reach-a-goal.md). The textbook is [REF-ISIDORI-1995].
 
 ## 1. Directions that no input has
 
@@ -36,11 +36,11 @@ def drive(x):
     return (admath.cos(x[2]), admath.sin(x[2]), admath.tan(x[3]), 0)
 
 
-def steer(x):
+def wheel(x):
     return (0, 0, 0, 1)
 
 
-car = ControlAffineSystem(4, (drive, steer), input_names=("drive", "steer"))
+car = ControlAffineSystem(4, (drive, wheel), input_names=("drive", "steer"))
 start = (Fraction(0),) * 4
 found = accessibility(car, start)
 print(found.growth, found.exact)
@@ -257,6 +257,72 @@ brackets of G_1 leave G_1
 The failure is a proof, because all numbers are rational. A positive answer compares fields up
 to the order of their power series that the call states.
 
+## 5. Inputs that reach a goal
+
+Section 1 says that the car can move sideways. `steer` finds out how. The goal is one car length to the left, with the same
+heading and straight wheels, within ten seconds:
+
+```python
+from uncertis.dynamics.control import steer
+
+plan = steer(car, (0, 0, 0, 0), (0, 1, 0, 0), duration=10.0, waves=3, typical=(1.0, 0.1))
+path = plan.trajectory()
+speeds = [plan.inputs(0.01 * k)[0] for k in range(1001)]
+print("reached:", plan.reached, " distance below 1e-10:", plan.miss < 1e-10)
+print("changes of direction:", sum(a * b < 0 for a, b in zip(speeds, speeds[1:])))
+print(f"largest angle of the wheels: {max(abs(path(0.1 * k)[3]) for k in range(101)):.2f}")
+```
+
+```text
+reached: True  distance below 1e-10: True
+changes of direction: 2
+largest angle of the wheels: 0.19
+```
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="../images/guides/parking-by-brackets-dark.png"><img alt="Path of a car that moves one length sideways: it swings forward, back behind its start and forward again, and ends beside the start with the same heading" src="../images/guides/parking-by-brackets.png"></picture>
+
+*A car moves sideways by one length in 10 seconds, with 2 changes of direction. The wheels turn by at most 11 degrees.*
+
+The inputs are sums of a constant and a few waves. `typical` gives the sizes at which both inputs count the same: one length per
+second and 0.1 radians per second. A larger value for the wheel would allow large angles and a shorter way.
+
+Methods that start from rest or from a straight line cannot find such a plan. To first order nothing that the inputs do near rest
+moves the car sideways ([EQ-CTRL-STEER-001]). `steer` starts from random loops, moves their end to the goal, and then
+lowers the effort. A different `seed` can end in a different way.
+
+The plan is a formula, so its end point can be proved. `rates` runs in interval arithmetic:
+
+```python
+from uncertis.numerics.verified import verified_flow
+
+end = verified_flow(plan.rates, plan.start, plan.duration).state
+far = max(max(abs(v.lo - g), abs(v.hi - g)) for v, g in zip(end, plan.goal))
+print("proved distance below 1e-8:", far < 1e-8)
+```
+
+```text
+proved distance below 1e-8: True
+```
+
+If nothing is found, `reached` is false, and the message says how many directions the brackets give:
+
+```python
+def push(x):
+    return (1, 0, x[1])
+
+
+def lift(x):
+    return (0, 1, x[0])
+
+
+level = ControlAffineSystem(3, (push, lift))  # The third state is x * y.
+print(steer(level, (0, 0, 0), (0, 0, 1), attempts=2).message)
+```
+
+```text
+no inputs were found in 2 attempts; brackets at the start give only 2 of 3 directions
+```
+
 ## Common pitfalls
 
 - **A small rank is no proof.** `accessibility` looks at brackets up to a depth. If the rank
@@ -265,8 +331,9 @@ to the order of their power series that the call states.
 - **Special points.** At a point with much symmetry the rank can be smaller than next to it.
   `growth` differs then as well.
 - **Directions, not sizes.** To move a small distance `d` along a bracket of three fields takes
-  a path of about the length `d^(1/3)`, which is much longer than `d`. For the cost of a real
-  manoeuvre use the methods of optimal control.
+  a path of about the length `d^(1/3)`, which is much longer than `d`.
+- **A plan is an open loop.** `steer` knows no obstacles, no limits and no disturbances. Give its plan to
+  `solve_by_collocation` as first guess to add limits, and plan again on the way.
 - **Hidden motions.** After the linearization of an output the coordinates counted by
   `internal` move on their own. If they are unstable, the output is perfect and the system
   breaks.

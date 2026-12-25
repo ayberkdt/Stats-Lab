@@ -6,7 +6,8 @@
   ellipse of their covariance and the region of the normal law on the poses; the
   heading of a vehicle that maps landmarks, as claimed by two filters and as it is.
 - ``nonlinear-control-structure``: states that random inputs reach, for a system in
-  which one bracket pushes in one direction and for one in which it does not.
+  which one bracket pushes in one direction and for one in which it does not; the path
+  of a car that moves sideways.
 - ``matrix-functions``: the norm of ``exp(t A)`` for two matrices with the same
   eigenvalues, with the upper bound for all times.
 - ``koopman-and-transfer-operators``: the residuals of all eigenvalues of a matrix from
@@ -43,7 +44,7 @@ from typing import Any
 from matplotlib import ticker
 
 from uncertis.dynamics import BarrierCertificate, find_barrier
-from uncertis.dynamics.control import ControlAffineSystem
+from uncertis.dynamics.control import ControlAffineSystem, steer
 from uncertis.dynamics.geometric import HamiltonianSystem, integrate_symplectic
 from uncertis.dynamics.operators import koopman_operator, lifted_predictor
 from uncertis.dynamics.reduction import LinearSystem, balanced_truncation, project
@@ -1286,6 +1287,74 @@ def _mixing_rules() -> tuple[Any, dict[str, str]]:
     return axes.figure, facts
 
 
+def _parking() -> tuple[Any, dict[str, str]]:
+    """Draw the path of a car that moves one length sideways.
+
+    References:
+        [EQ-CTRL-STEER-001], [REF-UNCERTIS-REPORTING].
+
+    """
+    car = ControlAffineSystem(
+        4,
+        (
+            lambda x: (admath.cos(x[2]), admath.sin(x[2]), admath.tan(x[3]), 0),
+            lambda x: (0, 0, 0, 1),
+        ),
+    )
+    duration = 10.0
+    plan = steer(
+        car, (0, 0, 0, 0), (0, 1, 0, 0), duration=duration, waves=3, typical=(1.0, 0.1)
+    )
+    path = plan.trajectory()
+    count = 400
+    states = [path(duration * k / count) for k in range(count + 1)]
+    speeds = [plan.inputs(duration * k / count)[0] for k in range(count + 1)]
+    turns = [k for k in range(count) if speeds[k] * speeds[k + 1] < 0.0]
+    axes = theme.new_axes(figsize=SIZE)
+    line, body = theme.role_colour("model"), theme.role_colour("observed")
+    marks = sorted({0, *turns, count, *range(0, count + 1, 40)})
+    for k in marks:
+        x, y, heading, _ = states[k]
+        c, d = math.cos(heading), math.sin(heading)
+        # The reference point is the middle of the rear axle; length one.
+        side = (-0.2, 1.1, 1.1, -0.2, -0.2)
+        corners = list(zip(side, (-0.22, -0.22, 0.22, 0.22, -0.22), strict=True))
+        ends = k in (0, count)
+        axes.plot(
+            [x + c * a - d * b for a, b in corners],
+            [y + d * a + c * b for a, b in corners],
+            color=body if ends else theme.role_colour("context"),
+            linewidth=2.0 if ends else 0.8,
+            alpha=1.0 if ends else 0.55,
+        )
+    along, across = ([v[k] for v in states] for k in (0, 1))
+    axes.plot(along, across, color=line, linewidth=2.0)
+    axes.set_aspect("equal", adjustable="datalim")
+    theme.direct_labels(
+        axes,
+        [
+            (states[0][0] - 0.15, -0.55, "start", body),
+            (states[-1][0] - 0.15, 1.42, "goal", body),
+            (2.4, 0.72, "path of the rear axle", line),
+        ],
+    )
+    theme.axis_labels(
+        axes, "Along the street, in car lengths", "Across, in car lengths"
+    )
+    theme.title_block(
+        axes,
+        "A motion that no input has",
+        "Path that moves a car sideways by one length, with straight wheels at the end",
+    )
+    angle = max(abs(v[3]) for v in states)
+    facts = {
+        "seconds": f"{duration:.0f}",
+        "changes": str(len(turns)),
+        "angle": f"{math.degrees(angle):.0f}",
+    }
+    return axes.figure, facts
+
+
 FIGURES: list[GuideFigure] = [
     GuideFigure(
         name="rates-between-attitudes",
@@ -1424,5 +1493,15 @@ FIGURES: list[GuideFigure] = [
             "Maxwell's rule follows it only for small shares"
         ),
         draw=_mixing_rules,
+    ),
+    GuideFigure(
+        name="parking-by-brackets",
+        guide="nonlinear-control-structure",
+        alt=(
+            "Path of a car that moves one length sideways: it swings forward, back "
+            "behind its start and forward again, and ends beside the start with the "
+            "same heading"
+        ),
+        draw=_parking,
     ),
 ]

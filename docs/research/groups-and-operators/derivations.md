@@ -1081,3 +1081,30 @@ objects and never become text, so no data can change the code.
 
 On the cells of one division the functions `exp`, `sin` and so on meet the same end points many times, because dividing a cell in one
 direction keeps the ends in all others. Their bounds depend on one double only and are remembered, at most 16384 for each function.
+
+## 39. Inputs that reach a goal (EQ-CTRL-STEER-001, EQ-CTRL-STEER-002)
+
+**What the derivative sees.** Let `Phi(T, t)` be the derivative of the flow of the system with the inputs `u`. A small change `v` of the inputs moves the
+end point by `integral_0^T Phi(T, t) sum_i g_i(x(t)) v_i(t) dt`. Without drift and at `u = 0` the state does not move, `Phi` is the unit
+matrix, and the integral stays in the span of the fields `g_i(x_0)`. Brackets do not appear, although they allow every direction. Along a
+loop the fields are carried back by `Phi`, which turns them: `Phi(T, t) g_i(x(t))` contains the brackets of the fields that were used
+with `g_i`. The loops for which the derivative does not have full rank are the singular ones. For systems whose brackets span
+all directions they are exceptional, but they exist, and a search can come near them. `authority` is the smallest singular value; the
+change of the inputs for a change `r` of the goal has at most the size `|r|/authority`.
+
+**Steps.** `J' (J J')^(-1) r` is the shortest solution of `J s = r`. The step is shortened until the distance falls by a share of what
+the linear model promises. A trial that leads through a pole of the fields counts as a failed one. If a start cannot be
+integrated, its loops are made smaller.
+
+**Effort.** The waves are divided by their mean square, so the integral of the squared inputs is `T |c|^2`. Lagrange's condition for the smallest
+`|c|^2` with `F(c) = x*` is `c = J' y`. The vector `J' (J J')^(-1) (J c + r)` is the shortest one with `J c_new = J c + r`; at a point that
+reaches the goal it equals `c` exactly when `c` lies in the range of `J'`. Its direction is one of descent: `c_new - c` is minus the part of `c`
+in the null space of `J`. The curvature of `F` is not used, so the convergence is linear, and the search stops after a fixed number of
+steps with whatever it has.
+
+**A known case.** For `x' = u_1`, `y' = u_2`, `z' = x u_2 - y u_1` the coordinate `z` is twice the area that the path encloses. From zero to
+`(0, 0, z)` the shortest closed path around the area `|z|/2` is a circle with the length `sqrt(2 pi |z|)`, and with constant speed the effort is
+`2 pi |z|/T`. The circle is a single wave, so it belongs to the inputs that are searched.
+
+**A proof.** The plan is a formula for the inputs. `verified_flow` applied to `rates` encloses the end point for the inputs as they are
+stored, and the distance to the goal is then proved and not measured.

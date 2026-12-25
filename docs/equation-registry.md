@@ -46731,6 +46731,24 @@ With `G_i = span{ad_f^k g_j : k <= i}`: constant ranks near `x`, `G_(n-1)` of ra
 - Code: `dynamics.control.feedback_linearizability`.
 - Source: [REF-ISIDORI-1995].
 
+### EQ-CTRL-STEER-001 — Inputs that move the end point to a goal
+
+`x' = f(x) + sum_i u_i g_i(x)`, `u_i(t) = c_i0 + sum_k (c_ik cos(k w t) + d_ik sin(k w t))`, `w = 2 pi/T`. With the end point `F(c)` and its derivative `J`: `c <- c + s J' (J J')^(-1) (x* - F(c))`, `0 < s <= 1`, from random `c`.
+
+- Domain: `J J'` invertible along the search. At `c = 0` without drift `J` has the rank of the inputs only, whatever the brackets are.
+- Meaning: the shortest step that is sufficient to first order. If the brackets span all directions, almost all loops have a derivative of full rank, so the search starts from loops and not from rest.
+- Code: `dynamics.control.steer`.
+- Source: [REF-MURRAY-SASTRY-1993] for inputs from waves, [REF-LEWIS-MURRAY-1997] for motions along brackets; section 39 of `docs/research/groups-and-operators/derivations.md`.
+
+### EQ-CTRL-STEER-002 — Less effort for the same goal
+
+`min T sum_i |c_i|^2` subject to `F(c) = x*`. `c -> J' (J J')^(-1) (J c + x* - F(c))` is the shortest vector that reaches the goal to first order; its fixed points satisfy `c = J' y`, the first-order condition.
+
+- Domain: `J J'` invertible; the step towards the new vector is shortened until the effort falls.
+- Meaning: a local minimum among the chosen waves. The sum is the integral of the squared inputs, because the scaled waves are orthonormal.
+- Code: `dynamics.control.steer`.
+- Source: section 39 of `docs/research/groups-and-operators/derivations.md`.
+
 ## Functions and spectra of matrices
 
 ### EQ-DA-COMPLEX-001 — Power series in one variable with complex coefficients

@@ -209,6 +209,7 @@
    "RiccatiSolution": {"kind": "class", "signature": "(cost, gain, closed_loop, poles, residual, iterations)", "stability": "experimental"},
    "SafeInput": {"kind": "class", "signature": "(value, changed, values, covered)", "stability": "experimental"},
    "SafetyFilter": {"kind": "class", "signature": "(system, limits, *, rate, delay=1, uncertainty=0.0, effort=None)", "stability": "experimental"},
+   "SteeringPlan": {"kind": "class", "signature": "(reached, miss, effort, authority, waves, start, goal, duration, evaluations, message, _system)", "stability": "experimental"},
    "TensorFeedback": {"kind": "class", "signature": "(box, values, iterations, change, residual, converged, reason, _grid, _controls, _drift, _actuators, _cost, _weights, _discount)", "stability": "experimental"},
    "accessibility": {"kind": "function", "signature": "(system, point, *, depth=5)", "stability": "experimental"},
    "feedback_linearizability": {"kind": "function", "signature": "(system, point, *, order=4)", "stability": "experimental"},
@@ -223,6 +224,7 @@
    "solve_extremal": {"kind": "function", "signature": "(problem, approximation, *, segments=4, tolerance=1e-11, max_iterations=40)", "stability": "experimental"},
    "solve_hjb": {"kind": "function", "signature": "(drift, running_cost, controls, axes, *, noise=None, discount=0.0, exit_cost=None, target=None, max_iterations=100)", "stability": "experimental"},
    "solve_tensor_feedback": {"kind": "function", "signature": "(drift, actuators, state_cost, control_weights, box, *, start=None, noise=None, discount=0.0, degree=4, tolerance=1e-08, max_iterations=30)", "stability": "experimental"},
+   "steer": {"kind": "function", "signature": "(system, start, goal, *, duration=1.0, waves=2, typical=None, tolerance=1e-10, effort_steps=15, attempts=8, seed=0)", "stability": "experimental"},
    "steer_distribution": {"kind": "function", "signature": "(system, state_cost, control_cost, *, terminal_cost=None, constraints=(), risk=0.05, law='normal', terminal_mean=None, terminal_spread=(), memory=1, allocations=5, tolerance=1e-08)", "stability": "experimental"}
   },
   "uncertis.dynamics.geometric": {
@@ -7832,6 +7834,6 @@
    "source_inverse_problem": {"kind": "function", "signature": "(likelihood, graph, data, *, prior_mean, prior_sd, mean_model_id=None, data_transformation_id=None)", "stability": "provisional"}
   }
  },
- "public_names": 7705,
+ "public_names": 7707,
  "schema": 1
 }

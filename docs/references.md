@@ -11907,3 +11907,15 @@ DOI: [10.1063/1.1732899](https://doi.org/10.1063/1.1732899).
 Grigorios A. Pavliotis and Andrew M. Stuart. *Multiscale Methods: Averaging and
 Homogenization*. Springer, 2008. DOI:
 [10.1007/978-0-387-73829-1](https://doi.org/10.1007/978-0-387-73829-1).
+
+## REF-LEWIS-MURRAY-1997
+
+Andrew D. Lewis and Richard M. Murray. "Configuration Controllability of Simple
+Mechanical Control Systems." *SIAM Journal on Control and Optimization* 35(3), 766-790,
+1997. DOI: [10.1137/S0363012995287155](https://doi.org/10.1137/S0363012995287155).
+
+## REF-MURRAY-SASTRY-1993
+
+R. M. Murray and S. S. Sastry. "Nonholonomic motion planning: steering using sinusoids."
+*IEEE Transactions on Automatic Control* 38(5), 700-716, 1993. DOI:
+[10.1109/9.277235](https://doi.org/10.1109/9.277235).

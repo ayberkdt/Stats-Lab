@@ -20,6 +20,8 @@ Main entry points:
         ``observability``, ``relative_degree`` and ``feedback_linearizability``: what a
         nonlinear system can reach and what its outputs show.
     ``LinearizingFeedback``: the feedback that makes the outputs linear.
+    ``steer``: smooth inputs from one state to another, also for systems such as cars
+        that move in some directions only by turning forth and back.
     ``SafetyFilter``: the smallest change of an input that keeps limits of the state.
 
 Assumptions:
@@ -31,7 +33,7 @@ Common pitfalls:
       trajectory find local minima. A second first guess is a cheap test.
 
 Guide: docs/foundations/optimal-control.md; for the structure of nonlinear systems
-docs/foundations/nonlinear-control-structure.md (ADR-0642); for safety filters
+docs/foundations/nonlinear-control-structure.md (ADR-0642, ADR-0666); for safety filters
 docs/foundations/safe-sets.md (ADR-0659).
 
 References:
@@ -51,6 +53,7 @@ from uncertis.dynamics.control.riccati import (
     solve_discrete_riccati,
 )
 from uncertis.dynamics.control.safety_filter import SafeInput, SafetyFilter
+from uncertis.dynamics.control.steering import SteeringPlan, steer
 from uncertis.dynamics.control.stochastic import (
     ChanceConstraint,
     DistributionPlan,
@@ -102,6 +105,7 @@ __all__ = [
     "RiccatiSolution",
     "SafeInput",
     "SafetyFilter",
+    "SteeringPlan",
     "TensorFeedback",
     "accessibility",
     "feedback_linearizability",
@@ -116,5 +120,6 @@ __all__ = [
     "solve_extremal",
     "solve_hjb",
     "solve_tensor_feedback",
+    "steer",
     "steer_distribution",
 ]
