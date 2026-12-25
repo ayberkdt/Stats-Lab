@@ -97,6 +97,30 @@
       "title": "Synthetic Control Methods for Comparative Case Studies: Estimating the Effect of California's Tobacco Control Program",
       "year": 2010
     },
+    "REF-ABEL-EBERLY-PANAGEAS-2013": {
+      "authors": "Andrew B. Abel, Janice C. Eberly, and Stavros Panageas",
+      "bibliographic_check": {
+        "checked_at": "2026-12-25",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "copy": {
+        "found_by": "semantic_scholar",
+        "host": "doi.org",
+        "license": null,
+        "provider": "doi.org",
+        "url": "https://doi.org/10.3386/w15010",
+        "version": "green"
+      },
+      "file": "pdf/abel-eberly-panageas-2013.pdf",
+      "identifiers": {
+        "doi": "10.3982/ECTA7624"
+      },
+      "kind": "article",
+      "open_access": "green",
+      "title": "Optimal Inattention to the Stock Market With Information Costs and Transactions Costs",
+      "year": 2013
+    },
     "REF-ACERBI-TASCHE-2002": {
       "authors": "Carlo Acerbi and Dirk Tasche",
       "bibliographic_check": {
@@ -495,6 +519,20 @@
       "sha256": "2318965ceaf5679595722dd61551c9e1f742675f9354c1aa5d6cfc93d603b242",
       "title": "A Fixed-Point Approach to Barycenters in Wasserstein Space",
       "year": 2016
+    },
+    "REF-ALVAREZ-LIPPI-PACIELLO-2011": {
+      "authors": "Fernando Alvarez, Francesco Lippi, and Luigi Paciello",
+      "bibliographic_check": {
+        "checked_at": "2026-12-25",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "identifiers": {
+        "doi": "10.1093/qje/qjr043"
+      },
+      "kind": "article",
+      "title": "Optimal Price Setting With Observation and Menu Costs",
+      "year": 2011
     },
     "REF-ALVAREZ-LUENGO-LAWRENCE-2013": {
       "authors": "Mauricio A. Alvarez, David Luengo, and Neil D. Lawrence",
@@ -1217,6 +1255,21 @@
       "title": "Zero-Variance Principle for Monte Carlo Algorithms",
       "year": 1999
     },
+    "REF-ATHANS-1972": {
+      "authors": "Michael Athans",
+      "bibliographic_check": {
+        "checked_at": "2026-12-25",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "identifiers": {
+        "doi": "10.1016/0005-1098(72)90099-4"
+      },
+      "kind": "article",
+      "open_access": "closed",
+      "title": "On the determination of optimal costly measurement strategies for linear stochastic systems",
+      "year": 1972
+    },
     "REF-ATKINSON-1997": {
       "authors": "Kendall E. Atkinson",
       "bibliographic_check": {
@@ -1891,7 +1944,9 @@
         "source": "api.semanticscholar.org",
         "status": "confirmed"
       },
-      "identifiers": {},
+      "identifiers": {
+        "url": "https://digitalassets.lib.berkeley.edu/math/ucb/text/math_s5_v3_article-11.pdf"
+      },
       "kind": "article",
       "title": "Sequential decisions in the control of a spaceship",
       "year": 1967
@@ -5485,6 +5540,21 @@
       "title": "An algorithm for the machine calculation of complex Fourier series",
       "year": 1965
     },
+    "REF-COOPER-NAHI-1971": {
+      "authors": "Carl A. Cooper and Nasser E. Nahi",
+      "bibliographic_check": {
+        "checked_at": "2026-12-25",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "identifiers": {
+        "doi": "10.1109/TAC.1971.1099678"
+      },
+      "kind": "article",
+      "open_access": "closed",
+      "title": "An optimal stochastic control problem with observation cost",
+      "year": 1971
+    },
     "REF-COPENHAVER-HOLLAND-1988": {
       "authors": "Margaret Diponzio Copenhaver and Burt Holland",
       "bibliographic_check": {
@@ -8176,6 +8246,34 @@
       "kind": "article",
       "title": "Confidence sets for persistence diagrams",
       "year": 2014
+    },
+    "REF-FEDERICO-FERRARI-RODOSTHENOUS-2023": {
+      "authors": "Salvatore Federico, Giorgio Ferrari, and Neofytos Rodosthenous",
+      "bibliographic_check": {
+        "checked_at": "2026-12-25",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bytes": 465290,
+      "copy": {
+        "found_by": "bibliography_arxiv",
+        "host": "arxiv.org",
+        "license": null,
+        "provider": "arXiv",
+        "url": "https://arxiv.org/pdf/2102.11555",
+        "version": "preprint"
+      },
+      "file": "pdf/federico-ferrari-rodosthenous-2023.pdf",
+      "identifiers": {
+        "arxiv": "2102.11555",
+        "doi": "10.1137/21M1442115"
+      },
+      "kind": "article",
+      "open_access": "green",
+      "retrieved_at": "2026-12-25",
+      "sha256": "32d015b1e32f036b3cb926e643c7b2321a69c914b1e597a2c5a74b5384efabfd",
+      "title": "Two-Sided Singular Control of an Inventory with Unknown Demand Trend",
+      "year": 2023
     },
     "REF-FEDOROV-1972": {
       "authors": "V. V. Fedorov",
@@ -14455,6 +14553,33 @@
       "title": "Improved tests for a random effects meta-regression with a single covariate",
       "year": 2003
     },
+    "REF-KNOCHENHAUER-MERKEL-ZHANG-2024": {
+      "authors": "Christoph Knochenhauer, Alexander Merkel, and Yufei Zhang",
+      "bibliographic_check": {
+        "checked_at": "2026-12-25",
+        "source": "export.arxiv.org",
+        "status": "confirmed"
+      },
+      "bytes": 1018766,
+      "copy": {
+        "found_by": "bibliography_arxiv",
+        "host": "arxiv.org",
+        "license": null,
+        "provider": "arXiv",
+        "url": "https://arxiv.org/pdf/2408.09693",
+        "version": "preprint"
+      },
+      "file": "pdf/knochenhauer-merkel-zhang-2024.pdf",
+      "identifiers": {
+        "arxiv": "2408.09693"
+      },
+      "kind": "article",
+      "open_access": null,
+      "retrieved_at": "2026-12-25",
+      "sha256": "07e3a844287246bde78ff8419cf54957500841dfed012765aaf96e892e6e03c2",
+      "title": "Continuous-Time Dynamic Decision Making with Costly Information",
+      "year": 2024
+    },
     "REF-KOENKER-1981": {
       "authors": "Roger Koenker",
       "bibliographic_check": {
@@ -15043,6 +15168,21 @@
       "title": "Ellipsoidal Techniques for Reachability Analysis of Discrete-Time Linear Systems",
       "year": 2007
     },
+    "REF-KUSHNER-1964": {
+      "authors": "Harold J. Kushner",
+      "bibliographic_check": {
+        "checked_at": "2026-12-25",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "identifiers": {
+        "doi": "10.1109/TAC.1964.1105663"
+      },
+      "kind": "article",
+      "open_access": "closed",
+      "title": "On the optimum timing of observations for linear control systems with unknown initial state",
+      "year": 1964
+    },
     "REF-KUSHNER-DUPUIS-2001": {
       "authors": "Harold J. Kushner and Paul Dupuis",
       "bibliographic_check": {
@@ -15557,6 +15697,34 @@
       "title": "Reachability analysis of linear systems using support functions",
       "year": 2010
     },
+    "REF-LE-NY-FERON-DAHLEH-2011": {
+      "authors": "Jerome Le Ny, Eric Feron, and Munther A. Dahleh",
+      "bibliographic_check": {
+        "checked_at": "2026-12-25",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bytes": 336464,
+      "copy": {
+        "found_by": "bibliography_arxiv",
+        "host": "arxiv.org",
+        "license": null,
+        "provider": "arXiv",
+        "url": "https://arxiv.org/pdf/0810.5148",
+        "version": "preprint"
+      },
+      "file": "pdf/le-ny-feron-dahleh-2011.pdf",
+      "identifiers": {
+        "arxiv": "0810.5148",
+        "doi": "10.1109/TAC.2010.2095970"
+      },
+      "kind": "article",
+      "open_access": "closed",
+      "retrieved_at": "2026-12-25",
+      "sha256": "b34d2cb750d4164743745a8088d1c6b4cfbb69eb4c7c74e7e29dab27a62b9e70",
+      "title": "Scheduling Continuous-Time Kalman Filters",
+      "year": 2011
+    },
     "REF-LEBRUN-DUTFOY-2009": {
       "authors": "Régis Lebrun and Anne Dutfoy",
       "bibliographic_check": {
@@ -15893,6 +16061,33 @@
       "sha256": "e98ae83073fd959e1e36bdb8bbe81e2e2b6e0a7767d147098fedddcf3deb9da0",
       "title": "A Contextual-Bandit Approach to Personalized News Article Recommendation",
       "year": 2010
+    },
+    "REF-LI-LIU-XIONG-2026": {
+      "authors": "Ming Li, Fan Liu, Yifeng Xiong, Jie Xu, Tao Liu, Weijie Yuan, and Shi Jin",
+      "bibliographic_check": {
+        "checked_at": "2026-12-25",
+        "source": "export.arxiv.org",
+        "status": "confirmed"
+      },
+      "bytes": 482261,
+      "copy": {
+        "found_by": "bibliography_arxiv",
+        "host": "arxiv.org",
+        "license": null,
+        "provider": "arXiv",
+        "url": "https://arxiv.org/pdf/2606.31396",
+        "version": "preprint"
+      },
+      "file": "pdf/li-liu-xiong-2026.pdf",
+      "identifiers": {
+        "arxiv": "2606.31396"
+      },
+      "kind": "article",
+      "open_access": null,
+      "retrieved_at": "2026-12-25",
+      "sha256": "313d19f39a343a59caf13a8e76cc7293809914900dd880ae9453f16332fd95eb",
+      "title": "How Much Sensing Information Is Needed to Control an Unstable Linear System?",
+      "year": 2026
     },
     "REF-LI-MARZOUK-2014": {
       "authors": "Jinglai Li and Youssef M. Marzouk",
@@ -17612,6 +17807,20 @@
       "open_access": "closed",
       "title": "A Network Algorithm for Performing Fisher's Exact Test in r x c Contingency Tables",
       "year": 1983
+    },
+    "REF-MEIER-PESCHON-DRESSLER-1967": {
+      "authors": "Lewis Meier, John Peschon, and Robert M. Dressler",
+      "bibliographic_check": {
+        "checked_at": "2026-12-25",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "identifiers": {
+        "doi": "10.1109/TAC.1967.1098668"
+      },
+      "kind": "article",
+      "title": "Optimal control of measurement subsystems",
+      "year": 1967
     },
     "REF-MELCHERS-BECK-2018": {
       "authors": "Robert E. Melchers and André T. Beck",
@@ -19853,6 +20062,34 @@
       "sha256": "ff8856104f3494a183a560235a09d0ca2db7bb630b96b41d1cf1ac855dccd39f",
       "title": "On Shapley Value for Measuring Importance of Dependent Inputs",
       "year": 2017
+    },
+    "REF-PACELLI-THEODOROU-2026": {
+      "authors": "Vincent Pacelli and Evangelos A. Theodorou",
+      "bibliographic_check": {
+        "checked_at": "2026-12-25",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bytes": 433989,
+      "copy": {
+        "found_by": "bibliography_arxiv",
+        "host": "arxiv.org",
+        "license": null,
+        "provider": "arXiv",
+        "url": "https://arxiv.org/pdf/2603.18454",
+        "version": "preprint"
+      },
+      "file": "pdf/pacelli-theodorou-2026.pdf",
+      "identifiers": {
+        "arxiv": "2603.18454",
+        "doi": "10.1109/LCSYS.2026.3710535"
+      },
+      "kind": "article",
+      "open_access": "green",
+      "retrieved_at": "2026-12-25",
+      "sha256": "bcbc86c37f936ccc34bc27a658fa11e1ceb6970c622a13d52fc612ef0b2cfff0",
+      "title": "Fundamental Limits for Sensor-Based Control via the Gibbs Variational Principle",
+      "year": 2026
     },
     "REF-PAGE-1954": {
       "authors": "E. S. Page",
@@ -25174,6 +25411,30 @@
       "title": "Validating Bayesian Inference Algorithms with Simulation-Based Calibration",
       "year": 2018
     },
+    "REF-TANAKA-MOHAJERIN-ESFAHANI-MITTER-2018": {
+      "authors": "Takashi Tanaka, Peyman Mohajerin Esfahani, and Sanjoy K. Mitter",
+      "bibliographic_check": {
+        "checked_at": "2026-12-25",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "copy": {
+        "found_by": "semantic_scholar_arxiv",
+        "host": "arxiv.org",
+        "license": null,
+        "provider": "arXiv",
+        "url": "https://arxiv.org/pdf/1510.04214",
+        "version": "preprint"
+      },
+      "file": "pdf/tanaka-mohajerin-esfahani-mitter-2018.pdf",
+      "identifiers": {
+        "doi": "10.1109/TAC.2017.2709618"
+      },
+      "kind": "article",
+      "open_access": "green",
+      "title": "LQG Control With Minimum Directed Information: Semidefinite Programming Approach",
+      "year": 2018
+    },
     "REF-TANNER-WONG-1987": {
       "authors": "Martin A. Tanner and Wing Hung Wong",
       "bibliographic_check": {
@@ -27479,6 +27740,36 @@
       "open_access": "bronze",
       "title": "On the Convergence Properties of the EM Algorithm",
       "year": 1983
+    },
+    "REF-WU-ARAPOSTATHIS-2005": {
+      "authors": "Wei Wu and Ari Arapostathis",
+      "bibliographic_check": {
+        "checked_at": "2026-12-25",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "identifiers": {
+        "doi": "10.1109/ACC.2005.1469948"
+      },
+      "kind": "article",
+      "open_access": "closed",
+      "title": "Optimal control of stochastic systems with costly observations - the general Markovian model and the LQG problem",
+      "year": 2005
+    },
+    "REF-WU-ARAPOSTATHIS-2008": {
+      "authors": "Wei Wu and Ari Arapostathis",
+      "bibliographic_check": {
+        "checked_at": "2026-12-25",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "identifiers": {
+        "doi": "10.1109/TAC.2008.925817"
+      },
+      "kind": "article",
+      "open_access": "closed",
+      "title": "Optimal Sensor Querying: General Markovian and LQG Models With Controlled Observations",
+      "year": 2008
     },
     "REF-WYNN-1970": {
       "authors": "Henry P. Wynn",

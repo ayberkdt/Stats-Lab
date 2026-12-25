@@ -10414,8 +10414,15 @@ monotone follower.
 
 John Bather and Herman Chernoff. "Sequential decisions in the control of a spaceship."
 *Proceedings of the Fifth Berkeley Symposium on Mathematical Statistics and Probability*
-III, 181-207, 1967. Not read; cited after REF-LAI-YAO-AITSAHLIA-2007, which traces the
-link between singular control and optimal stopping to it.
+III, 181-207, 1967.
+[Open copy](https://digitalassets.lib.berkeley.edu/math/ucb/text/math_s5_v3_article-11.pdf).
+Read in full (2026-12-25). A linear price of fuel that rises as one over the time to go, a cost of
+the final miss, noisy observations, corrections at any time. Lemma 4.1 proves that the solution of
+the free boundary problem is the least cost of all procedures, if it exists. Theorem 8.1: far from the target the edge
+tends to one standard deviation of the noise still to come. Equation (8.2) is a family of
+solutions; the member with `lambda = 1` is the Dawson function, whose peak is the edge used in
+`docs/research/price-of-uncertainty`. REF-LAI-YAO-AITSAHLIA-2007 traces the
+link between singular control and optimal stopping (Section 4) to it.
 
 ## REF-GUZZETTI-ETAL-2017
 
@@ -12107,3 +12114,93 @@ Transactions on Automatic Control* 50(7), 947-957, 2005. DOI:
 Patrick Saint-Pierre. "Approximation of the viability kernel." *Applied Mathematics and
 Optimization* 29(2), 187-209, 1994. DOI:
 [10.1007/BF01204182](https://doi.org/10.1007/BF01204182).
+
+## REF-KNOCHENHAUER-MERKEL-ZHANG-2024
+
+Christoph Knochenhauer, Alexander Merkel, and Yufei Zhang. "Continuous-Time Dynamic
+Decision Making with Costly Information." arXiv preprint, 2024.
+[arXiv:2408.09693](https://arxiv.org/abs/2408.09693).
+
+## REF-ALVAREZ-LIPPI-PACIELLO-2011
+
+Fernando Alvarez, Francesco Lippi, and Luigi Paciello. "Optimal Price Setting With
+Observation and Menu Costs." *The Quarterly Journal of Economics* 126(4), 1909-1960,
+2011. DOI: [10.1093/qje/qjr043](https://doi.org/10.1093/qje/qjr043).
+
+## REF-WU-ARAPOSTATHIS-2005
+
+Wei Wu and Ari Arapostathis. "Optimal control of stochastic systems with costly
+observations - the general Markovian model and the LQG problem." *Proceedings of the
+2005 American Control Conference*, 294-299, 2005. DOI:
+[10.1109/ACC.2005.1469948](https://doi.org/10.1109/ACC.2005.1469948).
+
+## REF-LE-NY-FERON-DAHLEH-2011
+
+Jerome Le Ny, Eric Feron, and Munther A. Dahleh. "Scheduling Continuous-Time Kalman
+Filters." *IEEE Transactions on Automatic Control* 56(6), 1381-1394, 2011. DOI:
+[10.1109/TAC.2010.2095970](https://doi.org/10.1109/TAC.2010.2095970).
+[arXiv:0810.5148](https://arxiv.org/abs/0810.5148).
+
+## REF-PACELLI-THEODOROU-2026
+
+Vincent Pacelli and Evangelos A. Theodorou. "Fundamental Limits for Sensor-Based Control
+via the Gibbs Variational Principle." *IEEE Control Systems Letters* 10, 2203-2208, 2026.
+DOI: [10.1109/LCSYS.2026.3710535](https://doi.org/10.1109/LCSYS.2026.3710535).
+[arXiv:2603.18454](https://arxiv.org/abs/2603.18454).
+
+## REF-LI-LIU-XIONG-2026
+
+Ming Li, Fan Liu, Yifeng Xiong, Jie Xu, Tao Liu, Weijie Yuan, and Shi Jin. "How Much
+Sensing Information Is Needed to Control an Unstable Linear System?" arXiv preprint,
+2026. [arXiv:2606.31396](https://arxiv.org/abs/2606.31396).
+
+## REF-FEDERICO-FERRARI-RODOSTHENOUS-2023
+
+Salvatore Federico, Giorgio Ferrari, and Neofytos Rodosthenous. "Two-Sided Singular
+Control of an Inventory with Unknown Demand Trend." *SIAM Journal on Control and
+Optimization* 61(5), 3076-3101, 2023. DOI:
+[10.1137/21M1442115](https://doi.org/10.1137/21M1442115).
+[arXiv:2102.11555](https://arxiv.org/abs/2102.11555).
+
+## REF-ATHANS-1972
+
+Michael Athans. "On the determination of optimal costly measurement strategies for linear
+stochastic systems." *Automatica* 8(4), 397-412, 1972. DOI:
+[10.1016/0005-1098(72)90099-4](https://doi.org/10.1016/0005-1098(72)90099-4).
+
+## REF-ABEL-EBERLY-PANAGEAS-2013
+
+Andrew B. Abel, Janice C. Eberly, and Stavros Panageas. "Optimal Inattention to the Stock
+Market With Information Costs and Transactions Costs." *Econometrica* 81(4), 1455-1481,
+2013. DOI: [10.3982/ECTA7624](https://doi.org/10.3982/ECTA7624).
+
+## REF-COOPER-NAHI-1971
+
+Carl A. Cooper and Nasser E. Nahi. "An optimal stochastic control problem with observation
+cost." *IEEE Transactions on Automatic Control* 16(2), 185-189, 1971. DOI:
+[10.1109/TAC.1971.1099678](https://doi.org/10.1109/TAC.1971.1099678).
+
+## REF-KUSHNER-1964
+
+Harold J. Kushner. "On the optimum timing of observations for linear control systems with
+unknown initial state." *IEEE Transactions on Automatic Control* 9(2), 144-150, 1964. DOI:
+[10.1109/TAC.1964.1105663](https://doi.org/10.1109/TAC.1964.1105663).
+
+## REF-MEIER-PESCHON-DRESSLER-1967
+
+Lewis Meier, John Peschon, and Robert M. Dressler. "Optimal control of measurement
+subsystems." *IEEE Transactions on Automatic Control* 12(5), 528-536, 1967. DOI:
+[10.1109/TAC.1967.1098668](https://doi.org/10.1109/TAC.1967.1098668).
+
+## REF-WU-ARAPOSTATHIS-2008
+
+Wei Wu and Ari Arapostathis. "Optimal Sensor Querying: General Markovian and LQG Models
+With Controlled Observations." *IEEE Transactions on Automatic Control* 53(6), 1392-1405,
+2008. DOI: [10.1109/TAC.2008.925817](https://doi.org/10.1109/TAC.2008.925817).
+
+## REF-TANAKA-MOHAJERIN-ESFAHANI-MITTER-2018
+
+Takashi Tanaka, Peyman Mohajerin Esfahani, and Sanjoy K. Mitter. "LQG Control With Minimum
+Directed Information: Semidefinite Programming Approach." *IEEE Transactions on Automatic
+Control* 63(1), 37-52, 2018. DOI:
+[10.1109/TAC.2017.2709618](https://doi.org/10.1109/TAC.2017.2709618).

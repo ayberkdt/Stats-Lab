@@ -690,6 +690,7 @@ which holds if the mean deviation grows slower than time (`V <= C + |z| + sqrt(P
 submartingale and not only a local one: `e^-t z` minus the discounted burns has quadratic variation at most `P0`, so the positive
 part of `V` has an integrable maximum when mean fuel and information are finite. A second program, written separately with
 its own evaluation of `V` and of the three extensions, found no violation (size 14 x 14). (`benchmarks/station_keeping_joint_floor.py`)
+What the literature has on this question is in [JOINT_FLOOR_LITERATURE.md](JOINT_FLOOR_LITERATURE.md).
 
 **One burn chance a turn.** All fixes between two chances act as one, so the table is exact whatever the
 tracking. On 120 random plans the line agrees with the full recursion within 0.17 %.

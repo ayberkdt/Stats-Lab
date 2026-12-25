@@ -310,6 +310,8 @@ NumPy is optional for many paths at once.
   0.746938 to 0.749340 down to 0.410733 to 0.413989 m/s per year.
 - `benchmarks/station_keeping_family_existence.py` proves that the family has an orbit at every
   height from 0.002 to 0.196. It does not prove that the orbit of a height is the only one.
+- `docs/research/price-of-uncertainty/JOINT_FLOOR_LITERATURE.md`: fourteen works compared with
+  the joint floor of tracking and fuel. The same bound was not found in them.
 
 ### Added (fuel bounds with fixes and all coordinates, ADR-0612)
 
