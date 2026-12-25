@@ -57,5 +57,7 @@ guides. What was measured is in [COMPARISONS.md](COMPARISONS.md) and [verificati
 ## 6. Implementation
 
 - Everything is written in Python. Compiled programs are faster by one to three orders of magnitude for plain linear algebra.
+- Packages from before this step were not tried with numbers that are infinite or missing. The functions of this step refuse them
+  ([ADR-0671](../../adr/ADR-0671-numbers-that-are-not-finite.md)).
 - "Bounded" results use theorems with an allowance for rounding. "Proved" ones contain all rounding errors, but the proofs were written and checked by people and
   tests and not by a machine, except for the statements that are named in [verification.md](verification.md).

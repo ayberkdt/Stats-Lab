@@ -23,6 +23,7 @@ from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import source as _source
 from uncertis.core._checks import integer_at_least, positive_real
 from uncertis.dynamics._certificates import centred, optimized, rate_of
+from uncertis.numerics.linalg._subspaces import fraction_of
 from uncertis.numerics.optimize.polynomial.algebra import Polynomial, monomials
 from uncertis.numerics.optimize.polynomial.scaling import PolynomialUnits
 from uncertis.numerics.optimize.polynomial.sums_of_squares import (
@@ -191,7 +192,9 @@ def find_barrier(
     # At an equilibrium ``B'`` is zero, so ``k = 0`` leaves no room for a proof there.
     speed = Fraction(2) ** -units.clock
     tried = (
-        (1, Fraction(1, 8), 8, -1, 0) if decay is None else (Fraction(decay) / speed,)
+        (1, Fraction(1, 8), 8, -1, 0)
+        if decay is None
+        else (fraction_of(decay, "decay") / speed,)
     )
     for share in tried:
         rate = Fraction(share)

@@ -40,7 +40,12 @@ from typing import Any
 
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import source as _source
-from uncertis.core._checks import integer_at_least, positive_real
+from uncertis.core._checks import (
+    finite_entries,
+    integer_at_least,
+    largest_error,
+    positive_real,
+)
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.dynamics.control.structure import ControlAffineSystem, accessibility
 from uncertis.numerics import admath
@@ -308,7 +313,7 @@ def _arrived(
     rest, slope = ends.at(c)
     for _ in range(steps):
         size = math.hypot(*rest)
-        if max(map(abs, rest)) <= accuracy:
+        if largest_error(rest) <= accuracy:
             break
         step = _shortest(slope, rest)
         share = min(
@@ -357,7 +362,7 @@ def _easier(
             lower = dot(trial, trial)
             # On a flat set of solutions the effort would fall by this much.
             hoped = share * (2.0 - share) * size
-            if max(map(abs, left)) <= accuracy and lower <= effort - 0.5 * hoped:
+            if largest_error(left) <= accuracy and lower <= effort - 0.5 * hoped:
                 break
             share *= 0.5
         else:
@@ -416,6 +421,7 @@ def steer(
     first, last = tuple(map(float, start)), tuple(map(float, goal))
     if len(first) != system.dimension or len(last) != system.dimension:
         raise ValueError("start and goal need one number per state")
+    finite_entries((first, last), "start and goal")
     if not system.inputs:
         raise ValueError("a system without inputs cannot be steered")
     time = positive_real(duration, "duration")
@@ -442,7 +448,7 @@ def steer(
         if arrived is None:
             continue
         c, rest, slope = arrived
-        miss = max(map(abs, rest))
+        miss = largest_error(rest)
         if best is None or miss < best[0]:
             best = (miss, c, slope)
         if miss <= work:
@@ -456,12 +462,12 @@ def steer(
         c, slope = _easier(ends, c, work, effort_steps)
         for _ in range(4):
             rest = ends.missing(c)
-            miss = max(map(abs, rest))
+            miss = largest_error(rest)
             if miss <= 0.1 * goal_error:
                 break
             c = tuple(a + b for a, b in zip(c, _shortest(slope, rest), strict=True))
         else:
-            miss = max(map(abs, ends.missing(c)))
+            miss = largest_error(ends.missing(c))
     reached = miss <= goal_error
     message = "the goal is reached"
     if not reached:

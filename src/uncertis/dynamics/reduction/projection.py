@@ -14,6 +14,7 @@ from operator import mul
 
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import source as _source
+from uncertis.core._checks import finite_entries
 from uncertis.dynamics.reduction.systems import LinearSystem
 from uncertis.numerics.linalg import cholesky
 from uncertis.numerics.matrix_equations import ShiftedSystem, StableForm, decay_rate
@@ -84,6 +85,7 @@ def project(
     n = system.size
     if any(len(c) != n for c in space):
         raise ValueError("the columns of the space must have one entry per state")
+    finite_entries(space, "the space")
     inputs = [list(c) for c in zip(*system.inputs, strict=True)]
     outputs = [list(c) for c in system.outputs]
     light_in, light_out = shifted.lightened(inputs), shifted.lightened(outputs)

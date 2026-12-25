@@ -55,7 +55,7 @@ from typing import Any
 
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import source as _source
-from uncertis.core._checks import integer_at_least, positive_real
+from uncertis.core._checks import finite_entries, integer_at_least, positive_real
 from uncertis.dynamics.operators._columns import (
     image,
     inner,
@@ -249,6 +249,7 @@ class CompressedOperator:
         c = [float(v) for v in coefficients]
         if len(c) != len(self.change[0]):
             raise ValueError("one coefficient per function is needed")
+        finite_entries(c, "the coefficients")
         if any(c[k] for k in self.dropped):
             raise ValueError("a function that depends on the others was dropped")
         kept = [k for k in range(len(c)) if k not in self.dropped]
@@ -265,10 +266,15 @@ class CompressedOperator:
     def combination(self, coordinates: Sequence[Any]) -> tuple[Any, ...]:
         """Return the coefficients of a function in the given functions.
 
+        Raises:
+            ValueError: If the number of coordinates is wrong.
+
         References:
             [EQ-OPER-GAL-001]. No other equation is evaluated.
 
         """
+        if len(coordinates) != self.size:
+            raise ValueError(f"{self.size} coordinates are needed")
         return tuple(
             inner(coordinates, column) for column in zip(*self.change, strict=True)
         )
@@ -277,11 +283,17 @@ class CompressedOperator:
     def evaluate(self, coefficients: Sequence[Any], state: Sequence[float]) -> Any:
         """Return the value of a combination of the functions at a state.
 
+        Raises:
+            ValueError: If the number of coefficients is wrong.
+
         References:
             [EQ-OPER-GAL-001]. No other equation is evaluated.
 
         """
-        return inner(coefficients, self.functions(state))
+        values = self.functions(state)
+        if len(values) != len(coefficients):
+            raise ValueError("one coefficient per function is needed")
+        return inner(coefficients, values)
 
     @_equation("EQ-OPER-RES-001")
     def residual(self, value: complex, coefficients: Sequence[Any]) -> float:
@@ -294,6 +306,7 @@ class CompressedOperator:
             [EQ-OPER-RES-001]. No other equation is evaluated.
 
         """
+        finite_entries([value], "value")
         real = self.coordinates([complex(c).real for c in coefficients])
         other = self.coordinates([complex(c).imag for c in coefficients])
         v = [complex(a, b) for a, b in zip(real, other, strict=True)]
@@ -402,6 +415,7 @@ class CompressedOperator:
             [EQ-OPER-RES-001]. No other equation is evaluated.
 
         """
+        finite_entries([value], "value")
         n = self.size
         return [
             [self.matrix[i][j] - (value if i == j else 0.0) for i in range(n)]
@@ -487,11 +501,24 @@ class CompressedOperator:
         Args:
             vectors: Orthonormal coordinate vectors that span it.
 
+        Raises:
+            ValueError: If the vectors are not orthonormal.
+
         References:
             [EQ-OPER-GAL-001]. No other equation is evaluated.
 
         """
         rows = [[float(x) for x in v] for v in vectors]
+        if (
+            not rows
+            or any(len(v) != self.size for v in rows)
+            or not all(
+                abs(inner(u, v) - float(i == j)) <= 1e-8
+                for i, u in enumerate(rows)
+                for j, v in enumerate(rows[: i + 1])
+            )
+        ):
+            raise ValueError("the coordinate vectors must be orthonormal")
         moved = [image(self.matrix, v) for v in rows]
         matrix = tuple(tuple(inner(u, w) for w in moved) for u in rows)
         # What leaves the smaller span: what stays in the old one, and what leaves it.
@@ -688,6 +715,7 @@ class CompressedOperator:
         if m > 8:
             raise ValueError("order must be at most eight")
         c = self.coordinates(coefficients)
+        finite_entries(angles, "angles")
         size = length(c)
         values, errors = [], []
         for angle in angles:
@@ -838,6 +866,8 @@ def _compressed(
         [EQ-OPER-GAL-001]. No other equation is evaluated.
 
     """
+    if not 0.0 <= tolerance < 1.0:
+        raise ValueError("tolerance must be in [0, 1)")
     count, width = len(values), len(values[0])
     shares = [1.0] * count if weights is None else [float(w) for w in weights]
     if len(shares) != count or not all(0.0 <= w < math.inf for w in shares):
@@ -1108,6 +1138,7 @@ def delay_vectors(
     first = (n - 1) * d
     if len(values) < first + 2:
         raise ValueError("the series is too short for this number of delays")
+    finite_entries(values, "the series")
     states = [
         tuple(values[k - i * d] for i in range(n)) for k in range(first, len(values))
     ]

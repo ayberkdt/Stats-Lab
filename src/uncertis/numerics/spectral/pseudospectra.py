@@ -49,6 +49,7 @@ from typing import Any
 
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import source as _source
+from uncertis.core._checks import finite_entries
 from uncertis.numerics.autodiff.forward import admath
 from uncertis.numerics.spectral import _matrices as m
 from uncertis.numerics.spectral.functions import matrix_function
@@ -139,6 +140,7 @@ def resolvent_norm(matrix: Matrix, point: complex) -> SpectralBounds:
         [EQ-SPEC-PSEUDO-001], [REF-TREFETHEN-EMBREE-2005].
 
     """
+    finite_entries([point], "point")
     t, _ = triangularized(m.checked(matrix))
     low, high = _resolvent(t, complex(point))
     return SpectralBounds(low, high, complex(point), 1)
@@ -485,9 +487,11 @@ def h_infinity_norm(
         raise ValueError("the matrix has an eigenvalue that is not stable")
     inputs = [[complex(v) for v in row] for row in b]
     outputs = [[complex(v) for v in row] for row in c]
-    if len(inputs) != n or any(len(row) != n for row in outputs):
+    if len(inputs) != n or not outputs or any(len(row) != n for row in outputs):
         raise ValueError("the matrices of inputs and outputs do not fit")
     width = len(inputs[0])
+    if not width or any(len(row) != width for row in inputs):
+        raise ValueError("the matrices of inputs and outputs do not fit")
     direct = (
         [[0.0j] * width for _ in outputs]
         if d is None
@@ -495,6 +499,7 @@ def h_infinity_norm(
     )
     if len(direct) != len(outputs) or any(len(row) != width for row in direct):
         raise ValueError("the matrix D does not fit")
+    finite_entries((*inputs, *outputs, *direct), "the matrices B, C and D")
     left = m.product(m.adjoint(q), inputs)
     right = m.product(outputs, q)
     system = _Transfer(t, left, right, direct)

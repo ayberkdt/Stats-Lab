@@ -12,6 +12,7 @@ References:
 
 from __future__ import annotations
 
+import cmath
 import math
 from collections.abc import Sequence
 from dataclasses import dataclass, field
@@ -277,7 +278,7 @@ def _tall(rows: Rows, count: int) -> Columns:
         [EQ-MATEQ-ADI-001]. No other equation is evaluated.
 
     """
-    if len(rows) != count or not len(rows[0]):
+    if len(rows) != count or len({len(row) for row in rows}) != 1 or not len(rows[0]):
         raise ValueError("the inputs do not fit to the state")
     return [list(map(float, c)) for c in zip(*rows, strict=True)]
 
@@ -332,8 +333,8 @@ def _solved(
         )
     else:
         cycle = [complex(p) for p in shifts]
-        if not cycle or any(p.real >= 0.0 for p in cycle):
-            raise ValueError("shifts must have negative real parts")
+        if not cycle or not all(cmath.isfinite(p) and p.real < 0.0 for p in cycle):
+            raise ValueError("shifts must be finite with negative real parts")
     work = _Descent(system, start, control, turned)
     before = work.residual()
     used: list[complex] = []

@@ -14,7 +14,7 @@ from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import source as _source
-from uncertis.core._checks import finite_real, positive_real
+from uncertis.core._checks import finite_entries, finite_real, positive_real
 from uncertis.numerics.fractional.mittag_leffler import reciprocal_gamma
 from uncertis.numerics.quadrature.gauss import power_gauss_rule
 
@@ -59,9 +59,8 @@ def fractional_integral(
     if span == 0.0:
         return 0.0
     places, weights = power_gauss_rule(nodes, a - 1.0)
-    mean = math.fsum(
-        w * function(start + span * r) for r, w in zip(places, weights, strict=True)
-    )
+    values = _values(function, [start + span * r for r in places])
+    mean = math.fsum(w * v for v, w in zip(values, weights, strict=True))
     return float(span**a * reciprocal_gamma(a + 1.0) * mean)
 
 
@@ -107,11 +106,13 @@ def fractional_derivative(
     span = _span(at, start)
     if span == 0.0:
         raise ValueError("the derivative needs a time after the start")
-    here, first = function(at), function(start)
     places, weights = power_gauss_rule(nodes, -a)
+    here, first, *values = _values(
+        function, [at, start, *(start + span * r for r in places)]
+    )
     slope = math.fsum(
-        w * (here - function(start + span * r)) / (span * (1.0 - r))
-        for r, w in zip(places, weights, strict=True)
+        w * (here - v) / (span * (1.0 - r))
+        for r, w, v in zip(places, weights, values, strict=True)
     )
     found = (here - first) * span**-a + a / (1.0 - a) * span ** (1.0 - a) * slope
     if kind == "riemann-liouville":
@@ -189,6 +190,19 @@ def sampled_derivative(
             gain = squares - 2.0 * share * total + total**2 if n else 0.0
         gains.append(scale * math.sqrt(max(gain, 0.0)))
     return SampledDerivative(values, tuple(gains))
+
+
+@_equation("EQ-FRAC-DEF-001")
+def _values(function: Function, times: Sequence[float]) -> list[float]:
+    """Return the values of a function and refuse those that are not finite.
+
+    References:
+        [EQ-FRAC-DEF-001]. No other equation is evaluated.
+
+    """
+    found = [float(function(t)) for t in times]
+    finite_entries(found, "the values of the function")
+    return found
 
 
 @_equation("EQ-FRAC-DEF-001")

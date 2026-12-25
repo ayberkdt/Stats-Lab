@@ -40,6 +40,7 @@ from typing import Any
 
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import source as _source
+from uncertis.core._checks import positive_real
 from uncertis.inverse.pose_graphs.certified import RelativePose, spectral_guess
 from uncertis.numerics.lie import SE3, SO3, GroupElement, LieGroup
 from uncertis.numerics.linalg import (
@@ -232,6 +233,7 @@ def adjust_poses(
         [EQ-POSE-ADJ-001], [EQ-POSE-ADJ-002], [REF-BARFOOT-2024], [REF-SOLA-ETAL-2018].
 
     """
+    positive_real(tolerance, "tolerance")
     network = _Network(links, dict(priors or {}), outliers)
     place = network.started(start)
     value, _ = network.value(place)

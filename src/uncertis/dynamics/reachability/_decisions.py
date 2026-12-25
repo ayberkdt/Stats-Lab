@@ -22,7 +22,7 @@ from typing import Any, Final
 
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import source as _source
-from uncertis.core._checks import integer_at_least, positive_real
+from uncertis.core._checks import finite_entries, integer_at_least, positive_real
 from uncertis.dynamics.reachability._cells import (
     Additions,
     Cell,
@@ -112,6 +112,7 @@ class Decisions:
         self.inputs = tuple(inputs)
         if not self.inputs:
             raise ValueError("inputs needs at least one value")
+        finite_entries(self.inputs, "inputs")
         self.holds = tuple(sorted({integer_at_least(h, "holds") for h in holds}))
         if not self.holds:
             raise ValueError("holds needs at least one number")
@@ -119,6 +120,7 @@ class Decisions:
         sizes = [0.0] * n if forces is None else [float(v) for v in forces]
         if len(sizes) != n or not all(0.0 <= v < math.inf for v in sizes):
             raise ValueError("forces needs one number that is not negative per state")
+        _check_values(system, self.inputs, keep_out, box)
         self.rules = Rules(self.grid, keep_out)
         self.per_period = _steps_per_period(system, self.inputs, self.grid, self.period)
         fields = [_with_input(system, u) for u in self.inputs]
@@ -533,6 +535,76 @@ def _difference(first: Field, second: Field) -> Field:
 
     """
     return lambda x: tuple(a - b for a, b in zip(first(x), second(x), strict=True))
+
+
+@_equation("EQ-REACH-CELL-001")
+def _check_values(
+    system: System, inputs: Sequence[Any], keep_out: Sequence[Condition], box: Sides
+) -> None:
+    """Refuse a system or a condition that has no value anywhere in the limits.
+
+    A cell stays undecided if the motion from it cannot be enclosed. After a mistake in
+    the system this would happen to all cells, and the answer would be true and useless.
+
+    Raises:
+        ValueError: If the number of rates is wrong, or if no value at a few points
+            within the limits is a number.
+
+    References:
+        [EQ-REACH-CELL-001]. No other equation is evaluated.
+
+    """
+    shares = (0.5, 0.28, 0.71)
+    places = [
+        tuple(a + r * (b - a) for r, (a, b) in zip(chosen, box, strict=True))
+        for chosen in itertools.product(shares, repeat=len(box))
+    ]
+    for value in inputs:
+        if not any(
+            all(map(math.isfinite, found))
+            for found in _values_at(_with_input(system, value), places, len(box))
+        ):
+            raise ValueError(
+                f"the system has no finite rates of change for the input {value!r}"
+            )
+    for condition in keep_out:
+        found = _values_at(_alone(condition), places, 1)
+        if all(math.isnan(v) for (v,) in found):
+            raise ValueError("a condition of keep_out has no value within the limits")
+
+
+@_equation("EQ-REACH-CELL-001")
+def _alone(condition: Condition) -> Field:
+    """Return a condition as a field with one entry.
+
+    References:
+        [EQ-REACH-CELL-001]. No equation is evaluated.
+
+    """
+    return lambda x: (condition(x),)
+
+
+@_equation("EQ-REACH-CELL-001")
+def _values_at(
+    field: Field, places: Sequence[Sequence[float]], count: int
+) -> Iterator[list[float]]:
+    """Yield the values of a field at the points where it can be evaluated.
+
+    Raises:
+        ValueError: If the number of values is wrong.
+
+    References:
+        [EQ-REACH-CELL-001]. No equation is evaluated.
+
+    """
+    for place in places:
+        try:
+            values = [float(v) for v in field(place)]
+        except (ValueError, ArithmeticError):
+            continue
+        if len(values) != count:
+            raise ValueError(f"the system must return {count} rates of change")
+        yield values
 
 
 @_equation("EQ-REACH-CELL-001")

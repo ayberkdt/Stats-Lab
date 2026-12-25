@@ -464,7 +464,7 @@ covariance has to pass.
   [research/tensor-mathematics](research/tensor-mathematics/README.md).
 - [x] Lie groups, operators, sets and what follows from them: laws and filters for attitudes,
   Koopman operators, large linear systems, reachability, barriers, topology, media and memory
-  (ADR-0637 to ADR-0670); reports in
+  (ADR-0637 to ADR-0671); reports in
   [research/groups-and-operators](research/groups-and-operators/README.md).
 - [ ] An independent review of the new areas, and promotion of the names that proved
   useful from experimental to provisional.

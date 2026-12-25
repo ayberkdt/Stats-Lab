@@ -372,6 +372,8 @@ class DiffusedRotation:
             [EQ-DIR-DIFFUSED-001]. No other equation is evaluated.
 
         """
+        if math.isnan(angle):
+            raise ValueError("angle must be a number")
         places, sums = self._table
         if angle <= 0.0:
             return 0.0

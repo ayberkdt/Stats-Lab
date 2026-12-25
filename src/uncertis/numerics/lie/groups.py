@@ -56,6 +56,7 @@ from typing import Any
 
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import source as _source
+from uncertis.core._checks import finite_entries, non_negative_real
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.numerics import admath
 from uncertis.numerics.lie._angles import angle_factor, cosine_family, half_cotangent
@@ -339,6 +340,7 @@ class LieGroup:
         """
         if len(data) != self.size:
             raise ValueError(f"{self.name} stores {self.size} numbers")
+        finite_entries(data, "the numbers of an element")
         return GroupElement(self, self._cleaned(tuple(data)))
 
     @_equation("EQ-LIE-ALG-001")
@@ -451,7 +453,7 @@ class LieGroup:
 
     @_equation("EQ-LIE-GROUP-001")
     def _vector(self, vector: Numbers) -> tuple[Any, ...]:
-        """Check the number of coordinates.
+        """Check the number of coordinates, and that floats are finite.
 
         References:
             [EQ-LIE-GROUP-001]. No equation is evaluated.
@@ -459,6 +461,7 @@ class LieGroup:
         """
         if len(vector) != self.dimension:
             raise ValueError(f"a vector of {self.name} has {self.dimension} numbers")
+        finite_entries(vector, "a vector")
         return tuple(vector)
 
     # The part that a group has to define.
@@ -651,6 +654,7 @@ class SpatialMotions(LieGroup):
         """
         if len(vectors) != self.vectors or any(len(v) != 3 for v in vectors):
             raise ValueError(f"{self.name} needs {self.vectors} vectors of length 3")
+        finite_entries(itertools.chain(*rotation, *vectors), "an element")
         q = _quaternion_of(rotation)
         return GroupElement(self, (*q, *(c for v in vectors for c in v)))
 
@@ -667,6 +671,7 @@ class SpatialMotions(LieGroup):
             [EQ-LIE-GROUP-001], [REF-CHIRIKJIAN-2012].
 
         """
+        non_negative_real(scale, "scale")
         gauss = resolve_stream(seed).generator().gauss
         q = tuple(gauss(0.0, 1.0) for _ in range(4))
         length = math.sqrt(sum(v * v for v in q))

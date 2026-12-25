@@ -19,7 +19,7 @@ from dataclasses import dataclass, field
 
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import source as _source
-from uncertis.core._checks import integer_at_least, positive_real
+from uncertis.core._checks import finite_entries, integer_at_least, positive_real
 from uncertis.dynamics.reachability._norms import WeightedNorm
 from uncertis.numerics.linalg import balance, eigen_nonsymmetric
 from uncertis.numerics.matrix_equations import lyapunov_factor
@@ -138,6 +138,7 @@ def worst_case_output(
         or (initial is not None and initial.dimension != n)
     ):
         raise ValueError("the shapes of the system do not fit")
+    finite_entries((*a, *b, c, d), "the system")
     if not all(math.isfinite(v) and v >= 0.0 for v in limits):
         raise ValueError("sizes must be finite and not negative")
     positive_real(tolerance, "tolerance")

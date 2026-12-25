@@ -52,7 +52,13 @@ from uncertis.dynamics.symmetry._exponential import exact_action
 from uncertis.dynamics.symmetry._polynomials import combined
 from uncertis.dynamics.symmetry.systems import PolynomialSystem
 from uncertis.numerics.linalg import eigen_nonsymmetric
-from uncertis.numerics.linalg._subspaces import Echelon, Sparse, null_space, solved
+from uncertis.numerics.linalg._subspaces import (
+    Echelon,
+    Sparse,
+    fraction_of,
+    null_space,
+    solved,
+)
 from uncertis.numerics.optimize.polynomial import Polynomial, monomials
 from uncertis.numerics.verified import Interval
 
@@ -286,9 +292,7 @@ class ClosedObservables:
             start enter with their true weight.
 
         """
-        if isinstance(time, float) and not math.isfinite(time):
-            raise ValueError("time must be finite")
-        t = Fraction(time)
+        t = fraction_of(time, "time")
         if t < 0 and self.system.spread:
             raise ValueError("time must not be negative for a system with noise")
         size = len(self.basis)
@@ -332,7 +336,7 @@ class ClosedObservables:
             return found
         if len(start) != self.system.states:
             raise ValueError(f"the state must have {self.system.states} entries")
-        exact = [Fraction(v) for v in start]
+        exact = [fraction_of(v, "start") for v in start]
         if not self.system.definitions:
             return [(Fraction(p(exact)), _ZERO) for p in self.basis]
         box = self.system.extended([Interval(v) for v in exact])
@@ -682,8 +686,8 @@ def normal_start(
         ``E x_i g = m_i E g + sum_j P_ij E d_j g``.
 
     """
-    center = [Fraction(v) for v in mean]
-    table = [[Fraction(v) for v in row] for row in covariance]
+    center = [fraction_of(v, "mean") for v in mean]
+    table = [[fraction_of(v, "covariance") for v in row] for row in covariance]
     size = len(center)
     if len(table) != size or any(len(row) != size for row in table):
         raise ValueError("the covariance must have one row and column per state")
@@ -748,7 +752,11 @@ def independent_start(moments: Sequence[Callable[[int], Any]]) -> Moments:
         for function, power in zip(single, index, strict=True):
             if power:
                 value = function(power)
-                exact = value if isinstance(value, Interval) else Fraction(value)
+                exact = (
+                    value
+                    if isinstance(value, Interval)
+                    else fraction_of(value, "a moment")
+                )
                 total = total * exact
         return total
 

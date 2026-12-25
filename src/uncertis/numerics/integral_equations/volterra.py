@@ -12,7 +12,13 @@ from collections.abc import Callable
 
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import source as _source
-from uncertis.core._checks import finite_real, integer_at_least
+from uncertis.core._checks import (
+    finite_entries,
+    finite_real,
+    integer_at_least,
+    interval_ends,
+    largest_error,
+)
 from uncertis.numerics.integral_equations import _series as s
 from uncertis.numerics.integral_equations.sampled import SampledSolution
 from uncertis.numerics.linalg import lu_solve
@@ -62,22 +68,15 @@ def solve_volterra(
         is evaluated.
 
     """
-    a, b = finite_real(interval[0], "interval"), finite_real(interval[1], "interval")
-    if not a < b:
-        raise ValueError("interval must have two increasing ends")
+    a, b = interval_ends(interval, "interval")
     c, p = finite_real(factor, "factor"), finite_real(power, "power")
     if not p > -1.0:
         raise ValueError("power must be larger than minus one")
     q = integer_at_least(grading, "grading")
     if not 6 <= integer_at_least(nodes, "nodes") <= 200:
         raise ValueError("nodes must be between 6 and 200")
-    try:
-        fine = collocated(kernel, right, (a, b), c, (p, q), nodes)
-        coarse = collocated(kernel, right, (a, b), c, (p, q), (2 * nodes) // 3)
-    except ValueError:
-        raise ArithmeticError(
-            "the equations at the nodes have no unique solution"
-        ) from None
+    fine = collocated(kernel, right, (a, b), c, (p, q), nodes)
+    coarse = collocated(kernel, right, (a, b), c, (p, q), (2 * nodes) // 3)
 
     @_equation("EQ-INTEQ-VOLT-002")
     def value(x: float) -> float:
@@ -89,8 +88,8 @@ def solve_volterra(
         """
         return s.number(fine, 2.0 * ((x - a) / (b - a)) ** (1.0 / q) - 1.0)
 
-    error = max(
-        abs(s.number(fine, z) - s.number(coarse, z))
+    error = largest_error(
+        s.number(fine, z) - s.number(coarse, z)
         for z in (-1.0, *(-1.0 + (k + 0.31) / 16 for k in range(32)), 1.0)
     )
     return SampledSolution((a, b), error, value)
@@ -109,6 +108,10 @@ def collocated(
 
     With ``t = a + (b - a) (z r)^q`` the integral is ``(b - a)^(1 + p) z^(q (1 + p))``
     times ``integral_0^1 (1 - r)^p ((1 - r^q)/(1 - r))^p q r^(q - 1) K u dr``.
+
+    Raises:
+        ValueError: If the kernel or the right-hand side is not finite at a node.
+        ArithmeticError: If the equations have no unique solution.
 
     References:
         [EQ-INTEQ-VOLT-002]. No other equation is evaluated.
@@ -138,7 +141,13 @@ def collocated(
                 ]
         rows.append(tuple(row))
         goal.append(float(right(x)))
-    return list(lu_solve(tuple(rows), tuple(goal)))
+    finite_entries((*rows, goal), "the kernel and the right-hand side")
+    try:
+        return list(lu_solve(tuple(rows), tuple(goal)))
+    except ValueError:
+        raise ArithmeticError(
+            "the equations at the nodes have no unique solution"
+        ) from None
 
 
 @_equation("EQ-INTEQ-VOLT-002")

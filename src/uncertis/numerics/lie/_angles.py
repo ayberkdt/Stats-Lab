@@ -66,6 +66,8 @@ def cosine_family(s: Any, count: int) -> list[Any]:
             return values[:count]
     else:
         values = [None] * size
+    if not s >= 0.0:
+        raise ValueError("the square of an angle must be a number that is not negative")
     angle = admath.sqrt(s)
     half = admath.sin(0.5 * angle)
     values[0] = admath.cos(angle)

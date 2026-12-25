@@ -14,7 +14,7 @@ evaluations of a model it does not own. Each records in its decision record whic
 sources were opened and which were confirmed bibliographically only, with
 the mathematics re-derived.
 
-### Added (Lie groups, operators and sets, ADR-0637 to ADR-0670, experimental)
+### Added (Lie groups, operators and sets, ADR-0637 to ADR-0671, experimental)
 
 Rotations and poses, linear operators for nonlinear systems, large linear systems, sets with
 proofs, and what follows from them. Targets were fixed before the code. Every result says
@@ -52,6 +52,8 @@ a comparison with simpler methods, also where those are as good.
 - `dynamics.reachability.safe_region`: the states of a nonlinear system from which a controller
   can keep its limits for ever, between two proofs, and a guard for any other controller;
   `arrival_times`: two bounds of the least time to a target (ADR-0670).
+- Numbers that are infinite or missing are refused in all these packages, also when a given
+  function returns them (ADR-0671).
 - `dynamics.stochastic.StochasticField`: diffusion equations with noise in space and time, apart
   from equations with random coefficients (ADR-0660).
 - `dynamics.symmetry`: conserved quantities, symmetries and closed sets of observables, exact

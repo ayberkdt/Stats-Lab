@@ -43,7 +43,7 @@ from typing import Any
 
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import source as _source
-from uncertis.core._checks import integer_at_least
+from uncertis.core._checks import finite_entries, integer_at_least
 from uncertis.numerics.autodiff.graph import trace_program
 from uncertis.numerics.verified import Interval, compiled_enclosure
 
@@ -128,6 +128,8 @@ class PersistenceDiagram:
 
         """
         least = 2.0 * self.error if length is None else float(length)
+        if math.isnan(least):
+            raise ValueError("length must be a number")
         return tuple(
             f for f in self.features if f.dimension == dimension and f.length > least
         )
@@ -140,6 +142,8 @@ class PersistenceDiagram:
             [EQ-TOP-PERS-001]. Features are counted from birth on and before death.
 
         """
+        if math.isnan(level):
+            raise ValueError("level must be a number")
         sign = -1.0 if self.descending else 1.0
         top = max((f.dimension for f in self.features), default=0)
         counts = [0] * (top + 1)
@@ -268,8 +272,8 @@ def grid_persistence(
 
     """
     shape, table = _table(values)
-    if not error >= 0.0:
-        raise ValueError("error must not be negative")
+    if not 0.0 <= error < math.inf:
+        raise ValueError("error must be finite and not negative")
     if descending:
         table = {k: -v for k, v in table.items()}
     grid = _Grid(shape, table)
@@ -513,6 +517,8 @@ def function_persistence(
         raise ValueError("one number of cells per variable is needed")
     for count in counts:
         integer_at_least(count, "cells")
+    if last is not None and math.isnan(last):
+        raise ValueError("last must be a number")
     program = trace_program(function, d)
     values = compiled_enclosure(program)
     slopes = compiled_enclosure(program.gradient())
@@ -604,6 +610,8 @@ def point_persistence(
             for j in range(i)
         ):
             raise ValueError("a matrix of distances is symmetric and not negative")
+        if any(table[i][i] != 0.0 for i in range(len(table))):
+            raise ValueError("a point has the distance zero from itself")
     else:
         rows = [[float(v) for v in p] for p in points]
         if len({len(row) for row in rows}) > 1:
@@ -611,6 +619,9 @@ def point_persistence(
         table = [[math.dist(p, q) for q in rows] for p in rows]
     if not table:
         raise ValueError("at least one point is needed")
+    finite_entries(table, "the points and their distances")
+    if not largest >= 0.0:
+        raise ValueError("largest must not be negative")
     integer_at_least(dimension, "dimension", minimum=0)
     if dimension > 2:
         raise ValueError("features up to dimension two are computed")

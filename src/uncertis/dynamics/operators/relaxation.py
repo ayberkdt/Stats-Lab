@@ -49,6 +49,7 @@ from typing import Any, Literal
 
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import source as _source
+from uncertis.core._checks import interval_ends
 from uncertis.numerics import admath
 from uncertis.numerics.autodiff.graph import Program, trace_program
 from uncertis.numerics.autodiff.recurrences import univariate_coefficients
@@ -140,9 +141,7 @@ def relaxation_rate(
         other equation is evaluated.
 
     """
-    a, b = float(interval[0]), float(interval[1])
-    if not (math.isfinite(a) and math.isfinite(b) and a < b):
-        raise ValueError("interval needs two finite points in ascending order")
+    a, b = interval_ends(interval, "interval")
     if not (support[0] <= a and b <= support[1]):
         raise ValueError("the interval must lie in the support")
     if any(end not in ("open", "reflecting") for end in ends):

@@ -18,7 +18,7 @@ from collections.abc import Callable, Sequence
 
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import source as _source
-from uncertis.core._checks import finite_real, positive_real
+from uncertis.core._checks import finite_entries, finite_real, positive_real
 from uncertis.numerics.integral_equations import SampledKernel
 from uncertis.numerics.quadrature.gauss import power_gauss_rule
 
@@ -56,7 +56,9 @@ class SquaredPathLaw:
             [EQ-PROC-ENERGY-001]. No other equation is evaluated.
 
         """
-        self.weights = tuple(sorted((float(v) for v in eigenvalues), reverse=True))
+        given = [float(v) for v in eigenvalues]
+        finite_entries(given, "the eigenvalues")
+        self.weights = tuple(sorted(given, reverse=True))
         if not self.weights or not self.weights[-1] > 0.0:
             raise ValueError("the eigenvalues must be positive")
         first, second = math.fsum(self.weights), math.fsum(v * v for v in self.weights)

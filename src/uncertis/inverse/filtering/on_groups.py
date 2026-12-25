@@ -53,6 +53,7 @@ from typing import Any
 
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import source as _source
+from uncertis.core._checks import finite_entries
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.inverse.filtering.kalman import gaussian_log_density
 from uncertis.inverse.filtering.particle import systematic_resample
@@ -554,6 +555,7 @@ def _plan(
                 numbers[name] = tuple(map(float, step[name]))
                 if len(numbers[name]) != len(sensor.covariance):
                     raise ValueError(f"the reading of {name!r} has another length")
+                finite_entries(numbers[name], f"the reading of {name!r}")
         seen.append(numbers)
     plan = [None] * len(seen) if controls is None else list(controls)
     if len(plan) != len(seen):

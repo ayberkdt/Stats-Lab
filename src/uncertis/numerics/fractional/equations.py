@@ -16,7 +16,12 @@ from operator import mul
 
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import source as _source
-from uncertis.core._checks import finite_real, integer_at_least, positive_real
+from uncertis.core._checks import (
+    finite_real,
+    integer_at_least,
+    largest_error,
+    positive_real,
+)
 from uncertis.numerics.fractional.mittag_leffler import reciprocal_gamma
 from uncertis.numerics.linalg import Vector, lu_solve
 from uncertis.numerics.quadrature.gauss import power_gauss_rule
@@ -143,26 +148,45 @@ def solve_fractional(
         raise ValueError("switches must ascend and lie within the duration")
     count = integer_at_least(nodes, "nodes", minimum=3)
     limit = integer_at_least(largest, "largest", minimum=2)
+    _check_count(right, end, x0)
     root = _root(powers)
     coarse: FractionalSolution | None = None
-    pieces, extra, error = 1, 8, math.inf
+    pieces, extra, reason = 1, 8, ""
     while pieces <= limit:
         grid = _Grid(count, min(count + extra, 80), root, sorted(set(powers)))
         try:
             values = _collocated(right, powers, x0, marks, pieces, grid)
-        except (ArithmeticError, ValueError):
-            values, coarse = None, None
+        except (ArithmeticError, ValueError) as problem:
+            values, coarse, reason = None, None, str(problem)
         if values is not None:
             fine = FractionalSolution(end, math.inf, pieces, marks, grid, values)
             if coarse is not None:
                 error, size = _difference(fine, coarse)
-                if error <= goal * max(1.0, size):
+                if error <= goal * max(1.0, size) and math.isfinite(error):
                     return replace(fine, error=error)
+                reason = f"the last two solutions differ by {error:.1e}"
             coarse = fine
         pieces, extra = 2 * pieces, extra + 6
-    raise ArithmeticError(
-        f"{limit} pieces are not enough; the last two solutions differ by {error:.1e}"
-    )
+    raise ArithmeticError(f"{limit} pieces are not enough; {reason}")
+
+
+@_equation("EQ-FRAC-IVP-001")
+def _check_count(right: RightHandSide, end: float, start: Vector) -> None:
+    """Refuse a right-hand side with another number of entries than the start.
+
+    Raises:
+        ValueError: If the numbers differ.
+
+    References:
+        [EQ-FRAC-IVP-001]. No equation is evaluated.
+
+    """
+    try:
+        count = len(right(0.5 * end, start))
+    except (ArithmeticError, ValueError):
+        return  # the start need not be a possible state at another time
+    if count != len(start):
+        raise ValueError(f"the right-hand side must have {len(start)} entries")
 
 
 @_equation("EQ-FRAC-IVP-002")
@@ -192,7 +216,7 @@ def _difference(
         [EQ-FRAC-IVP-002]. At places between the nodes, also close to the start.
 
     """
-    error = size = 0.0
+    errors, sizes = [], []
     near = [2.0 ** (-3 * k) for k in range(1, 9)]
     for low, high in pairwise(fine._marks):
         for piece in range(fine.pieces):
@@ -200,8 +224,9 @@ def _difference(
             for share in shares:
                 t = low + (high - low) * min((piece + share) / fine.pieces, 1.0)
                 for a, b in zip(fine(t), coarse(t), strict=True):
-                    error, size = max(error, abs(a - b)), max(size, abs(a))
-    return error, size
+                    errors.append(a - b)
+                    sizes.append(a)
+    return largest_error(errors), largest_error(sizes)
 
 
 class _Grid:
@@ -509,7 +534,7 @@ def _piece(
         change = lu_solve(tuple(map(tuple, rows)), tuple(rest))
         for i in range(n):
             x[i] = [v + change[i * d + k] for k, v in enumerate(x[i])]
-        size = max(map(abs, change))
+        size = largest_error(change)
         scale = 1.0 + max(abs(v) for state in x for v in state)
         if not math.isfinite(size):
             break

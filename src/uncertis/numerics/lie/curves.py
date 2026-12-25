@@ -44,6 +44,7 @@ from typing import Any
 
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import source as _source
+from uncertis.core._checks import finite_entries, largest_error, positive_real
 from uncertis.numerics import Dual
 from uncertis.numerics.lie.groups import GroupElement, LieGroup
 from uncertis.numerics.linalg import (
@@ -286,6 +287,7 @@ class HermiteSpline:
             len(v) != n for v in self.velocities
         ):
             raise ValueError("one velocity is needed for each element")
+        finite_entries(self.velocities, "the velocities")
         for a, b in itertools.pairwise(self.elements):
             b.minus(a)
 
@@ -393,10 +395,12 @@ def interpolating_spline(
     ]
     fixed = {0: start_velocity, count - 1: end_velocity}
     velocities: list[Sequence[float]] = [(0.0,) * n for _ in range(count)]
+    positive_real(tolerance, "tolerance")
     for i, given in fixed.items():
         if given is not None:
             if len(given) != n:
                 raise ValueError(f"a velocity has {n} numbers")
+            finite_entries(given, "a velocity")
             velocities[i] = tuple(given)
     rows: list[tuple[Matrix | None, Matrix, Matrix | None, Vector]]
     for _ in range(max_iterations):
@@ -438,7 +442,7 @@ def interpolating_spline(
             for v, m in zip(velocities, moves, strict=True)
         ]
         size = max(max(map(abs, v)) for v in velocities)
-        change = max(max(map(abs, m)) for m in moves)
+        change = largest_error(v for m in moves for v in m)
         if not math.isfinite(change):
             break
         if change <= tolerance * size:

@@ -38,6 +38,7 @@ from typing import Any
 
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import source as _source
+from uncertis.core._checks import finite_entries
 from uncertis.inverse.filtering.on_groups import GroupModel, GroupSensor
 from uncertis.numerics import Dual, admath
 from uncertis.numerics.lie import SE23, DirectProduct, GroupElement, Translations
@@ -89,6 +90,7 @@ def inertial_step(
         raise ValueError("the state must be an extended pose")
     if len(gravity) != 3:
         raise ValueError("gravity has three coordinates")
+    finite_entries((*rate, *force, duration, *gravity), "the readings and gravity")
     return _joined(state, _body_part(rate, force, duration), duration, gravity)
 
 
@@ -274,8 +276,8 @@ def inertial_model(
         )
     if initial.group != INERTIAL_STATE:
         raise ValueError("the state must be an extended pose, with or without biases")
-    if min(rate_walk, force_walk) < 0.0:
-        raise ValueError("the walk of a bias must not be negative")
+    if not (0.0 <= rate_walk < math.inf and 0.0 <= force_walk < math.inf):
+        raise ValueError("the walk of a bias must be finite and not negative")
 
     @_equation("EQ-FILT-INS-003")
     def step(state: GroupElement, control: InertialIncrement) -> GroupElement:

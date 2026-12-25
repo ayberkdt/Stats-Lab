@@ -46,7 +46,7 @@ from typing import Any
 
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import source as _source
-from uncertis.core._checks import integer_at_least
+from uncertis.core._checks import finite_entries, integer_at_least
 from uncertis.dynamics.operators._columns import image, inner, length
 from uncertis.numerics.differential_algebra import (
     TruncatedSeries,
@@ -229,6 +229,7 @@ class CarlemanSystem:
                 )
             else:
                 maps.append({(0,) * n: float(value)})
+        finite_entries([v for row in maps for v in row.values()], "the vector field")
         largest = max((abs(v) for row in maps for v in row.values()), default=0.0)
         for row in maps:
             if any(
@@ -279,6 +280,9 @@ class CarlemanSystem:
             [EQ-CARL-002]. No other equation is evaluated.
 
         """
+        if len(initial) != len(self.center):
+            raise ValueError("initial needs one value per state")
+        finite_entries(initial, "initial")
         offset = [float(v) - c for v, c in zip(initial, self.center, strict=True)]
         best = 0.0
         for frame in self._frames:
@@ -448,6 +452,7 @@ class CarlemanSystem:
             raise ValueError("time and radius must be finite and not negative")
         n, basis = len(self.center), self._basis
         given = [float(products(tuple(alpha))) for alpha in basis.exponents]
+        finite_entries(given, "the mean values of the products")
         if abs(given[0] - 1.0) > 1e-12:
             raise ValueError("the mean value of the product of order zero must be one")
         backs = [_inverse(frame.change) for frame in self._frames]

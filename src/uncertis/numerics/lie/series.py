@@ -49,6 +49,7 @@ from typing import Any
 
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import source as _source
+from uncertis.core._checks import finite_entries
 from uncertis.numerics.lie.algebra import LieAlgebra, form_signature
 
 __all__ = [
@@ -411,6 +412,7 @@ def product_series(factors: Sequence[tuple[str, Any]], order: int) -> LieSeries:
     letters = "".join(dict.fromkeys(letter for letter, _ in factors))
     if any(len(letter) != 1 for letter, _ in factors):
         raise ValueError("a letter is a single character")
+    finite_entries([number for _, number in factors], "the numbers of the letters")
     letters = "".join(sorted(letters))
     plain = all(isinstance(c, (int, Fraction)) for _, c in factors)
     product: Words = {"": Fraction(1)}
@@ -715,6 +717,7 @@ def logarithm_of_product(
     """
     if len(x) != algebra.dimension or len(y) != algebra.dimension:
         raise ValueError("a vector has the wrong number of coordinates")
+    finite_entries((*x, *y), "a vector")
     limit = bracket_bound(algebra) if bound is None else bound
     if not (math.isfinite(limit) and limit >= 0.0):
         raise ValueError("bound must be finite and not negative")
@@ -765,4 +768,5 @@ def group_law(
         raise ValueError("the series ends only in nilpotent algebras")
     if steps > _LARGEST_ORDER:
         raise ValueError(f"the algebra has a class above {_LARGEST_ORDER}")
+    finite_entries((*x, *y), "a vector")
     return baker_campbell_hausdorff(steps).evaluate({"X": x, "Y": y}, algebra.bracket)

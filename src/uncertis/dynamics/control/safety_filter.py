@@ -18,7 +18,7 @@ from typing import Any
 
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import source as _source
-from uncertis.core._checks import integer_at_least, positive_real
+from uncertis.core._checks import finite_entries, integer_at_least, positive_real
 from uncertis.dynamics.control.structure import ControlAffineSystem
 from uncertis.numerics.autodiff.forward import admath, value_and_gradient
 from uncertis.numerics.optimize.convex.inequality_qp import solve_convex_qp
@@ -177,7 +177,8 @@ class SafetyFilter:
 
         Raises:
             ArithmeticError: If no allowed input keeps all limits.
-            ValueError: If an input acts on a limit earlier than ``delay`` says.
+            ValueError: If an input acts on a limit earlier than ``delay`` says, or a
+                number is not finite.
 
         References:
             [EQ-CTRL-SAFE-001], [REF-AMES-ETAL-2017]. No other equation is evaluated.
@@ -185,6 +186,7 @@ class SafetyFilter:
         """
         x = [float(v) for v in state]
         goal = [float(v) for v in wanted]
+        finite_entries((x, goal), "the state and the wanted input")
         fields = [[float(v) for v in g(x)] for g in self.system.inputs]
         if len(goal) != len(fields):
             raise ValueError("wanted needs one number per input")

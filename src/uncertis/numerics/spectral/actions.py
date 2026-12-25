@@ -41,6 +41,7 @@ from typing import Any
 
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import source as _source
+from uncertis.core._checks import finite_entries
 from uncertis.numerics.autodiff.forward import Dual
 from uncertis.numerics.linalg import CSRMatrix, LinearOperator, symmetric_eigen
 
@@ -94,13 +95,19 @@ def growth_rate_bound(matrix: Dense | CSRMatrix) -> float:
     with up to 60 rows use the eigenvalue itself with an allowance for rounding, others
     the discs of Gershgorin.
 
+    Raises:
+        ValueError: If the matrix is empty, not square or not finite.
+
     References:
         [EQ-SPEC-ACT-001], [REF-SODERLIND-2006].
 
     """
     if isinstance(matrix, CSRMatrix):
         n = matrix.shape[0]
-        if n <= _SMALL and matrix.shape[1] == n:
+        if not n or matrix.shape[1] != n:
+            raise ValueError("the matrix must be square")
+        finite_entries(matrix.data, "the matrix")
+        if n <= _SMALL:
             full = [[0.0] * n for _ in range(n)]
             for i in range(n):
                 for k in range(matrix.indptr[i], matrix.indptr[i + 1]):
@@ -119,6 +126,10 @@ def growth_rate_bound(matrix: Dense | CSRMatrix) -> float:
             best = max(best, here + others + 4.0 * _UNIT * (abs(here) + others))
         return best
     n = len(matrix)
+    if not n or any(len(row) != n for row in matrix):
+        raise ValueError("the matrix must be square")
+    for entries in matrix:
+        finite_entries(entries, "the matrix")
     half = tuple(
         tuple(0.5 * (float(matrix[i][j]) + float(matrix[j][i])) for j in range(n))
         for i in range(n)
@@ -320,6 +331,7 @@ def exponential_rosenbrock(
 
     """
     plan = [float(t) for t in times]
+    finite_entries((plan, tuple(start)), "times and start")
     if len(plan) < 2 or any(b <= a for a, b in zip(plan[:-1], plan[1:], strict=True)):
         raise ValueError("at least two increasing times are needed")
     if not 0.0 < tolerance < 1.0:
@@ -371,6 +383,8 @@ def _prepared(matrix: Any, growth: float | None) -> tuple[Product, int, float, i
         [EQ-SPEC-ACT-001]. No other equation is evaluated.
 
     """
+    if growth is not None:
+        finite_entries([growth], "growth")
     if isinstance(matrix, CSRMatrix):
         if matrix.shape[0] != matrix.shape[1]:
             raise ValueError("the matrix must be square")

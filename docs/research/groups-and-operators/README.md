@@ -188,7 +188,7 @@ Written at the end of the branch, next to this file. The sections above are not 
 - [LIMITATIONS.md](LIMITATIONS.md): what the parts do not do.
 - [OPPORTUNITIES.md](OPPORTUNITIES.md): claims with their evidence, and questions that look open.
 - [derivations.md](derivations.md): the mathematics behind every record of the registry.
-- Decisions: [ADR-0637](../../adr/ADR-0637-lie-algebras-with-exact-arithmetic.md) to [ADR-0670](../../adr/ADR-0670-regions-that-a-controller-can-keep.md). Guides: steps A12 to A25 of
+- Decisions: [ADR-0637](../../adr/ADR-0637-lie-algebras-with-exact-arithmetic.md) to [ADR-0671](../../adr/ADR-0671-numbers-that-are-not-finite.md). Guides: steps A12 to A25 of
   the [learning path](../../learning-path.md).
 
 Not done from the programme: systems whose state jumps or whose equations have kinks (an input can switch between equations), the equation of Hamilton and Jacobi as an equation (cells

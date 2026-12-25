@@ -22,6 +22,7 @@ from operator import le, mul
 from typing import Any, Final, NamedTuple, Protocol
 
 from uncertis._scimeta import equation as _equation
+from uncertis.core._checks import finite_entries
 from uncertis.numerics.autodiff.graph import trace_program
 from uncertis.numerics.verified import (
     Interval,
@@ -165,10 +166,17 @@ class Grid:
     def place(self, state: Sequence[float]) -> tuple[float, ...] | None:
         """Return the state within the limits, or ``None`` if it is outside.
 
+        Raises:
+            ValueError: If an entry is not a finite number, such as the reading of a
+                sensor that has failed. Nothing can be said about such a state.
+
         References:
             [EQ-REACH-CELL-001]. Angles are moved by whole turns.
 
         """
+        if len(state) != len(self.limits):
+            raise ValueError(f"the state needs {len(self.limits)} entries")
+        finite_entries(state, "the state")
         found = []
         for k, ((a, b), x) in enumerate(zip(self.limits, state, strict=True)):
             inside = a + (x - a) % (b - a) if k in self.wraps else x

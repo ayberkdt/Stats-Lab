@@ -151,6 +151,8 @@ def matrix_function_with_error(
     """
     t, q = triangularized(m.checked(matrix))
     value, error, _ = _triangular_function(function, t, q)
+    if not math.isfinite(m.size(value)):
+        raise ArithmeticError("the function is not finite at an eigenvalue")
     if not error <= 0.1 * m.size(value) and error > 0.0:
         raise ArithmeticError(
             "the eigenvalues are too close and the matrix is too far from normal"

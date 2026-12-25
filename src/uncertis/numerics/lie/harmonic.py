@@ -50,8 +50,14 @@ from typing import Any
 
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import source as _source
+from uncertis.core._checks import finite_entries
 from uncertis.numerics.lie.groups import SO3, GroupElement
-from uncertis.numerics.linalg import matmul, matrix_exponential, transpose
+from uncertis.numerics.linalg import (
+    matmul,
+    matrix_exponential,
+    symmetric_eigen,
+    transpose,
+)
 from uncertis.numerics.quadrature.gauss import uniform_gauss_rule
 
 __all__ = [
@@ -354,14 +360,31 @@ class RotationFunction:
             diffusion: Symmetric matrix without negative eigenvalues.
             duration: Time that passes.
 
+        Raises:
+            ValueError: If an argument is not finite or ``diffusion`` is no covariance.
+
         References:
             [EQ-LIE-HARM-003], [REF-CHIRIKJIAN-KYATKIN-2000].
 
         """
-        if len(velocity) != 3 or len(diffusion) != 3:
+        if (
+            len(velocity) != 3
+            or len(diffusion) != 3
+            or any(len(row) != 3 for row in diffusion)
+        ):
             raise ValueError("velocity and diffusion belong to three axes")
+        finite_entries((*velocity, *diffusion, duration), "the motion")
         if not duration >= 0.0:
             raise ValueError("duration must not be negative")
+        spread = max(abs(float(v)) for row in diffusion for v in row)
+        if any(
+            abs(diffusion[i][j] - diffusion[j][i]) > 1e-12 * spread
+            for i in range(3)
+            for j in range(i)
+        ):
+            raise ValueError("diffusion must be symmetric")
+        if min(symmetric_eigen(_floats(diffusion))[0]) < -1e-12 * spread:
+            raise ValueError("diffusion must not have negative eigenvalues")
         parts = [self.coefficients[0]]
         for k in range(1, self.degree + 1):
             generators = representation_generators(k)
@@ -414,6 +437,7 @@ class RotationFunction:
                         c * (ca * sg + sa * cg),
                     )
                     row[i] *= function(GroupElement(SO3, data))
+            finite_entries(itertools.chain(*grid), "the values of the function")
         return RotationFunction(_analysis(samples, self.degree, band))
 
     @_equation("EQ-LIE-HARM-001")
@@ -496,6 +520,7 @@ class RotationFunction:
                         part = [0.0] * len(values)
                     for i, value in enumerate(values):
                         part[i] += density * value
+            finite_entries(part, "the values of the function")
             sums.append([share * weight * v for v in part])
         size = self.integral
         return tuple(math.fsum(column) / size for column in zip(*sums, strict=True))

@@ -1,6 +1,6 @@
 # Lie groups and operators: capabilities
 
-What exists after this step (ADR-0637 to ADR-0670), what each part promises, and what stands behind the promise. The words exact, proved, bounded, statistical and
+What exists after this step (ADR-0637 to ADR-0671), what each part promises, and what stands behind the promise. The words exact, proved, bounded, statistical and
 estimated are defined in the [capability matrix](../tensor-mathematics/APPLIED_MATHEMATICS_CAPABILITY_MATRIX.md) of the step before. The numbers of the checks are in
 [verification.md](verification.md), the limits in [LIMITATIONS.md](LIMITATIONS.md).
 

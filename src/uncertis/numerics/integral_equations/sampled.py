@@ -15,7 +15,13 @@ from operator import mul
 
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import source as _source
-from uncertis.core._checks import finite_real, integer_at_least
+from uncertis.core._checks import (
+    finite_entries,
+    finite_real,
+    integer_at_least,
+    interval_ends,
+    largest_error,
+)
 from uncertis.numerics.linalg import lu_solve, symmetric_eigen
 from uncertis.numerics.quadrature.gauss import power_gauss_rule
 
@@ -93,12 +99,7 @@ class SampledKernel:
             [EQ-INTEQ-NYS-001]. No other equation is evaluated.
 
         """
-        a, b = (
-            finite_real(interval[0], "interval"),
-            finite_real(interval[1], "interval"),
-        )
-        if not a < b:
-            raise ValueError("interval must have two increasing ends")
+        a, b = interval_ends(interval, "interval")
         if not 6 <= integer_at_least(nodes, "nodes") <= 200:
             raise ValueError("nodes must be between 6 and 200")
         self.interval, self.split, self._kernel = (a, b), bool(split), kernel
@@ -123,6 +124,7 @@ class SampledKernel:
         """
         c = finite_real(factor, "factor")
         a, b = self.interval
+        right_values(right, self._fine.nodes)
         try:
             fine = self._fine.solution(right, c)
             coarse = self._coarse.solution(right, c)
@@ -132,7 +134,7 @@ class SampledKernel:
                 "eigenvalue"
             ) from None
         places = [a + (b - a) * (k + 0.31) / 23 for k in range(23)]
-        error = max(abs(fine(x) - coarse(x)) for x in [a, *places[:-1], b])
+        error = largest_error(fine(x) - coarse(x) for x in [a, *places[:-1], b])
         return SampledSolution(self.interval, error, fine)
 
     @_equation("EQ-INTEQ-NYS-001")
@@ -233,7 +235,7 @@ class _Smooth:
             )
             for i, row in enumerate(self.values)
         )
-        found = lu_solve(matrix, tuple(float(right(x)) for x in self.nodes))
+        found = lu_solve(matrix, tuple(right_values(right, self.nodes)))
         loads = [c * w * u for w, u in zip(self.weights, found, strict=True)]
         kernel, nodes = self.kernel, self.nodes
 
@@ -377,8 +379,9 @@ class _Split:
 
         """
         load = [0.0] * self.size
-        for x, w in zip(self.nodes, self.weights, strict=True):
-            share = w * float(right(x))
+        values = right_values(right, self.nodes)
+        for x, w, v in zip(self.nodes, self.weights, values, strict=True):
+            share = w * v
             load = [
                 s + share * p for s, p in zip(load, self.polynomials(x), strict=True)
             ]
@@ -468,6 +471,19 @@ def log_determinant(rows: Sequence[Sequence[float]], c: complex) -> complex:
                     x - share * y for x, y in zip(row[k + 1 :], tail, strict=True)
                 ]
     return total
+
+
+@_equation("EQ-INTEQ-NYS-001")
+def right_values(right: Function, nodes: Sequence[float]) -> list[float]:
+    """Return the values of the right-hand side and refuse those that are not finite.
+
+    References:
+        [EQ-INTEQ-NYS-001]. No other equation is evaluated.
+
+    """
+    found = [float(right(x)) for x in nodes]
+    finite_entries(found, "the right-hand side")
+    return found
 
 
 @_equation("EQ-INTEQ-NYS-001")

@@ -25,7 +25,7 @@ from typing import Any
 
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import source as _source
-from uncertis.core._checks import integer_at_least, positive_real
+from uncertis.core._checks import finite_entries, integer_at_least, positive_real
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.numerics.ode.ensemble import _numpy
 
@@ -439,6 +439,7 @@ class StochasticField:
         """
         np = _numpy()
         moments = [float(t) for t in times]
+        finite_entries(moments, "times")
         gaps = [b - a for a, b in itertools.pairwise([0.0, *moments])]
         if not moments or min(gaps) < 0.0 or min(gaps[1:], default=1.0) <= 0.0:
             raise ValueError("times must increase and not be negative")
@@ -494,6 +495,7 @@ class StochasticField:
         self._need_values()
         noise = positive_real(deviation, "deviation") ** 2
         moments = [float(t) for t in times]
+        finite_entries(moments, "times")
         if any(b <= a for a, b in itertools.pairwise(moments)) or len(values) != len(
             moments
         ):
@@ -501,6 +503,7 @@ class StochasticField:
         rows = [self._shape(p, modes) for p in positions]
         if any(len(line) != len(rows) for line in values):
             raise ValueError("every row of values needs one entry per sensor")
+        finite_entries([tuple(line) for line in values], "values")
         spectrum = self._spectrum(modes)
         n = len(spectrum)
         wide = 3 * modes if self.boundary == "periodic" else 4 * modes
@@ -560,6 +563,8 @@ def _variance(rate: float, noise: float, time: float | None) -> float:
                 "it has no law after a long time"
             )
         return noise / (2.0 * rate)
+    if not time >= 0.0:
+        raise ValueError("time must not be negative")
     if rate * time < 1e-300:
         return noise * time
     return noise * -math.expm1(-2.0 * rate * time) / (2.0 * rate)
@@ -705,6 +710,7 @@ class _Grid:
         """
         np = _numpy()
         table = [float(function(x)) for x in itertools.product(*self.places)]
+        finite_entries(table, "the values of the function")
         sizes = [len(p) for p in self.places]
         return self.coefficients(np.array(table).reshape((1, *sizes)))[0]
 

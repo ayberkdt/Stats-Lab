@@ -17207,10 +17207,10 @@ DEFAULT_MUTANTS: tuple[Mutant, ...] = (
         name="effort_may_rise",
         path="uncertis/dynamics/control/steering.py",
         old=(
-            "            if max(map(abs, left)) <= accuracy and lower <= effort - 0.5 "
+            "            if largest_error(left) <= accuracy and lower <= effort - 0.5 "
             "* hoped:\n"
         ),
-        new="            if max(map(abs, left)) <= accuracy:\n",
+        new="            if largest_error(left) <= accuracy:\n",
         tests=("test_steering.SteeringTests.test_known_optimum",),
         origin="negative control of ADR-0666",
         meaning="a step is accepted although the effort does not fall",
@@ -17373,7 +17373,10 @@ DEFAULT_MUTANTS: tuple[Mutant, ...] = (
     Mutant(
         name="fractional_solution_that_never_settled",
         path="uncertis/numerics/fractional/equations.py",
-        old="                if error <= goal * max(1.0, size):\n",
+        old=(
+            "                if error <= goal * max(1.0, size) and "
+            "math.isfinite(error):\n"
+        ),
         new="                if error < math.inf:\n",
         tests=(
             "test_memory_and_fractional_derivatives.EquationTests.test_relaxation",
@@ -17664,6 +17667,65 @@ DEFAULT_MUTANTS: tuple[Mutant, ...] = (
         ),
         origin="negative control of ADR-0670",
         meaning="the lower bound ignores a target that is passed on the way",
+    ),
+    Mutant(
+        name="missing_numbers_are_passed_over",
+        path="uncertis/core/_checks.py",
+        old=(
+            "        if not size <= largest:\n            largest = math.inf if "
+            "math.isnan(size) else size\n"
+        ),
+        new="        if size > largest:\n            largest = size\n",
+        tests=("test_wrong_numbers.HelperTests.test_largest_error",),
+        origin="negative control of ADR-0671",
+        meaning="an error that is no number looks small",
+    ),
+    Mutant(
+        name="nested_entries_are_not_searched",
+        path="uncertis/core/_checks.py",
+        old="            finite_entries(value, name)\n",
+        new="            continue\n",
+        tests=("test_wrong_numbers.HelperTests.test_entries",),
+        origin="negative control of ADR-0671",
+        meaning="only the outer list is looked at",
+    ),
+    Mutant(
+        name="shares_that_are_no_numbers_are_accepted",
+        path="uncertis/dynamics/operators/partitions.py",
+        old="        if not (min(row) >= 0.0 and abs(math.fsum(row) - 1.0) <= 1e-9):\n",
+        new="        if min(row) < 0.0 or abs(math.fsum(row) - 1.0) > 1e-9:\n",
+        tests=(
+            "test_wrong_numbers.SilentErrorTests.test_shares_that_do_not_add_to_one",
+        ),
+        origin="negative control of ADR-0671",
+        meaning="a comparison with a missing number is never true",
+    ),
+    Mutant(
+        name="a_field_before_its_start",
+        path="uncertis/dynamics/stochastic/fields.py",
+        old="    if not time >= 0.0:\n",
+        new="    if time != time:\n",
+        tests=("test_wrong_numbers.SilentErrorTests.test_time_before_the_start",),
+        origin="negative control of ADR-0671",
+        meaning="the variance at a negative time is negative",
+    ),
+    Mutant(
+        name="a_sensor_that_failed_is_a_state",
+        path="uncertis/dynamics/reachability/_cells.py",
+        old="        finite_entries(state, \"the state\")\n        found = []\n",
+        new="        found = []\n",
+        tests=("test_wrong_numbers.WrongNumberTests.test_sets",),
+        origin="negative control of ADR-0671",
+        meaning="a missing reading is called unsafe and not refused",
+    ),
+    Mutant(
+        name="missing_coefficients_count_as_zero",
+        path="uncertis/dynamics/operators/compression.py",
+        old="        if len(values) != len(coefficients):\n",
+        new="        if len(values) < len(coefficients) - 1:\n",
+        tests=("test_wrong_numbers.SilentErrorTests.test_number_of_coefficients",),
+        origin="negative control of ADR-0671",
+        meaning="a short list of coefficients is filled with zeros",
     ),
     Mutant(
         name="tensor_total_index_is_closed",

@@ -34,6 +34,7 @@ from collections.abc import Sequence
 
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import source as _source
+from uncertis.core._checks import finite_entries
 from uncertis.numerics.linalg import (
     Matrix,
     Vector,
@@ -125,6 +126,7 @@ class Grassmann(_EmbeddedBase):
         """
         if len(columns) != self._p or any(len(c) != self._n for c in columns):
             raise ValueError("p columns with n entries are needed")
+        finite_entries(columns, "the columns")
         sizes = [math.hypot(*c) for c in columns]
         if min(sizes) <= 0.0 or not math.isfinite(max(sizes)):
             raise ValueError("the columns must be finite and not zero")
@@ -400,6 +402,7 @@ class Grassmann(_EmbeddedBase):
 
         """
         shares = [1.0] * len(points) if weights is None else [float(w) for w in weights]
+        finite_entries(shares, "weights")
         total = math.fsum(shares)
         if (
             not points

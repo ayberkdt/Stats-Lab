@@ -36,7 +36,7 @@ from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import source as _source
-from uncertis.core._checks import integer_at_least, positive_real
+from uncertis.core._checks import finite_entries, integer_at_least, positive_real
 from uncertis.dynamics.operators.predictor import LiftedPredictor, PredictedTube, Sweep
 from uncertis.numerics.optimize import Cone, solve_conic
 
@@ -162,6 +162,8 @@ class LiftedController:
             raise ValueError(f"weights, limits and target need {n} entries")
         if not (len(self.input_weights) == len(self.effort) == m):
             raise ValueError(f"input_weights and effort need {m} entries")
+        finite_entries((self.state_weights, self.input_weights), "weights")
+        finite_entries(self.target, "target")
         if min(self.state_weights) < 0.0 or min(self.input_weights) <= 0.0:
             raise ValueError("weights must be positive; those of states may be zero")
         if any(not a < b for a, b in (*self.limits, *self.effort)):

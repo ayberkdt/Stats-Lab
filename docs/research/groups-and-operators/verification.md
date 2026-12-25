@@ -100,7 +100,7 @@ one core, one of them for the sets in space). `--part` selects one row, another 
 - **Means** and **modes**, by the letter, see above.
 - **Interpolated models** with few given ones, and **one value** of the function of Mittag-Leffler, see above.
 
-## Errors that the comparisons found
+## Errors that comparisons and trials found
 
 - The proof that a point belongs to a set with many conditions repaired some of them and broke others by a rounding
   error. Three of four points near the border stayed undecided. Now all are decided (ADR-0656).
@@ -108,6 +108,9 @@ one core, one of them for the sets in space). `--part` selects one row, another 
   speed passed the wall. The review of the formula found it before the comparison did (ADR-0659).
 - The common space for all parameters gave no advantage over a new reduction. Tables for sums of fixed parts were added (ADR-0669).
 - The estimate of the noise of a sampled derivative took a first sample that happens to be zero for an exact one (ADR-0668).
+- About thirty functions gave an answer although a number was infinite or missing or a list had the wrong length. One of them returned
+  a negative variance for a negative time. 267 calls were made 3,186 times with one wrong number each; the table of `tests/test_wrong_numbers.py` keeps
+  111 of them (ADR-0671).
 - The test for a zero of a function between two samples missed short visits of an unsafe corner. The witness is now
   searched between the samples as well (ADR-0657).
 

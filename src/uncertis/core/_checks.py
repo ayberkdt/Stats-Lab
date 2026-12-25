@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import cmath
 import math
+from collections.abc import Iterable, Sequence
 
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import source as _source
@@ -150,6 +152,41 @@ def count_at_least(value: object, name: str, minimum: int = 1) -> int:
     where="docs/references.md#ref-uncertis-validation",
     relation="background",
 )
+def finite_entries(values: Iterable[object], name: str) -> None:
+    """Refuse a sequence with an entry that is infinite or not a number.
+
+    Lists, tuples and arrays inside of the sequence are searched too. Only floats and
+    complex numbers can be infinite. Fractions, dual numbers, intervals and other
+    objects pass, so functions that are differentiated or enclosed can use this check.
+
+    Args:
+        values: The entries.
+        name: Name used in the message.
+
+    Raises:
+        ValueError: If an entry is not finite.
+
+    References:
+        Project validation policy [REF-UNCERTIS-VALIDATION]. No equation is
+        evaluated.
+
+    """
+    for value in values:
+        if isinstance(value, (float, complex)):
+            if not cmath.isfinite(value):
+                raise ValueError(f"{name} must be finite")
+        elif isinstance(value, (list, tuple)):
+            finite_entries(value, name)
+        elif hasattr(value, "tolist"):  # arrays and single numbers of NumPy
+            plain = value.tolist()
+            finite_entries(plain if isinstance(plain, list) else (plain,), name)
+
+
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def finite_real(value: object, name: str) -> float:
     """Return a finite float or raise.
 
@@ -236,6 +273,56 @@ def integer_at_least_one(value: object, *, name: str) -> int:
     if value < 1:
         raise ValueError(f"{name} must be at least one")
     return value
+
+
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
+def interval_ends(interval: Sequence[object], name: str) -> tuple[float, float]:
+    """Return the two ends of an interval, finite and in ascending order.
+
+    Raises:
+        TypeError: If an end is not a real number.
+        ValueError: If there are not two finite ends or they do not ascend.
+
+    References:
+        Project validation policy [REF-UNCERTIS-VALIDATION]. No equation is
+        evaluated.
+
+    """
+    ends = [finite_real(value, name) for value in interval]
+    if len(ends) != 2 or not ends[0] < ends[1]:
+        raise ValueError(f"{name} must have two increasing ends")
+    return ends[0], ends[1]
+
+
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
+def largest_error(values: Iterable[float]) -> float:
+    """Return the largest absolute value, and ``inf`` if one is not a number.
+
+    ``max`` passes over entries that are not numbers unless they come first. A failed
+    calculation would then look like one with a small error.
+
+    Args:
+        values: Differences or residuals; the result is zero without any.
+
+    References:
+        Project validation policy [REF-UNCERTIS-VALIDATION]. No equation is
+        evaluated.
+
+    """
+    largest = 0.0
+    for value in values:
+        size = abs(value)
+        if not size <= largest:
+            largest = math.inf if math.isnan(size) else size
+    return largest
 
 
 @_source("REF-CURTIS-2014", where=None, relation="background")

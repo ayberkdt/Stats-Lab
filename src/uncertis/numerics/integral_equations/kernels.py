@@ -18,7 +18,7 @@ from typing import Any, cast
 
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import source as _source
-from uncertis.core._checks import finite_real
+from uncertis.core._checks import finite_real, interval_ends
 from uncertis.numerics import admath
 from uncertis.numerics.integral_equations import _series as s
 from uncertis.numerics.linalg import symmetric_eigen
@@ -117,12 +117,7 @@ class SmoothKernel:
             [EQ-INTEQ-DEG-001]. No other equation is evaluated.
 
         """
-        a, b = (
-            finite_real(interval[0], "interval"),
-            finite_real(interval[1], "interval"),
-        )
-        if not a < b:
-            raise ValueError("interval must have two increasing ends")
+        a, b = interval_ends(interval, "interval")
         self.interval = (a, b)
         self._tolerance, self._max_degree = tolerance, max_degree
         model = train_model(

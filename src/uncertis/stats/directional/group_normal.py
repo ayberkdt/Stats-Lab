@@ -45,6 +45,7 @@ from functools import cached_property
 
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import source as _source
+from uncertis.core._checks import positive_real
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.numerics import gaussian_moments_of_map, taylor_expand
 from uncertis.numerics.lie import GroupElement, LieGroup, intrinsic_mean
@@ -348,6 +349,7 @@ def fuse(
     """
     if not estimates:
         raise ValueError("at least one estimate is needed")
+    positive_real(tolerance, "tolerance")
     group = estimates[0].group
     if any(e.group != group for e in estimates):
         raise ValueError("the estimates belong to different groups")

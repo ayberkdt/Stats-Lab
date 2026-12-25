@@ -39,7 +39,7 @@ from itertools import product
 
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import source as _source
-from uncertis.core._checks import integer_at_least
+from uncertis.core._checks import finite_entries, integer_at_least
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.dynamics.operators._columns import inner, length, less
 from uncertis.numerics.linalg import (
@@ -180,7 +180,8 @@ def _checked(matrix: Matrix) -> list[Vector]:
     if not rows or not rows[0] or len({len(row) for row in rows}) != 1:
         raise ValueError("the matrix needs rows of equal length")
     for row in rows:
-        if min(row) < 0.0 or abs(math.fsum(row) - 1.0) > 1e-9:
+        # Written so that an entry that is not a number fails too.
+        if not (min(row) >= 0.0 and abs(math.fsum(row) - 1.0) <= 1e-9):
             raise ValueError("rows must hold probabilities that add to one")
     return rows
 
@@ -283,7 +284,7 @@ def metastable_sets(
     law = (
         _stationary(rows) if stationary is None else tuple(float(v) for v in stationary)
     )
-    if len(law) != n or not min(law) > 0.0 or abs(math.fsum(law) - 1.0) > 1e-9:
+    if len(law) != n or not (min(law) > 0.0 and abs(math.fsum(law) - 1.0) <= 1e-9):
         raise ValueError("stationary must hold one positive probability per state")
     roots = [math.sqrt(v) for v in law]
     # The part of the chain that is symmetric keeps the same mass in every set.
@@ -406,7 +407,7 @@ def coherent_sets(
     rows = _checked(matrix)
     n, width, m = len(rows), len(rows[0]), integer_at_least(count, "count", minimum=2)
     p = [1.0 / n] * n if masses is None else [float(v) for v in masses]
-    if len(p) != n or not min(p) > 0.0 or abs(math.fsum(p) - 1.0) > 1e-9:
+    if len(p) != n or not (min(p) > 0.0 and abs(math.fsum(p) - 1.0) <= 1e-9):
         raise ValueError("masses must hold one positive share per box that add to one")
     flows = [[p[i] * v for v in rows[i]] for i in range(n)]
     q = [math.fsum(column) for column in zip(*flows, strict=True)]
@@ -582,9 +583,11 @@ def box_transitions(
             x = tuple(
                 a + s * (k + draw()) for a, s, k in zip(low, size, place, strict=True)
             )
+            after = [float(v) for v in step(x)]
+            finite_entries(after, "what step returns")
             index = 0
-            for v, a, s, c in zip(step(x), low, size, counts, strict=True):
-                k = math.floor((float(v) - a) / s)
+            for v, a, s, c in zip(after, low, size, counts, strict=True):
+                k = math.floor((v - a) / s)
                 if not 0 <= k < c:
                     index = -1
                     break

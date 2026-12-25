@@ -595,8 +595,8 @@ def set_parts(
         raise ValueError("the box needs one finite interval per variable")
     if weights is not None and len(weights) != len(region):
         raise ValueError("one weight per variable is needed")
-    if not 0.0 < gap:
-        raise ValueError("gap must be positive")
+    if not 0.0 < gap < math.inf:
+        raise ValueError("gap must be finite and positive")
     paving = _Paving(
         function, region, integer_at_least(max_cells, "max_cells"), strict=strict
     )
