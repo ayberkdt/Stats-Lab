@@ -1990,6 +1990,22 @@ def _directional_seeds(
     )
 
 
+@_source("REF-GRIEWANK-WALTHER-2008", where=None, relation="background")
+def _row_at(value: object, row: tuple[float, ...]) -> tuple[float, ...]:
+    """Return a row of derivatives, or NaN where the value itself is not finite.
+
+    A function that fails often returns NaN or an infinite number, which depends on no
+    input. Derivatives of zero would show a stationary point there.
+
+    References:
+        [REF-GRIEWANK-WALTHER-2008]. No equation is evaluated.
+
+    """
+    if isinstance(value, float) and not math.isfinite(value):
+        return (math.nan,) * len(row)
+    return row
+
+
 @_source(
     "REF-GRIEWANK-WALTHER-2008",
     where="Section 3.1",
@@ -2022,9 +2038,11 @@ def _first_order(
             return cast(float, output), (0.0,) * size
         if len(output.tangent) != size:
             raise ValueError("function returned a Dual with a wrong tangent length")
-        return cast(float, output.value), cast(tuple[float, ...], output.tangent)
+        value = cast(float, output.value)
+        return value, _row_at(value, cast(tuple[float, ...], output.tangent))
     if _is_real(output) and not isinstance(output, bool):
-        return float(cast(float, output)), (0.0,) * size
+        value = float(cast(float, output))
+        return value, _row_at(value, (0.0,) * size)
     raise TypeError(
         f"function must return a real number or a Dual, got {type(output).__name__}"
     )
@@ -2291,8 +2309,8 @@ def value_gradient_and_hessian(
         output = function(seeds)
     zero_row = (0.0,) * size
     if not isinstance(output, Dual) or output.order < inner:
-        value, _ = _first_order(output, size, inner)
-        return value, zero_row, tuple(zero_row for _ in range(size))
+        value, row = _first_order(output, size, inner)
+        return value, row, tuple(row for _ in range(size))
     if output.order != outer or len(output.tangent) != size:
         raise TypeError("function returned a Dual of unexpected shape")
     value, grad = _first_order(output.value, size, inner)
@@ -2306,7 +2324,7 @@ def value_gradient_and_hessian(
         tuple(0.5 * (columns[j][i] + columns[i][j]) for j in range(size))
         for i in range(size)
     )
-    return value, grad, hessian_matrix
+    return value, grad, tuple(_row_at(value, row) for row in hessian_matrix)
 
 
 @_equation("EQ-AD-HESSIAN-001")

@@ -188,7 +188,7 @@ class GradientEvaluator:
             value, tape, index = _record_scalar(self._function, x)
             if not math.isfinite(value):
                 return value, None
-            return value, _input_adjoints(tape, index, len(x))
+            return value, _input_adjoints(tape, index, len(x), value)
         seeds = _seeds(x)
         with _differentiation(seeds[0].order):
             output = self._function(seeds)
