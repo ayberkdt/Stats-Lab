@@ -13,7 +13,7 @@ REPOSITORY_ROOT = Path(__file__).parents[1]
 PYPROJECT = REPOSITORY_ROOT / "pyproject.toml"
 CITATION = REPOSITORY_ROOT / "CITATION.cff"
 CI_WORKFLOW = REPOSITORY_ROOT / ".github" / "workflows" / "ci.yml"
-REPOSITORY_URL = "https://github.com/ayberkdt/Stats-Lab"
+REPOSITORY_URL = "https://github.com/ayberkdt/uncertis"
 
 
 def project_table() -> dict[str, object]:

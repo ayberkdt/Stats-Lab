@@ -42,11 +42,11 @@ classifiers = [
 dependencies = []
 
 [project.urls]
-Homepage = "https://github.com/ayberkdt/Stats-Lab"
-Repository = "https://github.com/ayberkdt/Stats-Lab"
-Issues = "https://github.com/ayberkdt/Stats-Lab/issues"
-Changelog = "https://github.com/ayberkdt/Stats-Lab/blob/main/CHANGELOG.md"
-Documentation = "https://github.com/ayberkdt/Stats-Lab/tree/main/docs"
+Homepage = "https://github.com/ayberkdt/uncertis"
+Repository = "https://github.com/ayberkdt/uncertis"
+Issues = "https://github.com/ayberkdt/uncertis/issues"
+Changelog = "https://github.com/ayberkdt/uncertis/blob/main/CHANGELOG.md"
+Documentation = "https://github.com/ayberkdt/uncertis/tree/main/docs"
 
 [project.optional-dependencies]
 visualization = ["matplotlib>=3.8"]

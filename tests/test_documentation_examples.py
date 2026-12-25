@@ -49,11 +49,11 @@ HTML_SOURCE = re.compile(r"""(?:src|srcset)="([^"]+)\"""")
 INLINE_CODE = re.compile(r"(?<!`)`([^`\n]+)`(?!`)")
 DOTTED_NAME = re.compile(r"^[A-Za-z_]\w*(?:\.[A-Za-z_]\w*)+$")
 PITFALLS_HEADING = re.compile(r"^## Common pitfalls\s*$", re.MULTILINE)
-RAW_PREFIX = "https://raw.githubusercontent.com/ayberkdt/Stats-Lab/main/"
+RAW_PREFIX = "https://raw.githubusercontent.com/ayberkdt/uncertis/main/"
 # (blob | tree | "" for raw), repository path, optional heading anchor.
 REPOSITORY_URL = re.compile(
-    r"https://(?:github\.com/ayberkdt/Stats-Lab/(blob|tree)"
-    r"|raw\.githubusercontent\.com/ayberkdt/Stats-Lab)/main/"
+    r"https://(?:github\.com/ayberkdt/uncertis/(blob|tree)"
+    r"|raw\.githubusercontent\.com/ayberkdt/uncertis)/main/"
     r"([^\s\"')#}]+)(?:#([\w-]+))?"
 )
 DOCSTRING_SECTIONS = ("Main entry points:", "Assumptions:", "Common pitfalls:")
@@ -758,8 +758,8 @@ class ReadmeTests(unittest.TestCase):
     def test_absolute_repository_urls_resolve(self) -> None:
         """Every repository URL in the README maps to a file in the repository.
 
-        ``github.com/ayberkdt/Stats-Lab/blob/main/<path>`` and
-        ``raw.githubusercontent.com/ayberkdt/Stats-Lab/main/<path>`` must
+        ``github.com/ayberkdt/uncertis/blob/main/<path>`` and
+        ``raw.githubusercontent.com/ayberkdt/uncertis/main/<path>`` must
         name a file, ``.../tree/main/<path>`` a directory, and a heading
         anchor on a Markdown file must exist.
 
@@ -780,14 +780,14 @@ class ReadmeTests(unittest.TestCase):
                     broken.append(f"{kind}: {path}#{anchor} (anchor)")
         self.assertEqual(broken, [], "\n".join(broken))
         other = re.findall(
-            r"https://[^\s\"')}]*ayberkdt/Stats-Lab[^\s\"')}]*", self.text
+            r"https://[^\s\"')}]*ayberkdt/uncertis[^\s\"')}]*", self.text
         )
         unmapped = [
             url
             for url in other
             if not REPOSITORY_URL.fullmatch(url)
-            and url.rstrip("/") != "https://github.com/ayberkdt/Stats-Lab"
-            and url != "https://github.com/ayberkdt/Stats-Lab.git"
+            and url.rstrip("/") != "https://github.com/ayberkdt/uncertis"
+            and url != "https://github.com/ayberkdt/uncertis.git"
         ]
         self.assertEqual(unmapped, [])
 

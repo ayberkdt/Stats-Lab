@@ -1,4 +1,4 @@
-<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ayberkdt/Stats-Lab/main/docs/images/uncertis-banner-dark.svg"><img alt="uncertis: Propagate uncertainty. Infer from data. Certify reliability. Domains: numerics, statistics, uq, inverse problems, measurement, engineering." src="https://raw.githubusercontent.com/ayberkdt/Stats-Lab/main/docs/images/uncertis-banner.svg"></picture></p>
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ayberkdt/uncertis/main/docs/images/uncertis-banner-dark.svg"><img alt="uncertis: Propagate uncertainty. Infer from data. Certify reliability. Domains: numerics, statistics, uq, inverse problems, measurement, engineering." src="https://raw.githubusercontent.com/ayberkdt/uncertis/main/docs/images/uncertis-banner.svg"></picture></p>
 
 <p align="center">
 <img alt="Version 0.27.0" src="https://img.shields.io/badge/version-0.27.0-44599C">
@@ -9,11 +9,11 @@
 </p>
 
 <p align="center">
-<a href="https://github.com/ayberkdt/Stats-Lab/blob/main/README.md#quick-start"><b>Quick start</b></a> ·
-<a href="https://github.com/ayberkdt/Stats-Lab/blob/main/README.md#seven-domains-one-model">Domains</a> ·
-<a href="https://github.com/ayberkdt/Stats-Lab/blob/main/README.md#why-trust-it-tested-numbers-and-machine-checked-proofs">Why trust it</a> ·
-<a href="https://github.com/ayberkdt/Stats-Lab/blob/main/README.md#a-tour-of-the-domains">Tour</a> ·
-<a href="https://github.com/ayberkdt/Stats-Lab/blob/main/README.md#documentation-pick-the-entry-point-that-fits-your-question">Documentation</a>
+<a href="https://github.com/ayberkdt/uncertis/blob/main/README.md#quick-start"><b>Quick start</b></a> ·
+<a href="https://github.com/ayberkdt/uncertis/blob/main/README.md#seven-domains-one-model">Domains</a> ·
+<a href="https://github.com/ayberkdt/uncertis/blob/main/README.md#why-trust-it-tested-numbers-and-machine-checked-proofs">Why trust it</a> ·
+<a href="https://github.com/ayberkdt/uncertis/blob/main/README.md#a-tour-of-the-domains">Tour</a> ·
+<a href="https://github.com/ayberkdt/uncertis/blob/main/README.md#documentation-pick-the-entry-point-that-fits-your-question">Documentation</a>
 </p>
 
 **uncertis is a Python library that answers forward, inverse, risk and
@@ -49,7 +49,7 @@ one root seed, counted model evaluations, one report.
 `uncertis.core` holds the shared records and units, `uncertis.workflow` runs
 an analysis across the domains as one `UQStudy`, `uncertis.methodlab` is a
 laboratory for new estimators, and `uncertis.visualization` draws every
-figure in light and dark. The [package map](https://github.com/ayberkdt/Stats-Lab/blob/main/README.md#whats-inside-8-domains-59-package-areas-in-9-dependency-layers)
+figure in light and dark. The [package map](https://github.com/ayberkdt/uncertis/blob/main/README.md#whats-inside-8-domains-59-package-areas-in-9-dependency-layers)
 below lists all 59 package areas.
 
 ## Quick start
@@ -57,8 +57,8 @@ below lists all 59 package areas.
 Install from a clone (other options follow the example):
 
 ```bash
-git clone https://github.com/ayberkdt/Stats-Lab.git
-cd Stats-Lab
+git clone https://github.com/ayberkdt/uncertis.git
+cd uncertis
 python -m venv .venv
 source .venv/bin/activate        # Windows: .venv\Scripts\Activate.ps1
 python -m pip install -e ".[visualization]"
@@ -110,8 +110,8 @@ Python 3.11 or newer. Install straight from the repository, with any extras
 in brackets:
 
 ```bash
-python -m pip install "uncertis @ git+https://github.com/ayberkdt/Stats-Lab.git"
-python -m pip install "uncertis[visualization] @ git+https://github.com/ayberkdt/Stats-Lab.git"
+python -m pip install "uncertis @ git+https://github.com/ayberkdt/uncertis.git"
+python -m pip install "uncertis[visualization] @ git+https://github.com/ayberkdt/uncertis.git"
 ```
 
 | Extra | Installs | Enables |
@@ -133,29 +133,29 @@ python benchmarks/run.py --quick     # accuracy, error calibration, and cost per
 ```
 
 Before opening a pull request, read the
-[contribution contract](https://github.com/ayberkdt/Stats-Lab/blob/main/CONTRIBUTING.md):
+[contribution contract](https://github.com/ayberkdt/uncertis/blob/main/CONTRIBUTING.md):
 a new public function needs a docstring, an equation record, and a citation.
 
 ## Why trust it: tested numbers and machine-checked proofs
 
 | Check | Scale | Enforced by |
 |---|---|---|
-| Tests | 22,200+ test cases, run in CI on Python 3.11 to 3.13 with lint and strict type checks | [`tests/`](https://github.com/ayberkdt/Stats-Lab/tree/main/tests), [CI workflow](https://github.com/ayberkdt/Stats-Lab/blob/main/.github/workflows/ci.yml) |
-| Equations | 3,886 entries in the [equation registry](https://github.com/ayberkdt/Stats-Lab/blob/main/docs/equation-registry.md), each with symbols, assumptions, and a code location | every docstring cites an `EQ-` or `REF-` key that must exist |
-| Sources | 1,500+ primary sources in the [bibliography](https://github.com/ayberkdt/Stats-Lab/blob/main/docs/references.md), each cited at least once | no unused or unknown reference key |
-| Method contracts | 3,955 [YKN contracts](https://github.com/ayberkdt/Stats-Lab/blob/main/science/ykn/README.md#method-contracts) stating what a method computes, the input checks it makes and the test assertions that support each claim; 7 reviewed by hand, 3,948 drafted and reviewed by models | [`tests/test_ykn_contracts.py`](https://github.com/ayberkdt/Stats-Lab/blob/main/tests/test_ykn_contracts.py) keeps every quoted source and test line in step with the code |
-| Decisions | 540+ decision records in [`docs/adr/`](https://github.com/ayberkdt/Stats-Lab/tree/main/docs/adr), each with its verification evidence | [contribution contract](https://github.com/ayberkdt/Stats-Lab/blob/main/CONTRIBUTING.md) |
-| Documentation | 80+ Markdown files whose Python examples run, with quoted values compared | [`tests/test_documentation_examples.py`](https://github.com/ayberkdt/Stats-Lab/blob/main/tests/test_documentation_examples.py) |
-| Properties | 80+ property-based and metamorphic tests, drawing random valid parameters for every distribution family | [`tests/_properties.py`](https://github.com/ayberkdt/Stats-Lab/blob/main/tests/_properties.py) |
-| Figures | text of at least 9 pt inside the canvas; WCAG AA contrast of 4.5:1 for text and 3:1 for marks; 149 guide figures in two palettes, 120 of them passed through the datawiz audit, with captions that quote the numbers of the build | [canvas](https://github.com/ayberkdt/Stats-Lab/blob/main/tests/test_figure_canvas.py), [contrast](https://github.com/ayberkdt/Stats-Lab/blob/main/tests/test_visualization_accessibility.py), and [guide-figure](https://github.com/ayberkdt/Stats-Lab/blob/main/tests/test_guide_figures.py) tests |
-| Agreement with R | 155 cases checked against R 4.6.2 (stats, MASS, nlme, survival, fitdistrplus, ismev, e1071): distribution functions, classical tests, lm/glm/nls/lme, survival, time series, fits; each with the exact R call and a justified tolerance | [`tests/test_r_parity.py`](https://github.com/ayberkdt/Stats-Lab/blob/main/tests/test_r_parity.py), regenerated by [`tools/r_oracles/parity.R`](https://github.com/ayberkdt/Stats-Lab/blob/main/tools/r_oracles/parity.R) |
-| Packaging | the built wheel passes `twine check --strict`, installs in a clean environment, and passes a smoke test | [`tools/smoke_test_wheel.py`](https://github.com/ayberkdt/Stats-Lab/blob/main/tools/smoke_test_wheel.py) |
+| Tests | 22,200+ test cases, run in CI on Python 3.11 to 3.13 with lint and strict type checks | [`tests/`](https://github.com/ayberkdt/uncertis/tree/main/tests), [CI workflow](https://github.com/ayberkdt/uncertis/blob/main/.github/workflows/ci.yml) |
+| Equations | 3,886 entries in the [equation registry](https://github.com/ayberkdt/uncertis/blob/main/docs/equation-registry.md), each with symbols, assumptions, and a code location | every docstring cites an `EQ-` or `REF-` key that must exist |
+| Sources | 1,500+ primary sources in the [bibliography](https://github.com/ayberkdt/uncertis/blob/main/docs/references.md), each cited at least once | no unused or unknown reference key |
+| Method contracts | 3,955 [YKN contracts](https://github.com/ayberkdt/uncertis/blob/main/science/ykn/README.md#method-contracts) stating what a method computes, the input checks it makes and the test assertions that support each claim; 7 reviewed by hand, 3,948 drafted and reviewed by models | [`tests/test_ykn_contracts.py`](https://github.com/ayberkdt/uncertis/blob/main/tests/test_ykn_contracts.py) keeps every quoted source and test line in step with the code |
+| Decisions | 540+ decision records in [`docs/adr/`](https://github.com/ayberkdt/uncertis/tree/main/docs/adr), each with its verification evidence | [contribution contract](https://github.com/ayberkdt/uncertis/blob/main/CONTRIBUTING.md) |
+| Documentation | 80+ Markdown files whose Python examples run, with quoted values compared | [`tests/test_documentation_examples.py`](https://github.com/ayberkdt/uncertis/blob/main/tests/test_documentation_examples.py) |
+| Properties | 80+ property-based and metamorphic tests, drawing random valid parameters for every distribution family | [`tests/_properties.py`](https://github.com/ayberkdt/uncertis/blob/main/tests/_properties.py) |
+| Figures | text of at least 9 pt inside the canvas; WCAG AA contrast of 4.5:1 for text and 3:1 for marks; 149 guide figures in two palettes, 120 of them passed through the datawiz audit, with captions that quote the numbers of the build | [canvas](https://github.com/ayberkdt/uncertis/blob/main/tests/test_figure_canvas.py), [contrast](https://github.com/ayberkdt/uncertis/blob/main/tests/test_visualization_accessibility.py), and [guide-figure](https://github.com/ayberkdt/uncertis/blob/main/tests/test_guide_figures.py) tests |
+| Agreement with R | 155 cases checked against R 4.6.2 (stats, MASS, nlme, survival, fitdistrplus, ismev, e1071): distribution functions, classical tests, lm/glm/nls/lme, survival, time series, fits; each with the exact R call and a justified tolerance | [`tests/test_r_parity.py`](https://github.com/ayberkdt/uncertis/blob/main/tests/test_r_parity.py), regenerated by [`tools/r_oracles/parity.R`](https://github.com/ayberkdt/uncertis/blob/main/tools/r_oracles/parity.R) |
+| Packaging | the built wheel passes `twine check --strict`, installs in a clean environment, and passes a smoke test | [`tools/smoke_test_wheel.py`](https://github.com/ayberkdt/uncertis/blob/main/tools/smoke_test_wheel.py) |
 
 Two habits sit behind the table. **Defects are demonstrated, not
 suspected:** each is reproduced against an independent oracle (closed form,
 exact arithmetic, enumeration, or the multiple-precision reference backend)
 and kept as a regression test, and the
-[benchmark suite](https://github.com/ayberkdt/Stats-Lab/blob/main/docs/benchmarks.md)
+[benchmark suite](https://github.com/ayberkdt/uncertis/blob/main/docs/benchmarks.md)
 tracks accuracy, error calibration, and cost per method. **Boundaries are
 stated:** estimators report their assumptions, model-evaluation cost, and
 convergence; unconverged results are flagged; validation returns a scoped
@@ -163,7 +163,7 @@ verdict, never "validated".
 
 ### Machine-checked proofs in Lean 4
 
-Some claims are proved, not only tested. [`formal/`](https://github.com/ayberkdt/Stats-Lab/tree/main/formal) holds 49
+Some claims are proved, not only tested. [`formal/`](https://github.com/ayberkdt/uncertis/tree/main/formal) holds 49
 Lean 4 files with more than 670 theorems and lemmas, checked against Mathlib
 v4.33.1 with no `sorry`; `AxiomAudit.lean` prints the axioms the main
 theorems rest on. They cover the degree-9 cubature rules for Gaussian
@@ -173,7 +173,7 @@ confidence sequences, the Kalman update and the convergence of the scalar
 Riccati recursion, sampling and sparse recovery, Cantelli's bound on a
 failure probability, and Chebotarev's theorem with Tao's uncertainty
 principle for Fourier matrices of prime order. The
-[formal verification note](https://github.com/ayberkdt/Stats-Lab/blob/main/docs/research/formal-verification/README.md)
+[formal verification note](https://github.com/ayberkdt/uncertis/blob/main/docs/research/formal-verification/README.md)
 states for every claim whether it is proved in Lean, proved on paper, or
 checked numerically. Two files need nothing but Lean and
 have a workflow of their own; the others import Mathlib and are checked with
@@ -203,7 +203,7 @@ One function, written with ordinary operators, runs in many arithmetics: plain
 numbers, derivatives of any order, intervals, polynomials with a proved error. Most
 of the tools below rest on this idea. Give them metres and seconds or numbers near
 one: the result is the same, and a
-[test](https://github.com/ayberkdt/Stats-Lab/blob/main/tests/test_units.py) in eight
+[test](https://github.com/ayberkdt/uncertis/blob/main/tests/test_units.py) in eight
 systems of units says so.
 
 ```python
@@ -235,30 +235,30 @@ round(lowest.lower_bound, 5), len(lowest.minimizers)       # (-1.03163, 2), prov
 
 | Question | Tools |
 |---|---|
-| Between which numbers does this probability lie, for certain? | `uq.propagation`: `certify_probability`, `certify_quantile`, `certify_mean`, for models with up to about four inputs that matter, also with a differential equation inside and with inputs that are only known as intervals ([guide](https://github.com/ayberkdt/Stats-Lab/blob/main/docs/foundations/certified-propagation.md)) |
-| What does a formula with ten uncertain inputs do, with a proof? | `uq.propagation.certify_response`: bounds of mean value, standard deviation, moments and Sobol indices from a tensor train whose error is proved at every point, and bounds of probabilities ([guide](https://github.com/ayberkdt/Stats-Lab/blob/main/docs/foundations/tensor-computing.md)) |
-| How accurate is this result, with a proof? | `numerics.verified`: intervals, affine forms and Taylor models; linear systems, zeros, eigenvalues and integrals with proved bounds; flows of differential equations and existence proofs for periodic orbits ([guide](https://github.com/ayberkdt/Stats-Lab/blob/main/docs/foundations/verified-numerics.md)) |
-| Is this the global minimum, and is this equilibrium safe? | `numerics.optimize`: conic programs; `numerics.optimize.polynomial`: sums of squares with certificates in rational arithmetic; `dynamics`: `find_lyapunov_function`, `region_of_attraction` ([guide](https://github.com/ayberkdt/Stats-Lab/blob/main/docs/foundations/certified-optimization.md)) |
-| What does the system do in the long run? | `dynamics`: Lyapunov spectra, continuation of equilibria and periodic orbits with their bifurcations, invariant manifolds, transport barriers; `engineering.aerospace.ThreeBodyProblem`: Lagrange points, halo orbits and tubes ([guide](https://github.com/ayberkdt/Stats-Lab/blob/main/docs/foundations/nonlinear-dynamics.md)) |
-| Can I integrate for a million periods, or keep a constraint? | `dynamics.geometric`: symplectic methods up to order eight, Taylor maps that keep the symplectic form, variational and Lie group integrators, the modified Hamiltonian, Birkhoff normal forms ([guide](https://github.com/ayberkdt/Stats-Lab/blob/main/docs/foundations/geometric-integration.md)) |
-| What is the best control, and what if the state is uncertain? | `dynamics.control`: collocation, Pontryagin, differential dynamic programming, HJB, Riccati equations, covariance steering with chance constraints ([guide](https://github.com/ayberkdt/Stats-Lab/blob/main/docs/foundations/optimal-control.md)) |
-| When does noise push it over the edge? | `dynamics.stochastic`: systems of SDEs with schemes of higher order, exit times, committors and transition rates without simulation, stability of systems with noisy parameters ([guide](https://github.com/ayberkdt/Stats-Lab/blob/main/docs/foundations/stochastic-dynamics.md)) |
-| Twenty inputs, and all of them matter a little | `uq.surrogates.fit_tensor_train` and `numerics.tensor`: exact Sobol indices of any group from about a thousand runs ([guide](https://github.com/ayberkdt/Stats-Lab/blob/main/docs/foundations/tensor-trains.md)) |
-| A network or a structure with two dozen uncertain stiffnesses | `numerics.tensor.solve_parametric_system`: the solution for all of them at once, without a single run, with a bound of the error of the mean value ([guide](https://github.com/ayberkdt/Stats-Lab/blob/main/docs/foundations/tensor-computing.md)) |
-| My unknown is a table with a billion entries | `numerics.tensor`: linear systems, equations in time, densities and tables with missing or wrong entries in train form; every result comes with its residual or a bound ([guide](https://github.com/ayberkdt/Stats-Lab/blob/main/docs/foundations/tensor-computing.md)) |
-| Curvature, geodesics or a derivative in curved coordinates | `numerics.geometry`: tensors with upper and lower indices, covariant derivatives, curvature, forms, geodesics and parallel transport, exact with fractions ([guide](https://github.com/ayberkdt/Stats-Lab/blob/main/docs/foundations/tensor-calculus.md)) |
-| One number from a differential equation, with its error and derivatives | `numerics.approximation`: Chebyshev series and boundary value problems; `numerics.pde`: goal-oriented adaptive finite elements with adjoint gradients ([guide](https://github.com/ayberkdt/Stats-Lab/blob/main/docs/foundations/approximation-and-pde.md)) |
+| Between which numbers does this probability lie, for certain? | `uq.propagation`: `certify_probability`, `certify_quantile`, `certify_mean`, for models with up to about four inputs that matter, also with a differential equation inside and with inputs that are only known as intervals ([guide](https://github.com/ayberkdt/uncertis/blob/main/docs/foundations/certified-propagation.md)) |
+| What does a formula with ten uncertain inputs do, with a proof? | `uq.propagation.certify_response`: bounds of mean value, standard deviation, moments and Sobol indices from a tensor train whose error is proved at every point, and bounds of probabilities ([guide](https://github.com/ayberkdt/uncertis/blob/main/docs/foundations/tensor-computing.md)) |
+| How accurate is this result, with a proof? | `numerics.verified`: intervals, affine forms and Taylor models; linear systems, zeros, eigenvalues and integrals with proved bounds; flows of differential equations and existence proofs for periodic orbits ([guide](https://github.com/ayberkdt/uncertis/blob/main/docs/foundations/verified-numerics.md)) |
+| Is this the global minimum, and is this equilibrium safe? | `numerics.optimize`: conic programs; `numerics.optimize.polynomial`: sums of squares with certificates in rational arithmetic; `dynamics`: `find_lyapunov_function`, `region_of_attraction` ([guide](https://github.com/ayberkdt/uncertis/blob/main/docs/foundations/certified-optimization.md)) |
+| What does the system do in the long run? | `dynamics`: Lyapunov spectra, continuation of equilibria and periodic orbits with their bifurcations, invariant manifolds, transport barriers; `engineering.aerospace.ThreeBodyProblem`: Lagrange points, halo orbits and tubes ([guide](https://github.com/ayberkdt/uncertis/blob/main/docs/foundations/nonlinear-dynamics.md)) |
+| Can I integrate for a million periods, or keep a constraint? | `dynamics.geometric`: symplectic methods up to order eight, Taylor maps that keep the symplectic form, variational and Lie group integrators, the modified Hamiltonian, Birkhoff normal forms ([guide](https://github.com/ayberkdt/uncertis/blob/main/docs/foundations/geometric-integration.md)) |
+| What is the best control, and what if the state is uncertain? | `dynamics.control`: collocation, Pontryagin, differential dynamic programming, HJB, Riccati equations, covariance steering with chance constraints ([guide](https://github.com/ayberkdt/uncertis/blob/main/docs/foundations/optimal-control.md)) |
+| When does noise push it over the edge? | `dynamics.stochastic`: systems of SDEs with schemes of higher order, exit times, committors and transition rates without simulation, stability of systems with noisy parameters ([guide](https://github.com/ayberkdt/uncertis/blob/main/docs/foundations/stochastic-dynamics.md)) |
+| Twenty inputs, and all of them matter a little | `uq.surrogates.fit_tensor_train` and `numerics.tensor`: exact Sobol indices of any group from about a thousand runs ([guide](https://github.com/ayberkdt/uncertis/blob/main/docs/foundations/tensor-trains.md)) |
+| A network or a structure with two dozen uncertain stiffnesses | `numerics.tensor.solve_parametric_system`: the solution for all of them at once, without a single run, with a bound of the error of the mean value ([guide](https://github.com/ayberkdt/uncertis/blob/main/docs/foundations/tensor-computing.md)) |
+| My unknown is a table with a billion entries | `numerics.tensor`: linear systems, equations in time, densities and tables with missing or wrong entries in train form; every result comes with its residual or a bound ([guide](https://github.com/ayberkdt/uncertis/blob/main/docs/foundations/tensor-computing.md)) |
+| Curvature, geodesics or a derivative in curved coordinates | `numerics.geometry`: tensors with upper and lower indices, covariant derivatives, curvature, forms, geodesics and parallel transport, exact with fractions ([guide](https://github.com/ayberkdt/uncertis/blob/main/docs/foundations/tensor-calculus.md)) |
+| One number from a differential equation, with its error and derivatives | `numerics.approximation`: Chebyshev series and boundary value problems; `numerics.pde`: goal-oriented adaptive finite elements with adjoint gradients ([guide](https://github.com/ayberkdt/uncertis/blob/main/docs/foundations/approximation-and-pde.md)) |
 
 | | |
 |---|---|
-| <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ayberkdt/Stats-Lab/main/docs/images/certified-effort-dark.png"><img alt="Width of proved bounds and of a 95 percent sampling interval against the effort on logarithmic axes" src="https://raw.githubusercontent.com/ayberkdt/Stats-Lab/main/docs/images/certified-effort.png"></picture> | <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ayberkdt/Stats-Lab/main/docs/images/three-body-structure-dark.png"><img alt="Planar periodic orbits about two Lagrange points of the Earth-Moon system and the trajectories that leave one of them toward the Moon" src="https://raw.githubusercontent.com/ayberkdt/Stats-Lab/main/docs/images/three-body-structure.png"></picture> |
+| <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ayberkdt/uncertis/main/docs/images/certified-effort-dark.png"><img alt="Width of proved bounds and of a 95 percent sampling interval against the effort on logarithmic axes" src="https://raw.githubusercontent.com/ayberkdt/uncertis/main/docs/images/certified-effort.png"></picture> | <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ayberkdt/uncertis/main/docs/images/three-body-structure-dark.png"><img alt="Planar periodic orbits about two Lagrange points of the Earth-Moon system and the trajectories that leave one of them toward the Moon" src="https://raw.githubusercontent.com/ayberkdt/uncertis/main/docs/images/three-body-structure.png"></picture> |
 | **Proof against sampling:** with two inputs, ten times the effort narrows proved bounds a hundredfold and a sampling interval threefold. | **Three-body problem:** periodic orbits about two equilibria of the Earth-Moon system, and the tube that leads from one of them to the Moon. |
 
 Run
-[`examples/certified_uncertainty_lab.py`](https://github.com/ayberkdt/Stats-Lab/blob/main/examples/certified_uncertainty_lab.py),
-[`examples/three_body_dynamics_lab.py`](https://github.com/ayberkdt/Stats-Lab/blob/main/examples/three_body_dynamics_lab.py)
+[`examples/certified_uncertainty_lab.py`](https://github.com/ayberkdt/uncertis/blob/main/examples/certified_uncertainty_lab.py),
+[`examples/three_body_dynamics_lab.py`](https://github.com/ayberkdt/uncertis/blob/main/examples/three_body_dynamics_lab.py)
 and
-[`examples/goal_oriented_pde_lab.py`](https://github.com/ayberkdt/Stats-Lab/blob/main/examples/goal_oriented_pde_lab.py).
+[`examples/goal_oriented_pde_lab.py`](https://github.com/ayberkdt/uncertis/blob/main/examples/goal_oriented_pde_lab.py).
 
 ### Groups, operators and sets (experimental)
 
@@ -303,24 +303,24 @@ sorted((round(m.value.real, 2), m.residual < 1e-9) for m in modes)
 
 | Question | Tools |
 |---|---|
-| How do I average, interpolate or filter attitudes and poses? | `numerics.lie`: groups of rotations and motions, exact algebras, curves, means that are proved to be the best where possible; `stats.directional`: laws on spheres and rotations; `inverse.filtering`: filters that keep the symmetry, networks of poses with a certificate ([groups](https://github.com/ayberkdt/Stats-Lab/blob/main/docs/foundations/lie-groups.md), [uncertainty](https://github.com/ayberkdt/Stats-Lab/blob/main/docs/foundations/uncertainty-on-groups.md)) |
-| Which states can two inputs reach, and how do I get there? | `dynamics.control`: `accessibility`, `small_time_controllability`, `observability` from brackets in exact arithmetic, and `steer` ([guide](https://github.com/ayberkdt/Stats-Lab/blob/main/docs/foundations/nonlinear-control-structure.md)) |
-| Which eigenvalues in my data are real? | `dynamics.operators`: Koopman and transfer operators with a residual for every mode, almost invariant sets, proved long-run laws of expanding maps and proved rates of relaxation, predictors for control ([guide](https://github.com/ayberkdt/Stats-Lab/blob/main/docs/foundations/koopman-and-transfer-operators.md)) |
-| What does this system keep, and which functions close? | `dynamics.symmetry`: conserved quantities, symmetries and closed sets of functions in exact arithmetic ([guide](https://github.com/ayberkdt/Stats-Lab/blob/main/docs/foundations/conserved-quantities.md)) |
-| `exp(A) v` for thousands of unknowns, or a system that grows before it decays | `numerics.spectral`: functions of matrices with their condition, actions of the exponential with a bound, pseudospectra and transient growth ([guide](https://github.com/ayberkdt/Stats-Lab/blob/main/docs/foundations/matrix-functions.md)) |
-| Can four states replace 900? | `dynamics.reduction` and `numerics.matrix_equations`: balanced models with a bound of the error at every frequency, families over parameters, feedback for large systems ([guide](https://github.com/ayberkdt/Stats-Lab/blob/main/docs/foundations/large-linear-systems.md)) |
-| Is it safe for every disturbance, not only for the simulated ones? | `numerics.sets`, `dynamics.reachability`, `dynamics.find_barrier`: reachable and invariant sets, tubes and barriers; each result says whether it is exact, outer, inner or an estimate ([guide](https://github.com/ayberkdt/Stats-Lab/blob/main/docs/foundations/safe-sets.md)) |
-| From where can a controller still save it? | `dynamics.reachability.safe_region`: the states from which limits can be kept for ever and those that are lost, both proved, and a guard for any other controller; `arrival_times`: two bounds of the least time to a target ([guide](https://github.com/ayberkdt/Stats-Lab/blob/main/docs/foundations/regions-of-safety.md)) |
-| How many separate regions of the inputs lead to failure? | `uq.propagation.certify_regions`, `numerics.topology`: the number of pieces with a proof, and the probability of each ([guide](https://github.com/ayberkdt/Stats-Lab/blob/main/docs/foundations/shape-of-sets.md)) |
-| The unknown stands under an integral, or the past counts | `numerics.integral_equations`, `numerics.fractional`: Fredholm and Volterra equations, first passage times, derivatives of any order ([integrals](https://github.com/ayberkdt/Stats-Lab/blob/main/docs/foundations/integral-equations.md), [memory](https://github.com/ayberkdt/Stats-Lab/blob/main/docs/foundations/memory-and-fractional-derivatives.md)) |
-| A field with noise in space and time, or a mixture of materials | `dynamics.stochastic`: heat and diffusion with noise, with a bound of what a finite number of waves misses; `numerics.pde`: effective properties between two bounds ([fields](https://github.com/ayberkdt/Stats-Lab/blob/main/docs/foundations/fields-with-noise.md), [mixtures](https://github.com/ayberkdt/Stats-Lab/blob/main/docs/foundations/effective-properties.md)) |
+| How do I average, interpolate or filter attitudes and poses? | `numerics.lie`: groups of rotations and motions, exact algebras, curves, means that are proved to be the best where possible; `stats.directional`: laws on spheres and rotations; `inverse.filtering`: filters that keep the symmetry, networks of poses with a certificate ([groups](https://github.com/ayberkdt/uncertis/blob/main/docs/foundations/lie-groups.md), [uncertainty](https://github.com/ayberkdt/uncertis/blob/main/docs/foundations/uncertainty-on-groups.md)) |
+| Which states can two inputs reach, and how do I get there? | `dynamics.control`: `accessibility`, `small_time_controllability`, `observability` from brackets in exact arithmetic, and `steer` ([guide](https://github.com/ayberkdt/uncertis/blob/main/docs/foundations/nonlinear-control-structure.md)) |
+| Which eigenvalues in my data are real? | `dynamics.operators`: Koopman and transfer operators with a residual for every mode, almost invariant sets, proved long-run laws of expanding maps and proved rates of relaxation, predictors for control ([guide](https://github.com/ayberkdt/uncertis/blob/main/docs/foundations/koopman-and-transfer-operators.md)) |
+| What does this system keep, and which functions close? | `dynamics.symmetry`: conserved quantities, symmetries and closed sets of functions in exact arithmetic ([guide](https://github.com/ayberkdt/uncertis/blob/main/docs/foundations/conserved-quantities.md)) |
+| `exp(A) v` for thousands of unknowns, or a system that grows before it decays | `numerics.spectral`: functions of matrices with their condition, actions of the exponential with a bound, pseudospectra and transient growth ([guide](https://github.com/ayberkdt/uncertis/blob/main/docs/foundations/matrix-functions.md)) |
+| Can four states replace 900? | `dynamics.reduction` and `numerics.matrix_equations`: balanced models with a bound of the error at every frequency, families over parameters, feedback for large systems ([guide](https://github.com/ayberkdt/uncertis/blob/main/docs/foundations/large-linear-systems.md)) |
+| Is it safe for every disturbance, not only for the simulated ones? | `numerics.sets`, `dynamics.reachability`, `dynamics.find_barrier`: reachable and invariant sets, tubes and barriers; each result says whether it is exact, outer, inner or an estimate ([guide](https://github.com/ayberkdt/uncertis/blob/main/docs/foundations/safe-sets.md)) |
+| From where can a controller still save it? | `dynamics.reachability.safe_region`: the states from which limits can be kept for ever and those that are lost, both proved, and a guard for any other controller; `arrival_times`: two bounds of the least time to a target ([guide](https://github.com/ayberkdt/uncertis/blob/main/docs/foundations/regions-of-safety.md)) |
+| How many separate regions of the inputs lead to failure? | `uq.propagation.certify_regions`, `numerics.topology`: the number of pieces with a proof, and the probability of each ([guide](https://github.com/ayberkdt/uncertis/blob/main/docs/foundations/shape-of-sets.md)) |
+| The unknown stands under an integral, or the past counts | `numerics.integral_equations`, `numerics.fractional`: Fredholm and Volterra equations, first passage times, derivatives of any order ([integrals](https://github.com/ayberkdt/uncertis/blob/main/docs/foundations/integral-equations.md), [memory](https://github.com/ayberkdt/uncertis/blob/main/docs/foundations/memory-and-fractional-derivatives.md)) |
+| A field with noise in space and time, or a mixture of materials | `dynamics.stochastic`: heat and diffusion with noise, with a bound of what a finite number of waves misses; `numerics.pde`: effective properties between two bounds ([fields](https://github.com/ayberkdt/uncertis/blob/main/docs/foundations/fields-with-noise.md), [mixtures](https://github.com/ayberkdt/uncertis/blob/main/docs/foundations/effective-properties.md)) |
 
-[`examples/two_wheel_satellite_lab.py`](https://github.com/ayberkdt/Stats-Lab/blob/main/examples/two_wheel_satellite_lab.py)
+[`examples/two_wheel_satellite_lab.py`](https://github.com/ayberkdt/uncertis/blob/main/examples/two_wheel_satellite_lab.py)
 turns a satellite with two working wheels into a new attitude and states what it
 cannot do. Where a simpler method is as good or better is measured in the
-[comparisons](https://github.com/ayberkdt/Stats-Lab/blob/main/docs/research/groups-and-operators/COMPARISONS.md);
+[comparisons](https://github.com/ayberkdt/uncertis/blob/main/docs/research/groups-and-operators/COMPARISONS.md);
 what does not work is listed under
-[limitations](https://github.com/ayberkdt/Stats-Lab/blob/main/docs/research/groups-and-operators/LIMITATIONS.md).
+[limitations](https://github.com/ayberkdt/uncertis/blob/main/docs/research/groups-and-operators/LIMITATIONS.md).
 
 ### Systems engineering: exact mission reliability, risk, and cost
 
@@ -359,9 +359,9 @@ print(mission.report())   # exact R(T), MTTF, cut sets, importance, cost, risk
 | What does it cost, and what is at risk? | Life-cycle cost, cost-risk S-curves with correlation, maintenance optimisation, spares, cost of unreliability (`engineering.cost`); risk register, FMECA, MIL-STD-882E matrix, F-N curves (`engineering.risk`); reliability allocation |
 
 Read the
-[systems engineering guide](https://github.com/ayberkdt/Stats-Lab/blob/main/docs/foundations/systems-engineering-guide.md)
+[systems engineering guide](https://github.com/ayberkdt/uncertis/blob/main/docs/foundations/systems-engineering-guide.md)
 and run
-[`examples/mission_systems_lab.py`](https://github.com/ayberkdt/Stats-Lab/blob/main/examples/mission_systems_lab.py).
+[`examples/mission_systems_lab.py`](https://github.com/ayberkdt/uncertis/blob/main/examples/mission_systems_lab.py).
 
 ### Applied statistics: the models an analyst reaches for, with their caveats
 
@@ -396,42 +396,42 @@ round(fit.degrees_of_freedom[0], 3)                           # 5.0, Satterthwai
 | Censored, missing, or confounded data? | Kaplan-Meier, Nelson-Aalen, log-rank, Cox and parametric survival models (`stats.inference.survival`); multiple imputation; IPW and doubly robust AIPW (`uncertis.stats.causal`) |
 
 Each row has a guide with worked examples and a figure; start from the
-[Statistics track](https://github.com/ayberkdt/Stats-Lab/blob/main/docs/learning-path.md#track-s--statistics)
+[Statistics track](https://github.com/ayberkdt/uncertis/blob/main/docs/learning-path.md#track-s--statistics)
 of the learning path.
 
 ### Visual tour: every figure states its finding in its title
 
-Every lab in [`examples/`](https://github.com/ayberkdt/Stats-Lab/tree/main/examples)
+Every lab in [`examples/`](https://github.com/ayberkdt/uncertis/tree/main/examples)
 (58 of them) is seeded and reproducible and writes its figures to
 `examples/generated/`; every guide in
-[`docs/foundations/`](https://github.com/ayberkdt/Stats-Lab/tree/main/docs/foundations)
+[`docs/foundations/`](https://github.com/ayberkdt/uncertis/tree/main/docs/foundations)
 shows its own checked figures. All figures share one theme: colour follows
 meaning (observed data, model, reference), labels sit on the data, and every
 figure exists in a light and a dark palette.
 
 | | |
 |---|---|
-| <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ayberkdt/Stats-Lab/main/docs/images/central-model-design-comparison-dark.png"><img alt="Spread of replicate means for Monte Carlo, Latin hypercube, Halton, and Sobol designs at 256 points" src="https://raw.githubusercontent.com/ayberkdt/Stats-Lab/main/docs/images/central-model-design-comparison.png"></picture> | <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ayberkdt/Stats-Lab/main/docs/images/ishigami-sobol-indices-dark.png"><img alt="First-order and total Sobol indices of the three Ishigami inputs" src="https://raw.githubusercontent.com/ayberkdt/Stats-Lab/main/docs/images/ishigami-sobol-indices.png"></picture> |
+| <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ayberkdt/uncertis/main/docs/images/central-model-design-comparison-dark.png"><img alt="Spread of replicate means for Monte Carlo, Latin hypercube, Halton, and Sobol designs at 256 points" src="https://raw.githubusercontent.com/ayberkdt/uncertis/main/docs/images/central-model-design-comparison.png"></picture> | <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ayberkdt/uncertis/main/docs/images/ishigami-sobol-indices-dark.png"><img alt="First-order and total Sobol indices of the three Ishigami inputs" src="https://raw.githubusercontent.com/ayberkdt/uncertis/main/docs/images/ishigami-sobol-indices.png"></picture> |
 | **Forward:** at 256 points, scrambled Sobol cuts the spread of the mean 15x, from 0.0583 to 0.00388. | **Sensitivity:** x3 has a first-order index of 0.01 but a total index of 0.25; it acts only through interactions. |
-| <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ayberkdt/Stats-Lab/main/docs/images/central-model-form-geometry-dark.png"><img alt="FORM design point on the limit-state curve in standard-normal space" src="https://raw.githubusercontent.com/ayberkdt/Stats-Lab/main/docs/images/central-model-form-geometry.png"></picture> | <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ayberkdt/Stats-Lab/main/docs/images/adaptive-reliability-design-points-dark.png"><img alt="Four design points of a four-branch limit state with importance samples" src="https://raw.githubusercontent.com/ayberkdt/Stats-Lab/main/docs/images/adaptive-reliability-design-points.png"></picture> |
+| <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ayberkdt/uncertis/main/docs/images/central-model-form-geometry-dark.png"><img alt="FORM design point on the limit-state curve in standard-normal space" src="https://raw.githubusercontent.com/ayberkdt/uncertis/main/docs/images/central-model-form-geometry.png"></picture> | <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ayberkdt/uncertis/main/docs/images/adaptive-reliability-design-points-dark.png"><img alt="Four design points of a four-branch limit state with importance samples" src="https://raw.githubusercontent.com/ayberkdt/uncertis/main/docs/images/adaptive-reliability-design-points.png"></picture> |
 | **Reliability:** FORM finds the most likely failure point at β = 1.42 from the origin. | **Rare events:** four design points at β = 3.00 carry 4.0x the one-point FORM probability. |
-| <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ayberkdt/Stats-Lab/main/docs/images/central-model-loss-exceedance-dark.png"><img alt="Loss exceedance curve with VaR and CVaR at 95 and 99 percent" src="https://raw.githubusercontent.com/ayberkdt/Stats-Lab/main/docs/images/central-model-loss-exceedance.png"></picture> | <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ayberkdt/Stats-Lab/main/docs/images/extremes-return-levels-dark.png"><img alt="GEV return-level plot of 40 annual maxima with a profile-likelihood band" src="https://raw.githubusercontent.com/ayberkdt/Stats-Lab/main/docs/images/extremes-return-levels.png"></picture> |
+| <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ayberkdt/uncertis/main/docs/images/central-model-loss-exceedance-dark.png"><img alt="Loss exceedance curve with VaR and CVaR at 95 and 99 percent" src="https://raw.githubusercontent.com/ayberkdt/uncertis/main/docs/images/central-model-loss-exceedance.png"></picture> | <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ayberkdt/uncertis/main/docs/images/extremes-return-levels-dark.png"><img alt="GEV return-level plot of 40 annual maxima with a profile-likelihood band" src="https://raw.githubusercontent.com/ayberkdt/uncertis/main/docs/images/extremes-return-levels.png"></picture> |
 | **Risk:** the expected loss is 3.53 kEUR, but the worst 1% of outcomes average 90.4. | **Extremes:** 40 annual maxima give a 100-year level of 20.5 with a 95% interval of 15.4 to 47. |
-| <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ayberkdt/Stats-Lab/main/docs/images/calibration-forecast-dark.png"><img alt="Calibrated exponential decay with parameter and predictive bands beyond the data" src="https://raw.githubusercontent.com/ayberkdt/Stats-Lab/main/docs/images/calibration-forecast.png"></picture> | <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ayberkdt/Stats-Lab/main/docs/images/discrepancy-predictions-dark.png"><img alt="Simulator-only and bias-corrected predictions against the truth" src="https://raw.githubusercontent.com/ayberkdt/Stats-Lab/main/docs/images/discrepancy-predictions.png"></picture> |
+| <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ayberkdt/uncertis/main/docs/images/calibration-forecast-dark.png"><img alt="Calibrated exponential decay with parameter and predictive bands beyond the data" src="https://raw.githubusercontent.com/ayberkdt/uncertis/main/docs/images/calibration-forecast.png"></picture> | <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ayberkdt/uncertis/main/docs/images/discrepancy-predictions-dark.png"><img alt="Simulator-only and bias-corrected predictions against the truth" src="https://raw.githubusercontent.com/ayberkdt/uncertis/main/docs/images/discrepancy-predictions.png"></picture> |
 | **Calibration:** 9 measurements up to t = 6 calibrate the decay; the 95% bands carry it to t = 12. | **Model error:** with a discrepancy term the 95% band covers the truth at 45 of 45 points; the simulator alone at 35. |
-| <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ayberkdt/Stats-Lab/main/docs/images/filtering-velocity-dark.png"><img alt="Kalman-filtered and smoothed velocity against the true velocity" src="https://raw.githubusercontent.com/ayberkdt/Stats-Lab/main/docs/images/filtering-velocity.png"></picture> | <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ayberkdt/Stats-Lab/main/docs/images/causal-effect-estimates-dark.png"><img alt="Four average-treatment-effect estimates with 95 percent intervals and the true effect" src="https://raw.githubusercontent.com/ayberkdt/Stats-Lab/main/docs/images/causal-effect-estimates.png"></picture> |
+| <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ayberkdt/uncertis/main/docs/images/filtering-velocity-dark.png"><img alt="Kalman-filtered and smoothed velocity against the true velocity" src="https://raw.githubusercontent.com/ayberkdt/uncertis/main/docs/images/filtering-velocity.png"></picture> | <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ayberkdt/uncertis/main/docs/images/causal-effect-estimates-dark.png"><img alt="Four average-treatment-effect estimates with 95 percent intervals and the true effect" src="https://raw.githubusercontent.com/ayberkdt/uncertis/main/docs/images/causal-effect-estimates.png"></picture> |
 | **Filtering:** the velocity is never measured, yet it stays inside the filter's 95% band at 96% of steps. | **Causal:** 3 of 4 intervals cover the true effect 2; the naive difference misses it by 0.77. |
-| <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ayberkdt/Stats-Lab/main/docs/images/guides/robust-regression-leverage-dark.png"><img alt="Scatter of 15 points on a line and 5 far points with least-squares, Huber, and Theil-Sen lines" src="https://raw.githubusercontent.com/ayberkdt/Stats-Lab/main/docs/images/guides/robust-regression-leverage.png"></picture> | <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ayberkdt/Stats-Lab/main/docs/images/guides/quantile-regression-fan-dark.png"><img alt="Scatter with spread growing in x and five regression quantile lines from tau 0.1 to 0.9" src="https://raw.githubusercontent.com/ayberkdt/Stats-Lab/main/docs/images/guides/quantile-regression-fan.png"></picture> |
+| <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ayberkdt/uncertis/main/docs/images/guides/robust-regression-leverage-dark.png"><img alt="Scatter of 15 points on a line and 5 far points with least-squares, Huber, and Theil-Sen lines" src="https://raw.githubusercontent.com/ayberkdt/uncertis/main/docs/images/guides/robust-regression-leverage.png"></picture> | <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ayberkdt/uncertis/main/docs/images/guides/quantile-regression-fan-dark.png"><img alt="Scatter with spread growing in x and five regression quantile lines from tau 0.1 to 0.9" src="https://raw.githubusercontent.com/ayberkdt/uncertis/main/docs/images/guides/quantile-regression-fan.png"></picture> |
 | **Robust regression:** five far points drag least squares to slope -10.869 and Huber to -10.874; Theil-Sen keeps 2.96. | **Quantile regression:** as the spread grows, the 0.9 and 0.1 quantile slopes fan out to 0.85 and 0.17 (true 0.82 and 0.18). |
-| <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ayberkdt/Stats-Lab/main/docs/images/guides/mixed-models-blup-shrinkage-dark.png"><img alt="Dumbbell chart of raw group-mean deviations and BLUPs for 12 groups ordered by size" src="https://raw.githubusercontent.com/ayberkdt/Stats-Lab/main/docs/images/guides/mixed-models-blup-shrinkage.png"></picture> | <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ayberkdt/Stats-Lab/main/docs/images/guides/time-series-garch-volatility-dark.png"><img alt="Simulated GARCH returns above the true and the fitted conditional standard deviation over 1500 time steps" src="https://raw.githubusercontent.com/ayberkdt/Stats-Lab/main/docs/images/guides/time-series-garch-volatility.png"></picture> |
+| <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ayberkdt/uncertis/main/docs/images/guides/mixed-models-blup-shrinkage-dark.png"><img alt="Dumbbell chart of raw group-mean deviations and BLUPs for 12 groups ordered by size" src="https://raw.githubusercontent.com/ayberkdt/uncertis/main/docs/images/guides/mixed-models-blup-shrinkage.png"></picture> | <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ayberkdt/uncertis/main/docs/images/guides/time-series-garch-volatility-dark.png"><img alt="Simulated GARCH returns above the true and the fitted conditional standard deviation over 1500 time steps" src="https://raw.githubusercontent.com/ayberkdt/uncertis/main/docs/images/guides/time-series-garch-volatility.png"></picture> |
 | **Mixed models:** with REML estimates sigma_b = 0.65 and sigma = 2.14, a group of 2 keeps 16% of its raw deviation as its BLUP, a group of 30 keeps 74%. | **Volatility:** the fitted GARCH(1, 1) volatility (persistence 0.936) tracks the simulated clusters with correlation 0.996. |
-| <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ayberkdt/Stats-Lab/main/docs/images/guides/fitting-parameter-bands-dark.png"><img alt="Exceedance probabilities of 400 simulated wind maxima on a log scale with the fitted normal and GEV laws and their parameter bands" src="https://raw.githubusercontent.com/ayberkdt/Stats-Lab/main/docs/images/guides/fitting-parameter-bands.png"></picture> | <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ayberkdt/Stats-Lab/main/docs/images/guides/kde-bandwidth-selection-dark.png"><img alt="Kernel density estimates of 100 draws from a two-mode mixture with the Silverman and the leave-one-out bandwidths and the true density" src="https://raw.githubusercontent.com/ayberkdt/Stats-Lab/main/docs/images/guides/kde-bandwidth-selection.png"></picture> |
+| <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ayberkdt/uncertis/main/docs/images/guides/fitting-parameter-bands-dark.png"><img alt="Exceedance probabilities of 400 simulated wind maxima on a log scale with the fitted normal and GEV laws and their parameter bands" src="https://raw.githubusercontent.com/ayberkdt/uncertis/main/docs/images/guides/fitting-parameter-bands.png"></picture> | <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ayberkdt/uncertis/main/docs/images/guides/kde-bandwidth-selection-dark.png"><img alt="Kernel density estimates of 100 draws from a two-mode mixture with the Silverman and the leave-one-out bandwidths and the true density" src="https://raw.githubusercontent.com/ayberkdt/uncertis/main/docs/images/guides/kde-bandwidth-selection.png"></picture> |
 | **Input laws:** at 24 m/s, 6 of 400 simulated maxima exceed: inside the GEV band (0.69% to 2.38%), above the normal band (0.30% to 0.94%); the normal AIC is 19.3 worse. | **Kernel density:** on two modes Silverman's h = 0.74 flattens both peaks; the leave-one-out h = 0.25 cuts the squared error from 0.050 to 0.0076. |
 
 Start with
-[`examples/uq_study_complete_lab.py`](https://github.com/ayberkdt/Stats-Lab/blob/main/examples/uq_study_complete_lab.py)
+[`examples/uq_study_complete_lab.py`](https://github.com/ayberkdt/uncertis/blob/main/examples/uq_study_complete_lab.py)
 (one study through every stage, written to an HTML report) or
-[`examples/central_model_lab.py`](https://github.com/ayberkdt/Stats-Lab/blob/main/examples/central_model_lab.py)
+[`examples/central_model_lab.py`](https://github.com/ayberkdt/uncertis/blob/main/examples/central_model_lab.py)
 (the same steps with the low-level APIs).
 
 ### Recent methods, and a laboratory for deriving new ones
@@ -478,17 +478,17 @@ table = compare_multifidelity_estimators(((1.0, 0.95), (0.95, 1.0)), (1.0, 0.05)
 | How small is this failure probability, or where is the optimum? | `engineering.reliability`: improved cross-entropy, sequential importance sampling, BUS; `uq.surrogates` and `measurement.design`: co-kriging, stochastic kriging, Bayesian quadrature, Bayesian optimization; `uq.sampling`: lattice rules and median quasi-Monte Carlo |
 | What should I do next, given logged decisions? | `engineering.risk`: LinUCB, linear Thompson sampling, off-policy evaluation, finite Markov decision processes |
 | What does the simulator say about its parameters? | `stats.generative`: flow matching, flow-matching posterior estimation, neural ratio estimation; `inverse`: interacting Langevin sampler, unscented Kalman inversion, consensus-based sampling |
-| Can I invert a large or edge-preserving problem, and what did the data resolve? | `numerics.linalg`: matrix-free operators, CGLS, LSQR, LSMR, Lanczos, randomized SVD; `inverse` and `measurement.design` (experimental): see [Inverse problems](https://github.com/ayberkdt/Stats-Lab/blob/main/README.md#inverse-problems-large-non-smooth-and-bayesian-experimental) below |
+| Can I invert a large or edge-preserving problem, and what did the data resolve? | `numerics.linalg`: matrix-free operators, CGLS, LSQR, LSMR, Lanczos, randomized SVD; `inverse` and `measurement.design` (experimental): see [Inverse problems](https://github.com/ayberkdt/uncertis/blob/main/README.md#inverse-problems-large-non-smooth-and-bayesian-experimental) below |
 | Is my new estimator unbiased, and better? | `methodlab`: combinators with a derivation lineage, certification checks with scoped verdicts, pre-specified simulation studies |
 
 The sources of these methods were confirmed by title and identifier but
 could not be opened where the release was built, so no formula was copied:
 each was derived again and checked against a closed form, an exact
 enumeration, or a guarantee measured by simulation. The
-[survey and gap ledger](https://github.com/ayberkdt/Stats-Lab/blob/main/docs/research/literature-gaps-2026.md)
+[survey and gap ledger](https://github.com/ayberkdt/uncertis/blob/main/docs/research/literature-gaps-2026.md)
 records what was verified, what the literature of 2023-2026 changed, and
 which questions look open; the
-[method-development guide](https://github.com/ayberkdt/Stats-Lab/blob/main/docs/foundations/method-development.md)
+[method-development guide](https://github.com/ayberkdt/uncertis/blob/main/docs/foundations/method-development.md)
 shows a derivation from a biased rule to a certified unbiased estimator.
 
 #### Budgets, margins, and credibility for system design
@@ -561,17 +561,17 @@ round(bands.scaling_factor, 2)           # 2.97, simultaneous band in posterior 
 
 | | |
 |---|---|
-| <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ayberkdt/Stats-Lab/main/docs/images/guides/large-scale-posterior-bands-dark.png"><img alt="A sampled true field with the exact posterior mean and its pointwise and simultaneous 90% credible bands from posterior draws" src="https://raw.githubusercontent.com/ayberkdt/Stats-Lab/main/docs/images/guides/large-scale-posterior-bands.png"></picture> | <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ayberkdt/Stats-Lab/main/docs/images/guides/large-scale-design-gains-dark.png"><img alt="Trace of the posterior covariance against the number of sensors for the greedy A-optimal design, the exhaustive optimum and random designs" src="https://raw.githubusercontent.com/ayberkdt/Stats-Lab/main/docs/images/guides/large-scale-design-gains.png"></picture> |
+| <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ayberkdt/uncertis/main/docs/images/guides/large-scale-posterior-bands-dark.png"><img alt="A sampled true field with the exact posterior mean and its pointwise and simultaneous 90% credible bands from posterior draws" src="https://raw.githubusercontent.com/ayberkdt/uncertis/main/docs/images/guides/large-scale-posterior-bands.png"></picture> | <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ayberkdt/uncertis/main/docs/images/guides/large-scale-design-gains-dark.png"><img alt="Trace of the posterior covariance against the number of sensors for the greedy A-optimal design, the exhaustive optimum and random designs" src="https://raw.githubusercontent.com/ayberkdt/uncertis/main/docs/images/guides/large-scale-design-gains.png"></picture> |
 | **Posterior bands:** the 90% simultaneous band (c = 2.97 sd) keeps the truth inside everywhere; the pointwise band holds it at 36 of 40 points. | **Sensor design:** with a prior trace of 12, greedy A-optimal sensors reach the exhaustive optimum only at k = 1 and 3 (worst gap 0.40 at k = 2); with five sensors greedy gives 2.13, the optimum 1.92 and a random design 2.80 in median. |
 
 Read the
-[large-scale inverse problems guide](https://github.com/ayberkdt/Stats-Lab/blob/main/docs/foundations/large-scale-inverse-problems.md)
+[large-scale inverse problems guide](https://github.com/ayberkdt/uncertis/blob/main/docs/foundations/large-scale-inverse-problems.md)
 and, for nonlinear posteriors, expensive models and the heat-flux case, the
-[nonlinear Bayesian inversion guide](https://github.com/ayberkdt/Stats-Lab/blob/main/docs/foundations/nonlinear-bayesian-inversion.md),
+[nonlinear Bayesian inversion guide](https://github.com/ayberkdt/uncertis/blob/main/docs/foundations/nonlinear-bayesian-inversion.md),
 run
-[`examples/large_scale_inverse_lab.py`](https://github.com/ayberkdt/Stats-Lab/blob/main/examples/large_scale_inverse_lab.py),
+[`examples/large_scale_inverse_lab.py`](https://github.com/ayberkdt/uncertis/blob/main/examples/large_scale_inverse_lab.py),
 and see the
-[progress ledger](https://github.com/ayberkdt/Stats-Lab/blob/main/docs/research/inverse-expansion-progress.md)
+[progress ledger](https://github.com/ayberkdt/uncertis/blob/main/docs/research/inverse-expansion-progress.md)
 for the evidence and the limitations of each method. All of it is
 experimental: names may change before they are promoted.
 
@@ -641,15 +641,15 @@ round(methods.row("MC").probability, 4)               # 0.0422, crude Monte Carl
 | Is a structure safe over its whole mission? | `engineering.reliability`: Rice and PHI2 outcrossing rates, first-passage probabilities by Monte Carlo and subset simulation; FORM and score-function reliability sensitivities, Sobol indices of the failure indicator |
 
 Read the
-[aerospace propulsion guide](https://github.com/ayberkdt/Stats-Lab/blob/main/docs/foundations/aerospace-propulsion-uq.md)
+[aerospace propulsion guide](https://github.com/ayberkdt/uncertis/blob/main/docs/foundations/aerospace-propulsion-uq.md)
 and the
-[spacecraft systems guide](https://github.com/ayberkdt/Stats-Lab/blob/main/docs/foundations/spacecraft-systems-uq.md)
+[spacecraft systems guide](https://github.com/ayberkdt/uncertis/blob/main/docs/foundations/spacecraft-systems-uq.md)
 (power, orbital lifetime, debris, reentry casualty, attitude, health, telemetry,
 thermal correlation and inertia, with where FORM fails), and run
-[`examples/rocket_propulsion_uq_lab.py`](https://github.com/ayberkdt/Stats-Lab/blob/main/examples/rocket_propulsion_uq_lab.py),
-[`examples/spacecraft_mission_risk_lab.py`](https://github.com/ayberkdt/Stats-Lab/blob/main/examples/spacecraft_mission_risk_lab.py)
+[`examples/rocket_propulsion_uq_lab.py`](https://github.com/ayberkdt/uncertis/blob/main/examples/rocket_propulsion_uq_lab.py),
+[`examples/spacecraft_mission_risk_lab.py`](https://github.com/ayberkdt/uncertis/blob/main/examples/spacecraft_mission_risk_lab.py)
 (one synthetic mission from ascent to entry) and
-[`examples/hotfire_test_campaign_lab.py`](https://github.com/ayberkdt/Stats-Lab/blob/main/examples/hotfire_test_campaign_lab.py)
+[`examples/hotfire_test_campaign_lab.py`](https://github.com/ayberkdt/uncertis/blob/main/examples/hotfire_test_campaign_lab.py)
 (calibrating an engine model to test data and choosing the next test).
 
 ### Gaussian processes and hybrid physics-ML models (experimental)
@@ -672,7 +672,7 @@ against 9 of 10 with it.
 
 ## What's inside: 8 domains, 59 package areas in 9 dependency layers
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ayberkdt/Stats-Lab/main/docs/images/readme-package-layers-dark.png"><img alt="Package layer map, from top to bottom: visualization; workflow, stats.timeseries, methodlab, engineering.aerospace; engineering.risk, engineering.systems, engineering.cost, inverse.filtering, inverse.assimilation, stats.conformal; measurement.design, engineering.reliability, uq.sensitivity, uq.validation, measurement, uq.surrogates; uq.propagation, inverse; uq.monte_carlo, uq.modeling, stats.causal, stats.generative; dynamics.control, dynamics.stochastic, dynamics.operators, dynamics.reduction, dynamics.reachability, dynamics.symmetry, stats.inference, stats.multivariate, uq, stats.processes, stats.information, stats.directional; numerics.optimize, numerics.optimize.polynomial, uq.sampling, dynamics, dynamics.geometric, stats.probability, stats.descriptive, stats.distributions; core, numerics, numerics.linalg, numerics.transforms, numerics.verified, numerics.tensor, numerics.approximation, numerics.pde, numerics.geometry, numerics.lie, numerics.spectral, numerics.matrix_equations, numerics.integral_equations, numerics.sets, numerics.topology, numerics.fractional at the bottom." src="https://raw.githubusercontent.com/ayberkdt/Stats-Lab/main/docs/images/readme-package-layers.png"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ayberkdt/uncertis/main/docs/images/readme-package-layers-dark.png"><img alt="Package layer map, from top to bottom: visualization; workflow, stats.timeseries, methodlab, engineering.aerospace; engineering.risk, engineering.systems, engineering.cost, inverse.filtering, inverse.assimilation, stats.conformal; measurement.design, engineering.reliability, uq.sensitivity, uq.validation, measurement, uq.surrogates; uq.propagation, inverse; uq.monte_carlo, uq.modeling, stats.causal, stats.generative; dynamics.control, dynamics.stochastic, dynamics.operators, dynamics.reduction, dynamics.reachability, dynamics.symmetry, stats.inference, stats.multivariate, uq, stats.processes, stats.information, stats.directional; numerics.optimize, numerics.optimize.polynomial, uq.sampling, dynamics, dynamics.geometric, stats.probability, stats.descriptive, stats.distributions; core, numerics, numerics.linalg, numerics.transforms, numerics.verified, numerics.tensor, numerics.approximation, numerics.pde, numerics.geometry, numerics.lie, numerics.spectral, numerics.matrix_equations, numerics.integral_equations, numerics.sets, numerics.topology, numerics.fractional at the bottom." src="https://raw.githubusercontent.com/ayberkdt/uncertis/main/docs/images/readme-package-layers.png"></picture>
 
 Each domain is a subpackage of `uncertis`, and each package area inside it
 re-exports its public names, so `from uncertis.stats.inference import
@@ -680,9 +680,9 @@ hamiltonian_monte_carlo` works whichever module holds the function. An area
 imports only from its own layer or a lower one, and the architecture test
 rejects every upward import and import cycle. The diagram is generated from
 that test's layer map by
-[`tools/build_readme_figures.py`](https://github.com/ayberkdt/Stats-Lab/blob/main/tools/build_readme_figures.py).
+[`tools/build_readme_figures.py`](https://github.com/ayberkdt/uncertis/blob/main/tools/build_readme_figures.py).
 59 package areas and 7,735 public names, all documented in the
-[API reference](https://github.com/ayberkdt/Stats-Lab/blob/main/docs/api-reference.md).
+[API reference](https://github.com/ayberkdt/uncertis/blob/main/docs/api-reference.md).
 Blocks are coloured by domain; the dynamics and orchestration packages share
 the hue of the foundations.
 
@@ -693,11 +693,11 @@ the hue of the foundations.
 | Probability and statistics | `stats.probability`, `stats.distributions`, `stats.descriptive`, `stats.multivariate`, `stats.processes`, `stats.information`, `stats.inference`, `stats.timeseries`, `stats.causal`, `stats.conformal`, `stats.generative`, `stats.directional` | 29 distribution families plus affine, truncated, mixture, and empirical wrappers and maximum-entropy laws built from moment constraints; Dirichlet, Wishart and LKJ laws with conjugate updates; tests and bootstrap, kernel density, contingency tables; regression and GLMs, regularization, hierarchical models, EM and mixtures, multiple imputation; transitional MCMC with model-class evidence, adaptive Metropolis, HMC/NUTS, ADVI and a probabilistic-programming interface; ARIMA, GARCH and VAR; survival models; back-door and front-door identification, IPW/AIPW, E-values; conformal prediction under shift; normalizing flows and score-based models; stochastic processes, entropy and optimal transport; laws on spheres, rotations and motions |
 | Uncertainty quantification | `uq`, `uq.modeling`, `uq.sampling`, `uq.monte_carlo`, `uq.propagation`, `uq.sensitivity`, `uq.surrogates`, `uq.validation` | Gaussian, Student-t, Clayton, Gumbel, and Frank copulas, C- and D-vine copulas, discrete and interval (epistemic) inputs, random fields; nested aleatory-epistemic propagation and p-boxes; Sobol (to 1,024 dimensions, Owen scrambling), Halton, maximin and Iman-Conover LHS; multifidelity Monte Carlo, control variates and control functionals; Sobol, Shapley, Morris, DGSM and HSIC indices; polynomial chaos, Gaussian processes with full Bayesian hyperparameters, PC-Kriging, deep ensembles, POD, DMD, SINDy, physics-informed networks; area metric, ASME V&V 20, CRPS, PIT and credibility scales |
 | Inverse problems | `inverse`, `inverse.filtering`, `inverse.assimilation` | Matrix-free inversion with Tikhonov, Krylov and hybrid regularization, TV and TGV, Gauss-Newton with adjoints; function-space, ensemble, SMC, Laplace, RTO, DILI and transport-map posteriors; the Aristoff-Bangerth benchmark and the inverse heat conduction problem; Kalman, particle and ensemble filters with covariance-realism tests; the `InverseStudy` report |
-| Measurement science | `measurement`, `measurement.design` | OLS, Deming and York calibration lines, inverse prediction, conformity decisions with guard bands, retests and lot risks, gauge studies and control charts, instrument chains (quantized, heteroscedastic, hysteretic, aging) as likelihoods, time scales and reference frames, consensus and heterogeneity estimators, confidence sequences, five measurement laboratories; optimal, Bayesian and sensor-placement designs, split-plot and block designs (the [feature matrix](https://github.com/ayberkdt/Stats-Lab/blob/main/docs/research/measurement-feature-matrix.md) lists every capability with its tests) |
+| Measurement science | `measurement`, `measurement.design` | OLS, Deming and York calibration lines, inverse prediction, conformity decisions with guard bands, retests and lot risks, gauge studies and control charts, instrument chains (quantized, heteroscedastic, hysteretic, aging) as likelihoods, time scales and reference frames, consensus and heterogeneity estimators, confidence sequences, five measurement laboratories; optimal, Bayesian and sensor-placement designs, split-plot and block designs (the [feature matrix](https://github.com/ayberkdt/uncertis/blob/main/docs/research/measurement-feature-matrix.md) lists every capability with its tests) |
 | Engineering | `engineering.reliability`, `engineering.systems`, `engineering.risk`, `engineering.cost`, `engineering.aerospace` | FORM/SORM, subset simulation, AK-MCS, reliability-based design; exact system reliability on BDDs, dynamic fault trees, phased missions, Markov availability; VaR/CVaR, fault and event trees, risk registers, FMECA, value of information; life-cycle cost, cost-risk S-curves and JCL, maintenance and spares; liquid and solid rocket engines, ascent, entry, orbital lifetime, debris and conjunction risk, each as a `ProbabilisticModel` or a function of one |
 | Orchestration and figures | `workflow`, `methodlab`, `visualization` | The `UQStudy` and `MissionAssessment` workflows with one report; a batch evaluation contract (`EvaluationRequest`, `run_procedure`, `AskTellSession`) for simulators the library does not own; estimator combinators with a derivation lineage, certification checks and pre-specified simulation studies; the accessible themed figure library |
 
-The [ATHENS 2026 coverage matrix](https://github.com/ayberkdt/Stats-Lab/blob/main/docs/curriculum/athens-2026-coverage.md)
+The [ATHENS 2026 coverage matrix](https://github.com/ayberkdt/uncertis/blob/main/docs/curriculum/athens-2026-coverage.md)
 tracks all 110 topics of the ATHENS 2026 VV-UQ course; all 110 are
 implemented, each with source, tests, and documentation as evidence.
 
@@ -705,21 +705,21 @@ implemented, each with source, tests, and documentation as evidence.
 
 | You want to | Start here |
 |---|---|
-| Learn the subject in order | [Learning paths](https://github.com/ayberkdt/Stats-Lab/blob/main/docs/learning-path.md): seven ordered tracks with prerequisites, labs, and decision records |
-| Understand one method | [Foundation guides](https://github.com/ayberkdt/Stats-Lab/tree/main/docs/foundations), starting with [the central model and `UQStudy`](https://github.com/ayberkdt/Stats-Lab/blob/main/docs/foundations/probabilistic-modeling.md); each ends with its common pitfalls |
-| Look up a formula or a function | [Mathematical reference](https://github.com/ayberkdt/Stats-Lab/blob/main/docs/math-reference/index.md) (the equation registry by topic) and [API reference](https://github.com/ayberkdt/Stats-Lab/blob/main/docs/api-reference.md) |
-| See the library in one sitting | [Overview presentation](https://github.com/ayberkdt/Stats-Lab/blob/main/docs/presentation/README.md): sixteen slides in English and Turkish, every number bound to a fixed-seed run |
-| Build intuition by playing | [Interactive explainers](https://github.com/ayberkdt/Stats-Lab/blob/main/examples/interactive_explainers_lab.py): the central limit theorem, Bayesian updating, and Monte Carlo error as offline pages in English and Turkish |
-| Run a complete analysis | [Labs](https://github.com/ayberkdt/Stats-Lab/tree/main/examples) and [benchmarks](https://github.com/ayberkdt/Stats-Lab/blob/main/docs/benchmarks.md) |
-| Check a proof | [Lean 4 proofs](https://github.com/ayberkdt/Stats-Lab/blob/main/formal/README.md) and the [formal verification note](https://github.com/ayberkdt/Stats-Lab/blob/main/docs/research/formal-verification/README.md) |
-| Follow the design | [Architecture](https://github.com/ayberkdt/Stats-Lab/blob/main/docs/architecture.md), [decision records](https://github.com/ayberkdt/Stats-Lab/tree/main/docs/adr), [visual language](https://github.com/ayberkdt/Stats-Lab/blob/main/docs/foundations/visual-language.md), [roadmap](https://github.com/ayberkdt/Stats-Lab/blob/main/docs/roadmap.md), and [changelog](https://github.com/ayberkdt/Stats-Lab/blob/main/CHANGELOG.md) |
+| Learn the subject in order | [Learning paths](https://github.com/ayberkdt/uncertis/blob/main/docs/learning-path.md): seven ordered tracks with prerequisites, labs, and decision records |
+| Understand one method | [Foundation guides](https://github.com/ayberkdt/uncertis/tree/main/docs/foundations), starting with [the central model and `UQStudy`](https://github.com/ayberkdt/uncertis/blob/main/docs/foundations/probabilistic-modeling.md); each ends with its common pitfalls |
+| Look up a formula or a function | [Mathematical reference](https://github.com/ayberkdt/uncertis/blob/main/docs/math-reference/index.md) (the equation registry by topic) and [API reference](https://github.com/ayberkdt/uncertis/blob/main/docs/api-reference.md) |
+| See the library in one sitting | [Overview presentation](https://github.com/ayberkdt/uncertis/blob/main/docs/presentation/README.md): sixteen slides in English and Turkish, every number bound to a fixed-seed run |
+| Build intuition by playing | [Interactive explainers](https://github.com/ayberkdt/uncertis/blob/main/examples/interactive_explainers_lab.py): the central limit theorem, Bayesian updating, and Monte Carlo error as offline pages in English and Turkish |
+| Run a complete analysis | [Labs](https://github.com/ayberkdt/uncertis/tree/main/examples) and [benchmarks](https://github.com/ayberkdt/uncertis/blob/main/docs/benchmarks.md) |
+| Check a proof | [Lean 4 proofs](https://github.com/ayberkdt/uncertis/blob/main/formal/README.md) and the [formal verification note](https://github.com/ayberkdt/uncertis/blob/main/docs/research/formal-verification/README.md) |
+| Follow the design | [Architecture](https://github.com/ayberkdt/uncertis/blob/main/docs/architecture.md), [decision records](https://github.com/ayberkdt/uncertis/tree/main/docs/adr), [visual language](https://github.com/ayberkdt/uncertis/blob/main/docs/foundations/visual-language.md), [roadmap](https://github.com/ayberkdt/uncertis/blob/main/docs/roadmap.md), and [changelog](https://github.com/ayberkdt/uncertis/blob/main/CHANGELOG.md) |
 
 ## Citing and licence
 
 ### Citing
 
 If you use uncertis in research, cite the repository release
-([`CITATION.cff`](https://github.com/ayberkdt/Stats-Lab/blob/main/CITATION.cff))
+([`CITATION.cff`](https://github.com/ayberkdt/uncertis/blob/main/CITATION.cff))
 and the primary sources linked from the equation records you rely on.
 
 ```text
@@ -728,14 +728,14 @@ and the primary sources linked from the equation records you rely on.
   author  = {{Probability and Statistics Library contributors}},
   version = {0.27.0},
   year    = {2026},
-  url     = {https://github.com/ayberkdt/Stats-Lab}
+  url     = {https://github.com/ayberkdt/uncertis}
 }
 ```
 
 ### Licence
 
 Released under the
-[BSD 3-Clause](https://github.com/ayberkdt/Stats-Lab/blob/main/LICENSE)
+[BSD 3-Clause](https://github.com/ayberkdt/uncertis/blob/main/LICENSE)
 license. The embedded Joe–Kuo Sobol direction numbers keep their authors'
 BSD-style licence
-([`LICENSES/JOE-KUO-SOBOL.txt`](https://github.com/ayberkdt/Stats-Lab/blob/main/LICENSES/JOE-KUO-SOBOL.txt)).
+([`LICENSES/JOE-KUO-SOBOL.txt`](https://github.com/ayberkdt/uncertis/blob/main/LICENSES/JOE-KUO-SOBOL.txt)).

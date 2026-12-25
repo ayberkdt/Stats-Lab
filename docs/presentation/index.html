@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- Stats-Lab overview deck (ADR-0097). Built on the sunumatik deck runtime
+<!-- uncertis overview deck (ADR-0097). Built on the sunumatik deck runtime
      (runtime/deste-kabuk.*, copied from the project owner's presentation toolkit) and the
      deck_starter data idea: every number below is a <span data-k> whose text
      tools/build_presentation_data.py writes from deck-data.json. Do not type numbers here;
@@ -8,21 +8,21 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Stats-Lab overview</title>
-  <meta name="description" content="One probabilistic model answers forward, inverse, risk, and systems questions: the Stats-Lab (uncertis) library in nineteen evidence-backed slides.">
+  <title>uncertis overview</title>
+  <meta name="description" content="One probabilistic model answers forward, inverse, risk, and systems questions: the uncertis library in nineteen evidence-backed slides.">
   <link rel="icon" href="data:image/gif;base64,R0lGODlhAQABAAAAACw=">
   <link rel="stylesheet" href="runtime/deste-kabuk.css">
   <link rel="stylesheet" href="runtime/deck.css">
 </head>
 <body>
-<main id="sahne" aria-label="Stats-Lab overview slides">
+<main id="sahne" aria-label="uncertis overview slides">
 
 <section data-slide class="slide slayt kapak" id="s1" data-tur="kapak" data-aile="esik" aria-labelledby="h-s1">
-  <p class="ust">Stats-Lab · uncertis <span data-k="meta.uncertis_version" data-fmt="str">0.27.0</span></p>
+  <p class="ust">uncertis <span data-k="meta.uncertis_version" data-fmt="str">0.27.0</span></p>
   <h1 id="h-s1">One probabilistic model answers every uncertainty question</h1>
   <p class="govde" data-alan="alt">Declare the inputs and the simulator once; forward, inverse, risk, and systems questions then share one object and one seed.</p>
-  <p class="kimlik"><span data-alan="ad">Stats-Lab project</span><span data-alan="kurum">uncertis · <span data-k="repository.licence" data-fmt="str">BSD-3-Clause</span> licence</span><span data-alan="tarih">release <span data-k="meta.uncertis_version" data-fmt="str">0.27.0</span></span></p>
-  <aside class="notlar">Open with the claim, not the topic: one model object answers every uncertainty question an engineer asks about a simulator. Stats-Lab is the repository, uncertis the Python package; it has <span data-k="repository.runtime_dependencies" data-fmt="int">0</span> runtime dependencies. Everything on the next slides comes from one seeded run of the library, a recorded benchmark, and counts read from the repository at build time; no number was typed by hand. Bridge: first, why one object matters at all.</aside>
+  <p class="kimlik"><span data-alan="ad">uncertis project</span><span data-alan="kurum">uncertis · <span data-k="repository.licence" data-fmt="str">BSD-3-Clause</span> licence</span><span data-alan="tarih">release <span data-k="meta.uncertis_version" data-fmt="str">0.27.0</span></span></p>
+  <aside class="notlar">Open with the claim, not the topic: one model object answers every uncertainty question an engineer asks about a simulator. uncertis is the Python package and the name of its repository; it has <span data-k="repository.runtime_dependencies" data-fmt="int">0</span> runtime dependencies. Everything on the next slides comes from one seeded run of the library, a recorded benchmark, and counts read from the repository at build time; no number was typed by hand. Bridge: first, why one object matters at all.</aside>
 </section>
 
 <section data-slide class="slide slayt" id="s2" data-tur="baglam" data-aile="anlati" aria-labelledby="h-s2">
@@ -210,10 +210,10 @@
 <section data-slide class="slide slayt kapanis" id="s18" data-tur="kapanis" data-aile="esik" aria-labelledby="h-s18">
   <p class="ust">Questions welcome</p>
   <h2 id="h-s18">One model answers every question: start with three commands</h2>
-  <pre class="komut" aria-label="Start commands">git clone https://github.com/ayberkdt/Stats-Lab.git
+  <pre class="komut" aria-label="Start commands">git clone https://github.com/ayberkdt/uncertis.git
 python -m pip install -e ".[visualization]"
 python examples/uq_study_lab.py</pre>
-  <p class="kimlik"><span data-alan="iletisim">github.com/ayberkdt/Stats-Lab</span><span>Learning paths: docs/learning-path.md</span></p>
+  <p class="kimlik"><span data-alan="iletisim">github.com/ayberkdt/uncertis</span><span>Learning paths: docs/learning-path.md</span></p>
   <aside class="notlar">Close on the claim and leave this slide up during questions. The third command runs a complete study on a cantilever beam and writes its report and figures; the learning paths order every guide with its laboratory. The core library needs nothing beyond the Python standard library; Matplotlib is only for figures.</aside>
 </section>
 

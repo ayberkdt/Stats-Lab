@@ -70,9 +70,9 @@ the code. Anything new that the README claims needs the same treatment.
    events, risk, extremes, calibration, model error, filtering, causal). Each
    caption is one sentence carrying the number shown in the figure.
 5. **Absolute links instead of a generated PyPI readme.** Every link points to
-   `https://github.com/ayberkdt/Stats-Lab/blob/main/...` (documents) or
+   `https://github.com/ayberkdt/uncertis/blob/main/...` (documents) or
    `/tree/main/...` (directories), and every image to
-   `https://raw.githubusercontent.com/ayberkdt/Stats-Lab/main/...`. The
+   `https://raw.githubusercontent.com/ayberkdt/uncertis/main/...`. The
    alternative, a second readme rewritten at build time, needs either a
    committed generated file that can drift or a custom setuptools build step
    for a static `readme` field; both add a moving part to packaging for a
