@@ -21,6 +21,7 @@ from tools.groups_campaign import (
     laws,
     matrices,
     operators,
+    predictions,
     safety,
     symmetry,
 )
@@ -55,6 +56,7 @@ PARTS: dict[str, tuple[Callable[[random.Random, int], Tally], int]] = {
     "fields": (fields.fields, 100),
     "conserved": (symmetry.conserved, 25),
     "models": (symmetry.models, 100),
+    "predictions": (predictions.predictions, 300),
 }
 
 

@@ -16783,6 +16783,102 @@ DEFAULT_MUTANTS: tuple[Mutant, ...] = (
         meaning="motions of space and vectors that commute get one name",
     ),
     Mutant(
+        name="tube_without_the_residual",
+        path="uncertis/dynamics/operators/predictor.py",
+        old="            gains.append(_gathered(matrix, rest, h))\n",
+        new="            gains.append(_gathered(matrix, [0.0 * r for r in rest], h))\n",
+        tests=("test_lifted_predictor.PredictorTests.test_pendulum",),
+        origin="negative control of ADR-0662",
+        meaning="the lifted model is taken for exact",
+    ),
+    Mutant(
+        name="tube_without_the_products_that_were_dropped",
+        path="uncertis/dynamics/operators/predictor.py",
+        old=(
+            "                math.fsum((base, more, *(v * row[i] for v, row in "
+            "left)))\n"
+        ),
+        new="                math.fsum((base, more))\n",
+        tests=("test_lifted_predictor.PredictorTests.test_pendulum",),
+        origin="negative control of ADR-0662",
+        meaning="the residual of the inputs is forgotten",
+    ),
+    Mutant(
+        name="tube_without_forces",
+        path="uncertis/dynamics/operators/predictor.py",
+        old=(
+            "        extra = [math.fsum(map(mul, row, push)) for row in "
+            "self.slope_sizes]\n"
+        ),
+        new=(
+            "        extra = [0.0 * math.fsum(map(mul, row, push)) for row in "
+            "self.slope_sizes]\n"
+        ),
+        tests=(
+            "test_lifted_predictor.PredictorTests.test_forces_and_errors_of_the_start",
+        ),
+        origin="negative control of ADR-0662",
+        meaning="an unknown force has no effect",
+    ),
+    Mutant(
+        name="tube_without_the_error_of_the_start",
+        path="uncertis/dynamics/operators/predictor.py",
+        old="        columns = self._start_columns(x0, doubt)\n",
+        new="        columns = self._start_columns(x0, [0.0] * len(doubt))\n",
+        tests=(
+            "test_lifted_predictor.PredictorTests.test_forces_and_errors_of_the_start",
+        ),
+        origin="negative control of ADR-0662",
+        meaning="the measured state is taken for exact",
+    ),
+    Mutant(
+        name="tube_outside_of_its_region",
+        path="uncertis/dynamics/operators/predictor.py",
+        old="            valid += inside\n",
+        new="            valid += 1\n",
+        tests=("test_lifted_predictor.PredictorTests.test_leaving_the_region",),
+        origin="negative control of ADR-0662",
+        meaning="residuals are used where they were not proved",
+    ),
+    Mutant(
+        name="limits_checked_at_the_times_only",
+        path="uncertis/dynamics/operators/predictor.py",
+        old="            gaps.append(tuple(_SLACK * g for g in gap))\n",
+        new="            gaps.append(tuple(0.0 * g for g in gap))\n",
+        tests=("test_lifted_predictor.PredictorTests.test_values_between_the_times",),
+        origin="negative control of ADR-0662",
+        meaning="an overshoot between two times is not seen",
+    ),
+    Mutant(
+        name="residual_at_the_middle_of_its_range",
+        path="uncertis/dynamics/operators/predictor.py",
+        old="    return float(value.bound().magnitude)\n",
+        new="    return abs(float(value.bound().midpoint))\n",
+        tests=("test_lifted_predictor.PredictorTests.test_residuals_are_bounds",),
+        origin="negative control of ADR-0662",
+        meaning="a typical residual is presented as the largest one",
+    ),
+    Mutant(
+        name="every_plan_is_safe",
+        path="uncertis/dynamics/operators/feedback.py",
+        old="                sweep.tube.keeps(self.limits),\n",
+        new="                True,\n",
+        tests=(
+            "test_lifted_predictor.ControllerTests.test_state_outside_of_the_limits",
+        ),
+        origin="negative control of ADR-0662",
+        meaning="plans that break limits get a guarantee",
+    ),
+    Mutant(
+        name="last_plan_from_its_beginning",
+        path="uncertis/dynamics/operators/feedback.py",
+        old="            return LiftedAction(plan.inputs[used], left, plan)\n",
+        new="            return LiftedAction(plan.inputs[0], left, plan)\n",
+        tests=("test_lifted_predictor.ControllerTests.test_last_plan_is_continued",),
+        origin="negative control of ADR-0662",
+        meaning="an old plan is repeated and not continued",
+    ),
+    Mutant(
         name="tensor_total_index_is_closed",
         path="uncertis/numerics/tensor/functions.py",
         old="        return 1.0 - (self.closed_index(others) if others else 0.0)\n",

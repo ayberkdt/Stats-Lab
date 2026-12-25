@@ -255,8 +255,13 @@
    "ExpandingMap": {"kind": "class", "signature": "(branches, *, domain=(0.0, 1.0))", "stability": "experimental"},
    "Forecast": {"kind": "class", "signature": "(coefficients, error)", "stability": "experimental"},
    "InvariantDensity": {"kind": "class", "signature": "(system, basis)", "stability": "experimental"},
+   "LiftedAction": {"kind": "class", "signature": "(inputs, guaranteed, plan)", "stability": "experimental"},
+   "LiftedController": {"kind": "class", "signature": "(predictor, *, step, horizon, state_weights, input_weights, limits, effort, target=None, final_weight=1.0, start_error=None, force=None, rounds=8, accuracy=0.001)", "stability": "experimental"},
+   "LiftedPlan": {"kind": "class", "signature": "(inputs, tube, safe, cost, rounds)", "stability": "experimental"},
+   "LiftedPredictor": {"kind": "class", "signature": "(system, region, functions, matrix, products, output, residual, input_residuals, rate_sizes, input_sizes, slope_sizes, _values, _slopes)", "stability": "experimental"},
    "MetastableSets": {"kind": "class", "signature": "(labels, memberships, stay, total, bound, masses)", "stability": "experimental"},
    "OperatorMode": {"kind": "class", "signature": "(value, residual, coefficients)", "stability": "experimental"},
+   "PredictedTube": {"kind": "class", "signature": "(times, states, radii, lower, upper, valid)", "stability": "experimental"},
    "RateBound": {"kind": "class", "signature": "(upper, residual, lower, coefficients)", "stability": "experimental"},
    "RelaxationRate": {"kind": "class", "signature": "(lower, upper, bottleneck, cells)", "stability": "experimental"},
    "ResidualCheck": {"kind": "class", "signature": "(residual, squared, standard_error, batches)", "stability": "experimental"},
@@ -269,6 +274,7 @@
    "generator_operator": {"kind": "function", "signature": "(functions, motion, points, *, weights=None, tolerance=1e-10)", "stability": "experimental"},
    "invariant_density": {"kind": "function", "signature": "(system, *, degree=None, cells=4096)", "stability": "experimental"},
    "koopman_operator": {"kind": "function", "signature": "(functions, current, successor, *, weights=None, tolerance=1e-10)", "stability": "experimental"},
+   "lifted_predictor": {"kind": "function", "signature": "(system, region, degree, *, extra=None, products=True, tolerance=1e-09)", "stability": "experimental"},
    "metastable_sets": {"kind": "function", "signature": "(matrix, count, *, stationary=None)", "stability": "experimental"},
    "rate_bounds": {"kind": "function", "signature": "(operator, *, beyond=None, tolerance=1e-08)", "stability": "experimental"},
    "relaxation_rate": {"kind": "function", "signature": "(drift, diffusivity, interval, *, ends=('open', 'open'), support=(-inf, inf))", "stability": "experimental"}
@@ -7804,6 +7810,6 @@
    "source_inverse_problem": {"kind": "function", "signature": "(likelihood, graph, data, *, prior_mean, prior_sd, mean_model_id=None, data_transformation_id=None)", "stability": "provisional"}
   }
  },
- "public_names": 7679,
+ "public_names": 7685,
  "schema": 1
 }

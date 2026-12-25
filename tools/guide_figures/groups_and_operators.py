@@ -10,7 +10,8 @@
 - ``matrix-functions``: the norm of ``exp(t A)`` for two matrices with the same
   eigenvalues, with the upper bound for all times.
 - ``koopman-and-transfer-operators``: the residuals of all eigenvalues of a matrix from
-  data, for a system whose eigenvalues are known.
+  data, for a system whose eigenvalues are known; the radius of the tube around a
+  prediction for four lifted models of a swinging arm.
 - ``large-linear-systems``: errors of small models of a plate against their number of
   states, for balanced states and for sine waves.
 - ``integral-equations``: when a drifting sensor first leaves its limits, for a fixed
@@ -38,8 +39,9 @@ from typing import Any
 from matplotlib import ticker
 
 from uncertis.dynamics import BarrierCertificate, find_barrier
+from uncertis.dynamics.control import ControlAffineSystem
 from uncertis.dynamics.geometric import HamiltonianSystem, integrate_symplectic
-from uncertis.dynamics.operators import koopman_operator
+from uncertis.dynamics.operators import koopman_operator, lifted_predictor
 from uncertis.dynamics.reduction import LinearSystem, balanced_truncation, project
 from uncertis.dynamics.stochastic import FieldNoise, StochasticField
 from uncertis.inverse.filtering import GroupModel, GroupSensor, group_kalman_filter
@@ -1007,6 +1009,67 @@ def _rough_and_smooth() -> tuple[Any, dict[str, str]]:
     return axes.figure, facts
 
 
+# -- Lifted models with inputs ---------------------------------------------------
+
+
+def _sharp_tubes() -> tuple[Any, dict[str, str]]:
+    """Draw the radius of proved tubes against time for four lifted models.
+
+    References:
+        [EQ-OPER-LIFT-002], [REF-UNCERTIS-REPORTING].
+
+    """
+    arm = ControlAffineSystem(
+        2,
+        (lambda x: [0 * x[0], 1 + 0 * x[0]],),
+        drift=lambda x: [x[1], -1 * admath.sin(x[0]) - 0.3 * x[1]],
+    )
+    rng = random.Random(1)
+    torques = [(rng.uniform(-0.3, 0.3),) for _ in range(60)]
+    kinds = (
+        (1, True, "linearization, 3 functions", "context"),
+        (5, False, "21 functions without products", "model"),
+        (3, True, "10 functions with products", "reference"),
+        (5, True, "21 functions with products", "observed"),
+    )
+    axes = theme.new_axes(figsize=SIZE)
+    ends = {}
+    for degree, products, _, role in kinds:
+        model = lifted_predictor(arm, [(-1, 1), (-1, 1)], degree, products=products)
+        tube = model.tube((0.4, 0.0), torques, 0.05)
+        assert tube.valid == len(torques)
+        axes.plot(
+            tube.times[1:],
+            [r[0] for r in tube.radii[1:]],
+            color=theme.role_colour(role),
+        )
+        ends[degree, products] = tube.radii[-1][0]
+    axes.set_yscale("log")
+    axes.set_xlim(0.0, 3.0)
+    axes.set_ylim(1e-7, 1.0)
+    places = ((0.3, 0.05), (1.55, 0.33), (1.17, 1.35e-3), (1.35, 1.1e-5))
+    theme.direct_labels(
+        axes,
+        [
+            (x, y, label, theme.role_colour(role))
+            for (x, y), (_, _, label, role) in zip(places, kinds, strict=True)
+        ],
+    )
+    theme.axis_labels(axes, "Time in seconds", "Proved radius in radians")
+    theme.title_block(
+        axes,
+        "Products of input and functions make the proof sharp",
+        f"Angle of a swinging arm under {len(torques)} random torques",
+    )
+    facts = {
+        "torques": str(len(torques)),
+        "linear": f"{ends[1, True]:.2f}",
+        "without": f"{ends[5, False]:.2f}",
+        "with": f"{ends[5, True]:.3f}",
+    }
+    return axes.figure, facts
+
+
 # -- What a system keeps ---------------------------------------------------------
 
 
@@ -1181,5 +1244,15 @@ FIGURES: list[GuideFigure] = [
             "one is turned against the true one"
         ),
         draw=_turned_orbit,
+    ),
+    GuideFigure(
+        name="products-make-it-sharp",
+        guide="koopman-and-transfer-operators",
+        alt=(
+            "Radius of the proved tube against time for four models of a swinging arm: "
+            "without products of input and functions many functions are no better than "
+            "a linearization, with products the radius falls with their number"
+        ),
+        draw=_sharp_tubes,
     ),
 ]

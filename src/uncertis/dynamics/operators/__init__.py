@@ -19,6 +19,8 @@ Main entry points:
     ``metastable_sets``, ``coherent_sets``: sets that are left rarely or carried along,
         with a bound for all other divisions.
     ``carleman_system``: polynomial differential equations as linear ones, with a bound.
+    ``lifted_predictor``, ``LiftedController``: predictions of controlled systems with
+        a tube, and plans that keep limits.
 
 Assumptions:
     Each module states its own. In short: the points represent the measure of the norms,
@@ -57,6 +59,11 @@ from uncertis.dynamics.operators.compression import (
     koopman_operator,
 )
 from uncertis.dynamics.operators.expanding import ExpandingMap
+from uncertis.dynamics.operators.feedback import (
+    LiftedAction,
+    LiftedController,
+    LiftedPlan,
+)
 from uncertis.dynamics.operators.invariant import InvariantDensity, invariant_density
 from uncertis.dynamics.operators.partitions import (
     BoxTransitions,
@@ -65,6 +72,11 @@ from uncertis.dynamics.operators.partitions import (
     box_transitions,
     coherent_sets,
     metastable_sets,
+)
+from uncertis.dynamics.operators.predictor import (
+    LiftedPredictor,
+    PredictedTube,
+    lifted_predictor,
 )
 from uncertis.dynamics.operators.rates import RateBound, rate_bounds
 from uncertis.dynamics.operators.relaxation import RelaxationRate, relaxation_rate
@@ -79,8 +91,13 @@ __all__ = [
     "ExpandingMap",
     "Forecast",
     "InvariantDensity",
+    "LiftedAction",
+    "LiftedController",
+    "LiftedPlan",
+    "LiftedPredictor",
     "MetastableSets",
     "OperatorMode",
+    "PredictedTube",
     "RateBound",
     "RelaxationRate",
     "ResidualCheck",
@@ -93,6 +110,7 @@ __all__ = [
     "generator_operator",
     "invariant_density",
     "koopman_operator",
+    "lifted_predictor",
     "metastable_sets",
     "rate_bounds",
     "relaxation_rate",

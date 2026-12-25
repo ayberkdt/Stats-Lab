@@ -37,6 +37,7 @@ one core). `--part` selects one row, another `--seed` draws other problems.
 | Bounds under noise, filters for inputs | `noise` | 30 processes, 210 filters | 270 | 0 | none was fixed |
 | Diffusion equations with noise | `fields` | 100 fields, 50 data sets, 10 reactions | 260 | 0 | none was fixed |
 | Conserved quantities and symmetries | `conserved` | 25 systems from the literature, 9 algebras, 50 matrices with known blocks | 160 | 0 | met |
+| Koopman predictors with inputs | `predictions` | 300 solutions of 5 systems, 100 closed loops with 1,500 steps | 12,854 | 0 | met |
 | Closed sets of observables | `models` | 100 linear systems in other coordinates, 70 processes with noise | 790 | 0 | met |
 
 ## Numbers behind the table
@@ -60,6 +61,8 @@ one core). `--part` selects one row, another `--seed` draws other problems.
   target was 30 digits.
 - **Exact models.** The largest error of a predicted state was `9e-17` of its size, always below the proved bound; the
   target was `1e-10`.
+- **Lifted models with inputs.** The radius of a tube is 7 times the error in the median for degree 1, 11 times for degree 3 and 43
+  times for degree 5. In closed loops the state came within `6e-4` of a limit and never crossed one while a guarantee was given.
 - **Growth.** The bounds enclose the reference in all cases, with a relative width of `1e-3`, which is the tolerance that was
   asked for.
 

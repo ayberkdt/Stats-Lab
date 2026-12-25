@@ -71,6 +71,17 @@
     },
     "audit": "skipped"
   },
+  "products-make-it-sharp": {
+    "guide": "koopman-and-transfer-operators",
+    "alt": "Radius of the proved tube against time for four models of a swinging arm: without products of input and functions many functions are no better than a linearization, with products the radius falls with their number",
+    "facts": {
+      "torques": "60",
+      "linear": "0.11",
+      "without": "0.17",
+      "with": "0.005"
+    },
+    "audit": "skipped"
+  },
   "rates-between-attitudes": {
     "guide": "lie-groups",
     "alt": "Rate of a satellite about its first axis against time: the true rate, steps from turns with constant velocity between measured attitudes, and the rate of a smooth curve through them",

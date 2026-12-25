@@ -952,3 +952,28 @@ spaces of rational matrices are computed exactly. They are not complete for func
 for systems with additional variables they use the relations that are listed. If a relation were missing, a
 quantity could be missed, but none could be found that is not conserved: `L p = 0` is checked as an identity
 between polynomials.
+
+## 35. Lifted models with inputs (EQ-OPER-LIFT-001 to EQ-OPER-LIFT-003)
+
+**The error.** Along a solution `v = v(x(t))` satisfies `v' = Dv(x) (f + sum u_j g_j) = M v + r` with `M = A + sum u_j N_j` and
+`r = r_0 + sum u_j r_j`. This is an identity for any matrices. The prediction has `z' = M z`, so `e = v - z` obeys `e' = M e + r`, and
+over a step with constant `M`
+
+`e(t + h) = exp(h M) e(t) + integral_0^h exp((h - s) M) r(x(t + s)) ds`.
+
+While `x` stays in the region, `|r| <= rho` entry by entry. The series of the exponential gives `|exp(s M)| <= exp(s |M|)`, so the
+integral is at most `D = integral_0^h exp(s |M|) ds rho = sum_(k >= 1) h^k |M|^(k-1) rho/k!`. Its terms are computed until the rest, a
+geometric series, is negligible. Unrolling the steps gives `x - C z = C e` as a sum of products `C P_(k,j+1)` with vectors
+that are at most `D_j`, and the largest value of such a scalar product is `|C P_(k,j+1)| D_j`.
+
+**Leaving the region.** Suppose the state is in the tube at `t_k` and the tube, widened by `h F` with the largest rate `F` on the region,
+lies inside of the region. If the state left the region during the step, take the first time at which this happens. Before
+it the rate was at most `F`, so the state moved by less than `h F` and cannot have reached the border. So it stays inside, the
+bound of the residual holds during the whole step, and the tube contains the state at `t_(k+1)`. During the step the
+state is at most `s F` from its place at the beginning and at most `(h - s) F` from that at the end, so it is at most `h F/2` from one
+of them.
+
+**Dropped products.** For a function `v_i` that contains a state with an input, `Dv_i g_j` is a polynomial in `x`, not a constant. The
+model without products puts all but its mean value into the residual. This part has the size of the input and does not
+become small with more functions. With products it is a combination of the functions as long as its degree is below that
+of the dictionary, and only the functions of the highest degree keep a residual.

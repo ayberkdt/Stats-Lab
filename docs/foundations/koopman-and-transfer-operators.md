@@ -13,12 +13,13 @@ Every snippet below was executed; the block after it is its exact output, and
 `tests/test_documentation_examples.py` runs all of them again. Snippets share one
 namespace and run from top to bottom.
 
-Background: [EQ-OPER-GAL-001] to [EQ-OPER-SET-003] and [EQ-CARL-001] to [EQ-CARL-003] in the
+Background: [EQ-OPER-GAL-001] to [EQ-OPER-LIFT-003] and [EQ-CARL-001] to [EQ-CARL-003] in the
 [equation registry](../equation-registry.md) and the decisions
 [ADR-0646](../adr/ADR-0646-operators-with-residuals.md),
 [ADR-0647](../adr/ADR-0647-proved-relaxation-rates.md),
-[ADR-0648](../adr/ADR-0648-proved-invariant-densities.md) and
-[ADR-0649](../adr/ADR-0649-carleman-with-a-sharp-bound.md). The method of residuals is that of
+[ADR-0648](../adr/ADR-0648-proved-invariant-densities.md),
+[ADR-0649](../adr/ADR-0649-carleman-with-a-sharp-bound.md) and
+[ADR-0662](../adr/ADR-0662-lifted-models-with-inputs.md). The method of residuals is that of
 [REF-COLBROOK-TOWNSEND-2024].
 
 ## 1. Eigenvalues that belong to the system
@@ -333,6 +334,83 @@ there is no bound for this start and time
 `x' = x^2` with the start 0.5 is infinite at the time 2. The first system has a bound for all times (the
 number is the largest time that is tried).
 
+## 8. Predict and control with limits
+
+With inputs the functions `v(x)` obey `v' = (A + u N) v + r(x, u)`. `lifted_predictor` chooses the matrices for a region of
+states and proves how large the rest `r` can be there. A prediction then needs only products of small matrices,
+and the rest gives the radius of a tube that contains the true state. Here is an arm that swings under a torque, with
+60 random torques:
+
+```python
+import random
+
+from uncertis.dynamics.control import ControlAffineSystem
+from uncertis.dynamics.operators import LiftedController, lifted_predictor
+from uncertis.numerics import admath
+
+arm = ControlAffineSystem(
+    2,
+    (lambda x: [0 * x[0], 1 + 0 * x[0]],),
+    drift=lambda x: [x[1], -1 * admath.sin(x[0]) - 0.3 * x[1]],
+)
+draw = random.Random(1)
+torques = [(draw.uniform(-0.3, 0.3),) for _ in range(60)]
+for degree, products in ((1, True), (5, False), (3, True), (5, True)):
+    model = lifted_predictor(arm, [(-1, 1), (-1, 1)], degree, products=products)
+    tube = model.tube((0.4, 0.0), torques, 0.05)
+    kind = "with" if products else "without"
+    print(f"{model.functions:2} functions, {kind} products: {tube.radii[-1][0]:.1g}")
+```
+
+```text
+ 3 functions, with products: 0.1
+21 functions, without products: 0.2
+10 functions, with products: 0.04
+21 functions, with products: 0.005
+```
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="../images/guides/products-make-it-sharp-dark.png"><img alt="Radius of the proved tube against time for four models of a swinging arm: without products of input and functions many functions are no better than a linearization, with products the radius falls with their number" src="../images/guides/products-make-it-sharp.png"></picture>
+
+*Radius of the tube for the angle, in radians, for one plan of 60 torques. After 3 seconds the linearization with 3 functions proves
+the angle within 0.11, 21 functions without products within 0.17, and 21 functions with products within 0.005.*
+
+The first line is the usual linearization. More functions do not help as long as the model stays linear in the input: the
+products of the input with the functions land in the rest, and it is as large as the input. With the products the radius falls
+by a factor of about ten whenever the degree grows by two.
+
+`LiftedController` plans with such a model. It moves the limits of the states inwards by the radius of the tube, solves a few
+quadratic programs, and says for how many steps the limits are proved to hold:
+
+```python
+model = lifted_predictor(arm, [(-1.5, 1.5), (-1.5, 1.5)], 3)
+control = LiftedController(
+    model,
+    step=0.1,
+    horizon=12,
+    state_weights=(10, 1),
+    input_weights=(0.01,),
+    limits=[(-1.0, 0.5), (-0.8, 0.8)],
+    effort=[(-1, 1)],
+    target=(0.6, 0.0),
+)
+action = control.act((-0.3, 0.4))
+print(f"torque {action.inputs[0]:.2f}, limits kept for {action.guaranteed} steps")
+end = action.plan.tube
+print(f"angle at the end {end.states[-1][0]:.2f}, radius {end.radii[-1][0]:.3f}")
+```
+
+```text
+torque 1.00, limits kept for 12 steps
+angle at the end 0.41, radius 0.018
+```
+
+The target lies behind the limit. The plan stops in front of it, as close as the proof allows. If a later search finds no
+plan with a proof, `act` continues the last one, whose guarantee still holds. Pass `force` for unknown forces and `start_error`
+for measured states; both widen the tube.
+
+This is a tool for moderate nonlinearities and few states. For one given plan
+[`verified_flow`](verified-numerics.md) gives a much narrower enclosure, but it says nothing about how to change the plan.
+
 ## Common pitfalls
 
 - **An eigenvalue of a matrix from data proves nothing.** Look at its residual. A small one is
@@ -348,3 +426,5 @@ number is the largest time that is tried).
   has to contain nearly all of the stationary law, or the bounds are wide.
 - **The Carleman bound depends on the center and on the size of the start.** Choose an equilibrium as
   the center.
+- **A lifted model is proved on its region only.** `valid` counts the steps before the tube reaches the
+  border. A larger region needs a higher degree.

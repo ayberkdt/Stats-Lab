@@ -47650,3 +47650,34 @@ If `p` and `q` are conserved, `{p, q}` is. On a level `h_1 = e_1, ...` of quanti
 - Meaning: the hidden symmetry of the system on this level. Motion around a center: `so(4)` for negative, `se(3)` for zero and `so(3,1)` for positive energy.
 - Code: `dynamics.symmetry.conserved_algebra`, `numerics.lie.familiar_name`.
 - Source: [REF-MARSDEN-RATIU-1999]; identity of Jacobi.
+
+## Predictions and control with lifted models
+
+Models of controlled systems on functions of the state, with proved residuals, in `dynamics.operators`.
+
+### EQ-OPER-LIFT-001 — Lifted model of a controlled system with its residual
+
+`x' = f(x) + sum_j u_j g_j(x)`, `v' = (A + sum_j u_j N_j) v + r_0(x) + sum_j u_j r_j(x)` for functions `v(x)`, `r_0 = Dv f - A v`, `r_j = Dv g_j - N_j v`. `A = <Dv f v'> <v v'>^(-1)` and `N_j = <Dv g_j v'> <v v'>^(-1)` with mean values over a region; `rho_(j,i)` is a proved bound of `|r_(j,i)|` on the region.
+
+- Domain: `f`, `g_j` written with elementary functions; the states and the constant belong to `v`.
+- Meaning: the equation is exact. The matrices only decide how large the residuals are. With `N_j` reduced to its column for the constant the model is `v' = A v + B u`, and `r_j` then contains the products that were dropped.
+- Code: `dynamics.operators.lifted_predictor`.
+- Source: [REF-KLUS-ETAL-2020] for generators on functions; bounds of residuals: section 35 of `docs/research/groups-and-operators/derivations.md`.
+
+### EQ-OPER-LIFT-002 — Tube around a prediction
+
+With `M_k = A + sum_j u_(k,j) N_j` and steps `h`: `z_(k+1) = exp(h M_k) z_k`, `z_0 = v(x_0)`, `x = C v`. For the sizes `rho_k = rho_0 + sum_j |u_(k,j)| rho_j`: `|x(t_k) - C z_k| <= sum_(j<k) |C P_(k,j+1)| D_j`, `P_(k,j) = exp(h M_(k-1)) ... exp(h M_j)`, `D_j = integral_0^h exp(s |M_j|) ds rho_j`, entry by entry. A force of size `w` adds `|Dv| w` to `rho`, an error of the start adds `|C P_(k,0) Dv| e`.
+
+- Domain: valid up to the first step for which the tube, widened by `h` times the largest rate, leaves the region of the residuals.
+- Meaning: for given inputs the radius needs products of small matrices only. Between two times the state is at most half a step times the largest rate away from the hull of both boxes.
+- Code: `dynamics.operators.LiftedPredictor.tube`.
+- Source: section 35 of `docs/research/groups-and-operators/derivations.md`.
+
+### EQ-OPER-LIFT-003 — Plans with a guarantee
+
+`min sum_k |x_k - x*|_Q^2 + |u_k|_R^2` subject to `a + w_k <= x_k <= b - w_k` and limits of the inputs, with the radii `w_k` of [EQ-OPER-LIFT-002] and the room between two times. The prediction is linearized in the inputs around the last plan, and each program is a quadratic one. A plan is *safe* if its own tube is valid and keeps the limits.
+
+- Domain: the state is measured up to a known error, and the inputs are constant during a step.
+- Meaning: while a safe plan is followed, the true state keeps the limits until the plan ends. If the next search finds no safe plan, the rest of the last one is used.
+- Code: `dynamics.operators.LiftedController`.
+- Source: [REF-MAYNE-SERON-RAKOVIC-2005] for limits that are moved inwards; section 35 of `docs/research/groups-and-operators/derivations.md`.

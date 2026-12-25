@@ -15116,6 +15116,21 @@
       "title": "Hamiltonian Systems and Transformation in Hilbert Space",
       "year": 1931
     },
+    "REF-KORDA-MEZIC-2018B": {
+      "authors": "Milan Korda and Igor Mezić",
+      "bibliographic_check": {
+        "checked_at": null,
+        "source": null,
+        "status": "unchecked"
+      },
+      "bibliography_line": 11837,
+      "identifiers": {
+        "doi": "10.1016/j.automatica.2018.03.046"
+      },
+      "kind": "article",
+      "title": "Linear predictors for nonlinear dynamical systems: Koopman operator meets model predictive control",
+      "year": 2018
+    },
     "REF-KOSTELEC-ROCKMORE-2008": {
       "authors": "Peter J. Kostelec and Daniel N. Rockmore",
       "bibliographic_check": {
@@ -18004,6 +18019,21 @@
       "kind": "article",
       "title": "Mersenne Twister: A 623-Dimensionally Equidistributed Uniform Pseudo-Random Number Generator",
       "year": 1998
+    },
+    "REF-MAYNE-SERON-RAKOVIC-2005": {
+      "authors": "D. Q. Mayne, M. M. Seron, and S. V. Raković",
+      "bibliographic_check": {
+        "checked_at": "2026-12-25",
+        "source": "api.crossref.org",
+        "status": "confirmed"
+      },
+      "bibliography_line": 11843,
+      "identifiers": {
+        "doi": "10.1016/j.automatica.2004.08.019"
+      },
+      "kind": "article",
+      "title": "Robust model predictive control of constrained linear systems with bounded disturbances",
+      "year": 2005
     },
     "REF-MCCULLAGH-1980": {
       "authors": "Peter McCullagh",

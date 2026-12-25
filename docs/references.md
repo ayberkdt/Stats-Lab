@@ -11833,3 +11833,16 @@ noise." *Proceedings of the Royal Society A* 465(2102), 649-667, 2009. DOI:
 Gabriel J. Lord, Catherine E. Powell, and Tony Shardlow. *An Introduction to
 Computational Stochastic PDEs*. Cambridge University Press, 2014. DOI:
 [10.1017/CBO9781139017329](https://doi.org/10.1017/CBO9781139017329).
+
+## REF-KORDA-MEZIC-2018B
+
+Milan Korda and Igor Mezić. "Linear predictors for nonlinear dynamical systems: Koopman
+operator meets model predictive control." *Automatica* 93, 149-160, 2018. DOI:
+[10.1016/j.automatica.2018.03.046](https://doi.org/10.1016/j.automatica.2018.03.046).
+
+## REF-MAYNE-SERON-RAKOVIC-2005
+
+D. Q. Mayne, M. M. Seron, and S. V. Raković. "Robust model predictive control of
+constrained linear systems with bounded disturbances." *Automatica* 41(2), 219-224,
+2005. DOI:
+[10.1016/j.automatica.2004.08.019](https://doi.org/10.1016/j.automatica.2004.08.019).
