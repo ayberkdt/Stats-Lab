@@ -418,6 +418,8 @@ import StatsLabFormal.SetsAndGroups
 #print axioms StatsLab.SetsAndGroups.never_unsafe
 #print axioms StatsLab.SetsAndGroups.chance_of_unsafe
 #print axioms StatsLab.SetsAndGroups.mean_after_steps
+#print axioms StatsLab.SetsAndGroups.energy_of_parts
+#print axioms StatsLab.SetsAndGroups.energy_of_positive_parts
 #print axioms StatsLab.SetsAndGroups.length_of_product
 #print axioms StatsLab.SetsAndGroups.square_of_product
 #print axioms StatsLab.SetsAndGroups.turn_keeps_products

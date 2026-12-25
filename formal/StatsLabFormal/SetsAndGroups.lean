@@ -23,6 +23,8 @@ neither is the step from discrete to continuous time.
   becomes positive (EQ-DYN-BARRIER-001).
 * `chance_of_unsafe`: a function that is at least one at unsafe states bounds their probability by
   its mean, and `mean_after_steps` bounds the mean (EQ-DYN-BARRIER-002).
+* `energy_of_parts`: the energy of a sum of parts against that of another sum with smaller shares,
+  also if every part is only nearly positive (EQ-REDUCE-PARAM-003).
 * `length_of_product`, `turn_keeps_products`, `turn_of_product`: quaternions of length one stay so,
   give orthogonal matrices, and multiply like them (EQ-LIE-GROUP-001).
 * `jacobi_turns`, `jacobi_motions`: the brackets of so(3) and se(3) satisfy the identity of Jacobi
@@ -365,6 +367,33 @@ theorem mean_after_steps (E : Nat → R) (g c : R) (start : E 0 ≤ g)
     have h := step k
     simp only [number]
     grind
+
+/-- **Energy of a sum of parts**: with shares `p q ≥ t * s q` and energies `e q ≥ -d q` of the
+parts, the energy of the first sum is at least `t` times that of the second one, less what the
+numbers `d q` can hide. -/
+theorem energy_of_parts (n : Nat) (p s e d : Nat → R) (t : R)
+    (shares : ∀ q, q < n → t * s q ≤ p q) (small : ∀ q, q < n → -d q ≤ e q) :
+    t * total (fun q => s q * e q) n
+      ≤ total (fun q => p q * e q) n + total (fun q => (p q - t * s q) * d q) n := by
+  rw [← total_scaled, ← total_add]
+  apply total_mono
+  intro q hq
+  have h1 := shares q hq
+  have h2 := small q hq
+  have h := OrderedRing.mul_nonneg (a := p q - t * s q) (b := e q + d q) (by grind) (by grind)
+  grind
+
+/-- The same for parts whose energy is never negative. -/
+theorem energy_of_positive_parts (n : Nat) (p s e : Nat → R) (t : R)
+    (shares : ∀ q, q < n → t * s q ≤ p q) (positive : ∀ q, q < n → 0 ≤ e q) :
+    t * total (fun q => s q * e q) n ≤ total (fun q => p q * e q) n := by
+  rw [← total_scaled]
+  apply total_mono
+  intro q hq
+  have h1 := shares q hq
+  have h2 := positive q hq
+  have h := OrderedRing.mul_nonneg (a := p q - t * s q) (b := e q) (by grind) h2
+  grind
 
 end Order
 

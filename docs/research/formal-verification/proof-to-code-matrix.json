@@ -3,16 +3,16 @@
   "command": "python tools/build_proof_matrix.py --write",
   "sha256_note": "SHA-256 of the Lean file with LF line endings",
   "summary": {
-    "records": 147,
+    "records": 148,
     "by_relation": {
       "same formula evaluated in floating point": 35,
-      "algebraic identity behind the implementation": 73,
+      "algebraic identity behind the implementation": 74,
       "property of the stored constants": 4,
       "bound used in documentation only": 7,
       "no consumer": 28
     },
     "by_gap": {
-      "real arithmetic, not floating point": 144,
+      "real arithmetic, not floating point": 145,
       "approximation or truncation not covered": 16,
       "algorithm convergence not covered": 3,
       "model validity not covered": 27,
@@ -219,9 +219,9 @@
       "records": 2
     },
     "formal/StatsLabFormal/SetsAndGroups.lean": {
-      "sha256": "54c301367547bcc647914f14df10543fcc680ce3625d2619628d3d2425f0c3f9",
+      "sha256": "6b10c17471520e1904936cbd8332a8258a873fad75ca76923ebc953d033424a4",
       "lean_has_sorry_or_admit": false,
-      "records": 8
+      "records": 9
     },
     "formal/StatsLabFormal/SmaGradient.lean": {
       "sha256": "a6af213f38483dc38c101091b92ddc1de82d3abf1274827c7bb8185224a77c81",
@@ -3685,7 +3685,7 @@
       "theorem": "StatsLab.SetsAndGroups.multipliers_bound",
       "also": [],
       "lean_file": "formal/StatsLabFormal/SetsAndGroups.lean",
-      "lean_sha256": "54c301367547bcc647914f14df10543fcc680ce3625d2619628d3d2425f0c3f9",
+      "lean_sha256": "6b10c17471520e1904936cbd8332a8258a873fad75ca76923ebc953d033424a4",
       "lean_has_sorry_or_admit": false,
       "claim": "For A z = b in the box |z_j| <= w_j and any y the value r'z is at most b'y plus the sum of w_j |r_j - (A'y)_j|.",
       "hypotheses": [
@@ -3723,7 +3723,7 @@
       "theorem": "StatsLab.SetsAndGroups.no_solution",
       "also": [],
       "lean_file": "formal/StatsLabFormal/SetsAndGroups.lean",
-      "lean_sha256": "54c301367547bcc647914f14df10543fcc680ce3625d2619628d3d2425f0c3f9",
+      "lean_sha256": "6b10c17471520e1904936cbd8332a8258a873fad75ca76923ebc953d033424a4",
       "lean_has_sorry_or_admit": false,
       "claim": "If multipliers give a negative bound for the goal zero, nothing solves the equations in the box.",
       "hypotheses": [
@@ -3759,7 +3759,7 @@
         "StatsLab.SetsAndGroups.sum_in_ball"
       ],
       "lean_file": "formal/StatsLabFormal/SetsAndGroups.lean",
-      "lean_sha256": "54c301367547bcc647914f14df10543fcc680ce3625d2619628d3d2425f0c3f9",
+      "lean_sha256": "6b10c17471520e1904936cbd8332a8258a873fad75ca76923ebc953d033424a4",
       "lean_has_sorry_or_admit": false,
       "claim": "If a step shrinks sizes by q and adds at most m, a ball with the radius r is never left when m + q r <= r, and all later effects together stay below r.",
       "hypotheses": [
@@ -3798,7 +3798,7 @@
         "StatsLab.SetsAndGroups.worst_force_reached"
       ],
       "lean_file": "formal/StatsLabFormal/SetsAndGroups.lean",
-      "lean_sha256": "54c301367547bcc647914f14df10543fcc680ce3625d2619628d3d2425f0c3f9",
+      "lean_sha256": "6b10c17471520e1904936cbd8332a8258a873fad75ca76923ebc953d033424a4",
       "lean_has_sorry_or_admit": false,
       "claim": "Forces of the sizes s_i with the effects p_i add up to at most the sum of s_i |p_i|, and forces with the signs of p_i reach it.",
       "hypotheses": [
@@ -3836,7 +3836,7 @@
         "StatsLab.SetsAndGroups.barrier_not_crossed"
       ],
       "lean_file": "formal/StatsLabFormal/SetsAndGroups.lean",
-      "lean_sha256": "54c301367547bcc647914f14df10543fcc680ce3625d2619628d3d2425f0c3f9",
+      "lean_sha256": "6b10c17471520e1904936cbd8332a8258a873fad75ca76923ebc953d033424a4",
       "lean_has_sorry_or_admit": false,
       "claim": "If B is not positive at the start, is multiplied by at most a factor that is not negative in every step, and is positive at unsafe states, a solution is never at an unsafe state.",
       "hypotheses": [
@@ -3874,7 +3874,7 @@
         "StatsLab.SetsAndGroups.mean_after_steps"
       ],
       "lean_file": "formal/StatsLabFormal/SetsAndGroups.lean",
-      "lean_sha256": "54c301367547bcc647914f14df10543fcc680ce3625d2619628d3d2425f0c3f9",
+      "lean_sha256": "6b10c17471520e1904936cbd8332a8258a873fad75ca76923ebc953d033424a4",
       "lean_has_sorry_or_admit": false,
       "claim": "A function that is not negative, and at least one at the unsafe outcomes, has a mean that is at least their probability; a mean that rises by at most c per step is at most g + n c after n steps.",
       "hypotheses": [
@@ -3908,6 +3908,43 @@
       "not_in_axiom_audit": []
     },
     {
+      "theorem": "StatsLab.SetsAndGroups.energy_of_parts",
+      "also": [
+        "StatsLab.SetsAndGroups.energy_of_positive_parts"
+      ],
+      "lean_file": "formal/StatsLabFormal/SetsAndGroups.lean",
+      "lean_sha256": "6b10c17471520e1904936cbd8332a8258a873fad75ca76923ebc953d033424a4",
+      "lean_has_sorry_or_admit": false,
+      "claim": "If every share p_q is at least t s_q and every part has an energy of at least -d_q, the energy of the sum with the shares p is at least t times that with the shares s, less the sum of (p_q - t s_q) d_q.",
+      "hypotheses": [
+        "finitely many parts"
+      ],
+      "adr": [
+        "ADR-0669"
+      ],
+      "equation": "EQ-REDUCE-PARAM-003",
+      "consumer": {
+        "file": "src/uncertis/dynamics/reduction/affine.py",
+        "name": "FamilyTables._share"
+      },
+      "relation": "algebraic identity behind the implementation",
+      "tests": [
+        {
+          "file": "tests/test_models_for_all_parameters.py",
+          "name": "SystemFamilyTests.test_poor_space"
+        }
+      ],
+      "gap": [
+        "real arithmetic, not floating point"
+      ],
+      "note": "That inverse matrices have the opposite order, so that the norms of the residuals follow, is a paper proof.",
+      "listed_in_axiom_audit": [
+        "StatsLab.SetsAndGroups.energy_of_parts",
+        "StatsLab.SetsAndGroups.energy_of_positive_parts"
+      ],
+      "not_in_axiom_audit": []
+    },
+    {
       "theorem": "StatsLab.SetsAndGroups.turn_keeps_products",
       "also": [
         "StatsLab.SetsAndGroups.square_of_product",
@@ -3915,7 +3952,7 @@
         "StatsLab.SetsAndGroups.turn_of_product"
       ],
       "lean_file": "formal/StatsLabFormal/SetsAndGroups.lean",
-      "lean_sha256": "54c301367547bcc647914f14df10543fcc680ce3625d2619628d3d2425f0c3f9",
+      "lean_sha256": "6b10c17471520e1904936cbd8332a8258a873fad75ca76923ebc953d033424a4",
       "lean_has_sorry_or_admit": false,
       "claim": "The matrix of a quaternion keeps scalar products up to the fourth power of its length, the length of a product is the product of the lengths, and the matrix of a product is the product of the matrices.",
       "hypotheses": [
@@ -3958,7 +3995,7 @@
         "StatsLab.SetsAndGroups.jacobi_turns"
       ],
       "lean_file": "formal/StatsLabFormal/SetsAndGroups.lean",
-      "lean_sha256": "54c301367547bcc647914f14df10543fcc680ce3625d2619628d3d2425f0c3f9",
+      "lean_sha256": "6b10c17471520e1904936cbd8332a8258a873fad75ca76923ebc953d033424a4",
       "lean_has_sorry_or_admit": false,
       "claim": "The brackets of angular velocities, and of angular velocities with velocities, satisfy the identity of Jacobi.",
       "hypotheses": [

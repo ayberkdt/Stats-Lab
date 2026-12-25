@@ -32,19 +32,19 @@ matrix stale until it is regenerated.
 
 ## Summary
 
-147 rows over 49 Lean files. 37 rows list no independent test (9 of them have a consumer).
+148 rows over 49 Lean files. 37 rows list no independent test (9 of them have a consumer).
 
 | Relation | Rows |
 |---|---|
 | same formula evaluated in floating point | 35 |
-| algebraic identity behind the implementation | 73 |
+| algebraic identity behind the implementation | 74 |
 | property of the stored constants | 4 |
 | bound used in documentation only | 7 |
 | no consumer | 28 |
 
 | Gap | Rows |
 |---|---|
-| real arithmetic, not floating point | 144 |
+| real arithmetic, not floating point | 145 |
 | approximation or truncation not covered | 16 |
 | algorithm convergence not covered | 3 |
 | model validity not covered | 27 |
@@ -85,7 +85,7 @@ matrix stale until it is regenerated.
 | `RobustAffineSupport.lean` | 2 | no |
 | `RocketEquation.lean` | 4 | no |
 | `SamplingTrig.lean` | 2 | no |
-| `SetsAndGroups.lean` | 8 | no |
+| `SetsAndGroups.lean` | 9 | no |
 | `SmaGradient.lean` | 1 | no |
 | `SparseRecovery.lean` | 2 | no |
 | `StationKeeping.lean` | 4 | no |
@@ -358,6 +358,7 @@ matrix stale until it is regenerated.
 | `SetsAndGroups.worst_force`<br>`SetsAndGroups.worst_force_reached`<br>(in axiom audit: 2 of 2)<br>ADR-0657 | Forces of the sizes s_i with the effects p_i add up to at most the sum of s_i \|p_i\|, and forces with the signs of p_i reach it.<br><br>Note: The code uses the same statement for integrals over time. | - finitely many forces | `worst_case_output`<br>`src/uncertis/dynamics/reachability/worst_case.py`<br>EQ-REACH-WORST-001<br>Relation: algebraic identity behind the implementation. | `test_reachability.py::WorstCaseTests.test_forces_reach_the_bound` | - real arithmetic, not floating point<br>- statement narrower than the documented claim |
 | `SetsAndGroups.never_unsafe`<br>`SetsAndGroups.barrier_not_crossed`<br>(in axiom audit: 2 of 2)<br>ADR-0659 | If B is not positive at the start, is multiplied by at most a factor that is not negative in every step, and is positive at unsafe states, a solution is never at an unsafe state.<br><br>Note: In continuous time exp(k t) B takes the place of the product of the factors; this step is a paper proof. | - discrete time | `BarrierCertificate.verify`<br>`src/uncertis/dynamics/barriers.py`<br>EQ-DYN-BARRIER-001<br>Relation: algebraic identity behind the implementation. | `test_barriers.py::BarrierTests.test_published_example` | - real arithmetic, not floating point<br>- statement narrower than the documented claim |
 | `SetsAndGroups.chance_of_unsafe`<br>`SetsAndGroups.mean_after_steps`<br>(in axiom audit: 2 of 2)<br>ADR-0659 | A function that is not negative, and at least one at the unsafe outcomes, has a mean that is at least their probability; a mean that rises by at most c per step is at most g + n c after n steps.<br><br>Note: The formula of Dynkin for processes in continuous time is a paper proof. | - a law on finitely many outcomes<br>- discrete time | `bound_reach_probability`<br>`src/uncertis/dynamics/barriers.py`<br>EQ-DYN-BARRIER-002<br>Relation: algebraic identity behind the implementation. | `test_barriers.py::ReachProbabilityTests.test_bound_against_the_exact_law` | - real arithmetic, not floating point<br>- statement narrower than the documented claim |
+| `SetsAndGroups.energy_of_parts`<br>`SetsAndGroups.energy_of_positive_parts`<br>(in axiom audit: 2 of 2)<br>ADR-0669 | If every share p_q is at least t s_q and every part has an energy of at least -d_q, the energy of the sum with the shares p is at least t times that with the shares s, less the sum of (p_q - t s_q) d_q.<br><br>Note: That inverse matrices have the opposite order, so that the norms of the residuals follow, is a paper proof. | - finitely many parts | `FamilyTables._share`<br>`src/uncertis/dynamics/reduction/affine.py`<br>EQ-REDUCE-PARAM-003<br>Relation: algebraic identity behind the implementation. | `test_models_for_all_parameters.py::SystemFamilyTests.test_poor_space` | - real arithmetic, not floating point |
 | `SetsAndGroups.turn_keeps_products`<br>`SetsAndGroups.square_of_product`<br>`SetsAndGroups.length_of_product`<br>`SetsAndGroups.turn_of_product`<br>(in axiom audit: 4 of 4)<br>ADR-0638 | The matrix of a quaternion keeps scalar products up to the fourth power of its length, the length of a product is the product of the lengths, and the matrix of a product is the product of the matrices. | - a commutative ring | `SpatialMotions.rotation`<br>`src/uncertis/numerics/lie/groups.py`<br>EQ-LIE-GROUP-001<br>Relation: algebraic identity behind the implementation. | `test_lie_groups.py::ClosedFormTests.test_group_laws`<br>`test_lie_groups.py::ClosedFormTests.test_length_of_the_quaternion_after_many_products` | - real arithmetic, not floating point |
 | `SetsAndGroups.jacobi_motions`<br>`SetsAndGroups.jacobi_turns`<br>(in axiom audit: 2 of 2)<br>ADR-0637 | The brackets of angular velocities, and of angular velocities with velocities, satisfy the identity of Jacobi.<br><br>Note: For every algebra the constructor checks the identity in rational arithmetic. | - a commutative ring | `SpatialMotions._algebra`<br>`src/uncertis/numerics/lie/groups.py`<br>EQ-LIE-ALG-001<br>Relation: algebraic identity behind the implementation. | `test_lie_groups.py::ClosedFormTests.test_brackets_of_the_exact_algebra` | - real arithmetic, not floating point |
 

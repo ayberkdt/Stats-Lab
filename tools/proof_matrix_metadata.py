@@ -3371,6 +3371,28 @@ RECORDS: list[dict[str, Any]] = [
         note="The formula of Dynkin for processes in continuous time is a paper proof.",
     ),
     _r(
+        "StatsLab.SetsAndGroups.energy_of_parts",
+        "SetsAndGroups.lean",
+        "If every share p_q is at least t s_q and every part has an energy of at least "
+        "-d_q, the energy of the sum with the shares p is at least t times that with "
+        "the shares s, less the sum of (p_q - t s_q) d_q.",
+        ["finitely many parts"],
+        [669],
+        _c(SRC + "dynamics/reduction/affine.py", "FamilyTables._share"),
+        ALGEBRA,
+        [REAL],
+        equation="EQ-REDUCE-PARAM-003",
+        tests=[
+            _c(
+                T + "test_models_for_all_parameters.py",
+                "SystemFamilyTests.test_poor_space",
+            )
+        ],
+        also=["StatsLab.SetsAndGroups.energy_of_positive_parts"],
+        note="That inverse matrices have the opposite order, so that the norms of the "
+        "residuals follow, is a paper proof.",
+    ),
+    _r(
         "StatsLab.SetsAndGroups.turn_keeps_products",
         "SetsAndGroups.lean",
         "The matrix of a quaternion keeps scalar products up to the fourth power of "
