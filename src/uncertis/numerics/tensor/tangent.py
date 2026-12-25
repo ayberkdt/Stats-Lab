@@ -36,6 +36,7 @@ from dataclasses import dataclass, field
 
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import source as _source
+from uncertis.core._checks import positive_real
 from uncertis.numerics.tensor._kernels import Block, active_kernels
 from uncertis.numerics.tensor._sweeps import Working
 from uncertis.numerics.tensor.train import TensorTrain
@@ -423,6 +424,7 @@ def minimize_on_trains(
         [EQ-TEN-MAN-001], [EQ-TEN-MAN-002], [REF-STEINLECHNER-2016].
 
     """
+    positive_real(tolerance, "tolerance")
     if not tolerance > 0.0 or max_iterations < 1:
         raise ValueError("tolerance and max_iterations must be positive")
     space = TangentSpace(start)

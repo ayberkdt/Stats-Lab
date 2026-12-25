@@ -47,7 +47,7 @@ from typing import Any
 
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import source as _source
-from uncertis.core._checks import integer_at_least, positive_real
+from uncertis.core._checks import finite_entries, integer_at_least, positive_real
 from uncertis.numerics.autodiff.graph import Program, trace_program
 from uncertis.numerics.autodiff.recurrences import SolutionSeries, TaylorRecurrence
 
@@ -94,6 +94,9 @@ def polynomial_roots_on_unit(coefficients: Sequence[float]) -> list[float]:
         The zeros in increasing order. A zero at which the sign does not change
         is not reported.
 
+    Raises:
+        ValueError: If a number is missing or infinite.
+
     Equation:
         [EQ-ODE-TAYLOR-002].
 
@@ -101,6 +104,7 @@ def polynomial_roots_on_unit(coefficients: Sequence[float]) -> list[float]:
         [EQ-ODE-TAYLOR-002], [REF-FARIN-2002].
 
     """
+    finite_entries(coefficients, "coefficients")
     degree = len(coefficients) - 1
     if degree < 1:
         return []

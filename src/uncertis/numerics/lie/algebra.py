@@ -47,6 +47,7 @@ from typing import Any
 
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import source as _source
+from uncertis.core._checks import finite_entries, integer_at_least
 from uncertis.numerics.linalg import _subspaces as exact
 from uncertis.numerics.linalg._subspaces import Basis, Echelon, Sparse, Vector
 
@@ -251,6 +252,9 @@ class LieAlgebra:
             [EQ-LIE-ALG-001]. No other equation is evaluated.
 
         """
+        for index in (i, j, k):
+            if integer_at_least(index, "an index", 0) >= self.dimension:
+                raise ValueError(f"the algebra has {self.dimension} dimensions")
         return self._rows[i][j].get(k, _ZERO)
 
     @_equation("EQ-LIE-ALG-001")
@@ -273,12 +277,17 @@ class LieAlgebra:
     def bracket(self, x: Sequence[Any], y: Sequence[Any]) -> tuple[Any, ...]:
         """Return ``[x, y]`` for coordinates of any type with ``+`` and ``*``.
 
+        Raises:
+            ValueError: If a number is missing or infinite.
+
         References:
             [EQ-LIE-ALG-001]. No other equation is evaluated.
 
         """
         if len(x) != self.dimension or len(y) != self.dimension:
             raise ValueError("a vector has the wrong number of coordinates")
+        finite_entries(x, "x")
+        finite_entries(y, "y")
         plain = all(isinstance(v, (int, Fraction)) for v in (*x, *y))
         result: list[Any] = [_ZERO if plain else 0.0] * self.dimension
         for (i, j), row in self.table.items():

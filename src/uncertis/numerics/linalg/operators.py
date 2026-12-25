@@ -60,6 +60,7 @@ from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core._checks import finite_real as _real
+from uncertis.core._checks import integer_at_least
 from uncertis.numerics.linalg.dense import Matrix, Vector
 
 _DEFAULT_MATERIALIZE_LIMIT = 1_000_000
@@ -2061,6 +2062,7 @@ def materialize(
         [EQ-LINALG-OP-001].
 
     """
+    integer_at_least(max_entries, "max_entries", 0)
     checked = require_operator(operator)
     rows, columns = checked.shape
     if rows == 0 or columns == 0:

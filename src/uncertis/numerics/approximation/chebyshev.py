@@ -34,7 +34,7 @@ from typing import Any
 
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import source as _source
-from uncertis.core._checks import finite_real
+from uncertis.core._checks import finite_real, integer_at_least
 
 __all__ = ["ApproximationError", "ChebyshevSeries", "approximate"]
 
@@ -503,6 +503,7 @@ def approximate(
         [EQ-APX-CHEB-001], [REF-TREFETHEN-2019], [REF-BATTLES-TREFETHEN-2004].
 
     """
+    integer_at_least(max_degree, "max_degree", 0)
     if not 0.0 < tolerance < 1.0 or max_degree < 16:
         raise ValueError("tolerance must lie in (0, 1) and max_degree be at least 16")
     a, b = finite_real(low, "low"), finite_real(high, "high")

@@ -23,6 +23,7 @@ from collections.abc import Callable, Sequence
 from functools import lru_cache
 
 from uncertis._scimeta import equation as _equation
+from uncertis.core._checks import known_number
 from uncertis.numerics.quadrature.gauss import uniform_gauss_rule
 
 __all__ = ["PiecewiseGrid", "PiecewiseLaw"]
@@ -265,10 +266,14 @@ class PiecewiseGrid:
     def point(self, part: int, position: float) -> float:
         """Return the point at a position from minus one to one of a part.
 
+        Raises:
+            ValueError: If a number is missing.
+
         References:
             [EQ-TEN-PDF-001].
 
         """
+        known_number(position, "position")
         low, high = self.breaks[part], self.breaks[part + 1]
         return min(high, max(low, low + 0.5 * (high - low) * (1.0 + position)))
 
@@ -341,10 +346,14 @@ class PiecewiseLaw:
     def pdf(self, x: float) -> float:
         """Return the density, zero outside of the interval.
 
+        Raises:
+            ValueError: If a number is missing.
+
         References:
             [EQ-TEN-PDF-002].
 
         """
+        known_number(x, "x")
         ends = self.grid.breaks
         if not ends[0] <= x <= ends[-1]:
             return 0.0

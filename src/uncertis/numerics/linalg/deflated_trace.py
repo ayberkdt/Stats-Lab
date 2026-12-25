@@ -72,7 +72,7 @@ from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core._checks import positive_int as _require_positive_int
-from uncertis.core.random_streams import RandomStream, resolve_stream
+from uncertis.core.random_streams import RandomStream, check_seed, resolve_stream
 from uncertis.numerics.linalg.krylov import _dot, _gaussian_vector, _orthonormal_columns
 from uncertis.numerics.linalg.operators import (
     CountingOperator,
@@ -221,6 +221,7 @@ def deflated_hutchinson_trace(
         [REF-HALKO-MARTINSSON-TROPP-2011].
 
     """
+    check_seed(seed)
     counted = CountingOperator(require_operator(operator))
     n = counted.shape[0]
     if counted.shape[1] != n:

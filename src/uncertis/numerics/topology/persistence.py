@@ -123,10 +123,14 @@ class PersistenceDiagram:
             length: The length; by default twice the error, so that every feature that
                 is returned belongs to the true function.
 
+        Raises:
+            TypeError: If an integer is expected and something else is given.
+
         References:
             [EQ-TOP-PERS-001], [REF-COHEN-STEINER-ETAL-2007].
 
         """
+        integer_at_least(dimension, "dimension", 0)
         least = 2.0 * self.error if length is None else float(length)
         if math.isnan(least):
             raise ValueError("length must be a number")
@@ -786,10 +790,14 @@ def bottleneck_distance(
     Features are matched with each other or shortened to nothing. The distance is at
     most the largest difference of the two functions.
 
+    Raises:
+        TypeError: If an integer is expected and something else is given.
+
     References:
         [EQ-TOP-PERS-003], [REF-COHEN-STEINER-ETAL-2007].
 
     """
+    integer_at_least(dimension, "dimension", 0)
     left = [(f.birth, f.death) for f in first.features if f.dimension == dimension]
     right = [(f.birth, f.death) for f in second.features if f.dimension == dimension]
     endless = [sorted(b for b, d in side if math.isinf(d)) for side in (left, right)]

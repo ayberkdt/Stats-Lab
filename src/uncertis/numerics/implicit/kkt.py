@@ -121,6 +121,7 @@ from typing import Any
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
+from uncertis.core._checks import known_number, seeded_generator
 from uncertis.core._dense import dot as _dot
 from uncertis.core._dense import infinity_norm as _norm_inf
 from uncertis.numerics._shared import matrix_norm_inf as _matrix_norm_inf
@@ -1780,6 +1781,9 @@ def kkt_solution_map(
         [EQ-IMPL-KKT-001], [EQ-IMPL-KKT-003], [EQ-IMPL-KKT-005].
 
     """
+    known_number(solution_floor, "solution_floor")
+    if max_condition is not None:
+        known_number(max_condition, "max_condition")
     tol = _positive("tolerance", tolerance)
     act_tol = _positive("active_tolerance", active_tolerance)
     kkt_tol = _positive("kkt_tolerance", kkt_tolerance)
@@ -3671,6 +3675,7 @@ def regularized_kkt_solution_map(
         [EQ-IMPL-KKT-008].
 
     """
+    known_number(solution_floor, "solution_floor")
     alpha = _positive("regularization", regularization)
     if weak_rows not in WEAK_ROW_POLICIES:
         raise SolutionDerivativeInputError(
@@ -4826,6 +4831,7 @@ def operator_kkt_solution_map(
         [EQ-IMPL-KKT-007], [EQ-IMPL-KKT-009].
 
     """
+    known_number(solution_floor, "solution_floor")
     tol = _positive("tolerance", tolerance)
     act_tol = _positive("active_tolerance", active_tolerance)
     kkt_tol = _positive("kkt_tolerance", kkt_tolerance)
@@ -5066,7 +5072,7 @@ def operator_kkt_solution_map(
         return refuse(
             refusal.status, refusal.reason, classification, sizes, **fields, **margins
         )
-    rng = random.Random(seed)
+    rng = seeded_generator(seed)
     try:
         for _ in range(2):
             u = _unit_random(n, rng)

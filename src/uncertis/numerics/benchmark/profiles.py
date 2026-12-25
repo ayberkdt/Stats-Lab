@@ -24,6 +24,7 @@ from dataclasses import dataclass
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
+from uncertis.core._checks import known_number
 
 Cost = float | int | None
 
@@ -341,6 +342,7 @@ class PerformanceProfile:
             [REF-DOLAN-MORE-2002, Section 2].
 
         """
+        known_number(tau, "tau")
         return _step_value(self._sorted(solver), tau, self.problems)
 
     @_equation("EQ-NUM-PROFILE-002")
@@ -600,6 +602,7 @@ class DataProfile:
             [REF-MORE-WILD-2009].
 
         """
+        known_number(kappa, "kappa")
         return _step_value(self._sorted(solver), kappa, self.problems)
 
     @_equation("EQ-NUM-PROFILE-004")

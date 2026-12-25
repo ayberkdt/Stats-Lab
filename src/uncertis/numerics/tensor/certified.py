@@ -37,6 +37,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis.core._checks import positive_real
 from uncertis.numerics.tensor.matrix import TensorMatrix
 from uncertis.numerics.tensor.train import TensorTrain
 from uncertis.numerics.verified import smallest_eigenvalue_bound
@@ -354,6 +355,7 @@ def certify_solution(
         [EQ-TEN-CERT-002].
 
     """
+    positive_real(smallest, "smallest")
     if not smallest > 0.0:
         raise ValueError("the smallest singular value must be positive")
     residual = certify_residual(matrix, solution, right)

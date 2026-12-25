@@ -212,7 +212,7 @@ class _Axis:
 
         """
         t = 2.0 * (x - self.low) / self.span - 1.0
-        if abs(t) > 1.0 + 1e-12:
+        if not abs(t) <= 1.0 + 1e-12:
             raise ValueError(f"{x} is outside of the interval")
         return self._table(min(1.0, max(-1.0, t)))[0]
 

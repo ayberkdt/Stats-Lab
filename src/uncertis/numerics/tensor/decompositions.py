@@ -41,7 +41,12 @@ from typing import Any
 
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import source as _source
-from uncertis.core._checks import integer_at_least
+from uncertis.core._checks import (
+    integer_at_least,
+    integer_seed,
+    non_negative_real,
+    seeded_generator,
+)
 from uncertis.numerics.linalg.svd import pseudo_inverse
 from uncertis.numerics.tensor._kernels import Block, Kernels, active_kernels
 from uncertis.numerics.tensor._sweeps import (
@@ -172,11 +177,12 @@ def train_decomposition(
         [REF-HALKO-MARTINSSON-TROPP-2011].
 
     """
+    integer_seed(seed)
     if method not in ("svd", "randomized"):
         raise ValueError('method must be "svd" or "randomized"')
     if method == "randomized" and tolerance is None and max_rank is None:
         raise ValueError("random vectors need a tolerance or a rank")
-    rng = random.Random(seed) if method == "randomized" else None
+    rng = seeded_generator(seed) if method == "randomized" else None
     return decomposed(array, tolerance, max_rank, rng)
 
 
@@ -304,6 +310,8 @@ def tucker_decomposition(
     if max_ranks is not None and (len(max_ranks) != d or min(max_ranks) < 1):
         raise ValueError("max_ranks needs one positive number per index")
     integer_at_least(sweeps, "sweeps", 0)
+    for limit in max_ranks or ():
+        integer_at_least(limit, "max_ranks")
     kernels = active_kernels()
     table, exponent = balanced(kernels, kernels.matrix(numbers, 1))
     whole = kernels.norm(table) or 1.0
@@ -512,6 +520,7 @@ def canonical_decomposition(
     if d < 2:
         raise ValueError("array needs at least two indices")
     integer_at_least(starts, "starts")
+    non_negative_real(tolerance, "tolerance")
     integer_at_least(max_iterations, "max_iterations")
     kernels = active_kernels()
     flat, exponent = balanced(kernels, kernels.matrix(numbers, 1))
@@ -519,7 +528,7 @@ def canonical_decomposition(
     if whole == 0.0:
         raise ValueError("the table is zero")
     unfolded = [_unfolded(kernels, flat, shape, axis) for axis in range(d)]
-    draw = random.Random(seed)
+    draw = seeded_generator(seed)
     best: CanonicalForm | None = None
     for _ in range(starts):
         found = _canonical_run(

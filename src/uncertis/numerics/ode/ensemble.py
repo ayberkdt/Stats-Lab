@@ -36,6 +36,7 @@ from typing import Any
 
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import source as _source
+from uncertis.core._checks import finite_entries, known_number
 from uncertis.numerics.autodiff.forward import AutodiffUnsupportedError, _TapeOperand
 from uncertis.numerics.autodiff.graph import Program
 from uncertis.numerics.ode.taylor_series import TaylorFlow
@@ -355,6 +356,7 @@ def integrate_ensemble(
         [EQ-ODE-TAYLOR-001], [REF-JORBA-ZOU-2005].
 
     """
+    known_number(start, "start")
     numpy = _numpy()
     n, m, order = flow.dimension, flow.parameters, flow.order
     states = numpy.array(initial, dtype=float)
@@ -369,6 +371,7 @@ def integrate_ensemble(
             numpy.asarray(parameters, dtype=float), (count, m)
         ).copy()
     span = numpy.broadcast_to(numpy.asarray(duration, dtype=float), (count,)).copy()
+    finite_entries((states, constants, span), "initial, parameters and duration")
     sign = numpy.where(span < 0.0, -1.0, 1.0)
     span = abs(span)
     seeds = numpy.eye(n) if derivative and tangents is None else tangents

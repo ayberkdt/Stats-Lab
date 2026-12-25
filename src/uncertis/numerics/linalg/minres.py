@@ -72,7 +72,7 @@ from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core._checks import positive_int as _require_positive_int
 from uncertis.core._dense import hypot_norm as _norm
-from uncertis.core.random_streams import RandomStream, resolve_stream
+from uncertis.core.random_streams import RandomStream, check_seed, resolve_stream
 from uncertis.numerics.linalg.krylov import (
     IterationCallback,
     KrylovResult,
@@ -261,6 +261,7 @@ def minres(
         [REF-LANCZOS-1950].
 
     """
+    check_seed(seed)
     if not isinstance(raise_on_breakdown, bool):
         raise TypeError("raise_on_breakdown must be bool")
     counted, b, x_start = _setup(operator, data, initial)

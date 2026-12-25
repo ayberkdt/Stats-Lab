@@ -41,7 +41,7 @@ from typing import Any
 
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import source as _source
-from uncertis.core._checks import finite_entries
+from uncertis.core._checks import finite_entries, integer_at_least
 from uncertis.numerics.autodiff.forward import Dual
 from uncertis.numerics.linalg import CSRMatrix, LinearOperator, symmetric_eigen
 
@@ -175,6 +175,7 @@ def exponential_action(
         [EQ-SPEC-ACT-001], [REF-SAAD-1992], [REF-BOTCHEV-GRIMM-HOCHBRUCK-2013].
 
     """
+    integer_at_least(space, "space")
     product, size, rate, busy = _prepared(matrix, growth)
     start = [float(v) for v in vector]
     if len(start) != size:
@@ -215,12 +216,17 @@ def phi_action(
         growth: Upper bound of the growth rate of ``y' = A y``. Needed for operators.
         space: Largest number of products for one step.
 
+    Raises:
+        ValueError: If a number is missing or infinite.
+
     References:
         [EQ-SPEC-ACT-002], [REF-AL-MOHY-HIGHAM-2011], [REF-NIESEN-WRIGHT-2012].
 
     """
+    integer_at_least(space, "space")
     if not vectors:
         raise ValueError("at least one vector is needed")
+    finite_entries(vectors, "vectors")
     product, size, rate, busy = _prepared(matrix, growth)
     if not 0.0 <= time < math.inf:
         raise ValueError("time must be finite and not negative")
@@ -330,6 +336,7 @@ def exponential_rosenbrock(
         [EQ-SPEC-ACT-003], [REF-HOCHBRUCK-OSTERMANN-2010].
 
     """
+    integer_at_least(space, "space")
     plan = [float(t) for t in times]
     finite_entries((plan, tuple(start)), "times and start")
     if len(plan) < 2 or any(b <= a for a, b in zip(plan[:-1], plan[1:], strict=True)):

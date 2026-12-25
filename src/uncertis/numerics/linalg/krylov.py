@@ -95,9 +95,10 @@ from operator import mul
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
+from uncertis.core._checks import integer_at_least, known_number
 from uncertis.core._checks import positive_int as _require_positive_int
 from uncertis.core._dense import hypot_norm as _norm
-from uncertis.core.random_streams import RandomStream, resolve_stream
+from uncertis.core.random_streams import RandomStream, check_seed, resolve_stream
 from uncertis.numerics.linalg.dense import Matrix, Vector, symmetric_eigen
 from uncertis.numerics.linalg.operators import (
     CountingOperator,
@@ -1847,6 +1848,9 @@ def normwise_backward_error(
         [EQ-LINALG-PMR-002].
 
     """
+    integer_at_least(norm_iterations, "norm_iterations", 0)
+    known_number(norm_tolerance, "norm_tolerance")
+    check_seed(seed)
     counted, b, x = _setup(operator, data, solution)
     x_norm = _norm(x)
     b_norm = _norm(b)

@@ -114,7 +114,7 @@ from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core._checks import positive_int as _require_positive_int
 from uncertis.core._dense import hypot_norm as _norm
-from uncertis.core.random_streams import RandomStream
+from uncertis.core.random_streams import RandomStream, check_seed
 from uncertis.numerics.linalg.krylov import (
     IterationCallback,
     KrylovResult,
@@ -423,6 +423,7 @@ def minres_qlp(
         [REF-CHOI-PAIGE-SAUNDERS-2011, Algorithm 1, Table 6.1, Theorem 5.1].
 
     """
+    check_seed(seed)
     counted, b, _ = _setup(operator, data, None)
     n = counted.shape[1]
     if counted.shape[0] != n:

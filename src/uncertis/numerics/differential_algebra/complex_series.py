@@ -32,6 +32,7 @@ from typing import Any
 
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import source as _source
+from uncertis.core._checks import finite_entries
 from uncertis.numerics.autodiff.forward import _TapeOperand, _unsupported
 
 __all__ = ["ComplexSeries", "complex_expansion"]
@@ -305,10 +306,14 @@ def complex_expansion(
         center: The complex number ``c``.
         order: Largest degree.
 
+    Raises:
+        ValueError: If a number is missing or infinite.
+
     References:
         [EQ-DA-COMPLEX-001], [REF-GRIEWANK-WALTHER-2008].
 
     """
+    finite_entries((center,), "center")
     if order < 0:
         raise ValueError("order must not be negative")
     variable = ComplexSeries((center, *(1.0, *(0.0,) * order)[:order]))

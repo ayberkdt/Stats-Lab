@@ -38,6 +38,7 @@ from typing import Any
 
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import source as _source
+from uncertis.core._checks import known_number, positive_real
 from uncertis.numerics.autodiff.reverse import NonDifferentiableError
 from uncertis.numerics.implicit.tangent_adjoint import PrimalNotConvergedError
 from uncertis.numerics.tensor._kernels import Block, active_kernels
@@ -298,6 +299,7 @@ class AdjointSolution:
             [EQ-TEN-DIFF-002]. ``|c - A'y| |b - A x| / smallest``.
 
         """
+        positive_real(smallest, "smallest")
         if not smallest > 0.0:
             raise ValueError("smallest must be positive")
         return self.adjoint_residual * self.residual / smallest
@@ -321,6 +323,7 @@ class AdjointSolution:
             residuals divided by ``smallest``.
 
         """
+        positive_real(smallest, "smallest")
         if not smallest > 0.0:
             raise ValueError("smallest must be positive")
         first = self.residual / smallest
@@ -499,6 +502,7 @@ def truncation_derivative(
         vectors.
 
     """
+    known_number(smallest_gap, "smallest_gap")
     if len(table.shape) != 2 or direction.shape != table.shape:
         raise ValueError("two trains with the same two indices are needed")
     kernels = active_kernels()

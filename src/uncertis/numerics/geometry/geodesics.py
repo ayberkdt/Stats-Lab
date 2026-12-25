@@ -42,6 +42,7 @@ from typing import Any
 
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import source as _source
+from uncertis.core._checks import integer_at_least, known_number
 from uncertis.numerics import admath
 from uncertis.numerics.autodiff.graph import trace_program
 from uncertis.numerics.geometry import _entries as entries
@@ -521,6 +522,8 @@ class GeodesicFlow:
             [EQ-GEO-GEODESIC-002], [REF-LEE-2018].
 
         """
+        known_number(tolerance, "tolerance")
+        integer_at_least(max_iterations, "max_iterations")
         chart = self.metric.chart
         x = [float(v) for v in chart.point(start)]
         goal = [float(v) for v in chart.point(end)]

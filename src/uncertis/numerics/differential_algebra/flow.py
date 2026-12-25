@@ -66,6 +66,7 @@ from typing import Any, cast
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
+from uncertis.core._checks import known_number
 from uncertis.numerics.differential_algebra.maps import TaylorMap, taylor_expand
 from uncertis.numerics.differential_algebra.monomials import (
     DEFAULT_MAX_COEFFICIENTS,
@@ -534,6 +535,7 @@ def flow_expansion(
         [REF-BERZ-1999], [REF-HAIRER-NORSETT-WANNER-1993].
 
     """
+    known_number(t0, "t0")
     if method not in FLOW_METHODS:
         raise ValueError(f"method must be one of {FLOW_METHODS}, got {method!r}")
     if isinstance(y0, str | bytes) or not isinstance(y0, Sequence):

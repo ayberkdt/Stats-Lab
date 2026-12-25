@@ -36,6 +36,7 @@ from statistics import NormalDist
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
+from uncertis.core._checks import known_number
 
 #: Guard digits carried beyond the requested precision.
 GUARD_DIGITS = 10
@@ -1822,10 +1823,14 @@ class ReferenceComparison:
         Returns:
             ``True`` when ``max_ulp <= budget``.
 
+        Raises:
+            ValueError: If a number is missing.
+
         References:
             [EQ-NUM-REFERENCE-008].
 
         """
+        known_number(budget, "budget")
         return self.max_ulp <= budget
 
 

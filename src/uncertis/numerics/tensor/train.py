@@ -41,6 +41,7 @@ from typing import Any
 
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import source as _source
+from uncertis.core._checks import integer_at_least
 from uncertis.numerics.tensor._kernels import active_kernels
 from uncertis.numerics.tensor._sweeps import Core, Vector, Working, split, split_array
 
@@ -803,8 +804,8 @@ def _check(tolerance: float | None, max_rank: int | None) -> None:
     """
     if tolerance is not None and not tolerance >= 0.0:
         raise ValueError("tolerance must not be negative")
-    if max_rank is not None and max_rank < 1:
-        raise ValueError("max_rank must be at least one")
+    if max_rank is not None:
+        integer_at_least(max_rank, "max_rank")
 
 
 @_equation("EQ-TEN-TT-002")
