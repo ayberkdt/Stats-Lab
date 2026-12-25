@@ -41,6 +41,7 @@ from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import source as _source
+from uncertis.core._checks import known_number
 from uncertis.numerics.verified.interval import Interval, _coerce, _make
 
 __all__ = [
@@ -410,6 +411,8 @@ def smallest_eigenvalue_bound(
         [EQ-VER-LIN-002], [REF-HIGHAM-2002, Theorem 10.3], [REF-RUMP-2010].
 
     """
+    if estimate is not None:
+        known_number(estimate, "estimate")
     a = interval_matrix(matrix, "matrix")
     n = len(a)
     if n != len(a[0]):

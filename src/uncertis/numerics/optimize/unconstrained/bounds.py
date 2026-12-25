@@ -116,7 +116,7 @@ class BoxTransform:
         """
         inner: list[float] = []
         for value, low, high in zip(x, self.lower, self.upper, strict=True):
-            if value < low or value > high:
+            if not low <= value <= high:
                 raise ValueError("x0 must lie inside the bounds")
             finite_low, finite_high = math.isfinite(low), math.isfinite(high)
             if finite_low and finite_high:

@@ -41,6 +41,7 @@ from typing import Generic, TypeVar
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
+from uncertis.core._checks import known_labels
 from uncertis.stats.probability.finite import FiniteEvent, FiniteProbabilityMeasure
 
 OutcomeT = TypeVar("OutcomeT", bound=Hashable)
@@ -281,10 +282,13 @@ def _values(
         keys = frozenset(function)
         if keys != frozenset(outcomes):
             raise ValueError(f"{name} keys must equal the outcomes")
-        return {outcome: function[outcome] for outcome in outcomes}
-    if not callable(function):
+        values = {outcome: function[outcome] for outcome in outcomes}
+    elif callable(function):
+        values = {outcome: function(outcome) for outcome in outcomes}
+    else:
         raise TypeError(f"{name} must be callable or a mapping")
-    return {outcome: function(outcome) for outcome in outcomes}
+    known_labels(values.values(), name)
+    return values
 
 
 @_source("REF-BILLINGSLEY-1995", where="Section 13", relation="background")

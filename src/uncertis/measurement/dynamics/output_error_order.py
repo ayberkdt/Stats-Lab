@@ -73,6 +73,7 @@ from dataclasses import dataclass
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis.core import require_finite_real
+from uncertis.core._checks import integer_at_least
 from uncertis.measurement.dynamics._shared import grid as _grid
 from uncertis.measurement.dynamics.armax import OutputErrorFit, output_error_fit
 from uncertis.stats.inference import chi_square_sf
@@ -425,6 +426,7 @@ def asymptotic_overfit_probability(criterion: str, extra: int, n: int) -> float:
         [EQ-MEAS-SIG-134].
 
     """
+    integer_at_least(n, "n", 2)
     if extra < 1 or n < 2:
         raise ValueError("extra must be at least 1 and n at least 2")
     if criterion == "aic":

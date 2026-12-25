@@ -35,6 +35,7 @@ from operator import mul, truediv
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
+from uncertis.core._checks import non_negative_real
 from uncertis.numerics.linalg.dense import (
     Matrix,
     Vector,
@@ -432,6 +433,7 @@ class DenseCovariance(_CovarianceBase):
             [REF-GOLUB-VANLOAN-2013, Section 4.2].
 
         """
+        non_negative_real(symmetry_tolerance, "symmetry_tolerance")
         matrix = as_matrix(covariance, name="covariance")
         size = len(matrix)
         if any(len(row) != size for row in matrix):

@@ -36,6 +36,7 @@ from typing import Any
 
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import source as _source
+from uncertis.core._checks import integer_at_least
 from uncertis.numerics.linalg.operators import OperatorBase
 from uncertis.numerics.tensor._acting import (
     Acting,
@@ -207,6 +208,8 @@ class TensorMatrix:
             [EQ-TEN-MPO-001]. The matrices of the terms form diagonals.
 
         """
+        for size in sizes:
+            integer_at_least(size, "sizes")
         if not terms or any(len(term) != len(sizes) for term in terms):
             raise ValueError("every term needs one matrix per index")
         found: TensorMatrix | None = None

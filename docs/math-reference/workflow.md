@@ -278,7 +278,7 @@ coordinate `i` passes iff
 - Code: `workflow.inverse_study.InverseStudy.compare`.
 - Source: [REF-KAIPIO-SOMERSALO-2007], [REF-DAVIS-RABINOWITZ-1984].
   - [REF-KAIPIO-SOMERSALO-2007](../references.md#ref-kaipio-somersalo-2007): Jari Kaipio and Erkki Somersalo. "Statistical Inverse Problems: Discretization, Model Reduction and Inverse Crimes." *Journal of Computational and Applied Mathematics* 198(2), 493-504, 2007. Simulating data with the same discretization that inverts them (the inverse crime) hides the discretization and truncation error and makes reconstructions look better than they are; the approximation error should be modelled or the data generated with a finer model. DOI: [10.1016/j.cam.2005.09.027](https://doi.org/10.1016/j.cam.2005.09.027).
-  - [REF-DAVIS-RABINOWITZ-1984](../references.md#ref-davis-rabinowitz-1984): Philip J. Davis and Philip Rabinowitz. *Methods of Numerical Integration*. 2nd edition. Academic Press, 1984. ISBN 978-0-12-206360-2.
+  - [REF-DAVIS-RABINOWITZ-1984](../references.md#ref-davis-rabinowitz-1984): Philip J. Davis and Philip Rabinowitz. *Methods of Numerical Integration*. 2nd edition. Academic Press, 1984. ISBN 978-0-12-206360-2. DOI: [10.1016/C2013-0-10566-1](https://doi.org/10.1016/C2013-0-10566-1).
 - Builds on:
   - [EQ-INV-SMP-004](inverse.md#eq-inv-smp-004--tensor-gauss-legendre-reference-integrals) Tensor Gauss-Legendre reference integrals (code `workflow.inverse_study.InverseStudy._quadrature_reference` via `inverse.sampling.reference_samplers.quadrature_reference`)
   - [EQ-INV-SMP-005](inverse.md#eq-inv-smp-005--marginal-quantiles-and-the-truncation-mass-estimate) Marginal quantiles and the truncation mass estimate (code `workflow.inverse_study.InverseStudy._quadrature_reference` via `inverse.sampling.reference_samplers.quadrature_reference`)
@@ -416,7 +416,7 @@ mission unreliability.
 - Code: `workflow.MissionAssessment.cost`, `workflow.MissionAssessment.register`.
 - Source: [REF-NASA-PRA-2011], [REF-RAUSAND-BARROS-HOYLAND-2021].
   - [REF-NASA-PRA-2011](../references.md#ref-nasa-pra-2011): Michael Stamatelatos, Homayoon Dezfuli, George Apostolakis, Chester Everline, Sergio Guarro, Donovan Mathias, Ali Mosleh, Todd Paulos, David Riha, and Curtis Smith. *Probabilistic Risk Assessment Procedures Guide for NASA Managers and Practitioners*, 2nd edition. NASA/SP-2011-3421. NASA, Washington, DC, December 2011. NASA Technical Reports Server 20120001369: <https://ntrs.nasa.gov/api/citations/20120001369/downloads/20120001369.pdf>.
-  - [REF-RAUSAND-BARROS-HOYLAND-2021](../references.md#ref-rausand-barros-hoyland-2021): Marvin Rausand, Anne Barros, and Arnljot Høyland. *System Reliability Theory: Models, Statistical Methods, and Applications*. 3rd edition. Wiley, 2021.
+  - [REF-RAUSAND-BARROS-HOYLAND-2021](../references.md#ref-rausand-barros-hoyland-2021): Marvin Rausand, Anne Barros, and Arnljot Høyland. *System Reliability Theory: Models, Statistical Methods, and Applications*. 3rd edition. Wiley, 2021. DOI: [10.1002/9781119373940](https://doi.org/10.1002/9781119373940).
 - Registry: [EQ-WF-MISSION-001](../equation-registry.md#eq-wf-mission-001--expected-mission-loss-frequency)
 
 ### EQ-WF-MISSION-002 — Probability of at least one loss in a campaign
@@ -443,7 +443,7 @@ mission unreliability.
 - Code: `workflow.MissionAssessment.cost`.
 - Source: [REF-NASA-CEH-2015], [REF-RAUSAND-BARROS-HOYLAND-2021].
   - [REF-NASA-CEH-2015](../references.md#ref-nasa-ceh-2015): National Aeronautics and Space Administration. *NASA Cost Estimating Handbook*, Version 4.0. NASA, Washington, DC, February 2015. Appendix J, "Joint Cost and Schedule Confidence Level (JCL) Analysis", was opened and read from [nasa.gov](https://www.nasa.gov/wp-content/uploads/2020/11/ceh_appj.pdf): the definition of a JCL as the probability that cost is at most the target cost and the schedule at most the target date (Section J.1), the two ways to produce it (bivariate distributions, or probabilistic cost loading of a probabilistic schedule, which the appendix says NASA policy intends), the split of cost into time-dependent costs tied to task duration and time-independent costs (Section J.1.6.3), correlation as an explicit assumption (Section J.4.4), and the sensitivity reports of Section J.5.3 (duration sensitivity as the correlation of a task's duration with the total duration, criticality index as the share of iterations on the critical path, discrete risk criticality as the probability that an occurring risk event lies on the critical path). The remainder of the handbook was not read. No correlation value or policy threshold of the appendix is encoded in this library.
-  - [REF-RAUSAND-BARROS-HOYLAND-2021](../references.md#ref-rausand-barros-hoyland-2021): Marvin Rausand, Anne Barros, and Arnljot Høyland. *System Reliability Theory: Models, Statistical Methods, and Applications*. 3rd edition. Wiley, 2021.
+  - [REF-RAUSAND-BARROS-HOYLAND-2021](../references.md#ref-rausand-barros-hoyland-2021): Marvin Rausand, Anne Barros, and Arnljot Høyland. *System Reliability Theory: Models, Statistical Methods, and Applications*. 3rd edition. Wiley, 2021. DOI: [10.1002/9781119373940](https://doi.org/10.1002/9781119373940).
 - Registry: [EQ-WF-MISSION-003](../equation-registry.md#eq-wf-mission-003--expected-total-life-cycle-cost-including-losses)
 
 ## `uncertis.workflow.source_inverse`

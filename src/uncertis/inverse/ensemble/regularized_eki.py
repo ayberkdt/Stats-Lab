@@ -47,7 +47,7 @@ from typing import Literal
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
-from uncertis.core.random_streams import RandomStream, resolve_stream
+from uncertis.core.random_streams import RandomStream, check_seed, resolve_stream
 from uncertis.core.validation import (
     require_finite_real,
     require_non_negative_integer,
@@ -282,6 +282,7 @@ def ensemble_kalman_update(
         [REF-BISHOP-ETHERTON-MAJUMDAR-2001].
 
     """
+    check_seed(seed)
     members, preds, observed = _validate_update_inputs(
         ensemble, predictions, data, noise
     )

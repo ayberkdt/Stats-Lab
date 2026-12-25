@@ -117,7 +117,7 @@ the group (`+inf` when `k_g > n_g` or `n_g = 0`), interval
   `stats.conformal.MondrianConformalRegressor.interval`,
   `stats.conformal.MondrianGroup`.
 - Source: [REF-VOVK-GAMMERMAN-SHAFER-2005].
-  - [REF-VOVK-GAMMERMAN-SHAFER-2005](../references.md#ref-vovk-gammerman-shafer-2005): Vladimir Vovk, Alex Gammerman, and Glenn Shafer. *Algorithmic Learning in a Random World*. Springer, 2005.
+  - [REF-VOVK-GAMMERMAN-SHAFER-2005](../references.md#ref-vovk-gammerman-shafer-2005): Vladimir Vovk, Alex Gammerman, and Glenn Shafer. *Algorithmic Learning in a Random World*. Springer, 2005. DOI: [10.1007/b106715](https://doi.org/10.1007/b106715).
 - Builds on:
   - [EQ-CONF-001](stats.conformal.md#eq-conf-001--finite-sample-conformal-quantile) Finite-sample conformal quantile (register Meaning; code `stats.conformal.grouped.mondrian_conformal_regression` via `stats.conformal.quantile.conformal_rank`)
 - Registry: [EQ-CONF-011](../equation-registry.md#eq-conf-011--mondrian-group-conditional-split-conformal)
@@ -187,7 +187,7 @@ inlier.
 - Code: `stats.conformal.conformal_p_values`.
 - Source: [REF-BATES-ETAL-2023], [REF-VOVK-GAMMERMAN-SHAFER-2005].
   - [REF-BATES-ETAL-2023](../references.md#ref-bates-etal-2023): Stephen Bates, Emmanuel Candès, Lihua Lei, Yaniv Romano, and Matteo Sesia. "Testing for Outliers with Conformal p-values." *The Annals of Statistics* 51(1), 149-178, 2023. Marginal validity and positive dependence (PRDS) of conformal p-values sharing a calibration set, and false-discovery-rate control by the Benjamini-Hochberg procedure. DOI: [10.1214/22-AOS2244](https://doi.org/10.1214/22-AOS2244).
-  - [REF-VOVK-GAMMERMAN-SHAFER-2005](../references.md#ref-vovk-gammerman-shafer-2005): Vladimir Vovk, Alex Gammerman, and Glenn Shafer. *Algorithmic Learning in a Random World*. Springer, 2005.
+  - [REF-VOVK-GAMMERMAN-SHAFER-2005](../references.md#ref-vovk-gammerman-shafer-2005): Vladimir Vovk, Alex Gammerman, and Glenn Shafer. *Algorithmic Learning in a Random World*. Springer, 2005. DOI: [10.1007/b106715](https://doi.org/10.1007/b106715).
 - Used by:
   - [EQ-CONF-010](stats.conformal.md#eq-conf-010--false-discovery-rate-of-benjamini-hochberg-on-conformal-p-values) False discovery rate of Benjamini-Hochberg on conformal p-values (register Domain)
 - Registry: [EQ-CONF-009](../equation-registry.md#eq-conf-009--conformal-p-value)
@@ -232,9 +232,9 @@ empirical `(1 - alpha)(n + 1)/n` quantile.
   `stats.conformal.quantile.conformal_quantile`.
 - Source: [REF-VOVK-GAMMERMAN-SHAFER-2005], [REF-LEI-ETAL-2018],
   [REF-ANGELOPOULOS-BATES-2023].
-  - [REF-VOVK-GAMMERMAN-SHAFER-2005](../references.md#ref-vovk-gammerman-shafer-2005): Vladimir Vovk, Alex Gammerman, and Glenn Shafer. *Algorithmic Learning in a Random World*. Springer, 2005.
+  - [REF-VOVK-GAMMERMAN-SHAFER-2005](../references.md#ref-vovk-gammerman-shafer-2005): Vladimir Vovk, Alex Gammerman, and Glenn Shafer. *Algorithmic Learning in a Random World*. Springer, 2005. DOI: [10.1007/b106715](https://doi.org/10.1007/b106715).
   - [REF-LEI-ETAL-2018](../references.md#ref-lei-etal-2018): Jing Lei, Max G'Sell, Alessandro Rinaldo, Ryan J. Tibshirani, and Larry Wasserman. "Distribution-Free Predictive Inference for Regression." *Journal of the American Statistical Association* 113(523), 1094-1111, 2018. DOI: [10.1080/01621459.2017.1307116](https://doi.org/10.1080/01621459.2017.1307116).
-  - [REF-ANGELOPOULOS-BATES-2023](../references.md#ref-angelopoulos-bates-2023): Anastasios N. Angelopoulos and Stephen Bates. "Conformal Prediction: A Gentle Introduction." *Foundations and Trends in Machine Learning* 16(4), 2023.
+  - [REF-ANGELOPOULOS-BATES-2023](../references.md#ref-angelopoulos-bates-2023): Anastasios N. Angelopoulos and Stephen Bates. "Conformal Prediction: A Gentle Introduction." *Foundations and Trends in Machine Learning* 16(4), 2023. DOI: [10.1561/2200000101](https://doi.org/10.1561/2200000101).
 - Used by:
   - [EQ-CONF-002](stats.conformal.md#eq-conf-002--split-conformal-regression-intervals) Split conformal regression intervals (code `stats.conformal.regression.split_conformal_regression` via `stats.conformal.quantile.conformal_rank`)
   - [EQ-CONF-003](stats.conformal.md#eq-conf-003--conformalized-quantile-regression) Conformalized quantile regression (register formula; code `stats.conformal.regression.conformalized_quantile_regression` via `stats.conformal.quantile.conformal_rank`)
@@ -262,7 +262,7 @@ empirical `(1 - alpha)(n + 1)/n` quantile.
   `stats.conformal.regression.SplitConformalRegressor.guaranteed_coverage`.
 - Source: [REF-LEI-ETAL-2018], [REF-ANGELOPOULOS-BATES-2023].
   - [REF-LEI-ETAL-2018](../references.md#ref-lei-etal-2018): Jing Lei, Max G'Sell, Alessandro Rinaldo, Ryan J. Tibshirani, and Larry Wasserman. "Distribution-Free Predictive Inference for Regression." *Journal of the American Statistical Association* 113(523), 1094-1111, 2018. DOI: [10.1080/01621459.2017.1307116](https://doi.org/10.1080/01621459.2017.1307116).
-  - [REF-ANGELOPOULOS-BATES-2023](../references.md#ref-angelopoulos-bates-2023): Anastasios N. Angelopoulos and Stephen Bates. "Conformal Prediction: A Gentle Introduction." *Foundations and Trends in Machine Learning* 16(4), 2023.
+  - [REF-ANGELOPOULOS-BATES-2023](../references.md#ref-angelopoulos-bates-2023): Anastasios N. Angelopoulos and Stephen Bates. "Conformal Prediction: A Gentle Introduction." *Foundations and Trends in Machine Learning* 16(4), 2023. DOI: [10.1561/2200000101](https://doi.org/10.1561/2200000101).
 - Registry: [EQ-CONF-005](../equation-registry.md#eq-conf-005--split-conformal-marginal-coverage)
 
 ## `uncertis.stats.conformal.regression`
@@ -284,7 +284,7 @@ seeing the calibration data.
   `stats.conformal.surrogate.conformalize_surrogate`.
 - Source: [REF-LEI-ETAL-2018], [REF-VOVK-GAMMERMAN-SHAFER-2005].
   - [REF-LEI-ETAL-2018](../references.md#ref-lei-etal-2018): Jing Lei, Max G'Sell, Alessandro Rinaldo, Ryan J. Tibshirani, and Larry Wasserman. "Distribution-Free Predictive Inference for Regression." *Journal of the American Statistical Association* 113(523), 1094-1111, 2018. DOI: [10.1080/01621459.2017.1307116](https://doi.org/10.1080/01621459.2017.1307116).
-  - [REF-VOVK-GAMMERMAN-SHAFER-2005](../references.md#ref-vovk-gammerman-shafer-2005): Vladimir Vovk, Alex Gammerman, and Glenn Shafer. *Algorithmic Learning in a Random World*. Springer, 2005.
+  - [REF-VOVK-GAMMERMAN-SHAFER-2005](../references.md#ref-vovk-gammerman-shafer-2005): Vladimir Vovk, Alex Gammerman, and Glenn Shafer. *Algorithmic Learning in a Random World*. Springer, 2005. DOI: [10.1007/b106715](https://doi.org/10.1007/b106715).
 - Builds on:
   - [EQ-CONF-001](stats.conformal.md#eq-conf-001--finite-sample-conformal-quantile) Finite-sample conformal quantile (code `stats.conformal.regression.split_conformal_regression` via `stats.conformal.quantile.conformal_rank`)
 - Used by:
@@ -304,7 +304,7 @@ the `E_i`.
 - Code: `stats.conformal.regression.conformalized_quantile_regression`,
   `stats.conformal.regression.ConformalizedQuantileRegressor.interval`.
 - Source: [REF-ROMANO-PATTERSON-CANDES-2019].
-  - [REF-ROMANO-PATTERSON-CANDES-2019](../references.md#ref-romano-patterson-candes-2019): Yaniv Romano, Evan Patterson, and Emmanuel J. Candès. "Conformalized Quantile Regression." In *Advances in Neural Information Processing Systems 32 (NeurIPS 2019)*, 2019.
+  - [REF-ROMANO-PATTERSON-CANDES-2019](../references.md#ref-romano-patterson-candes-2019): Yaniv Romano, Evan Patterson, and Emmanuel J. Candès. "Conformalized Quantile Regression." In *Advances in Neural Information Processing Systems 32 (NeurIPS 2019)*, 2019. arXiv: [1905.03222](https://arxiv.org/abs/1905.03222).
 - Builds on:
   - [EQ-CONF-001](stats.conformal.md#eq-conf-001--finite-sample-conformal-quantile) Finite-sample conformal quantile (register formula; code `stats.conformal.regression.conformalized_quantile_regression` via `stats.conformal.quantile.conformal_rank`)
   - [EQ-CONF-002](stats.conformal.md#eq-conf-002--split-conformal-regression-intervals) Split conformal regression intervals (register Domain)

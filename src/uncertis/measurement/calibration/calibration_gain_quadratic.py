@@ -67,14 +67,22 @@ from uncertis._scimeta import source as _source
 from uncertis.core import RandomStream, require_finite_real, resolve_stream
 from uncertis.core._dense import zeros as _zeros
 from uncertis.measurement.calibration.calibration_gain_eiv import (
+    _coefficients,
+    _flatten,
+    _matrix,
     eiv_gain_fit,
     eiv_gain_inverse_prediction,
 )
 from uncertis.measurement.calibration.calibration_matrix_gain import (
     MatrixGainFit,
     MatrixGainInverse,
+    _rows,
+    _vector,
     matrix_gain_fit,
     matrix_gain_inverse_prediction,
+)
+from uncertis.measurement.calibration.calibration_matrix_gain import (
+    _covariance as _symmetric,
 )
 from uncertis.numerics.linalg import (
     cholesky_semidefinite,
@@ -92,120 +100,6 @@ _MAX_NEWTON = 40
 _MAX_INVERSE_ITERATIONS = 100
 _FLOOR = 1e-7
 _MAX_DESIGN_CONDITION = 1e10
-
-
-@_equation("EQ-MEAS-CAL-080")
-def _vector(values: Sequence[float], name: str) -> Vector:
-    """Return a non-empty vector of finite floats.
-
-    Args:
-        values: Candidate components.
-        name: Field name used in error messages.
-
-    Returns:
-        The vector as a tuple.
-
-    Raises:
-        ValueError: If the vector is empty or a value is not finite.
-
-    References:
-        [EQ-MEAS-CAL-080]. No mathematical equation is evaluated.
-
-    """
-    out = tuple(require_finite_real(v, name=name) for v in values)
-    if not out:
-        raise ValueError(f"{name} must not be empty")
-    return out
-
-
-@_equation("EQ-MEAS-CAL-080")
-def _matrix(values: Sequence[Sequence[float]], name: str) -> Matrix:
-    """Return a rectangular matrix of finite floats.
-
-    Args:
-        values: Rows.
-        name: Field name used in error messages.
-
-    Returns:
-        The matrix as nested tuples.
-
-    Raises:
-        ValueError: If the rows are empty, ragged or not finite.
-
-    References:
-        [EQ-MEAS-CAL-080]. No mathematical equation is evaluated.
-
-    """
-    rows = tuple(_vector(r, name) for r in values)
-    if not rows:
-        raise ValueError(f"{name} must not be empty")
-    if any(len(r) != len(rows[0]) for r in rows):
-        raise ValueError(f"{name} must be rectangular")
-    return rows
-
-
-@_equation("EQ-MEAS-CAL-080")
-def _rows(values: Sequence[object], name: str) -> Matrix:
-    """Return rows of finite floats; a flat sequence is a single column.
-
-    Args:
-        values: Rows (sequences) or scalars (one column).
-        name: Field name used in error messages.
-
-    Returns:
-        A rectangular matrix as nested tuples.
-
-    Raises:
-        ValueError: If the rows are empty, ragged or not finite.
-
-    References:
-        [EQ-MEAS-CAL-080]. No mathematical equation is evaluated.
-
-    """
-    rows: list[Vector] = []
-    for item in values:
-        if isinstance(item, Sequence) and not isinstance(item, str):
-            rows.append(_vector(item, name))
-        else:
-            rows.append((require_finite_real(item, name=name),))
-    if not rows:
-        raise ValueError(f"{name} must not be empty")
-    if any(len(r) != len(rows[0]) for r in rows):
-        raise ValueError(f"{name} must be rectangular")
-    return tuple(rows)
-
-
-@_equation("EQ-MEAS-CAL-080")
-def _symmetric(values: Sequence[Sequence[float]], size: int, name: str) -> Matrix:
-    """Return a symmetric matrix with non-negative variances of a given order.
-
-    Args:
-        values: Square matrix.
-        size: Required order.
-        name: Field name used in error messages.
-
-    Returns:
-        The matrix as nested tuples.
-
-    Raises:
-        ValueError: If the shape is wrong, the matrix is not symmetric or a
-            variance is negative.
-
-    References:
-        [EQ-MEAS-CAL-080]. No mathematical equation is evaluated.
-
-    """
-    rows = _matrix(values, name)
-    if len(rows) != size or len(rows[0]) != size:
-        raise ValueError(f"{name} must be {size} by {size}")
-    for i in range(size):
-        if rows[i][i] < 0.0:
-            raise ValueError(f"{name} must have non-negative variances")
-        for j in range(i):
-            scale = max(1.0, abs(rows[i][j]), abs(rows[j][i]))
-            if abs(rows[i][j] - rows[j][i]) > 1e-12 * scale:
-                raise ValueError(f"{name} must be symmetric")
-    return rows
 
 
 @_equation("EQ-MEAS-CAL-082")
@@ -624,28 +518,6 @@ def _observed_information(
 
 
 @_equation("EQ-MEAS-CAL-081")
-def _flatten(gain: Matrix, offset: Vector) -> Vector:
-    """Return the stacked coefficients channel by channel.
-
-    Args:
-        gain: The ``p`` by ``q`` gain matrix.
-        offset: The offsets.
-
-    Returns:
-        ``(G[0], b[0], G[1], b[1], ...)``.
-
-    References:
-        [EQ-MEAS-CAL-081]. No mathematical equation is evaluated.
-
-    """
-    out: list[float] = []
-    for row, b in zip(gain, offset, strict=True):
-        out.extend(row)
-        out.append(b)
-    return tuple(out)
-
-
-@_equation("EQ-MEAS-CAL-081")
 def _unflatten(theta: Sequence[float], p: int, q: int) -> tuple[Matrix, Vector]:
     """Return the gain matrix and the offsets of stacked coefficients.
 
@@ -704,38 +576,6 @@ def _prepare(
     except ValueError as exc:
         raise ValueError("error_covariance must be positive definite") from exc
     return xs, ys, sx, se, se_inv
-
-
-@_equation("EQ-MEAS-CAL-080")
-def _coefficients(
-    gain: Sequence[Sequence[float]],
-    offset: Sequence[float],
-    xs: Matrix,
-    ys: Matrix,
-) -> tuple[Matrix, Vector]:
-    """Validate stated coefficients against the shape of the data.
-
-    Args:
-        gain: Gain matrix.
-        offset: Offsets.
-        xs: Measured reference vectors.
-        ys: Readings.
-
-    Returns:
-        The gain and the offsets as tuples.
-
-    Raises:
-        ValueError: If the shapes disagree.
-
-    References:
-        [EQ-MEAS-CAL-080]. No mathematical equation is evaluated.
-
-    """
-    g = _matrix(gain, "gain")
-    b = _vector(offset, "offset")
-    if len(g) != len(ys[0]) or len(g[0]) != len(xs[0]) or len(b) != len(g):
-        raise ValueError("gain and offset disagree with the data in shape")
-    return g, b
 
 
 @_equation("EQ-MEAS-CAL-080")

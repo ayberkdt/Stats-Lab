@@ -3,16 +3,52 @@
   "description": "Mismatches between a bibliography entry and its external catalogue record that were read against the record and found to be the catalogue's convention, not an error in the entry. tools/literature.py accepts only the exact mismatch text listed here.",
   "entries": {
     "REF-BARTZ-1957": {
-      "accepted": ["title: 'Technical Notes'"],
+      "accepted": [
+        "title: 'Technical Notes'"
+      ],
       "reason": "Crossref registers DOI 10.2514/8.12572 for the Technical Notes section of Journal of Jet Propulsion 27(1), January 1957, pages 49-53, with no author; Bartz's note is in that section and the entry says so.",
       "read": "api.crossref.org/works/10.2514/8.12572",
       "reviewed_at": "2026-12-20"
     },
-    "REF-R-E1071": {
-      "accepted": ["year: 1999"],
-      "reason": "The CRAN DOI names the e1071 package across all its versions, and Crossref dates it by its first registration (1999); the entry cites version 1.7-17 of 2025, whose help pages were read.",
-      "read": "api.crossref.org/works/10.32614/CRAN.package.e1071",
-      "reviewed_at": "2026-12-20"
+    "REF-DEMARTA-MCNEIL-2005": {
+      "accepted": [
+        "year: 2007"
+      ],
+      "reason": "Crossref dates the DOI by its online registration (15 January 2007); volume 73(1), pages 111-129, is of 2005 as the entry says.",
+      "read": "api.crossref.org/works/10.1111/j.1751-5823.2005.tb00254.x",
+      "reviewed_at": "2026-12-25"
+    },
+    "REF-FISHER-1930": {
+      "accepted": [
+        "title: 'The theory of interest, as determined by impatience to spend income and opportuny to invest it'"
+      ],
+      "reason": "The catalogue gives the full title of the same book, with a misprint; the entry gives the short title.",
+      "read": "openalex.org/W7248498366",
+      "reviewed_at": "2026-12-25"
+    },
+    "REF-KOLMOGOROV-1956": {
+      "accepted": [
+        "title: 'Grundbegriffe der Wahrscheinlichkeitsrechnung'"
+      ],
+      "reason": "Open Library files the English edition of 1956 (Chelsea Publishing Company) under the title of the German original.",
+      "read": "openlibrary.org search for ISBN 0-8284-0023-7",
+      "reviewed_at": "2026-12-25"
+    },
+    "REF-NIST-SEMATECH-DOE": {
+      "accepted": [
+        "year: 2020"
+      ],
+      "reason": "DataCite gives 2020 as the publication year of the whole handbook; the entry gives the date that the cited chapter carries (2012).",
+      "read": "api.datacite.org/dois/10.18434/m32189",
+      "reviewed_at": "2026-12-25"
+    },
+    "REF-NIST-SEMATECH-SONOLUMINESCENT": {
+      "accepted": [
+        "year: 2020"
+      ],
+      "reason": "DataCite gives 2020 as the publication year of the whole handbook; the entry gives the year of the case study (1999).",
+      "read": "api.datacite.org/dois/10.18434/m32189",
+      "reviewed_at": "2026-12-25"
     }
   }
 }

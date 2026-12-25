@@ -211,8 +211,8 @@ lot midpoint `x` with `x^b` equal to that integral divided by `L - F + 1`.
   optimum for a non-increasing hazard.
 - Code: `engineering.cost.age_replacement_cost_rate`, `engineering.cost.optimize_age_replacement`.
 - Source: [REF-BARLOW-PROSCHAN-1965], [REF-RAUSAND-BARROS-HOYLAND-2021].
-  - [REF-BARLOW-PROSCHAN-1965](../references.md#ref-barlow-proschan-1965): Richard E. Barlow and Frank Proschan. *Mathematical Theory of Reliability*. Wiley, 1965. Reprinted as SIAM Classics in Applied Mathematics 17, 1996.
-  - [REF-RAUSAND-BARROS-HOYLAND-2021](../references.md#ref-rausand-barros-hoyland-2021): Marvin Rausand, Anne Barros, and Arnljot Høyland. *System Reliability Theory: Models, Statistical Methods, and Applications*. 3rd edition. Wiley, 2021.
+  - [REF-BARLOW-PROSCHAN-1965](../references.md#ref-barlow-proschan-1965): Richard E. Barlow and Frank Proschan. *Mathematical Theory of Reliability*. Wiley, 1965. Reprinted as SIAM Classics in Applied Mathematics 17, 1996. DOI: [10.1137/1.9781611971194](https://doi.org/10.1137/1.9781611971194).
+  - [REF-RAUSAND-BARROS-HOYLAND-2021](../references.md#ref-rausand-barros-hoyland-2021): Marvin Rausand, Anne Barros, and Arnljot Høyland. *System Reliability Theory: Models, Statistical Methods, and Applications*. 3rd edition. Wiley, 2021. DOI: [10.1002/9781119373940](https://doi.org/10.1002/9781119373940).
 - Registry: [EQ-COST-AGE-001](../equation-registry.md#eq-cost-age-001--age-replacement-cost-rate)
 
 ### EQ-COST-BLOCK-001 — Block-replacement cost rate
@@ -223,8 +223,8 @@ lot midpoint `x` with `x^b` equal to that integral divided by `L - F + 1`.
 - Meaning: periodic replacement at `T, 2T, ...` plus replacement at failures.
 - Code: `engineering.cost.optimize_block_replacement`.
 - Source: [REF-BARLOW-PROSCHAN-1965], [REF-RAUSAND-BARROS-HOYLAND-2021].
-  - [REF-BARLOW-PROSCHAN-1965](../references.md#ref-barlow-proschan-1965): Richard E. Barlow and Frank Proschan. *Mathematical Theory of Reliability*. Wiley, 1965. Reprinted as SIAM Classics in Applied Mathematics 17, 1996.
-  - [REF-RAUSAND-BARROS-HOYLAND-2021](../references.md#ref-rausand-barros-hoyland-2021): Marvin Rausand, Anne Barros, and Arnljot Høyland. *System Reliability Theory: Models, Statistical Methods, and Applications*. 3rd edition. Wiley, 2021.
+  - [REF-BARLOW-PROSCHAN-1965](../references.md#ref-barlow-proschan-1965): Richard E. Barlow and Frank Proschan. *Mathematical Theory of Reliability*. Wiley, 1965. Reprinted as SIAM Classics in Applied Mathematics 17, 1996. DOI: [10.1137/1.9781611971194](https://doi.org/10.1137/1.9781611971194).
+  - [REF-RAUSAND-BARROS-HOYLAND-2021](../references.md#ref-rausand-barros-hoyland-2021): Marvin Rausand, Anne Barros, and Arnljot Høyland. *System Reliability Theory: Models, Statistical Methods, and Applications*. 3rd edition. Wiley, 2021. DOI: [10.1002/9781119373940](https://doi.org/10.1002/9781119373940).
 - Builds on:
   - [EQ-COST-RENEW-001](engineering.cost.md#eq-cost-renew-001--renewal-equation-rs-discretisation) Renewal equation (RS discretisation) (code `engineering.cost.maintenance.optimize_block_replacement` via `engineering.cost.maintenance.renewal_function`)
 - Registry: [EQ-COST-BLOCK-001](../equation-registry.md#eq-cost-block-001--block-replacement-cost-rate)
@@ -257,8 +257,8 @@ lot midpoint `x` with `x^b` equal to that integral divided by `L - F + 1`.
 - Code: `engineering.cost.minimal_repair_overhaul`, `engineering.cost.periodic_overhaul_cost_rate`,
   `engineering.cost.optimize_periodic_overhaul`.
 - Source: [REF-BARLOW-PROSCHAN-1965], [REF-RAUSAND-BARROS-HOYLAND-2021].
-  - [REF-BARLOW-PROSCHAN-1965](../references.md#ref-barlow-proschan-1965): Richard E. Barlow and Frank Proschan. *Mathematical Theory of Reliability*. Wiley, 1965. Reprinted as SIAM Classics in Applied Mathematics 17, 1996.
-  - [REF-RAUSAND-BARROS-HOYLAND-2021](../references.md#ref-rausand-barros-hoyland-2021): Marvin Rausand, Anne Barros, and Arnljot Høyland. *System Reliability Theory: Models, Statistical Methods, and Applications*. 3rd edition. Wiley, 2021.
+  - [REF-BARLOW-PROSCHAN-1965](../references.md#ref-barlow-proschan-1965): Richard E. Barlow and Frank Proschan. *Mathematical Theory of Reliability*. Wiley, 1965. Reprinted as SIAM Classics in Applied Mathematics 17, 1996. DOI: [10.1137/1.9781611971194](https://doi.org/10.1137/1.9781611971194).
+  - [REF-RAUSAND-BARROS-HOYLAND-2021](../references.md#ref-rausand-barros-hoyland-2021): Marvin Rausand, Anne Barros, and Arnljot Høyland. *System Reliability Theory: Models, Statistical Methods, and Applications*. 3rd edition. Wiley, 2021. DOI: [10.1002/9781119373940](https://doi.org/10.1002/9781119373940).
 - Registry: [EQ-COST-MINREP-001](../equation-registry.md#eq-cost-minrep-001--minimal-repair-with-periodic-overhaul)
 
 ### EQ-COST-CORR-001 — Expected corrective cost from an intensity
@@ -269,7 +269,7 @@ lot midpoint `x` with `x^b` equal to that integral divided by `L - F + 1`.
 - Meaning: expected number and discounted cost of failures.
 - Code: `engineering.cost.expected_corrective_cost`.
 - Source: [REF-RAUSAND-BARROS-HOYLAND-2021].
-  - [REF-RAUSAND-BARROS-HOYLAND-2021](../references.md#ref-rausand-barros-hoyland-2021): Marvin Rausand, Anne Barros, and Arnljot Høyland. *System Reliability Theory: Models, Statistical Methods, and Applications*. 3rd edition. Wiley, 2021.
+  - [REF-RAUSAND-BARROS-HOYLAND-2021](../references.md#ref-rausand-barros-hoyland-2021): Marvin Rausand, Anne Barros, and Arnljot Høyland. *System Reliability Theory: Models, Statistical Methods, and Applications*. 3rd edition. Wiley, 2021. DOI: [10.1002/9781119373940](https://doi.org/10.1002/9781119373940).
 - Registry: [EQ-COST-CORR-001](../equation-registry.md#eq-cost-corr-001--expected-corrective-cost-from-an-intensity)
 
 ## `uncertis.engineering.cost.moments`
@@ -308,7 +308,7 @@ smallest slack of the outgoing relations (`ES_j - EF_i - l`, `ES_j - ES_i - l`,
 - Code: `engineering.cost.critical_path`, `engineering.cost.ActivityNetwork`, `engineering.cost.Activity`,
   `engineering.cost.Precedence`.
 - Source: [REF-KELLEY-WALKER-1959].
-  - [REF-KELLEY-WALKER-1959](../references.md#ref-kelley-walker-1959): James E. Kelley Jr. and Morgan R. Walker. "Critical-Path Planning and Scheduling." *Proceedings of the Eastern Joint Computer Conference*, Boston, 1959, 160-173. Confirmed bibliographically (a scan of the proceedings pages is listed by a project-history archive, not read); the forward and backward pass and the floats are re-derived, not copied.
+  - [REF-KELLEY-WALKER-1959](../references.md#ref-kelley-walker-1959): James E. Kelley Jr. and Morgan R. Walker. "Critical-Path Planning and Scheduling." *Proceedings of the Eastern Joint Computer Conference*, Boston, 1959, 160-173. DOI: [10.1145/1460299.1460318](https://doi.org/10.1145/1460299.1460318). Confirmed bibliographically (a scan of the proceedings pages is listed by a project-history archive, not read); the forward and backward pass and the floats are re-derived, not copied.
 - Registry: [EQ-COST-CPM-001](../equation-registry.md#eq-cost-cpm-001--critical-path-method-with-precedence-relations-and-lags)
 
 ### EQ-COST-PERT-001 — Classical PERT normal approximation
@@ -370,7 +370,7 @@ interval from order statistics `[T_(l), T_(u)]` with exact coverage
 - Source: [REF-CLOPPER-PEARSON-1934], [REF-DAVID-NAGARAJA-2003],
   [REF-GAO-16-89G].
   - [REF-CLOPPER-PEARSON-1934](../references.md#ref-clopper-pearson-1934): C. J. Clopper and E. S. Pearson. "The Use of Confidence or Fiducial Limits Illustrated in the Case of the Binomial." *Biometrika* 26(4), 404-413, 1934. DOI: [10.1093/biomet/26.4.404](https://doi.org/10.1093/biomet/26.4.404).
-  - [REF-DAVID-NAGARAJA-2003](../references.md#ref-david-nagaraja-2003): H. A. David and H. N. Nagaraja. *Order Statistics*. Third edition. Wiley Series in Probability and Statistics. John Wiley & Sons, Hoboken, NJ, 2003.
+  - [REF-DAVID-NAGARAJA-2003](../references.md#ref-david-nagaraja-2003): H. A. David and H. N. Nagaraja. *Order Statistics*. Third edition. Wiley Series in Probability and Statistics. John Wiley & Sons, Hoboken, NJ, 2003. DOI: [10.1002/0471722162](https://doi.org/10.1002/0471722162).
   - [REF-GAO-16-89G](../references.md#ref-gao-16-89g): U.S. Government Accountability Office. *Schedule Assessment Guide: Best Practices for Project Schedules*. GAO-16-89G, December 2015. Read in this work (the PDF text of Best Practice 8): schedule risk analysis by Monte Carlo simulation, correlation between activity durations, risk criticality as the percentage of iterations in which an activity is on the critical path, sensitivity indexes, and the cumulative distribution as the probability of finishing on or before a date.
 - Registry: [EQ-COST-SRA-002](../equation-registry.md#eq-cost-sra-002--completion-time-distribution-and-deadline-probability)
 
@@ -423,7 +423,7 @@ stock `min{s : P(D <= s) >= target}`.
 - Code: `engineering.cost.spare_demand_mean`, `engineering.cost.protection_level`,
   `engineering.cost.minimum_spares`.
 - Source: [REF-SHERBROOKE-2004].
-  - [REF-SHERBROOKE-2004](../references.md#ref-sherbrooke-2004): Craig C. Sherbrooke. *Optimal Inventory Modeling of Systems: Multi-Echelon Techniques*. 2nd edition. Kluwer Academic Publishers, 2004.
+  - [REF-SHERBROOKE-2004](../references.md#ref-sherbrooke-2004): Craig C. Sherbrooke. *Optimal Inventory Modeling of Systems: Multi-Echelon Techniques*. 2nd edition. Kluwer Academic Publishers, 2004. DOI: [10.1007/b109856](https://doi.org/10.1007/b109856).
 - Registry: [EQ-COST-SPARE-001](../equation-registry.md#eq-cost-spare-001--poisson-spares-protection-level)
 
 ### EQ-COST-SPARE-002 — Expected backorders
@@ -434,7 +434,7 @@ stock `min{s : P(D <= s) >= target}`.
 - Meaning: expected unfilled demands.
 - Code: `engineering.cost.expected_backorders`.
 - Source: [REF-SHERBROOKE-2004].
-  - [REF-SHERBROOKE-2004](../references.md#ref-sherbrooke-2004): Craig C. Sherbrooke. *Optimal Inventory Modeling of Systems: Multi-Echelon Techniques*. 2nd edition. Kluwer Academic Publishers, 2004.
+  - [REF-SHERBROOKE-2004](../references.md#ref-sherbrooke-2004): Craig C. Sherbrooke. *Optimal Inventory Modeling of Systems: Multi-Echelon Techniques*. 2nd edition. Kluwer Academic Publishers, 2004. DOI: [10.1007/b109856](https://doi.org/10.1007/b109856).
 - Used by:
   - [EQ-COST-SPARE-003](engineering.cost.md#eq-cost-spare-003--spare-plan-cost-and-optimum) Spare-plan cost and optimum (code `engineering.cost.spares.spare_plan_cost` via `engineering.cost.spares.expected_backorders`)
 - Registry: [EQ-COST-SPARE-002](../equation-registry.md#eq-cost-spare-002--expected-backorders)
@@ -448,7 +448,7 @@ optimum is the smallest `s` with `P(D <= s) >= 1 - c_u / c_b`.
 - Meaning: newsvendor-type stock decision.
 - Code: `engineering.cost.spare_plan_cost`, `engineering.cost.optimal_spares`.
 - Source: [REF-SHERBROOKE-2004].
-  - [REF-SHERBROOKE-2004](../references.md#ref-sherbrooke-2004): Craig C. Sherbrooke. *Optimal Inventory Modeling of Systems: Multi-Echelon Techniques*. 2nd edition. Kluwer Academic Publishers, 2004.
+  - [REF-SHERBROOKE-2004](../references.md#ref-sherbrooke-2004): Craig C. Sherbrooke. *Optimal Inventory Modeling of Systems: Multi-Echelon Techniques*. 2nd edition. Kluwer Academic Publishers, 2004. DOI: [10.1007/b109856](https://doi.org/10.1007/b109856).
 - Builds on:
   - [EQ-COST-SPARE-002](engineering.cost.md#eq-cost-spare-002--expected-backorders) Expected backorders (code `engineering.cost.spares.spare_plan_cost` via `engineering.cost.spares.expected_backorders`)
 - Registry: [EQ-COST-SPARE-003](../equation-registry.md#eq-cost-spare-003--spare-plan-cost-and-optimum)
@@ -466,7 +466,7 @@ optimum is the smallest `s` with `P(D <= s) >= 1 - c_u / c_b`.
   `engineering.cost.discounted_rate_factor`, `engineering.cost.compare_alternatives`,
   `engineering.cost.reliability_decision_problem`.
 - Source: [REF-RAUSAND-BARROS-HOYLAND-2021], [REF-KAPLAN-GARRICK-1981].
-  - [REF-RAUSAND-BARROS-HOYLAND-2021](../references.md#ref-rausand-barros-hoyland-2021): Marvin Rausand, Anne Barros, and Arnljot Høyland. *System Reliability Theory: Models, Statistical Methods, and Applications*. 3rd edition. Wiley, 2021.
+  - [REF-RAUSAND-BARROS-HOYLAND-2021](../references.md#ref-rausand-barros-hoyland-2021): Marvin Rausand, Anne Barros, and Arnljot Høyland. *System Reliability Theory: Models, Statistical Methods, and Applications*. 3rd edition. Wiley, 2021. DOI: [10.1002/9781119373940](https://doi.org/10.1002/9781119373940).
   - [REF-KAPLAN-GARRICK-1981](../references.md#ref-kaplan-garrick-1981): Stanley Kaplan and B. John Garrick. "On the Quantitative Definition of Risk." *Risk Analysis* 1(1), 11-27, 1981. DOI: [10.1111/j.1539-6924.1981.tb01350.x](https://doi.org/10.1111/j.1539-6924.1981.tb01350.x).
 - Registry: [EQ-COST-UNREL-001](../equation-registry.md#eq-cost-unrel-001--cost-of-unreliability)
 

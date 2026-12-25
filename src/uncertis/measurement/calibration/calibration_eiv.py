@@ -48,6 +48,7 @@ from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import RandomStream, require_finite_real
+from uncertis.core._checks import finite_entries
 from uncertis.measurement.calibration.calibration import (
     InversePrediction,
     inverse_prediction,
@@ -657,6 +658,7 @@ def orthogonal_distance_regression(
         [REF-CARROLL-ET-AL-2006], [REF-CANTRELL-2008], [REF-MORE-1978].
 
     """
+    finite_entries((correlation,), "correlation")
     xs, ys = _finite_vector(x, "x"), _finite_vector(y, "y")
     n = len(xs)
     if len(ys) != n:

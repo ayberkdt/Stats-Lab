@@ -60,6 +60,7 @@ from typing import Any, Final
 
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import source as _source
+from uncertis.core._checks import integer_at_least
 from uncertis.numerics.autodiff.forward import AutodiffUnsupportedError, _TapeOperand
 from uncertis.numerics.autodiff.graph import UNARY_FUNCTIONS
 from uncertis.numerics.tensor._bounded import (
@@ -744,6 +745,8 @@ class TrainModel(_TapeOperand):
             [EQ-TEN-ENC-006]. ``E T_i T_j = (E T_(i+j) + E T_|i-j|) / 2``.
 
         """
+        for axis in alone:
+            integer_at_least(axis, "alone", 0)
         if other._plan.box != self._plan.box:
             raise ValueError("the models belong to different boxes")
         sizes = [
@@ -799,6 +802,7 @@ class TrainModel(_TapeOperand):
             [EQ-TEN-ENC-007]. ``T_(k+1)(y) = 2 y T_k(y) - T_(k-1)(y)``.
 
         """
+        integer_at_least(max_rank, "max_rank")
         if count < 1 or max_rank < 1:
             raise ValueError("count and max_rank must be positive")
         if not 0.0 < tolerance <= 0.01 or not 0.0 <= scatter <= 0.01:
@@ -1615,6 +1619,8 @@ def train_model(
         [EQ-TEN-ENC-002], [EQ-TEN-ENC-003], [REF-RAJYAGURU-ETAL-2017].
 
     """
+    integer_at_least(max_degree, "max_degree")
+    integer_at_least(max_rank, "max_rank")
     variables = train_model_variables(
         box, tolerance=tolerance, max_rank=max_rank, max_degree=max_degree
     )

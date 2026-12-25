@@ -95,6 +95,8 @@ from functools import lru_cache
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis.core import require_finite_real
+from uncertis.core._checks import non_negative_real as _non_negative
+from uncertis.core._checks import positive_real as _positive
 from uncertis.measurement.traceability.oot_covariates_modes import (
     _central_hessian,
     _covariance,
@@ -103,8 +105,6 @@ from uncertis.measurement.traceability.oot_frailty_imperfect import (
     FrailtyWeibullFit,
     _Cancellation,
     _group_value,
-    _non_negative,
-    _positive,
     _prepare,
     _Prepared,
     fit_frailty_weibull,

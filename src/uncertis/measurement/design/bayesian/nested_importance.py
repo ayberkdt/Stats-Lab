@@ -90,6 +90,7 @@ from dataclasses import dataclass
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
+from uncertis.core._checks import integer_at_least, known_number
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import (
     require_finite_real,
@@ -820,6 +821,9 @@ def nested_eig_importance(
         [EQ-MEAS-DES-102], [EQ-DES-NOED-001].
 
     """
+    known_number(step, "step")
+    known_number(inflation, "inflation")
+    integer_at_least(max_iterations, "max_iterations", 0)
     points = _check_design(model, design)
     n_outer = require_non_negative_integer(outer, name="outer")
     n_inner = require_non_negative_integer(inner, name="inner")

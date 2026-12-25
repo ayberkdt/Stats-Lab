@@ -54,7 +54,7 @@ from dataclasses import dataclass
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
-from uncertis.core.random_streams import RandomStream, resolve_stream
+from uncertis.core.random_streams import RandomStream, check_seed, resolve_stream
 from uncertis.core.validation import require_finite_real
 from uncertis.inverse.ensemble.regularized_eki import (
     _mean,
@@ -396,6 +396,7 @@ def localized_ensemble_kalman_update(
         [REF-IGLESIAS-LAW-STUART-2013].
 
     """
+    check_seed(seed)
     members, preds, observed = _validate_update_inputs(
         ensemble, predictions, data, noise
     )

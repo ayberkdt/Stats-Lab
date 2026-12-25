@@ -35,7 +35,7 @@ from typing import Final, Literal
 
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import source as _source
-from uncertis.core._checks import integer_at_least
+from uncertis.core._checks import finite_entries, integer_at_least
 from uncertis.numerics.linalg import symmetric_eigen
 
 __all__ = ["Cone", "matrix_to_vector", "vector_to_matrix"]
@@ -165,10 +165,14 @@ class Cone:
 
         The value is positive inside and negative outside of the cone.
 
+        Raises:
+            ValueError: If a number is missing or infinite.
+
         References:
             [EQ-OPT-CONE-001]. The smallest eigenvalue in the algebra.
 
         """
+        finite_entries(x, "x")
         if self.kind == "nonnegative":
             return min(x)
         if self.kind == "second_order":

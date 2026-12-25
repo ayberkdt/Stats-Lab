@@ -38,6 +38,7 @@ from uncertis.engineering.reliability.model_based import (
     ModelLimitState,
     _form_result,
     _hlrf_iterate,
+    _require_limit_state,
     form_hlrf,
     generalized_reliability_index,
 )
@@ -54,23 +55,6 @@ MixtureWeighting = Literal["equal", "form"]
 StartRule = Literal["axes", "origin"]
 _PIVOT_FLOOR = 1e-10
 _SUPPORT_FRACTION = 1e-6
-
-
-@_source(
-    "REF-UNCERTIS-VALIDATION",
-    where="docs/references.md#ref-uncertis-validation",
-    relation="background",
-)
-def _require_limit_state(limit_state: object) -> ModelLimitState:
-    """Return the argument when it is a :class:`ModelLimitState`.
-
-    References:
-        Project validation policy [REF-UNCERTIS-VALIDATION]. No equation is evaluated.
-
-    """
-    if not isinstance(limit_state, ModelLimitState):
-        raise TypeError("limit_state must be a ModelLimitState")
-    return limit_state
 
 
 @dataclass(frozen=True, slots=True)
@@ -144,7 +128,7 @@ def bulge_value(
     for center, radius, height in zip(centers, radii, heights, strict=True):
         distance = math.fsum((a - b) ** 2 for a, b in zip(u, center, strict=True))
         ratio = distance / (radius * radius)
-        if ratio < 1.0:
+        if not ratio >= 1.0:  # a missing number stays visible in the sum
             total += height * (1.0 - ratio) ** 2
     return total
 

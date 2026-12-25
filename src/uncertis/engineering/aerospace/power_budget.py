@@ -82,7 +82,11 @@ from typing import Literal
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
-from uncertis.core.random_streams import RandomStream
+from uncertis.core._checks import integer_at_least, known_number
+from uncertis.core._checks import non_negative_real as _non_negative
+from uncertis.core._checks import open_level as _open_probability
+from uncertis.core._checks import positive_real as _positive
+from uncertis.core.random_streams import RandomStream, check_seed
 from uncertis.engineering.aerospace._shared import integer as _integer
 from uncertis.engineering.aerospace._shared import real as _real
 from uncertis.engineering.aerospace.ascent import EARTH_MU, EARTH_RADIUS
@@ -132,34 +136,6 @@ FadeLaw = Literal["linear", "sqrt"]
 # --------------------------------------------------------------------------
 
 
-@_equation("EQ-AERO-POWER-001")
-def _positive(value: object, *, name: str) -> float:
-    """Return a finite strictly positive real number.
-
-    References:
-        [EQ-AERO-POWER-001]. No equation is evaluated.
-
-    """
-    number = _real(value, name=name)
-    if number <= 0.0:
-        raise ValueError(f"{name} must be positive")
-    return number
-
-
-@_equation("EQ-AERO-POWER-001")
-def _non_negative(value: object, *, name: str) -> float:
-    """Return a finite non-negative real number.
-
-    References:
-        [EQ-AERO-POWER-001]. No equation is evaluated.
-
-    """
-    number = _real(value, name=name)
-    if number < 0.0:
-        raise ValueError(f"{name} must be non-negative")
-    return number
-
-
 @_equation("EQ-AERO-POWER-005")
 def _efficiency(value: object, *, name: str) -> float:
     """Return an efficiency in ``(0, 1]``.
@@ -171,20 +147,6 @@ def _efficiency(value: object, *, name: str) -> float:
     number = _real(value, name=name)
     if not 0.0 < number <= 1.0:
         raise ValueError(f"{name} must lie in (0, 1]")
-    return number
-
-
-@_equation("EQ-AERO-POWER-008")
-def _open_probability(value: object, *, name: str) -> float:
-    """Return a probability strictly inside ``(0, 1)``.
-
-    References:
-        [EQ-AERO-POWER-008]. No equation is evaluated.
-
-    """
-    number = _real(value, name=name)
-    if not 0.0 < number < 1.0:
-        raise ValueError(f"{name} must lie strictly between 0 and 1")
     return number
 
 
@@ -1194,6 +1156,7 @@ def power_failure_probability(
         [REF-MELCHERS-BECK-2018].
 
     """
+    known_number(form_relative_step, "form_relative_step")
     if not isinstance(model, ProbabilisticModel):
         raise TypeError("model must be a ProbabilisticModel")
     state = ModelLimitState(model, quantity, 0.0, "below")
@@ -1497,6 +1460,8 @@ def required_bol_power(
         [EQ-AERO-POWER-010], [REF-MELCHERS-BECK-2018].
 
     """
+    integer_at_least(samples, "samples", 0)
+    check_seed(seed)
     if not callable(build):
         raise TypeError("build must be callable")
     target = _open_probability(target_probability, name="target_probability")

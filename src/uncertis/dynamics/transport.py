@@ -41,7 +41,7 @@ from typing import Any
 
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import source as _source
-from uncertis.core._checks import integer_at_least
+from uncertis.core._checks import integer_at_least, known_number
 from uncertis.numerics.autodiff.graph import trace_program
 from uncertis.numerics.ode.ensemble import integrate_ensemble
 from uncertis.numerics.ode.taylor_series import SectionCrossing, TaylorFlow
@@ -111,6 +111,9 @@ class FtleField:
         Returns:
             Triples of the coordinates and the value.
 
+        Raises:
+            ValueError: If a number is missing.
+
         Equation:
             [EQ-DYN-FTLE-002].
 
@@ -118,6 +121,7 @@ class FtleField:
             [EQ-DYN-FTLE-002], [REF-SHADDEN-LEKIEN-MARSDEN-2005].
 
         """
+        known_number(level, "level")
         found = []
         v = self.values
         for j in range(1, len(self.y) - 1):

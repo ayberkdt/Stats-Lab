@@ -55,6 +55,7 @@ from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
+from uncertis.core._checks import integer_at_least, known_number
 from uncertis.measurement.signal.spectral import allan_edf
 
 __all__ = [
@@ -221,6 +222,12 @@ def total_variance_edf(
         [EQ-MEAS-SIG-026], [EQ-MEAS-SIG-013], [REF-RILEY-2008, Section 5.4.2, Table 7].
 
     """
+    if record_over_tau is not None:
+        known_number(record_over_tau, "record_over_tau")
+    if n_phase is not None:
+        integer_at_least(n_phase, "n_phase", 0)
+    if m is not None:
+        integer_at_least(m, "m", 0)
     _check_alpha(alpha, (2, 1, 0, -1, -2))
     if coefficients not in _TOTVAR_SOURCES:
         raise ValueError(f"coefficients must be one of {tuple(_TOTVAR_SOURCES)}")
@@ -330,6 +337,12 @@ def sp1065_edf(
         [REF-RILEY-2008, Section 5.4.1].
 
     """
+    if record_over_tau is not None:
+        known_number(record_over_tau, "record_over_tau")
+    if n_phase is not None:
+        integer_at_least(n_phase, "n_phase", 0)
+    if m is not None:
+        integer_at_least(m, "m", 0)
     if estimator not in SP1065_EDF_ESTIMATORS:
         raise ValueError(
             f"estimator must be one of {SP1065_EDF_ESTIMATORS}; Greenhall's "

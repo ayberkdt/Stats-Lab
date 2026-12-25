@@ -52,6 +52,7 @@ from dataclasses import dataclass
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
+from uncertis.core._checks import integer_at_least
 from uncertis.measurement.dynamics.armax import SecondOrderSection, _check_sections
 from uncertis.measurement.dynamics.dynamic_calibration import _covariance, _iir_run
 from uncertis.numerics.linalg import Matrix, Vector, as_vector, sandwich
@@ -325,6 +326,7 @@ def cascade_covariance(
         [EQ-MEAS-SIG-080], [REF-JCGM-100-2008], [REF-LINK-ELSTER-2009].
 
     """
+    integer_at_least(max_samples, "max_samples", 0)
     secs = _check_sections(sections)
     n = len(as_vector(x, name="x"))
     if n > max_samples:

@@ -103,13 +103,13 @@ from __future__ import annotations
 
 import itertools
 import math
-import random
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from functools import cache
 
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
+from uncertis.core._checks import seeded_generator
 from uncertis.measurement.estimation._shared import vec as _vector
 from uncertis.measurement.estimation.cubature_seventh_degree import _checked
 from uncertis.measurement.estimation.unscented_smoother import _moments
@@ -732,7 +732,7 @@ def solve_ninth_degree_rule(
     structure = _STRUCTURES[dimension]
     orbits = [_Orbit(kind, dimension) for kind in structure]
     classes = _classes(dimension)
-    rng = random.Random(seed)
+    rng = seeded_generator(seed)
     best: tuple[float, float, list[float], list[list[float]]] | None = None
     for _ in range(restarts):
         start = [rng.uniform(-0.05, 0.3) for _ in orbits]

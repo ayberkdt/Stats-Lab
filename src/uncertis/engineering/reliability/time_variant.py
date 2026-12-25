@@ -51,6 +51,7 @@ from typing import Protocol, runtime_checkable
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
+from uncertis.core._checks import finite_entries
 from uncertis.core._checks import integer_at_least as _positive_int
 from uncertis.core._checks import positive_real as _positive
 from uncertis.core.random_streams import RandomStream, resolve_stream
@@ -646,6 +647,7 @@ class Matern32Process:
             [EQ-REL-TV-005], [REF-RASMUSSEN-WILLIAMS-2006].
 
         """
+        finite_entries(z, "z")
         h = _positive(step, "step")
         if len(z) != self.noise_dimension(steps):
             raise ValueError("z has the wrong length")

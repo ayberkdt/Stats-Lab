@@ -55,6 +55,7 @@ from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import require_finite_real
 from uncertis.inverse.identification._shared import real as _real
+from uncertis.inverse.identification.profile import _invalid_to_inf as _safe
 from uncertis.numerics import integrate_fixed_step
 from uncertis.numerics.linalg import (
     Matrix,
@@ -95,34 +96,6 @@ def _bounds_vector(
     if len(items) != size:
         raise ValueError(f"{name} must have one entry per parameter")
     return tuple(fill if item is None else _real(item, name) for item in items)
-
-
-@_equation("EQ-INV-PLX-001")
-def _safe(
-    function: Callable[[Vector], float], counter: list[int]
-) -> Callable[[Vector], float]:
-    """Wrap ``function``: invalid points give ``inf``; calls are counted.
-
-    References:
-        [EQ-INV-PLX-001]; implementation helper.
-
-    """
-
-    def wrapped(x: Vector) -> float:
-        """Evaluate with accounting.
-
-        References:
-            [EQ-INV-PLX-001]; implementation helper.
-
-        """
-        counter[0] += 1
-        try:
-            value = float(function(x))
-        except (ValueError, ArithmeticError):
-            return math.inf
-        return value if math.isfinite(value) else math.inf
-
-    return wrapped
 
 
 @_equation("EQ-INV-PLX-001")

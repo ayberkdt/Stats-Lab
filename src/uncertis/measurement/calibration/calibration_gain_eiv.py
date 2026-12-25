@@ -51,8 +51,13 @@ from uncertis.core import RandomStream, require_finite_real, resolve_stream
 from uncertis.measurement.calibration.calibration_matrix_gain import (
     MatrixGainFit,
     MatrixGainInverse,
+    _rows,
+    _vector,
     matrix_gain_fit,
     matrix_gain_inverse_prediction,
+)
+from uncertis.measurement.calibration.calibration_matrix_gain import (
+    _covariance as _symmetric,
 )
 from uncertis.numerics.linalg import (
     cholesky_semidefinite,
@@ -67,30 +72,6 @@ Vector = tuple[float, ...]
 
 _MAX_ALTERNATING = 1500
 _MAX_NEWTON = 40
-
-
-@_equation("EQ-MEAS-CAL-070")
-def _vector(values: Sequence[float], name: str) -> Vector:
-    """Return a non-empty vector of finite floats.
-
-    Args:
-        values: Candidate components.
-        name: Field name used in error messages.
-
-    Returns:
-        The vector as a tuple.
-
-    Raises:
-        ValueError: If the vector is empty or a value is not finite.
-
-    References:
-        [EQ-MEAS-CAL-070]. No mathematical equation is evaluated.
-
-    """
-    out = tuple(require_finite_real(v, name=name) for v in values)
-    if not out:
-        raise ValueError(f"{name} must not be empty")
-    return out
 
 
 @_equation("EQ-MEAS-CAL-070")
@@ -116,70 +97,6 @@ def _matrix(values: Sequence[Sequence[float]], name: str) -> Matrix:
         raise ValueError(f"{name} must not be empty")
     if any(len(r) != len(rows[0]) for r in rows):
         raise ValueError(f"{name} must be rectangular")
-    return rows
-
-
-@_equation("EQ-MEAS-CAL-070")
-def _rows(values: Sequence[object], name: str) -> Matrix:
-    """Return rows of finite floats; a flat sequence is a single column.
-
-    Args:
-        values: Rows (sequences) or scalars (one column).
-        name: Field name used in error messages.
-
-    Returns:
-        A rectangular matrix as nested tuples.
-
-    Raises:
-        ValueError: If the rows are empty, ragged or not finite.
-
-    References:
-        [EQ-MEAS-CAL-070]. No mathematical equation is evaluated.
-
-    """
-    rows: list[Vector] = []
-    for item in values:
-        if isinstance(item, Sequence) and not isinstance(item, str):
-            rows.append(_vector(item, name))
-        else:
-            rows.append((require_finite_real(item, name=name),))
-    if not rows:
-        raise ValueError(f"{name} must not be empty")
-    if any(len(r) != len(rows[0]) for r in rows):
-        raise ValueError(f"{name} must be rectangular")
-    return tuple(rows)
-
-
-@_equation("EQ-MEAS-CAL-070")
-def _symmetric(values: Sequence[Sequence[float]], size: int, name: str) -> Matrix:
-    """Return a symmetric matrix with non-negative variances of a given order.
-
-    Args:
-        values: Square matrix.
-        size: Required order.
-        name: Field name used in error messages.
-
-    Returns:
-        The matrix as nested tuples.
-
-    Raises:
-        ValueError: If the shape is wrong, the matrix is not symmetric or a
-            variance is negative.
-
-    References:
-        [EQ-MEAS-CAL-070]. No mathematical equation is evaluated.
-
-    """
-    rows = _matrix(values, name)
-    if len(rows) != size or len(rows[0]) != size:
-        raise ValueError(f"{name} must be {size} by {size}")
-    for i in range(size):
-        if rows[i][i] < 0.0:
-            raise ValueError(f"{name} must have non-negative variances")
-        for j in range(i):
-            scale = max(1.0, abs(rows[i][j]), abs(rows[j][i]))
-            if abs(rows[i][j] - rows[j][i]) > 1e-12 * scale:
-                raise ValueError(f"{name} must be symmetric")
     return rows
 
 

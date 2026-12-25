@@ -54,6 +54,7 @@ from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
+from uncertis.core._checks import integer_at_least
 from uncertis.engineering.risk.conformity.scalar import _conformance_split
 from uncertis.engineering.risk.lot.correlated import _KOROBOV, _PRIMES, _phi
 from uncertis.engineering.risk.regions.ellipsoid import _posterior, _spd, _vector
@@ -403,8 +404,7 @@ def _check_rule(points: int, copies: int) -> None:
     """
     if points not in _KOROBOV:
         raise ValueError(f"lattice_points must be one of {sorted(_KOROBOV)}")
-    if copies < 2:
-        raise ValueError("lattice_copies must be at least 2")
+    integer_at_least(copies, "lattice_copies", 2)
 
 
 @_equation("EQ-MEAS-CONF-080")

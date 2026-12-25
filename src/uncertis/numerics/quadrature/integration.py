@@ -9,6 +9,7 @@ from dataclasses import replace
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
+from uncertis.core._checks import integer_at_least
 from uncertis.numerics.quadrature.gauss_kronrod import gauss_kronrod
 from uncertis.numerics.quadrature.result import IntegrationResult, check_limit
 from uncertis.numerics.quadrature.transforms import (
@@ -97,6 +98,8 @@ def integrate(
         [REF-MORI-SUGIHARA-2001].
 
     """
+    integer_at_least(max_level, "max_level", 0)
+    integer_at_least(limit, "limit", 0)
     if method not in _METHODS:
         raise ValueError(
             "method must be 'auto', 'double-exponential' or 'gauss-kronrod'"

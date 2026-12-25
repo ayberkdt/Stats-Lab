@@ -26,7 +26,7 @@ against them.
 
 References:
     [REF-HOWARD-1966], [REF-ADES-LU-CLAXTON-2004],
-    [REF-STRONG-OAKLEY-BRENNAN-2014], [REF-RAINFORTH-2018],
+    [REF-STRONG-OAKLEY-BRENNAN-2014], [REF-RAINFORTH-ETAL-2018],
     [REF-JCGM-106-2012].
 
 """
@@ -34,7 +34,6 @@ References:
 from __future__ import annotations
 
 import math
-import random
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from statistics import NormalDist
@@ -43,6 +42,8 @@ from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
+from uncertis.core._checks import integer_seed, seeded_generator
+from uncertis.core._checks import positive_integer as _check_size
 from uncertis.engineering.risk.decision.value_of_information import (
     _check_cost,
     _integral,
@@ -294,6 +295,7 @@ def regression_partial_evpi(
         [EQ-MEAS-VOI-007], [REF-STRONG-OAKLEY-BRENNAN-2014].
 
     """
+    integer_seed(seed)
     x = [require_finite_real(v, name="parameter") for v in parameter]
     n = len(x)
     rows = [
@@ -374,7 +376,7 @@ def regression_partial_evpi(
         r2.append(1.0 - resid / total_ss if total_ss > 0.0 else 1.0)
     se = math.nan
     if bootstrap > 0:
-        rng = random.Random(seed)
+        rng = seeded_generator(seed)
         replicates: list[float] = []
         for _ in range(bootstrap):
             idx = [rng.randrange(n) for _ in range(n)]
@@ -428,7 +430,7 @@ class NestedEvsi:
         seed: Seed of the generator.
 
     References:
-        [EQ-MEAS-VOI-008], [REF-RAINFORTH-2018], [REF-ADES-LU-CLAXTON-2004].
+        [EQ-MEAS-VOI-008], [REF-RAINFORTH-ETAL-2018], [REF-ADES-LU-CLAXTON-2004].
 
     """
 
@@ -440,29 +442,6 @@ class NestedEvsi:
     outer: int
     inner: int
     seed: int
-
-
-@_equation("EQ-MEAS-VOI-008")
-def _check_size(value: int, name: str) -> int:
-    """Validate a positive integer size.
-
-    Args:
-        value: Candidate.
-        name: Argument name for the message.
-
-    Returns:
-        The value.
-
-    Raises:
-        ValueError: If not a positive integer.
-
-    References:
-        [EQ-MEAS-VOI-008]. No mathematical equation is evaluated.
-
-    """
-    if isinstance(value, bool) or not isinstance(value, int) or value < 1:
-        raise ValueError(f"{name} must be a positive integer")
-    return value
 
 
 @_equation("EQ-MEAS-VOI-001")
@@ -499,7 +478,7 @@ def _normal_setup(
 
 @_equation("EQ-MEAS-VOI-008")
 @_source("REF-ADES-LU-CLAXTON-2004", where=None, relation="background")
-@_source("REF-RAINFORTH-2018", where=None, relation="background")
+@_source("REF-RAINFORTH-ETAL-2018", where=None, relation="background")
 @_scientific_method(
     "uncertis.nested_monte_carlo_evsi", operation="engineering.risk.evsi_estimation"
 )
@@ -541,14 +520,14 @@ def nested_monte_carlo_evsi(
         ValueError: If a size or a variance is invalid.
 
     References:
-        [EQ-MEAS-VOI-008], [REF-RAINFORTH-2018], [REF-ADES-LU-CLAXTON-2004].
+        [EQ-MEAS-VOI-008], [REF-RAINFORTH-ETAL-2018], [REF-ADES-LU-CLAXTON-2004].
 
     """
     n = _check_size(outer, "outer")
     m_inner = _check_size(inner, "inner")
     mu0, v0, _, s = _normal_setup(prior_mean, prior_variance, noise_variance)
     r = float(noise_variance)
-    rng = random.Random(seed)
+    rng = seeded_generator(seed)
     first: list[float] = []
     second: list[float] = []
     for _ in range(n):
@@ -695,7 +674,7 @@ class NestedEvsiBiasRow:
 
 
 @_equation("EQ-MEAS-VOI-008")
-@_source("REF-RAINFORTH-2018", where=None, relation="background")
+@_source("REF-RAINFORTH-ETAL-2018", where=None, relation="background")
 @_scientific_method(
     "uncertis.nested_evsi_bias_study",
     operation="engineering.decision.value_of_information",
@@ -737,7 +716,7 @@ def nested_evsi_bias_study(
         ValueError: If a size is invalid.
 
     References:
-        [EQ-MEAS-VOI-008], [REF-RAINFORTH-2018].
+        [EQ-MEAS-VOI-008], [REF-RAINFORTH-ETAL-2018].
 
     """
     reps = _check_size(replications, "replications")

@@ -66,6 +66,7 @@ from dataclasses import dataclass, fields
 
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
+from uncertis.core._checks import finite_entries, integer_at_least, known_number
 from uncertis.numerics.linalg.dense import Vector, solve_spd
 from uncertis.numerics.optimize.constrained.nlp import NLPEvaluationError, NLPResult
 
@@ -307,7 +308,7 @@ class FeasibilityFilter:
             [EQ-OPT-FILTER-001]. No named equation is evaluated beyond the test.
 
         """
-        if not (theta <= self.theta_max):
+        if not theta <= self.theta_max or math.isnan(phi):
             return False
         return all(theta < t or phi < p for t, p in self._entries)
 
@@ -317,10 +318,14 @@ class FeasibilityFilter:
 
         Entries dominated by the new corner are dropped.
 
+        Raises:
+            ValueError: If a number is missing or infinite.
+
         References:
             [EQ-OPT-FILTER-001]. No named equation is evaluated beyond the rule.
 
         """
+        finite_entries((theta_k, phi_k), "theta_k and phi_k")
         opt = self.options
         corner = ((1.0 - opt.gamma_theta) * theta_k, phi_k - opt.gamma_phi * theta_k)
         self._entries = [
@@ -337,10 +342,14 @@ class FeasibilityFilter:
         It reads ``slope < 0`` and ``alpha (-slope)^s_phi > delta
         theta_k^s_theta``.
 
+        Raises:
+            ValueError: If a number is missing or infinite.
+
         References:
             [EQ-OPT-FILTER-001]. No named equation is evaluated beyond the test.
 
         """
+        finite_entries((alpha, slope, theta_k), "alpha, slope and theta_k")
         if not slope < 0.0:
             return False
         opt = self.options
@@ -367,10 +376,15 @@ class FeasibilityFilter:
         ``phi <= phi_k - gamma_phi theta_k``. ``noise`` is a rounding
         allowance added to the right-hand sides on ``phi``.
 
+        Raises:
+            ValueError: If a number is missing or infinite.
+
         References:
             [EQ-OPT-FILTER-001]. No named equation is evaluated beyond the tests.
 
         """
+        known_number(noise, "noise")
+        finite_entries((theta_k, phi_k, slope, alpha), "the iterate and the step")
         opt = self.options
         if not self.acceptable(theta, phi):
             return None
@@ -395,10 +409,14 @@ class FeasibilityFilter:
         smallest of the applicable bounds, times ``gamma_alpha``, but at least
         ``floor``.
 
+        Raises:
+            ValueError: If a number is missing or infinite.
+
         References:
             [EQ-OPT-FILTER-001]. No named equation is evaluated beyond the rule.
 
         """
+        finite_entries((theta_k, slope, floor), "theta_k, slope and floor")
         opt = self.options
         bounds = [opt.gamma_theta]
         if slope < 0.0:
@@ -502,6 +520,8 @@ def restore_feasibility(
         [EQ-OPT-FILTER-002].
 
     """
+    known_number(reference, "reference")
+    integer_at_least(max_steps, "max_steps")
     point = tuple(float(v) for v in x)
     n = len(point)
     resid, rows = measure(point)

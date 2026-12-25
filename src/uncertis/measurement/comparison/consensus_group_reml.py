@@ -37,6 +37,7 @@ from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
+from uncertis.core._checks import known_labels
 
 __all__ = [
     "GroupCorrelationFit",
@@ -93,6 +94,7 @@ def _arrange(
         [EQ-MEAS-MSA-050]. No mathematical equation is evaluated.
 
     """
+    known_labels(groups, "groups")
     n = len(x)
     if n < 2 or len(u) != n or len(groups) != n:
         raise ValueError(

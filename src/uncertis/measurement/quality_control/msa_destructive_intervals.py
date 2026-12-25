@@ -25,13 +25,13 @@ References:
 from __future__ import annotations
 
 import math
-import random
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
-from uncertis.core import require_finite_real
+from uncertis.core._checks import open_level as _level
+from uncertis.core._checks import seeded_generator
 from uncertis.measurement.quality_control.msa_destructive_operators import (
     DestructiveOperatorStudy,
     destructive_operator_study,
@@ -59,29 +59,6 @@ _QUANTITIES = (
     "total",
     "operator_interaction_within",
 )
-
-
-@_equation("EQ-MEAS-MSA-052")
-def _level(level: float) -> float:
-    """Validate a coverage probability strictly inside ``(0, 1)``.
-
-    Args:
-        level: Candidate coverage probability.
-
-    Returns:
-        The level as a float.
-
-    Raises:
-        ValueError: If it is not strictly between 0 and 1.
-
-    References:
-        [EQ-MEAS-MSA-052]. No mathematical equation is evaluated.
-
-    """
-    p = require_finite_real(level, name="level")
-    if not 0.0 < p < 1.0:
-        raise ValueError("level must lie strictly between 0 and 1")
-    return p
 
 
 @_equation("EQ-MEAS-MSA-043")
@@ -323,7 +300,7 @@ def simulate_destructive_interval_coverage(
         "total": operator + batch + interaction + within,
         "operator_interaction_within": operator + interaction + within,
     }
-    rng = random.Random(seed)
+    rng = seeded_generator(seed)
     hits_s = dict.fromkeys(_QUANTITIES, 0)
     hits_m = {k: 0 for k in ("within", "total", "operator_interaction_within")}
     for _ in range(replications):

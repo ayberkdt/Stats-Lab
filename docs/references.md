@@ -43,6 +43,7 @@ DOI: [10.1137/1.9780898717921](https://doi.org/10.1137/1.9780898717921).
 
 Philip J. Davis and Philip Rabinowitz. *Methods of Numerical Integration*.
 2nd edition. Academic Press, 1984. ISBN 978-0-12-206360-2.
+DOI: [10.1016/C2013-0-10566-1](https://doi.org/10.1016/C2013-0-10566-1).
 
 ## REF-ROBERT-CASELLA-2004
 
@@ -54,6 +55,7 @@ DOI: [10.1007/978-1-4757-4145-2](https://doi.org/10.1007/978-1-4757-4145-2).
 
 Gene H. Golub and Charles F. Van Loan. *Matrix Computations*. 4th edition.
 Johns Hopkins University Press, 2013.
+DOI: [10.56021/9781421407944](https://doi.org/10.56021/9781421407944).
 
 ## REF-HALLIDAY-RESNICK-WALKER-2014
 
@@ -152,6 +154,7 @@ DOI: [10.1109/MCSE.2007.55](https://doi.org/10.1109/MCSE.2007.55).
 
 Robert E. Melchers and André T. Beck. *Structural Reliability Analysis and
 Prediction*. 3rd edition. Wiley, 2018. ISBN 978-1-119-26599-3.
+DOI: [10.1002/9781119266105](https://doi.org/10.1002/9781119266105).
 
 ## REF-FORNBERG-1988
 
@@ -274,7 +277,6 @@ Larry Wasserman. *All of Statistics: A Concise Course in Statistical
 Inference*. Springer, 2004.
 DOI: [10.1007/978-0-387-21736-9](https://doi.org/10.1007/978-0-387-21736-9).
 
-
 ## REF-BRATLEY-FOX-1988
 
 Paul Bratley and Bennett L. Fox. "Algorithm 659: Implementing Sobol's
@@ -317,6 +319,7 @@ DOI: [10.1080/01621459.1974.10482962](https://doi.org/10.1080/01621459.1974.1048
 
 Myles Hollander, Douglas A. Wolfe, and Eric Chicken. *Nonparametric
 Statistical Methods*. 3rd edition. Wiley, 2014.
+DOI: [10.1002/9781119196037](https://doi.org/10.1002/9781119196037).
 
 ## REF-HYNDMAN-FAN-1996
 
@@ -382,15 +385,18 @@ DOI: [10.1093/comjnl/7.4.308](https://doi.org/10.1093/comjnl/7.4.308).
 ## REF-NELSEN-2006
 
 Roger B. Nelsen. *An Introduction to Copulas*. 2nd edition. Springer, 2006.
+DOI: [10.1007/0-387-28678-0](https://doi.org/10.1007/0-387-28678-0).
 
 ## REF-NOCEDAL-WRIGHT-2006
 
 Jorge Nocedal and Stephen J. Wright. *Numerical Optimization*. 2nd edition.
 Springer, 2006.
+DOI: [10.1007/978-0-387-40065-5](https://doi.org/10.1007/978-0-387-40065-5).
 
 ## REF-SEBER-WILD-2003
 
-G. A. F. Seber and C. J. Wild. *Nonlinear Regression*. Wiley, 2003.
+G. A. F. Seber and C. J. Wild. *Nonlinear Regression*. Wiley, 2003 (first
+published 1989). DOI: [10.1002/0471725315](https://doi.org/10.1002/0471725315).
 
 ## REF-SOBOL-1967
 
@@ -442,6 +448,7 @@ DOI: [10.1193/021113eqs025m](https://doi.org/10.1193/021113eqs025m).
 
 Jack W. Baker, Brendon A. Bradley, and Peter J. Stafford. *Seismic Hazard and
 Risk Analysis*. Cambridge University Press, 2021.
+DOI: [10.1017/9781108425056](https://doi.org/10.1017/9781108425056).
 
 ## REF-BIRNBAUM-1969
 
@@ -467,6 +474,7 @@ DOI: [10.1111/j.1539-6924.2008.01030.x](https://doi.org/10.1111/j.1539-6924.2008
 
 Bradley Efron and Robert J. Tibshirani. *An Introduction to the Bootstrap*.
 Chapman & Hall, 1993.
+DOI: [10.1201/9780429246593](https://doi.org/10.1201/9780429246593).
 
 ## REF-JANSEN-1999
 
@@ -561,6 +569,7 @@ DOI: [10.1007/978-0-387-34866-7_32](https://doi.org/10.1007/978-0-387-34866-7_32
 Armen Der Kiureghian. "First- and Second-Order Reliability Methods." In
 E. Nikolaidis, D. M. Ghiocel, and S. Singhal (eds.), *Engineering Design
 Reliability Handbook*. CRC Press, 2005.
+DOI: [10.1201/9780203483930.ch14](https://doi.org/10.1201/9780203483930.ch14).
 
 ## REF-BREITUNG-1984
 
@@ -666,15 +675,16 @@ DOI: [10.1214/ss/1177011137](https://doi.org/10.1214/ss/1177011137).
 Charles J. Geyer. "Introduction to Markov Chain Monte Carlo." Chapter 1 of
 *Handbook of Markov Chain Monte Carlo*, edited by Steve Brooks, Andrew
 Gelman, Galin L. Jones and Xiao-Li Meng. Chapman & Hall/CRC, 2011.
+DOI: [10.1201/b10905-2](https://doi.org/10.1201/b10905-2).
 https://www.mcmchandbook.net/HandbookChapter1.pdf. Section 1.10.2 "Initial
-Sequence Methods" with Equations (1.18) and (1.19) (printed page 16) was read from the page
-image, because the Greek letters are garbled in the text extraction: the pair
-sums, the largest index with positive sums and the initial convex sequence
-estimator. Equations (1.9) and (1.10) of Section 1.8.2 were read from the text
-extraction only (page not checked). The chapter names the initial positive and initial monotone
-sequence estimators without printing them, and quotes Theorem 3.1 of
-[REF-GEYER-1992], which was not read; the other sections were not read in
-full. No DOI was verified.
+Sequence Methods" with Equations (1.18) and (1.19) (printed page 16) was read
+from the page image, because the Greek letters are garbled in the text
+extraction: the pair sums, the largest index with positive sums and the initial
+convex sequence estimator. Equations (1.9) and (1.10) of Section 1.8.2 were read
+from the text extraction only (page not checked). The chapter names the initial
+positive and initial monotone sequence estimators without printing them, and
+quotes Theorem 3.1 of [REF-GEYER-1992], which was not read; the other sections
+were not read in full.
 
 ## REF-VEHTARI-ETAL-2021
 
@@ -717,9 +727,10 @@ DOI: [10.2514/3.3166](https://doi.org/10.2514/3.3166).
 ## REF-SARKKA-2013
 
 Simo Särkkä. *Bayesian Filtering and Smoothing*. Institute of Mathematical
-Statistics Textbooks. Cambridge University Press, 2013. The author's PDF, made
-available with the publisher's permission for personal use:
-<https://users.aalto.fi/~ssarkka/pub/cup_book_online_20131111.pdf>.
+Statistics Textbooks. Cambridge University Press, 2013.
+DOI: [10.1017/CBO9781139344203](https://doi.org/10.1017/CBO9781139344203).
+The author's PDF, made available with the publisher's permission for personal
+use: <https://users.aalto.fi/~ssarkka/pub/cup_book_online_20131111.pdf>.
 
 ## REF-SARKKA-2012-BOOKLET
 
@@ -755,11 +766,13 @@ variants of augmentation was not read.
 
 Dan Simon. *Optimal State Estimation: Kalman, H-infinity, and Nonlinear
 Approaches*. Wiley, 2006.
+DOI: [10.1002/0470045345](https://doi.org/10.1002/0470045345).
 
 ## REF-BAR-SHALOM-LI-KIRUBARAJAN-2001
 
 Yaakov Bar-Shalom, X. Rong Li, and Thiagalingam Kirubarajan. *Estimation with
 Applications to Tracking and Navigation*. Wiley, 2001.
+DOI: [10.1002/0471221279](https://doi.org/10.1002/0471221279).
 
 ## REF-JULIER-UHLMANN-2004
 
@@ -1014,7 +1027,9 @@ DOI: [10.1016/j.jcp.2010.12.021](https://doi.org/10.1016/j.jcp.2010.12.021).
 ## REF-RASMUSSEN-WILLIAMS-2006
 
 Carl Edward Rasmussen and Christopher K. I. Williams. *Gaussian Processes for
-Machine Learning*. MIT Press, 2006. The authors' electronic edition:
+Machine Learning*. MIT Press, 2006.
+DOI: [10.7551/mitpress/3206.001.0001](https://doi.org/10.7551/mitpress/3206.001.0001).
+The authors' electronic edition:
 <https://gaussianprocess.org/gpml/chapters/RW.pdf>.
 
 ## REF-NIST-DLMF-ORTHOGONAL
@@ -1073,12 +1088,14 @@ for Guides in Metrology, 2008. [DOI 10.59161/JCGM100-2008E](https://doi.org/10.5
 ## REF-SILVERMAN-1986
 
 B. W. Silverman. *Density Estimation for Statistics and Data Analysis*.
-Chapman and Hall, 1986.
+Chapman and Hall, 1986; electronic edition by Taylor & Francis, 2018.
+DOI: [10.1201/9781315140919](https://doi.org/10.1201/9781315140919).
 
 ## REF-NORRIS-1997
 
 J. R. Norris. *Markov Chains*. Cambridge Series in Statistical and
 Probabilistic Mathematics. Cambridge University Press, 1997.
+DOI: [10.1017/CBO9780511810633](https://doi.org/10.1017/CBO9780511810633).
 
 ## REF-KEMENY-SNELL-1976
 
@@ -1091,6 +1108,7 @@ Nostrand edition).
 Peter E. Kloeden and Eckhard Platen. *Numerical Solution of Stochastic
 Differential Equations*. Applications of Mathematics 23. Springer-Verlag,
 1992.
+DOI: [10.1007/978-3-662-12616-5](https://doi.org/10.1007/978-3-662-12616-5).
 
 ## REF-HIGHAM-2001
 
@@ -1102,6 +1120,7 @@ DOI: [10.1137/s0036144500378302](https://doi.org/10.1137/s0036144500378302).
 
 Paul Glasserman. *Monte Carlo Methods in Financial Engineering*. Applications
 of Mathematics 53. Springer, 2003.
+DOI: [10.1007/978-0-387-21617-1](https://doi.org/10.1007/978-0-387-21617-1).
 
 ## REF-GILLESPIE-1996
 
@@ -1113,12 +1132,14 @@ DOI: [10.1103/physreve.54.2084](https://doi.org/10.1103/physreve.54.2084).
 
 Roger G. Ghanem and Pol D. Spanos. *Stochastic Finite Elements: A Spectral
 Approach*. Springer-Verlag, 1991.
+DOI: [10.1007/978-1-4612-3094-6](https://doi.org/10.1007/978-1-4612-3094-6).
 
 ## REF-LEMAITRE-KNIO-2010
 
 Olivier P. Le Maître and Omar M. Knio. *Spectral Methods for Uncertainty
 Quantification: With Applications to Computational Fluid Dynamics*.
 Scientific Computation. Springer, 2010.
+DOI: [10.1007/978-90-481-3520-2](https://doi.org/10.1007/978-90-481-3520-2).
 
 ## REF-SUDRET-DERKIUREGHIAN-2000
 
@@ -1161,11 +1182,13 @@ DOI: [10.1080/01621459.1987.10478410](https://doi.org/10.1080/01621459.1987.1047
 
 A. C. Davison and D. V. Hinkley. *Bootstrap Methods and Their Application*.
 Cambridge University Press, 1997.
+DOI: [10.1017/CBO9780511802843](https://doi.org/10.1017/CBO9780511802843).
 
 ## REF-GOOD-2005
 
 Phillip I. Good. *Permutation, Parametric, and Bootstrap Tests of
 Hypotheses*. 3rd edition. Springer, 2005.
+DOI: [10.1007/b138696](https://doi.org/10.1007/b138696).
 
 ## REF-PHIPSON-SMYTH-2010
 
@@ -1208,11 +1231,14 @@ DOI: [10.2307/3001968](https://doi.org/10.2307/3001968).
 
 E. L. Lehmann and Joseph P. Romano. *Testing Statistical Hypotheses*. 3rd
 edition. Springer, 2005.
+DOI: [10.1007/0-387-27605-X](https://doi.org/10.1007/0-387-27605-X).
 
 ## REF-COHEN-1988
 
 Jacob Cohen. *Statistical Power Analysis for the Behavioral Sciences*. 2nd
-edition. Lawrence Erlbaum Associates, 1988.
+edition. Lawrence Erlbaum Associates, 1988; electronic edition by Taylor &
+Francis, 2013.
+DOI: [10.4324/9780203771587](https://doi.org/10.4324/9780203771587).
 
 ## REF-HEDGES-1981
 
@@ -1220,11 +1246,6 @@ Larry V. Hedges. "Distribution Theory for Glass's Estimator of Effect Size
 and Related Estimators." *Journal of Educational Statistics* 6(2), 107-128,
 1981.
 DOI: [10.3102/10769986006002107](https://doi.org/10.3102/10769986006002107).
-
-## REF-JOHNSON-KOTZ-BALAKRISHNAN-1995
-
-Norman L. Johnson, Samuel Kotz, and N. Balakrishnan. *Continuous Univariate
-Distributions, Volume 2*. 2nd edition. Wiley, 1995.
 
 ## REF-HOLM-1979
 
@@ -1272,12 +1293,14 @@ DOI: [10.1145/358407.358414](https://doi.org/10.1145/358407.358414).
 
 Stuart Coles. *An Introduction to Statistical Modeling of Extreme Values*.
 Springer, 2001.
+DOI: [10.1007/978-1-4471-3675-0](https://doi.org/10.1007/978-1-4471-3675-0).
 
 ## REF-KOTZ-VANDORP-2004
 
 Samuel Kotz and Johan René van Dorp. *Beyond Beta: Other Continuous Families
 of Distributions with Bounded Support and Applications*. World Scientific,
 2004.
+DOI: [10.1142/5720](https://doi.org/10.1142/5720).
 
 ## REF-GILES-2008
 
@@ -1296,6 +1319,7 @@ DOI: [10.1017/s096249291500001x](https://doi.org/10.1017/s096249291500001x).
 Reuven Y. Rubinstein and Dirk P. Kroese. *The Cross-Entropy Method: A Unified
 Approach to Combinatorial Optimization, Monte-Carlo Simulation, and Machine
 Learning*. Springer, 2004.
+DOI: [10.1007/978-1-4757-4321-0](https://doi.org/10.1007/978-1-4757-4321-0).
 
 ## REF-KURTZ-SONG-2013
 
@@ -1360,7 +1384,8 @@ DOI: [10.1093/biomet/76.2.297](https://doi.org/10.1093/biomet/76.2.297).
 
 Kenneth P. Burnham and David R. Anderson. *Model Selection and Multimodel
 Inference: A Practical Information-Theoretic Approach*. 2nd edition.
-Springer, 2002.
+Springer, 2002 (online edition 2004).
+DOI: [10.1007/b97636](https://doi.org/10.1007/b97636).
 
 ## REF-LILLIEFORS-1967
 
@@ -1404,6 +1429,7 @@ Wellesley-Cambridge Press, 2016.
 
 Jan R. Magnus and Heinz Neudecker. *Matrix Differential Calculus with
 Applications in Statistics and Econometrics*. 3rd edition. Wiley, 2019.
+DOI: [10.1002/9781119541219](https://doi.org/10.1002/9781119541219).
 
 ## REF-BOX-MULLER-1958
 
@@ -1415,6 +1441,7 @@ DOI: [10.1214/aoms/1177706645](https://doi.org/10.1214/aoms/1177706645).
 
 Alan Genz and Frank Bretz. *Computation of Multivariate Normal and t
 Probabilities*. Lecture Notes in Statistics 195. Springer, 2009.
+DOI: [10.1007/978-3-642-01689-9](https://doi.org/10.1007/978-3-642-01689-9).
 
 ## REF-R-CORE-TEAM
 
@@ -1487,6 +1514,7 @@ DOI: [10.1201/b10905-6](https://doi.org/10.1201/b10905-6). Preprint:
 Matthew D. Hoffman and Andrew Gelman. "The No-U-Turn Sampler: Adaptively
 Setting Path Lengths in Hamiltonian Monte Carlo." *Journal of Machine Learning
 Research* 15(47), 1593-1623, 2014.
+arXiv: [1111.4246](https://arxiv.org/abs/1111.4246).
 
 ## REF-BETANCOURT-2017
 
@@ -1498,6 +1526,7 @@ Preprint, 2017. [arXiv:1701.02434](https://arxiv.org/abs/1701.02434).
 Alp Kucukelbir, Dustin Tran, Rajesh Ranganath, Andrew Gelman, and David M.
 Blei. "Automatic Differentiation Variational Inference." *Journal of Machine
 Learning Research* 18(14), 1-45, 2017.
+arXiv: [1603.00788](https://arxiv.org/abs/1603.00788).
 
 ## REF-BLEI-KUCUKELBIR-MCAULIFFE-2017
 
@@ -1535,15 +1564,19 @@ George E. P. Box, Gwilym M. Jenkins, Gregory C. Reinsel, and Greta M. Ljung.
 
 Peter J. Brockwell and Richard A. Davis. *Introduction to Time Series and
 Forecasting*. 3rd edition. Springer Texts in Statistics. Springer, 2016.
+DOI: [10.1007/978-3-319-29854-2](https://doi.org/10.1007/978-3-319-29854-2).
 
 ## REF-HAMILTON-1994
 
 James D. Hamilton. *Time Series Analysis*. Princeton University Press, 1994.
+DOI: [10.1515/9780691218632](https://doi.org/10.1515/9780691218632).
 
 ## REF-DURBIN-KOOPMAN-2012
 
 James Durbin and Siem Jan Koopman. *Time Series Analysis by State Space
 Methods*. 2nd edition. Oxford University Press, 2012.
+DOI:
+[10.1093/acprof:oso/9780199641178.001.0001](https://doi.org/10.1093/acprof:oso/9780199641178.001.0001).
 
 ## REF-LJUNG-BOX-1978
 
@@ -1561,6 +1594,7 @@ DOI: [10.1080/00401706.1980.10486171](https://doi.org/10.1080/00401706.1980.1048
 
 John F. Monahan. "A Note on Enforcing Stationarity in
 Autoregressive-Moving Average Models." *Biometrika* 71(2), 403-404, 1984.
+DOI: [10.1093/biomet/71.2.403](https://doi.org/10.1093/biomet/71.2.403).
 
 ## REF-KERNER-1966
 
@@ -1572,6 +1606,8 @@ DOI: [10.1007/bf02162564](https://doi.org/10.1007/bf02162564).
 
 Charles C. Holt. "Forecasting Seasonals and Trends by Exponentially Weighted
 Moving Averages." *International Journal of Forecasting* 20(1), 5-10, 2004.
+DOI:
+[10.1016/j.ijforecast.2003.09.015](https://doi.org/10.1016/j.ijforecast.2003.09.015).
 Reprint of a 1957 Office of Naval Research memorandum.
 
 ## REF-KAPLAN-MEIER-1958
@@ -1627,6 +1663,7 @@ DOI: [10.1080/01621459.1977.10480613](https://doi.org/10.1080/01621459.1977.1048
 
 Vladimir Vovk, Alex Gammerman, and Glenn Shafer. *Algorithmic Learning in a
 Random World*. Springer, 2005.
+DOI: [10.1007/b106715](https://doi.org/10.1007/b106715).
 
 ## REF-LEI-ETAL-2018
 
@@ -1640,6 +1677,7 @@ DOI: [10.1080/01621459.2017.1307116](https://doi.org/10.1080/01621459.2017.13071
 Yaniv Romano, Evan Patterson, and Emmanuel J. Candès. "Conformalized Quantile
 Regression." In *Advances in Neural Information Processing Systems 32
 (NeurIPS 2019)*, 2019.
+arXiv: [1905.03222](https://arxiv.org/abs/1905.03222).
 
 ## REF-BARBER-ETAL-2021
 
@@ -1652,6 +1690,7 @@ DOI: [10.1214/20-aos1965](https://doi.org/10.1214/20-aos1965).
 
 Anastasios N. Angelopoulos and Stephen Bates. "Conformal Prediction: A Gentle
 Introduction." *Foundations and Trends in Machine Learning* 16(4), 2023.
+DOI: [10.1561/2200000101](https://doi.org/10.1561/2200000101).
 
 ## REF-HOUSEHOLDER-1958
 
@@ -1689,6 +1728,7 @@ DOI: [10.2307/2344614](https://doi.org/10.2307/2344614).
 
 P. McCullagh and J. A. Nelder. *Generalized Linear Models*. 2nd edition.
 Chapman and Hall, 1989.
+DOI: [10.1007/978-1-4899-3242-6](https://doi.org/10.1007/978-1-4899-3242-6).
 
 ## REF-ALBERT-ANDERSON-1984
 
@@ -1720,6 +1760,7 @@ DOI: [10.1111/j.1467-9868.2005.00503.x](https://doi.org/10.1111/j.1467-9868.2005
 Trevor Hastie, Robert Tibshirani, and Jerome Friedman. *The Elements of
 Statistical Learning: Data Mining, Inference, and Prediction*. 2nd edition.
 Springer, 2009.
+DOI: [10.1007/978-0-387-84858-7](https://doi.org/10.1007/978-0-387-84858-7).
 
 ## REF-FRIEDMAN-HASTIE-TIBSHIRANI-2010
 
@@ -1778,6 +1819,7 @@ DOI: [10.18637/jss.v008.i18](https://doi.org/10.18637/jss.v008.i18).
 
 Judea Pearl. *Causality: Models, Reasoning, and Inference*. 2nd edition.
 Cambridge University Press, 2009.
+DOI: [10.1017/CBO9780511803161](https://doi.org/10.1017/CBO9780511803161).
 
 ## REF-HERNAN-ROBINS-2020
 
@@ -1803,6 +1845,7 @@ DOI: [10.1080/01621459.1994.10476818](https://doi.org/10.1080/01621459.1994.1047
 Guido W. Imbens and Donald B. Rubin. *Causal Inference for Statistics,
 Social, and Biomedical Sciences: An Introduction*. Cambridge University
 Press, 2015.
+DOI: [10.1017/CBO9781139025751](https://doi.org/10.1017/CBO9781139025751).
 
 ## REF-SHPITSER-PEARL-2006
 
@@ -1828,6 +1871,8 @@ DOI: [10.1002/net.3230200503](https://doi.org/10.1002/net.3230200503).
 
 A. C. Atkinson, A. N. Donev, and R. D. Tobias. *Optimum Experimental
 Designs, with SAS*. Oxford University Press, 2007.
+DOI:
+[10.1093/oso/9780199296590.001.0001](https://doi.org/10.1093/oso/9780199296590.001.0001).
 
 ## REF-FEDOROV-1972
 
@@ -1863,6 +1908,7 @@ DOI: [10.1093/biomet/79.4.763](https://doi.org/10.1093/biomet/79.4.763).
 
 G. E. P. Box and H. L. Lucas. "Design of Experiments in Non-Linear
 Situations." *Biometrika* 46(1/2), 77-90, 1959.
+DOI: [10.1093/biomet/46.1-2.77](https://doi.org/10.1093/biomet/46.1-2.77).
 
 ## REF-CHALONER-VERDINELLI-1995
 
@@ -1889,6 +1935,7 @@ DOI: [10.1016/j.jcp.2012.08.013](https://doi.org/10.1016/j.jcp.2012.08.013).
 Tom Rainforth, Rob Cornish, Hongseok Yang, Andrew Warrington, and Frank
 Wood. "On Nesting Monte Carlo Estimators." *Proceedings of the 35th
 International Conference on Machine Learning*, PMLR 80, 4267-4276, 2018.
+arXiv: [1709.06181](https://arxiv.org/abs/1709.06181).
 URL: <https://proceedings.mlr.press/v80/rainforth18a/rainforth18a.pdf>.
 Read from the text extraction of the PDF (main paper, 11 PDF pages; the
 supplement with Appendices A to I and their proofs is not part of the
@@ -1909,6 +1956,7 @@ Rainforth. "A Unified Stochastic Gradient Approach to Designing
 Bayesian-Optimal Experiments." *Proceedings of the 23rd International
 Conference on Artificial Intelligence and Statistics*, PMLR 108, 2959-2969,
 2020.
+arXiv: [1911.00294](https://arxiv.org/abs/1911.00294).
 
 ## REF-PICKANDS-1975
 
@@ -1999,11 +2047,13 @@ DOI: [10.1214/aos/1176346060](https://doi.org/10.1214/aos/1176346060).
 
 Geoffrey J. McLachlan and Thriyambakam Krishnan. *The EM Algorithm and
 Extensions*. 2nd edition. Wiley, 2008. ISBN 978-0-471-20170-0.
+DOI: [10.1002/9780470191613](https://doi.org/10.1002/9780470191613).
 
 ## REF-MCLACHLAN-PEEL-2000
 
 Geoffrey McLachlan and David Peel. *Finite Mixture Models*. Wiley, 2000.
 ISBN 978-0-471-00626-8.
+DOI: [10.1002/0471721182](https://doi.org/10.1002/0471721182).
 
 ## REF-ARTHUR-VASSILVITSKII-2007
 
@@ -2238,6 +2288,7 @@ Alain Trouvé, and Gabriel Peyré. "Interpolating between Optimal Transport and
 MMD using Sinkhorn Divergences." *Proceedings of the 22nd International
 Conference on Artificial Intelligence and Statistics (AISTATS)*, PMLR 89,
 2681-2690, 2019.
+arXiv: [1810.08278](https://arxiv.org/abs/1810.08278).
 
 ## REF-DANTZIG-1951
 
@@ -2310,6 +2361,7 @@ DOI: [10.3390/e13010134](https://doi.org/10.3390/e13010134).
 Thomas Kailath. "The Divergence and Bhattacharyya Distance Measures in
 Signal Selection." *IEEE Transactions on Communication Technology* 15(1),
 52-60, 1967.
+DOI: [10.1109/TCOM.1967.1089532](https://doi.org/10.1109/TCOM.1967.1089532).
 
 ## REF-GIL-ALAJAJI-LINDER-2013
 
@@ -2322,6 +2374,7 @@ DOI: [10.1016/j.ins.2013.06.018](https://doi.org/10.1016/j.ins.2013.06.018).
 
 Alexandre B. Tsybakov. *Introduction to Nonparametric Estimation*. Springer
 Series in Statistics. Springer, 2009.
+DOI: [10.1007/b13794](https://doi.org/10.1007/b13794).
 
 ## REF-NEWCOMBE-1998
 
@@ -2358,12 +2411,14 @@ DOI: [10.2307/2529686](https://doi.org/10.2307/2529686).
 
 Roderick J. A. Little and Donald B. Rubin. *Statistical Analysis with Missing
 Data*. 3rd edition. Wiley, 2019. ISBN 978-0-470-52679-8.
+DOI: [10.1002/9781119482260](https://doi.org/10.1002/9781119482260).
 
 ## REF-SCHAFER-1997
 
 J. L. Schafer. *Analysis of Incomplete Multivariate Data*. Monographs on
 Statistics and Applied Probability 72. Chapman & Hall, 1997.
 ISBN 0-412-04061-1.
+DOI: [10.1201/9781439821862](https://doi.org/10.1201/9781439821862).
 
 ## REF-RUBIN-1987
 
@@ -2380,13 +2435,14 @@ Association* 83(404), 1198-1202, 1988. doi:10.2307/2290157.
 ## REF-VAN-BUUREN-2018
 
 Stef van Buuren. *Flexible Imputation of Missing Data*, 2nd edition. Chapman
-and Hall/CRC, 2018. Online edition, section 5.3 "Multi-parameter inference":
+and Hall/CRC, 2018.
+DOI: [10.1201/9780429492259](https://doi.org/10.1201/9780429492259).
+Online edition, section 5.3 "Multi-parameter inference":
 <https://stefvanbuuren.name/fimd/sec-multiparameter.html>. Read from the text
 extraction of the HTML page of section 5.3 only (equations 5.3 to 5.14 and the
 printed `D1()` and `D2()` outputs for the `nhanes2` data); the rest of the book
-and the print edition were not read. No DOI was checked. The page cites Li,
-Raghunathan and Rubin (1991), Reiter (2007) and Meng and Rubin (1992); those
-works were not read.
+and the print edition were not read. The page cites Li, Raghunathan and Rubin
+(1991), Reiter (2007) and Meng and Rubin (1992); those works were not read.
 
 ## REF-BARNARD-RUBIN-1999
 
@@ -2454,11 +2510,14 @@ Variables." *Journal of the American Statistical Association* 58(301),
 Stéphane Boucheron, Gábor Lugosi, and Pascal Massart. *Concentration
 Inequalities: A Nonasymptotic Theory of Independence*. Oxford University
 Press, 2013.
+DOI:
+[10.1093/acprof:oso/9780199535255.001.0001](https://doi.org/10.1093/acprof:oso/9780199535255.001.0001).
 
 ## REF-HALL-1992
 
 Peter Hall. *The Bootstrap and Edgeworth Expansion*. Springer Series in
 Statistics. Springer-Verlag, New York, 1992. ISBN 0-387-97720-1.
+DOI: [10.1007/978-1-4612-4384-7](https://doi.org/10.1007/978-1-4612-4384-7).
 
 ## REF-LEHMANN-CASELLA-1998
 
@@ -2480,6 +2539,7 @@ Eli Bingham, Jonathan P. Chen, Martin Jankowiak, Fritz Obermeyer, Neeraj
 Pradhan, Theofanis Karaletsos, Rohit Singh, Paul Szerlip, Paul Horsfall,
 and Noah D. Goodman. "Pyro: Deep Universal Probabilistic Programming."
 *Journal of Machine Learning Research* 20(28), 1-6, 2019.
+arXiv: [1810.09538](https://arxiv.org/abs/1810.09538).
 [https://jmlr.org/papers/v20/18-403.html](https://jmlr.org/papers/v20/18-403.html).
 
 ## REF-PAPASPILIOPOULOS-ROBERTS-SKOLD-2007
@@ -2510,10 +2570,11 @@ form of the binomial mass function with the Stirling error `delta(n)`
 
 Paul-Christian Bürkner, Jonah Gabry, Matthew Kay, and Aki Vehtari.
 *posterior: Tools for Working with Posterior Distributions*. R package
-(version 1.7.1 consulted), stan-dev. The internal function `.ess` in
-`R/convergence.R` implements Geyer's initial positive and monotone
-sequences with the improved estimate `tau = -1 + 2 sum_{t < T} rho_t +
-rho_T` and the bound `tau >= 1 / log10(M n)`.
+(version 1.7.1 consulted), stan-dev.
+DOI: [10.32614/CRAN.package.posterior](https://doi.org/10.32614/CRAN.package.posterior).
+The internal function `.ess` in `R/convergence.R` implements Geyer's initial
+positive and monotone sequences with the improved estimate `tau = -1 + 2 sum_{t
+< T} rho_t + rho_T` and the bound `tau >= 1 / log10(M n)`.
 [https://github.com/stan-dev/posterior](https://github.com/stan-dev/posterior).
 
 ## REF-WELFORD-1962
@@ -2539,14 +2600,18 @@ DOI: [10.1080/00031305.1983.10483115](https://doi.org/10.1080/00031305.1983.1048
 
 Philippe Pébay. "Formulas for Robust, One-Pass Parallel Computation of
 Covariances and Arbitrary-Order Statistical Moments." Sandia National
-Laboratories technical report SAND2008-6212, 2008. OSTI ID 1028931.
+Laboratories technical report SAND2008-6212, 2008.
+DOI: [10.2172/1028931](https://doi.org/10.2172/1028931).
+OSTI ID 1028931.
 [https://www.osti.gov/biblio/1028931](https://www.osti.gov/biblio/1028931).
 
 ## REF-JAIN-CHLAMTAC-1985
 
 Raj Jain and Imrich Chlamtac. "The P² Algorithm for Dynamic Calculation of
 Quantiles and Histograms Without Storing Observations." *Communications of
-the ACM* 28(10), 1076-1085, 1985. Author copy:
+the ACM* 28(10), 1076-1085, 1985.
+DOI: [10.1145/4372.4378](https://doi.org/10.1145/4372.4378).
+Author copy:
 [https://classes.engineering.wustl.edu/~jain/papers/ftp/psqr.pdf](https://classes.engineering.wustl.edu/~jain/papers/ftp/psqr.pdf).
 
 ## REF-VITTER-1985
@@ -2565,11 +2630,13 @@ doi:10.1137/0717021.
 
 Arne Jensen. "Markoff Chains as an Aid in the Study of Markoff Processes."
 *Skandinavisk Aktuarietidskrift* 36, 87-91, 1953.
+DOI: [10.1080/03461238.1953.10419459](https://doi.org/10.1080/03461238.1953.10419459).
 
 ## REF-GRASSMANN-1977
 
 Winfried K. Grassmann. "Transient Solutions in Markovian Queueing Systems."
 *Computers & Operations Research* 4(1), 47-53, 1977.
+DOI: [10.1016/0305-0548(77)90007-7](https://doi.org/10.1016/0305-0548(77)90007-7).
 
 ## REF-REIBMAN-TRIVEDI-1988
 
@@ -2594,6 +2661,7 @@ DOI: [10.1287/opre.33.5.1107](https://doi.org/10.1287/opre.33.5.1107).
 
 William J. Stewart. *Introduction to the Numerical Solution of Markov Chains*.
 Princeton University Press, 1994.
+DOI: [10.1515/9780691223384](https://doi.org/10.1515/9780691223384).
 
 ## REF-MOLER-VAN-LOAN-2003
 
@@ -2606,6 +2674,7 @@ DOI: [10.1137/s00361445024180](https://doi.org/10.1137/s00361445024180).
 
 Nicholas J. Higham. *Accuracy and Stability of Numerical Algorithms*. 2nd
 edition. Society for Industrial and Applied Mathematics (SIAM), 2002.
+DOI: [10.1137/1.9780898718027](https://doi.org/10.1137/1.9780898718027).
 
 ## REF-TRIVEDI-2002
 
@@ -2616,6 +2685,7 @@ Computer Science Applications*. 2nd edition. John Wiley & Sons, 2002.
 
 Roy Billinton and Ronald N. Allan. *Reliability Evaluation of Engineering
 Systems: Concepts and Techniques*. 2nd edition. Plenum Press, 1992.
+DOI: [10.1007/978-1-4899-0685-4](https://doi.org/10.1007/978-1-4899-0685-4).
 
 ## REF-SMOTHERMAN-ZEMOUDEH-1989
 
@@ -2640,6 +2710,7 @@ U.S. Nuclear Regulatory Commission, Washington, DC, 2003.
 
 Richard E. Barlow and Frank Proschan. *Mathematical Theory of Reliability*.
 Wiley, 1965. Reprinted as SIAM Classics in Applied Mathematics 17, 1996.
+DOI: [10.1137/1.9781611971194](https://doi.org/10.1137/1.9781611971194).
 
 ## REF-BLANK-TARQUIN-2012
 
@@ -2651,6 +2722,7 @@ McGraw-Hill, 2012.
 John B. Bowles. "An Assessment of RPN Prioritization in a Failure Modes
 Effects and Criticality Analysis." *Proceedings of the Annual Reliability and
 Maintainability Symposium (RAMS)*, IEEE, 2003.
+DOI: [10.1109/RAMS.2003.1182019](https://doi.org/10.1109/RAMS.2003.1182019).
 
 ## REF-CROW-1974
 
@@ -2689,6 +2761,7 @@ DOI: [10.1016/s0304-3894(02)00283-2](https://doi.org/10.1016/s0304-3894(02)00283
 Adamantios Mettas. "Reliability Allocation and Optimization for Complex
 Systems." *Proceedings of the Annual Reliability and Maintainability
 Symposium (RAMS)*, IEEE, 2000.
+DOI: [10.1109/RAMS.2000.816310](https://doi.org/10.1109/RAMS.2000.816310).
 
 ## REF-MIL-HDBK-189C-2011
 
@@ -2739,6 +2812,7 @@ NASA/SP-2011-3422. NASA, Washington, DC, 2011.
 
 Marvin Rausand, Anne Barros, and Arnljot Høyland. *System Reliability Theory:
 Models, Statistical Methods, and Applications*. 3rd edition. Wiley, 2021.
+DOI: [10.1002/9781119373940](https://doi.org/10.1002/9781119373940).
 
 ## REF-ROSS-1996
 
@@ -2748,6 +2822,7 @@ Sheldon M. Ross. *Stochastic Processes*. 2nd edition. Wiley, 1996.
 
 Craig C. Sherbrooke. *Optimal Inventory Modeling of Systems: Multi-Echelon
 Techniques*. 2nd edition. Kluwer Academic Publishers, 2004.
+DOI: [10.1007/b109856](https://doi.org/10.1007/b109856).
 
 ## REF-WRIGHT-1936
 
@@ -2789,6 +2864,7 @@ Life Testing: Probability Models*. Holt, Rinehart and Winston, New York, 1975.
 
 J. D. Esary and F. Proschan. "Coherent Structures of Non-Identical
 Components." *Technometrics* 5(2), 191-209, 1963.
+DOI: [10.1080/00401706.1963.10490075](https://doi.org/10.1080/00401706.1963.10490075).
 
 ## REF-LAMBERT-1975
 
@@ -2801,6 +2877,7 @@ Mathematics (SIAM), Philadelphia, 1975.
 
 J. B. Fussell. "How to Hand-Calculate System Reliability and Safety
 Characteristics." *IEEE Transactions on Reliability* R-24(3), 169-174, 1975.
+DOI: [10.1109/TR.1975.5215142](https://doi.org/10.1109/TR.1975.5215142).
 
 ## REF-APOSTOLAKIS-KAPLAN-1981
 
@@ -2846,6 +2923,7 @@ DOI: [10.1111/j.1751-5823.2005.tb00254.x](https://doi.org/10.1111/j.1751-5823.20
 Scott Ferson, Vladik Kreinovich, Lev Ginzburg, Davis S. Myers, and Kari Sentz.
 *Constructing Probability Boxes and Dempster-Shafer Structures*. Sandia
 National Laboratories Report SAND2002-4015, 2003.
+DOI: [10.2172/809606](https://doi.org/10.2172/809606).
 
 ## REF-GENEST-NESLEHOVA-2007
 
@@ -2889,6 +2967,7 @@ DOI: [10.1061/jmcea3.0002777](https://doi.org/10.1061/jmcea3.0002777).
 ## REF-JOE-2014
 
 Harry Joe. *Dependence Modeling with Copulas*. Chapman & Hall/CRC, 2014.
+DOI: [10.1201/b17116](https://doi.org/10.1201/b17116).
 
 ## REF-KANTER-1975
 
@@ -2907,6 +2986,7 @@ DOI: [10.2307/2346348](https://doi.org/10.2307/2346348).
 
 M. G. Kendall. "A New Measure of Rank Correlation." *Biometrika* 30(1/2),
 81-93, 1938.
+DOI: [10.1093/biomet/30.1-2.81](https://doi.org/10.1093/biomet/30.1-2.81).
 
 ## REF-KIEFER-1953
 
@@ -2938,11 +3018,13 @@ DOI: [10.1080/01621459.1988.10478671](https://doi.org/10.1080/01621459.1988.1047
 
 William L. Oberkampf and Christopher J. Roy. *Verification and Validation in
 Scientific Computing*. Cambridge University Press, 2010.
+DOI: [10.1017/CBO9780511760396](https://doi.org/10.1017/CBO9780511760396).
 
 ## REF-PLACKETT-1954
 
 R. L. Plackett. "A Reduction Formula for Normal Multivariate Integrals."
 *Biometrika* 41(3/4), 351-360, 1954.
+DOI: [10.1093/biomet/41.3-4.351](https://doi.org/10.1093/biomet/41.3-4.351).
 
 ## REF-ROSENBLATT-1952
 
@@ -3009,6 +3091,7 @@ DOI: [10.1073/pnas.21.9.554](https://doi.org/10.1073/pnas.21.9.554).
 
 H. A. David and H. N. Nagaraja. *Order Statistics*. Third edition. Wiley
 Series in Probability and Statistics. John Wiley & Sons, Hoboken, NJ, 2003.
+DOI: [10.1002/0471722162](https://doi.org/10.1002/0471722162).
 
 ## REF-STEIN-1945
 
@@ -3033,6 +3116,7 @@ J. E. Dennis, Jr. and Robert B. Schnabel. *Numerical Methods for
 Unconstrained Optimization and Nonlinear Equations*. Classics in Applied
 Mathematics 16, SIAM, Philadelphia, 1996 (unabridged republication of the
 1983 Prentice-Hall edition).
+DOI: [10.1137/1.9781611971200](https://doi.org/10.1137/1.9781611971200).
 
 ## REF-IMAN-CONOVER-1982
 
@@ -3052,6 +3136,7 @@ DOI: [10.1016/0010-4655(75)90039-9](https://doi.org/10.1016/0010-4655(75)90039-9
 
 Norman L. Johnson, Adrienne W. Kemp, and Samuel Kotz. *Univariate Discrete
 Distributions*. 3rd edition, Wiley, Hoboken, 2005.
+DOI: [10.1002/0471715816](https://doi.org/10.1002/0471715816).
 
 ## REF-MALCOLM-1959
 
@@ -3085,6 +3170,7 @@ DOI: [10.1007/978-1-4612-2552-2_19](https://doi.org/10.1007/978-1-4612-2552-2_19
 
 A. W. van der Vaart. *Asymptotic Statistics*. Cambridge University Press,
 Cambridge, 1998.
+DOI: [10.1017/CBO9780511802256](https://doi.org/10.1017/CBO9780511802256).
 
 ## REF-VOSE-2008
 
@@ -3136,6 +3222,7 @@ doi:10.1109/ICCAD.1993.580029.
 Samuel Kotz, N. Balakrishnan, and Norman L. Johnson. *Continuous
 Multivariate Distributions, Volume 1: Models and Applications*. 2nd edition.
 Wiley, New York, 2000. ISBN 978-0-471-18387-7.
+DOI: [10.1002/0471722065](https://doi.org/10.1002/0471722065).
 
 ## REF-JOHNSON-KOTZ-BALAKRISHNAN-1997
 
@@ -3154,6 +3241,7 @@ DOI: [10.1093/biomet/49.1-2.65](https://doi.org/10.1093/biomet/49.1-2.65).
 Samuel Kotz and Saralees Nadarajah. *Multivariate t Distributions and Their
 Applications*. Cambridge University Press, Cambridge, 2004.
 ISBN 978-0-521-82654-9.
+DOI: [10.1017/CBO9780511550683](https://doi.org/10.1017/CBO9780511550683).
 
 ## REF-ANDERSON-2003
 
@@ -3245,6 +3333,7 @@ Analysis of the Median Heuristic." arXiv:1707.07269, 2017.
 Atılım Güneş Baydin, Barak A. Pearlmutter, Alexey Andreyevich Radul, and
 Jeffrey Mark Siskind. "Automatic Differentiation in Machine Learning: a
 Survey." *Journal of Machine Learning Research* 18(153), 1-43, 2018.
+arXiv: [1502.05767](https://arxiv.org/abs/1502.05767).
 
 ## REF-PEARLMUTTER-1994
 
@@ -3308,6 +3397,7 @@ George Papamakarios, Eric Nalisnick, Danilo Jimenez Rezende, Shakir
 Mohamed, and Balaji Lakshminarayanan. "Normalizing Flows for Probabilistic
 Modeling and Inference." *Journal of Machine Learning Research* 22(57),
 1-64, 2021.
+arXiv: [1912.02762](https://arxiv.org/abs/1912.02762).
 [https://jmlr.org/papers/v22/19-1028.html](https://jmlr.org/papers/v22/19-1028.html).
 
 ## REF-KINGMA-DHARIWAL-2018
@@ -3470,7 +3560,7 @@ DOI: [10.1080/00031305.1986.10475419](https://doi.org/10.1080/00031305.1986.1047
 ## REF-GROSS-LIGGES-2015
 
 Juergen Gross and Uwe Ligges. *nortest: Tests for Normality*. R package
-version 1.0-4, 2015.
+version 1.0-4, 2015. DOI: [10.32614/CRAN.package.nortest](https://doi.org/10.32614/CRAN.package.nortest).
 [https://CRAN.R-project.org/package=nortest](https://CRAN.R-project.org/package=nortest).
 
 ## REF-GIBBS-CANDES-2021
@@ -3637,7 +3727,7 @@ DOI: [10.6028/jres.057.033](https://doi.org/10.6028/jres.057.033).
 Documentation of the data set `lzbearing` ("Ball bearing fatigue test
 data") in the R package SMRD: 23 rows, accumulated cycles at failure in
 millions, citing J. F. Lawless, *Statistical Models and Methods for Lifetime
-Data* (Wiley, 1982).
+Data* (Wiley, 1982) as the source.
 [https://rdrr.io/github/Auburngrads/SMRD/man/lzbearing.html](https://rdrr.io/github/Auburngrads/SMRD/man/lzbearing.html).
 
 ## REF-CUSHNY-PEEBLES-1905
@@ -3650,7 +3740,7 @@ DOI: [10.1113/jphysiol.1905.sp001097](https://doi.org/10.1113/jphysiol.1905.sp00
 
 R Core Team. Documentation of the data set `sleep` ("Student's Sleep
 Data") in the R package datasets: 20 observations of `extra`, `group`, and
-`ID`, citing Cushny and Peebles (1905) and Student (1908, page 20).
+`ID`, citing Cushny and Peebles (1905) and page 20 of Student (1908) as its sources.
 [https://vincentarelbundock.github.io/Rdatasets/doc/datasets/sleep.html](https://vincentarelbundock.github.io/Rdatasets/doc/datasets/sleep.html).
 
 ## REF-GARWOOD-1936
@@ -3717,8 +3807,10 @@ Fritz Obermeyer, Eli Bingham, Martin Jankowiak, Neeraj Pradhan, Justin
 Chiu, Alexander Rush, and Noah Goodman. "Tensor Variable Elimination for
 Plated Factor Graphs." In *Proceedings of the 36th International Conference
 on Machine Learning*, Proceedings of Machine Learning Research 97,
-4871-4880, 2019. Exact inference in discrete latent-variable models with
-repeated (plated) structure by variable elimination.
+4871-4880, 2019.
+arXiv: [1902.03210](https://arxiv.org/abs/1902.03210).
+Exact inference in discrete latent-variable models with repeated (plated)
+structure by variable elimination.
 [https://proceedings.mlr.press/v97/obermeyer19a.html](https://proceedings.mlr.press/v97/obermeyer19a.html).
 
 ## REF-CARLIN-CHIB-1995
@@ -4258,7 +4350,10 @@ DOI: [10.18637/jss.v059.i09](https://doi.org/10.18637/jss.v059.i09).
 
 ## REF-PBKRTEST-SOURCE
 
-pbkrtest R package source files `KR_modcomp.R` (function `.KR_adjust`) and
+Ulrich Halekoh and Søren Højsgaard. *pbkrtest: Parametric Bootstrap, Kenward-Roger
+and Satterthwaite Based Methods for Test in Mixed Models*. R package.
+DOI: [10.32614/CRAN.package.pbkrtest](https://doi.org/10.32614/CRAN.package.pbkrtest).
+Source files `KR_modcomp.R` (function `.KR_adjust`) and
 `KR_vcovAdj.R` (function `vcovAdj_internal`), as mirrored on the master branch
 of the CRAN GitHub mirror,
 <https://raw.githubusercontent.com/cran/pbkrtest/master/R/KR_modcomp.R> and
@@ -4582,7 +4677,7 @@ pages 491-500. Values checked against the Rdatasets CSV export on
 
 ## REF-RUNKLE-1987
 
-David E. Runkle. Vector autoregressions and reality. *Journal of Business
+David E. Runkle. "Vector autoregressions and reality." *Journal of Business
 & Economic Statistics*, 5(4):437-442, 1987. Bootstrap confidence intervals
 for impulse responses and variance decompositions of a VAR by resampling
 its residuals.
@@ -4590,8 +4685,8 @@ DOI: [10.1080/07350015.1987.10509609](https://doi.org/10.1080/07350015.1987.1050
 
 ## REF-KILIAN-1998
 
-Lutz Kilian. Small-sample confidence intervals for impulse response
-functions. *Review of Economics and Statistics*, 80(2):218-230, 1998.
+Lutz Kilian. "Small-sample confidence intervals for impulse response
+functions." *Review of Economics and Statistics*, 80(2):218-230, 1998.
 Least-squares bias of VAR coefficients and the resulting undercoverage of
 percentile bootstrap bands in small samples; the bias-corrected
 bootstrap-after-bootstrap.
@@ -4612,36 +4707,36 @@ model terms.
 
 ## REF-BREUSCH-PAGAN-1979
 
-T. S. Breusch and A. R. Pagan. A simple test for heteroscedasticity and
-random coefficient variation. *Econometrica*, 47(5):1287, 1979. The
+T. S. Breusch and A. R. Pagan. "A simple test for heteroscedasticity and
+random coefficient variation." *Econometrica*, 47(5):1287, 1979. The
 Lagrange-multiplier test of constant error variance.
 DOI: [10.2307/1911963](https://doi.org/10.2307/1911963).
 
 ## REF-KOENKER-1981
 
-Roger Koenker. A note on studentizing a test for heteroscedasticity.
+Roger Koenker. "A note on studentizing a test for heteroscedasticity."
 *Journal of Econometrics*, 17(1):107-112, 1981. The `n R^2` form of the
 Breusch-Pagan test, valid without normal errors.
 DOI: [10.1016/0304-4076(81)90062-2](https://doi.org/10.1016/0304-4076(81)90062-2).
 
 ## REF-DURBIN-WATSON-1950
 
-J. Durbin and G. S. Watson. Testing for serial correlation in least squares
-regression. I. *Biometrika*, 37(3-4):409-428, 1950. The statistic `d` and
+J. Durbin and G. S. Watson. "Testing for serial correlation in least squares
+regression. I." *Biometrika*, 37(3-4):409-428, 1950. The statistic `d` and
 its bounds.
 DOI: [10.1093/biomet/37.3-4.409](https://doi.org/10.1093/biomet/37.3-4.409).
 
 ## REF-DURBIN-WATSON-1951
 
-J. Durbin and G. S. Watson. Testing for serial correlation in least squares
-regression. II. *Biometrika*, 38(1-2):159-178, 1951. Tables of the bounds
+J. Durbin and G. S. Watson. "Testing for serial correlation in least squares
+regression. II." *Biometrika*, 38(1-2):159-178, 1951. Tables of the bounds
 `d_L` and `d_U`.
 DOI: [10.1093/biomet/38.1-2.159](https://doi.org/10.1093/biomet/38.1-2.159).
 
 ## REF-SEARLE-SPEED-MILLIKEN-1980
 
-S. R. Searle, F. M. Speed, and G. A. Milliken. Population marginal means
-in the linear model: an alternative to least squares means. *The American
+S. R. Searle, F. M. Speed, and G. A. Milliken. "Population marginal means
+in the linear model: an alternative to least squares means." *The American
 Statistician*, 34(4):216-221, 1980. Marginal means as equal-weight averages
 of predicted cell means, estimable when no cell is empty.
 DOI: [10.1080/00031305.1980.10483031](https://doi.org/10.1080/00031305.1980.10483031).
@@ -4674,7 +4769,7 @@ DOI: [10.18637/jss.v064.i04](https://doi.org/10.18637/jss.v064.i04).
 
 ## REF-JAYNES-1957
 
-E. T. Jaynes. Information theory and statistical mechanics. *Physical
+E. T. Jaynes. "Information theory and statistical mechanics." *Physical
 Review*, 106(4):620-630, 1957. The maximum-entropy principle and the
 exponential form of the least-informative law under expectation
 constraints.
@@ -4682,29 +4777,29 @@ DOI: [10.1103/PhysRev.106.620](https://doi.org/10.1103/PhysRev.106.620).
 
 ## REF-MEAD-PAPANICOLAOU-1984
 
-Lawrence R. Mead and N. Papanicolaou. Maximum entropy in the problem of
-moments. *Journal of Mathematical Physics*, 25(8):2404-2417, 1984. The
+Lawrence R. Mead and N. Papanicolaou. "Maximum entropy in the problem of
+moments." *Journal of Mathematical Physics*, 25(8):2404-2417, 1984. The
 convex potential whose minimizer gives the Lagrange multipliers of a
 maximum-entropy density with prescribed moments.
 DOI: [10.1063/1.526446](https://doi.org/10.1063/1.526446).
 
 ## REF-JUNK-2000
 
-Michael Junk. Maximum entropy for reduced moment problems. *Mathematical
+Michael Junk. "Maximum entropy for reduced moment problems." *Mathematical
 Models and Methods in Applied Sciences*, 10(7):1001-1025, 2000. Moment
 vectors on unbounded domains for which the maximum entropy is not attained.
 DOI: [10.1142/S0218202500000513](https://doi.org/10.1142/S0218202500000513).
 
 ## REF-WILKINS-1944
 
-J. Ernest Wilkins. A note on skewness and kurtosis. *The Annals of
+J. Ernest Wilkins. "A note on skewness and kurtosis." *The Annals of
 Mathematical Statistics*, 15(3):333-335, 1944. The bound of the kurtosis
 by the squared skewness plus one.
 DOI: [10.1214/aoms/1177731243](https://doi.org/10.1214/aoms/1177731243).
 
 ## REF-BHATIA-DAVIS-2000
 
-Rajendra Bhatia and Chandler Davis. A better bound on the variance. *The
+Rajendra Bhatia and Chandler Davis. "A better bound on the variance." *The
 American Mathematical Monthly*, 107(4):353-357, 2000. The bound
 `Var X <= (b - mu)(mu - a)` for a law on `[a, b]`.
 DOI: [10.1080/00029890.2000.12005203](https://doi.org/10.1080/00029890.2000.12005203).
@@ -4726,23 +4821,23 @@ DOI: [10.1090/mmono/050](https://doi.org/10.1090/mmono/050).
 
 ## REF-DUIN-1976
 
-Duin. On the choice of smoothing parameters for Parzen estimators of
-probability density functions. *IEEE Transactions on Computers*,
+R. P. W. Duin. "On the choice of smoothing parameters for Parzen estimators of
+probability density functions." *IEEE Transactions on Computers*,
 C-25(11):1175-1179, 1976. Bandwidth selection by maximizing the
 leave-one-out likelihood.
 DOI: [10.1109/TC.1976.1674577](https://doi.org/10.1109/TC.1976.1674577).
 
 ## REF-BOWMAN-1984
 
-Adrian W. Bowman. An alternative method of cross-validation for the
-smoothing of density estimates. *Biometrika*, 71(2):353-360, 1984.
+Adrian W. Bowman. "An alternative method of cross-validation for the
+smoothing of density estimates." *Biometrika*, 71(2):353-360, 1984.
 Least-squares cross-validation of the integrated squared error.
 DOI: [10.1093/biomet/71.2.353](https://doi.org/10.1093/biomet/71.2.353).
 
 ## REF-SCOTT-TERRELL-1987
 
-David W. Scott and George R. Terrell. Biased and unbiased cross-validation
-in density estimation. *Journal of the American Statistical Association*,
+David W. Scott and George R. Terrell. "Biased and unbiased cross-validation
+in density estimation." *Journal of the American Statistical Association*,
 82(400):1131-1146, 1987. The UCV and BCV scores that R's `bw.ucv` and
 `bw.bcv` minimize.
 DOI: [10.1080/01621459.1987.10478550](https://doi.org/10.1080/01621459.1987.10478550).
@@ -5088,9 +5183,10 @@ verification and validation questions.
 Ernst Hairer and Gerhard Wanner. *Solving Ordinary Differential Equations
 II: Stiff and Differential-Algebraic Problems*. Second revised edition.
 Springer Series in Computational Mathematics 14. Springer, Berlin,
-Heidelberg, 1996. ISBN 978-3-540-60452-5. Section IV.2 gives the stability
-analysis of explicit Runge-Kutta methods, including the stability region
-`|1 + h lambda| <= 1` of explicit Euler.
+Heidelberg, 1996. ISBN 978-3-540-60452-5.
+DOI: [10.1007/978-3-642-05221-7](https://doi.org/10.1007/978-3-642-05221-7).
+Section IV.2 gives the stability analysis of explicit Runge-Kutta methods,
+including the stability region `|1 + h lambda| <= 1` of explicit Euler.
 
 ## REF-DOWELL-JARRATT-1971
 
@@ -5425,8 +5521,9 @@ LinUCB with disjoint linear models.
 
 Shipra Agrawal and Navin Goyal. "Thompson Sampling for Contextual Bandits
 with Linear Payoffs." *Proceedings of the 30th International Conference on
-Machine Learning*, PMLR 28(3), 127-135, 2013. Thompson sampling with a
-Gaussian sampling distribution for linear payoffs.
+Machine Learning*, PMLR 28(3), 127-135, 2013.
+arXiv: [1209.3352](https://arxiv.org/abs/1209.3352).
+Thompson sampling with a Gaussian sampling distribution for linear payoffs.
 
 ## REF-DUDIK-LANGFORD-LI-2011
 
@@ -6152,7 +6249,7 @@ receives the outputs of the evaluation request it yielded.
 ## REF-NASA-STD-7009B-2024
 
 NASA Office of the Chief Engineer. *NASA-STD-7009B: Standard for Models and
-Simulations*. Approved 2024-03-05 (supersedes NASA-STD-7009A with Change 1).
+Simulations*. Approved 5 March 2024 (supersedes NASA-STD-7009A with Change 1).
 [standards.nasa.gov](https://standards.nasa.gov/sites/default/files/standards/NASA/B/1/NASA-STD-7009B-Final-3-5-2024.pdf).
 Read in full for the sections cited: requirements [M&S 6], [M&S 31], [M&S 33],
 [M&S 35], [M&S 43], [M&S 48], [M&S 50] (Sections 4.1.1, 4.2.1.8, 4.3.6,
@@ -6167,12 +6264,12 @@ to report levels and gaps to thresholds, and the criticality matrix.
 
 NASA Office of the Chief Engineer. *NASA-HDBK-7009B: NASA Handbook for Models
 and Simulations: An Implementation Guide for NASA-STD-7009B*. Approved
-2026-02-03 (supersedes NASA-HDBK-7009A).
+3 February 2026 (supersedes NASA-HDBK-7009A).
 [standards.nasa.gov](https://standards.nasa.gov/system/files/tmp/NASA-HDBK-7009B_Final%2002-03-2026.pdf).
-Opened; Sections 5.5-5.6 and Appendix D.2 were read for the statement that
-the capability and results assessments together convey the overall
-credibility assessment and that credibility cannot be measured directly. No
-factor or level of this module is taken from the handbook.
+Opened; Sections 5.5-5.6 and Appendix D.2 were read for the statement that the
+capability and results assessments together convey the overall credibility
+assessment and that credibility cannot be measured directly. No factor or level
+of this module is taken from the handbook.
 
 ## REF-BABULA-ETAL-2009
 
@@ -6180,6 +6277,7 @@ Maria Babula, William J. Bertch, Lawrence L. Green, Joseph P. Hale, Gary E.
 Mosier, Martin J. Steele and Jody Woods. "NASA Standard for Models and
 Simulations: Credibility Assessment Scale." NASA Technical Reports Server
 20090005963, 2009.
+DOI: [10.2514/6.2009-1011](https://doi.org/10.2514/6.2009-1011).
 [ntrs.nasa.gov](https://ntrs.nasa.gov/api/citations/20090005963/downloads/20090005963.pdf).
 Read in full. A secondary account of the eight-factor credibility assessment
 scale of the 2008 NASA M&S standard (factors, three categories, Table 1 of
@@ -6195,11 +6293,13 @@ one and nothing is taken from it.
 William L. Oberkampf, Martin Pilch and Timothy G. Trucano. *Predictive
 Capability Maturity Model for Computational Modeling and Simulation*.
 SAND2007-5948, Sandia National Laboratories, October 2007.
+DOI: [10.2172/976951](https://doi.org/10.2172/976951).
 [osti.gov](https://www.osti.gov/servlets/purl/976951). Read for Sections 3.5,
 4.1, 4.2 (Table 3), 4.2.5, 5.1 and 5.2 (including the worked aggregation
 example): six elements on a 0-3 scale, scores in tenths, the cap on validation
 and uncertainty quantification by the verification elements, and the
 (minimum, mean, maximum) aggregation triple.
+
 ## REF-CALAFIORE-CAMPI-2006
 
 Giuseppe C. Calafiore and Marco C. Campi. "The Scenario Approach to Robust
@@ -6295,14 +6395,16 @@ not opened (paywall).
 ## REF-KRISHNAMOORTHY-MATHEW-2009
 
 K. Krishnamoorthy and Thomas Mathew. *Statistical Tolerance Regions: Theory,
-Applications, and Computation*. Wiley, 2009. Cited for the definition of one-
-and two-sided normal tolerance factors, the noncentral-t form of the one-sided
-factor, and the integral equation of the two-sided factor. The book was not
-opened. The definitions and the factors were compared instead with
-[REF-YOUNG-2016], which states the one-sided factor and the two-sided integral
-equation (its Eqs. 6 and 7), prints one-sided factor values and the exact
-two-sided interval for the book's milk-container data, all reproduced by this
-library (see the tests); the formulas here are re-derived, not copied.
+Applications, and Computation*. Wiley, 2009.
+DOI: [10.1002/9780470473900](https://doi.org/10.1002/9780470473900).
+Cited for the definition of one- and two-sided normal tolerance factors, the
+noncentral-t form of the one-sided factor, and the integral equation of the
+two-sided factor. The book was not opened. The definitions and the factors were
+compared instead with [REF-YOUNG-2016], which states the one-sided factor and
+the two-sided integral equation (its Eqs. 6 and 7), prints one-sided factor
+values and the exact two-sided interval for the book's milk-container data, all
+reproduced by this library (see the tests); the formulas here are re-derived,
+not copied.
 
 ## REF-ODEH-OWEN-1980
 
@@ -6317,7 +6419,7 @@ value was copied. Published values were compared instead through
 
 NIST/SEMATECH. *e-Handbook of Statistical Methods*, Section 7.2.6.3,
 "Tolerance intervals for a normal distribution." National Institute of
-Standards and Technology.
+Standards and Technology. DOI: [10.18434/M32189](https://doi.org/10.18434/M32189).
 [https://www.itl.nist.gov/div898/handbook/prc/section2/prc263.htm](https://www.itl.nist.gov/div898/handbook/prc/section2/prc263.htm).
 Read for Howe's two-sided approximation (worked value 2.217 for N = 43, p =
 0.90, confidence 0.99) and the one-sided noncentral-t factor `k1 = t(alpha;
@@ -6343,6 +6445,7 @@ DOI: [10.1016/j.ress.2011.03.017](https://doi.org/10.1016/j.ress.2011.03.017).
 Martin Pilch, Timothy G. Trucano, and Jon C. Helton. *Ideas Underlying
 Quantification of Margins and Uncertainties (QMU): A White Paper*. Sandia
 National Laboratories report SAND2006-5001, September 2006.
+DOI: [10.2172/891369](https://doi.org/10.2172/891369).
 [osti.gov](https://www.osti.gov/biblio/891369). Opened and read from the OSTI
 PDF: the three elements of the method (a performance threshold, the associated
 margin as the measure of exceeding it, and the quantified uncertainty in
@@ -6370,24 +6473,29 @@ glossary entries for margin and technical performance measure, and the SEMP
 outline (Appendix J, Section 7.4) naming mass and power margins as required
 measures. No percentage, threshold, or formula is taken from it, and every
 contingency percentage in this library is an input.
+
 ## REF-JCGM-101-2008
 
 JCGM 101:2008. *Evaluation of measurement data — Supplement 1 to the "Guide to
 the expression of uncertainty in measurement" — Propagation of distributions
 using a Monte Carlo method*. Joint Committee for Guides in Metrology, 2008.
+DOI: [10.59161/JCGM101-2008](https://doi.org/10.59161/JCGM101-2008).
 Opened and read from the BIPM PDF for the uncertainty-budget module:
 Sections 5.3 (coverage intervals), 5.8-5.9, 6.4.2-6.4.8 (assigned
 distributions), 7.2-7.7 and 7.9.2-7.9.4 (Monte Carlo trials, estimates, coverage
 intervals, numerical tolerance), 8.1-8.2 (validation of the GUM uncertainty
 framework) and 9.2 (additive model). Equation numbers cited in the code
 (16, 17, 18, 19, 20) are those of that text.
+
 ## REF-KELLEY-WALKER-1959
 
 James E. Kelley Jr. and Morgan R. Walker. "Critical-Path Planning and
 Scheduling." *Proceedings of the Eastern Joint Computer Conference*, Boston,
-1959, 160-173. Confirmed bibliographically (a scan of the proceedings pages
-is listed by a project-history archive, not read); the forward and backward
-pass and the floats are re-derived, not copied.
+1959, 160-173.
+DOI: [10.1145/1460299.1460318](https://doi.org/10.1145/1460299.1460318).
+Confirmed bibliographically (a scan of the proceedings pages is listed by a
+project-history archive, not read); the forward and backward pass and the floats
+are re-derived, not copied.
 
 ## REF-VAN-SLYKE-1963
 
@@ -6431,36 +6539,40 @@ Carlo simulation, correlation between activity durations, risk criticality
 as the percentage of iterations in which an activity is on the critical
 path, sensitivity indexes, and the cumulative distribution as the probability
 of finishing on or before a date.
+
 ## REF-OHAGAN-ETAL-2006
 
 Anthony O'Hagan, Caitlin E. Buck, Alireza Daneshkhah, J. Richard Eiser,
 Paul H. Garthwaite, David J. Jenkinson, Jeremy E. Oakley, and Tim Rakow.
 *Uncertain Judgements: Eliciting Experts' Probabilities*. Statistics in
-Practice. John Wiley & Sons, Chichester, 2006. Cited for the practice of
-eliciting quantiles or intervals from experts, fitting a distribution to
-them, and showing the fitted distribution's implications back to the expert.
-Confirmed bibliographically only; the book was not opened in preparing this
-entry, and the fitting formulas in this library are derived from the
-definition of a quantile function, not copied.
+Practice. John Wiley & Sons, Chichester, 2006.
+DOI: [10.1002/0470033312](https://doi.org/10.1002/0470033312).
+Cited for the practice of eliciting quantiles or intervals from experts, fitting
+a distribution to them, and showing the fitted distribution's implications back
+to the expert. Confirmed bibliographically only; the book was not opened in
+preparing this entry, and the fitting formulas in this library are derived from
+the definition of a quantile function, not copied.
 
 ## REF-COOKE-1991
 
 Roger M. Cooke. *Experts in Uncertainty: Opinion and Subjective Probability in
 Science*. Environmental Ethics and Science Policy Series. Oxford University
-Press, New York, 1991. Cited for the classical model of performance-based
-expert weights: calibration as the p-value of a likelihood-ratio statistic on
-seed-variable realizations in inter-quantile bins, information relative to a
-background measure, the weight as their product above a calibration cut-off,
-and the decision maker. Confirmed bibliographically only; the book was not
-opened. The scoring rules and their conventions were instead compared with the
-open-access chapter [REF-HANEA-NANE-2021], which describes the model as
-implemented in EXCALIBUR: the calibration statistic and its chi-square degrees
-of freedom, the information score, the intrinsic range with the 10 % overshoot
-default, the weights, and the cut-off optimisation all agree (item-by-item
-comparison in ADR-0136). Two conventions remain this library's own and are not
-in that chapter: the overshoot measured on the logarithmic scale for the
-log-uniform background, and the information of an expert averaged over the
-seed items only.
+Press, New York, 1991.
+DOI:
+[10.1093/oso/9780195064650.001.0001](https://doi.org/10.1093/oso/9780195064650.001.0001).
+Cited for the classical model of performance-based expert weights: calibration
+as the p-value of a likelihood-ratio statistic on seed-variable realizations in
+inter-quantile bins, information relative to a background measure, the weight as
+their product above a calibration cut-off, and the decision maker. Confirmed
+bibliographically only; the book was not opened. The scoring rules and their
+conventions were instead compared with the open-access chapter
+[REF-HANEA-NANE-2021], which describes the model as implemented in EXCALIBUR:
+the calibration statistic and its chi-square degrees of freedom, the information
+score, the intrinsic range with the 10 % overshoot default, the weights, and the
+cut-off optimisation all agree (item-by-item comparison in ADR-0136). Two
+conventions remain this library's own and are not in that chapter: the overshoot
+measured on the logarithmic scale for the log-uniform background, and the
+information of an expert averaged over the seed items only.
 
 ## REF-GENEST-ZIDEK-1986
 
@@ -6486,22 +6598,24 @@ DOI, 2026-12-22); the text was not read.
 
 ## REF-SHELF-OAKLEY-OHAGAN
 
-Jeremy E. Oakley and Anthony O'Hagan. *SHELF: the Sheffield Elicitation
-Framework* (R package and documentation). Cited for the elicitation workflow:
-elicited probabilities or quantiles for each expert, parametric distributions
-fitted by least squares on the distribution function, and feedback of
-quantiles and probabilities of the fitted law to the expert. The CRAN
-reference manual of version 1.13.0 (dated 7 May 2026) was opened; the
+Jeremy E. Oakley and Anthony O'Hagan. *SHELF: Tools to Support the
+Sheffield Elicitation Framework*. R package and documentation, version 1.13.0,
+2026. DOI: [10.32614/CRAN.package.SHELF](https://doi.org/10.32614/CRAN.package.SHELF).
+Cited for the elicitation workflow: elicited probabilities or quantiles for each expert,
+parametric distributions fitted by least squares on the distribution function,
+and feedback of quantiles and probabilities of the fitted law to the expert. The
+CRAN reference manual of version 1.13.0 (dated 7 May 2026) was opened; the
 `fitdist` entry was read in full, and only the titles of `feedback`,
 `linearPoolDensity` and `plinearpool` were read. `fitdist` fits normal and
-Student-t laws without limits (degrees of freedom fixed by the user, default
-3), a skew-normal, with a lower limit gamma, log-normal and log Student-t
-laws, with an upper limit their mirrored versions, and with both limits a
-beta; weighted least squares is optional and the best fit is the smallest sum
-of squared errors. This library instead minimises the misfit of the quantile
-function, uses a default of 5 degrees of freedom for the Student-t law and has
-no skew-normal family: deliberate differences documented in ADR-0136. The
-SHELF vignettes and Oakley's papers were not opened.
+Student-t laws without limits (degrees of freedom fixed by the user, default 3),
+a skew-normal, with a lower limit gamma, log-normal and log Student-t laws, with
+an upper limit their mirrored versions, and with both limits a beta; weighted
+least squares is optional and the best fit is the smallest sum of squared
+errors. This library instead minimises the misfit of the quantile function, uses
+a default of 5 degrees of freedom for the Student-t law and has no skew-normal
+family: deliberate differences documented in ADR-0136. The SHELF vignettes and
+Oakley's papers were not opened.
+
 ## REF-CUKIER-1973
 
 R. I. Cukier, C. M. Fortuin, Kurt E. Shuler, A. G. Petschek, and J. H.
@@ -6572,6 +6686,7 @@ displays of the tornado type. Confirmed bibliographically only; the full text
 was not opened and whether the article itself draws or names tornado diagrams
 was not verified, so the swing definition used here (EQ-SENS-TORNADO-001) is
 elementary and stated from first principles.
+
 ## REF-RUBEN-1962
 
 Harold Ruben. "Probability Content of Regions Under Spherical Normal
@@ -6621,12 +6736,14 @@ DOI: [10.1007/bf03546397](https://doi.org/10.1007/bf03546397).
 ## REF-CHAN-2008
 
 F. Kenneth Chan. *Spacecraft Collision Probability*. The Aerospace Press, El
-Segundo, CA, 2008. The book was not opened; the publisher and year are those
-of the reference list of [REF-NASA-CARA-HANDBOOK], whose Appendix N says that
-Chan uses equivalent-area transforms to reduce the disc integral to a
-one-dimensional integral with a series solution. The small-disc approximation
-and the Rice-law form for an isotropic covariance used in this library are
-derived here and could not be attributed to the book.
+Segundo, CA, 2008.
+DOI: [10.2514/4.989186](https://doi.org/10.2514/4.989186).
+The book was not opened; the publisher and year are those of the reference list
+of [REF-NASA-CARA-HANDBOOK], whose Appendix N says that Chan uses
+equivalent-area transforms to reduce the disc integral to a one-dimensional
+integral with a series solution. The small-disc approximation and the Rice-law
+form for an isotropic covariance used in this library are derived here and could
+not be attributed to the book.
 
 ## REF-HORWOOD-ETAL-2014
 
@@ -6692,11 +6809,12 @@ DOI: [10.2514/1.g001610](https://doi.org/10.2514/1.g001610).
 ## REF-SORENSON-ALSPACH-1971
 
 H. W. Sorenson and D. L. Alspach. "Recursive Bayesian estimation using
-Gaussian sums." *Automatica* 7(4), 465-479, 1971. Bibliographic details
-confirmed from the reference list of [REF-ZANETTI-ETAL-PREPRINT]; the paper
-was not opened. Cited for the Gaussian-sum representation of a non-Gaussian
-density. The moment formulas of a mixture used here are elementary (law of
-total expectation and variance).
+Gaussian sums." *Automatica* 7(4), 465-479, 1971.
+DOI: [10.1016/0005-1098(71)90097-5](https://doi.org/10.1016/0005-1098(71)90097-5).
+Bibliographic details confirmed from the reference list of
+[REF-ZANETTI-ETAL-PREPRINT]; the paper was not opened. Cited for the
+Gaussian-sum representation of a non-Gaussian density. The moment formulas of a
+mixture used here are elementary (law of total expectation and variance).
 
 ## REF-HANEA-NANE-2021
 
@@ -6725,6 +6843,7 @@ its calibration examples are pinned as oracle tests.
 
 Marco C. Campi, Simone Garatti, and Maria Prandini. "The scenario approach for
 systems and control design." *Annual Reviews in Control* 33, 149-157, 2009.
+DOI: [10.1016/j.arcontrol.2009.07.001](https://doi.org/10.1016/j.arcontrol.2009.07.001).
 Opened and read from the author's page: Theorem 1 with the explicit sample
 size `N >= (2 / epsilon)(ln(1 / beta) + d)` (Eq. 4), stated to follow from the
 exact condition `sum_(i<d) C(N, i) epsilon^i (1 - epsilon)^(N - i) <= beta` of
@@ -6738,6 +6857,7 @@ statements and as the open source that describes the scenario approach of
 
 Derek S. Young. "Normal Tolerance Interval Procedures in the tolerance
 Package." *The R Journal* 8(2), December 2016, starting on page 200.
+DOI: [10.32614/RJ-2016-041](https://doi.org/10.32614/RJ-2016-041).
 [journal.r-project.org](https://journal.r-project.org/archive/2016/RJ-2016-041/RJ-2016-041.pdf).
 Opened and read: the one-sided factor and the two-sided integral equation
 (Eqs. 6 and 7), the one-sided factor table printed by `K.table` for `n` of 10
@@ -6781,8 +6901,9 @@ tests; and for the reference details of [REF-SORENSON-ALSPACH-1971],
 Handbook*, Office of the Chief Engineer, NASA/SP-20230002470 Rev 1, February
 2023 ([ntrs.nasa.gov](https://ntrs.nasa.gov/citations/20230002470)), and its
 Appendix N, "Pc Calculation Approaches", update of 20 March 2024
-([ntrs.nasa.gov](https://ntrs.nasa.gov/citations/20240003468)). Opened and
-read: Appendix I of the handbook (position errors normalised by the
+([ntrs.nasa.gov](https://ntrs.nasa.gov/citations/20240003468)). The server also
+lists a two-volume edition of 2026 (20260000453 and 20260000457), which was not
+read. Opened and read: Appendix I of the handbook (position errors normalised by the
 covariance, the squared Mahalanobis distance compared with a chi-square law of
 three degrees of freedom, the first-moment test whose expected value is 3 and
 from which a single scale factor is read, empirical-distribution-function
@@ -6816,6 +6937,7 @@ DOI: [10.1111/j.2517-6161.1996.tb02077.x](https://doi.org/10.1111/j.2517-6161.19
 Giuseppe Calafiore and M. C. Campi. "A New Bound on the Generalization Rate
 of Sampled Convex Programs." *Proceedings of the 43rd IEEE Conference on
 Decision and Control*, Paradise Island, Bahamas, 5328-5333, December 2004.
+DOI: [10.1109/CDC.2004.1429655](https://doi.org/10.1109/CDC.2004.1429655).
 Read (author copy, pages 5328-5330): Definitions 1-2 (violation probability,
 epsilon-level solution), Theorem 1 (the earlier linear bound
 `floor(n / (epsilon beta))`), Theorem 2 (the general bound), Corollary 1
@@ -6916,10 +7038,10 @@ DOI: [10.48550/arXiv.2010.09649](https://doi.org/10.48550/arXiv.2010.09649).
 
 Julianne Chung, James G. Nagy, and Dianne P. O'Leary. "A Weighted-GCV Method for
 Lanczos-Hybrid Regularization." *Electronic Transactions on Numerical
-Analysis* 28, 149-167, 2007-2008. ISSN 1068-9613. Cited for the weighted GCV
-function of the projected Tikhonov problem and the adaptive choice of the
-weight (Sections 5.1-5.4). The journal assigns no DOI; metadata read from the
-journal's article page and PDF on 2026-11-26:
+Analysis* 28, 149-167, 2008 (the volume covers 2007-2008). ISSN 1068-9613. Cited
+for the weighted GCV function of the projected Tikhonov problem and the adaptive
+choice of the weight (Sections 5.1-5.4). The journal assigns no DOI; metadata
+read from the journal's article page and PDF on 2026-11-26:
 <https://etna.ricam.oeaw.ac.at/volumes/2001-2010/vol28/abstract.php?vol=28&pages=149-167>.
 
 ## REF-GAZZOLA-HANSEN-NAGY-2019
@@ -7252,8 +7374,8 @@ DOI: [10.1175/1520-0469(2003)060<1140:ACOBAE>2.0.CO;2](https://doi.org/10.1175/1
 ## REF-CUI-MARTIN-MARZOUK-SOLONEN-SPANTINI-2014
 
 Tiangang Cui, James Martin, Youssef M. Marzouk, Antti Solonen and Alessio
-Spantini. Likelihood-informed dimension reduction for nonlinear inverse
-problems. *Inverse Problems*, 30(11):114015, 2014.
+Spantini. "Likelihood-informed dimension reduction for nonlinear inverse
+problems." *Inverse Problems*, 30(11):114015, 2014.
 Cited for the likelihood-informed subspace defined by the averaged
 Gauss-Newton Hessian against the prior and for the projected-likelihood
 posterior approximation. Metadata checked against Crossref (2026-11-26).
@@ -7261,9 +7383,9 @@ DOI: [10.1088/0266-5611/30/11/114015](https://doi.org/10.1088/0266-5611/30/11/11
 
 ## REF-LINDGREN-RUE-LINDSTROM-2011
 
-Finn Lindgren, Havard Rue and Johan Lindstrom. An explicit link between
+Finn Lindgren, Havard Rue and Johan Lindstrom. "An explicit link between
 Gaussian fields and Gaussian Markov random fields: the stochastic partial
-differential equation approach. *Journal of the Royal Statistical Society:
+differential equation approach." *Journal of the Royal Statistical Society:
 Series B*, 73(4):423-498, 2011.
 Cited for the Whittle-Matern field as the solution of a fractional SPDE
 `(kappa^2 - Laplacian)^(alpha/2) u = white noise` and its sparse precision
@@ -7901,10 +8023,11 @@ DOI: [10.1016/j.apnum.2007.01.003](https://doi.org/10.1016/j.apnum.2007.01.003).
 ## REF-CURTIS-2014
 
 Howard D. Curtis. *Orbital Mechanics for Engineering Students*.
-Butterworth-Heinemann (Elsevier), 2014. ISBN 978-0-08-097747-8. Catalogue
-record read on Open Library on 2026-11-27 (title, author, publishers, ISBN;
-LC classification TL1050 .C87 2014); the record states no edition and lists
-the publication date as 2013.
+Butterworth-Heinemann (Elsevier), 2014. ISBN 978-0-08-097747-8.
+DOI: [10.1016/C2011-0-69685-1](https://doi.org/10.1016/C2011-0-69685-1).
+Catalogue record read on Open Library on 2026-11-27 (title, author, publishers,
+ISBN; LC classification TL1050 .C87 2014); the record states no edition and
+lists the publication date as 2013.
 
 Cited for the planar two-body relations used by `uncertis.engineering.aerospace.ascent`:
 specific energy, angular momentum, eccentricity, perigee and apogee radii from
@@ -8169,10 +8292,11 @@ DOI: [10.1109/tac.2018.2874749](https://doi.org/10.1109/tac.2018.2874749).
 
 ## REF-NASA-SP-8052-1971
 
-NASA. "Liquid rocket engine turbopump inducers." NASA SP-8052 (NASA Space
-Vehicle Design Criteria), May 1971. NASA Technical Reports Server 19710025474.
-Record read on the NASA Technical Reports Server on 2026-11-27 (title, report
-number, date); no DOI. The document itself was not read.
+J. K. Jakobsen and R. B. Keller. "Liquid rocket engine turbopump inducers." NASA
+SP-8052 (NASA Space Vehicle Design Criteria), May 1971. NASA Technical Reports
+Server 19710025474. Record read on the NASA Technical Reports Server on
+2026-11-27 (title, report number, date); no DOI. The document itself was not
+read.
 
 Cited for the concept of the net positive suction head required by an inducer
 and the suction specific speed.
@@ -8181,7 +8305,9 @@ and the suction specific speed.
 
 Christopher E. Brennen. *Hydrodynamics of Pumps.* Oxford University Press and
 Concepts ETI, 1994. ISBN 0-19-856442-2, catalogue record (Open Library) read on
-2026-11-27; no DOI. The book itself was not read.
+2026-11-27. Reissued by Cambridge University Press, 2011.
+DOI: [10.1017/CBO9780511976728](https://doi.org/10.1017/CBO9780511976728).
+The book itself was not read.
 
 Cited for the concepts of net positive suction head, Thoma cavitation number
 and suction specific speed.
@@ -8269,7 +8395,7 @@ from the vocabulary. DOI:
 
 Bureau International des Poids et Mesures. *SI prefixes*. Web page listing
 the 24 SI prefixes, quetta (10^30) to quecto (10^-30), including the four
-added by CGPM Resolution 3 (2022). Read for the prefix symbols and factors of
+that Resolution 3 of the 2022 CGPM added. Read for the prefix symbols and factors of
 `parse_unit`; the page does not state the rules on compound prefixes or on
 the kilogram, which this library applies as its own restrictions.
 URL: <https://www.bipm.org/en/measurement-units/si-prefixes>.
@@ -8286,8 +8412,8 @@ URL: <https://www.bipm.org/en/time-metrology>.
 
 International Earth Rotation and Reference Systems Service, Earth Orientation
 Center (Paris Observatory), as distributed in the IANA time zone database.
-*leap-seconds.list*. Text file of the leap seconds applied to UTC since 1972,
-public domain. Read from a local copy of the file (the text itself, not a
+*leap-seconds.list*. Text file, in the public domain, of the leap seconds
+applied to UTC from 1972 on. Read from a local copy of the file (the text itself, not a
 rendered page) for the 28 rows of NTP seconds and `TAI - UTC`, the dates in
 clear, the last-update stamp (NTP 3992312697), the expiry (NTP 4023129600,
 28 June 2027), the hash line, and the remark that a negative leap second is
@@ -8298,10 +8424,11 @@ URL: <https://data.iana.org/time-zones/tzdb/leap-seconds.list>.
 ## REF-BIPM-SI-2019
 
 Bureau International des Poids et Mesures. *The International System of
-Units (SI)*, 9th edition (SI Brochure). BIPM, 2019. Cited for the base
-dimensions and the convention that a unit conversion is an explicit linear
-map; the brochure was not read for the implementation.
-URL: <https://www.bipm.org/en/publications/si-brochure>.
+Units (SI)*, 9th edition (SI Brochure). BIPM, 2019.
+DOI: [10.59161/AUEZ1291](https://doi.org/10.59161/AUEZ1291).
+Cited for the base dimensions and the convention that a unit conversion is an
+explicit linear map; the brochure was not read for the implementation. URL:
+<https://www.bipm.org/en/publications/si-brochure>.
 
 ## REF-JCGM-106-2012
 
@@ -8425,7 +8552,8 @@ effects.
 
 NIST/SEMATECH. *e-Handbook of Statistical Methods*, section 5.6.2,
 "Sonoluminescent Light Intensity Case Study" (Eva Wilcox and Ken Inn, NIST
-Physics Laboratory, 1999; analysis by Jim Filliben).
+Physics Laboratory, 1999; analysis by Jim Filliben). National Institute of Standards
+and Technology.
 [https://www.itl.nist.gov/div898/handbook/pri/section6/pri62.htm](https://www.itl.nist.gov/div898/handbook/pri/section6/pri62.htm),
 with subpages pri621 to pri628 and pri62a (pri629, the contour plot, was also
 read). Read from the text extractions; the plots, including the Yates table
@@ -8540,7 +8668,8 @@ Crossref. DOI:
 ## REF-NIST-STRD-LLS
 
 National Institute of Standards and Technology. *Statistical Reference
-Datasets (StRD)*, linear least-squares regression.
+Datasets*, NIST Standard Reference Database 140 (StRD), linear least-squares
+regression. DOI: [10.18434/T43G6C](https://doi.org/10.18434/T43G6C).
 [https://www.itl.nist.gov/div898/strd/](https://www.itl.nist.gov/div898/strd/).
 The data blocks and certified values of `Norris.dat` and `Pontius.dat` were
 read; the tests reproduce every certified estimate, standard deviation and
@@ -8590,7 +8719,7 @@ E24 (leukocyte counts) and E30 (W boson mass).
 ## REF-JCGM-GUM-5-2026
 
 JCGM. *Guide to the expression of uncertainty in measurement — Part 5:
-Examples*. JCGM GUM-5:2026. DOI:
+Examples*. JCGM GUM-5:2026. Joint Committee for Guides in Metrology, 2026. DOI:
 [10.59161/YNLY8209](https://doi.org/10.59161/YNLY8209). Example 12 (bottle
 homogeneity, a negative ANOVA between-bottle component) is reproduced from
 its printed data; its Bayesian hierarchical alternative is not implemented
@@ -8899,6 +9028,7 @@ year is not printed in the text (the
 reference list cites 1995 submissions), so none is given. Used for the edf
 values of the modified Allan and time variances under white PM (all of
 Table 4) and for the N = 1025 rows of Tables 5 to 8.
+
 ## REF-LOMB-1976
 
 N. R. Lomb. "Least-squares frequency analysis of unequally spaced data."
@@ -9001,12 +9131,13 @@ attribution and the paper was not read. Metadata checked against Crossref.
 ## REF-ISO-13528-2022
 
 ISO. *Statistical methods for use in proficiency testing by interlaboratory
-comparison*. ISO 13528:2022.
+comparison*. ISO 13528:2022. International Organization for Standardization,
+2022.
 [https://www.iso.org/standard/78879.html](https://www.iso.org/standard/78879.html).
-Cited for the performance scores `z`, `z'`, `zeta` and `E_n` and for the
-robust Algorithm A; only the catalogue record was seen, the standard was not
-read, the constants and decision bands of Algorithm A and of the scores are
-recalled and not verified, and its other statistics are not implemented.
+Cited for the performance scores `z`, `z'`, `zeta` and `E_n` and for the robust
+Algorithm A; only the catalogue record was seen, the standard was not read, the
+constants and decision bands of Algorithm A and of the scores are recalled and
+not verified, and its other statistics are not implemented.
 
 ## REF-SHROUT-FLEISS-1979
 
@@ -9052,10 +9183,11 @@ several raters; the paper was not read. Metadata checked against Crossref.
 ## REF-KRIPPENDORFF-2018
 
 K. Krippendorff. *Content Analysis: An Introduction to Its Methodology*, 4th
-edition. SAGE, 2018. ISBN 978-1-5063-9566-1. Cited for the coincidence
-matrix and the difference functions of alpha; the book was not read, and the
-stored values (three decimals) were recalled from the computing note of the
-same author.
+edition. SAGE, 2018. ISBN 978-1-5063-9566-1.
+DOI: [10.4135/9781071878781](https://doi.org/10.4135/9781071878781).
+Cited for the coincidence matrix and the difference functions of alpha; the book
+was not read, and the stored values (three decimals) were recalled from the
+computing note of the same author.
 
 ## REF-CRONBACH-1951
 
@@ -9096,6 +9228,7 @@ Control Conference* (Albuquerque), 2369-2373, 1997. DOI:
 [10.1109/ACC.1997.609105](https://doi.org/10.1109/ACC.1997.609105). Cited for
 covariance intersection; only the abstract was read, the consistency proof was
 not. Metadata checked against Crossref.
+
 ## REF-LINDLEY-1956
 
 D. V. Lindley. "On a measure of the information provided by an experiment."
@@ -9122,6 +9255,7 @@ Programming* 14(1), 265-294, 1978. DOI:
 greedy guarantee that requires a monotone submodular objective; the paper was
 not read, and the guarantee is not used here. Metadata checked against
 Crossref.
+
 ## REF-FULLER-1987
 
 W. A. Fuller. *Measurement Error Models*. Wiley, 1987. DOI:
@@ -9147,6 +9281,7 @@ Association* 89(428), 1314-1328, 1994. DOI:
 [10.1080/01621459.1994.10476871](https://doi.org/10.1080/01621459.1994.10476871).
 Cited for the SIMEX method; only the abstract was seen and the extrapolant is
 checked against the closed-form curve. Metadata checked against Crossref.
+
 ## REF-ILAC-G24-2022
 
 ILAC. *ILAC G24:2022, Guidelines for the determination of recalibration
@@ -9202,7 +9337,8 @@ Metadata matched against Crossref.
 ## REF-ISO-IEC-17025-2017
 
 ISO/IEC. *ISO/IEC 17025:2017, General requirements for the competence of
-testing and calibration laboratories*. ISO catalogue:
+testing and calibration laboratories*. International
+Organization for Standardization, 2017. ISO catalogue:
 <https://www.iso.org/standard/66912.html>. Cited for the laboratory context
 of certificates; the standard is licensed and was not read, and no
 compliance with it is claimed.
@@ -9257,10 +9393,11 @@ match).
 ## REF-MCDONALD-1999
 
 R. P. McDonald. *Test Theory: A Unified Treatment*. Lawrence Erlbaum
-Associates, 1999. ISBN 0805830758. Cited for omega, the reliability of a sum
-score under a factor model; only a catalogue snippet was seen and the book was
-not read. Metadata taken from the measurement-roadmap reference ledger (entry
-R48).
+Associates, 1999; electronic edition by Taylor & Francis, 2013. ISBN 0805830758.
+DOI: [10.4324/9781410601087](https://doi.org/10.4324/9781410601087).
+Cited for omega, the reliability of a sum score under a factor model; only a
+catalogue snippet was seen and the book was not read. Metadata taken from the
+measurement-roadmap reference ledger (entry R48).
 
 ## REF-BLAND-ALTMAN-2007
 
@@ -9272,6 +9409,7 @@ for the repeated-measures limits of agreement; only the abstract was seen and
 the estimators in the code are moment estimators derived for the stated model,
 not the paper's printed formulas. Metadata taken from the measurement-roadmap
 reference ledger (entry R87, Crossref match).
+
 ## REF-SCHEFFE-1973
 
 H. Scheffe. "A statistical theory of calibration." *The Annals of Statistics*
@@ -9343,17 +9481,6 @@ not read here, and the polynomial basis, the degree choice and the bootstrap
 error in the code are derived independently and are not the authors'
 smoothers. DOI:
 [10.1177/0272989X13505910](https://doi.org/10.1177/0272989X13505910).
-
-## REF-RAINFORTH-2018
-
-T. Rainforth, R. Cornish, H. Yang, A. Warrington and F. Wood. "On nesting
-Monte Carlo estimators." *Proceedings of the 35th International Conference
-on Machine Learning*, PMLR 80, 4267-4276, 2018. Cited only because the
-roadmap names it for the bias of nested Monte Carlo estimators. The roadmap
-ledger lists the entry from a catalogue search snippet and marks it not
-read, and so it was not read here; the bias of the maximum of a noisy inner
-mean is derived in the equation record. URL:
-<https://proceedings.mlr.press/v80/rainforth18a.html>.
 
 ## REF-ATTIA-ALEXANDERIAN-SAIBABA-2018
 
@@ -9487,14 +9614,16 @@ Manning (1990) paper was not read. A DOI was not checked.
 
 ## REF-METAFOR-SOURCE-5-2-1
 
-R source of the metafor package, version 5.2-1 (GPL >= 2), file `R/rma.uni.r` of
-the CRAN mirror https://github.com/cran/metafor/blob/master/R/rma.uni.r,
-read as text only (never run): lines 1467-1485 (HS and HSk), 1487-1494 (HE),
-1499-1509 (DL), 1654-1672 (SJ), 1725-1740 (PM), 1785-1817 (ML and REML
-scoring), 1787-1830 (EB scoring loop, step at 1819-1821) and 1922-1944 (standard
-errors of HS, HSk and EB) of the local copy `rma.uni.R`. Cited for the
-definitions of the heterogeneity estimators; the source of the 2010 paper's
-estimators.
+Wolfgang Viechtbauer. *metafor: Meta-Analysis Package for R*. R package, version
+5.2-1 (GPL >= 2).
+DOI: [10.32614/CRAN.package.metafor](https://doi.org/10.32614/CRAN.package.metafor).
+File `R/rma.uni.r` of the CRAN mirror
+https://github.com/cran/metafor/blob/master/R/rma.uni.r, read as text only
+(never run): lines 1467-1485 (HS and HSk), 1487-1494 (HE), 1499-1509 (DL),
+1654-1672 (SJ), 1725-1740 (PM), 1785-1817 (ML and REML scoring), 1787-1830 (EB
+scoring loop, step at 1819-1821) and 1922-1944 (standard errors of HS, HSk and
+EB) of the local copy `rma.uni.R`. Cited for the definitions of the
+heterogeneity estimators; the source of the 2010 paper's estimators.
 
 ## REF-VIECHTBAUER-2010
 
@@ -9520,32 +9649,32 @@ https://www.jstatsoft.org/article/view/v036i03 was not fetched here.
 
 George H. Kaplan. *The IAU Resolutions on Astronomical Reference Systems,
 Time Scales, and Earth Rotation Models: Explanation and Implementation*.
-United States Naval Observatory Circular No. 179, 20 October 2005. US
-government work. Read from the text extraction of the PDF (the Greek letters
+United States Naval Observatory Circular No. 179, 20 October 2005.
+arXiv: [astro-ph/0602086](https://arxiv.org/abs/astro-ph/0602086).
+US government work. Read from the text extraction of the PDF (the Greek letters
 of the extraction are lost) and, for equations (2.6) and (2.10) to (2.12), from
 rendered page images (PDF pages 29 and 30, printed pages 15 and 16). Cited for
 `TDB - TT` by the seven-term series of eq. (2.6), `UT1 = UTC + (UT1 - UTC)` and
 `dT` (eqs. 2.7 to 2.9), the Earth rotation angle (eqs. 2.10 and 2.11) with the
 printed rotation period 86164.0989036903511 s and nominal angular velocity
-7.292115e-5 rad/s (PDF pages 30 and 10), Greenwich mean sidereal time
-(eq. 2.12), the event JD 2443144.5003725 (PDF page 27) and the statement that
-AT is 32 s from 1999 through 2005 (PDF page 23). Also cited, mostly from rendered
-page images, for Greenwich apparent sidereal time and the equation of the
-equinoxes with its nine printed complementary terms (eqs. 2.13 and 2.14,
-PDF page 31), local sidereal time and the longitude corrected for polar motion
-(eqs. 2.15 and 2.16, PDF page 31), the mean obliquity and the fundamental
-luni-solar arguments (eq. 5.19, PDF page 60; eq. 5.12 from the text
-extraction only), the nutation series formula and its worked term 6 (eqs. 5.15
-and 5.16, PDF pages 59 and 60 and the text extraction), terms 1
-to 30 of the IAU 2000A nutation series (PDF page 102), the equation of the
-origins (eq. 6.2, read from the text extraction only), the wobble matrix and
-the TIO locator (eqs. 6.12 to 6.15, PDF page 78) and the polar-motion longitude
-and latitude (eqs. 6.20 and 6.21, PDF page 79). Terms 31 to 1365 of the
-nutation series, the longer series of the IERS Conventions (2003) behind the
-"..." of eq. (2.14), the long series of Fairhead and Bretagnon, the Capitaine
-et al. precession paper, Mathews et al. (2002) and Lambert and Bizouard (2002)
-were not read.
-URL: <https://aa.usno.navy.mil/downloads/Circular_179.pdf>.
+7.292115e-5 rad/s (PDF pages 30 and 10), Greenwich mean sidereal time (eq.
+2.12), the event JD 2443144.5003725 (PDF page 27) and the statement that AT is
+32 s from 1999 through 2005 (PDF page 23). Also cited, mostly from rendered page
+images, for Greenwich apparent sidereal time and the equation of the equinoxes
+with its nine printed complementary terms (eqs. 2.13 and 2.14, PDF page 31),
+local sidereal time and the longitude corrected for polar motion (eqs. 2.15 and
+2.16, PDF page 31), the mean obliquity and the fundamental luni-solar arguments
+(eq. 5.19, PDF page 60; eq. 5.12 from the text extraction only), the nutation
+series formula and its worked term 6 (eqs. 5.15 and 5.16, PDF pages 59 and 60
+and the text extraction), terms 1 to 30 of the IAU 2000A nutation series (PDF
+page 102), the equation of the origins (eq. 6.2, read from the text extraction
+only), the wobble matrix and the TIO locator (eqs. 6.12 to 6.15, PDF page 78)
+and the polar-motion longitude and latitude (eqs. 6.20 and 6.21, PDF page 79).
+Terms 31 to 1365 of the nutation series, the longer series of the IERS
+Conventions (2003) behind the "..." of eq. (2.14), the long series of Fairhead
+and Bretagnon, the Capitaine et al. precession paper, Mathews et al. (2002) and
+Lambert and Bizouard (2002) were not read. URL:
+<https://aa.usno.navy.mil/downloads/Circular_179.pdf>.
 
 ## REF-IERS-BULLETIN-A-2026-11-26
 
@@ -9567,22 +9696,25 @@ Simon Grund, Alexander Robitzsch and Oliver Luedtke. R package `mitml`
 ("Tools for Multiple Imputation in Multilevel Modeling"), version 0.4-5 (date
 2023-03-08), licence GPL (>= 2): files `R/internal-pool.R` and
 `R/testModels.R` of the CRAN mirror
-<https://github.com/cran/mitml/blob/master/R/internal-pool.R>. Read as source
-files, text only and never run: `internal-pool.R` lines 19 to 23 (scalar
-Barnard-Rubin degrees of freedom), lines 51 to 99 (`D1` with Reiter's
+<https://github.com/cran/mitml/blob/master/R/internal-pool.R>.
+DOI: [10.32614/CRAN.package.mitml](https://doi.org/10.32614/CRAN.package.mitml).
+Read as source files, text only and never run: `internal-pool.R` lines 19 to 23
+(scalar Barnard-Rubin degrees of freedom), lines 51 to 99 (`D1` with Reiter's
 small-sample degrees of freedom, comment citing Li et al., 1991 and Reiter,
 2007) and lines 101 to 118 (`D2`); `testModels.R` lines 138 to 160 (`D3`). The
 expressions were used to write the implementation in
-`measurement.inference.imputation_lr`; no code was copied. The cited papers were not read.
+`measurement.inference.imputation_lr`; no code was copied. The cited papers were
+not read.
 
 ## REF-MICE-3-20-0
 
 Stef van Buuren and Karin Groothuis-Oudshoorn. R package `mice`
 ("Multivariate Imputation by Chained Equations"), version 3.20.0 (date
-2026-11-18), licence GPL (>= 2): <https://github.com/amices/mice>. Read as
-source files, text only and never run: `R/D1.R` (calls `mitml::testModels`
-with the complete-data degrees of freedom), `R/D3.R` lines 116 to 129
-(the `D3` arithmetic and the warning for a negative statistic) and
+2026-11-18), licence GPL (>= 2): <https://github.com/amices/mice>.
+DOI: [10.32614/CRAN.package.mice](https://doi.org/10.32614/CRAN.package.mice).
+Read as source files, text only and never run: `R/D1.R` (calls
+`mitml::testModels` with the complete-data degrees of freedom), `R/D3.R` lines
+116 to 129 (the `D3` arithmetic and the warning for a negative statistic) and
 `R/barnard.rubin.R` lines 1 to 9 (closed form of the Barnard-Rubin degrees of
 freedom). No code was copied.
 
@@ -9618,10 +9750,13 @@ product orbit in Stroud's rules.
 
 Nicolas Victoir. "Asymmetric Cubature Formulae with Few Points in High
 Dimension for Symmetric Measures." *SIAM Journal on Numerical Analysis* 42(1),
-209–227, 2004. [Publisher record](https://epubs.siam.org/doi/abs/10.1137/S0036142902407952).
+209–227, 2004.
+DOI: [10.1137/S0036142902407952](https://doi.org/10.1137/S0036142902407952).
+[Publisher record](https://epubs.siam.org/doi/abs/10.1137/S0036142902407952).
 Section 2.3 constructs the orthogonal arrays. Section 5.1 applies them to the
 Gaussian sign orbit in a degree-five rule. Those sections were checked in the
-[author text reproduced on ResearchGate](https://www.researchgate.net/publication/220179132_Asymmetric_Cubature_Formulae_with_Few_Points_in_High_Dimension_for_Symmetric_Measures).
+[author text reproduced on
+ResearchGate](https://www.researchgate.net/publication/220179132_Asymmetric_Cubature_Formulae_with_Few_Points_in_High_Dimension_for_Symmetric_Measures).
 
 ## REF-HINRICHS-NOVAK-2007
 
@@ -9894,17 +10029,21 @@ time of the unstable eigenvalue is optimal; the paper ignores execution errors.
 ## REF-SCHEERES-ETAL-2019-BENNU
 
 D. J. Scheeres et al. "The dynamic geophysical environment of (101955) Bennu
-based on OSIRIS-REx measurements." *Nature Astronomy* 3, 352-361, 2019. Open
-manuscript: [PMC7323631](https://pmc.ncbi.nlm.nih.gov/articles/PMC7323631/).
-Cited for the three periods of the stable equilibrium point, 5.8, 8.6 and
-3.9 hours, read in the open manuscript (2026-12-21).
+based on OSIRIS-REx measurements." *Nature Astronomy* 3, 352-361, 2019.
+DOI: [10.1038/s41550-019-0721-3](https://doi.org/10.1038/s41550-019-0721-3).
+Open manuscript:
+[PMC7323631](https://pmc.ncbi.nlm.nih.gov/articles/PMC7323631/). Cited for the
+three periods of the stable equilibrium point, 5.8, 8.6 and 3.9 hours, read in
+the open manuscript (2026-12-21).
 
 ## REF-LAURETTA-ETAL-2019
 
 D. S. Lauretta et al. "The unexpected surface of asteroid (101955) Bennu."
-*Nature* 568, 55-60, 2019. Open manuscript:
-[PMC6557581](https://pmc.ncbi.nlm.nih.gov/articles/PMC6557581/).
-Cited for the sidereal rotation period of Bennu, 4.296056 +- 0.000002 h.
+*Nature* 568, 55-60, 2019.
+DOI: [10.1038/s41586-019-1033-6](https://doi.org/10.1038/s41586-019-1033-6).
+Open manuscript:
+[PMC6557581](https://pmc.ncbi.nlm.nih.gov/articles/PMC6557581/). Cited for the
+sidereal rotation period of Bennu, 4.296056 +- 0.000002 h.
 
 ## REF-ZANETTI-DEMARS-BISHOP-2010
 

@@ -38,7 +38,7 @@ from dataclasses import dataclass
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
-from uncertis.core.random_streams import RandomStream, resolve_stream
+from uncertis.core.random_streams import RandomStream, check_seed, resolve_stream
 from uncertis.numerics.linalg import (
     Matrix,
     Vector,
@@ -368,6 +368,7 @@ def estimate_approximation_error(
         [REF-KAIPIO-SOMERSALO-2007, Section 3, Eq. (10)], [REF-LEDOIT-WOLF-2004].
 
     """
+    check_seed(seed)
     if not callable(fine) or not callable(coarse):
         raise TypeError("fine and coarse must be callable")
     policy, fixed = _resolve_shrinkage(shrinkage)

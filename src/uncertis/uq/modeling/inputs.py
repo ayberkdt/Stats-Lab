@@ -46,7 +46,8 @@ from typing import Any, Protocol, cast, runtime_checkable
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
-from uncertis.core.random_streams import RandomStream, resolve_stream
+from uncertis.core._checks import known_number
+from uncertis.core.random_streams import RandomStream, check_seed, resolve_stream
 from uncertis.core.validation import require_finite_real
 from uncertis.numerics.linalg import (
     Matrix,
@@ -937,10 +938,14 @@ class RandomInput:
         Returns:
             Natural log-density, ``-inf`` outside the support.
 
+        Raises:
+            ValueError: If a number is missing.
+
         References:
             [REF-ROSS-2019, Chapters 4-5].
 
         """
+        known_number(x, "x")
         law: Any = self.distribution
         if self.is_discrete:
             value = float(x)
@@ -2025,6 +2030,9 @@ class JointInput:
         Returns:
             Independent standard-normal coordinates.
 
+        Raises:
+            ValueError: If a number is missing.
+
         Equation:
             [EQ-MOD-NATAF-001], [EQ-LINALG-002], [EQ-MOD-COP-ROSEN-001].
 
@@ -2034,6 +2042,7 @@ class JointInput:
             [REF-HOHENBICHLER-RACKWITZ-1981].
 
         """
+        check_seed(seed)
         if not self._rosenblatt:
             latent = self.to_latent(x, seed=seed)
             if self.is_independent:

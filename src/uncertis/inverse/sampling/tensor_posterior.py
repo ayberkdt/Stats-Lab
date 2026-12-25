@@ -37,6 +37,7 @@ from typing import cast
 
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import source as _source
+from uncertis.core._checks import integer_seed, seeded_generator
 from uncertis.numerics.linalg import Vector
 from uncertis.numerics.tensor import (
     DensityApproximation,
@@ -271,7 +272,7 @@ class WeightedSample:
 
         """
         weights = [math.exp(v) for v in self.smoothed.log_weights]
-        return tuple(random.Random(seed).choices(self.points, weights, k=count))
+        return tuple(seeded_generator(seed).choices(self.points, weights, k=count))
 
 
 @dataclass(frozen=True, slots=True)
@@ -390,7 +391,7 @@ class TensorPosterior:
             [EQ-INV-TEN-001].
 
         """
-        rng = random.Random(seed)
+        rng = seeded_generator(seed)
         size = self.density.dimension
         return self.density.mapped(
             [[rng.random() for _ in range(size)] for _ in range(count)]
@@ -419,7 +420,7 @@ class TensorPosterior:
         if count < 4:
             raise ValueError("count must be at least 4")
         points, logs = self._drawn(count, seed)
-        rng = random.Random(f"{seed}/chain")
+        rng = random.Random(f"{integer_seed(seed)}/chain")
         states, accepted = [points[0]], 0
         present = self._log_target(points[0]) - logs[0]
         for x, own in zip(points[1:], logs[1:], strict=True):
@@ -623,7 +624,7 @@ def _next_power(
         layer is effective, found by bisection.
 
     """
-    rng = random.Random(f"{seed}/power")
+    rng = random.Random(f"{integer_seed(seed)}/power")
     size = base.dimension
     units = [[rng.random() for _ in range(size)] for _ in range(samples)]
     if isinstance(base, TensorDensity | LayeredDensity):

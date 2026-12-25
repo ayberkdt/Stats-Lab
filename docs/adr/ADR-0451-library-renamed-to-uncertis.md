@@ -66,9 +66,15 @@ statements, documentation, generated references, citation keys of the form
 - `pip install uncertis` and `import uncertis` replace `probstat-library` and
   `import probstat`. Code that still imports `probstat` keeps working with a
   warning until 0.30.
-- The repository is still hosted at `github.com/ayberkdt/Stats-Lab`; the
-  project URLs in `pyproject.toml` are unchanged until the repository itself
-  is renamed.
+- On the date of this record the repository was still hosted at
+  `github.com/ayberkdt/Stats-Lab`. It was renamed to
+  `github.com/ayberkdt/uncertis` in December 2026. The project URLs, the
+  links of the README and of the presentation, and the links of ADR-0096 and
+  ADR-0099 now name the new address; GitHub redirects the old one. Three names
+  keep the old form because other files and tools refer to them: the Lean
+  library `StatsLabFormal`, the figure-set files
+  `docs/figures/stats-lab*.seti.json`, and the archived plan in
+  `docs/research/measurement-roadmap/`.
 - Phase 2 of the restructuring (domain subpackages and lazy loading) is a
   separate decision; the alias finder is the single place where old module
   paths will be mapped to new ones.

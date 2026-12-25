@@ -59,6 +59,8 @@ from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis.core import require_finite_real
 from uncertis.core._checks import count_at_least as _check_count
+from uncertis.core._checks import finite_entries
+from uncertis.core._checks import positive_real as _check_positive
 from uncertis.core.random_streams import derive_seed
 from uncertis.measurement.quality_control.monitors import CusumMonitor
 from uncertis.numerics.linalg import inverse_spd
@@ -131,30 +133,6 @@ def _check_phi(phi: float) -> float:
     if not -1.0 < value < 1.0:
         raise ValueError("phi must lie strictly between -1 and 1")
     return value
-
-
-@_equation("EQ-MEAS-QC-073")
-def _check_positive(value: float, name: str) -> float:
-    """Validate a strictly positive finite real.
-
-    Args:
-        value: Candidate value.
-        name: Name for the error message.
-
-    Returns:
-        The value as a float.
-
-    Raises:
-        ValueError: If it is not positive.
-
-    References:
-        [EQ-MEAS-QC-073]. No mathematical equation is evaluated.
-
-    """
-    out = require_finite_real(value, name=name)
-    if out <= 0.0:
-        raise ValueError(f"{name} must be positive")
-    return out
 
 
 @_equation("EQ-MEAS-QC-075")
@@ -820,6 +798,7 @@ def cusum_peak(z: Sequence[float], k: float, *, two_sided: bool = True) -> float
         [EQ-MEAS-QC-075].
 
     """
+    finite_entries(z, "z")
     allowance = require_finite_real(k, name="k")
     if allowance < 0.0:
         raise ValueError("k must be nonnegative")

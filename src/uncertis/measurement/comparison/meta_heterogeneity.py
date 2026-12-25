@@ -49,6 +49,8 @@ from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import RandomStream, require_finite_real, resolve_stream
+from uncertis.core._checks import integer_at_least
+from uncertis.core.random_streams import check_seed
 from uncertis.measurement.comparison.meta_regression import meta_regression
 from uncertis.measurement.quality_control.msa_intervals import (
     TauSquaredInterval,
@@ -985,6 +987,8 @@ def sign_permutation_test(
         example; the enumeration is derived here).
 
     """
+    integer_at_least(max_enumeration, "max_enumeration", 0)
+    check_seed(seed)
     if method not in _METHODS:
         raise ValueError(f"method must be one of {_METHODS}")
     y, v = _checked(effects, variances)
@@ -1110,6 +1114,8 @@ def moderator_permutation_test(
         BCG example; the enumeration is derived here).
 
     """
+    integer_at_least(max_enumeration, "max_enumeration", 0)
+    check_seed(seed)
     y, v = _checked(effects, variances)
     k = len(y)
     cols = [[require_finite_real(a, name="moderator") for a in c] for c in moderators]

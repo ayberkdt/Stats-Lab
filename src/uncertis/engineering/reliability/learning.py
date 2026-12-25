@@ -28,6 +28,7 @@ from types import MappingProxyType
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
+from uncertis.core._checks import finite_entries, known_number
 from uncertis.core.validation import require_finite_real
 from uncertis.uq.modeling import standard_normal_cdf
 
@@ -270,6 +271,8 @@ def select_learning_point(
         [REF-LV-LU-WANG-2015].
 
     """
+    finite_entries(means, "means")
+    finite_entries(variances, "variances")
     function = _require_learning(name)
     if len(means) != len(variances):
         raise ValueError("means and variances must have the same length")
@@ -348,6 +351,7 @@ def stopping_satisfied(name: str, value: float, threshold: float | None = None) 
         [REF-LV-LU-WANG-2015], [REF-DU-XU-2023, Table 1].
 
     """
+    known_number(value, "value")
     function = _require_learning(name)
     if threshold is None:
         limit = LEARNING_THRESHOLDS[function]
@@ -405,6 +409,8 @@ def probability_bounds(
         [REF-SCHOBI-SUDRET-MARELLI-2017, Eq. (23)].
 
     """
+    finite_entries(means, "means")
+    finite_entries(variances, "variances")
     k = require_finite_real(quantile, name="quantile")
     if k <= 0.0:
         raise ValueError("quantile must be positive")

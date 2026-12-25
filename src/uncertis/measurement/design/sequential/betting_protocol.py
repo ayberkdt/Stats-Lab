@@ -28,7 +28,6 @@ References:
 from __future__ import annotations
 
 import json
-import random
 from collections.abc import Sequence
 from dataclasses import dataclass, replace
 from typing import Any
@@ -38,6 +37,7 @@ from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
 from uncertis.core._checks import count_at_least as _count
+from uncertis.core._checks import seeded_generator
 from uncertis.measurement.design.blocking.protocols import (
     ExperimentProtocol,
     _canonical_json,
@@ -265,7 +265,7 @@ class BettingPlan:
             equation is evaluated.
 
         """
-        generator = random.Random(self.seed)
+        generator = seeded_generator(self.seed)
         return tuple(_shuffled(range(self.population_size), generator))
 
 

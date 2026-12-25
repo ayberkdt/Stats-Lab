@@ -50,6 +50,9 @@ from statistics import NormalDist
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis.core import require_finite_real
+from uncertis.core._checks import known_number, seeded_generator
+from uncertis.core._checks import non_negative_real as _nonnegative
+from uncertis.core._checks import positive_real as _positive
 
 __all__ = [
     "AgingFilterResult",
@@ -73,54 +76,6 @@ __all__ = [
 ]
 
 _LOG_2PI = math.log(2.0 * math.pi)
-
-
-@_equation("EQ-MEAS-INST-020")
-def _positive(value: float, name: str) -> float:
-    """Return ``value`` as a finite positive float.
-
-    Args:
-        value: Number to check.
-        name: Argument name for the message.
-
-    Returns:
-        The value.
-
-    Raises:
-        ValueError: If the value is not finite and positive.
-
-    References:
-        [EQ-MEAS-INST-020]. No mathematical equation is evaluated.
-
-    """
-    v = require_finite_real(value, name=name)
-    if v <= 0.0:
-        raise ValueError(f"{name} must be positive")
-    return v
-
-
-@_equation("EQ-MEAS-INST-022")
-def _nonnegative(value: float, name: str) -> float:
-    """Return ``value`` as a finite non-negative float.
-
-    Args:
-        value: Number to check.
-        name: Argument name for the message.
-
-    Returns:
-        The value.
-
-    Raises:
-        ValueError: If the value is negative or not finite.
-
-    References:
-        [EQ-MEAS-INST-022]. No mathematical equation is evaluated.
-
-    """
-    v = require_finite_real(value, name=name)
-    if v < 0.0:
-        raise ValueError(f"{name} must not be negative")
-    return v
 
 
 @_equation("EQ-MEAS-INST-021")
@@ -271,10 +226,15 @@ def variance_log_likelihood(
         ``-1/2 sum n_i [log v_i + S_i / v_i + log 2 pi]`` with
         ``v_i = a + b x_i^2``, or ``-inf`` where some ``v_i <= 0``.
 
+    Raises:
+        ValueError: If a number is missing.
+
     References:
         [EQ-MEAS-INST-020].
 
     """
+    known_number(offset, "offset")
+    known_number(slope, "slope")
     total = 0.0
     for z, n, s in zip(stats.squares, stats.counts, stats.mean_squares, strict=True):
         v = offset + slope * z
@@ -546,10 +506,14 @@ class SlopeInterval:
         Returns:
             ``lower <= value <= upper``.
 
+        Raises:
+            ValueError: If a number is missing.
+
         References:
             [EQ-MEAS-INST-021]. No mathematical equation is evaluated.
 
         """
+        known_number(value, "value")
         return self.lower <= value <= self.upper
 
 
@@ -841,7 +805,7 @@ def slope_interval_coverage(
     lv = _level(level)
     if replications < 2:
         raise ValueError("replications must be at least 2")
-    rng = random.Random(seed)
+    rng = seeded_generator(seed)
     w_hit = w_n = p_hit = bnd = 0
     for _ in range(replications):
         data = simulate_level_readings(levels, counts, offset, slope, rng)

@@ -335,7 +335,7 @@ A sum of trains is block diagonal. A product has the cores `sum_(i,j) A[i] x B[j
 - Meaning: a factorization with a wrong result makes the bound larger, not false. Singular values below the rounding errors are dropped, because they are noise.
 - Code: `numerics.tensor.TrainModel` (`+`, `-`, `*`, whole powers).
 - Source: [REF-HIGHAM-2002] for the rounding errors; derivation in `docs/research/tensor-mathematics/derivations.md`, section 23. Checked with random expressions and 40 digits.
-  - [REF-HIGHAM-2002](../references.md#ref-higham-2002): Nicholas J. Higham. *Accuracy and Stability of Numerical Algorithms*. 2nd edition. Society for Industrial and Applied Mathematics (SIAM), 2002.
+  - [REF-HIGHAM-2002](../references.md#ref-higham-2002): Nicholas J. Higham. *Accuracy and Stability of Numerical Algorithms*. 2nd edition. Society for Industrial and Applied Mathematics (SIAM), 2002. DOI: [10.1137/1.9780898718027](https://doi.org/10.1137/1.9780898718027).
 - Builds on:
   - [EQ-TEN-ENC-001](numerics.tensor.md#eq-ten-enc-001--a-function-as-a-train-with-a-proved-error) A function as a train with a proved error (register formula)
 - Registry: [EQ-TEN-ENC-002](../equation-registry.md#eq-ten-enc-002--sums-products-and-truncations-with-a-proved-error)
@@ -511,7 +511,7 @@ Upper bounds: `|A|_2 <= |A|_F`; `|A|_2 <= sqrt(|A|_1 |A|_inf)`; `|A|_2 <= |A'A|_
 - Meaning: the first part is what the iteration has left, the other parts say which parameter needs a higher degree. No solution for single parameters is needed. `|v|^2 = u' A(c) u`.
 - Code: `numerics.tensor.solve_parametric_system`, `numerics.tensor.ParametricSolution`.
 - Source: [REF-GHANEM-SPANOS-1991] for the method, [REF-BABUSKA-TEMPONE-ZOURARIS-2004] for its analysis, [REF-KHOROMSKIJ-SCHWAB-2011] and [REF-KRESSNER-TOBLER-2011] for low ranks; the form of the bound in `docs/research/tensor-mathematics/derivations.md`, section 34. Checked against dense solutions at Gauss points.
-  - [REF-GHANEM-SPANOS-1991](../references.md#ref-ghanem-spanos-1991): Roger G. Ghanem and Pol D. Spanos. *Stochastic Finite Elements: A Spectral Approach*. Springer-Verlag, 1991.
+  - [REF-GHANEM-SPANOS-1991](../references.md#ref-ghanem-spanos-1991): Roger G. Ghanem and Pol D. Spanos. *Stochastic Finite Elements: A Spectral Approach*. Springer-Verlag, 1991. DOI: [10.1007/978-1-4612-3094-6](https://doi.org/10.1007/978-1-4612-3094-6).
   - [REF-BABUSKA-TEMPONE-ZOURARIS-2004](../references.md#ref-babuska-tempone-zouraris-2004): Ivo Babuska, Raúl Tempone, and Georgios E. Zouraris. "Galerkin Finite Element Approximations of Stochastic Elliptic Partial Differential Equations." *SIAM Journal on Numerical Analysis* 42(2), 800-825, 2004. DOI: [10.1137/S0036142902418680](https://doi.org/10.1137/S0036142902418680).
   - [REF-KHOROMSKIJ-SCHWAB-2011](../references.md#ref-khoromskij-schwab-2011): Boris N. Khoromskij and Christoph Schwab. "Tensor-Structured Galerkin Approximation of Parametric and Stochastic Elliptic PDEs." *SIAM Journal on Scientific Computing* 33(1), 364-385, 2011. DOI: [10.1137/100785715](https://doi.org/10.1137/100785715).
   - [REF-KRESSNER-TOBLER-2011](../references.md#ref-kressner-tobler-2011): Daniel Kressner and Christine Tobler. "Low-Rank Tensor Krylov Subspace Methods for Parametrized Linear Systems." *SIAM Journal on Matrix Analysis and Applications* 32(4), 1288-1316, 2011. DOI: [10.1137/100799010](https://doi.org/10.1137/100799010).
@@ -685,7 +685,7 @@ After the solution of a small system the core is split by a singular value decom
 - Meaning: the norm keeps its digits when the residual is small, which `|b|^2 - 2 b'A x + |A x|^2` does not. The relative error can exceed the relative residual by the condition number.
 - Code: `numerics.tensor.tensor_residual`, `numerics.tensor.TensorSolution.error_bound`.
 - Source: [REF-HIGHAM-2002].
-  - [REF-HIGHAM-2002](../references.md#ref-higham-2002): Nicholas J. Higham. *Accuracy and Stability of Numerical Algorithms*. 2nd edition. Society for Industrial and Applied Mathematics (SIAM), 2002.
+  - [REF-HIGHAM-2002](../references.md#ref-higham-2002): Nicholas J. Higham. *Accuracy and Stability of Numerical Algorithms*. 2nd edition. Society for Industrial and Applied Mathematics (SIAM), 2002. DOI: [10.1137/1.9780898718027](https://doi.org/10.1137/1.9780898718027).
 - Registry: [EQ-TEN-RES-001](../equation-registry.md#eq-ten-res-001--residual-and-error)
 
 ## `uncertis.numerics.tensor.tangent`

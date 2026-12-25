@@ -37,6 +37,7 @@ from typing import Any
 
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import source as _source
+from uncertis.core._checks import known_number
 from uncertis.dynamics._certificates import centred, rate_of
 from uncertis.numerics.linalg import balance, solve_continuous_lyapunov
 from uncertis.numerics.optimize.polynomial.algebra import Polynomial, monomials
@@ -419,6 +420,7 @@ def region_of_attraction(
         [EQ-DYN-STAB-002], [REF-PAPACHRISTODOULOU-PRAJNA-2002].
 
     """
+    known_number(tolerance, "tolerance")
     n = dimension
     rates = _polynomials(rhs, n)
     sizes, _ = _state_sizes(rates)

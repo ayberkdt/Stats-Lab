@@ -21,7 +21,6 @@ References:
 from __future__ import annotations
 
 import math
-import random
 from collections.abc import Sequence
 from dataclasses import dataclass
 
@@ -29,6 +28,7 @@ from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
+from uncertis.core._checks import seeded_generator
 
 __all__ = [
     "DestructiveOperatorStudy",
@@ -215,7 +215,7 @@ def destructive_operator_study(
         raise ValueError("give both the repeated mean square and its dof, or neither")
     if repeated_mean_square is not None and repeated_dof is not None:
         rep = require_finite_real(repeated_mean_square, name="repeated_mean_square")
-        if rep <= 0.0 or repeated_dof < 1:
+        if rep <= 0.0 or not repeated_dof >= 1:
             raise ValueError("the repeated study needs a positive mean square and dof")
         part = ms["W"] - rep
         bound = None
@@ -313,7 +313,7 @@ def simulate_destructive_operator_study(
     if any(v < 0.0 for v in var):
         raise ValueError("variances must be non-negative")
     sd = [math.sqrt(v) for v in var]
-    rng = random.Random(seed)
+    rng = seeded_generator(seed)
     keys = ("operator", "batch", "interaction", "within")
     draws: dict[str, list[float]] = {k: [] for k in keys}
     for _ in range(replications):

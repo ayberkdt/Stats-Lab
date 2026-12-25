@@ -54,7 +54,6 @@ References:
 from __future__ import annotations
 
 import math
-import random
 from collections.abc import Sequence
 from dataclasses import dataclass
 from operator import mul
@@ -62,6 +61,7 @@ from typing import Literal
 
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
+from uncertis.core._checks import seeded_generator
 from uncertis.core.validation import require_probability
 from uncertis.measurement.inference._shared import check_grid as _check_grid
 from uncertis.numerics.linalg import inverse_spd, symmetric_eigen
@@ -585,7 +585,7 @@ def _coefficient_constants(
         [EQ-MEAS-INT-093] (derived here).
 
     """
-    rng = random.Random(seed)
+    rng = seeded_generator(seed)
     n = len(cols[0])
     p = len(hat)
     df = n - p

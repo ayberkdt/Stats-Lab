@@ -234,7 +234,7 @@ Phi(z_k)|)`.
 - Code: `stats.probability.edgeworth_cdf`,
   `stats.probability.kolmogorov_distance_to_normal`.
 - Source: [REF-HALL-1992].
-  - [REF-HALL-1992](../references.md#ref-hall-1992): Peter Hall. *The Bootstrap and Edgeworth Expansion*. Springer Series in Statistics. Springer-Verlag, New York, 1992. ISBN 0-387-97720-1.
+  - [REF-HALL-1992](../references.md#ref-hall-1992): Peter Hall. *The Bootstrap and Edgeworth Expansion*. Springer Series in Statistics. Springer-Verlag, New York, 1992. ISBN 0-387-97720-1. DOI: [10.1007/978-1-4612-4384-7](https://doi.org/10.1007/978-1-4612-4384-7).
 - Builds on:
   - [EQ-LIM-002](stats.probability.md#eq-lim-002--exact-laws-of-the-standardized-mean) Exact laws of the standardized mean (code `stats.probability.limit_theorems.kolmogorov_distance_to_normal` via `stats.probability.limit_theorems._binomial_pmf`)
   - [EQ-LIM-003](stats.probability.md#eq-lim-003--kolmogorov-distance-to-the-normal-law) Kolmogorov distance to the normal law (code `stats.probability.limit_theorems.kolmogorov_distance_to_normal` via `stats.probability.limit_theorems._continuous_distance`)
@@ -276,7 +276,7 @@ the sub-gamma inequality with `v = n sigma^2`, scale `c/3`, deviation
   range.
 - Code: `stats.probability.bernstein_bound`, `stats.probability.compare_tail_bounds`.
 - Source: [REF-BOUCHERON-LUGOSI-MASSART-2013].
-  - [REF-BOUCHERON-LUGOSI-MASSART-2013](../references.md#ref-boucheron-lugosi-massart-2013): Stéphane Boucheron, Gábor Lugosi, and Pascal Massart. *Concentration Inequalities: A Nonasymptotic Theory of Independence*. Oxford University Press, 2013.
+  - [REF-BOUCHERON-LUGOSI-MASSART-2013](../references.md#ref-boucheron-lugosi-massart-2013): Stéphane Boucheron, Gábor Lugosi, and Pascal Massart. *Concentration Inequalities: A Nonasymptotic Theory of Independence*. Oxford University Press, 2013. DOI: [10.1093/acprof:oso/9780199535255.001.0001](https://doi.org/10.1093/acprof:oso/9780199535255.001.0001).
 - Registry: [EQ-LIM-007](../equation-registry.md#eq-lim-007--bernstein-bound)
 
 ### EQ-LIM-008 — Delta method and exact small-sample variances
@@ -474,7 +474,7 @@ supremum attained at the union of atoms where `P(a) > Q(a)`.
 - Meaning: the largest disagreement in probability over all events.
 - Code: `stats.probability.FiniteMeasure.total_variation_distance`.
 - Source: [REF-TSYBAKOV-2009, Chapter 2].
-  - [REF-TSYBAKOV-2009](../references.md#ref-tsybakov-2009): Alexandre B. Tsybakov. *Introduction to Nonparametric Estimation*. Springer Series in Statistics. Springer, 2009.
+  - [REF-TSYBAKOV-2009](../references.md#ref-tsybakov-2009): Alexandre B. Tsybakov. *Introduction to Nonparametric Estimation*. Springer Series in Statistics. Springer, 2009. DOI: [10.1007/b13794](https://doi.org/10.1007/b13794).
 - Registry: [EQ-MEAS-009](../equation-registry.md#eq-meas-009--total-variation-distance-on-a-finite-space)
 
 ### EQ-MEAS-010 — Completeness of a statistic on a finite family
@@ -497,7 +497,7 @@ unbiased estimator of zero.
   Section 3.2].
   - [REF-LEHMANN-CASELLA-1998](../references.md#ref-lehmann-casella-1998): E. L. Lehmann and George Casella. *Theory of Point Estimation*. 2nd edition. Springer Texts in Statistics. Springer, New York, 1998. ISBN 0-387-98502-6. DOI: [10.1007/b98854](https://doi.org/10.1007/b98854).
   - [REF-CASELLA-BERGER-2002](../references.md#ref-casella-berger-2002): George Casella and Roger L. Berger. *Statistical Inference*. 2nd edition. Duxbury, 2002.
-  - [REF-GOLUB-VANLOAN-2013](../references.md#ref-golub-vanloan-2013): Gene H. Golub and Charles F. Van Loan. *Matrix Computations*. 4th edition. Johns Hopkins University Press, 2013.
+  - [REF-GOLUB-VANLOAN-2013](../references.md#ref-golub-vanloan-2013): Gene H. Golub and Charles F. Van Loan. *Matrix Computations*. 4th edition. Johns Hopkins University Press, 2013. DOI: [10.56021/9781421407944](https://doi.org/10.56021/9781421407944).
 - Registry: [EQ-MEAS-010](../equation-registry.md#eq-meas-010--completeness-of-a-statistic-on-a-finite-family)
 
 ## `uncertis.stats.probability.random_variables`

@@ -72,6 +72,7 @@ from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core._checks import integer_at_least as _count
 from uncertis.core._checks import non_negative_real as _non_negative
+from uncertis.core._checks import positive_real as _positive
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import require_finite_real
 from uncertis.inverse.filtering import (
@@ -119,31 +120,6 @@ POINTING_SOURCES: tuple[str, str, str, str] = (
     "tracker_alignment",
 )
 """Names of the four pointing error sources, in budget order."""
-
-
-@_source("REF-KALMAN-1960", where=None, relation="background")
-def _positive(value: object, name: str) -> float:
-    """Return a finite strictly positive real.
-
-    Args:
-        value: Candidate number.
-        name: Name used in error messages.
-
-    Returns:
-        The value as a float.
-
-    Raises:
-        TypeError: If ``value`` is not a real number.
-        ValueError: If it is not finite and positive.
-
-    References:
-        [REF-KALMAN-1960]. Validation only.
-
-    """
-    result = require_finite_real(value, name=name)
-    if not result > 0.0:
-        raise ValueError(f"{name} must be positive")
-    return result
 
 
 # --------------------------------------------------------------------------

@@ -47,7 +47,6 @@ References:
 from __future__ import annotations
 
 import math
-import random
 from collections.abc import Sequence
 from dataclasses import dataclass
 from statistics import NormalDist
@@ -55,6 +54,7 @@ from statistics import NormalDist
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis.core import require_finite_real
+from uncertis.core._checks import finite_entries, known_number, seeded_generator
 from uncertis.measurement.signal.instrument_chain_estimation import (
     _invert,
     _normal_cell,
@@ -75,7 +75,6 @@ __all__ = [
 ]
 
 _INV_SQRT_2PI = 1.0 / math.sqrt(2.0 * math.pi)
-_NAMES = ("s0", "rate", "sd")
 _FLOOR = 1e-300
 
 
@@ -177,6 +176,7 @@ def rounded_aging_log_likelihood(
         [EQ-MEAS-INST-042].
 
     """
+    finite_entries((s0, rate), "s0 and rate")
     ts, xs, cs, h = _record(times, inputs, codes, step)
     if not sd > 0.0 or not math.isfinite(sd):
         raise ValueError("sd must be positive and finite")
@@ -474,6 +474,7 @@ def fit_rounded_aging(
         [EQ-MEAS-INST-043], [EQ-MEAS-INST-042].
 
     """
+    known_number(tolerance, "tolerance")
     ts, xs, cs, h = _record(times, inputs, codes, step)
     n = len(ts)
     if sd is not None and not (sd > 0.0 and math.isfinite(sd)):
@@ -678,7 +679,7 @@ def rounded_aging_study(
     if not 0.0 < level < 1.0:
         raise ValueError("level must lie in (0, 1)")
     z = NormalDist().inv_cdf(0.5 + level / 2.0)
-    rng = random.Random(seed)
+    rng = seeded_generator(seed)
     n = len(ts)
     mu = [x * (s0 + rate * t) for x, t in zip(xs, ts, strict=True)]
     rows: dict[str, list[tuple[tuple[float, float, float], tuple[float, ...]]]] = {

@@ -27,6 +27,7 @@ from types import MappingProxyType
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
+from uncertis.core._checks import known_labels
 from uncertis.core.validation import require_non_negative_finite_real
 from uncertis.stats.causal.graphs import CausalGraph
 
@@ -66,6 +67,7 @@ def _validate_domains(
         values_tuple = tuple(values)
         if not values_tuple:
             raise ValueError(f"domain of {name!r} is empty")
+        known_labels(values_tuple, f"domain of {name!r}")
         if len(set(values_tuple)) != len(values_tuple):
             raise ValueError(f"domain of {name!r} has repeated values")
         checked[name] = values_tuple

@@ -1040,6 +1040,8 @@ def solve_linear_program(
         if len(bounds) != n:
             raise ValueError("bounds needs an interval per variable")
         for j, (low, high) in enumerate(bounds):
+            if not low <= high or low == math.inf or high == -math.inf:
+                raise ValueError("bounds must be numbers with room between them")
             if low > -math.inf:
                 rows.append([-float(i == j) for i in range(n)])
                 right.append(-float(low))

@@ -51,7 +51,8 @@ from dataclasses import dataclass
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
-from uncertis.core.random_streams import RandomStream, resolve_stream
+from uncertis.core._checks import integer_at_least
+from uncertis.core.random_streams import RandomStream, check_seed, resolve_stream
 from uncertis.stats.descriptive import gaussian_kde, kde_bandwidth
 from uncertis.uq.sensitivity.regression_based import _validated_sample
 
@@ -438,6 +439,8 @@ def borgonovo_delta(
         [REF-PHIPSON-SMYTH-2010].
 
     """
+    integer_at_least(grid, "grid", 0)
+    check_seed(seed)
     columns, y, labels = _validated_sample(inputs, outputs, names)
     n = len(y)
     classes = _check_partitions(partitions, n, 10)
@@ -596,6 +599,7 @@ def pawn_indices(
         [REF-PIANOSI-WAGENER-2015], [REF-PHIPSON-SMYTH-2010].
 
     """
+    check_seed(seed)
     columns, y, labels = _validated_sample(inputs, outputs, names)
     n = len(y)
     classes = _check_partitions(partitions, n, 5)

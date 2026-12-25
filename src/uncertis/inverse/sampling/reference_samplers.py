@@ -73,6 +73,7 @@ from dataclasses import dataclass
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
+from uncertis.core._checks import known_number
 from uncertis.core._scalar import sorted_quantile as _sample_quantile
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import require_non_negative_integer
@@ -1339,6 +1340,7 @@ def quadrature_reference(
         [EQ-INV-SMP-004], [EQ-INV-SMP-005], [REF-DAVIS-RABINOWITZ-1984].
 
     """
+    known_number(refinement_tolerance, "refinement_tolerance")
     if not callable(log_density):
         raise TypeError("log_density must be callable")
     box = tuple((float(lo), float(hi)) for lo, hi in bounds)
@@ -1600,6 +1602,13 @@ def compare_to_reference(
         [EQ-INV-SMP-006].
 
     """
+    for limit in (
+        mean_tolerance,
+        std_tolerance,
+        quantile_tolerance,
+        occupation_tolerance,
+    ):
+        known_number(limit, "the tolerances")
     draws = [as_vector(s, name="sample") for s in samples]
     if len(draws) < 2:
         raise ValueError("at least two samples are required")

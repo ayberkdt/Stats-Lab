@@ -46,6 +46,8 @@ from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import RandomStream, require_finite_real, resolve_stream
+from uncertis.core._checks import known_number
+from uncertis.core.random_streams import check_seed
 from uncertis.measurement.calibration.calibration import (
     InversePrediction,
     StraightLineFit,
@@ -748,6 +750,7 @@ def nonlinear_inverse_prediction(
         [REF-JCGM-101-2008, Section 5.8.1].
 
     """
+    check_seed(seed)
     zz = require_finite_real(z, name="z")
     uz = require_finite_real(u_z, name="u_z")
     if uz < 0.0:
@@ -1036,6 +1039,7 @@ def gls_line(
         [REF-GOLUB-VANLOAN-2013, Section 6.1, pp. 304-309].
 
     """
+    known_number(tolerance, "tolerance")
     xs = tuple(require_finite_real(v, name="x") for v in x)
     zs = tuple(require_finite_real(v, name="z") for v in z)
     n = len(xs)
@@ -1422,6 +1426,7 @@ def calibration_inverse_interval(
         [REF-FIELLER-1954].
 
     """
+    known_number(level, "level")
     xs = tuple(require_finite_real(v, name="x") for v in x)
     zs = tuple(require_finite_real(v, name="z") for v in z)
     z0 = require_finite_real(z_new, name="z_new")

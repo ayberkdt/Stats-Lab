@@ -70,7 +70,8 @@ from typing import Literal
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
-from uncertis.core.random_streams import RandomStream, resolve_stream
+from uncertis.core._checks import integer_at_least
+from uncertis.core.random_streams import RandomStream, check_seed, resolve_stream
 from uncertis.core.validation import (
     require_finite_real,
     require_non_negative_integer,
@@ -1086,6 +1087,7 @@ def nonlinear_exchange_design(
         [REF-FEDOROV-1972], [REF-CHALONER-VERDINELLI-1995].
 
     """
+    integer_at_least(draws, "draws", 0)
     n = require_non_negative_integer(runs, name="runs")
     limit = require_non_negative_integer(max_passes, name="max_passes")
     extra = require_non_negative_integer(restarts, name="restarts")
@@ -1174,6 +1176,8 @@ def enumerate_nonlinear_design(
         [REF-FEDOROV-1972].
 
     """
+    integer_at_least(draws, "draws", 0)
+    check_seed(seed)
     n = require_non_negative_integer(runs, name="runs")
     if n < 1:
         raise ValueError("runs must be at least one")

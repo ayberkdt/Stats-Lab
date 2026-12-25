@@ -74,6 +74,7 @@ from typing import Literal
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
+from uncertis.core._checks import integer_at_least
 from uncertis.core._checks import integer_at_least as _positive_int
 from uncertis.core._checks import positive_real as _positive_real
 from uncertis.core._dense import dot as _dot
@@ -86,6 +87,7 @@ from uncertis.inverse.function_space.representation import (
     _composite_rule,
     _IntervalBasis,
 )
+from uncertis.inverse.gaussian.linear import _require_noise
 from uncertis.numerics.linalg import (
     BlockDiagonalCovariance,
     CallbackOperator,
@@ -141,34 +143,6 @@ _ORTHONORMALITY_TOLERANCE = 1e-8
 # ---------------------------------------------------------------------------
 # Shared helpers
 # ---------------------------------------------------------------------------
-
-
-@_equation("EQ-INV-LIS-001")
-def _require_noise(noise: object, size: int) -> CovarianceFactor:
-    """Return ``noise`` after checking type and dimension.
-
-    Args:
-        noise: Candidate covariance factor.
-        size: Required dimension.
-
-    Returns:
-        The covariance factor.
-
-    Raises:
-        TypeError: If ``noise`` is not a covariance factor.
-        ValueError: If the dimension differs from ``size``.
-
-    References:
-        [EQ-INV-LIS-001].
-
-    """
-    if not isinstance(
-        noise, (DiagonalCovariance, DenseCovariance, BlockDiagonalCovariance)
-    ):
-        raise TypeError("noise must be a uncertis.numerics.linalg covariance factor")
-    if noise.dimension != size:
-        raise ValueError(f"noise has dimension {noise.dimension}, expected {size}")
-    return noise
 
 
 @_equation("EQ-INV-LIS-001")
@@ -832,6 +806,7 @@ def lis_linear_posterior(
         [EQ-INV-LIS-003], [REF-CUI-MARTIN-MARZOUK-SOLONEN-SPANTINI-2014].
 
     """
+    integer_at_least(max_dimension, "max_dimension", 0)
     if not isinstance(subspace, LikelihoodInformedSubspace):
         raise TypeError("subspace must be a LikelihoodInformedSubspace")
     _, _, mu, h, b, _, factor = _problem(
@@ -943,6 +918,7 @@ def lis_projection_error(
         [EQ-INV-LIS-004], [REF-CUI-MARTIN-MARZOUK-SOLONEN-SPANTINI-2014].
 
     """
+    integer_at_least(max_dimension, "max_dimension", 0)
     if not isinstance(subspace, LikelihoodInformedSubspace):
         raise TypeError("subspace must be a LikelihoodInformedSubspace")
     _, _, _, h, b, _, factor = _problem(

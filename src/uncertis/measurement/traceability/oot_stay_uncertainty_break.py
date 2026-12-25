@@ -115,7 +115,6 @@ References:
 from __future__ import annotations
 
 import math
-import random
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from functools import lru_cache
@@ -123,6 +122,7 @@ from functools import lru_cache
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis.core import require_finite_real
+from uncertis.core._checks import integer_at_least, seeded_generator
 from uncertis.measurement.traceability.drift_nonlinear import DriftHistory
 from uncertis.measurement.traceability.oot_age_detection_piecewise import (
     PiecewiseBrownianFit,
@@ -1204,6 +1204,7 @@ def fit_break_time(
         [EQ-MEAS-TRC-102].
 
     """
+    integer_at_least(inner, "inner", 0)
     best_x, fit, points, values, bracket, n_fits = _scan(
         histories, min_increments, inner, search
     )
@@ -1308,7 +1309,7 @@ def break_likelihood_ratio_test(
     null = fit_piecewise_brownian(histories, [])
     stat = max(0.0, 2.0 * (found.loglik - null.loglik))
     mu0, sd0 = null.drifts[0], null.sigmas[0]
-    rng = random.Random(seed)
+    rng = seeded_generator(seed)
     draws: list[float] = []
     failed = 0
     for _ in range(n_bootstrap):

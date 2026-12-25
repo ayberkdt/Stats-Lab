@@ -60,13 +60,13 @@ from __future__ import annotations
 
 import itertools
 import math
-import random
 from collections.abc import Sequence
 from dataclasses import dataclass
 from fractions import Fraction
 
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
+from uncertis.core._checks import integer_at_least, integer_seed, seeded_generator
 
 __all__ = [
     "HadamardSearch",
@@ -330,6 +330,7 @@ def mixed_word_length_pattern(
         [EQ-MEAS-DOE-100], [EQ-MEAS-DOE-101], [EQ-MEAS-DOE-084].
 
     """
+    integer_at_least(max_factors, "max_factors", 0)
     rows, lev = _codes(design, levels)
     n = len(rows)
     k = len(lev)
@@ -744,6 +745,8 @@ def minimum_aberration_hadamard(
         [EQ-MEAS-DOE-103], [EQ-MEAS-DOE-104], [EQ-MEAS-DOE-084].
 
     """
+    integer_seed(seed)
+    integer_at_least(max_subsets, "max_subsets", 0)
     cols = hadamard_columns(matrix, base)
     n = len(matrix)
     m = len(cols)
@@ -790,7 +793,7 @@ def minimum_aberration_hadamard(
                 best_subset, best_score = subset, sc
         optimal = table[best_score]
     else:
-        rng = random.Random(seed)
+        rng = seeded_generator(seed)
         for _ in range(restarts):
             current = sorted(rng.sample(range(m), k))
             cur_score = score(current)

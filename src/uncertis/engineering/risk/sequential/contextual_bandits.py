@@ -38,6 +38,7 @@ from dataclasses import dataclass
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
+from uncertis.core._checks import integer_at_least
 from uncertis.core._checks import nonzero_count as _positive_integer
 from uncertis.core._dense import dot as _dot
 from uncertis.core.random_streams import RandomStream, resolve_stream
@@ -632,7 +633,7 @@ class LinearThompsonSampling:
             [EQ-RISK-LINTS-001], [REF-AGRAWAL-GOYAL-2013].
 
         """
-        del arm
+        integer_at_least(arm, "arm", 0)
         x = _feature(context, self.dimension, name="context")
         r = require_finite_real(reward, name="reward")
         for i in range(self.dimension):

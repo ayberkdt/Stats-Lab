@@ -91,10 +91,16 @@ from dataclasses import dataclass
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis.core import RandomStream, require_finite_real, resolve_stream
+from uncertis.measurement.calibration.calibration_gain_eiv import _flatten
 from uncertis.measurement.calibration.calibration_matrix_gain import (
     MatrixGainFit,
     MatrixGainInverse,
+    _rows,
+    _vector,
     matrix_gain_inverse_prediction,
+)
+from uncertis.measurement.calibration.calibration_matrix_gain import (
+    _covariance as _symmetric,
 )
 from uncertis.numerics.linalg import (
     cholesky,
@@ -112,94 +118,6 @@ _SCALE_MESSAGE = (
     "the readings are too large for their sums of squares to be finite: "
     "a scale or overflow problem, rescale the readings"
 )
-
-
-@_equation("EQ-MEAS-CAL-110")
-def _vector(values: Sequence[float], name: str) -> Vector:
-    """Return a non-empty vector of finite floats.
-
-    Args:
-        values: Candidate components.
-        name: Field name used in error messages.
-
-    Returns:
-        The vector as a tuple.
-
-    Raises:
-        ValueError: If the vector is empty or a value is not finite.
-
-    References:
-        [EQ-MEAS-CAL-110]. No mathematical equation is evaluated.
-
-    """
-    out = tuple(require_finite_real(v, name=name) for v in values)
-    if not out:
-        raise ValueError(f"{name} must not be empty")
-    return out
-
-
-@_equation("EQ-MEAS-CAL-110")
-def _rows(values: Sequence[object], name: str) -> Matrix:
-    """Return rows of finite floats; scalars are rows of one column.
-
-    Args:
-        values: Rows (sequences) or scalars.
-        name: Field name used in error messages.
-
-    Returns:
-        A rectangular matrix as nested tuples.
-
-    Raises:
-        ValueError: If the rows are empty, ragged or not finite.
-
-    References:
-        [EQ-MEAS-CAL-110]. No mathematical equation is evaluated.
-
-    """
-    rows: list[Vector] = []
-    for item in values:
-        if isinstance(item, Sequence) and not isinstance(item, str):
-            rows.append(_vector(item, name))
-        else:
-            rows.append((require_finite_real(item, name=name),))
-    if not rows:
-        raise ValueError(f"{name} must not be empty")
-    if any(len(r) != len(rows[0]) for r in rows):
-        raise ValueError(f"{name} must be rectangular")
-    return tuple(rows)
-
-
-@_equation("EQ-MEAS-CAL-110")
-def _symmetric(values: Sequence[Sequence[float]], size: int, name: str) -> Matrix:
-    """Return a symmetric matrix of the stated order.
-
-    Args:
-        values: Square matrix.
-        size: Required order.
-        name: Field name used in error messages.
-
-    Returns:
-        The matrix as nested tuples.
-
-    Raises:
-        ValueError: If the shape is wrong, the matrix is not symmetric or a
-            variance is negative.
-
-    References:
-        [EQ-MEAS-CAL-110]. No mathematical equation is evaluated.
-
-    """
-    rows = _rows(values, name)
-    if len(rows) != size or len(rows[0]) != size:
-        raise ValueError(f"{name} must be {size} by {size}")
-    for i in range(size):
-        if rows[i][i] < 0.0:
-            raise ValueError(f"{name} must have non-negative variances")
-        for j in range(i):
-            scale = max(1.0, abs(rows[i][j]), abs(rows[j][i]))
-            if abs(rows[i][j] - rows[j][i]) > 1e-12 * scale:
-                raise ValueError(f"{name} must be symmetric")
-    return rows
 
 
 @_equation("EQ-MEAS-CAL-114")
@@ -304,28 +222,6 @@ def _all_finite(*groups: Sequence[Sequence[float]]) -> bool:
 
     """
     return all(math.isfinite(v) for g in groups for row in g for v in row)
-
-
-@_equation("EQ-MEAS-CAL-111")
-def _flatten(gain: Matrix, offset: Vector) -> Vector:
-    """Stack the channels, each as its gains followed by its offset.
-
-    Args:
-        gain: ``p`` by ``q`` gain matrix.
-        offset: ``p`` offsets.
-
-    Returns:
-        The stacked coefficient vector of length ``p (q + 1)``.
-
-    References:
-        [EQ-MEAS-CAL-111]. No mathematical equation is evaluated.
-
-    """
-    out: list[float] = []
-    for row, b in zip(gain, offset, strict=True):
-        out.extend(row)
-        out.append(b)
-    return tuple(out)
 
 
 @dataclass(frozen=True)

@@ -26,12 +26,12 @@ References:
 from __future__ import annotations
 
 import math
-import random
 from collections.abc import Callable, Mapping, Sequence
 from typing import Any
 
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import source as _source
+from uncertis.core._checks import known_number, seeded_generator
 from uncertis.numerics.linalg import householder_qr
 from uncertis.numerics.tensor._kernels import NumPyKernels, active_kernels
 from uncertis.numerics.tensor._sweeps import Working
@@ -259,6 +259,8 @@ class TensorDensity:
         """
         if len(x) != self.dimension:
             raise ValueError(f"a point needs {self.dimension} values")
+        for given in x:
+            known_number(given, "x")
         if any(
             not low <= v <= high for v, (low, high) in zip(x, self.ranges, strict=True)
         ):
@@ -819,7 +821,7 @@ def uniform_points(count: int, dimension: int, seed: int) -> list[list[float]]:
     """
     if count < 1:
         raise ValueError("count must be positive")
-    rng = random.Random(seed)
+    rng = seeded_generator(seed)
     return [[rng.random() for _ in range(dimension)] for _ in range(count)]
 
 

@@ -83,7 +83,7 @@ is `xi = 0`.
   `E[T] = 1` in `-E log f = log sigma + (1 + xi) E[y] + E[T]`.
 - Code: `stats.information.gev_entropy`, `stats.information.differential_entropy`.
 - Source: [REF-COLES-2001, Section 3.1], [REF-COVER-THOMAS-2006, Chapter 8].
-  - [REF-COLES-2001](../references.md#ref-coles-2001): Stuart Coles. *An Introduction to Statistical Modeling of Extreme Values*. Springer, 2001.
+  - [REF-COLES-2001](../references.md#ref-coles-2001): Stuart Coles. *An Introduction to Statistical Modeling of Extreme Values*. Springer, 2001. DOI: [10.1007/978-1-4471-3675-0](https://doi.org/10.1007/978-1-4471-3675-0).
   - [REF-COVER-THOMAS-2006](../references.md#ref-cover-thomas-2006): Thomas M. Cover and Joy A. Thomas. *Elements of Information Theory*. 2nd edition. Wiley, 2006. DOI: [10.1002/047174882X](https://doi.org/10.1002/047174882X).
 - Registry: [EQ-INFO-DH-005](../equation-registry.md#eq-info-dh-005--gev-and-gumbel-differential-entropy)
 
@@ -201,7 +201,7 @@ nats.
   to an event; `TV` lies in `[0, 1]`.
 - Code: `stats.information.total_variation_distance`.
 - Source: [REF-TSYBAKOV-2009, Chapter 2].
-  - [REF-TSYBAKOV-2009](../references.md#ref-tsybakov-2009): Alexandre B. Tsybakov. *Introduction to Nonparametric Estimation*. Springer Series in Statistics. Springer, 2009.
+  - [REF-TSYBAKOV-2009](../references.md#ref-tsybakov-2009): Alexandre B. Tsybakov. *Introduction to Nonparametric Estimation*. Springer Series in Statistics. Springer, 2009. DOI: [10.1007/b13794](https://doi.org/10.1007/b13794).
 - Registry: [EQ-DIV-TV-001](../equation-registry.md#eq-div-tv-001--total-variation-distance-for-finite-laws)
 
 ### EQ-DIV-HELL-001 — Hellinger and Bhattacharyya for finite laws
@@ -216,8 +216,8 @@ nats.
 - Code: `stats.information.bhattacharyya_coefficient`,
   `stats.information.bhattacharyya_distance`, `stats.information.hellinger_distance`.
 - Source: [REF-KAILATH-1967] and [REF-TSYBAKOV-2009, Chapter 2].
-  - [REF-KAILATH-1967](../references.md#ref-kailath-1967): Thomas Kailath. "The Divergence and Bhattacharyya Distance Measures in Signal Selection." *IEEE Transactions on Communication Technology* 15(1), 52-60, 1967.
-  - [REF-TSYBAKOV-2009](../references.md#ref-tsybakov-2009): Alexandre B. Tsybakov. *Introduction to Nonparametric Estimation*. Springer Series in Statistics. Springer, 2009.
+  - [REF-KAILATH-1967](../references.md#ref-kailath-1967): Thomas Kailath. "The Divergence and Bhattacharyya Distance Measures in Signal Selection." *IEEE Transactions on Communication Technology* 15(1), 52-60, 1967. DOI: [10.1109/TCOM.1967.1089532](https://doi.org/10.1109/TCOM.1967.1089532).
+  - [REF-TSYBAKOV-2009](../references.md#ref-tsybakov-2009): Alexandre B. Tsybakov. *Introduction to Nonparametric Estimation*. Springer Series in Statistics. Springer, 2009. DOI: [10.1007/b13794](https://doi.org/10.1007/b13794).
 - Registry: [EQ-DIV-HELL-001](../equation-registry.md#eq-div-hell-001--hellinger-and-bhattacharyya-for-finite-laws)
 
 ### EQ-DIV-RENYI-001 — Rényi divergence for finite laws
@@ -279,7 +279,7 @@ finite iff `S_alpha` is positive definite. Then
 - Source: [REF-GIL-ALAJAJI-LINDER-2013] and [REF-KAILATH-1967]; checked
   against numerical integration in `tests/test_transport_and_geometry.py`.
   - [REF-GIL-ALAJAJI-LINDER-2013](../references.md#ref-gil-alajaji-linder-2013): M. Gil, F. Alajaji, and T. Linder. "Rényi Divergence Measures for Commonly Used Univariate Continuous Distributions." *Information Sciences* 249, 2013. DOI: [10.1016/j.ins.2013.06.018](https://doi.org/10.1016/j.ins.2013.06.018).
-  - [REF-KAILATH-1967](../references.md#ref-kailath-1967): Thomas Kailath. "The Divergence and Bhattacharyya Distance Measures in Signal Selection." *IEEE Transactions on Communication Technology* 15(1), 52-60, 1967.
+  - [REF-KAILATH-1967](../references.md#ref-kailath-1967): Thomas Kailath. "The Divergence and Bhattacharyya Distance Measures in Signal Selection." *IEEE Transactions on Communication Technology* 15(1), 52-60, 1967. DOI: [10.1109/TCOM.1967.1089532](https://doi.org/10.1109/TCOM.1967.1089532).
 - Used by:
   - [EQ-DIV-ALPHA-001](stats.information.md#eq-div-alpha-001--alpha-divergence) Alpha-divergence (code `stats.information.divergences.alpha_divergence_gaussian` via `stats.information.divergences._gaussian_log_affinity`)
 - Registry: [EQ-DIV-GAUSS-001](../equation-registry.md#eq-div-gauss-001--gaussian-affinity-rényi-bhattacharyya-hellinger)
@@ -298,7 +298,7 @@ sigma`, `TV = erf(|mu0 - mu1| / (2 sqrt 2 sigma))`. Shared covariance `S`:
 - Code: `stats.information.total_variation_normal`,
   `stats.information.total_variation_gaussian_shared_covariance`.
 - Source: [REF-TSYBAKOV-2009, Chapter 2].
-  - [REF-TSYBAKOV-2009](../references.md#ref-tsybakov-2009): Alexandre B. Tsybakov. *Introduction to Nonparametric Estimation*. Springer Series in Statistics. Springer, 2009.
+  - [REF-TSYBAKOV-2009](../references.md#ref-tsybakov-2009): Alexandre B. Tsybakov. *Introduction to Nonparametric Estimation*. Springer Series in Statistics. Springer, 2009. DOI: [10.1007/b13794](https://doi.org/10.1007/b13794).
 - Registry: [EQ-DIV-GAUSS-002](../equation-registry.md#eq-div-gauss-002--total-variation-between-gaussians)
 
 ## `uncertis.stats.information.estimators`
@@ -593,7 +593,7 @@ and `OT_eps(alpha, alpha) = 2 <a, f>` at the fixed point.
   (`eps -> infinity`).
 - Code: `stats.information.sinkhorn_divergence`.
 - Source: [REF-FEYDY-ETAL-2019].
-  - [REF-FEYDY-ETAL-2019](../references.md#ref-feydy-etal-2019): Jean Feydy, Thibault Séjourné, François-Xavier Vialard, Shun-ichi Amari, Alain Trouvé, and Gabriel Peyré. "Interpolating between Optimal Transport and MMD using Sinkhorn Divergences." *Proceedings of the 22nd International Conference on Artificial Intelligence and Statistics (AISTATS)*, PMLR 89, 2681-2690, 2019.
+  - [REF-FEYDY-ETAL-2019](../references.md#ref-feydy-etal-2019): Jean Feydy, Thibault Séjourné, François-Xavier Vialard, Shun-ichi Amari, Alain Trouvé, and Gabriel Peyré. "Interpolating between Optimal Transport and MMD using Sinkhorn Divergences." *Proceedings of the 22nd International Conference on Artificial Intelligence and Statistics (AISTATS)*, PMLR 89, 2681-2690, 2019. arXiv: [1810.08278](https://arxiv.org/abs/1810.08278).
 - Registry: [EQ-OT-SINK-002](../equation-registry.md#eq-ot-sink-002--sinkhorn-divergence)
 
 ## `uncertis.stats.information.unbalanced`
@@ -696,7 +696,7 @@ quadrature on `[-z_max, z_max]`; upper-tail nodes use `isf(Phi(-z))`.
 - Source: [REF-PEYRE-CUTURI-2019, Remark 2.30] and
   [REF-DAVIS-RABINOWITZ-1984, Chapter 2].
   - [REF-PEYRE-CUTURI-2019](../references.md#ref-peyre-cuturi-2019): Gabriel Peyré and Marco Cuturi. "Computational Optimal Transport." *Foundations and Trends in Machine Learning* 11(5-6), 355-607, 2019. arXiv: [1803.00567](https://arxiv.org/abs/1803.00567).
-  - [REF-DAVIS-RABINOWITZ-1984](../references.md#ref-davis-rabinowitz-1984): Philip J. Davis and Philip Rabinowitz. *Methods of Numerical Integration*. 2nd edition. Academic Press, 1984. ISBN 978-0-12-206360-2.
+  - [REF-DAVIS-RABINOWITZ-1984](../references.md#ref-davis-rabinowitz-1984): Philip J. Davis and Philip Rabinowitz. *Methods of Numerical Integration*. 2nd edition. Academic Press, 1984. ISBN 978-0-12-206360-2. DOI: [10.1016/C2013-0-10566-1](https://doi.org/10.1016/C2013-0-10566-1).
 - See also:
   - [EQ-OT-SW-001](stats.information.md#eq-ot-sw-001--one-dimensional-wasserstein-distance-between-discrete-laws) One-dimensional Wasserstein distance between discrete laws (register Meaning)
 - Registry: [EQ-OT-W1D-001](../equation-registry.md#eq-ot-w1d-001--one-dimensional-wasserstein-distance-by-quantiles)

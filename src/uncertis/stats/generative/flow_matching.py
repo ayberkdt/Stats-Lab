@@ -42,7 +42,7 @@ from typing import Any
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
-from uncertis.core._checks import positive_integer
+from uncertis.core._checks import known_number, positive_integer
 from uncertis.core.random_streams import RandomStream
 from uncertis.numerics import MLP, integrate_fixed_step
 from uncertis.numerics.autodiff.forward import _differentiation, _first_order, _seeds
@@ -538,6 +538,7 @@ def flow_log_density(
         [REF-LIPMAN-ETAL-2023, arXiv:2210.02747, Eq. (27)], [EQ-NUM-ODE-001].
 
     """
+    known_number(difference_step, "difference_step")
     if not callable(velocity):
         raise TypeError("velocity must be callable")
     count, name = _ode_settings(steps, method)

@@ -9,7 +9,7 @@ checks within four standard errors, with a fixed seed, never expected values.
 
 References:
     [REF-HOWARD-1966], [REF-ADES-LU-CLAXTON-2004],
-    [REF-STRONG-OAKLEY-BRENNAN-2014], [REF-RAINFORTH-2018].
+    [REF-STRONG-OAKLEY-BRENNAN-2014], [REF-RAINFORTH-ETAL-2018].
 
 """
 

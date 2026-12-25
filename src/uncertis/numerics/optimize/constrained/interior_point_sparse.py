@@ -130,6 +130,7 @@ from typing import Literal, Protocol
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
+from uncertis.core._checks import integer_at_least, known_number
 from uncertis.core._dense import dot as _dot
 from uncertis.core._dense import infinity_norm as _norm_inf
 from uncertis.numerics.linalg.dense import Vector
@@ -1805,6 +1806,9 @@ def minimize_interior_point_sparse(  # noqa: C901 - one auditable loop
         [REF-NOCEDAL-WRIGHT-2006].
 
     """
+    if linear_max_iterations is not None:
+        integer_at_least(linear_max_iterations, "linear_max_iterations", 0)
+    known_number(activity_tolerance, "activity_tolerance")
     if route not in _ROUTES:
         raise ValueError("route must be 'sparse_ldl' or 'matrix_free'")
     if not (math.isfinite(tolerance) and tolerance > 0.0):

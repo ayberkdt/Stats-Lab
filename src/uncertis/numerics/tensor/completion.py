@@ -43,7 +43,7 @@ from dataclasses import dataclass, field
 
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import source as _source
-from uncertis.core._checks import integer_at_least
+from uncertis.core._checks import integer_at_least, seeded_generator
 from uncertis.numerics.tensor._kernels import Block, Kernels, active_kernels
 from uncertis.numerics.tensor._sweeps import Working
 from uncertis.numerics.tensor.train import TensorTrain
@@ -178,7 +178,7 @@ def complete_train(
     integer_at_least(max_rank, "max_rank")
     integer_at_least(max_sweeps, "max_sweeps")
     integer_at_least(starts, "starts", 0)
-    rng = random.Random(seed)
+    rng = seeded_generator(seed)
     # An entry that is known twice is no test for itself: whole places are kept back.
     where: dict[tuple[int, ...], list[int]] = {}
     for k, place in enumerate(places):

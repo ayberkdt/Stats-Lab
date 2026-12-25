@@ -63,8 +63,9 @@ from operator import mul
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
+from uncertis.core._checks import finite_entries, integer_at_least, positive_real
 from uncertis.core._scalar import logistic as _sigmoid
-from uncertis.core.random_streams import RandomStream, resolve_stream
+from uncertis.core.random_streams import RandomStream, check_seed, resolve_stream
 from uncertis.numerics.linalg import Vector, as_vector
 from uncertis.numerics.optimize import minimize_nelder_mead
 from uncertis.stats.distributions import ChiSquare, FisherF, Normal, StudentT
@@ -1390,6 +1391,7 @@ def validate_emulator_moments(
         [REF-BASTOS-OHAGAN-2009].
 
     """
+    finite_entries(covariance, "covariance")
     y = as_vector(observed, name="observed")
     m = as_vector(mean, name="mean")
     size = len(y)
@@ -1850,6 +1852,7 @@ def gp_sobol_posterior(
         [REF-SALTELLI-2010], [REF-JANSEN-1999].
 
     """
+    integer_at_least(max_points, "max_points")
     if not isinstance(gp, GaussianProcessRegression):
         raise TypeError("gp must be a GaussianProcessRegression")
     low = as_vector(lower, name="lower")
@@ -2382,6 +2385,10 @@ def fit_laplace_gp_classifier(
         [REF-RASMUSSEN-WILLIAMS-2006, Chapter 3].
 
     """
+    positive_real(signal_variance, "signal_variance")
+    positive_real(nugget, "nugget")
+    integer_at_least(max_iterations, "max_iterations")
+    positive_real(tolerance, "tolerance")
     _check_kernel(kernel)
     x = _check_points(points, len(labels))
     codes: list[int] = []
@@ -2896,6 +2903,7 @@ def fit_student_t_process(
         [REF-SHAH-WILSON-GHAHRAMANI-2014].
 
     """
+    check_seed(seed)
     _check_kernel(kernel)
     mean, spread, targets = _standardize(values)
     x = _check_points(points, len(targets))
@@ -3341,6 +3349,7 @@ def fit_warped_gp(
         [REF-SNELSON-RASMUSSEN-GHAHRAMANI-2004], [REF-BOX-COX-1964].
 
     """
+    integer_at_least(search_iterations, "search_iterations", 0)
     _check_kernel(kernel)
     y = as_vector(values, name="values")
     x = _check_points(points, len(y))

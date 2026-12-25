@@ -82,7 +82,11 @@ from typing import Literal
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
-from uncertis.core.random_streams import RandomStream, resolve_stream
+from uncertis.core._checks import integer_at_least, known_number
+from uncertis.core._checks import non_negative_real as _non_negative
+from uncertis.core._checks import open_level as _open_probability
+from uncertis.core._checks import positive_real as _positive
+from uncertis.core.random_streams import RandomStream, check_seed, resolve_stream
 from uncertis.engineering.aerospace._shared import integer as _integer
 from uncertis.engineering.aerospace._shared import real as _real
 from uncertis.engineering.aerospace.ascent import EARTH_MU, EARTH_RADIUS
@@ -142,48 +146,6 @@ _GL_WEIGHTS = (
 # --------------------------------------------------------------------------
 # Validation helpers
 # --------------------------------------------------------------------------
-
-
-@_equation("EQ-AERO-DECAY-001")
-def _positive(value: object, *, name: str) -> float:
-    """Return a finite strictly positive real number.
-
-    References:
-        [EQ-AERO-DECAY-001]. No equation is evaluated.
-
-    """
-    number = _real(value, name=name)
-    if number <= 0.0:
-        raise ValueError(f"{name} must be positive")
-    return number
-
-
-@_equation("EQ-AERO-DECAY-001")
-def _non_negative(value: object, *, name: str) -> float:
-    """Return a finite non-negative real number.
-
-    References:
-        [EQ-AERO-DECAY-001]. No equation is evaluated.
-
-    """
-    number = _real(value, name=name)
-    if number < 0.0:
-        raise ValueError(f"{name} must be non-negative")
-    return number
-
-
-@_equation("EQ-AERO-DECAY-007")
-def _open_probability(value: object, *, name: str) -> float:
-    """Return a probability strictly inside ``(0, 1)``.
-
-    References:
-        [EQ-AERO-DECAY-007]. No equation is evaluated.
-
-    """
-    number = _real(value, name=name)
-    if not 0.0 < number < 1.0:
-        raise ValueError(f"{name} must lie strictly between 0 and 1")
-    return number
 
 
 # --------------------------------------------------------------------------
@@ -1726,6 +1688,9 @@ def noncompliance_probability(
         [REF-HASOFER-LIND-1974], [REF-AU-BECK-2001], [REF-MELCHERS-BECK-2018].
 
     """
+    integer_at_least(samples, "samples", 0)
+    check_seed(seed)
+    known_number(form_relative_step, "form_relative_step")
     if not isinstance(model, ProbabilisticModel):
         raise TypeError("model must be a ProbabilisticModel")
     deadline = _positive(deadline_years, name="deadline_years")

@@ -60,7 +60,7 @@ the first `k` eigenvectors.
   The score is not claimed to be defined in that paper; no source for the
   name could be verified.
   - [REF-CONSTANTINE-DOW-WANG-2014](../references.md#ref-constantine-dow-wang-2014): Paul G. Constantine, Eric Dow and Qiqi Wang. "Active Subspace Methods in Theory and Practice: Applications to Kriging Surfaces." *SIAM Journal on Scientific Computing* 36(4), A1500-A1524, 2014. The matrix `E[grad f grad f']`, its eigen-decomposition and Monte Carlo estimation. (The paper could not be opened during the 0.27 audit; the bootstrap diagnostics and the activity scores of `uq.sensitivity.active_subspace` are not attributed to it.) DOI: [10.1137/130916138](https://doi.org/10.1137/130916138).
-  - [REF-GOLUB-VANLOAN-2013](../references.md#ref-golub-vanloan-2013): Gene H. Golub and Charles F. Van Loan. *Matrix Computations*. 4th edition. Johns Hopkins University Press, 2013.
+  - [REF-GOLUB-VANLOAN-2013](../references.md#ref-golub-vanloan-2013): Gene H. Golub and Charles F. Van Loan. *Matrix Computations*. 4th edition. Johns Hopkins University Press, 2013. DOI: [10.56021/9781421407944](https://doi.org/10.56021/9781421407944).
 - Builds on:
   - [EQ-SENS-ACTIVE-001](uq.sensitivity.md#eq-sens-active-001--gradient-moment-matrix-and-active-subspace) Gradient moment matrix and active subspace (register Domain; code `uq.sensitivity.active_subspace.active_subspace_from_gradients` via `uq.sensitivity.active_subspace._moment_matrix`)
   - [EQ-SENS-ACTIVE-003](uq.sensitivity.md#eq-sens-active-003--bootstrap-subspace-distance-and-eigenvalue-intervals) Bootstrap subspace distance and eigenvalue intervals (code `uq.sensitivity.active_subspace.active_subspace_from_gradients` via `uq.sensitivity.active_subspace._subspace_distance`)
@@ -86,9 +86,9 @@ For a resample of the gradients with eigenvectors `W*`:
   [REF-CONSTANTINE-DOW-WANG-2014]) and [REF-GOLUB-VANLOAN-2013, Section
   2.5.3] (distance between subspaces). That the 2014 paper itself contains
   this bootstrap could not be verified, so it is not attributed to it.
-  - [REF-EFRON-TIBSHIRANI-1993](../references.md#ref-efron-tibshirani-1993): Bradley Efron and Robert J. Tibshirani. *An Introduction to the Bootstrap*. Chapman & Hall, 1993.
+  - [REF-EFRON-TIBSHIRANI-1993](../references.md#ref-efron-tibshirani-1993): Bradley Efron and Robert J. Tibshirani. *An Introduction to the Bootstrap*. Chapman & Hall, 1993. DOI: [10.1201/9780429246593](https://doi.org/10.1201/9780429246593).
   - [REF-CONSTANTINE-DOW-WANG-2014](../references.md#ref-constantine-dow-wang-2014): Paul G. Constantine, Eric Dow and Qiqi Wang. "Active Subspace Methods in Theory and Practice: Applications to Kriging Surfaces." *SIAM Journal on Scientific Computing* 36(4), A1500-A1524, 2014. The matrix `E[grad f grad f']`, its eigen-decomposition and Monte Carlo estimation. (The paper could not be opened during the 0.27 audit; the bootstrap diagnostics and the activity scores of `uq.sensitivity.active_subspace` are not attributed to it.) DOI: [10.1137/130916138](https://doi.org/10.1137/130916138).
-  - [REF-GOLUB-VANLOAN-2013](../references.md#ref-golub-vanloan-2013): Gene H. Golub and Charles F. Van Loan. *Matrix Computations*. 4th edition. Johns Hopkins University Press, 2013.
+  - [REF-GOLUB-VANLOAN-2013](../references.md#ref-golub-vanloan-2013): Gene H. Golub and Charles F. Van Loan. *Matrix Computations*. 4th edition. Johns Hopkins University Press, 2013. DOI: [10.56021/9781421407944](https://doi.org/10.56021/9781421407944).
 - Used by:
   - [EQ-SENS-ACTIVE-002](uq.sensitivity.md#eq-sens-active-002--activity-scores) Activity scores (code `uq.sensitivity.active_subspace.active_subspace_from_gradients` via `uq.sensitivity.active_subspace._subspace_distance`)
 - Registry: [EQ-SENS-ACTIVE-003](../equation-registry.md#eq-sens-active-003--bootstrap-subspace-distance-and-eigenvalue-intervals)
@@ -719,7 +719,7 @@ quantiles of the replicates.
 - Code: `uq.sensitivity.sobol_analysis`.
 - Source: [REF-ARCHER-SALTELLI-SOBOL-1997] and [REF-EFRON-TIBSHIRANI-1993].
   - [REF-ARCHER-SALTELLI-SOBOL-1997](../references.md#ref-archer-saltelli-sobol-1997): G. E. B. Archer, A. Saltelli, and I. M. Sobol. "Sensitivity Measures, ANOVA-like Techniques and the Use of Bootstrap." *Journal of Statistical Computation and Simulation* 58(2), 99-120, 1997. DOI: [10.1080/00949659708811825](https://doi.org/10.1080/00949659708811825).
-  - [REF-EFRON-TIBSHIRANI-1993](../references.md#ref-efron-tibshirani-1993): Bradley Efron and Robert J. Tibshirani. *An Introduction to the Bootstrap*. Chapman & Hall, 1993.
+  - [REF-EFRON-TIBSHIRANI-1993](../references.md#ref-efron-tibshirani-1993): Bradley Efron and Robert J. Tibshirani. *An Introduction to the Bootstrap*. Chapman & Hall, 1993. DOI: [10.1201/9780429246593](https://doi.org/10.1201/9780429246593).
 - Builds on:
   - [EQ-SENS-FIRST-001](uq.sensitivity.md#eq-sens-first-001--first-order-sobol-index) First-order Sobol index (register formula)
   - [EQ-SENS-TOTAL-001](uq.sensitivity.md#eq-sens-total-001--total-effect-sobol-index) Total-effect Sobol index (register formula)
@@ -1115,7 +1115,7 @@ For latent `z ~ N(0, R)`:
   `uq.sensitivity.shapley_effects`.
 - Source: [REF-RASMUSSEN-WILLIAMS-2006, Appendix A.2] and
   [REF-LIU-DERKIUREGHIAN-1986].
-  - [REF-RASMUSSEN-WILLIAMS-2006](../references.md#ref-rasmussen-williams-2006): Carl Edward Rasmussen and Christopher K. I. Williams. *Gaussian Processes for Machine Learning*. MIT Press, 2006. The authors' electronic edition: <https://gaussianprocess.org/gpml/chapters/RW.pdf>.
+  - [REF-RASMUSSEN-WILLIAMS-2006](../references.md#ref-rasmussen-williams-2006): Carl Edward Rasmussen and Christopher K. I. Williams. *Gaussian Processes for Machine Learning*. MIT Press, 2006. DOI: [10.7551/mitpress/3206.001.0001](https://doi.org/10.7551/mitpress/3206.001.0001). The authors' electronic edition: <https://gaussianprocess.org/gpml/chapters/RW.pdf>.
   - [REF-LIU-DERKIUREGHIAN-1986](../references.md#ref-liu-derkiureghian-1986): Pei-Ling Liu and Armen Der Kiureghian. "Multivariate Distribution Models with Prescribed Marginals and Covariances." *Probabilistic Engineering Mechanics* 1(2), 105-112, 1986. DOI: [10.1016/0266-8920(86)90033-0](https://doi.org/10.1016/0266-8920(86)90033-0).
 - Builds on:
   - [EQ-SENS-SHAPLEY-001](uq.sensitivity.md#eq-sens-shapley-001--shapley-effect) Shapley effect (code `uq.sensitivity.shapley.shapley_effects` via `uq.sensitivity.shapley._subset_weight`)

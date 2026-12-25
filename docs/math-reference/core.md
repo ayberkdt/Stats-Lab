@@ -178,7 +178,7 @@ The vocabulary is the list `S = {converged, max_iterations, budget_exhausted, st
 - Code: `core.units.Unit.to_si`, `core.units.conversion_map`, `core.units.convert_value`.
 - Source: [REF-JCGM-200-2012], [REF-BIPM-SI-2019].
   - [REF-JCGM-200-2012](../references.md#ref-jcgm-200-2012): JCGM 200:2012. *International Vocabulary of Metrology — Basic and General Concepts and Associated Terms (VIM)*, 3rd edition. Joint Committee for Guides in Metrology, 2012. Entry numbers cited in the measurement modules were read from the vocabulary. DOI: [10.59161/JCGM200-2012](https://doi.org/10.59161/JCGM200-2012).
-  - [REF-BIPM-SI-2019](../references.md#ref-bipm-si-2019): Bureau International des Poids et Mesures. *The International System of Units (SI)*, 9th edition (SI Brochure). BIPM, 2019. Cited for the base dimensions and the convention that a unit conversion is an explicit linear map; the brochure was not read for the implementation. URL: <https://www.bipm.org/en/publications/si-brochure>.
+  - [REF-BIPM-SI-2019](../references.md#ref-bipm-si-2019): Bureau International des Poids et Mesures. *The International System of Units (SI)*, 9th edition (SI Brochure). BIPM, 2019. DOI: [10.59161/AUEZ1291](https://doi.org/10.59161/AUEZ1291). Cited for the base dimensions and the convention that a unit conversion is an explicit linear map; the brochure was not read for the implementation. URL: <https://www.bipm.org/en/publications/si-brochure>.
 - Used by:
   - [EQ-MEAS-UNIT-002](core.md#eq-meas-unit-002--covariance-under-a-change-of-units) Covariance under a change of units (register Domain, Source)
 - Registry: [EQ-MEAS-UNIT-001](../equation-registry.md#eq-meas-unit-001--affine-unit-conversion)
@@ -204,7 +204,7 @@ The vocabulary is the list `S = {converged, max_iterations, budget_exhausted, st
 - Meaning: the grammar admits one reading of every accepted string. The dimension does not identify the kind (torque and energy share `L^2 M T^-2`), so the kind is stated, not inferred.
 - Code: `core.units.parse_unit`, `core.units.SI_PREFIXES`.
 - Source: prefix symbols and factors from [REF-BIPM-SI-PREFIXES]; the grammar, the refusal of compound prefixes and of a prefix on `kg`, and the explicit kind are restrictions of this library.
-  - [REF-BIPM-SI-PREFIXES](../references.md#ref-bipm-si-prefixes): Bureau International des Poids et Mesures. *SI prefixes*. Web page listing the 24 SI prefixes, quetta (10^30) to quecto (10^-30), including the four added by CGPM Resolution 3 (2022). Read for the prefix symbols and factors of `parse_unit`; the page does not state the rules on compound prefixes or on the kilogram, which this library applies as its own restrictions. URL: <https://www.bipm.org/en/measurement-units/si-prefixes>.
+  - [REF-BIPM-SI-PREFIXES](../references.md#ref-bipm-si-prefixes): Bureau International des Poids et Mesures. *SI prefixes*. Web page listing the 24 SI prefixes, quetta (10^30) to quecto (10^-30), including the four that Resolution 3 of the 2022 CGPM added. Read for the prefix symbols and factors of `parse_unit`; the page does not state the rules on compound prefixes or on the kilogram, which this library applies as its own restrictions. URL: <https://www.bipm.org/en/measurement-units/si-prefixes>.
 - Registry: [EQ-MEAS-UNIT-003](../equation-registry.md#eq-meas-unit-003--scale-and-dimension-of-a-unit-expression)
 
 ### EQ-MEAS-UNIT-004 — Power and amplitude levels

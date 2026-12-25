@@ -25,7 +25,7 @@ from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import coerce_finite_sample
-from uncertis.core.random_streams import RandomStream, resolve_stream
+from uncertis.core.random_streams import RandomStream, check_seed, resolve_stream
 from uncertis.core.validation import (
     require_non_negative_integer,
     require_probability,
@@ -262,11 +262,16 @@ class DistributionFamily:
         Returns:
             ``True`` when the domain condition holds for all observations.
 
+        Raises:
+            ValueError: If a number is missing.
+
         References:
             Project validation policy [REF-UNCERTIS-VALIDATION].
             No equation is evaluated.
 
         """
+        if any(math.isnan(value) for value in sample):
+            return False
         if self.domain == "positive":
             return all(value > 0.0 for value in sample)
         if self.domain == "nonnegative":
@@ -1772,6 +1777,7 @@ def select_distribution(
         [REF-SCHWARZ-1978], [REF-STEPHENS-1974].
 
     """
+    check_seed(seed)
     sample = coerce_finite_sample(values)
     if len(set(sample)) < 2:
         raise ValueError("model selection requires at least two distinct values")

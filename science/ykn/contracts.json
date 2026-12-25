@@ -49085,9 +49085,9 @@
         "C.at_least_two_parts_per_cell": "raise ValueError(\"a destructive study needs at least two parts per cell\")",
         "C.balanced_layout": "if len(op) != b or any(len(cell) != n for cell in op):",
         "C.readings_finite": "[[require_finite_real(v, name=\"reading\") for v in cell] for cell in op]",
-        "C.repeated_dof_minimum": "if rep <= 0.0 or repeated_dof < 1:",
+        "C.repeated_dof_minimum": "if rep <= 0.0 or not repeated_dof >= 1:",
         "C.repeated_mean_square_finite": "rep = require_finite_real(repeated_mean_square, name=\"repeated_mean_square\")",
-        "C.repeated_mean_square_positive": "if rep <= 0.0 or repeated_dof < 1:",
+        "C.repeated_mean_square_positive": "if rep <= 0.0 or not repeated_dof >= 1:",
         "C.repeated_pair_complete": "if (repeated_mean_square is None) != (repeated_dof is None):"
       },
       "x_review": "model_reviewed"
@@ -65499,7 +65499,7 @@
       "x_notes": [],
       "x_research": [],
       "x_condition_basis": {
-        "C.budget_not_negative": "if node_budget is not None and node_budget < 0:",
+        "C.budget_not_negative": "integer_at_least(node_budget, \"node_budget\", 0)",
         "C.square_is_latin": "sq = _normalize(square)"
       },
       "x_review": "model_reviewed"
@@ -77315,8 +77315,8 @@
         "C.group1_valid": "rows1 = _check_group(group1, \"group1\")",
         "C.group2_valid": "rows2 = _check_group(group2, \"group2\")",
         "C.groups_same_grid_size": "if len(rows2[0]) != m:",
-        "C.max_exact_positive": "if max_exact < 1:",
-        "C.permutations_at_least_99": "if permutations < 99:"
+        "C.max_exact_positive": "positive_int(max_exact, \"max_exact\")",
+        "C.permutations_at_least_99": "integer_at_least(permutations, \"permutations\", 99)"
       },
       "x_review": "model_reviewed"
     }
@@ -92118,7 +92118,7 @@
       "x_notes": [],
       "x_research": [],
       "x_condition_basis": {
-        "C.duration_and_ramp_at_least_one": "if duration < 1 or drift_length < 1:",
+        "C.duration_and_ramp_at_least_one": "integer_at_least(duration, \"duration\") integer_at_least(drift_length, \"drift_length\")",
         "C.kind_is_known": "if kind not in FAULT_KINDS:",
         "C.onset_indexes_series": "if not 0 <= onset < len(y):",
         "C.onset_is_integer": "if isinstance(onset, bool) or not isinstance(onset, int):",
@@ -102534,7 +102534,7 @@
       "x_notes": [],
       "x_research": [],
       "x_condition_basis": {
-        "C.positive_sampler_settings": "if max_exact < 1 or n_permutations < 1:",
+        "C.positive_sampler_settings": "positive_int(max_exact, \"max_exact\") positive_int(n_permutations, \"n_permutations\")",
         "C.seen_and_unseen_groups": "if k == 0 or k == n_g:"
       },
       "x_review": "model_reviewed"
@@ -113066,8 +113066,8 @@
         "C.group1_valid": "rows1 = _check_group(group1, \"group1\")",
         "C.group2_valid": "rows2 = _check_group(group2, \"group2\")",
         "C.groups_same_grid_size": "if len(rows2[0]) != m:",
-        "C.max_exact_positive": "if max_exact < 1:",
-        "C.permutations_at_least_99": "if permutations < 99:"
+        "C.max_exact_positive": "positive_int(max_exact, \"max_exact\")",
+        "C.permutations_at_least_99": "integer_at_least(permutations, \"permutations\", 99)"
       },
       "x_review": "model_reviewed"
     }
@@ -201653,7 +201653,7 @@
         "C.tolerances_nonempty_positive": "if not eps_list or any(e <= 0 for e in eps_list):",
         "C.tolerances_strictly_decreasing": "if any(b >= a for a, b in zip(eps_list, eps_list[1:], strict=False)):",
         "C.draws_at_least_ten": "if require_non_negative_integer(draws",
-        "C.seeds_non_empty_non_negative_integers": "if not seeds or any(s not in range(0, 2**62) for s in seeds):",
+        "C.seeds_non_empty_non_negative_integers": "if not seeds or any(not 0 <= integer_seed(s) < 2**62 for s in seeds):",
         "C.summaries_subset_of_mean_first": "if not set(summaries)",
         "C.rejection_run_status_ok": "if outcome.status !="
       },
@@ -271417,7 +271417,7 @@
       "x_notes": [],
       "x_research": [],
       "x_condition_basis": {
-        "C.horizon_non_negative": "raise ValueError(\"horizon must be non-negative\")",
+        "C.horizon_non_negative": "integer_at_least(horizon, \"horizon\", 0)",
         "C.rule_size_at_least_minimum": "if panels < 1 or order < 2:"
       },
       "x_review": "model_reviewed"
@@ -272526,7 +272526,7 @@
       "x_research": [],
       "x_condition_basis": {
         "C.one_value_per_component": "if len(seq) != k:",
-        "C.sds_positive": "if min((*prior_sds, *first_noise_sds, *retest_noise_sds)) <= 0.0:",
+        "C.sds_positive": "sizes = (*prior_sds, *first_noise_sds, *retest_noise_sds) if any(not 0.0 < v < math.inf for v in sizes):",
         "C.prior_means_finite": "require_finite_real(v, name=\"prior mean\")",
         "C.order_and_cap": "if order < 4 or max_components not in (1, 2):",
         "A.independent_priors": "Component ``i`` has the independent prior ``N(mu_i, sigma_i^2)``."
@@ -303567,7 +303567,7 @@
       "x_notes": [],
       "x_research": [],
       "x_condition_basis": {
-        "C.node_budget_non_negative": "if node_budget is not None and node_budget < 0:",
+        "C.node_budget_non_negative": "integer_at_least(node_budget, \"node_budget\", 0)",
         "A.latin_square_input": "square: A Latin square with hashable symbols."
       },
       "x_review": "model_reviewed"
@@ -361995,7 +361995,7 @@
       "x_condition_basis": {
         "C.tolerance_finite_real": "tol = require_finite_real(tolerance, name=\"tolerance\")",
         "C.tolerance_nonnegative": "if tol < 0.0:",
-        "C.budget_at_least_eight": "if isinstance(max_evaluations, bool) or max_evaluations < 8:"
+        "C.budget_at_least_eight": "count_at_least(max_evaluations, \"max_evaluations\", 8)"
       },
       "x_review": "model_reviewed"
     }
@@ -387837,7 +387837,7 @@
         "C.direction_valid": "if direction not in (None, 1, -1):",
         "C.grid_at_least_two": "if grid < 2:",
         "C.max_abs_delta_finite": "else require_finite_real(max_abs_delta, name=\"max_abs_delta\")",
-        "C.limit_and_tolerance_positive": "if limit <= 0.0 or tolerance <= 0.0:"
+        "C.limit_and_tolerance_positive": "if limit <= 0.0 or not 0.0 < tolerance < math.inf:"
       },
       "x_review": "model_reviewed"
     }

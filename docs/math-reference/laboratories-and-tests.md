@@ -174,7 +174,7 @@ the four-column `G` in East-North-Up coordinates:
   [REF-SEBER-WILD-2003, Section 2.1].
   - [REF-MISRA-ENGE-2006](../references.md#ref-misra-enge-2006): Pratap Misra and Per Enge. *Global Positioning System: Signals, Measurements, and Performance*. 2nd edition. Ganga-Jamuna Press, 2006. Chapter 4 (coordinate frames and satellite orbits), Chapter 5 (pseudorange measurement model and error sources), and Chapter 6 (position, velocity, and time estimation from pseudoranges: the linearized fix with the receiver clock bias as a fourth unknown, its weighted least-squares solution, and the dilution of precision).
   - [REF-TEUNISSEN-MONTENBRUCK-2017](../references.md#ref-teunissen-montenbruck-2017): Peter J. G. Teunissen and Oliver Montenbruck (editors). *Springer Handbook of Global Navigation Satellite Systems*. Springer, 2017. Chapter 21 (the linearized positioning model and single point positioning) and Chapter 22 (least-squares estimation and Kalman filtering, by S. Verhagen and P. J. G. Teunissen). DOI: [10.1007/978-3-319-42928-1](https://doi.org/10.1007/978-3-319-42928-1).
-  - [REF-SEBER-WILD-2003](../references.md#ref-seber-wild-2003): G. A. F. Seber and C. J. Wild. *Nonlinear Regression*. Wiley, 2003.
+  - [REF-SEBER-WILD-2003](../references.md#ref-seber-wild-2003): G. A. F. Seber and C. J. Wild. *Nonlinear Regression*. Wiley, 2003 (first published 1989). DOI: [10.1002/0471725315](https://doi.org/10.1002/0471725315).
 - See also:
   - [EQ-LAB-GPS-003](laboratories-and-tests.md#eq-lab-gps-003--residual-fault-detection-test-of-a-redundant-pseudorange-fix) Residual fault-detection test of a redundant pseudorange fix (register Meaning)
   - [EQ-OPT-LM-002](numerics.optimize.md#eq-opt-lm-002--gauss-newton-asymptotic-covariance) Gauss-Newton asymptotic covariance (register Meaning)
@@ -285,7 +285,7 @@ For `M = max(X_1, ..., X_m)` with independent `X_j ~ F`:
   `examples.input_modeling_lab.exact_maximum_pdf`,
   `examples.input_modeling_lab.exact_maximum_quantile`.
 - Source: [REF-COLES-2001, Section 3.1].
-  - [REF-COLES-2001](../references.md#ref-coles-2001): Stuart Coles. *An Introduction to Statistical Modeling of Extreme Values*. Springer, 2001.
+  - [REF-COLES-2001](../references.md#ref-coles-2001): Stuart Coles. *An Introduction to Statistical Modeling of Extreme Values*. Springer, 2001. DOI: [10.1007/978-1-4471-3675-0](https://doi.org/10.1007/978-1-4471-3675-0).
 - Registry: [EQ-LAB-INPUT-001](../equation-registry.md#eq-lab-input-001--exact-law-of-a-block-maximum)
 
 ### EQ-LAB-INPUT-003 — Integrated squared error of a density estimate
@@ -300,7 +300,7 @@ For `M = max(X_1, ..., X_m)` with independent `X_j ~ F`:
   `ISE(h) - int f^2` without knowing `f` [EQ-STAT-KDE-005].
 - Code: `examples.input_modeling_lab.integrated_squared_error`.
 - Source: [REF-BOWMAN-1984].
-  - [REF-BOWMAN-1984](../references.md#ref-bowman-1984): Adrian W. Bowman. An alternative method of cross-validation for the smoothing of density estimates. *Biometrika*, 71(2):353-360, 1984. Least-squares cross-validation of the integrated squared error. DOI: [10.1093/biomet/71.2.353](https://doi.org/10.1093/biomet/71.2.353).
+  - [REF-BOWMAN-1984](../references.md#ref-bowman-1984): Adrian W. Bowman. "An alternative method of cross-validation for the smoothing of density estimates." *Biometrika*, 71(2):353-360, 1984. Least-squares cross-validation of the integrated squared error. DOI: [10.1093/biomet/71.2.353](https://doi.org/10.1093/biomet/71.2.353).
 - See also:
   - [EQ-STAT-KDE-005](stats.descriptive.md#eq-stat-kde-005--unbiased-and-biased-cross-validation-scores) Unbiased and biased cross-validation scores (register Meaning)
 - Registry: [EQ-LAB-INPUT-003](../equation-registry.md#eq-lab-input-003--integrated-squared-error-of-a-density-estimate)
@@ -366,7 +366,7 @@ the branch-point series `-1 + p - p^2/3 + 11 p^3/72`,
   stiffest eigenvalue `-2 (A/m)|v_r|` bounds the step.
 - Code: `examples.parachute_vvuq_lab.stability_limit`.
 - Source: [REF-HAIRER-WANNER-1996, Section IV.2].
-  - [REF-HAIRER-WANNER-1996](../references.md#ref-hairer-wanner-1996): Ernst Hairer and Gerhard Wanner. *Solving Ordinary Differential Equations II: Stiff and Differential-Algebraic Problems*. Second revised edition. Springer Series in Computational Mathematics 14. Springer, Berlin, Heidelberg, 1996. ISBN 978-3-540-60452-5. Section IV.2 gives the stability analysis of explicit Runge-Kutta methods, including the stability region `|1 + h lambda| <= 1` of explicit Euler.
+  - [REF-HAIRER-WANNER-1996](../references.md#ref-hairer-wanner-1996): Ernst Hairer and Gerhard Wanner. *Solving Ordinary Differential Equations II: Stiff and Differential-Algebraic Problems*. Second revised edition. Springer Series in Computational Mathematics 14. Springer, Berlin, Heidelberg, 1996. ISBN 978-3-540-60452-5. DOI: [10.1007/978-3-642-05221-7](https://doi.org/10.1007/978-3-642-05221-7). Section IV.2 gives the stability analysis of explicit Runge-Kutta methods, including the stability region `|1 + h lambda| <= 1` of explicit Euler.
 - Registry: [EQ-LAB-PARA-004](../equation-registry.md#eq-lab-para-004--euler-stability-limit-of-the-drag-transient)
 
 ### EQ-LAB-PARA-005 — Verified error bound of a production step
@@ -436,7 +436,7 @@ verification of the grids `dt, dt/2, dt/4` [EQ-VV-UNUM-001].
 - Code: `examples.remote_sensing_measurement_lab.analyse_case`, `examples.remote_sensing_measurement_lab.area_mean_budget`, `examples.remote_sensing_measurement_lab.CaseResult`.
 - Source: first-order propagation of a vector measurand [REF-JCGM-100-2008]; the Monte Carlo check follows [REF-JCGM-101-2008]; the effective number of pixels is defined here.
   - [REF-JCGM-100-2008](../references.md#ref-jcgm-100-2008): JCGM 100:2008. *Evaluation of Measurement Data — Guide to the Expression of Uncertainty in Measurement* (GUM 1995 with minor corrections). Joint Committee for Guides in Metrology, 2008. [DOI 10.59161/JCGM100-2008E](https://doi.org/10.59161/JCGM100-2008E).
-  - [REF-JCGM-101-2008](../references.md#ref-jcgm-101-2008): JCGM 101:2008. *Evaluation of measurement data — Supplement 1 to the "Guide to the expression of uncertainty in measurement" — Propagation of distributions using a Monte Carlo method*. Joint Committee for Guides in Metrology, 2008. Opened and read from the BIPM PDF for the uncertainty-budget module: Sections 5.3 (coverage intervals), 5.8-5.9, 6.4.2-6.4.8 (assigned distributions), 7.2-7.7 and 7.9.2-7.9.4 (Monte Carlo trials, estimates, coverage intervals, numerical tolerance), 8.1-8.2 (validation of the GUM uncertainty framework) and 9.2 (additive model). Equation numbers cited in the code (16, 17, 18, 19, 20) are those of that text.
+  - [REF-JCGM-101-2008](../references.md#ref-jcgm-101-2008): JCGM 101:2008. *Evaluation of measurement data — Supplement 1 to the "Guide to the expression of uncertainty in measurement" — Propagation of distributions using a Monte Carlo method*. Joint Committee for Guides in Metrology, 2008. DOI: [10.59161/JCGM101-2008](https://doi.org/10.59161/JCGM101-2008). Opened and read from the BIPM PDF for the uncertainty-budget module: Sections 5.3 (coverage intervals), 5.8-5.9, 6.4.2-6.4.8 (assigned distributions), 7.2-7.7 and 7.9.2-7.9.4 (Monte Carlo trials, estimates, coverage intervals, numerical tolerance), 8.1-8.2 (validation of the GUM uncertainty framework) and 9.2 (additive model). Equation numbers cited in the code (16, 17, 18, 19, 20) are those of that text.
 - See also:
   - [EQ-MEAS-GUM-003](uq.md#eq-meas-gum-003--law-of-propagation-for-a-vector-model) Law of propagation for a vector model (register Meaning)
 - Registry: [EQ-MEAS-LAB-113](../equation-registry.md#eq-meas-lab-113--area-mean-with-the-covariance-kept-and-the-independent-pixel-value)
@@ -577,7 +577,7 @@ Walk on `{0..N}` with up-probability `p`, `q = 1 - p`, `r = q / p`:
 - Code: `tests/test_stochastic_processes.py` (validation only).
 - Source: [REF-ROSS-2019, Chapter 3] and [REF-NORRIS-1997, Section 1.3].
   - [REF-ROSS-2019](../references.md#ref-ross-2019): Sheldon M. Ross. *A First Course in Probability*. 10th edition. Pearson, 2019.
-  - [REF-NORRIS-1997](../references.md#ref-norris-1997): J. R. Norris. *Markov Chains*. Cambridge Series in Statistical and Probabilistic Mathematics. Cambridge University Press, 1997.
+  - [REF-NORRIS-1997](../references.md#ref-norris-1997): J. R. Norris. *Markov Chains*. Cambridge Series in Statistical and Probabilistic Mathematics. Cambridge University Press, 1997. DOI: [10.1017/CBO9780511810633](https://doi.org/10.1017/CBO9780511810633).
 - See also:
   - [EQ-PROC-MC-005](stats.processes.md#eq-proc-mc-005--fundamental-matrix-of-an-absorbing-chain) Fundamental matrix of an absorbing chain (register Meaning)
 - Registry: [EQ-PROC-MC-007](../equation-registry.md#eq-proc-mc-007--gamblers-ruin-validation-reference)
@@ -595,5 +595,5 @@ Walk on `{0..N}` with up-probability `p`, `q = 1 - p`, `r = q / p`:
   is tested.
 - Code: `tests/test_timeseries.py::ar1_closed_form_log_likelihood`.
 - Source: [REF-HAMILTON-1994, Chapter 5].
-  - [REF-HAMILTON-1994](../references.md#ref-hamilton-1994): James D. Hamilton. *Time Series Analysis*. Princeton University Press, 1994.
+  - [REF-HAMILTON-1994](../references.md#ref-hamilton-1994): James D. Hamilton. *Time Series Analysis*. Princeton University Press, 1994. DOI: [10.1515/9780691218632](https://doi.org/10.1515/9780691218632).
 - Registry: [EQ-TS-LIK-002](../equation-registry.md#eq-ts-lik-002--closed-form-exact-ar1-likelihood)

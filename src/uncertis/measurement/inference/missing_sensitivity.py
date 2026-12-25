@@ -484,7 +484,7 @@ def tipping_point(
         if max_abs_delta is None
         else require_finite_real(max_abs_delta, name="max_abs_delta")
     )
-    if limit <= 0.0 or tolerance <= 0.0:
+    if limit <= 0.0 or not 0.0 < tolerance < math.inf:
         raise ValueError("max_abs_delta and tolerance must be positive")
     base = delta_analysis(obs, imps, 0.0, conclusion)
     if direction is None:

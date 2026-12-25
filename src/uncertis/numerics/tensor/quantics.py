@@ -37,7 +37,7 @@ from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import source as _source
-from uncertis.core._checks import integer_at_least
+from uncertis.core._checks import integer_at_least, positive_real
 from uncertis.numerics.tensor._kernels import active_kernels
 from uncertis.numerics.tensor._sweeps import Working
 from uncertis.numerics.tensor.cross import CrossResult, interpolate_tensor
@@ -411,6 +411,7 @@ def quantics_laplacian(
         [EQ-TEN-QTT-002], [REF-KAZEEV-KHOROMSKIJ-2012].
 
     """
+    positive_real(step, "step")
     integer_at_least(levels, "levels")
     if boundary not in ("dirichlet", "neumann", "periodic") or not step > 0.0:
         raise ValueError("step must be positive and boundary one of the three names")

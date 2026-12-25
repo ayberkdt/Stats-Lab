@@ -35,12 +35,12 @@ from dataclasses import dataclass
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
+from uncertis.core._checks import positive_int as _require_positive_integer
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.stats.distributions.location_scale.student_t import StudentT
 from uncertis.uq.sampling.designs import SamplingDesign, halton, sobol
 from uncertis.uq.sampling.lattice import (
     _generating_vector,
-    _require_positive_integer,
     _require_prime_size,
     cbc_generating_vector,
     rank1_lattice,

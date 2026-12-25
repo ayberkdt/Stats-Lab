@@ -68,7 +68,7 @@ On a cell with the middle `c`: `a(x) <= a(c) + grad a(c) . (x - c) + r`, `r = su
 - Meaning: both problems have one structure and are solved by conjugate gradients with the solver for equal cells as preconditioner. The number of iterations grows with the contrast and not with the number of cells.
 - Code: `numerics.pde.effective_property`.
 - Source: [REF-GOLUB-VANLOAN-2013] for conjugate gradients; section 37 of `docs/research/groups-and-operators/derivations.md`.
-  - [REF-GOLUB-VANLOAN-2013](../references.md#ref-golub-vanloan-2013): Gene H. Golub and Charles F. Van Loan. *Matrix Computations*. 4th edition. Johns Hopkins University Press, 2013.
+  - [REF-GOLUB-VANLOAN-2013](../references.md#ref-golub-vanloan-2013): Gene H. Golub and Charles F. Van Loan. *Matrix Computations*. 4th edition. Johns Hopkins University Press, 2013. DOI: [10.56021/9781421407944](https://doi.org/10.56021/9781421407944).
 - Registry: [EQ-PDE-PERIOD-003](../equation-registry.md#eq-pde-period-003--potentials-and-fluxes-on-a-grid)
 
 ### EQ-PDE-PERIOD-004 — Diffusion in a periodic potential

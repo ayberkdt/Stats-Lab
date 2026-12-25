@@ -31,12 +31,14 @@ from typing import Any
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
+from uncertis.core._checks import known_number
 from uncertis.core._checks import nonzero_count as _positive_integer
+from uncertis.core._checks import positive_real as _positive
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import require_finite_real
 from uncertis.numerics import MLP, admath, derivative, reverse_value_and_gradient
 from uncertis.numerics.optimize import AdamResult, adam_minimize
-from uncertis.stats.processes.continuous import SamplePath, _positive, uniform_grid
+from uncertis.stats.processes.continuous import SamplePath, uniform_grid
 from uncertis.stats.processes.sde import SCHEMES, ScalarSDE, solve_sde
 
 DIFFUSION_MODELS: tuple[str, ...] = ("constant", "mlp")
@@ -713,6 +715,8 @@ def fit_neural_sde(
         [REF-KINGMA-BA-2015, arXiv:1412.6980, Algorithm 1].
 
     """
+    if step is not None:
+        known_number(step, "step")
     d = model.dimension
     transitions: list[Transition] = []
     for path in paths:

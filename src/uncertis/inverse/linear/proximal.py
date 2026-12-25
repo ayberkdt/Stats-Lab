@@ -44,6 +44,8 @@ from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core._checks import finite_real as _real
+from uncertis.core._checks import known_number
+from uncertis.core._checks import positive_real as _positive
 from uncertis.numerics.linalg import (
     ComposedOperator,
     CountingOperator,
@@ -145,35 +147,6 @@ def _nonnegative(value: float, name: str) -> float:
     result = _real(value, name)
     if result < 0.0:
         raise ValueError(f"{name} must be non-negative")
-    return result
-
-
-@_source(
-    "REF-UNCERTIS-VALIDATION",
-    where="docs/references.md#ref-uncertis-validation",
-    relation="background",
-)
-def _positive(value: float, name: str) -> float:
-    """Return a finite strictly positive scalar.
-
-    Args:
-        value: Candidate scalar.
-        name: Name used in error messages.
-
-    Returns:
-        The scalar as a float.
-
-    Raises:
-        TypeError: If it is not real.
-        ValueError: If it is not strictly positive.
-
-    References:
-        Project validation policy [REF-UNCERTIS-VALIDATION].
-
-    """
-    result = _real(value, name)
-    if result <= 0.0:
-        raise ValueError(f"{name} must be positive")
     return result
 
 
@@ -568,6 +541,7 @@ def l1_regularized_least_squares(
         [REF-DAUBECHIES-DEFRISE-DEMOL-2004, arXiv:math/0307152, Eq. (3)].
 
     """
+    known_number(debias_tolerance, "debias_tolerance")
     raw = require_operator(operator, name="operator")
     m, n = raw.shape
     y = _vector(data, m, "data")
@@ -1201,6 +1175,14 @@ def total_variation_regularized_least_squares(
         [REF-RUDIN-OSHER-FATEMI-1992].
 
     """
+    known_number(rho, "rho")
+    known_number(inner_tolerance, "inner_tolerance")
+    if forward_norm_bound is not None:
+        known_number(forward_norm_bound, "forward_norm_bound")
+    if gradient_norm_bound is not None:
+        known_number(gradient_norm_bound, "gradient_norm_bound")
+    known_number(step_safety, "step_safety")
+    known_number(theta, "theta")
     raw = require_operator(operator, name="operator")
     m, n = raw.shape
     y = _vector(data, m, "data")

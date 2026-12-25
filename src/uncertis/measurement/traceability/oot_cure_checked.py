@@ -79,13 +79,15 @@ References:
 from __future__ import annotations
 
 import math
-import random
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis.core import require_finite_real
+from uncertis.core._checks import known_number, seeded_generator
+from uncertis.core._checks import non_negative_real as _non_negative
+from uncertis.core._checks import positive_real as _positive
 from uncertis.core._scalar import logistic as _expit
 from uncertis.measurement.traceability.oot_covariates_modes import (
     _central_hessian,
@@ -121,54 +123,6 @@ _BIG = 700.0
 _MAX_CHECKS = 2_000_000
 
 Matrix = tuple[tuple[float, ...], ...]
-
-
-@_equation("EQ-MEAS-TRC-060")
-def _positive(value: float, name: str) -> float:
-    """Validate a finite positive number.
-
-    Args:
-        value: Candidate value.
-        name: Name used in the error message.
-
-    Returns:
-        The value as a float.
-
-    Raises:
-        ValueError: If the value is not finite and positive.
-
-    References:
-        [EQ-MEAS-TRC-060]. No mathematical equation is evaluated.
-
-    """
-    x = require_finite_real(value, name=name)
-    if x <= 0.0:
-        raise ValueError(f"{name} must be positive")
-    return x
-
-
-@_equation("EQ-MEAS-TRC-062")
-def _non_negative(value: float, name: str) -> float:
-    """Validate a finite non-negative number.
-
-    Args:
-        value: Candidate value.
-        name: Name used in the error message.
-
-    Returns:
-        The value as a float.
-
-    Raises:
-        ValueError: If the value is not finite or is negative.
-
-    References:
-        [EQ-MEAS-TRC-062]. No mathematical equation is evaluated.
-
-    """
-    x = require_finite_real(value, name=name)
-    if x < 0.0:
-        raise ValueError(f"{name} must be non-negative")
-    return x
 
 
 # ------------------------------------------------- covariate paths and hazard
@@ -251,10 +205,14 @@ class CovariatePath:
         Returns:
             The vector of the segment ``(s_{k-1}, s_k]`` that contains it.
 
+        Raises:
+            ValueError: If a number is missing.
+
         References:
             [EQ-MEAS-TRC-060]. No mathematical equation is evaluated.
 
         """
+        known_number(time, "time")
         k = 0
         while k < len(self.change_times) and time > self.change_times[k]:
             k += 1
@@ -1529,7 +1487,7 @@ def simulate_checked_age_replacement(
     shape = _positive(beta, "beta")
     if n_cycles < 2:
         raise ValueError("n_cycles must be at least 2")
-    rng = random.Random(seed)
+    rng = seeded_generator(seed)
     m = math.floor(t / tau)
     sum_c = sum_l = sum_cc = sum_ll = sum_cl = 0.0
     fails = 0

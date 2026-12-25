@@ -22,9 +22,10 @@ from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core._checks import nonzero_count as _positive_integer
-from uncertis.core.random_streams import RandomStream, resolve_stream
+from uncertis.core._checks import positive_real as _positive
+from uncertis.core.random_streams import RandomStream, check_seed, resolve_stream
 from uncertis.core.validation import require_finite_real
-from uncertis.stats.processes.continuous import SamplePath, _positive, uniform_grid
+from uncertis.stats.processes.continuous import SamplePath, uniform_grid
 
 SCHEMES = ("euler_maruyama", "milstein")
 
@@ -397,6 +398,9 @@ def euler_maruyama(
     Returns:
         Approximate sample path.
 
+    Raises:
+        ValueError: If a number is missing.
+
     Equation:
         [EQ-PROC-SDE-001].
 
@@ -404,6 +408,7 @@ def euler_maruyama(
         [REF-KLOEDEN-PLATEN-1992, Section 10.2], [REF-HIGHAM-2001].
 
     """
+    check_seed(seed)
     return solve_sde(
         sde,
         initial,
@@ -453,6 +458,7 @@ def milstein(
         [REF-KLOEDEN-PLATEN-1992, Section 10.3], [REF-HIGHAM-2001].
 
     """
+    check_seed(seed)
     return solve_sde(
         sde,
         initial,

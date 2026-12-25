@@ -250,30 +250,6 @@ def _checked_covariance(
 
 
 @_equation("EQ-MEAS-TIME-050")
-def _vec3(values: Sequence[float], name: str) -> Vector:
-    """Return three finite floats.
-
-    Args:
-        values: Candidate components.
-        name: Name used in error messages.
-
-    Returns:
-        The components as a tuple.
-
-    Raises:
-        ValueError: If there are not exactly three finite components.
-
-    References:
-        [EQ-MEAS-TIME-050]. No mathematical equation is evaluated.
-
-    """
-    out = tuple(require_finite_real(v, name=name) for v in values)
-    if len(out) != 3:
-        raise ValueError(f"{name} must have three components")
-    return out
-
-
-@_equation("EQ-MEAS-TIME-050")
 def _mat_vec(a: Matrix, v: Vector) -> Vector:
     """Return the product ``a v``.
 

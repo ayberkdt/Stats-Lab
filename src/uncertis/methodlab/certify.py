@@ -34,6 +34,8 @@ from typing import TypeVar
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
+from uncertis.core._checks import confidence_level as _confidence
+from uncertis.core._checks import known_number, largest_error
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import (
     require_finite_real,
@@ -156,6 +158,8 @@ def interval_verdict(
         (duality of tests and confidence sets), [EQ-MLAB-VERDICT-001].
 
     """
+    for number in (lower, upper, target, tolerance or 0.0):
+        known_number(number, "an end, the target or the tolerance")
     if upper < lower:
         raise ValueError("upper must not be below lower")
     if tolerance is None:
@@ -168,25 +172,6 @@ def interval_verdict(
     if upper < low or lower > high:
         return "refuted"
     return "inconclusive"
-
-
-@_source(
-    "REF-UNCERTIS-VALIDATION",
-    where="docs/references.md#ref-uncertis-validation",
-    relation="background",
-)
-def _confidence(value: float) -> float:
-    """Validate a confidence level strictly between zero and one.
-
-    References:
-        Project validation policy [REF-UNCERTIS-VALIDATION]. No equation is
-        evaluated.
-
-    """
-    level = require_finite_real(value, name="confidence")
-    if not 0.0 < level < 1.0:
-        raise ValueError("confidence must lie strictly between zero and one")
-    return level
 
 
 @_source(
@@ -586,6 +571,8 @@ def check_coverage(
         Table 6] (coverage), [EQ-INF-CI-CP-001], [EQ-MLAB-VERDICT-001].
 
     """
+    if tolerance is not None:
+        known_number(tolerance, "tolerance")
     target = require_finite_real(truth, name="truth")
     level = _confidence(confidence)
     claimed = _confidence(nominal)
@@ -594,7 +581,7 @@ def check_coverage(
     hits = 0
     for index in range(count):
         lower, upper = procedure(root.child("replicate", index))
-        if lower <= target <= upper:
+        if known_number(lower, name) <= target <= known_number(upper, name):
             hits += 1
     interval = clopper_pearson_interval(hits, count, confidence=level)
     if conservative_ok:
@@ -917,7 +904,7 @@ def check_invariance(
         case = generate(root.child("case", index))
         expected = float(transform_output(float(procedure(case))))
         observed = float(procedure(transform_input(case)))
-        discrepancy = abs(observed - expected)
+        discrepancy = largest_error((observed - expected,))  # infinite without a value
         largest = max(largest, discrepancy)
         if discrepancy > bound * max(1.0, abs(expected)):
             violations += 1

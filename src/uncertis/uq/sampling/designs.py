@@ -28,7 +28,8 @@ from operator import xor
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
-from uncertis.core.random_streams import RandomStream, resolve_stream
+from uncertis.core._checks import integer_at_least
+from uncertis.core.random_streams import RandomStream, check_seed, resolve_stream
 from uncertis.numerics.linalg import cholesky, solve_lower
 from uncertis.stats.distributions.location_scale.normal import Normal
 from uncertis.uq.sampling._joe_kuo import JOE_KUO_MAX_DIMENSION, joe_kuo_table
@@ -425,6 +426,7 @@ def halton(
         [REF-OWEN-2013, Sections 15.5 and 17.10, Definition 15.2].
 
     """
+    check_seed(seed)
     _check_size_dimension(size, dimension)
     if dimension > len(_PRIMES):
         raise ValueError(f"halton supports at most {len(_PRIMES)} dimensions")
@@ -626,6 +628,7 @@ def sobol(
         [REF-OWEN-2013, Section 15.7].
 
     """
+    check_seed(seed)
     _check_size_dimension(size, dimension)
     if dimension > SOBOL_MAX_DIMENSION:
         raise ValueError(f"sobol supports at most {SOBOL_MAX_DIMENSION} dimensions")
@@ -798,6 +801,7 @@ def maximin_latin_hypercube(
         [REF-MORRIS-MITCHELL-1995], [REF-MCKAY-BECKMAN-CONOVER-1979].
 
     """
+    integer_at_least(power, "power", 0)
     _check_size_dimension(size, dimension)
     if size < 2:
         raise ValueError("a maximin design needs at least two points")

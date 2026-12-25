@@ -81,6 +81,7 @@ from operator import mul
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
+from uncertis.core._checks import finite_entries
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.inverse._shared import int_at_least as _integer
 from uncertis.inverse.forward.elliptic import TridiagonalFactorization
@@ -2179,6 +2180,7 @@ def kernel_resolution(
         [EQ-INV-IHCP-009], [REF-HANSEN-2008].
 
     """
+    finite_entries(kernel, "kernel")
     n = len(kernel)
     if n == 0 or any(len(r) != n for r in kernel):
         raise ValueError("kernel must be a non-empty square matrix")

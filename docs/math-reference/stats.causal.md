@@ -106,7 +106,7 @@ groups whose cell at exposure `e` was estimated.
   conditional tables.
 - Code: `stats.causal.DiscreteCausalModel.joint`.
 - Source: [REF-PEARL-2009, Section 1.2].
-  - [REF-PEARL-2009](../references.md#ref-pearl-2009): Judea Pearl. *Causality: Models, Reasoning, and Inference*. 2nd edition. Cambridge University Press, 2009.
+  - [REF-PEARL-2009](../references.md#ref-pearl-2009): Judea Pearl. *Causality: Models, Reasoning, and Inference*. 2nd edition. Cambridge University Press, 2009. DOI: [10.1017/CBO9780511803161](https://doi.org/10.1017/CBO9780511803161).
 - Used by:
   - [EQ-CAUSAL-TRUNC-001](stats.causal.md#eq-causal-trunc-001--truncated-factorization-under-intervention) Truncated factorization under intervention (register Domain)
 - Registry: [EQ-CAUSAL-FACT-001](../equation-registry.md#eq-causal-fact-001--markov-factorization-of-a-causal-bayesian-network)
@@ -123,7 +123,7 @@ groups whose cell at exposure `e` was estimated.
   `stats.causal.DiscreteCausalModel.interventional_distribution`,
   `stats.causal.DiscreteCausalModel.intervene`.
 - Source: [REF-PEARL-2009, Section 3.2], [REF-HERNAN-ROBINS-2020, Chapter 6].
-  - [REF-PEARL-2009](../references.md#ref-pearl-2009): Judea Pearl. *Causality: Models, Reasoning, and Inference*. 2nd edition. Cambridge University Press, 2009.
+  - [REF-PEARL-2009](../references.md#ref-pearl-2009): Judea Pearl. *Causality: Models, Reasoning, and Inference*. 2nd edition. Cambridge University Press, 2009. DOI: [10.1017/CBO9780511803161](https://doi.org/10.1017/CBO9780511803161).
   - [REF-HERNAN-ROBINS-2020](../references.md#ref-hernan-robins-2020): Miguel A. Hernán and James M. Robins. *Causal Inference: What If*. Chapman and Hall/CRC, 2020.
 - Builds on:
   - [EQ-CAUSAL-FACT-001](stats.causal.md#eq-causal-fact-001--markov-factorization-of-a-causal-bayesian-network) Markov factorization of a causal Bayesian network (register Domain)
@@ -141,7 +141,7 @@ groups whose cell at exposure `e` was estimated.
 - Code: `stats.causal.backdoor_adjustment`, `stats.causal.compare_naive_and_adjusted`.
 - Source: [REF-PEARL-2009, Theorem 3.3.2 and Section 6.1],
   [REF-HERNAN-ROBINS-2020, Chapter 2].
-  - [REF-PEARL-2009](../references.md#ref-pearl-2009): Judea Pearl. *Causality: Models, Reasoning, and Inference*. 2nd edition. Cambridge University Press, 2009.
+  - [REF-PEARL-2009](../references.md#ref-pearl-2009): Judea Pearl. *Causality: Models, Reasoning, and Inference*. 2nd edition. Cambridge University Press, 2009. DOI: [10.1017/CBO9780511803161](https://doi.org/10.1017/CBO9780511803161).
   - [REF-HERNAN-ROBINS-2020](../references.md#ref-hernan-robins-2020): Miguel A. Hernán and James M. Robins. *Causal Inference: What If*. Chapman and Hall/CRC, 2020.
 - Builds on:
   - [EQ-CAUSAL-BD-001](stats.causal.md#eq-causal-bd-001--backdoor-criterion) Backdoor criterion (register Domain)
@@ -159,7 +159,7 @@ groups whose cell at exposure `e` was estimated.
   confounder by chaining two unconfounded steps.
 - Code: `stats.causal.frontdoor_adjustment`.
 - Source: [REF-PEARL-2009, Theorem 3.3.4].
-  - [REF-PEARL-2009](../references.md#ref-pearl-2009): Judea Pearl. *Causality: Models, Reasoning, and Inference*. 2nd edition. Cambridge University Press, 2009.
+  - [REF-PEARL-2009](../references.md#ref-pearl-2009): Judea Pearl. *Causality: Models, Reasoning, and Inference*. 2nd edition. Cambridge University Press, 2009. DOI: [10.1017/CBO9780511803161](https://doi.org/10.1017/CBO9780511803161).
 - Builds on:
   - [EQ-CAUSAL-FDC-001](stats.causal.md#eq-causal-fdc-001--frontdoor-criterion) Frontdoor criterion (register Domain)
 - See also:
@@ -235,7 +235,7 @@ by its training standard deviation.
   shrinks slowly in many dimensions.
 - Code: `stats.causal.knn_learner`.
 - Source: [REF-HASTIE-TIBSHIRANI-FRIEDMAN-2009, Section 2.3].
-  - [REF-HASTIE-TIBSHIRANI-FRIEDMAN-2009](../references.md#ref-hastie-tibshirani-friedman-2009): Trevor Hastie, Robert Tibshirani, and Jerome Friedman. *The Elements of Statistical Learning: Data Mining, Inference, and Prediction*. 2nd edition. Springer, 2009.
+  - [REF-HASTIE-TIBSHIRANI-FRIEDMAN-2009](../references.md#ref-hastie-tibshirani-friedman-2009): Trevor Hastie, Robert Tibshirani, and Jerome Friedman. *The Elements of Statistical Learning: Data Mining, Inference, and Prediction*. 2nd edition. Springer, 2009. DOI: [10.1007/978-0-387-84858-7](https://doi.org/10.1007/978-0-387-84858-7).
 - Registry: [EQ-CAUSAL-KNN-001](../equation-registry.md#eq-causal-knn-001--k-nearest-neighbour-regression)
 
 ## `uncertis.stats.causal.effects`
@@ -275,7 +275,7 @@ fit of `Y` on `(1, X)` within arm `t`.
 - Source: [REF-HERNAN-ROBINS-2020, Chapter 13],
   [REF-IMBENS-RUBIN-2015, Chapter 12].
   - [REF-HERNAN-ROBINS-2020](../references.md#ref-hernan-robins-2020): Miguel A. Hernán and James M. Robins. *Causal Inference: What If*. Chapman and Hall/CRC, 2020.
-  - [REF-IMBENS-RUBIN-2015](../references.md#ref-imbens-rubin-2015): Guido W. Imbens and Donald B. Rubin. *Causal Inference for Statistics, Social, and Biomedical Sciences: An Introduction*. Cambridge University Press, 2015.
+  - [REF-IMBENS-RUBIN-2015](../references.md#ref-imbens-rubin-2015): Guido W. Imbens and Donald B. Rubin. *Causal Inference for Statistics, Social, and Biomedical Sciences: An Introduction*. Cambridge University Press, 2015. DOI: [10.1017/CBO9781139025751](https://doi.org/10.1017/CBO9781139025751).
 - Builds on:
   - [EQ-CAUSAL-PS-001](stats.causal.md#eq-causal-ps-001--logistic-propensity-score) Logistic propensity score (code `stats.causal.effects.estimate_aipw` via `stats.causal.effects._propensity`)
 - Used by:
@@ -298,7 +298,7 @@ with `a <= e_i <= 1 - a`.
 - Source: [REF-HERNAN-ROBINS-2020, Chapter 12],
   [REF-IMBENS-RUBIN-2015, Chapter 16].
   - [REF-HERNAN-ROBINS-2020](../references.md#ref-hernan-robins-2020): Miguel A. Hernán and James M. Robins. *Causal Inference: What If*. Chapman and Hall/CRC, 2020.
-  - [REF-IMBENS-RUBIN-2015](../references.md#ref-imbens-rubin-2015): Guido W. Imbens and Donald B. Rubin. *Causal Inference for Statistics, Social, and Biomedical Sciences: An Introduction*. Cambridge University Press, 2015.
+  - [REF-IMBENS-RUBIN-2015](../references.md#ref-imbens-rubin-2015): Guido W. Imbens and Donald B. Rubin. *Causal Inference for Statistics, Social, and Biomedical Sciences: An Introduction*. Cambridge University Press, 2015. DOI: [10.1017/CBO9781139025751](https://doi.org/10.1017/CBO9781139025751).
 - Builds on:
   - [EQ-CAUSAL-PS-001](stats.causal.md#eq-causal-ps-001--logistic-propensity-score) Logistic propensity score (code `stats.causal.effects.estimate_ipw` via `stats.causal.effects._propensity`)
 - Used by:
@@ -353,7 +353,7 @@ denominator.
   indicate the weights balance that covariate's mean.
 - Code: `stats.causal.standardized_mean_differences`.
 - Source: [REF-IMBENS-RUBIN-2015, Chapter 14].
-  - [REF-IMBENS-RUBIN-2015](../references.md#ref-imbens-rubin-2015): Guido W. Imbens and Donald B. Rubin. *Causal Inference for Statistics, Social, and Biomedical Sciences: An Introduction*. Cambridge University Press, 2015.
+  - [REF-IMBENS-RUBIN-2015](../references.md#ref-imbens-rubin-2015): Guido W. Imbens and Donald B. Rubin. *Causal Inference for Statistics, Social, and Biomedical Sciences: An Introduction*. Cambridge University Press, 2015. DOI: [10.1017/CBO9781139025751](https://doi.org/10.1017/CBO9781139025751).
 - Registry: [EQ-CAUSAL-SMD-001](../equation-registry.md#eq-causal-smd-001--standardized-mean-difference)
 
 ## `uncertis.stats.causal.graphs`
@@ -371,7 +371,7 @@ and delete `Z`.
   conditional independence holds in every distribution Markov to `G`.
 - Code: `stats.causal.CausalGraph.is_d_separated`.
 - Source: [REF-PEARL-2009, Section 1.2.3], [REF-LAURITZEN-ETAL-1990].
-  - [REF-PEARL-2009](../references.md#ref-pearl-2009): Judea Pearl. *Causality: Models, Reasoning, and Inference*. 2nd edition. Cambridge University Press, 2009.
+  - [REF-PEARL-2009](../references.md#ref-pearl-2009): Judea Pearl. *Causality: Models, Reasoning, and Inference*. 2nd edition. Cambridge University Press, 2009. DOI: [10.1017/CBO9780511803161](https://doi.org/10.1017/CBO9780511803161).
   - [REF-LAURITZEN-ETAL-1990](../references.md#ref-lauritzen-etal-1990): S. L. Lauritzen, A. P. Dawid, B. N. Larsen, and H.-G. Leimer. "Independence Properties of Directed Markov Fields." *Networks* 20(5), 491-505, 1990. DOI: [10.1002/net.3230200503](https://doi.org/10.1002/net.3230200503).
 - Used by:
   - [EQ-CAUSAL-BD-001](stats.causal.md#eq-causal-bd-001--backdoor-criterion) Backdoor criterion (register Domain)
@@ -390,7 +390,7 @@ edges leaving `X` removed). Every minimal such `Z` lies in
 - Code: `stats.causal.satisfies_backdoor`, `stats.causal.minimal_adjustment_sets`.
 - Source: [REF-PEARL-2009, Definition 3.3.1 and Theorem 3.3.2],
   [REF-LAURITZEN-ETAL-1990].
-  - [REF-PEARL-2009](../references.md#ref-pearl-2009): Judea Pearl. *Causality: Models, Reasoning, and Inference*. 2nd edition. Cambridge University Press, 2009.
+  - [REF-PEARL-2009](../references.md#ref-pearl-2009): Judea Pearl. *Causality: Models, Reasoning, and Inference*. 2nd edition. Cambridge University Press, 2009. DOI: [10.1017/CBO9780511803161](https://doi.org/10.1017/CBO9780511803161).
   - [REF-LAURITZEN-ETAL-1990](../references.md#ref-lauritzen-etal-1990): S. L. Lauritzen, A. P. Dawid, B. N. Larsen, and H.-G. Leimer. "Independence Properties of Directed Markov Fields." *Networks* 20(5), 491-505, 1990. DOI: [10.1002/net.3230200503](https://doi.org/10.1002/net.3230200503).
 - Builds on:
   - [EQ-CAUSAL-DSEP-001](stats.causal.md#eq-causal-dsep-001--d-separation-via-the-moralized-ancestral-graph) d-separation via the moralized ancestral graph (register Domain)
@@ -412,7 +412,7 @@ directed path `X -> ... -> Y` meets `M`; (ii) `X _||_ M` in
   [EQ-CAUSAL-FD-001] identifies `P(y | do(x))`.
 - Code: `stats.causal.satisfies_frontdoor`.
 - Source: [REF-PEARL-2009, Definition 3.3.3 and Theorem 3.3.4].
-  - [REF-PEARL-2009](../references.md#ref-pearl-2009): Judea Pearl. *Causality: Models, Reasoning, and Inference*. 2nd edition. Cambridge University Press, 2009.
+  - [REF-PEARL-2009](../references.md#ref-pearl-2009): Judea Pearl. *Causality: Models, Reasoning, and Inference*. 2nd edition. Cambridge University Press, 2009. DOI: [10.1017/CBO9780511803161](https://doi.org/10.1017/CBO9780511803161).
 - Used by:
   - [EQ-CAUSAL-FD-001](stats.causal.md#eq-causal-fd-001--frontdoor-adjustment-formula) Frontdoor adjustment formula (register Domain)
 - See also:
@@ -667,7 +667,7 @@ interval contains one.
 - Source: [REF-ABADIE-DIAMOND-HAINMUELLER-2010] (problem),
   [REF-NOCEDAL-WRIGHT-2006, Chapter 16] (optimality conditions).
   - [REF-ABADIE-DIAMOND-HAINMUELLER-2010](../references.md#ref-abadie-diamond-hainmueller-2010): Alberto Abadie, Alexis Diamond, and Jens Hainmueller. "Synthetic Control Methods for Comparative Case Studies: Estimating the Effect of California's Tobacco Control Program." *Journal of the American Statistical Association* 105(490), 493-505, 2010. Convex donor weights matching pre-treatment characteristics, and placebo (permutation) inference based on the ratio of post- to pre-treatment prediction error. DOI: [10.1198/jasa.2009.ap08746](https://doi.org/10.1198/jasa.2009.ap08746).
-  - [REF-NOCEDAL-WRIGHT-2006](../references.md#ref-nocedal-wright-2006): Jorge Nocedal and Stephen J. Wright. *Numerical Optimization*. 2nd edition. Springer, 2006.
+  - [REF-NOCEDAL-WRIGHT-2006](../references.md#ref-nocedal-wright-2006): Jorge Nocedal and Stephen J. Wright. *Numerical Optimization*. 2nd edition. Springer, 2006. DOI: [10.1007/978-0-387-40065-5](https://doi.org/10.1007/978-0-387-40065-5).
 - Registry: [EQ-CAUSAL-SC-001](../equation-registry.md#eq-causal-sc-001--synthetic-control-weights)
 
 ### EQ-CAUSAL-SC-002 — Euclidean projection onto the simplex
@@ -682,7 +682,7 @@ interval contains one.
 - Code: `stats.causal.project_to_simplex`.
 - Source: derived from the KKT conditions in
   [REF-NOCEDAL-WRIGHT-2006, Chapter 16].
-  - [REF-NOCEDAL-WRIGHT-2006](../references.md#ref-nocedal-wright-2006): Jorge Nocedal and Stephen J. Wright. *Numerical Optimization*. 2nd edition. Springer, 2006.
+  - [REF-NOCEDAL-WRIGHT-2006](../references.md#ref-nocedal-wright-2006): Jorge Nocedal and Stephen J. Wright. *Numerical Optimization*. 2nd edition. Springer, 2006. DOI: [10.1007/978-0-387-40065-5](https://doi.org/10.1007/978-0-387-40065-5).
 - Registry: [EQ-CAUSAL-SC-002](../equation-registry.md#eq-causal-sc-002--euclidean-projection-onto-the-simplex)
 
 ### EQ-CAUSAL-SC-003 — Synthetic control effect path and RMSPE

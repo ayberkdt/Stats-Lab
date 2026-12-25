@@ -101,6 +101,7 @@ from typing import Any
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
+from uncertis.core._checks import integer_at_least
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import require_non_negative_integer
 from uncertis.measurement.design._shared import log_mean_exp as _log_mean_exp
@@ -732,6 +733,7 @@ def nested_eig_with_control(
         [EQ-MEAS-DES-094], [EQ-MEAS-DES-095], [EQ-DES-NOED-001].
 
     """
+    integer_at_least(pilot, "pilot", 0)
     points = _check_design(model, design)
     n_outer = _positive_int(outer, "outer", minimum=2)
     n_inner = _positive_int(inner, "inner", minimum=1)

@@ -17,6 +17,7 @@ from collections.abc import Callable
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
+from uncertis.core._checks import positive_real as _positive_df
 from uncertis.core._scalar import log_beta
 from uncertis.core.validation import require_finite_real
 from uncertis.stats.distributions._special import (
@@ -195,35 +196,6 @@ def standard_normal_sf(value: float) -> float:
     """
     z = require_finite_real(value, name="value")
     return 0.5 * math.erfc(z * _SQRT_HALF)
-
-
-@_source(
-    "REF-UNCERTIS-VALIDATION",
-    where="docs/references.md#ref-uncertis-validation",
-    relation="background",
-)
-def _positive_df(value: float, name: str) -> float:
-    """Validate a strictly positive finite degrees-of-freedom parameter.
-
-    Args:
-        value: Candidate degrees of freedom.
-        name: Parameter name used in error messages.
-
-    Returns:
-        Validated float.
-
-    Raises:
-        TypeError: If ``value`` is not real.
-        ValueError: If ``value`` is not finite and positive.
-
-    References:
-        Project validation policy [REF-UNCERTIS-VALIDATION]. No equation is evaluated.
-
-    """
-    checked = require_finite_real(value, name=name)
-    if checked <= 0.0:
-        raise ValueError(f"{name} must be positive")
-    return checked
 
 
 @_equation("EQ-NUM-BETA-001")
@@ -519,7 +491,7 @@ def f_sf(value: float, numerator_df: float, denominator_df: float) -> float:
 @_equation("EQ-INF-DIST-NCT-002")
 @_source("REF-DAVIS-RABINOWITZ-1984", where="Chapters 2 and 6", relation="background")
 @_source(
-    "REF-JOHNSON-KOTZ-BALAKRISHNAN-1995",
+    "REF-JKB-1995",
     where="noncentral t chapter",
     relation="background",
 )
@@ -560,7 +532,7 @@ def noncentral_t_cdf(
         [EQ-INF-DIST-NCT-001], [EQ-INF-DIST-NCT-002].
 
     References:
-        [REF-JOHNSON-KOTZ-BALAKRISHNAN-1995, noncentral t chapter],
+        [REF-JKB-1995, noncentral t chapter],
         [REF-DAVIS-RABINOWITZ-1984, Chapters 2 and 6].
 
     """

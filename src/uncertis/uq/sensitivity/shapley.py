@@ -428,6 +428,7 @@ def shapley_effects(
     if chosen == "exact" and dimension > 20:
         raise ValueError("exact Shapley enumeration supports at most 20 inputs")
     inner = _require_count(inner_samples, "inner_samples", 2)
+    _require_count(permutations, "permutations", 1)
     n_variance = _require_count(variance_samples, "variance_samples", 2)
     default_outer = 200 if chosen == "exact" else 1
     outer = _require_count(

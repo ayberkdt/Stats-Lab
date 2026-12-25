@@ -98,6 +98,7 @@ from dataclasses import dataclass
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
+from uncertis.core._checks import integer_at_least
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import (
     require_finite_real,
@@ -156,7 +157,6 @@ _METHODS = ("nested", "lower-bound", "laplace")
 _TOLERANCE = 1e-12
 _PIVOT_FLOOR = 1e-10
 _RIDGE = 1e-9
-_SINGULAR_PENALTY = 1e6
 _MAX_ENUMERATION = 200_000
 _MAX_DISTINCT_POINTS = 14
 
@@ -535,6 +535,7 @@ def estimate_design_information_gain(
         [REF-RAINFORTH-ETAL-2018].
 
     """
+    integer_at_least(inner, "inner", 0)
     if objective not in _OBJECTIVES:
         raise ValueError(f"objective must be one of {_OBJECTIVES}")
     if method not in _METHODS:

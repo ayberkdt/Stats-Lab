@@ -96,6 +96,7 @@ from typing import Any, Literal, Protocol
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
+from uncertis.core._checks import finite_entries, known_number
 from uncertis.numerics.implicit._shared import is_sequence as _is_sequence
 from uncertis.numerics.implicit.kkt import (
     FINITE_DIFFERENCE_STEPS,
@@ -2267,6 +2268,8 @@ def nlp_solution_map(  # noqa: C901 - one auditable sequence of gates
         [EQ-IMPL-NLP-001], [EQ-IMPL-NLP-002], [EQ-IMPL-KKT-001].
 
     """
+    if max_condition is not None:
+        known_number(max_condition, "max_condition")
     thresholds = _Thresholds(
         _positive("kkt_threshold", kkt_threshold),
         _positive("sign_tolerance", sign_tolerance),
@@ -2793,6 +2796,9 @@ def resolve_check(
         [EQ-IMPL-KKT-006].
 
     """
+    known_number(tolerance, "tolerance")
+    known_number(plateau_factor, "plateau_factor")
+    finite_entries((theta, direction), "theta and direction")
     try:
         start = _vector("cold_start", cold_start, len(cold_start))
     except _Gate as gate:

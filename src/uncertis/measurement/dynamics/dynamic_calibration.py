@@ -60,6 +60,7 @@ from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
+from uncertis.core._checks import integer_at_least, known_number
 from uncertis.inverse.linear.regularization import (
     discrepancy_principle,
     generalized_cross_validation,
@@ -462,6 +463,7 @@ def fir_filter_covariance(
         [EQ-MEAS-SIG-021], [REF-ELSTER-LINK-2008], [REF-LINK-ELSTER-2009].
 
     """
+    integer_at_least(max_samples, "max_samples", 0)
     taps = as_vector(coefficients, name="coefficients")
     x = as_vector(signal, name="signal")
     n, length = len(x), len(taps)
@@ -613,6 +615,7 @@ def iir_filter_covariance(
         [EQ-MEAS-SIG-022], [REF-LINK-ELSTER-2009], [REF-ELSTER-LINK-2008].
 
     """
+    integer_at_least(max_samples, "max_samples", 0)
     num = as_vector(numerator, name="numerator")
     tail = _denominator(denominator)
     if not tail:
@@ -1372,6 +1375,9 @@ def tikhonov_deconvolution(
         [EQ-INV-REG-005], [REF-HANSEN-2008], [REF-EICHSTAEDT-2010].
 
     """
+    integer_at_least(max_samples, "max_samples", 0)
+    known_number(safety_factor, "safety_factor")
+    integer_at_least(points, "points", 0)
     h = as_matrix(operator, name="operator")
     y = as_vector(data, name="data")
     m, n = len(h), len(h[0])

@@ -35,7 +35,6 @@ References:
 from __future__ import annotations
 
 import math
-import random
 from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Any
@@ -44,6 +43,8 @@ from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
+from uncertis.core._checks import open_level as _level
+from uncertis.core._checks import seeded_generator
 from uncertis.measurement.quality_control._shared import wald as _wald
 from uncertis.measurement.quality_control.msa_intervals import ComponentInterval
 from uncertis.measurement.quality_control.msa_nested_destructive import (
@@ -74,29 +75,6 @@ _TOL = 1e-12
 _RANK_TOL = 1e-9
 
 Mat = list[list[float]]
-
-
-@_equation("EQ-MEAS-MSA-061")
-def _level(level: float) -> float:
-    """Validate a coverage probability strictly inside ``(0, 1)``.
-
-    Args:
-        level: Coverage probability.
-
-    Returns:
-        ``level`` as a float.
-
-    Raises:
-        ValueError: If ``level`` is not strictly between 0 and 1.
-
-    References:
-        [EQ-MEAS-MSA-061]. No mathematical equation is evaluated.
-
-    """
-    p = require_finite_real(level, name="level")
-    if not 0.0 < p < 1.0:
-        raise ValueError("level must lie strictly between 0 and 1")
-    return p
 
 
 # ------------------------------------------------ unbalanced operator layout
@@ -1312,7 +1290,7 @@ def simulate_unbalanced_operator_layout(
     if not include_interaction and interaction != 0.0:
         raise ValueError("the interaction variance must be 0 when it is left out")
     sd = [math.sqrt(v) for v in truth_v]
-    rng = random.Random(seed)
+    rng = seeded_generator(seed)
     o = len(counts)
     b = len(counts[0])
     reml: dict[str, list[float]] = {n: [] for n in _NAMES}

@@ -76,6 +76,7 @@ from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core._checks import count_at_least as _positive_int
 from uncertis.core._checks import finite_real as _finite_real
+from uncertis.core._checks import positive_real as _positive
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.inverse.benchmarks.imaging_pde import NonlinearBenchmark
 from uncertis.inverse.nonlinear.gauss_newton import ModelCounts
@@ -92,24 +93,6 @@ from uncertis.numerics.linalg import (
 
 _GEOMETRIES = ("well_observed", "single_station_short_arc")
 _DEFAULT_BIASES = (0.01, -0.015, 0.02)
-
-
-@_source(
-    "REF-UNCERTIS-VALIDATION",
-    where="docs/references.md#ref-uncertis-validation",
-    relation="background",
-)
-def _positive(value: object, name: str) -> float:
-    """Validate a finite strictly positive real number.
-
-    References:
-        Project validation policy [REF-UNCERTIS-VALIDATION].
-
-    """
-    number = _finite_real(value, name)
-    if number <= 0.0:
-        raise ValueError(f"{name} must be positive")
-    return number
 
 
 @_source(

@@ -82,7 +82,6 @@ UNARY_FUNCTIONS: Final = (
     "erf",
     "erfc",
 )
-_ARITHMETIC = ("add", "sub", "mul", "div", "neg", "sqr", "pow", "abs", "sign", "atan2")
 
 
 @_source("REF-GRIEWANK-WALTHER-2008", where=None, relation="background")
@@ -893,6 +892,24 @@ def _square(value: Any) -> Any:
     return value * value if own is None else own()
 
 
+@_source("REF-GRIEWANK-WALTHER-2008", where=None, relation="background")
+def _check_positions(wrt: Sequence[int] | None, size: int) -> None:
+    """Refuse a position that is no input of a program.
+
+    Raises:
+        TypeError: If a position is not an integer.
+        ValueError: If a position is outside of the inputs. The derivative would be a
+            column of zeros.
+
+    References:
+        [REF-GRIEWANK-WALTHER-2008]. No equation is evaluated.
+
+    """
+    for position in wrt or ():
+        if integer_at_least(position, "wrt", 0) >= size:
+            raise ValueError(f"wrt must be below the number of inputs, {size}")
+
+
 @dataclass(frozen=True, slots=True)
 class Program:
     """A recorded function of ``dimension`` variables.
@@ -1038,6 +1055,9 @@ class Program:
         Returns:
             A program with ``len(outputs) * len(wrt)`` outputs.
 
+        Raises:
+            ValueError: If a number is missing.
+
         Equation:
             [EQ-AD-GRAPH-001].
 
@@ -1045,6 +1065,7 @@ class Program:
             [EQ-AD-GRAPH-001].
 
         """
+        _check_positions(wrt, self.dimension)
         positions = range(self.dimension) if wrt is None else wrt
         width = len(positions)
         zero, one = self.graph.constant(0), self.graph.constant(1)
@@ -1110,6 +1131,9 @@ class Program:
             the entries of ``V``, row after row; its outputs are ``f`` followed
             by ``Df V``, row after row.
 
+        Raises:
+            ValueError: If a number is missing.
+
         Equation:
             [EQ-AD-GRAPH-001].
 
@@ -1117,6 +1141,7 @@ class Program:
             [EQ-AD-GRAPH-001], [REF-GRIEWANK-WALTHER-2008].
 
         """
+        _check_positions(wrt, self.dimension)
         columns = len(wrt) if width is None else integer_at_least(width, "width")
         graph = ExpressionGraph()
         size = self.dimension + len(wrt) * columns

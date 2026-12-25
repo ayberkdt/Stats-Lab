@@ -53,7 +53,6 @@ References:
 from __future__ import annotations
 
 import math
-import random
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from itertools import combinations_with_replacement
@@ -63,6 +62,7 @@ from typing import Literal
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
+from uncertis.core._checks import integer_at_least, known_number, seeded_generator
 from uncertis.core.validation import (
     require_finite_real,
     require_non_negative_integer,
@@ -675,6 +675,7 @@ def best_discriminating_design(
         [REF-ATKINSON-DONEV-TOBIAS-2007], [REF-COVER-THOMAS-2006].
 
     """
+    integer_at_least(max_designs, "max_designs", 0)
     grid = _points(candidates)
     if len(set(grid)) != len(grid):
         raise ValueError("candidates must be distinct")
@@ -870,7 +871,7 @@ def simulate_correct_selection(
     log_norm = tuple(
         math.fsum(math.log(lw[i][i]) for i in range(len(lw))) for lw in lowers
     )
-    rng = random.Random(seed)
+    rng = seeded_generator(seed)
     size = len(laws[0].mean)
 
     def log_density(index: int, y: Sequence[float]) -> float:
@@ -1007,6 +1008,10 @@ def quantized_discrimination(
         [REF-COVER-THOMAS-2006], [REF-LINDLEY-1956].
 
     """
+    if code_min is not None:
+        known_number(code_min, "code_min")
+    if code_max is not None:
+        known_number(code_max, "code_max")
     ma = require_finite_real(mean_a, name="mean_a")
     mb = require_finite_real(mean_b, name="mean_b")
     s = require_finite_real(sigma, name="sigma")

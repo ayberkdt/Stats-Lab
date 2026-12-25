@@ -57,6 +57,7 @@ from typing import Any, cast
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
+from uncertis.core._checks import integer_at_least, known_number
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import (
     require_finite_real,
@@ -2752,6 +2753,16 @@ class CalibrationProblem:
             [REF-GRIEWANK-WALTHER-2008, Chapter 3].
 
         """
+        known_number(dispersion, "dispersion")
+        for option, given in (
+            ("draws", draws),
+            ("warmup", warmup),
+            ("chains", chains),
+            ("thin", thin),
+        ):
+            integer_at_least(given, option, 0)
+        integer_at_least(particles, "particles", 0)
+        integer_at_least(mutation_steps, "mutation_steps", 0)
         if method not in ("adaptive-metropolis", "hmc", "nuts", "pcn", "smc"):
             raise ValueError(
                 "method must be 'adaptive-metropolis', 'hmc', 'nuts', 'pcn', or 'smc'"

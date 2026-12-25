@@ -10,7 +10,8 @@ then bit-identical). The Student-t process log likelihood is compared with
 degrees of freedom grow without bound.
 
 References:
-    [REF-RASMUSSEN-WILLIAMS-2006, Chapter 5], [REF-SHAH-2014]. Each case names
+    [REF-RASMUSSEN-WILLIAMS-2006, Chapter 5],
+    [REF-SHAH-WILSON-GHAHRAMANI-2014]. Each case names
     the closed form it checks.
 
 """

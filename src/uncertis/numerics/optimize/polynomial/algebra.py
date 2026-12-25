@@ -25,6 +25,7 @@ from typing import Any
 
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import source as _source
+from uncertis.core._checks import integer_at_least
 from uncertis.numerics.autodiff.graph import trace_program
 
 __all__ = ["Polynomial", "monomials"]
@@ -146,6 +147,8 @@ class Polynomial:
             [EQ-OPT-POLY-001]. No equation is evaluated.
 
         """
+        if integer_at_least(position, "position", 0) >= dimension:
+            raise ValueError("position must be below the dimension")
         return cls(dimension, {tuple(int(i == position) for i in range(dimension)): 1})
 
     @property

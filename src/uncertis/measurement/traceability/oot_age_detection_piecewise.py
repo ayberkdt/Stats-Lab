@@ -77,7 +77,6 @@ References:
 from __future__ import annotations
 
 import math
-import random
 from collections.abc import Sequence
 from dataclasses import dataclass
 from functools import cache
@@ -85,6 +84,8 @@ from functools import cache
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis.core import require_finite_real
+from uncertis.core._checks import positive_real as _positive
+from uncertis.core._checks import seeded_generator
 from uncertis.measurement.traceability.drift_nonlinear import DriftHistory
 from uncertis.measurement.traceability.oot_cure_checked import (
     _golden,
@@ -95,7 +96,6 @@ from uncertis.measurement.traceability.oot_frailty_imperfect import (
     ImperfectCheckCosts,
     ImperfectCheckedCycle,
     OptimalImperfectCheckedAge,
-    _positive,
     _probability,
 )
 from uncertis.measurement.traceability.oot_interval_brownian import (
@@ -613,7 +613,7 @@ def simulate_aged_checked_replacement(
     shape = _positive(beta, "beta")
     if n_cycles < 2:
         raise ValueError("n_cycles must be at least 2")
-    rng = random.Random(seed)
+    rng = seeded_generator(seed)
     m = math.floor(t / tau)
     sum_c = sum_l = sum_cc = sum_ll = sum_cl = 0.0
     fails = 0

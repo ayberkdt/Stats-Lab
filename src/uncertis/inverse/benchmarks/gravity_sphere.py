@@ -107,6 +107,7 @@ from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core._checks import finite_real as _finite
 from uncertis.core._checks import integer_at_least as _integer
+from uncertis.core._checks import positive_real as _positive
 from uncertis.core.random_streams import resolve_stream
 from uncertis.inverse.benchmarks._shared import gauss_legendre as _gauss_legendre
 from uncertis.numerics.linalg import (
@@ -126,20 +127,6 @@ SYNTHETIC_NOTICE = (
 
 _MAX_DEGREE = 100
 _TRUTHS = ("kaula", "mascon")
-
-
-@_equation("EQ-INV-APP-GRAV-007")
-def _positive(value: object, name: str) -> float:
-    """Return ``value`` as a finite positive float.
-
-    References:
-        [EQ-INV-APP-GRAV-007]. No equation is evaluated.
-
-    """
-    number = _finite(value, name)
-    if number <= 0.0:
-        raise ValueError(f"{name} must be positive")
-    return number
 
 
 @_equation("EQ-INV-APP-GRAV-006")

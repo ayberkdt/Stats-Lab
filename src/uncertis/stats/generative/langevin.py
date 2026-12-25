@@ -116,8 +116,12 @@ def _checked(
 ) -> tuple[float, tuple[float, ...]] | None:
     """Evaluate the oracle; return ``None`` outside the support.
 
-    A ``ValueError`` (including a non-differentiable point) or a non-finite
-    value or gradient is read as a point outside the support.
+    A ``ValueError`` of the oracle (including a non-differentiable point) or a
+    value or gradient that is infinite is read as a point outside the support.
+
+    Raises:
+        ValueError: If the density, or the gradient of a finite density, is NaN at
+            a finite point: the function failed.
 
     References:
         [EQ-GEN-LANG-002], [REF-ROBERTS-TWEEDIE-1996].
@@ -129,6 +133,9 @@ def _checked(
         return None
     value = float(value)
     values = tuple(float(g) for g in gradient)
+    failed = any(map(math.isnan, values if math.isfinite(value) else (value,)))
+    if failed and all(map(math.isfinite, x)):
+        raise ValueError("log_density or its gradient returned NaN")
     if not math.isfinite(value) or not all(math.isfinite(g) for g in values):
         return None
     return value, values

@@ -61,6 +61,7 @@ from dataclasses import dataclass
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
+from uncertis.core._checks import known_number
 from uncertis.measurement.estimation._shared import vec as _vector
 from uncertis.measurement.estimation.cubature_fifth_degree import fifth_degree_rule
 from uncertis.measurement.estimation.cubature_smoother import (
@@ -150,6 +151,9 @@ def gaussian_rule(
         [EQ-MEAS-FUS-040], [EQ-MEAS-FUS-030], [EQ-MEAS-FUS-052].
 
     """
+    known_number(alpha, "alpha")
+    known_number(beta, "beta")
+    known_number(kappa, "kappa")
     if name not in _RULES:
         raise ValueError(f"rule must be one of {_RULES}")
     if dimension < 1:
@@ -474,6 +478,9 @@ def augmented_transform(
         [EQ-MEAS-FUS-060], [REF-SARKKA-2012-BOOKLET, Algorithm 3.14].
 
     """
+    known_number(alpha, "alpha")
+    known_number(beta, "beta")
+    known_number(kappa, "kappa")
     m = _vector(mean, "mean")
     p = _matrix(covariance, "covariance")
     q = _matrix(noise_covariance, "noise_covariance")
@@ -778,6 +785,9 @@ def non_additive_kalman_filter(
         Algorithm 3.16 and Algorithm 3.28].
 
     """
+    known_number(alpha, "alpha")
+    known_number(beta, "beta")
+    known_number(kappa, "kappa")
     model = _validate(
         process_covariance,
         observation_covariance,
@@ -859,6 +869,9 @@ def non_additive_rts_smoother(
         Section 4.3.1, Algorithm 4.6; Algorithm 4.4 and Algorithm 4.9].
 
     """
+    known_number(alpha, "alpha")
+    known_number(beta, "beta")
+    known_number(kappa, "kappa")
     model = _validate(
         process_covariance,
         observation_covariance,

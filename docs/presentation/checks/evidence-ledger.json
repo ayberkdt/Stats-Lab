@@ -195,104 +195,104 @@
   {
    "id": "src-readme",
    "title": "README quick start (the study model)",
-   "authors_or_institution": "Stats-Lab (uncertis)",
-   "url": "https://github.com/ayberkdt/Stats-Lab/blob/main/README.md",
+   "authors_or_institution": "uncertis",
+   "url": "https://github.com/ayberkdt/uncertis/blob/main/README.md",
    "accessed_at": "2026-11-12",
    "dataset_version": "0.27.0"
   },
   {
    "id": "src-tool",
    "title": "Deck data builder (fixed seed 2026)",
-   "authors_or_institution": "Stats-Lab (uncertis)",
-   "url": "https://github.com/ayberkdt/Stats-Lab/blob/main/tools/build_presentation_data.py",
+   "authors_or_institution": "uncertis",
+   "url": "https://github.com/ayberkdt/uncertis/blob/main/tools/build_presentation_data.py",
    "accessed_at": "2026-11-12",
    "dataset_version": "0.27.0"
   },
   {
    "id": "src-bench",
    "title": "Recorded quick benchmark",
-   "authors_or_institution": "Stats-Lab (uncertis)",
-   "url": "https://github.com/ayberkdt/Stats-Lab/blob/main/benchmarks/results/quick.json",
+   "authors_or_institution": "uncertis",
+   "url": "https://github.com/ayberkdt/uncertis/blob/main/benchmarks/results/quick.json",
    "accessed_at": "2026-11-12",
    "dataset_version": "0.27.0"
   },
   {
    "id": "src-mission",
    "title": "Mission systems laboratory",
-   "authors_or_institution": "Stats-Lab (uncertis)",
-   "url": "https://github.com/ayberkdt/Stats-Lab/blob/main/examples/mission_systems_lab.py",
+   "authors_or_institution": "uncertis",
+   "url": "https://github.com/ayberkdt/uncertis/blob/main/examples/mission_systems_lab.py",
    "accessed_at": "2026-11-12",
    "dataset_version": "0.27.0"
   },
   {
    "id": "src-arch",
    "title": "Architecture: central-model questions",
-   "authors_or_institution": "Stats-Lab (uncertis)",
-   "url": "https://github.com/ayberkdt/Stats-Lab/blob/main/docs/architecture.md",
+   "authors_or_institution": "uncertis",
+   "url": "https://github.com/ayberkdt/uncertis/blob/main/docs/architecture.md",
    "accessed_at": "2026-11-12",
    "dataset_version": "0.27.0"
   },
   {
    "id": "src-fitting",
    "title": "Uncertainty modeling and fitting guide",
-   "authors_or_institution": "Stats-Lab (uncertis)",
-   "url": "https://github.com/ayberkdt/Stats-Lab/blob/main/docs/foundations/uncertainty-modeling-and-fitting.md",
+   "authors_or_institution": "uncertis",
+   "url": "https://github.com/ayberkdt/uncertis/blob/main/docs/foundations/uncertainty-modeling-and-fitting.md",
    "accessed_at": "2026-11-12",
    "dataset_version": "0.27.0"
   },
   {
    "id": "src-stats",
    "title": "README: applied-statistics questions",
-   "authors_or_institution": "Stats-Lab (uncertis)",
-   "url": "https://github.com/ayberkdt/Stats-Lab/blob/main/README.md",
+   "authors_or_institution": "uncertis",
+   "url": "https://github.com/ayberkdt/uncertis/blob/main/README.md",
    "accessed_at": "2026-11-12",
    "dataset_version": "0.27.0"
   },
   {
    "id": "src-mixed",
    "title": "Mixed-models guide",
-   "authors_or_institution": "Stats-Lab (uncertis)",
-   "url": "https://github.com/ayberkdt/Stats-Lab/blob/main/docs/foundations/mixed-models.md",
+   "authors_or_institution": "uncertis",
+   "url": "https://github.com/ayberkdt/uncertis/blob/main/docs/foundations/mixed-models.md",
    "accessed_at": "2026-11-12",
    "dataset_version": "0.27.0"
   },
   {
    "id": "src-registry",
    "title": "Equation registry",
-   "authors_or_institution": "Stats-Lab (uncertis)",
-   "url": "https://github.com/ayberkdt/Stats-Lab/blob/main/docs/equation-registry.md",
+   "authors_or_institution": "uncertis",
+   "url": "https://github.com/ayberkdt/uncertis/blob/main/docs/equation-registry.md",
    "accessed_at": "2026-11-12",
    "dataset_version": "0.27.0"
   },
   {
    "id": "src-refs",
    "title": "Bibliography",
-   "authors_or_institution": "Stats-Lab (uncertis)",
-   "url": "https://github.com/ayberkdt/Stats-Lab/blob/main/docs/references.md",
+   "authors_or_institution": "uncertis",
+   "url": "https://github.com/ayberkdt/uncertis/blob/main/docs/references.md",
    "accessed_at": "2026-11-12",
    "dataset_version": "0.27.0"
   },
   {
    "id": "src-adr",
    "title": "Architecture decision records",
-   "authors_or_institution": "Stats-Lab (uncertis)",
-   "url": "https://github.com/ayberkdt/Stats-Lab/blob/main/docs/adr",
+   "authors_or_institution": "uncertis",
+   "url": "https://github.com/ayberkdt/uncertis/blob/main/docs/adr",
    "accessed_at": "2026-11-12",
    "dataset_version": "0.27.0"
   },
   {
    "id": "src-tests",
    "title": "Test suite",
-   "authors_or_institution": "Stats-Lab (uncertis)",
-   "url": "https://github.com/ayberkdt/Stats-Lab/blob/main/tests",
+   "authors_or_institution": "uncertis",
+   "url": "https://github.com/ayberkdt/uncertis/blob/main/tests",
    "accessed_at": "2026-11-12",
    "dataset_version": "0.27.0"
   },
   {
    "id": "src-ci",
    "title": "Continuous integration workflow",
-   "authors_or_institution": "Stats-Lab (uncertis)",
-   "url": "https://github.com/ayberkdt/Stats-Lab/blob/main/.github/workflows/ci.yml",
+   "authors_or_institution": "uncertis",
+   "url": "https://github.com/ayberkdt/uncertis/blob/main/.github/workflows/ci.yml",
    "accessed_at": "2026-11-12",
    "dataset_version": "0.27.0"
   }
@@ -301,7 +301,7 @@
   {
    "id": "figure-reliability",
    "source_id": "src-tool",
-   "creator": "Stats-Lab (uncertis)",
+   "creator": "uncertis",
    "license": "BSD-3-Clause",
    "credit_line": "Drawn from deck-data.json",
    "transformations": [],
@@ -310,7 +310,7 @@
   {
    "id": "figure-fitting",
    "source_id": "src-tool",
-   "creator": "Stats-Lab (uncertis)",
+   "creator": "uncertis",
    "license": "BSD-3-Clause",
    "credit_line": "Drawn from deck-data.json",
    "transformations": [],
@@ -319,7 +319,7 @@
   {
    "id": "figure-calibration",
    "source_id": "src-tool",
-   "creator": "Stats-Lab (uncertis)",
+   "creator": "uncertis",
    "license": "BSD-3-Clause",
    "credit_line": "Drawn from deck-data.json",
    "transformations": [],
@@ -328,7 +328,7 @@
   {
    "id": "figure-mission",
    "source_id": "src-tool",
-   "creator": "Stats-Lab (uncertis)",
+   "creator": "uncertis",
    "license": "BSD-3-Clause",
    "credit_line": "Drawn from deck-data.json",
    "transformations": [],
@@ -337,7 +337,7 @@
   {
    "id": "figure-pooling",
    "source_id": "src-tool",
-   "creator": "Stats-Lab (uncertis)",
+   "creator": "uncertis",
    "license": "BSD-3-Clause",
    "credit_line": "Drawn from deck-data.json",
    "transformations": [],
@@ -346,7 +346,7 @@
   {
    "id": "figure-sampling",
    "source_id": "src-tool",
-   "creator": "Stats-Lab (uncertis)",
+   "creator": "uncertis",
    "license": "BSD-3-Clause",
    "credit_line": "Drawn from deck-data.json",
    "transformations": [],

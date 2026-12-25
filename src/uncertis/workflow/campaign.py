@@ -65,6 +65,7 @@ from typing import Any, NoReturn, cast
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import source as _source
 from uncertis.core import resolve_stream
+from uncertis.core._checks import finite_entries
 from uncertis.engineering.risk import (
     decide_conformity,
     effective_noise_variance,
@@ -861,6 +862,8 @@ class ExperimentCampaign:
                         "is not registered"
                     )
         self._sources = sources
+        finite_entries(objective.values(), "objective")
+        finite_entries((constraints or {}).values(), "constraints")
         self._config = cast(
             dict[str, Any],
             json_safe(

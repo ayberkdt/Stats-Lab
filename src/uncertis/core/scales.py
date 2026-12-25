@@ -32,6 +32,7 @@ from enum import StrEnum
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
+from uncertis.core._checks import known_number
 from uncertis.core.validation import require_finite_real
 
 
@@ -227,6 +228,7 @@ def is_admissible(
         No mathematical equation is evaluated.
 
     """
+    known_number(rtol, "rtol")
     level = ScaleType(scale)
     x = [require_finite_real(v, name="original") for v in original]
     y = [require_finite_real(v, name="transformed") for v in transformed]

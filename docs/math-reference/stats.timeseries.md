@@ -29,8 +29,8 @@ diagonal), `R = (1, theta_1, ..., theta_(r-1))'`, `Z = e_1'`; stationary
   `stats.timeseries.arma_autocovariance`.
 - Source: [REF-DURBIN-KOOPMAN-2012, Chapters 3 and 5], [REF-HAMILTON-1994,
   Chapter 13].
-  - [REF-DURBIN-KOOPMAN-2012](../references.md#ref-durbin-koopman-2012): James Durbin and Siem Jan Koopman. *Time Series Analysis by State Space Methods*. 2nd edition. Oxford University Press, 2012.
-  - [REF-HAMILTON-1994](../references.md#ref-hamilton-1994): James D. Hamilton. *Time Series Analysis*. Princeton University Press, 1994.
+  - [REF-DURBIN-KOOPMAN-2012](../references.md#ref-durbin-koopman-2012): James Durbin and Siem Jan Koopman. *Time Series Analysis by State Space Methods*. 2nd edition. Oxford University Press, 2012. DOI: [10.1093/acprof:oso/9780199641178.001.0001](https://doi.org/10.1093/acprof:oso/9780199641178.001.0001).
+  - [REF-HAMILTON-1994](../references.md#ref-hamilton-1994): James D. Hamilton. *Time Series Analysis*. Princeton University Press, 1994. DOI: [10.1515/9780691218632](https://doi.org/10.1515/9780691218632).
 - Used by:
   - [EQ-TS-LIK-001](stats.timeseries.md#eq-ts-lik-001--exact-likelihood-by-prediction-error-decomposition) Exact likelihood by prediction-error decomposition (register Domain; code `stats.timeseries.arma._scalar_filter` via `stats.timeseries.arma._harvey_matrices`)
 - Registry: [EQ-TS-SSM-001](../equation-registry.md#eq-ts-ssm-001--harvey-state-space-form-of-arma)
@@ -50,8 +50,8 @@ with Kalman innovations `v_t` and unit-scale variances `F_t`;
   `stats.timeseries.fit_arima`.
 - Source: [REF-DURBIN-KOOPMAN-2012, Chapter 7], [REF-HAMILTON-1994,
   Chapters 5 and 13].
-  - [REF-DURBIN-KOOPMAN-2012](../references.md#ref-durbin-koopman-2012): James Durbin and Siem Jan Koopman. *Time Series Analysis by State Space Methods*. 2nd edition. Oxford University Press, 2012.
-  - [REF-HAMILTON-1994](../references.md#ref-hamilton-1994): James D. Hamilton. *Time Series Analysis*. Princeton University Press, 1994.
+  - [REF-DURBIN-KOOPMAN-2012](../references.md#ref-durbin-koopman-2012): James Durbin and Siem Jan Koopman. *Time Series Analysis by State Space Methods*. 2nd edition. Oxford University Press, 2012. DOI: [10.1093/acprof:oso/9780199641178.001.0001](https://doi.org/10.1093/acprof:oso/9780199641178.001.0001).
+  - [REF-HAMILTON-1994](../references.md#ref-hamilton-1994): James D. Hamilton. *Time Series Analysis*. Princeton University Press, 1994. DOI: [10.1515/9780691218632](https://doi.org/10.1515/9780691218632).
 - Builds on:
   - [EQ-FILT-KF-002](inverse.filtering.md#eq-filt-kf-002--kalman-measurement-update) Kalman measurement update (code `stats.timeseries.arma.ARMAStateSpace.kalman` via `inverse.filtering.kalman.linear_gaussian_update`)
   - [EQ-FILT-KF-004](inverse.filtering.md#eq-filt-kf-004--innovation-form-log-marginal-likelihood) Innovation-form log marginal likelihood (code `stats.timeseries.arma.ARMAStateSpace.kalman` via `inverse.filtering.kalman.linear_gaussian_update`)
@@ -71,7 +71,7 @@ gamma_hat_p`, asymptotic `Cov(phi_hat) ~ sigma^2 Gamma_p^-1 / n`.
 - Code: `stats.timeseries.yule_walker`.
 - Source: [REF-BROCKWELL-DAVIS-2016, Chapter 5], [REF-BOX-JENKINS-2015,
   Chapter 7].
-  - [REF-BROCKWELL-DAVIS-2016](../references.md#ref-brockwell-davis-2016): Peter J. Brockwell and Richard A. Davis. *Introduction to Time Series and Forecasting*. 3rd edition. Springer Texts in Statistics. Springer, 2016.
+  - [REF-BROCKWELL-DAVIS-2016](../references.md#ref-brockwell-davis-2016): Peter J. Brockwell and Richard A. Davis. *Introduction to Time Series and Forecasting*. 3rd edition. Springer Texts in Statistics. Springer, 2016. DOI: [10.1007/978-3-319-29854-2](https://doi.org/10.1007/978-3-319-29854-2).
   - [REF-BOX-JENKINS-2015](../references.md#ref-box-jenkins-2015): George E. P. Box, Gwilym M. Jenkins, Gregory C. Reinsel, and Greta M. Ljung. *Time Series Analysis: Forecasting and Control*. 5th edition. Wiley, 2015.
 - Builds on:
   - [EQ-TS-PACF-001](stats.timeseries.md#eq-ts-pacf-001--durbin-levinson-recursion) Durbin-Levinson recursion (code `stats.timeseries.arma.yule_walker` via `stats.timeseries.descriptive.durbin_levinson`)
@@ -87,7 +87,7 @@ gamma_hat_p`, asymptotic `Cov(phi_hat) ~ sigma^2 Gamma_p^-1 / n`.
   positive definite or a difference step leaves the stationary region.
 - Code: `stats.timeseries.fit_arima`.
 - Source: [REF-HAMILTON-1994, Chapter 5], [REF-BOX-JENKINS-2015, Chapter 7].
-  - [REF-HAMILTON-1994](../references.md#ref-hamilton-1994): James D. Hamilton. *Time Series Analysis*. Princeton University Press, 1994.
+  - [REF-HAMILTON-1994](../references.md#ref-hamilton-1994): James D. Hamilton. *Time Series Analysis*. Princeton University Press, 1994. DOI: [10.1515/9780691218632](https://doi.org/10.1515/9780691218632).
   - [REF-BOX-JENKINS-2015](../references.md#ref-box-jenkins-2015): George E. P. Box, Gwilym M. Jenkins, Gregory C. Reinsel, and Greta M. Ljung. *Time Series Analysis: Forecasting and Control*. 5th edition. Wiley, 2015.
 - Builds on:
   - [EQ-INF-IC-001](stats.inference.md#eq-inf-ic-001--akaike-information-criterion) Akaike information criterion (code `stats.timeseries.arma.fit_arima` via `stats.inference.estimation.fitting.information_criteria`)
@@ -116,9 +116,9 @@ gamma_hat_p`, asymptotic `Cov(phi_hat) ~ sigma^2 Gamma_p^-1 / n`.
 - Code: `stats.timeseries.forecast_arima`, `stats.timeseries.ARIMAFit.forecast`.
 - Source: [REF-DURBIN-KOOPMAN-2012, Chapter 4], [REF-BOX-JENKINS-2015,
   Chapter 5], [REF-BROCKWELL-DAVIS-2016, Chapter 6].
-  - [REF-DURBIN-KOOPMAN-2012](../references.md#ref-durbin-koopman-2012): James Durbin and Siem Jan Koopman. *Time Series Analysis by State Space Methods*. 2nd edition. Oxford University Press, 2012.
+  - [REF-DURBIN-KOOPMAN-2012](../references.md#ref-durbin-koopman-2012): James Durbin and Siem Jan Koopman. *Time Series Analysis by State Space Methods*. 2nd edition. Oxford University Press, 2012. DOI: [10.1093/acprof:oso/9780199641178.001.0001](https://doi.org/10.1093/acprof:oso/9780199641178.001.0001).
   - [REF-BOX-JENKINS-2015](../references.md#ref-box-jenkins-2015): George E. P. Box, Gwilym M. Jenkins, Gregory C. Reinsel, and Greta M. Ljung. *Time Series Analysis: Forecasting and Control*. 5th edition. Wiley, 2015.
-  - [REF-BROCKWELL-DAVIS-2016](../references.md#ref-brockwell-davis-2016): Peter J. Brockwell and Richard A. Davis. *Introduction to Time Series and Forecasting*. 3rd edition. Springer Texts in Statistics. Springer, 2016.
+  - [REF-BROCKWELL-DAVIS-2016](../references.md#ref-brockwell-davis-2016): Peter J. Brockwell and Richard A. Davis. *Introduction to Time Series and Forecasting*. 3rd edition. Springer Texts in Statistics. Springer, 2016. DOI: [10.1007/978-3-319-29854-2](https://doi.org/10.1007/978-3-319-29854-2).
 - Registry: [EQ-TS-FC-001](../equation-registry.md#eq-ts-fc-001--exact-h-step-arima-forecast-and-interval)
 
 ### EQ-TS-SIM-001 — ARMA simulation recursion
@@ -132,7 +132,7 @@ zero start, the first `B` values discarded, `x_t = mu + w_t`.
 - Code: `stats.timeseries.simulate_arma`, `stats.timeseries.simulate_arima`.
 - Source: [REF-BROCKWELL-DAVIS-2016, Chapter 3], [REF-BOX-JENKINS-2015,
   Chapter 3].
-  - [REF-BROCKWELL-DAVIS-2016](../references.md#ref-brockwell-davis-2016): Peter J. Brockwell and Richard A. Davis. *Introduction to Time Series and Forecasting*. 3rd edition. Springer Texts in Statistics. Springer, 2016.
+  - [REF-BROCKWELL-DAVIS-2016](../references.md#ref-brockwell-davis-2016): Peter J. Brockwell and Richard A. Davis. *Introduction to Time Series and Forecasting*. 3rd edition. Springer Texts in Statistics. Springer, 2016. DOI: [10.1007/978-3-319-29854-2](https://doi.org/10.1007/978-3-319-29854-2).
   - [REF-BOX-JENKINS-2015](../references.md#ref-box-jenkins-2015): George E. P. Box, Gwilym M. Jenkins, Gregory C. Reinsel, and Greta M. Ljung. *Time Series Analysis: Forecasting and Control*. 5th edition. Wiley, 2015.
 - Registry: [EQ-TS-SIM-001](../equation-registry.md#eq-ts-sim-001--arma-simulation-recursion)
 
@@ -208,7 +208,7 @@ segment, `d = 1` (mean or variance) or `2` (both). Robust noise scale:
 - Code: `stats.timeseries.autocovariance`, `stats.timeseries.acf`.
 - Source: [REF-BROCKWELL-DAVIS-2016, Chapter 1], [REF-BOX-JENKINS-2015,
   Chapter 2].
-  - [REF-BROCKWELL-DAVIS-2016](../references.md#ref-brockwell-davis-2016): Peter J. Brockwell and Richard A. Davis. *Introduction to Time Series and Forecasting*. 3rd edition. Springer Texts in Statistics. Springer, 2016.
+  - [REF-BROCKWELL-DAVIS-2016](../references.md#ref-brockwell-davis-2016): Peter J. Brockwell and Richard A. Davis. *Introduction to Time Series and Forecasting*. 3rd edition. Springer Texts in Statistics. Springer, 2016. DOI: [10.1007/978-3-319-29854-2](https://doi.org/10.1007/978-3-319-29854-2).
   - [REF-BOX-JENKINS-2015](../references.md#ref-box-jenkins-2015): George E. P. Box, Gwilym M. Jenkins, Gregory C. Reinsel, and Greta M. Ljung. *Time Series Analysis: Forecasting and Control*. 5th edition. Wiley, 2015.
 - Registry: [EQ-TS-ACF-001](../equation-registry.md#eq-ts-acf-001--sample-autocovariance-and-autocorrelation)
 
@@ -225,7 +225,7 @@ segment, `d = 1` (mean or variance) or `2` (both). Robust noise scale:
 - Code: `stats.timeseries.durbin_levinson`, `stats.timeseries.pacf`.
 - Source: [REF-BROCKWELL-DAVIS-2016, Chapters 2 and 3], [REF-BOX-JENKINS-2015,
   Chapter 3].
-  - [REF-BROCKWELL-DAVIS-2016](../references.md#ref-brockwell-davis-2016): Peter J. Brockwell and Richard A. Davis. *Introduction to Time Series and Forecasting*. 3rd edition. Springer Texts in Statistics. Springer, 2016.
+  - [REF-BROCKWELL-DAVIS-2016](../references.md#ref-brockwell-davis-2016): Peter J. Brockwell and Richard A. Davis. *Introduction to Time Series and Forecasting*. 3rd edition. Springer Texts in Statistics. Springer, 2016. DOI: [10.1007/978-3-319-29854-2](https://doi.org/10.1007/978-3-319-29854-2).
   - [REF-BOX-JENKINS-2015](../references.md#ref-box-jenkins-2015): George E. P. Box, Gwilym M. Jenkins, Gregory C. Reinsel, and Greta M. Ljung. *Time Series Analysis: Forecasting and Control*. 5th edition. Wiley, 2015.
 - Used by:
   - [EQ-TS-YW-001](stats.timeseries.md#eq-ts-yw-001--yule-walker-estimator) Yule-Walker estimator (code `stats.timeseries.arma.yule_walker` via `stats.timeseries.descriptive.durbin_levinson`)
@@ -241,7 +241,7 @@ segment, `d = 1` (mean or variance) or `2` (both). Robust noise scale:
 - Code: `stats.timeseries.white_noise_band`.
 - Source: [REF-BROCKWELL-DAVIS-2016, Chapter 1], [REF-BOX-JENKINS-2015,
   Chapter 2].
-  - [REF-BROCKWELL-DAVIS-2016](../references.md#ref-brockwell-davis-2016): Peter J. Brockwell and Richard A. Davis. *Introduction to Time Series and Forecasting*. 3rd edition. Springer Texts in Statistics. Springer, 2016.
+  - [REF-BROCKWELL-DAVIS-2016](../references.md#ref-brockwell-davis-2016): Peter J. Brockwell and Richard A. Davis. *Introduction to Time Series and Forecasting*. 3rd edition. Springer Texts in Statistics. Springer, 2016. DOI: [10.1007/978-3-319-29854-2](https://doi.org/10.1007/978-3-319-29854-2).
   - [REF-BOX-JENKINS-2015](../references.md#ref-box-jenkins-2015): George E. P. Box, Gwilym M. Jenkins, Gregory C. Reinsel, and Greta M. Ljung. *Time Series Analysis: Forecasting and Control*. 5th edition. Wiley, 2015.
 - Registry: [EQ-TS-BAND-001](../equation-registry.md#eq-ts-band-001--white-noise-correlogram-band)
 
@@ -258,7 +258,7 @@ segment, `d = 1` (mean or variance) or `2` (both). Robust noise scale:
 - Source: [REF-BOX-JENKINS-2015, Chapter 2], [REF-BROCKWELL-DAVIS-2016,
   Chapter 2].
   - [REF-BOX-JENKINS-2015](../references.md#ref-box-jenkins-2015): George E. P. Box, Gwilym M. Jenkins, Gregory C. Reinsel, and Greta M. Ljung. *Time Series Analysis: Forecasting and Control*. 5th edition. Wiley, 2015.
-  - [REF-BROCKWELL-DAVIS-2016](../references.md#ref-brockwell-davis-2016): Peter J. Brockwell and Richard A. Davis. *Introduction to Time Series and Forecasting*. 3rd edition. Springer Texts in Statistics. Springer, 2016.
+  - [REF-BROCKWELL-DAVIS-2016](../references.md#ref-brockwell-davis-2016): Peter J. Brockwell and Richard A. Davis. *Introduction to Time Series and Forecasting*. 3rd edition. Springer Texts in Statistics. Springer, 2016. DOI: [10.1007/978-3-319-29854-2](https://doi.org/10.1007/978-3-319-29854-2).
 - Registry: [EQ-TS-BAND-002](../equation-registry.md#eq-ts-band-002--bartlett-band-for-an-mak-1-null)
 
 ### EQ-TS-LB-001 — Ljung-Box portmanteau statistic
@@ -291,7 +291,7 @@ segment, `d = 1` (mean or variance) or `2` (both). Robust noise scale:
 - Source: [REF-BOX-JENKINS-2015, Chapters 4 and 9],
   [REF-BROCKWELL-DAVIS-2016, Chapter 6].
   - [REF-BOX-JENKINS-2015](../references.md#ref-box-jenkins-2015): George E. P. Box, Gwilym M. Jenkins, Gregory C. Reinsel, and Greta M. Ljung. *Time Series Analysis: Forecasting and Control*. 5th edition. Wiley, 2015.
-  - [REF-BROCKWELL-DAVIS-2016](../references.md#ref-brockwell-davis-2016): Peter J. Brockwell and Richard A. Davis. *Introduction to Time Series and Forecasting*. 3rd edition. Springer Texts in Statistics. Springer, 2016.
+  - [REF-BROCKWELL-DAVIS-2016](../references.md#ref-brockwell-davis-2016): Peter J. Brockwell and Richard A. Davis. *Introduction to Time Series and Forecasting*. 3rd edition. Springer Texts in Statistics. Springer, 2016. DOI: [10.1007/978-3-319-29854-2](https://doi.org/10.1007/978-3-319-29854-2).
 - Registry: [EQ-TS-DIFF-001](../equation-registry.md#eq-ts-diff-001--ordinary-and-seasonal-differencing)
 
 ### EQ-TS-DECOMP-001 — Classical moving-average decomposition
@@ -309,7 +309,7 @@ average one, `R_t = y_t / (T_t S_t)`.
 - Code: `stats.timeseries.centered_moving_average`,
   `stats.timeseries.classical_decomposition`.
 - Source: [REF-BROCKWELL-DAVIS-2016, Chapter 1].
-  - [REF-BROCKWELL-DAVIS-2016](../references.md#ref-brockwell-davis-2016): Peter J. Brockwell and Richard A. Davis. *Introduction to Time Series and Forecasting*. 3rd edition. Springer Texts in Statistics. Springer, 2016.
+  - [REF-BROCKWELL-DAVIS-2016](../references.md#ref-brockwell-davis-2016): Peter J. Brockwell and Richard A. Davis. *Introduction to Time Series and Forecasting*. 3rd edition. Springer Texts in Statistics. Springer, 2016. DOI: [10.1007/978-3-319-29854-2](https://doi.org/10.1007/978-3-319-29854-2).
 - Registry: [EQ-TS-DECOMP-001](../equation-registry.md#eq-ts-decomp-001--classical-moving-average-decomposition)
 
 ## `uncertis.stats.timeseries.garch`
@@ -474,8 +474,8 @@ all roots of `theta` do.
   `stats.timeseries.arma_state_space`.
 - Source: [REF-BROCKWELL-DAVIS-2016, Chapter 3], [REF-HAMILTON-1994,
   Chapter 3].
-  - [REF-BROCKWELL-DAVIS-2016](../references.md#ref-brockwell-davis-2016): Peter J. Brockwell and Richard A. Davis. *Introduction to Time Series and Forecasting*. 3rd edition. Springer Texts in Statistics. Springer, 2016.
-  - [REF-HAMILTON-1994](../references.md#ref-hamilton-1994): James D. Hamilton. *Time Series Analysis*. Princeton University Press, 1994.
+  - [REF-BROCKWELL-DAVIS-2016](../references.md#ref-brockwell-davis-2016): Peter J. Brockwell and Richard A. Davis. *Introduction to Time Series and Forecasting*. 3rd edition. Springer Texts in Statistics. Springer, 2016. DOI: [10.1007/978-3-319-29854-2](https://doi.org/10.1007/978-3-319-29854-2).
+  - [REF-HAMILTON-1994](../references.md#ref-hamilton-1994): James D. Hamilton. *Time Series Analysis*. Princeton University Press, 1994. DOI: [10.1515/9780691218632](https://doi.org/10.1515/9780691218632).
 - Builds on:
   - [EQ-TS-ROOT-001](stats.timeseries.md#eq-ts-root-001--durand-kerner-simultaneous-root-iteration) Durand-Kerner simultaneous root iteration (code `stats.timeseries.polynomials.ar_root_check` via `stats.timeseries.polynomials.polynomial_roots`; code `stats.timeseries.polynomials.ma_root_check` via `stats.timeseries.polynomials.polynomial_roots`)
   - [EQ-TS-ROOT-002](stats.timeseries.md#eq-ts-root-002--schur-cohn-step-down-stationarity-test) Schur-Cohn step-down stationarity test (code `stats.timeseries.polynomials.ar_root_check` via `stats.timeseries.polynomials.coefficients_to_pacf`; code `stats.timeseries.polynomials.ma_root_check` via `stats.timeseries.polynomials.coefficients_to_pacf`)
@@ -492,7 +492,7 @@ all roots of `theta` do.
 - Code: `stats.timeseries.psi_weights`, `stats.timeseries.arma_autocovariance`.
 - Source: [REF-BROCKWELL-DAVIS-2016, Chapter 3], [REF-BOX-JENKINS-2015,
   Chapter 3].
-  - [REF-BROCKWELL-DAVIS-2016](../references.md#ref-brockwell-davis-2016): Peter J. Brockwell and Richard A. Davis. *Introduction to Time Series and Forecasting*. 3rd edition. Springer Texts in Statistics. Springer, 2016.
+  - [REF-BROCKWELL-DAVIS-2016](../references.md#ref-brockwell-davis-2016): Peter J. Brockwell and Richard A. Davis. *Introduction to Time Series and Forecasting*. 3rd edition. Springer Texts in Statistics. Springer, 2016. DOI: [10.1007/978-3-319-29854-2](https://doi.org/10.1007/978-3-319-29854-2).
   - [REF-BOX-JENKINS-2015](../references.md#ref-box-jenkins-2015): George E. P. Box, Gwilym M. Jenkins, Gregory C. Reinsel, and Greta M. Ljung. *Time Series Analysis: Forecasting and Control*. 5th edition. Wiley, 2015.
 - Registry: [EQ-TS-ARMA-002](../equation-registry.md#eq-ts-arma-002--mainfinity-weights)
 
@@ -508,7 +508,7 @@ steps `z <- z - p(z)/p'(z)`.
 - Code: `stats.timeseries.polynomial_roots`.
 - Source: [REF-KERNER-1966], [REF-GOLUB-VANLOAN-2013, Section 7.4].
   - [REF-KERNER-1966](../references.md#ref-kerner-1966): Immo O. Kerner. "Ein Gesamtschrittverfahren zur Berechnung der Nullstellen von Polynomen." *Numerische Mathematik* 8, 290-294, 1966. DOI: [10.1007/bf02162564](https://doi.org/10.1007/bf02162564).
-  - [REF-GOLUB-VANLOAN-2013](../references.md#ref-golub-vanloan-2013): Gene H. Golub and Charles F. Van Loan. *Matrix Computations*. 4th edition. Johns Hopkins University Press, 2013.
+  - [REF-GOLUB-VANLOAN-2013](../references.md#ref-golub-vanloan-2013): Gene H. Golub and Charles F. Van Loan. *Matrix Computations*. 4th edition. Johns Hopkins University Press, 2013. DOI: [10.56021/9781421407944](https://doi.org/10.56021/9781421407944).
 - Used by:
   - [EQ-TS-ARMA-001](stats.timeseries.md#eq-ts-arma-001--arma-model-causality-and-invertibility) ARMA model, causality, and invertibility (code `stats.timeseries.polynomials.ar_root_check` via `stats.timeseries.polynomials.polynomial_roots`; code `stats.timeseries.polynomials.ma_root_check` via `stats.timeseries.polynomials.polynomial_roots`)
 - Registry: [EQ-TS-ROOT-001](../equation-registry.md#eq-ts-root-001--durand-kerner-simultaneous-root-iteration)
@@ -524,8 +524,8 @@ steps `z <- z - p(z)/p'(z)`.
 - Code: `stats.timeseries.coefficients_to_pacf`, `stats.timeseries.is_stationary`,
   `stats.timeseries.is_invertible`.
 - Source: [REF-MONAHAN-1984], [REF-BROCKWELL-DAVIS-2016, Chapter 2].
-  - [REF-MONAHAN-1984](../references.md#ref-monahan-1984): John F. Monahan. "A Note on Enforcing Stationarity in Autoregressive-Moving Average Models." *Biometrika* 71(2), 403-404, 1984.
-  - [REF-BROCKWELL-DAVIS-2016](../references.md#ref-brockwell-davis-2016): Peter J. Brockwell and Richard A. Davis. *Introduction to Time Series and Forecasting*. 3rd edition. Springer Texts in Statistics. Springer, 2016.
+  - [REF-MONAHAN-1984](../references.md#ref-monahan-1984): John F. Monahan. "A Note on Enforcing Stationarity in Autoregressive-Moving Average Models." *Biometrika* 71(2), 403-404, 1984. DOI: [10.1093/biomet/71.2.403](https://doi.org/10.1093/biomet/71.2.403).
+  - [REF-BROCKWELL-DAVIS-2016](../references.md#ref-brockwell-davis-2016): Peter J. Brockwell and Richard A. Davis. *Introduction to Time Series and Forecasting*. 3rd edition. Springer Texts in Statistics. Springer, 2016. DOI: [10.1007/978-3-319-29854-2](https://doi.org/10.1007/978-3-319-29854-2).
 - Used by:
   - [EQ-TS-ARMA-001](stats.timeseries.md#eq-ts-arma-001--arma-model-causality-and-invertibility) ARMA model, causality, and invertibility (code `stats.timeseries.polynomials.ar_root_check` via `stats.timeseries.polynomials.coefficients_to_pacf`; code `stats.timeseries.polynomials.ma_root_check` via `stats.timeseries.polynomials.coefficients_to_pacf`)
 - Registry: [EQ-TS-ROOT-002](../equation-registry.md#eq-ts-root-002--schur-cohn-step-down-stationarity-test)
@@ -542,7 +542,7 @@ steps `z <- z - p(z)/p'(z)`.
 - Code: `stats.timeseries.pacf_to_coefficients`, `stats.timeseries.fit_arima`.
 - Source: [REF-JONES-1980], [REF-MONAHAN-1984].
   - [REF-JONES-1980](../references.md#ref-jones-1980): Richard H. Jones. "Maximum Likelihood Fitting of ARMA Models to Time Series with Missing Observations." *Technometrics* 22(3), 389-395, 1980. DOI: [10.1080/00401706.1980.10486171](https://doi.org/10.1080/00401706.1980.10486171).
-  - [REF-MONAHAN-1984](../references.md#ref-monahan-1984): John F. Monahan. "A Note on Enforcing Stationarity in Autoregressive-Moving Average Models." *Biometrika* 71(2), 403-404, 1984.
+  - [REF-MONAHAN-1984](../references.md#ref-monahan-1984): John F. Monahan. "A Note on Enforcing Stationarity in Autoregressive-Moving Average Models." *Biometrika* 71(2), 403-404, 1984. DOI: [10.1093/biomet/71.2.403](https://doi.org/10.1093/biomet/71.2.403).
 - Used by:
   - [EQ-TS-SE-001](stats.timeseries.md#eq-ts-se-001--observed-information-standard-errors) Observed-information standard errors (code `stats.timeseries.arma.fit_arima` via `stats.timeseries.arma.fit_arima.<locals>.unpack`)
 - Registry: [EQ-TS-PARAM-001](../equation-registry.md#eq-ts-param-001--partial-autocorrelation-reparameterization)
@@ -627,8 +627,8 @@ chosen by least squares.
   flat at `l_n`. Concentrating `l_0` is a project choice.
 - Code: `stats.timeseries.simple_exponential_smoothing`.
 - Source: [REF-BROCKWELL-DAVIS-2016, Chapter 10], [REF-HOLT-2004].
-  - [REF-BROCKWELL-DAVIS-2016](../references.md#ref-brockwell-davis-2016): Peter J. Brockwell and Richard A. Davis. *Introduction to Time Series and Forecasting*. 3rd edition. Springer Texts in Statistics. Springer, 2016.
-  - [REF-HOLT-2004](../references.md#ref-holt-2004): Charles C. Holt. "Forecasting Seasonals and Trends by Exponentially Weighted Moving Averages." *International Journal of Forecasting* 20(1), 5-10, 2004. Reprint of a 1957 Office of Naval Research memorandum.
+  - [REF-BROCKWELL-DAVIS-2016](../references.md#ref-brockwell-davis-2016): Peter J. Brockwell and Richard A. Davis. *Introduction to Time Series and Forecasting*. 3rd edition. Springer Texts in Statistics. Springer, 2016. DOI: [10.1007/978-3-319-29854-2](https://doi.org/10.1007/978-3-319-29854-2).
+  - [REF-HOLT-2004](../references.md#ref-holt-2004): Charles C. Holt. "Forecasting Seasonals and Trends by Exponentially Weighted Moving Averages." *International Journal of Forecasting* 20(1), 5-10, 2004. DOI: [10.1016/j.ijforecast.2003.09.015](https://doi.org/10.1016/j.ijforecast.2003.09.015). Reprint of a 1957 Office of Naval Research memorandum.
 - Builds on:
   - [EQ-OPT-BFGS-001](numerics.optimize.md#eq-opt-bfgs-001--bfgs-inverse-hessian-update) BFGS inverse-Hessian update (code `stats.timeseries.smoothing._fit` via `numerics.optimize.unconstrained.bfgs.minimize_bfgs`)
 - Registry: [EQ-TS-ES-001](../equation-registry.md#eq-ts-es-001--simple-exponential-smoothing)
@@ -645,8 +645,8 @@ b_(t-1))`, `b_t = beta (l_t - l_(t-1)) + (1 - beta) b_(t-1)`; forecast
   squares (a project choice).
 - Code: `stats.timeseries.holt_linear`.
 - Source: [REF-HOLT-2004], [REF-BROCKWELL-DAVIS-2016, Chapter 10].
-  - [REF-HOLT-2004](../references.md#ref-holt-2004): Charles C. Holt. "Forecasting Seasonals and Trends by Exponentially Weighted Moving Averages." *International Journal of Forecasting* 20(1), 5-10, 2004. Reprint of a 1957 Office of Naval Research memorandum.
-  - [REF-BROCKWELL-DAVIS-2016](../references.md#ref-brockwell-davis-2016): Peter J. Brockwell and Richard A. Davis. *Introduction to Time Series and Forecasting*. 3rd edition. Springer Texts in Statistics. Springer, 2016.
+  - [REF-HOLT-2004](../references.md#ref-holt-2004): Charles C. Holt. "Forecasting Seasonals and Trends by Exponentially Weighted Moving Averages." *International Journal of Forecasting* 20(1), 5-10, 2004. DOI: [10.1016/j.ijforecast.2003.09.015](https://doi.org/10.1016/j.ijforecast.2003.09.015). Reprint of a 1957 Office of Naval Research memorandum.
+  - [REF-BROCKWELL-DAVIS-2016](../references.md#ref-brockwell-davis-2016): Peter J. Brockwell and Richard A. Davis. *Introduction to Time Series and Forecasting*. 3rd edition. Springer Texts in Statistics. Springer, 2016. DOI: [10.1007/978-3-319-29854-2](https://doi.org/10.1007/978-3-319-29854-2).
 - Builds on:
   - [EQ-OPT-BFGS-001](numerics.optimize.md#eq-opt-bfgs-001--bfgs-inverse-hessian-update) BFGS inverse-Hessian update (code `stats.timeseries.smoothing._fit` via `numerics.optimize.unconstrained.bfgs.minimize_bfgs`)
 - Registry: [EQ-TS-ES-002](../equation-registry.md#eq-ts-es-002--holts-linear-trend-method)
@@ -693,7 +693,7 @@ where `tau*_r` is the Dickey-Fuller statistic of a Gaussian random walk
   whose coefficients could not be checked against the primary source.
 - Code: `stats.timeseries.adf_simulated_p_value`, `stats.timeseries.adf_test`.
 - Source: [REF-DAVISON-HINKLEY-1997, Chapter 4], [REF-DICKEY-FULLER-1979].
-  - [REF-DAVISON-HINKLEY-1997](../references.md#ref-davison-hinkley-1997): A. C. Davison and D. V. Hinkley. *Bootstrap Methods and Their Application*. Cambridge University Press, 1997.
+  - [REF-DAVISON-HINKLEY-1997](../references.md#ref-davison-hinkley-1997): A. C. Davison and D. V. Hinkley. *Bootstrap Methods and Their Application*. Cambridge University Press, 1997. DOI: [10.1017/CBO9780511802843](https://doi.org/10.1017/CBO9780511802843).
   - [REF-DICKEY-FULLER-1979](../references.md#ref-dickey-fuller-1979): David A. Dickey and Wayne A. Fuller. "Distribution of the Estimators for Autoregressive Time Series with a Unit Root." *Journal of the American Statistical Association* 74(366a), 427-431, 1979. DOI: [10.1080/01621459.1979.10482531](https://doi.org/10.1080/01621459.1979.10482531).
 - Registry: [EQ-TS-ADF-003](../equation-registry.md#eq-ts-adf-003--simulated-dickey-fuller-p-value)
 
@@ -796,7 +796,7 @@ double-shifted Francis QR iteration with deflation.
 - Source: [REF-LUTKEPOHL-2005, Chapter 2], [REF-GOLUB-VANLOAN-2013,
   Sections 7.4 and 7.5].
   - [REF-LUTKEPOHL-2005](../references.md#ref-lutkepohl-2005): Helmut Lütkepohl. *New Introduction to Multiple Time Series Analysis*. Springer, Berlin, Heidelberg, 2005. ISBN 978-3-540-40172-8. Vector autoregressions: stability, moving-average representation, impulse responses, forecast-error variance decomposition (Chapter 2), least-squares estimation and Granger-causality tests (Chapter 3), and order selection (Chapter 4). DOI: [10.1007/978-3-540-27752-1](https://doi.org/10.1007/978-3-540-27752-1).
-  - [REF-GOLUB-VANLOAN-2013](../references.md#ref-golub-vanloan-2013): Gene H. Golub and Charles F. Van Loan. *Matrix Computations*. 4th edition. Johns Hopkins University Press, 2013.
+  - [REF-GOLUB-VANLOAN-2013](../references.md#ref-golub-vanloan-2013): Gene H. Golub and Charles F. Van Loan. *Matrix Computations*. 4th edition. Johns Hopkins University Press, 2013. DOI: [10.56021/9781421407944](https://doi.org/10.56021/9781421407944).
 - Used by:
   - [EQ-TS-VAR-001](stats.timeseries.md#eq-ts-var-001--varp-least-squares-estimator) VAR(p) least-squares estimator (code `stats.timeseries.var.simulate_var` via `stats.timeseries._eigen.eigenvalues`)
 - Registry: [EQ-TS-VAR-003](../equation-registry.md#eq-ts-var-003--companion-form-stability-and-hessenberg-qr-eigenvalues)
@@ -881,9 +881,9 @@ Hall's band `[2 theta_hat - q_(1-alpha/2), 2 theta_hat - q_(alpha/2)]`.
   inherit the small-sample bias of least-squares VAR coefficients.
 - Code: `stats.timeseries.VARFit.impulse_response_bands`.
 - Source: [REF-RUNKLE-1987], [REF-KILIAN-1998], [REF-HALL-1992].
-  - [REF-RUNKLE-1987](../references.md#ref-runkle-1987): David E. Runkle. Vector autoregressions and reality. *Journal of Business & Economic Statistics*, 5(4):437-442, 1987. Bootstrap confidence intervals for impulse responses and variance decompositions of a VAR by resampling its residuals. DOI: [10.1080/07350015.1987.10509609](https://doi.org/10.1080/07350015.1987.10509609).
-  - [REF-KILIAN-1998](../references.md#ref-kilian-1998): Lutz Kilian. Small-sample confidence intervals for impulse response functions. *Review of Economics and Statistics*, 80(2):218-230, 1998. Least-squares bias of VAR coefficients and the resulting undercoverage of percentile bootstrap bands in small samples; the bias-corrected bootstrap-after-bootstrap. DOI: [10.1162/003465398557465](https://doi.org/10.1162/003465398557465).
-  - [REF-HALL-1992](../references.md#ref-hall-1992): Peter Hall. *The Bootstrap and Edgeworth Expansion*. Springer Series in Statistics. Springer-Verlag, New York, 1992. ISBN 0-387-97720-1.
+  - [REF-RUNKLE-1987](../references.md#ref-runkle-1987): David E. Runkle. "Vector autoregressions and reality." *Journal of Business & Economic Statistics*, 5(4):437-442, 1987. Bootstrap confidence intervals for impulse responses and variance decompositions of a VAR by resampling its residuals. DOI: [10.1080/07350015.1987.10509609](https://doi.org/10.1080/07350015.1987.10509609).
+  - [REF-KILIAN-1998](../references.md#ref-kilian-1998): Lutz Kilian. "Small-sample confidence intervals for impulse response functions." *Review of Economics and Statistics*, 80(2):218-230, 1998. Least-squares bias of VAR coefficients and the resulting undercoverage of percentile bootstrap bands in small samples; the bias-corrected bootstrap-after-bootstrap. DOI: [10.1162/003465398557465](https://doi.org/10.1162/003465398557465).
+  - [REF-HALL-1992](../references.md#ref-hall-1992): Peter Hall. *The Bootstrap and Edgeworth Expansion*. Springer Series in Statistics. Springer-Verlag, New York, 1992. ISBN 0-387-97720-1. DOI: [10.1007/978-1-4612-4384-7](https://doi.org/10.1007/978-1-4612-4384-7).
 - Builds on:
   - [EQ-TS-VAR-004](stats.timeseries.md#eq-ts-var-004--moving-average-coefficients-and-orthogonalized-impulse-responses) Moving-average coefficients and orthogonalized impulse responses (code `stats.timeseries.var.VARFit.impulse_response_bands` via `stats.timeseries.var.VARFit.impulse_response`)
   - [EQ-TS-VAR-009](stats.timeseries.md#eq-ts-var-009--bias-corrected-bootstrap-for-impulse-responses) Bias-corrected bootstrap for impulse responses (code `stats.timeseries.var.VARFit.impulse_response_bands` via `stats.timeseries.var.VARFit._bias_corrected`)
@@ -904,7 +904,7 @@ their percentile band are computed.
   systems toward zero.
 - Code: `stats.timeseries.VARFit.impulse_response_bands`.
 - Source: [REF-KILIAN-1998].
-  - [REF-KILIAN-1998](../references.md#ref-kilian-1998): Lutz Kilian. Small-sample confidence intervals for impulse response functions. *Review of Economics and Statistics*, 80(2):218-230, 1998. Least-squares bias of VAR coefficients and the resulting undercoverage of percentile bootstrap bands in small samples; the bias-corrected bootstrap-after-bootstrap. DOI: [10.1162/003465398557465](https://doi.org/10.1162/003465398557465).
+  - [REF-KILIAN-1998](../references.md#ref-kilian-1998): Lutz Kilian. "Small-sample confidence intervals for impulse response functions." *Review of Economics and Statistics*, 80(2):218-230, 1998. Least-squares bias of VAR coefficients and the resulting undercoverage of percentile bootstrap bands in small samples; the bias-corrected bootstrap-after-bootstrap. DOI: [10.1162/003465398557465](https://doi.org/10.1162/003465398557465).
 - Used by:
   - [EQ-TS-VAR-008](stats.timeseries.md#eq-ts-var-008--residual-bootstrap-bands-for-impulse-responses) Residual-bootstrap bands for impulse responses (code `stats.timeseries.var.VARFit.impulse_response_bands` via `stats.timeseries.var.VARFit._bias_corrected`)
 - Registry: [EQ-TS-VAR-009](../equation-registry.md#eq-ts-var-009--bias-corrected-bootstrap-for-impulse-responses)

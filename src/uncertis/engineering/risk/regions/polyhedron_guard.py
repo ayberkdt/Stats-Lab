@@ -91,6 +91,7 @@ from itertools import combinations
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
+from uncertis.core._checks import integer_at_least, known_number, positive_real
 from uncertis.engineering.risk.regions.ellipsoid import _spd, _vector
 from uncertis.engineering.risk.regions.polyhedron import (
     Polyhedron,
@@ -593,6 +594,7 @@ def polyhedron_guard_band(
         [REF-JCGM-106-2012, Sections 8.3.2 and 9.5.4].
 
     """
+    positive_real(parameter_tolerance, "parameter_tolerance")
     _check_mode(mode)
     _check_rule(lattice_points, lattice_copies)
     target = float(target_consumer_risk)
@@ -817,6 +819,8 @@ def polyhedron_specific_guard_band(
         [REF-JCGM-106-2012, Sections 7.1.1, 8.3.2 and 9.3.2].
 
     """
+    integer_at_least(max_subsets, "max_subsets", 0)
+    known_number(parameter_tolerance, "parameter_tolerance")
     _check_mode(mode)
     _check_rule(lattice_points, lattice_copies)
     target = float(target_consumer_risk)

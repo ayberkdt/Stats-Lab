@@ -40,7 +40,7 @@ from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import source as _source
-from uncertis.core._checks import positive_real
+from uncertis.core._checks import integer_at_least, positive_real
 from uncertis.numerics.lie.groups import (
     SO3,
     CutLocusError,
@@ -132,6 +132,7 @@ def intrinsic_mean(
         [REF-AFSARI-2011], [REF-PENNEC-ARSIGNY-2013].
 
     """
+    integer_at_least(max_cells, "max_cells")
     group, shares = _checked(elements, weights)
     positive_real(tolerance, "tolerance")
     mean, steps, converged = _descended(

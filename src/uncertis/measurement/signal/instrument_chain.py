@@ -43,6 +43,7 @@ from dataclasses import dataclass, field
 
 from uncertis._scimeta import equation as _equation
 from uncertis.core import require_finite_real
+from uncertis.core._checks import finite_real, positive_real
 from uncertis.measurement.signal.instruments import (
     AffineResponse,
     PolynomialResponse,
@@ -319,7 +320,7 @@ class ChainStage(ABC):
             [EQ-MEAS-NOISE-006]. No mathematical equation is evaluated.
 
         """
-        del dt
+        positive_real(dt, "dt")
         return list(values)
 
     @_equation("EQ-MEAS-NOISE-006")
@@ -380,7 +381,8 @@ class ResponseStage(ChainStage):
             [EQ-MEAS-INST-003].
 
         """
-        del dt, rng
+        del rng
+        positive_real(dt, "dt")
         return [float(self.response.forward(v)) for v in values]
 
     @_equation("EQ-MEAS-INST-003")
@@ -398,7 +400,7 @@ class ResponseStage(ChainStage):
             [EQ-MEAS-INST-003].
 
         """
-        del dt
+        positive_real(dt, "dt")
         return [float(self.response.forward(v)) for v in values]
 
     @_equation("EQ-MEAS-INST-003")
@@ -412,10 +414,14 @@ class ResponseStage(ChainStage):
             The slope and, outside the calibrated range, an extrapolation
             warning.
 
+        Raises:
+            ValueError: If a number is missing or infinite.
+
         References:
             [EQ-MEAS-INST-003].
 
         """
+        finite_real(value, "value")
         resp = self.response
         if isinstance(resp, AffineResponse):
             slope = resp.gain
@@ -584,7 +590,8 @@ class ClipStage(ChainStage):
             [EQ-MEAS-NOISE-006]. No mathematical equation is evaluated.
 
         """
-        del dt, rng
+        del rng
+        positive_real(dt, "dt")
         return [min(max(v, self.lower), self.upper) for v in values]
 
     @_equation("EQ-MEAS-NOISE-006")
@@ -602,7 +609,7 @@ class ClipStage(ChainStage):
             [EQ-MEAS-NOISE-006]. No mathematical equation is evaluated.
 
         """
-        del dt
+        positive_real(dt, "dt")
         return [min(max(v, self.lower), self.upper) for v in values]
 
     @_equation("EQ-MEAS-NOISE-006")
@@ -694,7 +701,7 @@ class QuantizeStage(ChainStage):
             [EQ-MEAS-NOISE-005].
 
         """
-        del dt
+        positive_real(dt, "dt")
         return [r.estimate for r in self.readings(values, rng)]
 
     @_equation("EQ-MEAS-NOISE-006")

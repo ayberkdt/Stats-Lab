@@ -43,7 +43,7 @@ from dataclasses import dataclass, field
 
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import source as _source
-from uncertis.core._checks import integer_at_least, positive_real
+from uncertis.core._checks import finite_entries, integer_at_least, positive_real
 from uncertis.dynamics.reduction.affine import FamilyTables, SystemFamily
 from uncertis.dynamics.reduction.balancing import (
     ReducedModel,
@@ -279,6 +279,9 @@ class SpaceFamily:
     def nearest(self, parameters: Parameters) -> tuple[tuple[float, ...], ...]:
         """Return the given space whose parameters are nearest, for a comparison.
 
+        Raises:
+            ValueError: If a number is missing or infinite.
+
         References:
             [EQ-REDUCE-PARAM-001]. No other equation is evaluated.
 
@@ -288,6 +291,7 @@ class SpaceFamily:
             if isinstance(parameters, Sequence)
             else (float(parameters),)
         )
+        finite_entries(at, "parameters")
         k = min(
             range(len(self.parameters)),
             key=lambda j: self._far(at, self.parameters[j]),

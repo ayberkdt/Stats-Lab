@@ -69,6 +69,7 @@ from dataclasses import dataclass
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
+from uncertis.core._checks import finite_entries
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import require_finite_real
 from uncertis.numerics.linalg import Vector, as_vector
@@ -720,6 +721,7 @@ def parallel_tempering(
         [REF-SYED-ETAL-2022, arXiv:1905.02939, Algorithm 1].
 
     """
+    finite_entries((proposal_scale,), "proposal_scale")
     likelihood = _checked_log_density(log_likelihood)
     prior = _checked_log_density(log_prior)
     draws, warmup, _, thin = _validate_run(draws, warmup, 1, thin)

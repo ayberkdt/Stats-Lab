@@ -32,7 +32,8 @@ from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import coerce_finite_sample
-from uncertis.core.random_streams import RandomStream, resolve_stream
+from uncertis.core._checks import integer_at_least, known_number
+from uncertis.core.random_streams import RandomStream, check_seed, resolve_stream
 from uncertis.numerics.linalg import Matrix, cholesky, symmetric_eigen
 from uncertis.numerics.optimize import brent_root
 from uncertis.stats.descriptive import ranks, spearman_correlation
@@ -454,6 +455,9 @@ def fit_joint_input(
         [REF-BURNHAM-ANDERSON-2002, Chapter 2].
 
     """
+    check_seed(seed)
+    integer_at_least(n_bootstrap, "n_bootstrap", 0)
+    known_number(alpha, "alpha")
     names, columns = _columns(data)
     chosen: dict[str, DistributionFamily] = {}
     if marginals is not None:
@@ -754,6 +758,7 @@ def archimedean_theta_from_tau(family: str, tau: float, dimension: int = 2) -> f
         [REF-GENEST-RIVEST-1993], [REF-NELSEN-2006, Chapter 5].
 
     """
+    integer_at_least(dimension, "dimension", 0)
     if isinstance(tau, bool) or not isinstance(tau, int | float):
         raise TypeError("tau must be a real number")
     value = float(tau)
@@ -935,6 +940,8 @@ def fit_copula(
         [REF-JOE-2014].
 
     """
+    if nu is not None:
+        known_number(nu, "nu")
     if family not in _COPULA_FAMILIES:
         raise ValueError(f"family must be one of {_COPULA_FAMILIES}")
     if method not in _COPULA_METHODS:

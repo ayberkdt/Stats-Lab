@@ -120,6 +120,8 @@ from statistics import NormalDist
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
+from uncertis.core._checks import non_negative_real as _non_negative
+from uncertis.core._checks import positive_real as _positive
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import (
     require_finite_real,
@@ -198,54 +200,6 @@ _MAX_SUBSETS = 20000
 # ---------------------------------------------------------------------------
 # Validation helpers
 # ---------------------------------------------------------------------------
-
-
-@_equation("EQ-MEAS-DES-018")
-def _positive(value: float, name: str) -> float:
-    """Return a strictly positive finite real.
-
-    Args:
-        value: Number to check.
-        name: Argument name for the error message.
-
-    Returns:
-        The value as a float.
-
-    Raises:
-        ValueError: If the value is not finite and positive.
-
-    References:
-        [EQ-MEAS-DES-018]. No mathematical equation is evaluated.
-
-    """
-    number = require_finite_real(value, name=name)
-    if number <= 0.0:
-        raise ValueError(f"{name} must be positive")
-    return number
-
-
-@_equation("EQ-MEAS-DES-018")
-def _non_negative(value: float, name: str) -> float:
-    """Return a non-negative finite real.
-
-    Args:
-        value: Number to check.
-        name: Argument name for the error message.
-
-    Returns:
-        The value as a float.
-
-    Raises:
-        ValueError: If the value is negative or not finite.
-
-    References:
-        [EQ-MEAS-DES-018]. No mathematical equation is evaluated.
-
-    """
-    number = require_finite_real(value, name=name)
-    if number < 0.0:
-        raise ValueError(f"{name} must be non-negative")
-    return number
 
 
 # ---------------------------------------------------------------------------

@@ -36,7 +36,7 @@ eigenvalues of `Sigma = V diag(s1^2, s2^2) V'`; evaluated with `u = R sin(theta)
   of Foster and Estes; Eq. N-2: the error-function form of Alfano, used as a
   test oracle), [REF-FOSTER-ESTES-1992] and [REF-ALFANO-2005] (neither
   opened). The rotated quadrature itself is derived here.
-  - [REF-NASA-CARA-HANDBOOK](../references.md#ref-nasa-cara-handbook): *NASA Spacecraft Conjunction Assessment and Collision Avoidance Best Practices Handbook*, Office of the Chief Engineer, NASA/SP-20230002470 Rev 1, February 2023 ([ntrs.nasa.gov](https://ntrs.nasa.gov/citations/20230002470)), and its Appendix N, "Pc Calculation Approaches", update of 20 March 2024 ([ntrs.nasa.gov](https://ntrs.nasa.gov/citations/20240003468)). Opened and read: Appendix I of the handbook (position errors normalised by the covariance, the squared Mahalanobis distance compared with a chi-square law of three degrees of freedom, the first-moment test whose expected value is 3 and from which a single scale factor is read, empirical-distribution-function tests with the Cramer-von Mises statistic recommended over Anderson-Darling because of outliers in practice, resampling to a standard sample size, and p-value thresholds of 5, 2 and 1 percent), Section M.4 (probability dilution, with the term and the maximum probability attributed to Alfano 2005b), and Appendix N (Eq. N-1, the disc integral of Foster and Estes, and Eq. N-2, the error-function form attributed to Alfano 2005a). No threshold or factor of the handbook is encoded in this library; the realism procedure is compared in ADR-0140.
+  - [REF-NASA-CARA-HANDBOOK](../references.md#ref-nasa-cara-handbook): *NASA Spacecraft Conjunction Assessment and Collision Avoidance Best Practices Handbook*, Office of the Chief Engineer, NASA/SP-20230002470 Rev 1, February 2023 ([ntrs.nasa.gov](https://ntrs.nasa.gov/citations/20230002470)), and its Appendix N, "Pc Calculation Approaches", update of 20 March 2024 ([ntrs.nasa.gov](https://ntrs.nasa.gov/citations/20240003468)). The server also lists a two-volume edition of 2026 (20260000453 and 20260000457), which was not read. Opened and read: Appendix I of the handbook (position errors normalised by the covariance, the squared Mahalanobis distance compared with a chi-square law of three degrees of freedom, the first-moment test whose expected value is 3 and from which a single scale factor is read, empirical-distribution-function tests with the Cramer-von Mises statistic recommended over Anderson-Darling because of outliers in practice, resampling to a standard sample size, and p-value thresholds of 5, 2 and 1 percent), Section M.4 (probability dilution, with the term and the maximum probability attributed to Alfano 2005b), and Appendix N (Eq. N-1, the disc integral of Foster and Estes, and Eq. N-2, the error-function form attributed to Alfano 2005a). No threshold or factor of the handbook is encoded in this library; the realism procedure is compared in ADR-0140.
   - [REF-FOSTER-ESTES-1992](../references.md#ref-foster-estes-1992): J. L. Foster and H. S. Estes. "A Parametric Analysis of Orbital Debris Collision Probability and Maneuver Rate for Space Vehicles." NASA/JSC-25898, August 1992. The report itself was not opened (no open copy found). Its bibliographic details, and its role as the origin of the conjunction-plane method, were confirmed from Appendix N of [REF-NASA-CARA-HANDBOOK], which gives the two-dimensional integral of a Gaussian density over the hard-body disc (its Eq. N-1) and attributes its quadrature evaluation to this report; that integral is what `stats.multivariate.gaussian_disc_probability` evaluates.
   - [REF-ALFANO-2005](../references.md#ref-alfano-2005): Salvatore Alfano. "A Numerical Implementation of Spherical Object Collision Probability." *Journal of the Astronautical Sciences* 53(1), 103-109, 2005. The paper was not opened. Appendix N of [REF-NASA-CARA-HANDBOOK] cites it for the one-dimensional integral over error functions (its Eq. N-2), which the tests use as an independent oracle for `stats.multivariate.gaussian_disc_probability`. An earlier version of this entry cited it for the maximum collision probability over a covariance scale factor; that is the subject of Alfano's second 2005 paper, [REF-ALFANO-2005B], and the attribution was corrected. DOI: [10.1007/bf03546397](https://doi.org/10.1007/bf03546397).
 - See also:
@@ -57,10 +57,10 @@ eigenvalues of `Sigma = V diag(s1^2, s2^2) V'`; evaluated with `u = R sin(theta)
 - Code: `stats.multivariate.isotropic_gaussian_ball_probability`,
   `stats.multivariate.noncentral_chi_square_cdf`,
   `stats.multivariate.ball_probability._poisson_chi_square`.
-- Source: [REF-JOHNSON-KOTZ-BALAKRISHNAN-1995]; derived here (the Rice-law
+- Source: [REF-JKB-1995]; derived here (the Rice-law
   form could not be attributed to [REF-CHAN-2008], which was not opened).
-  - [REF-JOHNSON-KOTZ-BALAKRISHNAN-1995](../references.md#ref-johnson-kotz-balakrishnan-1995): Norman L. Johnson, Samuel Kotz, and N. Balakrishnan. *Continuous Univariate Distributions, Volume 2*. 2nd edition. Wiley, 1995.
-  - [REF-CHAN-2008](../references.md#ref-chan-2008): F. Kenneth Chan. *Spacecraft Collision Probability*. The Aerospace Press, El Segundo, CA, 2008. The book was not opened; the publisher and year are those of the reference list of [REF-NASA-CARA-HANDBOOK], whose Appendix N says that Chan uses equivalent-area transforms to reduce the disc integral to a one-dimensional integral with a series solution. The small-disc approximation and the Rice-law form for an isotropic covariance used in this library are derived here and could not be attributed to the book.
+  - [REF-JKB-1995](../references.md#ref-jkb-1995): Norman L. Johnson, Samuel Kotz, and N. Balakrishnan. *Continuous Univariate Distributions*, Volume 2. 2nd edition. Wiley, 1995.
+  - [REF-CHAN-2008](../references.md#ref-chan-2008): F. Kenneth Chan. *Spacecraft Collision Probability*. The Aerospace Press, El Segundo, CA, 2008. DOI: [10.2514/4.989186](https://doi.org/10.2514/4.989186). The book was not opened; the publisher and year are those of the reference list of [REF-NASA-CARA-HANDBOOK], whose Appendix N says that Chan uses equivalent-area transforms to reduce the disc integral to a one-dimensional integral with a series solution. The small-disc approximation and the Rice-law form for an isotropic covariance used in this library are derived here and could not be attributed to the book.
 - Used by:
   - [EQ-MEAS-CONF-070](engineering.risk.md#eq-meas-conf-070--global-consumers-and-producers-risks-of-an-ellipsoidal-acceptance-region) Global consumer's and producer's risks of an ellipsoidal acceptance region (register Source)
 - Registry: [EQ-MVN-RICE-001](../equation-registry.md#eq-mvn-rice-001--isotropic-ball-probability-as-a-noncentral-chi-square-law)
@@ -105,7 +105,7 @@ for the Gaussian `f(0) = exp(-m'S^-1 m/2) / (2 pi sqrt(det S))` and
 - Code: `stats.multivariate.small_disc_probability`.
 - Source: elementary (mean-value expansion of a smooth function over a
   disc); not attributed to [REF-CHAN-2008] (not opened).
-  - [REF-CHAN-2008](../references.md#ref-chan-2008): F. Kenneth Chan. *Spacecraft Collision Probability*. The Aerospace Press, El Segundo, CA, 2008. The book was not opened; the publisher and year are those of the reference list of [REF-NASA-CARA-HANDBOOK], whose Appendix N says that Chan uses equivalent-area transforms to reduce the disc integral to a one-dimensional integral with a series solution. The small-disc approximation and the Rice-law form for an isotropic covariance used in this library are derived here and could not be attributed to the book.
+  - [REF-CHAN-2008](../references.md#ref-chan-2008): F. Kenneth Chan. *Spacecraft Collision Probability*. The Aerospace Press, El Segundo, CA, 2008. DOI: [10.2514/4.989186](https://doi.org/10.2514/4.989186). The book was not opened; the publisher and year are those of the reference list of [REF-NASA-CARA-HANDBOOK], whose Appendix N says that Chan uses equivalent-area transforms to reduce the disc integral to a one-dimensional integral with a series solution. The small-disc approximation and the Rice-law form for an isotropic covariance used in this library are derived here and could not be attributed to the book.
 - Used by:
   - [EQ-AERO-PC-004](engineering.aerospace.md#eq-aero-pc-004--small-object-approximation) Small-object approximation (register Source)
 - Registry: [EQ-MVN-SMALLDISC-001](../equation-registry.md#eq-mvn-smalldisc-001--small-disc-approximation-and-its-first-correction)
@@ -128,7 +128,7 @@ for `Sigma = s^2 I` and `R << ||mu||` the maximum is `R^2 / (e ||mu||^2)` at
   scale and the term probability dilution are attributed to it in Section
   M.4 of [REF-NASA-CARA-HANDBOOK], which was read); derived and tested here.
   - [REF-ALFANO-2005B](../references.md#ref-alfano-2005b): Salvatore Alfano. "Relating Position Uncertainty to Maximum Conjunction Probability." *Journal of the Astronautical Sciences* 53(2), 193-205, 2005. The paper was not opened; its bibliographic details are those of the reference list of [REF-NASA-CARA-HANDBOOK], whose Section M.4 attributes to it the first treatment of probability dilution and the maximum probability obtained by manipulating the covariance. Cited for the maximum disc probability over a covariance scale (`stats.multivariate.maximum_disc_probability`), which is derived and tested here independently. DOI: [10.1007/bf03546350](https://doi.org/10.1007/bf03546350).
-  - [REF-NASA-CARA-HANDBOOK](../references.md#ref-nasa-cara-handbook): *NASA Spacecraft Conjunction Assessment and Collision Avoidance Best Practices Handbook*, Office of the Chief Engineer, NASA/SP-20230002470 Rev 1, February 2023 ([ntrs.nasa.gov](https://ntrs.nasa.gov/citations/20230002470)), and its Appendix N, "Pc Calculation Approaches", update of 20 March 2024 ([ntrs.nasa.gov](https://ntrs.nasa.gov/citations/20240003468)). Opened and read: Appendix I of the handbook (position errors normalised by the covariance, the squared Mahalanobis distance compared with a chi-square law of three degrees of freedom, the first-moment test whose expected value is 3 and from which a single scale factor is read, empirical-distribution-function tests with the Cramer-von Mises statistic recommended over Anderson-Darling because of outliers in practice, resampling to a standard sample size, and p-value thresholds of 5, 2 and 1 percent), Section M.4 (probability dilution, with the term and the maximum probability attributed to Alfano 2005b), and Appendix N (Eq. N-1, the disc integral of Foster and Estes, and Eq. N-2, the error-function form attributed to Alfano 2005a). No threshold or factor of the handbook is encoded in this library; the realism procedure is compared in ADR-0140.
+  - [REF-NASA-CARA-HANDBOOK](../references.md#ref-nasa-cara-handbook): *NASA Spacecraft Conjunction Assessment and Collision Avoidance Best Practices Handbook*, Office of the Chief Engineer, NASA/SP-20230002470 Rev 1, February 2023 ([ntrs.nasa.gov](https://ntrs.nasa.gov/citations/20230002470)), and its Appendix N, "Pc Calculation Approaches", update of 20 March 2024 ([ntrs.nasa.gov](https://ntrs.nasa.gov/citations/20240003468)). The server also lists a two-volume edition of 2026 (20260000453 and 20260000457), which was not read. Opened and read: Appendix I of the handbook (position errors normalised by the covariance, the squared Mahalanobis distance compared with a chi-square law of three degrees of freedom, the first-moment test whose expected value is 3 and from which a single scale factor is read, empirical-distribution-function tests with the Cramer-von Mises statistic recommended over Anderson-Darling because of outliers in practice, resampling to a standard sample size, and p-value thresholds of 5, 2 and 1 percent), Section M.4 (probability dilution, with the term and the maximum probability attributed to Alfano 2005b), and Appendix N (Eq. N-1, the disc integral of Foster and Estes, and Eq. N-2, the error-function form attributed to Alfano 2005a). No threshold or factor of the handbook is encoded in this library; the realism procedure is compared in ADR-0140.
 - Registry: [EQ-MVN-DILUTION-001](../equation-registry.md#eq-mvn-dilution-001--maximum-disc-probability-over-a-covariance-scale)
 
 ## `uncertis.stats.multivariate.batch_normal`
@@ -154,7 +154,7 @@ whitened in blocks of at most `B`, so the largest array holds `B d` numbers.
   [REF-MARDIA-KENT-BIBBY-1979, Chapter 1] and the triangular solve
   [REF-GOLUB-VANLOAN-2013, Section 3.1].
   - [REF-MARDIA-KENT-BIBBY-1979](../references.md#ref-mardia-kent-bibby-1979): Kanti V. Mardia, John T. Kent, and John M. Bibby. *Multivariate Analysis*. Academic Press, 1979. ISBN 978-0-12-471252-2.
-  - [REF-GOLUB-VANLOAN-2013](../references.md#ref-golub-vanloan-2013): Gene H. Golub and Charles F. Van Loan. *Matrix Computations*. 4th edition. Johns Hopkins University Press, 2013.
+  - [REF-GOLUB-VANLOAN-2013](../references.md#ref-golub-vanloan-2013): Gene H. Golub and Charles F. Van Loan. *Matrix Computations*. 4th edition. Johns Hopkins University Press, 2013. DOI: [10.56021/9781421407944](https://doi.org/10.56021/9781421407944).
 - Also names: [`numerics.linalg`](numerics.linalg.md)
 - Builds on:
   - [EQ-DIST-MVN-001](stats.multivariate.md#eq-dist-mvn-001--multivariate-normal-density) Multivariate normal density (register Domain, Meaning)
@@ -339,7 +339,7 @@ one new observation `x ~ t_(nu-p+1)(m, Psi (kappa + 1) / (kappa (nu - p + 1)))`
 - Source: [REF-BISHOP-2006, Appendix B],
   [REF-KOTZ-BALAKRISHNAN-JOHNSON-2000, Chapter 49].
   - [REF-BISHOP-2006](../references.md#ref-bishop-2006): Christopher M. Bishop. *Pattern Recognition and Machine Learning*. Springer, 2006. ISBN 978-0-387-31073-2.
-  - [REF-KOTZ-BALAKRISHNAN-JOHNSON-2000](../references.md#ref-kotz-balakrishnan-johnson-2000): Samuel Kotz, N. Balakrishnan, and Norman L. Johnson. *Continuous Multivariate Distributions, Volume 1: Models and Applications*. 2nd edition. Wiley, New York, 2000. ISBN 978-0-471-18387-7.
+  - [REF-KOTZ-BALAKRISHNAN-JOHNSON-2000](../references.md#ref-kotz-balakrishnan-johnson-2000): Samuel Kotz, N. Balakrishnan, and Norman L. Johnson. *Continuous Multivariate Distributions, Volume 1: Models and Applications*. 2nd edition. Wiley, New York, 2000. ISBN 978-0-471-18387-7. DOI: [10.1002/0471722065](https://doi.org/10.1002/0471722065).
 - Used by:
   - [EQ-CONJ-DIR-001](stats.multivariate.md#eq-conj-dir-001--dirichlet-categorical-posterior-and-evidence) Dirichlet-categorical posterior and evidence (register Domain)
   - [EQ-DIST-DIR-002](stats.multivariate.md#eq-dist-dir-002--dirichlet-mean-and-covariance) Dirichlet mean and covariance (register Domain)
@@ -410,7 +410,7 @@ Dirichlet(sum_(i in G_1) alpha_i, ..., sum_(i in G_m) alpha_i)`.
 - Code: `stats.multivariate.Dirichlet.marginal`, `stats.multivariate.Dirichlet.aggregate`.
 - Source: [REF-KOTZ-BALAKRISHNAN-JOHNSON-2000, Chapter 49],
   [REF-BISHOP-2006, Appendix B].
-  - [REF-KOTZ-BALAKRISHNAN-JOHNSON-2000](../references.md#ref-kotz-balakrishnan-johnson-2000): Samuel Kotz, N. Balakrishnan, and Norman L. Johnson. *Continuous Multivariate Distributions, Volume 1: Models and Applications*. 2nd edition. Wiley, New York, 2000. ISBN 978-0-471-18387-7.
+  - [REF-KOTZ-BALAKRISHNAN-JOHNSON-2000](../references.md#ref-kotz-balakrishnan-johnson-2000): Samuel Kotz, N. Balakrishnan, and Norman L. Johnson. *Continuous Multivariate Distributions, Volume 1: Models and Applications*. 2nd edition. Wiley, New York, 2000. ISBN 978-0-471-18387-7. DOI: [10.1002/0471722065](https://doi.org/10.1002/0471722065).
   - [REF-BISHOP-2006](../references.md#ref-bishop-2006): Christopher M. Bishop. *Pattern Recognition and Machine Learning*. Springer, 2006. ISBN 978-0-387-31073-2.
 - Builds on:
   - [EQ-DIST-DIR-001](stats.multivariate.md#eq-dist-dir-001--dirichlet-density-on-the-simplex) Dirichlet density on the simplex (register Domain)
@@ -810,7 +810,7 @@ Sigma_aa - Sigma_ab Sigma_bb^-1 Sigma_ba)`; evaluated as
   `stats.multivariate.MultivariateStudentT.mahalanobis_squared`.
 - Source: [REF-KOTZ-NADARAJAH-2004, Chapter 1],
   [REF-GELMAN-ETAL-2013, Appendix A].
-  - [REF-KOTZ-NADARAJAH-2004](../references.md#ref-kotz-nadarajah-2004): Samuel Kotz and Saralees Nadarajah. *Multivariate t Distributions and Their Applications*. Cambridge University Press, Cambridge, 2004. ISBN 978-0-521-82654-9.
+  - [REF-KOTZ-NADARAJAH-2004](../references.md#ref-kotz-nadarajah-2004): Samuel Kotz and Saralees Nadarajah. *Multivariate t Distributions and Their Applications*. Cambridge University Press, Cambridge, 2004. ISBN 978-0-521-82654-9. DOI: [10.1017/CBO9780511550683](https://doi.org/10.1017/CBO9780511550683).
   - [REF-GELMAN-ETAL-2013](../references.md#ref-gelman-etal-2013): Andrew Gelman, John B. Carlin, Hal S. Stern, David B. Dunson, Aki Vehtari, and Donald B. Rubin. *Bayesian Data Analysis*. 3rd edition. CRC Press, 2013. ISBN 978-1-4398-4095-5. The authors' PDF for non-commercial use: <https://sites.stat.columbia.edu/gelman/book/BDA3.pdf>.
 - Builds on:
   - [EQ-DIST-MVN-001](stats.multivariate.md#eq-dist-mvn-001--multivariate-normal-density) Multivariate normal density (register Domain)
@@ -834,7 +834,7 @@ Sigma_aa - Sigma_ab Sigma_bb^-1 Sigma_ba)`; evaluated as
 - Code: `stats.multivariate.MultivariateStudentT.mean`,
   `stats.multivariate.MultivariateStudentT.covariance`.
 - Source: [REF-KOTZ-NADARAJAH-2004, Chapter 1].
-  - [REF-KOTZ-NADARAJAH-2004](../references.md#ref-kotz-nadarajah-2004): Samuel Kotz and Saralees Nadarajah. *Multivariate t Distributions and Their Applications*. Cambridge University Press, Cambridge, 2004. ISBN 978-0-521-82654-9.
+  - [REF-KOTZ-NADARAJAH-2004](../references.md#ref-kotz-nadarajah-2004): Samuel Kotz and Saralees Nadarajah. *Multivariate t Distributions and Their Applications*. Cambridge University Press, Cambridge, 2004. ISBN 978-0-521-82654-9. DOI: [10.1017/CBO9780511550683](https://doi.org/10.1017/CBO9780511550683).
 - Builds on:
   - [EQ-DIST-MVT-001](stats.multivariate.md#eq-dist-mvt-001--multivariate-student-t-density) Multivariate Student-t density (register Domain)
 - Registry: [EQ-DIST-MVT-002](../equation-registry.md#eq-dist-mvt-002--multivariate-student-t-moments)
@@ -850,7 +850,7 @@ Sigma_aa - Sigma_ab Sigma_bb^-1 Sigma_ba)`; evaluated as
 - Code: `stats.multivariate.MultivariateStudentT.marginal_subset`,
   `stats.multivariate.MultivariateStudentT.marginal`.
 - Source: [REF-KOTZ-NADARAJAH-2004, Chapter 1].
-  - [REF-KOTZ-NADARAJAH-2004](../references.md#ref-kotz-nadarajah-2004): Samuel Kotz and Saralees Nadarajah. *Multivariate t Distributions and Their Applications*. Cambridge University Press, Cambridge, 2004. ISBN 978-0-521-82654-9.
+  - [REF-KOTZ-NADARAJAH-2004](../references.md#ref-kotz-nadarajah-2004): Samuel Kotz and Saralees Nadarajah. *Multivariate t Distributions and Their Applications*. Cambridge University Press, Cambridge, 2004. ISBN 978-0-521-82654-9. DOI: [10.1017/CBO9780511550683](https://doi.org/10.1017/CBO9780511550683).
 - Builds on:
   - [EQ-DIST-MVT-001](stats.multivariate.md#eq-dist-mvt-001--multivariate-student-t-density) Multivariate Student-t density (register Domain)
 - Registry: [EQ-DIST-MVT-003](../equation-registry.md#eq-dist-mvt-003--marginals-of-a-multivariate-student-t)
@@ -864,7 +864,7 @@ Sigma_aa - Sigma_ab Sigma_bb^-1 Sigma_ba)`; evaluated as
 - Meaning: a normal scale mixture with an inverse-gamma mixing variance.
 - Code: `stats.multivariate.MultivariateStudentT.sample`.
 - Source: [REF-KOTZ-NADARAJAH-2004, Chapter 1], [REF-DEVROYE-1986, Chapter XI].
-  - [REF-KOTZ-NADARAJAH-2004](../references.md#ref-kotz-nadarajah-2004): Samuel Kotz and Saralees Nadarajah. *Multivariate t Distributions and Their Applications*. Cambridge University Press, Cambridge, 2004. ISBN 978-0-521-82654-9.
+  - [REF-KOTZ-NADARAJAH-2004](../references.md#ref-kotz-nadarajah-2004): Samuel Kotz and Saralees Nadarajah. *Multivariate t Distributions and Their Applications*. Cambridge University Press, Cambridge, 2004. ISBN 978-0-521-82654-9. DOI: [10.1017/CBO9780511550683](https://doi.org/10.1017/CBO9780511550683).
   - [REF-DEVROYE-1986](../references.md#ref-devroye-1986): Luc Devroye. *Non-Uniform Random Variate Generation*. Springer, 1986. DOI: [10.1007/978-1-4613-8643-8](https://doi.org/10.1007/978-1-4613-8643-8).
 - Builds on:
   - [EQ-DIST-MVT-001](stats.multivariate.md#eq-dist-mvt-001--multivariate-student-t-density) Multivariate Student-t density (register Domain)
@@ -913,7 +913,7 @@ Sigma_aa - Sigma_ab Sigma_bb^-1 Sigma_ba)`; evaluated as
 - Source: [REF-CASELLA-BERGER-2002, Sections 2.1, 4.3, and 4.6] and
   [REF-MAGNUS-NEUDECKER-2019, Chapter 9].
   - [REF-CASELLA-BERGER-2002](../references.md#ref-casella-berger-2002): George Casella and Roger L. Berger. *Statistical Inference*. 2nd edition. Duxbury, 2002.
-  - [REF-MAGNUS-NEUDECKER-2019](../references.md#ref-magnus-neudecker-2019): Jan R. Magnus and Heinz Neudecker. *Matrix Differential Calculus with Applications in Statistics and Econometrics*. 3rd edition. Wiley, 2019.
+  - [REF-MAGNUS-NEUDECKER-2019](../references.md#ref-magnus-neudecker-2019): Jan R. Magnus and Heinz Neudecker. *Matrix Differential Calculus with Applications in Statistics and Econometrics*. 3rd edition. Wiley, 2019. DOI: [10.1002/9781119541219](https://doi.org/10.1002/9781119541219).
 - See also:
   - [EQ-OPT-FD-001](numerics.optimize.md#eq-opt-fd-001--central-difference-derivative) Central difference derivative (register Meaning)
 - Registry: [EQ-MVN-JAC-001](../equation-registry.md#eq-mvn-jac-001--change-of-variables-for-densities)
@@ -932,7 +932,7 @@ Sigma_aa - Sigma_ab Sigma_bb^-1 Sigma_ba)`; evaluated as
 - Source: [REF-CASELLA-BERGER-2002, Section 5.5.4] and
   [REF-MAGNUS-NEUDECKER-2019, Chapter 5].
   - [REF-CASELLA-BERGER-2002](../references.md#ref-casella-berger-2002): George Casella and Roger L. Berger. *Statistical Inference*. 2nd edition. Duxbury, 2002.
-  - [REF-MAGNUS-NEUDECKER-2019](../references.md#ref-magnus-neudecker-2019): Jan R. Magnus and Heinz Neudecker. *Matrix Differential Calculus with Applications in Statistics and Econometrics*. 3rd edition. Wiley, 2019.
+  - [REF-MAGNUS-NEUDECKER-2019](../references.md#ref-magnus-neudecker-2019): Jan R. Magnus and Heinz Neudecker. *Matrix Differential Calculus with Applications in Statistics and Econometrics*. 3rd edition. Wiley, 2019. DOI: [10.1002/9781119541219](https://doi.org/10.1002/9781119541219).
 - Builds on:
   - [EQ-LINALG-007](numerics.linalg.md#eq-linalg-007--linear-covariance-propagation) Linear covariance propagation (register Meaning; code `stats.multivariate.transforms.delta_method` via `numerics.linalg.dense.sandwich`)
 - Used by:

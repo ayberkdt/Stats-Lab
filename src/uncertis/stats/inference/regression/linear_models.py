@@ -22,7 +22,7 @@ from typing import Literal
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
-from uncertis.core.validation import require_finite_real
+from uncertis.core._checks import open_level as _validate_level
 from uncertis.numerics.linalg import (
     DEFAULT_RANK_TOLERANCE,
     HouseholderQR,
@@ -416,24 +416,6 @@ def _factorize(
             f"{culprits} are linear combinations of earlier columns"
         )
     return factor
-
-
-@_source(
-    "REF-UNCERTIS-VALIDATION",
-    where="docs/references.md#ref-uncertis-validation",
-    relation="background",
-)
-def _validate_level(level: object) -> float:
-    """Validate a two-sided confidence level in ``(0, 1)``.
-
-    References:
-        Project validation policy [REF-UNCERTIS-VALIDATION]. No equation is evaluated.
-
-    """
-    checked = require_finite_real(level, name="level")
-    if not 0.0 < checked < 1.0:
-        raise ValueError("level must lie strictly between zero and one")
-    return checked
 
 
 @_source("REF-GOLUB-VANLOAN-2013", where="Section 1.1", relation="background")

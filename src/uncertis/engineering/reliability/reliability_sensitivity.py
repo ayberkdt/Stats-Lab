@@ -43,9 +43,10 @@ from dataclasses import dataclass
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
+from uncertis.core._checks import finite_entries, known_number
 from uncertis.core._checks import integer_at_least as _int_at_least
 from uncertis.core._checks import positive_real as _positive
-from uncertis.core.random_streams import RandomStream, resolve_stream
+from uncertis.core.random_streams import RandomStream, check_seed, resolve_stream
 from uncertis.core.validation import require_finite_real
 from uncertis.engineering.reliability.model_based import _hlrf_iterate
 from uncertis.engineering.reliability.simulation import _level_cov
@@ -459,6 +460,7 @@ def normal_scores(
         [REF-RUBINSTEIN-KROESE-2004], [REF-PAPAIOANNOU-BREITUNG-STRAUB-2018].
 
     """
+    finite_entries((x, mean, std), "x, mean and std")
     if not len(x) == len(mean) == len(std):
         raise ValueError("x, mean, and std must have equal length")
     if any(s <= 0.0 for s in std):
@@ -498,6 +500,7 @@ def score_function_estimator(
         [REF-RUBINSTEIN-KROESE-2004], [REF-PAPAIOANNOU-BREITUNG-STRAUB-2018].
 
     """
+    finite_entries(scores, "scores")
     n = len(failed)
     if n < 2 or len(scores) != n:
         raise ValueError("need at least two samples with one score per sample")
@@ -642,7 +645,7 @@ def score_function_monte_carlo(
         x = tuple(
             mu + sig * generator.gauss(0.0, 1.0) for mu, sig in zip(m, s, strict=True)
         )
-        flag = limit_state(x) <= 0.0
+        flag = known_number(limit_state(x), "limit_state") <= 0.0
         failed.append(flag)
         scores.append(normal_scores(x, m, s) if flag else (0.0,) * (2 * len(m)))
     count = sum(failed)
@@ -776,7 +779,7 @@ def score_function_subset(
             [EQ-REL-RSENS-003]. No equation is evaluated.
 
         """
-        return float(limit_state(physical(u)))
+        return known_number(limit_state(physical(u)), "limit_state")
 
     points: list[Vector] = [
         tuple(generator.gauss(0.0, 1.0) for _ in range(n_inputs)) for _ in range(total)
@@ -996,6 +999,8 @@ def failure_indicator_sobol(
         [REF-SOBOL-1993], [REF-SALTELLI-2008].
 
     """
+    check_seed(seed)
+    finite_entries(samples, "samples")
     n = len(samples)
     if n < 20 or len(failed) != n:
         raise ValueError("need at least 20 samples and one indicator per sample")

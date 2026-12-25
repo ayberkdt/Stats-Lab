@@ -71,6 +71,7 @@ from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import RandomStream, require_finite_real
 from uncertis.core._checks import count_at_least as _count
+from uncertis.core._checks import finite_entries
 from uncertis.numerics.linalg import cholesky, inverse_spd, log_det_spd, matmul
 from uncertis.stats.inference.testing.sampling_distributions import chi_square_sf, f_sf
 
@@ -733,6 +734,7 @@ def multivariate_normal_loglik(
     p = len(data[0])
     mu = [require_finite_real(v, name="mean") for v in mean]
     cov = tuple(tuple(float(v) for v in row) for row in covariance)
+    finite_entries(cov, "covariance")
     if len(mu) != p or len(cov) != p or any(len(r) != p for r in cov):
         raise ValueError("mean and covariance must match the width of the rows")
     precision = inverse_spd(cov)

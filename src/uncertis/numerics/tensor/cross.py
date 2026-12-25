@@ -26,13 +26,12 @@ References:
 from __future__ import annotations
 
 import math
-import random
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import source as _source
-from uncertis.core._checks import integer_at_least, positive_real
+from uncertis.core._checks import integer_at_least, positive_real, seeded_generator
 from uncertis.numerics.tensor.train import TensorTrain
 
 __all__ = ["CrossResult", "interpolate_tensor"]
@@ -425,7 +424,7 @@ def interpolate_tensor(
     if not lengths:
         raise ValueError("shape must not be empty")
     d = len(lengths)
-    draw = random.Random(seed)
+    draw = seeded_generator(seed)
     if d == 1:
         line = [(i,) for i in range(lengths[0])]
         values = _Cross(function, lengths, (0,), batch).entries(line)

@@ -36,6 +36,7 @@ from dataclasses import dataclass
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
+from uncertis.core._checks import integer_at_least
 from uncertis.inverse.assimilation.enkf import Ensemble, _mean
 from uncertis.numerics.linalg import (
     Matrix,
@@ -89,6 +90,7 @@ class EnsembleTransformAnalysis:
             [EQ-DA-ENKS-001].
 
         """
+        integer_at_least(component, "component", 0)
         if self.transforms is None:
             raise ValueError("the analysis was run with transforms=False")
         if len(self.transforms) == 1:

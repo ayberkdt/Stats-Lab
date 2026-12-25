@@ -40,6 +40,7 @@ from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import RandomStream, require_finite_real, resolve_stream
+from uncertis.core.random_streams import check_seed
 from uncertis.measurement.design.factorial.two_level import (
     LETTERS,
     RandomizationTest,
@@ -611,6 +612,7 @@ def split_plot_randomization_test(
         [REF-JONES-NACHTSHEIM-2009].
 
     """
+    check_seed(seed)
     y = [require_finite_real(v, name="response") for v in response]
     if len(y) != plan.n_runs:
         raise ValueError("one response per run, in execution order, is required")

@@ -21,6 +21,7 @@ from dataclasses import dataclass
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
+from uncertis.core._checks import integer_at_least
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import require_finite_real
 from uncertis.engineering.reliability.adaptive import (
@@ -31,6 +32,7 @@ from uncertis.engineering.reliability.adaptive import (
 from uncertis.engineering.reliability.model_based import (
     FORMResult,
     ModelLimitState,
+    _require_limit_state,
     _VanishedGradientError,
     form_hlrf,
     generalized_reliability_index,
@@ -54,23 +56,6 @@ _FORM_BASED_LABELS = {
     "is": ("IS",),
     "line": ("Line",),
 }
-
-
-@_source(
-    "REF-UNCERTIS-VALIDATION",
-    where="docs/references.md#ref-uncertis-validation",
-    relation="background",
-)
-def _require_limit_state(limit_state: object) -> ModelLimitState:
-    """Return the argument when it is a :class:`ModelLimitState`.
-
-    References:
-        Project validation policy [REF-UNCERTIS-VALIDATION]. No equation is evaluated.
-
-    """
-    if not isinstance(limit_state, ModelLimitState):
-        raise TypeError("limit_state must be a ModelLimitState")
-    return limit_state
 
 
 @_source(
@@ -1517,6 +1502,14 @@ def compare_reliability_methods(
         [REF-WANG-BROCCARDO-SONG-2019].
 
     """
+    integer_at_least(monte_carlo_samples, "monte_carlo_samples", 0)
+    for option, given in (
+        ("importance_samples", importance_samples),
+        ("subset_samples", subset_samples),
+        ("cross_entropy_samples", cross_entropy_samples),
+        ("line_samples", line_samples),
+    ):
+        integer_at_least(given, option, 0)
     state = _require_limit_state(limit_state)
     requested = tuple(methods)
     unknown = sorted(set(requested) - set(AVAILABLE_METHODS))

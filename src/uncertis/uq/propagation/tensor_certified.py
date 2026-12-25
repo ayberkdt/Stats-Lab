@@ -54,6 +54,7 @@ from typing import Any, Final
 
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import source as _source
+from uncertis.core._checks import finite_real, integer_at_least, seeded_generator
 from uncertis.numerics.linalg import get_backend
 from uncertis.numerics.optimize.polynomial import bound_exceedance
 from uncertis.numerics.tensor import (
@@ -594,6 +595,8 @@ class CertifiedResponse:
             [EQ-CERT-TEN-002], [EQ-CERT-TEN-003], [REF-BERTSIMAS-POPESCU-2005].
 
         """
+        integer_at_least(count, "count")
+        integer_at_least(max_rank, "max_rank")
         if not math.isfinite(threshold):
             raise ValueError("threshold must be a finite number")
         if not 0.0 <= scatter <= 0.1:
@@ -684,11 +687,13 @@ class CertifiedResponse:
             [EQ-CERT-TEN-002], [REF-CLOPPER-PEARSON-1934]. Exact binomial limits.
 
         """
+        integer_at_least(samples, "samples")
+        finite_real(threshold, "threshold")
         if samples < 1 or not 0.0 < confidence < 1.0:
             raise ValueError("samples must be positive and confidence below one")
         if self.scatter is not None:
             raise ValueError("this needs a bound of the error at every point")
-        rng = random.Random(seed)
+        rng = seeded_generator(seed)
         more = math.fsum(part.size for part in self.known_errors)
         more = (more + self.model.error.total) * (1.0 + 1e-15)
         sure = possible = left = 0

@@ -54,7 +54,7 @@ from typing import Any, Final
 
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import source as _source
-from uncertis.core._checks import integer_at_least, positive_real
+from uncertis.core._checks import integer_at_least, known_number, positive_real
 from uncertis.numerics.autodiff.forward import admath
 from uncertis.numerics.autodiff.graph import Program, trace_program
 from uncertis.numerics.autodiff.recurrences import SolutionSeries
@@ -1276,6 +1276,7 @@ def verified_flow_map(
         [EQ-VER-ODE-001], [EQ-VER-ODE-005], [REF-MAKINO-BERZ-1999].
 
     """
+    integer_at_least(degree, "degree", 0)
     models, variables = _initial_models(initial, degree)
     span, backward = _checked_span(duration)
     integrator = _MapIntegrator(rhs, models, start, order, tolerance, backward)
@@ -1847,6 +1848,7 @@ def verify_shooting(
         [REF-TUCKER-2011].
 
     """
+    known_number(start, "start")
     m = len(guess)
     first = trace_program(lambda p: tuple(initial(p)), m)
     span = trace_program(lambda p: duration(p), m)

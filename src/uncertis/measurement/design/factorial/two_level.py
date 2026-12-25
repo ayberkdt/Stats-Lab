@@ -39,6 +39,8 @@ from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import RandomStream, require_finite_real, resolve_stream
+from uncertis.core._checks import finite_entries, integer_at_least, known_labels
+from uncertis.core.random_streams import check_seed
 from uncertis.stats.distributions import StudentT
 
 Row = tuple[float, ...]
@@ -166,10 +168,14 @@ def effect_column(
     Returns:
         The elementwise product of the named columns.
 
+    Raises:
+        ValueError: If a number is missing or infinite.
+
     References:
         [EQ-MEAS-DOE-002], [REF-MONTGOMERY-2017].
 
     """
+    finite_entries(rows, "rows")
     index = {c: j for j, c in enumerate(factors)}
     letters = _canonical(word).replace("I", "")
     missing = [c for c in letters if c not in index]
@@ -284,10 +290,15 @@ class FractionalFactorial:
             One tuple per estimable contrast, effects in canonical order,
             the lowest-order effect first.
 
+        Raises:
+            TypeError: If an integer is expected and something else is given.
+
         References:
             [EQ-MEAS-DOE-001], [REF-BOX-HUNTER-1961].
 
         """
+        if max_order is not None:
+            integer_at_least(max_order, "max_order")
         limit = len(self.factors) if max_order is None else max_order
         seen: set[str] = set()
         out: list[tuple[str, ...]] = []
@@ -1243,6 +1254,7 @@ def minimum_aberration(
         [EQ-MEAS-DOE-007], [REF-FRIES-HUNTER-1980], [REF-BOX-HUNTER-1961].
 
     """
+    integer_at_least(max_candidates, "max_candidates", 0)
     _letters(factors)
     if isinstance(fraction, bool) or not isinstance(fraction, int):
         raise TypeError("the number of generators must be an integer")
@@ -1542,6 +1554,7 @@ def column_randomization_test(
         [REF-MONTGOMERY-2017].
 
     """
+    check_seed(seed)
     c = [require_finite_real(v, name="column") for v in column]
     y = [require_finite_real(v, name="values") for v in values]
     n = len(c)
@@ -1650,10 +1663,14 @@ def randomization_test(
     Returns:
         The test result.
 
+    Raises:
+        ValueError: If a label is missing.
+
     References:
         [EQ-MEAS-DOE-010], [REF-PHIPSON-SMYTH-2010].
 
     """
+    known_labels(blocks, "blocks")
     names = factors if factors is not None else _letters(len(rows[0]))
     canon = _canonical(word)
     if canon == "I":

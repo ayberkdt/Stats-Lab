@@ -31,6 +31,7 @@ from typing import Literal
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
+from uncertis.core._checks import open_level as _validate_level
 from uncertis.numerics.linalg import (
     DEFAULT_RANK_TOLERANCE,
     HouseholderQR,
@@ -50,7 +51,6 @@ from uncertis.stats.inference.regression.linear_models import (
     _restore_scalar,
     _restore_vector,
     _scale_response,
-    _validate_level,
 )
 from uncertis.stats.inference.testing.sampling_distributions import (
     standard_normal_sf,

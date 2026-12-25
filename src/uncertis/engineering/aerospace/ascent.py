@@ -73,6 +73,7 @@ from typing import Literal
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
+from uncertis.core._checks import finite_real
 from uncertis.core._checks import non_negative_real as _non_negative
 from uncertis.core._checks import positive_real as _positive
 from uncertis.core.random_streams import resolve_stream
@@ -129,7 +130,6 @@ _P0 = 101325.0  # Pa
 _R0_GEOPOTENTIAL = 6356766.0  # m, effective Earth radius for geopotential altitude
 _GAMMA_AIR = 1.4
 _AIR_R = _R_STAR / _M_AIR  # J/(kg K) specific gas constant, 287.053
-_SEA_LEVEL_TEMPERATURE = 288.15  # K
 _TOP_GEOPOTENTIAL = 84852.0  # m, geopotential altitude of the 86 km geometric limit
 
 # (base geopotential altitude m, base temperature K, lapse rate K/m)
@@ -433,6 +433,7 @@ class DragModel:
             [REF-CURTIS-2014].
 
         """
+        finite_real(mach, "mach")
         if not self.mach:
             return self.coefficients[0]
         grid = self.mach

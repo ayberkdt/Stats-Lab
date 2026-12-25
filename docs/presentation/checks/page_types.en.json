@@ -1,20 +1,20 @@
 {
- "title": "Stats-Lab overview",
+ "title": "uncertis overview",
  "profile": "speaker-led",
  "slides": [
   {
    "id": "s1",
    "type": "kapak",
-   "kicker": "Stats-Lab · uncertis 0.27.0",
+   "kicker": "uncertis 0.27.0",
    "headline": "One probabilistic model answers every uncertainty question",
    "fields": {
     "alt": "Declare the inputs and the simulator once; forward, inverse, risk, and systems questions then share one object and one seed.",
-    "ad": "Stats-Lab project",
+    "ad": "uncertis project",
     "kurum": "uncertis · BSD-3-Clause licence",
     "tarih": "release 0.27.0"
    },
    "bullets": [],
-   "notes": "Open with the claim, not the topic: one model object answers every uncertainty question an engineer asks about a simulator. Stats-Lab is the repository, uncertis the Python package; it has 0 runtime dependencies. Everything on the next slides comes from one seeded run of the library, a recorded benchmark, and counts read from the repository at build time; no number was typed by hand. Bridge: first, why one object matters at all."
+   "notes": "Open with the claim, not the topic: one model object answers every uncertainty question an engineer asks about a simulator. uncertis is the Python package and the name of its repository; it has 0 runtime dependencies. Everything on the next slides comes from one seeded run of the library, a recorded benchmark, and counts read from the repository at build time; no number was typed by hand. Bridge: first, why one object matters at all."
   },
   {
    "id": "s2",
@@ -235,15 +235,15 @@
     "adimlar": [
      {
       "ad": "Cite",
-      "cumle": "1,250+ sources; every function's docstring names its source key."
+      "cumle": "1,500+ sources; every function's docstring names its source key."
      },
      {
       "ad": "Register",
-      "cumle": "3,450+ equations, each with symbols, a source, and its code location."
+      "cumle": "3,850+ equations, each with symbols, a source, and its code location."
      },
      {
       "ad": "Test",
-      "cumle": "20,900+ tests against closed forms, enumeration, and Monte Carlo error bounds."
+      "cumle": "22,300+ tests against closed forms, enumeration, and Monte Carlo error bounds."
      },
      {
       "ad": "Audit figures",
@@ -256,7 +256,7 @@
     ]
    },
    "bullets": [],
-   "notes": "Each check is enforced by a test, not by a promise. The documentation contract fails when a function's references section names no source key or an equation identifier is missing from the registry. Tests use independent oracles: closed forms, exact enumeration, published values, a multiple-precision reference, or statistical checks whose tolerance comes from the Monte Carlo standard error, so they hold on every platform. Figures follow one semantic theme in a light and a dark palette. Continuous integration runs lint, strict type checking, the tests, the quick benchmark, and all 52 labs on 3 Python versions. Design choices are recorded in 490+ decision records. Bridge: the benchmarks score methods against exact answers."
+   "notes": "Each check is enforced by a test, not by a promise. The documentation contract fails when a function's references section names no source key or an equation identifier is missing from the registry. Tests use independent oracles: closed forms, exact enumeration, published values, a multiple-precision reference, or statistical checks whose tolerance comes from the Monte Carlo standard error, so they hold on every platform. Figures follow one semantic theme in a light and a dark palette. Continuous integration runs lint, strict type checking, the tests, the quick benchmark, and all 57 labs on 3 Python versions. Design choices are recorded in 540+ decision records. Bridge: the benchmarks score methods against exact answers."
   },
   {
    "id": "s14",
@@ -330,7 +330,7 @@
    "kicker": "Questions welcome",
    "headline": "One model answers every question: start with three commands",
    "fields": {
-    "iletisim": "github.com/ayberkdt/Stats-Lab"
+    "iletisim": "github.com/ayberkdt/uncertis"
    },
    "bullets": [],
    "notes": "Close on the claim and leave this slide up during questions. The third command runs a complete study on a cantilever beam and writes its report and figures; the learning paths order every guide with its laboratory. The core library needs nothing beyond the Python standard library; Matplotlib is only for figures."

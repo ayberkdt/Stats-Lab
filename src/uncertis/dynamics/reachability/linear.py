@@ -45,10 +45,16 @@ def forward_sets(
     Returns:
         One set per step, the initial one first.
 
+    Raises:
+        TypeError: If an integer is expected and something else is given.
+
     References:
         [EQ-REACH-LIN-001]. No other equation is evaluated.
 
     """
+    for limit in (generators, conditions):
+        if limit is not None:
+            integer_at_least(limit, "generators and conditions", 0)
     found = [initial]
     for _ in range(integer_at_least(steps, "steps")):
         fresh = found[-1].linear_map(matrix)

@@ -40,6 +40,7 @@ from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
+from uncertis.core._checks import finite_real
 from uncertis.core.timescales import TimeScale, TimeStamp, elapsed_seconds
 from uncertis.numerics.linalg import determinant, matmul, transpose
 
@@ -226,6 +227,7 @@ class LeapSecondTable:
             [EQ-MEAS-TIME-003], [EQ-MEAS-TIME-011].
 
         """
+        finite_real(utc_seconds, "utc_seconds")
         if utc_seconds < self.entries[0][0]:
             raise ValueError("UTC reading precedes the first leap-second entry")
         if utc_seconds > self.valid_until:
@@ -262,6 +264,7 @@ class LeapSecondTable:
             [EQ-MEAS-TIME-003]. No mathematical equation is evaluated.
 
         """
+        finite_real(tai_seconds, "tai_seconds")
         first_t, first_d = self.entries[0]
         if tai_seconds < first_t + first_d:
             raise ValueError("TAI reading precedes the first leap-second entry")

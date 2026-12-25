@@ -54,6 +54,7 @@ from uncertis.core import (
     require_probability,
     resolve_stream,
 )
+from uncertis.core._checks import known_number
 from uncertis.inverse.identification.profile import profile_interval, profile_likelihood
 from uncertis.numerics.linalg import inverse_spd
 from uncertis.numerics.linalg.dense import Matrix, Vector
@@ -758,6 +759,8 @@ def simulation_based_calibration(
         sample = [float(v) for v in posterior_draws(data, rng, draws)]
         if len(sample) != draws:
             raise ValueError("the posterior sampler must return `draws` values")
+        for number in (theta, *sample):
+            known_number(number, "a prior or posterior draw")
         below = sum(1 for v in sample if v < theta)
         equal = sum(1 for v in sample if v == theta)
         if equal:

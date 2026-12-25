@@ -35,7 +35,7 @@ from dataclasses import dataclass
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
-from uncertis.core.random_streams import RandomStream, resolve_stream
+from uncertis.core.random_streams import RandomStream, check_seed, resolve_stream
 from uncertis.core.validation import (
     require_finite_real,
     require_non_negative_finite_real,
@@ -371,6 +371,7 @@ def pseudo_bma_weights(
         [REF-YAO-ETAL-2018, Section 2.4, Equations 2.5 and 2.6].
 
     """
+    check_seed(seed)
     matrix = _log_density_matrix(log_densities)
     draws = require_non_negative_integer(n_bootstrap, name="n_bootstrap")
     elpd = _elpd(matrix)

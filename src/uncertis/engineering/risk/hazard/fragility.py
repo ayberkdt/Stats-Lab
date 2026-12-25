@@ -19,39 +19,12 @@ from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import coerce_finite_sample, require_finite_real
+from uncertis.core._checks import positive_real as _require_positive
 from uncertis.numerics.linalg import Vector
 from uncertis.numerics.optimize import minimize_bfgs
 from uncertis.uq.modeling import standard_normal_cdf, standard_normal_quantile
 
 _LOG_PARAMETER_LIMIT = 50.0
-
-
-@_source(
-    "REF-UNCERTIS-VALIDATION",
-    where="docs/references.md#ref-uncertis-validation",
-    relation="background",
-)
-def _require_positive(value: float, *, name: str) -> float:
-    """Validate a positive finite real number.
-
-    Args:
-        value: Candidate value.
-        name: Parameter name for error messages.
-
-    Returns:
-        The value as a float.
-
-    Raises:
-        ValueError: If the value is not positive.
-
-    References:
-        Project validation policy [REF-UNCERTIS-VALIDATION]. No equation is evaluated.
-
-    """
-    result = require_finite_real(value, name=name)
-    if result <= 0.0:
-        raise ValueError(f"{name} must be positive")
-    return result
 
 
 @_equation("EQ-DIST-NORM-002")

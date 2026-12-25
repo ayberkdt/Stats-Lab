@@ -59,6 +59,8 @@ from dataclasses import dataclass
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis.core import require_finite_real
+from uncertis.core._checks import positive_real
+from uncertis.core._checks import positive_real as _positive
 from uncertis.measurement.dynamics.timing_calibration import sine_fit
 from uncertis.numerics.linalg import (
     Matrix,
@@ -217,30 +219,6 @@ def _check_times(times: Sequence[float], minimum: int) -> Vector:
 
 
 @_equation("EQ-MEAS-SIG-120")
-def _positive(value: float, name: str) -> float:
-    """Return a finite positive number.
-
-    Args:
-        value: Candidate.
-        name: Name for the message.
-
-    Returns:
-        The value as a float.
-
-    Raises:
-        ValueError: If it is not finite and positive.
-
-    References:
-        [EQ-MEAS-SIG-120]. No mathematical equation is evaluated.
-
-    """
-    x = require_finite_real(value, name=name)
-    if x <= 0.0:
-        raise ValueError(f"{name} must be positive")
-    return x
-
-
-@_equation("EQ-MEAS-SIG-120")
 @_scientific_method(
     "uncertis.sine_fit_frequency_jacobian",
     operation="measurement.dynamics.sine_fit_sensitivity",
@@ -366,6 +344,7 @@ def fit_sine_unknown_frequency(
         [EQ-MEAS-SIG-120].
 
     """
+    positive_real(tolerance, "tolerance")
     t = _check_times(times, 5)
     y = as_vector(values, name="values")
     if len(y) != len(t):

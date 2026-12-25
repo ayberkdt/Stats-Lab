@@ -23,7 +23,7 @@ from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import coerce_finite_sample
-from uncertis.core.random_streams import RandomStream, resolve_stream
+from uncertis.core.random_streams import RandomStream, check_seed, resolve_stream
 from uncertis.core.validation import (
     require_finite_real,
     require_non_negative_integer,
@@ -725,6 +725,7 @@ def permutation_test(
         [REF-GOOD-2005], [REF-PHIPSON-SMYTH-2010].
 
     """
+    check_seed(seed)
     a = coerce_finite_sample(first, name="first")
     b = coerce_finite_sample(second, name="second")
     side = check_alternative(alternative)

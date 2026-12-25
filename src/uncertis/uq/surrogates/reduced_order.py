@@ -1924,28 +1924,6 @@ def select_operator_inference_regularization(
 # ---------------------------------------------------------------------------
 
 
-@_source("REF-GOLUB-VANLOAN-2013", where="Chapter 1", relation="background")
-def _complex_matrix_apply(
-    matrix: Sequence[Sequence[float]], vector: Sequence[complex]
-) -> list[complex]:
-    """Return ``matrix @ vector`` for a real matrix and a complex vector.
-
-    Args:
-        matrix: Real matrix.
-        vector: Complex vector.
-
-    Returns:
-        The product.
-
-    References:
-        [REF-GOLUB-VANLOAN-2013, Chapter 1]. No equation is evaluated.
-
-    """
-    return [
-        sum((m * v for m, v in zip(row, vector, strict=True)), 0j) for row in matrix
-    ]
-
-
 @dataclass(frozen=True, slots=True)
 class DMDResult:
     """Exact dynamic mode decomposition of a snapshot sequence.

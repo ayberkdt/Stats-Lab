@@ -71,6 +71,7 @@ from dataclasses import dataclass
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
+from uncertis.core._checks import seeded_generator
 from uncertis.measurement import (
     CrossChannelNoiseStage,
     HeteroscedasticNoiseStage,
@@ -1076,7 +1077,7 @@ def coverage_study(
     if fixed is not None and len(fixed) != n:
         raise ValueError("truth must have the length of the prior mean")
     sds = tuple(math.sqrt(adapter.prior_covariance[i][i]) for i in range(n))
-    master = random.Random(seed)
+    master = seeded_generator(seed)
     hits = [0] * n
     widths = [0.0] * n
     unconverged = 0

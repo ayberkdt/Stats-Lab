@@ -50,6 +50,7 @@ from typing import Protocol
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
+from uncertis.core._checks import integer_at_least, known_number
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.inverse.linear.problem import (
     LinearInverseProblem,
@@ -275,6 +276,9 @@ def regularization_path(
         [REF-VOGEL-2002], [REF-HUTCHINSON-1989].
 
     """
+    integer_at_least(probes, "probes", 0)
+    known_number(tau, "tau")
+    known_number(inner_tolerance, "inner_tolerance")
     grid = tuple(float(v) for v in regularizations)
     if len(grid) < 3 or any(not math.isfinite(v) or v <= 0.0 for v in grid):
         raise ValueError(

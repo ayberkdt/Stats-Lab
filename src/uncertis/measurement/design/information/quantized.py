@@ -113,6 +113,7 @@ from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
+from uncertis.core._checks import finite_real, integer_at_least
 from uncertis.core.validation import (
     require_finite_real,
     require_non_negative_integer,
@@ -672,6 +673,8 @@ def quantized_point_information(
         [EQ-MEAS-DES-130], [EQ-MEAS-DES-131], [EQ-MEAS-DES-132], [EQ-MEAS-DES-142].
 
     """
+    integer_at_least(panels, "panels", 0)
+    finite_real(mean, "mean")
     s = require_finite_real(sd, name="sd")
     if s <= 0.0:
         raise ValueError("sd must be positive")

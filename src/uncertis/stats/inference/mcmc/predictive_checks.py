@@ -44,7 +44,8 @@ from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import coerce_finite_sample
-from uncertis.core.random_streams import RandomStream, resolve_stream
+from uncertis.core._checks import finite_entries
+from uncertis.core.random_streams import RandomStream, check_seed, resolve_stream
 from uncertis.core.validation import require_non_negative_integer
 from uncertis.numerics.linalg import Vector, as_vector
 from uncertis.stats.distributions import Uniform
@@ -418,10 +419,12 @@ def pit_values(
         [REF-GNEITING-BALABDAOUI-RAFTERY-2007, Section 3.1], [REF-DAWID-1984].
 
     """
+    check_seed(seed)
     data = coerce_finite_sample(observed, name="observed")
     reps = tuple(tuple(float(v) for v in replicate) for replicate in replicates)
     if not reps:
         raise ValueError("at least one replicated dataset is required")
+    finite_entries(reps, "replicates")
     if any(len(replicate) != len(data) for replicate in reps):
         raise ValueError("replicates must match the observed length")
     generator = resolve_stream(seed).generator() if randomize_ties else None

@@ -67,6 +67,7 @@ from statistics import NormalDist
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis.core import require_finite_real
+from uncertis.core._checks import integer_at_least, known_number
 from uncertis.core.random_streams import derive_seed
 from uncertis.measurement.quality_control.monitor_delay_ar1 import _gauss_legendre
 from uncertis.measurement.quality_control.monitor_steady_ar1 import _bracket, _illinois
@@ -422,6 +423,8 @@ def ewma_arl_estimated_baseline(
         [EQ-MEAS-QC-084].
 
     """
+    integer_at_least(n_scale, "n_scale", 0)
+    known_number(tail, "tail")
     lam, size = _check_design(smoothing, m)
     big_l = require_finite_real(width, name="width")
     delta = require_finite_real(shift, name="shift")
@@ -654,6 +657,7 @@ def ewma_limit_estimated_baseline(
     if tau <= 1.0 or not 0.0 < q < 1.0:
         raise ValueError("need target_arl > 1 and 0 < probability < 1")
     states = _check_states(n_states)
+    count = _check_count(n_mean, "n_mean", 20)
     known = ewma_width_for_arl(lam, tau, n_states=states)
     if not estimate_scale:
         z_q = _NORMAL.inv_cdf(0.5 * (1.0 + q))
@@ -661,7 +665,6 @@ def ewma_limit_estimated_baseline(
             lam, tau, shift=z_q / math.sqrt(size), n_states=states
         )
         return EstimatedBaselineLimit(width, known, q, tau, size, False)
-    count = _check_count(n_mean, "n_mean", 20)
     weights, widths = _width_nodes(lam, tau, size, count, states)
     law = ChiSquare(float(size - 1))
     nu = size - 1

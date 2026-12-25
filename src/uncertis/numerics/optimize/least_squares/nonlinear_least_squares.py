@@ -9,6 +9,7 @@ from operator import mul
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
+from uncertis.core._checks import finite_entries, integer_at_least
 from uncertis.core.validation import require_finite_real
 from uncertis.numerics.linalg import (
     Matrix,
@@ -135,6 +136,9 @@ def least_squares(
         [REF-NOCEDAL-WRIGHT-2006, Section 10.3].
 
     """
+    if typical_scale is not None:
+        finite_entries((typical_scale,), "typical_scale")
+    integer_at_least(max_iterations, "max_iterations")
     x = as_vector(x0, name="x0")
     if not x:
         raise ValueError("x0 must be non-empty")

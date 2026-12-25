@@ -51,6 +51,7 @@ from uncertis.core import (
     require_probability,
     resolve_stream,
 )
+from uncertis.core._checks import known_labels, known_number
 from uncertis.stats.distributions import FisherF
 
 __all__ = [
@@ -867,6 +868,8 @@ def krippendorff_alpha(
         [REF-KRIPPENDORFF-2018].
 
     """
+    for row in data:
+        known_labels(row, "data")
     if level not in ("nominal", "ordinal", "interval", "ratio"):
         raise ValueError("level must be nominal, ordinal, interval or ratio")
     if not data or any(len(r) != len(data[0]) for r in data):
@@ -1191,10 +1194,14 @@ class ConstrainedCountUncertainty:
             that sits on a probability boundary flips with the percentile
             definition and the seed.
 
+        Raises:
+            ValueError: If a number is missing.
+
         References:
             [EQ-MEAS-REL-008].
 
         """
+        known_number(value, "value")
         s = self.samples[category]
         return bisect.bisect_right(s, value) / len(s)
 

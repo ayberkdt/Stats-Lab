@@ -45,7 +45,8 @@ from dataclasses import dataclass, field
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
-from uncertis.core.random_streams import RandomStream, resolve_stream
+from uncertis.core._checks import integer_at_least
+from uncertis.core.random_streams import RandomStream, check_seed, resolve_stream
 from uncertis.core.validation import require_finite_real
 from uncertis.numerics.linalg import Vector, as_vector
 from uncertis.numerics.optimize import minimize_bfgs
@@ -1221,6 +1222,7 @@ def fit_universal_kriging(
         [REF-NOCEDAL-WRIGHT-2006, Section 6.1].
 
     """
+    check_seed(seed)
     jitter = _validate_common(kernel, nugget, restarts)
     x = tuple(as_vector(point, name="point") for point in points)
     y = as_vector(values, name="values")
@@ -1715,6 +1717,8 @@ def fit_pc_kriging(
         [REF-BLATMAN-SUDRET-2011].
 
     """
+    if size is not None:
+        integer_at_least(size, "size", 0)
     root = resolve_stream(seed)
     if isinstance(model, tuple):
         inputs, points, values = model

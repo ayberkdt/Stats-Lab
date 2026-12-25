@@ -47,6 +47,7 @@ from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
+from uncertis.core._checks import finite_entries, integer_at_least
 from uncertis.stats.distributions._interval_mass import log_interval_mass_value
 
 __all__ = [
@@ -755,6 +756,7 @@ def resolution_assessment(
         [EQ-MEAS-INST-002].
 
     """
+    integer_at_least(min_codes, "min_codes", 0)
     xs = [require_finite_real(v, name="readings") for v in readings]
     if len(xs) < 2:
         raise ValueError("at least two readings are required")
@@ -1216,10 +1218,16 @@ class FirstOrderSensor:
         Returns:
             One output per input.
 
+        Raises:
+            ValueError: If a number is missing or infinite.
+
         References:
             [EQ-MEAS-INST-004].
 
         """
+        finite_entries(inputs, "inputs")
+        for step in resets:
+            integer_at_least(step, "resets", 0)
         a = self.pole
         b = self.hold_gain
         reset_set = set(resets)
@@ -1296,10 +1304,14 @@ class ExposureOperator:
         Returns:
             ``n_output`` averages.
 
+        Raises:
+            ValueError: If a number is missing or infinite.
+
         References:
             [EQ-MEAS-INST-005].
 
         """
+        finite_entries(x, "x")
         if len(x) != self.n_input:
             raise ValueError("x has the wrong length")
         out = []

@@ -24,6 +24,7 @@ from dataclasses import dataclass
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
+from uncertis.core._checks import finite_entries
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import require_finite_real
 
@@ -434,6 +435,7 @@ def convergence_rates(
         [REF-GILES-2008, Theorem 1], [REF-GILES-2015].
 
     """
+    finite_entries((means, variances, costs), "means, variances and costs")
     base = _require_refinement(refinement)
     if not len(means) == len(variances) == len(costs):
         raise ValueError("means, variances, and costs must have equal length")

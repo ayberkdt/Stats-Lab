@@ -41,6 +41,7 @@ from typing import ClassVar, TypeVar
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
+from uncertis.core._checks import finite_entries, integer_at_least, known_labels
 from uncertis.core.validation import (
     require_non_negative_finite_real,
     require_probability,
@@ -1061,6 +1062,7 @@ class BDD:
             [REF-BRYANT-1986].
 
         """
+        known_labels(assignment.values(), "assignment")
         node = self._check(f)
         while node >= 2:
             name = self._names[self._level[node]]
@@ -1530,6 +1532,7 @@ class BDD:
             [REF-RAUZY-1993]. No equation is evaluated.
 
         """
+        integer_at_least(limit, "limit", 0)
         count = self.family_count(family)
         if count > limit:
             raise ValueError(f"{count} sets exceed the enumeration limit {limit}")
@@ -1919,6 +1922,8 @@ class BDD:
             [REF-APOSTOLAKIS-KAPLAN-1981], [REF-RAUZY-1993].
 
         """
+        finite_entries(means.values(), "means")
+        finite_entries(variances.values(), "variances")
         nodes = self._reachable(f)
         stats = self._moment_inputs(nodes, means, variances)
         weights = {level: (1.0 - m, m) for level, (m, _) in stats.items()}

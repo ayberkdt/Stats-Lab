@@ -55,6 +55,7 @@ from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
+from uncertis.core._checks import finite_entries, integer_at_least, known_number
 from uncertis.measurement.signal.instruments import FirstOrderSensor
 from uncertis.numerics import transforms as _transforms
 from uncertis.numerics.optimize import minimize_nelder_mead
@@ -1284,6 +1285,8 @@ def arma_mean_fit(
         [REF-BROCKWELL-DAVIS-2016].
 
     """
+    known_number(tolerance, "tolerance")
+    integer_at_least(max_evaluations, "max_evaluations", 0)
     data = _floats(x, "x")
     n = len(data)
     p, q = int(ar_order), int(ma_order)
@@ -1421,6 +1424,7 @@ def long_run_mean_uncertainty(
         [EQ-MEAS-SIG-008], [REF-POSSOLO-2015].
 
     """
+    finite_entries((ar, ma, sigma), "the coefficients and sigma")
     den = 1.0 - sum(ar)
     if den == 0.0 or n < 1:
         raise ValueError("1 - sum(phi) must be non-zero and n positive")

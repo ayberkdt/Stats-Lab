@@ -60,7 +60,8 @@ information (`engineering.risk.decision.value_of_information`).
    `warnings`.
 4. **New references** `REF-STRONG-OAKLEY-BRENNAN-2014` and
    `REF-RAINFORTH-2018`, both marked as not read; the mathematics is
-   derived in the equation records.
+   derived in the equation records. (The second is the same paper as
+   `REF-RAINFORTH-ETAL-2018`; ADR-0672 keeps only that key.)
 
 ## Consequences
 

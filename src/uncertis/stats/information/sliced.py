@@ -18,11 +18,9 @@ from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
-from uncertis.core.random_streams import RandomStream, resolve_stream
+from uncertis.core.random_streams import RandomStream, check_seed, resolve_stream
 from uncertis.numerics.linalg import Vector
 from uncertis.stats.information.transport import _points, _weights
-
-_MASS_TOLERANCE = 1e-9
 
 
 @_source("REF-PEYRE-CUTURI-2019", where=None, relation="background")
@@ -341,6 +339,7 @@ def sliced_wasserstein(
         [REF-BONNEEL-ETAL-2015, Section 4.1, Eq. (35)], [REF-PEYRE-CUTURI-2019].
 
     """
+    check_seed(seed)
     exponent = _exponent(p)
     xs = _points(source_points, name="source_points")
     ys = _points(target_points, name="target_points")

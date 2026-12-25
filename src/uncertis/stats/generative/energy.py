@@ -166,6 +166,7 @@ class EnergyModel:
             [EQ-GEN-EBM-001], [EQ-NN-GLOROT-001].
 
         """
+        stream = resolve(seed)  # also without a network
         d = self.dimension
         center = [0.0] * d
         log_scales = [0.0] * d
@@ -188,7 +189,7 @@ class EnergyModel:
         network_parameters: tuple[float, ...] = ()
         if self.network is not None:
             network_parameters = self.network.initial_parameters(
-                resolve(seed).child("energy-network"), output_scale=0.0
+                stream.child("energy-network"), output_scale=0.0
             )
         return (*center, *triangle, *network_parameters)
 

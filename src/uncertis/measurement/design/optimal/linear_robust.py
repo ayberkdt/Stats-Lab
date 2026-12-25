@@ -55,8 +55,9 @@ from typing import Any
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
+from uncertis.core._checks import integer_at_least
 from uncertis.core._dense import dot as _dot
-from uncertis.core.random_streams import RandomStream, resolve_stream
+from uncertis.core.random_streams import RandomStream, check_seed, resolve_stream
 from uncertis.core.validation import require_non_negative_integer
 from uncertis.measurement.design.optimal.linear import (
     _check_candidates,
@@ -415,6 +416,11 @@ def operator_d_criterion(
         [REF-ALEXANDERIAN-2021, arXiv:2005.12998, Eq. (19)].
 
     """
+    if rank is not None:
+        integer_at_least(rank, "rank", 0)
+    check_seed(seed)
+    integer_at_least(oversampling, "oversampling", 0)
+    integer_at_least(power_iterations, "power_iterations", 0)
     if method not in ("lanczos", "randomized_svd"):
         raise ValueError("method must be 'lanczos' or 'randomized_svd'")
     rows, variances, indices = _independent_inputs(
@@ -1194,6 +1200,7 @@ def robust_linear_design(
         [REF-CHALONER-VERDINELLI-1995], [REF-ALEXANDERIAN-2021].
 
     """
+    integer_at_least(max_combinations, "max_combinations", 0)
     if criterion not in _ROBUST_CRITERIA:
         raise ValueError(f"criterion must be one of {_ROBUST_CRITERIA}")
     if aggregate not in _AGGREGATES:

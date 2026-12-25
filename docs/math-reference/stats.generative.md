@@ -48,7 +48,7 @@ standard deviation of the terms.
 - Source: [REF-OWEN-2013, Chapter 2],
   [REF-PAPAMAKARIOS-ETAL-2021, Section 2.3.1].
   - [REF-OWEN-2013](../references.md#ref-owen-2013): Art B. Owen. *Monte Carlo Theory, Methods and Examples*. 2013. [https://artowen.su.domains/mc/](https://artowen.su.domains/mc/).
-  - [REF-PAPAMAKARIOS-ETAL-2021](../references.md#ref-papamakarios-etal-2021): George Papamakarios, Eric Nalisnick, Danilo Jimenez Rezende, Shakir Mohamed, and Balaji Lakshminarayanan. "Normalizing Flows for Probabilistic Modeling and Inference." *Journal of Machine Learning Research* 22(57), 1-64, 2021. [https://jmlr.org/papers/v22/19-1028.html](https://jmlr.org/papers/v22/19-1028.html).
+  - [REF-PAPAMAKARIOS-ETAL-2021](../references.md#ref-papamakarios-etal-2021): George Papamakarios, Eric Nalisnick, Danilo Jimenez Rezende, Shakir Mohamed, and Balaji Lakshminarayanan. "Normalizing Flows for Probabilistic Modeling and Inference." *Journal of Machine Learning Research* 22(57), 1-64, 2021. arXiv: [1912.02762](https://arxiv.org/abs/1912.02762). [https://jmlr.org/papers/v22/19-1028.html](https://jmlr.org/papers/v22/19-1028.html).
 - Registry: [EQ-GEN-DIAG-002](../equation-registry.md#eq-gen-diag-002--mean-log-likelihood-and-its-standard-error)
 
 ### EQ-GEN-DIAG-003 — Monte Carlo Kullback-Leibler estimate
@@ -64,7 +64,7 @@ standard deviation of the terms.
 - Source: [REF-COVER-THOMAS-2006, Section 2.3],
   [REF-PAPAMAKARIOS-ETAL-2021, Section 2.3.1].
   - [REF-COVER-THOMAS-2006](../references.md#ref-cover-thomas-2006): Thomas M. Cover and Joy A. Thomas. *Elements of Information Theory*. 2nd edition. Wiley, 2006. DOI: [10.1002/047174882X](https://doi.org/10.1002/047174882X).
-  - [REF-PAPAMAKARIOS-ETAL-2021](../references.md#ref-papamakarios-etal-2021): George Papamakarios, Eric Nalisnick, Danilo Jimenez Rezende, Shakir Mohamed, and Balaji Lakshminarayanan. "Normalizing Flows for Probabilistic Modeling and Inference." *Journal of Machine Learning Research* 22(57), 1-64, 2021. [https://jmlr.org/papers/v22/19-1028.html](https://jmlr.org/papers/v22/19-1028.html).
+  - [REF-PAPAMAKARIOS-ETAL-2021](../references.md#ref-papamakarios-etal-2021): George Papamakarios, Eric Nalisnick, Danilo Jimenez Rezende, Shakir Mohamed, and Balaji Lakshminarayanan. "Normalizing Flows for Probabilistic Modeling and Inference." *Journal of Machine Learning Research* 22(57), 1-64, 2021. arXiv: [1912.02762](https://arxiv.org/abs/1912.02762). [https://jmlr.org/papers/v22/19-1028.html](https://jmlr.org/papers/v22/19-1028.html).
 - Registry: [EQ-GEN-DIAG-003](../equation-registry.md#eq-gen-diag-003--monte-carlo-kullback-leibler-estimate)
 
 ## `uncertis.stats.generative.energy`
@@ -312,7 +312,7 @@ layer has `|det| = 1`.
 - Code: `stats.generative.NormalizingFlow.log_density`, `forward`, `inverse`,
   `sample_with_log_density`, `stats.generative.Permutation`.
 - Source: [REF-PAPAMAKARIOS-ETAL-2021, Equations 2-6 and 25-28].
-  - [REF-PAPAMAKARIOS-ETAL-2021](../references.md#ref-papamakarios-etal-2021): George Papamakarios, Eric Nalisnick, Danilo Jimenez Rezende, Shakir Mohamed, and Balaji Lakshminarayanan. "Normalizing Flows for Probabilistic Modeling and Inference." *Journal of Machine Learning Research* 22(57), 1-64, 2021. [https://jmlr.org/papers/v22/19-1028.html](https://jmlr.org/papers/v22/19-1028.html).
+  - [REF-PAPAMAKARIOS-ETAL-2021](../references.md#ref-papamakarios-etal-2021): George Papamakarios, Eric Nalisnick, Danilo Jimenez Rezende, Shakir Mohamed, and Balaji Lakshminarayanan. "Normalizing Flows for Probabilistic Modeling and Inference." *Journal of Machine Learning Research* 22(57), 1-64, 2021. arXiv: [1912.02762](https://arxiv.org/abs/1912.02762). [https://jmlr.org/papers/v22/19-1028.html](https://jmlr.org/papers/v22/19-1028.html).
 - Used by:
   - [EQ-GEN-FLOW-007](stats.generative.md#eq-gen-flow-007--maximum-likelihood-objective-of-a-flow) Maximum-likelihood objective of a flow (register Domain)
 - Registry: [EQ-GEN-FLOW-001](../equation-registry.md#eq-gen-flow-001--change-of-variables-for-a-composed-flow)
@@ -431,7 +431,7 @@ to a constant.
   log-likelihood, minimized by Adam (EQ-OPT-ADAM-002).
 - Code: `stats.generative.fit_flow`.
 - Source: [REF-PAPAMAKARIOS-ETAL-2021, Equations 13-15].
-  - [REF-PAPAMAKARIOS-ETAL-2021](../references.md#ref-papamakarios-etal-2021): George Papamakarios, Eric Nalisnick, Danilo Jimenez Rezende, Shakir Mohamed, and Balaji Lakshminarayanan. "Normalizing Flows for Probabilistic Modeling and Inference." *Journal of Machine Learning Research* 22(57), 1-64, 2021. [https://jmlr.org/papers/v22/19-1028.html](https://jmlr.org/papers/v22/19-1028.html).
+  - [REF-PAPAMAKARIOS-ETAL-2021](../references.md#ref-papamakarios-etal-2021): George Papamakarios, Eric Nalisnick, Danilo Jimenez Rezende, Shakir Mohamed, and Balaji Lakshminarayanan. "Normalizing Flows for Probabilistic Modeling and Inference." *Journal of Machine Learning Research* 22(57), 1-64, 2021. arXiv: [1912.02762](https://arxiv.org/abs/1912.02762). [https://jmlr.org/papers/v22/19-1028.html](https://jmlr.org/papers/v22/19-1028.html).
 - Builds on:
   - [EQ-GEN-FLOW-001](stats.generative.md#eq-gen-flow-001--change-of-variables-for-a-composed-flow) Change of variables for a composed flow (register Domain)
 - See also:
@@ -464,7 +464,7 @@ inverse `z = z0 + (x - z0) (alpha + r) / (r + m)`, `B = m - rho`.
 - Source: [REF-REZENDE-MOHAMED-2015, Equations 10-14 and Appendix A],
   [REF-HIGHAM-2002, Chapter 1] (cancellation in floating-point subtraction).
   - [REF-REZENDE-MOHAMED-2015](../references.md#ref-rezende-mohamed-2015): Danilo Jimenez Rezende and Shakir Mohamed. "Variational Inference with Normalizing Flows." In *Proceedings of the 32nd International Conference on Machine Learning*, Proceedings of Machine Learning Research 37, 1530-1538, 2015. [https://proceedings.mlr.press/v37/rezende15.html](https://proceedings.mlr.press/v37/rezende15.html). Equation and appendix numbers follow arXiv:1505.05770.
-  - [REF-HIGHAM-2002](../references.md#ref-higham-2002): Nicholas J. Higham. *Accuracy and Stability of Numerical Algorithms*. 2nd edition. Society for Industrial and Applied Mathematics (SIAM), 2002.
+  - [REF-HIGHAM-2002](../references.md#ref-higham-2002): Nicholas J. Higham. *Accuracy and Stability of Numerical Algorithms*. 2nd edition. Society for Industrial and Applied Mathematics (SIAM), 2002. DOI: [10.1137/1.9780898718027](https://doi.org/10.1137/1.9780898718027).
 - Builds on:
   - [EQ-GEN-FLOW-002](stats.generative.md#eq-gen-flow-002--planar-flow-with-the-invertibility-reparameterization) Planar flow with the invertibility reparameterization (register Domain, Meaning)
   - [EQ-GEN-FLOW-004](stats.generative.md#eq-gen-flow-004--radial-flow-and-its-closed-form-inverse) Radial flow and its closed-form inverse (register Domain, Meaning)

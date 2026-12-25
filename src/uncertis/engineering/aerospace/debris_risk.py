@@ -81,7 +81,11 @@ from typing import Literal, Protocol, runtime_checkable
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
-from uncertis.core.random_streams import RandomStream, resolve_stream
+from uncertis.core._checks import finite_real as _real
+from uncertis.core._checks import integer_at_least
+from uncertis.core._checks import non_negative_real as _non_negative
+from uncertis.core._checks import positive_real as _positive
+from uncertis.core.random_streams import RandomStream, check_seed, resolve_stream
 from uncertis.engineering.aerospace._shared import integer as _integer
 from uncertis.numerics.optimize import brent_root
 from uncertis.stats.distributions import Gamma
@@ -128,50 +132,6 @@ _HALF_PI = 0.5 * math.pi
 # --------------------------------------------------------------------------
 # Validation helpers
 # --------------------------------------------------------------------------
-
-
-@_equation("EQ-AERO-MMOD-001")
-def _real(value: object, *, name: str) -> float:
-    """Return a finite real number (``bool`` rejected).
-
-    References:
-        [EQ-AERO-MMOD-001]. No equation is evaluated.
-
-    """
-    if isinstance(value, bool) or not isinstance(value, int | float):
-        raise TypeError(f"{name} must be a real number")
-    number = float(value)
-    if not math.isfinite(number):
-        raise ValueError(f"{name} must be finite")
-    return number
-
-
-@_equation("EQ-AERO-MMOD-001")
-def _positive(value: object, *, name: str) -> float:
-    """Return a finite strictly positive real number.
-
-    References:
-        [EQ-AERO-MMOD-001]. No equation is evaluated.
-
-    """
-    number = _real(value, name=name)
-    if number <= 0.0:
-        raise ValueError(f"{name} must be positive")
-    return number
-
-
-@_equation("EQ-AERO-MMOD-001")
-def _non_negative(value: object, *, name: str) -> float:
-    """Return a finite non-negative real number.
-
-    References:
-        [EQ-AERO-MMOD-001]. No equation is evaluated.
-
-    """
-    number = _real(value, name=name)
-    if number < 0.0:
-        raise ValueError(f"{name} must be non-negative")
-    return number
 
 
 @_equation("EQ-AERO-MMOD-002")
@@ -2227,6 +2187,8 @@ def required_thickness(
         [REF-NASA-PRA-2011], [REF-GELMAN-ETAL-2013].
 
     """
+    integer_at_least(samples, "samples", 0)
+    check_seed(seed)
     if not callable(build):
         raise TypeError("build must be callable")
     if not isinstance(environment, ImpactEnvironment):

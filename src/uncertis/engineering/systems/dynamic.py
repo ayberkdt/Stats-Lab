@@ -64,6 +64,7 @@ from dataclasses import dataclass
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
+from uncertis.core._checks import known_number
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import (
     require_non_negative_finite_real,
@@ -458,10 +459,14 @@ class DFTMonteCarloEstimate:
         Returns:
             ``lower <= value <= upper``.
 
+        Raises:
+            ValueError: If a number is missing.
+
         References:
             [REF-CLOPPER-PEARSON-1934]. No equation is evaluated.
 
         """
+        known_number(value, "value")
         return self.lower <= value <= self.upper
 
 
@@ -745,6 +750,9 @@ class DynamicFaultTree:
         Returns:
             Unreliability with an absolute error bound.
 
+        Raises:
+            ValueError: If a number is missing.
+
         Equation:
             [EQ-SYS-DFT-001].
 
@@ -752,6 +760,7 @@ class DynamicFaultTree:
             [REF-DUGAN-BAVUSO-BOYD-1992].
 
         """
+        known_number(tolerance, "tolerance")
         return self.unreliability_curve((t,), method=method, tolerance=tolerance)[0]
 
     @_equation("EQ-SYS-DFT-001")

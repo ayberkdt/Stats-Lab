@@ -9,6 +9,7 @@ from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core._checks import finite_value as _finite_value
+from uncertis.core._checks import non_negative_real
 from uncertis.core.validation import require_finite_real
 from uncertis.numerics.optimize.results import RootResult
 
@@ -46,6 +47,7 @@ def brent_root(
         [REF-BRENT-1973, Chapter 4].
 
     """
+    non_negative_real(tolerance, "tolerance")
     a = require_finite_real(lower, name="lower")
     b = require_finite_real(upper, name="upper")
     fa = _finite_value(function(a), "f(lower)")

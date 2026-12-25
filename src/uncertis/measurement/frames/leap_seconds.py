@@ -39,6 +39,7 @@ from typing import Final
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
+from uncertis.core._checks import integer_at_least
 from uncertis.core.timescales import TimeScale, TimeStamp
 from uncertis.measurement.frames.time_frames import LeapSecondTable
 
@@ -182,10 +183,15 @@ def leap_list_hash(
         Five groups of eight lower-case hexadecimal digits separated by
         blanks.
 
+    Raises:
+        TypeError: If an integer is expected and something else is given.
+
     References:
         [EQ-MEAS-TIME-010], [REF-IANA-LEAP-SECONDS-LIST].
 
     """
+    integer_at_least(last_update_ntp, "last_update_ntp", 0)
+    integer_at_least(expires_ntp, "expires_ntp", 0)
     text = f"{last_update_ntp}{expires_ntp}" + "".join(f"{n}{d}" for n, d, _ in rows)
     hexdigest = hashlib.sha1(text.encode("ascii"), usedforsecurity=False).hexdigest()
     return " ".join(hexdigest[i : i + 8] for i in range(0, 40, 8))

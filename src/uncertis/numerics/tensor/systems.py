@@ -42,13 +42,13 @@ References:
 from __future__ import annotations
 
 import math
-import random
 from collections.abc import Sequence
 from dataclasses import dataclass, field
 from typing import Any
 
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import source as _source
+from uncertis.core._checks import integer_at_least, positive_real, seeded_generator
 from uncertis.numerics.tensor._acting import (
     Acting,
     extended,
@@ -140,6 +140,7 @@ class TensorSolution:
             [EQ-TEN-RES-001].
 
         """
+        positive_real(smallest, "smallest")
         if not smallest > 0.0:
             raise ValueError("the smallest singular value must be positive")
         return self.residual_norm / smallest
@@ -270,14 +271,15 @@ def solve_tensor_system(
         [REF-HOLTZ-ROHWEDDER-SCHNEIDER-2012], [REF-DOLGOV-SAVOSTYANOV-2014].
 
     """
+    integer_at_least(enrichment, "enrichment", 0)
     if matrix.row_shape != matrix.column_shape or right.shape != matrix.row_shape:
         raise ValueError("the shapes of matrix and right side do not fit")
     if method not in METHODS or structure not in STRUCTURES:
         raise ValueError(f"method must be in {METHODS}, structure in {STRUCTURES}")
     if not tolerance > 0.0 or max_sweeps < 1 or enrichment < 1:
         raise ValueError("tolerance, max_sweeps and enrichment must be positive")
-    if max_rank is not None and max_rank < 1:
-        raise ValueError("max_rank must be at least one")
+    if max_rank is not None:
+        integer_at_least(max_rank, "max_rank")
     if start is not None and start.shape != right.shape:
         raise ValueError("the start has another shape than the right side")
     if method == "als" and start is None:
@@ -636,7 +638,7 @@ class _Alternating:
         self.sides = (list(side.cores), backward[::-1])
         self.enriched = method == "amen" and d > 1
         self.enrichment = enrichment
-        self.rng = random.Random(seed)
+        self.rng = seeded_generator(seed)
         self.z: list[Block] = self._directions(enrichment) if self.enriched else []
         self.bases: dict[Any, Any] = {}
         unit = kernels.matrix((1.0,), 1)

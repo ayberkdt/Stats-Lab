@@ -36,13 +36,18 @@ References:
 from __future__ import annotations
 
 import math
-import random
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
 from functools import partial
 
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import source as _source
+from uncertis.core._checks import (
+    finite_real,
+    integer_at_least,
+    integer_seed,
+    seeded_generator,
+)
 from uncertis.numerics.linalg import lu_solve, matrix_exponential
 from uncertis.numerics.quadrature.gauss import uniform_gauss_rule
 from uncertis.numerics.tensor._acting import extended, facing, local_product
@@ -388,7 +393,11 @@ def evolve_linear_train(
         [EQ-TEN-DYN-001], [EQ-TEN-DYN-004], [REF-DOLGOV-2019].
 
     """
+    integer_at_least(max_steps, "max_steps", 0)
+    integer_at_least(max_steps, "max_steps", 0)
     moments = _checked_times(times)
+    if growth is not None:
+        finite_real(growth, "growth")
     if not tolerance > 0.0 or not 1 <= stages <= 16 or max_steps < 1:
         raise ValueError("tolerance, stages or max_steps are out of range")
     if matrix.row_shape != start.shape or matrix.column_shape != start.shape:
@@ -771,6 +780,8 @@ def evolve_train(
         small; ``evolve_linear_train`` is made for them.
 
     """
+    integer_at_least(max_steps, "max_steps", 0)
+    integer_at_least(max_steps, "max_steps", 0)
     moments = _checked_times(times)
     if not tolerance > 0.0 or max_steps < 1:
         raise ValueError("tolerance and max_steps must be positive")
@@ -967,6 +978,7 @@ def evolve_projected(
         step.
 
     """
+    integer_seed(seed)
     moments = _checked_times(times)
     if steps < 2 or order not in (1, 2):
         raise ValueError("steps must be at least 2 and order 1 or 2")
@@ -1028,7 +1040,7 @@ def _enlarged(
         r < own for r, own in zip(wanted, start.ranks, strict=False)
     ):
         raise ValueError("ranks must be at least those of the start")
-    rng = random.Random(seed)
+    rng = seeded_generator(seed)
     extra = [1, *(r - own for r, own in zip(wanted, start.ranks, strict=True)), 1]
     if max(extra[1:-1], default=0) == 0:
         return start

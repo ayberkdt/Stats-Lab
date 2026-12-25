@@ -76,6 +76,7 @@ from dataclasses import dataclass
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis.core import require_finite_real
+from uncertis.core._checks import known_number
 from uncertis.measurement.dynamics.dynamic_calibration import convolution_matrix
 from uncertis.numerics.linalg import cholesky, cholesky_solve
 
@@ -144,10 +145,14 @@ class TvCertificate:
         Returns:
             ``True`` when ``max_violation <= tolerance``.
 
+        Raises:
+            ValueError: If a number is missing.
+
         References:
             [EQ-MEAS-SIG-071]. No mathematical equation is evaluated.
 
         """
+        known_number(tolerance, "tolerance")
         return self.max_violation <= tolerance
 
 

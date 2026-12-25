@@ -60,6 +60,7 @@ from fractions import Fraction
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis.core import require_finite_real
+from uncertis.core._checks import integer_at_least
 from uncertis.core.solver_status import (
     BREAKDOWN,
     CONVERGED,
@@ -613,6 +614,8 @@ def worst_case_expectation_wasserstein(
         here; the simplex method is classical, not read.
 
     """
+    integer_at_least(max_variables, "max_variables", 0)
+    integer_at_least(max_pivots, "max_pivots", 0)
     problem = _prepare(losses, distances, weights, radius, order)
     n, m = len(problem.weights), len(problem.losses)
     if n * m > max_variables:

@@ -42,7 +42,8 @@ from dataclasses import dataclass
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
-from uncertis.core.random_streams import RandomStream
+from uncertis.core._checks import integer_at_least, known_number
+from uncertis.core.random_streams import RandomStream, check_seed
 from uncertis.core.validation import require_finite_real
 from uncertis.numerics.linalg import Vector, as_vector, cholesky, cholesky_solve
 from uncertis.uq.surrogates.gaussian_process import fit_gaussian_process, kernel_value
@@ -407,6 +408,10 @@ def bayesian_quadrature(
         [REF-OHAGAN-1991], [REF-RASMUSSEN-WILLIAMS-2006, Section 9.8, p. 194].
 
     """
+    integer_at_least(restarts, "restarts", 0)
+    check_seed(seed)
+    known_number(signal_variance, "signal_variance")
+    known_number(prior_mean, "prior_mean")
     x = tuple(as_vector(point, name="point") for point in points)
     y = as_vector(values, name="values")
     if not x or len(x) != len(y):

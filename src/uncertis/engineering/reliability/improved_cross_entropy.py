@@ -39,9 +39,11 @@ from uncertis.engineering.reliability.adaptive import (
     _gaussian_draw,
     _kish_effective_size,
     _mean_and_error,
+)
+from uncertis.engineering.reliability.model_based import (
+    ModelLimitState,
     _require_limit_state,
 )
-from uncertis.engineering.reliability.model_based import ModelLimitState
 from uncertis.numerics.linalg import Matrix, Vector, cholesky, dot, symmetric_eigen
 from uncertis.stats.distributions import Normal
 

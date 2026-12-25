@@ -40,6 +40,7 @@ from functools import cached_property
 
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import source as _source
+from uncertis.core._checks import positive_int
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.numerics.lie import SO3, GroupElement
 from uncertis.numerics.linalg import Matrix, as_matrix, inverse_spd, matmul, transpose
@@ -419,8 +420,7 @@ class DiffusedRotation:
             [EQ-DIR-DIFFUSED-001]. No other equation is evaluated.
 
         """
-        if count < 1:
-            raise ValueError("count must be positive")
+        positive_int(count, "count")
         generator = resolve_stream(seed).generator()
         deviation = math.sqrt(self.variance)
         small = self.variance <= 1.0

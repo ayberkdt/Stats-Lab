@@ -106,6 +106,8 @@ from statistics import NormalDist
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis.core import require_finite_real
+from uncertis.core._checks import non_negative_real as _nonnegative
+from uncertis.core._checks import positive_real as _positive
 from uncertis.measurement.estimation.bias_reversion_estimate import (
     ReversionFit,
     fit_bias_reversion,
@@ -181,54 +183,6 @@ def _record(
     if any(g <= 0.0 for g in gaps):
         raise ValueError("times must be strictly increasing")
     return gaps, tuple(a - b for a, b in zip(y, ref, strict=True))
-
-
-@_equation("EQ-MEAS-FUS-102")
-def _positive(value: float, name: str) -> float:
-    """Return ``value`` if it is finite and positive.
-
-    Args:
-        value: The candidate.
-        name: Name used in the message.
-
-    Returns:
-        The value as a float.
-
-    Raises:
-        ValueError: If it is not finite and positive.
-
-    References:
-        [EQ-MEAS-FUS-102]. No mathematical equation is evaluated.
-
-    """
-    v = require_finite_real(value, name=name)
-    if v <= 0.0:
-        raise ValueError(f"{name} must be positive")
-    return v
-
-
-@_equation("EQ-MEAS-FUS-122")
-def _nonnegative(value: float, name: str) -> float:
-    """Return ``value`` if it is finite and not negative.
-
-    Args:
-        value: The candidate.
-        name: Name used in the message.
-
-    Returns:
-        The value as a float.
-
-    Raises:
-        ValueError: If it is negative or not finite.
-
-    References:
-        [EQ-MEAS-FUS-122]. No mathematical equation is evaluated.
-
-    """
-    v = require_finite_real(value, name=name)
-    if v < 0.0:
-        raise ValueError(f"{name} must not be negative")
-    return v
 
 
 @_equation("EQ-MEAS-FUS-121")

@@ -65,9 +65,10 @@ from dataclasses import dataclass
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
+from uncertis.core._checks import integer_at_least
 from uncertis.core._checks import integer_at_least as _positive_int
 from uncertis.core._checks import positive_real as _positive
-from uncertis.core.random_streams import RandomStream, resolve_stream
+from uncertis.core.random_streams import RandomStream, check_seed, resolve_stream
 from uncertis.engineering.reliability.model_based import (
     ModelLimitState,
     form_hlrf,
@@ -867,6 +868,8 @@ def verify_design_reliability(
         [REF-DERKIUREGHIAN-2005], [REF-MELCHERS-BECK-2018, Chapter 6].
 
     """
+    integer_at_least(samples, "samples", 0)
+    check_seed(seed)
     if method not in VERIFICATION_METHODS:
         raise ValueError(f"method must be one of {VERIFICATION_METHODS}")
     point = as_vector(design, name="design")

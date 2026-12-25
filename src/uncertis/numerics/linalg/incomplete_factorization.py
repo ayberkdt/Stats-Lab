@@ -79,6 +79,7 @@ from typing import Literal
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
+from uncertis.core._checks import integer_at_least
 from uncertis.core._checks import strict_positive_real as _finite_positive
 from uncertis.core._dense import euclidean_norm as _norm2
 from uncertis.numerics.linalg.dense import Vector
@@ -1484,6 +1485,8 @@ def preconditioner_study(
         [EQ-LINALG-ILU-001].
 
     """
+    if restart is not None:
+        integer_at_least(restart, "restart", 0)
     a = _as_csr(matrix, "matrix")
     b = list(rhs)
     bnorm = _norm2(b)

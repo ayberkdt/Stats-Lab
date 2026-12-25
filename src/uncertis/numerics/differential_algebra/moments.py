@@ -59,6 +59,7 @@ from typing import cast
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
+from uncertis.core._checks import integer_at_least
 from uncertis.numerics.differential_algebra.maps import TaylorMap
 from uncertis.numerics.differential_algebra.monomials import (
     DEFAULT_MAX_COEFFICIENTS,
@@ -354,6 +355,7 @@ def gaussian_moments_of_map(
         [REF-ISSERLIS-1918, Eq. (6)], [REF-PARK-SCHEERES-2006].
 
     """
+    integer_at_least(max_moments, "max_moments")
     if not isinstance(taylor_map, TaylorMap):
         raise TypeError("taylor_map must be a TaylorMap")
     exact = taylor_map.exact

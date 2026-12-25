@@ -54,7 +54,6 @@ from __future__ import annotations
 
 import itertools
 import math
-import random
 from collections.abc import Sequence
 from dataclasses import dataclass
 from operator import mul
@@ -62,6 +61,7 @@ from typing import Literal
 
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
+from uncertis.core._checks import integer_at_least, positive_int, seeded_generator
 from uncertis.core.validation import require_probability
 from uncertis.measurement.inference._shared import check_grid as _check_grid
 from uncertis.stats.distributions import Normal, StudentT
@@ -272,7 +272,7 @@ def _difference_constant(
     n1 = len(cols1[0])
     sq1 = [[v * v for v in col] for col in cols1]
     k = len(cols1)
-    rng = random.Random(seed)
+    rng = seeded_generator(seed)
     if second is None:
         cols2: list[list[float]] = []
         quad2 = [0.0] * k
@@ -577,10 +577,8 @@ def functional_permutation_test(
     m = len(rows1[0])
     if len(rows2[0]) != m:
         raise ValueError("the groups must have the same number of grid points")
-    if permutations < 99:
-        raise ValueError("permutations must be at least 99")
-    if max_exact < 1:
-        raise ValueError("max_exact must be positive")
+    integer_at_least(permutations, "permutations", 99)
+    positive_int(max_exact, "max_exact")
     pts = _check_grid(grid, m)
     weights = _trapezoid_weights(pts)
     pooled = rows1 + rows2
@@ -646,7 +644,7 @@ def functional_permutation_test(
         p_int = count_int / used
     else:
         used = permutations
-        rng = random.Random(seed)
+        rng = seeded_generator(seed)
         for _ in range(used):
             _, smax, sint = stats(rng.sample(range(n), n1))
             count_max += smax >= lim_max

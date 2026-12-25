@@ -93,12 +93,12 @@ References:
 
 from __future__ import annotations
 
-import random
 from collections.abc import Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
+from uncertis.core._checks import integer_at_least, integer_seed, seeded_generator
 from uncertis.measurement.design.blocking.incomplete_blocks import (
     is_graeco_latin_square,
 )
@@ -327,8 +327,8 @@ def enumerate_transversals(
         [EQ-MEAS-DOE-120].
 
     """
-    if node_budget is not None and node_budget < 0:
-        raise ValueError("node_budget must not be negative")
+    if node_budget is not None:
+        integer_at_least(node_budget, "node_budget", 0)
     sq = _normalize(square)
     n = len(sq)
     found: list[tuple[int, ...]] = []
@@ -405,8 +405,8 @@ def find_orthogonal_mate(
         [EQ-MEAS-DOE-120], [EQ-MEAS-DOE-121].
 
     """
-    if node_budget is not None and node_budget < 0:
-        raise ValueError("node_budget must not be negative")
+    if node_budget is not None:
+        integer_at_least(node_budget, "node_budget", 0)
     sq = _normalize(square)
     n = len(sq)
     listing = enumerate_transversals(sq, node_budget=node_budget)
@@ -635,7 +635,7 @@ def random_latin_square(
         raise ValueError("the order must be at least 2")
     if steps < 0:
         raise ValueError("steps must not be negative")
-    rng = random.Random(seed)
+    rng = seeded_generator(seed)
     square: Square = tuple(
         tuple((i + j) % order for j in range(order)) for i in range(order)
     )
@@ -817,6 +817,10 @@ def graeco_latin_square_search(
         [EQ-MEAS-DOE-063], [EQ-MEAS-DOE-121].
 
     """
+    integer_seed(seed)
+    integer_at_least(max_squares, "max_squares", 0)
+    if node_budget is not None:
+        integer_at_least(node_budget, "node_budget", 0)
     if order in (2, 6):
         raise ValueError(
             f"no pair of orthogonal Latin squares of order {order} exists "

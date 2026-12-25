@@ -29,13 +29,13 @@ References:
 from __future__ import annotations
 
 import math
-import random
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from typing import Protocol
 
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import source as _source
+from uncertis.core._checks import seeded_generator
 from uncertis.numerics.tensor.cross import interpolate_tensor
 from uncertis.numerics.tensor.densities import (
     TensorDensity,
@@ -527,7 +527,7 @@ def approximate_density(
     peaks = [tuple(map(float, x)) for x in starts]
     if base is not None:
         peaks = [base.to_unit(x) for x in peaks]
-    rng = random.Random(seed)
+    rng = seeded_generator(seed)
     seeds = [tuple(rng.uniform(a, b) for a, b in box) for _ in range(50)]
     level = max(ratios.many([*peaks, *seeds]))
     if level == -math.inf:

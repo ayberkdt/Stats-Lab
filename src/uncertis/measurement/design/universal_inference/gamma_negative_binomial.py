@@ -103,7 +103,8 @@ from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis.core import require_finite_real
 from uncertis.core._checks import count_at_least as _count
-from uncertis.measurement.design.power.sample_size import _positive
+from uncertis.core._checks import positive_real as _positive
+from uncertis.core._checks import seeded_generator
 from uncertis.measurement.design.sequential.confidence_sequences import _open_alpha
 from uncertis.measurement.design.universal_inference.one_sided import (
     UniversalProcess,
@@ -112,6 +113,7 @@ from uncertis.measurement.design.universal_inference.one_sided import (
     _xlogy,
 )
 from uncertis.measurement.design.universal_inference.rates import (
+    _checked_replications,
     _exponential_inputs,
     _log_numerator_core,
     _numerator_kind,
@@ -130,7 +132,6 @@ __all__ = [
 ]
 
 _MODELS = ("gamma", "negative-binomial")
-_MAX_REPLICATIONS = 1_000_000
 _MAX_MEAN = 500.0
 _MAX_DRAW = 1_000_000
 _MAX_MIXTURE_MASS = 1.0e8
@@ -807,29 +808,6 @@ class GammaNbStudy:
 
 
 @_equation("EQ-MEAS-PLAN-122")
-def _checked_replications(value: int) -> int:
-    """Validate the number of replications.
-
-    Args:
-        value: Candidate count.
-
-    Returns:
-        The count.
-
-    Raises:
-        ValueError: If it is not an integer from 10 to 1000000.
-
-    References:
-        [EQ-MEAS-PLAN-122]. No mathematical equation is evaluated.
-
-    """
-    reps = _count(value, "replications", 10)
-    if reps > _MAX_REPLICATIONS:
-        raise ValueError(f"replications must be at most {_MAX_REPLICATIONS}")
-    return reps
-
-
-@_equation("EQ-MEAS-PLAN-122")
 def _checked_levels(levels: Sequence[float]) -> tuple[float, ...]:
     """Validate the shares for which stopping times are reported.
 
@@ -1130,7 +1108,7 @@ def simulate_gamma_nb_study(
     marks = _checked_checkpoints(checkpoints, n)
     shares = _checked_levels(levels)
     threshold = math.log(1.0 / level)
-    rng = random.Random(seed)
+    rng = seeded_generator(seed)
     q_true = truth / (k + truth)
     log_p0 = -k * math.log1p(truth / k)
     stops: list[int | None] = []

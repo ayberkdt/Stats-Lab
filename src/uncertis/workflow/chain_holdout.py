@@ -47,6 +47,7 @@ from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
+from uncertis.core._checks import seeded_generator
 from uncertis.numerics.linalg import Matrix, Vector, as_vector, cholesky, cholesky_solve
 from uncertis.stats.inference.testing.sampling_distributions import chi_square_sf
 from uncertis.workflow.chain_inverse import ChainBuilder
@@ -284,7 +285,7 @@ def noise_parameter_coverage(
     n = len(theta_true)
     if len(as_vector(prior_mean, name="prior_mean")) != n:
         raise ValueError("truth and prior_mean must have the same length")
-    master = random.Random(seed)
+    master = seeded_generator(seed)
     hits = [0] * n
     widths = [0.0] * n
     unconverged = 0

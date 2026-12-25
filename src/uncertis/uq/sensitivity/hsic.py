@@ -52,7 +52,8 @@ from operator import itemgetter
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
-from uncertis.core.random_streams import RandomStream, resolve_stream
+from uncertis.core._checks import integer_at_least
+from uncertis.core.random_streams import RandomStream, check_seed, resolve_stream
 from uncertis.core.validation import require_finite_real
 from uncertis.stats.distributions import Gamma
 from uncertis.uq._shared import fsum_product as _fsum_product
@@ -457,6 +458,8 @@ def hsic_indices(
         [REF-MARREL-CHABRIDON-2021], [REF-PHIPSON-SMYTH-2010].
 
     """
+    integer_at_least(permutations, "permutations", 0)
+    check_seed(seed)
     if kernel != "gaussian":
         raise ValueError("kernel must be 'gaussian'")
     if estimator not in ESTIMATORS:

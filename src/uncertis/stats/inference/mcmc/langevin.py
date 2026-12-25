@@ -176,6 +176,8 @@ def _run_mala_chain(
             for x, g in zip(state, gradient, strict=True)
         )
         value, proposed_gradient = target.evaluate(proposal)
+        if target.missing:
+            raise ValueError("log_density or its gradient returned NaN")
         uniform = math.log(1.0 - generator.random())
         accepted = False
         if proposed_gradient is not None:
@@ -235,8 +237,8 @@ def metropolis_adjusted_langevin(
     and accepts it with probability
     ``min(1, pi(x') q(x | x') / (pi(x) q(x' | x)))``, where ``q`` is the
     Gaussian density of the proposal (:func:`mala_log_acceptance_ratio`).
-    A proposal where the log-density or its gradient is not finite is
-    rejected.
+    A proposal where the log-density or its gradient is infinite is rejected.
+    If one of them is NaN, the function failed, and the call ends with an error.
 
     Args:
         log_density: Target ``log pi(x)`` up to a constant, differentiable
@@ -268,8 +270,9 @@ def metropolis_adjusted_langevin(
 
     Raises:
         TypeError: If ``log_density`` is not callable.
-        ValueError: For invalid run lengths, a non-positive step, or a start
-            where the log-density or its gradient is not finite.
+        ValueError: For invalid run lengths, a non-positive step, a start
+            where the log-density or its gradient is not finite, or a proposal
+            where one of them is NaN.
 
     Equation:
         [EQ-INF-MALA-001].

@@ -40,6 +40,7 @@ from uncertis.core import (
     require_finite_real,
     resolve_stream,
 )
+from uncertis.core._checks import finite_real, known_number
 from uncertis.uq.bayesian.type_a import MeanPosterior
 
 __all__ = [
@@ -191,10 +192,14 @@ class ScalePrior:
         Returns:
             The log density, ``-inf`` outside the support.
 
+        Raises:
+            ValueError: If a number is missing.
+
         References:
             [EQ-MEAS-GUM-060].
 
         """
+        known_number(sigma, "sigma")
         if not self.lower < sigma < self.upper:
             return -math.inf
         if self.kind == "uniform":
@@ -463,10 +468,14 @@ class ScaleMixturePosterior:
         Returns:
             The posterior moment of the standard deviation.
 
+        Raises:
+            ValueError: If a number is missing or infinite.
+
         References:
             [EQ-MEAS-GUM-061].
 
         """
+        finite_real(order, "order")
         if not _moment_exists(self.prior, self.count, order):
             return None
         return math.fsum(

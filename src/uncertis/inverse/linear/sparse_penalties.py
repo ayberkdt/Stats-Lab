@@ -68,12 +68,12 @@ from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core._checks import finite_real as _real
+from uncertis.core._checks import positive_real as _positive
 from uncertis.core._dense import hypot_norm as _norm2
 from uncertis.inverse.linear.proximal import (
     _default_components,
     _gradient_bound,
     _nonnegative,
-    _positive,
     _vector,
     frobenius_norm_bound,
     total_variation_value,

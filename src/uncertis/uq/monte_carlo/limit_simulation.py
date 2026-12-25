@@ -27,6 +27,7 @@ from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import RandomStream, require_finite_real, resolve_stream
+from uncertis.core._checks import finite_real
 from uncertis.core.validation import require_non_negative_integer
 
 Sampler = Callable[[random.Random], float]
@@ -170,6 +171,7 @@ def simulate_weak_law(
         for k in range(1, checkpoints[-1] + 1):
             total += float(sampler(rng))
             if k == checkpoints[position]:
+                finite_real(total, "a sum of samples")
                 if abs(total / k - mu) > eps:
                     exceed[position] += 1
                 position += 1
@@ -377,6 +379,7 @@ def simulate_clt_distance(
     for replication in range(count):
         rng = stream.child("replication", replication).generator()
         total = math.fsum(float(sampler(rng)) for _ in range(size))
+        finite_real(total, "a sum of samples")
         standardized.append(root * (total / size - mu) / sigma)
     standardized.sort()
     distance = 0.0

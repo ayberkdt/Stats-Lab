@@ -187,7 +187,7 @@ With `c_n = exp(-pi i n^2 / N)`: `X_k = c_k sum_(n=0)^(N-1) (x_n c_n) conj(c_(k-
   rational arithmetic and against rational elimination. The filter factors
   of Tikhonov regularization are those of [REF-HANSEN-2008] with the
   eigenvalues in place of the singular values.
-  - [REF-GOLUB-VANLOAN-2013](../references.md#ref-golub-vanloan-2013): Gene H. Golub and Charles F. Van Loan. *Matrix Computations*. 4th edition. Johns Hopkins University Press, 2013.
+  - [REF-GOLUB-VANLOAN-2013](../references.md#ref-golub-vanloan-2013): Gene H. Golub and Charles F. Van Loan. *Matrix Computations*. 4th edition. Johns Hopkins University Press, 2013. DOI: [10.56021/9781421407944](https://doi.org/10.56021/9781421407944).
   - [REF-HANSEN-2008](../references.md#ref-hansen-2008): Per Christian Hansen. *Regularization Tools: A Matlab Package for Analysis and Solution of Discrete Ill-Posed Problems*, Version 4.1 for Matlab 7.3. Manual, Informatics and Mathematical Modelling, Technical University of Denmark, March 2008; the package is described in *Numerical Algorithms* 46(2), 189-194, 2007. Chapter 2 covers ill-posedness, Tikhonov regularization and its stacked least-squares form, filter factors, the discrete Picard condition, truncated SVD, the L-curve, generalized cross-validation, and the discrepancy principle; Chapter 4 documents the test problem `deriv2`.
 - Used by:
   - [EQ-NUM-CIRC-002](numerics.transforms.md#eq-num-circ-002--circulant-covariance-square-root-whitening-and-log-determinant) Circulant covariance: square root, whitening and log-determinant (register Domain, Source)
@@ -320,7 +320,7 @@ Direct: `|fl(c_k) - c_k| <= 2 u sum_j |a_j| |b_(k-j)|` plus one subnormal spacin
   `numerics.transforms.circular_convolve` and every function built on them.
 - Source: the bound of a sum of rounded products is in [REF-HIGHAM-2002];
   the scaling is that of [EQ-NUM-FFT-007] applied to two sequences.
-  - [REF-HIGHAM-2002](../references.md#ref-higham-2002): Nicholas J. Higham. *Accuracy and Stability of Numerical Algorithms*. 2nd edition. Society for Industrial and Applied Mathematics (SIAM), 2002.
+  - [REF-HIGHAM-2002](../references.md#ref-higham-2002): Nicholas J. Higham. *Accuracy and Stability of Numerical Algorithms*. 2nd edition. Society for Industrial and Applied Mathematics (SIAM), 2002. DOI: [10.1137/1.9780898718027](https://doi.org/10.1137/1.9780898718027).
 - Builds on:
   - [EQ-NUM-FFT-007](numerics.transforms.md#eq-num-fft-007--power-of-two-scaling-and-representable-results) Power-of-two scaling and representable results (register Source)
   - [EQ-NUM-FFT-008](numerics.transforms.md#eq-num-fft-008--direct-sum-with-accurate-summation) Direct sum with accurate summation (register Domain)
@@ -406,7 +406,7 @@ Direct: `|fl(c_k) - c_k| <= 2 u sum_j |a_j| |b_(k-j)|` plus one subnormal spacin
 - Source: [REF-BROCKWELL-DAVIS-2016] (sample autocovariance function; text
   not reopened for this entry); the identities above are checked by the
   tests in rational arithmetic.
-  - [REF-BROCKWELL-DAVIS-2016](../references.md#ref-brockwell-davis-2016): Peter J. Brockwell and Richard A. Davis. *Introduction to Time Series and Forecasting*. 3rd edition. Springer Texts in Statistics. Springer, 2016.
+  - [REF-BROCKWELL-DAVIS-2016](../references.md#ref-brockwell-davis-2016): Peter J. Brockwell and Richard A. Davis. *Introduction to Time Series and Forecasting*. 3rd edition. Springer Texts in Statistics. Springer, 2016. DOI: [10.1007/978-3-319-29854-2](https://doi.org/10.1007/978-3-319-29854-2).
 - Registry: [EQ-NUM-CORR-002](../equation-registry.md#eq-num-corr-002--covariance-sequences-and-normalizations)
 
 ### EQ-NUM-CORR-003 — Autocorrelation by one transform
@@ -512,7 +512,7 @@ With `m = max_n max(|Re x_n|, |Im x_n|) > 0` and `e` such that `m 2^(-e)` lies i
 - Source: derived here; exactness of scaling by a power of two is a property
   of binary floating point [REF-HIGHAM-2002], and `math.ldexp` and
   `math.frexp` are documented in [REF-PYTHON-MATH].
-  - [REF-HIGHAM-2002](../references.md#ref-higham-2002): Nicholas J. Higham. *Accuracy and Stability of Numerical Algorithms*. 2nd edition. Society for Industrial and Applied Mathematics (SIAM), 2002.
+  - [REF-HIGHAM-2002](../references.md#ref-higham-2002): Nicholas J. Higham. *Accuracy and Stability of Numerical Algorithms*. 2nd edition. Society for Industrial and Applied Mathematics (SIAM), 2002. DOI: [10.1137/1.9780898718027](https://doi.org/10.1137/1.9780898718027).
   - [REF-PYTHON-MATH](../references.md#ref-python-math): Python Software Foundation. "Mathematical functions." *Python 3 documentation*. [https://docs.python.org/3/library/math.html](https://docs.python.org/3/library/math.html).
 - Builds on:
   - [EQ-NUM-FFT-001](numerics.transforms.md#eq-num-fft-001--discrete-fourier-transform-of-any-length-and-its-scale-conventions) Discrete Fourier transform of any length and its scale conventions (register formula)

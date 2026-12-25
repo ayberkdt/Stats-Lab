@@ -68,6 +68,7 @@ from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
+from uncertis.core._checks import known_number
 from uncertis.measurement.design.blocking.crossover import (
     CrossoverDesign,
     _effect_row,
@@ -194,6 +195,7 @@ def to_pseudo_components(
         [EQ-MEAS-DOE-060], [REF-CORNELL-2002].
 
     """
+    known_number(tolerance, "tolerance")
     check_mixture(rows)
     bounds = _exact_lower(lower)
     if len(bounds) != len(rows[0]):

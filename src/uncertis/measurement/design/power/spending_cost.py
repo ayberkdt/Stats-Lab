@@ -28,7 +28,6 @@ References:
 from __future__ import annotations
 
 import math
-import random
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from statistics import NormalDist
@@ -38,10 +37,12 @@ from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real, require_probability
 from uncertis.core._checks import count_at_least as _count
+from uncertis.core._checks import non_negative_real as _nonneg
+from uncertis.core._checks import positive_real as _positive
+from uncertis.core._checks import seeded_generator
 from uncertis.measurement.design.power.sample_size import (
     _NORMAL,
     _panel_nodes,
-    _positive,
     sequential_crossing_probability,
 )
 from uncertis.stats.distributions import FisherF, StudentT
@@ -363,30 +364,6 @@ def alpha_spending_boundaries(
 
 
 @_equation("EQ-MEAS-PLAN-009")
-def _nonneg(value: float, name: str) -> float:
-    """Validate a finite non-negative float.
-
-    Args:
-        value: Candidate.
-        name: Argument name for the error message.
-
-    Returns:
-        The value as a float.
-
-    Raises:
-        ValueError: If negative or not finite.
-
-    References:
-        [EQ-MEAS-PLAN-009]. No mathematical equation is evaluated.
-
-    """
-    v = require_finite_real(value, name=name)
-    if v < 0.0:
-        raise ValueError(f"{name} must be non-negative")
-    return v
-
-
-@_equation("EQ-MEAS-PLAN-009")
 @_scientific_method(
     "uncertis.cluster_treatment_power", operation="measurement.design.treatment_power"
 )
@@ -609,7 +586,7 @@ def simulate_cluster_treatment_power(
     delta = require_finite_real(effect, name="effect")
     level = require_probability(alpha, name="alpha")
     reps = _count(replications, "replications", 10)
-    rng = random.Random(seed)
+    rng = seeded_generator(seed)
     critical = float(StudentT(2 * a - 2).quantile(1.0 - level / 2.0))
     rejections = failures = 0
     for _ in range(reps):
@@ -685,7 +662,7 @@ def simulate_variance_component_power(
     sw = _positive(sigma_within, "sigma_within")
     level = require_probability(alpha, name="alpha")
     reps = _count(replications, "replications", 10)
-    rng = random.Random(seed)
+    rng = seeded_generator(seed)
     critical = float(FisherF(g - 1, g * (m - 1)).quantile(1.0 - level))
     rejections = failures = 0
     for _ in range(reps):

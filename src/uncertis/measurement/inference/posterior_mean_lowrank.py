@@ -99,6 +99,7 @@ from uncertis.core import require_finite_real
 from uncertis.measurement.inference._shared import (
     solve_upper_transpose as _solve_upper_transpose,
 )
+from uncertis.measurement.inference.likelihood_subspace import _square
 from uncertis.numerics.linalg import (
     cholesky,
     cholesky_solve,
@@ -627,33 +628,6 @@ def _data_covariance(g: Matrix, gamma: Matrix, sigma: Matrix) -> Matrix:
     return symmetrize(
         tuple(tuple(gg[i][j] + sigma[i][j] for j in range(m)) for i in range(m))
     )
-
-
-@_equation("EQ-MEAS-FUS-143")
-def _square(matrix: Sequence[Sequence[float]], name: str) -> Matrix:
-    """Return a finite symmetric square matrix as nested tuples.
-
-    Args:
-        matrix: Rows of numbers.
-        name: Argument name for messages.
-
-    Returns:
-        The symmetrized matrix.
-
-    Raises:
-        ValueError: If it is empty, ragged, not square, not finite or not
-            symmetric.
-
-    References:
-        [EQ-MEAS-FUS-143]. No mathematical equation is evaluated.
-
-    """
-    rows = tuple(tuple(float(v) for v in row) for row in matrix)
-    if not rows or any(len(row) != len(rows) for row in rows):
-        raise ValueError(f"{name} must be a non-empty square matrix")
-    if any(not math.isfinite(v) for row in rows for v in row):
-        raise ValueError(f"{name} must be finite")
-    return symmetrize(rows, name=name)
 
 
 @_equation("EQ-MEAS-FUS-143")

@@ -23,6 +23,7 @@ from types import MappingProxyType
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
+from uncertis.core._checks import non_negative_real
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.stats.descriptive import quantile
 from uncertis.stats.distributions import StudentT
@@ -168,6 +169,9 @@ class ModelSobolResult:
         Returns:
             Names of inputs that can be fixed.
 
+        Raises:
+            ValueError: If a number is missing or infinite.
+
         Equation:
             [EQ-SENS-DECISION-001].
 
@@ -175,6 +179,7 @@ class ModelSobolResult:
             [REF-SALTELLI-2008, Chapter 1].
 
         """
+        non_negative_real(threshold, "threshold")
         names: list[str] = []
         for name, total in zip(self.input_names, self.total_effect, strict=True):
             bound = total.upper if math.isfinite(total.upper) else total.estimate

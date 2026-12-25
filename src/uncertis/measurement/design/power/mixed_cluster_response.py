@@ -60,11 +60,12 @@ from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis.core import require_finite_real, require_probability
 from uncertis.core._checks import count_at_least as _count
+from uncertis.core._checks import integer_at_least, seeded_generator
+from uncertis.core._checks import non_negative_real as _nonneg
+from uncertis.core._checks import positive_real as _positive
 from uncertis.core._scalar import logistic as _expit
-from uncertis.measurement.design.power.sample_size import _positive
 from uncertis.measurement.design.power.spending_cost import (
     SimulatedPower,
-    _nonneg,
     _summarize,
     cluster_treatment_power,
 )
@@ -424,6 +425,8 @@ def cluster_summary_distribution(
         [EQ-MEAS-PLAN-100].
 
     """
+    if max_total is not None:
+        integer_at_least(max_total, "max_total", 0)
     name = _kind(kind)
     eta = require_finite_real(linear_predictor, name="linear_predictor")
     tau = _nonneg(sigma_cluster, "sigma_cluster")
@@ -972,7 +975,7 @@ def simulate_cluster_response_power(
         critical = float(StudentT(2 * a - 2).quantile(1.0 - level / 2.0))
     else:
         critical = NormalDist().inv_cdf(1.0 - level / 2.0)
-    rng = random.Random(seed)
+    rng = seeded_generator(seed)
     rejections = failures = 0
     diffs: list[float] = []
     pooled0: list[float] = []

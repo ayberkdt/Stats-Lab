@@ -39,13 +39,13 @@ References:
 from __future__ import annotations
 
 import math
-import random
 from collections.abc import Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
+from uncertis.core._checks import integer_at_least, known_number, seeded_generator
 from uncertis.core.validation import (
     require_finite_real,
     require_non_negative_integer,
@@ -58,6 +58,9 @@ from uncertis.measurement.design.metrology.gain import MeasurementAwareDesignPro
 from uncertis.measurement.design.optimal.classical import (
     ExactDesign,
     d_efficiency,
+)
+from uncertis.measurement.design.optimal.classical import (
+    _safe_log_det as _log_det_or_floor,
 )
 from uncertis.numerics.linalg import (
     Matrix,
@@ -222,6 +225,9 @@ def quantized_gaussian_fisher_information(
         [REF-COVER-THOMAS-2006], [REF-LINDLEY-1956].
 
     """
+    for end in (code_min, code_max):
+        if end is not None:
+            known_number(end, "code_min or code_max")
     m = require_finite_real(mu, name="mu")
     s = require_finite_real(sigma, name="sigma")
     h = require_finite_real(step, name="step")
@@ -435,20 +441,6 @@ class NuisanceInformationGain:
     joint: float
     physics_only: float
     nuisance_credit: float
-
-
-@_equation("EQ-MEAS-DES-009")
-def _diagonal(values: Sequence[float]) -> Matrix:
-    """Return a diagonal matrix.
-
-    References:
-        [EQ-MEAS-DES-009]. No equation is evaluated.
-
-    """
-    n = len(values)
-    return tuple(
-        tuple(values[i] if i == j else 0.0 for j in range(n)) for i in range(n)
-    )
 
 
 @_equation("EQ-MEAS-DES-009")
@@ -673,20 +665,6 @@ class BudgetedExchangeResult:
     passes: int
     swaps: int
     converged: bool
-
-
-@_equation("EQ-MEAS-DES-010")
-def _log_det_or_floor(matrix: Matrix) -> float:
-    """Return ``log det`` of an SPD matrix, or minus infinity.
-
-    References:
-        [EQ-MEAS-DES-010]. No new equation is introduced.
-
-    """
-    try:
-        return log_det_spd(matrix)
-    except ValueError:
-        return -math.inf
 
 
 @_equation("EQ-MEAS-DES-003")
@@ -976,7 +954,7 @@ def next_measurement_choice(
 
     """
     _, cov = _prior(problem, None, posterior_covariance)
-    banned = set(excluded)
+    banned = {integer_at_least(index, "excluded", 0) for index in excluded}
     gains: list[float] = []
     best = -1
     for i, point in enumerate(problem.candidates):
@@ -1196,7 +1174,7 @@ def simulate_sequential_design(
     theta = as_vector(truth, name="truth")
     if len(theta) != len(mean):
         raise ValueError("truth must match the basis length")
-    rng = random.Random(seed)
+    rng = seeded_generator(seed)
     used: list[int] = []
     log: list[SequentialStep] = []
     for _ in range(count):

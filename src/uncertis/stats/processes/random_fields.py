@@ -30,11 +30,11 @@ from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core._checks import nonzero_count as _positive_integer
+from uncertis.core._checks import positive_real as _positive
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import require_finite_real
 from uncertis.numerics.linalg import Matrix, Vector, symmetric_eigen
 from uncertis.numerics.optimize import brent_root
-from uncertis.stats.processes.continuous import _positive
 
 KERNEL_FAMILIES = ("squared_exponential", "exponential", "matern32", "matern52")
 QUADRATURE_RULES = ("gauss_legendre", "midpoint", "trapezoid")

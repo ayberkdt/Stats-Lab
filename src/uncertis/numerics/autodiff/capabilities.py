@@ -83,6 +83,7 @@ from decimal import Decimal
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
+from uncertis.core._checks import seeded_generator
 from uncertis.core.solver_status import (
     BREAKDOWN,
     CONVERGED,
@@ -126,7 +127,6 @@ CAPABILITIES: tuple[str, ...] = (VALUE, GRADIENT, JVP, VJP, HVP)
 SECOND_EXACT = "exact"
 SECOND_APPROXIMATED = "approximated"
 SECOND_UNAVAILABLE = "unavailable"
-_SECOND_LABELS = (SECOND_EXACT, SECOND_APPROXIMATED, SECOND_UNAVAILABLE)
 
 SOURCE_ANALYTIC = "analytic"
 SOURCE_AUTODIFF = "autodiff"
@@ -924,7 +924,7 @@ def dot_test(
     """
     tol = _check_tolerance(tolerance)
     provider.require(JVP, VJP)
-    rng = random.Random(seed)
+    rng = seeded_generator(seed)
     v = _unit(
         _random_vector(rng, provider.dimension)
         if direction is None
@@ -988,7 +988,7 @@ def symmetry_test(
     """
     tol = _check_tolerance(tolerance)
     provider.require(HVP)
-    rng = random.Random(seed)
+    rng = seeded_generator(seed)
     uu = _unit(
         _random_vector(rng, provider.dimension)
         if u is None

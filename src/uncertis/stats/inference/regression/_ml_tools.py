@@ -17,9 +17,9 @@ from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import source as _source
+from uncertis.core._checks import open_level as _validate_level
 from uncertis.numerics.linalg import Matrix, Vector, as_vector, inverse_spd, solve_spd
 from uncertis.numerics.optimize import central_jacobian
-from uncertis.stats.inference.regression.linear_models import _validate_level
 from uncertis.stats.inference.testing.sampling_distributions import standard_normal_sf
 
 Objective = Callable[[Vector], float]

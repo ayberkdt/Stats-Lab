@@ -17,6 +17,7 @@ from dataclasses import dataclass
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
+from uncertis.core._checks import finite_entries, known_number
 from uncertis.core._checks import finite_value as _finite_value
 from uncertis.core.validation import require_finite_real
 from uncertis.numerics.linalg import Matrix, Vector, as_vector, transpose
@@ -396,6 +397,10 @@ def central_gradient(
         [REF-DENNIS-SCHNABEL-1996, Section 5.4].
 
     """
+    if relative_step is not None:
+        known_number(relative_step, "relative_step")
+    if typical_scale is not None:
+        finite_entries((typical_scale,), "typical_scale")
     point = as_vector(x, name="x")
     steps = _difference_steps(
         point,
@@ -473,6 +478,8 @@ def forward_gradient(
         [REF-DENNIS-SCHNABEL-1996, Section 5.4].
 
     """
+    if typical_scale is not None:
+        finite_entries((typical_scale,), "typical_scale")
     point = as_vector(x, name="x")
     steps = _difference_steps(
         point,

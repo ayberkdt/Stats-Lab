@@ -62,7 +62,7 @@ these documents the path as an import location for users.
   person. No e-mail address is published, so none is given.
 - `readme = { file = "README.md", content-type = "text/markdown" }`.
 - `[project.urls]`: Homepage and Repository
-  `https://github.com/ayberkdt/Stats-Lab`, Issues `.../issues`, Changelog
+  `https://github.com/ayberkdt/uncertis`, Issues `.../issues`, Changelog
   `.../blob/main/CHANGELOG.md`, and Documentation `.../tree/main/docs` (the
   guides, API reference, and mathematical reference live in the repository).
 - Classifiers: `Development Status :: 3 - Alpha`; Intended Audience

@@ -28,6 +28,8 @@ from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real, require_probability
+from uncertis.core._checks import integer_at_least, integer_seed, known_number
+from uncertis.core._checks import positive_real as _positive
 from uncertis.numerics import trigamma
 from uncertis.numerics.linalg import (
     Matrix,
@@ -55,34 +57,6 @@ from uncertis.stats.information._quantile_quadrature import (
 from uncertis.stats.information.differential import _spd
 
 _SQRT_TWO = math.sqrt(2.0)
-
-
-@_source(
-    "REF-UNCERTIS-VALIDATION",
-    where="docs/references.md#ref-uncertis-validation",
-    relation="background",
-)
-def _positive(value: float, *, name: str) -> float:
-    """Validate a positive finite parameter.
-
-    Args:
-        value: Candidate parameter.
-        name: Parameter name.
-
-    Returns:
-        The parameter as a float.
-
-    Raises:
-        ValueError: If it is not positive and finite.
-
-    References:
-        Project validation policy [REF-UNCERTIS-VALIDATION]. No equation is evaluated.
-
-    """
-    number = require_finite_real(value, name=name)
-    if not number > 0.0:
-        raise ValueError(f"{name} must be positive")
-    return number
 
 
 @_source(
@@ -701,6 +675,12 @@ def numerical_fisher_information(
         Section 1], [REF-AMARI-2016].
 
     """
+    integer_at_least(samples, "samples", 0)
+    if seed is not None:
+        integer_seed(seed)
+    known_number(tail_mass, "tail_mass")
+    integer_at_least(intervals, "intervals", 0)
+    known_number(z_max, "z_max")
     theta = as_vector(parameters, name="parameters")
     if not theta:
         raise ValueError("parameters must not be empty")

@@ -46,6 +46,7 @@ from fractions import Fraction
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
+from uncertis.core._checks import integer_at_least
 
 __all__ = [
     "GeneralizedWordLength",
@@ -228,6 +229,7 @@ def generalized_word_length_pattern(
         [EQ-MEAS-DOE-083], [EQ-MEAS-DOE-084], [REF-FRIES-HUNTER-1980].
 
     """
+    integer_at_least(max_factors, "max_factors", 0)
     signs = _signs(design)
     if len(signs[0]) > max_factors:
         raise ValueError("more columns than max_factors")
@@ -354,6 +356,7 @@ def projection_aberration_ranking(
         [EQ-MEAS-DOE-085], [EQ-MEAS-DOE-084].
 
     """
+    integer_at_least(max_projections, "max_projections", 0)
     signs = _signs(design)
     k = len(signs[0])
     if isinstance(size, bool) or not isinstance(size, int) or not 1 <= size <= k:

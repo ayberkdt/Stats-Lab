@@ -43,6 +43,7 @@ from typing import cast
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
+from uncertis.core._checks import non_negative_real as _rate
 from uncertis.core.validation import (
     require_finite_real,
     require_non_negative_integer,
@@ -51,35 +52,6 @@ from uncertis.core.validation import (
 from uncertis.stats.processes.ctmc import BoundedValue, ContinuousTimeMarkovChain
 
 State = Hashable
-
-
-@_source(
-    "REF-UNCERTIS-VALIDATION",
-    where="docs/references.md#ref-uncertis-validation",
-    relation="background",
-)
-def _rate(value: object, *, name: str) -> float:
-    """Validate a non-negative finite rate.
-
-    Args:
-        value: Candidate rate.
-        name: Parameter name for errors.
-
-    Returns:
-        The rate as a float.
-
-    Raises:
-        TypeError: If the value is not real.
-        ValueError: If it is negative or non-finite.
-
-    References:
-        Project validation policy [REF-UNCERTIS-VALIDATION]. No equation is evaluated.
-
-    """
-    rate = require_finite_real(value, name=name)
-    if rate < 0.0:
-        raise ValueError(f"{name} must be non-negative")
-    return rate
 
 
 @_source(

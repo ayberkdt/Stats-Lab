@@ -59,6 +59,7 @@ from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis.core import require_finite_real
 from uncertis.core._scalar import normal_cdf as _phi
 from uncertis.core.random_streams import derive_seed
+from uncertis.measurement.quality_control.monitor_baseline_ar1 import _check_phi
 from uncertis.measurement.quality_control.monitor_steady_ar1 import _bracket, _illinois
 from uncertis.measurement.quality_control.monitor_two_sided import (
     _check_cells,
@@ -87,29 +88,6 @@ __all__ = [
 ]
 
 _SQRT_2PI = math.sqrt(2.0 * math.pi)
-
-
-@_equation("EQ-MEAS-QC-081")
-def _check_phi(phi: float) -> float:
-    """Validate the AR(1) coefficient.
-
-    Args:
-        phi: Coefficient.
-
-    Returns:
-        The finite coefficient in ``(-1, 1)``.
-
-    Raises:
-        ValueError: If it is outside ``(-1, 1)``.
-
-    References:
-        [EQ-MEAS-QC-081]. No mathematical equation is evaluated.
-
-    """
-    value = require_finite_real(phi, name="phi")
-    if not -1.0 < value < 1.0:
-        raise ValueError("phi must lie strictly between -1 and 1")
-    return value
 
 
 @_equation("EQ-MEAS-QC-080")

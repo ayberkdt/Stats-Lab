@@ -83,11 +83,15 @@ from uncertis.measurement.calibration.calibration_gain_quadratic import (
     _check_terms,
     _freeze,
     _reference_frame,
+)
+from uncertis.measurement.calibration.calibration_matrix_gain import (
+    MatrixGainInverse,
     _rows,
-    _symmetric,
     _vector,
 )
-from uncertis.measurement.calibration.calibration_matrix_gain import MatrixGainInverse
+from uncertis.measurement.calibration.calibration_matrix_gain import (
+    _covariance as _symmetric,
+)
 from uncertis.numerics.linalg import inverse_spd, matmul, matvec, transpose
 
 Matrix = tuple[tuple[float, ...], ...]

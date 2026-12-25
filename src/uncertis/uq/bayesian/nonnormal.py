@@ -47,6 +47,7 @@ from uncertis.core import (
     require_finite_real,
     resolve_stream,
 )
+from uncertis.core._checks import known_number
 from uncertis.uq.bayesian.scale_priors import ScalePrior, gauss_legendre_rule
 
 __all__ = [
@@ -73,7 +74,6 @@ _TAIL_TOLERANCE = 1e-13
 _W_MAX = 50.0
 _SCAN_POINTS = 1000
 _EDGE = 1e-12
-_SQRT_PI = math.sqrt(math.pi)
 _EDGE_ROOM = 0.5
 
 
@@ -224,10 +224,14 @@ class LocationPrior:
         Returns:
             ``0`` for the flat prior, ``-(mu - mean)^2 / (2 sd^2)`` otherwise.
 
+        Raises:
+            ValueError: If a number is missing.
+
         References:
             [EQ-MEAS-GUM-070].
 
         """
+        known_number(mu, "mu")
         if self.kind == "flat":
             return 0.0
         z = (mu - self.mean) / self.sd
@@ -900,6 +904,9 @@ class LocationPosterior:
         Returns:
             The distribution function.
 
+        Raises:
+            ValueError: If a number is missing.
+
         Equation:
             [EQ-MEAS-GUM-071].
 
@@ -907,6 +914,7 @@ class LocationPosterior:
             [EQ-MEAS-GUM-071].
 
         """
+        known_number(x, "x")
         if x <= self.edges[0]:
             return 0.0
         if x >= self.edges[-1]:
@@ -1433,6 +1441,9 @@ class RectangularPosterior:
         Returns:
             The density (zero outside the support of a known width).
 
+        Raises:
+            ValueError: If a number is missing.
+
         Equation:
             [EQ-MEAS-GUM-072].
 
@@ -1440,6 +1451,7 @@ class RectangularPosterior:
             [EQ-MEAS-GUM-072].
 
         """
+        known_number(x, "x")
         if self.half_width is not None:
             lo, hi = self._bounds()
             if not lo <= x <= hi:

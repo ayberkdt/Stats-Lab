@@ -61,6 +61,7 @@ from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
+from uncertis.core._checks import positive_real as _positive
 from uncertis.numerics.optimize import brent_root
 from uncertis.stats.distributions import Gamma
 
@@ -78,30 +79,6 @@ __all__ = [
     "weibull_interval",
     "weibull_loglikelihood",
 ]
-
-
-@_equation("EQ-MEAS-TRC-022")
-def _positive(value: float, name: str) -> float:
-    """Validate a finite positive number.
-
-    Args:
-        value: Candidate value.
-        name: Name used in the error message.
-
-    Returns:
-        The value as a float.
-
-    Raises:
-        ValueError: If the value is not finite and positive.
-
-    References:
-        [EQ-MEAS-TRC-022]. No mathematical equation is evaluated.
-
-    """
-    x = require_finite_real(value, name=name)
-    if x <= 0.0:
-        raise ValueError(f"{name} must be positive")
-    return x
 
 
 @dataclass(frozen=True)

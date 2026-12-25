@@ -43,7 +43,7 @@ from dataclasses import dataclass
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
-from uncertis.core._checks import clamp_probability
+from uncertis.core._checks import clamp_probability, integer_seed, seeded_generator
 from uncertis.core.validation import require_non_negative_integer
 
 _RELATIVE_TIE = 1.0 + 1e-7
@@ -570,6 +570,8 @@ def fisher_exact_rxc_test(
         [REF-PHIPSON-SMYTH-2010], [REF-AGRESTI-2013, Chapter 3].
 
     """
+    if seed is not None:
+        integer_seed(seed)
     counts = _counts(table)
     limit = require_non_negative_integer(max_evaluations, name="max_evaluations")
     draws = require_non_negative_integer(replicates, name="replicates")
@@ -600,7 +602,7 @@ def fisher_exact_rxc_test(
             None,
             f"Fisher exact test ({shape[0]} x {shape[1]}, Freeman-Halton)",
         )
-    generator = random.Random(seed)
+    generator = seeded_generator(seed)
     labels = [j for j, c in enumerate(column_totals) for _ in range(c)]
     threshold = observed + math.log(_RELATIVE_TIE)
     extreme = 0

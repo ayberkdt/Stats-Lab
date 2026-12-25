@@ -1,0 +1,144 @@
+# Calls that answer although a number is missing, and why that is right (ADR-0673).
+# One case in a line: public name, argument. Read by tools/missing_number_screen.py --expect.
+
+# One triangle of a symmetric or triangular matrix is read. The documentation says which
+# one, and the other one may hold anything.
+uncertis.numerics.linalg.NumPyBackend.cholesky matrix
+uncertis.numerics.linalg.NumPyBackend.cholesky_solve lower
+uncertis.numerics.linalg.NumPyBackend.factorize matrix
+uncertis.numerics.linalg.NumPyBackend.inverse_spd matrix
+uncertis.numerics.linalg.NumPyBackend.log_det_spd matrix
+uncertis.numerics.linalg.NumPyBackend.solve_spd matrix
+uncertis.numerics.linalg.NumPyBackend.symmetric_eigen matrix
+uncertis.numerics.linalg.PythonBackend.cholesky matrix
+uncertis.numerics.linalg.PythonBackend.factorize matrix
+uncertis.numerics.linalg.PythonBackend.solve_spd matrix
+uncertis.numerics.linalg.PythonBackend.solve_upper upper
+uncertis.numerics.linalg.cholesky matrix
+uncertis.numerics.linalg.cholesky_solve lower
+uncertis.numerics.linalg.inverse_spd matrix
+uncertis.numerics.linalg.log_det_spd matrix
+uncertis.numerics.linalg.solve_lower lower
+uncertis.numerics.linalg.solve_spd matrix
+uncertis.numerics.linalg.solve_upper upper
+
+# The question has the answer no: NaN lies in no set, meets no condition and is no known
+# value. Functions that list violations name it.
+uncertis.core.covariance_capabilities value
+uncertis.core.is_status name
+uncertis.core.is_success status
+uncertis.core.map_external_status name
+uncertis.core.observation_capabilities value
+uncertis.core.validate_campaign_report doc
+uncertis.dynamics.operators.PredictedTube.contains state
+uncertis.dynamics.operators.PredictedTube.keeps limits
+uncertis.measurement.AffineResponse.extrapolated q
+uncertis.measurement.design.check_mols squares
+uncertis.measurement.design.check_resolution blocks
+uncertis.measurement.design.check_resolution classes
+uncertis.measurement.design.count_graeco_latin_pairs greek
+uncertis.measurement.design.count_graeco_latin_pairs latin
+uncertis.measurement.design.is_graeco_latin_square greek
+uncertis.measurement.design.is_graeco_latin_square latin
+uncertis.measurement.design.is_hadamard matrix
+uncertis.measurement.design.is_latin_square square
+uncertis.numerics.MonomialBasis.contains exponents
+uncertis.numerics.TruncatedSeries.same_terms other
+uncertis.numerics.optimize.FeasibilityFilter.acceptable phi
+uncertis.numerics.optimize.FeasibilityFilter.acceptable theta
+uncertis.numerics.optimize.FeasibilityFilter.classify phi
+uncertis.numerics.optimize.FeasibilityFilter.classify theta
+uncertis.numerics.verified.Interval.contains other
+uncertis.stats.distributions.IntegerSupport.contains value
+uncertis.stats.distributions.RealSupport.contains value
+uncertis.stats.inference.DistributionFamily.admits sample
+uncertis.uq.validation.interpret_log_bayes_factor log_bayes_factor
+
+# A missing value is what the function is about: incomplete data, marks of quality,
+# counts of failures, keys of a store.
+uncertis.inverse.MissingMask.score eta
+uncertis.inverse.MissingMask.simulate eta
+uncertis.measurement.InstrumentSpec.environment_violations conditions
+uncertis.measurement.pairwise_correlation rows
+uncertis.measurement.quality_flags values
+uncertis.numerics.data_profile evaluations
+uncertis.numerics.performance_profile costs
+uncertis.numerics.performance_ratios costs
+uncertis.numerics.ulp_error value
+uncertis.stats.descriptive.LogWeightAccumulator log_weights
+uncertis.stats.descriptive.LogWeightAccumulator.push log_weight
+uncertis.stats.descriptive.ModelCallCounter.record value
+uncertis.stats.descriptive.ModelCallCounter.record_nonfinite value
+uncertis.stats.descriptive.RunningMoments values
+uncertis.stats.descriptive.RunningMoments.extend values
+uncertis.stats.descriptive.RunningMoments.push value
+uncertis.stats.descriptive.WeightedRunningMoments pairs
+uncertis.stats.inference.complete_cases rows
+uncertis.stats.inference.fit_incomplete_multivariate_normal rows
+uncertis.stats.inference.impute_multivariate_normal rows
+uncertis.stats.inference.incomplete_normal_log_likelihood rows
+uncertis.stats.inference.little_mcar_test rows
+uncertis.stats.inference.mean_impute rows
+uncertis.stats.inference.missing_pattern rows
+uncertis.uq.EvaluationCache.key parameters
+uncertis.uq.EvaluationCache.put outputs
+
+# The decision or the alarm came before this reading, or the value is only needed for a
+# selected case.
+uncertis.measurement.CusumMonitor.run_length values
+uncertis.measurement.EwmaMonitor.run_length values
+uncertis.measurement.design.binomial_sequential_decide outcomes
+uncertis.measurement.design.normal_sequential_decide readings
+uncertis.uq.monte_carlo.two_phase_contribution high
+
+# The answer does not depend on this number: a constant field, a coordinate that the
+# function does not use, a parameter of another part, the fact alone that an option is
+# given.
+uncertis.dynamics.stochastic.DiffusionProcess.drift t
+uncertis.dynamics.stochastic.DiffusionProcess.noise t
+uncertis.dynamics.stochastic.DiffusionProcess.noise x
+uncertis.dynamics.symmetry.ConservedQuantity.__call__ state
+uncertis.inverse.filtering.GroupModel.noise control
+uncertis.inverse.filtering.lorenz63_rhs t
+uncertis.inverse.filtering.lorenz96_rhs t
+uncertis.numerics.Program.evaluate point
+uncertis.numerics.jacobian_sparsity function
+uncertis.numerics.linalg.CountingOperator.matvec vector
+uncertis.numerics.linalg.CountingOperator.rmatvec vector
+uncertis.numerics.linalg.OperatorBase.matvec vector
+uncertis.numerics.linalg.OperatorBase.rmatvec vector
+uncertis.numerics.optimize.NonlinearProblem.lagrangian_hessian x
+uncertis.numerics.optimize.polynomial.Polynomial.__call__ point
+uncertis.numerics.optimize.saga_theorem_check bounds
+uncertis.numerics.optimize.svrg_theorem_check bounds
+uncertis.numerics.verified.CompiledEnclosure.bounds box
+uncertis.stats.generative.EnergyModel.center parameters
+uncertis.stats.generative.EnergyModel.precision parameters
+uncertis.stats.generative.NormalizingFlow.data_initialization parameters
+uncertis.stats.generative.VelocityNetwork.divergence parameters
+uncertis.stats.processes.VarianceExplodingSDE.drift t
+uncertis.stats.processes.VarianceExplodingSDE.drift x
+uncertis.stats.processes.VarianceExplodingSDE.mean_coefficient t
+uncertis.uq.monte_carlo.DefensiveMixture.density x
+uncertis.uq.surrogates.LaplaceGPClassifier.predict_proba x
+uncertis.uq.surrogates.SurrogateModel.__call__ parameters
+uncertis.workflow.campaign_data_report_markdown report
+
+# The answer says that it failed, or the good call of the test failed in the same way or
+# has infinite numbers itself.
+uncertis.inverse.bootstrap_lr_calibration simulate
+uncertis.inverse.pcn_chain quantities
+uncertis.measurement.InfluenceResponseStage.derivative value
+uncertis.methodlab.check_invariance generate
+uncertis.methodlab.check_invariance transform_input
+uncertis.numerics.EvaluatorGradientProvider.value_and_grad x
+uncertis.numerics.GradientEvaluator.value_and_gradient x
+uncertis.numerics.linalg.solve_upper right_hand_side
+uncertis.numerics.optimize.minimize_bfgs function
+uncertis.numerics.optimize.minimize_nelder_mead function
+uncertis.numerics.optimize.trust_region_newton_cg hessian_action
+uncertis.numerics.optimize.trust_region_newton_cg objective
+uncertis.stats.inference.hamiltonian_monte_carlo gradient
+uncertis.stats.inference.hamiltonian_monte_carlo log_density
+uncertis.stats.inference.no_u_turn_sampler gradient
+uncertis.stats.inference.no_u_turn_sampler log_density

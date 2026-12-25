@@ -324,6 +324,26 @@ within stated limits (ADR-0502).
   file. It is run by hand when a statistic is added or changed; it is not
   part of the test suite.
 
+## Missing and infinite numbers
+
+A number that is missing (`nan`) must not lead to an ordinary answer (ADR-0671, ADR-0673).
+
+- **Data and parameters.** A function refuses them with an error that names the
+  argument, also if the call would not use the number. `core._checks` has the shared
+  checks: `finite_entries` for nested lists, `known_number` where infinity has a meaning,
+  `known_labels` for groups and categories, `integer_at_least` for budgets and
+  `seeded_generator` for seeds.
+- **Comparisons.** A comparison with `nan` is false. `if not x > 0: raise` refuses it,
+  `if x <= 0: raise` does not. `max` and `min` pass over it; `largest_error` does not.
+- **Given functions.** Values that decide something are checked. Optimizers and samplers
+  report a failure in their status. The derivatives of a value that is not finite are
+  `nan`, never zero.
+- **Evaluation at a point** may pass the number on. The result then shows it.
+- **Check.** `tools/missing_number_screen.py` repeats the calls of the test suite with a
+  missing number and compares the calls that still answer with
+  `docs/research/missing-number-screen-expected.txt`. It is run by hand before a release
+  and when a package is added; it is not part of the test suite.
+
 ## Enforcement
 
 `tests/test_architecture.py` builds the module import graph from Python's AST

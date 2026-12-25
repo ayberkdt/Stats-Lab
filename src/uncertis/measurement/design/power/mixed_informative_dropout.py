@@ -52,6 +52,9 @@ from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis.core import require_finite_real, require_probability
 from uncertis.core._checks import count_at_least as _count
+from uncertis.core._checks import non_negative_real as _nonneg
+from uncertis.core._checks import positive_real as _positive
+from uncertis.core._checks import seeded_generator
 from uncertis.core._scalar import logistic as _expit
 from uncertis.measurement.design.power.mixed_unbalanced import (
     MarDropout,
@@ -61,8 +64,7 @@ from uncertis.measurement.design.power.mixed_unbalanced import (
     _reml_analysis,
     _row,
 )
-from uncertis.measurement.design.power.sample_size import _positive
-from uncertis.measurement.design.power.spending_cost import _nonneg, _summarize
+from uncertis.measurement.design.power.spending_cost import _summarize
 from uncertis.uq.modeling import gauss_hermite
 
 __all__ = [
@@ -550,7 +552,7 @@ def simulate_informative_dropout_power(
         raise ValueError(f"denominator_df must be one of {_DENOMINATORS}")
     if dropout is not None and not isinstance(dropout, InformativeDropout):
         raise ValueError("dropout must be an InformativeDropout or None")
-    rng = random.Random(seed)
+    rng = seeded_generator(seed)
     critical = NormalDist().inv_cdf(1.0 - level / 2.0)
     rejections = failures = 0
     counts: list[int] = []

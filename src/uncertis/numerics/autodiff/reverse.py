@@ -94,6 +94,7 @@ from uncertis.numerics.autodiff.forward import (
     _point,
     _primal,
     _real_pow,
+    _row_at,
     _sech_squared,
     _seeds,
     _sin,
@@ -1701,16 +1702,18 @@ def _record_scalar(
     note="Locator read in the archived copy saved by hand. Earlier locator: Chapter 3.",
 )
 def _input_adjoints(
-    tape: _Tape, index: int | None, size: int
+    tape: _Tape, index: int | None, size: int, value: object
 ) -> tuple[float, ...]:
-    """Return the input adjoints of a scalar output (zeros for a constant).
+    """Return the input adjoints of a scalar output with a value.
+
+    They are zero for a constant, and NaN if the value is infinite or missing.
 
     References:
         [EQ-AD-REVERSE-001], [REF-GRIEWANK-WALTHER-2008, Section 3.2, Eq. (3.3)].
 
     """
-    if index is None:
-        return (0.0,) * size
+    if index is None or isinstance(value, float) and not math.isfinite(value):
+        return _row_at(value, (0.0,) * size)
     adjoints = tape.sweep({index: 1.0})
     return tuple(
         float(cast(float, adjoints[i])) if i < len(adjoints) else 0.0
@@ -1768,7 +1771,7 @@ def reverse_value_and_gradient(
     """
     point = _point(x)
     value, tape, index = _record_scalar(function, point)
-    return value, _input_adjoints(tape, index, len(point))
+    return value, _input_adjoints(tape, index, len(point), value)
 
 
 @_equation("EQ-AD-REVERSE-001")
@@ -1894,7 +1897,9 @@ def vector_jacobian_product(
             f"{len(outputs)} outputs"
         )
     seeds: dict[int, Scalar] = {}
-    for (_, index), weight in zip(outputs, weights, strict=True):
+    for (value, index), weight in zip(outputs, weights, strict=True):
+        if weight and not math.isfinite(cast(float, _primal(value))):
+            return (math.nan,) * len(point)
         if index is not None:
             seeds[index] = seeds.get(index, 0.0) + weight
     adjoints = tape.sweep(seeds)
@@ -1947,7 +1952,7 @@ def reverse_jacobian(
     """
     point = _point(x)
     tape, outputs = _vector_outputs(function, point)
-    return tuple(_input_adjoints(tape, index, len(point)) for _, index in outputs)
+    return tuple(_input_adjoints(tape, i, len(point), v) for v, i in outputs)
 
 
 @_equation("EQ-AD-FOR-001")
@@ -1963,8 +1968,8 @@ def _second_order(
     """
     tape, output = _record(function, inputs)
     value, index = _output(output, tape)
-    if index is None:
-        return value, [0.0] * size
+    if index is None or not math.isfinite(cast(float, _primal(value))):
+        return value, list(_row_at(_primal(value), (0.0,) * size))
     adjoints = tape.sweep({index: 1.0})
     adjoints.extend([0.0] * max(0, size - len(adjoints)))
     return value, adjoints[:size]
@@ -2028,7 +2033,7 @@ def reverse_value_gradient_and_hessian(
             rows.append(cast(tuple[float, ...], adjoint.tangent))
         else:
             grad.append(float(adjoint))
-            rows.append(zero_row)
+            rows.append(_row_at(grad[-1], zero_row))
     hessian_matrix = tuple(
         tuple(0.5 * (rows[i][j] + rows[j][i]) for j in range(size))
         for i in range(size)
@@ -2130,6 +2135,6 @@ def hessian_vector_product(
     with _differentiation(inputs[0].order):
         _, adjoints = _second_order(function, inputs, len(point))
     return tuple(
-        cast(float, adjoint.tangent[0]) if isinstance(adjoint, Dual) else 0.0
+        cast(float, adjoint.tangent[0]) if isinstance(adjoint, Dual) else 0.0 * adjoint
         for adjoint in adjoints
     )

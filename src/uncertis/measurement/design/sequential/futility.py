@@ -33,7 +33,6 @@ References:
 from __future__ import annotations
 
 import math
-import random
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from itertools import product
@@ -43,6 +42,8 @@ from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real, require_probability
 from uncertis.core._checks import count_at_least as _count
+from uncertis.core._checks import non_negative_real as _nonneg
+from uncertis.core._checks import seeded_generator
 from uncertis.measurement.design.power.sample_size import (
     _NORMAL,
     _panel_nodes,
@@ -51,7 +52,6 @@ from uncertis.measurement.design.power.sample_size import (
 )
 from uncertis.measurement.design.power.spending_cost import (
     _fraction,
-    _nonneg,
     obrien_fleming_spending,
     pocock_spending,
 )
@@ -1418,7 +1418,7 @@ def simulate_confidence_sequence_coverage(
     mu = require_finite_real(mean, name="mean")
     s = require_finite_real(sigma, name="sigma")
     m = require_finite_real(prior_count, name="prior_count")
-    rng = random.Random(seed)
+    rng = seeded_generator(seed)
     radii = [normal_mixture_radius(n, s, level, m) for n in range(1, n_max + 1)]
     misses = final = 0
     for _ in range(reps):

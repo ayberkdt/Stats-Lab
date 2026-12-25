@@ -103,6 +103,7 @@ from typing import Any, Literal
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
+from uncertis.core._checks import finite_entries
 from uncertis.core._scalar import logistic as _sigmoid
 from uncertis.core.validation import require_finite_real
 from uncertis.numerics.optimize import brent_root, least_squares
@@ -1237,6 +1238,7 @@ def compare_elicited_fits(
         [REF-OHAGAN-ETAL-2006], [REF-SHELF-OAKLEY-OHAGAN].
 
     """
+    finite_entries(bounds or (), "bounds")  # else the bounded families are only skipped
     names = ELICITATION_FAMILIES if families is None else tuple(families)
     if not names:
         raise ValueError("at least one family is required")

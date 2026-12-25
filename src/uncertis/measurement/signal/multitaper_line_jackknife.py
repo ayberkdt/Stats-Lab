@@ -75,6 +75,8 @@ from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
+from uncertis.core._checks import integer_at_least, known_number
+from uncertis.core._checks import positive_real as _positive
 from uncertis.measurement.signal.multitaper import SlepianTapers, slepian_tapers
 from uncertis.measurement.signal.signal import dft
 from uncertis.stats.inference import student_t_quantile
@@ -194,34 +196,6 @@ class JackknifeSpectrum:
     n_tapers: int
     fs: float
     nw: float
-
-
-@_source(
-    "REF-UNCERTIS-VALIDATION",
-    where="docs/references.md#ref-uncertis-validation",
-    relation="background",
-)
-def _positive(value: float, name: str) -> float:
-    """Return a validated positive finite real.
-
-    Args:
-        value: Number to check.
-        name: Argument name for the message.
-
-    Returns:
-        The value as a float.
-
-    Raises:
-        ValueError: If the value is not positive.
-
-    References:
-        [REF-UNCERTIS-VALIDATION]. No mathematical equation is evaluated.
-
-    """
-    out = require_finite_real(value, name=name)
-    if out <= 0.0:
-        raise ValueError(f"{name} must be positive")
-    return out
 
 
 @_equation("EQ-MEAS-SIG-018")
@@ -448,6 +422,9 @@ def harmonic_f_test(
         [EQ-MEAS-SIG-100], [REF-THOMSON-1982].
 
     """
+    known_number(nw, "nw")
+    if n_tapers is not None:
+        integer_at_least(n_tapers, "n_tapers", 0)
     rate = _positive(fs, "fs")
     data = _detrended(x, detrend)
     n = len(data)
@@ -729,6 +706,9 @@ def jackknife_multitaper_psd(
         [EQ-MEAS-SIG-102], [EQ-MEAS-SIG-019], [REF-THOMSON-1982].
 
     """
+    known_number(nw, "nw")
+    if n_tapers is not None:
+        integer_at_least(n_tapers, "n_tapers", 0)
     rate = _positive(fs, "fs")
     if weights not in ("equal", "eigenvalue"):
         raise ValueError("weights must be 'equal' or 'eigenvalue'")

@@ -37,7 +37,7 @@ from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import coerce_finite_sample
-from uncertis.core.random_streams import RandomStream, resolve_stream
+from uncertis.core.random_streams import RandomStream, check_seed, resolve_stream
 from uncertis.core.validation import (
     require_finite_real,
     require_probability,
@@ -1572,6 +1572,7 @@ def split_likelihood_ratio_test(
         [REF-WASSERMAN-RAMDAS-BALAKRISHNAN-2020, arXiv:1912.11436, Eq. (9)].
 
     """
+    check_seed(seed)
     items = list(data)
     if len(items) < 2:
         raise ValueError("data must contain at least two observations")

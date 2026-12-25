@@ -41,7 +41,7 @@ from typing import Any
 
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import source as _source
-from uncertis.core._checks import integer_at_least, positive_real
+from uncertis.core._checks import integer_at_least, known_number, positive_real
 from uncertis.dynamics.continuation import ContinuationError, _eliminate
 from uncertis.dynamics.equilibria import turning
 from uncertis.dynamics.orbits import PeriodicOrbit
@@ -192,6 +192,7 @@ def parameterize_manifold(
         [REF-HARO-ETAL-2016, Chapter 2].
 
     """
+    known_number(tolerance, "tolerance")
     n = len(equilibrium)
     degree = integer_at_least(order, "order", 2)
     program = trace_program(lambda x: tuple(function(x)), n)

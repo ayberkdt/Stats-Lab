@@ -4839,7 +4839,7 @@ integrated by adaptive Gauss-Legendre quadrature [EQ-INF-DIST-NCT-002] on
   CDF exactly.
 - Meaning: law of the t statistic under a shifted mean; drives t-test power.
 - Code: `stats.inference.noncentral_t_cdf`.
-- Source: [REF-JOHNSON-KOTZ-BALAKRISHNAN-1995] (noncentral t chapter) and
+- Source: [REF-JKB-1995] (noncentral t chapter) and
   [REF-DAVIS-RABINOWITZ-1984, Chapter 2].
 
 ### EQ-INF-CI-TMEAN-001 — Student-t interval for a normal mean
@@ -5155,7 +5155,7 @@ one-sided analogues with `t_(df,1-alpha)`; `F'` from `EQ-INF-DIST-NCT-001`.
   approximation, no simulation).
 - Code: `stats.inference.t_test_power`.
 - Source: [REF-COHEN-1988, Chapter 2] and
-  [REF-JOHNSON-KOTZ-BALAKRISHNAN-1995].
+  [REF-JKB-1995].
 
 ### EQ-INF-POWER-003 — Required sample size
 
@@ -24284,7 +24284,7 @@ eigenvalues of `Sigma = V diag(s1^2, s2^2) V'`; evaluated with `u = R sin(theta)
 - Code: `stats.multivariate.isotropic_gaussian_ball_probability`,
   `stats.multivariate.noncentral_chi_square_cdf`,
   `stats.multivariate.ball_probability._poisson_chi_square`.
-- Source: [REF-JOHNSON-KOTZ-BALAKRISHNAN-1995]; derived here (the Rice-law
+- Source: [REF-JKB-1995]; derived here (the Rice-law
   form could not be attributed to [REF-CHAN-2008], which was not opened).
 
 ### EQ-MVN-BALL-001 — Ruben series for a positive-definite quadratic form
@@ -34864,7 +34864,7 @@ A statistic is meaningful on a scale when its conclusions are invariant under ev
 - Domain: normal prior `N(mu_0, v_0)`, observation noise variance `r > 0`, exact conjugate posterior sampling, inner sample `M >= 1`, outer sample `N >= 1`.
 - Meaning: the maximum of a noisy inner mean is biased upward, with bias about `s^2 phi(mu/tau) / (2 tau M)`; deciding with one inner sample and valuing with an independent one is biased downward by the same order. The exact EVSI lies between them. At `M = 1` the naive expectation is the EVPI. For the fixture of EQ-MEAS-VOI-001 (`mu_0 = 0.3`, `v_0 = 1`, `r = 0.5`) the exact EVSI is 0.1974781 and the expectations at `M = 4` are 0.2160190 and 0.1798663.
 - Code: `engineering.risk.decision.partial_evpi.nested_monte_carlo_evsi`, `engineering.risk.decision.partial_evpi.nested_evsi_expectation`, `engineering.risk.decision.partial_evpi.nested_evsi_bias_study`, `engineering.risk.decision.partial_evpi.NestedEvsi`, `engineering.risk.decision.partial_evpi.NestedEvsiExpectation`, `engineering.risk.decision.partial_evpi.NestedEvsiBiasRow`.
-- Source: structure of the estimator in [REF-ADES-LU-CLAXTON-2004]; the bias of nested estimators is the subject of [REF-RAINFORTH-2018] (not read here); the closed forms follow from the joint normal law of the posterior mean and the inner mean and are derived here.
+- Source: structure of the estimator in [REF-ADES-LU-CLAXTON-2004]; the bias of nested estimators is the subject of [REF-RAINFORTH-ETAL-2018]; the closed forms follow from the joint normal law of the posterior mean and the inner mean and are derived here.
 
 ### EQ-MEAS-VOI-009 — Accept, reject or retest at a cost
 

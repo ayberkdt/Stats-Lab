@@ -32,6 +32,7 @@ from collections.abc import Callable, Sequence
 
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import source as _source
+from uncertis.core._checks import integer_at_least
 from uncertis.numerics.tensor.matrix import TensorMatrix
 from uncertis.numerics.tensor.systems import (
     IndefiniteError,
@@ -310,6 +311,7 @@ def tensor_gmres(
         [EQ-TEN-KRY-001], [REF-DOLGOV-2013].
 
     """
+    integer_at_least(max_iterations, "max_iterations", 0)
     size = _prepared(matrix, right, start, preconditioner, tolerance, max_iterations)
     if restart < 1:
         raise ValueError("restart must be positive")

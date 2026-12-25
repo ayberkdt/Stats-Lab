@@ -73,6 +73,7 @@ from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core._checks import integer_at_least as _integer
+from uncertis.core._checks import known_number
 from uncertis.core._checks import positive_real as _positive
 from uncertis.core.validation import require_finite_real
 from uncertis.engineering.aerospace.liquid_engine import (
@@ -1213,6 +1214,8 @@ def solve_wall_network(
         [REF-BERGMAN-2011], [REF-BARTZ-1957].
 
     """
+    if guess is not None:
+        known_number(guess, "guess")
     taw = _positive(recovery_temperature, "recovery_temperature")
     tb = _positive(coolant_temperature, "coolant_temperature")
     base = _positive(gas_coefficient, "gas_coefficient")

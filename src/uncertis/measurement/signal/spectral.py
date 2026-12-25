@@ -50,6 +50,8 @@ from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
+from uncertis.core._checks import integer_at_least
+from uncertis.core._checks import positive_real as _positive
 from uncertis.measurement.signal.signal import (
     dft,
     hann_window,
@@ -99,30 +101,6 @@ def _floats(values: Sequence[float], name: str) -> list[float]:
 
     """
     return [require_finite_real(v, name=name) for v in values]
-
-
-@_source("REF-WELCH-1967", where=None, relation="background")
-def _positive(value: float, name: str) -> float:
-    """Return a finite positive float.
-
-    Args:
-        value: Candidate value.
-        name: Argument name for diagnostics.
-
-    Returns:
-        The value as a float.
-
-    Raises:
-        ValueError: If the value is not positive.
-
-    References:
-        [REF-WELCH-1967]. No mathematical equation is evaluated.
-
-    """
-    v = require_finite_real(value, name=name)
-    if v <= 0.0:
-        raise ValueError(f"{name} must be positive")
-    return v
 
 
 # ------------------------------------------------------------ Lomb-Scargle
@@ -998,6 +976,7 @@ def identify_noise_lag1(
         [EQ-MEAS-SIG-014], [REF-RILEY-2008].
 
     """
+    integer_at_least(dmax, "dmax", 0)
     series = _floats(z, "z")
     if dmin < 0 or dmax < dmin:
         raise ValueError("need 0 <= dmin <= dmax")

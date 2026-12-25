@@ -131,7 +131,6 @@ Forward = Callable[[Vector, Vector], float]
 RunJacobian = Callable[[Vector, Vector], Sequence[float]]
 LevelCost = Callable[[float, float], float]
 
-_METHODS = ("linearized", "laplace", "nested")
 _SYMMETRY = 1e-12
 _MAX_STATES = 100_000
 _TOLERANCE = 1e-12

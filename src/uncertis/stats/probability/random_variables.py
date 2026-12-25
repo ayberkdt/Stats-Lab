@@ -11,6 +11,7 @@ from typing import Generic, TypeVar
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
+from uncertis.core._checks import known_labels
 from uncertis.core.validation import (
     require_finite_complex,
     require_finite_real,
@@ -106,6 +107,7 @@ class FiniteRandomVariable(Generic[OutcomeT, ValueT]):
                     f"value for outcome {outcome!r} must be hashable"
                 ) from error
             copied[outcome] = mapped
+        known_labels(copied.values(), "values")
         object.__setattr__(self, "measure", measure)
         object.__setattr__(self, "_values", MappingProxyType(copied))
         object.__setattr__(self, "name", checked_name)
@@ -298,6 +300,9 @@ class FiniteRandomVariable(Generic[OutcomeT, ValueT]):
         Returns:
             Probability of the preimage event ``{X = value}``.
 
+        Raises:
+            ValueError: If a label is missing.
+
         Equation:
             [EQ-RV-001].
 
@@ -305,6 +310,7 @@ class FiniteRandomVariable(Generic[OutcomeT, ValueT]):
             [REF-ROSS-2019, Chapters 4-5].
 
         """
+        known_labels((value,), "value")
         return self.measure.probability(self.preimage(value))
 
     @_equation("EQ-RV-001")

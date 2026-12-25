@@ -1,4 +1,4 @@
-/* Stats-Lab overview deck: mounts the sunumatik deck shell and checks the slides against
+/* uncertis overview deck: mounts the sunumatik deck shell and checks the slides against
  * deck-data.json (ADR-0097).
  *
  *   import { baslat } from './runtime/deck.mjs';

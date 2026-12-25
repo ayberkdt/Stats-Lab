@@ -3211,16 +3211,6 @@ class ModelIR:
             raise KeyError(f"unknown site {name!r}")
         return self._presence[name]
 
-    @_equation("EQ-PPL-ENUM-001")
-    def _global_configurations(self) -> tuple[tuple[int, ...], ...]:
-        """Return the assignment of every traced global configuration.
-
-        References:
-            [EQ-PPL-ENUM-001]. No new equation is introduced.
-
-        """
-        return tuple(structure.assignment for structure in self.structures)
-
     @_source(
         "REF-UNCERTIS-API",
         where="docs/references.md#ref-uncertis-api",

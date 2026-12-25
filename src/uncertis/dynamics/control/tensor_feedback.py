@@ -36,6 +36,7 @@ from typing import Any
 
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import source as _source
+from uncertis.core._checks import finite_entries, integer_at_least, positive_real
 from uncertis.numerics.quadrature.gauss import uniform_gauss_rule
 from uncertis.numerics.tensor import (
     TensorMatrix,
@@ -448,6 +449,7 @@ class TensorFeedback:
             [EQ-CTL-TEN-002].
 
         """
+        positive_real(duration, "duration")
         if not duration > 0.0 or steps < 1:
             raise ValueError("duration and steps must be positive")
         h = duration / steps
@@ -553,7 +555,9 @@ def solve_tensor_feedback(
         raise ValueError("the noise needs one number per state")
     if discount < 0.0 or (discount == 0.0 and max(spread) > 0.0):
         raise ValueError("with noise the discount must be positive")
-    if not 1 <= degree <= 20 or not tolerance > 0.0 or max_iterations < 1:
+    finite_entries((ranges, weights, spread, discount), "box, weights, noise, discount")
+    integer_at_least(max_iterations, "max_iterations")
+    if not 1 <= degree <= 20 or not tolerance > 0.0:
         raise ValueError("degree, tolerance or max_iterations are out of range")
     grid = _Grid(ranges, degree + 1)
     data = (drift, actuators, state_cost, weights, spread)

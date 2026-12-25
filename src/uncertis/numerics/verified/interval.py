@@ -49,6 +49,7 @@ from typing import Any, Final
 
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import source as _source
+from uncertis.core._checks import known_number
 from uncertis.numerics.autodiff.forward import AutodiffUnsupportedError, _TapeOperand
 from uncertis.numerics.verified import _elementary as elementary
 
@@ -416,10 +417,15 @@ class Interval(_TapeOperand):
             relative: Growth of each side in units of the width.
             absolute: Growth added to it; at least one step is always added.
 
+        Raises:
+            ValueError: If a number is missing.
+
         References:
             [REF-RUMP-2010]. No mathematical equation is evaluated.
 
         """
+        known_number(relative, "relative")
+        known_number(absolute, "absolute")
         growth = relative * self.width + absolute
         return _make(
             nextafter(_add_down(self.lo, -growth), -_INF),

@@ -1,0 +1,1655 @@
+{
+  "schema": "uncertis-literature-catalogue/1",
+  "description": "What a library or index catalogue says about works that have neither a DOI nor an arXiv identifier, or whose entry cites a part of a larger work, read by hand. tools/literature.py compares each record with its bibliography entry by the same rule as a Crossref record. A record shows that the work exists as cited; it does not show that the work was read.",
+  "records": {
+    "REF-AALEN-JOHANSEN-1978": {
+      "source": "api.semanticscholar.org",
+      "title": "An Empirical Transition Matrix for Non-homogeneous Markov Chains Based on Censored Observations",
+      "years": [
+        1978
+      ],
+      "authors": [
+        "R. Johansen"
+      ],
+      "found_by": "title",
+      "read_at": "2026-12-25",
+      "record": "https://www.semanticscholar.org/paper/86db6591763c2a7d7285068eb2186d945645e670"
+    },
+    "REF-AGREE-1957": {
+      "source": "openlibrary.org",
+      "title": "Reliability of military electronic equipment",
+      "years": [
+        1957
+      ],
+      "authors": [
+        "United States. Research and Development Board. Advisory Group on Reliability of Electronic Equipment."
+      ],
+      "found_by": "title",
+      "read_at": "2026-12-25"
+    },
+    "REF-AGRESTI-2013": {
+      "source": "openlibrary.org",
+      "title": "Categorical data analysis",
+      "years": [
+        2012
+      ],
+      "authors": [
+        "Alan Agresti"
+      ],
+      "found_by": "ISBN 978-0-470-46363-5",
+      "read_at": "2026-12-25"
+    },
+    "REF-AIAG-MSA-2010": {
+      "source": "openlibrary.org",
+      "title": "Measurement Systems Analysis",
+      "years": [
+        2010
+      ],
+      "authors": [
+        "Automotive Industry Action Group (AIAG)"
+      ],
+      "found_by": "ISBN 978-1-60-534211-5",
+      "read_at": "2026-12-25"
+    },
+    "REF-ALLEN-EGGERS-1958": {
+      "source": "ntrs.nasa.gov",
+      "title": "A study of the motion and aerodynamic heating of ballistic missiles entering the earth's atmosphere at high supersonic speeds",
+      "years": [
+        1958
+      ],
+      "authors": [
+        "H. Julian Allen"
+      ],
+      "found_by": "accession number",
+      "read_at": "2026-12-25",
+      "record": "https://ntrs.nasa.gov/citations/19930091020"
+    },
+    "REF-ANDERSON-2003": {
+      "source": "openlibrary.org",
+      "title": "An introduction to multivariate statistical analysis",
+      "years": [
+        2003
+      ],
+      "authors": [
+        "T. W. Anderson"
+      ],
+      "found_by": "ISBN 978-0-471-36091-9",
+      "read_at": "2026-12-25"
+    },
+    "REF-ARTHUR-VASSILVITSKII-2007": {
+      "source": "dblp.org",
+      "title": "k-means++: the advantages of careful seeding.",
+      "years": [
+        2007
+      ],
+      "authors": [
+        "David Arthur"
+      ],
+      "found_by": "title",
+      "read_at": "2026-12-25"
+    },
+    "REF-ATKINSON-MITCHELL-1981": {
+      "source": "api.semanticscholar.org",
+      "title": "Rao's distance measure",
+      "years": [
+        1981
+      ],
+      "authors": [
+        "C. Atkinson"
+      ],
+      "found_by": "title",
+      "read_at": "2026-12-25",
+      "record": "https://www.semanticscholar.org/paper/3e8c2d811bf231d4744b8df9019f4676223f9bae"
+    },
+    "REF-ATWOOD-NUREG-6823-2003": {
+      "source": "openlibrary.org",
+      "title": "Handbook of parameter estimation for probabilistic risk assessment",
+      "years": [
+        2003
+      ],
+      "authors": [],
+      "found_by": "title",
+      "read_at": "2026-12-25"
+    },
+    "REF-BARLOW-PROSCHAN-1975": {
+      "source": "openlibrary.org",
+      "title": "Statistical theory of reliability and life testing: probability models",
+      "years": [
+        1974
+      ],
+      "authors": [
+        "Richard E. Barlow"
+      ],
+      "found_by": "ISBN 0-03-085853-4",
+      "read_at": "2026-12-25"
+    },
+    "REF-BATHER-CHERNOFF-1967": {
+      "source": "api.semanticscholar.org",
+      "title": "Sequential decisions in the control of a spaceship",
+      "years": [
+        1967
+      ],
+      "authors": [
+        "J. Bather"
+      ],
+      "found_by": "title",
+      "read_at": "2026-12-25",
+      "record": "https://www.semanticscholar.org/paper/3458483345a76077ced13142eb9230c6acf6e226"
+    },
+    "REF-BECK-BLACKWELL-STCLAIR-1985": {
+      "source": "openlibrary.org",
+      "title": "Inverse heat conduction",
+      "years": [
+        1985
+      ],
+      "authors": [
+        "J. V. Beck"
+      ],
+      "found_by": "ISBN 0-471-08319-4",
+      "read_at": "2026-12-25"
+    },
+    "REF-BERGMAN-2011": {
+      "source": "openlibrary.org",
+      "title": "Fundamentals of heat and mass transfer",
+      "years": [
+        2011
+      ],
+      "authors": [
+        "T. L. Bergman"
+      ],
+      "found_by": "ISBN 978-0-470-50197-9",
+      "read_at": "2026-12-25"
+    },
+    "REF-BILLINGSLEY-1995": {
+      "source": "openlibrary.org",
+      "title": "Probability and Measure",
+      "years": [
+        1979,
+        1986,
+        1995,
+        2012
+      ],
+      "authors": [
+        "Patrick Billingsley"
+      ],
+      "found_by": "ISBN 0-471-00710-2",
+      "read_at": "2026-12-25"
+    },
+    "REF-BIRNBAUM-1969": {
+      "source": "api.semanticscholar.org",
+      "title": "ON THE IMPORTANCE OF DIFFERENT COMPONENTS IN A MULTICOMPONENT SYSTEM",
+      "years": [
+        1968
+      ],
+      "authors": [
+        "Z. Birnbaum"
+      ],
+      "found_by": "title",
+      "read_at": "2026-12-25",
+      "record": "https://www.semanticscholar.org/paper/038f83ca3354d46b033f1a787d997bf3f4bd4b67"
+    },
+    "REF-BISHOP-2006": {
+      "source": "openlibrary.org",
+      "title": "Pattern Recognition and Machine Learning",
+      "years": [
+        2006,
+        2016
+      ],
+      "authors": [
+        "Christopher M. Bishop"
+      ],
+      "found_by": "title",
+      "read_at": "2026-12-25"
+    },
+    "REF-BLANK-TARQUIN-2012": {
+      "source": "openlibrary.org",
+      "title": "Engineering Economy",
+      "years": [
+        2011
+      ],
+      "authors": [
+        "Leland Blank"
+      ],
+      "found_by": "ISBN 978-0-07-337630-1",
+      "read_at": "2026-12-25"
+    },
+    "REF-BORTKIEWICZ-1898": {
+      "source": "api.semanticscholar.org",
+      "title": "Das Gesetz der kleinen Zahlen",
+      "years": [],
+      "authors": [
+        "L. von Bortkiewicz"
+      ],
+      "found_by": "title",
+      "read_at": "2026-12-25",
+      "record": "https://www.semanticscholar.org/paper/fba0ac55ef4d76e8ca1fa636abaa4a04e0ab7d9e"
+    },
+    "REF-BOX-JENKINS-2015": {
+      "source": "openlibrary.org",
+      "title": "Time Series Analysis",
+      "years": [
+        1970,
+        1976,
+        1994,
+        2005,
+        2008,
+        2011,
+        2013,
+        2015
+      ],
+      "authors": [
+        "George E. P. Box"
+      ],
+      "found_by": "ISBN 978-1-118-67502-1",
+      "read_at": "2026-12-25"
+    },
+    "REF-BREAKWELL-1973": {
+      "source": "api.semanticscholar.org",
+      "title": "Investigation of halo satellite orbit control",
+      "years": [
+        1973
+      ],
+      "authors": [
+        "J. Breakwell"
+      ],
+      "found_by": "title",
+      "read_at": "2026-12-25",
+      "record": "https://www.semanticscholar.org/paper/2ca8d0d7f66da018c20667467e84acfb9013a4e9"
+    },
+    "REF-BRENT-1973": {
+      "source": "openlibrary.org",
+      "title": "Algorithms for minimization without derivatives",
+      "years": [
+        1972,
+        2002
+      ],
+      "authors": [
+        "R. P. Brent"
+      ],
+      "found_by": "ISBN 0-13-022335-2",
+      "read_at": "2026-12-25"
+    },
+    "REF-BROSCHART-2006": {
+      "source": "api.semanticscholar.org",
+      "title": "Close proximity spacecraft maneuvers near irregularly shaped small bodies: Hovering, translation, and descent.",
+      "years": [
+        2006
+      ],
+      "authors": [
+        "S. Broschart"
+      ],
+      "found_by": "title",
+      "read_at": "2026-12-25",
+      "record": "https://www.semanticscholar.org/paper/99db47ddacd85e673d683c767dfc4941848e3105"
+    },
+    "REF-CARSLAW-JAEGER-1959": {
+      "source": "openlibrary.org",
+      "title": "Conduction of heat in solids",
+      "years": [
+        1947,
+        1959,
+        1973,
+        1986
+      ],
+      "authors": [
+        "H. S. Carslaw"
+      ],
+      "found_by": "ISBN 0-19-853368-3",
+      "read_at": "2026-12-25"
+    },
+    "REF-CASELLA-BERGER-2002": {
+      "source": "openlibrary.org",
+      "title": "Statistical inference",
+      "years": [
+        1990,
+        2002,
+        2006,
+        2008,
+        2024
+      ],
+      "authors": [
+        "George Casella"
+      ],
+      "found_by": "ISBN 0-534-24312-6",
+      "read_at": "2026-12-25"
+    },
+    "REF-CHHIKARA-FOLKS-1989": {
+      "source": "openlibrary.org",
+      "title": "The inverse Gaussian distribution",
+      "years": [
+        1989
+      ],
+      "authors": [
+        "Raj S. Chhikara"
+      ],
+      "found_by": "ISBN 0-8247-7997-5",
+      "read_at": "2026-12-25"
+    },
+    "REF-CHUNG-NAGY-OLEARY-2008": {
+      "source": "api.semanticscholar.org",
+      "title": "A weighted-GCV method for Lanczos-hybrid regularization.",
+      "years": [
+        2007
+      ],
+      "authors": [
+        "Julianne Chung"
+      ],
+      "found_by": "title",
+      "read_at": "2026-12-25",
+      "record": "https://www.semanticscholar.org/paper/104b4e17f3cb38539ae354917b34129530807483"
+    },
+    "REF-CRAMER-LEADBETTER-1967": {
+      "source": "openlibrary.org",
+      "title": "Stationary and related stochastic processes",
+      "years": [
+        1967,
+        2004
+      ],
+      "authors": [
+        "Harald Cramér"
+      ],
+      "found_by": "ISBN 0-486-43827-9",
+      "read_at": "2026-12-25"
+    },
+    "REF-CRONBACH-GLESER-NANDA-RAJARATNAM-1972": {
+      "source": "openlibrary.org",
+      "title": "The Dependability of behavioral measurements: theory of generalizability for scores and profiles",
+      "years": [
+        1972
+      ],
+      "authors": [
+        "Lee J. Cronbach"
+      ],
+      "found_by": "ISBN 0-471-18850-6",
+      "read_at": "2026-12-25"
+    },
+    "REF-CROW-1974": {
+      "source": "api.semanticscholar.org",
+      "title": "Reliability Analysis for Complex, Repairable Systems",
+      "years": [
+        1975
+      ],
+      "authors": [
+        "L. H. Crow"
+      ],
+      "found_by": "title",
+      "read_at": "2026-12-25",
+      "record": "https://www.semanticscholar.org/paper/ecbc965fa265acf3994d2a15c92058c44259ca5b"
+    },
+    "REF-DANTZIG-1951": {
+      "source": "api.openalex.org",
+      "title": "Application of the simplex method to a transportation problem",
+      "years": [
+        1951
+      ],
+      "authors": [],
+      "found_by": "title, in a query for the author names",
+      "read_at": "2026-12-25",
+      "record": "https://openalex.org/W3113130260"
+    },
+    "REF-DE-GRAAF-2000": {
+      "source": "api.crossref.org",
+      "title": "Lie Algebras: Theory and Algorithms",
+      "years": [
+        2000
+      ],
+      "authors": [
+        "Willem A. de Graaf"
+      ],
+      "found_by": "title",
+      "read_at": "2026-12-24"
+    },
+    "REF-DITLEVSEN-MADSEN-1996": {
+      "source": "openlibrary.org",
+      "title": "Structural reliability methods",
+      "years": [
+        1996
+      ],
+      "authors": [
+        "Ove Ditlevsen"
+      ],
+      "found_by": "ISBN 0-471-96086-1",
+      "read_at": "2026-12-25"
+    },
+    "REF-DOUCET-JOHANSEN-2011": {
+      "source": "api.semanticscholar.org",
+      "title": "A Tutorial on Particle Filtering and Smoothing: Fifteen years later",
+      "years": [
+        2008
+      ],
+      "authors": [
+        "A. Doucet"
+      ],
+      "found_by": "title",
+      "read_at": "2026-12-25",
+      "record": "https://www.semanticscholar.org/paper/1cd44dd4f1b0b1c0499b1dc9637010c6d63d445c",
+      "preprint": true
+    },
+    "REF-EBELING-1997": {
+      "source": "openlibrary.org",
+      "title": "An Introduction to Reliability and Maintainability Engineering",
+      "years": [
+        1996,
+        1997,
+        2010
+      ],
+      "authors": [
+        "Charles E. Ebeling"
+      ],
+      "found_by": "ISBN 0-07-018852-1",
+      "read_at": "2026-12-25"
+    },
+    "REF-FABRYCKY-BLANCHARD-1991": {
+      "source": "openlibrary.org",
+      "title": "Life-cycle cost and economic analysis",
+      "years": [
+        1991
+      ],
+      "authors": [
+        "W. J. Fabrycky"
+      ],
+      "found_by": "ISBN 0-13-538323-4",
+      "read_at": "2026-12-25"
+    },
+    "REF-FARQUHAR-1968": {
+      "source": "ntrs.nasa.gov",
+      "title": "The control and use of libration-point satellites",
+      "years": [
+        1968
+      ],
+      "authors": [
+        "R. W. Farquhar"
+      ],
+      "found_by": "accession number",
+      "read_at": "2026-12-25",
+      "record": "https://ntrs.nasa.gov/citations/19680021946"
+    },
+    "REF-FEDOROV-1972": {
+      "source": "openlibrary.org",
+      "title": "Theory of Optimal Experiments",
+      "years": [
+        1972
+      ],
+      "authors": [
+        "V. V. Fedorov"
+      ],
+      "found_by": "ISBN 0-12-250750-9",
+      "read_at": "2026-12-25"
+    },
+    "REF-FISHER-1921": {
+      "source": "api.semanticscholar.org",
+      "title": "014: On the \"Probable Error\" of a Coefficient of Correlation Deduced from a Small Sample.",
+      "years": [],
+      "authors": [
+        "R. Fisher"
+      ],
+      "found_by": "title",
+      "read_at": "2026-12-25",
+      "record": "https://www.semanticscholar.org/paper/eaf9179ed7fbf8e438de59fbdcf1c92e2cb934f4"
+    },
+    "REF-FISHER-1930": {
+      "source": "api.openalex.org",
+      "title": "The theory of interest, as determined by impatience to spend income and opportuny to invest it",
+      "years": [
+        1930
+      ],
+      "authors": [],
+      "found_by": "title, in a query for the author names",
+      "read_at": "2026-12-25",
+      "record": "https://openalex.org/W7248498366"
+    },
+    "REF-FOX-WEISBERG-2019": {
+      "source": "openlibrary.org",
+      "title": "An R Companion To Applied Regression",
+      "years": [
+        2010,
+        2012,
+        2018
+      ],
+      "authors": [
+        "John Fox"
+      ],
+      "found_by": "ISBN 978-1-5443-3647-3",
+      "read_at": "2026-12-25"
+    },
+    "REF-GARDNER-ETAL-2014": {
+      "source": "dblp.org",
+      "title": "Bayesian Optimization with Inequality Constraints.",
+      "years": [
+        2014
+      ],
+      "authors": [
+        "Jacob R. Gardner"
+      ],
+      "found_by": "title",
+      "read_at": "2026-12-25"
+    },
+    "REF-GARVEY-2000": {
+      "source": "openlibrary.org",
+      "title": "Probability methods for cost uncertainty analysis",
+      "years": [
+        2000
+      ],
+      "authors": [
+        "Paul R. Garvey"
+      ],
+      "found_by": "ISBN 0-8247-8966-0",
+      "read_at": "2026-12-25"
+    },
+    "REF-GELMAN-ETAL-2013": {
+      "source": "openlibrary.org",
+      "title": "Bayesian Data Analysis Third Edition",
+      "years": [
+        2013
+      ],
+      "authors": [
+        "Andrew Gelman"
+      ],
+      "found_by": "ISBN 978-1-4398-4095-5",
+      "read_at": "2026-12-25"
+    },
+    "REF-GELMAN-MENG-STERN-1996": {
+      "source": "api.semanticscholar.org",
+      "title": "POSTERIOR PREDICTIVE ASSESSMENT OF MODEL FITNESS VIA REALIZED DISCREPANCIES",
+      "years": [
+        1996
+      ],
+      "authors": [
+        "A. Gelman"
+      ],
+      "found_by": "title",
+      "read_at": "2026-12-25",
+      "record": "https://www.semanticscholar.org/paper/377339cd55087d503b855ae89d2126495cf104ee"
+    },
+    "REF-GLOROT-BENGIO-2010": {
+      "source": "dblp.org",
+      "title": "Understanding the difficulty of training deep feedforward neural networks.",
+      "years": [
+        2010
+      ],
+      "authors": [
+        "Xavier Glorot"
+      ],
+      "found_by": "title",
+      "read_at": "2026-12-25"
+    },
+    "REF-GOODFELLOW-BENGIO-COURVILLE-2016": {
+      "source": "openlibrary.org",
+      "title": "Deep Learning",
+      "years": [
+        2016,
+        2017
+      ],
+      "authors": [
+        "Ian Goodfellow"
+      ],
+      "found_by": "ISBN 978-0-262-03561-3",
+      "read_at": "2026-12-25"
+    },
+    "REF-GORDON-MCBRIDE-1994": {
+      "source": "openlibrary.org",
+      "title": "Computer program for calculation of complex chemical equilibrium compositions and applications",
+      "years": [
+        1984,
+        1994,
+        1996
+      ],
+      "authors": [
+        "Sanford Gordon"
+      ],
+      "found_by": "title",
+      "read_at": "2026-12-25"
+    },
+    "REF-GREENHALL-RILEY-2004": {
+      "source": "api.semanticscholar.org",
+      "title": "Uncertainty of Stability Variances Based on Finite Differences",
+      "years": [
+        2004
+      ],
+      "authors": [
+        "C. Greenhall"
+      ],
+      "found_by": "title",
+      "read_at": "2026-12-25",
+      "record": "https://www.semanticscholar.org/paper/a4e6c108f5c490e50daed446d92ff6352b85a616"
+    },
+    "REF-GREENWOOD-1926": {
+      "source": "api.semanticscholar.org",
+      "title": "A Report on the Natural Duration of Cancer.",
+      "years": [],
+      "authors": [
+        "M. Greenwood"
+      ],
+      "found_by": "title",
+      "read_at": "2026-12-25",
+      "record": "https://www.semanticscholar.org/paper/35749ab2fd0a5235aab1414dcc952a9dc3e1e1f7"
+    },
+    "REF-GRETTON-ETAL-2008": {
+      "source": "dblp.org",
+      "title": "A Kernel Statistical Test of Independence.",
+      "years": [
+        2008
+      ],
+      "authors": [
+        "Arthur Gretton"
+      ],
+      "found_by": "title",
+      "read_at": "2026-12-25"
+    },
+    "REF-GRETTON-ETAL-2012": {
+      "source": "dblp.org",
+      "title": "A Kernel Two-Sample Test.",
+      "years": [
+        2012
+      ],
+      "authors": [
+        "Arthur Gretton"
+      ],
+      "found_by": "title",
+      "read_at": "2026-12-25"
+    },
+    "REF-GUZZETTI-ETAL-2017": {
+      "source": "api.semanticscholar.org",
+      "title": "STATIONKEEPING ANALYSIS FOR SPACECRAFT IN LUNAR NEAR RECTILINEAR HALO ORBITS",
+      "years": [
+        2017
+      ],
+      "authors": [
+        "D. Guzzetti"
+      ],
+      "found_by": "title",
+      "read_at": "2026-12-25",
+      "record": "https://www.semanticscholar.org/paper/e8e4c1af3f8e2d5e7ae87bd15bcfc3b18fc99221"
+    },
+    "REF-HALLIDAY-RESNICK-WALKER-2014": {
+      "source": "openlibrary.org",
+      "title": "Fundamentals Of Physics Extended",
+      "years": [
+        2013
+      ],
+      "authors": [
+        "Robert Resnick"
+      ],
+      "found_by": "ISBN 978-1-118-23072-5",
+      "read_at": "2026-12-25"
+    },
+    "REF-HERNAN-ROBINS-2020": {
+      "source": "openlibrary.org",
+      "title": "Causal Inference",
+      "years": [
+        2010,
+        2019,
+        2023,
+        2024
+      ],
+      "authors": [
+        "Miquel A. Hernan"
+      ],
+      "found_by": "ISBN 978-1-4200-7616-5",
+      "read_at": "2026-12-25"
+    },
+    "REF-HOLM-1979": {
+      "source": "api.semanticscholar.org",
+      "title": "A Simple Sequentially Rejective Multiple Test Procedure",
+      "years": [
+        1979
+      ],
+      "authors": [
+        "S. Holm"
+      ],
+      "found_by": "title",
+      "read_at": "2026-12-25",
+      "record": "https://www.semanticscholar.org/paper/b0ebbcf713b3ddf3f94325bc58dc39ff76fdc412"
+    },
+    "REF-HSIAO-SCHEERES-2002": {
+      "source": "api.semanticscholar.org",
+      "title": "The dynamics of formation flight about a stable trajectory",
+      "years": [
+        2002
+      ],
+      "authors": [
+        "Fu-Yuen Hsiao"
+      ],
+      "found_by": "title",
+      "read_at": "2026-12-25",
+      "record": "https://www.semanticscholar.org/paper/a63323ecfcf15debb55c603a141847b0654d4fe5"
+    },
+    "REF-HYVARINEN-2005": {
+      "source": "dblp.org",
+      "title": "Estimation of Non-Normalized Statistical Models by Score Matching.",
+      "years": [
+        2005
+      ],
+      "authors": [
+        "Aapo Hyvärinen"
+      ],
+      "found_by": "title",
+      "read_at": "2026-12-25"
+    },
+    "REF-JKB-1994": {
+      "source": "openlibrary.org",
+      "title": "Continuous univariate distributions",
+      "years": [
+        1970,
+        1994
+      ],
+      "authors": [
+        "Norman Lloyd Johnson"
+      ],
+      "found_by": "ISBN 0-471-58495-9",
+      "read_at": "2026-12-25"
+    },
+    "REF-JKB-1995": {
+      "source": "openlibrary.org",
+      "title": "Continuous Univariate Distributions, Vol. 2",
+      "years": [
+        1995
+      ],
+      "authors": [
+        "Samuel Kotz"
+      ],
+      "found_by": "ISBN 0-471-58494-0",
+      "read_at": "2026-12-25"
+    },
+    "REF-JOHNSON-KOTZ-BALAKRISHNAN-1997": {
+      "source": "openlibrary.org",
+      "title": "Discrete multivariate distributions",
+      "years": [
+        1997
+      ],
+      "authors": [
+        "Norman Lloyd Johnson"
+      ],
+      "found_by": "ISBN 978-0-471-12844-1",
+      "read_at": "2026-12-25"
+    },
+    "REF-JOHNSON-ZHANG-2013": {
+      "source": "dblp.org",
+      "title": "Accelerating Stochastic Gradient Descent using Predictive Variance Reduction.",
+      "years": [
+        2013
+      ],
+      "authors": [
+        "Rie Johnson"
+      ],
+      "found_by": "title",
+      "read_at": "2026-12-25"
+    },
+    "REF-KARNIN-KOREN-SOMEKH-2013": {
+      "source": "dblp.org",
+      "title": "Almost Optimal Exploration in Multi-Armed Bandits.",
+      "years": [
+        2013
+      ],
+      "authors": [
+        "Zohar Shay Karnin"
+      ],
+      "found_by": "title",
+      "read_at": "2026-12-25"
+    },
+    "REF-KAULA-1966": {
+      "source": "openlibrary.org",
+      "title": "Theory of Satellite Geodesy",
+      "years": [
+        1966,
+        2000,
+        2013
+      ],
+      "authors": [
+        "William M. Kaula"
+      ],
+      "found_by": "ISBN 0-486-41465-5",
+      "read_at": "2026-12-25"
+    },
+    "REF-KECECIOGLU-1993": {
+      "source": "openlibrary.org",
+      "title": "Reliability and life testing handbook",
+      "years": [
+        1993,
+        1994
+      ],
+      "authors": [
+        "Dimitri Kececioglu"
+      ],
+      "found_by": "ISBN 0-13-772377-6",
+      "read_at": "2026-12-25"
+    },
+    "REF-KEMENY-SNELL-1976": {
+      "source": "openlibrary.org",
+      "title": "Finite Markov chains",
+      "years": [
+        1960,
+        1963,
+        1969,
+        1976,
+        1983
+      ],
+      "authors": [
+        "John G. Kemeny"
+      ],
+      "found_by": "ISBN 0-387-90192-2",
+      "read_at": "2026-12-25"
+    },
+    "REF-KING-HELE-1987": {
+      "source": "openlibrary.org",
+      "title": "Satellite orbits in an atmosphere",
+      "years": [
+        1987
+      ],
+      "authors": [
+        "Desmond King-Hele"
+      ],
+      "found_by": "ISBN 0-216-92252-6",
+      "read_at": "2026-12-25"
+    },
+    "REF-KOLMOGOROV-1956": {
+      "source": "openlibrary.org",
+      "title": "Grundbegriffe der Wahrscheinlichkeitsrechnung",
+      "years": [
+        1933,
+        1946,
+        1950,
+        1956,
+        1960,
+        1977,
+        2013
+      ],
+      "authors": [
+        "Andrei Nikolaevich Kolmogorov"
+      ],
+      "found_by": "ISBN 0-8284-0023-7",
+      "read_at": "2026-12-25"
+    },
+    "REF-KOZACHENKO-LEONENKO-1987": {
+      "source": "api.openalex.org",
+      "title": "Sample estimate of the entropy of a random vector",
+      "years": [
+        1987
+      ],
+      "authors": [],
+      "found_by": "title, in a query for the author names",
+      "read_at": "2026-12-25",
+      "record": "https://openalex.org/W7248942828"
+    },
+    "REF-KRANTZ-LUCE-SUPPES-TVERSKY-1971": {
+      "source": "openlibrary.org",
+      "title": "Foundations of measurement",
+      "years": [
+        1971
+      ],
+      "authors": [
+        "David H. Krantz"
+      ],
+      "found_by": "ISBN 0-12-425401-2",
+      "read_at": "2026-12-25"
+    },
+    "REF-KRONROD-1965": {
+      "source": "api.semanticscholar.org",
+      "title": "Nodes and weights of quadrature formulas : sixteen-place tables",
+      "years": [
+        1965
+      ],
+      "authors": [
+        "A. S. Kronrod"
+      ],
+      "found_by": "title",
+      "read_at": "2026-12-25",
+      "record": "https://www.semanticscholar.org/paper/d0fbf8cf9d2202495f541e9d8e5bfb35982ebe47"
+    },
+    "REF-LAMBERT-1975": {
+      "source": "api.openalex.org",
+      "title": "MEASURES OF IMPORTANCE OF EVENTS AND CUT SETS IN FAULT TREES.",
+      "years": [
+        1975
+      ],
+      "authors": [],
+      "found_by": "title, in a query for the author names",
+      "read_at": "2026-12-25",
+      "record": "https://openalex.org/W3119722369"
+    },
+    "REF-LAWLEY-MAXWELL-1971": {
+      "source": "openlibrary.org",
+      "title": "Factor analysis as a statistical method",
+      "years": [
+        1963,
+        1967,
+        1971
+      ],
+      "authors": [
+        "D. N. Lawley"
+      ],
+      "found_by": "ISBN 0-408-70152-8",
+      "read_at": "2026-12-25"
+    },
+    "REF-MACKINNON-2010": {
+      "source": "api.semanticscholar.org",
+      "title": "Critical Values for Cointegration Tests",
+      "years": [
+        1990
+      ],
+      "authors": [
+        "J. Mackinnon"
+      ],
+      "found_by": "title",
+      "read_at": "2026-12-25",
+      "record": "https://www.semanticscholar.org/paper/be384fd36956e432c7d62bbb0971d6d84c1f7dd2"
+    },
+    "REF-MANTEL-1966": {
+      "source": "api.semanticscholar.org",
+      "title": "Evaluation of survival data and two new rank order statistics arising in its consideration.",
+      "years": [
+        1966
+      ],
+      "authors": [
+        "N. Mantel"
+      ],
+      "found_by": "title",
+      "read_at": "2026-12-25",
+      "record": "https://www.semanticscholar.org/paper/5227e39d3e05abed01d8648f83da13d86e079ac0"
+    },
+    "REF-MARDIA-KENT-BIBBY-1979": {
+      "source": "openlibrary.org",
+      "title": "Multivariate analysis",
+      "years": [
+        1979
+      ],
+      "authors": [
+        "K. V. Mardia"
+      ],
+      "found_by": "ISBN 978-0-12-471252-2",
+      "read_at": "2026-12-25"
+    },
+    "REF-MCNEIL-FREY-EMBRECHTS-2015": {
+      "source": "openlibrary.org",
+      "title": "Quantitative risk management",
+      "years": [
+        2005,
+        2015
+      ],
+      "authors": [
+        "Alexander J. McNeil"
+      ],
+      "found_by": "ISBN 978-0-691-16627-8",
+      "read_at": "2026-12-25"
+    },
+    "REF-MISRA-ENGE-2006": {
+      "source": "openlibrary.org",
+      "title": "Global Positioning System",
+      "years": [
+        2006
+      ],
+      "authors": [
+        "Pratab Misra"
+      ],
+      "found_by": "ISBN 0-9709544-1-7",
+      "read_at": "2026-12-25"
+    },
+    "REF-MONTGOMERY-2017": {
+      "source": "openlibrary.org",
+      "title": "Design and Analysis of Experiments",
+      "years": [
+        1996,
+        2012,
+        2017,
+        2020
+      ],
+      "authors": [
+        "Douglas C. Montgomery"
+      ],
+      "found_by": "ISBN 978-1-119-11347-8",
+      "read_at": "2026-12-25"
+    },
+    "REF-MONTGOMERY-PECK-VINING-2021": {
+      "source": "openlibrary.org",
+      "title": "Introduction to Linear Regression Analysis",
+      "years": [
+        2001,
+        2012,
+        2013,
+        2015,
+        2021
+      ],
+      "authors": [
+        "Douglas C. Montgomery"
+      ],
+      "found_by": "ISBN 978-1-119-57872-7",
+      "read_at": "2026-12-25"
+    },
+    "REF-MOROZOV-1966": {
+      "source": "api.semanticscholar.org",
+      "title": "On the solution of functional equations by the method of regularization",
+      "years": [
+        1966
+      ],
+      "authors": [
+        "V. Morozov"
+      ],
+      "found_by": "title",
+      "read_at": "2026-12-25",
+      "record": "https://www.semanticscholar.org/paper/f6f7c62b8aadd842f8cc4f87391c8c99c48d9176"
+    },
+    "REF-MOSLEH-ETAL-1988": {
+      "source": "api.semanticscholar.org",
+      "title": "Procedures for treating common cause failures in safety and reliability studies: Procedural framework and examples",
+      "years": [
+        1988
+      ],
+      "authors": [
+        "A. Mosleh"
+      ],
+      "found_by": "title",
+      "read_at": "2026-12-25",
+      "record": "https://www.semanticscholar.org/paper/e5a6bca898dd04d3731e760ee8941c2716f220d1"
+    },
+    "REF-MOSLEH-ETAL-1998": {
+      "source": "openlibrary.org",
+      "title": "Guidelines on modeling common-cause failures in probabilistic risk assessment",
+      "years": [
+        1998
+      ],
+      "authors": [
+        "A. Mosleh"
+      ],
+      "found_by": "title",
+      "read_at": "2026-12-25"
+    },
+    "REF-MURPHY-2012": {
+      "source": "openlibrary.org",
+      "title": "Machine learning",
+      "years": [
+        2012
+      ],
+      "authors": [
+        "Kevin P. Murphy"
+      ],
+      "found_by": "ISBN 978-0-262-01802-9",
+      "read_at": "2026-12-25"
+    },
+    "REF-NASA-CARA-HANDBOOK": {
+      "source": "ntrs.nasa.gov",
+      "title": "NASA Spacecraft Conjunction Assessment and Collision Avoidance Best Practices Handbook",
+      "years": [
+        2023
+      ],
+      "authors": [
+        "Frederic J Krage"
+      ],
+      "found_by": "accession number",
+      "read_at": "2026-12-25",
+      "record": "https://ntrs.nasa.gov/citations/20230002470"
+    },
+    "REF-NASA-PRA-2011": {
+      "source": "api.semanticscholar.org",
+      "title": "Probabilistic Risk Assessment Procedures Guide for NASA Managers and Practitioners (Second Edition)",
+      "years": [
+        2011
+      ],
+      "authors": [
+        "M. Stamatelatos"
+      ],
+      "found_by": "title",
+      "read_at": "2026-12-25",
+      "record": "https://www.semanticscholar.org/paper/3c8e117eb13f53182323eb171833a878a5adb7aa"
+    },
+    "REF-NASA-RMH-2011": {
+      "source": "api.openalex.org",
+      "title": "NASA Risk Management Handbook. Version 1.0",
+      "years": [
+        2011
+      ],
+      "authors": [],
+      "found_by": "title, in a query for the author names",
+      "read_at": "2026-12-25",
+      "record": "https://openalex.org/W209715323"
+    },
+    "REF-NASA-SEH-2016": {
+      "source": "openlibrary.org",
+      "title": "NASA Systems Engineering Handbook",
+      "years": [
+        2016
+      ],
+      "authors": [
+        "United States. National Aeronautics and Space Administration."
+      ],
+      "found_by": "title",
+      "read_at": "2026-12-25"
+    },
+    "REF-NASA-SP-8007-1968": {
+      "source": "api.semanticscholar.org",
+      "title": "Buckling of thin-walled circular cylinders",
+      "years": [
+        1968
+      ],
+      "authors": [
+        "J. Peterson"
+      ],
+      "found_by": "title",
+      "read_at": "2026-12-25",
+      "record": "https://www.semanticscholar.org/paper/8d88349ebc9677ae30565589a34f0603831ca024"
+    },
+    "REF-NASA-SP-8007-2020": {
+      "source": "api.openalex.org",
+      "title": "Buckling of Thin-Walled Circular Cylinders",
+      "years": [
+        2020
+      ],
+      "authors": [],
+      "found_by": "title, in a query for the author names",
+      "read_at": "2026-12-25",
+      "record": "https://openalex.org/W3174961150"
+    },
+    "REF-NASA-SP-8052-1971": {
+      "source": "api.semanticscholar.org",
+      "title": "Liquid rocket engine turbopump inducers",
+      "years": [
+        1971
+      ],
+      "authors": [
+        "J. K. Jakobsen"
+      ],
+      "found_by": "title",
+      "read_at": "2026-12-25",
+      "record": "https://www.semanticscholar.org/paper/45932420b8d679b83756f746e4a495a24c23e2ca"
+    },
+    "REF-NEWCOMB-VELOCITY-OF-LIGHT": {
+      "source": "openlibrary.org",
+      "title": "Measures of the velocity of light",
+      "years": [
+        1885,
+        1891
+      ],
+      "authors": [
+        "Simon Newcomb"
+      ],
+      "found_by": "title",
+      "read_at": "2026-12-25"
+    },
+    "REF-NIST-DISTRIBUTIONS": {
+      "source": "api.datacite.org",
+      "title": "NIST/SEMATECH e-Handbook of Statistical Methods (NIST Handbook 151)",
+      "years": [
+        2020
+      ],
+      "authors": [
+        "William F. Guthrie"
+      ],
+      "publisher": "National Institute of Standards and Technology",
+      "found_by": "DOI of the whole handbook; the entry cites one section",
+      "read_at": "2026-12-25",
+      "record": "https://doi.org/10.18434/M32189"
+    },
+    "REF-NIST-EDA": {
+      "source": "api.datacite.org",
+      "title": "NIST/SEMATECH e-Handbook of Statistical Methods (NIST Handbook 151)",
+      "years": [
+        2020
+      ],
+      "authors": [
+        "William F. Guthrie"
+      ],
+      "publisher": "National Institute of Standards and Technology",
+      "found_by": "DOI of the whole handbook; the entry cites one section",
+      "read_at": "2026-12-25",
+      "record": "https://doi.org/10.18434/M32189"
+    },
+    "REF-NIST-GOF": {
+      "source": "api.datacite.org",
+      "title": "NIST/SEMATECH e-Handbook of Statistical Methods (NIST Handbook 151)",
+      "years": [
+        2020
+      ],
+      "authors": [
+        "William F. Guthrie"
+      ],
+      "publisher": "National Institute of Standards and Technology",
+      "found_by": "DOI of the whole handbook; the entry cites one section",
+      "read_at": "2026-12-25",
+      "record": "https://doi.org/10.18434/M32189"
+    },
+    "REF-NIST-SEMATECH-DOE": {
+      "source": "api.datacite.org",
+      "title": "NIST/SEMATECH e-Handbook of Statistical Methods (NIST Handbook 151)",
+      "years": [
+        2020
+      ],
+      "authors": [
+        "William F. Guthrie"
+      ],
+      "publisher": "National Institute of Standards and Technology",
+      "found_by": "DOI of the whole handbook; the entry cites one section",
+      "read_at": "2026-12-25",
+      "record": "https://doi.org/10.18434/M32189"
+    },
+    "REF-NIST-SEMATECH-MPC": {
+      "source": "api.datacite.org",
+      "title": "NIST/SEMATECH e-Handbook of Statistical Methods (NIST Handbook 151)",
+      "years": [
+        2020
+      ],
+      "authors": [
+        "William F. Guthrie"
+      ],
+      "publisher": "National Institute of Standards and Technology",
+      "found_by": "DOI of the whole handbook; the entry cites one section",
+      "read_at": "2026-12-25",
+      "record": "https://doi.org/10.18434/M32189"
+    },
+    "REF-NIST-SEMATECH-SAMPLE-SIZE": {
+      "source": "api.datacite.org",
+      "title": "NIST/SEMATECH e-Handbook of Statistical Methods (NIST Handbook 151)",
+      "years": [
+        2020
+      ],
+      "authors": [
+        "William F. Guthrie"
+      ],
+      "publisher": "National Institute of Standards and Technology",
+      "found_by": "DOI of the whole handbook; the entry cites one section",
+      "read_at": "2026-12-25",
+      "record": "https://doi.org/10.18434/M32189"
+    },
+    "REF-NIST-SEMATECH-SEQUENTIAL": {
+      "source": "api.datacite.org",
+      "title": "NIST/SEMATECH e-Handbook of Statistical Methods (NIST Handbook 151)",
+      "years": [
+        2020
+      ],
+      "authors": [
+        "William F. Guthrie"
+      ],
+      "publisher": "National Institute of Standards and Technology",
+      "found_by": "DOI of the whole handbook; the entry cites one section",
+      "read_at": "2026-12-25",
+      "record": "https://doi.org/10.18434/M32189"
+    },
+    "REF-NIST-SEMATECH-SONOLUMINESCENT": {
+      "source": "api.datacite.org",
+      "title": "NIST/SEMATECH e-Handbook of Statistical Methods (NIST Handbook 151)",
+      "years": [
+        2020
+      ],
+      "authors": [
+        "William F. Guthrie"
+      ],
+      "publisher": "National Institute of Standards and Technology",
+      "found_by": "DOI of the whole handbook; the entry cites one section",
+      "read_at": "2026-12-25",
+      "record": "https://doi.org/10.18434/M32189"
+    },
+    "REF-ODEH-OWEN-1980": {
+      "source": "openlibrary.org",
+      "title": "Tables for normal tolerance limits, sampling plans, and screening",
+      "years": [
+        1980
+      ],
+      "authors": [
+        "Robert E. Odeh"
+      ],
+      "found_by": "ISBN 0-8247-6944-9",
+      "read_at": "2026-12-25"
+    },
+    "REF-QUINONERO-CANDELA-RASMUSSEN-2005": {
+      "source": "dblp.org",
+      "title": "A Unifying View of Sparse Approximate Gaussian Process Regression.",
+      "years": [
+        2005
+      ],
+      "authors": [
+        "Joaquin Quiñonero Candela"
+      ],
+      "found_by": "title",
+      "read_at": "2026-12-25"
+    },
+    "REF-RAIFFA-SCHLAIFER-1961": {
+      "source": "openlibrary.org",
+      "title": "Applied statistical decision theory",
+      "years": [
+        1961,
+        1968,
+        2000
+      ],
+      "authors": [
+        "Howard Raiffa"
+      ],
+      "found_by": "ISBN 0-471-38349-X",
+      "read_at": "2026-12-25"
+    },
+    "REF-RAUSAND-HOYLAND-2004": {
+      "source": "openlibrary.org",
+      "title": "System reliability theory",
+      "years": [
+        2003,
+        2004,
+        2008,
+        2009,
+        2013,
+        2020,
+        2021
+      ],
+      "authors": [
+        "Marvin Rausand"
+      ],
+      "found_by": "ISBN 0-471-47133-X",
+      "read_at": "2026-12-25"
+    },
+    "REF-ROACHE-1998": {
+      "source": "openlibrary.org",
+      "title": "Verification and validation in computational science and engineering",
+      "years": [
+        1998
+      ],
+      "authors": [
+        "Patrick J. Roache"
+      ],
+      "found_by": "ISBN 978-0-913478-08-0",
+      "read_at": "2026-12-25"
+    },
+    "REF-ROSS-1996": {
+      "source": "openlibrary.org",
+      "title": "Stochastic processes",
+      "years": [
+        1983,
+        1996
+      ],
+      "authors": [
+        "Sheldon M. Ross"
+      ],
+      "found_by": "ISBN 0-471-12062-6",
+      "read_at": "2026-12-25"
+    },
+    "REF-ROSS-2019": {
+      "source": "openlibrary.org",
+      "title": "A first course in probability",
+      "years": [
+        1976,
+        1984,
+        1988,
+        1994,
+        1998,
+        2001,
+        2002,
+        2005,
+        2006,
+        2008,
+        2009,
+        2013,
+        2018
+      ],
+      "authors": [
+        "Sheldon M. Ross"
+      ],
+      "found_by": "ISBN 978-0-13-475311-9",
+      "read_at": "2026-12-25"
+    },
+    "REF-SHEWHART-1931": {
+      "source": "openlibrary.org",
+      "title": "Economic control of quality of manufactured product",
+      "years": [
+        1931,
+        1980
+      ],
+      "authors": [
+        "Walter A. Shewhart"
+      ],
+      "found_by": "ISBN 0-87389-076-0",
+      "read_at": "2026-12-25"
+    },
+    "REF-SHPITSER-PEARL-2006": {
+      "source": "dblp.org",
+      "title": "Identification of Joint Interventional Distributions in Recursive Semi-Markovian Causal Models.",
+      "years": [
+        2006
+      ],
+      "authors": [
+        "Ilya Shpitser"
+      ],
+      "found_by": "title",
+      "read_at": "2026-12-25"
+    },
+    "REF-SNELSON-GHAHRAMANI-2006": {
+      "source": "dblp.org",
+      "title": "Sparse Gaussian Processes using Pseudo-inputs.",
+      "years": [
+        2005
+      ],
+      "authors": [
+        "Edward Lloyd Snelson"
+      ],
+      "found_by": "title",
+      "read_at": "2026-12-25"
+    },
+    "REF-SNELSON-RASMUSSEN-GHAHRAMANI-2004": {
+      "source": "dblp.org",
+      "title": "Warped Gaussian Processes.",
+      "years": [
+        2004
+      ],
+      "authors": [
+        "Edward Lloyd Snelson"
+      ],
+      "found_by": "title",
+      "read_at": "2026-12-25"
+    },
+    "REF-SOBOL-1993": {
+      "source": "api.semanticscholar.org",
+      "title": "Sensitivity Estimates for Nonlinear Mathematical Models",
+      "years": [
+        1993
+      ],
+      "authors": [
+        "I. Sobol"
+      ],
+      "found_by": "title",
+      "read_at": "2026-12-25",
+      "record": "https://www.semanticscholar.org/paper/3e0b415213a580254226fdbcbfc9980b70dd0468"
+    },
+    "REF-SOLAK-ETAL-2002": {
+      "source": "dblp.org",
+      "title": "Derivative Observations in Gaussian Process Models of Dynamic Systems.",
+      "years": [
+        2003
+      ],
+      "authors": [
+        "E. Solak"
+      ],
+      "found_by": "title",
+      "read_at": "2026-12-25"
+    },
+    "REF-SONG-ETAL-2012": {
+      "source": "dblp.org",
+      "title": "Feature Selection via Dependence Maximization.",
+      "years": [
+        2012
+      ],
+      "authors": [
+        "Le Song"
+      ],
+      "found_by": "title",
+      "read_at": "2026-12-25"
+    },
+    "REF-STRANG-2016": {
+      "source": "openlibrary.org",
+      "title": "Introduction to linear algebra",
+      "years": [
+        1998,
+        2003,
+        2009,
+        2016,
+        2019,
+        2021,
+        2023
+      ],
+      "authors": [
+        "Gilbert Strang"
+      ],
+      "found_by": "ISBN 978-0-9802327-7-6",
+      "read_at": "2026-12-25"
+    },
+    "REF-SUTTON-BIBLARZ-2017": {
+      "source": "openlibrary.org",
+      "title": "Rocket propulsion elements",
+      "years": [
+        2017
+      ],
+      "authors": [
+        "George P. Sutton"
+      ],
+      "found_by": "ISBN 978-1-118-75365-1",
+      "read_at": "2026-12-25"
+    },
+    "REF-SUTTON-GRAVES-1971": {
+      "source": "api.semanticscholar.org",
+      "title": "A general stagnation-point convective heating equation for arbitrary gas mixtures",
+      "years": [
+        1971
+      ],
+      "authors": [
+        "K. Sutton"
+      ],
+      "found_by": "title",
+      "read_at": "2026-12-25",
+      "record": "https://www.semanticscholar.org/paper/b53ab2d855ba360b5ab55d7da257702ed8fd13d5"
+    },
+    "REF-TIKHONOV-1963": {
+      "source": "api.semanticscholar.org",
+      "title": "Solution of Incorrectly Formulated Problems and the Regularization Method",
+      "years": [
+        1963
+      ],
+      "authors": [
+        "A. Tikhonov"
+      ],
+      "found_by": "title",
+      "read_at": "2026-12-25",
+      "record": "https://www.semanticscholar.org/paper/16758935de5c84616bd1454ec91a9351ee49dbb6"
+    },
+    "REF-TITSIAS-2009": {
+      "source": "dblp.org",
+      "title": "Variational Learning of Inducing Variables in Sparse Gaussian Processes.",
+      "years": [
+        2009
+      ],
+      "authors": [
+        "Michalis K. Titsias"
+      ],
+      "found_by": "title",
+      "read_at": "2026-12-25"
+    },
+    "REF-TRIVEDI-2002": {
+      "source": "openlibrary.org",
+      "title": "Probability and statistics with reliability, queuing, and computer science applications",
+      "years": [
+        1982,
+        2002
+      ],
+      "authors": [
+        "Kishor Shridharbhai Trivedi"
+      ],
+      "found_by": "ISBN 0-471-33341-7",
+      "read_at": "2026-12-25"
+    },
+    "REF-TUKEY-1977": {
+      "source": "openlibrary.org",
+      "title": "Exploratory data analysis",
+      "years": [
+        1970,
+        1977,
+        2019
+      ],
+      "authors": [
+        "John Wilder Tukey"
+      ],
+      "found_by": "ISBN 0-201-07616-0",
+      "read_at": "2026-12-25"
+    },
+    "REF-US-STANDARD-ATMOSPHERE-1976": {
+      "source": "openlibrary.org",
+      "title": "U.S. standard atmosphere",
+      "years": [
+        1976
+      ],
+      "authors": [
+        "United States. National Oceanic and Atmospheric Administration."
+      ],
+      "found_by": "title",
+      "read_at": "2026-12-25"
+    },
+    "REF-VESELY-ETAL-1981": {
+      "source": "openlibrary.org",
+      "title": "Fault Tree Handbook",
+      "years": [
+        1981,
+        2014
+      ],
+      "authors": [
+        "W. E. Vesely"
+      ],
+      "found_by": "title",
+      "read_at": "2026-12-25"
+    },
+    "REF-VOSE-2008": {
+      "source": "openlibrary.org",
+      "title": "Risk analysis",
+      "years": [
+        2000,
+        2008,
+        2012,
+        2013,
+        2014
+      ],
+      "authors": [
+        "David Vose"
+      ],
+      "found_by": "ISBN 978-0-470-51284-5",
+      "read_at": "2026-12-25"
+    },
+    "REF-WAARTS-2000": {
+      "source": "openlibrary.org",
+      "title": "Structural Reliability Using Finite Element Methods: An Appraisal of Dars",
+      "years": [
+        2000
+      ],
+      "authors": [
+        "P. H. Waarts"
+      ],
+      "found_by": "title",
+      "read_at": "2026-12-25"
+    },
+    "REF-WEISS-NIST1436": {
+      "source": "api.openalex.org",
+      "title": "Confidence on the Modified Allan Variance and the Time Variance",
+      "years": [
+        1996
+      ],
+      "authors": [],
+      "found_by": "title, in a query for the author names",
+      "read_at": "2026-12-25",
+      "record": "https://openalex.org/W2732717798"
+    },
+    "REF-WESTERN-ELECTRIC-1956": {
+      "source": "openlibrary.org",
+      "title": "Statistical Quality Control Handbook",
+      "years": [
+        1956
+      ],
+      "authors": [
+        "Inc Western Electric Co"
+      ],
+      "found_by": "title",
+      "read_at": "2026-12-25"
+    },
+    "REF-WILKINSON-1965": {
+      "source": "openlibrary.org",
+      "title": "The algebraic eigenvalue problem",
+      "years": [
+        1965,
+        1988
+      ],
+      "authors": [
+        "J. H. Wilkinson"
+      ],
+      "found_by": "ISBN 0-19-853418-3",
+      "read_at": "2026-12-25"
+    }
+  }
+}

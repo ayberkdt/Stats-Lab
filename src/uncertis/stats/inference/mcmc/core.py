@@ -47,6 +47,7 @@ from statistics import NormalDist
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
+from uncertis.core._checks import known_number
 from uncertis.core._dense import symmetric_part as _average_transpose
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import (
@@ -2365,6 +2366,7 @@ def laplace_approximation(
         [REF-GRIEWANK-WALTHER-2008, Section 5.3, Table 5.6].
 
     """
+    known_number(relative_step, "relative_step")
     checked = _checked_log_density(log_density)
     start = as_vector(initial, name="initial")
     if not start:

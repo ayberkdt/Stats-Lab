@@ -113,6 +113,7 @@ from typing import Literal
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
+from uncertis.core._checks import integer_at_least
 from uncertis.core._dense import dot as _dot
 from uncertis.core._dense import infinity_norm as _inf
 from uncertis.numerics._shared import matrix_norm_inf as _row_norm
@@ -1191,6 +1192,7 @@ def box_constraint_rows(
         [EQ-OPT-QP-002].
 
     """
+    integer_at_least(size, "size")
     rows: list[Vector] = []
     rhs: list[float] = []
     for bounds, sign in ((lower, -1.0), (upper, 1.0)):
@@ -1199,10 +1201,10 @@ def box_constraint_rows(
         if len(bounds) != size:
             raise ValueError("bounds must have one entry per variable")
         for i, b in enumerate(bounds):
-            if b is None or (isinstance(b, float) and math.isinf(b)):
+            if b is None or b == sign * math.inf:
                 continue
-            if isinstance(b, float) and math.isnan(b):
-                raise ValueError("bounds must not be NaN")
+            if not math.isfinite(b):
+                raise ValueError("bounds must be numbers with room between them")
             rows.append(tuple(sign if j == i else 0.0 for j in range(size)))
             rhs.append(sign * float(b))
     return tuple(rows), tuple(rhs)

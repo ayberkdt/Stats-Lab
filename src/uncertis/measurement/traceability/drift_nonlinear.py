@@ -52,6 +52,7 @@ from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
+from uncertis.core._checks import open_level as _check_level
 from uncertis.numerics.linalg import inverse_spd, solve_spd
 from uncertis.stats.distributions import StudentT
 
@@ -66,29 +67,6 @@ __all__ = [
 ]
 
 _Mat2 = tuple[tuple[float, float], tuple[float, float]]
-
-
-@_equation("EQ-MEAS-TRC-020")
-def _check_level(level: float) -> float:
-    """Validate a two-sided coverage level.
-
-    Args:
-        level: Coverage in ``(0, 1)``.
-
-    Returns:
-        The level as a float.
-
-    Raises:
-        ValueError: If the level is not strictly between 0 and 1.
-
-    References:
-        [EQ-MEAS-TRC-020]. No mathematical equation is evaluated.
-
-    """
-    value = require_finite_real(level, name="level")
-    if not 0.0 < value < 1.0:
-        raise ValueError("level must lie strictly between 0 and 1")
-    return value
 
 
 # ------------------------------------------------------------ exponential

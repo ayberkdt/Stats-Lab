@@ -72,6 +72,7 @@ from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core._checks import integer_at_least as _count
+from uncertis.core._checks import known_number
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import require_finite_real
 from uncertis.engineering.reliability.design_optimization import minimize_constrained
@@ -721,6 +722,7 @@ def solve_chance_constrained(
         [REF-LUEDTKE-AHMED-2008], [REF-CLOPPER-PEARSON-1934].
 
     """
+    known_number(support_tolerance, "support_tolerance")
     if not callable(objective) or not callable(constraint) or not callable(sampler):
         raise TypeError("objective, constraint, and sampler must be callable")
     start = as_vector(x0, name="x0")

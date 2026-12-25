@@ -30,6 +30,7 @@ from collections.abc import Mapping
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
+from uncertis.core._checks import known_number
 from uncertis.stats.distributions import (
     Gumbel,
     Normal,
@@ -323,6 +324,9 @@ def four_branch(u1: float, u2: float, k: float = 7.0) -> float:
     Returns:
         Limit-state value.
 
+    Raises:
+        ValueError: If a number is missing.
+
     Equation:
         [EQ-REL-WAARTS-001].
 
@@ -330,6 +334,7 @@ def four_branch(u1: float, u2: float, k: float = 7.0) -> float:
         [REF-WAARTS-2000], [REF-ECHARD-GAYTON-LEMAIRE-2011, Section 4.1].
 
     """
+    known_number(k, "k")
     inner = 3.0 + (u1 - u2) ** 2 / 10.0 - abs(u1 + u2) / math.sqrt(2.0)
     outer = k / math.sqrt(2.0) - abs(u1 - u2)
     return min(inner, outer)

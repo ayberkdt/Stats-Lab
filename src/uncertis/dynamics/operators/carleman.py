@@ -46,7 +46,7 @@ from typing import Any
 
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import source as _source
-from uncertis.core._checks import finite_entries, integer_at_least
+from uncertis.core._checks import finite_entries, integer_at_least, known_number
 from uncertis.dynamics.operators._columns import image, inner, length
 from uncertis.numerics.differential_algebra import (
     TruncatedSeries,
@@ -276,10 +276,14 @@ class CarlemanSystem:
             initial: The start.
             limit: Largest time that is tried.
 
+        Raises:
+            ValueError: If a number is missing.
+
         References:
             [EQ-CARL-002]. No other equation is evaluated.
 
         """
+        known_number(limit, "limit")
         if len(initial) != len(self.center):
             raise ValueError("initial needs one value per state")
         finite_entries(initial, "initial")

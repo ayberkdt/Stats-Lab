@@ -36,8 +36,8 @@ tends to `+inf` as `h -> 0`. Derivative:
 - Code: `stats.descriptive.bandwidth_selection.kde_loo_log_likelihood`,
   `stats.descriptive.bandwidth_selection.select_kde_bandwidth`.
 - Source: [REF-DUIN-1976], [REF-SILVERMAN-1986, Section 3.4].
-  - [REF-DUIN-1976](../references.md#ref-duin-1976): Duin. On the choice of smoothing parameters for Parzen estimators of probability density functions. *IEEE Transactions on Computers*, C-25(11):1175-1179, 1976. Bandwidth selection by maximizing the leave-one-out likelihood. DOI: [10.1109/TC.1976.1674577](https://doi.org/10.1109/TC.1976.1674577).
-  - [REF-SILVERMAN-1986](../references.md#ref-silverman-1986): B. W. Silverman. *Density Estimation for Statistics and Data Analysis*. Chapman and Hall, 1986.
+  - [REF-DUIN-1976](../references.md#ref-duin-1976): R. P. W. Duin. "On the choice of smoothing parameters for Parzen estimators of probability density functions." *IEEE Transactions on Computers*, C-25(11):1175-1179, 1976. Bandwidth selection by maximizing the leave-one-out likelihood. DOI: [10.1109/TC.1976.1674577](https://doi.org/10.1109/TC.1976.1674577).
+  - [REF-SILVERMAN-1986](../references.md#ref-silverman-1986): B. W. Silverman. *Density Estimation for Statistics and Data Analysis*. Chapman and Hall, 1986; electronic edition by Taylor & Francis, 2018. DOI: [10.1201/9781315140919](https://doi.org/10.1201/9781315140919).
 - Used by:
   - [EQ-STAT-KDE-001](stats.descriptive.md#eq-stat-kde-001--gaussian-kernel-density-estimate-and-rule-of-thumb-bandwidths) Gaussian kernel density estimate and rule-of-thumb bandwidths (code `stats.descriptive.density.kde_bandwidth` via `stats.descriptive.bandwidth_selection.select_kde_bandwidth`)
   - [EQ-STAT-KDE-003](stats.descriptive.md#eq-stat-kde-003--rs-normal-reference-bandwidth-bwnrd) R's normal-reference bandwidth `bw.nrd` (code `stats.descriptive.density.kde_bandwidth` via `stats.descriptive.bandwidth_selection.select_kde_bandwidth`)
@@ -62,8 +62,8 @@ search interval `[0.1 h_os, h_os]`, `h_os = 1.144 s n^(-1/5)`.
   `stats.descriptive.bandwidth_selection.oversmoothed_bandwidth`,
   `stats.descriptive.bandwidth_selection.select_kde_bandwidth`.
 - Source: [REF-SCOTT-TERRELL-1987], [REF-BOWMAN-1984], [REF-R-CORE-TEAM].
-  - [REF-SCOTT-TERRELL-1987](../references.md#ref-scott-terrell-1987): David W. Scott and George R. Terrell. Biased and unbiased cross-validation in density estimation. *Journal of the American Statistical Association*, 82(400):1131-1146, 1987. The UCV and BCV scores that R's `bw.ucv` and `bw.bcv` minimize. DOI: [10.1080/01621459.1987.10478550](https://doi.org/10.1080/01621459.1987.10478550).
-  - [REF-BOWMAN-1984](../references.md#ref-bowman-1984): Adrian W. Bowman. An alternative method of cross-validation for the smoothing of density estimates. *Biometrika*, 71(2):353-360, 1984. Least-squares cross-validation of the integrated squared error. DOI: [10.1093/biomet/71.2.353](https://doi.org/10.1093/biomet/71.2.353).
+  - [REF-SCOTT-TERRELL-1987](../references.md#ref-scott-terrell-1987): David W. Scott and George R. Terrell. "Biased and unbiased cross-validation in density estimation." *Journal of the American Statistical Association*, 82(400):1131-1146, 1987. The UCV and BCV scores that R's `bw.ucv` and `bw.bcv` minimize. DOI: [10.1080/01621459.1987.10478550](https://doi.org/10.1080/01621459.1987.10478550).
+  - [REF-BOWMAN-1984](../references.md#ref-bowman-1984): Adrian W. Bowman. "An alternative method of cross-validation for the smoothing of density estimates." *Biometrika*, 71(2):353-360, 1984. Least-squares cross-validation of the integrated squared error. DOI: [10.1093/biomet/71.2.353](https://doi.org/10.1093/biomet/71.2.353).
   - [REF-R-CORE-TEAM](../references.md#ref-r-core-team): R Core Team. *R: A Language and Environment for Statistical Computing*. R Foundation for Statistical Computing, Vienna, Austria. [https://www.R-project.org/](https://www.R-project.org/). Function defaults quoted in `docs/prerequisites/r-bridge.md` were read from the `stats` package R sources (development trunk) on 2026-10-11.
 - Used by:
   - [EQ-STAT-KDE-001](stats.descriptive.md#eq-stat-kde-001--gaussian-kernel-density-estimate-and-rule-of-thumb-bandwidths) Gaussian kernel density estimate and rule-of-thumb bandwidths (code `stats.descriptive.density.kde_bandwidth` via `stats.descriptive.bandwidth_selection.select_kde_bandwidth`)
@@ -91,7 +91,7 @@ search interval `[0.1 h_os, h_os]`, `h_os = 1.144 s n^(-1/5)`.
 - Code: `stats.descriptive.density.gaussian_kde`, `stats.descriptive.density.kde_bandwidth`,
   `stats.descriptive.density.KernelDensity`.
 - Source: [REF-SILVERMAN-1986, Sections 3.3 and 3.4.2].
-  - [REF-SILVERMAN-1986](../references.md#ref-silverman-1986): B. W. Silverman. *Density Estimation for Statistics and Data Analysis*. Chapman and Hall, 1986.
+  - [REF-SILVERMAN-1986](../references.md#ref-silverman-1986): B. W. Silverman. *Density Estimation for Statistics and Data Analysis*. Chapman and Hall, 1986; electronic edition by Taylor & Francis, 2018. DOI: [10.1201/9781315140919](https://doi.org/10.1201/9781315140919).
 - Builds on:
   - [EQ-STAT-KDE-004](stats.descriptive.md#eq-stat-kde-004--leave-one-out-likelihood-cross-validation) Leave-one-out likelihood cross-validation (code `stats.descriptive.density.kde_bandwidth` via `stats.descriptive.bandwidth_selection.select_kde_bandwidth`)
   - [EQ-STAT-KDE-005](stats.descriptive.md#eq-stat-kde-005--unbiased-and-biased-cross-validation-scores) Unbiased and biased cross-validation scores (code `stats.descriptive.density.kde_bandwidth` via `stats.descriptive.bandwidth_selection.select_kde_bandwidth`)
@@ -126,7 +126,7 @@ method in `[min x_i + h z_p, max x_i + h z_p]`; mean `xbar`, variance
 - Meaning: the KDE as a continuous model-input law.
 - Code: `stats.descriptive.KernelDensity.quantile`, `stats.descriptive.KernelDensity.draw`.
 - Source: [REF-SILVERMAN-1986, Sections 3.3 and 6.4].
-  - [REF-SILVERMAN-1986](../references.md#ref-silverman-1986): B. W. Silverman. *Density Estimation for Statistics and Data Analysis*. Chapman and Hall, 1986.
+  - [REF-SILVERMAN-1986](../references.md#ref-silverman-1986): B. W. Silverman. *Density Estimation for Statistics and Data Analysis*. Chapman and Hall, 1986; electronic edition by Taylor & Francis, 2018. DOI: [10.1201/9781315140919](https://doi.org/10.1201/9781315140919).
 - Registry: [EQ-STAT-KDE-002](../equation-registry.md#eq-stat-kde-002--gaussian-kde-quantile-and-moments)
 
 ## `uncertis.stats.descriptive.dependence`
@@ -412,9 +412,9 @@ The estimate has mean `xbar` and covariance `((N - 1)/N + h^2) R`; draws are
   `stats.descriptive.multivariate_density.MultivariateKernelDensity`.
 - Source: [REF-SILVERMAN-1986, Chapter 4], [REF-SCOTT-2015],
   [REF-DUIN-1976].
-  - [REF-SILVERMAN-1986](../references.md#ref-silverman-1986): B. W. Silverman. *Density Estimation for Statistics and Data Analysis*. Chapman and Hall, 1986.
+  - [REF-SILVERMAN-1986](../references.md#ref-silverman-1986): B. W. Silverman. *Density Estimation for Statistics and Data Analysis*. Chapman and Hall, 1986; electronic edition by Taylor & Francis, 2018. DOI: [10.1201/9781315140919](https://doi.org/10.1201/9781315140919).
   - [REF-SCOTT-2015](../references.md#ref-scott-2015): David W. Scott. *Multivariate Density Estimation: Theory, Practice, and Visualization*. Wiley, 2015. Normal-reference bandwidths and the multivariate kernel estimator. DOI: [10.1002/9781118575574](https://doi.org/10.1002/9781118575574).
-  - [REF-DUIN-1976](../references.md#ref-duin-1976): Duin. On the choice of smoothing parameters for Parzen estimators of probability density functions. *IEEE Transactions on Computers*, C-25(11):1175-1179, 1976. Bandwidth selection by maximizing the leave-one-out likelihood. DOI: [10.1109/TC.1976.1674577](https://doi.org/10.1109/TC.1976.1674577).
+  - [REF-DUIN-1976](../references.md#ref-duin-1976): R. P. W. Duin. "On the choice of smoothing parameters for Parzen estimators of probability density functions." *IEEE Transactions on Computers*, C-25(11):1175-1179, 1976. Bandwidth selection by maximizing the leave-one-out likelihood. DOI: [10.1109/TC.1976.1674577](https://doi.org/10.1109/TC.1976.1674577).
 - Registry: [EQ-STAT-KDE-006](../equation-registry.md#eq-stat-kde-006--multivariate-gaussian-kde-with-a-covariance-shaped-kernel)
 
 ## `uncertis.stats.descriptive.order`
@@ -487,7 +487,7 @@ normal consistency.
 - Code: `stats.descriptive.ranks`, `stats.descriptive.spearman_correlation`,
   `uq.propagation.PropagationStudy.rank_correlations`.
 - Source: [REF-HOLLANDER-WOLFE-CHICKEN-2014, Chapter 8].
-  - [REF-HOLLANDER-WOLFE-CHICKEN-2014](../references.md#ref-hollander-wolfe-chicken-2014): Myles Hollander, Douglas A. Wolfe, and Eric Chicken. *Nonparametric Statistical Methods*. 3rd edition. Wiley, 2014.
+  - [REF-HOLLANDER-WOLFE-CHICKEN-2014](../references.md#ref-hollander-wolfe-chicken-2014): Myles Hollander, Douglas A. Wolfe, and Eric Chicken. *Nonparametric Statistical Methods*. 3rd edition. Wiley, 2014. DOI: [10.1002/9781119196037](https://doi.org/10.1002/9781119196037).
 - Also names: [`uq.propagation`](uq.propagation.md)
 - Used by:
   - [EQ-SENS-RANK-001](uq.sensitivity.md#eq-sens-rank-001--rank-transformed-coefficients-srrc-and-prcc) Rank-transformed coefficients SRRC and PRCC (register formula)
@@ -705,7 +705,7 @@ For disjoint chunks `A`, `B` with counts `n_A`, `n_B`, `n = n_A + n_B`, and
 - Code: `stats.descriptive.RunningMoments.merge`, `stats.descriptive.RunningCovariance`.
 - Source: [REF-CHAN-GOLUB-LEVEQUE-1983], [REF-PEBAY-2008].
   - [REF-CHAN-GOLUB-LEVEQUE-1983](../references.md#ref-chan-golub-leveque-1983): Tony F. Chan, Gene H. Golub, and Randall J. LeVeque. "Algorithms for Computing the Sample Variance: Analysis and Recommendations." *The American Statistician* 37(3), 242-247, 1983. DOI: [10.1080/00031305.1983.10483115](https://doi.org/10.1080/00031305.1983.10483115).
-  - [REF-PEBAY-2008](../references.md#ref-pebay-2008): Philippe Pébay. "Formulas for Robust, One-Pass Parallel Computation of Covariances and Arbitrary-Order Statistical Moments." Sandia National Laboratories technical report SAND2008-6212, 2008. OSTI ID 1028931. [https://www.osti.gov/biblio/1028931](https://www.osti.gov/biblio/1028931).
+  - [REF-PEBAY-2008](../references.md#ref-pebay-2008): Philippe Pébay. "Formulas for Robust, One-Pass Parallel Computation of Covariances and Arbitrary-Order Statistical Moments." Sandia National Laboratories technical report SAND2008-6212, 2008. DOI: [10.2172/1028931](https://doi.org/10.2172/1028931). OSTI ID 1028931. [https://www.osti.gov/biblio/1028931](https://www.osti.gov/biblio/1028931).
 - Used by:
   - [EQ-STAT-STREAM-003](stats.descriptive.md#eq-stat-stream-003--pairwise-merge-of-third-and-fourth-central-sums) Pairwise merge of third and fourth central sums (register Domain, formula)
 - See also:
@@ -727,7 +727,7 @@ Then `g1 = sqrt(n) M3 / M2^(3/2)` and `g2 = n M4 / M2^2 - 3`.
   streaming update.
 - Code: `stats.descriptive.RunningMoments`.
 - Source: [REF-PEBAY-2008].
-  - [REF-PEBAY-2008](../references.md#ref-pebay-2008): Philippe Pébay. "Formulas for Robust, One-Pass Parallel Computation of Covariances and Arbitrary-Order Statistical Moments." Sandia National Laboratories technical report SAND2008-6212, 2008. OSTI ID 1028931. [https://www.osti.gov/biblio/1028931](https://www.osti.gov/biblio/1028931).
+  - [REF-PEBAY-2008](../references.md#ref-pebay-2008): Philippe Pébay. "Formulas for Robust, One-Pass Parallel Computation of Covariances and Arbitrary-Order Statistical Moments." Sandia National Laboratories technical report SAND2008-6212, 2008. DOI: [10.2172/1028931](https://doi.org/10.2172/1028931). OSTI ID 1028931. [https://www.osti.gov/biblio/1028931](https://www.osti.gov/biblio/1028931).
 - Builds on:
   - [EQ-STAT-STREAM-002](stats.descriptive.md#eq-stat-stream-002--pairwise-merge-of-means-second-central-sums-and-co-moments) Pairwise merge of means, second central sums, and co-moments (register Domain, formula)
 - See also:
@@ -770,7 +770,7 @@ when this stays strictly between `q_{i-1}` and `q_{i+1}`, else the linear
   heuristic without a worst-case error bound and not mergeable.
 - Code: `stats.descriptive.P2Quantile`.
 - Source: [REF-JAIN-CHLAMTAC-1985].
-  - [REF-JAIN-CHLAMTAC-1985](../references.md#ref-jain-chlamtac-1985): Raj Jain and Imrich Chlamtac. "The P² Algorithm for Dynamic Calculation of Quantiles and Histograms Without Storing Observations." *Communications of the ACM* 28(10), 1076-1085, 1985. Author copy: [https://classes.engineering.wustl.edu/~jain/papers/ftp/psqr.pdf](https://classes.engineering.wustl.edu/~jain/papers/ftp/psqr.pdf).
+  - [REF-JAIN-CHLAMTAC-1985](../references.md#ref-jain-chlamtac-1985): Raj Jain and Imrich Chlamtac. "The P² Algorithm for Dynamic Calculation of Quantiles and Histograms Without Storing Observations." *Communications of the ACM* 28(10), 1076-1085, 1985. DOI: [10.1145/4372.4378](https://doi.org/10.1145/4372.4378). Author copy: [https://classes.engineering.wustl.edu/~jain/papers/ftp/psqr.pdf](https://classes.engineering.wustl.edu/~jain/papers/ftp/psqr.pdf).
 - Registry: [EQ-STAT-STREAM-005](../equation-registry.md#eq-stat-stream-005--p²-marker-adjustment)
 
 ### EQ-STAT-STREAM-006 — Reservoir sampling (Algorithm R)

@@ -36,7 +36,7 @@ from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import source as _source
-from uncertis.core._checks import integer_at_least
+from uncertis.core._checks import integer_at_least, known_number
 from uncertis.dynamics.operators._columns import image, inner, length, triangular_factor
 from uncertis.dynamics.operators.compression import CompressedOperator
 from uncertis.numerics.linalg import symmetric_eigen
@@ -103,6 +103,7 @@ def rate_bounds(
         evaluated.
 
     """
+    known_number(tolerance, "tolerance")
     if not operator.generator:
         raise ValueError("rates need the generator of a process")
     n = operator.size

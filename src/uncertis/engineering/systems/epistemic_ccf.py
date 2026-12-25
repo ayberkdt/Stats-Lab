@@ -45,7 +45,8 @@ from typing import Literal
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
-from uncertis.core.random_streams import RandomStream, resolve_stream
+from uncertis.core._checks import known_number
+from uncertis.core.random_streams import RandomStream, check_seed, resolve_stream
 from uncertis.core.validation import require_probability
 from uncertis.engineering.systems.bdd import BDD, MixedMoment
 from uncertis.engineering.systems.ccf import (
@@ -56,7 +57,12 @@ from uncertis.engineering.systems.ccf import (
     expand_common_cause,
 )
 from uncertis.engineering.systems.structure import SystemStructure
-from uncertis.engineering.systems.system import SystemModel
+from uncertis.engineering.systems.system import (
+    SystemModel,
+)
+from uncertis.engineering.systems.system import (
+    _measure as _resolve_measure,
+)
 from uncertis.numerics import integrate
 from uncertis.stats.distributions import Beta
 from uncertis.uq.modeling import IntervalInput, RandomInput
@@ -188,10 +194,14 @@ class CCFIntervalBounds:
         Returns:
             ``unreliability_lower <= value <= unreliability_upper``.
 
+        Raises:
+            ValueError: If a number is missing.
+
         References:
             [EQ-SYS-ECCF-004]. No further equation is evaluated.
 
         """
+        known_number(unreliability, "unreliability")
         return self.unreliability_lower <= unreliability <= self.unreliability_upper
 
 
@@ -322,27 +332,6 @@ def _law_of(value: object, *, name: str) -> object:
 
 
 @_equation("EQ-SYS-MOM-002")
-def _point_moment(value: float) -> MixedMoment:
-    """Return ``(j, k) -> v^j (1 - v)^k`` for a point mass at ``v``.
-
-    References:
-        [EQ-SYS-MOM-002]. No further equation is evaluated.
-
-    """
-
-    def moment(j: int, k: int) -> float:
-        """Return the point-mass mixed moment.
-
-        References:
-            [EQ-SYS-MOM-002]. No further equation is evaluated.
-
-        """
-        return value**j * (1.0 - value) ** k
-
-    return moment
-
-
-@_equation("EQ-SYS-MOM-002")
 @_source("REF-APOSTOLAKIS-KAPLAN-1981", where=None, relation="background")
 @_source("REF-PIESSENS-QUADPACK-1983", where=None, relation="background")
 def _law_moment(law: object) -> MixedMoment:
@@ -404,28 +393,6 @@ def _law_moment(law: object) -> MixedMoment:
         return cache[key]
 
     return numeric
-
-
-@_source(
-    "REF-UNCERTIS-VALIDATION",
-    where="docs/references.md#ref-uncertis-validation",
-    relation="background",
-)
-def _resolve_measure(value: object) -> Measure:
-    """Validate a measure name.
-
-    Raises:
-        ValueError: If the measure is unknown.
-
-    References:
-        Project validation policy [REF-UNCERTIS-VALIDATION]. No equation is evaluated.
-
-    """
-    if value == "reliability":
-        return "reliability"
-    if value == "availability":
-        return "availability"
-    raise ValueError("measure must be 'reliability' or 'availability'")
 
 
 @_source(
@@ -1105,6 +1072,7 @@ def ccf_parameter_uncertainty(
         [REF-SALTELLI-2010].
 
     """
+    check_seed(seed)
     chosen_measure = _resolve_measure(measure)
     time = _require_time(t)
     evaluator = _Evaluator(system, time, chosen_measure)
@@ -1260,6 +1228,7 @@ def ccf_interval_bounds(
         [REF-FERSON-ET-AL-2003], [REF-MOSLEH-ETAL-1998].
 
     """
+    check_seed(seed)
     chosen_measure = _resolve_measure(measure)
     time = _require_time(t)
     evaluator = _Evaluator(system, time, chosen_measure)

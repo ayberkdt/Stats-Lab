@@ -47,7 +47,6 @@ References:
 from __future__ import annotations
 
 import math
-import random
 from collections.abc import Sequence
 from dataclasses import dataclass
 from itertools import combinations, permutations
@@ -56,6 +55,7 @@ from typing import Literal
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
+from uncertis.core._checks import seeded_generator
 from uncertis.core.validation import (
     require_finite_real,
     require_non_negative_integer,
@@ -805,7 +805,7 @@ def simulate_additive_violations(
     if ties not in ("weak", "strict"):
         raise ValueError("ties must be 'weak' or 'strict'")
     _table([[a + b for b in psi] for a in phi])
-    rng = random.Random(seed)
+    rng = seeded_generator(seed)
     m, n = len(phi), len(psi)
     big = m >= 3 and n >= 3
     rev: list[int] = []

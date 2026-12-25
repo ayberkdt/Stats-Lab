@@ -68,6 +68,7 @@ from typing import Any, Literal
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
+from uncertis.core._checks import integer_at_least, known_number, positive_real
 from uncertis.core._checks import integer_at_least as _positive_int
 from uncertis.core._dense import dot as _dot
 from uncertis.core._dense import euclidean_norm as _norm
@@ -1475,6 +1476,8 @@ def laplace_approximation(
         [REF-VILLA-PETRA-GHATTAS-2021].
 
     """
+    integer_at_least(max_iterations, "max_iterations", 0)
+    known_number(gradient_tolerance, "gradient_tolerance")
     problem = _require_problem(problem)
     if map_estimate is None:
         map_estimate = compute_map(
@@ -1904,6 +1907,7 @@ def randomized_maximum_likelihood(
         [REF-BARDSLEY-SOLONEN-HAARIO-LAINE-2014].
 
     """
+    positive_real(gradient_tolerance, "gradient_tolerance")
     problem = _require_problem(problem)
     count = _positive_int(draws, "draws")
     before = problem.counts

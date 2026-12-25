@@ -1519,8 +1519,8 @@ def evidence_ledger(data: Mapping[str, Any]) -> dict[str, Any]:
             {
                 "id": key,
                 "title": title,
-                "authors_or_institution": "Stats-Lab (uncertis)",
-                "url": f"https://github.com/ayberkdt/Stats-Lab/blob/main/{path}",
+                "authors_or_institution": "uncertis",
+                "url": f"https://github.com/ayberkdt/uncertis/blob/main/{path}",
                 "accessed_at": "2026-11-12",
                 "dataset_version": data["meta"]["uncertis_version"],
             }
@@ -1530,7 +1530,7 @@ def evidence_ledger(data: Mapping[str, Any]) -> dict[str, Any]:
             {
                 "id": f"figure-{name}",
                 "source_id": "src-tool",
-                "creator": "Stats-Lab (uncertis)",
+                "creator": "uncertis",
                 "license": "BSD-3-Clause",
                 "credit_line": "Drawn from deck-data.json",
                 "transformations": [],

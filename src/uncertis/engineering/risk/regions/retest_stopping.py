@@ -61,6 +61,7 @@ from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
+from uncertis.core._checks import finite_real, seeded_generator
 from uncertis.engineering.risk.conformity.scalar import _legendre_rule
 from uncertis.engineering.risk.regions.bivariate import (
     _SQRT_2PI,
@@ -550,7 +551,7 @@ def simulate_region_retest(
     pivot = acceptance.reference_point() if about is None else _pair(about, "about")
     a_in = _scaled(acceptance, inner_scale, pivot)
     a_out = _scaled(acceptance, outer_scale, pivot)
-    rng = random.Random(seed)
+    rng = seeded_generator(seed)
     zero = (0.0, 0.0)
     sums = [0.0] * 4
     squares = [0.0] * 4
@@ -1323,6 +1324,8 @@ def simulate_stopping_rule(
         [EQ-MEAS-CONF-092], [EQ-MEAS-CONF-093].
 
     """
+    if true_value is not None:
+        finite_real(true_value, "true_value")
     if n < 2:
         raise ValueError("n must be at least 2")
     rule = _check_rule(
@@ -1340,7 +1343,7 @@ def simulate_stopping_rule(
         grid_order,
     )
     q, prior, g0, g1 = _grid(rule, grid_refine)
-    rng = random.Random(seed)
+    rng = seeded_generator(seed)
     sums = [0.0] * 4
     squares = [0.0] * 4
     for _ in range(n):

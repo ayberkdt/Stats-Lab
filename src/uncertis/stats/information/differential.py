@@ -16,6 +16,7 @@ from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
+from uncertis.core._checks import positive_real as _positive
 from uncertis.core._dense import log_det_from_lower as _log_det_from_lower
 from uncertis.numerics import digamma, log_minus_digamma
 from uncertis.numerics.linalg import (
@@ -52,34 +53,6 @@ _SYMMETRY_TOLERANCE = 1e-10
 _LOG_SQRT_TWO_PI = 0.5 * math.log(2.0 * math.pi)
 _ASYMPTOTIC_SHAPE = 15.0
 _SERIES_RATIO = 0.5
-
-
-@_source(
-    "REF-UNCERTIS-VALIDATION",
-    where="docs/references.md#ref-uncertis-validation",
-    relation="background",
-)
-def _positive(value: float, *, name: str) -> float:
-    """Validate a positive finite parameter.
-
-    Args:
-        value: Candidate parameter.
-        name: Parameter name.
-
-    Returns:
-        The parameter as a float.
-
-    Raises:
-        ValueError: If it is not positive and finite.
-
-    References:
-        Project validation policy [REF-UNCERTIS-VALIDATION]. No equation is evaluated.
-
-    """
-    number = require_finite_real(value, name=name)
-    if not number > 0.0:
-        raise ValueError(f"{name} must be positive")
-    return number
 
 
 @_equation("EQ-INFO-DH-001")

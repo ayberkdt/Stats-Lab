@@ -172,7 +172,7 @@ In the direction `u` the largest eigenvalue of `(conj(u) A + u A*)/2` is the lar
 - Meaning: the computed form is the exact one of a matrix that differs from `A` by some units of rounding.
 - Code: `numerics.spectral.schur_form`, `.SchurForm`.
 - Source: [REF-GOLUB-VANLOAN-2013].
-  - [REF-GOLUB-VANLOAN-2013](../references.md#ref-golub-vanloan-2013): Gene H. Golub and Charles F. Van Loan. *Matrix Computations*. 4th edition. Johns Hopkins University Press, 2013.
+  - [REF-GOLUB-VANLOAN-2013](../references.md#ref-golub-vanloan-2013): Gene H. Golub and Charles F. Van Loan. *Matrix Computations*. 4th edition. Johns Hopkins University Press, 2013. DOI: [10.56021/9781421407944](https://doi.org/10.56021/9781421407944).
 - Registry: [EQ-SPEC-SCHUR-001](../equation-registry.md#eq-spec-schur-001--triangular-form-of-a-matrix)
 
 ### EQ-SPEC-SCHUR-002 — Projection on an invariant space

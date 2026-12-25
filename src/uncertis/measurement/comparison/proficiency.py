@@ -40,6 +40,7 @@ from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real, require_probability
+from uncertis.core._checks import known_labels
 from uncertis.stats.distributions import StudentT
 
 __all__ = [
@@ -684,6 +685,8 @@ def gwet_ac1(
         [REF-GWET-2008].
 
     """
+    known_labels(rater_a, "rater_a")
+    known_labels(rater_b, "rater_b")
     if len(rater_a) != len(rater_b):
         raise ValueError("the two raters need the same number of subjects")
     n = len(rater_a)

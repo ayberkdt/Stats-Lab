@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import math
-import random
 from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass
 from statistics import NormalDist
@@ -11,6 +10,7 @@ from statistics import NormalDist
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
+from uncertis.core._checks import seeded_generator
 from uncertis.core.validation import (
     require_finite_real,
     require_non_negative_finite_real,
@@ -621,7 +621,7 @@ def estimate_directional_failure_probability(
         raise ValueError("dimension must be positive")
     if checked_directions < 2:
         raise ValueError("directions must be at least two")
-    generator = random.Random(seed)
+    generator = seeded_generator(seed)
     contributions: list[float] = []
     finite_boundaries = 0
     for index in range(checked_directions):

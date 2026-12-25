@@ -45,6 +45,7 @@ from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real, require_probability
+from uncertis.core._checks import integer_at_least, known_number
 from uncertis.numerics import admath, hessian, jacobian
 from uncertis.numerics.linalg import (
     cholesky_semidefinite,
@@ -1076,6 +1077,7 @@ def implicit_propagation(
         [EQ-MEAS-GUM-005].
 
     """
+    integer_at_least(max_iterations, "max_iterations")
     xs = [require_finite_real(v, name="x") for v in x]
     n = len(xs)
     cov = _square(covariance, n, "covariance")
@@ -1613,6 +1615,7 @@ def flag_repeated_inputs(
         an equality test.
 
     """
+    known_number(relative_tolerance, "relative_tolerance")
     v = [require_finite_real(a, name="value") for a in values]
     s = [
         require_finite_real(a, name="standard uncertainty")

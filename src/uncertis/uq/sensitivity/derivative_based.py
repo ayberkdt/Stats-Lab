@@ -33,6 +33,7 @@ from dataclasses import dataclass
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
+from uncertis.core._checks import non_negative_real
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.numerics import AutodiffUnsupportedError, Dual
 from uncertis.numerics.autodiff.forward import _differentiation, _seeds
@@ -115,6 +116,9 @@ class DGSMResult:
         Returns:
             Names of inputs certified (up to Monte Carlo error) as negligible.
 
+        Raises:
+            ValueError: If a number is missing or infinite.
+
         Equation:
             [EQ-SENS-DGSM-002].
 
@@ -122,6 +126,7 @@ class DGSMResult:
             [REF-SOBOL-KUCHERENKO-2009].
 
         """
+        non_negative_real(threshold, "threshold")
         return tuple(
             name
             for name, bound in zip(

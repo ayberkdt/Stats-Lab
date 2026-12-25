@@ -86,6 +86,7 @@ from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core._checks import count_at_least as _positive_int
 from uncertis.core._checks import finite_real as _finite_real
+from uncertis.core._checks import non_negative_real as _nonneg
 from uncertis.core.random_streams import resolve_stream
 from uncertis.inverse.benchmarks.catalog import _noise
 from uncertis.inverse.benchmarks.imaging_pde import NonlinearBenchmark, _real_positive
@@ -1141,24 +1142,6 @@ _PRIOR_NUISANCE_SD = {
 }
 _BAO_NUISANCE = ("omega_m", "log10_h0", "log10_rs")
 _DEFAULT_RS = 147.0
-
-
-@_source(
-    "REF-UNCERTIS-VALIDATION",
-    where="docs/references.md#ref-uncertis-validation",
-    relation="background",
-)
-def _nonneg(value: object, name: str) -> float:
-    """Validate a finite non-negative real number.
-
-    References:
-        Project validation policy [REF-UNCERTIS-VALIDATION].
-
-    """
-    number = _finite_real(value, name)
-    if number < 0.0:
-        raise ValueError(f"{name} must be non-negative")
-    return number
 
 
 @_source(

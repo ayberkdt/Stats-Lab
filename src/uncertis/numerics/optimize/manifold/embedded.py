@@ -54,6 +54,7 @@ from typing import Protocol, runtime_checkable
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
+from uncertis.core._checks import integer_at_least, known_number
 from uncertis.core._dense import symmetric_part as _symmetric_part
 from uncertis.numerics.linalg import (
     Matrix,
@@ -2227,6 +2228,9 @@ def check_retraction(
         [EQ-OPT-RIEM-007].
 
     """
+    known_number(tolerance, "tolerance")
+    for exponent in exponents:
+        integer_at_least(exponent, "exponents", 0)
     xv = tuple(x)
     manifold.check_point(xv)
     manifold.check_tangent(xv, v)

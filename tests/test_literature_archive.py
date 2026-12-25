@@ -83,6 +83,29 @@ class EntryParsingTests(unittest.TestCase):
         )
         self.assertIsNone(entry["year"])
 
+    def test_year_that_closes_the_citation(self) -> None:
+        """Take the cited edition, not a reissue, a note or a report number."""
+        cases = {
+            "A. Author. *Tables*. Press, New York, 1965 (translated from the "
+            "Russian edition, Moscow, 1964).": 1965,
+            "A. Author. *Models*. Hall, London, 1990 (Routledge reissue 2017). "
+            "Additive models.": 1990,
+            'A. Author. "Probabilities." Report, Murray Hill, NJ, 2000; revised '
+            "version dated 5 February 2002.": 2000,
+            "A. Author. *Simple Guide*. NIST Technical Note 1900, 2015.": 2015,
+            'A. Author. "A Method." In *Advances in Systems 27 (NIPS 2014)*; '
+            "arXiv:1407.0202.": 2014,
+            'A. Author. "A Loss." In *Statistics 106*, Springer, 1995, 299-317.': 1995,
+            "Author, A. (1951). Aspects of combustion. *Journal of Rockets* 21.": 1951,
+            "Team. *Sleep Data*. Documentation of a data set, citing Cushny "
+            "(1905) and page 20 of Student (1908) as its sources.": None,
+            "Service. *leap-seconds.list*. The leap seconds of UTC from 1972 on.": None,
+        }
+        for text, year in cases.items():
+            with self.subTest(text=text):
+                entry = TOOL.parse_entry("REF-X", text)  # type: ignore[attr-defined]
+                self.assertEqual(entry["year"], year)
+
     def test_book_title_arxiv_and_isbn(self) -> None:
         """Read an italic book title, an ISBN and an arXiv identifier."""
         book = TOOL.parse_entry(  # type: ignore[attr-defined]
@@ -237,9 +260,94 @@ class RecordMatchingTests(unittest.TestCase):
         )
         self.assertEqual((status, problems), ("confirmed", []))
 
+    def test_institution_may_stand_for_the_listed_person(self) -> None:
+        """Accept the publisher as author only if the entry writes its name."""
+        entry = dict(
+            self.ENTRY,
+            authors="NIST/SEMATECH",
+            text="NIST/SEMATECH. Total Generalized Variation. National Institute "
+            "of Standards and Technology.",
+        )
+        for publisher, expected in (
+            ("National Institute of Standards and Technology", "confirmed"),
+            ("Another Institute of Measurement", "conflict"),
+            ("NIST", "conflict"),  # too short to tell an institution from a word
+            ("", "conflict"),
+        ):
+            with self.subTest(publisher=publisher):
+                status, _ = TOOL.check_record(  # type: ignore[attr-defined]
+                    entry,
+                    entry["title"],
+                    2010,
+                    ["William F. Guthrie"],
+                    publisher=publisher,
+                )
+                self.assertEqual(status, expected)
+
+    def test_datacite_author_is_compared_by_family_name(self) -> None:
+        """Read "Meyer, Raphael A." as Meyer; an initial matches any entry."""
+        reply = {
+            "data": {
+                "attributes": {
+                    "titles": [{"title": "Optimal Stochastic Trace Estimation"}],
+                    "creators": [
+                        {
+                            "name": "Meyer, Raphael A.",
+                            "givenName": "Raphael A.",
+                            "familyName": "Meyer",
+                        }
+                    ],
+                    "publisher": "arXiv",
+                    "publicationYear": 2020,
+                }
+            }
+        }
+        body = json.dumps(reply).encode()
+        with mock.patch.object(TOOL, "_call", return_value=body):
+            record = TOOL.datacite_by_doi("10.1/x")  # type: ignore[attr-defined]
+        assert record is not None
+        self.assertEqual(record["authors"], ["Raphael A. Meyer"])
+        entry = {"title": record["title"], "year": 2020}
+        for authors, expected in (
+            ("Raphael A. Meyer and Cameron Musco", "confirmed"),
+            ("Aleksandr Ivanov", "conflict"),
+        ):
+            with self.subTest(authors=authors):
+                status, _ = TOOL.check_record(  # type: ignore[attr-defined]
+                    {**entry, "authors": authors},
+                    record["title"],
+                    record["year"],
+                    record["authors"],
+                )
+                self.assertEqual(status, expected)
+
+    def test_package_doi_is_dated_by_the_first_release(self) -> None:
+        """Accept a later release of an R package, not an earlier one."""
+        external = {
+            "title": "nortest: Tests for Normality",
+            "year": 2006,
+            "authors": ["Juergen Gross"],
+            "source": "api.crossref.org",
+        }
+        for doi, year, expected in (
+            ("10.32614/CRAN.package.nortest", 2015, "confirmed"),
+            ("10.32614/CRAN.package.nortest", 2001, "conflict"),
+            ("10.1000/nortest", 2015, "conflict"),
+        ):
+            with self.subTest(doi=doi, year=year):
+                entry = {
+                    "key": "REF-X",
+                    "title": "nortest: Tests for Normality",
+                    "authors": "Juergen Gross and Uwe Ligges",
+                    "year": year,
+                    "identifiers": {"doi": doi},
+                }
+                check = TOOL._check(entry, external, "x")  # type: ignore[attr-defined]
+                self.assertEqual(check["status"], expected)
+
     def test_reviewed_mismatch_is_accepted_only_verbatim(self) -> None:
         """A listed mismatch is accepted; any other text stays a conflict."""
-        entry = dict(self.ENTRY, key="REF-X", text="")
+        entry = dict(self.ENTRY, key="REF-X", text="", identifiers={})
         reviewed = {"REF-X": {"accepted": ["year: 2005"]}}
         with mock.patch.object(TOOL, "load_reviewed", return_value=reviewed):
             listed = TOOL._check(  # type: ignore[attr-defined]
@@ -289,6 +397,174 @@ class RecordMatchingTests(unittest.TestCase):
             )
         )
         self.assertFalse(TOOL.venue_agrees(entry, ""))  # type: ignore[attr-defined]
+
+
+class CatalogueTests(unittest.TestCase):
+    """Works without a DOI are compared with library and index catalogues."""
+
+    SOURCES = frozenset(
+        {
+            "openlibrary.org",
+            "dblp.org",
+            "api.semanticscholar.org",
+            "api.openalex.org",
+            "api.datacite.org",
+            "api.crossref.org",
+            "ntrs.nasa.gov",
+        }
+    )
+
+    def test_catalogue_records_are_well_formed(self) -> None:
+        """Each record names its source and day, and an entry without a DOI."""
+        entries = TOOL.read_bibliography()  # type: ignore[attr-defined]
+        fields = {"source", "title", "years", "authors", "found_by", "read_at"}
+        optional = {"publisher", "preprint", "record"}
+        for key, record in TOOL.load_catalogue().items():  # type: ignore[attr-defined]
+            with self.subTest(key=key):
+                self.assertIn(key, entries)
+                self.assertFalse({"doi", "arxiv"} & set(entries[key]["identifiers"]))
+                self.assertLessEqual(fields, set(record))
+                self.assertLessEqual(set(record), fields | optional)
+                self.assertIn(record["source"], self.SOURCES)
+                self.assertRegex(record["read_at"], r"^20\d\d-\d\d-\d\d$")
+                self.assertTrue(all(isinstance(y, int) for y in record["years"]))
+                self.assertTrue(record["title"] and record["found_by"])
+
+    def test_manifest_holds_the_comparison_with_each_record(self) -> None:
+        """The stored check is what the comparison gives today."""
+        entries = TOOL.read_bibliography()  # type: ignore[attr-defined]
+        stored = TOOL.load_manifest()["references"]  # type: ignore[attr-defined]
+        for key, record in TOOL.load_catalogue().items():  # type: ignore[attr-defined]
+            with self.subTest(key=key):
+                check = TOOL.catalogue_check(entries[key], record)  # type: ignore[attr-defined]
+                self.assertEqual(check["status"], "confirmed", check)
+                self.assertEqual(stored[key]["bibliographic_check"], check)
+
+    def test_any_listed_year_of_the_work_agrees(self) -> None:
+        """A library record lists the years of all editions."""
+        entry = {
+            "key": "REF-X",
+            "title": "Finite Markov Chains",
+            "authors": "John G. Kemeny and J. Laurie Snell",
+            "year": 1976,
+            "identifiers": {},
+        }
+        record = {
+            "source": "openlibrary.org",
+            "title": "Finite Markov chains",
+            "years": [1983, 1960, 1976],
+            "authors": ["John G. Kemeny"],
+            "found_by": "ISBN",
+            "read_at": "2026-12-25",
+        }
+        check = TOOL.catalogue_check(entry, record)  # type: ignore[attr-defined]
+        self.assertEqual(check["status"], "confirmed")
+        self.assertEqual(check["checked_at"], "2026-12-25")
+        other = TOOL.catalogue_check(  # type: ignore[attr-defined]
+            {**entry, "year": 1970}, record
+        )
+        self.assertEqual(other["mismatches"], ["year: 1960"])
+
+    def test_refresh_keeps_only_checks_of_unchanged_entries(self) -> None:
+        """Ask no service; reset an edited entry and apply catalogue records."""
+        text = (
+            "# Bibliography\n\n"
+            '## REF-SAME-2001\n\nA. Bell. "A Title." *Journal* 1, 2001.\n'
+            "DOI: [10.1000/a](https://doi.org/10.1000/a).\n\n"
+            '## REF-EDITED-2002\n\nA. Bell. "A New Title." *Journal* 2, 2002.\n'
+            "DOI: [10.1000/b](https://doi.org/10.1000/b).\n\n"
+            "## REF-BOOK-2003\n\nC. Dale. *A Book*. Press, 2003.\n\n"
+            "## REF-PAGE\n\nTeam. *A Page*. Documentation.\n"
+        )
+        confirmed = {
+            "status": "confirmed",
+            "checked_at": "2026-12-20",
+            "source": "api.crossref.org",
+        }
+        with tempfile.TemporaryDirectory() as folder:
+            place = Path(folder)
+            (place / "references.md").write_text(text, encoding="utf-8")
+            entries = TOOL.read_bibliography(  # type: ignore[attr-defined]
+                place / "references.md"
+            )
+            old = {
+                key: {
+                    **{field: entries[key][field] for field in TOOL.FIELDS},  # type: ignore[attr-defined]
+                    "bibliographic_check": dict(confirmed),
+                    "file": "kept",
+                }
+                for key in ("REF-SAME-2001", "REF-EDITED-2002")
+            }
+            old["REF-EDITED-2002"]["title"] = "An Old Title"
+            old["REF-GONE-1999"] = {"bibliographic_check": dict(confirmed)}
+            manifest = {"references": old}
+            catalogue = {
+                "REF-BOOK-2003": {
+                    "source": "openlibrary.org",
+                    "title": "A book",
+                    "years": [2003],
+                    "authors": ["Carol Dale"],
+                    "found_by": "title",
+                    "read_at": "2026-12-25",
+                }
+            }
+            output = io.StringIO()
+            with (
+                mock.patch.object(TOOL, "read_bibliography", return_value=entries),
+                mock.patch.object(TOOL, "load_manifest", return_value=manifest),
+                mock.patch.object(TOOL, "save_manifest", lambda _: None),
+                mock.patch.object(TOOL, "load_catalogue", return_value=catalogue),
+                mock.patch.object(TOOL, "_request", side_effect=AssertionError),
+                contextlib.redirect_stdout(output),
+            ):
+                status = TOOL.refresh()  # type: ignore[attr-defined]
+        records = manifest["references"]
+        checks = {key: r["bibliographic_check"]["status"] for key, r in records.items()}
+        self.assertEqual(
+            checks,
+            {
+                "REF-SAME-2001": "confirmed",
+                "REF-EDITED-2002": "unchecked",
+                "REF-BOOK-2003": "confirmed",
+                "REF-PAGE": "unchecked",
+            },
+        )
+        self.assertEqual(records["REF-EDITED-2002"]["title"], "A New Title")
+        self.assertEqual(records["REF-EDITED-2002"]["file"], "kept")
+        self.assertEqual(status, 1)
+        self.assertIn("CHANGED  REF-EDITED-2002", output.getvalue())
+        self.assertNotIn("REF-SAME-2001", output.getvalue())
+
+
+class CitationKeyTests(unittest.TestCase):
+    """Every cited key exists, and one work has one key."""
+
+    def test_every_cited_key_is_in_the_bibliography(self) -> None:
+        """Find a key in square brackets that no entry defines."""
+        keys = set(TOOL.read_bibliography())  # type: ignore[attr-defined]
+        cited = re.compile(r"\[(REF-[A-Z0-9]+(?:-[A-Z0-9]+)+)")
+        unknown: dict[str, str] = {}
+        for folder in ("src", "tools", "tests", "examples", "benchmarks", "docs"):
+            for path in sorted((ROOT / folder).rglob("*")):
+                if path.suffix not in {".py", ".md"} or not path.is_file():
+                    continue
+                for key in cited.findall(path.read_text(encoding="utf-8")):
+                    if key not in keys:
+                        unknown[key] = str(path.relative_to(ROOT))
+        self.assertEqual(unknown, {})
+
+    def test_no_work_has_two_keys(self) -> None:
+        """Compare title, first author and year; handbook sections may share them."""
+        normalize = TOOL.normalize_title  # type: ignore[attr-defined]
+        owners: dict[tuple[str, str, object], list[str]] = {}
+        for key, entry in TOOL.read_bibliography().items():  # type: ignore[attr-defined]
+            title = normalize(entry["title"])
+            if not title or title == "ehandbookofstatisticalmethods":
+                continue
+            first = re.split(r",| and ", entry["authors"])[0].split()
+            family = normalize(first[-1]) if first else ""
+            owners.setdefault((title, family, entry["year"]), []).append(key)
+        self.assertEqual([keys for keys in owners.values() if len(keys) > 1], [])
 
 
 class HandSavedCopyTests(unittest.TestCase):
@@ -506,12 +782,12 @@ class ManifestTests(unittest.TestCase):
         self.manifest = json.loads(path.read_text(encoding="utf-8"))
 
     def test_manifest_lists_exactly_the_bibliography_keys(self) -> None:
-        """Run ``python tools/literature.py resolve --only KEY`` on failure."""
+        """Run ``python tools/literature.py refresh`` on failure."""
         keys = set(TOOL.read_bibliography())  # type: ignore[attr-defined]
         self.assertEqual(set(self.manifest["references"]), keys)
 
     def test_manifest_repeats_what_the_bibliography_says(self) -> None:
-        """An edited entry needs ``resolve --only KEY``, or its check is stale."""
+        """An edited entry needs ``refresh``, or its check is stale."""
         entries = TOOL.read_bibliography()  # type: ignore[attr-defined]
         stale = [
             (key, field)

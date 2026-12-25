@@ -40,7 +40,7 @@ from dataclasses import dataclass, field
 
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import source as _source
-from uncertis.core._checks import integer_at_least
+from uncertis.core._checks import finite_entries, finite_real, integer_at_least
 from uncertis.numerics.linalg import DominantFactor
 
 __all__ = ["FeedbackLaw", "solve_hjb"]
@@ -205,6 +205,7 @@ def solve_hjb(
     choices = [tuple(map(float, u)) for u in controls]
     if not choices:
         raise ValueError("controls must not be empty")
+    finite_entries(choices, "controls")
     rate = float(discount)
     if not 0.0 <= rate < math.inf:
         raise ValueError("discount must be finite and not negative")
@@ -222,15 +223,19 @@ def solve_hjb(
         stopped.append(done)
         if done:
             rows.append([{index: 1.0}])
-            costs.append([0.0 if exit_cost is None else float(exit_cost(x))])
+            price = 0.0 if exit_cost is None else exit_cost(x)
+            costs.append([finite_real(price, "exit_cost")])
             continue
         shaken = [0.0] * len(grid) if noise is None else list(noise(x))
+        finite_entries(shaken, "noise")
         lines, prices = [], []
         for u in choices:
             line: dict[int, float] = {}
             total = rate
+            course = tuple(drift(x, u))
+            finite_entries(course, "drift")
             for b, s, h, p, stride, (_, _, n) in zip(
-                drift(x, u), shaken, steps, places, strides, grid, strict=True
+                course, shaken, steps, places, strides, grid, strict=True
             ):
                 up, down = _rates(float(b), float(s), h)
                 for size, to in ((up, 1), (down, -1)):
@@ -240,7 +245,7 @@ def solve_hjb(
                         total += size
             line[index] = total
             lines.append(line)
-            prices.append(float(running_cost(x, u)))
+            prices.append(finite_real(running_cost(x, u), "running_cost"))
         rows.append(lines)
         costs.append(prices)
     policy = [0] * len(points)

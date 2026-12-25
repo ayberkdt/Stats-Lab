@@ -51,7 +51,10 @@ from uncertis.measurement.frames.attitude_trajectory import (
     AttitudePolynomial,
     rotation_zyx,
 )
-from uncertis.measurement.frames.rotation_uncertainty import PropagatedPoint
+from uncertis.measurement.frames.rotation_uncertainty import (
+    PropagatedPoint,
+    _checked_covariance,
+)
 from uncertis.measurement.frames.rotations import (
     Quaternion,
     rotate_with_attitude_uncertainty,
@@ -77,7 +80,6 @@ Vector = tuple[float, ...]
 Mono = tuple[int, ...]
 Poly = dict[Mono, float]
 _MAX_DEGREE = 3
-_SYMMETRY_TOLERANCE = 1e-12
 _UNIT_TOLERANCE = 1e-9
 _IDENTITY: Matrix = ((1.0, 0.0, 0.0), (0.0, 1.0, 0.0), (0.0, 0.0, 1.0))
 _ZERO: Matrix = ((0.0, 0.0, 0.0), (0.0, 0.0, 0.0), (0.0, 0.0, 0.0))
@@ -178,44 +180,6 @@ def _hstack(a: Matrix, b: Matrix) -> Matrix:
 
     """
     return tuple(ra + rb for ra, rb in zip(a, b, strict=True))
-
-
-@_equation("EQ-MEAS-TIME-081")
-def _checked_covariance(
-    matrix: Sequence[Sequence[float]], size: int, name: str
-) -> Matrix:
-    """Return a symmetric covariance of the given size as a tuple of tuples.
-
-    Args:
-        matrix: Candidate matrix.
-        size: Required dimension.
-        name: Name used in error messages.
-
-    Returns:
-        The validated matrix.
-
-    Raises:
-        ValueError: If it is not ``size`` x ``size``, not finite, not
-            symmetric or has a negative variance.
-
-    References:
-        [EQ-MEAS-TIME-081]. No mathematical equation is evaluated.
-
-    """
-    cov = tuple(
-        tuple(require_finite_real(v, name=f"{name} covariance") for v in row)
-        for row in matrix
-    )
-    if len(cov) != size or any(len(row) != size for row in cov):
-        raise ValueError(f"{name} covariance must be {size} x {size}")
-    scale = max(abs(v) for row in cov for v in row) or 1.0
-    for i in range(size):
-        if cov[i][i] < 0.0:
-            raise ValueError(f"{name} covariance has a negative variance")
-        for j in range(i):
-            if abs(cov[i][j] - cov[j][i]) > _SYMMETRY_TOLERANCE * scale:
-                raise ValueError(f"{name} covariance must be symmetric")
-    return cov
 
 
 # ------------------------------------------------------ rotation vector, slerp

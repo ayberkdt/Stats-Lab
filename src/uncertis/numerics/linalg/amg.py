@@ -88,6 +88,7 @@ from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core._checks import finite_real as _real
+from uncertis.core._checks import known_number
 from uncertis.numerics.linalg.dense import (
     Matrix,
     Vector,
@@ -567,6 +568,7 @@ def amg_aggregate(
         [EQ-LINALG-AMG-001]; Vanek, Mandel and Brezina (1996), not read.
 
     """
+    known_number(strength_threshold, "strength_threshold")
     a = _csr(matrix, "matrix")
     rows = _rows_of(a)
     if strong is None:

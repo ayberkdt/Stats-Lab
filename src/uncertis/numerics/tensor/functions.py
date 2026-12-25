@@ -207,6 +207,8 @@ class FunctionTrain:
             [EQ-TEN-FUN-002]. The variance is split into two parts.
 
         """
+        if not set(variables) <= set(range(len(self.nodes))):
+            raise ValueError("variables must be indexes of the inputs")
         group = set(variables)
         others = [k for k in range(len(self.nodes)) if k not in group]
         return 1.0 - (self.closed_index(others) if others else 0.0)

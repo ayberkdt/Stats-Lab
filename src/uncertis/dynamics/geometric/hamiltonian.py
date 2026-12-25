@@ -44,7 +44,7 @@ from typing import Any, Final
 
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import source as _source
-from uncertis.core._checks import finite_entries, integer_at_least
+from uncertis.core._checks import finite_entries, integer_at_least, known_number
 from uncertis.numerics.autodiff.graph import Program, trace_program
 
 __all__ = [
@@ -503,6 +503,7 @@ def integrate_gauss(
         [EQ-GEO-SYM-002], [REF-HAIRER-LUBICH-WANNER-2006, Section VIII.6].
 
     """
+    known_number(tolerance, "tolerance")
     nodes, matrix, weights = _gauss_tableau(stages)
     if step == 0.0 or not math.isfinite(step):
         raise ValueError("step must be finite and not zero")

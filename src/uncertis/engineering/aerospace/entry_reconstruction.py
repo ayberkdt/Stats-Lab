@@ -97,6 +97,7 @@ from typing import Literal
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
+from uncertis.core._checks import finite_entries, known_number
 from uncertis.core._checks import integer_at_least as _positive_int
 from uncertis.core._checks import positive_real as _positive
 from uncertis.core.random_streams import resolve_stream
@@ -1885,6 +1886,9 @@ def band_coverage(
         [REF-UNCERTIS-VALIDATION].
 
     """
+    finite_entries((altitudes, mean, sd), "the band")
+    for end in altitude_window or ():
+        known_number(end, "altitude_window")
     if not isinstance(truth, EntryTruth):
         raise TypeError("truth must be an EntryTruth")
     if not len(altitudes) == len(mean) == len(sd):

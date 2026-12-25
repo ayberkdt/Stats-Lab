@@ -79,6 +79,7 @@ from dataclasses import dataclass, replace
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
+from uncertis.core._checks import finite_entries
 from uncertis.core._checks import non_negative_real as _non_negative
 from uncertis.core._checks import positive_real as _positive
 from uncertis.core.random_streams import RandomStream, resolve_stream
@@ -559,6 +560,8 @@ def wind_load_history(
         [REF-CURTIS-2014], [REF-US-STANDARD-ATMOSPHERE-1976].
 
     """
+    finite_entries(trajectory, "trajectory")
+    finite_entries(coordinates, "coordinates")
     if not isinstance(field, SyntheticWindField):
         raise TypeError("field must be a SyntheticWindField")
     if not trajectory:
@@ -669,6 +672,8 @@ def small_wind_slope(
         [REF-CURTIS-2014].
 
     """
+    finite_entries(trajectory, "trajectory")
+    finite_entries(coordinates, "coordinates")
     if not isinstance(field, SyntheticWindField):
         raise TypeError("field must be a SyntheticWindField")
     floor = _non_negative(min_speed, "min_speed")

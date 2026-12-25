@@ -47,6 +47,7 @@ from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real, require_probability
+from uncertis.core._checks import known_number
 from uncertis.numerics.optimize import brent_root, minimize_bfgs
 
 CostFunction = Callable[[float], float]
@@ -902,6 +903,7 @@ def cost_optimal_allocation(
         [REF-NOCEDAL-WRIGHT-2006, Chapter 17], [REF-METTAS-2000].
 
     """
+    known_number(tolerance, "tolerance")
     goal = _target(target)
     units = tuple(costs)
     if not units:

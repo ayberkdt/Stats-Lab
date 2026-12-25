@@ -83,6 +83,7 @@ from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core._checks import finite_real as _finite
 from uncertis.core._checks import integer_at_least as _count
+from uncertis.core._checks import positive_real as _positive
 from uncertis.core._scalar import sorted_quantile as _quantile
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.inverse.benchmarks._shared import gauss_legendre as _gauss_legendre
@@ -132,20 +133,6 @@ _KINDS = ("lcdm", "wcdm", "cpl", "pw2")
 _TRUTHS = ("lcdm", "cpl", "smooth_step")
 _LN10 = math.log(10.0)
 _LOG_TWO_PI = math.log(2.0 * math.pi)
-
-
-@_equation("EQ-INV-APP-COSMO-010")
-def _positive(value: object, name: str) -> float:
-    """Return ``value`` as a finite positive float.
-
-    References:
-        [EQ-INV-APP-COSMO-010]. No equation is evaluated.
-
-    """
-    number = _finite(value, name)
-    if number <= 0.0:
-        raise ValueError(f"{name} must be positive")
-    return number
 
 
 # ---------------------------------------------------------------------------

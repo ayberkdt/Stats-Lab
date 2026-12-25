@@ -21,9 +21,9 @@ from dataclasses import dataclass
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
+from uncertis.core._checks import open_level as _level
 from uncertis.core.validation import (
     coerce_finite_sample,
-    require_finite_real,
     require_non_negative_integer,
 )
 from uncertis.stats.inference import chi_square_sf
@@ -89,33 +89,6 @@ def _max_lag(max_lag: int | None, n: int) -> int:
     if lag < 1 or lag >= n:
         raise ValueError("max_lag must satisfy 1 <= max_lag < len(series)")
     return lag
-
-
-@_source(
-    "REF-UNCERTIS-VALIDATION",
-    where="docs/references.md#ref-uncertis-validation",
-    relation="background",
-)
-def _level(level: float) -> float:
-    """Validate a two-sided confidence level.
-
-    Args:
-        level: Candidate level strictly inside ``(0, 1)``.
-
-    Returns:
-        The validated level.
-
-    Raises:
-        ValueError: If the level is not strictly inside ``(0, 1)``.
-
-    References:
-        Project validation policy [REF-UNCERTIS-VALIDATION]. No equation is evaluated.
-
-    """
-    value = require_finite_real(level, name="level")
-    if not 0.0 < value < 1.0:
-        raise ValueError("level must lie strictly between zero and one")
-    return value
 
 
 @_equation("EQ-TS-ACF-001")

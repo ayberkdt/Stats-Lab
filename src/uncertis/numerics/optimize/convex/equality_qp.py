@@ -61,6 +61,7 @@ from typing import Literal
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
+from uncertis.core._checks import integer_at_least, known_number
 from uncertis.core._dense import dot as _dot
 from uncertis.core._dense import infinity_norm as _norm_inf
 from uncertis.numerics.linalg.dense import (
@@ -445,6 +446,10 @@ def solve_equality_qp(
         [EQ-LINALG-KKT-003], [EQ-LINALG-KKT-004].
 
     """
+    integer_at_least(refinement_steps, "refinement_steps", 0)
+    if rank_tolerance is not None:
+        known_number(rank_tolerance, "rank_tolerance")
+    known_number(consistency_tolerance, "consistency_tolerance")
     if method not in _METHODS:
         raise ValueError(f"method must be one of {_METHODS}")
     if redundant_constraints not in ("refuse", "drop"):

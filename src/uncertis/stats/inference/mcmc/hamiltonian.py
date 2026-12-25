@@ -113,6 +113,7 @@ from uncertis.stats.inference.mcmc.core import (
     MarkovChain,
     MCMCResult,
     ParameterSummary,
+    _initial_points,
     convergence_warnings,
     emit_convergence_warnings,
 )
@@ -659,6 +660,7 @@ class _Target:
         "density_calls",
         "gradient_calls",
         "failure",
+        "missing",
     )
 
     @_source(
@@ -680,6 +682,7 @@ class _Target:
         """
         self.log_density_function = log_density
         self.failure: str | None = None
+        self.missing = False
         self.density_calls = 0
         self.gradient_calls = 0
 
@@ -729,7 +732,8 @@ class _Target:
         When a callable raises ``ArithmeticError`` or ``ValueError`` (a gradient
         of the wrong length or one that is not numeric included), the cause is
         kept in :attr:`failure` for the caller to report; it is ``None`` after
-        a call that failed only by a non-finite value.
+        a call that failed only by a non-finite value. :attr:`missing` says that
+        the density or its gradient was NaN at a finite point.
 
         References:
             [EQ-OPT-FD-001], [EQ-AD-DUAL-001],
@@ -737,15 +741,18 @@ class _Target:
 
         """
         self.failure = None
+        self.missing = False
         try:
             value, gradient = self.evaluator.value_and_gradient(x)
         except (ArithmeticError, ValueError) as error:
             self.failure = f"{type(error).__name__}: {error}"
             return -math.inf, None
+        self.missing = math.isnan(value) and all(map(math.isfinite, x))
         if gradient is None or not math.isfinite(value):
             return -math.inf, None
         self.gradient_calls += 1
         if not all(math.isfinite(g) for g in gradient):
+            self.missing = any(map(math.isnan, gradient))
             return -math.inf, None
         return value, gradient
 
@@ -1810,36 +1817,6 @@ def _run_hamiltonian_chain(
         target.evaluator.fallback_reason,
     )
     return chain, statistics
-
-
-@_source("REF-GELMAN-RUBIN-1992", where=None, relation="background")
-def _initial_points(
-    initial: Sequence[float] | Sequence[Sequence[float]], chains: int
-) -> tuple[Vector, ...]:
-    """Normalize one shared start or one start per chain.
-
-    References:
-        [REF-GELMAN-RUBIN-1992]. No equation is evaluated.
-
-    """
-    items: list[object] = list(initial)
-    if not items:
-        raise ValueError("initial must be non-empty")
-    nested = [
-        item
-        for item in items
-        if isinstance(item, Sequence) and not isinstance(item, str)
-    ]
-    if len(nested) == len(items):
-        points = tuple(as_vector(item, name="initial point") for item in nested)
-        if len(points) != chains:
-            raise ValueError("provide one initial point per chain")
-        dimension = len(points[0])
-        if dimension == 0 or any(len(point) != dimension for point in points):
-            raise ValueError("initial points must share a positive dimension")
-        return points
-    point = as_vector(items, name="initial")
-    return tuple(point for _ in range(chains))
 
 
 @_source("REF-HOFFMAN-GELMAN-2014", where=None, relation="background")

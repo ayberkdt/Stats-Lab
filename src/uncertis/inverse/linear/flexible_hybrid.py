@@ -63,6 +63,7 @@ from dataclasses import dataclass
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
+from uncertis.core._checks import known_number
 from uncertis.core._checks import strict_positive_real as _positive_float
 from uncertis.core._dense import hypot_norm as _norm
 from uncertis.inverse.linear.iterative import (
@@ -280,6 +281,8 @@ def flexible_hybrid_lsqr(
         [REF-GAZZOLA-HANSEN-NAGY-2019, arXiv:1712.05602, Section 2.3].
 
     """
+    known_number(tau, "tau")
+    known_number(gcv_weight, "gcv_weight")
     if not isinstance(problem, LinearInverseProblem):
         raise TypeError("problem must be a LinearInverseProblem")
     if penalty not in _PENALTIES:

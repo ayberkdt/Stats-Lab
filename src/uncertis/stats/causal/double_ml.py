@@ -42,7 +42,7 @@ from statistics import NormalDist
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
-from uncertis.core.random_streams import RandomStream, resolve_stream
+from uncertis.core.random_streams import RandomStream, check_seed, resolve_stream
 from uncertis.core.validation import require_finite_real
 from uncertis.numerics.linalg import Matrix, Vector, as_matrix, as_vector
 from uncertis.stats.causal.effects import (
@@ -690,6 +690,7 @@ def dml_average_treatment_effect(
         [REF-CHERNOZHUKOV-ET-AL-2018], [REF-ROBINS-ROTNITZKY-ZHAO-1994].
 
     """
+    check_seed(seed)
     rows = as_matrix(covariates, name="covariates")
     t = _binary_treatment(treatment, len(rows))
     y = as_vector(outcome, name="outcome")

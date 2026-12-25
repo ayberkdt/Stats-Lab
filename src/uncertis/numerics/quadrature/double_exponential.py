@@ -20,6 +20,7 @@ from dataclasses import dataclass
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
+from uncertis.core._checks import known_number
 from uncertis.numerics.quadrature.result import truncation_term
 
 # Nodes run until min(x, 1 - x) reaches about 1e-300 on the unit scale,
@@ -138,6 +139,7 @@ def tanh_sinh(
         [REF-TAKAHASI-MORI-1974].
 
     """
+    known_number(absolute_tolerance, "absolute_tolerance")
     lower_c = 1.0 - lower if lower_complement is None else float(lower_complement)
     upper_c = 1.0 - upper if upper_complement is None else float(upper_complement)
     if lower_complement is None and upper_complement is None:

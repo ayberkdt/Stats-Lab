@@ -75,12 +75,12 @@ from __future__ import annotations
 
 import itertools
 import math
-import random
 from collections.abc import Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
+from uncertis.core._checks import integer_at_least, positive_int, seeded_generator
 from uncertis.measurement.inference._shared import check_grid as _check_grid
 from uncertis.measurement.inference.functional_two_sample import _trapezoid_weights
 
@@ -222,10 +222,8 @@ def mean_curve_permutation_test(
     m = len(rows1[0])
     if len(rows2[0]) != m:
         raise ValueError("the groups must have the same number of grid points")
-    if permutations < 99:
-        raise ValueError("permutations must be at least 99")
-    if max_exact < 1:
-        raise ValueError("max_exact must be positive")
+    integer_at_least(permutations, "permutations", 99)
+    positive_int(max_exact, "max_exact")
     pts = _check_grid(grid, m)
     weights = tuple(_trapezoid_weights(pts))
     pooled = rows1 + rows2
@@ -272,7 +270,7 @@ def mean_curve_permutation_test(
         p_l2 = count_l2 / used
     else:
         used = permutations
-        rng = random.Random(seed)
+        rng = seeded_generator(seed)
         for _ in range(used):
             a, b = stats(rng.sample(range(n), n1))
             count_sup += a >= lim_sup

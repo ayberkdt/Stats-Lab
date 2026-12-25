@@ -288,6 +288,15 @@ class ControllerTests(unittest.TestCase):
             self.assertEqual(action.inputs, first.plan.inputs[k])
         self.assertEqual(control.act(state).guaranteed, 0)
 
+    def test_a_missing_state(self) -> None:
+        """A failed measurement is an error, not a reason to use the last plan."""
+        control = self.controller(3)
+        control.act((-0.5, 0.0))
+        for state in ((math.nan, 0.0), (-0.5, math.inf)):
+            with self.assertRaisesRegex(ValueError, "state must be finite"):
+                control.act(state)
+        self.assertEqual(control.act((-0.5, 0.0)).guaranteed, 12)
+
     def test_unknown_force(self) -> None:
         """With a force of known size the limits are kept for its worst signs."""
         control = self.controller(3, force=(0.0, 0.1), horizon=8)

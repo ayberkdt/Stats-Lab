@@ -74,7 +74,6 @@ References:
 from __future__ import annotations
 
 import math
-import random
 from collections.abc import Sequence
 from dataclasses import dataclass
 from functools import lru_cache
@@ -83,6 +82,9 @@ from statistics import NormalDist
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis.core import require_finite_real
+from uncertis.core._checks import non_negative_real as _non_negative
+from uncertis.core._checks import positive_real as _positive
+from uncertis.core._checks import seeded_generator
 from uncertis.measurement.traceability.drift_nonlinear import DriftHistory
 from uncertis.measurement.traceability.oot_interval_brownian import (
     brownian_stay_probability,
@@ -104,54 +106,6 @@ __all__ = [
     "optimal_replacement_age",
     "simulate_age_replacement",
 ]
-
-
-@_equation("EQ-MEAS-TRC-040")
-def _positive(value: float, name: str) -> float:
-    """Validate a finite positive number.
-
-    Args:
-        value: Candidate value.
-        name: Name used in the error message.
-
-    Returns:
-        The value as a float.
-
-    Raises:
-        ValueError: If the value is not finite and positive.
-
-    References:
-        [EQ-MEAS-TRC-040]. No mathematical equation is evaluated.
-
-    """
-    x = require_finite_real(value, name=name)
-    if x <= 0.0:
-        raise ValueError(f"{name} must be positive")
-    return x
-
-
-@_equation("EQ-MEAS-TRC-040")
-def _non_negative(value: float, name: str) -> float:
-    """Validate a finite non-negative number.
-
-    Args:
-        value: Candidate value.
-        name: Name used in the error message.
-
-    Returns:
-        The value as a float.
-
-    Raises:
-        ValueError: If the value is negative or not finite.
-
-    References:
-        [EQ-MEAS-TRC-040]. No mathematical equation is evaluated.
-
-    """
-    x = require_finite_real(value, name=name)
-    if x < 0.0:
-        raise ValueError(f"{name} must be non-negative")
-    return x
 
 
 # ------------------------------------------------------- Kalman innovations
@@ -1091,7 +1045,7 @@ def simulate_age_replacement(
     shape = _positive(beta, "beta")
     if n_cycles < 2:
         raise ValueError("n_cycles must be at least 2")
-    rng = random.Random(seed)
+    rng = seeded_generator(seed)
     cost_f = costs.replacement_cost + costs.failure_cost
     cost_f += costs.downtime_cost_rate * costs.downtime_failure
     cost_p = (

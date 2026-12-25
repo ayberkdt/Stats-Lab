@@ -15,6 +15,7 @@ from operator import mul
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
+from uncertis.core._checks import known_number, non_negative_real
 from uncertis.core.validation import require_finite_real
 
 Vector = tuple[float, ...]
@@ -144,6 +145,7 @@ def symmetrize(
         [REF-GOLUB-VANLOAN-2013, Section 4.2]. No equation is evaluated.
 
     """
+    known_number(relative_tolerance, "relative_tolerance")
     matrix = as_matrix(values, name=name, square=True)
     tolerance = relative_tolerance * max(abs(value) for row in matrix for value in row)
     rows: list[Vector] = []
@@ -893,6 +895,7 @@ def cholesky_semidefinite(matrix: Matrix, *, tolerance: float = 1e-12) -> Matrix
         [REF-GOLUB-VANLOAN-2013, Section 4.2].
 
     """
+    non_negative_real(tolerance, "tolerance")
     size = len(matrix)
     _require_square_rows(matrix, size, "matrix")
     if not all(math.isfinite(value) for row in matrix for value in row):
@@ -1718,6 +1721,7 @@ def symmetric_eigen(
         [REF-GOLUB-VANLOAN-2013, Section 8.5].
 
     """
+    non_negative_real(tolerance, "tolerance")
     size = len(matrix)
     _require_square_rows(matrix, size, "matrix")
     if not all(math.isfinite(value) for row in matrix for value in row):

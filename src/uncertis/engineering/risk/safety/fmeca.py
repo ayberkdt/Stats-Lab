@@ -45,6 +45,7 @@ from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real, require_probability
+from uncertis.core._checks import integer_at_least
 from uncertis.core._checks import nonblank_string as _text
 
 SEVERITY_CLASSES = MappingProxyType(
@@ -250,10 +251,15 @@ class CriticalityMatrix:
         Returns:
             Number of entries (zero for an empty cell).
 
+        Raises:
+            TypeError: If an integer is expected and something else is given.
+
         References:
             [REF-MIL-STD-1629A-1980]. No equation is evaluated.
 
         """
+        integer_at_least(severity_class, "severity_class", 0)
+        integer_at_least(criticality_bin, "criticality_bin", 0)
         return len(self.cells.get((severity_class, criticality_bin), ()))
 
 

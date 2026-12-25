@@ -513,7 +513,7 @@ gives `p = d + d(d+1)/2`.
 - Source: [REF-MIRA-SOLGI-IMPARATO-2013, Sections 4 and 5],
   [REF-GOLUB-VANLOAN-2013, Section 5.3].
   - [REF-MIRA-SOLGI-IMPARATO-2013](../references.md#ref-mira-solgi-imparato-2013): Antonietta Mira, Reza Solgi, and Daniele Imparato. "Zero Variance Markov Chain Monte Carlo for Bayesian Estimators." *Statistics and Computing* 23(5), 653-662, 2013. doi:10.1007/s11222-012-9344-6. Section and equation numbers follow arXiv:1012.2983.
-  - [REF-GOLUB-VANLOAN-2013](../references.md#ref-golub-vanloan-2013): Gene H. Golub and Charles F. Van Loan. *Matrix Computations*. 4th edition. Johns Hopkins University Press, 2013.
+  - [REF-GOLUB-VANLOAN-2013](../references.md#ref-golub-vanloan-2013): Gene H. Golub and Charles F. Van Loan. *Matrix Computations*. 4th edition. Johns Hopkins University Press, 2013. DOI: [10.56021/9781421407944](https://doi.org/10.56021/9781421407944).
 - Builds on:
   - [EQ-LINALG-009](numerics.linalg.md#eq-linalg-009--householder-qr-factorization-and-least-squares) Householder QR factorization and least squares (code `uq.monte_carlo.stein._fit_control_coefficients` via `numerics.linalg.qr.HouseholderQR.solve`)
 - See also:
@@ -596,7 +596,7 @@ estimate is `c = w' f` with `w = A^-1 1 / (1' A^-1 1)`, `sum_i w_i = 1`.
 - Source: [REF-OATES-GIROLAMI-CHOPIN-2017, Sections 2.3.2 and 2.3.4],
   [REF-GOLUB-VANLOAN-2013, Section 4.2].
   - [REF-OATES-GIROLAMI-CHOPIN-2017](../references.md#ref-oates-girolami-chopin-2017): Chris J. Oates, Mark Girolami, and Nicolas Chopin. "Control Functionals for Monte Carlo Integration." *Journal of the Royal Statistical Society: Series B (Statistical Methodology)* 79(3), 695-718, 2017. doi:10.1111/rssb.12185. Section numbers and equation numbers follow arXiv:1410.2392v5.
-  - [REF-GOLUB-VANLOAN-2013](../references.md#ref-golub-vanloan-2013): Gene H. Golub and Charles F. Van Loan. *Matrix Computations*. 4th edition. Johns Hopkins University Press, 2013.
+  - [REF-GOLUB-VANLOAN-2013](../references.md#ref-golub-vanloan-2013): Gene H. Golub and Charles F. Van Loan. *Matrix Computations*. 4th edition. Johns Hopkins University Press, 2013. DOI: [10.56021/9781421407944](https://doi.org/10.56021/9781421407944).
 - Builds on:
   - [EQ-LINALG-001](numerics.linalg.md#eq-linalg-001--cholesky-factorization) Cholesky factorization (code `uq.monte_carlo.stein._fit_kernel` via `numerics.linalg.dense.cholesky`)
   - [EQ-MC-STEIN-004](uq.monte_carlo.md#eq-mc-stein-004--stein-reproducing-kernel-of-a-radial-base-kernel) Stein reproducing kernel of a radial base kernel (register Domain)

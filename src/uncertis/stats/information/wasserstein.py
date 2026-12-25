@@ -21,6 +21,7 @@ from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
+from uncertis.core._checks import integer_at_least, known_number
 from uncertis.core._dense import symmetric_part as _sym
 from uncertis.numerics.linalg import (
     Matrix,
@@ -329,6 +330,8 @@ def quantile_wasserstein(
         [REF-VILLANI-2009, Chapter 6], [REF-TAKAHASI-MORI-1974].
 
     """
+    integer_at_least(intervals, "intervals", 0)
+    known_number(z_max, "z_max")
     exponent = require_finite_real(p, name="p")
     if exponent < 1.0:
         raise ValueError("p must be at least 1")

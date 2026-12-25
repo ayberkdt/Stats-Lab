@@ -70,6 +70,7 @@ from functools import lru_cache
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
+from uncertis.core._checks import integer_at_least, known_number
 from uncertis.core.batch import (
     BatchModel,
     Point,
@@ -691,6 +692,8 @@ def split_gaussian(
         [REF-HUBER-ETAL-2008, Section IV.B, Variance Reduction via Splitting].
 
     """
+    if sigma is not None:
+        known_number(sigma, "sigma")
     centre = as_vector(mean, name="mean")
     if not centre:
         raise ValueError("mean must contain at least one component")
@@ -1141,6 +1144,9 @@ def propagate_gaussian_mixture(
         [REF-JULIER-UHLMANN-2004].
 
     """
+    if sigma is not None:
+        known_number(sigma, "sigma")
+    integer_at_least(split_components, "split_components", 0)
     procedure = propagate_gaussian_mixture_procedure(
         mean,
         covariance,

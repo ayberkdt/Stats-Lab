@@ -69,6 +69,7 @@ from numbers import Real
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
+from uncertis.core._checks import positive_real as _positive
 from uncertis.core.validation import (
     coerce_finite_sample,
     require_finite_real,
@@ -78,31 +79,6 @@ from uncertis.core.validation import (
 Vector = tuple[float, ...]
 _State = tuple[float, ...]
 _LOG_2PI = math.log(2.0 * math.pi)
-
-
-@_source("REF-ADAMS-MACKAY-2007", where=None, relation="background")
-def _positive(value: object, *, name: str) -> float:
-    """Validate a strictly positive finite real.
-
-    Args:
-        value: Candidate number.
-        name: Parameter name used in the error message.
-
-    Returns:
-        The value as a float.
-
-    Raises:
-        TypeError: If the value is not real.
-        ValueError: If the value is not finite or not positive.
-
-    References:
-        [REF-ADAMS-MACKAY-2007]. No equation is evaluated.
-
-    """
-    number = require_finite_real(value, name=name)
-    if not number > 0.0:
-        raise ValueError(f"{name} must be positive")
-    return number
 
 
 @_equation("EQ-TS-BOCPD-001")

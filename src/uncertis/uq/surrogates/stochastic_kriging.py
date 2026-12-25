@@ -40,7 +40,7 @@ from dataclasses import dataclass, field
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
-from uncertis.core.random_streams import RandomStream, resolve_stream
+from uncertis.core.random_streams import RandomStream, check_seed, resolve_stream
 from uncertis.core.validation import require_finite_real
 from uncertis.numerics.linalg import Matrix, Vector, as_vector, cholesky, cholesky_solve
 from uncertis.numerics.optimize import multi_start
@@ -367,6 +367,7 @@ def stochastic_kriging_from_summaries(
         [REF-ANKENMAN-NELSON-STAUM-2010].
 
     """
+    check_seed(seed)
     if kernel not in KERNELS:
         raise ValueError(f"kernel must be one of {KERNELS}")
     x = tuple(as_vector(point, name="point") for point in points)

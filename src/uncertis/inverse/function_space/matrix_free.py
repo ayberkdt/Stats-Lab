@@ -79,6 +79,7 @@ from typing import Literal
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
+from uncertis.core._checks import integer_at_least
 from uncertis.core._checks import integer_at_least as _positive_int
 from uncertis.core._checks import positive_real as _positive_real
 from uncertis.core._dense import dot as _dot
@@ -87,9 +88,9 @@ from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.inverse.function_space.subspaces import (
     CovarianceFactor,
     _require_factor,
-    _require_noise,
     _weights,
 )
+from uncertis.inverse.gaussian.linear import _require_noise
 from uncertis.numerics.linalg import (
     CallbackOperator,
     CountingOperator,
@@ -651,6 +652,8 @@ def matrix_free_lis(
         [REF-LANCZOS-1950].
 
     """
+    integer_at_least(oversampling, "oversampling", 0)
+    integer_at_least(power_iterations, "power_iterations", 0)
     started = time.perf_counter()
     operators = [require_operator(j, name="jacobian") for j in jacobians]
     if not operators:
