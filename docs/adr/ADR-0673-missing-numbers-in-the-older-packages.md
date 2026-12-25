@@ -63,6 +63,8 @@ its start as "converged", and infinite standard deviations, coefficients and sum
 - Infinite numbers were read through once by hand. They are not part of the list.
 - The checks cost little: a list of 1,000 numbers takes 25 microseconds. Two comparisons were changed in place where a check would be made in a hot loop.
 - Private copies of the shared checks were replaced by the shared ones where the code was the same.
+- The method register quotes 15 of the changed conditions from the code; these quotes follow. Its review queue grew from 30 to 418 contracts, because a check
+  at the start changes the fingerprint of a function. Nothing was marked as reviewed.
 - **What was not examined.** The screen sees only calls that a test makes itself, with at most three kinds of arguments per function and file, and in every
   argument only the first, the last and one more number. One number is changed at a time, so an option that matters only together with another one can stay
   unnoticed. Calls that take longer than 0.4 seconds or hold more than 3,000 numbers are not repeated.
