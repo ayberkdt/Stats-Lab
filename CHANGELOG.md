@@ -14,6 +14,67 @@ evaluations of a model it does not own. Each records in its decision record whic
 sources were opened and which were confirmed bibliographically only, with
 the mathematics re-derived.
 
+### Added (Lie groups, operators and sets, ADR-0637 to ADR-0669, experimental)
+
+Rotations and poses, linear operators for nonlinear systems, large linear systems, sets with
+proofs, and what follows from them. Targets were fixed before the code. Every result says
+which kind of statement it is; calls refuse where an assumption is violated. Standard library
+only; NumPy is optional. The reports are in `docs/research/groups-and-operators/`, among them
+a comparison with simpler methods, also where those are as good.
+
+- `numerics.lie`: Lie algebras with exact structure, the series of Baker, Campbell and
+  Hausdorff with a proved rest, `SO3`, `SE3` and further groups, means, curves and Fourier
+  series on rotations (ADR-0637, ADR-0638). `stats.directional`: laws of directions, attitudes
+  and poses (ADR-0639).
+- `inverse.filtering.group_kalman_filter`, particle, unscented and smoothing variants, and
+  inertial navigation (ADR-0640). `inverse.pose_graphs`: networks of poses with a proof of
+  the best solution (ADR-0641).
+- `dynamics.control`: what a nonlinear system can reach and what its outputs show, with exact
+  ranks (ADR-0642); `steer` finds inputs that reach a goal along directions that no input has
+  (ADR-0666).
+- `numerics.spectral`: functions of matrices with their condition (ADR-0643), exponentials of
+  large matrices with a bound (ADR-0644), pseudospectra and growth between two bounds
+  (ADR-0645).
+- `dynamics.operators`: Koopman and transfer operators with residuals (ADR-0646), proved rates
+  and densities (ADR-0647, ADR-0648), Carleman linearization with a bound (ADR-0649), lifted
+  models with inputs, tubes and plans that keep limits (ADR-0662).
+- `numerics.matrix_equations`: Lyapunov, Sylvester, Stein and Riccati equations, also for
+  thousands of states (ADR-0650, ADR-0651).
+- `dynamics.reduction`: models with few states and a bound at all frequencies (ADR-0652), models
+  for all values of parameters (ADR-0667, ADR-0669), and memory as ordinary states (ADR-0668).
+- `numerics.integral_equations`: Fredholm and Volterra equations with proved errors (ADR-0653),
+  first passage times (ADR-0654), laws of random matrices and of the energy of random signals
+  (ADR-0655).
+- `numerics.sets`, `dynamics.reachability`, `dynamics.find_barrier`,
+  `dynamics.control.SafetyFilter`: sets that say what they prove, boxes around all solutions,
+  invariant sets, barrier functions in rational arithmetic, and filters that keep limits
+  (ADR-0656 to ADR-0659).
+- `dynamics.stochastic.StochasticField`: diffusion equations with noise in space and time, apart
+  from equations with random coefficients (ADR-0660).
+- `dynamics.symmetry`: conserved quantities, symmetries and closed sets of observables, exact
+  with fractions (ADR-0661).
+- `numerics.topology`: numbers of parts, tunnels and cavities with proof;
+  `uq.propagation.certify_regions`: all separate regions of an event;
+  `stats.descriptive.count_modes`: modes with a confidence (ADR-0663).
+- `numerics.pde.effective_property`: conductivity and diffusion of mixtures between two bounds
+  (ADR-0664).
+- `numerics.verified.compiled_enclosure`: enclosures of recorded formulas as straight code with the
+  same bounds, used by the search for zeros and minima (ADR-0665).
+- `numerics.fractional`: derivatives of any order, the function of Mittag-Leffler and systems with
+  memory (ADR-0668).
+- Thirteen guides, the laboratory `two_wheel_satellite_lab`, and 18 statements that are proved in
+  Lean (`formal/StatsLabFormal/SetsAndGroups.lean`).
+- `python -m tools.groups_campaign` attacks the bounds with random problems and independent
+  references. `benchmarks/groups_and_operators.py` runs the comparisons.
+
+### Changed (verified numerics and stability, ADR-0659, ADR-0665)
+
+- `certify_minimum` and the search for zeros of systems use straight code for the enclosures. A
+  proved minimum among 760 local ones takes 0.3 seconds instead of 1.5; easy functions take the
+  same time. The bounds are the same numbers.
+- `find_lyapunov_function` uses the solver of the barrier functions. Its certificates are checked
+  in rational arithmetic as before.
+
 ### Added (tensor mathematics, ADR-0629 to ADR-0636, experimental)
 
 Tables, equations and laws with many variables, stored as products of small matrices. Every

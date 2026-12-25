@@ -1,4 +1,4 @@
-# Integral equations
+# Integral Equations
 
 Heat that is reflected between two plates, creep of a material, the time until a drifting sensor leaves its
 limits: in each case the unknown function appears inside an integral. This guide shows how to

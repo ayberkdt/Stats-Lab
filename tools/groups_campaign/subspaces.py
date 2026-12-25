@@ -248,8 +248,6 @@ def subspaces(rng: random.Random, count: int) -> Tally:
     with mp.workdps(50):
         for _ in range(4 * count):
             _ways(rng, tally)
-    for _ in range(2 * count):
-        _fixed_parts(rng, tally)
 
     def line(a: float, b: float, n: int) -> list[float]:
         """Return evenly spaced values."""
@@ -285,4 +283,6 @@ def subspaces(rng: random.Random, count: int) -> Tally:
             true = _distance(model.model, _response(build(p)))
             tally.expect(true <= model.error, f"bound {name} {p} {true} {model.error}")
             tally.note(f"bound over error, {name}", model.error / max(true, 1e-300))
+    for _ in range(2 * count):
+        _fixed_parts(rng, tally)
     return tally

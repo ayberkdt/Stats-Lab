@@ -1,4 +1,4 @@
-# What a mixture conducts
+# What a Mixture Conducts
 
 A resin with metal fibres, a porous filter, a wall of layers: from far away each behaves like one homogeneous material. Its
 conductivity is not the mean value of the parts, and handbooks give several mixing rules that differ by a factor of two and more.
@@ -132,8 +132,9 @@ for pixels in (4, 8, 16):
 ```
 
 The scatter falls in proportion to the length of the piece. Two different errors remain and must not be mixed: the gap between the bounds
-belongs to the grid, the scatter to the sample. For the mean value over many pieces, `multilevel_monte_carlo` with one, two and
-four cells per pixel as levels needs less work than a fine grid for every piece.
+belongs to the grid, the scatter to the sample. For the mean value over many pieces, `multilevel_monte_carlo` with one, two, four and
+eight cells per pixel as levels needs less work than a fine grid for every piece: ten times less in a
+[comparison](../research/groups-and-operators/COMPARISONS.md) with pictures of 6 x 6 pixels.
 
 ## 4. Diffusion in a potential
 

@@ -1,4 +1,4 @@
-# Sets, reachability and safety
+# Sets, Reachability and Safety
 
 Will the arm hit the wall? Can the spacecraft still stop in time? Simulations answer such questions for the
 cases that were simulated. This guide shows how to answer them for all cases at once:
@@ -343,5 +343,7 @@ milliseconds, a pendulum 0.1 to 1 s, the barrier 3 s and the bound with noise 1 
 - **Simulated trajectories in place of a set.** They show that something can happen, never that it cannot.
 - **A region that is left.** Without `contained=True` a barrier says nothing about the time after the region is left.
 - **No barrier found.** This is no proof of danger. `verify_safety` can find a dangerous start.
+- **A far limit.** The condition of a barrier has to hold in the whole region up to the limit, also where solutions run away. For an oscillator with a repelling
+  limit cycle a limit at the distance 2 was proved with degree 6, and one at 3 was not. Ask for the near limit first; it implies the far one.
 - **A filter with a long time step.** The condition holds for a continuous input. Between two steps the limit can be
   passed by a little; choose the limit with room.

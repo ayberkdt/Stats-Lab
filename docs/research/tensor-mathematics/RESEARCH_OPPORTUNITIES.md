@@ -105,6 +105,8 @@ conservation laws in trains [REF-DOLGOV-2019] are the start. Not tried.
 
 ## 7. Topics of the programme without work in this branch
 
+The next step works on the first two; see its [open questions](../groups-and-operators/OPPORTUNITIES.md).
+
 | Topic | What is there to build on | First question to answer |
 |---|---|---|
 | Koopman operators with uncertainty | trains for functions, linear systems | does the dictionary error have a bound that is not an estimate? |

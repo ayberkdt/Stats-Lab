@@ -1,4 +1,4 @@
-# What a system keeps
+# What a System Keeps
 
 An orbit keeps its energy, a rigid body its angular momentum, an epidemic the number of people. Such facts say more about a system than
 any single solution: they test a simulation, reduce the number of unknowns and show what a controller cannot change. This

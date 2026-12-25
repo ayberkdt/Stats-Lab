@@ -1,4 +1,4 @@
-# How many separate regions?
+# How Many Separate Regions?
 
 A search for the most likely failure finds one region of the inputs and says nothing about others. A map on a grid can miss an island
 or a passage between its points. A histogram shows as many peaks as its bins allow. In all three cases the question is not how

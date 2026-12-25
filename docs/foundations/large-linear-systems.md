@@ -1,4 +1,4 @@
-# Large linear systems
+# Large Linear Systems
 
 A heated plate, a building with many rooms or an electric network gives a linear system with thousands
 of states, but only a few inputs and outputs. This guide shows how to

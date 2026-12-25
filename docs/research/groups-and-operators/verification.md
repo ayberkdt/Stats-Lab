@@ -4,8 +4,8 @@ What was measured, against the targets of section 4 of the [audit](README.md). T
 the code and have not been changed. A reference shares no code with the method. "Statistical" means that a statement
 holds for the random problems that were drawn.
 
-Run it again with `PYTHONPATH=src:. python -m tools.groups_campaign --seed 1` (needs NumPy, SciPy and mpmath, about 40 minutes on
-one core). `--part` selects one row, another `--seed` draws other problems.
+Run it again with `PYTHONPATH=src:. python -m tools.groups_campaign --seed 1` (needs NumPy, SciPy, mpmath and GUDHI, about two and a half hours on
+one core, one of them for the sets in space). `--part` selects one row, another `--seed` draws other problems.
 
 ## Results
 
@@ -39,6 +39,14 @@ one core). `--part` selects one row, another `--seed` draws other problems.
 | Conserved quantities and symmetries | `conserved` | 25 systems from the literature, 9 algebras, 50 matrices with known blocks | 160 | 0 | met |
 | Koopman predictors with inputs | `predictions` | 300 solutions of 5 systems, 100 closed loops with 1,500 steps | 12,854 | 0 | met |
 | Closed sets of observables | `models` | 100 linear systems in other coordinates, 70 processes with noise | 790 | 0 | met |
+| Steering with brackets | `steering` | 6 systems with 100 pairs of start and goal each | 606 | 0 | met: all 600 goals reached within `1e-11` |
+| Topology of sets of parameters | `topology` | 100 sets in the plane, 100 in space, with known parts, tunnels and cavities | 200 | 0 | met: 194 of 200 decided |
+| Features of level sets and of points | `features` | 100 pictures and 100 clouds against GUDHI, distances of diagrams | 525 | 0 | none was fixed |
+| Separate regions of an event | `regions` | 60 events with known regions | 300 | 0 | none was fixed |
+| Modes of a sample | `modes` | 5 laws with one mode, 200 samples each; two groups, 150 samples | 10 | 0 | **met in its sense, not by the letter** |
+| Effective properties of periodic media | `media` | 100 media, 3 potentials with 20,000 particles, 3 smooth media | 206 | 0 | met |
+| Subspaces, models that depend on parameters | `subspaces` | 200 pairs of spaces, 150 parameters of rods, 100 families of fixed parts | 1,353 | 0 | **met with enough given models, missed with few** |
+| Fractional derivatives, memory as states | `memory` | 1,803 values, 100 equations, 100 memories and systems with them | 2,203 | 0 | met, except for one value: `4e-12` in place of `1e-12` |
 
 ## Numbers behind the table
 
@@ -63,6 +71,20 @@ one core). `--part` selects one row, another `--seed` draws other problems.
   target was `1e-10`.
 - **Lifted models with inputs.** The radius of a tube is 7 times the error in the median for degree 1, 11 times for degree 3 and 43
   times for degree 5. In closed loops the state came within `6e-4` of a limit and never crossed one while a guarantee was given.
+- **Steering.** A plan needs 24 to 49 integrations in the median, at most 1,100 for a car. The largest distance from a goal was
+  `9.9e-12`; the target was `1e-9`.
+- **Topology.** No number of parts, tunnels or cavities was wrong. In the plane all sets were decided with at most 9,200 cells. In space 94 of 100 were
+  decided, with 90,000 cells in the median. The other six were reported as undecided.
+- **Modes.** The test at the level 5 % found a false second mode in 13 of 200 samples of a uniform law, in 1 of an exponential law and in none of the normal,
+  triangular and Student samples. The target asked for the binomial range of 3 to 18. Fewer false modes are no error of a test that has to
+  hold for all laws, but they show that it is careful for most of them.
+- **Media.** Smooth media with contrast 10 have a gap of 0.08 to 0.33 % on 128 x 128 cells; the target was 1 %. Simulated particles spread 1 to 2 % faster than
+  calculated, which is within the error of their time steps and numbers.
+- **Models that depend on parameters.** The interpolated model beat the nearest given one for 50, 49 and 50 of 50 parameters with 5, 9 and 25 given
+  models, and for 23 and 34 of 50 with fewer. In the last case 13 models were refused as unstable. The target of 90 % is a statement about
+  the number of given models as much as about the method. The bounds of the common space are 1.4 to 1.8 times the error.
+- **Memory.** The value above the target belongs to an argument for which the function itself changes by that much when the last digit of
+  the argument changes. The largest error of a solution was `5.5e-9`, with the target `1e-8`. The bound of a memory is at most 1.23 times its error.
 - **Growth.** The bounds enclose the reference in all cases, with a relative width of `1e-3`, which is the tolerance that was
   asked for.
 
@@ -71,7 +93,8 @@ one core). `--part` selects one row, another `--seed` draws other problems.
 - **Densities with 4,096 equal cells.** The target asked for a proved width of at most `1e-2`. It was missed for 22 of 41
   maps, because the density jumps inside of cells. With cells that end at the jumps the width is met for all of them.
   Both variants are in the interface, and [ADR-0648](../../adr/ADR-0648-proved-invariant-densities.md) names the difference.
-- **Means**, by the letter, see above.
+- **Means** and **modes**, by the letter, see above.
+- **Interpolated models** with few given ones, and **one value** of the function of Mittag-Leffler, see above.
 
 ## Errors that the comparisons found
 
@@ -79,6 +102,8 @@ one core). `--part` selects one row, another `--seed` draws other problems.
   error. Three of four points near the border stayed undecided. Now all are decided (ADR-0656).
 - The safety filter took an unknown vector into account in the last derivative of a limit only. A cart with an unknown
   speed passed the wall. The review of the formula found it before the comparison did (ADR-0659).
+- The common space for all parameters gave no advantage over a new reduction. Tables for sums of fixed parts were added (ADR-0669).
+- The estimate of the noise of a sampled derivative took a first sample that happens to be zero for an exact one (ADR-0668).
 - The test for a zero of a function between two samples missed short visits of an unsafe corner. The witness is now
   searched between the samples as well (ADR-0657).
 

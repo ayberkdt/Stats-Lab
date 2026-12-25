@@ -462,6 +462,10 @@ covariance has to pass.
   functions with a proved error, geometric tensors and systems with uncertain parameters
   (ADR-0629 to ADR-0636); reports in
   [research/tensor-mathematics](research/tensor-mathematics/README.md).
+- [x] Lie groups, operators, sets and what follows from them: laws and filters for attitudes,
+  Koopman operators, large linear systems, reachability, barriers, topology, media and memory
+  (ADR-0637 to ADR-0669); reports in
+  [research/groups-and-operators](research/groups-and-operators/README.md).
 - [ ] An independent review of the new areas, and promotion of the names that proved
   useful from experimental to provisional.
 - [ ] Contracts for the new public functions in the YKN registry.
@@ -478,13 +482,15 @@ are not commitments of the roadmap above.
 - Tabular reinforcement learning (ADR-0126); the verified sources of
   `research/literature-gaps-2026.md`, Section 4.
 - Translation of the text inside Matplotlib figures (ADR-0085).
-- Applied mathematics: stochastic partial differential equations and averaging
-  (ADR-0625), time-dependent and three-dimensional finite elements (ADR-0626),
-  exponential and power cones (ADR-0623),
-  problems with several phases and impulses in optimal control (ADR-0622), the splitting
-  of Wisdom and Holman for planetary systems (ADR-0621).
+- Applied mathematics: averaging of stochastic equations with fast parts (ADR-0625),
+  time-dependent and three-dimensional finite elements (ADR-0626), exponential and power cones
+  (ADR-0623), problems with several phases and impulses in optimal control (ADR-0622), the
+  splitting of Wisdom and Holman for planetary systems (ADR-0621).
+- Groups and operators: the equation of Hamilton and Jacobi for reachable sets, systems that switch
+  between equations, viability of nonlinear systems, elastic media, noise with a memory; see
+  [research/groups-and-operators/LIMITATIONS](research/groups-and-operators/LIMITATIONS.md).
 - Tensor mathematics: a proved probability from more than moments, ranks chosen for one
-  quantity, filtering on Lie groups, reachable sets, transfer operators; see
+  quantity, reachable sets and transfer operators in train form; see
   [research/tensor-mathematics/RESEARCH_OPPORTUNITIES](research/tensor-mathematics/RESEARCH_OPPORTUNITIES.md).
 
 ## Measurement and experimental-science track (experimental)

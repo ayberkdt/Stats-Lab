@@ -1,4 +1,4 @@
-# Fields with noise in space and time
+# Fields with Noise in Space and Time
 
 The temperature of a boom in orbit changes from place to place and from second to second, because the heat that it
 receives fluctuates. This guide shows how to

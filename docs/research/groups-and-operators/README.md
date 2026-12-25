@@ -172,3 +172,16 @@ not called an eigenvalue of the operator without a residual.
 ## 6. Reports
 
 Written at the end of the branch, next to this file. The sections above are not changed.
+
+- [CAPABILITIES.md](CAPABILITIES.md): what exists now, what it promises, and how the parts depend on each other.
+- [verification.md](verification.md): the targets of section 4 against what was measured, with the misses.
+- [COMPARISONS.md](COMPARISONS.md): twelve questions for which a simpler method exists, with the cases in which it is as good.
+- [LIMITATIONS.md](LIMITATIONS.md): what the parts do not do.
+- [OPPORTUNITIES.md](OPPORTUNITIES.md): claims with their evidence, and questions that look open.
+- [derivations.md](derivations.md): the mathematics behind every record of the registry.
+- Decisions: [ADR-0637](../../adr/ADR-0637-lie-algebras-with-exact-arithmetic.md) to [ADR-0669](../../adr/ADR-0669-families-of-fixed-parts.md). Guides: steps A12 to A24 of
+  the [learning path](../../learning-path.md).
+
+Not done from the programme: the equation of Hamilton and Jacobi for reachable sets on grids, systems that switch between equations, viability of nonlinear systems,
+randomized least squares, elastic media and materials with a direction at every point, fractional derivatives in space and noise with a memory as an
+input. A systematic search of the literature was not made either.

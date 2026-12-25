@@ -129,7 +129,9 @@ ADR-0629 to ADR-0636.
 Stochastic partial differential equations, filtering on Lie groups, reachable sets with
 train formats, barrier certificates for systems in train form, Koopman and transfer operators,
 functions of large matrices, homogenization, computational topology, and fractional
-derivatives. They were excluded in the [audit](README.md) before the work started.
+derivatives. They were excluded in the [audit](README.md) before the work started. The next
+step, ADR-0637 to ADR-0669, covers all of them except the parts in train form; its limits
+have [their own page](../groups-and-operators/LIMITATIONS.md).
 
 No result was compared with another library for tensor trains. The references are complete
 tables, closed forms, exact arithmetic, and other methods of this library that share no code

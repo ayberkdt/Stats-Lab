@@ -1,4 +1,4 @@
-# Materials and flows that remember
+# Materials and Flows That Remember
 
 A steel spring answers to the present stretch, a damper to the present velocity. Rubber answers to all stretches of the past, and it forgets
 them slowly: the influence of an event falls like a power of the time and not like an exponential. The same happens when heat enters a
