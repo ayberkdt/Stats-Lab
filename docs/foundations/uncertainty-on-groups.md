@@ -423,6 +423,8 @@ wrong link is found and loses its weight.
   near half a turn. For rotations use the matrix Fisher law or a Fourier series.
 - **The wrong frame of a sensor.** The filter still runs, but its covariances are too small.
   Check with `normalized_errors` and `nees_test` on simulated runs.
+- **Missing readings.** A reading that is `nan` is refused. Leave its name out of the step
+  instead: the filter then only predicts.
 - **Wide laws.** The filters describe every law by a mean and a covariance. With an initial
   error of 20 degrees in each axis and positions as the only aid, the normalized errors of
   the inertial filter grow to twice their expected value.

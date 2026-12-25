@@ -202,6 +202,8 @@ because every decision adds about one cell of uncertainty.
 - **The proofs are about the equations.** An error of the model has to be part of `forces`, with the size of the error in the rates of change.
 - **A kink in the equations stops the proof.** Dry friction changes its sign with the speed, and cells where this happens stay undecided. Give the friction as an unknown force of its
   largest size instead.
+- **A sensor can fail.** `verdict`, `allowed` and `next_input` raise a `ValueError` for a state with a number that is infinite or missing. Decide
+  beforehand what the controller does then.
 - **The number of cells grows with the number of states.** Two are easy and three take minutes. For four or more use the tools for linear systems or
   barrier functions, or leave out what matters little.
 - **The equations are also used a little outside of the limits**, because a motion that leaves them is followed to the end of a step. A square root of a state whose
