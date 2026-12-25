@@ -32,24 +32,24 @@ matrix stale until it is regenerated.
 
 ## Summary
 
-132 rows over 47 Lean files. 37 rows list no independent test (9 of them have a consumer).
+148 rows over 49 Lean files. 37 rows list no independent test (9 of them have a consumer).
 
 | Relation | Rows |
 |---|---|
-| same formula evaluated in floating point | 31 |
-| algebraic identity behind the implementation | 62 |
+| same formula evaluated in floating point | 35 |
+| algebraic identity behind the implementation | 74 |
 | property of the stored constants | 4 |
 | bound used in documentation only | 7 |
 | no consumer | 28 |
 
 | Gap | Rows |
 |---|---|
-| real arithmetic, not floating point | 129 |
+| real arithmetic, not floating point | 145 |
 | approximation or truncation not covered | 16 |
 | algorithm convergence not covered | 3 |
 | model validity not covered | 27 |
-| hypothesis not checked at run time | 8 |
-| statement narrower than the documented claim | 33 |
+| hypothesis not checked at run time | 9 |
+| statement narrower than the documented claim | 39 |
 | none identified | 2 |
 
 | Lean file | Rows | `sorry` or `admit` outside comments |
@@ -85,6 +85,7 @@ matrix stale until it is regenerated.
 | `RobustAffineSupport.lean` | 2 | no |
 | `RocketEquation.lean` | 4 | no |
 | `SamplingTrig.lean` | 2 | no |
+| `SetsAndGroups.lean` | 9 | no |
 | `SmaGradient.lean` | 1 | no |
 | `SparseRecovery.lean` | 2 | no |
 | `StationKeeping.lean` | 4 | no |
@@ -96,6 +97,7 @@ matrix stale until it is regenerated.
 | `StationKeepingPareto.lean` | 1 | no |
 | `StationKeepingSpiral.lean` | 1 | no |
 | `SuccessRun.lean` | 4 | no |
+| `TensorErrors.lean` | 7 | no |
 | `TwoBodyConservation.lean` | 5 | no |
 | `VelocityHold.lean` | 4 | no |
 | `VelocityTargeting.lean` | 3 | no |
@@ -346,6 +348,20 @@ matrix stale until it is regenerated.
 | `Sampling.trigPoly_eq_zero`<br>`Sampling.trigPoly_eq_of_uniform`<br>`Sampling.trigPoly_uniform_sharp`<br>(in axiom audit: 3 of 3)<br>ADR-0396 | A trigonometric polynomial of degree d vanishing at 2d+1 distinct points on the circle is zero, and uniform sampling with fewer than 2d+1 points can miss a non-zero one.<br><br>Note: No library function found by name search; band-limited functions on the real line (Whittaker-Shannon) are not covered. | - finite harmonic content up to degree d<br>- sample angles with distinct points on the unit circle<br>- at least 2d + 1 samples (uniqueness) or 2d samples (sharpness) | none<br>Relation: no consumer. | none | - real arithmetic, not floating point |
 | `Sampling.cos_alias`<br>`Sampling.cos_fold`<br>(in axiom audit: 2 of 2)<br>ADR-0396 | A cosine sampled at rate fs is indistinguishable from the cosines at f + k fs and, folded, at fs - f. | - fs is not zero<br>- integer sample index and integer shift | none<br>Relation: no consumer. | none | - real arithmetic, not floating point |
 
+## SetsAndGroups.lean
+
+| Theorem | Claim | Hypotheses | Consumer | Tests | Gaps |
+|---|---|---|---|---|---|
+| `SetsAndGroups.multipliers_bound`<br>(in axiom audit: 1 of 1)<br>ADR-0656 | For A z = b in the box \|z_j\| <= w_j and any y the value r'z is at most b'y plus the sum of w_j \|r_j - (A'y)_j\|.<br><br>Note: The code adds bounds of all rounding errors to the sum. | - finite sums in an ordered field | `ConstrainedZonotope.support`<br>`src/uncertis/numerics/sets/constrained.py`<br>EQ-SETS-LP-001<br>Relation: same formula evaluated in floating point. | `test_convex_sets.py::ProgramTests.test_any_multipliers_give_a_bound`<br>`test_convex_sets.py::ConstrainedZonotopeTests.test_support_of_polygons` | - real arithmetic, not floating point |
+| `SetsAndGroups.no_solution`<br>(in axiom audit: 1 of 1)<br>ADR-0656 | If multipliers give a negative bound for the goal zero, nothing solves the equations in the box. | - finite sums in an ordered field | `_refuted`<br>`src/uncertis/numerics/sets/constrained.py`<br>EQ-SETS-LP-001<br>Relation: same formula evaluated in floating point. | `test_convex_sets.py::ConstrainedZonotopeTests.test_emptiness_is_proved` | - real arithmetic, not floating point |
+| `SetsAndGroups.stays_in_ball`<br>`SetsAndGroups.sum_in_ball`<br>(in axiom audit: 2 of 2)<br>ADR-0658 | If a step shrinks sizes by q and adds at most m, a ball with the radius r is never left when m + q r <= r, and all later effects together stay below r.<br><br>Note: That the finite sum of images plus this ball is invariant is a paper proof; the code checks the inequality with all rounding errors. | - a measure of size for which one step has this bound<br>- q is not negative | `smallest_invariant_set`<br>`src/uncertis/dynamics/reachability/invariant.py`<br>EQ-REACH-INV-001<br>Relation: algebraic identity behind the implementation. | `test_reachability.py::InvariantTests.test_smallest_set_against_the_series` | - real arithmetic, not floating point<br>- statement narrower than the documented claim |
+| `SetsAndGroups.worst_force`<br>`SetsAndGroups.worst_force_reached`<br>(in axiom audit: 2 of 2)<br>ADR-0657 | Forces of the sizes s_i with the effects p_i add up to at most the sum of s_i \|p_i\|, and forces with the signs of p_i reach it.<br><br>Note: The code uses the same statement for integrals over time. | - finitely many forces | `worst_case_output`<br>`src/uncertis/dynamics/reachability/worst_case.py`<br>EQ-REACH-WORST-001<br>Relation: algebraic identity behind the implementation. | `test_reachability.py::WorstCaseTests.test_forces_reach_the_bound` | - real arithmetic, not floating point<br>- statement narrower than the documented claim |
+| `SetsAndGroups.never_unsafe`<br>`SetsAndGroups.barrier_not_crossed`<br>(in axiom audit: 2 of 2)<br>ADR-0659 | If B is not positive at the start, is multiplied by at most a factor that is not negative in every step, and is positive at unsafe states, a solution is never at an unsafe state.<br><br>Note: In continuous time exp(k t) B takes the place of the product of the factors; this step is a paper proof. | - discrete time | `BarrierCertificate.verify`<br>`src/uncertis/dynamics/barriers.py`<br>EQ-DYN-BARRIER-001<br>Relation: algebraic identity behind the implementation. | `test_barriers.py::BarrierTests.test_published_example` | - real arithmetic, not floating point<br>- statement narrower than the documented claim |
+| `SetsAndGroups.chance_of_unsafe`<br>`SetsAndGroups.mean_after_steps`<br>(in axiom audit: 2 of 2)<br>ADR-0659 | A function that is not negative, and at least one at the unsafe outcomes, has a mean that is at least their probability; a mean that rises by at most c per step is at most g + n c after n steps.<br><br>Note: The formula of Dynkin for processes in continuous time is a paper proof. | - a law on finitely many outcomes<br>- discrete time | `bound_reach_probability`<br>`src/uncertis/dynamics/barriers.py`<br>EQ-DYN-BARRIER-002<br>Relation: algebraic identity behind the implementation. | `test_barriers.py::ReachProbabilityTests.test_bound_against_the_exact_law` | - real arithmetic, not floating point<br>- statement narrower than the documented claim |
+| `SetsAndGroups.energy_of_parts`<br>`SetsAndGroups.energy_of_positive_parts`<br>(in axiom audit: 2 of 2)<br>ADR-0669 | If every share p_q is at least t s_q and every part has an energy of at least -d_q, the energy of the sum with the shares p is at least t times that with the shares s, less the sum of (p_q - t s_q) d_q.<br><br>Note: That inverse matrices have the opposite order, so that the norms of the residuals follow, is a paper proof. | - finitely many parts | `FamilyTables._share`<br>`src/uncertis/dynamics/reduction/affine.py`<br>EQ-REDUCE-PARAM-003<br>Relation: algebraic identity behind the implementation. | `test_models_for_all_parameters.py::SystemFamilyTests.test_poor_space` | - real arithmetic, not floating point |
+| `SetsAndGroups.turn_keeps_products`<br>`SetsAndGroups.square_of_product`<br>`SetsAndGroups.length_of_product`<br>`SetsAndGroups.turn_of_product`<br>(in axiom audit: 4 of 4)<br>ADR-0638 | The matrix of a quaternion keeps scalar products up to the fourth power of its length, the length of a product is the product of the lengths, and the matrix of a product is the product of the matrices. | - a commutative ring | `SpatialMotions.rotation`<br>`src/uncertis/numerics/lie/groups.py`<br>EQ-LIE-GROUP-001<br>Relation: algebraic identity behind the implementation. | `test_lie_groups.py::ClosedFormTests.test_group_laws`<br>`test_lie_groups.py::ClosedFormTests.test_length_of_the_quaternion_after_many_products` | - real arithmetic, not floating point |
+| `SetsAndGroups.jacobi_motions`<br>`SetsAndGroups.jacobi_turns`<br>(in axiom audit: 2 of 2)<br>ADR-0637 | The brackets of angular velocities, and of angular velocities with velocities, satisfy the identity of Jacobi.<br><br>Note: For every algebra the constructor checks the identity in rational arithmetic. | - a commutative ring | `SpatialMotions._algebra`<br>`src/uncertis/numerics/lie/groups.py`<br>EQ-LIE-ALG-001<br>Relation: algebraic identity behind the implementation. | `test_lie_groups.py::ClosedFormTests.test_brackets_of_the_exact_algebra` | - real arithmetic, not floating point |
+
 ## SmaGradient.lean
 
 | Theorem | Claim | Hypotheses | Consumer | Tests | Gaps |
@@ -429,6 +445,18 @@ matrix stale until it is regenerated.
 | `SuccessRun.sampleSize_mono_confidence`<br>`SuccessRun.sampleSize_mono_reliability`<br>(in axiom audit: 2 of 2)<br>ADR-0474 | The zero-failure sample size does not decrease when the confidence or the reliability target increases.<br><br>Note: The listed test checks four values, not monotonicity. | - 0 < R < 1<br>- confidences below 1 | `success_run_sample_size`<br>`src/uncertis/engineering/reliability/data.py`<br>EQ-REL-DATA-004<br>Relation: algebraic identity behind the implementation. | `test_reliability_data_allocation.py::DemonstrationTests.test_success_run` | - real arithmetic, not floating point |
 | `SuccessRun.clopperPearson_le_iff`<br>`SuccessRun.clopperPearson_antitone`<br>(in axiom audit: 2 of 2)<br>ADR-0474 | The zero-failure upper bound 1 - (1 - c)^(1/n) is at most eps exactly when (1 - eps)^n <= 1 - c, and it decreases in n. | - c < 1<br>- eps <= 1<br>- n > 0 | `zero_failure_sample_size`<br>`src/uncertis/stats/inference/testing/confidence.py`<br>EQ-INF-CI-ZERO-001<br>Relation: same formula evaluated in floating point. | `test_robust_counterparts.py::ZeroFailureTests.test_mi58_threshold_exact_integer_arithmetic`<br>`test_robust_counterparts.py::ZeroFailureTests.test_mi58_clopper_pearson_bound_at_the_threshold`<br>`test_robust_counterparts.py::ZeroFailureTests.test_known_success_run_values_and_agreement_with_the_reliability_count` | - real arithmetic, not floating point<br>- approximation or truncation not covered |
 | `SuccessRun.binomCdf_antitone`<br>`SuccessRun.binomCdf_zero`<br>`SuccessRun.binomCdf_succ`<br>`SuccessRun.passes_of_le`<br>(in axiom audit: 4 of 4)<br>ADR-0474 | With r allowed failures the binomial cdf is non-increasing in the number of trials, so the set of passing sizes is closed upward and bisection finds the least one.<br><br>Note: The module evaluates the cdf in floating point and a rounding error near the threshold is not covered; the listed test fixes four published sizes. | - 0 <= p <= 1 | `success_run_sample_size`<br>`src/uncertis/engineering/reliability/data.py`<br>EQ-REL-DATA-004<br>Relation: algebraic identity behind the implementation. | `test_reliability_data_allocation.py::DemonstrationTests.test_success_run` | - real arithmetic, not floating point<br>- approximation or truncation not covered |
+
+## TensorErrors.lean
+
+| Theorem | Claim | Hypotheses | Consumer | Tests | Gaps |
+|---|---|---|---|---|---|
+| `TensorErrors.product_of_trains`<br>(in axiom audit: 1 of 1)<br>ADR-0629 | One step of the row vectors of two trains, multiplied entry by entry, is one step of the train whose matrices are Kronecker products. | - finite sums in a commutative ring | `TensorTrain.product`<br>`src/uncertis/numerics/tensor/train.py`<br>EQ-TEN-TT-001<br>Relation: algebraic identity behind the implementation. | `test_tensor_operators.py::TruncatedProductTests.test_both_ways_to_the_product` | - real arithmetic, not floating point |
+| `TensorErrors.truncation_errors_add`<br>(in axiom audit: 1 of 1)<br>ADR-0629 | The square of a sum of errors that are orthogonal to each other is the sum of their squares.<br><br>Note: That the parts dropped at the bonds of a train are orthogonal is a paper proof. | - a form that is additive in both arguments<br>- different errors are orthogonal to each other | `TensorTrain.truncated`<br>`src/uncertis/numerics/tensor/train.py`<br>EQ-TEN-TT-002<br>Relation: algebraic identity behind the implementation. | `test_tensor_operators.py::TruncationTests.test_the_reported_error_is_the_true_one` | - real arithmetic, not floating point<br>- hypothesis not checked at run time |
+| `TensorErrors.recurrence_error_size`<br>`TensorErrors.recurrence_error`<br>`TensorErrors.second_kind_between`<br>(in axiom audit: 3 of 3)<br>ADR-0634 | A recurrence of Chebyshev polynomials with a disturbance d_i in every step misses the polynomial of degree k by at most the sum of (k - i + 1) \|d_i\|.<br><br>Note: The bounds of the disturbances come from the code and are not in Lean. | - values between -1 and 1<br>- a size with the triangle inequality in which a factor between -c and c counts c at most, as the mean square and the largest value | `TrainModel.value_moments`<br>`src/uncertis/numerics/tensor/enclosures.py`<br>EQ-TEN-ENC-007<br>Relation: same formula evaluated in floating point. | `test_train_models.py::MeanTests.test_moments_of_the_values`<br>`test_train_models.py::MeanTests.test_a_limit_of_the_ranks_ends_the_recurrence` | - real arithmetic, not floating point |
+| `TensorErrors.goal_error`<br>`TensorErrors.goal_error_size`<br>(in axiom audit: 2 of 2)<br>ADR-0636 | An output plus the residual at an approximate adjoint solution misses the exact output by the form of both errors, which is at most the product of two residuals over the lower bound of the matrix. | - a bilinear form<br>- both equations have solutions<br>- the inequality of Cauchy and Schwarz for the last step | `ParametricSolution.quantity`<br>`src/uncertis/numerics/tensor/parametric.py`<br>EQ-TEN-PAR-003<br>Relation: algebraic identity behind the implementation. | `test_parametric_systems.py::SolutionTests.test_random_systems` | - real arithmetic, not floating point |
+| `TensorErrors.error_from_residual`<br>(in axiom audit: 1 of 1)<br>ADR-0636 | If a form is at least a times the square of the error and at most the product of error and residual, then a times the error is at most the residual.<br><br>Note: The lower bound itself is computed with directed rounding, not in Lean. | - lengths that are not negative | `solve_parametric_system`<br>`src/uncertis/numerics/tensor/parametric.py`<br>EQ-TEN-PAR-002<br>Relation: algebraic identity behind the implementation. | `test_parametric_systems.py::SolutionTests.test_random_systems` | - real arithmetic, not floating point |
+| `TensorErrors.event_with_square_error`<br>(in axiom audit: 1 of 1)<br>ADR-0634 | P(Q > t) is at most P(H >= t - s) plus the mean square of Q - H over s^2.<br><br>Note: For laws that are not discrete the same inequality is integrated on paper. | - a law on finitely many points<br>- s > 0 | `CertifiedResponse.probability_above`<br>`src/uncertis/uq/propagation/tensor_certified.py`<br>EQ-CERT-TEN-003<br>Relation: same formula evaluated in floating point. | `test_tensor_certified.py::ProbabilityTests.test_an_error_in_the_mean_square` | - real arithmetic, not floating point<br>- statement narrower than the documented claim |
+| `TensorErrors.event_from_polynomial`<br>(in axiom audit: 1 of 1)<br>ADR-0634 | If q is at least -m on [-1, 1] and at least 1 - m from the level on, the probability to reach the level is at most the mean of q plus m.<br><br>Note: The bound m of the polynomial is proved in interval arithmetic. | - a law on finitely many points of [-1, 1] | `bound_exceedance`<br>`src/uncertis/numerics/optimize/polynomial/probability_bounds.py`<br>EQ-OPT-MOM-004<br>Relation: algebraic identity behind the implementation. | `test_polynomial_optimization.py::ExceedanceTests.test_the_other_method_gives_the_same_bound` | - real arithmetic, not floating point<br>- statement narrower than the documented claim |
 
 ## TwoBodyConservation.lean
 

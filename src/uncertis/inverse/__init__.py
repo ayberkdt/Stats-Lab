@@ -50,6 +50,9 @@ Main entry points:
     ``2 d + 1`` sigma points per iteration, exact for linear problems.
     ``consensus_based_sampling``: weighted-ensemble sampler (Gaussian fixed
     point) or optimizer using only values of the posterior potential.
+    ``synchronize``, ``adjust_poses``: networks of attitudes and poses with
+    relative measurements, the first with a proof of the best solution
+    (experimental; ADR-0641).
     Matrix-free and research-grade layer (experimental, 0.28; ADR-0144):
     ``LinearInverseProblem`` with ``solve_regularized`` (weighted, affine
     Tikhonov by QR, SVD, LSQR, LSMR or CGLS), ``linear_estimator_analysis``
@@ -818,6 +821,14 @@ from uncertis.inverse.nonlinear.trust_region import (
     NewtonTrustRegionResult,
     newton_trust_region_inversion,
 )
+from uncertis.inverse.pose_graphs import (
+    AdjustedPoses,
+    GroupLink,
+    RelativePose,
+    SynchronizedPoses,
+    adjust_poses,
+    synchronize,
+)
 from uncertis.inverse.sampling.laplace import (
     ChainResult,
     EvaluationCounts,
@@ -929,6 +940,12 @@ from uncertis.inverse.sampling.targets import (
     sample_pcn,
     simulation_based_calibration_linear_gaussian,
 )
+from uncertis.inverse.sampling.tensor_posterior import (
+    ProposalChain,
+    TensorPosterior,
+    WeightedSample,
+    tensor_posterior,
+)
 from uncertis.inverse.sampling.transport_maps import (
     DensityTransportFit,
     SampleTransportFit,
@@ -941,7 +958,11 @@ from uncertis.inverse.sampling.transport_maps import (
 )
 
 __all__ = [
+    "ProposalChain",
+    "TensorPosterior",
+    "WeightedSample",
     "inertia_from_theta",
+    "tensor_posterior",
     "theta_from_inertia",
     "inertia_entries",
     "principal_axes",
@@ -1609,4 +1630,10 @@ __all__ = [
     "frozen_vs_adaptive_gap",
     "order_condition_residuals",
     "verified_order",
+    "AdjustedPoses",
+    "GroupLink",
+    "RelativePose",
+    "SynchronizedPoses",
+    "adjust_poses",
+    "synchronize",
 ]

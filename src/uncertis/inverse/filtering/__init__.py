@@ -58,6 +58,12 @@ Main entry points:
     ``remainder_robust_update``: a scalar measurement update whose covariance
     bound allows for the neglected nonlinear part of the measurement, and
     which refuses a measurement that cannot be guaranteed to help.
+    ``GroupModel``, ``GroupSensor``: systems whose state is a rotation, a pose or
+    another element of a Lie group, with ``group_kalman_filter`` (invariant extended
+    filter), ``group_unscented_filter``, ``group_particle_filter`` and
+    ``group_smoother``.
+    ``inertial_step``, ``InertialIncrement``, ``inertial_model``: navigation with
+    gyroscopes and accelerometers.
     ``simulate``: seeded true trajectory and observations.
     ``lorenz63``, ``lorenz96``: chaotic test systems as nonlinear models
     whose transition is classical Runge-Kutta over one assimilation
@@ -102,7 +108,8 @@ Common pitfalls:
       relative step ``jacobian_step`` (default ``1e-6``) of
       ``NonlinearStateSpace``.
 
-Guide: docs/foundations/filtering-and-data-assimilation.md
+Guide: docs/foundations/filtering-and-data-assimilation.md; for states on groups
+docs/foundations/uncertainty-on-groups.md (ADR-0640).
 
 References:
     [REF-KALMAN-1960], [REF-RAUCH-TUNG-STRIEBEL-1965], [REF-SARKKA-2013],
@@ -161,6 +168,12 @@ from uncertis.inverse.filtering.gaussian_mixture import (
     split_gaussian,
     univariate_splitting,
 )
+from uncertis.inverse.filtering.inertial import (
+    INERTIAL_STATE,
+    InertialIncrement,
+    inertial_model,
+    inertial_step,
+)
 from uncertis.inverse.filtering.kalman import (
     GaussianState,
     KalmanConditioningWarning,
@@ -176,6 +189,15 @@ from uncertis.inverse.filtering.kalman import (
     linear_gaussian_update,
     rts_smoother,
     steady_state_kalman,
+)
+from uncertis.inverse.filtering.on_groups import (
+    GroupFilterResult,
+    GroupModel,
+    GroupSensor,
+    group_kalman_filter,
+    group_particle_filter,
+    group_smoother,
+    group_unscented_filter,
 )
 from uncertis.inverse.filtering.parameter_estimation import (
     EMResult,
@@ -231,6 +253,7 @@ from uncertis.inverse.filtering.state_space_observation_information import (
 )
 
 __all__ = [
+    "INERTIAL_STATE",
     "LORENZ63_STEP",
     "LORENZ96_STEP",
     "CovarianceRealismResult",
@@ -240,6 +263,10 @@ __all__ = [
     "GaussianMixturePropagation",
     "GaussianMixtureState",
     "GaussianState",
+    "GroupFilterResult",
+    "GroupModel",
+    "GroupSensor",
+    "InertialIncrement",
     "KalmanConditioningWarning",
     "KalmanFilterResult",
     "LinearGaussianStateSpace",
@@ -252,6 +279,8 @@ __all__ = [
     "ParticleFilterResult",
     "ParticleSmootherResult",
     "PerStep",
+    "RemainderRobustGain",
+    "RemainderRobustUpdate",
     "SmootherResult",
     "StateSpaceDesign",
     "StateSpaceFit",
@@ -275,6 +304,13 @@ __all__ = [
     "fit_state_space_mle",
     "gain_from_cross_covariance",
     "gaussian_log_density",
+    "gaussian_remainder_bound",
+    "group_kalman_filter",
+    "group_particle_filter",
+    "group_smoother",
+    "group_unscented_filter",
+    "inertial_model",
+    "inertial_step",
     "innovation_whiteness_test",
     "kalman_filter",
     "kalman_predict",
@@ -299,6 +335,8 @@ __all__ = [
     "propagate_gaussian_mixture",
     "propagate_gaussian_mixture_procedure",
     "rank_state_space_designs",
+    "remainder_robust_gain",
+    "remainder_robust_update",
     "rts_smoother",
     "sampling_schedules",
     "simulate",
@@ -310,9 +348,4 @@ __all__ = [
     "unscented_kalman_filter",
     "unscented_transform",
     "unscented_update",
-    "RemainderRobustGain",
-    "RemainderRobustUpdate",
-    "gaussian_remainder_bound",
-    "remainder_robust_gain",
-    "remainder_robust_update",
 ]

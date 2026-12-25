@@ -38,6 +38,8 @@ from uncertis.numerics.linalg.qr import householder_qr
 
 DEFAULT_JACOBI_TOLERANCE = 1e-15
 _MACHINE_EPSILON = 2.0**-52
+# A matrix without columns that are only rounding errors needs fewer sweeps.
+_LATE = 24
 
 
 @dataclass(frozen=True, slots=True)
@@ -332,8 +334,14 @@ def _one_sided_jacobi(
     v = [[1.0 if i == j else 0.0 for i in range(size)] for j in range(size)]
     fsum = math.fsum
     norms = [fsum(map(mul, column, column)) for column in columns]
+    # Columns that consist of rounding errors can go on becoming shorter for many
+    # sweeps. In late sweeps the error of every column is followed, and a column that
+    # is not longer than its error is set to zero.
+    doubts: list[float] = []
     for sweep in range(1, max_sweeps + 1):
         rotated = False
+        if sweep == _LATE:
+            doubts = [_MACHINE_EPSILON * math.sqrt(norm) for norm in norms]
         for p in range(size - 1):
             for q in range(p + 1, size):
                 alpha, beta = norms[p], norms[q]
@@ -356,6 +364,14 @@ def _one_sided_jacobi(
                 columns_p, columns_q = columns[p], columns[q]
                 norms[p] = fsum(map(mul, columns_p, columns_p))
                 norms[q] = fsum(map(mul, columns_q, columns_q))
+                if doubts:
+                    first = doubts[p] + _MACHINE_EPSILON * math.sqrt(alpha)
+                    second = doubts[q] + _MACHINE_EPSILON * math.sqrt(beta)
+                    doubts[p] = c * first + abs(s) * second
+                    doubts[q] = abs(s) * first + c * second
+                    for k in (p, q):
+                        if norms[k] <= doubts[k] ** 2:
+                            columns[k], norms[k] = [0.0] * len(columns[k]), 0.0
         if not rotated:
             return v, sweep
     raise ValueError("one-sided Jacobi SVD did not converge")

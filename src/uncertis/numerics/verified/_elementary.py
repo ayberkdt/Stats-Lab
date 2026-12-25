@@ -43,6 +43,8 @@ _CUBIC: Final = 2.0**-27
 _QUADRATIC: Final = 2.0**-54
 _LARGEST: Final = sys.float_info.max
 _SMALLEST: Final = 5e-324
+#: Searches over boxes ask for the same end points again and again.
+_REMEMBERED: Final = 2**14
 
 
 @_source("REF-RUMP-2010", where=None, relation="background")
@@ -391,6 +393,7 @@ def _reduced(x: float) -> tuple[int, int, int, int]:
     return n, r, error, p
 
 
+@lru_cache(maxsize=_REMEMBERED)
 @_equation("EQ-VER-FIX-001")
 @_source("REF-RUMP-2010", where=None, relation="background")
 def quadrant(x: float) -> int:
@@ -420,6 +423,7 @@ def quadrant(x: float) -> int:
         p *= 2
 
 
+@lru_cache(maxsize=_REMEMBERED)
 @_equation("EQ-VER-FIX-001")
 @_source("REF-RUMP-2010", where=None, relation="background")
 def exp_bounds(x: float) -> Bounds:
@@ -445,6 +449,7 @@ def exp_bounds(x: float) -> Bounds:
     return _outward((n, error), k - _BITS)
 
 
+@lru_cache(maxsize=_REMEMBERED)
 @_equation("EQ-VER-FIX-001")
 @_source("REF-RUMP-2010", where=None, relation="background")
 def expm1_bounds(x: float) -> Bounds:
@@ -473,6 +478,7 @@ def expm1_bounds(x: float) -> Bounds:
     return _outward((n - (1 << p - k), error), k - p)
 
 
+@lru_cache(maxsize=_REMEMBERED)
 @_equation("EQ-VER-FIX-001")
 @_source("REF-RUMP-2010", where=None, relation="background")
 def log_bounds(x: float) -> Bounds:
@@ -491,6 +497,7 @@ def log_bounds(x: float) -> Bounds:
     return _outward(value, -p)
 
 
+@lru_cache(maxsize=_REMEMBERED)
 @_equation("EQ-VER-FIX-001")
 @_source("REF-RUMP-2010", where=None, relation="background")
 def log1p_bounds(x: float) -> Bounds:
@@ -580,6 +587,7 @@ def _trigonometric(x: float, shift: int) -> Bounds:
     return max(lo, -1.0), min(hi, 1.0)
 
 
+@lru_cache(maxsize=_REMEMBERED)
 @_equation("EQ-VER-FIX-001")
 def sin_bounds(x: float) -> Bounds:
     """Return doubles around ``sin(x)``.
@@ -593,6 +601,7 @@ def sin_bounds(x: float) -> Bounds:
     return _trigonometric(x, 0)
 
 
+@lru_cache(maxsize=_REMEMBERED)
 @_equation("EQ-VER-FIX-001")
 def cos_bounds(x: float) -> Bounds:
     """Return doubles around ``cos(x)``.
@@ -606,6 +615,7 @@ def cos_bounds(x: float) -> Bounds:
     return _trigonometric(x, 1)
 
 
+@lru_cache(maxsize=_REMEMBERED)
 @_equation("EQ-VER-FIX-001")
 @_source("REF-RUMP-2010", where=None, relation="background")
 def tan_bounds(x: float) -> Bounds:
@@ -647,6 +657,7 @@ def _ratio_bounds(top: Fixed, bottom: Fixed) -> Bounds:
     return min(c[0] for c in corners), max(c[1] for c in corners)
 
 
+@lru_cache(maxsize=_REMEMBERED)
 @_equation("EQ-VER-FIX-001")
 @_source("REF-RUMP-2010", where=None, relation="background")
 def atan_bounds(x: float) -> Bounds:
@@ -792,6 +803,7 @@ def _exponential_pair(x: float) -> tuple[Fixed, Fixed, int]:
     return (n1 << (k1 - k2), e1 << (k1 - k2)), (n2, e2), p - k2
 
 
+@lru_cache(maxsize=_REMEMBERED)
 @_equation("EQ-VER-FIX-001")
 @_source("REF-RUMP-2010", where=None, relation="background")
 def sinh_bounds(x: float) -> Bounds:
@@ -813,6 +825,7 @@ def sinh_bounds(x: float) -> Bounds:
     return (lo, hi) if x > 0 else (-hi, -lo)
 
 
+@lru_cache(maxsize=_REMEMBERED)
 @_equation("EQ-VER-FIX-001")
 @_source("REF-RUMP-2010", where=None, relation="background")
 def cosh_bounds(x: float) -> Bounds:
@@ -834,6 +847,7 @@ def cosh_bounds(x: float) -> Bounds:
     return max(lo, 1.0), hi
 
 
+@lru_cache(maxsize=_REMEMBERED)
 @_equation("EQ-VER-FIX-001")
 @_source("REF-RUMP-2010", where=None, relation="background")
 def tanh_bounds(x: float) -> Bounds:
@@ -950,6 +964,7 @@ def _error_function(x: float, p: int) -> Fixed:
     return result >> shift, (width >> shift) + 2
 
 
+@lru_cache(maxsize=_REMEMBERED)
 @_equation("EQ-VER-FIX-001")
 @_source("REF-RUMP-2010", where=None, relation="background")
 def erf_bounds(x: float) -> Bounds:
@@ -979,6 +994,7 @@ def erf_bounds(x: float) -> Bounds:
     return (lo, hi) if x > 0 else (-hi, -lo)
 
 
+@lru_cache(maxsize=_REMEMBERED)
 @_equation("EQ-VER-FIX-001")
 @_source("REF-RUMP-2010", where=None, relation="background")
 def erfc_bounds(x: float) -> Bounds:

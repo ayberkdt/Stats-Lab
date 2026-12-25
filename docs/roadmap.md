@@ -458,6 +458,14 @@ covariance has to pass.
   (ADR-0626).
 - [x] Certified propagation of uncertainty (ADR-0627).
 - [x] Results of the new areas that do not depend on the units (ADR-0628).
+- [x] Tensor mathematics: operators, solvers, decompositions, dynamics, densities, equations,
+  functions with a proved error, geometric tensors and systems with uncertain parameters
+  (ADR-0629 to ADR-0636); reports in
+  [research/tensor-mathematics](research/tensor-mathematics/README.md).
+- [x] Lie groups, operators, sets and what follows from them: laws and filters for attitudes,
+  Koopman operators, large linear systems, reachability, barriers, topology, media and memory
+  (ADR-0637 to ADR-0671); reports in
+  [research/groups-and-operators](research/groups-and-operators/README.md).
 - [ ] An independent review of the new areas, and promotion of the names that proved
   useful from experimental to provisional.
 - [ ] Contracts for the new public functions in the YKN registry.
@@ -474,11 +482,16 @@ are not commitments of the roadmap above.
 - Tabular reinforcement learning (ADR-0126); the verified sources of
   `research/literature-gaps-2026.md`, Section 4.
 - Translation of the text inside Matplotlib figures (ADR-0085).
-- Applied mathematics: stochastic partial differential equations and averaging
-  (ADR-0625), time-dependent and three-dimensional finite elements (ADR-0626), linear
-  solvers in tensor train format (ADR-0624), exponential and power cones (ADR-0623),
-  problems with several phases and impulses in optimal control (ADR-0622), the splitting
-  of Wisdom and Holman for planetary systems (ADR-0621).
+- Applied mathematics: averaging of stochastic equations with fast parts (ADR-0625),
+  time-dependent and three-dimensional finite elements (ADR-0626), exponential and power cones
+  (ADR-0623), problems with several phases and impulses in optimal control (ADR-0622), the
+  splitting of Wisdom and Holman for planetary systems (ADR-0621).
+- Groups and operators: systems with impacts and dry friction, sharper bounds of the least time,
+  elastic media, noise with a memory; see
+  [research/groups-and-operators/LIMITATIONS](research/groups-and-operators/LIMITATIONS.md).
+- Tensor mathematics: a proved probability from more than moments, ranks chosen for one
+  quantity, reachable sets and transfer operators in train form; see
+  [research/tensor-mathematics/RESEARCH_OPPORTUNITIES](research/tensor-mathematics/RESEARCH_OPPORTUNITIES.md).
 
 ## Measurement and experimental-science track (experimental)
 

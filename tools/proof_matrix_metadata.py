@@ -3089,4 +3089,353 @@ RECORDS: list[dict[str, Any]] = [
             "StatsLab.Virial.virial_periodic",
         ],
     ),
+    # TensorErrors ------------------------------------------------------------------
+    _r(
+        "StatsLab.TensorErrors.product_of_trains",
+        "TensorErrors.lean",
+        "One step of the row vectors of two trains, multiplied entry by entry, is one "
+        "step of the train whose matrices are Kronecker products.",
+        ["finite sums in a commutative ring"],
+        [629],
+        _c(SRC + "numerics/tensor/train.py", "TensorTrain.product"),
+        ALGEBRA,
+        [REAL],
+        equation="EQ-TEN-TT-001",
+        tests=[
+            _c(
+                T + "test_tensor_operators.py",
+                "TruncatedProductTests.test_both_ways_to_the_product",
+            )
+        ],
+    ),
+    _r(
+        "StatsLab.TensorErrors.truncation_errors_add",
+        "TensorErrors.lean",
+        "The square of a sum of errors that are orthogonal to each other is the sum of "
+        "their squares.",
+        [
+            "a form that is additive in both arguments",
+            "different errors are orthogonal to each other",
+        ],
+        [629],
+        _c(SRC + "numerics/tensor/train.py", "TensorTrain.truncated"),
+        ALGEBRA,
+        [REAL, HYP],
+        equation="EQ-TEN-TT-002",
+        tests=[
+            _c(
+                T + "test_tensor_operators.py",
+                "TruncationTests.test_the_reported_error_is_the_true_one",
+            )
+        ],
+        note="That the parts dropped at the bonds of a train are orthogonal is a paper "
+        "proof.",
+    ),
+    _r(
+        "StatsLab.TensorErrors.recurrence_error_size",
+        "TensorErrors.lean",
+        "A recurrence of Chebyshev polynomials with a disturbance d_i in every step "
+        "misses the polynomial of degree k by at most the sum of (k - i + 1) |d_i|.",
+        [
+            "values between -1 and 1",
+            "a size with the triangle inequality in which a factor between -c and c "
+            "counts c at most, as the mean square and the largest value",
+        ],
+        [634],
+        _c(SRC + "numerics/tensor/enclosures.py", "TrainModel.value_moments"),
+        SAME,
+        [REAL],
+        equation="EQ-TEN-ENC-007",
+        tests=[
+            _c(
+                T + "test_train_models.py",
+                "MeanTests.test_moments_of_the_values",
+            ),
+            _c(
+                T + "test_train_models.py",
+                "MeanTests.test_a_limit_of_the_ranks_ends_the_recurrence",
+            ),
+        ],
+        also=[
+            "StatsLab.TensorErrors.recurrence_error",
+            "StatsLab.TensorErrors.second_kind_between",
+        ],
+        note="The bounds of the disturbances come from the code and are not in Lean.",
+    ),
+    _r(
+        "StatsLab.TensorErrors.goal_error",
+        "TensorErrors.lean",
+        "An output plus the residual at an approximate adjoint solution misses the "
+        "exact output by the form of both errors, which is at most the product of two "
+        "residuals over the lower bound of the matrix.",
+        [
+            "a bilinear form",
+            "both equations have solutions",
+            "the inequality of Cauchy and Schwarz for the last step",
+        ],
+        [636],
+        _c(SRC + "numerics/tensor/parametric.py", "ParametricSolution.quantity"),
+        ALGEBRA,
+        [REAL],
+        equation="EQ-TEN-PAR-003",
+        tests=[
+            _c(
+                T + "test_parametric_systems.py",
+                "SolutionTests.test_random_systems",
+            )
+        ],
+        also=["StatsLab.TensorErrors.goal_error_size"],
+    ),
+    _r(
+        "StatsLab.TensorErrors.error_from_residual",
+        "TensorErrors.lean",
+        "If a form is at least a times the square of the error and at most the product "
+        "of error and residual, then a times the error is at most the residual.",
+        ["lengths that are not negative"],
+        [636],
+        _c(SRC + "numerics/tensor/parametric.py", "solve_parametric_system"),
+        ALGEBRA,
+        [REAL],
+        equation="EQ-TEN-PAR-002",
+        tests=[
+            _c(
+                T + "test_parametric_systems.py",
+                "SolutionTests.test_random_systems",
+            )
+        ],
+        note="The lower bound itself is computed with directed rounding, not in Lean.",
+    ),
+    _r(
+        "StatsLab.TensorErrors.event_with_square_error",
+        "TensorErrors.lean",
+        "P(Q > t) is at most P(H >= t - s) plus the mean square of Q - H over s^2.",
+        ["a law on finitely many points", "s > 0"],
+        [634],
+        _c(
+            SRC + "uq/propagation/tensor_certified.py",
+            "CertifiedResponse.probability_above",
+        ),
+        SAME,
+        [REAL, NARROW],
+        equation="EQ-CERT-TEN-003",
+        tests=[
+            _c(
+                T + "test_tensor_certified.py",
+                "ProbabilityTests.test_an_error_in_the_mean_square",
+            )
+        ],
+        note="For laws that are not discrete the same inequality is integrated on "
+        "paper.",
+    ),
+    _r(
+        "StatsLab.TensorErrors.event_from_polynomial",
+        "TensorErrors.lean",
+        "If q is at least -m on [-1, 1] and at least 1 - m from the level on, the "
+        "probability to reach the level is at most the mean of q plus m.",
+        ["a law on finitely many points of [-1, 1]"],
+        [634],
+        _c(
+            SRC + "numerics/optimize/polynomial/probability_bounds.py",
+            "bound_exceedance",
+        ),
+        ALGEBRA,
+        [REAL, NARROW],
+        equation="EQ-OPT-MOM-004",
+        tests=[
+            _c(
+                T + "test_polynomial_optimization.py",
+                "ExceedanceTests.test_the_other_method_gives_the_same_bound",
+            )
+        ],
+        note="The bound m of the polynomial is proved in interval arithmetic.",
+    ),
+    # SetsAndGroups -----------------------------------------------------------------
+    _r(
+        "StatsLab.SetsAndGroups.multipliers_bound",
+        "SetsAndGroups.lean",
+        "For A z = b in the box |z_j| <= w_j and any y the value r'z is at most "
+        "b'y plus the sum of w_j |r_j - (A'y)_j|.",
+        ["finite sums in an ordered field"],
+        [656],
+        _c(SRC + "numerics/sets/constrained.py", "ConstrainedZonotope.support"),
+        SAME,
+        [REAL],
+        equation="EQ-SETS-LP-001",
+        tests=[
+            _c(
+                T + "test_convex_sets.py",
+                "ProgramTests.test_any_multipliers_give_a_bound",
+            ),
+            _c(
+                T + "test_convex_sets.py",
+                "ConstrainedZonotopeTests.test_support_of_polygons",
+            ),
+        ],
+        note="The code adds bounds of all rounding errors to the sum.",
+    ),
+    _r(
+        "StatsLab.SetsAndGroups.no_solution",
+        "SetsAndGroups.lean",
+        "If multipliers give a negative bound for the goal zero, nothing solves the "
+        "equations in the box.",
+        ["finite sums in an ordered field"],
+        [656],
+        _c(SRC + "numerics/sets/constrained.py", "_refuted"),
+        SAME,
+        [REAL],
+        equation="EQ-SETS-LP-001",
+        tests=[
+            _c(
+                T + "test_convex_sets.py",
+                "ConstrainedZonotopeTests.test_emptiness_is_proved",
+            )
+        ],
+    ),
+    _r(
+        "StatsLab.SetsAndGroups.stays_in_ball",
+        "SetsAndGroups.lean",
+        "If a step shrinks sizes by q and adds at most m, a ball with the radius r is "
+        "never left when m + q r <= r, and all later effects together stay below r.",
+        ["a measure of size for which one step has this bound", "q is not negative"],
+        [658],
+        _c(SRC + "dynamics/reachability/invariant.py", "smallest_invariant_set"),
+        ALGEBRA,
+        [REAL, NARROW],
+        equation="EQ-REACH-INV-001",
+        tests=[
+            _c(
+                T + "test_reachability.py",
+                "InvariantTests.test_smallest_set_against_the_series",
+            )
+        ],
+        also=["StatsLab.SetsAndGroups.sum_in_ball"],
+        note="That the finite sum of images plus this ball is invariant is a paper "
+        "proof; the code checks the inequality with all rounding errors.",
+    ),
+    _r(
+        "StatsLab.SetsAndGroups.worst_force",
+        "SetsAndGroups.lean",
+        "Forces of the sizes s_i with the effects p_i add up to at most the sum of "
+        "s_i |p_i|, and forces with the signs of p_i reach it.",
+        ["finitely many forces"],
+        [657],
+        _c(SRC + "dynamics/reachability/worst_case.py", "worst_case_output"),
+        ALGEBRA,
+        [REAL, NARROW],
+        equation="EQ-REACH-WORST-001",
+        tests=[
+            _c(
+                T + "test_reachability.py",
+                "WorstCaseTests.test_forces_reach_the_bound",
+            )
+        ],
+        also=["StatsLab.SetsAndGroups.worst_force_reached"],
+        note="The code uses the same statement for integrals over time.",
+    ),
+    _r(
+        "StatsLab.SetsAndGroups.never_unsafe",
+        "SetsAndGroups.lean",
+        "If B is not positive at the start, is multiplied by at most a factor that is "
+        "not negative in every step, and is positive at unsafe states, a solution is "
+        "never at an unsafe state.",
+        ["discrete time"],
+        [659],
+        _c(SRC + "dynamics/barriers.py", "BarrierCertificate.verify"),
+        ALGEBRA,
+        [REAL, NARROW],
+        equation="EQ-DYN-BARRIER-001",
+        tests=[_c(T + "test_barriers.py", "BarrierTests.test_published_example")],
+        also=["StatsLab.SetsAndGroups.barrier_not_crossed"],
+        note="In continuous time exp(k t) B takes the place of the product of the "
+        "factors; this step is a paper proof.",
+    ),
+    _r(
+        "StatsLab.SetsAndGroups.chance_of_unsafe",
+        "SetsAndGroups.lean",
+        "A function that is not negative, and at least one at the unsafe outcomes, has "
+        "a mean that is at least their probability; a mean that rises by at most c per "
+        "step is at most g + n c after n steps.",
+        ["a law on finitely many outcomes", "discrete time"],
+        [659],
+        _c(SRC + "dynamics/barriers.py", "bound_reach_probability"),
+        ALGEBRA,
+        [REAL, NARROW],
+        equation="EQ-DYN-BARRIER-002",
+        tests=[
+            _c(
+                T + "test_barriers.py",
+                "ReachProbabilityTests.test_bound_against_the_exact_law",
+            )
+        ],
+        also=["StatsLab.SetsAndGroups.mean_after_steps"],
+        note="The formula of Dynkin for processes in continuous time is a paper proof.",
+    ),
+    _r(
+        "StatsLab.SetsAndGroups.energy_of_parts",
+        "SetsAndGroups.lean",
+        "If every share p_q is at least t s_q and every part has an energy of at least "
+        "-d_q, the energy of the sum with the shares p is at least t times that with "
+        "the shares s, less the sum of (p_q - t s_q) d_q.",
+        ["finitely many parts"],
+        [669],
+        _c(SRC + "dynamics/reduction/affine.py", "FamilyTables._share"),
+        ALGEBRA,
+        [REAL],
+        equation="EQ-REDUCE-PARAM-003",
+        tests=[
+            _c(
+                T + "test_models_for_all_parameters.py",
+                "SystemFamilyTests.test_poor_space",
+            )
+        ],
+        also=["StatsLab.SetsAndGroups.energy_of_positive_parts"],
+        note="That inverse matrices have the opposite order, so that the norms of the "
+        "residuals follow, is a paper proof.",
+    ),
+    _r(
+        "StatsLab.SetsAndGroups.turn_keeps_products",
+        "SetsAndGroups.lean",
+        "The matrix of a quaternion keeps scalar products up to the fourth power of "
+        "its length, the length of a product is the product of the lengths, and the "
+        "matrix of a product is the product of the matrices.",
+        ["a commutative ring"],
+        [638],
+        _c(SRC + "numerics/lie/groups.py", "SpatialMotions.rotation"),
+        ALGEBRA,
+        [REAL],
+        equation="EQ-LIE-GROUP-001",
+        tests=[
+            _c(T + "test_lie_groups.py", "ClosedFormTests.test_group_laws"),
+            _c(
+                T + "test_lie_groups.py",
+                "ClosedFormTests.test_length_of_the_quaternion_after_many_products",
+            ),
+        ],
+        also=[
+            "StatsLab.SetsAndGroups.square_of_product",
+            "StatsLab.SetsAndGroups.length_of_product",
+            "StatsLab.SetsAndGroups.turn_of_product",
+        ],
+    ),
+    _r(
+        "StatsLab.SetsAndGroups.jacobi_motions",
+        "SetsAndGroups.lean",
+        "The brackets of angular velocities, and of angular velocities with "
+        "velocities, satisfy the identity of Jacobi.",
+        ["a commutative ring"],
+        [637],
+        _c(SRC + "numerics/lie/groups.py", "SpatialMotions._algebra"),
+        ALGEBRA,
+        [REAL],
+        equation="EQ-LIE-ALG-001",
+        tests=[
+            _c(
+                T + "test_lie_groups.py",
+                "ClosedFormTests.test_brackets_of_the_exact_algebra",
+            )
+        ],
+        also=["StatsLab.SetsAndGroups.jacobi_turns"],
+        note="For every algebra the constructor checks the identity in rational "
+        "arithmetic.",
+    ),
 ]

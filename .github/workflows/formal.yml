@@ -1,0 +1,40 @@
+name: Formal proofs
+
+# The Lean proofs that need nothing but Lean. The other files of formal/ import
+# Mathlib, which takes hours to build; formal/README.md says how to check them.
+# A proof is about the statement in the file. What connects it with the code is
+# docs/research/formal-verification/proof-to-code-matrix.md.
+
+on:
+  push:
+    branches: [main]
+    paths: ["formal/**", ".github/workflows/formal.yml"]
+  pull_request:
+    paths: ["formal/**", ".github/workflows/formal.yml"]
+  workflow_dispatch:
+
+jobs:
+  core:
+    runs-on: ubuntu-latest
+    env:
+      VERSION: 4.33.1
+      # Of lean-4.33.1-linux.tar.zst on the release page of leanprover/lean4.
+      SHA256: 890afd185370f85666025b883914ab4f4b339136f8c96167b69cfb62aecaf235
+      PROOFS: >-
+        formal/StatsLabFormal/TensorErrors.lean
+        formal/StatsLabFormal/SetsAndGroups.lean
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install Lean
+        run: |
+          curl -sSfL -o lean.tar.zst "https://github.com/leanprover/lean4/releases/download/v$VERSION/lean-$VERSION-linux.tar.zst"
+          echo "$SHA256  lean.tar.zst" | sha256sum --check
+          tar --zstd -xf lean.tar.zst
+      - name: No new axioms
+        run: "! grep -nE '^(axiom|constant)' $PROOFS"
+      - name: Check the proofs
+        # An open goal is only a warning in Lean. Here every warning is an error.
+        run: |
+          for proof in $PROOFS; do
+            ./lean-$VERSION-linux/bin/lean -DwarningAsError=true "$proof"
+          done

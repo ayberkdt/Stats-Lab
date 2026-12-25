@@ -79,7 +79,11 @@ class _Cross:
 
     @_equation("EQ-TEN-CROSS-001")
     def __init__(
-        self, function: Callable[[Index], float], shape: Sequence[int], start: Index
+        self,
+        function: Callable[[Index], float],
+        shape: Sequence[int],
+        start: Index,
+        batch: Callable[[Sequence[Index]], Sequence[float]] | None = None,
     ) -> None:
         """Begin with the lines through one entry.
 
@@ -88,6 +92,7 @@ class _Cross:
 
         """
         self.function = function
+        self.batch = batch
         self.shape = tuple(shape)
         self.known: dict[Index, float] = {}
         self.missed: list[Index] = []
@@ -109,12 +114,45 @@ class _Cross:
         """
         value = self.known.get(index)
         if value is None:
-            value = float(self.function(index))
-            if not math.isfinite(value):
-                raise ValueError(f"the entry {index} is not finite")
-            self.known[index] = value
-            self.scale = max(self.scale, abs(value))
+            value = self._learned(index, self.function(index))
         return value
+
+    @_equation("EQ-TEN-CROSS-001")
+    def _learned(self, index: Index, found: float) -> float:
+        """Store a value of the function.
+
+        Raises:
+            ValueError: If it is not finite.
+
+        References:
+            [EQ-TEN-CROSS-001]. No equation is evaluated.
+
+        """
+        value = float(found)
+        if not math.isfinite(value):
+            raise ValueError(f"the entry {index} is not finite")
+        self.known[index] = value
+        self.scale = max(self.scale, abs(value))
+        return value
+
+    @_equation("EQ-TEN-CROSS-001")
+    def entries(self, indices: Sequence[Index]) -> list[float]:
+        """Return several entries, together if the user has given a function for it.
+
+        Raises:
+            ValueError: If the function returns the wrong number of values or one that
+                is not finite.
+
+        References:
+            [EQ-TEN-CROSS-001]. The function of the user is evaluated.
+
+        """
+        if self.batch is not None:
+            new = [i for i in dict.fromkeys(indices) if i not in self.known]
+            if new:
+                for index, value in zip(new, self.batch(new), strict=True):
+                    self._learned(index, value)
+        return [self.entry(index) for index in indices]
 
     @_equation("EQ-TEN-CROSS-001")
     @_source("REF-DOLGOV-SAVOSTYANOV-2014", where=None, relation="background")
@@ -164,7 +202,7 @@ class _Cross:
                 [EQ-TEN-CROSS-001]. The terms found so far are subtracted.
 
             """
-            line = [self.entry((*a, *columns[j])) for a in rows]
+            line = self.entries([(*a, *columns[j]) for a in rows])
             for low, high in zip(lower, upper, strict=True):
                 v = high[j]
                 if v:
@@ -181,7 +219,7 @@ class _Cross:
                 [EQ-TEN-CROSS-001]. The terms found so far are subtracted.
 
             """
-            line = [self.entry((*rows[i], *b)) for b in columns]
+            line = self.entries([(*rows[i], *b) for b in columns])
             for low, high in zip(lower, upper, strict=True):
                 v = low[i]
                 if v:
@@ -257,7 +295,7 @@ class _Cross:
         for k in range(d):
             core = [
                 [
-                    [self.entry((*a, i, *b)) for b in self.right[k + 1]]
+                    self.entries([(*a, i, *b) for b in self.right[k + 1]])
                     for a in self.left[k]
                 ]
                 for i in range(self.shape[k])
@@ -345,6 +383,8 @@ def interpolate_tensor(
     max_rank: int = 60,
     max_sweeps: int = 24,
     samples: int = 200,
+    starts: Sequence[Index] = (),
+    batch: Callable[[Sequence[Index]], Sequence[float]] | None = None,
     seed: int = 0,
 ) -> CrossResult:
     """Return a tensor train for a table that is given by a function.
@@ -357,6 +397,10 @@ def interpolate_tensor(
         max_sweeps: Largest number of sweeps over all neighbouring pairs.
         samples: Number of random entries for the final test. A deviation above
             the tolerance starts further sweeps from there.
+        starts: Entries that must not be missed, for example the peaks of a density.
+            The search begins there, and every test contains them.
+        batch: Returns the entries for many tuples of indices at once, the same ones
+            as ``function``. It is used where whole lines are needed.
         seed: Seed of the random entries.
 
     Returns:
@@ -383,43 +427,59 @@ def interpolate_tensor(
     d = len(lengths)
     draw = random.Random(seed)
     if d == 1:
-        values = [float(function((i,))) for i in range(lengths[0])]
+        line = [(i,) for i in range(lengths[0])]
+        values = _Cross(function, lengths, (0,), batch).entries(line)
         top = max(map(abs, values))
         return CrossResult(
             TensorTrain([[[[v]] for v in values]]), lengths[0], 0.0, 0.0, top, True
         )
+    given = [tuple(int(i) for i in index) for index in starts]
+    for index in given:
+        if len(index) != d or any(
+            not 0 <= i < n for i, n in zip(index, lengths, strict=False)
+        ):
+            raise ValueError(f"the start {index} is not an entry of the table")
     # The best of a few random entries is the first pivot.
-    starts = [tuple(draw.randrange(n) for n in lengths) for _ in range(20)]
-    probe = _Cross(function, lengths, starts[0])
-    first = max(starts, key=lambda index: abs(probe.entry(index)))
+    seeds = [tuple(draw.randrange(n) for n in lengths) for _ in range(20)]
+    probe = _Cross(function, lengths, seeds[0], batch)
+    probe.entries([*given, *seeds])
+    first = max([*given, *seeds], key=lambda index: abs(probe.entry(index)))
     if probe.entry(first) == 0.0:
-        starts = [tuple(draw.randrange(n) for n in lengths) for _ in range(samples)]
-        first = max([first, *starts], key=lambda index: abs(probe.entry(index)))
+        seeds = [tuple(draw.randrange(n) for n in lengths) for _ in range(samples)]
+        first = max([first, *seeds], key=lambda index: abs(probe.entry(index)))
     if probe.entry(first) == 0.0:
         # No entry differs from zero as far as the test of this method can tell.
         nothing = TensorTrain([[[[0.0]]] * n for n in lengths])
         return CrossResult(nothing, len(probe.known), 0.0, 0.0, 0.0, True)
-    cross = _Cross(function, lengths, first)
+    cross = _Cross(function, lengths, first, batch)
     cross.known, cross.scale = probe.known, probe.scale
+    for index in given:
+        _inserted(cross, index)
     error = sampled = math.inf
     train: TensorTrain | None = None
+    # Pivots below this share of the tolerance are not used.
+    share = 0.3
     for sweep in range(max_sweeps):
         ranks = [len(a) for a in cross.left]
         order = range(d - 1) if sweep % 2 == 0 else range(d - 2, -1, -1)
         bound = wanted * cross.scale
-        error = max(cross.update(k, 0.3 * bound, limit) for k in order)
+        error = max(cross.update(k, share * bound, limit) for k in order)
         settled = ranks == [len(a) for a in cross.left]
         if not settled and sweep < max_sweeps - 1:
             continue
         train = cross.train()
         # Fresh entries each time, so that the last test is independent.
         tests = [tuple(draw.randrange(n) for n in lengths) for _ in range(samples)]
+        cross.entries(tests)
         gaps = sorted(
-            ((abs(cross.entry(i) - train[i]), i) for i in tests), reverse=True
+            ((abs(cross.entry(i) - train[i]), i) for i in (*given, *tests)),
+            reverse=True,
         )
         sampled = gaps[0][0] if gaps else 0.0
         if sampled <= wanted * cross.scale:
             break
+        # The errors of many bonds add up; every bond must become better.
+        share = max(1e-4, 0.2 * share)
         cross.missed = [i for gap, i in gaps[:10] if gap > wanted * cross.scale]
         for index in cross.missed:
             _inserted(cross, index)

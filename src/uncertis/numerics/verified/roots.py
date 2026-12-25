@@ -45,9 +45,9 @@ from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import source as _source
 from uncertis.core._checks import integer_at_least, positive_real
 from uncertis.numerics.autodiff.graph import Program, trace_program
+from uncertis.numerics.verified.compiled import compiled_enclosure
 from uncertis.numerics.verified.interval import (
     Interval,
-    _coerce,
     _make,
     as_box,
     extended_quotient,
@@ -66,20 +66,6 @@ from uncertis.numerics.verified.matrix import (
 __all__ = ["ZeroCertificate", "ZeroSearch", "find_all_zeros", "verify_zero"]
 
 
-@_source("REF-MOORE-KEARFOTT-CLOUD-2009", where=None, relation="background")
-def enclose_constant(value: Any) -> Interval:
-    """Return a constant of a recorded program as an interval.
-
-    References:
-        [REF-MOORE-KEARFOTT-CLOUD-2009]. No mathematical equation is evaluated.
-
-    """
-    result = _coerce(value)
-    if result is None:
-        raise TypeError(f"{type(value).__name__} constant has no interval enclosure")
-    return result
-
-
 class IntervalSystem:
     """A recorded map with interval enclosures of its values and derivatives.
 
@@ -88,7 +74,15 @@ class IntervalSystem:
 
     """
 
-    __slots__ = ("columns", "dimension", "jacobian_program", "program", "rows")
+    __slots__ = (
+        "_slopes",
+        "_values",
+        "columns",
+        "dimension",
+        "jacobian_program",
+        "program",
+        "rows",
+    )
 
     @_source("REF-MOORE-KEARFOTT-CLOUD-2009", where=None, relation="background")
     def __init__(
@@ -108,6 +102,8 @@ class IntervalSystem:
         if self.program.dimension != dimension:
             raise ValueError("the program has another number of variables")
         self.jacobian_program = self.program.jacobian()
+        self._values = compiled_enclosure(self.program)
+        self._slopes = compiled_enclosure(self.jacobian_program)
         self.rows = len(self.program.outputs)
         self.columns = self.dimension = dimension
 
@@ -119,8 +115,7 @@ class IntervalSystem:
             [EQ-VER-INT-001]. The program is run on intervals.
 
         """
-        values = self.program.evaluate(box, constant=enclose_constant)
-        return tuple(enclose_constant(v) for v in values)
+        return self._values(box)
 
     @_equation("EQ-VER-INT-001")
     def jacobian(self, box: Sequence[Interval]) -> tuple[IntervalVector, ...]:
@@ -130,12 +125,8 @@ class IntervalSystem:
             [EQ-VER-INT-001]. The program of the derivative is run on intervals.
 
         """
-        flat = self.jacobian_program.evaluate(box, constant=enclose_constant)
-        n = self.columns
-        return tuple(
-            tuple(enclose_constant(v) for v in flat[n * i : n * (i + 1)])
-            for i in range(self.rows)
-        )
+        flat, n = self._slopes(box), self.columns
+        return tuple(flat[n * i : n * (i + 1)] for i in range(self.rows))
 
     @_source("REF-MOORE-KEARFOTT-CLOUD-2009", where=None, relation="background")
     def refine(self, point: Sequence[float], steps: int = 50) -> list[float]:

@@ -24,6 +24,7 @@ introduction to collocation.
 | the same trajectory with twelve digits | `solve_extremal` | independent of any grid | needs a good start, no active limits |
 | a trajectory with feedback | `optimize_trajectory` | gains for free | needs a first guess that stays finite |
 | a control for every state | `solve_hjb` | global minimum, noise | one or two states |
+| the same for more states | `solve_tensor_feedback` | noise, up to six states | needs a start that stabilizes, no limits of the control |
 | a promise about random disturbances | `steer_distribution` | global minimum, risks | linear system |
 
 ## 2. The regulator
@@ -186,6 +187,52 @@ print(round(1 - (1 - math.exp(-b)) / b, 3))
 ```
 
 The second line is the exact value for this problem.
+
+A grid for three states and more is too large. `solve_tensor_feedback` writes the value
+function as a polynomial in every state and stores it as a tensor train. It needs a first
+feedback that stabilizes the system. A body that turns freely shall come to rest, with equal
+prices for its three rates and three torques:
+
+```python
+from uncertis.dynamics.control import solve_tensor_feedback
+
+inertia = (1.0, 2.0, 3.0)
+
+
+def turning(w):
+    a, b, c = inertia
+    return [
+        (b - c) / a * w[1] * w[2],
+        (c - a) / b * w[2] * w[0],
+        (a - b) / c * w[0] * w[1],
+    ]
+
+
+body = solve_tensor_feedback(
+    drift=turning,
+    actuators=lambda w: [
+        [1 / inertia[i] if i == j else 0.0 for j in range(3)] for i in range(3)
+    ],
+    state_cost=lambda w: w[0] ** 2 + w[1] ** 2 + w[2] ** 2,
+    control_weights=[1.0, 1.0, 1.0],
+    box=[(-1.0, 1.0)] * 3,
+    start=lambda w: [-0.5 * v for v in w],
+    degree=2,
+)
+spin = (0.3, -0.5, 0.8)
+print(body.converged, round(body.value(spin), 9))
+print([round(u, 9) for u in body.control(spin)])
+```
+
+```text
+True 2.51
+[-0.3, 0.5, -0.8]
+```
+
+This is exact: the best torque is minus the rate, and the cost is twice the kinetic energy.
+In general the value is a polynomial of the chosen degree, and `residual` says how well it
+solves the equation. The [benchmark report](../research/tensor-mathematics/HIGH_DIMENSIONAL_BENCHMARK_REPORT.md)
+compares it with the linear regulator and with optimized trajectories.
 
 ## 7. A promise about random disturbances
 

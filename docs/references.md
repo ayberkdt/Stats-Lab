@@ -10789,3 +10789,1182 @@ computation." Preprint, arXiv:1401.5766, 2014. DOI:
 B. N. Parlett and C. Reinsch. "Balancing a matrix for calculation of eigenvalues and
 eigenvectors." *Numerische Mathematik* 13(4), 293-304, 1969. DOI:
 [10.1007/BF02165404](https://doi.org/10.1007/BF02165404).
+
+## REF-BEYLKIN-MONZON-2005
+
+Gregory Beylkin and Lucas Monzón. "On approximation of functions by exponential sums."
+*Applied and Computational Harmonic Analysis* 19(1), 17-48, 2005. DOI:
+[10.1016/j.acha.2005.01.003](https://doi.org/10.1016/j.acha.2005.01.003).
+
+## REF-DOLGOV-2013
+
+S. V. Dolgov. "TT-GMRES: solution to a linear system in the structured tensor format."
+*Russian Journal of Numerical Analysis and Mathematical Modelling* 28(2), 2013. DOI:
+[10.1515/rnam-2013-0009](https://doi.org/10.1515/rnam-2013-0009).
+
+## REF-GRASEDYCK-2004
+
+L. Grasedyck. "Existence and Computation of Low Kronecker-Rank Approximations for Large
+Linear Systems of Tensor Product Structure." *Computing* 72(3-4), 2004. DOI:
+[10.1007/s00607-003-0037-z](https://doi.org/10.1007/s00607-003-0037-z).
+
+## REF-HACKBUSCH-2019
+
+Wolfgang Hackbusch. *Tensor Spaces and Numerical Tensor Calculus*. 2nd edition. Springer
+Series in Computational Mathematics. Springer, 2019. DOI:
+[10.1007/978-3-030-35554-8](https://doi.org/10.1007/978-3-030-35554-8).
+
+## REF-HOLTZ-ROHWEDDER-SCHNEIDER-2012
+
+Sebastian Holtz, Thorsten Rohwedder, and Reinhold Schneider. "The Alternating Linear
+Scheme for Tensor Optimization in the Tensor Train Format." *SIAM Journal on Scientific
+Computing* 34(2), A683-A713, 2012. DOI:
+[10.1137/100818893](https://doi.org/10.1137/100818893).
+
+## REF-KRESSNER-TOBLER-2011
+
+Daniel Kressner and Christine Tobler. "Low-Rank Tensor Krylov Subspace Methods for
+Parametrized Linear Systems." *SIAM Journal on Matrix Analysis and Applications* 32(4),
+1288-1316, 2011. DOI: [10.1137/100799010](https://doi.org/10.1137/100799010).
+
+## REF-OSELEDETS-2010
+
+I. V. Oseledets. "Approximation of 2^d x 2^d Matrices Using Tensor Decomposition." *SIAM
+Journal on Matrix Analysis and Applications* 31(4), 2130-2145, 2010. DOI:
+[10.1137/090757861](https://doi.org/10.1137/090757861).
+
+## REF-CICHOCKI-PHAN-2009
+
+Andrzej Cichocki and Anh-Huy Phan. "Fast Local Algorithms for Large Scale Nonnegative
+Matrix and Tensor Factorizations." *IEICE Transactions on Fundamentals of Electronics,
+Communications and Computer Sciences* E92-A(3), 708-721, 2009. DOI:
+[10.1587/transfun.E92.A.708](https://doi.org/10.1587/transfun.E92.A.708).
+
+## REF-DELATHAUWER-ETAL-2000B
+
+Lieven De Lathauwer, Bart De Moor, and Joos Vandewalle. "On the Best Rank-1 and
+Rank-(R1, R2, ..., RN) Approximation of Higher-Order Tensors." *SIAM Journal on Matrix
+Analysis and Applications* 21(4), 1324-1342, 2000. DOI:
+[10.1137/S0895479898346995](https://doi.org/10.1137/S0895479898346995).
+
+## REF-GRASEDYCK-2010
+
+Lars Grasedyck. "Hierarchical Singular Value Decomposition of Tensors." *SIAM Journal on
+Matrix Analysis and Applications* 31(4), 2029-2054, 2010. DOI:
+[10.1137/090764189](https://doi.org/10.1137/090764189).
+
+## REF-GRASEDYCK-KLUGE-KRAMER-2015
+
+Lars Grasedyck, Melanie Kluge, and Sebastian Krämer. "Variants of Alternating Least
+Squares Tensor Completion in the Tensor Train Format." *SIAM Journal on Scientific
+Computing* 37(5), A2424-A2450, 2015. DOI:
+[10.1137/130942401](https://doi.org/10.1137/130942401).
+
+## REF-KAZEEV-KHOROMSKIJ-2012
+
+Vladimir A. Kazeev and Boris N. Khoromskij. "Low-Rank Explicit QTT Representation of the
+Laplace Operator and Its Inverse." *SIAM Journal on Matrix Analysis and Applications*
+33(3), 742-758, 2012. DOI: [10.1137/100820479](https://doi.org/10.1137/100820479).
+
+## REF-KHOROMSKIJ-2011
+
+Boris N. Khoromskij. "O(d log N)-Quantics Approximation of N-d Tensors in
+High-Dimensional Numerical Modeling." *Constructive Approximation* 34(2), 257-280, 2011.
+DOI: [10.1007/s00365-011-9131-1](https://doi.org/10.1007/s00365-011-9131-1).
+
+## REF-DOLGOV-2019
+
+Sergey V. Dolgov. "A Tensor Decomposition Algorithm for Large ODEs with Conservation
+Laws." *Computational Methods in Applied Mathematics* 19(1), 23-38, 2019. DOI:
+[10.1515/cmam-2018-0023](https://doi.org/10.1515/cmam-2018-0023).
+
+## REF-KIERI-LUBICH-WALACH-2016
+
+Emil Kieri, Christian Lubich, and Hanna Walach. "Discretized Dynamical Low-Rank
+Approximation in the Presence of Small Singular Values." *SIAM Journal on Numerical
+Analysis* 54(2), 1020-1038, 2016. DOI:
+[10.1137/15M1026791](https://doi.org/10.1137/15M1026791).
+
+## REF-LUBICH-OSELEDETS-VANDEREYCKEN-2015
+
+Christian Lubich, Ivan V. Oseledets, and Bart Vandereycken. "Time Integration of Tensor
+Trains." *SIAM Journal on Numerical Analysis* 53(2), 917-941, 2015. DOI:
+[10.1137/140976546](https://doi.org/10.1137/140976546).
+
+## REF-PIERCE-GILES-2000
+
+Niles A. Pierce and Michael B. Giles. "Adjoint Recovery of Superconvergent Functionals
+from PDE Approximations." *SIAM Review* 42(2), 247-264, 2000. DOI:
+[10.1137/S0036144598349423](https://doi.org/10.1137/S0036144598349423).
+
+## REF-STEINLECHNER-2016
+
+Michael Steinlechner. "Riemannian Optimization for High-Dimensional Tensor Completion."
+*SIAM Journal on Scientific Computing* 38(5), S461-S484, 2016. DOI:
+[10.1137/15M1010506](https://doi.org/10.1137/15M1010506).
+
+## REF-VANDEREYCKEN-2013
+
+Bart Vandereycken. "Low-Rank Matrix Completion by Riemannian Optimization." *SIAM
+Journal on Optimization* 23(2), 1214-1236, 2013. DOI:
+[10.1137/110845768](https://doi.org/10.1137/110845768).
+
+## REF-CUI-DOLGOV-2022
+
+Tiangang Cui and Sergey Dolgov. "Deep Composition of Tensor-Trains Using Squared Inverse
+Rosenblatt Transports." *Foundations of Computational Mathematics* 22(6), 1863-1922,
+2022. DOI: [10.1007/s10208-021-09537-5](https://doi.org/10.1007/s10208-021-09537-5).
+
+## REF-DOLGOV-ETAL-2020
+
+Sergey Dolgov, Karim Anaya-Izquierdo, Colin Fox, and Robert Scheichl. "Approximation and
+sampling of multivariate probability distributions in the tensor train decomposition."
+*Statistics and Computing* 30(3), 603-625, 2020. DOI:
+[10.1007/s11222-019-09910-z](https://doi.org/10.1007/s11222-019-09910-z).
+
+## REF-PRAGER-SYNGE-1947
+
+W. Prager and J. L. Synge. "Approximations in elasticity based on the concept of
+function space." *Quarterly of Applied Mathematics* 5(3), 241-269, 1947. DOI:
+[10.1090/qam/25902](https://doi.org/10.1090/qam/25902).
+
+## REF-REPIN-2008
+
+Sergey Repin. *A Posteriori Estimates for Partial Differential Equations*. Walter de
+Gruyter, 2008. DOI: [10.1515/9783110203042](https://doi.org/10.1515/9783110203042).
+
+## REF-SHEN-1994
+
+Jie Shen. "Efficient Spectral-Galerkin Method I. Direct Solvers of Second- and
+Fourth-Order Equations Using Legendre Polynomials." *SIAM Journal on Scientific
+Computing* 15(6), 1489-1505, 1994. DOI:
+[10.1137/0915089](https://doi.org/10.1137/0915089).
+
+## REF-DOLGOV-KALISE-KUNISCH-2021
+
+Sergey Dolgov, Dante Kalise, and Karl K. Kunisch. "Tensor Decomposition Methods for
+High-dimensional Hamilton-Jacobi-Bellman Equations." *SIAM Journal on Scientific
+Computing* 43(3), A1625-A1650, 2021. DOI:
+[10.1137/19M1305136](https://doi.org/10.1137/19M1305136).
+
+## REF-DOLGOV-KHOROMSKIJ-OSELEDETS-2012
+
+S. V. Dolgov, B. N. Khoromskij, and I. V. Oseledets. "Fast Solution of Parabolic
+Problems in the Tensor Train/Quantized Tensor Train Format with Initial Application to
+the Fokker-Planck Equation." *SIAM Journal on Scientific Computing* 34(6), A3016-A3038,
+2012. DOI: [10.1137/120864210](https://doi.org/10.1137/120864210).
+
+## REF-BRISEBARRE-JOLDES-2010
+
+Nicolas Brisebarre and Mioara Joldeş. "Chebyshev interpolation polynomial-based tools
+for rigorous computing." *Proceedings of the 2010 International Symposium on Symbolic
+and Algebraic Computation*, 147-154, 2010. DOI:
+[10.1145/1837934.1837966](https://doi.org/10.1145/1837934.1837966).
+
+## REF-CLENSHAW-1955
+
+C. W. Clenshaw. "A note on the summation of Chebyshev series." *Mathematics of
+Computation* 9(51), 118-120, 1955. DOI:
+[10.1090/S0025-5718-1955-0071856-0](https://doi.org/10.1090/S0025-5718-1955-0071856-0).
+
+## REF-EHLICH-ZELLER-1964
+
+H. Ehlich and K. Zeller. "Schwankung von Polynomen zwischen Gitterpunkten."
+*Mathematische Zeitschrift* 86(1), 41-44, 1964. DOI:
+[10.1007/BF01111276](https://doi.org/10.1007/BF01111276).
+
+## REF-RAJYAGURU-ETAL-2017
+
+Jai Rajyaguru, Mario E. Villanueva, Boris Houska, and Benoît Chachuat. "Chebyshev model
+arithmetic for factorable functions." *Journal of Global Optimization* 68(2), 413-438,
+2017. DOI: [10.1007/s10898-016-0474-9](https://doi.org/10.1007/s10898-016-0474-9).
+
+## REF-DRMAC-VESELIC-2008
+
+Zlatko Drmač and Krešimir Veselić. "New Fast and Accurate Jacobi SVD Algorithm. I."
+*SIAM Journal on Matrix Analysis and Applications* 29(4), 1322-1342, 2008. DOI:
+[10.1137/050639193](https://doi.org/10.1137/050639193).
+
+## REF-HENRY-2000
+
+Richard Conn Henry. "Kretschmann Scalar for a Kerr-Newman Black Hole." *The
+Astrophysical Journal* 535(1), 350-353, 2000. DOI:
+[10.1086/308819](https://doi.org/10.1086/308819).
+
+## REF-LEE-2012
+
+John M. Lee. *Introduction to Smooth Manifolds*. Graduate Texts in Mathematics.
+Springer, 2012. DOI:
+[10.1007/978-1-4419-9982-5](https://doi.org/10.1007/978-1-4419-9982-5).
+
+## REF-LEE-2018
+
+John M. Lee. *Introduction to Riemannian Manifolds*. Graduate Texts in Mathematics.
+Springer, 2018. DOI:
+[10.1007/978-3-319-91755-9](https://doi.org/10.1007/978-3-319-91755-9).
+
+## REF-WALD-1984
+
+Robert M. Wald. *General Relativity*. University of Chicago Press, 1984. DOI:
+[10.7208/chicago/9780226870373.001.0001](https://doi.org/10.7208/chicago/9780226870373.001.0001).
+
+## REF-AKHIEZER-2020
+
+N. I. Akhiezer. *The Classical Moment Problem and Some Related Questions in Analysis*.
+Classics in Applied Mathematics. Society for Industrial and Applied Mathematics, 2020.
+DOI: [10.1137/1.9781611976397](https://doi.org/10.1137/1.9781611976397).
+
+## REF-BABUSKA-TEMPONE-ZOURARIS-2004
+
+Ivo Babuska, Raúl Tempone, and Georgios E. Zouraris. "Galerkin Finite Element
+Approximations of Stochastic Elliptic Partial Differential Equations." *SIAM Journal on
+Numerical Analysis* 42(2), 800-825, 2004. DOI:
+[10.1137/S0036142902418680](https://doi.org/10.1137/S0036142902418680).
+
+## REF-KHOROMSKIJ-SCHWAB-2011
+
+Boris N. Khoromskij and Christoph Schwab. "Tensor-Structured Galerkin Approximation of
+Parametric and Stochastic Elliptic PDEs." *SIAM Journal on Scientific Computing* 33(1),
+364-385, 2011. DOI: [10.1137/100785715](https://doi.org/10.1137/100785715).
+
+## REF-AFSARI-2011
+
+Bijan Afsari. "Riemannian L^p center of mass: Existence, uniqueness, and convexity."
+*Proceedings of the American Mathematical Society* 139(2), 655-673, 2011. DOI:
+[10.1090/S0002-9939-2010-10541-5](https://doi.org/10.1090/S0002-9939-2010-10541-5).
+
+## REF-ARNAUDON-NIELSEN-2013
+
+Marc Arnaudon and Frank Nielsen. "On approximating the Riemannian 1-center."
+*Computational Geometry* 46(1), 93-104, 2013. DOI:
+[10.1016/j.comgeo.2012.04.007](https://doi.org/10.1016/j.comgeo.2012.04.007).
+
+## REF-BARFOOT-2024
+
+Timothy D. Barfoot. *State Estimation for Robotics*. 2nd edition. Cambridge University
+Press, 2024. DOI: [10.1017/9781009299909](https://doi.org/10.1017/9781009299909).
+
+## REF-BARRAU-BONNABEL-2017
+
+Axel Barrau and Silvère Bonnabel. "The Invariant Extended Kalman Filter as a Stable
+Observer." *IEEE Transactions on Automatic Control* 62(4), 1797-1812, 2017. DOI:
+[10.1109/TAC.2016.2594085](https://doi.org/10.1109/TAC.2016.2594085).
+
+## REF-BLANES-CASAS-2004
+
+Sergio Blanes and Fernando Casas. "On the convergence and optimization of the
+Baker-Campbell-Hausdorff formula." *Linear Algebra and its Applications* 378, 135-158,
+2004. DOI: [10.1016/j.laa.2003.09.010](https://doi.org/10.1016/j.laa.2003.09.010).
+
+## REF-CASAS-MURUA-2009
+
+Fernando Casas and Ander Murua. "An efficient algorithm for computing the
+Baker-Campbell-Hausdorff series and some of its applications." *Journal of Mathematical
+Physics* 50(3), 033513, 2009. DOI:
+[10.1063/1.3078418](https://doi.org/10.1063/1.3078418).
+
+## REF-CASAS-MURUA-NADINIC-2012
+
+Fernando Casas, Ander Murua, and Mladen Nadinic. "Efficient computation of the
+Zassenhaus formula." *Computer Physics Communications* 183(11), 2386-2391, 2012. DOI:
+[10.1016/j.cpc.2012.06.006](https://doi.org/10.1016/j.cpc.2012.06.006).
+
+## REF-CHIRIKJIAN-2012
+
+Gregory S. Chirikjian. *Stochastic Models, Information Theory, and Lie Groups, Volume
+2*. Applied and Numerical Harmonic Analysis, Birkhäuser, 2012. DOI:
+[10.1007/978-0-8176-4944-9](https://doi.org/10.1007/978-0-8176-4944-9).
+
+## REF-CHIRIKJIAN-KYATKIN-2000
+
+Gregory S. Chirikjian and Alexander B. Kyatkin. *Engineering Applications of
+Noncommutative Harmonic Analysis*. CRC Press, 2000. DOI:
+[10.1201/9781420041767](https://doi.org/10.1201/9781420041767).
+
+## REF-DE-GRAAF-2000
+
+Willem A. de Graaf. *Lie Algebras: Theory and Algorithms*. North-Holland Mathematical
+Library 56, Elsevier, 2000. ISBN 9780444501165.
+
+## REF-FLETCHER-ETAL-2009
+
+P. Thomas Fletcher, Suresh Venkatasubramanian, and Sarang Joshi. "The geometric median
+on Riemannian manifolds with application to robust atlas estimation." *NeuroImage*
+45(1), S143-S152, 2009. DOI:
+[10.1016/j.neuroimage.2008.10.052](https://doi.org/10.1016/j.neuroimage.2008.10.052).
+
+## REF-HALL-2015
+
+Brian C. Hall. *Lie Groups, Lie Algebras, and Representations*. 2nd edition. Graduate
+Texts in Mathematics, Springer, 2015. DOI:
+[10.1007/978-3-319-13467-3](https://doi.org/10.1007/978-3-319-13467-3).
+
+## REF-HARTLEY-KAHL-2009
+
+Richard I. Hartley and Fredrik Kahl. "Global Optimization through Rotation Space
+Search." *International Journal of Computer Vision* 82(1), 64-79, 2009. DOI:
+[10.1007/s11263-008-0186-9](https://doi.org/10.1007/s11263-008-0186-9).
+
+## REF-KARCHER-1977
+
+H. Karcher. "Riemannian center of mass and mollifier smoothing." *Communications on Pure
+and Applied Mathematics* 30(5), 509-541, 1977. DOI:
+[10.1002/cpa.3160300502](https://doi.org/10.1002/cpa.3160300502).
+
+## REF-KIM-KIM-SHIN-1995
+
+Myoung-Jun Kim, Myung-Soo Kim, and Sung Yong Shin. "A general construction scheme for
+unit quaternion curves with simple high order derivatives." *Proceedings of SIGGRAPH
+95*, 369-376, 1995. DOI: [10.1145/218380.218486](https://doi.org/10.1145/218380.218486).
+
+## REF-KOSTELEC-ROCKMORE-2008
+
+Peter J. Kostelec and Daniel N. Rockmore. "FFTs on the Rotation Group." *Journal of
+Fourier Analysis and Applications* 14(2), 145-179, 2008. DOI:
+[10.1007/s00041-008-9013-5](https://doi.org/10.1007/s00041-008-9013-5).
+
+## REF-MARSDEN-RATIU-1999
+
+Jerrold E. Marsden and Tudor S. Ratiu. *Introduction to Mechanics and Symmetry*. 2nd
+edition. Texts in Applied Mathematics, Springer, 1999. DOI:
+[10.1007/978-0-387-21792-5](https://doi.org/10.1007/978-0-387-21792-5).
+
+## REF-NIKOLAYEV-SAVYOLOV-1997
+
+Dmitry I. Nikolayev and Tatjana I. Savyolov. "Normal Distribution on the Rotation Group
+SO(3)." *Texture, Stress, and Microstructure* 29(3-4), 201-233, 1997. DOI:
+[10.1155/TSM.29.201](https://doi.org/10.1155/TSM.29.201).
+
+## REF-PENNEC-ARSIGNY-2013
+
+Xavier Pennec and Vincent Arsigny. "Exponential Barycenters of the Canonical Cartan
+Connection and Invariant Means on Lie Groups." *Matrix Information Geometry*, 123-166,
+2013. DOI: [10.1007/978-3-642-30232-9_7](https://doi.org/10.1007/978-3-642-30232-9_7).
+
+## REF-REUTENAUER-1993
+
+Christophe Reutenauer. *Free Lie Algebras*. Oxford University Press, 1993. DOI:
+[10.1093/oso/9780198536796.001.0001](https://doi.org/10.1093/oso/9780198536796.001.0001).
+
+## REF-SHEPPERD-1978
+
+Stanley W. Shepperd. "Quaternion from Rotation Matrix." *Journal of Guidance and
+Control* 1(3), 223-224, 1978. DOI: [10.2514/3.55767b](https://doi.org/10.2514/3.55767b).
+
+## REF-SOLA-ETAL-2018
+
+Joan Solà, Jérémie Deray, and Dinesh Atchuthan. "A micro Lie theory for state estimation
+in robotics." Preprint, 2018. [arXiv:1812.01537](https://arxiv.org/abs/1812.01537).
+
+## REF-SOMMER-ETAL-2020
+
+Christiane Sommer, Vladyslav Usenko, David Schubert, Nikolaus Demmel, and Daniel
+Cremers. "Efficient Derivative Computation for Cumulative B-Splines on Lie Groups."
+*IEEE/CVF Conference on Computer Vision and Pattern Recognition*, 11145-11153, 2020.
+DOI: [10.1109/CVPR42600.2020.01116](https://doi.org/10.1109/CVPR42600.2020.01116).
+
+## REF-KANG-PARK-1999
+
+I. G. Kang and F. C. Park. "Cubic spline algorithms for orientation interpolation."
+*International Journal for Numerical Methods in Engineering* 46(1), 45-64, 1999. DOI:
+[10.1002/(SICI)1097-0207(19990910)46:1<45::AID-NME662>3.0.CO;2-K](https://doi.org/10.1002/(SICI)1097-0207(19990910)46:1%3C45::AID-NME662%3E3.0.CO;2-K).
+
+## REF-AMOS-1974
+
+D. E. Amos. "Computation of modified Bessel functions and their ratios." *Mathematics of
+Computation* 28(125), 239-251, 1974. DOI:
+[10.1090/S0025-5718-1974-0333287-7](https://doi.org/10.1090/S0025-5718-1974-0333287-7).
+
+## REF-BARFOOT-FURGALE-2014
+
+Timothy D. Barfoot and Paul T. Furgale. "Associating Uncertainty With Three-Dimensional
+Poses for Use in Estimation Problems." *IEEE Transactions on Robotics* 30(3), 679-693,
+2014. DOI: [10.1109/TRO.2014.2298059](https://doi.org/10.1109/TRO.2014.2298059).
+
+## REF-CHEN-TANAKA-2021
+
+Yici Chen and Ken'ichiro Tanaka. "Maximum likelihood estimation of the Fisher-Bingham
+distribution via efficient calculation of its normalizing constant." *Statistics and
+Computing* 31(4), 40, 2021. DOI:
+[10.1007/s11222-021-10015-9](https://doi.org/10.1007/s11222-021-10015-9).
+
+## REF-KENT-GANEIBER-MARDIA-2018
+
+John T. Kent, Asaad M. Ganeiber, and Kanti V. Mardia. "A New Unified Approach for the
+Simulation of a Wide Class of Directional Distributions." *Journal of Computational and
+Graphical Statistics* 27(2), 291-301, 2018. DOI:
+[10.1080/10618600.2017.1390468](https://doi.org/10.1080/10618600.2017.1390468).
+
+## REF-KUME-WOOD-2005
+
+A. Kume and Andrew T. A. Wood. "Saddlepoint approximations for the Bingham and
+Fisher-Bingham normalising constants." *Biometrika* 92(2), 465-476, 2005. DOI:
+[10.1093/biomet/92.2.465](https://doi.org/10.1093/biomet/92.2.465).
+
+## REF-LEE-2018B
+
+Taeyoung Lee. "Bayesian Attitude Estimation With the Matrix Fisher Distribution on
+SO(3)." *IEEE Transactions on Automatic Control* 63(10), 3377-3392, 2018. DOI:
+[10.1109/TAC.2018.2797162](https://doi.org/10.1109/TAC.2018.2797162).
+
+## REF-MARDIA-JUPP-1999
+
+Kanti V. Mardia and Peter E. Jupp. *Directional Statistics*. Wiley Series in Probability
+and Statistics, Wiley, 1999. DOI:
+[10.1002/9780470316979](https://doi.org/10.1002/9780470316979).
+
+## REF-MARKLEY-MORTARI-2000
+
+F. Landis Markley and Daniele Mortari. "Quaternion Attitude Estimation Using Vector
+Observations." *The Journal of the Astronautical Sciences* 48(2-3), 359-380, 2000. DOI:
+[10.1007/BF03546284](https://doi.org/10.1007/BF03546284).
+
+## REF-WAHBA-1965
+
+Grace Wahba. "A Least Squares Estimate of Satellite Attitude." *SIAM Review* 7(3), 409,
+1965. DOI: [10.1137/1007077](https://doi.org/10.1137/1007077).
+
+## REF-WANG-CHIRIKJIAN-2008
+
+Yunfeng Wang and Gregory S. Chirikjian. "Nonparametric Second-order Theory of Error
+Propagation on Motion Groups." *The International Journal of Robotics Research*
+27(11-12), 1258-1273, 2008. DOI:
+[10.1177/0278364908097583](https://doi.org/10.1177/0278364908097583).
+
+## REF-WEIDEMAN-TREFETHEN-2007
+
+J. A. C. Weideman and L. N. Trefethen. "Parabolic and hyperbolic contours for computing
+the Bromwich integral." *Mathematics of Computation* 76(259), 1341-1356, 2007. DOI:
+[10.1090/S0025-5718-07-01945-X](https://doi.org/10.1090/S0025-5718-07-01945-X).
+
+## REF-WOOD-1994
+
+Andrew T. A. Wood. "Simulation of the von Mises Fisher distribution." *Communications in
+Statistics - Simulation and Computation* 23(1), 157-164, 1994. DOI:
+[10.1080/03610919408813161](https://doi.org/10.1080/03610919408813161).
+
+## REF-BARRAU-BONNABEL-2018
+
+Axel Barrau and Silvère Bonnabel. "Invariant Kalman Filtering." *Annual Review of
+Control, Robotics, and Autonomous Systems* 1, 237-257, 2018. DOI:
+[10.1146/annurev-control-060117-105010](https://doi.org/10.1146/annurev-control-060117-105010).
+
+## REF-BROSSARD-ETAL-2020
+
+Martin Brossard, Axel Barrau, and Silvère Bonnabel. "A Code for Unscented Kalman
+Filtering on Manifolds (UKF-M)." *IEEE International Conference on Robotics and
+Automation*, 5701-5708, 2020. DOI:
+[10.1109/ICRA40945.2020.9197489](https://doi.org/10.1109/ICRA40945.2020.9197489).
+
+## REF-CRASSIDIS-MARKLEY-2003
+
+John L. Crassidis and F. Landis Markley. "Unscented Filtering for Spacecraft Attitude
+Estimation." *Journal of Guidance, Control, and Dynamics* 26(4), 536-542, 2003. DOI:
+[10.2514/2.5102](https://doi.org/10.2514/2.5102).
+
+## REF-FORSTER-ETAL-2017
+
+Christian Forster, Luca Carlone, Frank Dellaert, and Davide Scaramuzza. "On-Manifold
+Preintegration for Real-Time Visual-Inertial Odometry." *IEEE Transactions on Robotics*
+33(1), 1-21, 2017. DOI:
+[10.1109/TRO.2016.2597321](https://doi.org/10.1109/TRO.2016.2597321).
+
+## REF-ERIKSSON-ETAL-2018
+
+Anders Eriksson, Carl Olsson, Fredrik Kahl, and Tat-Jun Chin. "Rotation Averaging and
+Strong Duality." *IEEE/CVF Conference on Computer Vision and Pattern Recognition*,
+127-135, 2018. DOI: [10.1109/CVPR.2018.00021](https://doi.org/10.1109/CVPR.2018.00021).
+
+## REF-ROSEN-ETAL-2019
+
+David M. Rosen, Luca Carlone, Afonso S. Bandeira, and John J. Leonard. "SE-Sync: A
+certifiably correct algorithm for synchronization over the special Euclidean group."
+*The International Journal of Robotics Research* 38(2-3), 95-125, 2019. DOI:
+[10.1177/0278364918784361](https://doi.org/10.1177/0278364918784361).
+
+## REF-HERMANN-KRENER-1977
+
+Robert Hermann and Arthur J. Krener. "Nonlinear controllability and observability."
+*IEEE Transactions on Automatic Control* 22(5), 728-740, 1977. DOI:
+[10.1109/TAC.1977.1101601](https://doi.org/10.1109/TAC.1977.1101601).
+
+## REF-ISIDORI-1995
+
+Alberto Isidori. *Nonlinear Control Systems*. 3rd edition. Communications and Control
+Engineering, Springer, 1995. DOI:
+[10.1007/978-1-84628-615-5](https://doi.org/10.1007/978-1-84628-615-5).
+
+## REF-SUSSMANN-1983
+
+Héctor J. Sussmann. "Lie Brackets and Local Controllability: A Sufficient Condition for
+Scalar-Input Systems." *SIAM Journal on Control and Optimization* 21(5), 686-713, 1983.
+DOI: [10.1137/0321042](https://doi.org/10.1137/0321042).
+
+## REF-SUSSMANN-1987
+
+H. J. Sussmann. "A General Theorem on Local Controllability." *SIAM Journal on Control
+and Optimization* 25(1), 158-194, 1987. DOI:
+[10.1137/0325011](https://doi.org/10.1137/0325011).
+
+## REF-SUSSMANN-JURDJEVIC-1972
+
+Héctor J. Sussmann and Velimir Jurdjevic. "Controllability of nonlinear systems."
+*Journal of Differential Equations* 12(1), 95-116, 1972. DOI:
+[10.1016/0022-0396(72)90007-1](https://doi.org/10.1016/0022-0396(72)90007-1).
+
+## REF-AL-MOHY-HIGHAM-2011
+
+Awad H. Al-Mohy and Nicholas J. Higham. "Computing the Action of the Matrix Exponential,
+with an Application to Exponential Integrators." *SIAM Journal on Scientific Computing*
+33(2), 488-511, 2011. DOI: [10.1137/100788860](https://doi.org/10.1137/100788860).
+
+## REF-AL-MOHY-HIGHAM-2012
+
+Awad H. Al-Mohy and Nicholas J. Higham. "Improved Inverse Scaling and Squaring
+Algorithms for the Matrix Logarithm." *SIAM Journal on Scientific Computing* 34(4),
+C153-C169, 2012. DOI: [10.1137/110852553](https://doi.org/10.1137/110852553).
+
+## REF-BARTELS-STEWART-1972
+
+R. H. Bartels and G. W. Stewart. "Algorithm 432: Solution of the matrix equation AX + XB
+= C." *Communications of the ACM* 15(9), 820-826, 1972. DOI:
+[10.1145/361573.361582](https://doi.org/10.1145/361573.361582).
+
+## REF-BJORCK-HAMMARLING-1983
+
+Åke Björck and Sven Hammarling. "A Schur method for the square root of a matrix."
+*Linear Algebra and its Applications* 52-53, 127-140, 1983. DOI:
+[10.1016/0024-3795(83)80010-X](https://doi.org/10.1016/0024-3795(83)80010-X).
+
+## REF-BOTCHEV-GRIMM-HOCHBRUCK-2013
+
+Mike A. Botchev, Volker Grimm, and Marlis Hochbruck. "Residual, Restarting, and
+Richardson Iteration for the Matrix Exponential." *SIAM Journal on Scientific Computing*
+35(3), A1376-A1397, 2013. DOI: [10.1137/110820191](https://doi.org/10.1137/110820191).
+
+## REF-BOYD-BALAKRISHNAN-KABAMBA-1989
+
+S. Boyd, V. Balakrishnan, and P. Kabamba. "A bisection method for computing the
+H-infinity norm of a transfer matrix and related problems." *Mathematics of Control,
+Signals, and Systems* 2(3), 207-219, 1989. DOI:
+[10.1007/BF02551385](https://doi.org/10.1007/BF02551385).
+
+## REF-BRUINSMA-STEINBUCH-1990
+
+N. A. Bruinsma and M. Steinbuch. "A fast algorithm to compute the H-infinity norm of a
+transfer function matrix." *Systems & Control Letters* 14(4), 287-293, 1990. DOI:
+[10.1016/0167-6911(90)90049-Z](https://doi.org/10.1016/0167-6911(90)90049-Z).
+
+## REF-BURKE-LEWIS-OVERTON-2003
+
+J. V. Burke, A. S. Lewis, and M. L. Overton. "Robust stability and a criss-cross
+algorithm for pseudospectra." *IMA Journal of Numerical Analysis* 23(3), 359-375, 2003.
+DOI: [10.1093/imanum/23.3.359](https://doi.org/10.1093/imanum/23.3.359).
+
+## REF-BYERS-1988
+
+Ralph Byers. "A Bisection Method for Measuring the Distance of a Stable Matrix to the
+Unstable Matrices." *SIAM Journal on Scientific and Statistical Computing* 9(5),
+875-881, 1988. DOI: [10.1137/0909059](https://doi.org/10.1137/0909059).
+
+## REF-DAVIES-HIGHAM-2003
+
+Philip I. Davies and Nicholas J. Higham. "A Schur-Parlett Algorithm for Computing Matrix
+Functions." *SIAM Journal on Matrix Analysis and Applications* 25(2), 464-485, 2003.
+DOI: [10.1137/S0895479802410815](https://doi.org/10.1137/S0895479802410815).
+
+## REF-HIGHAM-2008
+
+Nicholas J. Higham. *Functions of Matrices: Theory and Computation*. Society for
+Industrial and Applied Mathematics, 2008. DOI:
+[10.1137/1.9780898717778](https://doi.org/10.1137/1.9780898717778).
+
+## REF-HOCHBRUCK-OSTERMANN-2010
+
+Marlis Hochbruck and Alexander Ostermann. "Exponential integrators." *Acta Numerica* 19,
+209-286, 2010. DOI:
+[10.1017/S0962492910000048](https://doi.org/10.1017/S0962492910000048).
+
+## REF-JOHNSON-1978
+
+Charles R. Johnson. "Numerical Determination of the Field of Values of a General Complex
+Matrix." *SIAM Journal on Numerical Analysis* 15(3), 595-602, 1978. DOI:
+[10.1137/0715039](https://doi.org/10.1137/0715039).
+
+## REF-NIESEN-WRIGHT-2012
+
+Jitse Niesen and Will M. Wright. "Algorithm 919: A Krylov Subspace Algorithm for
+Evaluating the phi-Functions Appearing in Exponential Integrators." *ACM Transactions on
+Mathematical Software* 38(3), 1-19, 2012. DOI:
+[10.1145/2168773.2168781](https://doi.org/10.1145/2168773.2168781).
+
+## REF-SAAD-1992
+
+Y. Saad. "Analysis of Some Krylov Subspace Approximations to the Matrix Exponential
+Operator." *SIAM Journal on Numerical Analysis* 29(1), 209-228, 1992. DOI:
+[10.1137/0729014](https://doi.org/10.1137/0729014).
+
+## REF-SODERLIND-2006
+
+Gustaf Söderlind. "The logarithmic norm. History and modern theory." *BIT Numerical
+Mathematics* 46(3), 631-652, 2006. DOI:
+[10.1007/s10543-006-0069-9](https://doi.org/10.1007/s10543-006-0069-9).
+
+## REF-TREFETHEN-EMBREE-2005
+
+Lloyd N. Trefethen and Mark Embree. *Spectra and Pseudospectra*. Princeton University
+Press, 2005. DOI: [10.1515/9780691213101](https://doi.org/10.1515/9780691213101).
+
+## REF-KATO-1995
+
+Tosio Kato. *Perturbation Theory for Linear Operators*. Classics in Mathematics,
+Springer, 1995. DOI:
+[10.1007/978-3-642-66282-9](https://doi.org/10.1007/978-3-642-66282-9).
+
+## REF-BAKRY-EMERY-1985
+
+D. Bakry and M. Émery. "Diffusions hypercontractives." *Séminaire de Probabilités XIX
+1983/84*, Lecture Notes in Mathematics, 177-206, 1985. DOI:
+[10.1007/BFb0075847](https://doi.org/10.1007/BFb0075847).
+
+## REF-CHEN-2001
+
+Mufa Chen. "Variational formulas and approximation theorems for the first eigenvalue in
+dimension one." *Science in China Series A: Mathematics* 44(4), 409-418, 2001. DOI:
+[10.1007/BF02881877](https://doi.org/10.1007/BF02881877).
+
+## REF-CHEN-WANG-1997
+
+Mufa Chen and Fengyu Wang. "General formula for lower bound of the first eigenvalue on
+Riemannian manifolds." *Science in China Series A: Mathematics* 40(4), 384-394, 1997.
+DOI: [10.1007/BF02911438](https://doi.org/10.1007/BF02911438).
+
+## REF-COLBROOK-2023
+
+Matthew J. Colbrook. "The mpEDMD Algorithm for Data-Driven Computations of
+Measure-Preserving Dynamical Systems." *SIAM Journal on Numerical Analysis* 61(3),
+1585-1608, 2023. DOI: [10.1137/22M1521407](https://doi.org/10.1137/22M1521407).
+
+## REF-COLBROOK-AYTON-SZOKE-2023
+
+Matthew J. Colbrook, Lorna J. Ayton, and Máté Szőke. "Residual dynamic mode
+decomposition: robust and verified Koopmanism." *Journal of Fluid Mechanics* 955, A21,
+2023. DOI: [10.1017/jfm.2022.1052](https://doi.org/10.1017/jfm.2022.1052).
+
+## REF-COLBROOK-TOWNSEND-2024
+
+Matthew J. Colbrook and Alex Townsend. "Rigorous data-driven computation of spectral
+properties of Koopman operators for dynamical systems." *Communications on Pure and
+Applied Mathematics* 77(1), 221-283, 2024. DOI:
+[10.1002/cpa.22125](https://doi.org/10.1002/cpa.22125).
+
+## REF-DELLNITZ-JUNGE-1999
+
+Michael Dellnitz and Oliver Junge. "On the Approximation of Complicated Dynamical
+Behavior." *SIAM Journal on Numerical Analysis* 36(2), 491-515, 1999. DOI:
+[10.1137/S0036142996313002](https://doi.org/10.1137/S0036142996313002).
+
+## REF-DEUFLHARD-WEBER-2005
+
+Peter Deuflhard and Marcus Weber. "Robust Perron cluster analysis in conformation
+dynamics." *Linear Algebra and its Applications* 398, 161-184, 2005. DOI:
+[10.1016/j.laa.2004.10.026](https://doi.org/10.1016/j.laa.2004.10.026).
+
+## REF-FORETS-POULY-2017
+
+Marcelo Forets and Amaury Pouly. "Explicit Error Bounds for Carleman Linearization."
+arXiv preprint, 2017. [arXiv:1711.02552](https://arxiv.org/abs/1711.02552).
+
+## REF-FROYLAND-ETAL-2010
+
+Gary Froyland, Naratip Santitissadeekorn, and Adam Monahan. "Transport in time-dependent
+dynamical systems: Finite-time coherent sets." *Chaos* 20(4), 043116, 2010. DOI:
+[10.1063/1.3502450](https://doi.org/10.1063/1.3502450).
+
+## REF-GALATOLO-ETAL-2023
+
+Stefano Galatolo, Maurizio Monge, Isaia Nisoli, and Federico Poloni. "A general
+framework for the rigorous computation of invariant densities and the coarse-fine
+strategy." arXiv preprint, 2023. [arXiv:2212.05017](https://arxiv.org/abs/2212.05017).
+
+## REF-GALATOLO-NISOLI-2014
+
+Stefano Galatolo and Isaia Nisoli. "An Elementary Approach to Rigorous Approximation of
+Invariant Measures." *SIAM Journal on Applied Dynamical Systems* 13(2), 958-985, 2014.
+DOI: [10.1137/130911044](https://doi.org/10.1137/130911044).
+
+## REF-HUISINGA-SCHMIDT-2006
+
+Wilhelm Huisinga and Bernd Schmidt. "Metastability and Dominant Eigenvalues of Transfer
+Operators." *New Algorithms for Macromolecular Simulation*, 167-182, 2006. DOI:
+[10.1007/3-540-31618-3_11](https://doi.org/10.1007/3-540-31618-3_11).
+
+## REF-KATO-1949
+
+Tosio Kato. "On the Upper and Lower Bounds of Eigenvalues." *Journal of the Physical
+Society of Japan* 4(4-6), 334-339, 1949. DOI:
+[10.1143/JPSJ.4.334](https://doi.org/10.1143/JPSJ.4.334).
+
+## REF-KLUS-ETAL-2020
+
+Stefan Klus, Feliks Nüske, Sebastian Peitz, Jan-Hendrik Niemann, Cecilia Clementi, and
+Christof Schütte. "Data-driven approximation of the Koopman generator: Model reduction,
+system identification, and control." *Physica D: Nonlinear Phenomena* 406, 132416, 2020.
+DOI: [10.1016/j.physd.2020.132416](https://doi.org/10.1016/j.physd.2020.132416).
+
+## REF-KOOPMAN-1931
+
+B. O. Koopman. "Hamiltonian Systems and Transformation in Hilbert Space." *Proceedings
+of the National Academy of Sciences* 17(5), 315-318, 1931. DOI:
+[10.1073/pnas.17.5.315](https://doi.org/10.1073/pnas.17.5.315).
+
+## REF-LASOTA-YORKE-1973
+
+A. Lasota and James A. Yorke. "On the existence of invariant measures for piecewise
+monotonic transformations." *Transactions of the American Mathematical Society* 186,
+481-488, 1973. DOI:
+[10.1090/S0002-9947-1973-0335758-1](https://doi.org/10.1090/S0002-9947-1973-0335758-1).
+
+## REF-LI-1976
+
+Tien-Yien Li. "Finite approximation for the Frobenius-Perron operator. A solution to
+Ulam's conjecture." *Journal of Approximation Theory* 17(2), 177-186, 1976. DOI:
+[10.1016/0021-9045(76)90037-X](https://doi.org/10.1016/0021-9045(76)90037-X).
+
+## REF-LIU-ETAL-2021
+
+Jin-Peng Liu, Herman Øie Kolden, Hari K. Krovi, Nuno F. Loureiro, Konstantina Trivisa,
+and Andrew M. Childs. "Efficient quantum algorithm for dissipative nonlinear
+differential equations." *Proceedings of the National Academy of Sciences* 118(35),
+e2026805118, 2021. DOI:
+[10.1073/pnas.2026805118](https://doi.org/10.1073/pnas.2026805118).
+
+## REF-MEZIC-2005
+
+Igor Mezić. "Spectral Properties of Dynamical Systems, Model Reduction and
+Decompositions." *Nonlinear Dynamics* 41(1-3), 309-325, 2005. DOI:
+[10.1007/s11071-005-2824-x](https://doi.org/10.1007/s11071-005-2824-x).
+
+## REF-TAKENS-1981
+
+Floris Takens. "Detecting strange attractors in turbulence." *Dynamical Systems and
+Turbulence, Warwick 1980*, Lecture Notes in Mathematics, 366-381, 1981. DOI:
+[10.1007/BFb0091924](https://doi.org/10.1007/BFb0091924).
+
+## REF-WORMELL-2019
+
+Caroline Wormell. "Spectral Galerkin methods for transfer operators in uniformly
+expanding dynamics." *Numerische Mathematik* 142(2), 421-463, 2019. DOI:
+[10.1007/s00211-019-01031-z](https://doi.org/10.1007/s00211-019-01031-z).
+
+## REF-ANTOULAS-2005
+
+Athanasios C. Antoulas. *Approximation of Large-Scale Dynamical Systems*. Society for
+Industrial and Applied Mathematics, 2005. DOI:
+[10.1137/1.9780898718713](https://doi.org/10.1137/1.9780898718713).
+
+## REF-BENNER-ETAL-2018
+
+Peter Benner, Zvonimir Bujanović, Patrick Kürschner, and Jens Saak. "RADI: a low-rank
+ADI-type algorithm for large scale algebraic Riccati equations." *Numerische Mathematik*
+138(2), 301-330, 2018. DOI:
+[10.1007/s00211-017-0907-5](https://doi.org/10.1007/s00211-017-0907-5).
+
+## REF-BENNER-KURSCHNER-SAAK-2013
+
+Peter Benner, Patrick Kürschner, and Jens Saak. "Efficient handling of complex shift
+parameters in the low-rank Cholesky factor ADI method." *Numerical Algorithms* 62(2),
+225-251, 2013. DOI:
+[10.1007/s11075-012-9569-7](https://doi.org/10.1007/s11075-012-9569-7).
+
+## REF-BENNER-LI-PENZL-2008
+
+Peter Benner, Jing-Rebecca Li, and Thilo Penzl. "Numerical solution of large-scale
+Lyapunov equations, Riccati equations, and linear-quadratic optimal control problems."
+*Numerical Linear Algebra with Applications* 15(9), 755-777, 2008. DOI:
+[10.1002/nla.622](https://doi.org/10.1002/nla.622).
+
+## REF-DAVIS-2006
+
+Timothy A. Davis. *Direct Methods for Sparse Linear Systems*. Society for Industrial and
+Applied Mathematics, 2006. DOI:
+[10.1137/1.9780898718881](https://doi.org/10.1137/1.9780898718881).
+
+## REF-ENNS-1984
+
+Dale Enns. "Model reduction with balanced realizations: An error bound and a frequency
+weighted generalization." *The 23rd IEEE Conference on Decision and Control*, 127-132,
+1984. DOI: [10.1109/CDC.1984.272286](https://doi.org/10.1109/CDC.1984.272286).
+
+## REF-FENG-ANTOULAS-BENNER-2017
+
+Lihong Feng, Athanasios C. Antoulas, and Peter Benner. "Some a posteriori error bounds
+for reduced-order modelling of (non-)parametrized linear systems." *ESAIM: Mathematical
+Modelling and Numerical Analysis* 51(6), 2127-2158, 2017. DOI:
+[10.1051/m2an/2017014](https://doi.org/10.1051/m2an/2017014).
+
+## REF-GLOVER-1984
+
+Keith Glover. "All optimal Hankel-norm approximations of linear multivariable systems
+and their L-infinity error bounds." *International Journal of Control* 39(6), 1115-1193,
+1984. DOI: [10.1080/00207178408933239](https://doi.org/10.1080/00207178408933239).
+
+## REF-GOLUB-NASH-VAN-LOAN-1979
+
+G. Golub, S. Nash, and C. Van Loan. "A Hessenberg-Schur method for the problem AX + XB =
+C." *IEEE Transactions on Automatic Control* 24(6), 909-913, 1979. DOI:
+[10.1109/TAC.1979.1102170](https://doi.org/10.1109/TAC.1979.1102170).
+
+## REF-GUGERCIN-ANTOULAS-2004
+
+Serkan Gugercin and Athanasios C. Antoulas. "A Survey of Model Reduction by Balanced
+Truncation and Some New Results." *International Journal of Control* 77(8), 748-766,
+2004. DOI: [10.1080/00207170410001713448](https://doi.org/10.1080/00207170410001713448).
+
+## REF-HAASDONK-OHLBERGER-2011
+
+Bernard Haasdonk and Mario Ohlberger. "Efficient reduced models and a posteriori error
+estimation for parametrized dynamical systems by offline/online decomposition."
+*Mathematical and Computer Modelling of Dynamical Systems* 17(2), 145-161, 2011. DOI:
+[10.1080/13873954.2010.514703](https://doi.org/10.1080/13873954.2010.514703).
+
+## REF-HAMMARLING-1982
+
+S. J. Hammarling. "Numerical Solution of the Stable, Non-negative Definite Lyapunov
+Equation." *IMA Journal of Numerical Analysis* 2(3), 303-323, 1982. DOI:
+[10.1093/imanum/2.3.303](https://doi.org/10.1093/imanum/2.3.303).
+
+## REF-LI-WHITE-2002
+
+Jing-Rebecca Li and Jacob White. "Low Rank Solution of Lyapunov Equations." *SIAM
+Journal on Matrix Analysis and Applications* 24(1), 260-280, 2002. DOI:
+[10.1137/S0895479801384937](https://doi.org/10.1137/S0895479801384937).
+
+## REF-LIU-ANDERSON-1989
+
+Yi Liu and Brian D. O. Anderson. "Singular perturbation approximation of balanced
+systems." *International Journal of Control* 50(4), 1379-1405, 1989. DOI:
+[10.1080/00207178908953437](https://doi.org/10.1080/00207178908953437).
+
+## REF-LU-WACHSPRESS-1991
+
+An Lu and E. L. Wachspress. "Solution of Lyapunov equations by alternating direction
+implicit iteration." *Computers & Mathematics with Applications* 21(9), 43-58, 1991.
+DOI: [10.1016/0898-1221(91)90124-M](https://doi.org/10.1016/0898-1221(91)90124-M).
+
+## REF-MOORE-1981
+
+B. Moore. "Principal component analysis in linear systems: Controllability,
+observability, and model reduction." *IEEE Transactions on Automatic Control* 26(1),
+17-32, 1981. DOI: [10.1109/TAC.1981.1102568](https://doi.org/10.1109/TAC.1981.1102568).
+
+## REF-PENZL-1999
+
+Thilo Penzl. "A Cyclic Low-Rank Smith Method for Large Sparse Lyapunov Equations." *SIAM
+Journal on Scientific Computing* 21(4), 1401-1418, 1999. DOI:
+[10.1137/S1064827598347666](https://doi.org/10.1137/S1064827598347666).
+
+## REF-RUMP-2006
+
+S. M. Rump. "Verification of Positive Definiteness." *BIT Numerical Mathematics* 46(2),
+433-452, 2006. DOI:
+[10.1007/s10543-006-0056-1](https://doi.org/10.1007/s10543-006-0056-1).
+
+## REF-SIMONCINI-2016
+
+V. Simoncini. "Computational Methods for Linear Matrix Equations." *SIAM Review* 58(3),
+377-441, 2016. DOI: [10.1137/130912839](https://doi.org/10.1137/130912839).
+
+## REF-WACHSPRESS-1988
+
+Eugene L. Wachspress. "Iterative solution of the Lyapunov matrix equation." *Applied
+Mathematics Letters* 1(1), 87-90, 1988. DOI:
+[10.1016/0893-9659(88)90183-8](https://doi.org/10.1016/0893-9659(88)90183-8).
+
+## REF-ATKINSON-1997
+
+Kendall E. Atkinson. *The Numerical Solution of Integral Equations of the Second Kind*.
+Cambridge University Press, 1997. DOI:
+[10.1017/CBO9780511626340](https://doi.org/10.1017/CBO9780511626340).
+
+## REF-BORNEMANN-2010
+
+Folkmar Bornemann. "On the numerical evaluation of Fredholm determinants." *Mathematics
+of Computation* 79(270), 871-915, 2010. DOI:
+[10.1090/S0025-5718-09-02280-7](https://doi.org/10.1090/S0025-5718-09-02280-7).
+
+## REF-BRUNNER-2004
+
+Hermann Brunner. *Collocation Methods for Volterra Integral and Related Functional
+Differential Equations*. Cambridge University Press, 2004. DOI:
+[10.1017/CBO9780511543234](https://doi.org/10.1017/CBO9780511543234).
+
+## REF-BUONOCORE-NOBILE-RICCIARDI-1987
+
+A. Buonocore, A. G. Nobile, and L. M. Ricciardi. "A new integral equation for the
+evaluation of first-passage-time probability densities." *Advances in Applied
+Probability* 19(4), 784-800, 1987. DOI:
+[10.2307/1427102](https://doi.org/10.2307/1427102).
+
+## REF-CHEN-TANG-2010
+
+Yanping Chen and Tao Tang. "Convergence analysis of the Jacobi spectral-collocation
+methods for Volterra integral equations with a weakly singular kernel." *Mathematics of
+Computation* 79(269), 147-167, 2010. DOI:
+[10.1090/S0025-5718-09-02269-8](https://doi.org/10.1090/S0025-5718-09-02269-8).
+
+## REF-FERRARI-SPOHN-2005
+
+Patrik L. Ferrari and Herbert Spohn. "A determinantal formula for the GOE Tracy-Widom
+distribution." *Journal of Physics A: Mathematical and General* 38(33), L557-L561, 2005.
+DOI: [10.1088/0305-4470/38/33/L02](https://doi.org/10.1088/0305-4470/38/33/L02).
+
+## REF-JOHNSTONE-2001
+
+Iain M. Johnstone. "On the distribution of the largest eigenvalue in principal
+components analysis." *The Annals of Statistics* 29(2), 295-327, 2001. DOI:
+[10.1214/aos/1009210544](https://doi.org/10.1214/aos/1009210544).
+
+## REF-KAC-SIEGERT-1947
+
+M. Kac and A. J. F. Siegert. "An Explicit Representation of a Stationary Gaussian
+Process." *The Annals of Mathematical Statistics* 18(3), 438-442, 1947. DOI:
+[10.1214/aoms/1177730391](https://doi.org/10.1214/aoms/1177730391).
+
+## REF-KRESS-2014
+
+Rainer Kress. *Linear Integral Equations*. 3rd edition. Applied Mathematical Sciences,
+Springer, 2014. DOI:
+[10.1007/978-1-4614-9593-2](https://doi.org/10.1007/978-1-4614-9593-2).
+
+## REF-MA-2012
+
+Zongming Ma. "Accuracy of the Tracy-Widom limits for the extreme eigenvalues in white
+Wishart matrices." *Bernoulli* 18(1), 322-359, 2012. DOI:
+[10.3150/10-BEJ334](https://doi.org/10.3150/10-BEJ334).
+
+## REF-NYSTROM-1930
+
+E. J. Nyström. "Über die praktische Auflösung von Integralgleichungen mit Anwendungen
+auf Randwertaufgaben." *Acta Mathematica* 54, 185-204, 1930. DOI:
+[10.1007/BF02547521](https://doi.org/10.1007/BF02547521).
+
+## REF-TRACY-WIDOM-1994
+
+Craig A. Tracy and Harold Widom. "Level-spacing distributions and the Airy kernel."
+*Communications in Mathematical Physics* 159(1), 151-174, 1994. DOI:
+[10.1007/BF02100489](https://doi.org/10.1007/BF02100489).
+
+## REF-ALTHOFF-FREHSE-GIRARD-2021
+
+Matthias Althoff, Goran Frehse, and Antoine Girard. "Set Propagation Techniques for
+Reachability Analysis." *Annual Review of Control, Robotics, and Autonomous Systems* 4,
+369-395, 2021. DOI:
+[10.1146/annurev-control-071420-081941](https://doi.org/10.1146/annurev-control-071420-081941).
+
+## REF-AMES-ETAL-2017
+
+Aaron D. Ames, Xiangru Xu, Jessy W. Grizzle, and Paulo Tabuada. "Control Barrier
+Function Based Quadratic Programs for Safety Critical Systems." *IEEE Transactions on
+Automatic Control* 62(8), 3861-3876, 2017. DOI:
+[10.1109/TAC.2016.2638961](https://doi.org/10.1109/TAC.2016.2638961).
+
+## REF-BLANCHINI-1999
+
+F. Blanchini. "Set invariance in control." *Automatica* 35(11), 1747-1767, 1999. DOI:
+[10.1016/S0005-1098(99)00113-2](https://doi.org/10.1016/S0005-1098(99)00113-2).
+
+## REF-KOLMANOVSKY-GILBERT-1998
+
+Ilya Kolmanovsky and Elmer G. Gilbert. "Theory and computation of disturbance invariant
+sets for discrete-time linear systems." *Mathematical Problems in Engineering* 4(4),
+317-367, 1998. DOI:
+[10.1155/S1024123X98000866](https://doi.org/10.1155/S1024123X98000866).
+
+## REF-KURZHANSKIY-VARAIYA-2007
+
+Alex A. Kurzhanskiy and Pravin Varaiya. "Ellipsoidal Techniques for Reachability
+Analysis of Discrete-Time Linear Systems." *IEEE Transactions on Automatic Control*
+52(1), 26-38, 2007. DOI:
+[10.1109/TAC.2006.887900](https://doi.org/10.1109/TAC.2006.887900).
+
+## REF-LE-GUERNIC-GIRARD-2010
+
+Colas Le Guernic and Antoine Girard. "Reachability analysis of linear systems using
+support functions." *Nonlinear Analysis: Hybrid Systems* 4(2), 250-262, 2010. DOI:
+[10.1016/j.nahs.2009.03.002](https://doi.org/10.1016/j.nahs.2009.03.002).
+
+## REF-PRAJNA-JADBABAIE-PAPPAS-2007
+
+Stephen Prajna, Ali Jadbabaie, and George J. Pappas. "A Framework for Worst-Case and
+Stochastic Safety Verification Using Barrier Certificates." *IEEE Transactions on
+Automatic Control* 52(8), 1415-1428, 2007. DOI:
+[10.1109/TAC.2007.902736](https://doi.org/10.1109/TAC.2007.902736).
+
+## REF-RAKOVIC-ETAL-2005
+
+S. V. Rakovic, E. C. Kerrigan, K. I. Kouramas, and D. Q. Mayne. "Invariant
+approximations of the minimal robust positively Invariant set." *IEEE Transactions on
+Automatic Control* 50(3), 406-410, 2005. DOI:
+[10.1109/TAC.2005.843854](https://doi.org/10.1109/TAC.2005.843854).
+
+## REF-SCOTT-ETAL-2016
+
+Joseph K. Scott, Davide M. Raimondo, Giuseppe Roberto Marseglia, and Richard D. Braatz.
+"Constrained zonotopes: A new tool for set-based estimation and fault detection."
+*Automatica* 69, 126-136, 2016. DOI:
+[10.1016/j.automatica.2016.02.036](https://doi.org/10.1016/j.automatica.2016.02.036).
+
+## REF-DA-PRATO-ZABCZYK-2014
+
+Giuseppe Da Prato and Jerzy Zabczyk. *Stochastic Equations in Infinite Dimensions*.
+Cambridge University Press, 2014. DOI:
+[10.1017/CBO9781107295513](https://doi.org/10.1017/CBO9781107295513).
+
+## REF-JENTZEN-KLOEDEN-2009
+
+Arnulf Jentzen and Peter E. Kloeden. "Overcoming the order barrier in the numerical
+approximation of stochastic partial differential equations with additive space-time
+noise." *Proceedings of the Royal Society A* 465(2102), 649-667, 2009. DOI:
+[10.1098/rspa.2008.0325](https://doi.org/10.1098/rspa.2008.0325).
+
+## REF-LORD-POWELL-SHARDLOW-2014
+
+Gabriel J. Lord, Catherine E. Powell, and Tony Shardlow. *An Introduction to
+Computational Stochastic PDEs*. Cambridge University Press, 2014. DOI:
+[10.1017/CBO9781139017329](https://doi.org/10.1017/CBO9781139017329).
+
+## REF-KORDA-MEZIC-2018B
+
+Milan Korda and Igor Mezić. "Linear predictors for nonlinear dynamical systems: Koopman
+operator meets model predictive control." *Automatica* 93, 149-160, 2018. DOI:
+[10.1016/j.automatica.2018.03.046](https://doi.org/10.1016/j.automatica.2018.03.046).
+
+## REF-MAYNE-SERON-RAKOVIC-2005
+
+D. Q. Mayne, M. M. Seron, and S. V. Raković. "Robust model predictive control of
+constrained linear systems with bounded disturbances." *Automatica* 41(2), 219-224,
+2005. DOI:
+[10.1016/j.automatica.2004.08.019](https://doi.org/10.1016/j.automatica.2004.08.019).
+
+## REF-COHEN-STEINER-ETAL-2007
+
+David Cohen-Steiner, Herbert Edelsbrunner, and John Harer. "Stability of Persistence
+Diagrams." *Discrete & Computational Geometry* 37(1), 103-120, 2007. DOI:
+[10.1007/s00454-006-1276-5](https://doi.org/10.1007/s00454-006-1276-5).
+
+## REF-DAVIES-KOVAC-2004
+
+P. Laurie Davies and Arne Kovac. "Densities, spectral densities and modality." *The
+Annals of Statistics* 32(3), 1093-1136, 2004. DOI:
+[10.1214/009053604000000364](https://doi.org/10.1214/009053604000000364).
+
+## REF-DELANOUE-JAULIN-COTTENCEAU-2006
+
+Nicolas Delanoue, Luc Jaulin, and Bertrand Cottenceau. "Using interval arithmetic to
+prove that a set is path-connected." *Theoretical Computer Science* 351(1), 119-128,
+2006. DOI: [10.1016/j.tcs.2005.09.055](https://doi.org/10.1016/j.tcs.2005.09.055).
+
+## REF-DONOHO-1988
+
+David L. Donoho. "One-Sided Inference about Functionals of a Density." *The Annals of
+Statistics* 16(4), 1390-1420, 1988. DOI:
+[10.1214/aos/1176351045](https://doi.org/10.1214/aos/1176351045).
+
+## REF-EDELSBRUNNER-LETSCHER-ZOMORODIAN-2002
+
+Herbert Edelsbrunner, David Letscher, and Afra Zomorodian. "Topological Persistence and
+Simplification." *Discrete & Computational Geometry* 28(4), 511-533, 2002. DOI:
+[10.1007/s00454-002-2885-2](https://doi.org/10.1007/s00454-002-2885-2).
+
+## REF-FASY-ETAL-2014
+
+Brittany Terese Fasy, Fabrizio Lecci, Alessandro Rinaldo, Larry Wasserman, Sivaraman
+Balakrishnan, and Aarti Singh. "Confidence sets for persistence diagrams." *The Annals
+of Statistics* 42(6), 2301-2339, 2014. DOI:
+[10.1214/14-AOS1252](https://doi.org/10.1214/14-AOS1252).
+
+## REF-HARTIGAN-HARTIGAN-1985
+
+John A. Hartigan and Pamela M. Hartigan. "The Dip Test of Unimodality." *The Annals of
+Statistics* 13(1), 70-84, 1985. DOI:
+[10.1214/aos/1176346577](https://doi.org/10.1214/aos/1176346577).
+
+## REF-ZOMORODIAN-CARLSSON-2005
+
+Afra Zomorodian and Gunnar Carlsson. "Computing Persistent Homology." *Discrete &
+Computational Geometry* 33(2), 249-274, 2005. DOI:
+[10.1007/s00454-004-1146-y](https://doi.org/10.1007/s00454-004-1146-y).
+
+## REF-LIFSON-JACKSON-1962
+
+Shneior Lifson and Julius L. Jackson. "On the Self-Diffusion of Ions in a
+Polyelectrolyte Solution." *The Journal of Chemical Physics* 36(9), 2410-2414, 1962.
+DOI: [10.1063/1.1732899](https://doi.org/10.1063/1.1732899).
+
+## REF-PAVLIOTIS-STUART-2008
+
+Grigorios A. Pavliotis and Andrew M. Stuart. *Multiscale Methods: Averaging and
+Homogenization*. Springer, 2008. DOI:
+[10.1007/978-0-387-73829-1](https://doi.org/10.1007/978-0-387-73829-1).
+
+## REF-LEWIS-MURRAY-1997
+
+Andrew D. Lewis and Richard M. Murray. "Configuration Controllability of Simple
+Mechanical Control Systems." *SIAM Journal on Control and Optimization* 35(3), 766-790,
+1997. DOI: [10.1137/S0363012995287155](https://doi.org/10.1137/S0363012995287155).
+
+## REF-MURRAY-SASTRY-1993
+
+R. M. Murray and S. S. Sastry. "Nonholonomic motion planning: steering using sinusoids."
+*IEEE Transactions on Automatic Control* 38(5), 700-716, 1993. DOI:
+[10.1109/9.277235](https://doi.org/10.1109/9.277235).
+
+## REF-AMSALLEM-FARHAT-2008
+
+David Amsallem and Charbel Farhat. "Interpolation Method for Adapting Reduced-Order
+Models and Application to Aeroelasticity." *AIAA Journal* 46(7), 1803-1813, 2008. DOI:
+[10.2514/1.35374](https://doi.org/10.2514/1.35374).
+
+## REF-EDELMAN-ARIAS-SMITH-1998
+
+Alan Edelman, Tomás A. Arias, and Steven T. Smith. "The Geometry of Algorithms with
+Orthogonality Constraints." *SIAM Journal on Matrix Analysis and Applications* 20(2),
+303-353, 1998. DOI:
+[10.1137/S0895479895290954](https://doi.org/10.1137/S0895479895290954).
+
+## REF-DIETHELM-2010
+
+Kai Diethelm. *The Analysis of Fractional Differential Equations*. Lecture Notes in
+Mathematics, Springer, 2010. DOI:
+[10.1007/978-3-642-14574-2](https://doi.org/10.1007/978-3-642-14574-2).
+
+## REF-GARRAPPA-2015
+
+Roberto Garrappa. "Numerical Evaluation of Two and Three Parameter Mittag-Leffler
+Functions." *SIAM Journal on Numerical Analysis* 53(3), 1350-1369, 2015. DOI:
+[10.1137/140971191](https://doi.org/10.1137/140971191).
+
+## REF-LUBICH-1986
+
+Ch. Lubich. "Discretized Fractional Calculus." *SIAM Journal on Mathematical Analysis*
+17(3), 704-719, 1986. DOI: [10.1137/0517050](https://doi.org/10.1137/0517050).
+
+## REF-AUBIN-2009
+
+Jean-Pierre Aubin. *Viability Theory*. Birkhäuser (Modern Birkhäuser Classics, reprint
+of the 1991 edition), 2009. DOI:
+[10.1007/978-0-8176-4910-4](https://doi.org/10.1007/978-0-8176-4910-4).
+
+## REF-MITCHELL-BAYEN-TOMLIN-2005
+
+Ian M. Mitchell, Alexandre M. Bayen, and Claire J. Tomlin. "A time-dependent
+Hamilton-Jacobi formulation of reachable sets for continuous dynamic games." *IEEE
+Transactions on Automatic Control* 50(7), 947-957, 2005. DOI:
+[10.1109/TAC.2005.851439](https://doi.org/10.1109/TAC.2005.851439).
+
+## REF-SAINT-PIERRE-1994
+
+Patrick Saint-Pierre. "Approximation of the viability kernel." *Applied Mathematics and
+Optimization* 29(2), 187-209, 1994. DOI:
+[10.1007/BF01204182](https://doi.org/10.1007/BF01204182).

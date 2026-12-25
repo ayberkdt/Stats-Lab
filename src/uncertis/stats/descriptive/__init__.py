@@ -38,6 +38,8 @@ Main entry points:
         with an asymptotic independence test.
     ``distance_correlation``: distance covariance and correlation of
         vector observations with a permutation test.
+    ``count_modes``: with a confidence, the law of a sample has at least this
+        many modes; and a test of one mode. Nothing is smoothed.
 
 Assumptions:
     Samples are non-empty sequences of finite real numbers (booleans and
@@ -132,6 +134,7 @@ from uncertis.stats.descriptive.descriptive import (
     z_scores,
 )
 from uncertis.stats.descriptive.log_weights import LogWeightAccumulator
+from uncertis.stats.descriptive.modality import ModeCount, count_modes
 from uncertis.stats.descriptive.model_calls import ModelCallCounter
 from uncertis.stats.descriptive.multivariate_density import (
     MultivariateKernelDensity,
@@ -177,6 +180,8 @@ from uncertis.stats.descriptive.streaming import (
 )
 
 __all__ = [
+    "ModeCount",
+    "count_modes",
     "BORTKIEWICZ_HORSE_KICKS",
     "DATASETS",
     "DataColumn",

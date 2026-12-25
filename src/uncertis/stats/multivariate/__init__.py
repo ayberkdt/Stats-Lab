@@ -29,6 +29,9 @@ Main entry points:
     ``small_disc_probability``, ``maximum_disc_probability``: the small-disc
         approximation with its first correction and the maximum over a
         covariance scale factor.
+    ``TracyWidom``, ``largest_eigenvalue_test``: the law of the largest
+        eigenvalue of a random matrix, and a test whether a first principal
+        component is more than noise.
 
 Assumptions:
     Scale and covariance matrices are symmetric positive definite.
@@ -63,7 +66,8 @@ Guide: docs/foundations/multivariate-laws.md
 References:
     [REF-ANDERSON-2003], [REF-KOTZ-BALAKRISHNAN-JOHNSON-2000],
     [REF-JOHNSON-KOTZ-BALAKRISHNAN-1997], [REF-MURPHY-2012],
-    [REF-GELMAN-ETAL-2013], [REF-RUBEN-1962], [REF-FOSTER-ESTES-1992].
+    [REF-GELMAN-ETAL-2013], [REF-RUBEN-1962], [REF-FOSTER-ESTES-1992],
+    [EQ-MVA-TW-001], [REF-TRACY-WIDOM-1994].
 
 """
 
@@ -95,6 +99,11 @@ from uncertis.stats.multivariate.lkj import (
 from uncertis.stats.multivariate.multinomial import DirichletMultinomial, Multinomial
 from uncertis.stats.multivariate.normal import MultivariateNormal
 from uncertis.stats.multivariate.student_t import MultivariateStudentT
+from uncertis.stats.multivariate.tracy_widom import (
+    LargestEigenvalueTest,
+    TracyWidom,
+    largest_eigenvalue_test,
+)
 from uncertis.stats.multivariate.transforms import (
     DeltaMethodResult,
     TransformedDensity,
@@ -117,6 +126,7 @@ __all__ = [
     "InverseWishart",
     "LKJCholesky",
     "LKJCorrelation",
+    "LargestEigenvalueTest",
     "Matrix",
     "MaximumBallProbability",
     "Multinomial",
@@ -124,6 +134,7 @@ __all__ = [
     "MultivariateStudentT",
     "NormalInverseWishart",
     "NormalInverseWishartPosterior",
+    "TracyWidom",
     "TransformedDensity",
     "Vector",
     "Wishart",
@@ -133,6 +144,7 @@ __all__ = [
     "gaussian_ball_probability",
     "gaussian_disc_probability",
     "isotropic_gaussian_ball_probability",
+    "largest_eigenvalue_test",
     "lkj_log_normalizer",
     "maximum_disc_probability",
     "multivariate_log_gamma",

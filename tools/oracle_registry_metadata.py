@@ -64,11 +64,32 @@ UNREGISTERED_DATA_FILES: dict[str, str] = {
         "performance record (ADR-0511 to ADR-0513); no test uses it as an "
         "expected value"
     ),
+    "benchmarks/results/groups_and_operators.json": (
+        "benchmark record (ADR-0637 to ADR-0669); a test compares the report with it"
+    ),
     "benchmarks/results/measurement-full-newer.json": (
         "benchmark record; no test uses it as an expected value"
     ),
     "benchmarks/results/measurement-full.json": (
         "benchmark record; no test uses it as an expected value"
+    ),
+    "benchmarks/results/tensor_control.json": (
+        "benchmark record (ADR-0633); a test compares the report with it"
+    ),
+    "benchmarks/results/tensor_evidence.json": (
+        "record of an experiment (ADR-0634); no test uses it as an expected value"
+    ),
+    "benchmarks/results/tensor_inverse.json": (
+        "benchmark record (ADR-0632); a test compares the report with it"
+    ),
+    "benchmarks/results/tensor_orbit.json": (
+        "benchmark record (ADR-0624); a test compares the report with it"
+    ),
+    "benchmarks/results/tensor_targets.json": (
+        "acceptance record (ADR-0629); a test compares the report with it"
+    ),
+    "benchmarks/results/tensor_uncertainty.json": (
+        "benchmark record (ADR-0634); a test compares the report with it"
     ),
     "benchmarks/results/positive_cubature.json": (
         "benchmark record (ADR-0394); no test uses it as an expected value"

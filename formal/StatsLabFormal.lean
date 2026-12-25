@@ -45,3 +45,5 @@ import StatsLabFormal.StationKeepingSpiral
 import StatsLabFormal.StationKeepingCertificate
 import StatsLabFormal.StationKeepingImpulse
 import StatsLabFormal.StationKeepingFixes
+import StatsLabFormal.TensorErrors
+import StatsLabFormal.SetsAndGroups

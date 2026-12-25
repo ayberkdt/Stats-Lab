@@ -1,0 +1,249 @@
+{
+ "schema": "uncertis-tensor-control/1",
+ "environment": {
+  "python": "3.13.18",
+  "numpy": "2.5.5",
+  "machine": "x86_64",
+  "cores": 2,
+  "threads": "1"
+ },
+ "starts": 12,
+ "systems": {
+  "two-states": {
+   "title": "Oscillator of van der Pol",
+   "states": 2,
+   "laws": {
+    "linear": {
+     "seconds": 0.0,
+     "grew_without_limit": 0,
+     "starts_that_left_the_box": 0,
+     "mean_cost_over_best": 1.03749,
+     "largest_cost_over_best": 1.12564
+    },
+    "grid 41": {
+     "seconds": 12.7008,
+     "iterations": 13,
+     "grew_without_limit": 0,
+     "starts_that_left_the_box": 0,
+     "mean_cost_over_best": 1.38503,
+     "largest_cost_over_best": 3.37515
+    },
+    "grid 61": {
+     "seconds": 50.6543,
+     "iterations": 14,
+     "grew_without_limit": 0,
+     "starts_that_left_the_box": 0,
+     "mean_cost_over_best": 1.21104,
+     "largest_cost_over_best": 2.38958
+    },
+    "train 2": {
+     "seconds": 0.0809753,
+     "converged": true,
+     "reason": "",
+     "residual": 0.733643,
+     "iterations": 6,
+     "largest_rank": 3,
+     "grew_without_limit": 0,
+     "starts_that_left_the_box": 0,
+     "mean_cost_over_best": 1.00673,
+     "largest_cost_over_best": 1.02859
+    },
+    "train 4": {
+     "seconds": 0.102765,
+     "converged": true,
+     "reason": "",
+     "residual": 0.158976,
+     "iterations": 5,
+     "largest_rank": 5,
+     "grew_without_limit": 0,
+     "starts_that_left_the_box": 0,
+     "mean_cost_over_best": 1.00002,
+     "largest_cost_over_best": 1.00007
+    },
+    "train 8": {
+     "seconds": 0.22457,
+     "converged": true,
+     "reason": "",
+     "residual": 0.00220857,
+     "iterations": 5,
+     "largest_rank": 9,
+     "grew_without_limit": 0,
+     "starts_that_left_the_box": 0,
+     "mean_cost_over_best": 1.0,
+     "largest_cost_over_best": 1.0
+    },
+    "train 12": {
+     "seconds": 0.56662,
+     "converged": true,
+     "reason": "",
+     "residual": 0.000199434,
+     "iterations": 5,
+     "largest_rank": 13,
+     "grew_without_limit": 0,
+     "starts_that_left_the_box": 0,
+     "mean_cost_over_best": 1.0,
+     "largest_cost_over_best": 1.0
+    }
+   },
+   "reference": "optimized trajectories"
+  },
+  "noisy": {
+   "title": "Oscillator of van der Pol with noise",
+   "states": 2,
+   "laws": {
+    "linear": {
+     "seconds": 0.0,
+     "grew_without_limit": 0,
+     "starts_that_left_the_box": 0,
+     "mean_cost_over_best": 1.03617,
+     "largest_cost_over_best": 1.08541
+    },
+    "grid 41": {
+     "seconds": 9.85096,
+     "iterations": 8,
+     "grew_without_limit": 0,
+     "starts_that_left_the_box": 2,
+     "mean_cost_over_best": 1.00562,
+     "largest_cost_over_best": 1.01363
+    },
+    "grid 61": {
+     "seconds": 35.4214,
+     "iterations": 9,
+     "grew_without_limit": 0,
+     "starts_that_left_the_box": 1,
+     "mean_cost_over_best": 1.00273,
+     "largest_cost_over_best": 1.00745
+    },
+    "train 4": {
+     "seconds": 0.127383,
+     "converged": true,
+     "reason": "",
+     "residual": 0.171301,
+     "iterations": 5,
+     "largest_rank": 5,
+     "grew_without_limit": 0,
+     "starts_that_left_the_box": 2,
+     "mean_cost_over_best": 1.00039,
+     "largest_cost_over_best": 1.00303
+    },
+    "train 8": {
+     "seconds": 0.311129,
+     "converged": true,
+     "reason": "",
+     "residual": 0.00343754,
+     "iterations": 5,
+     "largest_rank": 9,
+     "grew_without_limit": 0,
+     "starts_that_left_the_box": 1,
+     "mean_cost_over_best": 1.0,
+     "largest_cost_over_best": 1.0
+    }
+   },
+   "reference": "the law with the smallest mean cost"
+  },
+  "four-states": {
+   "title": "Two masses in double wells",
+   "states": 4,
+   "laws": {
+    "linear": {
+     "seconds": 0.0,
+     "grew_without_limit": 0,
+     "starts_that_left_the_box": 0,
+     "mean_cost_over_best": 1.01521,
+     "largest_cost_over_best": 1.04748
+    },
+    "train 2": {
+     "reach": 1.0,
+     "seconds": 0.259591,
+     "converged": true,
+     "reason": "",
+     "residual": 0.227493,
+     "iterations": 5,
+     "largest_rank": 4,
+     "grew_without_limit": 0,
+     "starts_that_left_the_box": 0,
+     "mean_cost_over_best": 1.03621,
+     "largest_cost_over_best": 1.09272
+    },
+    "train 4": {
+     "reach": 1.0,
+     "seconds": 1.4433,
+     "converged": true,
+     "reason": "",
+     "residual": 0.0168512,
+     "iterations": 7,
+     "largest_rank": 25,
+     "grew_without_limit": 0,
+     "starts_that_left_the_box": 0,
+     "mean_cost_over_best": 1.00022,
+     "largest_cost_over_best": 1.00043
+    },
+    "train 6": {
+     "reach": 1.0,
+     "seconds": 18.2317,
+     "converged": true,
+     "reason": "",
+     "residual": 0.0013705,
+     "iterations": 6,
+     "largest_rank": 47,
+     "grew_without_limit": 0,
+     "starts_that_left_the_box": 0,
+     "mean_cost_over_best": 1.0,
+     "largest_cost_over_best": 1.00001
+    },
+    "train 4, larger box": {
+     "reach": 1.5,
+     "seconds": 8.35712,
+     "converged": false,
+     "reason": "the values have not settled",
+     "residual": 58972.5,
+     "iterations": 30,
+     "largest_rank": 25,
+     "grew_without_limit": 0,
+     "starts_that_left_the_box": 12,
+     "mean_cost_over_best": 33886.7,
+     "largest_cost_over_best": 163742.0
+    }
+   },
+   "reference": "optimized trajectories"
+  },
+  "six-states": {
+   "title": "Three masses in double wells",
+   "states": 6,
+   "laws": {
+    "linear": {
+     "seconds": 0.0,
+     "grew_without_limit": 0,
+     "starts_that_left_the_box": 0,
+     "mean_cost_over_best": 1.02156,
+     "largest_cost_over_best": 1.0621
+    },
+    "train 2": {
+     "seconds": 0.629758,
+     "converged": true,
+     "reason": "",
+     "residual": 0.18266,
+     "iterations": 5,
+     "largest_rank": 5,
+     "grew_without_limit": 0,
+     "starts_that_left_the_box": 0,
+     "mean_cost_over_best": 1.0295,
+     "largest_cost_over_best": 1.08342
+    },
+    "train 3": {
+     "seconds": 46.0483,
+     "converged": true,
+     "reason": "",
+     "residual": 0.0883189,
+     "iterations": 6,
+     "largest_rank": 63,
+     "grew_without_limit": 0,
+     "starts_that_left_the_box": 0,
+     "mean_cost_over_best": 1.00919,
+     "largest_cost_over_best": 1.0184
+    }
+   },
+   "reference": "optimized trajectories"
+  }
+ }
+}

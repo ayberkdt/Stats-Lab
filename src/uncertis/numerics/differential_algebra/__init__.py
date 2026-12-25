@@ -8,6 +8,10 @@ References:
 
 """
 
+from uncertis.numerics.differential_algebra.complex_series import (
+    ComplexSeries,
+    complex_expansion,
+)
 from uncertis.numerics.differential_algebra.flow import (
     FLOW_METHOD_ORDERS,
     FLOW_METHODS,
@@ -41,6 +45,7 @@ __all__ = [
     "FLOW_METHODS",
     "FLOW_METHOD_ORDERS",
     "Coefficient",
+    "ComplexSeries",
     "FlowExpansion",
     "FlowRefinement",
     "MonomialBasis",
@@ -49,6 +54,7 @@ __all__ = [
     "TaylorMap",
     "TruncatedSeries",
     "coefficient_count",
+    "complex_expansion",
     "flow_expansion",
     "flow_step_halving",
     "gaussian_moments_of_map",

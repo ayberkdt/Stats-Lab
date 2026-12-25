@@ -1856,6 +1856,10 @@ class TruncatedSeries(_TapeOperand):
         rule = _UNARY_RULES.get(name)
         if rule is None:
             raise _unsupported(f"admath.{name} of a TruncatedSeries")
+        if self._exact:
+            rational = _exact_function(name, self)
+            if rational is not None:
+                return cast(float, rational)
         self._require_float(f"admath.{name}")
         return cast(float, rule(self))
 
@@ -1999,6 +2003,94 @@ def _horner(series: TruncatedSeries, taylor: Sequence[float]) -> TruncatedSeries
     for coefficient in reversed(taylor[:-1]):
         result = result * nilpotent + coefficient
     return result
+
+
+@_equation("EQ-DA-FUNCTION-001")
+def _exact_function(name: str, x: TruncatedSeries) -> TruncatedSeries | None:
+    """Return a function of an exact series if its coefficients are rational.
+
+    That is the case for ``exp``, ``sin`` and similar functions at zero, for ``log`` at
+    one and for ``sqrt`` at squares of rational numbers. Elsewhere the result is
+    ``None``.
+
+    References:
+        [EQ-DA-FUNCTION-001]. No other equation is evaluated.
+
+    """
+    has_start = bool(x._positions) and x._positions[0] == 0
+    start = Fraction(x._values[0]) if has_start else Fraction(0)
+    degrees = range(x._basis.order + 1)
+    if name == "sqrt":
+        root = _rational_root(start)
+        if root is None:
+            return None
+        taylor = [root]
+        for k in degrees[1:]:
+            taylor.append(taylor[-1] * Fraction(3 - 2 * k, 2 * k) / start)
+    elif name in ("log", "log1p"):
+        if start != (1 if name == "log" else 0):
+            return None
+        taylor = [Fraction(0)] + [Fraction((-1) ** (k + 1), k) for k in degrees[1:]]
+    elif start:
+        return None
+    elif name in ("tan", "tanh"):
+        parts = ("sin", "cos") if name == "tan" else ("sinh", "cosh")
+        upper, lower = (_exact_function(part, x) for part in parts)
+        assert upper is not None and lower is not None
+        return upper / lower
+    elif name in _RATIONAL_AT_ZERO:
+        taylor = [_RATIONAL_AT_ZERO[name](k) for k in degrees]
+    else:
+        return None
+    nilpotent = x._nilpotent()
+    result = TruncatedSeries.constant(x._basis, taylor[-1], exact=True)
+    for coefficient in reversed(taylor[:-1]):
+        result = result * nilpotent + coefficient
+    return result
+
+
+@_equation("EQ-DA-FUNCTION-001")
+def _rational_root(value: Fraction) -> Fraction | None:
+    """Return the square root of a positive rational number if it is rational.
+
+    References:
+        [EQ-DA-FUNCTION-001]. No other equation is evaluated.
+
+    """
+    if value <= 0:
+        return None
+    upper, lower = math.isqrt(value.numerator), math.isqrt(value.denominator)
+    if upper**2 != value.numerator or lower**2 != value.denominator:
+        return None
+    return Fraction(upper, lower)
+
+
+@_equation("EQ-DA-FUNCTION-001")
+def _alternating(k: int, first: int) -> Fraction:
+    """Return ``(-1)^j / k!`` for ``k = 2 j + first`` and zero for other ``k``.
+
+    References:
+        [EQ-DA-FUNCTION-001]. No other equation is evaluated.
+
+    """
+    if (k - first) % 2:
+        return Fraction(0)
+    return Fraction((-1) ** ((k - first) // 2), math.factorial(k))
+
+
+#: Taylor coefficients at zero of the functions for which they are rational.
+_RATIONAL_AT_ZERO: dict[str, Callable[[int], Fraction]] = {
+    "exp": lambda k: Fraction(1, math.factorial(k)),
+    "expm1": lambda k: Fraction(1 if k else 0, math.factorial(k)),
+    "sin": lambda k: _alternating(k, 1),
+    "cos": lambda k: _alternating(k, 0),
+    "sinh": lambda k: abs(_alternating(k, 1)),
+    "cosh": lambda k: abs(_alternating(k, 0)),
+    "atan": lambda k: Fraction((-1) ** (k // 2), k) if k % 2 else Fraction(0),
+    "asin": lambda k: (
+        Fraction(math.comb(k - 1, k // 2), 2 ** (k - 1) * k) if k % 2 else Fraction(0)
+    ),
+}
 
 
 @_equation("EQ-DA-FUNCTION-001")

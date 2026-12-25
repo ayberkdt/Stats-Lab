@@ -1,0 +1,624 @@
+{
+ "schema": "uncertis-tensor-orbit/1",
+ "environment": {
+  "python": "3.13.18",
+  "numpy": "2.5.5",
+  "machine": "x86_64",
+  "cores": 2,
+  "threads": "1"
+ },
+ "methods": {
+  "linear": "Linear covariance",
+  "second": "Flow of second degree",
+  "chaos": "Sparse polynomial chaos",
+  "train": "Function train",
+  "monte-carlo": "Monte Carlo",
+  "sobol-points": "Scrambled Sobol points"
+ },
+ "flights": {
+  "mild": {
+   "title": "Flight of 12.5 days with small errors",
+   "reference": {
+    "mean": 3179.93,
+    "sd": 572.246,
+    "quantile": 1970.22,
+    "loss": 0.008182,
+    "samples": 4000000,
+    "error_of_loss": 4.52272e-05,
+    "skewness": 0.274146,
+    "largest_error_of_the_steps": 5.59752
+   },
+   "methods": {
+    "linear": [
+     {
+      "budget": 1,
+      "repeats": 1,
+      "mean": 0.0448263,
+      "sd": 0.000337605,
+      "quantile": 0.258419,
+      "loss": 1.03777,
+      "error_at_points": 0.0799765,
+      "seconds": 0.495468,
+      "runs": 1.0,
+      "terms": 10.0,
+      "value_of_loss": 0.016667
+     }
+    ],
+    "second": [
+     {
+      "budget": 2,
+      "repeats": 1,
+      "mean": 0.000285146,
+      "sd": 0.00252315,
+      "quantile": 0.00707923,
+      "loss": 0.0272549,
+      "error_at_points": 0.0034428,
+      "seconds": 1.46729,
+      "runs": 1.0,
+      "terms": 55.0,
+      "value_of_loss": 0.008399
+     }
+    ],
+    "chaos": [
+     {
+      "budget": 200,
+      "repeats": 2,
+      "mean": 5.32426e-05,
+      "sd": 0.000188689,
+      "quantile": 0.00080754,
+      "loss": 0.000611098,
+      "error_at_points": 0.00143886,
+      "seconds": 2.07974,
+      "runs": 200.0,
+      "own_error": 0.000897343,
+      "value_of_loss": 0.008171
+     },
+     {
+      "budget": 400,
+      "repeats": 2,
+      "mean": 1.39969e-05,
+      "sd": 9.41546e-06,
+      "quantile": 0.000208381,
+      "loss": 0.000815306,
+      "error_at_points": 0.000297667,
+      "seconds": 9.92775,
+      "runs": 400.0,
+      "own_error": 0.000162766,
+      "value_of_loss": 0.008168
+     },
+     {
+      "budget": 800,
+      "repeats": 2,
+      "mean": 1.44037e-06,
+      "sd": 3.02723e-06,
+      "quantile": 3.47011e-05,
+      "loss": 0.000366659,
+      "error_at_points": 3.29521e-05,
+      "seconds": 55.2552,
+      "runs": 800.0,
+      "own_error": 1.37283e-05,
+      "value_of_loss": 0.008179
+     }
+    ],
+    "train": [
+     {
+      "budget": 0.1,
+      "repeats": 2,
+      "mean": 0.383703,
+      "sd": 0.125411,
+      "quantile": 0.66322,
+      "loss": 0.962846,
+      "error_at_points": 0.408689,
+      "seconds": 0.91621,
+      "runs": 506.5,
+      "largest_rank": 2.0,
+      "value_of_loss": 0.000173,
+      "converged": true,
+      "first_indices": [
+       2.56241e-05,
+       0.0002639,
+       4.45101e-06,
+       0.425237,
+       0.147353,
+       0.000221894,
+       0.00679832,
+       0.414488,
+       0.000226602
+      ],
+      "total_indices": [
+       2.61584e-05,
+       0.000269403,
+       4.54384e-06,
+       0.429255,
+       0.148925,
+       0.000226521,
+       0.00693912,
+       0.419506,
+       0.000231327
+      ]
+     },
+     {
+      "budget": 0.03,
+      "repeats": 2,
+      "mean": 0.0136589,
+      "sd": 0.00040145,
+      "quantile": 0.0090303,
+      "loss": 0.0313857,
+      "error_at_points": 0.0142446,
+      "seconds": 7.4987,
+      "runs": 4476.0,
+      "largest_rank": 3.5,
+      "value_of_loss": 0.008539,
+      "converged": true,
+      "first_indices": [
+       1.63991e-05,
+       0.000493643,
+       7.8338e-06,
+       0.370522,
+       0.12728,
+       0.000344466,
+       0.00586546,
+       0.492304,
+       0.000396464
+      ],
+      "total_indices": [
+       1.69335e-05,
+       0.000496986,
+       7.89192e-06,
+       0.372583,
+       0.128247,
+       0.000348385,
+       0.00607669,
+       0.494594,
+       0.000399568
+      ]
+     },
+     {
+      "budget": 0.01,
+      "repeats": 2,
+      "mean": 0.00725815,
+      "sd": 0.00245195,
+      "quantile": 0.00225137,
+      "loss": 0.00793015,
+      "error_at_points": 0.0118706,
+      "seconds": 3.07703,
+      "runs": 1857.0,
+      "largest_rank": 4.5,
+      "value_of_loss": 0.008088,
+      "converged": true,
+      "first_indices": [
+       1.65481e-05,
+       0.000170428,
+       2.87447e-06,
+       0.371514,
+       0.127634,
+       0.000383363,
+       0.00571723,
+       0.491623,
+       0.00014634
+      ],
+      "total_indices": [
+       1.70825e-05,
+       0.000175931,
+       2.9673e-06,
+       0.373557,
+       0.128632,
+       0.000386195,
+       0.00593877,
+       0.493931,
+       0.000151066
+      ]
+     },
+     {
+      "budget": 0.003,
+      "repeats": 2,
+      "mean": 0.000458928,
+      "sd": 0.000322761,
+      "quantile": 0.00101454,
+      "loss": 0.00417161,
+      "error_at_points": 0.000620422,
+      "seconds": 15.0449,
+      "runs": 8467.0,
+      "largest_rank": 7.5,
+      "value_of_loss": 0.008207,
+      "converged": true,
+      "first_indices": [
+       4.92317e-05,
+       0.000501091,
+       7.26263e-06,
+       0.369225,
+       0.128512,
+       0.000333155,
+       0.00608575,
+       0.492217,
+       0.000336512
+      ],
+      "total_indices": [
+       4.95613e-05,
+       0.000504264,
+       7.3209e-06,
+       0.371265,
+       0.129445,
+       0.000335757,
+       0.00629611,
+       0.494492,
+       0.000339186
+      ]
+     }
+    ],
+    "monte-carlo": [
+     {
+      "budget": 1000,
+      "repeats": 5,
+      "mean": 0.0306241,
+      "sd": 0.0105196,
+      "quantile": 0.0520156,
+      "loss": 0.216667,
+      "seconds": 1.95549,
+      "runs": 1000.0,
+      "value_of_loss": 0.006
+     },
+     {
+      "budget": 4000,
+      "repeats": 5,
+      "mean": 0.0143037,
+      "sd": 0.0132115,
+      "quantile": 0.0447492,
+      "loss": 0.148225,
+      "seconds": 7.92618,
+      "runs": 4000.0,
+      "value_of_loss": 0.0065
+     },
+     {
+      "budget": 16000,
+      "repeats": 5,
+      "mean": 0.00827764,
+      "sd": 0.00353955,
+      "quantile": 0.0156151,
+      "loss": 0.0707257,
+      "seconds": 36.4427,
+      "runs": 16000.0,
+      "value_of_loss": 0.0079375
+     }
+    ],
+    "sobol-points": [
+     {
+      "budget": 1024,
+      "repeats": 5,
+      "mean": 0.00195351,
+      "sd": 0.00151437,
+      "quantile": 0.0485205,
+      "loss": 0.226033,
+      "seconds": 2.58165,
+      "runs": 1024.0,
+      "value_of_loss": 0.00976562
+     },
+     {
+      "budget": 4096,
+      "repeats": 5,
+      "mean": 0.000789775,
+      "sd": 0.000275901,
+      "quantile": 0.0229389,
+      "loss": 0.0698839,
+      "seconds": 9.91947,
+      "runs": 4096.0,
+      "value_of_loss": 0.00805664
+     },
+     {
+      "budget": 16384,
+      "repeats": 5,
+      "mean": 0.000960841,
+      "sd": 6.85225e-05,
+      "quantile": 0.0131737,
+      "loss": 0.0612228,
+      "seconds": 31.7282,
+      "runs": 16384.0,
+      "value_of_loss": 0.00793457
+     }
+    ]
+   }
+  },
+  "strong": {
+   "title": "Sensitive flight of 10.5 days",
+   "reference": {
+    "mean": 5978.81,
+    "sd": 3378.6,
+    "quantile": 1398.16,
+    "loss": 0.0869147,
+    "samples": 4000000,
+    "error_of_loss": 0.000147407,
+    "skewness": 0.666104,
+    "largest_error_of_the_steps": 0.0763708
+   },
+   "methods": {
+    "linear": [
+     {
+      "budget": 1,
+      "repeats": 1,
+      "mean": 0.185967,
+      "sd": 0.190829,
+      "quantile": 1.60056,
+      "loss": 1.2796,
+      "error_at_points": 0.37586,
+      "seconds": 0.481186,
+      "runs": 1.0,
+      "terms": 10.0,
+      "value_of_loss": 0.198019
+     }
+    ],
+    "second": [
+     {
+      "budget": 2,
+      "repeats": 1,
+      "mean": 0.127791,
+      "sd": 0.275044,
+      "quantile": 0.0599125,
+      "loss": 0.0386586,
+      "error_at_points": 0.376988,
+      "seconds": 1.64819,
+      "runs": 1.0,
+      "terms": 55.0,
+      "value_of_loss": 0.090163
+     }
+    ],
+    "chaos": [
+     {
+      "budget": 200,
+      "repeats": 2,
+      "mean": 0.00497886,
+      "sd": 0.00616119,
+      "quantile": 0.207145,
+      "loss": 0.175267,
+      "error_at_points": 0.103721,
+      "seconds": 1.74907,
+      "runs": 200.0,
+      "own_error": 0.0773278,
+      "value_of_loss": 0.102783
+     },
+     {
+      "budget": 400,
+      "repeats": 2,
+      "mean": 0.0015715,
+      "sd": 0.00428464,
+      "quantile": 0.0399312,
+      "loss": 0.160467,
+      "error_at_points": 0.0706058,
+      "seconds": 5.97844,
+      "runs": 400.0,
+      "own_error": 0.0439778,
+      "value_of_loss": 0.098413
+     },
+     {
+      "budget": 800,
+      "repeats": 2,
+      "mean": 0.00139324,
+      "sd": 0.00532697,
+      "quantile": 0.0114193,
+      "loss": 0.0859919,
+      "error_at_points": 0.0577897,
+      "seconds": 16.6489,
+      "runs": 800.0,
+      "own_error": 0.0347122,
+      "value_of_loss": 0.095941
+     }
+    ],
+    "train": [
+     {
+      "budget": 0.1,
+      "repeats": 2,
+      "mean": 0.00839118,
+      "sd": 0.00779317,
+      "quantile": 0.0120349,
+      "loss": 0.0235477,
+      "error_at_points": 0.0268297,
+      "seconds": 24.997,
+      "runs": 12964.0,
+      "largest_rank": 8.5,
+      "value_of_loss": 0.089441,
+      "converged": true,
+      "first_indices": [
+       0.0100284,
+       0.000714809,
+       8.67735e-06,
+       0.447399,
+       0.0395385,
+       7.7762e-05,
+       0.29946,
+       0.160572,
+       7.93066e-05
+      ],
+      "total_indices": [
+       0.0113929,
+       0.000810555,
+       9.97468e-06,
+       0.480833,
+       0.0452985,
+       8.99895e-05,
+       0.328245,
+       0.179388,
+       9.23877e-05
+      ]
+     },
+     {
+      "budget": 0.03,
+      "repeats": 2,
+      "mean": 0.000197528,
+      "sd": 0.00114309,
+      "quantile": 0.0011737,
+      "loss": 0.0166366,
+      "error_at_points": 0.00790794,
+      "seconds": 39.8142,
+      "runs": 22548.5,
+      "largest_rank": 15.0,
+      "value_of_loss": 0.084935,
+      "converged": true,
+      "first_indices": [
+       0.00978463,
+       0.000692916,
+       8.53322e-06,
+       0.436735,
+       0.0389579,
+       8.43913e-05,
+       0.306978,
+       0.164538,
+       9.87211e-05
+      ],
+      "total_indices": [
+       0.0110977,
+       0.00078437,
+       9.79745e-06,
+       0.469641,
+       0.0444938,
+       9.8575e-05,
+       0.336521,
+       0.184117,
+       0.000116008
+      ]
+     },
+     {
+      "budget": 0.01,
+      "repeats": 2,
+      "mean": 0.000199186,
+      "sd": 0.000354451,
+      "quantile": 0.00175426,
+      "loss": 0.0104766,
+      "error_at_points": 0.00767549,
+      "seconds": 64.4533,
+      "runs": 34230.0,
+      "largest_rank": 26.0,
+      "value_of_loss": 0.085904,
+      "converged": true,
+      "first_indices": [
+       0.00980035,
+       0.000702414,
+       8.90115e-06,
+       0.436587,
+       0.0389097,
+       8.71862e-05,
+       0.307207,
+       0.164323,
+       9.93745e-05
+      ],
+      "total_indices": [
+       0.0112148,
+       0.000802329,
+       1.01595e-05,
+       0.469612,
+       0.0444317,
+       0.000101448,
+       0.336857,
+       0.184013,
+       0.000116468
+      ]
+     },
+     {
+      "budget": 0.003,
+      "repeats": 2,
+      "mean": 0.00022526,
+      "sd": 0.000370079,
+      "quantile": 0.0016713,
+      "loss": 0.0145341,
+      "error_at_points": 0.00770379,
+      "seconds": 41.4702,
+      "runs": 23524.0,
+      "largest_rank": 19.5,
+      "value_of_loss": 0.085151,
+      "converged": true,
+      "first_indices": [
+       0.00978954,
+       0.000689826,
+       9.27718e-06,
+       0.436483,
+       0.0389389,
+       8.76571e-05,
+       0.307255,
+       0.164307,
+       0.000100094
+      ],
+      "total_indices": [
+       0.0111261,
+       0.000781559,
+       1.05277e-05,
+       0.469549,
+       0.0444722,
+       0.000102035,
+       0.336962,
+       0.184055,
+       0.000117537
+      ]
+     }
+    ],
+    "monte-carlo": [
+     {
+      "budget": 1000,
+      "repeats": 5,
+      "mean": 0.0175488,
+      "sd": 0.0231638,
+      "quantile": 0.0021795,
+      "loss": 0.0904935,
+      "seconds": 1.86558,
+      "runs": 1000.0,
+      "value_of_loss": 0.096
+     },
+     {
+      "budget": 4000,
+      "repeats": 5,
+      "mean": 0.0202462,
+      "sd": 0.0128576,
+      "quantile": 0.00152314,
+      "loss": 0.0441049,
+      "seconds": 7.19867,
+      "runs": 4000.0,
+      "value_of_loss": 0.08875
+     },
+     {
+      "budget": 16000,
+      "repeats": 5,
+      "mean": 0.00747947,
+      "sd": 0.00493997,
+      "quantile": 0.000841968,
+      "loss": 0.0141409,
+      "seconds": 35.8769,
+      "runs": 16000.0,
+      "value_of_loss": 0.0880625
+     }
+    ],
+    "sobol-points": [
+     {
+      "budget": 1024,
+      "repeats": 5,
+      "mean": 0.00178318,
+      "sd": 0.00191226,
+      "quantile": 0.00303374,
+      "loss": 0.0420484,
+      "seconds": 2.16829,
+      "runs": 1024.0,
+      "value_of_loss": 0.0849609
+     },
+     {
+      "budget": 4096,
+      "repeats": 5,
+      "mean": 0.00085401,
+      "sd": 0.000649215,
+      "quantile": 0.00143575,
+      "loss": 0.0146546,
+      "seconds": 9.11673,
+      "runs": 4096.0,
+      "value_of_loss": 0.0864258
+     },
+     {
+      "budget": 16384,
+      "repeats": 5,
+      "mean": 0.000661928,
+      "sd": 0.000350904,
+      "quantile": 0.000817615,
+      "loss": 0.00551281,
+      "seconds": 43.314,
+      "runs": 16384.0,
+      "value_of_loss": 0.0875854
+     }
+    ]
+   }
+  }
+ }
+}

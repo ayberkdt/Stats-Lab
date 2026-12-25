@@ -42,7 +42,7 @@ requirements point only backwards, and that every named laboratory exists.
    Carlo, gradient-based MCMC, probabilistic programming, generative models,
    score-based diffusion, developing and certifying a new method, engineering
    infrastructure, and mathematical infrastructure.
-7. [Applied mathematics](#track-a--applied-mathematics) (A1-A9): results with a
+7. [Applied mathematics](#track-a--applied-mathematics) (A1-A11): results with a
    proof, nonlinear dynamics, structure-preserving integration, control, global
    optimization, tensor methods, noise, differential equations, and proved bounds
    of probabilities.
@@ -1204,6 +1204,179 @@ equation and for inputs that are only known as intervals.
 - Requires: A1, U14
 - Lab: [`examples/certified_uncertainty_lab.py`](../examples/certified_uncertainty_lab.py)
 - Decision record: [ADR-0627](adr/ADR-0627-certified-propagation-of-uncertainty.md)
+
+### A10 — Computing with tensor trains
+
+[Computing with tensor trains](foundations/tensor-computing.md): equations whose unknown is
+a table with many indices, tables with wrong entries, densities, networks with uncertain
+parts, and formulas with ten inputs whose error is proved.
+
+- Requires: A6, A8, A9
+- Lab: [`examples/tensor_mathematics_lab.py`](../examples/tensor_mathematics_lab.py)
+- Decision record: [ADR-0629](adr/ADR-0629-tensor-operators-and-solvers-that-know-their-error.md)
+  to [ADR-0634](adr/ADR-0634-functions-of-many-variables-with-a-proved-error.md),
+  [ADR-0636](adr/ADR-0636-linear-systems-with-uncertain-parameters.md)
+
+### A11 — Tensor calculus
+
+[Tensor calculus](foundations/tensor-calculus.md): tensors with upper and lower indices,
+covariant derivatives, curvature, differential forms and geodesics in any coordinates.
+
+- Requires: A1
+- Lab: none; numbers asserted in [`tests/test_geometry_metrics.py`](../tests/test_geometry_metrics.py)
+- Decision record: [ADR-0635](adr/ADR-0635-geometric-tensors-from-power-series.md)
+
+### A12 — Rotations, poses and their algebra
+
+[Lie Groups and Lie Algebras](foundations/lie-groups.md): rotations and poses in two and three
+dimensions, their exponentials, means and curves, and Lie algebras with exact structure.
+
+- Requires: A1
+- Lab: none; numbers asserted in [`tests/test_lie_groups.py`](../tests/test_lie_groups.py)
+- Decision record: [ADR-0637](adr/ADR-0637-lie-algebras-with-exact-arithmetic.md),
+  [ADR-0638](adr/ADR-0638-rotations-and-poses.md)
+
+### A13 — Uncertain attitudes and poses
+
+[Uncertain Directions, Attitudes and Poses](foundations/uncertainty-on-groups.md): laws of
+directions, rotations and poses, filters whose state is a pose, and networks of attitudes with
+a proof of the best solution.
+
+- Requires: A12, P9
+- Lab: none; numbers asserted in [`tests/test_filters_on_groups.py`](../tests/test_filters_on_groups.py)
+- Decision record: [ADR-0639](adr/ADR-0639-laws-on-spheres-and-groups.md),
+  [ADR-0640](adr/ADR-0640-filters-on-groups.md),
+  [ADR-0641](adr/ADR-0641-networks-of-poses.md)
+
+### A14 — What inputs can reach
+
+[What a Nonlinear System Can Reach and What Its Outputs
+Show](foundations/nonlinear-control-structure.md): which states a nonlinear system can reach,
+what its outputs show, and inputs that lead to a goal along directions that no input has.
+
+- Requires: A12, A4
+- Lab: [`examples/two_wheel_satellite_lab.py`](../examples/two_wheel_satellite_lab.py)
+- Decision record: [ADR-0642](adr/ADR-0642-structure-of-control-systems.md),
+  [ADR-0666](adr/ADR-0666-inputs-that-reach-a-goal.md)
+
+### A15 — Functions of matrices
+
+[Functions of Matrices, and What Eigenvalues Do Not Say](foundations/matrix-functions.md):
+functions of matrices with their condition, exponentials of large matrices with a bound, and
+growth that eigenvalues do not show.
+
+- Requires: A1
+- Lab: none; numbers asserted in [`tests/test_matrix_functions.py`](../tests/test_matrix_functions.py)
+- Decision record: [ADR-0643](adr/ADR-0643-functions-of-matrices.md),
+  [ADR-0644](adr/ADR-0644-exponentials-of-large-matrices.md),
+  [ADR-0645](adr/ADR-0645-pseudospectra-and-growth.md)
+
+### A16 — Large linear systems
+
+[Large Linear Systems](foundations/large-linear-systems.md): covariances and feedback for
+thousands of states, small models with a bound at all frequencies, and models for all values of
+parameters.
+
+- Requires: A15
+- Lab: none; numbers asserted in [`tests/test_model_reduction.py`](../tests/test_model_reduction.py)
+- Decision record: [ADR-0650](adr/ADR-0650-covariances-of-low-rank.md),
+  [ADR-0651](adr/ADR-0651-feedback-for-many-states.md),
+  [ADR-0652](adr/ADR-0652-few-states-with-a-bound.md),
+  [ADR-0667](adr/ADR-0667-models-for-all-parameters.md),
+  [ADR-0669](adr/ADR-0669-families-of-fixed-parts.md)
+
+### A17 — Linear operators for nonlinear systems
+
+[Linear Operators for Nonlinear Systems](foundations/koopman-and-transfer-operators.md):
+spectra with residuals from data or equations, proved rates and densities, and lifted models
+with inputs whose errors are bounded.
+
+- Requires: A15, A7
+- Lab: none; numbers asserted in [`tests/test_koopman_operators.py`](../tests/test_koopman_operators.py)
+- Decision record: [ADR-0646](adr/ADR-0646-operators-with-residuals.md),
+  [ADR-0647](adr/ADR-0647-proved-relaxation-rates.md),
+  [ADR-0648](adr/ADR-0648-proved-invariant-densities.md),
+  [ADR-0649](adr/ADR-0649-carleman-with-a-sharp-bound.md),
+  [ADR-0662](adr/ADR-0662-lifted-models-with-inputs.md)
+
+### A18 — Integral equations
+
+[Integral Equations](foundations/integral-equations.md): equations with smooth kernels and with
+a memory, first passage times, and laws from determinants, with proved errors.
+
+- Requires: A1, P9
+- Lab: none; numbers asserted in [`tests/test_integral_equations.py`](../tests/test_integral_equations.py)
+- Decision record: [ADR-0653](adr/ADR-0653-integral-equations-with-proof.md),
+  [ADR-0654](adr/ADR-0654-memory-and-first-passage.md),
+  [ADR-0655](adr/ADR-0655-laws-from-determinants.md)
+
+### A19 — Materials and flows that remember
+
+[Materials and Flows That Remember](foundations/memory-and-fractional-derivatives.md):
+derivatives of any order and their starting values, equations with memory, and memory as a few
+ordinary states with a bound.
+
+- Requires: A16, A18
+- Lab: none; numbers asserted in [`tests/test_memory_and_fractional_derivatives.py`](../tests/test_memory_and_fractional_derivatives.py)
+- Decision record: [ADR-0668](adr/ADR-0668-memory-and-fractional-derivatives.md)
+
+### A20 — Sets, reachability and safety
+
+[Sets, Reachability and Safety](foundations/safe-sets.md): sets that say what they prove, boxes
+around all solutions, invariant sets, barrier functions in rational arithmetic, and safety
+filters.
+
+- Requires: A1, A5
+- Lab: none; numbers asserted in [`tests/test_barriers.py`](../tests/test_barriers.py)
+- Decision record: [ADR-0656](adr/ADR-0656-sets-that-say-what-they-prove.md),
+  [ADR-0657](adr/ADR-0657-reachable-sets-and-safety.md),
+  [ADR-0658](adr/ADR-0658-invariant-sets-with-proof.md),
+  [ADR-0659](adr/ADR-0659-barriers-and-safety-filters.md)
+
+### A21 — Fields with noise
+
+[Fields with Noise in Space and Time](foundations/fields-with-noise.md): diffusion equations
+with noise in space and time, and how they differ from equations with a random coefficient.
+
+- Requires: A7, A8
+- Lab: none; numbers asserted in [`tests/test_fields_with_noise.py`](../tests/test_fields_with_noise.py)
+- Decision record: [ADR-0660](adr/ADR-0660-fields-with-noise.md)
+
+### A22 — What a system keeps
+
+[What a System Keeps](foundations/conserved-quantities.md): conserved quantities, symmetries
+and closed sets of observables of polynomial systems, found with fractions.
+
+- Requires: A12
+- Lab: none; numbers asserted in [`tests/test_symmetry_of_systems.py`](../tests/test_symmetry_of_systems.py)
+- Decision record: [ADR-0661](adr/ADR-0661-exact-algebra-of-systems.md)
+
+### A23 — Separate regions and modes
+
+[How Many Separate Regions?](foundations/shape-of-sets.md): proved numbers of parts and holes
+of a set, all separate regions that lead to a failure, and modes of a sample with a confidence.
+
+- Requires: A9
+- Lab: none; numbers asserted in [`tests/test_shape_of_sets.py`](../tests/test_shape_of_sets.py)
+- Decision record: [ADR-0663](adr/ADR-0663-shape-of-sets.md)
+
+### A24 — What a mixture conducts
+
+[What a Mixture Conducts](foundations/effective-properties.md): effective properties of
+periodic and random media between two bounds.
+
+- Requires: A8, C1
+- Lab: none; numbers asserted in [`tests/test_effective_media.py`](../tests/test_effective_media.py)
+- Decision record: [ADR-0664](adr/ADR-0664-effective-properties-between-two-bounds.md)
+
+### A25 — Regions that a controller can keep
+
+[Regions of Safety for Nonlinear Systems](foundations/regions-of-safety.md): the states from which
+limits can still be kept, a guard for any controller, and bounds of the least time.
+
+- Requires: A20
+- Lab: none; numbers asserted in [`tests/test_regions_of_safety.py`](../tests/test_regions_of_safety.py)
+- Decision record: [ADR-0670](adr/ADR-0670-regions-that-a-controller-can-keep.md)
 
 ## Status
 

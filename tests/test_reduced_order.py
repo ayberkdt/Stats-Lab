@@ -783,6 +783,29 @@ class EDMDTests(unittest.TestCase):
             rhs = lam * fit.eigenfunction(index, x)
             self.assertLess(abs(lhs - rhs), 1e-9)
 
+    def test_residuals_separate_false_eigenvalues(self) -> None:
+        """Two more functions leave the subspace; only their eigenvalues are false."""
+        dic = ro.custom_dictionary(
+            2,
+            [
+                lambda x: 1.0,
+                lambda x: x[0],
+                lambda x: x[1],
+                lambda x: x[0] ** 2,
+                lambda x: math.sin(3.0 * x[0]),
+                lambda x: math.exp(-4.0 * x[1] ** 2),
+            ],
+            ["1", "x1", "x2", "x1^2", "wave", "bump"],
+        )
+        xs = self.points(300, 8)
+        fit = ro.fit_edmd(xs, [self.step(x) for x in xs], dic)
+        self.assertEqual(len(fit.residuals), 6)
+        exact = (1.0, self.A, self.B, self.A**2)
+        for value, residual in zip(fit.eigenvalues, fit.residuals, strict=True):
+            distance = min(abs(value - e) for e in exact)
+            self.assertEqual(residual < 1e-8, distance < 1e-8)
+        self.assertEqual(sum(r < 1e-8 for r in fit.residuals), 4)
+
     def test_polynomial_dictionary_on_linear_system(self) -> None:
         """Degree-1 monomials give the eigenvalues of a linear map."""
         mat = ((0.6, 0.2), (-0.1, 0.7))

@@ -14,6 +14,129 @@ evaluations of a model it does not own. Each records in its decision record whic
 sources were opened and which were confirmed bibliographically only, with
 the mathematics re-derived.
 
+### Added (Lie groups, operators and sets, ADR-0637 to ADR-0671, experimental)
+
+Rotations and poses, linear operators for nonlinear systems, large linear systems, sets with
+proofs, and what follows from them. Targets were fixed before the code. Every result says
+which kind of statement it is; calls refuse where an assumption is violated. Standard library
+only; NumPy is optional. The reports are in `docs/research/groups-and-operators/`, among them
+a comparison with simpler methods, also where those are as good.
+
+- `numerics.lie`: Lie algebras with exact structure, the series of Baker, Campbell and
+  Hausdorff with a proved rest, `SO3`, `SE3` and further groups, means, curves and Fourier
+  series on rotations (ADR-0637, ADR-0638). `stats.directional`: laws of directions, attitudes
+  and poses (ADR-0639).
+- `inverse.filtering.group_kalman_filter`, particle, unscented and smoothing variants, and
+  inertial navigation (ADR-0640). `inverse.pose_graphs`: networks of poses with a proof of
+  the best solution (ADR-0641).
+- `dynamics.control`: what a nonlinear system can reach and what its outputs show, with exact
+  ranks (ADR-0642); `steer` finds inputs that reach a goal along directions that no input has
+  (ADR-0666).
+- `numerics.spectral`: functions of matrices with their condition (ADR-0643), exponentials of
+  large matrices with a bound (ADR-0644), pseudospectra and growth between two bounds
+  (ADR-0645).
+- `dynamics.operators`: Koopman and transfer operators with residuals (ADR-0646), proved rates
+  and densities (ADR-0647, ADR-0648), Carleman linearization with a bound (ADR-0649), lifted
+  models with inputs, tubes and plans that keep limits (ADR-0662).
+- `numerics.matrix_equations`: Lyapunov, Sylvester, Stein and Riccati equations, also for
+  thousands of states (ADR-0650, ADR-0651).
+- `dynamics.reduction`: models with few states and a bound at all frequencies (ADR-0652), models
+  for all values of parameters (ADR-0667, ADR-0669), and memory as ordinary states (ADR-0668).
+- `numerics.integral_equations`: Fredholm and Volterra equations with proved errors (ADR-0653),
+  first passage times (ADR-0654), laws of random matrices and of the energy of random signals
+  (ADR-0655).
+- `numerics.sets`, `dynamics.reachability`, `dynamics.find_barrier`,
+  `dynamics.control.SafetyFilter`: sets that say what they prove, boxes around all solutions,
+  invariant sets, barrier functions in rational arithmetic, and filters that keep limits
+  (ADR-0656 to ADR-0659).
+- `dynamics.reachability.safe_region`: the states of a nonlinear system from which a controller
+  can keep its limits for ever, between two proofs, and a guard for any other controller;
+  `arrival_times`: two bounds of the least time to a target (ADR-0670).
+- Numbers that are infinite or missing are refused in all these packages, also when a given
+  function returns them (ADR-0671).
+- `dynamics.stochastic.StochasticField`: diffusion equations with noise in space and time, apart
+  from equations with random coefficients (ADR-0660).
+- `dynamics.symmetry`: conserved quantities, symmetries and closed sets of observables, exact
+  with fractions (ADR-0661).
+- `numerics.topology`: numbers of parts, tunnels and cavities with proof;
+  `uq.propagation.certify_regions`: all separate regions of an event;
+  `stats.descriptive.count_modes`: modes with a confidence (ADR-0663).
+- `numerics.pde.effective_property`: conductivity and diffusion of mixtures between two bounds
+  (ADR-0664).
+- `numerics.verified.compiled_enclosure`: enclosures of recorded formulas as straight code with the
+  same bounds, used by the search for zeros and minima (ADR-0665).
+- `numerics.fractional`: derivatives of any order, the function of Mittag-Leffler and systems with
+  memory (ADR-0668).
+- Thirteen guides, the laboratory `two_wheel_satellite_lab`, and 18 statements that are proved in
+  Lean (`formal/StatsLabFormal/SetsAndGroups.lean`).
+- `python -m tools.groups_campaign` attacks the bounds with random problems and independent
+  references. `benchmarks/groups_and_operators.py` runs the comparisons.
+
+### Changed (verified numerics, stability and geometric integration, ADR-0659, ADR-0665, ADR-0671)
+
+- `certify_minimum` and the search for zeros of systems use straight code for the enclosures. A
+  proved minimum among 760 local ones takes 0.3 seconds instead of 1.5; easy functions take the
+  same time. The bounds are the same numbers.
+- `find_lyapunov_function` uses the solver of the barrier functions. Its certificates are checked
+  in rational arithmetic as before.
+- `rotation_logarithm` refuses matrices that are no rotations. `rotation_exponential`,
+  `integrate_gauss`, `integrate_on_group` and `smallest_value` refuse numbers that are infinite
+  or missing (ADR-0671).
+
+### Added (tensor mathematics, ADR-0629 to ADR-0636, experimental)
+
+Tables, equations and laws with many variables, stored as products of small matrices. Every
+result says how large its error is and of which kind this statement is. Standard library only;
+NumPy is optional and faster. The reports are in `docs/research/tensor-mathematics/`.
+
+- `numerics.tensor.TensorMatrix`: matrices whose rows are numbered by many indices.
+  `solve_tensor_system` with three alternating methods, conjugate gradients and GMRES;
+  `converged` rests on the residual of the returned train. `invert_kronecker_sum` has a bound
+  of its error, `certify_solution` a proof with all rounding errors (ADR-0629).
+- Decompositions with random vectors, nonnegative parts and trees; functions and operators
+  on grids with `2^L` points; `complete_train` for scattered, inaccurate or wrong entries
+  (ADR-0630).
+- The tangent space of trains with fixed ranks, optimization on it, evolution of tables with
+  `evolve_linear_train`, `evolve_train`, `evolve_projected` and `evolve_split`, derivatives of
+  contractions, solutions and truncations; `numerics.optimize.FixedRankMatrices` (ADR-0631).
+- `TensorDensity`: a density as the square of a train, with exact margins, conditional laws,
+  quantiles and samples. `inverse.tensor_posterior` for Bayesian inversion,
+  `uq.modeling.joint_input_from_density` for uncertain inputs (ADR-0632).
+- `numerics.pde.solve_box_problem`: elliptic equations with ten variables or uncertain
+  parameters and a bound of the error. `dynamics.stochastic.TensorDiffusionGrid`: densities,
+  exit times and committors for several states. `dynamics.control.solve_tensor_feedback`:
+  optimal feedback for up to six states (ADR-0633).
+- `numerics.tensor.train_model`: functions of ten and more variables with a proved error.
+  `uq.propagation.certify_response` gives proved bounds of mean value, deviation, moments,
+  Sobol indices and probabilities, with a budget of the errors.
+  `numerics.optimize.polynomial.bound_exceedance` and `numerics.verified.verified_series`
+  (ADR-0634).
+- `numerics.geometry`: tensors with charts, connection, curvature, differential forms,
+  geodesics; exact with fractions as coordinates (ADR-0635).
+- `numerics.tensor.solve_parametric_system`: linear systems with many uncertain parameters,
+  solved for all values at once with a bound of the error (ADR-0636).
+- Two guides, "Computing with Tensor Trains" and "Tensor Calculus", and the laboratory
+  `tensor_mathematics_lab`. Ten statements about errors are proved in Lean
+  (`formal/StatsLabFormal/TensorErrors.lean`).
+- `tools/tensor_campaign.py` attacks the bounds with random problems and independent
+  references. `benchmarks/tensor_*.py` measure targets that were fixed before the work and
+  compare the methods with others, also where the others are better.
+
+### Changed (tensor trains, ADR-0629, ADR-0630)
+
+- `TensorTrain.round` and `from_array` warn with `TensorRankWarning` if a rank limit breaks the
+  tolerance. `tolerance=None` states that only the rank matters. `max_rank` is `None` by default.
+- `canonical_decomposition` computes its error from a difference. Errors below `1e-8` are now
+  visible.
+- `interpolate_tensor` makes its pivots smaller when the test at random entries fails.
+- The singular value decomposition in plain Python sets columns below their rounding errors
+  to zero in late sweeps instead of giving up.
+
+### Fixed (tensor trains, ADR-0629)
+
+- Tables with entries below about `1e-154` or above `1e154` were cut to rank one, because
+  squares left the range of the floats.
+
 ### Added (applied mathematics, ADR-0619 to ADR-0628, experimental)
 
 A programme with one idea: a function is written once, with operators and

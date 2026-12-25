@@ -47,7 +47,7 @@ MANIFEST = IMAGES / "readme-diagrams.json"
 LAYERS_NAME = "readme-package-layers"
 THEME = "derin"
 PACKAGES_PER_ROW = 6
-PLAIN_PER_ROW = 8
+PLAIN_PER_ROW = 7
 
 # Colour index of each domain in the layer map. The theme has six hues, so the
 # orchestration packages (workflow, methodlab, visualization) share the first
@@ -185,11 +185,12 @@ def plain_diagram(layers: dict[int, list[str]], dark: bool, path: Path) -> list[
     }
     family = next((f for f in ("Source Sans 3", "Inter") if f in bold), "DejaVu Sans")
     rows = [
-        (layer, names[k : k + PLAIN_PER_ROW], k == 0)
+        (layer, names[k : k + PLAIN_PER_ROW])
         for layer, names in sorted(layers.items(), reverse=True)
         for k in range(0, len(names), PLAIN_PER_ROW)
     ]
-    width, step_x, step_y, top = 11.2, 1.27, 0.575, 0.85
+    width, step_x, step_y, top = 11.2, 1.45, 0.575, 0.85
+    block = 1.3
     height = top + step_y * len(rows) + 0.15
     figure = Figure(figsize=(width, height), dpi=200, facecolor=canvas)
     axes = figure.add_axes((0.0, 0.0, 1.0, 1.0))
@@ -216,12 +217,10 @@ def plain_diagram(layers: dict[int, list[str]], dark: bool, path: Path) -> list[
         **text,
     )
     checked = []
-    for number, (layer, names, first) in enumerate(rows):
+    for number, (layer, names) in enumerate(rows):
         y = top + step_y * number
-        if first:
-            axes.text(
-                0.32, y + 0.22, f"Layer {layer}", fontsize=8.5, color=muted, **text
-            )
+        # A layer with many packages has two rows, and both carry its number.
+        axes.text(0.32, y + 0.22, f"Layer {layer}", fontsize=8.5, color=muted, **text)
         for column, name in enumerate(names):
             domain, _, leaf = name.rpartition(".")
             border, fill = colours[DOMAIN_COLOUR.get(name.split(".", 1)[0], 1)]
@@ -230,7 +229,7 @@ def plain_diagram(layers: dict[int, list[str]], dark: bool, path: Path) -> list[
             axes.add_patch(
                 FancyBboxPatch(
                     (x, y),
-                    1.12,
+                    block,
                     0.44,
                     boxstyle="round,pad=0,rounding_size=0.04",
                     facecolor=PLAIN_FOCUS[dark] if focus else fill,
@@ -241,7 +240,7 @@ def plain_diagram(layers: dict[int, list[str]], dark: bool, path: Path) -> list[
             strong = "#ffffff" if focus else ink
             soft = "#ffffff" if focus else (muted if not dark else "#abadb5")
             label = axes.text(
-                x + 0.56,
+                x + block / 2,
                 y + (0.15 if domain else 0.22),
                 leaf,
                 ha="center",
@@ -253,7 +252,7 @@ def plain_diagram(layers: dict[int, list[str]], dark: bool, path: Path) -> list[
             checked.append((name, label))
             if domain:
                 axes.text(
-                    x + 0.56,
+                    x + block / 2,
                     y + 0.32,
                     domain,
                     ha="center",
@@ -263,7 +262,7 @@ def plain_diagram(layers: dict[int, list[str]], dark: bool, path: Path) -> list[
                 )
     figure.canvas.draw()
     figure.savefig(path, facecolor=canvas)
-    limit = 1.06 * figure.dpi
+    limit = (block - 0.06) * figure.dpi
     return [name for name, label in checked if label.get_window_extent().width > limit]
 
 

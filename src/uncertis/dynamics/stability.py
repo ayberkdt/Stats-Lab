@@ -37,9 +37,8 @@ from typing import Any
 
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import source as _source
+from uncertis.dynamics._certificates import centred, rate_of
 from uncertis.numerics.linalg import balance, solve_continuous_lyapunov
-from uncertis.numerics.optimize.convex.cones import Cone
-from uncertis.numerics.optimize.convex.conic import solve_conic
 from uncertis.numerics.optimize.polynomial.algebra import Polynomial, monomials
 from uncertis.numerics.optimize.polynomial.scaling import PolynomialUnits
 from uncertis.numerics.optimize.polynomial.sums_of_squares import (
@@ -81,20 +80,6 @@ def _polynomials(rhs: Field, dimension: int) -> tuple[Polynomial, ...]:
     if any((0,) * dimension in f.coefficients for f in found):
         raise ValueError("the origin is not an equilibrium")
     return found
-
-
-@_equation("EQ-DYN-STAB-001")
-def _rate(function: Polynomial, rates: Sequence[Polynomial]) -> Polynomial:
-    """Return the rate of a function along the solutions.
-
-    References:
-        [EQ-DYN-STAB-001]. ``V' = sum_i V_(x_i) f_i``.
-
-    """
-    total = Polynomial(function.dimension, {})
-    for i, f in enumerate(rates):
-        total = total + function.derivative(i) * f
-    return total
 
 
 @_equation("EQ-DYN-STAB-001")
@@ -174,7 +159,7 @@ class LyapunovCertificate:
         """
         return (
             self.positive.polynomial == self.function
-            and self.decreasing.polynomial == -_rate(self.function, self.rates)
+            and self.decreasing.polynomial == -rate_of(self.function, self.rates)
             and self.positive.bound == 0
             and self.decreasing.bound == 0
             and not self.positive.inequalities
@@ -239,7 +224,7 @@ def find_lyapunov_function(
         units.reduced(g, k) for g, k in zip(region, units.conditions, strict=True)
     ]
     terms = monomials(n, degree, 2)
-    slopes = [_rate(Polynomial(n, {a: 1}), rates) for a in terms]
+    slopes = [rate_of(Polynomial(n, {a: 1}), rates) for a in terms]
     top = max(
         max((s.degree for s in slopes), default=2), *(g.degree for g in limits), 2
     )
@@ -248,7 +233,13 @@ def find_lyapunov_function(
     occurring = Polynomial(n, {k: 1 for s in slopes for k in s.coefficients})
     first = MomentProblem(n, (), (), degree // 2, generic)
     second = MomentProblem(n, limits, (), half, occurring)
-    values = _candidate(terms, slopes, first, second)
+    values, _ = centred(
+        [
+            [Polynomial(n, {a: 1}), -slope]
+            for a, slope in zip(terms, slopes, strict=True)
+        ],
+        [first, second],
+    )
     size = max(map(abs, values))
     if size == 0.0:
         raise CertificateError("no Lyapunov function of this degree was found")
@@ -276,6 +267,7 @@ def find_lyapunov_function(
 
 
 @_equation("EQ-DYN-STAB-001")
+@_equation("EQ-LINALG-BAL-001")
 def _state_sizes(rates: Sequence[Polynomial]) -> tuple[list[int], int]:
     """Return the sizes of the states and of the time as exponents of two.
 
@@ -315,73 +307,6 @@ def _state_sizes(rates: Sequence[Polynomial]) -> tuple[list[int], int]:
 
 
 @_equation("EQ-DYN-STAB-001")
-def _candidate(
-    terms: Sequence[Index],
-    slopes: Sequence[Polynomial],
-    first: MomentProblem,
-    second: MomentProblem,
-) -> list[float]:
-    """Return the coefficients of a function from the semidefinite program.
-
-    Raises:
-        CertificateError: If the program has no solution with regular matrices.
-
-    References:
-        [EQ-DYN-STAB-001]. The coefficients are multipliers of the dual problem,
-        whose unknowns are two sets of moments.
-
-    """
-    # Unknowns: the common shift, the moments of V and those of the rate. A
-    # monomial that no square can produce gets a free unknown of its own, which
-    # makes its coefficient vanish.
-    above, below = dict(first.places), dict(second.places)
-    for a in terms:
-        above.setdefault(a, len(above))
-    for slope in slopes:
-        for key in slope.coefficients:
-            below.setdefault(key, len(below))
-    offset = 1 + len(above)
-    size = offset + len(below)
-    rows: list[list[float]] = []
-    cones: list[Cone] = []
-    trace = [0.0] * size
-    for problem, start in ((first, 1), (second, offset)):
-        table, blocks = problem.rows()
-        at = 0
-        for cone in blocks:
-            for j in range(cone.size):
-                for i in range(j, cone.size):
-                    line = [0.0] * size
-                    line[start : start + len(problem.places)] = table[at]
-                    if i == j:
-                        line[0] = -1.0
-                        trace = [a - b for a, b in zip(trace, line, strict=True)]
-                    rows.append(line)
-                    at += 1
-        cones += blocks
-    equality = [trace]
-    for a, slope in zip(terms, slopes, strict=True):
-        line = [0.0] * size
-        line[1 + above[a]] = 1.0
-        for key, value in slope.coefficients.items():
-            line[offset + below[key]] -= float(value)
-        equality.append(line)
-    outcome = solve_conic(
-        [1.0, *([0.0] * (size - 1))],
-        rows,
-        [0.0] * len(rows),
-        cones,
-        equality=equality,
-        level=[1.0, *([0.0] * len(terms))],
-    )
-    if outcome.status in ("primal_infeasible", "dual_infeasible") or not (
-        outcome.dual_value > 1e-9
-    ):
-        raise CertificateError("no Lyapunov function of this degree was found")
-    return list(outcome.equality_multipliers[1:])
-
-
-@_equation("EQ-DYN-STAB-001")
 def _proved(
     function: Polynomial,
     rates: tuple[Polynomial, ...],
@@ -403,7 +328,7 @@ def _proved(
         region=tuple(limits),
         positive=certify_nonnegative(function, function.dimension),
         decreasing=certify_nonnegative(
-            -_rate(function, rates),
+            -rate_of(function, rates),
             function.dimension,
             inequalities=limits,
             order=order,
@@ -504,7 +429,7 @@ def region_of_attraction(
     )
     if min(map(sum, v.coefficients), default=0) < 2:
         raise ValueError("the function must start with quadratic terms")
-    rate = _rate(v, rates)
+    rate = rate_of(v, rates)
     needed = max((rate.degree + 1) // 2, (v.degree + 1) // 2)
     half = needed if order is None else int(order)
     if half < needed:
@@ -525,9 +450,9 @@ def region_of_attraction(
 
     low, high = None, None
     best: LyapunovCertificate | None = None
-    beginning = Fraction(2) ** PolynomialUnits.of(
-        v, (), constant=False, sizes=sizes
-    ).objective
+    beginning = (
+        Fraction(2) ** PolynomialUnits.of(v, (), constant=False, sizes=sizes).objective
+    )
     level = beginning
     for _ in range(60):
         found = attempt(level)

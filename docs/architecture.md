@@ -9,9 +9,9 @@ stability label in `core.stability.PACKAGE_STABILITY`:
 | Domain | Areas |
 |---|---|
 | `core` | validation, protocols, random streams, records, stability labels |
-| `numerics` | special functions and quadrature (root); `numerics.linalg`, `numerics.optimize` with `numerics.optimize.polynomial`, `numerics.transforms`, `numerics.verified`, `numerics.tensor`, `numerics.approximation`, `numerics.pde` |
-| `dynamics` | long-time behaviour, orbits, bifurcations, manifolds, stability proofs (root); `dynamics.geometric`, `dynamics.control`, `dynamics.stochastic` |
-| `stats` | `probability`, `distributions`, `descriptive`, `multivariate`, `processes`, `information`, `inference`, `timeseries`, `causal`, `conformal`, `generative` |
+| `numerics` | special functions and quadrature (root); `numerics.linalg`, `numerics.optimize` with `numerics.optimize.polynomial`, `numerics.transforms`, `numerics.verified`, `numerics.tensor`, `numerics.approximation`, `numerics.pde`, `numerics.geometry`, `numerics.lie`, `numerics.spectral`, `numerics.matrix_equations`, `numerics.integral_equations`, `numerics.sets`, `numerics.topology`, `numerics.fractional` |
+| `dynamics` | long-time behaviour, orbits, bifurcations, manifolds, stability proofs (root); `dynamics.geometric`, `dynamics.control`, `dynamics.stochastic`, `dynamics.operators`, `dynamics.reduction`, `dynamics.reachability`, `dynamics.symmetry` |
+| `stats` | `probability`, `distributions`, `descriptive`, `multivariate`, `processes`, `information`, `directional`, `inference`, `timeseries`, `causal`, `conformal`, `generative` |
 | `uq` | vocabulary, budgets and verification (root); `modeling`, `sampling`, `monte_carlo`, `propagation`, `sensitivity`, `surrogates`, `validation` |
 | `inverse` | calibration and identification (root); `inverse.filtering`, `inverse.assimilation` |
 | `measurement` | physical measurement (root); `measurement.design` |
@@ -36,9 +36,9 @@ cycles.
 
 | Layer | Packages | Role |
 |---|---|---|
-| 0 | `core`, `numerics`, `numerics.linalg`, `numerics.transforms`, `numerics.verified`, `numerics.tensor`, `numerics.approximation`, `numerics.pde` | validation, protocols, random streams, quadrature, dense linear algebra, discrete Fourier transforms, results with proved error bounds, tensor trains, functions as series and boundary value problems, goal-oriented finite elements |
+| 0 | `core`, `numerics`, `numerics.linalg`, `numerics.transforms`, `numerics.verified`, `numerics.tensor`, `numerics.approximation`, `numerics.pde`, `numerics.geometry`, `numerics.lie`, `numerics.spectral`, `numerics.matrix_equations`, `numerics.integral_equations`, `numerics.sets`, `numerics.topology`, `numerics.fractional` | validation, protocols, random streams, quadrature, dense linear algebra, discrete Fourier transforms, results with proved error bounds, tensor trains, functions as series and boundary value problems, goal-oriented finite elements, tensor calculus on manifolds, Lie algebras and groups, matrix and integral equations, convex sets with proved bounds, parts and holes of sets, equations with memory |
 | 1 | `stats.probability`, `stats.descriptive`, `stats.distributions`, `numerics.optimize`, `numerics.optimize.polynomial`, `dynamics`, `dynamics.geometric`, `uq.sampling` | probability rules, descriptive and order statistics, distribution families, solvers, polynomial programs with certificates, nonlinear dynamics, structure-preserving integration, space-filling designs |
-| 2 | `stats.inference`, `stats.multivariate`, `uq`, `stats.processes`, `stats.information`, `dynamics.control`, `dynamics.stochastic` | optimal control; systems driven by noise; estimation, regression, survival, Bayesian computation, multivariate laws, stochastic processes, information measures, UQ vocabulary and verification |
+| 2 | `stats.inference`, `stats.multivariate`, `uq`, `stats.processes`, `stats.information`, `stats.directional`, `dynamics.control`, `dynamics.stochastic`, `dynamics.operators`, `dynamics.reduction`, `dynamics.reachability`, `dynamics.symmetry` | optimal control; systems driven by noise; linear operators of nonlinear systems; models with few states; states that a system can reach; what a system conserves; laws of directions, rotations and poses; estimation, regression, survival, Bayesian computation, multivariate laws, stochastic processes, information measures, UQ vocabulary and verification |
 | 3 | `uq.monte_carlo`, `uq.modeling`, `stats.causal`, `stats.generative` | estimators and work accounting; **the central `ProbabilisticModel`**; causal graphs and effect estimation; normalizing flows and energy-based models |
 | 4 | `uq.propagation`, `inverse` | forward propagation; calibration (with model discrepancy) and posterior prediction |
 | 5 | `engineering.reliability`, `uq.sensitivity`, `uq.surrogates`, `uq.validation`, `measurement`, `measurement.design` | failure probability, sensitivity indices, emulators, validation evidence, physical measurement, experimental design |
@@ -63,7 +63,9 @@ cycles.
         stats.generative
          |
    (2)  stats.inference · stats.multivariate · uq · stats.processes
-        stats.information · dynamics.control · dynamics.stochastic
+        stats.information · stats.directional · dynamics.control
+        dynamics.stochastic · dynamics.operators · dynamics.reduction
+        dynamics.reachability · dynamics.symmetry
          |
    (1)  stats.probability · stats.descriptive · stats.distributions
         numerics.optimize · numerics.optimize.polynomial · uq.sampling
@@ -71,7 +73,9 @@ cycles.
          |
    (0)  core · numerics · numerics.linalg · numerics.transforms
         numerics.verified · numerics.tensor · numerics.approximation
-        numerics.pde
+        numerics.pde · numerics.geometry · numerics.lie · numerics.spectral
+        numerics.matrix_equations · numerics.integral_equations
+        numerics.sets · numerics.topology · numerics.fractional
 ```
 
 The diagram lists every package once, on its layer; the arrows mean "may
@@ -122,21 +126,34 @@ Carlo, LHS, Halton, Sobol). See ADR-0014 and
 | `uq` | QoI and forward-model contracts, numerical verification, uncertainty budgets (including the Monte Carlo budgets `monte_carlo_budget` and `adaptive_monte_carlo_budget`, ADR-0133) | The general estimators and variance reduction of `uq.monte_carlo`, reliability, inference |
 | `stats.processes` | Markov chains, Poisson processes, SDEs, random fields | Filtering or inference |
 | `stats.information` | Entropy, divergences, mutual information and their estimators, optimal transport, Fisher information geometry | Hypothesis tests |
+| `stats.directional` | Laws of directions, rotations and poses with their reference measures, products of uncertain poses, fusion | The groups themselves (`numerics.lie`), filters (`inverse.filtering`) |
 | `uq.monte_carlo` | Sample estimators, variance reduction, work accounting | Forward-model semantics |
 | `uq.modeling` | Joint input laws, Nataf, `ProbabilisticModel`, evaluation counting | Analysis methods |
 | `stats.causal` | Causal graphs, identification, discrete interventions, IPW/AIPW, E-values | Simulator-based analyses |
 | `numerics.verified` | Outward rounded intervals with proved elementary functions, affine forms, zonotopes and Taylor models; linear systems, zeros, minima, integrals, flows and Poincare maps with proved bounds; existence proofs | Estimated errors, probability |
-| `numerics.tensor` | Tensor trains, interpolation of tables and functions from few entries, Tucker and canonical forms | Probability models (`uq.surrogates` holds the adapter) |
+| `numerics.tensor` | Tensor trains, interpolation of tables and functions from few entries, other decompositions, linear systems and differential equations with solutions in train form, densities, models of functions with a proved error | Probability models (`uq.surrogates` and `uq.modeling` hold the adapters), geometric tensors (`numerics.geometry`) |
 | `numerics.approximation` | Chebyshev series of functions of one variable, all roots and extrema, boundary value problems | Fits to noisy data (`stats.inference`) |
-| `numerics.pde` | Meshes with bisection, weak forms, goals with error estimates and adjoint gradients | Flow simulation, time stepping, priors for unknown fields (`inverse`) |
+| `numerics.geometry` | Charts, tensors with upper and lower indices, forms, metrics, connections, curvature, geodesics and transport | Tables with small ranks (`numerics.tensor`), optimization on manifolds (`numerics.optimize`), the geometry of statistical models (`stats.information`) |
+| `numerics.lie` | Lie algebras with exact brackets, products of exponentials, rotations and poses, curves, means and Fourier series on rotations | Vector fields and curvature (`numerics.geometry`), integrators on groups (`dynamics.geometric`), laws and filters on groups (`stats`, `inverse`) |
+| `numerics.matrix_equations` | Equations of Sylvester, Stein, Lyapunov and Riccati, full and of low rank, with bounds; proved rates of decay | Sums of squares and conic programs (`numerics.optimize`), feedback for small systems with weights (`dynamics.control`) |
+| `numerics.spectral` | Triangular form, functions of matrices with their conditions, exponentials of large matrices with a bound, pseudospectra, growth and gains with two bounds | Eigenvalues of data matrices and factorizations (`numerics.linalg`), operators of dynamical systems (`dynamics`) |
+| `numerics.integral_equations` | Equations of Fredholm and Volterra, determinants and eigenvalues of kernels, with a proof for smooth kernels | Equations of the first kind (`inverse.linear`), expansions of random fields (`stats.processes`) |
+| `numerics.sets` | Polyhedra, ellipsoids and sums of sets with labels, support functions with proof, intersections, simpler sets around a set | Boxes, affine forms and Taylor models (`numerics.verified`), general linear programs (`numerics.optimize`) |
+| `numerics.topology` | Numbers of parts, tunnels and cavities of `{f <= 0}` with proof, features of all level sets, features of points, distance of diagrams | Probabilities of the parts (`uq.propagation`), modes of a sample (`stats.descriptive`), clusters of data |
+| `numerics.fractional` | Integrals and derivatives of fractional order, also of samples; the function of Mittag-Leffler; nonlinear systems with memory | Memory as ordinary states (`dynamics.reduction`), general kernels (`numerics.integral_equations`), random processes with memory (`stats.processes`) |
+| `numerics.pde` | Meshes with bisection, weak forms, goals with error estimates and adjoint gradients, elliptic equations on boxes with many variables | Flow simulation, time stepping, priors for unknown fields (`inverse`) |
 | `numerics.optimize.polynomial` | Sums of squares, moment relaxations, certificates in rational arithmetic, bounds of probabilities from moments | Numerical local optimization |
-| `dynamics` | Lyapunov exponents, equilibria, periodic orbits, bifurcations, manifolds, transport, Lyapunov functions | Particular physical systems (`engineering`), filters (`inverse`) |
+| `dynamics` | Lyapunov exponents, equilibria, periodic orbits, bifurcations, manifolds, transport, Lyapunov and barrier functions | Particular physical systems (`engineering`), filters (`inverse`) |
 | `dynamics.geometric` | Symplectic, variational and Lie group integrators, backward error analysis, normal forms | General integrators (`numerics`) |
-| `dynamics.control` | Riccati equations, direct and indirect trajectory optimization, dynamic programming, steering of distributions | Missions and vehicles (`engineering.aerospace`) |
-| `dynamics.stochastic` | Systems of SDEs, generators on grids, exit times and rates, stability under noise, gradient flows of densities | Scalar processes with known laws (`stats.processes`), estimation from data |
+| `dynamics.control` | Riccati equations, direct and indirect trajectory optimization, dynamic programming, steering of distributions, structure of nonlinear systems, inputs that keep limits | Missions and vehicles (`engineering.aerospace`) |
+| `dynamics.reduction` | Models with few states for large linear systems, with a bound at every frequency and under noise | Models from data (`uq.surrogates`), nonlinear systems |
+| `dynamics.reachability` | Reachable, controllable and invariant sets of linear systems, proofs that nonlinear systems avoid a region, states from which a controller can keep limits, least times, tubes for unknown forces | Functions that separate (`dynamics`), feedback (`dynamics.control`) |
+| `dynamics.symmetry` | Conserved quantities, symmetries, exact finite models and Hamiltonian brackets of systems with an exact polynomial form | Integration that keeps such quantities (`dynamics.geometric`), models with residuals (`dynamics.operators`), Lie algebras themselves (`numerics.lie`) |
+| `dynamics.operators` | Operators of Koopman and generators on chosen functions with residuals, proved relaxation rates and invariant densities, sets that are left rarely, Carleman linearization with a bound | Fits of matrices and sparse models to data (`uq.surrogates`), Markov chains (`stats.processes`) |
+| `dynamics.stochastic` | Systems of SDEs, generators on grids, exit times and rates, stability under noise, gradient flows of densities, diffusion equations with noise in space and time | Scalar processes with known laws (`stats.processes`), estimation from data |
 | `stats.generative` | Normalizing flows, energy-based models, score matching, Langevin sampling, normalizing-constant diagnostics | Shared networks, derivatives, and optimizers (`numerics`, `numerics.optimize`) |
 | `uq.propagation` | Design-based propagation, output distributions, proved bounds of probabilities, quantiles and means | Distribution implementations |
-| `inverse` | Observation/noise models, calibration problems, Kennedy-O'Hagan discrepancy, posterior prediction | Validation claims |
+| `inverse` | Observation/noise models, calibration problems, Kennedy-O'Hagan discrepancy, posterior prediction, networks of poses (`inverse.pose_graphs`) | Validation claims |
 | `engineering.reliability` | Limit states, FORM/SORM, multiple design points, IS, subset and line sampling, AK-MCS, AK-SS, systems | Generic probability foundations |
 | `uq.sensitivity` | Local derivatives, Sobol, Morris, ranking and screening | Input-distribution implementations |
 | `uq.surrogates` | PCE and GP emulators and the surrogate forward-model adapter | Analyses on the emulator |
@@ -146,7 +163,7 @@ Carlo, LHS, Halton, Sobol). See ADR-0014 and
 | `engineering.systems` | Structure functions on BDDs, cut sets, importance, CCF, component time models, MTTF, phased missions | Sampling-based reliability; nothing in `engineering.risk` imports it |
 | `engineering.cost` | Discounting, life-cycle cost models, cost-risk S-curves, schedule-risk networks, joint cost-schedule confidence | Risk measures and decision analysis (`engineering.risk`) |
 | `stats.conformal` | Distribution-free prediction intervals and coverage reports | Model fitting |
-| `inverse.filtering`, `inverse.assimilation` | State-space models, Kalman/EKF/UKF, particle filter, EnKF, 3D-Var | Plotting |
+| `inverse.filtering`, `inverse.assimilation` | State-space models, Kalman/EKF/UKF, particle filter, filters for rotations and poses, inertial navigation, EnKF, 3D-Var | Plotting |
 | `workflow` | Orchestration, stage records, reports | New numerical methods |
 | `methodlab` | The estimator contract and lineage, construction principles as combinators, certification checks with scoped verdicts, ADEMP simulation studies, candidate selection | Finished domain methods (they live in their domain package); claims of validity beyond the tested scope |
 | `stats.timeseries` | ACF/PACF, ARIMA likelihood and forecasts, smoothing | Generic filtering |
@@ -174,12 +191,19 @@ packages (importer to imported):
   validation helpers of `core`; `numerics.transforms` imports the operator and
   covariance-factor base classes of `numerics.linalg`, and nothing of
   `numerics.linalg` imports `numerics.transforms`;
-- layer 0: `numerics.tensor`, `numerics.approximation` and `numerics.pde` import
-  `core`, `numerics` (recorded programs) and `numerics.linalg`, and not each other;
+- layer 0: `numerics.tensor`, `numerics.approximation`, `numerics.pde`,
+  `numerics.geometry`, `numerics.lie`, `numerics.spectral`, `numerics.matrix_equations`,
+  `numerics.integral_equations` and `numerics.sets` import `core`, `numerics` (recorded programs, power series) and
+  `numerics.linalg`. `numerics.tensor` also imports `numerics.verified` (intervals for proved errors),
+  `numerics.pde` imports `numerics.tensor` (equations with many variables), `numerics.matrix_equations`
+  imports `numerics.spectral` (triangular forms), `numerics.integral_equations` imports
+  `numerics.tensor` (short sums of products) and `numerics.verified`, and `numerics.sets` imports
+  `numerics.verified`;
 - layer 1: `dynamics` to `numerics.optimize` and `numerics.optimize.polynomial` (Lyapunov
   functions), `dynamics.geometric` to `dynamics`, `numerics.optimize.polynomial` to
   `numerics.optimize` (conic programs);
-- layer 2: `dynamics.stochastic` to `dynamics.control` (matrix helpers of the Riccati solver);
+- layer 2: `dynamics.stochastic` to `dynamics.control` (matrix helpers of the Riccati solver),
+  `dynamics.operators` to `dynamics.stochastic` (diffusions);
 - layer 1: `stats.distributions` to `numerics.optimize`, `stats.probability` to
   `stats.distributions`, `uq.sampling` to `stats.distributions`, `stats.descriptive` to
   `stats.distributions` and to `numerics.optimize`;

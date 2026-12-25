@@ -108,6 +108,7 @@ class Polynomial:
 
         Raises:
             TypeError: If the function is not a polynomial.
+            ValueError: If one of its constants is not finite.
 
         References:
             [EQ-OPT-POLY-001]. The recorded operations are run on polynomials.
@@ -119,6 +120,8 @@ class Polynomial:
             value = program.evaluate(inputs, constant=Fraction)[0]
         except TypeError as error:
             raise TypeError("the function is not a polynomial") from error
+        except OverflowError as error:
+            raise ValueError("a constant of the function is not finite") from error
         return (
             value if isinstance(value, Polynomial) else cls.constant(dimension, value)
         )

@@ -60,7 +60,13 @@ from uncertis.numerics.autodiff.graph import Program, trace_program
 from uncertis.numerics.autodiff.recurrences import SolutionSeries
 from uncertis.numerics.linalg import eigen_nonsymmetric
 from uncertis.numerics.ode.taylor_series import TaylorFlow, proposed_step
-from uncertis.numerics.verified.interval import Interval, _coerce, _make, as_box
+from uncertis.numerics.verified.interval import (
+    Interval,
+    _coerce,
+    _make,
+    as_box,
+    enclose_constant,
+)
 from uncertis.numerics.verified.matrix import (
     IntervalMatrix,
     IntervalVector,
@@ -75,7 +81,6 @@ from uncertis.numerics.verified.matrix import (
 )
 from uncertis.numerics.verified.roots import (
     ZeroCertificate,
-    enclose_constant,
     prove_zero,
 )
 from uncertis.numerics.verified.taylor_model import (

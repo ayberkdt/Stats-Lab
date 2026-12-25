@@ -30,10 +30,12 @@ from __future__ import annotations
 import math
 from collections.abc import Callable, Collection, Sequence
 from dataclasses import dataclass, field
+from typing import Any
 
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import source as _source
 from uncertis.numerics.tensor.cross import interpolate_tensor
+from uncertis.numerics.tensor.derivatives import contract_numbers
 from uncertis.numerics.tensor.train import TensorTrain, _mixed
 
 __all__ = ["FunctionTrain", "fit_function_train"]
@@ -94,6 +96,33 @@ class FunctionTrain:
             total = math.fsum(parts)
             rows.append([p / total for p in parts])
         return self.train.contracted(rows)
+
+    @_equation("EQ-TEN-FUN-001")
+    @_equation("EQ-TEN-DIFF-001")
+    def generic(self, point: Sequence[Any]) -> Any:
+        """Return the value at a point for any kind of number.
+
+        With dual numbers or recorded variables the derivatives of the polynomial
+        follow, with intervals a range of its values.
+
+        Args:
+            point: One number per variable that can be added and multiplied by floats
+                and by its own kind.
+
+        Raises:
+            ValueError: If the length does not fit.
+
+        References:
+            [EQ-TEN-FUN-001], [EQ-TEN-DIFF-001]. The Lagrange polynomials are formed
+            as products, without divisions and comparisons.
+
+        """
+        if len(point) != len(self.nodes):
+            raise ValueError(f"a point needs {len(self.nodes)} values")
+        return contract_numbers(
+            self.train,
+            [_lagrange(x, nodes) for x, nodes in zip(point, self.nodes, strict=True)],
+        )
 
     @property
     @_equation("EQ-TEN-FUN-002")
@@ -284,3 +313,26 @@ def _barycentric(nodes: Sequence[float]) -> Vector:
         found.append(1.0 / value)
     top = max(map(abs, found))
     return tuple(v / top for v in found)
+
+
+@_equation("EQ-TEN-DIFF-001")
+def _lagrange(x: Any, nodes: Sequence[float]) -> list[Any]:
+    """Return the Lagrange polynomials of some nodes at any kind of number.
+
+    References:
+        [EQ-TEN-DIFF-001]. ``prod_(i != j) (x - x_i) / (x_j - x_i)``, from the products
+        over the nodes in front and behind.
+
+    """
+    distances = [x - node for node in nodes]
+    behind: list[Any] = [1.0]
+    for distance in reversed(distances[1:]):
+        behind.append(behind[-1] * distance)
+    behind.reverse()
+    found = []
+    front: Any = 1.0
+    for j, node in enumerate(nodes):
+        scale = math.prod(node - other for i, other in enumerate(nodes) if i != j)
+        found.append(front * behind[j] * (1.0 / scale))
+        front = front * distances[j]
+    return found

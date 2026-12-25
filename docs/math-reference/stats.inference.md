@@ -625,6 +625,8 @@ exceedances `r_(S-M+z) - u`, and replace
   - [REF-VEHTARI-ETAL-2024](../references.md#ref-vehtari-etal-2024): Aki Vehtari, Daniel Simpson, Andrew Gelman, Yuling Yao, and Jonah Gabry. "Pareto Smoothed Importance Sampling." *Journal of Machine Learning Research* 25(72), 1-58, 2024. arXiv:1507.02646. Tail size, generalized Pareto smoothing of the largest importance ratios with truncation at the raw maximum, the `k-hat` diagnostic with the sample-size-dependent threshold `min(1 - 1/log10(S), 0.7)`, and the empirical-Bayes profile estimator of the generalized Pareto parameters (after Zhang and Stephens) with a weak prior on the shape.
 - Builds on:
   - [EQ-INF-PSIS-003](stats.inference.md#eq-inf-psis-003--self-normalized-estimate-k-hat-threshold-and-ess) Self-normalized estimate, k-hat threshold, and ESS (code `stats.inference.bayesian.psis.pareto_smooth` via `stats.inference.bayesian.psis.pareto_k_threshold`)
+- Used by:
+  - [EQ-INV-TEN-002](inverse.md#eq-inv-ten-002--exact-posterior-from-an-approximate-one) Exact posterior from an approximate one (register Source)
 - Registry: [EQ-INF-PSIS-001](../equation-registry.md#eq-inf-psis-001--pareto-smoothing-of-the-largest-importance-ratios)
 
 ### EQ-INF-PSIS-002 — Profile estimator of the generalized Pareto tail

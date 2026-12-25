@@ -18,6 +18,10 @@ Main entry points:
     ``ftle_field``, ``PoincareMap``: transport barriers and return maps.
     ``find_lyapunov_function``, ``region_of_attraction``: stability of polynomial
         systems, proved in rational arithmetic.
+    ``find_barrier``: a proof that a polynomial system never reaches some states, also
+        with unknown inputs.
+    ``bound_reach_probability``: a proved bound of the probability that a noisy
+        polynomial system reaches some states.
     ``trace_curve``: continuation of any system with one free unknown.
 
 Assumptions:
@@ -25,18 +29,24 @@ Assumptions:
     :class:`~uncertis.numerics.admath`.
 
 Common pitfalls:
-    - Everything here but the two stability functions is numerical evidence. A
+    - Everything here but the stability and barrier functions is numerical evidence. A
       proof that an orbit exists is in ``uncertis.numerics.verified``.
 
 Guide: docs/foundations/nonlinear-dynamics.md
 
 References:
     [EQ-DYN-LYAP-001], [EQ-DYN-CONT-001], [EQ-DYN-ORB-001], [EQ-DYN-MAN-001],
-    [EQ-DYN-STAB-001],
+    [EQ-DYN-STAB-001], [EQ-DYN-BARRIER-001],
     [REF-KUZNETSOV-2004], [REF-GUCKENHEIMER-HOLMES-1983].
 
 """
 
+from uncertis.dynamics.barriers import (
+    BarrierCertificate,
+    ReachProbabilityBound,
+    bound_reach_probability,
+    find_barrier,
+)
 from uncertis.dynamics.continuation import (
     ContinuationError,
     Curve,
@@ -83,9 +93,7 @@ from uncertis.dynamics.transport import FtleField, PoincareMap, ftle_field
 
 __all__ = [
     "AttractionRegion",
-    "LyapunovCertificate",
-    "find_lyapunov_function",
-    "region_of_attraction",
+    "BarrierCertificate",
     "Bifurcation",
     "ContinuationError",
     "Curve",
@@ -94,16 +102,21 @@ __all__ = [
     "Equilibrium",
     "EquilibriumBranch",
     "FtleField",
+    "LyapunovCertificate",
     "LyapunovSpectrum",
     "ManifoldChart",
     "OrbitBifurcation",
     "OrbitFamily",
     "PeriodicOrbit",
     "PoincareMap",
+    "ReachProbabilityBound",
+    "bound_reach_probability",
     "continue_equilibria",
     "continue_periodic_orbits",
     "continue_symmetric_orbits",
+    "find_barrier",
     "find_equilibrium",
+    "find_lyapunov_function",
     "find_periodic_orbit",
     "find_symmetric_orbit",
     "fold_coefficient",
@@ -114,5 +127,6 @@ __all__ = [
     "orbit_from_hopf",
     "orbit_manifold_seeds",
     "parameterize_manifold",
+    "region_of_attraction",
     "trace_curve",
 ]

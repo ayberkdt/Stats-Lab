@@ -42,6 +42,10 @@ from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import source as _source
 from uncertis.core._checks import integer_at_least, positive_real
 from uncertis.numerics.autodiff.graph import Program, trace_program
+from uncertis.numerics.verified.compiled import (
+    CompiledEnclosure,
+    compiled_enclosure,
+)
 from uncertis.numerics.verified.interval import Interval, _make, as_box
 from uncertis.numerics.verified.matrix import (
     IntervalVector,
@@ -51,7 +55,6 @@ from uncertis.numerics.verified.matrix import (
 from uncertis.numerics.verified.roots import (
     IntervalSystem,
     _newton_box,
-    enclose_constant,
 )
 
 __all__ = ["CertifiedMinimum", "certify_minimum"]
@@ -93,6 +96,9 @@ class _Objective:
 
     __slots__ = ("constraints", "gradient", "newton", "program", "whole")
 
+    gradient: CompiledEnclosure
+    program: CompiledEnclosure
+
     @_source("REF-MOORE-KEARFOTT-CLOUD-2009", where=None, relation="background")
     def __init__(
         self,
@@ -111,9 +117,10 @@ class _Objective:
             lambda x: [objective(x), *(g(x) for g in constraints)], n
         )
         self.whole = whole
-        self.program = Program(joint.graph, n, joint.outputs[:1], True)
-        self.gradient = self.program.gradient()
-        self.newton = IntervalSystem(self.gradient, n)
+        first = Program(joint.graph, n, joint.outputs[:1], True)
+        self.program = compiled_enclosure(first)
+        self.gradient = compiled_enclosure(first.gradient())
+        self.newton = IntervalSystem(first.gradient(), n)
         self.constraints = IntervalSystem(
             Program(joint.graph, n, joint.outputs[1:], False), n
         )
@@ -126,8 +133,7 @@ class _Objective:
             [EQ-VER-INT-001]. The program is run on intervals.
 
         """
-        result = self.program.evaluate(box, constant=enclose_constant)[0]
-        return enclose_constant(result)
+        return self.program(box)[0]
 
     @_equation("EQ-VER-OPT-001")
     def upper_bound(self, point: Sequence[float]) -> float:
@@ -180,10 +186,7 @@ class _Objective:
             if any(g.lo > 0.0 for g in values):
                 return []
             free = all(g.hi < 0.0 for g in values)
-        slope = [
-            enclose_constant(v)
-            for v in self.gradient.evaluate(box, constant=enclose_constant)
-        ]
+        slope = self.gradient(box)
         if free:
             entries = list(box)
             for i, (d, w) in enumerate(zip(slope, self.whole, strict=True)):
@@ -197,10 +200,7 @@ class _Objective:
                     entries[i] = _make(w.hi, w.hi)
             if tuple(entries) != box:
                 box = tuple(entries)
-                slope = [
-                    enclose_constant(v)
-                    for v in self.gradient.evaluate(box, constant=enclose_constant)
-                ]
+                slope = self.gradient(box)
         inner = all(
             w.interior_contains(v) for w, v in zip(self.whole, box, strict=True)
         )

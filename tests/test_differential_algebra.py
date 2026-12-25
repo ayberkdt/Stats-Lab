@@ -1374,6 +1374,52 @@ class TestDomainsAndKinks(unittest.TestCase):
                 with self.assertRaises(TypeError):
                     call()
 
+    def test_exact_series_of_functions_with_rational_coefficients(self) -> None:
+        """Check special points where elementary functions have rational terms."""
+        order = 9
+        points: dict[str, F] = {
+            name: F(0)
+            for name in (
+                "exp",
+                "expm1",
+                "log1p",
+                "sin",
+                "cos",
+                "tan",
+                "sinh",
+                "cosh",
+                "tanh",
+                "asin",
+                "atan",
+            )
+        }
+        points |= {"log": F(1), "sqrt": F(9, 4)}
+        for name, start in points.items():
+            with self.subTest(function=name):
+                function = getattr(admath, name)
+                (x,) = series_variables((start,), order, exact=True)
+                got = function(x)
+                self.assertTrue(got.exact)
+                (y,) = series_variables((float(start),), order)
+                want = function(y)
+                exact, rounded = got.coefficients(), want.coefficients()
+                for k in range(order + 1):
+                    term = exact.get((k,), F(0))
+                    self.assertIsInstance(term, F)
+                    self.assertAlmostEqual(
+                        float(term), float(rounded.get((k,), 0.0)), delta=1e-12
+                    )
+        x, y = series_variables((F(0), F(0)), 6, exact=True)
+        whole = admath.sin(x + y)
+        parts = admath.sin(x) * admath.cos(y) + admath.cos(x) * admath.sin(y)
+        self.assertTrue(whole.same_terms(parts))
+        with self.assertRaises(TypeError):
+            admath.sqrt(series_variables((F(2),), 2, exact=True)[0])
+        with self.assertRaises(TypeError):
+            admath.sqrt(series_variables((F(0),), 2, exact=True)[0])
+        with self.assertRaises(TypeError):
+            admath.cos(1 + x)
+
     def test_exact_fsum_is_an_exact_sum(self) -> None:
         """Check that ``fsum`` of exact series and numbers is exact."""
         x, y = series_variables((F(1, 3), F(1, 2)), 3, exact=True)
