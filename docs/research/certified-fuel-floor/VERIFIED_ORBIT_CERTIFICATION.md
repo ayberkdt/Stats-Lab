@@ -63,6 +63,31 @@ gives 0.7473 for the least fuel, inside the bounds.
 Run time: 130 s for the orbit, the filter and the effects; 117, 134 and 227 s for the three rows with
 ten processes on a loaded desktop computer.
 
+## Eight orbits of the family
+
+`benchmarks/station_keeping_verified_family.py` repeats the whole chain for eight orbits of the same family
+(record `benchmarks/results/station_keeping_verified_family.json`, about 47 min with five processes).
+Floors with 48 knots and 8 points, ceilings with 36 knots and 6 points. The first row repeats the bounds above. Floors are rounded down and ceilings up.
+
+| Height | Fixes per revolution | Period (days) | Perilune (km) | Growth | Parts of a step | Floor (m/s per year) | Ceiling | Gap |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 0.0140 | 355 | 14.82 | 50811 | 1194.4 | 1 | 0.746938 | 0.749340 | 0.32 % |
+| 0.03 | 354 | 14.80 | 50333 | 1132.4 | 1 | 0.741806 | 0.744178 | 0.32 % |
+| 0.06 | 352 | 14.70 | 48610 | 923.6 | 1 | 0.722438 | 0.724934 | 0.35 % |
+| 0.09 | 348 | 14.53 | 45978 | 655.3 | 1 | 0.690652 | 0.694852 | 0.61 % |
+| 0.12 | 341 | 14.25 | 42494 | 397.1 | 2 | 0.646155 | 0.650760 | 0.71 % |
+| 0.15 | 330 | 13.80 | 37919 | 194.9 | 2 | 0.586893 | 0.591581 | 0.80 % |
+| 0.18 | 310 | 12.93 | 31187 | 63.8 | 4 | 0.501106 | 0.504914 | 0.76 % |
+| 0.195 | 286 | 11.96 | 25329 | 21.7 | 8 | 0.410733 | 0.413989 | 0.79 % |
+
+Near the Moon one series does not cover the hour between two fixes well enough, so the step is divided
+into parts there. For the orbits after the first the box of the orbit has the half width 1e-34 (1e-45 above). The
+distance of the perilune is computed in ordinary floating point and is not part of the proof.
+No bound on the fuel is proved for orbits between those of the table. That an orbit exists there is proved:
+`benchmarks/station_keeping_family_existence.py` covers every height from 0.002 to 0.196 with 74 tiles and
+without a gap (record `benchmarks/results/station_keeping_family_existence.json`). It does not prove that the
+orbit of a given height is the only one.
+
 ## What became of the assumption about the exponential function
 
 ADR-0611 assumed that `exp` and `log` of the platform are correct within four units in the last
@@ -82,11 +107,11 @@ with proved radii.
 
 ## Limits of the result
 
-One orbit and one set of errors. The bound is for the growing coordinate alone. The best rule for
+Eight orbits of one family and one set of errors. The bound is for the growing coordinate alone. The best rule for
 it lets the other five coordinates drift, so 0.7493 is a ceiling of the scalar problem and not of a usable mission. For all
 coordinates see FULL_STATE_FUEL_ACCURACY_FRONTIER.md.
 
 ## Gate B
 
 **Passed** for the task as set: one Earth-Moon L2 halo orbit, end to end, without an assumption on
-the platform. The chain was not repeated for other orbits.
+the platform. The chain was later repeated for seven more orbits of the family (see above).

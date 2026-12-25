@@ -51,6 +51,9 @@ FIXES = 355
 # Errors of one fix in km and m/s, and a random velocity change per fix: the
 # acceleration of 1e-7 m/s^2 over one hour.
 POSITION, VELOCITY, PUSH = "1", "0.01", "0.00036"
+# Newton stops at SETTLED; the box of the orbit has the half width RADIUS; the enclosure
+# of the covariance starts with the relative half width GAP.
+SETTLED, RADIUS, GAP = 1e-55, "1e-45", "1e-25"
 
 ctx.prec = BITS
 
@@ -267,9 +270,9 @@ def prove_orbit(ratio: arb, count: int) -> tuple[list[arb], dict]:
         u = [mid(a - step[i, 0]) for i, a in enumerate(u)]
         size = max(float(abs(step[i, 0]).upper()) for i in range(3))
         print("newton", turn, size, flush=True)
-        if size < 1e-55:
+        if size < SETTLED:
             break
-    radius = arb("1e-45")
+    radius = arb(RADIUS)
     wide = [a + arb(0, radius) for a in u]
     f, _ = end_and_slope(u, ratio, count)
     _, slope = end_and_slope(wide, ratio, count)
@@ -368,7 +371,7 @@ def covariances(maps: list, noise: arb_mat, kick: arb_mat) -> tuple[list, float]
     for _ in range(12):
         p, _ = riccati(p, maps, noise, kick)
         p = arb_mat([[mid(p[i, j]) for j in range(6)] for i in range(6)])
-    tiny = arb("1e-25")
+    tiny = arb(GAP)
     high, low = p * (1 + tiny), p * (1 - tiny)
     up, above = riccati(high, maps, noise, kick)
     down, below = riccati(low, maps, noise, kick)
@@ -625,8 +628,13 @@ def digits(a: arb) -> str:
     return a.str(60, more=True)
 
 
-def bounds(law: dict, knots: int, fine: int, workers: int = 10) -> dict:
-    """Return the proved floor and ceiling of the fuel in m/s per year."""
+def bounds(
+    law: dict, knots: int, fine: int, workers: int = 10, sides: tuple = (False, True)
+) -> dict:
+    """Return the proved floor and ceiling of the fuel in m/s per year.
+
+    ``sides`` picks the floor (``False``), the ceiling (``True``) or both.
+    """
     n = len(law["jumps"])
     best = [None] * n
     # The reach at the end of a period is that of the start in the smaller scale.
@@ -642,7 +650,7 @@ def bounds(law: dict, knots: int, fine: int, workers: int = 10) -> dict:
     unit = arb(SPEED) * arb("365.25") / (law["period"] * arb(DAY))
     out = {"knots": knots, "fine": fine}
     with ProcessPoolExecutor(workers) as pool:
-        for above in (False, True):
+        for above in sides:
             reach, slopes = propose(law, knots, above)
             jobs = []
             for k in range(n):

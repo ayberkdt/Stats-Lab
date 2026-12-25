@@ -2121,6 +2121,8 @@
     "benchmarks/results/real_conjunction_timing.json": "study record; no test uses it as an expected value",
     "benchmarks/results/station_keeping_adaptive_tracking.json": "study record; no test uses it as an expected value",
     "benchmarks/results/station_keeping_verified_orbit.json": "study record; no test uses it as an expected value",
+    "benchmarks/results/station_keeping_verified_family.json": "study record; no test uses it as an expected value",
+    "benchmarks/results/station_keeping_family_existence.json": "study record; no test uses it as an expected value",
     "benchmarks/results/station_keeping_periodic_impulses.json": "study record; no test uses it as an expected value",
     "benchmarks/results/station_keeping_accuracy_L1.json": "study record; no test uses it as an expected value",
     "benchmarks/results/station_keeping_accuracy_L2.json": "study record; no test uses it as an expected value",

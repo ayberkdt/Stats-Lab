@@ -303,6 +303,14 @@ NumPy is optional for many paths at once.
   when `docs/equation-dependencies.json` is out of date.
 - The manual assurance workflow can run the test files that have a slow tier.
 
+### Added (fuel bounds for eight halo orbits)
+
+- `benchmarks/station_keeping_verified_family.py` repeats the bounds of the station-keeping fuel
+  for eight orbits of the L2 halo family, from the equations of motion on. They run from
+  0.746938 to 0.749340 down to 0.410733 to 0.413989 m/s per year.
+- `benchmarks/station_keeping_family_existence.py` proves that the family has an orbit at every
+  height from 0.002 to 0.196. It does not prove that the orbit of a height is the only one.
+
 ### Added (fuel bounds with fixes and all coordinates, ADR-0612)
 
 - `benchmarks/station_keeping_verified_orbit.py`: bounds of the station-keeping fuel of one
