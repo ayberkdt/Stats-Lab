@@ -51,6 +51,7 @@ from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
+from uncertis.core._checks import integer_at_least, known_number
 from uncertis.core._checks import positive_real as _positive
 from uncertis.measurement.signal.signal import dft, stability_estimate
 from uncertis.measurement.signal.spectral import allan_confidence_interval
@@ -469,6 +470,9 @@ def slepian_multitaper_psd(
         [EQ-MEAS-SIG-019], [REF-PERCIVAL-WALDEN-1993], [REF-THOMSON-1982].
 
     """
+    known_number(nw, "nw")
+    if n_tapers is not None:
+        integer_at_least(n_tapers, "n_tapers", 0)
     data = [require_finite_real(v, name="x") for v in x]
     rate = _positive(fs, "fs")
     if weights not in ("equal", "eigenvalue"):

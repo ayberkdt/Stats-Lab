@@ -56,6 +56,7 @@ from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
+from uncertis.core._checks import finite_real, known_number
 from uncertis.measurement.traceability._shared import (
     two_sided_exceedance as _normal_two_sided_exceedance,
 )
@@ -277,11 +278,16 @@ class CalibrationCertificate:
             ``True`` when the status is not withdrawn, ``when`` lies in the
             validity window and the value (if given) lies in the range.
 
+        Raises:
+            ValueError: If a number is missing.
+
         References:
             [REF-ISO-IEC-17025-2017], [REF-EHRLICH-RASBERRY-1998]. No
             mathematical equation is evaluated.
 
         """
+        if value is not None:
+            known_number(value, "value")
         if self.status is CertificateStatus.WITHDRAWN:
             return False
         if when < self.valid_from:
@@ -499,11 +505,16 @@ class TraceabilityGraph:
         Returns:
             The certificate, or ``None`` when none applies.
 
+        Raises:
+            ValueError: If a number is missing.
+
         References:
             [REF-EHRLICH-RASBERRY-1998], [REF-ISO-IEC-17025-2017]. No
             mathematical equation is evaluated.
 
         """
+        if value is not None:
+            known_number(value, "value")
         self._node(instrument_id)
         found = [
             c
@@ -540,11 +551,16 @@ class TraceabilityGraph:
             ``external evidence required`` when a selected certificate has
             no digest; otherwise ``metadata verified``.
 
+        Raises:
+            ValueError: If a number is missing or infinite.
+
         References:
             [REF-JCGM-200-2012, entry 2.41], [REF-ISO-IEC-17025-2017].
             No mathematical equation is evaluated.
 
         """
+        if value is not None:
+            finite_real(value, "value")
         path = self.path(instrument_id)
         problems: list[str] = []
         selected: list[str] = []

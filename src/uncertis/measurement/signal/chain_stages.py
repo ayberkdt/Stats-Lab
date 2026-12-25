@@ -60,6 +60,7 @@ from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
+from uncertis.core._checks import positive_real
 from uncertis.measurement.signal.instrument_chain import (
     ChainStage,
     MeasurementChain,
@@ -217,7 +218,7 @@ class HeteroscedasticNoiseStage(ChainStage):
             [EQ-MEAS-NOISE-007].
 
         """
-        del dt
+        positive_real(dt, "dt")
         return [v + rng.gauss(0.0, self.sd(v)) for v in values]
 
     @_equation("EQ-MEAS-NOISE-007")
@@ -414,7 +415,7 @@ class OutlierMixtureNoiseStage(ChainStage):
             [EQ-MEAS-NOISE-008].
 
         """
-        del dt
+        positive_real(dt, "dt")
         out = []
         for v in values:
             wide = rng.random() < self.fraction
@@ -543,7 +544,7 @@ class CrossChannelNoiseStage(ChainStage):
             [EQ-MEAS-NOISE-009].
 
         """
-        del dt
+        positive_real(dt, "dt")
         c = self.channels
         out: list[float] = []
         for s in range(self._samples(len(values))):
@@ -765,7 +766,7 @@ class TemperatureResponseStage(ChainStage):
             [EQ-MEAS-INST-007].
 
         """
-        del dt
+        positive_real(dt, "dt")
         temps = self._temperatures(len(values))
         return [
             self.gain_at(t) * v + self.offset_at(t)
@@ -974,7 +975,7 @@ class HysteresisStage(ChainStage):
             [EQ-MEAS-INST-008].
 
         """
-        del dt
+        positive_real(dt, "dt")
         return list(self.backlash.run(values))
 
     @_equation("EQ-MEAS-INST-008")

@@ -34,6 +34,7 @@ from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
+from uncertis.core._checks import known_number
 from uncertis.measurement.frames.time_frames import FramedVector, FrameRotation
 from uncertis.numerics.linalg import matmul, transpose
 
@@ -544,6 +545,7 @@ def rotation_to_quaternion(
         [EQ-MEAS-TIME-013].
 
     """
+    known_number(tolerance, "tolerance")
     m = tuple(tuple(require_finite_real(v, name="matrix") for v in r) for r in matrix)
     if len(m) != 3 or any(len(r) != 3 for r in m):
         raise ValueError("a 3 x 3 matrix is required")

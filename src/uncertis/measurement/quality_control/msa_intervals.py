@@ -51,6 +51,7 @@ from uncertis.core import (
     require_finite_real,
     resolve_stream,
 )
+from uncertis.core._checks import integer_at_least
 from uncertis.core._checks import open_level as _level
 from uncertis.core._scalar import sorted_quantile as _percentile
 from uncertis.measurement.quality_control.monitors import CusumMonitor, EwmaMonitor
@@ -1266,6 +1267,7 @@ def phase_two_shewhart(
         [REF-SHEWHART-1931], [REF-WESTERN-ELECTRIC-1956].
 
     """
+    integer_at_least(run_length, "run_length", 0)
     x = [require_finite_real(v, name="value") for v in values]
     if not x:
         raise ValueError("at least one Phase II value is required")

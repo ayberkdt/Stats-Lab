@@ -49,7 +49,6 @@ References:
 from __future__ import annotations
 
 import math
-import random
 from collections.abc import Sequence
 from dataclasses import dataclass
 
@@ -57,6 +56,7 @@ from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis.core import require_finite_real
 from uncertis.core._checks import count_at_least as _count
+from uncertis.core._checks import known_number, seeded_generator
 from uncertis.core._checks import positive_real as _positive
 from uncertis.measurement.design.sequential.confidence_sequences import _open_alpha
 from uncertis.measurement.design.universal_inference.normal_mean import (
@@ -537,6 +537,8 @@ def bernoulli_log_numerator(
         [EQ-MEAS-PLAN-091].
 
     """
+    if null_rate is not None:
+        known_number(null_rate, "null_rate")
     bits = _bits(observations)
     a, b = _beta_prior(prior_a, prior_b)
     side = _alternative(alternative)
@@ -948,7 +950,7 @@ def simulate_one_sided_t_study(
         raise ValueError(f"replications must be at most {_MAX_REPLICATIONS}")
     prior = _prior(prior_mean, prior_scale, prior_weight, prior_df)
     threshold = math.log(1.0 / level)
-    rng = random.Random(seed)
+    rng = seeded_generator(seed)
     stops: list[int | None] = []
     two_sided = 0
     for _ in range(reps):
@@ -1052,7 +1054,7 @@ def simulate_bernoulli_study(
         raise ValueError(f"replications must be at most {_MAX_REPLICATIONS}")
     a, b = _beta_prior(prior_a, prior_b)
     threshold = math.log(1.0 / level)
-    rng = random.Random(seed)
+    rng = seeded_generator(seed)
     stops: list[int | None] = []
     two_sided = 0
     for _ in range(reps):

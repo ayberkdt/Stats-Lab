@@ -49,6 +49,7 @@ from uncertis.core import (
     require_probability,
     resolve_stream,
 )
+from uncertis.core._checks import known_number
 from uncertis.measurement.inference.profile_likelihood_sbc import (
     SbcResult,
     sbc_from_ranks,
@@ -123,10 +124,15 @@ def _rank(
     Returns:
         The rank and whether a tie occurred.
 
+    Raises:
+        ValueError: If a number is missing.
+
     References:
         [EQ-MEAS-FUS-017]. No mathematical equation is evaluated.
 
     """
+    for value in (reference, *sample):
+        known_number(value, "a prior or posterior draw")
     below = sum(1 for v in sample if v < reference)
     equal = sum(1 for v in sample if v == reference)
     if equal:

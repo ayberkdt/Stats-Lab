@@ -58,6 +58,7 @@ from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import RandomStream, require_finite_real, resolve_stream
+from uncertis.core.random_streams import check_seed
 from uncertis.numerics.special.polygamma import digamma
 from uncertis.stats.inference.estimation.continuous_mle import fit_weibull_mle
 
@@ -854,6 +855,7 @@ def weibull_strength_summary(
         [EQ-MEAS-LAB-005], [REF-POSSOLO-2015].
 
     """
+    check_seed(seed)
     values = [require_finite_real(v, name="stress") for v in data]
     if len(values) < 3 or min(values) <= 0.0:
         raise ValueError("at least three positive stresses are required")

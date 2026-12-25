@@ -272,6 +272,9 @@ def code_log_bin_mass(
         [EQ-MEAS-DES-137].
 
     """
+    for end in (code_min, code_max):
+        if end is not None:
+            _integer(end)
     k = _integer(code)
     h = require_finite_real(step, name="step")
     o = require_finite_real(offset, name="offset")

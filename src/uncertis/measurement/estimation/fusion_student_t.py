@@ -45,6 +45,7 @@ from typing import Any
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
+from uncertis.core._checks import positive_real
 from uncertis.measurement.estimation._shared import vec as _vec
 from uncertis.measurement.estimation.consistency import _dense
 from uncertis.numerics.linalg import (
@@ -523,6 +524,7 @@ def student_t_fusion(
         error model is a declaration, not something the data prove.
 
     """
+    positive_real(tolerance, "tolerance")
     blocks, p = _prepare(measurements, covariances, designs)
     count = len(blocks)
     sizes = [len(b.z) for b in blocks]

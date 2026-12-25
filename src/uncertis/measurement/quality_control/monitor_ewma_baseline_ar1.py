@@ -94,6 +94,7 @@ from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis.core import require_finite_real
 from uncertis.core._checks import count_at_least as _check_count
+from uncertis.core._checks import finite_real
 from uncertis.core._checks import positive_real as _check_positive
 from uncertis.core.random_streams import derive_seed
 from uncertis.measurement.quality_control.monitor_baseline_ar1 import (
@@ -694,10 +695,14 @@ class EwmaLimitCurve:
             ``(H, lambda_m * H)`` with ``H`` interpolated linearly in its
             logarithm and ``lambda_m`` linearly in ``phi``.
 
+        Raises:
+            ValueError: If a number is missing or infinite.
+
         References:
             [EQ-MEAS-QC-092]. No mathematical equation is evaluated.
 
         """
+        finite_real(phi_hat, "phi_hat")
         plug = _log_interp(self.phis, self.known, phi_hat)
         lam_m = _interpolate_multiplier(self.phis, self.multiplier, phi_hat)
         return plug, lam_m * plug

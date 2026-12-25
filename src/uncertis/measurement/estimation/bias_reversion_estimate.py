@@ -53,7 +53,6 @@ References:
 from __future__ import annotations
 
 import math
-import random
 from collections.abc import Sequence
 from dataclasses import dataclass
 from statistics import NormalDist
@@ -62,6 +61,7 @@ from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis.core import require_finite_real
 from uncertis.core._checks import positive_real as _positive
+from uncertis.core._checks import seeded_generator
 from uncertis.measurement.estimation.bias_dynamics import MeanRevertingBiasModel
 from uncertis.numerics.linalg import inverse_spd
 from uncertis.numerics.linalg.dense import Matrix, Vector
@@ -1028,7 +1028,7 @@ def simulate_bias_readings(
     tau = _positive(reversion_time, "reversion_time")
     sd = _positive(stationary_sd, "stationary_sd")
     ref = zeros if reference is None else tuple(reference)
-    rng = random.Random(seed)
+    rng = seeded_generator(seed)
     d = sd * rng.gauss(0.0, 1.0)
     readings: list[float] = []
     bias: list[float] = []

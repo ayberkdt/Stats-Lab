@@ -48,6 +48,7 @@ from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
 from uncertis.core._checks import count_at_least as _count
+from uncertis.core._checks import known_number
 from uncertis.measurement.design.sequential.confidence_sequences import _open_alpha
 
 __all__ = [
@@ -220,10 +221,14 @@ class BettingSequence:
         Returns:
             ``True`` when ``lower_t <= value <= upper_t`` for all ``t``.
 
+        Raises:
+            ValueError: If a number is missing.
+
         References:
             [EQ-MEAS-PLAN-031]. No mathematical equation is evaluated.
 
         """
+        known_number(value, "value")
         return all(
             lo <= value <= u for lo, u in zip(self.lower, self.upper, strict=True)
         )

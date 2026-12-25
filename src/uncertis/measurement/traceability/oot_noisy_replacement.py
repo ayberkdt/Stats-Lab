@@ -74,7 +74,6 @@ References:
 from __future__ import annotations
 
 import math
-import random
 from collections.abc import Sequence
 from dataclasses import dataclass
 from functools import lru_cache
@@ -85,6 +84,7 @@ from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis.core import require_finite_real
 from uncertis.core._checks import non_negative_real as _non_negative
 from uncertis.core._checks import positive_real as _positive
+from uncertis.core._checks import seeded_generator
 from uncertis.measurement.traceability.drift_nonlinear import DriftHistory
 from uncertis.measurement.traceability.oot_interval_brownian import (
     brownian_stay_probability,
@@ -1045,7 +1045,7 @@ def simulate_age_replacement(
     shape = _positive(beta, "beta")
     if n_cycles < 2:
         raise ValueError("n_cycles must be at least 2")
-    rng = random.Random(seed)
+    rng = seeded_generator(seed)
     cost_f = costs.replacement_cost + costs.failure_cost
     cost_f += costs.downtime_cost_rate * costs.downtime_failure
     cost_p = (

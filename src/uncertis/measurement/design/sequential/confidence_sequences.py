@@ -45,6 +45,7 @@ from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real, require_probability
 from uncertis.core._checks import count_at_least as _count
 from uncertis.core._checks import positive_real as _positive
+from uncertis.core._checks import seeded_generator
 from uncertis.measurement.design.blocking.protocols import (
     ExperimentProtocol,
     _canonical_json,
@@ -331,7 +332,7 @@ def simulate_e_process_type_i_error(
     level = _open_alpha(alpha)
     m = _positive(prior_count, "prior_count")
     threshold = math.log(1.0 / level)
-    rng = random.Random(seed)
+    rng = seeded_generator(seed)
     rejections = 0
     for _ in range(reps):
         total = 0.0
@@ -620,7 +621,7 @@ def monte_carlo_assurance(
     if reps > _MAX_REPLICATIONS:
         raise ValueError(f"replications must not exceed {_MAX_REPLICATIONS}")
     z = _NORMAL.inv_cdf(1.0 - level)
-    rng = random.Random(seed)
+    rng = seeded_generator(seed)
     total = total_sq = 0.0
     for _ in range(reps):
         p = _power_at(prior.sample(rng), s, count, z)

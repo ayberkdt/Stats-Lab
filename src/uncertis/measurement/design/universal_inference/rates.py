@@ -102,6 +102,7 @@ from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis.core import require_finite_real
 from uncertis.core._checks import count_at_least as _count
 from uncertis.core._checks import positive_real as _positive
+from uncertis.core._checks import seeded_generator
 from uncertis.measurement.design.sequential.confidence_sequences import _open_alpha
 from uncertis.measurement.design.universal_inference.one_sided import (
     UniversalProcess,
@@ -1426,7 +1427,7 @@ def simulate_rate_study(
     kind = _numerator_kind(numerator)
     scale = _study_exposures(name, exposures, n, lam)
     threshold = math.log(1.0 / level)
-    rng = random.Random(seed)
+    rng = seeded_generator(seed)
     stops: list[int | None] = []
     two_sided = 0
     for _ in range(reps):
@@ -1571,7 +1572,7 @@ def simulate_rate_coverage(
     level = _open_alpha(alpha)
     reps = _checked_replications(replications)
     kind = _numerator_kind(numerator)
-    rng = random.Random(seed)
+    rng = seeded_generator(seed)
     scale = _study_exposures(name, None, n, lam)
     held = 0
     held_running = 0

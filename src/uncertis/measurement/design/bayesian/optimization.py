@@ -40,6 +40,7 @@ from dataclasses import dataclass
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
+from uncertis.core._checks import known_number
 from uncertis.core._checks import positive_integer as _positive_integer
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import require_finite_real
@@ -1040,6 +1041,7 @@ def bayesian_optimization(
         [REF-GARDNER-ETAL-2014].
 
     """
+    known_number(nugget, "nugget")
     box = []
     for pair in bounds:
         low = require_finite_real(pair[0], name="lower bound")

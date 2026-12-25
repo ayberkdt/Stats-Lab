@@ -25,13 +25,13 @@ References:
 from __future__ import annotations
 
 import math
-import random
 from collections.abc import Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
+from uncertis.core._checks import known_number, seeded_generator
 from uncertis.measurement.estimation._shared import matrix as _matrix
 from uncertis.numerics.linalg import (
     cholesky,
@@ -494,6 +494,7 @@ def random_walk_riccati(
         [REF-BAR-SHALOM-LI-KIRUBARAJAN-2001].
 
     """
+    known_number(tolerance, "tolerance")
     qv, rv = _positive(q, "q"), _positive(r, "r")
     post = _positive(initial_variance, "initial_variance")
     prior = post + qv
@@ -572,7 +573,7 @@ def simulate_random_walk_filter(
     ss = random_walk_steady_state(q, r)
     if steps < batches or batches < 2 or burn_in < 0:
         raise ValueError("need steps >= batches >= 2 and burn_in >= 0")
-    rng = random.Random(seed)
+    rng = seeded_generator(seed)
     sq, sr = math.sqrt(q), math.sqrt(r)
     truth, estimate = 0.0, 0.0
     squares: list[float] = []

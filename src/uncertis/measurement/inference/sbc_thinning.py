@@ -43,6 +43,7 @@ from dataclasses import dataclass
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
+from uncertis.core._checks import finite_entries
 from uncertis.core.random_streams import RandomStream
 from uncertis.stats.inference.mcmc.core import quantile_effective_sample_size
 
@@ -205,6 +206,7 @@ def thin_chain(
         [REF-TALTS-ETAL-2018, Algorithm 2].
 
     """
+    finite_entries(chain, "chain")
     if stride < 1 or length < 1:
         raise ValueError("stride and length must be at least one")
     if len(chain) < stride * length:

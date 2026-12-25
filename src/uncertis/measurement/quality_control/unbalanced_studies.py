@@ -50,6 +50,7 @@ from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real, require_probability
+from uncertis.core._checks import integer_at_least, known_labels
 from uncertis.core._checks import positive_real as _positive
 from uncertis.core._scalar import fsum_mean as _mean
 from uncertis.measurement.quality_control.interlaboratory import (
@@ -469,6 +470,8 @@ def unbalanced_gauge_study(
         [REF-SEARLE-CASELLA-MCCULLOCH-1992].
 
     """
+    known_labels(parts, "parts")
+    known_labels(operators, "operators")
     conf = require_probability(level, name="level")
     y = [_real(v, "reading") for v in values]
     n = len(y)
@@ -1258,6 +1261,7 @@ def xbar_r_chart(
         [REF-SHEWHART-1931].
 
     """
+    integer_at_least(run_length, "run_length", 0)
     k = _positive(sigma_multiplier, "sigma_multiplier")
     rows = _subgroup_matrix(subgroups)
     n = len(rows[0])
@@ -1320,6 +1324,7 @@ def xbar_s_chart(
         [REF-SHEWHART-1931].
 
     """
+    integer_at_least(run_length, "run_length", 0)
     k = _positive(sigma_multiplier, "sigma_multiplier")
     rows = _subgroup_matrix(subgroups)
     n = len(rows[0])
@@ -1390,6 +1395,7 @@ def individuals_chart(
         [REF-SHEWHART-1931].
 
     """
+    integer_at_least(run_length, "run_length", 0)
     k = _positive(sigma_multiplier, "sigma_multiplier")
     x = [_real(v, "value") for v in values]
     const = chart_constants(span, k)

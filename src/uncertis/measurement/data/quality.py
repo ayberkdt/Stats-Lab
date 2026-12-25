@@ -40,6 +40,7 @@ from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
+from uncertis.core._checks import integer_at_least, known_number
 from uncertis.measurement.comparison.agreement import _correlation
 from uncertis.numerics.linalg import symmetric_eigen
 
@@ -136,6 +137,8 @@ def interpolate_with_covariance(
         [EQ-MEAS-QC-001].
 
     """
+    if max_gap is not None:
+        known_number(max_gap, "max_gap")
     t = [require_finite_real(v, name="times") for v in times]
     n = len(t)
     if n < 2 or len(values) != n or len(covariance) != n:
@@ -433,6 +436,8 @@ def huber_location(
         [EQ-MEAS-QC-004], [REF-HUBER-1964].
 
     """
+    known_number(tolerance, "tolerance")
+    integer_at_least(max_iterations, "max_iterations", 0)
     x = [require_finite_real(v, name="values") for v in values]
     n = len(x)
     if n < 2:
@@ -600,6 +605,7 @@ def check_covariance(
         [EQ-MEAS-QC-005].
 
     """
+    known_number(tolerance, "tolerance")
     n = len(matrix)
     if n == 0 or any(len(r) != n for r in matrix):
         raise ValueError("matrix must be square")

@@ -35,13 +35,13 @@ References:
 from __future__ import annotations
 
 import math
-import random
 from collections.abc import Sequence
 from dataclasses import dataclass, replace
 
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis.core import require_finite_real
+from uncertis.core._checks import seeded_generator
 from uncertis.measurement.estimation.multirate_fusion import (
     AsyncFusion,
     SensorMeasurement,
@@ -381,7 +381,7 @@ class BiasDriftModel:
         dt = require_finite_real(fast_period, name="fast_period")
         if dt <= 0.0:
             raise ValueError("fast_period must be positive")
-        rng = random.Random(seed)
+        rng = seeded_generator(seed)
         x = self.quantity_prior_mean + math.sqrt(
             self.quantity_prior_variance
         ) * rng.gauss(0.0, 1.0)

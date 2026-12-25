@@ -54,6 +54,7 @@ from uncertis.core import require_finite_real, require_probability
 from uncertis.core._checks import count_at_least as _count
 from uncertis.core._checks import non_negative_real as _nonneg
 from uncertis.core._checks import positive_real as _positive
+from uncertis.core._checks import seeded_generator
 from uncertis.measurement.design.power.spending_cost import SimulatedPower, _summarize
 from uncertis.numerics.linalg import Matrix, inverse_spd
 from uncertis.stats.inference import (
@@ -571,7 +572,7 @@ def simulate_unbalanced_mixed_power(
         raise ValueError(f"denominator_df must be one of {_DENOMINATORS}")
     if dropout is not None and not isinstance(dropout, MarDropout):
         raise ValueError("dropout must be a MarDropout or None")
-    rng = random.Random(seed)
+    rng = seeded_generator(seed)
     critical = NormalDist().inv_cdf(1.0 - level / 2.0)
     rejections = failures = kept = 0
     estimates: list[float] = []

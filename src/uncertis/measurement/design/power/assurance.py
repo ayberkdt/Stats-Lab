@@ -30,7 +30,6 @@ References:
 from __future__ import annotations
 
 import math
-import random
 from collections.abc import Callable
 from dataclasses import dataclass
 from statistics import NormalDist
@@ -42,6 +41,7 @@ from uncertis.core import require_finite_real
 from uncertis.core._checks import count_at_least as _count
 from uncertis.core._checks import open_level as _open_level
 from uncertis.core._checks import positive_real as _positive
+from uncertis.core._checks import seeded_generator
 from uncertis.stats.distributions._special import regularized_gamma_p
 from uncertis.stats.inference import student_t_quantile
 
@@ -598,7 +598,7 @@ def _simulate(
     reps = _count(replications, "replications", 2)
     if reps > _MAX_REPLICATIONS:
         raise ValueError(f"replications must not exceed {_MAX_REPLICATIONS}")
-    rng = random.Random(seed)
+    rng = seeded_generator(seed)
     se = priors.sigma / math.sqrt(count)
     hits = 0
     for _ in range(reps):
@@ -782,7 +782,7 @@ def monte_carlo_unknown_variance_width_assurance(
         raise ValueError(f"replications must not exceed {_MAX_REPLICATIONS}")
     df = count - 1
     t = student_t_quantile(1.0 - level / 2.0, df)
-    rng = random.Random(seed)
+    rng = seeded_generator(seed)
     hits = 0
     for _ in range(reps):
         var = s**2 * rng.gammavariate(df / 2.0, 2.0) / df

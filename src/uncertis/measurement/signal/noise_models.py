@@ -44,6 +44,7 @@ from typing import Protocol
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis.core import require_finite_real
+from uncertis.core._checks import finite_real
 from uncertis.core._checks import positive_real as _positive
 from uncertis.measurement.signal.instruments import QuantizedReading, Quantizer
 
@@ -189,7 +190,7 @@ class WhiteNoise:
             [EQ-MEAS-NOISE-001].
 
         """
-        del f
+        finite_real(f, "f")
         return 2.0 * self.sigma**2 * _positive(dt, "dt")
 
 

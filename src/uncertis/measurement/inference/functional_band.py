@@ -42,7 +42,6 @@ References:
 from __future__ import annotations
 
 import math
-import random
 from collections.abc import Sequence
 from dataclasses import dataclass
 from operator import mul
@@ -50,6 +49,7 @@ from typing import Literal
 
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
+from uncertis.core._checks import seeded_generator
 from uncertis.core.validation import require_probability
 from uncertis.stats.distributions import Normal, StudentT
 
@@ -169,7 +169,7 @@ def _band_constant(
         [EQ-MEAS-INT-073] (derived here).
 
     """
-    rng = random.Random(seed)
+    rng = seeded_generator(seed)
     n = len(columns[0])
     sq_cols = [[v * v for v in col] for col in columns]
     inv_root = [1.0 / math.sqrt(q) for q in quad]

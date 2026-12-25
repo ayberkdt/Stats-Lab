@@ -34,13 +34,18 @@ References:
 from __future__ import annotations
 
 import math
-import random
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 from itertools import combinations
 
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
+from uncertis.core._checks import (
+    integer_seed,
+    known_labels,
+    positive_int,
+    seeded_generator,
+)
 
 __all__ = ["LeakagePermutationResult", "leakage_permutation_test"]
 
@@ -158,10 +163,13 @@ def leakage_permutation_test(
         [EQ-MEAS-INT-063], [EQ-MEAS-INT-064] (derived here).
 
     """
-    if max_exact < 1 or n_permutations < 1:
-        raise ValueError("max_exact and n_permutations must be positive")
+    integer_seed(seed)
+    positive_int(max_exact, "max_exact")
+    positive_int(n_permutations, "n_permutations")
+    known_labels(groups, "groups")
     labels, means = _group_means(errors, groups)
     trained = set(train_groups)
+    known_labels(trained, "train_groups")
     seen = [i for i, g in enumerate(labels) if g in trained]
     n_g, k = len(labels), len(seen)
     if k == 0 or k == n_g:
@@ -182,7 +190,7 @@ def leakage_permutation_test(
         p_value = count / n_all
         used, exact = n_all, True
     else:
-        rng = random.Random(seed)
+        rng = seeded_generator(seed)
         count = 0
         for _ in range(n_permutations):
             idx = rng.sample(range(n_g), k)

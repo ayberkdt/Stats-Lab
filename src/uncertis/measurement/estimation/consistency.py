@@ -35,6 +35,7 @@ from statistics import NormalDist
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
+from uncertis.core._checks import known_number
 from uncertis.core._dense import symmetric_part as _sym
 from uncertis.measurement.estimation._shared import vec as _vec
 from uncertis.numerics.linalg import (
@@ -457,6 +458,7 @@ def screen_inconsistent(
         [REF-BAR-SHALOM-LI-KIRUBARAJAN-2001].
 
     """
+    known_number(alpha, "alpha")
     z = _vec(measurements, "measurements")
     n = len(z)
     s = _dense(covariance)
@@ -1011,6 +1013,7 @@ def eliminate_nuisance(
         [REF-GOLUB-VANLOAN-2013].
 
     """
+    known_number(singular_tolerance, "singular_tolerance")
     info = tuple(tuple(float(v) for v in row) for row in information)
     n = len(info)
     if not n or any(len(row) != n for row in info):

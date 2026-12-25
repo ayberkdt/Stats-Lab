@@ -33,6 +33,7 @@ from dataclasses import dataclass
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis.core import require_finite_real
+from uncertis.core._checks import finite_entries, finite_real
 from uncertis.core.timescales import TimeScale, TimeStamp
 from uncertis.numerics.linalg import inverse_spd, matmul, transpose
 
@@ -169,10 +170,14 @@ class SteppedClockModel:
             The number of step epochs not after the reading, so a reading at
             a step epoch belongs to the new segment.
 
+        Raises:
+            ValueError: If a number is missing or infinite.
+
         References:
             [EQ-MEAS-TIME-062].
 
         """
+        finite_real(reading, "reading")
         return bisect_right(self.step_epochs, reading)
 
     @_equation("EQ-MEAS-TIME-062")
@@ -359,6 +364,7 @@ def fit_stepped_clock_model(
         [EQ-MEAS-TIME-062], [EQ-MEAS-TIME-043].
 
     """
+    finite_entries(covariance or (), "covariance")
     if degree not in (1, 2):
         raise ValueError("degree must be 1 or 2")
     r = [require_finite_real(v, name="readings") for v in readings]

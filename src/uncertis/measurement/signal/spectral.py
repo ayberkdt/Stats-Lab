@@ -50,6 +50,7 @@ from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
+from uncertis.core._checks import integer_at_least
 from uncertis.core._checks import positive_real as _positive
 from uncertis.measurement.signal.signal import (
     dft,
@@ -975,6 +976,7 @@ def identify_noise_lag1(
         [EQ-MEAS-SIG-014], [REF-RILEY-2008].
 
     """
+    integer_at_least(dmax, "dmax", 0)
     series = _floats(z, "z")
     if dmin < 0 or dmax < dmin:
         raise ValueError("need 0 <= dmin <= dmax")

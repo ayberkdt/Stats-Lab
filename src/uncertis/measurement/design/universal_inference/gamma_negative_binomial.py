@@ -104,6 +104,7 @@ from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis.core import require_finite_real
 from uncertis.core._checks import count_at_least as _count
 from uncertis.core._checks import positive_real as _positive
+from uncertis.core._checks import seeded_generator
 from uncertis.measurement.design.sequential.confidence_sequences import _open_alpha
 from uncertis.measurement.design.universal_inference.one_sided import (
     UniversalProcess,
@@ -1107,7 +1108,7 @@ def simulate_gamma_nb_study(
     marks = _checked_checkpoints(checkpoints, n)
     shares = _checked_levels(levels)
     threshold = math.log(1.0 / level)
-    rng = random.Random(seed)
+    rng = seeded_generator(seed)
     q_true = truth / (k + truth)
     log_p0 = -k * math.log1p(truth / k)
     stops: list[int | None] = []

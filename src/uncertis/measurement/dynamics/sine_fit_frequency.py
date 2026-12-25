@@ -59,6 +59,7 @@ from dataclasses import dataclass
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis.core import require_finite_real
+from uncertis.core._checks import positive_real
 from uncertis.core._checks import positive_real as _positive
 from uncertis.measurement.dynamics.timing_calibration import sine_fit
 from uncertis.numerics.linalg import (
@@ -343,6 +344,7 @@ def fit_sine_unknown_frequency(
         [EQ-MEAS-SIG-120].
 
     """
+    positive_real(tolerance, "tolerance")
     t = _check_times(times, 5)
     y = as_vector(values, name="values")
     if len(y) != len(t):

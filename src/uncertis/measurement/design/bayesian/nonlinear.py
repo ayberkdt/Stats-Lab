@@ -53,6 +53,7 @@ from dataclasses import dataclass
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
+from uncertis.core._checks import integer_at_least
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import (
     require_finite_real,
@@ -672,6 +673,8 @@ def estimate_eig(
         [REF-HUAN-MARZOUK-2013], [REF-FOSTER-ETAL-2020].
 
     """
+    integer_at_least(samples, "samples")
+    integer_at_least(inner, "inner")
     if method == "laplace":
         return laplace_eig(model, design, samples=samples, seed=seed)
     if method == "nested":

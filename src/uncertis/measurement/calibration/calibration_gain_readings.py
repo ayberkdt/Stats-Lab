@@ -42,6 +42,7 @@ from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import RandomStream, require_finite_real, resolve_stream
+from uncertis.core._checks import integer_at_least, known_number
 from uncertis.core._dense import zeros as _zeros
 from uncertis.measurement.calibration.calibration_matrix_gain import (
     MatrixGainFit,
@@ -618,6 +619,8 @@ def replicate_gain_fit(
         [EQ-MEAS-CAL-090].
 
     """
+    known_number(tolerance, "tolerance")
+    integer_at_least(max_iterations, "max_iterations", 0)
     _check_estimator(estimator)
     stats = _sufficient(x, replicates)
     n, width = len(stats.design), len(stats.gram)

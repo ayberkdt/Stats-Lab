@@ -59,6 +59,7 @@ from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis.core import require_finite_real
 from uncertis.core._checks import count_at_least as _check_count
+from uncertis.core._checks import finite_entries
 from uncertis.core._checks import positive_real as _check_positive
 from uncertis.core.random_streams import derive_seed
 from uncertis.measurement.quality_control.monitors import CusumMonitor
@@ -797,6 +798,7 @@ def cusum_peak(z: Sequence[float], k: float, *, two_sided: bool = True) -> float
         [EQ-MEAS-QC-075].
 
     """
+    finite_entries(z, "z")
     allowance = require_finite_real(k, name="k")
     if allowance < 0.0:
         raise ValueError("k must be nonnegative")

@@ -37,6 +37,7 @@ from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
+from uncertis.core._checks import integer_at_least
 from uncertis.measurement.comparison.meta_heterogeneity import (
     _checked,
     _gls,
@@ -229,6 +230,7 @@ def tau2_hs_eb(
         estimators).
 
     """
+    integer_at_least(max_iterations, "max_iterations", 0)
     if method not in ("HS", "HSk", "EB"):
         raise ValueError("method must be one of ('HS', 'HSk', 'EB')")
     if not require_finite_real(threshold, name="threshold") > 0.0:

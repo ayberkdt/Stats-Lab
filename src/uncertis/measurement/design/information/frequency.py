@@ -75,6 +75,7 @@ from dataclasses import dataclass
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
+from uncertis.core._checks import integer_at_least
 from uncertis.measurement.design.information.covariance import DesignScore, _score
 from uncertis.numerics.linalg import (
     Matrix,
@@ -1172,6 +1173,7 @@ def convergence_gaps(
         [EQ-MEAS-DES-072]; a measurement, not a rate.
 
     """
+    integer_at_least(grid, "grid", 0)
     if not horizons:
         raise ValueError("at least one horizon is needed")
     limit = model.asymptotic_information(theta, input_spectrum, noise, grid)
@@ -1269,6 +1271,7 @@ def rank_input_spectra(
         information of [EQ-MEAS-DES-071] or [EQ-MEAS-DES-072].
 
     """
+    integer_at_least(horizon, "horizon")
     if not candidates:
         raise ValueError("at least one candidate input is needed")
     if criterion not in ("D", "A"):

@@ -49,7 +49,6 @@ References:
 from __future__ import annotations
 
 import math
-import random
 from collections.abc import Sequence
 from dataclasses import dataclass
 
@@ -58,6 +57,7 @@ from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis.core import require_finite_real
 from uncertis.core._checks import count_at_least as _count
 from uncertis.core._checks import positive_real as _positive
+from uncertis.core._checks import seeded_generator
 from uncertis.measurement.design.sequential.betting import (
     BettingSequence,
     _scaled_deviations,
@@ -724,7 +724,7 @@ def simulate_universal_t_study(
         raise ValueError(f"replications must be at most {_MAX_REPLICATIONS}")
     prior = _prior(prior_mean, prior_scale, prior_weight, prior_df)
     threshold = math.log(1.0 / level)
-    rng = random.Random(seed)
+    rng = seeded_generator(seed)
     u_rej = t_rej = u_cov = t_cov = 0
     u_stops: list[float] = []
     t_stops: list[float] = []

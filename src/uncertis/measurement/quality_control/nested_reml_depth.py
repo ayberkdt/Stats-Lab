@@ -51,6 +51,7 @@ from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
 from uncertis.core._checks import open_level as _level
+from uncertis.core._checks import seeded_generator
 from uncertis.measurement.quality_control._shared import wald as _wald
 from uncertis.measurement.quality_control.msa_unbalanced_nested import _check_variances
 from uncertis.numerics.linalg import cholesky, inverse_spd
@@ -1013,7 +1014,7 @@ def nested_depth_reml_study(
         raise ValueError("a nested study needs at least two groups")
     stages = _shape_depth(sizes) + 1
     truth = _check_variances(variances, stages)
-    rng = random.Random(seed)
+    rng = seeded_generator(seed)
     sd = [math.sqrt(v) for v in truth]
     names = _names(stages)
     diffs: list[list[float]] = [[] for _ in range(stages)]

@@ -75,6 +75,7 @@ from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
+from uncertis.core._checks import integer_at_least, known_number
 from uncertis.core._checks import positive_real as _positive
 from uncertis.measurement.signal.multitaper import SlepianTapers, slepian_tapers
 from uncertis.measurement.signal.signal import dft
@@ -421,6 +422,9 @@ def harmonic_f_test(
         [EQ-MEAS-SIG-100], [REF-THOMSON-1982].
 
     """
+    known_number(nw, "nw")
+    if n_tapers is not None:
+        integer_at_least(n_tapers, "n_tapers", 0)
     rate = _positive(fs, "fs")
     data = _detrended(x, detrend)
     n = len(data)
@@ -702,6 +706,9 @@ def jackknife_multitaper_psd(
         [EQ-MEAS-SIG-102], [EQ-MEAS-SIG-019], [REF-THOMSON-1982].
 
     """
+    known_number(nw, "nw")
+    if n_tapers is not None:
+        integer_at_least(n_tapers, "n_tapers", 0)
     rate = _positive(fs, "fs")
     if weights not in ("equal", "eigenvalue"):
         raise ValueError("weights must be 'equal' or 'eigenvalue'")

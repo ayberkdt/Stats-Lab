@@ -39,13 +39,13 @@ References:
 from __future__ import annotations
 
 import math
-import random
 from collections.abc import Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
+from uncertis.core._checks import integer_at_least, known_number, seeded_generator
 from uncertis.core.validation import (
     require_finite_real,
     require_non_negative_integer,
@@ -225,6 +225,9 @@ def quantized_gaussian_fisher_information(
         [REF-COVER-THOMAS-2006], [REF-LINDLEY-1956].
 
     """
+    for end in (code_min, code_max):
+        if end is not None:
+            known_number(end, "code_min or code_max")
     m = require_finite_real(mu, name="mu")
     s = require_finite_real(sigma, name="sigma")
     h = require_finite_real(step, name="step")
@@ -951,7 +954,7 @@ def next_measurement_choice(
 
     """
     _, cov = _prior(problem, None, posterior_covariance)
-    banned = set(excluded)
+    banned = {integer_at_least(index, "excluded", 0) for index in excluded}
     gains: list[float] = []
     best = -1
     for i, point in enumerate(problem.candidates):
@@ -1171,7 +1174,7 @@ def simulate_sequential_design(
     theta = as_vector(truth, name="truth")
     if len(theta) != len(mean):
         raise ValueError("truth must match the basis length")
-    rng = random.Random(seed)
+    rng = seeded_generator(seed)
     used: list[int] = []
     log: list[SequentialStep] = []
     for _ in range(count):

@@ -29,6 +29,7 @@ from statistics import NormalDist
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis.core import require_finite_real, require_probability
+from uncertis.core._checks import finite_entries, known_labels, known_number
 from uncertis.measurement.quality_control.interlaboratory import Method, consensus_value
 from uncertis.numerics.linalg import solve_spd
 
@@ -77,6 +78,8 @@ def group_effect_covariance(
         [EQ-MEAS-ILC-001].
 
     """
+    known_labels(groups, "groups")
+    finite_entries(u2, "u2")
     if len(groups) != len(u2):
         raise ValueError("one group label per laboratory is required")
     r = require_finite_real(rho, name="rho")
@@ -260,6 +263,8 @@ def correlated_consensus(
         [EQ-MEAS-ILC-001].
 
     """
+    known_number(rho, "rho")
+    known_labels(groups, "groups")
     if groups is not None and correlations:
         raise ValueError("state the correlation by groups and rho or by a mapping")
     p = require_probability(level, name="level")

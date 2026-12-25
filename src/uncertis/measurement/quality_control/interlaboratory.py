@@ -51,6 +51,7 @@ from uncertis.core import (
     require_probability,
     resolve_stream,
 )
+from uncertis.core._checks import known_number
 from uncertis.numerics.linalg import (
     inverse_spd,
     log_det_spd,
@@ -1228,6 +1229,8 @@ def consensus_monte_carlo(
         [REF-POSSOLO-2015, Examples E23 and E30], [REF-DERSIMONIAN-LAIRD-1986].
 
     """
+    if tau2_se is not None:
+        known_number(tau2_se, "tau2_se")
     if fit.method != "DL" or fit.correlated:
         raise ValueError("the Monte Carlo needs an independent DL fit")
     if replicates < 100:

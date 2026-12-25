@@ -43,6 +43,7 @@ from types import MappingProxyType
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
+from uncertis.core._checks import integer_at_least
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import (
     require_finite_real,
@@ -915,6 +916,12 @@ def expected_information_gain(
         [REF-CHALONER-VERDINELLI-1995], [REF-RYAN-2003].
 
     """
+    for option, given in (
+        ("samples", samples),
+        ("outer", outer),
+        ("inner", inner),
+    ):
+        integer_at_least(given, option, 0)
     if method == "linearized":
         return linearized_information_gain(problem, design)
     if method == "laplace":
@@ -1018,6 +1025,12 @@ def greedy_design(
         [REF-COVER-THOMAS-2006, Chapter 2].
 
     """
+    for option, given in (
+        ("outer", outer),
+        ("inner", inner),
+        ("samples", samples),
+    ):
+        integer_at_least(given, option, 0)
     pool = problem._checked_design(candidates)
     steps = require_non_negative_integer(size, name="size")
     if steps == 0:

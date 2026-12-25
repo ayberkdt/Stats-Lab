@@ -47,6 +47,7 @@ from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
+from uncertis.core._checks import known_labels
 from uncertis.core._checks import open_level as _level
 from uncertis.numerics.linalg import (
     cholesky,
@@ -132,6 +133,7 @@ def _clusters(
         [EQ-MEAS-INT-050]. No mathematical equation is evaluated.
 
     """
+    known_labels(groups, "groups")
     y = [require_finite_real(v, name="effects") for v in effects]
     v = [require_finite_real(s, name="variances") for s in variances]
     if not len(y) == len(v) == len(groups):

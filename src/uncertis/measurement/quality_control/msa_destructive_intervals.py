@@ -25,13 +25,13 @@ References:
 from __future__ import annotations
 
 import math
-import random
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core._checks import open_level as _level
+from uncertis.core._checks import seeded_generator
 from uncertis.measurement.quality_control.msa_destructive_operators import (
     DestructiveOperatorStudy,
     destructive_operator_study,
@@ -300,7 +300,7 @@ def simulate_destructive_interval_coverage(
         "total": operator + batch + interaction + within,
         "operator_interaction_within": operator + interaction + within,
     }
-    rng = random.Random(seed)
+    rng = seeded_generator(seed)
     hits_s = dict.fromkeys(_QUANTITIES, 0)
     hits_m = {k: 0 for k in ("within", "total", "operator_interaction_within")}
     for _ in range(replications):

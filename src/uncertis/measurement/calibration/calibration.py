@@ -38,6 +38,8 @@ from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import RandomStream, require_finite_real, resolve_stream
+from uncertis.core._checks import finite_entries
+from uncertis.core.random_streams import check_seed
 from uncertis.uq import BudgetEntry, UncertaintyBudget
 
 
@@ -479,6 +481,7 @@ class StraightLineFit:
             [EQ-MEAS-CAL-004], [REF-JCGM-100-2008, Section 5.1.2].
 
         """
+        check_seed(seed)
         if self.covariance is None:
             raise ValueError("the fit gives no covariance; use ols_line or york_line")
         try:
@@ -627,6 +630,7 @@ def deming_slope(sxx: float, szz: float, sxz: float, variance_ratio: float) -> f
         [EQ-MEAS-CAL-002], [REF-CANTRELL-2008].
 
     """
+    finite_entries((sxx, szz, sxz), "the sums of squares and products")
     lam = float(variance_ratio)
     if math.isnan(lam) or lam <= 0.0:
         raise ValueError("variance_ratio must be positive")
@@ -1055,6 +1059,7 @@ def inverse_prediction(
         [REF-JCGM-101-2008, Section 5.8.1].
 
     """
+    check_seed(seed)
     a = require_finite_real(slope, name="slope")
     b = require_finite_real(intercept, name="intercept")
     zz = require_finite_real(z, name="z")

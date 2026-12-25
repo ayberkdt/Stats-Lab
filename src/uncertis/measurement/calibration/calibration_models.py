@@ -58,6 +58,7 @@ from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import RandomStream, require_finite_real, resolve_stream
+from uncertis.core._checks import known_number
 from uncertis.core._checks import open_level as _check_level
 from uncertis.core._scalar import logistic as _sigmoid
 from uncertis.measurement.calibration.calibration import ols_line
@@ -1311,6 +1312,7 @@ def poisson_goodness_of_fit(
         [EQ-MEAS-CAL-010].
 
     """
+    known_number(min_expected, "min_expected")
     if len(values) != len(frequencies):
         raise ValueError("values and frequencies must have equal length")
     vs = _integer_counts(values, "values")

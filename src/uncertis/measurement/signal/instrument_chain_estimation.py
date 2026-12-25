@@ -42,7 +42,6 @@ References:
 from __future__ import annotations
 
 import math
-import random
 from collections import Counter
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
@@ -51,6 +50,7 @@ from statistics import NormalDist
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis.core import require_finite_real
+from uncertis.core._checks import finite_entries, known_number, seeded_generator
 from uncertis.measurement.signal.instrument_chain_inference import (
     AgingFilterResult,
     AgingModel,
@@ -701,10 +701,14 @@ class AgingVarianceInterval:
         Returns:
             ``lower <= value <= upper``.
 
+        Raises:
+            ValueError: If a number is missing.
+
         References:
             [EQ-MEAS-INST-032]. No mathematical equation is evaluated.
 
         """
+        known_number(value, "value")
         return self.lower <= value <= self.upper
 
 
@@ -881,7 +885,7 @@ def aging_variance_study(
         "rate": truth.rate.variance,
         "noise": truth.noise_sd**2,
     }
-    rng = random.Random(seed)
+    rng = seeded_generator(seed)
     est: dict[str, list[float]] = {nm: [] for nm in names}
     hit = dict.fromkeys(names, 0)
     have = dict.fromkeys(names, 0)
@@ -1141,6 +1145,7 @@ def _check_codes(
         [EQ-MEAS-INST-033]. No mathematical equation is evaluated.
 
     """
+    finite_entries(codes, "codes")
     if len(levels) != len(codes) or len(levels) < minimum:
         raise ValueError(f"levels and codes need the same length, at least {minimum}")
     if any(len(g) == 0 for g in codes):
@@ -1186,6 +1191,9 @@ def code_log_likelihood(
         [EQ-MEAS-INST-033].
 
     """
+    finite_entries(means, "means")
+    known_number(offset, "offset")
+    known_number(slope, "slope")
     xs, h = _check_codes(levels, codes, step)
     if len(means) != len(xs):
         raise ValueError("means must have one value per level")
@@ -1223,10 +1231,15 @@ def code_profile_log_likelihood(
         The profile log-likelihood and the maximizing means; ``-inf`` where
         some variance is not positive.
 
+    Raises:
+        ValueError: If a number is missing.
+
     References:
         [EQ-MEAS-INST-033].
 
     """
+    known_number(offset, "offset")
+    known_number(slope, "slope")
     xs, h = _check_codes(levels, codes, step)
     total = 0.0
     mus: list[float] = []
@@ -1499,7 +1512,7 @@ def quantization_bias_study(
     """
     if replications < 2:
         raise ValueError("replications must be at least 2")
-    rng = random.Random(seed)
+    rng = seeded_generator(seed)
     est: list[list[tuple[float, float]]] = [[], [], []]
     bnd = [0, 0, 0]
     for _ in range(replications):

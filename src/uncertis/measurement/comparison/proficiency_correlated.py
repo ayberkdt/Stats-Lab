@@ -35,7 +35,6 @@ References:
 from __future__ import annotations
 
 import math
-import random
 from collections.abc import Hashable, Mapping, Sequence
 from dataclasses import dataclass
 from statistics import NormalDist
@@ -44,6 +43,7 @@ from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real, require_probability
+from uncertis.core._checks import seeded_generator
 from uncertis.measurement.comparison.proficiency import Decision, classify_score
 from uncertis.numerics.linalg import cholesky, solve_spd
 
@@ -687,7 +687,7 @@ def joint_score_study(
     w_b = [v / sum_d for v in inv_d]
     var_b = [assumed[i][i] + 1.0 / sum_d for i in range(n)]
     q = _NORMAL.inv_cdf(0.5 + p / 2.0)
-    rng = random.Random(seed)
+    rng = seeded_generator(seed)
     hit_j = [0] * n
     hit_b = [0] * n
     s1 = [0.0] * n

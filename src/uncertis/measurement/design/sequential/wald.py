@@ -65,6 +65,7 @@ from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
 from uncertis.core._checks import count_at_least as _count
+from uncertis.core._checks import finite_real
 from uncertis.core._checks import open_level as _unit_interval
 from uncertis.measurement.design.power.sample_size import _NORMAL, _panel_nodes
 from uncertis.measurement.design.sequential.futility import (
@@ -986,7 +987,7 @@ def normal_sequential_decide(
     mid = 0.5 * (plan.log_lower + plan.log_upper)
     score = 0.0
     for n, x in enumerate(readings, start=1):
-        score += scale * (x - centre)
+        score += scale * (finite_real(x, "readings") - centre)
         if score <= plan.log_lower:
             return SequentialDecision("accept", n, False)
         if score >= plan.log_upper:

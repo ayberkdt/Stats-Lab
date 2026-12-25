@@ -87,7 +87,6 @@ References:
 from __future__ import annotations
 
 import math
-import random
 from collections.abc import Sequence
 from dataclasses import dataclass
 
@@ -96,6 +95,7 @@ from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis.core import require_finite_real
 from uncertis.core._checks import non_negative_real as _non_negative
 from uncertis.core._checks import positive_real as _positive
+from uncertis.core._checks import seeded_generator
 from uncertis.measurement.traceability.oot_covariates_modes import (
     _central_hessian,
     _covariance,
@@ -1296,7 +1296,7 @@ def simulate_imperfect_checked_replacement(
     shape = _positive(beta, "beta")
     if n_cycles < 2:
         raise ValueError("n_cycles must be at least 2")
-    rng = random.Random(seed)
+    rng = seeded_generator(seed)
     m = math.floor(t / tau)
     sum_c = sum_l = sum_cc = sum_ll = sum_cl = 0.0
     fails = 0

@@ -56,6 +56,7 @@ from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
+from uncertis.core._checks import integer_at_least, known_number
 from uncertis.measurement.signal.multitaper import SlepianTapers, slepian_tapers
 from uncertis.measurement.signal.signal import dft
 from uncertis.numerics.linalg import lu_solve
@@ -347,6 +348,9 @@ def adaptive_multitaper_psd(
         [EQ-MEAS-SIG-090], [EQ-MEAS-SIG-091], [REF-THOMSON-1982].
 
     """
+    known_number(nw, "nw")
+    if n_tapers is not None:
+        integer_at_least(n_tapers, "n_tapers", 0)
     data = [require_finite_real(v, name="x") for v in x]
     rate = require_finite_real(fs, name="fs")
     if rate <= 0.0:

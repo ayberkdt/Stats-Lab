@@ -41,7 +41,6 @@ References:
 from __future__ import annotations
 
 import math
-import random
 from collections.abc import Sequence
 from dataclasses import dataclass
 from functools import lru_cache
@@ -53,6 +52,7 @@ from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real, require_probability
 from uncertis.core._checks import positive_real as _positive
+from uncertis.core._checks import seeded_generator
 from uncertis.numerics.linalg import (
     cholesky,
     cholesky_solve,
@@ -398,7 +398,7 @@ def simex_slope(
     grid = [_real(v, "lambdas") for v in lambdas]
     if any(v < 0.0 for v in grid):
         raise ValueError("lambdas must be non-negative")
-    rng = random.Random(seed)
+    rng = seeded_generator(seed)
     curve: list[float] = []
     for lam in grid:
         if lam == 0.0:
@@ -638,7 +638,7 @@ class _CurveSampler:
             for i in range(n)
         ]
         self.rank = len(keep)
-        self.rng = random.Random(seed)
+        self.rng = seeded_generator(seed)
 
     @_equation("EQ-MEAS-INT-003")
     def max_abs(self, draws: int) -> list[float]:

@@ -56,6 +56,7 @@ from fractions import Fraction
 
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
+from uncertis.core._checks import integer_at_least
 from uncertis.measurement.design.blocking._shared import checked_int as _int
 from uncertis.measurement.design.blocking._shared import is_prime as _is_prime
 from uncertis.measurement.design.blocking.incomplete_blocks import (
@@ -1129,10 +1130,14 @@ def check_resolution(
         ``True`` when the groups partition the block indices and every group
         covers each point exactly once.
 
+    Raises:
+        TypeError: If an integer is expected and something else is given.
+
     References:
         [EQ-MEAS-DOE-034]. No mathematical equation is evaluated.
 
     """
+    integer_at_least(points, "points")
     seen = sorted(i for c in classes for i in c)
     if seen != list(range(len(blocks))):
         return False
@@ -1239,6 +1244,7 @@ def resolvability(
         [EQ-MEAS-DOE-034].
 
     """
+    integer_at_least(max_classes, "max_classes", 0)
     v = _int(points, "points")
     sets = [frozenset(b) for b in blocks]
     if v < 1 or not sets:

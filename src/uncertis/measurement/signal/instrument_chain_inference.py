@@ -50,6 +50,7 @@ from statistics import NormalDist
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis.core import require_finite_real
+from uncertis.core._checks import known_number, seeded_generator
 from uncertis.core._checks import non_negative_real as _nonnegative
 from uncertis.core._checks import positive_real as _positive
 
@@ -225,10 +226,15 @@ def variance_log_likelihood(
         ``-1/2 sum n_i [log v_i + S_i / v_i + log 2 pi]`` with
         ``v_i = a + b x_i^2``, or ``-inf`` where some ``v_i <= 0``.
 
+    Raises:
+        ValueError: If a number is missing.
+
     References:
         [EQ-MEAS-INST-020].
 
     """
+    known_number(offset, "offset")
+    known_number(slope, "slope")
     total = 0.0
     for z, n, s in zip(stats.squares, stats.counts, stats.mean_squares, strict=True):
         v = offset + slope * z
@@ -500,10 +506,14 @@ class SlopeInterval:
         Returns:
             ``lower <= value <= upper``.
 
+        Raises:
+            ValueError: If a number is missing.
+
         References:
             [EQ-MEAS-INST-021]. No mathematical equation is evaluated.
 
         """
+        known_number(value, "value")
         return self.lower <= value <= self.upper
 
 
@@ -795,7 +805,7 @@ def slope_interval_coverage(
     lv = _level(level)
     if replications < 2:
         raise ValueError("replications must be at least 2")
-    rng = random.Random(seed)
+    rng = seeded_generator(seed)
     w_hit = w_n = p_hit = bnd = 0
     for _ in range(replications):
         data = simulate_level_readings(levels, counts, offset, slope, rng)
