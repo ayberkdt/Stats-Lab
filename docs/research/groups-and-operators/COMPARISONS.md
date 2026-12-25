@@ -2,7 +2,7 @@
 
 Where do the methods of this step help, and where is a simpler method as good or better? Every question was chosen before it was run, and nearly all contain a problem
 on which the simpler method was expected to do well. Three cases were extended after a first run, because its result asked for it: fixed parts in section 7, the named
-load in section 8 and the nearer limit in section 9. The first results are in the tables as well. The numbers come from `python benchmarks/groups_and_operators.py` on one core of a cloud machine;
+load in section 8, the nearer limit and later the cells in section 9. The first results are in the tables as well. The numbers come from `python benchmarks/groups_and_operators.py` on one core of a cloud machine;
 `python benchmarks/groups_report.py` writes the tables. The library is written in Python without compiled code, so times of other programs in compiled
 code are not a judgement about the methods.
 
@@ -15,17 +15,18 @@ code are not a judgement about the methods.
 | `exp(t A) v` | for thousands of unknowns, and whenever a bound is needed | up to some hundred unknowns, or for many vectors |
 | Eigenvalues from data | without noise the residual separates true from false | with noise in the data the strict limit rejects the true ones as well |
 | Predictions with inputs | products of inputs and functions: radius 20 times smaller | without products a lifted model is worse than a linearization |
-| Small models | heat: 4 states in place of 56 waves for the same error | waves with little damping: 36 of 40 states are needed |
+| Small models | heat: 4 balanced states are more accurate than 30 waves | waves with little damping: 36 of 40 states are needed |
 | Models for all parameters | fixed parts: time per model does not depend on the size | few parameters, or a matrix that is no sum of parts: reduce each system anew |
-| Equations with memory | smooth: `1e-11` in 0.02 s against `5e-7` in 0.9 s | a load that is switched at an unknown time |
-| Proof of safety | a barrier covers all times in seconds | far limits: boxes and simulations succeed, the barrier does not |
+| Equations with memory | smooth: `1e-11` in 0.02 s against `5e-7` in 1 s | a load that is switched at an unknown time |
+| Proof of safety | a barrier or cells cover all times in seconds, and cells also say what is lost | far limits: boxes and simulations succeed, the barrier does not |
 | Separate regions of failure | finds all three regions with proved bounds | from four variables on the bounds are wide |
 | Moments of a process | exact if a closed set exists | a pendulum has none; then samples are the way |
 | Random mixtures | several grids: ten times less work | none seen |
 
-Two comparisons changed the library. The common space for all parameters was slower than a new reduction until systems of fixed parts got tables
+Three comparisons changed the library. The common space for all parameters was slower than a new reduction until systems of fixed parts got tables
 ([ADR-0669](../../adr/ADR-0669-families-of-fixed-parts.md)). The solver for equations with memory refused every switched load until the times
-of the switches could be named ([ADR-0668](../../adr/ADR-0668-memory-and-fractional-derivatives.md)).
+of the switches could be named ([ADR-0668](../../adr/ADR-0668-memory-and-fractional-derivatives.md)). And no way of section 9 found the whole region of safe
+starts, which is why `safe_region` was written ([ADR-0670](../../adr/ADR-0670-regions-that-a-controller-can-keep.md)).
 
 ## 1. A vehicle that maps landmarks
 
@@ -174,16 +175,21 @@ steps of 0.2, for which each way showed safety:
 <!-- table: safety -->
 | Way | Radius, limit 2 | Time | Radius, limit 3 | Time |
 |---|---:|---:|---:|---:|
-| simulation | 1.4 | 51 ms | 1.4 | 50 ms |
-| barrier of degree 2 | none | 0.32 s | none | 0.33 s |
+| simulation | 1.4 | 50 ms | 1.4 | 53 ms |
+| barrier of degree 2 | none | 0.32 s | none | 0.34 s |
 | barrier of degree 4 | none | 1.8 s | none | 1.9 s |
-| barrier of degree 6 | 1.4 | 3.7 s | none | 9.8 s |
-| boxes up to time 6 | 1.4 | 54 s | 1.4 | 54 s |
+| barrier of degree 6 | 1.4 | 3.5 s | none | 10 s |
+| boxes up to time 6 | 1.4 | 49 s | 1.4 | 50 s |
+| cells for all times | 1.2 | 5.6 s | 1.4 | 15 s |
 <!-- end -->
 
 The barrier of degree 6 reaches the same radius as the simulation, for all times and with a proof in rational numbers. The farther limit is the easier
 question for a person, but not for the barrier: its condition has to hold in the whole region up to the limit, and between 2 and 3 solutions run away.
 A proof for the near limit answers both questions. The boxes need no such choice, take longer, and end at a time. Their starts are the square inside of the disc.
+
+The cells are those of `safe_region` with 128 cells per state. For the near limit they show a smaller disc, because a strip without an answer surrounds the safe
+cells. But they do not look for a disc. For the near limit the proved region has an area of 9.0, the largest disc of the table 6.2, and at most 10.2 is possible: all other starts
+within the limit are proved to leave. None of the other ways says anything about those.
 
 ## 10. Separate regions of failure
 

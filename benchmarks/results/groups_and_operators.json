@@ -43,45 +43,57 @@
    "limit 2": {
     "simulation": {
      "radius": 1.4,
-     "seconds": 0.051212835001933854
+     "seconds": 0.05027159500605194
     },
     "barrier of degree 2": {
      "radius": 0.0,
-     "seconds": 0.31961371999932453
+     "seconds": 0.3243251399981091
     },
     "barrier of degree 4": {
      "radius": 0.0,
-     "seconds": 1.81678958300472
+     "seconds": 1.8165238080036943
     },
     "barrier of degree 6": {
      "radius": 1.4,
-     "seconds": 3.7155366579972906
+     "seconds": 3.470845913994708
     },
     "boxes up to time 6": {
      "radius": 1.4,
-     "seconds": 53.59375883600296
+     "seconds": 49.458894745999714
+    },
+    "cells for all times": {
+     "radius": 1.2,
+     "seconds": 5.583249643997988,
+     "safe share": 0.564697265625,
+     "undecided share": 0.072998046875
     }
    },
    "limit 3": {
     "simulation": {
      "radius": 1.4,
-     "seconds": 0.04995345399947837
+     "seconds": 0.05276478800078621
     },
     "barrier of degree 2": {
      "radius": 0.0,
-     "seconds": 0.32588269299594685
+     "seconds": 0.3409353410024778
     },
     "barrier of degree 4": {
      "radius": 0.0,
-     "seconds": 1.8604343800034258
+     "seconds": 1.9178581650048727
     },
     "barrier of degree 6": {
      "radius": 0.0,
-     "seconds": 9.84017329699418
+     "seconds": 10.035866211997927
     },
     "boxes up to time 6": {
      "radius": 1.4,
-     "seconds": 53.63119237800129
+     "seconds": 50.37191358599375
+    },
+    "cells for all times": {
+     "radius": 1.4,
+     "seconds": 15.32037746500282,
+     "safe share": 0.3341064453125,
+     "undecided share": 0.09521484375
     }
    }
   },

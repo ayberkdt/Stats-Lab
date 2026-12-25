@@ -44,7 +44,12 @@ except ImportError:
 from uncertis.dynamics import find_barrier  # noqa: E402
 from uncertis.dynamics.control import ControlAffineSystem  # noqa: E402
 from uncertis.dynamics.operators import koopman_operator, lifted_predictor  # noqa: E402
-from uncertis.dynamics.reachability import Verdict, verify_safety  # noqa: E402
+from uncertis.dynamics.reachability import (  # noqa: E402
+    SafeRegion,
+    Verdict,
+    safe_region,
+    verify_safety,
+)
 from uncertis.dynamics.reduction import (  # noqa: E402
     LinearSystem,
     SpaceFamily,
@@ -768,7 +773,7 @@ def case_actions() -> Numbers:
 
 
 def case_safety() -> Numbers:
-    """Find the largest set of starts for which three methods show safety.
+    """Find the largest set of starts for which four methods show safety.
 
     An oscillator whose limit cycle repels: solutions from inside come to rest, others
     leave. Starts lie in a disc. States farther from the origin than a limit are unsafe.
@@ -823,6 +828,17 @@ def case_safety() -> Numbers:
         )
         return found.verdict is Verdict.SAFE
 
+    def cells(limit: int) -> SafeRegion:
+        """Return the answer for all states of a grid."""
+        return safe_region(
+            lambda x, _: rates(x),
+            [(-limit, limit)] * 2,
+            [None],
+            0.1,
+            keep_out=[lambda x: x[0] ** 2 + x[1] ** 2 - float(limit) ** 2],
+            cells=128,
+        )
+
     result: Numbers = {}
     for limit in (2, 3):
         ways: dict[str, Callable[[Fraction], bool]] = {
@@ -841,6 +857,19 @@ def case_safety() -> Numbers:
                     break
                 shown, spent = float(r), seconds
             entry[name] = {"radius": shown, "seconds": spent or seconds}
+        region, spent = timed(lambda m=limit: cells(m))
+        # The disc is safe if every cell that it touches is.
+        nearest = min(
+            math.hypot(*(max(a, -b, 0.0) for a, b in box))
+            for verdict in (Verdict.UNSAFE, Verdict.UNDECIDED)
+            for box in region.boxes(verdict)
+        )
+        entry["cells for all times"] = {
+            "radius": float(Fraction(math.floor(5.0 * nearest), 5)),
+            "seconds": spent,
+            "safe share": region.safe / region.cells**2,
+            "undecided share": region.undecided / region.cells**2,
+        }
         result[f"limit {limit}"] = entry
     return result
 
