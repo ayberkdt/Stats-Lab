@@ -52,8 +52,13 @@ from uncertis.numerics.autodiff.recurrences import univariate_coefficients
 from uncertis.numerics.differential_algebra.monomials import monomial_basis
 from uncertis.numerics.differential_algebra.series import TruncatedSeries
 from uncertis.numerics.verified.affine import scalar_program
-from uncertis.numerics.verified.interval import Interval, _coerce, _make, as_box
-from uncertis.numerics.verified.roots import enclose_constant
+from uncertis.numerics.verified.interval import (
+    Interval,
+    _coerce,
+    _make,
+    as_box,
+    enclose_constant,
+)
 
 __all__ = ["TaylorModel", "taylor_model", "taylor_model_variables"]
 

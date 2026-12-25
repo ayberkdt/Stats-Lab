@@ -8,6 +8,7 @@ included. One and the same function, written with operators and
 Main entry points:
     ``Interval``: outward rounded arithmetic and elementary functions;
         ``evaluate_enclosure`` runs a function on a box.
+    ``compiled_enclosure``: the same for many boxes, several times as fast.
     ``AffineForm``, ``Zonotope``: enclosures that keep linear dependence;
         ``linear_reachable_sets`` for linear systems with bounded inputs.
     ``TaylorModel``, ``taylor_model``: a polynomial with a proved error.
@@ -50,6 +51,10 @@ from uncertis.numerics.verified.chebyshev import (
     VerifiedSeries,
     smallest_value,
     verified_series,
+)
+from uncertis.numerics.verified.compiled import (
+    CompiledEnclosure,
+    compiled_enclosure,
 )
 from uncertis.numerics.verified.global_minimum import (
     CertifiedMinimum,
@@ -98,6 +103,7 @@ from uncertis.numerics.verified.taylor_model import (
 __all__ = [
     "AffineForm",
     "CertifiedMinimum",
+    "CompiledEnclosure",
     "FlowSegment",
     "FlowSet",
     "Interval",
@@ -116,6 +122,7 @@ __all__ = [
     "ZeroSearch",
     "Zonotope",
     "certify_minimum",
+    "compiled_enclosure",
     "evaluate_enclosure",
     "find_all_zeros",
     "linear_reachable_sets",

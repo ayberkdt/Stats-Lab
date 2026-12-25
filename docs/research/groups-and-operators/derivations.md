@@ -977,3 +977,18 @@ of them.
 model without products puts all but its mean value into the residual. This part has the size of the input and does not
 become small with more functions. With products it is a combination of the functions as long as its degree is below that
 of the dictionary, and only the functions of the highest degree keep a residual.
+
+## 38. Enclosures as straight code (EQ-VER-COMP-001)
+
+Nothing new is proved here; the point is that nothing changes. The recorded program is a list of operations in an order in which every
+operand comes first. For a sum the class computes `s = a + b` and its rounding error `e` with six operations and moves `s` by one step
+if `e` has the wrong sign or is not finite. For a product it selects the two corner products from the signs of the ends, moves both by one
+step, and treats zeros and infinite ends separately. The translation writes the same statements with local names. Divisions, powers
+and functions are still calls of the class with the same arguments. So both ways perform the same floating-point operations in
+the same order, and the test compares the results bit by bit, together with the errors that are raised.
+
+The names in the text are numbers of operations and names of functions from a fixed list. Constants and exponents are passed as
+objects and never become text, so no data can change the code.
+
+On the cells of one division the functions `exp`, `sin` and so on meet the same end points many times, because dividing a cell in one
+direction keeps the ends in all others. Their bounds depend on one double only and are remembered, at most 16384 for each function.

@@ -98,8 +98,12 @@ from uncertis.numerics.verified.chebyshev import (
     interpolated,
     series_of,
 )
-from uncertis.numerics.verified.interval import Interval, _coerce, _make
-from uncertis.numerics.verified.roots import enclose_constant
+from uncertis.numerics.verified.interval import (
+    Interval,
+    _coerce,
+    _make,
+    enclose_constant,
+)
 
 __all__ = [
     "ModelError",

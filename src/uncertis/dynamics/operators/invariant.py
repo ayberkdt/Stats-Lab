@@ -66,7 +66,7 @@ from uncertis.dynamics.operators.expanding import (
 from uncertis.numerics import admath
 from uncertis.numerics.autodiff.graph import Program, trace_program
 from uncertis.numerics.verified import Interval
-from uncertis.numerics.verified.roots import enclose_constant
+from uncertis.numerics.verified.interval import enclose_constant
 
 __all__ = ["InvariantDensity", "invariant_density"]
 

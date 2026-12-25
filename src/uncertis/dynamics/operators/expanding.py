@@ -40,7 +40,7 @@ from uncertis._scimeta import source as _source
 from uncertis.core._checks import integer_at_least
 from uncertis.numerics.autodiff.graph import Program, trace_program
 from uncertis.numerics.verified import Interval
-from uncertis.numerics.verified.roots import enclose_constant
+from uncertis.numerics.verified.interval import enclose_constant
 
 __all__ = ["ExpandingMap"]
 

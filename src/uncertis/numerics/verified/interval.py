@@ -55,6 +55,7 @@ from uncertis.numerics.verified import _elementary as elementary
 __all__ = [
     "Interval",
     "UndecidedComparisonError",
+    "enclose_constant",
     "evaluate_enclosure",
     "extended_quotient",
 ]
@@ -1275,3 +1276,17 @@ def as_box(box: Sequence[object], name: str = "box") -> tuple[Interval, ...]:
     if not result:
         raise ValueError(f"{name} must not be empty")
     return tuple(result)
+
+
+@_source("REF-MOORE-KEARFOTT-CLOUD-2009", where=None, relation="background")
+def enclose_constant(value: Any) -> Interval:
+    """Return a constant of a recorded program as an interval.
+
+    References:
+        [REF-MOORE-KEARFOTT-CLOUD-2009]. No mathematical equation is evaluated.
+
+    """
+    result = _coerce(value)
+    if result is None:
+        raise TypeError(f"{type(value).__name__} constant has no interval enclosure")
+    return result

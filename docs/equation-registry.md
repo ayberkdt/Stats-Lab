@@ -47681,3 +47681,16 @@ With `M_k = A + sum_j u_(k,j) N_j` and steps `h`: `z_(k+1) = exp(h M_k) z_k`, `z
 - Meaning: while a safe plan is followed, the true state keeps the limits until the plan ends. If the next search finds no safe plan, the rest of the last one is used.
 - Code: `dynamics.operators.LiftedController`.
 - Source: [REF-MAYNE-SERON-RAKOVIC-2005] for limits that are moved inwards; section 35 of `docs/research/groups-and-operators/derivations.md`.
+
+## Enclosures as straight code
+
+Interval arithmetic for formulas that are evaluated on many boxes, in `numerics.verified`.
+
+### EQ-VER-COMP-001 — One function for all operations of a formula
+
+For the recorded operations `v_n = v_a o v_b` one block of code per operation: `(l_n, h_n) = ([l_a, h_a] o [l_b, h_b])` with the bounds of [EQ-VER-INT-001]. Sums move outward only if their exact rounding error says so, products and squares always.
+
+- Domain: formulas of operators and `admath`; the four operations, squares and signs are written out, all other functions are called.
+- Meaning: the bounds are the same numbers as those of the class. Only the objects and the search for methods are missing. End points of elementary functions are remembered, because cells of one division share them.
+- Code: `numerics.verified.compiled_enclosure`.
+- Source: section 38 of `docs/research/groups-and-operators/derivations.md`.

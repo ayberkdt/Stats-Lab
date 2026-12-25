@@ -59,7 +59,13 @@ from uncertis.numerics.autodiff.forward import (
 )
 from uncertis.numerics.autodiff.graph import UNARY_FUNCTIONS, Program, trace_program
 from uncertis.numerics.autodiff.recurrences import univariate_coefficients
-from uncertis.numerics.verified.interval import _RULES, Interval, _coerce, _make
+from uncertis.numerics.verified.interval import (
+    _RULES,
+    Interval,
+    _coerce,
+    _make,
+    enclose_constant,
+)
 from uncertis.numerics.verified.matrix import (
     IntervalMatrix,
     interval_dot,
@@ -67,7 +73,6 @@ from uncertis.numerics.verified.matrix import (
     interval_product,
     matrix_norm,
 )
-from uncertis.numerics.verified.roots import enclose_constant
 
 __all__ = ["AffineForm", "Zonotope", "linear_reachable_sets"]
 

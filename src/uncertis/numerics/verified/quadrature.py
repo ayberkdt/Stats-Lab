@@ -37,9 +37,13 @@ from uncertis._scimeta import source as _source
 from uncertis.core._checks import integer_at_least, positive_real
 from uncertis.numerics.autodiff.graph import Program, trace_program
 from uncertis.numerics.autodiff.recurrences import univariate_coefficients
-from uncertis.numerics.verified.interval import Interval, _coerce, _make
+from uncertis.numerics.verified.interval import (
+    Interval,
+    _coerce,
+    _make,
+    enclose_constant,
+)
 from uncertis.numerics.verified.matrix import VerificationError
-from uncertis.numerics.verified.roots import enclose_constant
 
 __all__ = ["VerifiedIntegral", "verified_integral"]
 

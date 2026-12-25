@@ -54,7 +54,7 @@ from uncertis.numerics.autodiff.graph import Program, trace_program
 from uncertis.numerics.autodiff.recurrences import univariate_coefficients
 from uncertis.numerics.differential_algebra import TruncatedSeries, monomial_basis
 from uncertis.numerics.verified import Interval, TaylorModel
-from uncertis.numerics.verified.roots import enclose_constant
+from uncertis.numerics.verified.interval import enclose_constant
 
 __all__ = ["RelaxationRate", "relaxation_rate"]
 

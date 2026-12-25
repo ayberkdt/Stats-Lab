@@ -5625,6 +5625,7 @@
   "uncertis.numerics.verified": {
    "AffineForm": {"kind": "class", "signature": "(centre, terms=None, error=0.0)", "stability": "experimental"},
    "CertifiedMinimum": {"kind": "class", "signature": "(lower, upper, point, candidates, boxes_examined, converged)", "stability": "experimental"},
+   "CompiledEnclosure": {"kind": "class", "signature": "(program)", "stability": "experimental"},
    "FlowSegment": {"kind": "class", "signature": "(start, end, enclosure)", "stability": "experimental"},
    "FlowSet": {"kind": "class", "signature": "(centre, shape, parameters, frame, errors)", "stability": "experimental"},
    "Interval": {"kind": "class", "signature": "(lo, hi=None)", "stability": "experimental"},
@@ -5643,6 +5644,7 @@
    "ZeroSearch": {"kind": "class", "signature": "(zeros, on_boundary, undecided, boxes_examined)", "stability": "experimental"},
    "Zonotope": {"kind": "class", "signature": "(centre, generators)", "stability": "experimental"},
    "certify_minimum": {"kind": "function", "signature": "(objective, box, *, constraints=(), tolerance=1e-08, max_boxes=100000, starts=())", "stability": "experimental"},
+   "compiled_enclosure": {"kind": "function", "signature": "(function, dimension=None)", "stability": "experimental"},
    "evaluate_enclosure": {"kind": "function", "signature": "(function, box)", "stability": "experimental"},
    "find_all_zeros": {"kind": "function", "signature": "(function, box, *, tolerance=1e-08, max_boxes=200000)", "stability": "experimental"},
    "linear_reachable_sets": {"kind": "function", "signature": "(matrix, initial, disturbance=None, *, step, count, order=10)", "stability": "experimental"},
@@ -7810,6 +7812,6 @@
    "source_inverse_problem": {"kind": "function", "signature": "(likelihood, graph, data, *, prior_mean, prior_sd, mean_model_id=None, data_transformation_id=None)", "stability": "provisional"}
   }
  },
- "public_names": 7685,
+ "public_names": 7687,
  "schema": 1
 }

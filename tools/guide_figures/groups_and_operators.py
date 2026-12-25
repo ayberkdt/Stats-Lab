@@ -1250,8 +1250,8 @@ FIGURES: list[GuideFigure] = [
         guide="koopman-and-transfer-operators",
         alt=(
             "Radius of the proved tube against time for four models of a swinging arm: "
-            "without products of input and functions many functions are no better than "
-            "a linearization, with products the radius falls with their number"
+            "without products more functions are no better than a linearization, with "
+            "products the radius falls"
         ),
         draw=_sharp_tubes,
     ),

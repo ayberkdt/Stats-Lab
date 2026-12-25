@@ -62,6 +62,21 @@ print(f"[{wide.lo:.3f}, {wide.hi:.3f}]")
 [-1.542, 3.542]
 ```
 
+Searches evaluate one formula on thousands of boxes. `compiled_enclosure` turns it into one function that performs the same
+operations without the objects. The bounds are the same numbers, and heavy searches run about five times as fast
+([ADR-0665](../adr/ADR-0665-enclosures-as-straight-code.md)):
+
+```python
+from uncertis.numerics.verified import compiled_enclosure
+
+fast = compiled_enclosure(lambda x: x[0] * x[1] - x[0], 2)
+print(fast([Interval(1.0, 2.0), Interval(3.0, 4.0)]))
+```
+
+```text
+(Interval(0.9999999999999996, 7.000000000000002),)
+```
+
 ## 2. Keeping the dependence
 
 Three representations remember where a quantity came from. An `AffineForm` keeps

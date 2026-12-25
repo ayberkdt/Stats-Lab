@@ -16879,6 +16879,60 @@ DEFAULT_MUTANTS: tuple[Mutant, ...] = (
         meaning="an old plan is repeated and not continued",
     ),
     Mutant(
+        name="translated_sum_without_rounding",
+        path="uncertis/numerics/verified/compiled.py",
+        old=(
+            "    l{n} = s if 0.0 <= e < INF else below(s, -INF) if -INF < e else "
+            "down({a}, {b})\n"
+        ),
+        new="    l{n} = s if -INF < e < INF else down({a}, {b})\n",
+        tests=("test_compiled_enclosure.CompiledEnclosureTests.test_random_formulas",),
+        origin="negative control of ADR-0665",
+        meaning="the lower end of a sum is not moved outward",
+    ),
+    Mutant(
+        name="translated_product_with_one_corner",
+        path="uncertis/numerics/verified/compiled.py",
+        old="        p = z if z < p else p\n",
+        new="        p = p\n",
+        tests=("test_compiled_enclosure.CompiledEnclosureTests.test_random_formulas",),
+        origin="negative control of ADR-0665",
+        meaning="only one of two corner products is compared",
+    ),
+    Mutant(
+        name="translated_square_without_rounding",
+        path="uncertis/numerics/verified/compiled.py",
+        old="    l{n} = below(p * p, 0.0) if p else 0.0\n",
+        new="    l{n} = p * p\n",
+        tests=("test_compiled_enclosure.CompiledEnclosureTests.test_random_formulas",),
+        origin="negative control of ADR-0665",
+        meaning="the lower end of a square is not moved outward",
+    ),
+    Mutant(
+        name="translated_factor_without_sign",
+        path="uncertis/numerics/verified/compiled.py",
+        old=(
+            "                ends = (\"l\", \"h\") if signs[second] > 0.0 else (\"h\", "
+            "\"l\")\n"
+        ),
+        new="                ends = (\"l\", \"h\")\n",
+        tests=("test_compiled_enclosure.CompiledEnclosureTests.test_random_formulas",),
+        origin="negative control of ADR-0665",
+        meaning="a negative constant does not exchange the ends",
+    ),
+    Mutant(
+        name="translated_product_of_zero_and_infinity",
+        path="uncertis/numerics/verified/compiled.py",
+        old="    if p == 0.0 or q == 0.0 or p != p or q != q:\n",
+        new="    if p != p or q != q:\n",
+        tests=(
+            "test_compiled_enclosure.CompiledEnclosureTests.test_random_formulas",
+            "test_compiled_enclosure.CompiledEnclosureTests.test_infinite_and_huge_bounds",
+        ),
+        origin="negative control of ADR-0665",
+        meaning="a product with zero is moved off zero",
+    ),
+    Mutant(
         name="tensor_total_index_is_closed",
         path="uncertis/numerics/tensor/functions.py",
         old="        return 1.0 - (self.closed_index(others) if others else 0.0)\n",

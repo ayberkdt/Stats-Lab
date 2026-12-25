@@ -28,7 +28,7 @@ from uncertis.numerics.autodiff.graph import Program
 from uncertis.numerics.autodiff.recurrences import univariate_coefficients
 from uncertis.numerics.differential_algebra import TruncatedSeries
 from uncertis.numerics.verified import Interval, TaylorModel, taylor_model_variables
-from uncertis.numerics.verified.roots import enclose_constant
+from uncertis.numerics.verified.interval import enclose_constant
 
 Function = Callable[[Any], Any]
 

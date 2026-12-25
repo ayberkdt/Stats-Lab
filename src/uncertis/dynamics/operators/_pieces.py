@@ -34,7 +34,7 @@ from uncertis.dynamics.operators._transfer import (
 from uncertis.dynamics.operators.expanding import ExpandingMap, value_on
 from uncertis.numerics.autodiff.graph import Program
 from uncertis.numerics.verified import Interval, TaylorModel, taylor_model_variables
-from uncertis.numerics.verified.roots import enclose_constant
+from uncertis.numerics.verified.interval import enclose_constant
 
 _LIMIT = 300
 

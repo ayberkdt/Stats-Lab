@@ -369,7 +369,7 @@ for degree, products in ((1, True), (5, False), (3, True), (5, True)):
 21 functions, with products: 0.005
 ```
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="../images/guides/products-make-it-sharp-dark.png"><img alt="Radius of the proved tube against time for four models of a swinging arm: without products of input and functions many functions are no better than a linearization, with products the radius falls with their number" src="../images/guides/products-make-it-sharp.png"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="../images/guides/products-make-it-sharp-dark.png"><img alt="Radius of the proved tube against time for four models of a swinging arm: without products more functions are no better than a linearization, with products the radius falls" src="../images/guides/products-make-it-sharp.png"></picture>
 
 *Radius of the tube for the angle, in radians, for one plan of 60 torques. After 3 seconds the linearization with 3 functions proves
 the angle within 0.11, 21 functions without products within 0.17, and 21 functions with products within 0.005.*
