@@ -7,6 +7,7 @@ import unittest
 from uncertis.dynamics.reduction import (
     LinearSystem,
     SpaceFamily,
+    SystemFamily,
     balanced_truncation,
     project,
     reduce_family,
@@ -442,6 +443,140 @@ class ModelFamilyTests(unittest.TestCase):
 
         with self.assertRaises(ValueError):
             reduce_family(growing, [1.0], 1e-3)
+
+
+def _parts(n=18):
+    """Return conduction in two halves of a rod, and a flow along it."""
+    halves = [[[0.0] * n for _ in range(n)] for _ in range(2)]
+    for i in range(n + 1):
+        half = halves[0] if i <= n // 2 else halves[1]
+        for a in (i - 1, i):
+            for b in (i - 1, i):
+                if 0 <= a < n and 0 <= b < n:
+                    half[a][b] -= float(n * n) * (1.0 if a == b else -1.0)
+    flow = [
+        [0.5 * n * ((j == i - 1) - (j == i + 1)) for j in range(n)] for i in range(n)
+    ]
+    return halves[0], halves[1], flow
+
+
+class SystemFamilyTests(unittest.TestCase):
+    """Bounds from tables, whose cost does not depend on the size of the systems."""
+
+    @classmethod
+    def setUpClass(cls):
+        """Collect one family with a flow and a mass matrix."""
+        n = 18
+        heat = [[float(n) * (i == 1)] for i in range(n)]
+        seen = [[float(j == n - 3) for j in range(n)]]
+        mass = [[(1.0 + 0.5 * (i > 9)) * (i == j) for j in range(n)] for i in range(n)]
+        cls.systems = SystemFamily(
+            _parts(), lambda p: (1.0, p[0], p[1]), heat, seen, mass=mass
+        )
+        candidates = [(k, v) for k in (0.3, 1.0, 3.0) for v in (0.0, 2.0)]
+        cls.family = reduce_family(cls.systems, candidates, 1e-5)
+
+    def test_sum(self):
+        """The system is the weighted sum of its parts."""
+        found = self.systems((2.0, 0.5)).state.to_dense(max_entries=1000)
+        for i, row in enumerate(found):
+            for j, value in enumerate(row):
+                known = sum(
+                    t * part[i][j]
+                    for t, part in zip((1.0, 2.0, 0.5), _parts(), strict=True)
+                )
+                self.assertAlmostEqual(value, known, places=9)
+
+    def test_bounds(self):
+        """The bound from tables holds and is close to that of a new projection."""
+        for p in ((0.4, 1.0), (1.5, 0.3), (2.7, 1.9), (0.3, -1.0)):
+            system = self.systems(p)
+            model = self.family.at(p, order=4)
+            self.assertLessEqual(_error(system, model.model), model.error)
+            direct = project(system, self.family.space)
+            tables = self.family._tables.project(p)
+            self.assertGreaterEqual(tables.gain_error, 0.99 * direct.gain_error)
+            self.assertLess(tables.gain_error, 12.0 * direct.gain_error)
+            for one, two in (
+                (tables.model.state, direct.model.state),
+                (tables.model.inputs, direct.model.inputs),
+            ):
+                for a, b in zip(_flat(one), _flat(two), strict=True):
+                    self.assertAlmostEqual(a, b, delta=1e-8 * (1.0 + abs(b)))
+            low, high = system.noise_deviation()[0]
+            other = tables.model.noise_deviation()[0]
+            self.assertLessEqual(other[0] - high, tables.noise_error)
+            self.assertLessEqual(low - other[1], tables.noise_error)
+
+    def test_columns_are_optional(self):
+        """The columns for the full state can be left out."""
+        full = self.family.at((1.2, 0.4), order=3)
+        small = self.family.at((1.2, 0.4), order=3, columns=False)
+        self.assertEqual(small.model, full.model)
+        self.assertEqual((small.lift, small.restriction), ((), ()))
+        self.assertEqual(len(full.lift[0]), 18)
+
+    def test_poor_space(self):
+        """The tables keep the bound if the space is poor or the energy differs."""
+        poor = reduce_family(self.systems, [(1.0, 0.0)], 1e-12, directions=1, largest=1)
+        for p in ((0.1, 0.0), (1.0, 3.0), (10.0, 0.0)):
+            model = poor.at(p, order=2)
+            true = _error(self.systems(p), model.model)
+            self.assertGreater(true, 1e-5)
+            self.assertLessEqual(true, model.error)
+            direct = project(self.systems(p), poor.space)
+            self.assertGreaterEqual(
+                poor._tables.project(p).gain_error, 0.999 * direct.gain_error
+            )
+
+    def test_reference(self):
+        """At a chosen system the tables give the bound of a new projection."""
+        p = (1.5, 2.0)
+        poor = reduce_family(self.systems, [p], 1e-12, directions=1, largest=1)
+        direct = project(self.systems(p), poor.space)
+        tables = poor._tables.project(p)
+        for a, b in (
+            (tables.gain_error, direct.gain_error),
+            (tables.noise_error, direct.noise_error),
+        ):
+            self.assertAlmostEqual(a / b, 1.0, places=6)
+
+    def test_refusals(self):
+        """Parts that add energy, negative shares, and wrong numbers of shares."""
+        with self.assertRaises(ValueError):
+            self.family.at((-0.5, 0.0), order=2)
+        first, second, _ = _parts()
+        both = [
+            [a + b for a, b in zip(r, q, strict=True)]
+            for r, q in zip(first, second, strict=True)
+        ]
+        odd = SystemFamily(
+            (first, both),
+            lambda p: (1.0 - p, p),
+            self.systems.inputs,
+            self.systems.outputs,
+        )
+        with self.assertRaises(ValueError):
+            reduce_family(odd, [2.0], 1e-3)
+        one, two = [[-1.0, 0.0], [0.0, 1.0]], [[-1.0, 0.0], [0.0, -3.0]]
+        heat, seen = [[1.0], [1.0]], [[1.0, 1.0]]
+        growing = SystemFamily((one, two), lambda p: (p, 1.0), heat, seen)
+        with self.assertRaises(ValueError):
+            reduce_family(growing, [0.5], 1e-3)
+        wrong = SystemFamily((one, two), lambda p: (p,), heat, seen)
+        with self.assertRaises(ValueError):
+            wrong(1.0)
+        with self.assertRaises(ValueError):
+            SystemFamily((), lambda p: (), heat, seen)
+        # A part that is positive semidefinite, but not by the sizes of its entries.
+        dense = [[-1.0, 0.9, 0.9], [0.9, -1.0, -0.8], [0.9, -0.8, -1.0]]
+        rest = [[-0.1 * (i == j) for j in range(3)] for i in range(3)]
+        fine = SystemFamily(
+            (dense, rest), lambda p: (p, 1.0), [[1.0], [0.0], [0.0]], [[0.0, 0.0, 1.0]]
+        )
+        found = reduce_family(fine, [1.0, 2.0], 1e-6)
+        model = found.at(1.5, order=1)
+        self.assertLessEqual(_error(fine(1.5), model.model), model.error)
 
 
 if __name__ == "__main__":

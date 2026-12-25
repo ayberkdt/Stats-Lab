@@ -17304,9 +17304,9 @@ DEFAULT_MUTANTS: tuple[Mutant, ...] = (
     ),
     Mutant(
         name="family_without_the_error_of_the_space",
-        path="uncertis/dynamics/reduction/parametric.py",
-        old="            error=small.error + lost,\n",
-        new="            error=small.error,\n",
+        path="uncertis/dynamics/reduction/balancing.py",
+        old="        error=small.error + extra,\n",
+        new="        error=small.error,\n",
         tests=("test_models_for_all_parameters.ModelFamilyTests.test_error_of_the_space",),
         origin="negative control of ADR-0667",
         meaning="the bound forgets the projection",
@@ -17413,6 +17413,60 @@ DEFAULT_MUTANTS: tuple[Mutant, ...] = (
         ),
         origin="negative control of ADR-0668",
         meaning="fast signals do not reach the memory",
+    ),
+    Mutant(
+        name="tables_forget_the_ratio_of_the_energies",
+        path="uncertis/dynamics/reduction/affine.py",
+        old="        (q * n, r * n, shares[q] * shares[r] / share)\n",
+        new="        (q * n, r * n, shares[q] * shares[r])\n",
+        tests=(
+            "test_models_for_all_parameters.SystemFamilyTests.test_bounds",
+            "test_models_for_all_parameters.SystemFamilyTests.test_poor_space",
+        ),
+        origin="negative control of ADR-0669",
+        meaning="the norm of the reference is used as if it belonged to the parameters",
+    ),
+    Mutant(
+        name="tables_only_with_squares",
+        path="uncertis/dynamics/reduction/affine.py",
+        old="            if not factor:\n",
+        new="            if not factor or q != r:\n",
+        tests=("test_models_for_all_parameters.SystemFamilyTests.test_reference",),
+        origin="negative control of ADR-0669",
+        meaning="products of two different parts are left out",
+    ),
+    Mutant(
+        name="tables_use_the_largest_ratio",
+        path="uncertis/dynamics/reduction/affine.py",
+        old="        least = min(ratios, default=0.0) * (1.0 - 1e-12)\n",
+        new="        least = max(ratios, default=0.0) * (1.0 - 1e-12)\n",
+        tests=(
+            "test_models_for_all_parameters.SystemFamilyTests.test_bounds",
+            "test_models_for_all_parameters.SystemFamilyTests.test_poor_space",
+        ),
+        origin="negative control of ADR-0669",
+        meaning="the energy is taken to be larger than it is",
+    ),
+    Mutant(
+        name="parts_that_add_energy_are_accepted",
+        path="uncertis/dynamics/reduction/affine.py",
+        old=(
+            "            raise ValueError(\"a part of the matrix can add energy\") "
+            "from None\n"
+        ),
+        new="            return small\n",
+        tests=("test_models_for_all_parameters.SystemFamilyTests.test_refusals",),
+        origin="negative control of ADR-0669",
+        meaning="a part without a sign is treated like one that only takes energy",
+    ),
+    Mutant(
+        name="negative_shares_are_accepted",
+        path="uncertis/dynamics/reduction/affine.py",
+        old="            if share < 0.0 and any(even.data):\n",
+        new="            if share < -math.inf and any(even.data):\n",
+        tests=("test_models_for_all_parameters.SystemFamilyTests.test_refusals",),
+        origin="negative control of ADR-0669",
+        meaning="energy that is taken away is not noticed",
     ),
     Mutant(
         name="tensor_total_index_is_closed",

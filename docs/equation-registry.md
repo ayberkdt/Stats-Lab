@@ -47245,6 +47245,15 @@ models with few states in place of large linear systems, in `dynamics.reduction`
 - Code: `dynamics.reduction.reduce_family`, `dynamics.reduction.ModelFamily.at`.
 - Source: [REF-HAASDONK-OHLBERGER-2011] for bounds of projected systems; section 40 of `docs/research/groups-and-operators/derivations.md`.
 
+### EQ-REDUCE-PARAM-003 — Bounds for sums of fixed parts
+
+For `A(p) = sum_q t_q(p) A_q` with energies `E_q = -(A_q + A_q')/2 >= 0` the residual of a fixed space `V` is `R(p) = sum_q t_q R_q`, `R_q = A_q V - M V V' A_q V`. In the energy norm of a reference `p_0`: `R(p)' E(p)^(-1) R(p) <= 1/t sum_qr t_q t_r R_q' E(p_0)^(-1) R_r` with `t = min_q t_q(p)/t_q(p_0)`. The products `R_q' E(p_0)^(-1) R_r` are computed once.
+
+- Domain: shares `t_q(p) >= 0` for all parts with energy; parts without energy, such as a flow, may have any share. `E_q + d_q >= 0` is proved for a small `d_q`, which reduces `t` by `sum_q |t_q(p) - t t_q(p_0)| d_q` over the least energy of the reference.
+- Meaning: all terms of [EQ-REDUCE-PROJ-001] become sums over parts, so the cost of a new `p` does not depend on the number of states. The price is a bound that can be larger by the largest over the smallest ratio of the shares.
+- Code: `dynamics.reduction.SystemFamily`, `dynamics.reduction.affine.FamilyTables`.
+- Source: [REF-HAASDONK-OHLBERGER-2011] for the separation of the parameters; the bound in section 40 of `docs/research/groups-and-operators/derivations.md`.
+
 ## Integral equations and laws from determinants
 
 Equations of Fredholm and Volterra in `numerics.integral_equations`, and laws of random matrices and random paths that

@@ -87,7 +87,9 @@ def project(
     inputs = [list(c) for c in zip(*system.inputs, strict=True)]
     outputs = [list(c) for c in system.outputs]
     light_in, light_out = shifted.lightened(inputs), shifted.lightened(outputs)
-    basis, heavy = _basis(shifted, [*light_in, *light_out, *map(list, space)])
+    basis, heavy = orthonormal_basis(
+        shifted, [*light_in, *light_out, *map(list, space)]
+    )
     moved = shifted.image(basis)
     a = gram(basis, moved)
     b = gram(basis, inputs)
@@ -99,7 +101,6 @@ def project(
     except ValueError:
         return Projection(model, found, None, None, StableForm(a))
     turned = [list(row) for row in zip(*a, strict=True)]
-    into = [list(row) for row in zip(*b, strict=True)]
     symmetric = shifted.state.symmetry_report().symmetric
     even = (
         shifted
@@ -107,40 +108,136 @@ def project(
         else ShiftedSystem(even_part(shifted.state).scale(-1.0), shifted.mass)
     )
     # ``R0 + R1 x`` is the residual for the state ``x`` of the small system.
-    start_in = _reduced(inputs, heavy, b)
-    slope_in = _reduced(moved, heavy, a)
-    start_out = _reduced(outputs, heavy, zip(*c, strict=True))
+    start_in = reduced(inputs, heavy, b)
+    slope_in = reduced(moved, heavy, a)
+    start_out = reduced(outputs, heavy, zip(*c, strict=True))
     slope_out = (
-        slope_in if symmetric else _reduced(shifted.image(basis, True), heavy, turned)
+        slope_in if symmetric else reduced(shifted.image(basis, True), heavy, turned)
     )
-    floor = 1.0 / math.sqrt(shifted.lightest() * rate)
+    extent = Extent(
+        rate=rate,
+        lightest=shifted.lightest(),
+        reach=shifted.reach,
+        weight=shifted.weight,
+        terms=shifted.terms,
+        states=n,
+        basis=size(basis),
+        outputs=size(outputs),
+        start_in=size(start_in),
+        start_out=size(start_out),
+        leak_start=leak(basis, start_in),
+        leak_slope=leak(basis, slope_in),
+    )
     form = StableForm(a)
-    first = _Residual(even, slope_in, floor)
-    second = first if symmetric else _Residual(even, slope_out, floor)
+    first = Residual(*energy_products(even, slope_in, extent.floor))
+    second = first
+    if not symmetric:
+        second = Residual(*energy_products(even, slope_out, extent.floor))
+    gain, deviation = error_bounds(form, (a, b, c), first, second, extent)
+    return Projection(model, found, gain, deviation, form)
+
+
+@dataclass(frozen=True)
+class Extent:
+    """Sizes of a large system and of its residuals that enter the bound.
+
+    Attributes:
+        rate: A number ``a`` with ``x' A x <= -a x' M x``.
+        lightest: Lower bound of the smallest eigenvalue of ``M``.
+        reach: Bound of the norm of ``A``.
+        weight: Bound of the norm of ``M``.
+        terms: Largest number of terms in a row, plus a few operations.
+        states: Number of states.
+        basis: Norm of the basis ``V``.
+        outputs: Norm of ``C``.
+        start_in: Norm of ``B - M V V' B``, which is zero without rounding.
+        start_out: Norm of ``C' - M V V' C'``.
+        leak_start: Bound of ``|V' (B - M V V' B)|``.
+        leak_slope: Bound of ``|V' (A V - M V V' A V)|``.
+
+    References:
+        [EQ-REDUCE-PROJ-001].
+
+    """
+
+    rate: float
+    lightest: float
+    reach: float
+    weight: float
+    terms: int
+    states: int
+    basis: float
+    outputs: float
+    start_in: float
+    start_out: float
+    leak_start: float
+    leak_slope: float
+
+    @property
+    @_equation("EQ-REDUCE-PROJ-001")
+    def floor(self) -> float:
+        """Return a bound of ``|r|`` in the energy norm for ``|r| = 1``.
+
+        References:
+            [EQ-REDUCE-PROJ-001]. No other equation is evaluated.
+
+        """
+        return 1.0 / math.sqrt(self.lightest * self.rate)
+
+
+@_equation("EQ-REDUCE-PROJ-001")
+@_equation("EQ-REDUCE-PROJ-002")
+@_source("REF-FENG-ANTOULAS-BENNER-2017", where=None, relation="background")
+def error_bounds(
+    form: StableForm,
+    small: tuple[Block, Block, Block],
+    first: Residual,
+    second: Residual,
+    extent: Extent,
+) -> tuple[float, float]:
+    """Return the bounds of the gain and of the deviation under white noise.
+
+    Args:
+        form: The triangular form of the small state matrix.
+        small: The matrices ``V' A V``, ``V' B`` and ``C V``.
+        first: The residual of the states.
+        second: The residual of the adjoint states.
+        extent: Sizes of the large system.
+
+    References:
+        [EQ-REDUCE-PROJ-001], [EQ-REDUCE-PROJ-002], [REF-FENG-ANTOULAS-BENNER-2017].
+        No other equation is evaluated.
+
+    """
+    a, b, c = small
+    e, rate, floor = extent, extent.rate, extent.floor
+    into = [list(row) for row in zip(*b, strict=True)]
     reached, seen = form.reached(b), form.seen(c)
     gain_in, spread = first.gains(form.seen([*zip(*first.rows, strict=True)]), reached)
     gain_out = second.gains(form.reached(second.rows), seen)[0]
     width = size(reached)
     # Bounds of what rounding leaves over; the states are below ``|b|/a`` and ``|c|/a``.
-    unit = 8.0 * (shifted.terms + len(basis)) * UNIT
-    blur = unit * (shifted.reach + shifted.weight * size(a)) * size(basis) * floor
+    unit = 8.0 * (e.terms + len(a)) * UNIT
+    blur = unit * (e.reach + e.weight * size(a)) * e.basis * floor
     state_in, state_out = size(into) / rate, size(c) / rate
-    gain_in += size(start_in) * floor + blur * state_in
-    gain_out += size(start_out) * floor + blur * state_out
-    inside = _leak(basis, start_in) + _leak(basis, slope_in) * state_in
-    blurred = 2.0 * n * UNIT * size(outputs) * size(basis)
+    gain_in += e.start_in * floor + blur * state_in
+    gain_out += e.start_out * floor + blur * state_out
+    inside = e.leak_start + e.leak_slope * state_in
+    blurred = 2.0 * e.states * UNIT * e.outputs * e.basis
     gain = gain_in * gain_out + state_out * inside + blurred * state_in
     # White noise: one residual enters with its largest gain, the other in the mean.
-    constant = size(start_in) / math.sqrt(shifted.lightest())
+    constant = e.start_in / math.sqrt(e.lightest)
     deviation = gain_out * (spread + blur * width)
-    deviation += size(outputs) * floor * constant
-    deviation += state_out * _leak(basis, slope_in) * width + blurred * width
-    deviation += size(c) / math.sqrt(rate) * _leak(basis, start_in)
-    return Projection(model, found, gain * (1.0 + 1e-9), deviation * (1.0 + 1e-9), form)
+    deviation += e.outputs * floor * constant
+    deviation += state_out * e.leak_slope * width + blurred * width
+    deviation += size(c) / math.sqrt(rate) * e.leak_start
+    return gain * (1.0 + 1e-9), deviation * (1.0 + 1e-9)
 
 
 @_equation("EQ-REDUCE-PROJ-001")
-def _basis(system: ShiftedSystem, columns: Columns) -> tuple[Columns, Columns]:
+def orthonormal_basis(
+    system: ShiftedSystem, columns: Columns
+) -> tuple[Columns, Columns]:
     """Return ``V`` with ``V' M V = 1`` for the span of some columns, and ``M V``.
 
     References:
@@ -173,7 +270,7 @@ def _basis(system: ShiftedSystem, columns: Columns) -> tuple[Columns, Columns]:
 
 
 @_equation("EQ-REDUCE-PROJ-001")
-def _reduced(
+def reduced(
     columns: Columns, heavy: Columns, rows: Iterable[Iterable[float]]
 ) -> Columns:
     """Return ``W - M V S`` for the rows of ``S``.
@@ -186,7 +283,7 @@ def _reduced(
 
 
 @_equation("EQ-REDUCE-PROJ-001")
-def _leak(basis: Columns, columns: Columns) -> float:
+def leak(basis: Columns, columns: Columns) -> float:
     """Return a bound of ``|V' R|``, which is zero without rounding.
 
     References:
@@ -197,7 +294,44 @@ def _leak(basis: Columns, columns: Columns) -> float:
     return size(found) + 4.0 * UNIT * size(basis) * size(columns)
 
 
-class _Residual:
+@_equation("EQ-REDUCE-PROJ-001")
+def energy_products(
+    even: ShiftedSystem, columns: Columns, floor: float
+) -> tuple[list[list[float]], list[list[float]]]:
+    """Return ``R' H^(-1) R`` and bounds of its errors, where ``-H`` is the matrix.
+
+    References:
+        [EQ-REDUCE-PROJ-001]. No other equation is evaluated.
+
+    """
+    solved = even.solve(0j, columns)[0]
+    n = len(columns)
+    small = [[-math.fsum(map(mul, r, x)) for x in solved] for r in columns]
+    weights = [[0.5 * (small[i][j] + small[j][i]) for j in range(n)] for i in range(n)]
+    # The gaps of the linear solutions and rounding change every entry a little.
+    gaps = [
+        math.hypot(*(p - q for p, q in zip(r, a, strict=True)))
+        + 8.0 * even.terms * UNIT * even.reach * math.hypot(*x)
+        for r, a, x in zip(columns, even.image(solved), solved, strict=True)
+    ]
+    sizes = [
+        (math.hypot(*r), math.hypot(*x)) for r, x in zip(columns, solved, strict=True)
+    ]
+    height = [math.sqrt(max(weights[i][i], 0.0)) for i in range(n)]
+    lost = [
+        [
+            height[i] * gaps[j] * floor
+            + height[j] * gaps[i] * floor
+            + 2.0 * UNIT * (sizes[i][0] * sizes[j][1] + sizes[j][0] * sizes[i][1])
+            + 8.0 * (n + 2) * UNIT * height[i] * height[j]
+            for j in range(n)
+        ]
+        for i in range(n)
+    ]
+    return weights, lost
+
+
+class Residual:
     """The part ``R`` of a residual that depends on the state, in the energy norm.
 
     References:
@@ -206,45 +340,26 @@ class _Residual:
     """
 
     @_equation("EQ-REDUCE-PROJ-001")
-    def __init__(self, even: ShiftedSystem, columns: Columns, floor: float) -> None:
-        """Compute a root ``F`` of ``R' H^(-1) R <= F F'``, where ``-H`` is the matrix.
+    def __init__(self, weights: Block, lost: Block) -> None:
+        """Compute a root ``F`` of ``R' H^(-1) R <= F F'``.
+
+        Args:
+            weights: The matrix ``R' H^(-1) R`` with errors.
+            lost: Bounds of the errors of its entries.
 
         References:
             [EQ-REDUCE-PROJ-001]. No other equation is evaluated.
 
         """
-        solved = even.solve(0j, columns)[0]
-        n = len(columns)
-        small = [[-math.fsum(map(mul, r, x)) for x in solved] for r in columns]
-        weights = [
-            [0.5 * (small[i][j] + small[j][i]) for j in range(n)] for i in range(n)
-        ]
-        # The gaps of the linear solutions and rounding change every entry a little.
-        gaps = [
-            math.hypot(*(p - q for p, q in zip(r, a, strict=True)))
-            + 8.0 * even.terms * UNIT * even.reach * math.hypot(*x)
-            for r, a, x in zip(columns, even.image(solved), solved, strict=True)
-        ]
-        sizes = [
-            (math.hypot(*r), math.hypot(*x))
-            for r, x in zip(columns, solved, strict=True)
-        ]
-        height = [math.sqrt(max(weights[i][i], 0.0)) for i in range(n)]
-        lost = [
-            [
-                height[i] * gaps[j] * floor
-                + height[j] * gaps[i] * floor
-                + 2.0 * UNIT * (sizes[i][0] * sizes[j][1] + sizes[j][0] * sizes[i][1])
-                + 8.0 * (n + 2) * UNIT * height[i] * height[j]
-                for j in range(n)
-            ]
-            for i in range(n)
-        ]
+        rows = [list(row) for row in weights]
+        n = len(rows)
         # A diagonal matrix that is larger than every matrix with these entries.
         own = [math.sqrt(max(lost[i][i], 1e-300)) for i in range(n)]
         for i in range(n):
-            weights[i][i] += math.fsum(lost[i][j] * own[i] / own[j] for j in range(n))
-        self.rows = cholesky(tuple(map(tuple, weights)))
+            gap = math.fsum(lost[i][j] * own[i] / own[j] for j in range(n))
+            # A space that holds the whole system has no residual at all.
+            rows[i][i] = max(rows[i][i] + gap, 1e-280)
+        self.rows = cholesky(tuple(map(tuple, rows)))
 
     @_equation("EQ-REDUCE-PROJ-001")
     def gains(self, observed: Block, controlled: Block) -> tuple[float, float]:

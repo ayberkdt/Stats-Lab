@@ -20,7 +20,9 @@ from tools.groups_campaign._tally import Tally
 from uncertis.dynamics.reduction import (
     LinearSystem,
     SpaceFamily,
+    SystemFamily,
     balanced_truncation,
+    project,
     reduce_family,
 )
 from uncertis.numerics.optimize import Grassmann
@@ -164,17 +166,90 @@ def _between(
         tally.outcomes[f"{name}, {kind}: refused"] = refused[kind]
 
 
+def _fixed_parts(rng: random.Random, tally: Tally) -> None:
+    """Check the bounds from tables for a random family of systems with fixed parts.
+
+    References:
+        [EQ-REDUCE-PARAM-003].
+
+    """
+    draw = np.random.default_rng(rng.getrandbits(40))
+    n, count = rng.randint(10, 40), rng.randint(1, 3)
+    parts = []
+    for k in range(count):
+        # Parts of low rank store energy only in some directions.
+        root = draw.normal(size=(n, n if k == 0 else rng.randint(2, n)))
+        root *= np.logspace(0.0, rng.uniform(0.0, 1.5), root.shape[1])
+        parts.append((-(root @ root.T) / n - (k == 0) * 0.1 * np.eye(n)).tolist())
+    turn = draw.normal(size=(n, n))
+    parts.append((turn - turn.T).tolist())
+    root = draw.normal(size=(n, n)) / math.sqrt(n)
+    mass = (np.eye(n) + root @ root.T).tolist() if rng.random() < 0.5 else None
+    systems = SystemFamily(
+        tuple(parts),
+        lambda p: (1.0, *(10.0**v for v in p[:-1]), p[-1]),
+        draw.normal(size=(n, 1)).tolist(),
+        draw.normal(size=(2, n)).tolist(),
+        mass=mass,
+    )
+
+    def place() -> tuple[float, ...]:
+        """Return random parameters."""
+        sizes = (rng.uniform(-1.0, 1.0) for _ in range(count - 1))
+        return (*sizes, rng.uniform(-2.0, 2.0))
+
+    family = reduce_family(
+        systems,
+        [place() for _ in range(3)],
+        1e-3,
+        directions=rng.randint(1, 4),
+        largest=2,
+    )
+    grid = [0.0, *(10.0**e for e in np.linspace(-2.0, 3.0, 60))]
+    for _ in range(3):
+        p = place()
+        model = family.at(p, order=1)
+        direct = project(systems(p), family.space)
+        tables = family._tables.project(p)
+        system = systems(p)
+        a, b, c = (
+            np.array(m) for m in (_dense(system.state), system.inputs, system.outputs)
+        )
+        m = np.eye(n) if mass is None else np.array(mass)
+        full = [c @ np.linalg.solve(1j * w * m - a, b) for w in grid]
+        true = max(
+            float(np.linalg.norm(np.array(model.model.transfer(1j * w)) - g, 2))
+            for w, g in zip(grid, full, strict=True)
+        )
+        tally.expect(true <= model.error, f"fixed parts {n} {p} {true} {model.error}")
+        tally.expect(
+            tables.gain_error >= direct.gain_error * (1.0 - 1e-6),
+            f"tables below the direct bound {tables.gain_error} {direct.gain_error}",
+        )
+        tally.note(
+            "bound from tables over direct bound", tables.gain_error / direct.gain_error
+        )
+
+
+def _dense(matrix: Any) -> Any:
+    """Return a matrix as rows, whatever its storage is."""
+    return matrix.to_dense(max_entries=10**6) if hasattr(matrix, "indptr") else matrix
+
+
 def subspaces(rng: random.Random, count: int) -> Tally:
     """Check ways between spaces, interpolated models and families with a bound.
 
     References:
-        [EQ-OPT-GRASS-002], [EQ-REDUCE-PARAM-001], [EQ-REDUCE-PARAM-002].
+        [EQ-OPT-GRASS-002], [EQ-REDUCE-PARAM-001], [EQ-REDUCE-PARAM-002],
+        [EQ-REDUCE-PARAM-003].
 
     """
     tally = Tally()
     with mp.workdps(50):
         for _ in range(4 * count):
             _ways(rng, tally)
+    for _ in range(2 * count):
+        _fixed_parts(rng, tally)
 
     def line(a: float, b: float, n: int) -> list[float]:
         """Return evenly spaced values."""

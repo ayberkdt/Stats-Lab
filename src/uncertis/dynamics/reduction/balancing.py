@@ -10,12 +10,12 @@ from __future__ import annotations
 
 import math
 from collections.abc import Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import source as _source
 from uncertis.core._checks import integer_at_least, positive_real
-from uncertis.dynamics.reduction.projection import project
+from uncertis.dynamics.reduction.projection import Projection, project
 from uncertis.dynamics.reduction.systems import LinearSystem
 from uncertis.numerics.linalg import (
     CSCMatrix,
@@ -122,26 +122,93 @@ def balanced_truncation(
     """
     if (order is None) == (tolerance is None):
         raise ValueError("give either order or tolerance")
-    small, extra, proved = system, 0.0, True
-    extra_noise: float | None = None
-    basis: Block | None = None
-    form: StableForm | None = None
-    if system.is_sparse:
-        solver = ShiftedSystem(system.state, system.mass)
-        turned = [list(row) for row in zip(*system.outputs, strict=True)]
-        # The error of the space is the product of two residuals, far below this one.
-        goal = 1e-8
-        reached = low_rank_lyapunov(solver, system.inputs, tolerance=goal)
-        seen = low_rank_lyapunov(solver, turned, turned=True, tolerance=goal)
-        found = project(system, [*reached.factor, *seen.factor], solver=solver)
-        small, basis, form = found.model, found.basis, found.form
-        proved = found.gain_error is not None
-        extra, extra_noise = found.gain_error or 0.0, found.noise_error
+    if not system.is_sparse:
+        assert not isinstance(system.state, CSRMatrix | CSCMatrix)
+        assert not isinstance(system.mass, CSRMatrix | CSCMatrix)
+        form = StableForm(system.state, system.mass)
+        return _truncated(system, form, order, tolerance, steady, 0.0)
+    solver = ShiftedSystem(system.state, system.mass)
+    turned = [list(row) for row in zip(*system.outputs, strict=True)]
+    # The error of the space is the product of two residuals, far below this one.
+    goal = 1e-8
+    reached = low_rank_lyapunov(solver, system.inputs, tolerance=goal)
+    seen = low_rank_lyapunov(solver, turned, turned=True, tolerance=goal)
+    found = project(system, [*reached.factor, *seen.factor], solver=solver)
+    return truncated_projection(found, order=order, tolerance=tolerance, steady=steady)
+
+
+@_equation("EQ-REDUCE-BT-001")
+@_equation("EQ-REDUCE-PROJ-001")
+@_source("REF-GUGERCIN-ANTOULAS-2004", where=None, relation="background")
+def truncated_projection(
+    found: Projection,
+    *,
+    order: int | None = None,
+    tolerance: float | None = None,
+    steady: bool = False,
+    columns: bool = True,
+) -> ReducedModel:
+    """Return the balanced truncation of a projected system with the sum of both errors.
+
+    Args:
+        found: The projection. If it has no bound, the result has none either.
+        order: Number of states to keep.
+        tolerance: Alternatively the largest error of the transfer function.
+        steady: Keep the response to constant inputs exactly.
+        columns: Whether to compute ``lift`` and ``restriction`` for the full state.
+            Without them the time does not depend on its size.
+
+    References:
+        [EQ-REDUCE-BT-001], [EQ-REDUCE-PROJ-001], [REF-GUGERCIN-ANTOULAS-2004]. No other
+        equation is evaluated.
+
+    """
+    extra = found.gain_error or 0.0
+    small = _truncated(found.model, found.form, order, tolerance, steady, extra)
+    noise = small.noise_error
+    if noise is not None and found.noise_error is not None:
+        noise = tuple(v + found.noise_error for v in noise)
+    else:
+        noise = None
+    lift: tuple[tuple[float, ...], ...] = ()
+    tests: tuple[tuple[float, ...], ...] = ()
+    if columns:
+        basis = [list(c) for c in found.basis]
+        lift, tests = (
+            tuple(map(tuple, combined(None, basis, [*zip(*block, strict=True)])))
+            for block in (small.lift, small.restriction)
+        )
+    return replace(
+        small,
+        error=small.error + extra,
+        proved=found.gain_error is not None,
+        noise_error=noise,
+        lift=lift,
+        restriction=tests,
+    )
+
+
+@_equation("EQ-REDUCE-BT-001")
+@_source("REF-MOORE-1981", where=None, relation="background")
+def _truncated(
+    small: LinearSystem,
+    form: StableForm,
+    order: int | None,
+    tolerance: float | None,
+    steady: bool,
+    extra: float,
+) -> ReducedModel:
+    """Return the balanced truncation of a system with plain matrices.
+
+    ``extra`` is an error that is added later and counts for the tolerance.
+
+    References:
+        [EQ-REDUCE-BT-001], [REF-MOORE-1981]. No other equation is evaluated.
+
+    """
     assert not isinstance(small.state, CSRMatrix | CSCMatrix)
     assert not isinstance(small.mass, CSRMatrix | CSCMatrix)
     n = small.size
-    if form is None:
-        form = StableForm(small.state, small.mass)
     first = [list(c) for c in zip(*form.reached(small.inputs), strict=True)]
     second = [list(c) for c in zip(*form.seen(small.outputs), strict=True)]
     weighted = (
@@ -197,22 +264,12 @@ def balanced_truncation(
         model, share = _settled(model, keep)
         lift = combined(lift[:keep], lift[keep:], share)
         tests = tests[:keep]
-    error = tails[keep] + slack
-    noise = _noise_error(small, form, model)
-    if basis is not None:
-        lift = combined(None, basis, [*zip(*lift, strict=True)])
-        tests = combined(None, basis, [*zip(*tests, strict=True)])
-        error += extra
-        if noise is not None and extra_noise is not None:
-            noise = tuple(v + extra_noise for v in noise)
-        else:
-            noise = None
     return ReducedModel(
         model,
         tuple(values),
-        error,
-        proved,
-        noise,
+        tails[keep] + slack,
+        True,
+        _noise_error(small, form, model),
         tuple(tuple(v) for v in lift),
         tuple(tuple(v) for v in tests),
     )

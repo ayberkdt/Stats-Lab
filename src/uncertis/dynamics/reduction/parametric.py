@@ -39,18 +39,22 @@ from __future__ import annotations
 
 import math
 from collections.abc import Callable, Sequence
-from dataclasses import dataclass, field, replace
+from dataclasses import dataclass, field
 
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import source as _source
 from uncertis.core._checks import integer_at_least, positive_real
-from uncertis.dynamics.reduction.balancing import ReducedModel, balanced_truncation
+from uncertis.dynamics.reduction.affine import FamilyTables, SystemFamily
+from uncertis.dynamics.reduction.balancing import (
+    ReducedModel,
+    balanced_truncation,
+    truncated_projection,
+)
 from uncertis.dynamics.reduction.projection import project
 from uncertis.dynamics.reduction.systems import LinearSystem
 from uncertis.numerics.linalg import Vector, singular_value_decomposition
 from uncertis.numerics.matrix_equations import ShiftedSystem, StableForm
 from uncertis.numerics.matrix_equations.columns import (
-    combined,
     gram,
     size,
     small_solution,
@@ -360,6 +364,7 @@ class ModelFamily:
     bound: float
     converged: bool
     _build: Callable[[Parameters], LinearSystem] = field(repr=False, compare=False)
+    _tables: FamilyTables | None = field(default=None, repr=False, compare=False)
 
     @_equation("EQ-REDUCE-PARAM-002")
     @_source("REF-HAASDONK-OHLBERGER-2011", where=None, relation="background")
@@ -369,13 +374,19 @@ class ModelFamily:
         *,
         order: int | None = None,
         tolerance: float | None = None,
+        columns: bool = True,
     ) -> ReducedModel:
         """Return the small model for a set of parameters, with a bound of its error.
+
+        For a ``SystemFamily`` everything that depends on the size of the systems was
+        computed once, and a call costs the same for all sizes.
 
         Args:
             parameters: The parameters.
             order: Number of states.
             tolerance: Alternatively the largest error of the transfer function.
+            columns: Whether to compute ``lift`` and ``restriction``, the only part
+                whose cost depends on the size.
 
         Raises:
             ValueError: If the energy of the system can grow at these parameters, or the
@@ -386,34 +397,20 @@ class ModelFamily:
             projection and of the balanced truncation of the projected system add up.
 
         """
-        found = project(self._build(parameters), self.space)
+        if self._tables is not None:
+            found = self._tables.project(parameters)
+        else:
+            found = project(self._build(parameters), self.space)
         lost = found.gain_error
         if lost is None:
             raise ValueError("no bound, because the energy of the system can grow")
-        if tolerance is not None:
-            tolerance = positive_real(tolerance, "tolerance") - lost
-            if tolerance <= 0.0:
-                raise ValueError(
-                    f"the space of the family has an error of {lost:.1e} here; collect "
-                    "it with a smaller tolerance"
-                )
-        small = balanced_truncation(found.model, order=order, tolerance=tolerance)
-        noise = small.noise_error
-        if noise is not None and found.noise_error is not None:
-            noise = tuple(v + found.noise_error for v in noise)
-        else:
-            noise = None
-        basis = [list(c) for c in found.basis]
-        lift, tests = (
-            combined(None, basis, [list(row) for row in zip(*block, strict=True)])
-            for block in (small.lift, small.restriction)
-        )
-        return replace(
-            small,
-            error=small.error + lost,
-            noise_error=noise,
-            lift=tuple(map(tuple, lift)),
-            restriction=tuple(map(tuple, tests)),
+        if tolerance is not None and lost >= positive_real(tolerance, "tolerance"):
+            raise ValueError(
+                f"the space of the family has an error of {lost:.1e} here; collect "
+                "it with a smaller tolerance"
+            )
+        return truncated_projection(
+            found, order=order, tolerance=tolerance, columns=columns
         )
 
 
@@ -430,7 +427,8 @@ def reduce_family(
     """Return one small space for all parameters, with a bound of the error.
 
     Args:
-        build: Returns the large system for a set of parameters.
+        build: Returns the large system for a set of parameters. If the matrix is a sum
+            of fixed parts, give a ``SystemFamily``; new models are then cheap.
         candidates: Parameters that cover the range of interest. The space is collected
             at some of them, and its bound is evaluated at all.
         tolerance: Wanted bound of the error of the transfer function.
@@ -478,12 +476,12 @@ def reduce_family(
         if bound <= goal or not waiting:
             break
         here = max(waiting, key=lambda k: bounds[k])
+    places = tuple(candidates[k] for k in chosen)
+    tables = None
+    if isinstance(build, SystemFamily):
+        tables = FamilyTables(build, space, places)
     return ModelFamily(
-        tuple(map(tuple, space)),
-        tuple(candidates[k] for k in chosen),
-        bound,
-        bound <= goal,
-        build,
+        tuple(map(tuple, space)), places, bound, bound <= goal, build, tables
     )
 
 

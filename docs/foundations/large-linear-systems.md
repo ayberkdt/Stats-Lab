@@ -216,8 +216,58 @@ ratio 5.2: 2 states, error below 2e-04
 ```
 
 Each model has its own bound, computed for its own ratio. So nothing depends on how well the six candidates cover the range; a
-ratio for which the space is not good enough is reported. The decision is recorded in
-[ADR-0667](../adr/ADR-0667-models-for-all-parameters.md).
+ratio for which the space is not good enough is reported.
+
+As it stands this saves nothing: the bound needs a factorization of the large matrix, and a new `balanced_truncation` for the ratio is as fast. The gain
+comes from the structure of the matrix. It is a sum of two fixed parts, and only their shares depend on the ratio. `SystemFamily`
+says so, and everything that depends on the size of the plate is then computed once:
+
+```python
+from uncertis.dynamics.reduction import SystemFamily
+
+across = woven(0.0).state
+along = woven(1.0).state
+one = woven(1.0)
+plates = SystemFamily((across, along), lambda ratio: (1.0 - ratio, ratio), one.inputs, one.outputs)
+try:
+    reduce_family(plates, [1.0, 6.0], 1e-4)
+except ValueError as reason:
+    print("refused:", reason)
+```
+
+```text
+refused: a part with energy has a negative share; divide the matrix into other parts
+```
+
+This first attempt is refused. The shares are correct, `A(r) = (1 - r) A(0) + r A(1)`, but the first one is negative for a ratio above one, and energy that is
+taken away cannot be bounded part by part. Use the parts themselves, the conduction along and across the fibres:
+
+```python
+def one_way(along, m=16):
+    entries = []
+    for i in range(m):
+        for j in range(m):
+            k = m * i + j
+            others = ((i, j - 1), (i, j + 1)) if along else ((i - 1, j), (i + 1, j))
+            entries.append((k, k, -2.0))
+            entries += [(k, m * a + b, 1.0) for a, b in others if 0 <= a < m and 0 <= b < m]
+    return from_triplets((m * m, m * m), entries).scale(0.0432 * (m + 1) ** 2)
+
+
+plates = SystemFamily((one_way(False), one_way(True)), lambda ratio: (1.0, ratio),
+                      one.inputs, one.outputs)
+family = reduce_family(plates, [1.0, 1.5, 2.2, 3.2, 4.5, 6.0], 1e-4)
+small = family.at(2.7, tolerance=2e-4, columns=False)
+print(f"ratio 2.7: {small.order} states, error below {small.error:.0e}")
+```
+
+```text
+ratio 2.7: 3 states, error below 5e-05
+```
+
+A new ratio now costs the same for every size. For 1,600 temperatures it takes 0.24 seconds against 1.8 seconds for a new reduction, and the preparation
+of half a minute pays after 18 ratios. For a few ratios reduce each system anew. The decisions are recorded in
+[ADR-0667](../adr/ADR-0667-models-for-all-parameters.md) and [ADR-0669](../adr/ADR-0669-families-of-fixed-parts.md).
 
 `SpaceFamily` is the faster way. It moves between the spaces of a few balanced models on the manifold of subspaces (`Grassmann` in
 `numerics.optimize`). A new model costs a few products with the large matrix and no factorization:

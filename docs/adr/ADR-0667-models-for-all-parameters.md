@@ -18,8 +18,8 @@ matrices with orthonormal columns, but none for the spaces themselves.
    documentation says that nothing is proved. A model that is unstable, or whose spaces hardly overlap, is refused.
 3. `reduce_family` collects one space for all parameters and is the recommended way. The bound of the error guides the choice of the
    systems, and `ModelFamily.at` computes a new bound for every set of parameters.
-4. The families are not trusted between candidates. The bound at new parameters costs one factorization of the large system, and this
-   price is accepted.
+4. The families are not trusted between candidates. The bound at new parameters costs one factorization of the large system. ADR-0669
+   removes this price for systems that are sums of fixed parts.
 
 ## Measurements
 

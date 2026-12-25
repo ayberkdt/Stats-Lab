@@ -1138,6 +1138,15 @@ continuously with the parameters. Collecting the space where the bound is larges
 number of systems, and `converged` says so. The projected system is small, its balanced truncation has the bound of
 [EQ-REDUCE-BT-001], and the errors add up by the triangle inequality for transfer functions.
 
+**Fixed parts (EQ-REDUCE-PARAM-003).** The bound of a projection consists of norms of residuals in the energy norm, norms of rounding errors, and
+numbers of the small system. If the matrix is a sum of fixed parts with shares, the residual is linear in the shares and its products are
+quadratic. Only the norm depends on the parameters in another way. For symmetric positive semidefinite `E_q` and `t = min_q t_q(p)/t_q(p_0)`
+the difference `E(p) - t E(p_0)` is a sum of `E_q` with weights that are not negative. So `E(p) >= t E(p_0)`, and the inverse matrices have the opposite order.
+A part whose share is zero at the reference only adds energy. Whether a part is semidefinite is proved by the discs of Gershgorin with
+a small number `d_q` for rounding, or by a factorization of `E_q + d_q`. What the numbers `d_q` hide is at most
+`sum_q |t_q(p) - t t_q(p_0)| d_q |x|^2`, and `|x|^2` is at most the energy of the reference divided by its rate and by the least eigenvalue of `M`.
+Several references are stored, and the one with the most even ratios is used.
+
 **What was measured.** For a woven plate with 900 temperatures the bound of a projection on the interpolated space was a hundred times
 larger than its error, because the residuals of four functions are large. For the union of three spaces with 48 functions the bound was `5e-6`, and models with three or
 four states had bounds that were 1.2 to 2 times their error.

@@ -300,10 +300,11 @@
   "uncertis.dynamics.reduction": {
    "LinearSystem": {"kind": "class", "signature": "(state, inputs, outputs, feedthrough=None, mass=None)", "stability": "experimental"},
    "MemoryStates": {"kind": "class", "signature": "(order, rates, weights, direct, band, error)", "stability": "experimental"},
-   "ModelFamily": {"kind": "class", "signature": "(space, chosen, bound, converged, _build)", "stability": "experimental"},
+   "ModelFamily": {"kind": "class", "signature": "(space, chosen, bound, converged, _build, _tables=None)", "stability": "experimental"},
    "Projection": {"kind": "class", "signature": "(model, basis, gain_error, noise_error, form)", "stability": "experimental"},
    "ReducedModel": {"kind": "class", "signature": "(model, singular_values, error, proved, noise_error, lift, restriction)", "stability": "experimental"},
    "SpaceFamily": {"kind": "class", "signature": "(parameters, spaces, tests=None)", "stability": "experimental"},
+   "SystemFamily": {"kind": "class", "signature": "(parts, shares, inputs, outputs, feedthrough=None, mass=None)", "stability": "experimental"},
    "balanced_truncation": {"kind": "function", "signature": "(system, *, order=None, tolerance=None, steady=False)", "stability": "experimental"},
    "memory_states": {"kind": "function", "signature": "(order, band, accuracy=0.0001)", "stability": "experimental"},
    "project": {"kind": "function", "signature": "(system, space, *, solver=None)", "stability": "experimental"},
@@ -7850,6 +7851,6 @@
    "source_inverse_problem": {"kind": "function", "signature": "(likelihood, graph, data, *, prior_mean, prior_sd, mean_model_id=None, data_transformation_id=None)", "stability": "provisional"}
   }
  },
- "public_names": 7721,
+ "public_names": 7722,
  "schema": 1
 }
