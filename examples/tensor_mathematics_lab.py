@@ -54,6 +54,7 @@ from __future__ import annotations
 import math
 import random
 from collections.abc import Callable, Sequence
+from operator import mul
 from pathlib import Path
 from typing import Any
 
@@ -137,16 +138,17 @@ def sampled_walls(count: int) -> list[float]:
     """
     places, weights = uniform_gauss_rule(16, 0.0, 1.0)
     table = [[size * shape(x) for x in places] for size, shape in PARTS]
+    squares = [x * x for x in places]
     stream = random.Random(SEED)
     found = []
     for _ in range(count):
         y = [stream.uniform(-1.0, 1.0) for _ in PARTS]
         inverse = [
-            w / (1.0 + math.sumprod(y, column))
+            w / (1.0 + sum(map(mul, y, column)))
             for w, column in zip(weights, zip(*table, strict=True), strict=True)
         ]
-        first = math.sumprod(inverse, places)
-        second = math.sumprod(inverse, [x * x for x in places])
+        first = sum(map(mul, inverse, places))
+        second = sum(map(mul, inverse, squares))
         found.append(second - first * first / sum(inverse))
     return found
 
