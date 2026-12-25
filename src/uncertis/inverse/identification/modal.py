@@ -79,6 +79,7 @@ from typing import Literal
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
+from uncertis.core._checks import finite_entries, known_number
 from uncertis.core._checks import positive_real as _positive
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import (
@@ -758,10 +759,14 @@ class ModalData:
     def __post_init__(self) -> None:
         """Validate and normalize the fields.
 
+        Raises:
+            ValueError: If a number is missing.
+
         References:
             [EQ-INV-MODAL-004], [EQ-INV-MODAL-005].
 
         """
+        known_number(self.shape_std, "shape_std")
         freqs = as_vector(self.frequencies_hz, name="frequencies_hz")
         if not freqs or any(f <= 0.0 for f in freqs):
             raise ValueError("frequencies_hz must be non-empty and positive")
@@ -850,6 +855,7 @@ def simulate_modal_data(
         [REF-BECK-KATAFYGIOTIS-1998].
 
     """
+    known_number(shape_std, "shape_std")
     modes = tuple(mode_indices)
     if any(not isinstance(j, int) or not 0 <= j < structure.size for j in modes):
         raise ValueError("mode_indices must be valid mode indices")
@@ -1147,6 +1153,7 @@ class ModalUpdatingProblem:
             [REF-BECK-KATAFYGIOTIS-1998].
 
         """
+        finite_entries(u, "u")
         residual = self._data_residuals(u)
         if residual is None:
             return -math.inf

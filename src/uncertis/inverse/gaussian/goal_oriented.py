@@ -89,7 +89,7 @@ from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core._dense import dot as _dot
 from uncertis.core._dense import euclidean_norm as _euclidean_norm
-from uncertis.core.random_streams import RandomStream
+from uncertis.core.random_streams import RandomStream, check_seed
 from uncertis.inverse.gaussian.linear import low_rank_posterior
 from uncertis.inverse.gaussian.qoi_covariance import qoi_low_rank_covariance
 from uncertis.numerics.linalg import (
@@ -765,6 +765,7 @@ def goal_posterior_covariance(
         [EQ-INV-GOAL-001], [EQ-INV-GOAL-002], [EQ-INV-GOAL-003].
 
     """
+    check_seed(seed)
     if not isinstance(hessian, GaussNewtonOperator):
         raise TypeError("hessian must be a GaussNewtonOperator")
     if method not in ("cg", "minres", "low_rank"):

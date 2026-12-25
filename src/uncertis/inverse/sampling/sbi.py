@@ -83,6 +83,7 @@ from dataclasses import dataclass, field
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
+from uncertis.core._checks import integer_seed, known_number
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import (
     require_finite_real,
@@ -997,10 +998,15 @@ class GridDensity:
     def mass_in(self, low: float, high: float) -> float:
         """Return the quadrature mass in ``[low, high]``.
 
+        Raises:
+            ValueError: If a number is missing.
+
         References:
             [EQ-INV-SBI-004]. No new equation is introduced.
 
         """
+        known_number(low, "low")
+        known_number(high, "high")
         return math.fsum(
             w
             for w, x in zip(self.weights(), self.grid, strict=True)
@@ -1018,10 +1024,14 @@ class GridDensity:
             ``log`` of the interpolant; ``-inf`` outside the grid or where it
             is zero.
 
+        Raises:
+            ValueError: If a number is missing.
+
         References:
             [EQ-INV-SBI-004]. No new equation is introduced.
 
         """
+        known_number(x, "x")
         g = self.grid
         if x < g[0] or x > g[-1]:
             return -math.inf
@@ -2154,7 +2164,7 @@ def abc_tolerance_study(
         raise ValueError("tolerances must be strictly decreasing")
     if require_non_negative_integer(draws, name="draws") < 10:
         raise ValueError("draws must be at least 10")
-    if not seeds or any(s not in range(0, 2**62) for s in seeds):
+    if not seeds or any(not 0 <= integer_seed(s) < 2**62 for s in seeds):
         raise ValueError("seeds must be non-empty non-negative integers")
     if not set(summaries) <= {"mean", "first"} or not summaries:
         raise ValueError("summaries must be a non-empty subset of mean/first")

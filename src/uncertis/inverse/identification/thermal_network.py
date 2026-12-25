@@ -85,6 +85,7 @@ from typing import Literal
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
+from uncertis.core._checks import known_number
 from uncertis.core._checks import positive_real as _positive
 from uncertis.core._dense import infinity_norm as _infinity_norm
 from uncertis.core.random_streams import RandomStream, resolve_stream
@@ -893,6 +894,7 @@ def simulate_transient(
         [EQ-INV-THERM-003], [EQ-INV-THERM-004].
 
     """
+    known_number(tolerance, "tolerance")
     if not isinstance(network, ThermalNetwork):
         raise TypeError("network must be a ThermalNetwork")
     _check_transient(network, test)
@@ -2346,6 +2348,7 @@ def thermal_laplace(
     if not isinstance(problem, ThermalCorrelationProblem):
         raise TypeError("problem must be a ThermalCorrelationProblem")
     steps = _count(max_iterations, "max_iterations")
+    _count(tau_grid_size, "tau_grid_size")
     start = (
         problem.prior_log_median
         if initial is None

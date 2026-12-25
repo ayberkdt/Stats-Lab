@@ -21,6 +21,7 @@ from dataclasses import dataclass
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
+from uncertis.core._checks import integer_at_least
 from uncertis.core._dense import euclidean_norm as _euclidean_norm
 from uncertis.core.validation import require_finite_real
 from uncertis.numerics.linalg import (
@@ -1134,6 +1135,7 @@ def l_curve(
         [REF-HANSEN-2008, Sections 2.5 and 2.9].
 
     """
+    integer_at_least(points, "points", 0)
     matrix, vector, checked_penalty = _validate_problem(operator, data, penalty)
     curve = _Curve(matrix, vector, checked_penalty, decomposition)
     lambdas = _require_grid(grid, points, curve)
@@ -1200,6 +1202,7 @@ def generalized_cross_validation(
         [REF-HANSEN-2008, Section 2.9].
 
     """
+    integer_at_least(points, "points", 0)
     matrix, vector, checked_penalty = _validate_problem(operator, data, penalty)
     curve = _Curve(matrix, vector, checked_penalty, decomposition)
     lambdas = _require_grid(grid, points, curve)
@@ -1407,6 +1410,7 @@ def nonlinear_tikhonov(
         [REF-HANSEN-2008, Section 2.2], [REF-TIKHONOV-1963], [REF-MORE-1978].
 
     """
+    integer_at_least(max_iterations, "max_iterations", 0)
     start = as_vector(x0, name="x0")
     if not start:
         raise ValueError("x0 must be non-empty")

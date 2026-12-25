@@ -70,6 +70,7 @@ from typing import Literal
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
+from uncertis.core._checks import integer_at_least
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import require_non_negative_integer
 from uncertis.inverse.gaussian.linear import linear_gaussian_posterior
@@ -626,6 +627,8 @@ def sample_hmc(
         [EQ-INV-TGT-001], [EQ-INV-TGT-002], [REF-STUART-2010].
 
     """
+    integer_at_least(leapfrog_steps, "leapfrog_steps", 0)
+    integer_at_least(max_tree_depth, "max_tree_depth", 0)
     checked = _check_target(target)
     if method not in ("nuts", "hmc"):
         raise ValueError("method must be 'nuts' or 'hmc'")

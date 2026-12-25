@@ -37,7 +37,7 @@ from typing import Any
 
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import source as _source
-from uncertis.core._checks import integer_at_least, positive_real
+from uncertis.core._checks import finite_entries, integer_at_least, positive_real
 from uncertis.dynamics.control.riccati import plus, times, transposed
 from uncertis.numerics.autodiff.graph import Program, trace_program
 from uncertis.numerics.linalg.nonsymmetric import typical_sizes
@@ -395,6 +395,7 @@ def optimize_trajectory(
         [EQ-CTL-DDP-001], [EQ-CTL-DDP-002], [REF-TASSA-EREZ-TODOROV-2012].
 
     """
+    finite_entries(guess, "guess")
     small = positive_real(tolerance, "tolerance")
     integer_at_least(max_iterations, "max_iterations")
     stages = len(guess)

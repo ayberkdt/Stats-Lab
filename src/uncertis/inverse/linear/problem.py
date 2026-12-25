@@ -49,6 +49,7 @@ from dataclasses import dataclass
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
+from uncertis.core._checks import integer_at_least, known_number, positive_real
 from uncertis.core._dense import dot as _dot
 from uncertis.core._dense import hypot_norm as _norm
 from uncertis.inverse._shared import matvec as _matvec
@@ -472,10 +473,15 @@ def solve_regularized(
         [REF-PAIGE-SAUNDERS-1982].
 
     """
+    if max_iterations is not None:
+        integer_at_least(max_iterations, "max_iterations", 0)
+    integer_at_least(max_dense_entries, "max_dense_entries", 0)
+    known_number(rank_tolerance, "rank_tolerance")
     if not isinstance(problem, LinearInverseProblem):
         raise TypeError("problem must be a LinearInverseProblem")
     if method not in _METHODS:
         raise ValueError(f"method must be one of {_METHODS}")
+    positive_real(tolerance, "tolerance")
     lam = _require_lambda(regularization)
     counted = CountingOperator(problem.operator)
     counted_problem = LinearInverseProblem(
@@ -725,6 +731,7 @@ def regularized_factorization(
         (6.1.20); Section 5.2, Algorithm 5.2.1].
 
     """
+    integer_at_least(max_dense_entries, "max_dense_entries", 0)
     if not isinstance(problem, LinearInverseProblem):
         raise TypeError("problem must be a LinearInverseProblem")
     lam = _require_lambda(regularization)
@@ -909,6 +916,7 @@ def linear_estimator_analysis(
         [EQ-INV-LIN-002], [REF-HANSEN-2008], [REF-GOLUB-VANLOAN-2013, Section 5.3].
 
     """
+    integer_at_least(max_dense_entries, "max_dense_entries", 0)
     lam = _require_lambda(regularization)
     m, n = problem.shape
     stacked = problem.stacked_operator(lam)
@@ -1118,6 +1126,8 @@ def equality_constrained_least_squares(
         [REF-GOLUB-VANLOAN-2013, Section 6.2].
 
     """
+    known_number(feasibility_tolerance, "feasibility_tolerance")
+    integer_at_least(max_dense_entries, "max_dense_entries", 0)
     wa, wy, m, n = _dense_whitened(operator, data, noise, max_dense_entries)
     c_rows = [list(_finite_vector(row, n, "constraint row")) for row in constraints]
     if not c_rows:
@@ -1237,10 +1247,14 @@ def nonnegative_least_squares(
         :class:`ConstrainedSolution` with ``multipliers = w`` and ``active``
         the indices with ``x_i = 0``.
 
+    Raises:
+        TypeError: If an integer is expected and something else is given.
+
     References:
         [EQ-INV-LIN-004], [REF-LAWSON-HANSON-1995, Chapter 23].
 
     """
+    integer_at_least(max_dense_entries, "max_dense_entries", 0)
     wa, wy, m, n = _dense_whitened(operator, data, noise, max_dense_entries)
     limit = 3 * n if max_iterations is None else int(max_iterations)
     if limit < 1:
@@ -1405,6 +1419,7 @@ def bounded_least_squares(
         [REF-BECK-TEBOULLE-2009].
 
     """
+    positive_real(tolerance, "tolerance")
     n = problem.shape[1]
     lam = _require_lambda(regularization)
     lo = [float(v) for v in lower]
@@ -1553,6 +1568,7 @@ def total_least_squares(
         [REF-VAN-HUFFEL-VANDEWALLE-1991].
 
     """
+    known_number(gap_tolerance, "gap_tolerance")
     a = [list(row) for row in matrix]
     if not a or not a[0]:
         raise ValueError("matrix must be non-empty")

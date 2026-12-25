@@ -40,6 +40,7 @@ from typing import Any
 
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import source as _source
+from uncertis.core._checks import finite_entries, known_number
 from uncertis.dynamics.continuation import (
     ContinuationError,
     CurvePoint,
@@ -430,6 +431,9 @@ def fold_coefficient(
         state: The equilibrium.
         parameter: Value of the parameter.
 
+    Raises:
+        ValueError: If a number is missing or infinite.
+
     Equation:
         [EQ-DYN-NF-001].
 
@@ -437,6 +441,7 @@ def fold_coefficient(
         [EQ-DYN-NF-001], [REF-KUZNETSOV-2004, Section 5.4].
 
     """
+    finite_entries((*state, parameter), "state and parameter")
     return _fold(_Family(function, len(state)), [*state, parameter])
 
 
@@ -581,6 +586,7 @@ def find_equilibrium(
         [EQ-DYN-EQ-001], [REF-KUZNETSOV-2004].
 
     """
+    known_number(tolerance, "tolerance")
     family = _Family(function, len(guess))
     state = family.settled(guess, parameter, tolerance, max_iterations)
     return family.equilibrium([*state, parameter])

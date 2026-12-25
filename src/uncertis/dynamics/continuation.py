@@ -39,7 +39,7 @@ from operator import mul
 
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import source as _source
-from uncertis.core._checks import integer_at_least, positive_real
+from uncertis.core._checks import finite_real, integer_at_least, positive_real
 from uncertis.numerics.linalg import singular_value_decomposition
 
 __all__ = ["ContinuationError", "Curve", "CurveEvent", "CurvePoint", "trace_curve"]
@@ -407,6 +407,16 @@ def trace_curve(
             raise ValueError("direction must be finite and not zero")
         toward = [a / length for a in toward]
     checks = dict(tests or {})
+
+    def tested(point: CurvePoint) -> dict[str, float]:
+        """Return the values of all test functions at a point.
+
+        References:
+            [EQ-DYN-CONT-001]. The functions of the caller are evaluated.
+
+        """
+        return {k: finite_real(check(point), k) for k, check in checks.items()}
+
     finest = 1e3 * positive_real(min_step, "min_step")
 
     first = [a / s for a, s in zip(start, widths, strict=True)]
@@ -431,7 +441,7 @@ def trace_curve(
         accepted(current)
     points = [current]
     events: list[CurveEvent] = []
-    values = {name: check(current) for name, check in checks.items()}
+    values = tested(current)
     side = _branch_test(current, widths)
     earlier: tuple[CurvePoint, dict[str, float], float] | None = None
     limit = positive_real(max_step, "max_step")
@@ -468,7 +478,7 @@ def trace_curve(
                 near.end(current, side),
                 near.end(fresh, turned),
             )
-        new = {name: check(fresh) for name, check in checks.items()}
+        new = tested(fresh)
         for name, check in checks.items():
             before, after = values[name], new[name]
             if after == 0.0:

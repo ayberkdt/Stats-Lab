@@ -47,6 +47,7 @@ from types import MappingProxyType
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
+from uncertis.core._checks import known_number
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import (
     require_finite_real,
@@ -359,6 +360,9 @@ def ensemble_kalman_inversion(
         [REF-SCHILLINGS-STUART-2017].
 
     """
+    known_number(discrepancy_factor, "discrepancy_factor")
+    if noise_level is not None:
+        known_number(noise_level, "noise_level")
     variances = _observation_variances(problem)
     if stopping not in _STOPPING_RULES:
         raise ValueError("stopping must be 'iterations' or 'discrepancy'")

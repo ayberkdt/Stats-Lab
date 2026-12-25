@@ -74,6 +74,7 @@ from typing import Literal
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
+from uncertis.core._checks import integer_at_least
 from uncertis.core._checks import integer_at_least as _positive_int
 from uncertis.core._checks import positive_real as _positive_real
 from uncertis.core._dense import dot as _dot
@@ -805,6 +806,7 @@ def lis_linear_posterior(
         [EQ-INV-LIS-003], [REF-CUI-MARTIN-MARZOUK-SOLONEN-SPANTINI-2014].
 
     """
+    integer_at_least(max_dimension, "max_dimension", 0)
     if not isinstance(subspace, LikelihoodInformedSubspace):
         raise TypeError("subspace must be a LikelihoodInformedSubspace")
     _, _, mu, h, b, _, factor = _problem(
@@ -916,6 +918,7 @@ def lis_projection_error(
         [EQ-INV-LIS-004], [REF-CUI-MARTIN-MARZOUK-SOLONEN-SPANTINI-2014].
 
     """
+    integer_at_least(max_dimension, "max_dimension", 0)
     if not isinstance(subspace, LikelihoodInformedSubspace):
         raise TypeError("subspace must be a LikelihoodInformedSubspace")
     _, _, _, h, b, _, factor = _problem(

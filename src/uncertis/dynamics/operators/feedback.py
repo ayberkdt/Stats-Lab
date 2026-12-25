@@ -257,6 +257,7 @@ class LiftedController:
             [EQ-OPER-LIFT-003]. No equation is evaluated.
 
         """
+        finite_entries(state, "state")  # an error of the plan below is not passed on
         guess = None
         if self._kept is not None:
             plan, used = self._kept

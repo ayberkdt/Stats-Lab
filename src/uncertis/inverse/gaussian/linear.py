@@ -55,6 +55,7 @@ from typing import Literal
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
+from uncertis.core._checks import integer_at_least
 from uncertis.core._dense import dot as _dot
 from uncertis.core._dense import unit_vector as _unit
 from uncertis.core.random_streams import RandomStream, resolve_stream
@@ -898,6 +899,7 @@ def low_rank_posterior(
         [REF-HALKO-MARTINSSON-TROPP-2011].
 
     """
+    integer_at_least(power_iterations, "power_iterations", 0)
     if method not in ("randomized", "lanczos"):
         raise ValueError("method must be 'randomized' or 'lanczos'")
     forward, y, checked_noise, mu, factor = _prepare(

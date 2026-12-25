@@ -46,7 +46,7 @@ from operator import mul
 
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import source as _source
-from uncertis.core._checks import integer_at_least, positive_real
+from uncertis.core._checks import finite_entries, integer_at_least, positive_real
 from uncertis.dynamics.continuation import (
     ContinuationError,
     CurvePoint,
@@ -961,6 +961,7 @@ def find_symmetric_orbit(
         [EQ-DYN-ORB-003], [REF-HOWELL-PERNICKA-1993].
 
     """
+    finite_entries(state, "state")
     half = _HalfOrbit(flow, signs, parameters)
     if fixed not in half.free:
         raise ValueError("fixed must be a component that keeps its sign")

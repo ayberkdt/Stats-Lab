@@ -74,10 +74,11 @@ from typing import Literal
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
+from uncertis.core._checks import integer_at_least
 from uncertis.core._checks import positive_int as _positive_int
 from uncertis.core._dense import dot as _dot
 from uncertis.core._dense import hypot_norm as _norm
-from uncertis.core.random_streams import RandomStream, resolve_stream
+from uncertis.core.random_streams import RandomStream, check_seed, resolve_stream
 from uncertis.inverse._shared import normals as _normals
 from uncertis.inverse.gaussian.goal_oriented import (
     LABEL_LINEAR,
@@ -746,6 +747,8 @@ def low_rank_laplace_posterior(
         [REF-HALKO-MARTINSSON-TROPP-2011].
 
     """
+    integer_at_least(power_iterations, "power_iterations", 0)
+    check_seed(seed)
     if method not in ("randomized", "lanczos", "dense"):
         raise ValueError("method must be 'randomized', 'lanczos' or 'dense'")
     if forward_model not in ("linear", "linearized"):

@@ -45,6 +45,7 @@ from dataclasses import dataclass
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
+from uncertis.core._checks import integer_at_least, known_number, non_negative_real
 from uncertis.core._dense import hypot_norm as _norm
 from uncertis.inverse.linear.problem import LinearInverseProblem, _finite_vector
 from uncertis.numerics.linalg import (
@@ -253,6 +254,8 @@ def landweber(
         [REF-ENGL-HANKE-NEUBAUER-1996].
 
     """
+    known_number(tau, "tau")
+    integer_at_least(max_iterations, "max_iterations")
     if (step is None) == (operator_norm_bound is None):
         raise ValueError("pass exactly one of step or operator_norm_bound")
     if operator_norm_bound is not None:
@@ -361,11 +364,16 @@ def krylov_regularization(
     Returns:
         :class:`IterativeRegularizationResult` with ``krylov`` set.
 
+    Raises:
+        TypeError: If an integer is expected and something else is given.
+
     References:
         [EQ-INV-ITER-002], [EQ-LINALG-KRY-005], [EQ-LINALG-KRY-007],
         [REF-HANSEN-2008, Section 2.8], [REF-ENGL-HANKE-NEUBAUER-1996].
 
     """
+    known_number(tau, "tau")
+    integer_at_least(max_iterations, "max_iterations")
     if method not in _METHODS:
         raise ValueError(f"method must be one of {_METHODS}")
     target = _target(noise_norm, tau)
@@ -743,10 +751,15 @@ def hybrid_lsqr(
         [REF-GOLUB-KAHAN-1965], [REF-CHUNG-NAGY-OLEARY-2008].
 
     """
+    if regularization is not None:
+        known_number(regularization, "regularization")
+    known_number(tau, "tau")
+    integer_at_least(max_iterations, "max_iterations")
     from uncertis.numerics.linalg import IdentityOperator
 
     if rule not in ("gcv", "wgcv", "discrepancy", "fixed"):
         raise ValueError("rule must be 'gcv', 'wgcv', 'discrepancy' or 'fixed'")
+    non_negative_real(stabilization_tolerance, "stabilization_tolerance")
     general = not isinstance(problem.penalty, IdentityOperator)
     adaptive = False
     omega = 1.0

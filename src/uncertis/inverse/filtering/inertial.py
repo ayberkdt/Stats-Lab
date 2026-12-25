@@ -38,7 +38,7 @@ from typing import Any
 
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import source as _source
-from uncertis.core._checks import finite_entries
+from uncertis.core._checks import finite_entries, known_number
 from uncertis.inverse.filtering.on_groups import GroupModel, GroupSensor
 from uncertis.numerics import Dual, admath
 from uncertis.numerics.lie import SE23, DirectProduct, GroupElement, Translations
@@ -261,10 +261,15 @@ def inertial_model(
             time; it grows with the square root of the time.
         force_walk: The same for the biases of the force.
 
+    Raises:
+        ValueError: If a number is missing.
+
     References:
         [EQ-FILT-INS-003], [REF-BARRAU-BONNABEL-2018], [REF-FORSTER-ETAL-2017].
 
     """
+    known_number(rate_walk, "rate_walk")
+    known_number(force_walk, "force_walk")
     if len(gravity) != 3:
         raise ValueError("gravity has three coordinates")
     if initial.group == SE23:

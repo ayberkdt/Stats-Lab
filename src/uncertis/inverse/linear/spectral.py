@@ -40,6 +40,7 @@ from dataclasses import dataclass
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
+from uncertis.core._checks import integer_at_least, known_number
 from uncertis.inverse.linear.problem import CovarianceFactor, _finite_vector
 from uncertis.numerics.linalg import (
     Matrix,
@@ -142,10 +143,14 @@ class SpectralDiagnostics:
         Returns:
             One flag per singular value.
 
+        Raises:
+            ValueError: If a number is missing.
+
         References:
             [EQ-INV-SPEC-001].
 
         """
+        known_number(coefficient, "coefficient")
         size = abs(float(coefficient))
         return tuple(size * s >= 1.0 for s in self.singular_values)
 
@@ -206,6 +211,7 @@ def spectral_diagnostics(
         [REF-GOLUB-VANLOAN-2013, Section 2.4, pp. 76-80; Section 5.5].
 
     """
+    integer_at_least(max_dense_entries, "max_dense_entries", 0)
     a = require_operator(operator)
     m, n = a.shape
     dense = materialize(a, max_entries=max_dense_entries)
