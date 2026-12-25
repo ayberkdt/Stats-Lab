@@ -1376,6 +1376,21 @@
       "title": "Estimation of Small Failure Probabilities in High Dimensions by Subset Simulation",
       "year": 2001
     },
+    "REF-AUBIN-2009": {
+      "authors": "Jean-Pierre Aubin",
+      "bibliographic_check": {
+        "checked_at": null,
+        "source": null,
+        "status": "unchecked"
+      },
+      "bibliography_line": 11953,
+      "identifiers": {
+        "doi": "10.1007/978-0-8176-4910-4"
+      },
+      "kind": "book",
+      "title": "Viability Theory",
+      "year": 2009
+    },
     "REF-AYER-ETAL-1955": {
       "authors": "Miriam Ayer, H. D. Brunk, G. M. Ewing, W. T. Reid, and Edward Silverman",
       "bibliographic_check": {
@@ -18774,6 +18789,21 @@
       "title": "A comparison of adaptive refinement techniques for elliptic problems",
       "year": 1989
     },
+    "REF-MITCHELL-BAYEN-TOMLIN-2005": {
+      "authors": "Ian M. Mitchell, Alexandre M. Bayen, and Claire J. Tomlin",
+      "bibliographic_check": {
+        "checked_at": null,
+        "source": null,
+        "status": "unchecked"
+      },
+      "bibliography_line": 11959,
+      "identifiers": {
+        "doi": "10.1109/TAC.2005.851439"
+      },
+      "kind": "article",
+      "title": "A time-dependent Hamilton-Jacobi formulation of reachable sets for continuous dynamic games",
+      "year": 2005
+    },
     "REF-MITML-0-4-5": {
       "authors": "Simon Grund, Alexander Robitzsch and Oliver Luedtke. R package `mitml` (",
       "bibliographic_check": {
@@ -23942,6 +23972,21 @@
       "open_access": "closed",
       "title": "Testing for Unit Roots in Autoregressive-Moving Average Models of Unknown Order",
       "year": 1984
+    },
+    "REF-SAINT-PIERRE-1994": {
+      "authors": "Patrick Saint-Pierre",
+      "bibliographic_check": {
+        "checked_at": null,
+        "source": null,
+        "status": "unchecked"
+      },
+      "bibliography_line": 11966,
+      "identifiers": {
+        "doi": "10.1007/BF01204182"
+      },
+      "kind": "article",
+      "title": "Approximation of the viability kernel",
+      "year": 1994
     },
     "REF-SALTELLI-2002": {
       "authors": "Andrea Saltelli",

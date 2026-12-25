@@ -1218,3 +1218,74 @@ root of two, and rounding errors are not amplified.
 **A closed loop.** With the memory `K (1 + d)`, `|d| <= e`, in place of `K`, a loop with the gain `L` has `1/(1 + L + L d)` in place of `1/(1 + L)`. The
 relative change is `L d/(1 + L + L d)`, at most `e |L|/(|1 + L| - e |L|)` as long as the denominator is positive. Close to a sharp resonance
 `|1 + L|` is small, and the same memory gives a larger error.
+
+## 44. Boxes for the states of a cell (EQ-REACH-CELL-001, EQ-REACH-CELL-002)
+
+**Ends.** On a part of the box of states with the middle `c` and half widths `r`, let `x = c + r s`, `s` in `[-1, 1]^n`. The verified flow gives polynomials with
+`|x(t_k; s) - p_k(s)| <= R_k` for all `s` of the part ([EQ-VER-ODE-005]). A cell is `|s - m| <= h`. Taylor's formula at `m` has the first term `p_k(m)`, the second
+`sum_j d_j p_k(m) (s_j - m_j)`, and a rest with the second derivatives between `m` and `s`. As `|s_i| <= 1`, a term `c_a s^a` has second derivatives of at most
+`|c_a| a_i (a_j - [i = j])`, and their sum over all terms is the matrix `H`. So the end lies in the box of the record. The part is chosen as large as
+possible. It is accepted for cells whose width is at least five times the rest `R_k`; this choice changes the width of the boxes and not their truth.
+
+**Rounding.** A value is a naive sum of `T` products of a coefficient and a monomial of degree up to `d`. Each monomial has a relative error of at most `d u`, and the sum of `T`
+products adds `T u`, with `u = 2^(-53)`. With all `|s_i| <= 1` the error is at most `(T + d + 2) u sum |c_a|`, and for the `n` slopes with factors up to `d`
+altogether `n d` times this. The margin is `2 u (T + d + 4)(1 + n d) sum |c_a|`, twice this number. The lines of the grid are `a + w k` with an
+error of at most `4 u max(|a|, |b|)`. Every cell is widened by `10^(-9)` of its width and `16 u max(|a|, |b|)`. If this is more than a thousandth
+of the width, the call refuses.
+
+**On the way.** For a function with two derivatives on `[0, h]`, the distance from the chord is at most `t (h - t)/2` times the largest second derivative, so at most `h^2/8` times it. Here
+`x'' = J(x) f(x)`, enclosed in the box around the whole step. A state with a rate of change that has one sign during a step is smallest at the start or at the
+end. Without this remark a cell at a limit could never be shown to move inward, because the bend would seem to carry it across.
+
+**Additions.** Let `x' = f(x) + w(t)` and `y' = f(y)` with the same start, and `z_i = |x_i - y_i|`. By the mean value theorem `f(x) - f(y) = M (x - y)` with a matrix `M` in the
+hull of all Jacobi matrices between `y` and `x`. Where `z_i` has a derivative, `z_i' <= M_ii z_i + sum_(j != i) |M_ij| z_j + |w_i|`. With `A_ii = sup J_ii` and
+`A_ij = sup |J_ij|` the right side is `A z + W`. `A` has no negative entries beside the diagonal, so the solutions of `v' = A v + W` with `v(0) >= z(0)` stay above `z`
+(the comparison theorem for such systems). `v(h) = exp(A h) v(0) + integral_0^h exp(A s) ds W`. With `A = P - c`, `c = max(0, -min A_ii)`,
+`exp(A h) = exp(-c h) exp(P h)` and all terms of the series of `exp(P h)` are positive. For `h |P| <= 4` forty terms leave out less than `10^(-20)` of the
+sum. In the integral `exp(-c s)` is replaced by one.
+
+The suprema belong to the box in which `x` and `y` are, and this box follows from `z`. If a guess for `z` leads to a bound that is not larger than
+the guess, the guess is right: the first time at which `z` would pass it cannot exist.
+
+**Mixtures of inputs.** A controller that switches fast between the inputs `u_1, ..., u_m` has a field in the convex hull of `f(x, u_j)`. Its distance from a field `f` in the middle is at most
+`max_j |f(x, u_j) - f(x)|` in every component. If the inputs are numbers, `f(x) = f(x, v)` with the middle `v` of the inputs, and
+`f_i(x, u_j) - f_i(x, v)` is a slope in the input times `u_j - v`. In this form a component without the input has the distance zero. The difference of two enclosures would
+give the width of the box instead, and the bounds became five times as wide in the example of a car.
+
+## 45. Which cells are safe, which are lost, and how long it takes (EQ-REACH-KEEP-001, EQ-REACH-TIME-001)
+
+Let `K` be the set of all states from which some controller keeps the limits for ever against all forces.
+
+**Safe cells.** Let `S` be a set of cells such that every cell of `S` has an input `u` and a time `T` for which all paths from the cell keep the limits until `T` and end in cells of `S`, for all
+forces. From a state in `S` apply this input for this time. The state is then in `S` again, and so on. So `S` lies in `K`. The union of two such sets is one as well, so
+there is a largest one. The search starts with all cells without an answer and removes a cell when all its moves lead out. A move that has failed never becomes
+good again, because the set only shrinks, so every cell passes through its list of moves once.
+
+**Lost cells.** Let `L` be a set of cells with numbers `k(C)` such that for every cell of `L` there is a force for which, whatever mixture of inputs is used, all paths break a limit before some time,
+or are at one time in cells of `L` with smaller numbers. From a state of `L` this force leads after at most `k` decisions out of the limits. So `L` and `K` have no common
+state. The search adds a cell when all cells that its box touches are in `L`. The force may depend on the state, as in a game in which the other side moves last.
+
+A closed cell contains its sides. A state on the line between a safe and an undecided cell is safe. No line belongs to a safe and to a lost cell, since both
+answers are true.
+
+**Finer grids.** An answer for a cell is an answer for all its parts. When the cells are halved, only those without an answer are examined again. All statements above
+hold for sets of cells of different sizes.
+
+**How fast the strip gets thin.** A move adds up to one cell on each side, because the box is rounded to whole cells. Along a border that is followed by a solution for the time
+`T_b` with moves of the length `T` there are `T_b/T` such errors. So the width of the strip is proportional to the width of a cell. With shorter moves the number
+of errors grows. This is why inputs may be held for several periods.
+
+**Upper bounds of the time.** `T+` is defined from the target outward. A move from `C` with the duration `t` gives `t + max T+` over all cells at its end. By induction over the order of the values, the controller
+that takes the best move arrives within `T+(C)`. Cells get their values in increasing order, as in the algorithm of Dijkstra, except that a move is ready only
+when all its cells have a value.
+
+**Lower bounds.** Let some controller reach the target from a state of `C` in the time `T` against the force that belongs to the best option of `C`. This option has a time `t`, cells `B` in
+which the state can be at `t`, and a time `e` before which the target cannot be touched. If the target is reached until `t`, then `T >= e`. Otherwise the state is at the time `t`
+in a cell of `B`, and `T - t` is left. By induction over the whole part of `T/t_0`, where `t_0` is the shortest time of all options, `T - t` is at least `min T-` over `B`. In both cases
+`T >= min(e, t + min_B T-) = T-(C)`. A cell gets its value when all its options have one, and an option has one as soon as the first of its cells has, because the
+values are found in increasing order.
+
+**Known answers.** They were used as references. A cart with the acceleration `b` and an unknown push up to `w` stops within `v^2/(2 (b - w))`. A car with the speed `s` and the turning rate `r` needs
+the distance `(s/r)(1 - |cos a|)` from the heading `a`, because it can turn back or turn on. A pendulum at the top, `x'' = k^2 x + u`, has `e = k x + v` with `e' = k e + u + w`, which can be held
+only for `|e| <= (U - w)/k`. A stock with interest, `x' = g x - y`, `y' = u`, `|u| <= c`, has the borders `g x = y - q + q exp(-y/q)` and
+`g x = y + q - q exp((y - g b)/q)` with `q = c/g`: the solutions with full change that end in the corners `(0, 0)` and `(b, g b)`.

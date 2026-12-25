@@ -152,6 +152,17 @@
     },
     "audit": "skipped"
   },
+  "still-to-be-saved": {
+    "guide": "regions-of-safety",
+    "alt": "Rate against angle of a pole: a slanted band of states that can be saved, states beyond it that fall, a thin undecided strip between them, one path that leaves the band and one that stays inside",
+    "facts": {
+      "low": "41",
+      "high": "48",
+      "changed": "228",
+      "seconds": "2.5"
+    },
+    "audit": "skipped"
+  },
   "three-regions": {
     "guide": "shape-of-sets",
     "alt": "Speed ratio against absorber damping with three separate coloured regions: one at high damping, two narrow ones at low damping, and random machines around the middle",

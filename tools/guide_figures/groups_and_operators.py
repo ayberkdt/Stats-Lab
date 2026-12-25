@@ -49,6 +49,7 @@ from uncertis.dynamics import BarrierCertificate, find_barrier
 from uncertis.dynamics.control import ControlAffineSystem, steer
 from uncertis.dynamics.geometric import HamiltonianSystem, integrate_symplectic
 from uncertis.dynamics.operators import koopman_operator, lifted_predictor
+from uncertis.dynamics.reachability import Verdict, safe_region
 from uncertis.dynamics.reduction import (
     LinearSystem,
     balanced_truncation,
@@ -951,6 +952,106 @@ def _soft_docking() -> tuple[Any, dict[str, str]]:
     return axes.figure, facts
 
 
+def _pole(x: Any, torque: Any) -> tuple[Any, Any]:
+    """Return the rates of a pole that stands on a hinge with a weak motor.
+
+    References:
+        [REF-UNCERTIS-REPORTING].
+
+    """
+    return x[1], admath.sin(x[0]) + torque
+
+
+def _still_to_be_saved() -> tuple[Any, dict[str, str]]:
+    """Draw from where a pole can be kept upright, and two motions.
+
+    References:
+        [EQ-REACH-KEEP-001], [REF-UNCERTIS-REPORTING].
+
+    """
+    inputs = [-0.6, 0.0, 0.6]
+    region = safe_region(
+        _pole,
+        [(-1.0, 1.0), (-1.2, 1.2)],
+        inputs,
+        0.1,
+        forces=[0.0, 0.05],
+        cells=128,
+    )
+    rng = random.Random(7)
+    paths, changed = [], 0
+    for guarded in (False, True):
+        state = [0.0, 0.0]
+        path = [tuple(state)]
+        for _ in range(600):
+            torque, parts = rng.choice(inputs), 1
+            if guarded:
+                choices = region.allowed(state)
+                if (torque, 0.1) not in [(c.value, c.duration) for c in choices]:
+                    torque = choices[0].value
+                    parts = round(choices[0].duration / 0.1)
+                    changed += 1
+            for _ in range(parts):
+                gust = rng.uniform(-0.05, 0.05)
+                for _ in range(20):
+                    rate = math.sin(state[0]) + torque + gust
+                    state = [state[0] + 0.005 * state[1], state[1] + 0.005 * rate]
+                    path.append(tuple(state))
+            if abs(state[0]) > 1.0 or abs(state[1]) > 1.2:
+                break
+        paths.append(path)
+    axes = theme.new_axes(figsize=SIZE)
+    good, bad = theme.role_colour("observed"), theme.role_colour("model")
+    for verdict, colour, alpha in (
+        (Verdict.SAFE, good, 0.25),
+        (Verdict.UNSAFE, bad, 0.2),
+        (Verdict.UNDECIDED, theme.role_colour("context"), 0.8),
+    ):
+        # Neighbours above each other are drawn as one bar.
+        bars: list[list[float]] = []
+        for (left, right), (low, high) in region.boxes(verdict):
+            if bars and bars[-1][0] == left and abs(bars[-1][3] - low) < 1e-9:
+                bars[-1][3] = high
+            else:
+                bars.append([left, right, low, high])
+        axes.bar(
+            [bar[0] for bar in bars],
+            [bar[3] - bar[2] for bar in bars],
+            width=[bar[1] - bar[0] for bar in bars],
+            bottom=[bar[2] for bar in bars],
+            align="edge",
+            color=colour,
+            alpha=alpha,
+            linewidth=0.0,
+        )
+    lost, kept = paths
+    axes.plot([a for a, _ in lost], [r for _, r in lost], color=bad, linewidth=1.8)
+    axes.plot([a for a, _ in kept], [r for _, r in kept], color=good, linewidth=0.8)
+    axes.set_xlim(-1.0, 1.0)
+    axes.set_ylim(-1.2, 1.2)
+    theme.direct_labels(
+        axes,
+        [
+            (0.42, 0.95, "falls, whatever is done", bad),
+            (-0.96, 0.95, "can be saved", good),
+        ],
+    )
+    theme.axis_labels(axes, "Angle in radians", "Rate in radians per second")
+    share = [100.0 * v / 4.8 for v in region.volume]
+    theme.title_block(
+        axes,
+        "From where a falling pole can still be saved",
+        "Lines: random commands, without and with a guard that changes unsafe ones",
+    )
+    facts = {
+        "low": f"{share[0]:.0f}",
+        "high": f"{share[1]:.0f}",
+        "changed": str(changed),
+        "seconds": f"{0.005 * (len(lost) - 1):.1f}",
+    }
+    return axes.figure, facts
+
+
 # -- Fields with noise -----------------------------------------------------------
 
 
@@ -1508,6 +1609,16 @@ FIGURES: list[GuideFigure] = [
             "lies beyond this line"
         ),
         draw=_soft_docking,
+    ),
+    GuideFigure(
+        name="still-to-be-saved",
+        guide="regions-of-safety",
+        alt=(
+            "Rate against angle of a pole: a slanted band of states that can be saved, "
+            "states beyond it that fall, a thin undecided strip between them, one path "
+            "that leaves the band and one that stays inside"
+        ),
+        draw=_still_to_be_saved,
     ),
     GuideFigure(
         name="rough-and-smooth",

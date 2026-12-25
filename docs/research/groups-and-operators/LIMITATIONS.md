@@ -41,8 +41,11 @@ guides. What was measured is in [COMPARISONS.md](COMPARISONS.md) and [verificati
 - **Proved numbers of parts are for few variables.** Two are easy, three can take minutes, and 6 of 100 sets in space stayed undecided. From four variables on
   the bounds of `certify_regions` are wide.
 - **Equality is not decided.** A set that touches itself in a point or a feature of length zero is reported as undecided.
-- **Not in this step**: the equation of Hamilton and Jacobi on grids for reachable sets, systems that switch between different equations, viability of nonlinear systems, and
-  sets in many dimensions beyond linear systems.
+- **Regions of safety are for few states.** Two take seconds and three take minutes, because a grid has to follow the border of the region. The bounds of a least time
+  are wide: about half of the time with 64 cells per state.
+- **A state that has to be hit exactly is never proved safe.** A cart that must stand still without spending any fuel is an example. A controller that acts at fixed times misses such a state.
+- **Not in this step**: states that jump at an instant, such as impacts; equations with kinks, such as dry friction, whose cells stay undecided where they cross the kink; and nonlinear sets
+  in many dimensions.
 
 ## 5. Fields and media
 

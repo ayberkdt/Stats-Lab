@@ -258,6 +258,9 @@ that no solution leaves the region. The numbers are fractions, because the proof
 
 If no function is found, nothing is known. A higher `degree`, a smaller region or a smaller start can help.
 
+For two or three states there is a way that needs no function: [regions of safety](regions-of-safety.md) finds all states from which limits can be kept, also with
+inputs, and says which states are lost.
+
 ## 6. With noise
 
 Noise without a bound reaches every state sooner or later. What can be proved is a bound of the probability in a given

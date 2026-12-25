@@ -26628,6 +26628,16 @@
         "relation": "registry_reference"
       }
     ],
+    "EQ-REACH-TIME-001": [
+      {
+        "certain": true,
+        "equation": "EQ-REACH-KEEP-001",
+        "register": [
+          "Domain"
+        ],
+        "relation": "registry_reference"
+      }
+    ],
     "EQ-REDUCE-BT-001": [
       {
         "certain": false,

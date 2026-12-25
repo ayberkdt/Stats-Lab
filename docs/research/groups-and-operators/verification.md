@@ -4,7 +4,7 @@ What was measured, against the targets of section 4 of the [audit](README.md). T
 the code and have not been changed. A reference shares no code with the method. "Statistical" means that a statement
 holds for the random problems that were drawn.
 
-Run it again with `PYTHONPATH=src:. python -m tools.groups_campaign --seed 1` (needs NumPy, SciPy, mpmath and GUDHI, about two and a half hours on
+Run it again with `PYTHONPATH=src:. python -m tools.groups_campaign --seed 1` (needs NumPy, SciPy, mpmath and GUDHI, about two and three quarter hours on
 one core, one of them for the sets in space). `--part` selects one row, another `--seed` draws other problems.
 
 ## Results
@@ -33,6 +33,8 @@ one core, one of them for the sets in space). `--part` selects one row, another 
 | Integral equations and laws from them | `integrals` | 120 kernels, 150 with a memory, 120 energies, 120 first passages, 3 laws of Tracy and Widom | 3,171 | 0 | met |
 | Barrier certificates | `barriers` | 100 systems that reach unsafe states, 56 others | 258 | 0 | met |
 | Convex, invariant and controllable sets | `sets` | 150 pairs of polyhedra, 75 + 30 invariant sets, 37 target sets | 5,938 | 0 | none was fixed |
+| States from which limits can be kept | `keeping`, `sharpness` | 120 systems with known answers, 349,000 cells, 1,200 closed loops; 6 fine grids | 2,532 | 0 | met |
+| Least times to a target | `arrivals` | 20 carts and 20 boats, 1,000 states | 3,385 | 0 | met |
 | Proofs of safety, worst forces, tubes | `safety` | 40 pendulums, 100 linear systems, 20 oscillators | 738 | 0 | none was fixed |
 | Bounds under noise, filters for inputs | `noise` | 30 processes, 210 filters | 270 | 0 | none was fixed |
 | Diffusion equations with noise | `fields` | 100 fields, 50 data sets, 10 reactions | 260 | 0 | none was fixed |
@@ -71,6 +73,8 @@ one core, one of them for the sets in space). `--part` selects one row, another 
   target was `1e-10`.
 - **Lifted models with inputs.** The radius of a tube is 7 times the error in the median for degree 1, 11 times for degree 3 and 43
   times for degree 5. In closed loops the state came within `6e-4` of a limit and never crossed one while a guarantee was given.
+- **Regions of safety.** Undecided with 512 cells per state: 0.8 to 2.4 % for five systems, with three states and 64 cells 7.5 %; the targets were 5 % and 20 %. In 48,000
+  decisions with random forces no limit was passed. The two bounds of a least time are far apart, by half of the time in the median with 64 cells, but contain it always.
 - **Steering.** A plan needs 24 to 49 integrations in the median, at most 1,100 for a car. The largest distance from a goal was
   `9.9e-12`; the target was `1e-9`.
 - **Topology.** No number of parts, tunnels or cavities was wrong. In the plane all sets were decided with at most 9,200 cells. In space 94 of 100 were

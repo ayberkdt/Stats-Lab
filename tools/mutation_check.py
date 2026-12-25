@@ -17469,6 +17469,206 @@ DEFAULT_MUTANTS: tuple[Mutant, ...] = (
         meaning="energy that is taken away is not noticed",
     ),
     Mutant(
+        name="cells_are_images_of_a_linear_map",
+        path="uncertis/dynamics/reachability/_cells.py",
+        old="                    + 0.5\n                    * (1.0 + 1e-12)\n",
+        new="                    + 0.0\n                    * (1.0 + 1e-12)\n",
+        tests=("test_regions_of_safety.CellTests.test_corners_of_large_cells",),
+        origin="negative control of ADR-0670",
+        meaning="the second derivatives of the motion are left out",
+    ),
+    Mutant(
+        name="ways_are_straight_lines",
+        path="uncertis/dynamics/reachability/_cells.py",
+        old="        size = 0.125 * step**2 * (1.0 + 1e-12)\n",
+        new="        size = 0.0 * step**2\n",
+        tests=(
+            "test_regions_of_safety.CellTests.test_a_throw_turns_between_two_steps",
+        ),
+        origin="negative control of ADR-0670",
+        meaning="a way that turns between two times is cut off",
+    ),
+    Mutant(
+        name="distances_grow_without_links",
+        path="uncertis/dynamics/reachability/_cells.py",
+        old=(
+            "                    slopes[i * n + j][1] if i == j else max(map(abs, "
+            "slopes[i * n + j]))\n"
+        ),
+        new="                    slopes[i * n + j][1] if i == j else 0.0\n",
+        tests=(
+            "test_regions_of_safety.CellTests.test_ends_and_ways",
+            "test_regions_of_safety.CellTests.test_every_mixture_of_inputs",
+        ),
+        origin="negative control of ADR-0670",
+        meaning="a push on the speed does not move the position",
+    ),
+    Mutant(
+        name="trends_are_reversed",
+        path="uncertis/dynamics/reachability/_cells.py",
+        old="            trends = [(low < 0.0, high > 0.0) for low, high in rates]\n",
+        new="            trends = [(high > 0.0, low < 0.0) for low, high in rates]\n",
+        tests=("test_regions_of_safety.CellTests.test_ends_and_ways",),
+        origin="negative control of ADR-0670",
+        meaning="a state that cannot fall is treated like one that cannot rise",
+    ),
+    Mutant(
+        name="angles_end_at_a_wall",
+        path="uncertis/dynamics/reachability/_cells.py",
+        old=(
+            "            if k in self.wraps:\n                last = min(last, first + "
+            "size - 1)\n"
+        ),
+        new=(
+            "            if k in self.wraps and size < 0:\n                last = "
+            "min(last, first + size - 1)\n"
+        ),
+        tests=(
+            "test_regions_of_safety.KnownRegionTests.test_a_car_beside_two_walls",
+            "test_regions_of_safety.CellTests.test_numbers_of_cells",
+        ),
+        origin="negative control of ADR-0670",
+        meaning="a full turn leaves the region",
+    ),
+    Mutant(
+        name="unknown_forces_are_forgotten",
+        path="uncertis/dynamics/reachability/_decisions.py",
+        old=(
+            "            self._flow(f, _Forces(f, sizes) if any(sizes) else None) for "
+            "f in fields\n"
+        ),
+        new="            self._flow(f, None) for f in fields\n",
+        tests=(
+            "test_regions_of_safety.KnownRegionTests.test_an_unknown_push_shortens_the_brake",
+            "test_regions_of_safety.CellTests.test_ends_and_ways",
+        ),
+        origin="negative control of ADR-0670",
+        meaning="an input is called safe although a push breaks the limit",
+    ),
+    Mutant(
+        name="inputs_cannot_be_mixed",
+        path="uncertis/dynamics/reachability/_decisions.py",
+        old=(
+            "            min(found) for found in zip(*(d(box) for d in "
+            "self._distances), strict=True)\n"
+        ),
+        new=(
+            "            0.0 * min(found)\n            for found in zip(*(d(box) for d "
+            "in self._distances), strict=True)\n"
+        ),
+        tests=(
+            "test_regions_of_safety.KnownRegionTests.test_a_cart_between_two_walls",
+            "test_regions_of_safety.CellTests.test_every_mixture_of_inputs",
+        ),
+        origin="negative control of ADR-0670",
+        meaning="a state is called lost because the middle input loses it",
+    ),
+    Mutant(
+        name="limits_count_only_at_decisions",
+        path="uncertis/dynamics/reachability/_decisions.py",
+        old=(
+            "                    motion.during(step)\n                ):\n             "
+            "       return\n                step += 1\n"
+        ),
+        new=(
+            "                    motion.end(step)\n                ):\n                "
+            "    return\n                step += 1\n"
+        ),
+        tests=(
+            "test_regions_of_safety.KnownRegionTests.test_a_cart_between_two_walls",
+            "test_regions_of_safety.KnownRegionTests.test_a_region_to_keep_out_of",
+        ),
+        origin="negative control of ADR-0670",
+        meaning="a limit may be broken between two decisions",
+    ),
+    Mutant(
+        name="one_lost_end_loses_a_cell",
+        path="uncertis/dynamics/reachability/safe_region.py",
+        old=(
+            "            for z in motion.touched(step, grid):\n                if "
+            "status[z] != _LOST:\n"
+        ),
+        new=(
+            "            for z in motion.touched(step, grid)[:1]:\n                if "
+            "status[z] != _LOST:\n"
+        ),
+        tests=(
+            "test_regions_of_safety.KnownRegionTests.test_a_cart_between_two_walls",
+        ),
+        origin="negative control of ADR-0670",
+        meaning="only the first cell of all ends is looked at",
+    ),
+    Mutant(
+        name="one_safe_end_saves_a_cell",
+        path="uncertis/dynamics/reachability/safe_region.py",
+        old=(
+            "            if all(status[z] == _SAFE or z in candidates for z in "
+            "touched):\n"
+        ),
+        new=(
+            "            if any(status[z] == _SAFE or z in candidates for z in "
+            "touched):\n"
+        ),
+        tests=(
+            "test_regions_of_safety.KnownRegionTests.test_a_cart_between_two_walls",
+            "test_regions_of_safety.SupervisorTests.test_random_forces_do_not_break_a_limit",
+        ),
+        origin="negative control of ADR-0670",
+        meaning="a move is good if one of its ends is",
+    ),
+    Mutant(
+        name="removed_cells_have_no_followers",
+        path="uncertis/dynamics/reachability/safe_region.py",
+        old="            if not has_move(number, move + 1):\n",
+        new="            if move < 0 and not has_move(number, move + 1):\n",
+        tests=(
+            "test_regions_of_safety.KnownRegionTests.test_a_cart_between_two_walls",
+        ),
+        origin="negative control of ADR-0670",
+        meaning="a cell keeps a move into a cell that was removed",
+    ),
+    Mutant(
+        name="allowed_inputs_need_one_safe_end",
+        path="uncertis/dynamics/reachability/safe_region.py",
+        old=(
+            "                if all(self._status[z] == _SAFE for z in "
+            "motion.touched(step, grid)):\n"
+        ),
+        new=(
+            "                if any(self._status[z] == _SAFE for z in "
+            "motion.touched(step, grid)):\n"
+        ),
+        tests=(
+            "test_regions_of_safety.SupervisorTests.test_allowed_inputs_end_in_safe_states",
+        ),
+        origin="negative control of ADR-0670",
+        meaning="the guard accepts an input that may leave the region",
+    ),
+    Mutant(
+        name="time_of_the_luckiest_end",
+        path="uncertis/dynamics/reachability/arrival.py",
+        old="                    left = [len(cells)]\n",
+        new="                    left = [1]\n",
+        tests=(
+            "test_regions_of_safety.ArrivalTests.test_a_cart_that_shall_rest",
+            "test_regions_of_safety.ArrivalTests.test_the_inputs_arrive_in_time",
+        ),
+        origin="negative control of ADR-0670",
+        meaning="the upper bound counts the fastest of all ends",
+    ),
+    Mutant(
+        name="targets_are_met_only_at_the_end",
+        path="uncertis/dynamics/reachability/arrival.py",
+        old="                (option, min(option.touch, option.time + low[item]))\n",
+        new="                (option, option.time + low[item])\n",
+        tests=(
+            "test_regions_of_safety.ArrivalTests.test_a_cart_that_shall_rest",
+            "test_regions_of_safety.ArrivalTests.test_the_inputs_arrive_in_time",
+        ),
+        origin="negative control of ADR-0670",
+        meaning="the lower bound ignores a target that is passed on the way",
+    ),
+    Mutant(
         name="tensor_total_index_is_closed",
         path="uncertis/numerics/tensor/functions.py",
         old="        return 1.0 - (self.closed_index(others) if others else 0.0)\n",

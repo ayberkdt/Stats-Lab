@@ -282,17 +282,22 @@
    "relaxation_rate": {"kind": "function", "signature": "(drift, diffusivity, interval, *, ends=('open', 'open'), support=(-inf, inf))", "stability": "experimental"}
   },
   "uncertis.dynamics.reachability": {
+   "ArrivalTimes": {"kind": "class", "signature": "(limits, target, cells, _decisions, _low, _high, _next)", "stability": "experimental"},
    "ControllableSets": {"kind": "class", "signature": "(sets, _matrix, _effect, _controls)", "stability": "experimental"},
    "DisturbedTube": {"kind": "class", "signature": "(segments, final, deviation)", "stability": "experimental"},
+   "HeldInput": {"kind": "class", "signature": "(value, duration)", "stability": "experimental"},
    "InvariantRegion": {"kind": "class", "signature": "(region, steps, inside)", "stability": "experimental"},
    "InvariantSet": {"kind": "class", "signature": "(region, steps, rate)", "stability": "experimental"},
+   "SafeRegion": {"kind": "class", "signature": "(limits, cells, safe, lost, _decisions, _status, _moves)", "stability": "experimental"},
    "SafetyResult": {"kind": "class", "signature": "(verdict, witness, entered, parts, undecided, tube)", "stability": "experimental"},
    "Verdict": {"kind": "class", "signature": "(value)", "stability": "experimental"},
    "WorstCaseOutput": {"kind": "class", "signature": "(times, largest, peak, rounding, _steps, _sizes)", "stability": "experimental"},
+   "arrival_times": {"kind": "function", "signature": "(system, limits, target, inputs, period, *, forces=None, keep_out=(), wraps=(), cells=64, holds=(1, 2, 4))", "stability": "experimental"},
    "controllable_sets": {"kind": "function", "signature": "(matrix, effect, controls, target, steps, limits)", "stability": "experimental"},
    "disturbed_tube": {"kind": "function", "signature": "(rhs, initial, duration, forces, *, weight=None, order=12)", "stability": "experimental"},
    "forward_sets": {"kind": "function", "signature": "(matrix, initial, steps, *, disturbance=None, limits=None, generators=None, conditions=None)", "stability": "experimental"},
    "largest_invariant_region": {"kind": "function", "signature": "(matrix, box, *, limits=None, disturbance=None, max_steps=200)", "stability": "experimental"},
+   "safe_region": {"kind": "function", "signature": "(system, limits, inputs, period, *, forces=None, keep_out=(), wraps=(), cells=128, holds=(1, 2, 4))", "stability": "experimental"},
    "smallest_invariant_set": {"kind": "function", "signature": "(matrix, disturbance, *, tolerance=0.001, max_steps=500)", "stability": "experimental"},
    "verify_safety": {"kind": "function", "signature": "(rhs, initial, unsafe, duration, *, max_parts=200, order=12)", "stability": "experimental"},
    "worst_case_output": {"kind": "function", "signature": "(matrix, effect, output, sizes, duration, *, initial=None, constant=None, tolerance=0.0001, max_steps=20000)", "stability": "experimental"}
@@ -7851,6 +7856,6 @@
    "source_inverse_problem": {"kind": "function", "signature": "(likelihood, graph, data, *, prior_mean, prior_sd, mean_model_id=None, data_transformation_id=None)", "stability": "provisional"}
   }
  },
- "public_names": 7722,
+ "public_names": 7727,
  "schema": 1
 }

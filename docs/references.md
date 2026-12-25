@@ -11949,3 +11949,22 @@ Functions." *SIAM Journal on Numerical Analysis* 53(3), 1350-1369, 2015. DOI:
 
 Ch. Lubich. "Discretized Fractional Calculus." *SIAM Journal on Mathematical Analysis*
 17(3), 704-719, 1986. DOI: [10.1137/0517050](https://doi.org/10.1137/0517050).
+
+## REF-AUBIN-2009
+
+Jean-Pierre Aubin. *Viability Theory*. Birkhäuser (Modern Birkhäuser Classics, reprint
+of the 1991 edition), 2009. DOI:
+[10.1007/978-0-8176-4910-4](https://doi.org/10.1007/978-0-8176-4910-4).
+
+## REF-MITCHELL-BAYEN-TOMLIN-2005
+
+Ian M. Mitchell, Alexandre M. Bayen, and Claire J. Tomlin. "A time-dependent
+Hamilton-Jacobi formulation of reachable sets for continuous dynamic games." *IEEE
+Transactions on Automatic Control* 50(7), 947-957, 2005. DOI:
+[10.1109/TAC.2005.851439](https://doi.org/10.1109/TAC.2005.851439).
+
+## REF-SAINT-PIERRE-1994
+
+Patrick Saint-Pierre. "Approximation of the viability kernel." *Applied Mathematics and
+Optimization* 29(2), 187-209, 1994. DOI:
+[10.1007/BF01204182](https://doi.org/10.1007/BF01204182).

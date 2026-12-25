@@ -47525,6 +47525,42 @@ For `x' = f(x) + w(t)` and the solution `y` without forces from the same start, 
 - Code: `dynamics.reachability.disturbed_tube`.
 - Source: derivation in section 31 of `docs/research/groups-and-operators/derivations.md`.
 
+### EQ-REACH-CELL-001 — Where the states of a cell go
+
+On a part of the box the flow is `x(t_k) = p_k(s) + r_k`, `|r_k| <= R_k`, with the scaled start `s`. A cell with the middle `m` and half widths `h` ends in `p_k(m) ± (sum_j |d_j p_k(m)| h_j + 1/2 sum_ij H_ij h_i h_j + R_k + e)`. `H` bounds the second derivatives of the polynomial on the whole part and `e` the rounding errors. Between two times a path stays within `(t_(k+1) - t_k)^2 sup |J f| / 8` of the straight line.
+
+- Domain: fields with derivatives whose solutions exist until the end of a step.
+- Meaning: a few products per cell give boxes around all ends and around the whole way. A state whose rate of change has one sign cannot go back.
+- Code: `dynamics.reachability._cells.HeldFlow`, `dynamics.reachability._cells.Grid`.
+- Source: [REF-MAKINO-BERZ-1999]; section 44 of `docs/research/groups-and-operators/derivations.md`.
+
+### EQ-REACH-CELL-002 — How far unknown additions lead
+
+`x' = f(x) + w`, `y' = f(y)` with the same start. The distances `z_i = |x_i - y_i|` obey `z_i' <= sup J_ii z_i + sum_(j != i) sup |J_ij| z_j + sup |w_i|`. So `z(h) <= exp(A h) z(0) + integral_0^h exp(A s) ds W` with a matrix `A` that has no negative entries beside its diagonal. For a mixture of fields `f_j` with the average `f` the additions are at most `max_j |f_j - f|`.
+
+- Domain: additions that are bounded and may change at any time.
+- Meaning: one bound for each state, so a force on the speed moves the position only by the second power of the time.
+- Code: `dynamics.reachability._cells.HeldFlow`, `dynamics.reachability._decisions.Decisions`.
+- Source: derivation in section 44 of `docs/research/groups-and-operators/derivations.md`.
+
+### EQ-REACH-KEEP-001 — Cells from which limits can be kept
+
+`S` is the largest set of cells in which every cell has an input and a time for which all paths keep the limits and all ends lie in `S`. `L` is the smallest set of cells with a force for which all paths leave the limits, or all ends at one time lie in `L`, whatever mixture of inputs is used. With the exact set `K`: `S` is part of `K`, and `K` and `L` have no common state.
+
+- Domain: equations that do not depend on time; finitely many inputs, which are held for multiples of a period.
+- Meaning: from `S` the limits are kept for ever by a table of inputs. From `L` they are broken after a finite time.
+- Code: `dynamics.reachability.safe_region`, `dynamics.reachability.SafeRegion`.
+- Source: [REF-AUBIN-2009], [REF-SAINT-PIERRE-1994]; section 45 of `docs/research/groups-and-operators/derivations.md`.
+
+### EQ-REACH-TIME-001 — Two bounds of the least time to a target
+
+`T+(C) = min over inputs and times t of (t + max of T+ over all cells at the end)`, with zero in the target. `T-(C) = max over times t of min(first time at which the target can be touched, t + min of T- over all cells at the end)`, where the ends are those of all mixtures of the inputs. The least time lies between `T-` and `T+`.
+
+- Domain: as in [EQ-REACH-KEEP-001].
+- Meaning: the first number belongs to a table of inputs, the second one holds for every controller.
+- Code: `dynamics.reachability.arrival_times`, `dynamics.reachability.ArrivalTimes`.
+- Source: [REF-MITCHELL-BAYEN-TOMLIN-2005], [REF-SAINT-PIERRE-1994]; section 45 of `docs/research/groups-and-operators/derivations.md`.
+
 ### EQ-DYN-BARRIER-001 — A function that separates
 
 `B <= 0` at the start, `B >= m > 0` at the unsafe states, `grad B(x) f(x, w) + k B(x) <= 0` in a region for all `w`. Then no solution reaches an unsafe state before it leaves the region. If also `B >= m` on the border of the region, no solution leaves it.

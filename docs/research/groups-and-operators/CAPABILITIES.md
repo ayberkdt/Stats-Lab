@@ -1,6 +1,6 @@
 # Lie groups and operators: capabilities
 
-What exists after this step (ADR-0637 to ADR-0669), what each part promises, and what stands behind the promise. The words exact, proved, bounded, statistical and
+What exists after this step (ADR-0637 to ADR-0670), what each part promises, and what stands behind the promise. The words exact, proved, bounded, statistical and
 estimated are defined in the [capability matrix](../tensor-mathematics/APPLIED_MATHEMATICS_CAPABILITY_MATRIX.md) of the step before. The numbers of the checks are in
 [verification.md](verification.md), the limits in [LIMITATIONS.md](LIMITATIONS.md).
 
@@ -56,6 +56,8 @@ estimated are defined in the [capability matrix](../tensor-mathematics/APPLIED_M
 | Boxes around all solutions, proofs of safety, worst forces | `dynamics.reachability` | 3 | proved |
 | Invariant and controllable sets | `smallest_invariant_set`, `largest_invariant_region`, `controllable_sets` | 4 | proved |
 | Barrier functions, also with noise | `dynamics.find_barrier`, `bound_reach_probability` | 4 | proved with fractions |
+| States from which a controller can keep limits, and a guard for any controller | `dynamics.reachability.safe_region` | 4 | proved from both sides, with undecided cells between |
+| Least time to a target | `dynamics.reachability.arrival_times` | 4 | two proved bounds, wide |
 | Safety filter for inputs | `dynamics.control.SafetyFilter` | 4 | exact solution of its condition at an instant |
 | Parts, tunnels and cavities of a set | `numerics.topology.set_parts`, `set_shape` | 4 | proved, or reported as undecided |
 | Separate regions that lead to an event | `uq.propagation.certify_regions` | 4 | proved probabilities |

@@ -4,7 +4,7 @@ What exists after the branch on tensor mathematics (ADR-0629 to ADR-0636), what 
 and what stands behind the promise. The state before the branch is in the
 [audit](README.md). Limits are collected in
 [KNOWN_MATHEMATICAL_LIMITATIONS.md](KNOWN_MATHEMATICAL_LIMITATIONS.md). The next step, on groups, operators and
-sets (ADR-0637 to ADR-0669), has its [own matrix](../groups-and-operators/CAPABILITIES.md).
+sets (ADR-0637 to ADR-0670), has its [own matrix](../groups-and-operators/CAPABILITIES.md).
 
 ## 1. Kinds of statements
 

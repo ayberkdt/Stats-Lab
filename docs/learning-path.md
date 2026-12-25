@@ -1369,6 +1369,15 @@ periodic and random media between two bounds.
 - Lab: none; numbers asserted in [`tests/test_effective_media.py`](../tests/test_effective_media.py)
 - Decision record: [ADR-0664](adr/ADR-0664-effective-properties-between-two-bounds.md)
 
+### A25 — Regions that a controller can keep
+
+[Regions of Safety for Nonlinear Systems](foundations/regions-of-safety.md): the states from which
+limits can still be kept, a guard for any controller, and bounds of the least time.
+
+- Requires: A20
+- Lab: none; numbers asserted in [`tests/test_regions_of_safety.py`](../tests/test_regions_of_safety.py)
+- Decision record: [ADR-0670](adr/ADR-0670-regions-that-a-controller-can-keep.md)
+
 ## Status
 
 Completion and sequencing live in the [roadmap](roadmap.md). Topics remain on
