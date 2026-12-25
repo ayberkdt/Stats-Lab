@@ -4656,7 +4656,7 @@
     "REF-CHEN-RUBANOVA-BETTENCOURT-DUVENAUD-2018": {
       "authors": "Ricky T. Q. Chen, Yulia Rubanova, Jesse Bettencourt, and David Duvenaud",
       "bibliographic_check": {
-        "checked_at": "2026-12-20",
+        "checked_at": "2026-12-25",
         "source": "api.datacite.org",
         "status": "confirmed"
       },
@@ -4978,7 +4978,7 @@
     "REF-CHUNG-ETAL-2023": {
       "authors": "Hyungjin Chung, Jeongsol Kim, Michael T. McCann, Marc L. Klasky, and Jong Chul Ye",
       "bibliographic_check": {
-        "checked_at": "2026-12-20",
+        "checked_at": "2026-12-25",
         "source": "api.datacite.org",
         "status": "confirmed"
       },
@@ -7910,7 +7910,7 @@
     "REF-ESA-CDM-2021": {
       "authors": "Thomas Uriot, Dario Izzo, Jose Martinez-Heras, Francesca Letizia, Jan Siminski and Klaus Merz",
       "bibliographic_check": {
-        "checked_at": "2026-12-21",
+        "checked_at": "2026-12-25",
         "source": "api.datacite.org",
         "status": "confirmed"
       },
@@ -11627,7 +11627,7 @@
     "REF-HOGG-1999": {
       "authors": "David W. Hogg",
       "bibliographic_check": {
-        "checked_at": "2026-12-20",
+        "checked_at": "2026-12-25",
         "source": "api.datacite.org",
         "status": "confirmed"
       },
@@ -13097,7 +13097,7 @@
       ],
       "authors": "Carl Jidling, Niklas Wahlström, Adrian Wills, and Thomas B. Schön",
       "bibliographic_check": {
-        "checked_at": "2026-12-20",
+        "checked_at": "2026-12-25",
         "source": "api.datacite.org",
         "status": "confirmed"
       },
@@ -17735,7 +17735,7 @@
     "REF-MEYER-MUSCO-MUSCO-WOODRUFF-2021": {
       "authors": "Raphael A. Meyer, Cameron Musco, Christopher Musco, and David P. Woodruff",
       "bibliographic_check": {
-        "checked_at": "2026-12-20",
+        "checked_at": "2026-12-25",
         "source": "api.datacite.org",
         "status": "confirmed"
       },
@@ -21476,7 +21476,7 @@
     "REF-RACKAUCKAS-ETAL-2020": {
       "authors": "Christopher Rackauckas, Yingbo Ma, Julius Martensen, Collin Warner, Kirill Zubov, Rohit Supekar, Dominic Skinner, Ali Ramadhan, and Alan Edelman",
       "bibliographic_check": {
-        "checked_at": "2026-12-20",
+        "checked_at": "2026-12-25",
         "source": "api.datacite.org",
         "status": "confirmed"
       },
@@ -23664,7 +23664,7 @@
     "REF-SHAH-WILSON-GHAHRAMANI-2014": {
       "authors": "Amar Shah, Andrew Gordon Wilson, and Zoubin Ghahramani",
       "bibliographic_check": {
-        "checked_at": "2026-12-20",
+        "checked_at": "2026-12-25",
         "source": "api.datacite.org",
         "status": "confirmed"
       },
