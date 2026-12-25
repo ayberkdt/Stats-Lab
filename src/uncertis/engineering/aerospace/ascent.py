@@ -73,6 +73,7 @@ from typing import Literal
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
+from uncertis.core._checks import finite_real
 from uncertis.core._checks import non_negative_real as _non_negative
 from uncertis.core._checks import positive_real as _positive
 from uncertis.core.random_streams import resolve_stream
@@ -432,6 +433,7 @@ class DragModel:
             [REF-CURTIS-2014].
 
         """
+        finite_real(mach, "mach")
         if not self.mach:
             return self.coefficients[0]
         grid = self.mach

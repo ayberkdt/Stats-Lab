@@ -35,7 +35,6 @@ from __future__ import annotations
 
 import itertools
 import math
-import random
 from collections.abc import Sequence
 from dataclasses import dataclass
 from statistics import NormalDist
@@ -44,6 +43,7 @@ from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
+from uncertis.core._checks import integer_seed, seeded_generator
 from uncertis.engineering.reliability import bivariate_normal_cdf
 from uncertis.engineering.risk.conformity.scalar import _expected_positive_part
 from uncertis.engineering.risk.decision.analysis import (
@@ -435,7 +435,7 @@ def _regression_value(
         r2.append(1.0 - resid / total_ss if total_ss > 0.0 else 1.0)
     se = math.nan
     if bootstrap > 0:
-        rng = random.Random(seed)
+        rng = seeded_generator(seed)
         replicates: list[float] = []
         for _ in range(bootstrap):
             idx = [rng.randrange(n) for _ in range(n)]
@@ -528,6 +528,7 @@ def multi_parameter_partial_evpi(
         [EQ-MEAS-VOI-010], [REF-STRONG-OAKLEY-BRENNAN-2014].
 
     """
+    integer_seed(seed)
     return _regression_value(
         _columns(parameters, "parameters"),
         net_benefit,

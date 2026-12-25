@@ -36,6 +36,7 @@ from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real, require_probability
+from uncertis.core._checks import finite_real
 from uncertis.numerics import integrate
 from uncertis.numerics.optimize import brent_root
 from uncertis.stats.distributions._continuous import (
@@ -467,6 +468,8 @@ def effective_noise_variance(
         [EQ-MEAS-VOI-002], [REF-JCGM-100-2008].
 
     """
+    if calibration_variance is not None:
+        finite_real(calibration_variance, "calibration_variance")
     for name, value in (("repeats", repeats), ("calibrations", calibrations)):
         if isinstance(value, bool) or not isinstance(value, int):
             raise TypeError(f"{name} must be an integer")

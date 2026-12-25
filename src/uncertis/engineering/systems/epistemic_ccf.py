@@ -45,7 +45,8 @@ from typing import Literal
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
-from uncertis.core.random_streams import RandomStream, resolve_stream
+from uncertis.core._checks import known_number
+from uncertis.core.random_streams import RandomStream, check_seed, resolve_stream
 from uncertis.core.validation import require_probability
 from uncertis.engineering.systems.bdd import BDD, MixedMoment
 from uncertis.engineering.systems.ccf import (
@@ -193,10 +194,14 @@ class CCFIntervalBounds:
         Returns:
             ``unreliability_lower <= value <= unreliability_upper``.
 
+        Raises:
+            ValueError: If a number is missing.
+
         References:
             [EQ-SYS-ECCF-004]. No further equation is evaluated.
 
         """
+        known_number(unreliability, "unreliability")
         return self.unreliability_lower <= unreliability <= self.unreliability_upper
 
 
@@ -1067,6 +1072,7 @@ def ccf_parameter_uncertainty(
         [REF-SALTELLI-2010].
 
     """
+    check_seed(seed)
     chosen_measure = _resolve_measure(measure)
     time = _require_time(t)
     evaluator = _Evaluator(system, time, chosen_measure)
@@ -1222,6 +1228,7 @@ def ccf_interval_bounds(
         [REF-FERSON-ET-AL-2003], [REF-MOSLEH-ETAL-1998].
 
     """
+    check_seed(seed)
     chosen_measure = _resolve_measure(measure)
     time = _require_time(t)
     evaluator = _Evaluator(system, time, chosen_measure)

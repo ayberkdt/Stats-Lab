@@ -82,9 +82,10 @@ from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core._checks import finite_real as _real
+from uncertis.core._checks import integer_at_least
 from uncertis.core._checks import non_negative_real as _non_negative
 from uncertis.core._checks import positive_real as _positive
-from uncertis.core.random_streams import RandomStream, resolve_stream
+from uncertis.core.random_streams import RandomStream, check_seed, resolve_stream
 from uncertis.engineering.aerospace._shared import integer as _integer
 from uncertis.numerics.optimize import brent_root
 from uncertis.stats.distributions import Gamma
@@ -2186,6 +2187,8 @@ def required_thickness(
         [REF-NASA-PRA-2011], [REF-GELMAN-ETAL-2013].
 
     """
+    integer_at_least(samples, "samples", 0)
+    check_seed(seed)
     if not callable(build):
         raise TypeError("build must be callable")
     if not isinstance(environment, ImpactEnvironment):

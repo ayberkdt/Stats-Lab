@@ -39,7 +39,6 @@ References:
 from __future__ import annotations
 
 import math
-import random
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from itertools import combinations, product
@@ -49,6 +48,13 @@ from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
+from uncertis.core._checks import (
+    finite_entries,
+    integer_at_least,
+    integer_seed,
+    known_number,
+    seeded_generator,
+)
 from uncertis.engineering.reliability import bivariate_normal_cdf
 from uncertis.engineering.risk.conformity._shared import after_sd as _after_sd
 from uncertis.engineering.risk.conformity.scalar import (
@@ -644,13 +650,13 @@ def _cholesky(matrix: Sequence[Sequence[float]]) -> list[list[float]]:
     lower = [[0.0] * n for _ in range(n)]
     for i in range(n):
         for j in range(i + 1):
-            if abs(matrix[i][j] - matrix[j][i]) > 1e-9 * (
+            if not abs(matrix[i][j] - matrix[j][i]) <= 1e-9 * (
                 1.0 + abs(matrix[i][j]) + abs(matrix[j][i])
             ):
                 raise ValueError("the matrix must be symmetric")
             acc = matrix[i][j] - sum(lower[i][t] * lower[j][t] for t in range(j))
             if i == j:
-                if acc <= 0.0:
+                if not acc > 0.0:
                     raise ValueError("the matrix must be positive definite")
                 lower[i][i] = math.sqrt(acc)
             else:
@@ -773,6 +779,8 @@ def items_posterior(
         [EQ-MEAS-CONF-022].
 
     """
+    finite_entries(prior_covariance, "prior_covariance")
+    finite_entries(error_covariance, "error_covariance")
     k = len(prior_mean)
     if not (
         len(prior_covariance) == k and len(error_covariance) == k and len(readings) == k
@@ -870,10 +878,10 @@ def _per_item(
     if value is None:
         return [default] * k
     if isinstance(value, (int, float)):
-        return [float(value)] * k
+        return [known_number(value, name)] * k
     if len(value) != k:
         raise ValueError(f"{name} must have one value per item")
-    return [float(v) for v in value]
+    return [known_number(v, name) for v in value]
 
 
 @_equation("EQ-MEAS-CONF-001")
@@ -939,6 +947,7 @@ def equicorrelated_all_conform_probability(
         [EQ-MEAS-CONF-022].
 
     """
+    finite_entries((mean, sd), "mean and sd")
     k = len(mean)
     if k < 1 or len(sd) != k:
         raise ValueError("mean and sd must have the same positive length")
@@ -1042,6 +1051,7 @@ def simulate_all_conform_probability(
         [EQ-MEAS-CONF-022].
 
     """
+    finite_entries(mean, "mean")
     k = len(mean)
     if lower is None and upper is None:
         raise ValueError("at least one tolerance limit is required")
@@ -1054,7 +1064,7 @@ def simulate_all_conform_probability(
     chol = _cholesky(covariance)
     if len(chol) != k:
         raise ValueError("mean and covariance sizes must match")
-    rng = random.Random(seed)
+    rng = seeded_generator(seed)
     hits = 0
     for _ in range(samples):
         z = [rng.gauss(0.0, 1.0) for _ in range(k)]
@@ -1144,6 +1154,8 @@ def all_conform_probability(
         [EQ-MEAS-CONF-022], [REF-JCGM-106-2012, Section 7.4].
 
     """
+    integer_seed(seed)
+    integer_at_least(samples, "samples", 100)
     k = len(items.mean)
     if lower is None and upper is None:
         raise ValueError("at least one tolerance limit is required")
@@ -1728,9 +1740,12 @@ def vector_best_retest(
         [EQ-MEAS-CONF-023].
 
     """
+    integer_at_least(inner_order, "inner_order", 0)
     _check_vector(means, sds, spec)
     if max_components not in (1, 2):
         raise ValueError("max_components must be 1 or 2")
+    if any(not 0.0 < v < math.inf for v in retest_noise_sds):
+        raise ValueError("retest_noise_sds must be positive, one per component")
     if len(retest_noise_sds) != spec.size or min(retest_noise_sds) <= 0.0:
         raise ValueError("retest_noise_sds must be positive, one per component")
     afters = [_after_sd(sds[i], retest_noise_sds[i]) for i in range(spec.size)]
@@ -1774,6 +1789,7 @@ def vector_retest_gain(
         [EQ-MEAS-CONF-023].
 
     """
+    integer_at_least(inner_order, "inner_order", 0)
     _check_vector(means, sds, spec)
     subset = tuple(sorted(set(components)))
     if (
@@ -1783,6 +1799,8 @@ def vector_retest_gain(
         or subset[-1] >= spec.size
     ):
         raise ValueError("components must be distinct valid indices")
+    if any(not 0.0 < v < math.inf for v in retest_noise_sds):
+        raise ValueError("retest_noise_sds must be positive, one per component")
     if len(retest_noise_sds) != spec.size or min(retest_noise_sds) <= 0.0:
         raise ValueError("retest_noise_sds must be positive, one per component")
     afters = [_after_sd(sds[i], retest_noise_sds[i]) for i in range(spec.size)]
@@ -1876,11 +1894,13 @@ def vector_retest_value(
         [EQ-MEAS-CONF-023], [REF-RAIFFA-SCHLAIFER-1961].
 
     """
+    integer_at_least(inner_order, "inner_order", 0)
     k = spec.size
     for seq in (prior_means, prior_sds, first_noise_sds, retest_noise_sds):
         if len(seq) != k:
             raise ValueError("all inputs must have one value per component")
-    if min((*prior_sds, *first_noise_sds, *retest_noise_sds)) <= 0.0:
+    sizes = (*prior_sds, *first_noise_sds, *retest_noise_sds)
+    if any(not 0.0 < v < math.inf for v in sizes):
         raise ValueError("the standard deviations must be positive")
     for v in prior_means:
         require_finite_real(v, name="prior mean")

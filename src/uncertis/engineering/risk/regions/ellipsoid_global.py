@@ -96,6 +96,7 @@ from operator import mul
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
+from uncertis.core._checks import integer_at_least
 from uncertis.engineering.risk.conformity.scalar import _legendre_rule
 from uncertis.engineering.risk.regions.ellipsoid import (
     Ellipsoid,
@@ -1337,6 +1338,7 @@ def ellipsoid_global_risks(
         [EQ-MEAS-CONF-070], [REF-JCGM-106-2012, Sections 9.5.2 to 9.5.4].
 
     """
+    integer_at_least(max_evaluations, "max_evaluations")
     _check_orders(radial_order, angular_order)
     if acceptance.dimension != tolerance.dimension:
         raise ValueError("tolerance and acceptance must have one dimension")

@@ -30,6 +30,7 @@ from typing import TypeAlias
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
+from uncertis.core._checks import integer_at_least
 from uncertis.core.validation import require_probability
 from uncertis.engineering.risk.safety.fault_tree import BasicEvent, FaultTree, Gate
 from uncertis.engineering.systems.bdd import (
@@ -1030,6 +1031,9 @@ class SystemStructure:
         Returns:
             Exact value and the four bounds.
 
+        Raises:
+            TypeError: If an integer is expected and something else is given.
+
         Equation:
             [EQ-SYS-BOUND-001], [EQ-SYS-BOUND-002].
 
@@ -1038,6 +1042,7 @@ class SystemStructure:
             [REF-ESARY-PROSCHAN-WALKUP-1967].
 
         """
+        integer_at_least(limit, "limit", 0)
         p, q = self.probabilities(reliabilities, unreliabilities)
         exact = self._bdd.probability(self._root, p, q)
         paths = self.minimal_path_sets(limit=limit)

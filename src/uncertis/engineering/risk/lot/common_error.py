@@ -109,6 +109,7 @@ from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
+from uncertis.core._checks import integer_at_least
 from uncertis.core._scalar import normal_cdf as _phi
 from uncertis.engineering.risk.conformity.nonnormal import MeasurementErrorLaw
 from uncertis.engineering.risk.lot.nonnormal import _panels
@@ -509,6 +510,7 @@ def lot_risks_common_error(
         [REF-JCGM-106-2012, Section 9.5.2].
 
     """
+    integer_at_least(max_nodes, "max_nodes", 0)
     if isinstance(items, bool) or not isinstance(items, int) or items < 1:
         raise ValueError("items must be an integer of at least 1")
     mu = float(require_finite_real(process_mean, name="process_mean"))

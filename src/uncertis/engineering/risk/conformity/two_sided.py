@@ -41,6 +41,7 @@ from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
+from uncertis.core._checks import integer_at_least
 from uncertis.engineering.reliability import bivariate_normal_cdf
 from uncertis.engineering.risk.conformity._shared import after_sd as _after_sd
 from uncertis.engineering.risk.conformity.scalar import (
@@ -949,6 +950,7 @@ def two_sided_retest_value(
         [EQ-MEAS-CONF-013], [REF-RAIFFA-SCHLAIFER-1961].
 
     """
+    integer_at_least(grid_points, "grid_points", 0)
     mu = require_finite_real(prior_mean, name="prior_mean")
     s0 = require_finite_real(prior_sd, name="prior_sd")
     n1 = require_finite_real(first_noise_sd, name="first_noise_sd")

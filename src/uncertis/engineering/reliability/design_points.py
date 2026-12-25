@@ -128,7 +128,7 @@ def bulge_value(
     for center, radius, height in zip(centers, radii, heights, strict=True):
         distance = math.fsum((a - b) ** 2 for a, b in zip(u, center, strict=True))
         ratio = distance / (radius * radius)
-        if ratio < 1.0:
+        if not ratio >= 1.0:  # a missing number stays visible in the sum
             total += height * (1.0 - ratio) ** 2
     return total
 

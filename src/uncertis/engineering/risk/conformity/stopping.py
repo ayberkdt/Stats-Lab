@@ -51,6 +51,7 @@ from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
+from uncertis.core._checks import integer_at_least, seeded_generator
 from uncertis.engineering.reliability import bivariate_normal_cdf
 from uncertis.engineering.risk.conformity.nonnormal import (
     NonNormalSpecificRisks,
@@ -448,7 +449,7 @@ def simulate_discrete_policy(
     """
     if n < 2:
         raise ValueError("n must be at least 2")
-    rng = random.Random(seed)
+    rng = seeded_generator(seed)
     prior_cum = list(accumulate(problem.prior))
     rows = [list(accumulate(row)) for row in problem.likelihood]
     total = total_sq = reads_total = 0.0
@@ -857,8 +858,7 @@ def unknown_variance_stopping(
         [EQ-MEAS-CONF-032], [REF-RAIFFA-SCHLAIFER-1961].
 
     """
-    if horizon < 0:
-        raise ValueError("horizon must be non-negative")
+    integer_at_least(horizon, "horizon", 0)
     if panels < 1 or order < 2:
         raise ValueError("panels must be at least 1 and order at least 2")
     c = spec.retest_cost
@@ -951,7 +951,7 @@ def simulate_unknown_variance_policy(
     """
     if n < 2:
         raise ValueError("n must be at least 2")
-    rng = random.Random(seed)
+    rng = seeded_generator(seed)
     root = unknown_variance_stopping(state, spec, horizon, panels=panels, order=order)
     total = total_sq = reads_total = 0.0
     for _ in range(n):

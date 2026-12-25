@@ -43,6 +43,7 @@ from functools import lru_cache
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis.core import require_finite_real
+from uncertis.core._checks import integer_at_least, known_number
 from uncertis.engineering.risk.decision.value_of_information import (
     _log_beta_binomial_mass as _log_beta_binomial,
 )
@@ -180,11 +181,16 @@ class LotStoppingPlan:
         Returns:
             ``"accept"``, ``"reject"`` or ``"continue"``.
 
+        Raises:
+            ValueError: If a number is missing.
+
         References:
             [EQ-MEAS-CONF-084]. No mathematical equation of the registry is
             evaluated beyond the comparison with the bounds.
 
         """
+        integer_at_least(n, "n", 0)
+        known_number(p_conf, "p_conf")
         if n >= self.max_items:
             return "accept" if p_conf >= self.final_cutoff else "reject"
         if n < self.min_items:

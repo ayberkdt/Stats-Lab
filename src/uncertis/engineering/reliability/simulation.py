@@ -21,6 +21,7 @@ from dataclasses import dataclass
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
+from uncertis.core._checks import integer_at_least
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import require_finite_real
 from uncertis.engineering.reliability.adaptive import (
@@ -1501,6 +1502,14 @@ def compare_reliability_methods(
         [REF-WANG-BROCCARDO-SONG-2019].
 
     """
+    integer_at_least(monte_carlo_samples, "monte_carlo_samples", 0)
+    for option, given in (
+        ("importance_samples", importance_samples),
+        ("subset_samples", subset_samples),
+        ("cross_entropy_samples", cross_entropy_samples),
+        ("line_samples", line_samples),
+    ):
+        integer_at_least(given, option, 0)
     state = _require_limit_state(limit_state)
     requested = tuple(methods)
     unknown = sorted(set(requested) - set(AVAILABLE_METHODS))

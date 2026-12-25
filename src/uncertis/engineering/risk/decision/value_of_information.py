@@ -40,6 +40,7 @@ from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
+from uncertis.core._checks import known_number
 from uncertis.core._scalar import log_beta as _log_beta
 from uncertis.engineering.risk.conformity.scalar import _legendre_rule
 from uncertis.numerics import integrate
@@ -793,6 +794,8 @@ def beta_binomial_value_of_information(
         [REF-RAIFFA-SCHLAIFER-1961], [REF-ADES-LU-CLAXTON-2004].
 
     """
+    known_number(break_even, "break_even")
+    known_number(scale, "scale")
     a = require_finite_real(prior_a, name="prior_a")
     b = require_finite_real(prior_b, name="prior_b")
     if a <= 0.0 or b <= 0.0:

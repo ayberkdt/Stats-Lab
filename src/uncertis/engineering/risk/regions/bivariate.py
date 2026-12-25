@@ -51,6 +51,7 @@ from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
+from uncertis.core._checks import integer_at_least, known_number
 from uncertis.engineering.risk.conformity.scalar import (
     _conformance_split,
     _legendre_rule,
@@ -471,10 +472,15 @@ class ConvexPolygon:
         Returns:
             ``True`` if the point is inside or on the boundary.
 
+        Raises:
+            ValueError: If a number is missing.
+
         References:
             [EQ-MEAS-CONF-050]. No mathematical equation is evaluated.
 
         """
+        known_number(x, "x")
+        known_number(y, "y")
         v, n = self.vertices, len(self.vertices)
         return all(
             (v[(i + 1) % n][0] - v[i][0]) * (y - v[i][1])
@@ -724,10 +730,15 @@ class Ellipse:
         Returns:
             ``True`` if the point is inside or on the boundary.
 
+        Raises:
+            ValueError: If a number is missing.
+
         References:
             [EQ-MEAS-CONF-050]. No mathematical equation is evaluated.
 
         """
+        known_number(x, "x")
+        known_number(y, "y")
         b11, b12, b22 = self._shape
         dx, dy = x - self.center[0], y - self.center[1]
         return b11 * dx * dx + 2.0 * b12 * dx * dy + b22 * dy * dy <= 1.0
@@ -1176,6 +1187,7 @@ def region_specific_risk(
         [EQ-MEAS-CONF-051], [REF-JCGM-106-2012, Sections 7.1.1 and 9.3.2, Eq. (4)].
 
     """
+    integer_at_least(order, "order", 0)
     y = _pair(reading, "reading")
     pm, pc, se = _prepare(prior_mean, prior_covariance, error_covariance)
     s, k, b = _posterior(pm, pc, se)
@@ -1551,6 +1563,7 @@ def guard_banded_region(
         [EQ-MEAS-CONF-053], [REF-JCGM-106-2012, Sections 8.3.1-8.3.2].
 
     """
+    known_number(tolerance_on_scale, "tolerance_on_scale")
     if not 0.0 < target < 1.0:
         raise ValueError("target must be in (0, 1)")
     if samples < 8:

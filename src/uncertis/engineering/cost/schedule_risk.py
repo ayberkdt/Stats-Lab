@@ -107,6 +107,7 @@ from uncertis.core import (
     require_probability,
     resolve_stream,
 )
+from uncertis.core._checks import integer_at_least
 from uncertis.core._checks import nonblank_string as _name
 from uncertis.engineering.cost.cost_risk import (
     JointConfidenceLevel,
@@ -1976,6 +1977,9 @@ def cost_schedule_frontier(
     Returns:
         The frontier.
 
+    Raises:
+        TypeError: If an integer is expected and something else is given.
+
     Equation:
         [EQ-COST-JCL-001].
 
@@ -1983,6 +1987,7 @@ def cost_schedule_frontier(
         [REF-NASA-CEH-2015].
 
     """
+    integer_at_least(points, "points", 0)
     if not isinstance(samples, ScheduleCostSamples):
         raise TypeError("samples must be ScheduleCostSamples")
     q = require_probability(level, name="level")

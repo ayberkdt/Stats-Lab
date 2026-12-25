@@ -64,7 +64,7 @@ from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core._checks import positive_real as _positive
 from uncertis.core._dense import dot as _dot
-from uncertis.core.random_streams import RandomStream, resolve_stream
+from uncertis.core.random_streams import RandomStream, check_seed, resolve_stream
 from uncertis.core.validation import require_finite_real
 from uncertis.inverse.filtering import CovarianceRealismResult, covariance_realism
 from uncertis.numerics.linalg import cholesky
@@ -1462,6 +1462,7 @@ def pc_under_scale_uncertainty(
         [REF-NASA-CARA-HANDBOOK, Appendix N], [REF-DAVIS-RABINOWITZ-1984].
 
     """
+    check_seed(seed)
     if not isinstance(geometry, EncounterGeometry):
         raise TypeError("geometry must be an EncounterGeometry")
     s = _positive(log_sigma, "log_sigma")

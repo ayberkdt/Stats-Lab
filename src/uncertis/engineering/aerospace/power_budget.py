@@ -82,10 +82,11 @@ from typing import Literal
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
+from uncertis.core._checks import integer_at_least, known_number
 from uncertis.core._checks import non_negative_real as _non_negative
 from uncertis.core._checks import open_level as _open_probability
 from uncertis.core._checks import positive_real as _positive
-from uncertis.core.random_streams import RandomStream
+from uncertis.core.random_streams import RandomStream, check_seed
 from uncertis.engineering.aerospace._shared import integer as _integer
 from uncertis.engineering.aerospace._shared import real as _real
 from uncertis.engineering.aerospace.ascent import EARTH_MU, EARTH_RADIUS
@@ -1155,6 +1156,7 @@ def power_failure_probability(
         [REF-MELCHERS-BECK-2018].
 
     """
+    known_number(form_relative_step, "form_relative_step")
     if not isinstance(model, ProbabilisticModel):
         raise TypeError("model must be a ProbabilisticModel")
     state = ModelLimitState(model, quantity, 0.0, "below")
@@ -1458,6 +1460,8 @@ def required_bol_power(
         [EQ-AERO-POWER-010], [REF-MELCHERS-BECK-2018].
 
     """
+    integer_at_least(samples, "samples", 0)
+    check_seed(seed)
     if not callable(build):
         raise TypeError("build must be callable")
     target = _open_probability(target_probability, name="target_probability")

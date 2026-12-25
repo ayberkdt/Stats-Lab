@@ -58,6 +58,7 @@ from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
+from uncertis.core._checks import finite_entries, integer_at_least
 from uncertis.engineering.risk.conformity.nonnormal import _cholesky
 from uncertis.engineering.risk.conformity.scalar import (
     _DIRECT_FLOOR,
@@ -513,8 +514,10 @@ def _box_probability(
     d = len(mean)
     if d < 1 or len(covariance) != d or len(lower) != d or len(upper) != d:
         raise ValueError("mean, covariance and limits must have one size")
-    if order < 4 or max_evaluations < 1 or lattice_copies < 2:
-        raise ValueError("rule parameters are out of range")
+    integer_at_least(order, "order", 4)
+    integer_at_least(max_evaluations, "max_evaluations")
+    integer_at_least(lattice_copies, "lattice_copies", 2)
+    finite_entries(covariance, "covariance")
     if lattice_points not in _KOROBOV:
         raise ValueError(f"lattice_points must be one of {sorted(_KOROBOV)}")
     centred_lo: list[float] = []
@@ -1511,6 +1514,9 @@ def lot_global_risks(
         [EQ-MEAS-CONF-041], [REF-JCGM-106-2012, Section 9.5.2].
 
     """
+    integer_at_least(order, "order", 4)
+    integer_at_least(max_evaluations, "max_evaluations")
+    integer_at_least(lattice_copies, "lattice_copies", 2)
     k = model.size
     if lower is None and upper is None:
         raise ValueError("at least one tolerance limit is required")

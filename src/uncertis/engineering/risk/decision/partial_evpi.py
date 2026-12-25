@@ -34,7 +34,6 @@ References:
 from __future__ import annotations
 
 import math
-import random
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from statistics import NormalDist
@@ -43,6 +42,7 @@ from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
+from uncertis.core._checks import integer_seed, seeded_generator
 from uncertis.core._checks import positive_integer as _check_size
 from uncertis.engineering.risk.decision.value_of_information import (
     _check_cost,
@@ -295,6 +295,7 @@ def regression_partial_evpi(
         [EQ-MEAS-VOI-007], [REF-STRONG-OAKLEY-BRENNAN-2014].
 
     """
+    integer_seed(seed)
     x = [require_finite_real(v, name="parameter") for v in parameter]
     n = len(x)
     rows = [
@@ -375,7 +376,7 @@ def regression_partial_evpi(
         r2.append(1.0 - resid / total_ss if total_ss > 0.0 else 1.0)
     se = math.nan
     if bootstrap > 0:
-        rng = random.Random(seed)
+        rng = seeded_generator(seed)
         replicates: list[float] = []
         for _ in range(bootstrap):
             idx = [rng.randrange(n) for _ in range(n)]
@@ -526,7 +527,7 @@ def nested_monte_carlo_evsi(
     m_inner = _check_size(inner, "inner")
     mu0, v0, _, s = _normal_setup(prior_mean, prior_variance, noise_variance)
     r = float(noise_variance)
-    rng = random.Random(seed)
+    rng = seeded_generator(seed)
     first: list[float] = []
     second: list[float] = []
     for _ in range(n):

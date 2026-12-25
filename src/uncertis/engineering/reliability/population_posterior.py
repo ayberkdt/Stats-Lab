@@ -29,6 +29,7 @@ from typing import Protocol, runtime_checkable
 
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import source as _source
+from uncertis.core._checks import finite_entries, finite_real
 from uncertis.numerics.linalg import Vector
 from uncertis.uq.surrogates import (
     GaussianProcessRegression,
@@ -307,10 +308,15 @@ class GaussianProcessPopulationPosterior:
     ) -> tuple[list[float], float]:
         """Append one training point to ``L`` and ``z``; return ``(w, pivot)``.
 
+        Raises:
+            ValueError: If a number is missing or infinite.
+
         References:
             [EQ-SUR-GP-003], [REF-GOLUB-VANLOAN-2013, Section 4.2].
 
         """
+        finite_entries(point, "point")
+        finite_real(value, "value")
         point = tuple(point)
         cross = [self.covariance(point, known) for known in self.training]
         w = self._solve(cross)
@@ -362,10 +368,14 @@ class GaussianProcessPopulationPosterior:
     def add_population(self, points: Sequence[Sequence[float]]) -> None:
         """Append population points with their full posterior state.
 
+        Raises:
+            ValueError: If a number is missing or infinite.
+
         References:
             [EQ-SUR-GP-003], [REF-RASMUSSEN-WILLIAMS-2006, Algorithm 2.1].
 
         """
+        finite_entries(points, "points")
         scale = self.scale
         for raw in points:
             x = tuple(raw)
@@ -398,10 +408,14 @@ class GaussianProcessPopulationPosterior:
         choice and ``reuse=True`` the cheap one when consecutive pools
         overlap, as with common random numbers across subset runs.
 
+        Raises:
+            ValueError: If a number is missing or infinite.
+
         References:
             [EQ-SUR-GP-003], [REF-RASMUSSEN-WILLIAMS-2006, Algorithm 2.1].
 
         """
+        finite_entries(points, "points")
         known: dict[Vector, int] = {}
         if reuse:
             known = {point: index for index, point in enumerate(self._population)}
