@@ -64,6 +64,9 @@ UNREGISTERED_DATA_FILES: dict[str, str] = {
         "performance record (ADR-0511 to ADR-0513); no test uses it as an "
         "expected value"
     ),
+    "benchmarks/results/groups_and_operators.json": (
+        "benchmark record (ADR-0637 to ADR-0669); a test compares the report with it"
+    ),
     "benchmarks/results/measurement-full-newer.json": (
         "benchmark record; no test uses it as an expected value"
     ),
