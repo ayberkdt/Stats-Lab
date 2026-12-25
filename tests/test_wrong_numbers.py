@@ -484,10 +484,8 @@ EQUATIONS: Trials = {
         ([[0.0, 1.0, 2.0], [1.0, 0.0, 1.5], [2.0, 1.5, 0.0]],),
     ),
     "a box": Trial(
-        lambda b, g: topology.set_parts(
-            lambda x: x[0] ** 2 - 0.5, [tuple(p) for p in b], gap=g
-        ),
-        ([[-1.0, 1.0]], 0.05),
+        lambda b: topology.set_parts(lambda x: x[0] ** 2 - 0.5, [tuple(p) for p in b]),
+        ([[-1.0, 1.0]],),
     ),
     "a picture": Trial(effective_property, ([[1.0, 10.0], [10.0, 1.0]],)),
 }
@@ -554,6 +552,10 @@ BOTH: Trials = {
     ),
     "a largest distance": Trial(
         lambda v: topology.point_persistence(spot(6, 2), largest=v), (1.0,)
+    ),
+    "a number of parts and no size": Trial(
+        lambda v: topology.set_parts(lambda x: x[0] ** 2 - 0.5, [(-1.0, 1.0)], gap=v),
+        (0.05,),
     ),
     "a field at rest": Trial(lambda t: FIELD.mean_square(time=t), (0.5,)),
     "a cut that cuts nothing": Trial(lambda v: SQUARE.cut((1.0, 1.0), v), (0.5,)),

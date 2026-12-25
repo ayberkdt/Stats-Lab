@@ -580,7 +580,8 @@ def set_parts(
             :class:`~uncertis.numerics.verified.Interval`, the rounding of the weight is
             inside the bounds too.
         gap: Cells at the edge of the set are divided further until their sizes add up
-            to at most this part of the size of the set.
+            to at most this part of the size of the set. With ``math.inf`` the search
+            ends when the number of parts is known.
         max_cells: Largest number of cells.
 
     Raises:
@@ -595,8 +596,8 @@ def set_parts(
         raise ValueError("the box needs one finite interval per variable")
     if weights is not None and len(weights) != len(region):
         raise ValueError("one weight per variable is needed")
-    if not 0.0 < gap < math.inf:
-        raise ValueError("gap must be finite and positive")
+    if not gap > 0.0:
+        raise ValueError("gap must be positive")
     paving = _Paving(
         function, region, integer_at_least(max_cells, "max_cells"), strict=strict
     )

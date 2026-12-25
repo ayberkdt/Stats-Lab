@@ -31,7 +31,7 @@ once with good numbers and then with one number replaced, 3,186 times in all. Mo
 
 ## Consequences
 
-- `tests/test_wrong_numbers.py` holds a table of 116 calls and makes them 775 times with one wrong number. A new function belongs into this table.
+- `tests/test_wrong_numbers.py` holds a table of 117 calls and makes them 774 times with one wrong number. A new function belongs into this table.
 - The check of a vector takes less than a microsecond. An exponential of a rotation takes about a tenth longer.
 - A filter refuses a reading that is `nan`. Leave out what was not measured: the readings of a step are given by the names of the sensors.
 - 40 functions of the two steps before (tensors, proofs, geometric integration, control, polynomials) were tried in the same way. Five were corrected:
