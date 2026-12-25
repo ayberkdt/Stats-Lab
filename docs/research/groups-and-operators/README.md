@@ -160,6 +160,15 @@ quadratic programs.
 | Subspaces and models that depend on parameters | Exponential and logarithm on the Grassmann manifold within `1e-12` of the reference. The interpolated model is closer than the nearest given one for at least 90 % of 50 parameters |
 | Fractional derivatives | Mittag-Leffler function within `1e-12` of the reference relative to its size where it is not close to a zero. Solutions with known forms within `1e-8` |
 
+### One more part, fixed on 2026-12-25 after the comparisons and before its code
+
+Section 9 of [COMPARISONS.md](COMPARISONS.md) shows that barriers of polynomials miss safe states and that boxes answer only for given starts and a finite time.
+The programme also asks for sets from which a controller can keep the limits, and for reachable sets of nonlinear systems on grids.
+
+| Class of problem | Target |
+|---|---|
+| States from which limits can be kept, and least times to a target, for nonlinear systems with inputs and unknown forces | Six systems with a known answer, two of them with unknown forces and one with three states: no cell that is called safe has a state outside of the exact set, no cell that is called lost a state inside. At most 5 % of the volume stays undecided for two states and 20 % for three. 1,000 closed-loop runs with random forces keep the limits. The bounds of the least time contain the exact one for 1,000 random states |
+
 ## 5. Words for the strength of a result
 
 As in the step on tensors: **proved** only when all rounding errors are inside the bound;
