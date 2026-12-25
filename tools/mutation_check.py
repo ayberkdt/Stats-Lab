@@ -16585,6 +16585,204 @@ DEFAULT_MUTANTS: tuple[Mutant, ...] = (
         meaning="the pairs of paths have nothing in common",
     ),
     Mutant(
+        name="system_without_the_second_derivative",
+        path="uncertis/dynamics/symmetry/systems.py",
+        old="                        total = total + entry * second * Fraction(1, 2)\n",
+        new="                        total = total + entry * second * Fraction(0)\n",
+        tests=(
+            "test_symmetry_of_systems.ClosedObservablesTests.test_square_root_diffusion",
+        ),
+        origin="negative control of ADR-0661",
+        meaning="noise does not change mean values of curved functions",
+    ),
+    Mutant(
+        name="root_with_the_derivative_of_a_square",
+        path="uncertis/dynamics/symmetry/systems.py",
+        old=(
+            "            outer = own ** (item.degree + 1) * Fraction(-1, item.degree)\n"
+        ),
+        new="            outer = own**item.degree * Fraction(-1, item.degree)\n",
+        tests=(
+            "test_symmetry_of_systems.PolynomialFormTests.test_rates_of_all_functions",
+            "test_symmetry_of_systems.ConservedQuantityTests.test_kepler",
+        ),
+        origin="negative control of ADR-0661",
+        meaning="the variable for a root moves with a wrong rate",
+    ),
+    Mutant(
+        name="root_of_a_square_taken_for_the_variable",
+        path="uncertis/dynamics/symmetry/_lifting.py",
+        old="            odd = e.denominator > 1 or e.numerator % 2 == 1\n",
+        new="            odd = True\n",
+        tests=(
+            "test_symmetry_of_systems.PolynomialFormTests.test_root_of_a_square_is_not_the_variable",
+        ),
+        origin="negative control of ADR-0661",
+        meaning="the root of an even power loses its sign",
+    ),
+    Mutant(
+        name="sine_of_a_sum_without_the_second_term",
+        path="uncertis/dynamics/symmetry/_lifting.py",
+        old="                    _plus(_times(sine, c), _times(cosine, s)),\n",
+        new="                    _plus(_times(sine, c), s),\n",
+        tests=("test_symmetry_of_systems.PolynomialFormTests",),
+        origin="negative control of ADR-0661",
+        meaning="the addition theorem is used for small angles only",
+    ),
+    Mutant(
+        name="closed_set_after_one_step",
+        path="uncertis/dynamics/symmetry/observables.py",
+        old=(
+            "        if len(kept) == len(pivots):\n            break\n        smaller "
+            "= Echelon(size)\n"
+        ),
+        new=(
+            "        if len(kept) == len(pivots) or len(pivots) < size:\n            "
+            "break\n        smaller = Echelon(size)\n"
+        ),
+        tests=("test_symmetry_of_systems.ClosedObservablesTests",),
+        origin="negative control of ADR-0661",
+        meaning="functions whose rate leaves the set later are kept",
+    ),
+    Mutant(
+        name="mean_values_without_the_start_error",
+        path="uncertis/dynamics/symmetry/observables.py",
+        old=(
+            "                sum((abs(w) * r for w, (_, r) in zip(row, values, "
+            "strict=True)), _ZERO)\n                + slip * most,\n"
+        ),
+        new="                slip * 0 * most,\n",
+        tests=(
+            "test_symmetry_of_systems.ClosedObservablesTests.test_start_with_an_enclosure",
+        ),
+        origin="negative control of ADR-0661",
+        meaning="the error of the start is not reported",
+    ),
+    Mutant(
+        name="exponential_without_the_rest",
+        path="uncertis/dynamics/symmetry/_exponential.py",
+        old=(
+            "            rest = (1.0 + single) * ratio / (1.0 - ratio)\n            "
+            "return total, Fraction((summed + rest) * (1.0 + 1e-12))\n"
+        ),
+        new="            return total, Fraction(0)\n",
+        tests=("test_symmetry_of_systems.ExponentialTests",),
+        origin="negative control of ADR-0661",
+        meaning="a finite sum is presented as exact",
+    ),
+    Mutant(
+        name="exponential_with_a_square_too_few",
+        path="uncertis/dynamics/symmetry/_exponential.py",
+        old="        for _ in range(turns):\n",
+        new="        for _ in range(turns - 1):\n",
+        tests=("test_symmetry_of_systems.ExponentialTests.test_many_turns",),
+        origin="negative control of ADR-0661",
+        meaning="one square too few",
+    ),
+    Mutant(
+        name="products_listed_as_new_quantities",
+        path="uncertis/dynamics/symmetry/conserved.py",
+        old=(
+            "        if known.contains(row):\n            continue\n        "
+            "found.append(value)\n"
+        ),
+        new="        found.append(value)\n",
+        tests=(
+            "test_symmetry_of_systems.ConservedQuantityTests.test_products_are_not_listed_again",
+            "test_symmetry_of_systems.ConservedQuantityTests.test_other_systems",
+        ),
+        origin="negative control of ADR-0661",
+        meaning="the square of the energy counts as a new quantity",
+    ),
+    Mutant(
+        name="logarithm_without_its_factor",
+        path="uncertis/dynamics/symmetry/conserved.py",
+        old="            found.append((Polynomial.variable(size, place), quotient))\n",
+        new=(
+            "            found.append((Polynomial.variable(size, place), quotient + "
+            "quotient))\n"
+        ),
+        tests=("test_symmetry_of_systems.ConservedQuantityTests.test_logarithms",),
+        origin="negative control of ADR-0661",
+        meaning="a quantity with a logarithm is not conserved",
+    ),
+    Mutant(
+        name="independent_quantities_counted_by_number",
+        path="uncertis/dynamics/symmetry/conserved.py",
+        old="        best = max(best, _modular_rank(rows))\n",
+        new="        best = max(best, len(rows))\n",
+        tests=("test_symmetry_of_systems.ConservedQuantityTests.test_kepler",),
+        origin="negative control of ADR-0661",
+        meaning="seven quantities of the motion around a center pass for independent",
+    ),
+    Mutant(
+        name="symmetry_without_the_moving_frame",
+        path="uncertis/dynamics/symmetry/fields.py",
+        old="                value = -(slopes[i][j] * monomial)\n",
+        new="                value = slopes[i][j] * monomial\n",
+        tests=(
+            "test_symmetry_of_systems.SymmetryTests.test_third_law_of_kepler",
+            "test_symmetry_of_systems.SymmetryTests.test_linear_systems",
+        ),
+        origin="negative control of ADR-0661",
+        meaning="the bracket has a wrong sign",
+    ),
+    Mutant(
+        name="signs_that_ignore_the_state_itself",
+        path="uncertis/dynamics/symmetry/fields.py",
+        old="            rows.append(bits ^ (1 << place) ^ (1 << size))\n",
+        new="            rows.append(bits ^ (1 << size))\n",
+        tests=(
+            "test_symmetry_of_systems.SymmetryTests.test_signs_against_all_patterns",
+        ),
+        origin="negative control of ADR-0661",
+        meaning="a mirrored state is thought to have unchanged rates",
+    ),
+    Mutant(
+        name="even_function_that_passes_a_sign_on",
+        path="uncertis/dynamics/symmetry/fields.py",
+        old=(
+            "    if item.kind in (\"cos\", \"log\"):\n        return [own, *(bits ^ "
+            "first[0] for bits in first)]\n"
+        ),
+        new=(
+            "    if item.kind in (\"cos\", \"log\"):\n        return [bits ^ own for "
+            "bits in first]\n"
+        ),
+        tests=(
+            "test_symmetry_of_systems.SymmetryTests.test_signs_against_all_patterns",
+        ),
+        origin="negative control of ADR-0661",
+        meaning="the cosine changes its sign with the angle",
+    ),
+    Mutant(
+        name="bracket_without_the_identity_of_jacobi",
+        path="uncertis/dynamics/symmetry/brackets.py",
+        old=(
+            "            if total.coefficients:\n                raise ValueError(\n   "
+            "                 \"the identity of Jacobi fails for \"\n"
+        ),
+        new=(
+            "            if total.coefficients and False:\n                raise "
+            "ValueError(\n                    \"the identity of Jacobi fails for \"\n"
+        ),
+        tests=("test_symmetry_of_systems.PoissonTests.test_wrong_brackets",),
+        origin="negative control of ADR-0661",
+        meaning="any antisymmetric matrix is accepted as a bracket",
+    ),
+    Mutant(
+        name="names_without_the_center",
+        path="uncertis/numerics/lie/roots.py",
+        old=(
+            "    if name == \"so(3)\" and center == 0 and parts.radical_kind == "
+            "\"abelian\":\n"
+        ),
+        new="    if name == \"so(3)\" and parts.radical_kind == \"abelian\":\n",
+        tests=("test_lie_algebras.StructureTests.test_familiar_names",),
+        origin="negative control of ADR-0661",
+        meaning="motions of space and vectors that commute get one name",
+    ),
+    Mutant(
         name="tensor_total_index_is_closed",
         path="uncertis/numerics/tensor/functions.py",
         old="        return 1.0 - (self.closed_index(others) if others else 0.0)\n",

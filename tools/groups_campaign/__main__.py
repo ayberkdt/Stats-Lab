@@ -22,6 +22,7 @@ from tools.groups_campaign import (
     matrices,
     operators,
     safety,
+    symmetry,
 )
 from tools.groups_campaign._tally import Tally
 
@@ -52,6 +53,8 @@ PARTS: dict[str, tuple[Callable[[random.Random, int], Tally], int]] = {
     "barriers": (safety.barriers, 100),
     "noise": (safety.noise, 30),
     "fields": (fields.fields, 100),
+    "conserved": (symmetry.conserved, 25),
+    "models": (symmetry.models, 100),
 }
 
 

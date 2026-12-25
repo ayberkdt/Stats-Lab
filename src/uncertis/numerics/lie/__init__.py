@@ -5,10 +5,10 @@ and series of brackets) and ADR-0638 (groups).
 
 Main entry points:
     Algebras: ``LieAlgebra``, ``named_algebra``, ``generated_algebra``, ``classify``,
-        ``root_system``, ``cartan_subalgebra``.
+        ``familiar_name``, ``root_system``, ``cartan_subalgebra``.
     Series of brackets: ``baker_campbell_hausdorff``, ``product_series``,
-    ``zassenhaus``,
-        ``logarithm_of_product``, ``group_law``, ``splitting_error``, ``bracket_bound``.
+        ``zassenhaus``, ``logarithm_of_product``, ``group_law``, ``splitting_error``,
+        ``bracket_bound``.
     Groups: ``SO2``, ``SO3``, ``SE2``, ``SE3``, ``SE23``, ``SpatialMotions``,
         ``PlanarMotions``, ``Translations``, ``DirectProduct``, ``GroupElement``.
     Curves and means: ``interpolate``, ``GroupSpline``, ``interpolating_spline``,
@@ -67,6 +67,7 @@ from uncertis.numerics.lie.roots import (
     RootSystem,
     cartan_subalgebra,
     classify,
+    familiar_name,
     root_system,
 )
 from uncertis.numerics.lie.series import (
@@ -111,6 +112,7 @@ __all__ = [
     "bracket_bound",
     "cartan_subalgebra",
     "classify",
+    "familiar_name",
     "generated_algebra",
     "group_law",
     "interpolate",

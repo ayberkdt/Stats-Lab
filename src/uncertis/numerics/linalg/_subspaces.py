@@ -1,7 +1,8 @@
 """Subspaces of rational vectors, in reduced row echelon form.
 
-The structure of a Lie algebra follows from ranks of matrices. With rounded numbers a
-rank is a decision about a tolerance; with fractions it is a fact. A subspace is kept
+The structure of a Lie algebra, or the number of conserved quantities of a system,
+follows from ranks of matrices. With rounded numbers a rank is a decision about a
+tolerance; with fractions it is a fact. A subspace is kept
 as the rows of its reduced echelon form. This form is unique, so two subspaces are
 equal if and only if their bases are equal.
 

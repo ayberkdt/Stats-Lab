@@ -171,6 +171,17 @@ class ActionTests(unittest.TestCase):
         big = [[float(i == j) * -3.0 + 0.01 for j in range(70)] for i in range(70)]
         self.assertAlmostEqual(growth_rate_bound(big), -2.3, delta=1e-12)
 
+    def test_growth_that_is_too_large_for_a_float(self) -> None:
+        """An infinite bound is reported, and a result that is too large is refused."""
+        matrix = [[0.0, 3000.0], [0.0, -1.0]]
+        found = exponential_action(matrix, (1.0, 1.0), 1.0)
+        exact = 1.0 - 3000.0 * math.expm1(-1.0)
+        self.assertAlmostEqual(found.value[0] / exact, 1.0, places=9)
+        self.assertEqual(found.bound, math.inf)
+        self.assertLess(exponential_action(matrix, (0.0, 1.0), 1e-3).bound, 1e-12)
+        with self.assertRaisesRegex(ArithmeticError, "too large for a float"):
+            exponential_action([[1e4, 0.0], [0.0, 1.0]], (1.0, 1.0), 1.0)
+
     def test_wrong_input_is_refused(self) -> None:
         """Shapes, times and tolerances."""
         a = [[1.0, 0.0], [0.0, 1.0]]

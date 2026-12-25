@@ -62,6 +62,7 @@ GROUPS: tuple[tuple[str, str, tuple[str, ...]], ...] = (
             "dynamics.operators",
             "dynamics.reduction",
             "dynamics.reachability",
+            "dynamics.symmetry",
         ),
     ),
     (

@@ -11,6 +11,7 @@ Main entry points:
     ``cartan_subalgebra``: a nilpotent subalgebra that is its own normalizer.
     ``root_system``: roots, Cartan matrix and type of a semisimple algebra.
     ``classify``: Levi factor and radical of any algebra in one record.
+    ``familiar_name``: the usual name where these invariants decide it.
 
 Assumptions:
     The algebra has at most some hundred dimensions.
@@ -35,22 +36,46 @@ from typing import Any
 
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import source as _source
-from uncertis.numerics.lie import _exact as exact
-from uncertis.numerics.lie._exact import Basis, Echelon
 from uncertis.numerics.lie.algebra import LieAlgebra
+from uncertis.numerics.linalg import _subspaces as exact
 from uncertis.numerics.linalg import eigen_nonsymmetric
+from uncertis.numerics.linalg._subspaces import Basis, Echelon
 
 __all__ = [
     "Classification",
     "RootSystem",
     "cartan_subalgebra",
     "classify",
+    "familiar_name",
     "root_system",
 ]
 
 # The numbers of the Cartan matrix must be this close to integers.
 _INTEGER_TOLERANCE = 1e-5
 _ATTEMPTS = 20
+
+#: Real semisimple algebras that their complex type and the number of positive and
+#: negative squares of the Killing form decide.
+_REAL_FORMS = {
+    (("A1",), 0, 3): "so(3)",
+    (("A1",), 2, 1): "sl(2)",
+    (("A1", "A1"), 0, 6): "so(4)",
+    (("A1", "A1"), 2, 4): "so(3) + sl(2)",
+    (("A1", "A1"), 3, 3): "so(3,1)",
+    (("A1", "A1"), 4, 2): "so(2,2)",
+    (("A1", "A1", "A1"), 0, 9): "so(3) + so(4)",
+    (("A2",), 0, 8): "su(3)",
+    (("A2",), 4, 4): "su(2,1)",
+    (("A2",), 5, 3): "sl(3)",
+    (("B2",), 0, 10): "so(5)",
+    (("B2",), 4, 6): "so(4,1)",
+    (("B2",), 6, 4): "so(3,2)",
+    (("A3",), 0, 15): "so(6)",
+    (("A3",), 5, 10): "so(5,1)",
+    (("A3",), 6, 9): "su(3,1)",
+    (("A3",), 8, 7): "so(4,2)",
+    (("A3",), 9, 6): "so(3,3)",
+}
 
 
 @dataclass(frozen=True)
@@ -259,6 +284,91 @@ def classify(algebra: LieAlgebra) -> Classification:
         algebra.signature(),
         algebra.has_invariant_metric(),
     )
+
+
+@_equation("EQ-LIE-ALG-004")
+@_source("REF-HALL-2015", where=None, relation="background")
+def familiar_name(algebra: LieAlgebra) -> str:
+    """Return the usual name of a Lie algebra, or a description of its parts.
+
+    A name is returned only if the invariants of :func:`classify` and the center decide
+    the algebra over the real numbers: for the semisimple algebras of a table up to
+    dimension 15, for these with a center (``"so(3) + R"``), and for ``se(2)``,
+    ``e(1,1)`` (motions of the plane with a time axis), ``se(3)``, ``se_2(3)``, the
+    algebras of Heisenberg and vectors that commute. All others are described, for
+    example as ``"so(3) with a solvable radical of dimension 4"``.
+
+    References:
+        [EQ-LIE-ALG-004], [REF-HALL-2015].
+
+    """
+    parts = classify(algebra)
+    positive, negative, _ = parts.signature
+    center = len(algebra.center())
+    if not parts.type:
+        if algebra.is_abelian:
+            return "R" if algebra.dimension == 1 else f"R^{algebra.dimension}"
+        if algebra.nilpotency_class == 2 and center == 1:
+            return f"heis({(algebra.dimension - 1) // 2})"
+        turn = _turn_of_the_plane(algebra)
+        if turn:
+            return "se(2)" if turn > 0 else "e(1,1)"
+        return f"{parts.radical_kind}, dimension {algebra.dimension}"
+    levi = parts
+    if parts.radical and center != parts.radical:
+        # The Killing form of the whole algebra mixes both parts.
+        levi = classify(algebra.subalgebra(algebra.levi_decomposition()[0]))
+        positive, negative, _ = levi.signature
+    name = _REAL_FORMS.get(
+        (parts.type, positive, negative), f"type {' + '.join(parts.type)}"
+    )
+    if not parts.radical:
+        return name
+    if center == parts.radical:
+        return f"{name} + R" if center == 1 else f"{name} + R^{center}"
+    if name == "so(3)" and center == 0 and parts.radical_kind == "abelian":
+        known = {3: "se(3)", 6: "se_2(3)"}
+        if parts.radical in known:
+            return known[parts.radical]
+    article = "an" if parts.radical_kind == "abelian" else "a"
+    return (
+        f"{name} with {article} {parts.radical_kind} radical of dimension "
+        f"{parts.radical}"
+    )
+
+
+@_equation("EQ-LIE-ALG-004")
+def _turn_of_the_plane(algebra: LieAlgebra) -> int:
+    """Return how a vector acts on two commuting ones in an algebra of dimension three.
+
+    Returns:
+        The sign of the determinant of the action if its trace is zero: positive for
+        turns, negative for changes of a moving frame. Zero for all other algebras.
+
+    References:
+        [EQ-LIE-ALG-004]. The matrix of ``ad x`` on the derived algebra.
+
+    """
+    if algebra.dimension != 3:
+        return 0
+    plane = algebra.derived_series()[1]
+    if len(plane) != 2 or any(algebra.bracket(*plane)):
+        return 0
+    form = Echelon(3, plane)
+    other = next(
+        unit
+        for unit in ((1, 0, 0), (0, 1, 0), (0, 0, 1))
+        if not form.contains(exact.sparse(unit))
+    )
+    first, second = (
+        form.coordinates(exact.sparse(algebra.bracket(other, v))) for v in plane
+    )
+    if first is None or second is None:
+        return 0
+    determinant = first[0] * second[1] - first[1] * second[0]
+    if first[0] + second[1]:
+        return 0
+    return (determinant > 0) - (determinant < 0)
 
 
 @_equation("EQ-LIE-ROOT-001")

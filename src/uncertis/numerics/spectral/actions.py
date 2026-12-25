@@ -68,6 +68,7 @@ class ExponentialAction:
     Args:
         value: The vector.
         bound: Bound of the Euclidean norm of the error, with an allowance for rounding.
+            Infinite if ``exp(growth * time)`` is too large for a float.
         products: Number of products with the matrix.
         steps: Number of steps in time.
         growth: The growth rate that was used in the bound.
@@ -157,7 +158,7 @@ def exponential_action(
 
     Raises:
         ValueError: If an argument does not fit.
-        ArithmeticError: If the steps become too small.
+        ArithmeticError: If the steps become too small or the result too large.
 
     References:
         [EQ-SPEC-ACT-001], [REF-SAAD-1992], [REF-BOTCHEV-GRIMM-HOCHBRUCK-2013].
@@ -435,6 +436,9 @@ def _marched(
             krylov.extend(min(space, krylov.count + 5))
             full = krylov.closed or krylov.count >= min(space, len(state))
             trial = min(left, 1.5 * last) if full and last else left
+            if rate > 0.0:
+                # The bound of the growth must stay a finite number.
+                trial = min(trial, 500.0 / rate)
             for _ in range(60):
                 share = allowed * trial / time
                 share *= math.exp(-max(rate, 0.0) * (left - trial))
@@ -450,6 +454,8 @@ def _marched(
                     raise ArithmeticError("the steps became too small")
         used += krylov.count
         state = krylov.combined(values)
+        if not all(map(math.isfinite, state)):
+            raise ArithmeticError("the result is too large for a float")
         bound = math.exp(rate * step) * bound + rest + noise
         now = time if step == left else now + step
         last = step

@@ -317,6 +317,29 @@
    "simulate_paths": {"kind": "function", "signature": "(process, initial, duration, *, steps, paths=1000, scheme='milstein', every=1, start=0.0, seed=None)", "stability": "experimental"},
    "simulate_reaction": {"kind": "function", "signature": "(equation, reaction, duration, *, steps, modes=32, paths=100, initial=None, intensity=None, seed=None)", "stability": "experimental"}
   },
+  "uncertis.dynamics.symmetry": {
+   "ClosedObservables": {"kind": "class", "signature": "(system, degree, basis, matrix, moments_exist, _places, _span)", "stability": "experimental"},
+   "ConservedQuantities": {"kind": "class", "signature": "(system, degree, quantities, dimension, independent)", "stability": "experimental"},
+   "ConservedQuantity": {"kind": "class", "signature": "(polynomial, logarithms, text, _system)", "stability": "experimental"},
+   "Definition": {"kind": "class", "signature": "(name, kind, arguments, degree, text)", "stability": "experimental"},
+   "Eigenfunction": {"kind": "class", "signature": "(rate, exact, observables, coefficients, polynomial)", "stability": "experimental"},
+   "ExactValue": {"kind": "class", "signature": "(value, error)", "stability": "experimental"},
+   "PoissonBracket": {"kind": "class", "signature": "(names, matrix)", "stability": "experimental"},
+   "PolynomialSystem": {"kind": "class", "signature": "(names, states, rates, spread, definitions, ideal, slopes, _programs)", "stability": "experimental"},
+   "SignSymmetry": {"kind": "class", "signature": "(signs, reverses_time)", "stability": "experimental"},
+   "SymmetryAlgebra": {"kind": "class", "signature": "(system, degree, fields, time_scales, algebra)", "stability": "experimental"},
+   "canonical_bracket": {"kind": "function", "signature": "(positions, momenta)", "stability": "experimental"},
+   "closed_observables": {"kind": "function", "signature": "(system, degree)", "stability": "experimental"},
+   "conserved_algebra": {"kind": "function", "signature": "(bracket, quantities, levels=None)", "stability": "experimental"},
+   "conserved_quantities": {"kind": "function", "signature": "(system, degree, *, factors=())", "stability": "experimental"},
+   "independent_start": {"kind": "function", "signature": "(moments)", "stability": "experimental"},
+   "lie_poisson_bracket": {"kind": "function", "signature": "(algebra, names=(), *, sign=1)", "stability": "experimental"},
+   "normal_start": {"kind": "function", "signature": "(mean, covariance)", "stability": "experimental"},
+   "poisson_bracket": {"kind": "function", "signature": "(matrix, names)", "stability": "experimental"},
+   "polynomial_system": {"kind": "function", "signature": "(rhs, names, *, noise=None, covariance_rate=None, extra=())", "stability": "experimental"},
+   "sign_symmetries": {"kind": "function", "signature": "(system)", "stability": "experimental"},
+   "symmetries": {"kind": "function", "signature": "(system, degree=1, *, time_scaling=True)", "stability": "experimental"}
+  },
   "uncertis.engineering.aerospace": {
    "AllanFit": {"kind": "class", "signature": "(sigma_v, sigma_u, sigma_v_error, sigma_u_error, converged, stop_reason, residual_rms)", "stability": "experimental"},
    "AllanResult": {"kind": "class", "signature": "(cluster_sizes, taus, variances, deviations, terms, samples, dt)", "stability": "experimental"},
@@ -4993,6 +5016,7 @@
    "bracket_bound": {"kind": "function", "signature": "(algebra)", "stability": "experimental"},
    "cartan_subalgebra": {"kind": "function", "signature": "(algebra)", "stability": "experimental"},
    "classify": {"kind": "function", "signature": "(algebra)", "stability": "experimental"},
+   "familiar_name": {"kind": "function", "signature": "(algebra)", "stability": "experimental"},
    "generated_algebra": {"kind": "function", "signature": "(matrices, *, largest=None)", "stability": "experimental"},
    "group_law": {"kind": "function", "signature": "(algebra, x, y)", "stability": "experimental"},
    "interpolate": {"kind": "function", "signature": "(start, end, share)", "stability": "experimental"},
@@ -7780,6 +7804,6 @@
    "source_inverse_problem": {"kind": "function", "signature": "(likelihood, graph, data, *, prior_mean, prior_sd, mean_model_id=None, data_transformation_id=None)", "stability": "provisional"}
   }
  },
- "public_names": 7657,
+ "public_names": 7679,
  "schema": 1
 }

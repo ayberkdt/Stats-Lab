@@ -69,6 +69,7 @@ PACKAGE_GUIDES: dict[str, str] = {
     "dynamics.operators": "foundations/koopman-and-transfer-operators.md",
     "dynamics.reduction": "foundations/large-linear-systems.md",
     "dynamics.reachability": "foundations/safe-sets.md",
+    "dynamics.symmetry": "foundations/conserved-quantities.md",
     "engineering.aerospace": "foundations/aerospace-propulsion-uq.md",
     "engineering.cost": "foundations/cost-analysis.md",
     "engineering.reliability": "foundations/advanced-reliability.md",

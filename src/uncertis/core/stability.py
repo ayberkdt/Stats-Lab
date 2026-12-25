@@ -88,6 +88,7 @@ PACKAGE_STABILITY: Mapping[str, Stability] = MappingProxyType(
         "dynamics.operators": "experimental",
         "dynamics.reduction": "experimental",
         "dynamics.reachability": "experimental",
+        "dynamics.symmetry": "experimental",
     }
 )
 

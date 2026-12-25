@@ -15,6 +15,7 @@ from uncertis.numerics.lie import (
     bracket_bound,
     cartan_subalgebra,
     classify,
+    familiar_name,
     generated_algebra,
     group_law,
     logarithm_of_product,
@@ -24,8 +25,8 @@ from uncertis.numerics.lie import (
     splitting_error,
     zassenhaus,
 )
-from uncertis.numerics.lie import _exact as exact
 from uncertis.numerics.lie import series as series_module
+from uncertis.numerics.linalg import _subspaces as exact
 from uncertis.numerics.linalg import matrix_exponential
 from uncertis.numerics.verified import Interval, verified_integral
 
@@ -412,6 +413,46 @@ class StructureTests(unittest.TestCase):
         self.assertNotEqual(algebra.constant(0, 1, 1), Fraction(1, 10))
         self.assertEqual(algebra.bracket((1.0, 0.0), (0.0, 2.0)), (0.0, 0.2))
 
+    def test_familiar_names(self) -> None:
+        """Names follow from invariants, also in another basis."""
+        same = "so(3) so(4) so(3,1) so(2,2) so(5) so(4,1) so(3,2) so(5,1) so(4,2) "
+        same += "so(3,3) sl(2) sl(3) su(3) se(2) se(3) se_2(3) heis(1) heis(2)"
+        for name in same.split():
+            self.assertEqual(familiar_name(named_algebra(name)), name)
+        others = {
+            "su(2)": "so(3)",
+            "sl(4)": "so(3,3)",
+            "su(4)": "so(6)",
+            "sp(4)": "so(3,2)",
+            "gl(3)": "sl(3) + R",
+            "r(1)": "R",
+            "r(4)": "R^4",
+            "gal(3)": "so(3) with a nilpotent radical of dimension 7",
+            "aff(2)": "sl(2) with a solvable radical of dimension 3",
+            "t(3)": "solvable, dimension 6",
+        }
+        for name, wanted in others.items():
+            self.assertEqual(familiar_name(named_algebra(name)), wanted)
+        product = named_algebra("so(3)").direct_sum(named_algebra("r(3)"))
+        self.assertEqual(familiar_name(product), "so(3) + R^3")
+        # Two radicals of dimension six: only one of them has no center.
+        product = named_algebra("se(3)").direct_sum(named_algebra("r(3)"))
+        self.assertEqual(
+            familiar_name(product), "so(3) with an abelian radical of dimension 6"
+        )
+        moving = LieAlgebra.from_brackets(
+            "abc", {("a", "b"): {"c": 1}, ("a", "c"): {"b": 1}}
+        )
+        self.assertEqual(familiar_name(moving), "e(1,1)")
+        spiral = LieAlgebra.from_brackets(
+            "abc", {("a", "b"): {"c": 1, "b": 1}, ("a", "c"): {"b": -1, "c": 1}}
+        )
+        self.assertEqual(familiar_name(spiral), "solvable, dimension 3")
+        random_ = random.Random(5)
+        for name in ("so(3,1)", "se(3)", "se(2)", "su(3)"):
+            algebra = random_basis(named_algebra(name), random_)
+            self.assertEqual(familiar_name(algebra), name)
+
 
 def triangular(size, rng):
     """Return a random strictly upper triangular matrix of small fractions."""
@@ -561,6 +602,7 @@ class SeriesTests(unittest.TestCase):
 
     def test_constants_of_the_majorant(self) -> None:
         """Constants of the majorant."""
+
         # r <= integral_0^value du / (2 + u/2 - (u/2) cot(u/2)), so y(r) <= value.
         def integrand(u):
             """Return the integrand, which falls from one to zero."""

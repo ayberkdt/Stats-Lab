@@ -47,8 +47,8 @@ from typing import Any
 
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import source as _source
-from uncertis.numerics.lie import _exact as exact
-from uncertis.numerics.lie._exact import Basis, Echelon, Sparse, Vector
+from uncertis.numerics.linalg import _subspaces as exact
+from uncertis.numerics.linalg._subspaces import Basis, Echelon, Sparse, Vector
 
 __all__ = ["LieAlgebra", "generated_algebra"]
 

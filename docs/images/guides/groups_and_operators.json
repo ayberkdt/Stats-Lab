@@ -8,6 +8,17 @@
     },
     "audit": "skipped"
   },
+  "energy-is-not-enough": {
+    "guide": "conserved-quantities",
+    "alt": "Two ellipses with the same size and shape around one center; the computed one is turned against the true one",
+    "facts": {
+      "revolution": "40",
+      "steps": "100",
+      "energy": "1.1",
+      "turned": "35"
+    },
+    "audit": "skipped"
+  },
   "false-eigenvalues": {
     "guide": "koopman-and-transfer-operators",
     "alt": "Residual against the value for fifteen eigenvalues of a matrix: nine at the level of rounding lie on known eigenvalues, six with residuals from 0.005 to 0.14 lie elsewhere",

@@ -910,3 +910,45 @@ the plane the sum grows like the logarithm of the number of functions. For the d
 `C |x - y|^(2 a) sum |w|^(2 a - 2 s - 2)`, which is finite for `a < s + 1 - d/2`. In time `1 - exp(-a_k t) <= (a_k t)^b` for `0 <= b <= 1`
 gives in the same way `t^b` for the variance with `b < s + 1 - d/2`, so half of the exponent for the size. Normal variables
 have all moments, so the theorem of Kolmogorov turns this into the size of single paths.
+
+## 34. Exact models, conserved quantities and symmetries (EQ-SYM-OBS-001 to EQ-SYM-FIELD-002)
+
+**The largest closed set.** Let `W` be a space of functions of finite dimension. If `U` in `W` has `L U` in `U`, then `U` lies in
+`V_0 = W`, and if it lies in `V_k`, it lies in `V_(k+1) = {p in V_k : L p in V_k}`. So `U` lies in all `V_k`. The dimensions fall, and
+as soon as two of them agree, `V_(k+1) = V_k` is closed itself. It contains every closed `U`, so it is the largest one, and
+it is found after at most `dim W` steps.
+
+The step from `V_k` to `V_(k+1)`: for a basis `v_i` of `V_k` take the remainder `R_i` of `L v_i` modulo `V_k`. The combinations
+`sum c_i v_i` with `sum c_i R_i = 0` form `V_(k+1)`. With the reduced echelon form of `V_k` the remainder is unique, and the
+equations for `c` are linear with fractions.
+
+**Mean values.** For `p` in `V` Ito's formula gives `d p(x) = L p dt + (grad p)'s dW`. If the last term is a martingale,
+`E p(x(t)) = p(x(0)) + integral_0^t E L p(x(u)) du`, a linear equation of finite size for `E v`. If `|f| <= C (1 + |x|)` and
+`|a| <= C (1 + |x|^2)`, all moments are bounded on finite time spans, and the last term is a martingale.
+
+**The exponential.** Let `N` be the largest sum of absolute values of a row of `B`. In the norm of the largest entry
+`|B c| <= N |c|`. The computed term is `T_k = B T_(k-1)/k + r_k` with `|r_k| <= 2^(-p)/2`, so its error obeys `e_k <= N e_(k-1)/k + 2^(-p)/2`. After
+the term `K` the exact terms fall at least by the factors `N/(K + 1), N/(K + 2), ...`, all below `q = N/(K + 1) <= 1/2`. The weights `c` of
+the observables are used and not the start: `c . exp(t A) v = (exp(t A') c) . v`. So an error of a component of `v(0)`
+enters with the weight that it has in the result, and not with a norm.
+
+For a square `(E + D)^2 = E^2 + E D + D E + D^2`, so the error of a computed `E` turns into at most `2 |E| |D| + |D|^2` with the
+computed `|E|`, plus one half unit for each entry of a row.
+
+**Factors and logarithms.** `L log|p| = L p/p`. If `L p = k p` with a polynomial `k`, this is a polynomial, and it joins the linear
+equations as one more column. For populations `x_i' = x_i g_i(x)` every variable is such a factor, which gives the
+conserved quantity of Lotka and Volterra.
+
+**Symmetries.** Let `F_s` be the flow of `v` and `y(t) = F_s(x(t e^(-c s)))`. That `y` solves `y' = f(y)` for all `s` means
+`F_s' f = e^(c s) f` along the flow. The derivative by `s` at zero is `(grad v) f - (grad f) v = c f`, and the equation for all `s` follows from
+it, because both sides obey the same linear differential equation in `s`.
+
+For `[f, v] = c f` and `[f, w] = d f` the identity of Jacobi gives
+`[f, [v, w]] = [[f, v], w] + [v, [f, w]] = c [f, w] + d [v, f] = c d f - d c f = 0`. Brackets of fields of degree one have degree one, so
+these symmetries form a Lie algebra.
+
+**What is complete and what is not.** The searches are complete for the stated spaces of functions, because null
+spaces of rational matrices are computed exactly. They are not complete for functions with a higher degree, and
+for systems with additional variables they use the relations that are listed. If a relation were missing, a
+quantity could be missed, but none could be found that is not conserved: `L p = 0` is checked as an identity
+between polynomials.

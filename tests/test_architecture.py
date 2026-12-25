@@ -33,6 +33,7 @@ LAYER = {
     "uncertis.dynamics.operators": 2,
     "uncertis.dynamics.reduction": 2,
     "uncertis.dynamics.reachability": 2,
+    "uncertis.dynamics.symmetry": 2,
     "uncertis.stats.probability": 1,
     "uncertis.stats.descriptive": 1,
     "uncertis.stats.distributions": 1,

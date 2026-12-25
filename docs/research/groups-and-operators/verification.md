@@ -36,6 +36,8 @@ one core). `--part` selects one row, another `--seed` draws other problems.
 | Proofs of safety, worst forces, tubes | `safety` | 40 pendulums, 100 linear systems, 20 oscillators | 738 | 0 | none was fixed |
 | Bounds under noise, filters for inputs | `noise` | 30 processes, 210 filters | 270 | 0 | none was fixed |
 | Diffusion equations with noise | `fields` | 100 fields, 50 data sets, 10 reactions | 260 | 0 | none was fixed |
+| Conserved quantities and symmetries | `conserved` | 25 systems from the literature, 9 algebras, 50 matrices with known blocks | 160 | 0 | met |
+| Closed sets of observables | `models` | 100 linear systems in other coordinates, 70 processes with noise | 790 | 0 | met |
 
 ## Numbers behind the table
 
@@ -54,6 +56,10 @@ one core). `--part` selects one row, another `--seed` draws other problems.
 - **Networks.** For 442 of 500 the best solution was proved, for 58 the gap was reported. No search found a better one.
 - **Functions of matrices.** Largest error 3.1 times `n` times the condition times `2^-53`; the target was 50.
 - **`exp(A) v`.** The bound is 1.12 times the error in the median and at most 9.6 times; the target was 100 in the median.
+- **Conserved quantities.** All 76 quantities of 25 systems are constant within `1e-37` along solutions with 40 digits; the
+  target was 30 digits.
+- **Exact models.** The largest error of a predicted state was `9e-17` of its size, always below the proved bound; the
+  target was `1e-10`.
 - **Growth.** The bounds enclose the reference in all cases, with a relative width of `1e-3`, which is the tolerance that was
   asked for.
 

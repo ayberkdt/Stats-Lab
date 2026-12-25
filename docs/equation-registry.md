@@ -47538,3 +47538,115 @@ The variance at a point is finite exactly if `smoothness > d/2 - 1`. Then differ
 - Meaning: for `g = 1` the error in time has the order one, although the paths have the exponent one quarter only. For other `g` the order is at most one half, and one quarter for white noise in space.
 - Code: `dynamics.stochastic.simulate_reaction`.
 - Source: [REF-JENTZEN-KLOEDEN-2009] for `g = 1`; the orders for other `g` are measured in ADR-0660.
+
+## Conserved quantities, symmetries and exact models
+
+Exact algebra of differential equations with polynomial form, in `dynamics.symmetry`.
+
+### EQ-SYM-GEN-001 — Generator of a polynomial system
+
+`dx = f(x) dt + s(x) dW`, `L p = sum_i f_i d_i p + (1/2) sum_ij a_ij d_i d_j p`, `a = s s'`. With relations `r_1 = ... = r_m = 0` between the variables every polynomial is replaced by its normal form modulo a basis of Groebner of the relations.
+
+- Domain: polynomial `f` and `a` with rational coefficients. The relations hold along all solutions, so `L` maps classes to classes.
+- Meaning: `L p` is the mean rate of change of `p`, without noise its derivative along solutions. Two polynomials agree on the set of the relations if their normal forms agree.
+- Code: `dynamics.symmetry.PolynomialSystem.generator`, `.restricted`.
+- Source: [REF-PAVLIOTIS-2014].
+
+### EQ-SYM-LIFT-001 — Polynomial form of elementary functions
+
+A new variable `y` for every function `phi(g)` that occurs, with its derivative by the states as a polynomial in the variables: `w = g^(-1/b)`: `d w = -(1/b) w^(b+1) d g` and `w^b g = 1`; `e = exp(g)`: `d e = e d g`; `s = sin g`, `c = cos g`: `d s = c d g`, `d c = -s d g`, `s^2 + c^2 = 1`; `t = tanh g`: `d t = (1 - t^2) d g`; `log`, `atan`, `asin`, `acos` and `atan2` with the root in their derivative. `g^(p/b) = g^k w^(k b - p)`.
+
+- Domain: sums, products, quotients, rational powers and these functions; arguments where they are defined. Sums inside of `exp`, `sin` and `cos` are expanded, so that all multiples of a term share one variable.
+- Meaning: the equations of the enlarged system are polynomials without any approximation. Statements about it hold for the original system.
+- Code: `dynamics.symmetry.polynomial_system`.
+- Source: rules of the derivatives; [REF-GRIEWANK-WALTHER-2008] for the recorded program.
+
+### EQ-SYM-EXP-001 — Exponential of a rational matrix with a proved error
+
+`exp(B) c = sum_k B^k c/k!` in fixed point numbers with `p` bits. With `N = max_i sum_j |B_ij|` the rounding error of the term `k` obeys `e_k <= N e_(k-1)/k + 2^(-p)/2`, and the terms after `K >= 2 N` add up to at most `(|B^K c/K!| + e_K) q/(1 - q)`, `q = N/(K + 1)`. For large `N`: `exp(B) = exp(B/2^s)^(2^s)`, where the error `d` of a matrix `E` becomes `2 |E| d + d^2` and the rounding of the square.
+
+- Domain: rational `B` of finite size. `p` is chosen from `N`, and doubled for repeated squares until the bound is below `2^(-80)`.
+- Meaning: the result is proved to more digits than a float holds.
+- Code: `dynamics.symmetry.ClosedObservables.solution`.
+- Source: section 34 of `docs/research/groups-and-operators/derivations.md`; [REF-MOLER-VAN-LOAN-2003] for the methods.
+
+### EQ-SYM-OBS-001 — Largest closed set of observables
+
+`V_0` = polynomials of degree at most `d`, `V_(k+1) = {p in V_k : L p in V_k}`. The sequence is constant from some `k` on, and its limit `V` is the largest space with `L V` in `V`. For a basis `v` of `V`: `L v = A v`, so `v(x(t)) = exp(t A) v(x(0))` without noise.
+
+- Domain: every step is linear algebra with fractions.
+- Meaning: an exact finite model of the operator of Koopman. If the states are in `V`, the nonlinear system is a part of a linear one. If only the constants remain, no other polynomial of the degree belongs to a finite closed set within that degree.
+- Code: `dynamics.symmetry.closed_observables`.
+- Source: [REF-KOOPMAN-1931] for the operator; section 34 of `docs/research/groups-and-operators/derivations.md`.
+
+### EQ-SYM-OBS-002 — Exact mean values with noise
+
+`E v(x(t)) = exp(t A) E v(x(0))` for `v` as in [EQ-SYM-OBS-001]. For a stationary law with finite moments `A E v = 0`.
+
+- Domain: the mean values of `v` are finite at all times and the noise term is a martingale. Linear growth of `f` and quadratic growth of `a` are sufficient; otherwise this is an assumption, and the result says so.
+- Meaning: means and covariances without samples and without a normal law.
+- Code: `dynamics.symmetry.ClosedObservables.solution`, `.covariance`, `.stationary_mean`.
+- Source: [REF-PAVLIOTIS-2014]; Dynkin's formula.
+
+### EQ-SYM-OBS-003 — Exact eigenfunctions of the operator of Koopman
+
+`A' w = r w` gives `p = w . v` with `L p = r p`, so `p(x(t)) = exp(r t) p(x(0))` without noise and `E p(x(t)) = exp(r t) E p(x(0))` with noise.
+
+- Domain: rational `r` are confirmed by a null space in fractions; others are eigenvectors in floats of the exact matrix.
+- Meaning: products of eigenfunctions without noise are eigenfunctions with the sum of the rates.
+- Code: `dynamics.symmetry.ClosedObservables.eigenfunctions`.
+- Source: [REF-KOOPMAN-1931], [REF-MEZIC-2005].
+
+### EQ-SYM-CON-001 — Conserved quantities
+
+`L (q + sum_i w_i log|p_i|) = L q + sum_i w_i k_i = 0` with polynomials `p_i` that divide their rate of change, `L p_i = k_i p_i`. The equations for the coefficients of `q` and the numbers `w_i` are linear and homogeneous.
+
+- Domain: no noise. `q` runs through all polynomials of the degree, `p_i` through the variables with this property and through given factors.
+- Meaning: all conserved quantities of this form are found, and none is missed. Products of quantities of lower degree are not listed again.
+- Code: `dynamics.symmetry.conserved_quantities`.
+- Source: [REF-MARSDEN-RATIU-1999] for conserved quantities; linear algebra.
+
+### EQ-SYM-CON-002 — Number of independent conserved quantities
+
+The rank of the matrix of derivatives by the states at a random point, computed modulo the prime `2^61 - 2373` at a point that satisfies all relations modulo this prime.
+
+- Domain: the relations that the system lists are the only algebraic ones between its variables.
+- Meaning: the rank at one point is never larger than the number of independent functions. It is smaller only by an accident with a probability of the order of the degree divided by the prime.
+- Code: `dynamics.symmetry.conserved_quantities`.
+- Source: a determinant that is not zero at one point is not the zero polynomial.
+
+### EQ-SYM-FIELD-001 — Symmetries of a differential equation
+
+`[f, v] = (f . grad) v - (v . grad) f = c f`. The flow of `v` over `s` maps solutions to solutions and multiplies times by `exp(c s)`. If `[f, v] = c f` and `[f, w] = d f`, then `[f, [v, w]] = 0`.
+
+- Domain: no noise; components of `v` are polynomials of the degree in all variables; linear equations in fractions for their coefficients and `c`.
+- Meaning: symmetries of degree one are closed under the bracket and form a Lie algebra of finite dimension.
+- Code: `dynamics.symmetry.symmetries`.
+- Source: [REF-LEE-2012], [REF-MARSDEN-RATIU-1999]; identity of Jacobi.
+
+### EQ-SYM-FIELD-002 — Changes of signs
+
+`f_i(D x) = z d_i f_i(x)` for `D = diag(d)`, `d_i = +-1`, `z = +-1`. With `d_i = (-1)^(b_i)`, `z = (-1)^b` every monomial `x^m` of `f_i` gives the equation `m . b + b_i + b = 0` modulo two.
+
+- Domain: additional variables get the sign that their function gives to a changed argument; an even function needs an argument with one sign, and others an argument that does not change.
+- Meaning: `z = -1` is a reversal of time: with `x(t)` also `D x(-t)` is a solution.
+- Code: `dynamics.symmetry.sign_symmetries`.
+- Source: comparison of coefficients.
+
+### EQ-SYM-POIS-001 — Poisson bracket and Hamiltonian system
+
+`{p, q} = sum_ij d_i p B_ij(x) d_j q` with `B' = -B` and `sum_l (B_il d_l B_jk + B_jl d_l B_ki + B_kl d_l B_ij) = 0`. `x_i' = {x_i, H} = sum_j B_ij d_j H`, and `dp/dt = {p, H}`.
+
+- Domain: polynomial entries `B_ij`; both rules are checked in fractions.
+- Meaning: canonical coordinates have a constant `B`; the momenta of a Lie group have `B_ij = sum_k c_ij^k m_k`.
+- Code: `dynamics.symmetry.PoissonBracket`, `canonical_bracket`, `lie_poisson_bracket`, `poisson_bracket`.
+- Source: [REF-MARSDEN-RATIU-1999].
+
+### EQ-SYM-POIS-002 — Lie algebra of the conserved quantities
+
+If `p` and `q` are conserved, `{p, q}` is. On a level `h_1 = e_1, ...` of quantities that commute with all others the brackets are computed modulo these relations; if `{q_i, q_j} = sum_k c_ij^k q_k + z_ij`, the numbers `c_ij^k`, `z_ij` are the structure constants of a Lie algebra.
+
+- Domain: the span of the quantities and the constants must be closed on the level; otherwise the call refuses.
+- Meaning: the hidden symmetry of the system on this level. Motion around a center: `so(4)` for negative, `se(3)` for zero and `so(3,1)` for positive energy.
+- Code: `dynamics.symmetry.conserved_algebra`, `numerics.lie.familiar_name`.
+- Source: [REF-MARSDEN-RATIU-1999]; identity of Jacobi.

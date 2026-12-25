@@ -16,6 +16,8 @@
 - ``integral-equations``: when a drifting sensor first leaves its limits, for a fixed
   limit and for one that tightens, with simulated sensors.
 - ``fields-with-noise``: a boom with noise and with a force that does not change.
+- ``conserved-quantities``: an orbit after 40 revolutions of a simulation that keeps the
+  energy.
 - ``safe-sets``: a docking in the plane of range and speed, with the line that no
   solution crosses.
 
@@ -36,6 +38,7 @@ from typing import Any
 from matplotlib import ticker
 
 from uncertis.dynamics import BarrierCertificate, find_barrier
+from uncertis.dynamics.geometric import HamiltonianSystem, integrate_symplectic
 from uncertis.dynamics.operators import koopman_operator
 from uncertis.dynamics.reduction import LinearSystem, balanced_truncation, project
 from uncertis.dynamics.stochastic import FieldNoise, StochasticField
@@ -1004,6 +1007,72 @@ def _rough_and_smooth() -> tuple[Any, dict[str, str]]:
     return axes.figure, facts
 
 
+# -- What a system keeps ---------------------------------------------------------
+
+
+def _turned_orbit() -> tuple[Any, dict[str, str]]:
+    """Draw a true orbit and a late revolution of a simulation that keeps the energy.
+
+    References:
+        [EQ-SYM-CON-001], [REF-UNCERTIS-REPORTING].
+
+    """
+    revolutions, steps = 40, 100
+    system = HamiltonianSystem(
+        lambda q, p: (
+            (p[0] ** 2 + p[1] ** 2) / 2 - 1 / admath.sqrt(q[0] ** 2 + q[1] ** 2)
+        ),
+        2,
+    )
+    path = integrate_symplectic(
+        system,
+        (0.5, 0.0),
+        (0.0, math.sqrt(3.0)),
+        step=math.tau / steps,
+        count=revolutions * steps,
+        method="verlet",
+    )
+    last = path.coordinates[-steps - 4 :]
+
+    def axis(place: int) -> float:
+        (x, y), (u, v) = path.coordinates[place], path.momenta[place]
+        turn, r = x * v - y * u, math.hypot(x, y)
+        return math.atan2(-u * turn - y / r, v * turn - x / r)
+
+    angles = [math.tau * k / 300 for k in range(301)]
+    true = [(math.cos(t) - 0.5, math.sqrt(0.75) * math.sin(t)) for t in angles]
+    axes = theme.new_axes(figsize=SIZE)
+    good, bad = theme.role_colour("observed"), theme.role_colour("model")
+    for line, colour in ((true, good), (last, bad)):
+        axes.plot([x for x, _ in line], [y for _, y in line], color=colour)
+    axes.plot([0.0], [0.0], marker="o", color=theme.role_colour("reference"))
+    axes.set_aspect("equal")
+    axes.set_xlim(-2.4, 2.4)
+    axes.set_ylim(-1.1, 1.35)
+    theme.direct_labels(
+        axes,
+        [
+            (-2.25, -0.72, "true orbit", good),
+            (0.62, 0.62, "simulation, revolution 40", bad),
+            (-0.52, -0.14, "center", theme.role_colour("reference")),
+        ],
+    )
+    theme.axis_labels(axes, "Position x", "Position y")
+    theme.title_block(
+        axes,
+        "The energy is right, the orbit is not",
+        f"{steps} steps for each revolution with a method that keeps the energy",
+    )
+    turned = math.degrees(axis(-1) - axis(0))
+    facts = {
+        "revolution": str(revolutions),
+        "steps": str(steps),
+        "energy": f"{100.0 * abs(path.energies[-1] / path.energies[0] - 1.0):.1f}",
+        "turned": f"{abs(turned):.0f}",
+    }
+    return axes.figure, facts
+
+
 FIGURES: list[GuideFigure] = [
     GuideFigure(
         name="rates-between-attitudes",
@@ -1103,5 +1172,14 @@ FIGURES: list[GuideFigure] = [
             "size"
         ),
         draw=_rough_and_smooth,
+    ),
+    GuideFigure(
+        name="energy-is-not-enough",
+        guide="conserved-quantities",
+        alt=(
+            "Two ellipses with the same size and shape around one center; the computed "
+            "one is turned against the true one"
+        ),
+        draw=_turned_orbit,
     ),
 ]
