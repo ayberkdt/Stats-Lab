@@ -634,6 +634,14 @@ class ConservedQuantityTests(unittest.TestCase):
         self.assertEqual(len(found), 7)
         self.assertEqual(found.dimension, 29)
 
+    def test_powers_of_the_energy_are_not_new(self) -> None:
+        """A spring that becomes stiffer keeps its energy, and nothing else."""
+        spring = polynomial_system(lambda s: [s[1], -s[0] - s[0] ** 3], ["q", "p"])
+        found = conserved_quantities(spring, 8)
+        # The constant, the energy and its square are kept.
+        self.assertEqual(found.dimension, 3)
+        self.assertEqual(len(found), 1)
+
     def test_noise_is_refused(self) -> None:
         """All searches refuse noise."""
         system = polynomial_system(lambda s: [-s[0]], 1, noise=lambda s: [[1]])

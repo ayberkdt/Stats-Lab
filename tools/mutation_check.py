@@ -16682,14 +16682,11 @@ DEFAULT_MUTANTS: tuple[Mutant, ...] = (
     Mutant(
         name="products_listed_as_new_quantities",
         path="uncertis/dynamics/symmetry/conserved.py",
-        old=(
-            "        if known.contains(row):\n            continue\n        "
-            "found.append(value)\n"
-        ),
-        new="        found.append(value)\n",
+        old="        if known.contains(row):\n            continue\n        found",
+        # The constant still has to be left out: its products never end.
+        new="        if value.degree == 0:\n            continue\n        found",
         tests=(
-            "test_symmetry_of_systems.ConservedQuantityTests.test_products_are_not_listed_again",
-            "test_symmetry_of_systems.ConservedQuantityTests.test_other_systems",
+            "test_symmetry_of_systems.ConservedQuantityTests.test_powers_of_the_energy_are_not_new",
         ),
         origin="negative control of ADR-0661",
         meaning="the square of the energy counts as a new quantity",
