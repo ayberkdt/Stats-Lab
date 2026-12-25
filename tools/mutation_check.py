@@ -17036,7 +17036,7 @@ DEFAULT_MUTANTS: tuple[Mutant, ...] = (
         ),
         new="    top = list(medium.center)\n    parts: ",
         tests=(
-            "test_effective_properties.ClosedFormTests.test_values_between_the_points",
+            "test_effective_media.ClosedFormTests.test_values_between_the_points",
         ),
         origin="negative control of ADR-0664",
         meaning="the coefficient between the points is forgotten in the upper bound",
@@ -17050,7 +17050,7 @@ DEFAULT_MUTANTS: tuple[Mutant, ...] = (
         ),
         new="    top = list(medium.center)\n    halves = ",
         tests=(
-            "test_effective_properties.ClosedFormTests.test_values_between_the_points",
+            "test_effective_media.ClosedFormTests.test_values_between_the_points",
         ),
         origin="negative control of ADR-0664",
         meaning="the coefficient between the points is forgotten in the lower bound",
@@ -17063,7 +17063,7 @@ DEFAULT_MUTANTS: tuple[Mutant, ...] = (
             "graph.live(gradient.outputs))\n"
         ),
         new="    kinks = False\n",
-        tests=("test_effective_properties.ClosedFormTests.test_kinks",),
+        tests=("test_effective_media.ClosedFormTests.test_kinks",),
         origin="negative control of ADR-0664",
         meaning="the second derivative of a kink is taken for zero",
     ),
@@ -17073,7 +17073,7 @@ DEFAULT_MUTANTS: tuple[Mutant, ...] = (
         old="        for _ in range(2):\n",
         new="        for _ in range(0):\n",
         tests=(
-            "test_effective_properties.BoundTests.test_bounds_without_a_good_solver",
+            "test_effective_media.BoundTests.test_bounds_without_a_good_solver",
         ),
         origin="negative control of ADR-0664",
         meaning="the lower bound uses a flux that loses heat",
@@ -17083,7 +17083,7 @@ DEFAULT_MUTANTS: tuple[Mutant, ...] = (
         path="uncertis/numerics/pde/periodic.py",
         old="    matrix = matmul(matmul(mean, inner), transpose(mean))\n",
         new="    matrix = inner\n",
-        tests=("test_effective_properties.ClosedFormTests.test_layers",),
+        tests=("test_effective_media.ClosedFormTests.test_layers",),
         origin="negative control of ADR-0664",
         meaning="the energy of a flux is not divided by its size",
     ),
@@ -17092,7 +17092,7 @@ DEFAULT_MUTANTS: tuple[Mutant, ...] = (
         path="uncertis/numerics/pde/periodic.py",
         old="                    share = 12.0 ** -len(name)\n",
         new="                    share = float(not name)\n",
-        tests=("test_effective_properties.BoundTests.test_upper_bound_is_an_energy",),
+        tests=("test_effective_media.BoundTests.test_upper_bound_is_an_energy",),
         origin="negative control of ADR-0664",
         meaning="the slope changes inside of a cell and its energy with it",
     ),
@@ -17101,7 +17101,7 @@ DEFAULT_MUTANTS: tuple[Mutant, ...] = (
         path="uncertis/numerics/pde/periodic.py",
         old="                            h\n                            * share\n",
         new="                            0.0\n                            * share\n",
-        tests=("test_effective_properties.BoundTests.test_energies_with_planes",),
+        tests=("test_effective_media.BoundTests.test_energies_with_planes",),
         origin="negative control of ADR-0664",
         meaning=(
             "the plane under the coefficient is replaced by its value in the middle"
@@ -17115,7 +17115,7 @@ DEFAULT_MUTANTS: tuple[Mutant, ...] = (
             "self.lower),\n"
         ),
         new="            lower=self.lower,\n",
-        tests=("test_effective_properties.BoundTests.test_diffusion_in_a_potential",),
+        tests=("test_effective_media.BoundTests.test_diffusion_in_a_potential",),
         origin="negative control of ADR-0664",
         meaning="the time in the valleys is not counted",
     ),

@@ -176,6 +176,7 @@ LAB_REGRESSION_TESTS: dict[str, tuple[str, str]] = {
     ),
     "surrogate_lab": ("test_surrogates.py", "fit_polynomial_chaos"),
     "tensor_mathematics_lab": ("test_tensor_certified.py", "certify_response"),
+    "two_wheel_satellite_lab": ("test_steering.py", "steer"),
     "three_body_dynamics_lab": ("test_dynamics_orbits.py", "ThreeBodyProblem"),
     "thermal_correlation_measurement_lab": (
         "test_thermal_correlation_measurement_lab.py",
