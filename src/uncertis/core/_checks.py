@@ -3,8 +3,11 @@
 from __future__ import annotations
 
 import cmath
+import contextlib
 import math
+import random
 from collections.abc import Iterable, Sequence
+from numbers import Real
 
 from uncertis._scimeta import equation as _equation
 from uncertis._scimeta import source as _source
@@ -171,6 +174,10 @@ def finite_entries(values: Iterable[object], name: str) -> None:
         evaluated.
 
     """
+    if isinstance(values, (list, tuple)):  # quick answer for plain numbers
+        with contextlib.suppress(TypeError, ValueError, OverflowError):
+            if all(map(math.isfinite, values)):
+                return
     for value in values:
         if isinstance(value, (float, complex)):
             if not cmath.isfinite(value):
@@ -296,6 +303,69 @@ def interval_ends(interval: Sequence[object], name: str) -> tuple[float, float]:
     if len(ends) != 2 or not ends[0] < ends[1]:
         raise ValueError(f"{name} must have two increasing ends")
     return ends[0], ends[1]
+
+
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
+def known_labels(labels: Iterable[object] | None, name: str) -> None:
+    """Refuse a missing label in a list of groups, categories or symbols.
+
+    A value that is not a number is different from itself. As a label it opens a group
+    of its own for one reading, and counts, degrees of freedom and variances change
+    without a word. ``None`` is an ordinary label here.
+
+    Args:
+        labels: The labels, or ``None`` where the argument was left out.
+        name: Name used in the message.
+
+    Raises:
+        ValueError: If a label, or a part of a label that is a tuple, is not equal to
+            itself.
+
+    References:
+        Project validation policy [REF-UNCERTIS-VALIDATION]. No equation is
+        evaluated.
+
+    """
+    for label in labels or ():
+        if isinstance(label, tuple):
+            known_labels(label, name)
+        elif label != label:
+            raise ValueError(f"{name} must not hold NaN as a label")
+
+
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
+def known_number(value: object, name: str) -> float:
+    """Return a real number that may be infinite but is not missing.
+
+    Every comparison with NaN is false. A limit, a time or the argument of a
+    distribution function that is missing would therefore give 0, 1 or "no" instead of
+    an error. Infinite values have a meaning in these places.
+
+    Raises:
+        TypeError: If ``value`` is not a real number.
+        ValueError: If it is NaN.
+
+    References:
+        Project validation policy [REF-UNCERTIS-VALIDATION]. No equation is
+        evaluated.
+
+    """
+    if type(value) is float and value == value:  # quick answer for the usual case
+        return value
+    if isinstance(value, bool) or not isinstance(value, Real):
+        raise TypeError(f"{name} must be a real number")
+    number = float(value)
+    if math.isnan(number):
+        raise ValueError(f"{name} must not be NaN")
+    return number
 
 
 @_source(
@@ -530,6 +600,46 @@ def positive_real(value: object, name: str) -> float:
     if number <= 0.0:
         raise ValueError(f"{name} must be positive")
     return number
+
+
+@_source("REF-MATSUMOTO-NISHIMURA-1998", where=None, relation="background")
+def integer_seed(seed: object) -> int:
+    """Return a seed if it is an integer.
+
+    Raises:
+        TypeError: Otherwise.
+
+    References:
+        [REF-MATSUMOTO-NISHIMURA-1998]. No equation is evaluated.
+
+    """
+    if isinstance(seed, bool) or not isinstance(seed, int):
+        raise TypeError("seed must be an integer")
+    return seed
+
+
+@_source("REF-MATSUMOTO-NISHIMURA-1998", where=None, relation="background")
+def seeded_generator(seed: int | None) -> random.Random:
+    """Return ``random.Random(seed)`` for an integer seed or ``None``.
+
+    ``random.Random`` also takes a float. A seed that is no number then gives other
+    draws in every run without a word, because the hash of ``nan`` depends on the
+    object.
+
+    Args:
+        seed: Integer seed; ``None`` draws fresh entropy from the system.
+
+    Returns:
+        A new generator.
+
+    Raises:
+        TypeError: If ``seed`` is neither an integer nor ``None``.
+
+    References:
+        [REF-MATSUMOTO-NISHIMURA-1998]. No equation is evaluated.
+
+    """
+    return random.Random(None if seed is None else integer_seed(seed))
 
 
 @_source(

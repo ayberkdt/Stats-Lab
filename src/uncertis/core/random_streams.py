@@ -312,3 +312,24 @@ def resolve_stream(seed: int | RandomStream | None) -> RandomStream:
     if isinstance(seed, bool) or not isinstance(seed, int):
         raise TypeError("seed must be an integer, RandomStream, or None")
     return RandomStream(seed)
+
+
+@_source("REF-STEELE-LEA-FLOOD-2014", where=None, relation="background")
+def check_seed(seed: int | RandomStream | None) -> None:
+    """Refuse a seed that is no integer, no stream and not ``None``.
+
+    For a call that may end before it draws a random number. The seed would then go
+    unchecked, and the same call with another method would fail.
+
+    Args:
+        seed: Optional seed or existing stream.
+
+    Raises:
+        TypeError: If ``seed`` has an unsupported type.
+
+    References:
+        [REF-STEELE-LEA-FLOOD-2014].
+
+    """
+    if seed is not None:
+        resolve_stream(seed)
