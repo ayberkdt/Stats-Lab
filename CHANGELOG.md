@@ -14,6 +14,35 @@ evaluations of a model it does not own. Each records in its decision record whic
 sources were opened and which were confirmed bibliographically only, with
 the mathematics re-derived.
 
+### Fixed (missing numbers in the older packages, ADR-0673)
+
+- Functions of all packages refuse a number that is missing (`nan`), also as a label of a group,
+  as a seed, as a budget, in an option that the call does not use, and as a value of a given
+  function. Before, 352 names gave an ordinary answer for it at least once, and 278 functions
+  did so for an option that no test sets. The cases that remain are listed with a reason in
+  `docs/research/missing-number-screen-expected.txt`.
+- The derivatives of a value that is infinite or missing are `nan`. `gradient`, `hessian`,
+  `jacobian` and their reverse forms gave zeros for a function that failed, which looks like a
+  stationary point.
+- Seeds must be integers. `random.Random` also takes a float, and `seed=nan` gave other numbers
+  in every run. The random numbers of integer seeds are the same as before.
+- `abc_tolerance_study` did not end for a seed that is no integer, and could not be interrupted.
+- An infinite number is refused where it made a result look better than it is.
+  `TensorSolution.error_bound`, `AdjointSolution.value_error` and `certify_solution` gave an
+  error of zero for an infinite smallest singular value, and some searches ended at their start
+  as "converged" for an infinite tolerance.
+- `metropolis_adjusted_langevin` and `sample_langevin` end with an error if the log-density or its
+  gradient is `nan` at a finite point. They rejected the step without a word.
+- `minimize_nelder_mead` stops when the simplex shrank beside points without a value.
+- `deming_slope` keeps its accuracy for a large ratio of the variances; for `1e300` it gave zero.
+- `solve_linear_program`, `NonlinearProblem` and `box_constraint_rows` refuse a lower bound of
+  `inf` and an upper bound of `-inf`; they were read as no bound.
+- `Polynomial.variable`, `FunctionTrain.total_index`, `Program.jacobian` and `LieAlgebra.constant`
+  refuse an index outside of the range; they returned a constant, zero or a column of zeros.
+  `PairCopula` refuses arguments outside of `[0, 1]`; it moved them to the ends.
+- `tools/missing_number_screen.py` repeats the calls of the test suite with a missing number and
+  lists the calls that answer.
+
 ### Changed (clean-up)
 
 - Links and names follow the repository, now `ayberkdt/uncertis`.

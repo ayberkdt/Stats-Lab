@@ -266,7 +266,7 @@ Stored data files of the catalogue:
 | FX-16-LAB25-BASELINES | `closed_form` | - | 5 | 20 | `stored_file` |
 | FX-05-TN1900-E18 | `published_example` | REF-POSSOLO-2015, Example E18 (not named in the entry) | 1 | 5 | `stored_file` |
 | FX-04-ADC | `closed_form` | - | 3 | 12 | `literal_match` |
-| FX-05-YORK-PEARSON | `published_example` | REF-CANTRELL-2008, Tables 2 and 3 | 4 | 11 | `stored_file` |
+| FX-05-YORK-PEARSON | `published_example` | REF-CANTRELL-2008, Tables 2 and 3 | 4 | 12 | `stored_file` |
 | FX-05-DEMING | `cross_route` | - | 7 | 61 | `stored_file` |
 | FX-05-INVERSE | `closed_form` | - | 6 | 8 | `stored_file` |
 | FX-05-FIELLER | `closed_form` | - | 2 | 4 | `literal_match` |

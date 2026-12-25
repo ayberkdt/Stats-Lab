@@ -6670,6 +6670,7 @@
           {
             "file": "tests/test_measurement_slice0.py",
             "tests": [
+              "CalibrationTests.test_deming_slope_of_extreme_ratios",
               "CalibrationTests.test_fx_05_deming_lambda_one_and_limit",
               "CalibrationTests.test_fx_05_inverse_first_order",
               "CalibrationTests.test_fx_05_inverse_monte_carlo_reports_the_first_order_gap",

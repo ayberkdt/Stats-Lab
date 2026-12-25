@@ -17728,6 +17728,162 @@ DEFAULT_MUTANTS: tuple[Mutant, ...] = (
         meaning="a short list of coefficients is filled with zeros",
     ),
     Mutant(
+        name="missing_label_is_a_group",
+        path="uncertis/core/_checks.py",
+        old="        elif label != label:\n",
+        new="        elif label is NotImplemented:\n",
+        tests=(
+            "test_missing_numbers.SharedCheckTests.test_labels",
+            "test_missing_numbers.MissingNumberTests.test_labels",
+        ),
+        origin="negative control of ADR-0673",
+        meaning="A label that is NaN opens a group of its own.",
+    ),
+    Mutant(
+        name="missing_number_is_known",
+        path="uncertis/core/_checks.py",
+        old=(
+            "    if math.isnan(number):\n        raise ValueError(f\"{name} must not "
+            "be NaN\")\n"
+        ),
+        new=(
+            "    if number is None:\n        raise ValueError(f\"{name} must not be "
+            "NaN\")\n"
+        ),
+        tests=("test_missing_numbers.MissingNumberTests.test_points",),
+        origin="negative control of ADR-0673",
+        meaning="A distribution function gives 0 or 1 for a missing argument.",
+    ),
+    Mutant(
+        name="quick_answer_for_every_list",
+        path="uncertis/core/_checks.py",
+        old="            if all(map(math.isfinite, values)):\n                return\n",
+        new="            if any(map(math.isfinite, values)):\n                return\n",
+        tests=("test_missing_numbers.MissingNumberTests.test_data",),
+        origin="negative control of ADR-0673",
+        meaning="One finite entry is enough for the quick answer.",
+    ),
+    Mutant(
+        name="any_seed_is_taken",
+        path="uncertis/core/_checks.py",
+        old=(
+            "    if isinstance(seed, bool) or not isinstance(seed, int):\n        "
+            "raise TypeError(\"seed must be an integer\")\n    return seed\n"
+        ),
+        new="    return seed  # type: ignore[return-value]\n",
+        tests=("test_missing_numbers.SeedTests.test_seeds_are_integers",),
+        origin="negative control of ADR-0673",
+        meaning="A seed that is NaN gives other numbers in every run.",
+    ),
+    Mutant(
+        name="failed_value_has_zero_slope",
+        path="uncertis/numerics/autodiff/forward.py",
+        old=(
+            "    if isinstance(value, float) and not math.isfinite(value):\n        "
+            "return (math.nan,) * len(row)\n    return row\n"
+        ),
+        new="    return row\n",
+        tests=(
+            "test_missing_numbers.DerivativeTests.test_a_failed_function_has_no_stationary_point",
+        ),
+        origin="negative control of ADR-0673",
+        meaning="The gradient of a function that failed is zero.",
+    ),
+    Mutant(
+        name="reverse_sweep_of_a_failed_value",
+        path="uncertis/numerics/autodiff/reverse.py",
+        old=(
+            "    if index is None or isinstance(value, float) and not "
+            "math.isfinite(value):\n"
+        ),
+        new="    if index is None:\n",
+        tests=(
+            "test_missing_numbers.DerivativeTests.test_a_part_that_does_not_depend_on_the_inputs",
+        ),
+        origin="negative control of ADR-0673",
+        meaning="A missing term without inputs leaves the gradient of the other terms.",
+    ),
+    Mutant(
+        name="weight_of_a_failed_output",
+        path="uncertis/numerics/autodiff/reverse.py",
+        old="        if weight and not math.isfinite(cast(float, _primal(value))):\n",
+        new="        if not math.isfinite(cast(float, _primal(value))):\n",
+        tests=(
+            "test_missing_numbers.DerivativeTests.test_an_output_without_weight_does_not_matter",
+        ),
+        origin="negative control of ADR-0673",
+        meaning="An output with the weight zero spoils the product with the others.",
+    ),
+    Mutant(
+        name="missing_rate_is_no_step",
+        path="uncertis/dynamics/control/dynamic_programming.py",
+        old="            finite_entries(course, \"drift\")\n",
+        new="",
+        tests=("test_missing_numbers.GivenFunctionTests.test_feedback_without_rates",),
+        origin="negative control of ADR-0673",
+        meaning="A state whose rate is missing stays where it is.",
+    ),
+    Mutant(
+        name="missing_limit_state_is_safe",
+        path="uncertis/engineering/reliability/reliability_sensitivity.py",
+        old="        flag = known_number(limit_state(x), \"limit_state\") <= 0.0\n",
+        new="        flag = limit_state(x) <= 0.0\n",
+        tests=("test_missing_numbers.GivenFunctionTests.test_failure_probability",),
+        origin="negative control of ADR-0673",
+        meaning="A design without a value of the limit state counts as safe.",
+    ),
+    Mutant(
+        name="simplex_of_failures_goes_on",
+        path="uncertis/numerics/optimize/unconstrained/nelder_mead.py",
+        old="            if not near and size_now <= floor * scale:\n",
+        new="            if False and size_now <= floor * scale:\n",
+        tests=("test_missing_numbers.GivenFunctionTests.test_simplex_without_a_value",),
+        origin="negative control of ADR-0673",
+        meaning=(
+            "The simplex method uses all evaluations although no point has a value."
+        ),
+    ),
+    Mutant(
+        name="smoother_without_gain",
+        path="uncertis/measurement/estimation/cubature_smoother.py",
+        old="        gain = _right_divide(cross, pc)\n",
+        new="        gain = _right_divide(pc, pc)\n",
+        tests=("test_measurement_cubature7_filter_reversion",),
+        origin="negative control of the shared smoother",
+        meaning=(
+            "The backward recursion of all three cubature smoothers uses a gain of one."
+        ),
+    ),
+    Mutant(
+        name="unused_seed_goes_unchecked",
+        path="uncertis/core/random_streams.py",
+        old="    if seed is not None:\n        resolve_stream(seed)\n",
+        new="    if seed is None:\n        resolve_stream(seed)\n",
+        tests=("test_missing_numbers.SharedCheckTests.test_levels_and_seeds",),
+        origin="negative control of ADR-0673",
+        meaning="A seed that the call does not need may be anything.",
+    ),
+    Mutant(
+        name="missing_gradient_is_a_rejection",
+        path="uncertis/stats/inference/mcmc/hamiltonian.py",
+        old="            self.missing = any(map(math.isnan, gradient))\n",
+        new="",
+        tests=("test_missing_numbers.GivenFunctionTests.test_langevin_steps",),
+        origin="negative control of ADR-0673",
+        meaning=(
+            "The Langevin sampler rejects every step beside a gradient that failed."
+        ),
+    ),
+    Mutant(
+        name="infinite_smallest_singular_value",
+        path="uncertis/numerics/tensor/systems.py",
+        old="        positive_real(smallest, \"smallest\")\n",
+        new="",
+        tests=("test_missing_numbers.InfiniteBoundTests.test_error_bounds",),
+        origin="negative control of ADR-0673",
+        meaning="An infinite smallest singular value gives an error bound of zero.",
+    ),
+    Mutant(
         name="tensor_total_index_is_closed",
         path="uncertis/numerics/tensor/functions.py",
         old="        return 1.0 - (self.closed_index(others) if others else 0.0)\n",
